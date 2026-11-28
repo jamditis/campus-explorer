@@ -1,0 +1,36 @@
+{
+ "zone": "ccomdoor",
+ "notes": "No ground and no buildings: one supersede volume over the main model's tiles round the College of Communication and Media. The ccom area's band volume keeps foliage by the word 'leaf', which also matched the main model's door hardware ('NI door leaf 0 outside pull', closers, saddles); with the scripted doors opening in walk mode (#119), those pulls stood in the doorway (Joe's phone shot, 2026-11-28). The ccom volumes cannot change without a main re-export (supersede marks), so this area drops, in a box round the entrance only (the band's whole ring holds Morehead Hall's and Life Hall's walls too), everything but ground, paving, planting named without 'leaf', lamps, bins and benches.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "door_hardware",
+    "ring": [
+     [
+      -22.051,
+      7.932
+     ],
+     [
+      -20.301,
+      7.507
+     ],
+     [
+      -17.775,
+      17.904
+     ],
+     [
+      -19.524,
+      18.329
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "(?i)terrain|lawn|ground|skirt|walk|path|paving|forecourt|threshold|apron|platform|bikepad",
+     "(?i)mulch|bed|shrub|azalea|boxwood|yew|euonymus|grass|clump|flower|leafcard|weed",
+     "(?i)entrance bin|lamp|bench"
+    ],
+    "why": "the main model's entrance door pulls and closers in front of the scripted doors (building u -23.3..-21.5 round the entry's west face, v 2.5..13.2), which the ccom band kept as 'leaf'"
+   }
+  ]
+ }
+}
