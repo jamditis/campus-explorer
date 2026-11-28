@@ -201,13 +201,13 @@
      -65.14
     ]
    ],
-   "y0": 137.9,
+   "y0": 138.15,
    "y1": 145.4,
    "ceiling": 145.4,
    "levels": [
     {
      "floor": 1,
-     "y": 137.9
+     "y": 138.15
     },
     {
      "floor": 2,
@@ -593,7 +593,7 @@
    "name": "110",
    "x": -61.32,
    "z": -62.72,
-   "y": 137.9,
+   "y": 138.15,
    "floor": 1,
    "building": "Sprague Library",
    "unverified": true
@@ -602,7 +602,7 @@
    "name": "127",
    "x": -53.9,
    "z": -23.66,
-   "y": 137.9,
+   "y": 138.15,
    "floor": 1,
    "building": "Sprague Library",
    "unverified": true
@@ -611,7 +611,7 @@
    "name": "132",
    "x": -63.46,
    "z": -15.69,
-   "y": 137.9,
+   "y": 138.15,
    "floor": 1,
    "building": "Sprague Library",
    "unverified": true
@@ -620,7 +620,7 @@
    "name": "137",
    "x": -62.43,
    "z": -5.16,
-   "y": 137.9,
+   "y": 138.15,
    "floor": 1,
    "building": "Sprague Library",
    "unverified": true
