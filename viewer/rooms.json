@@ -115,7 +115,7 @@
     }
    ],
    "unverified": [
-    "positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign",
+    "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
     "positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign; studio wall thickness as drawn (0.35 to 0.5 m)"
    ]
   },
@@ -231,8 +231,8 @@
   },
   {
    "name": "1002",
-   "x": -15.48,
-   "z": 2.99,
+   "x": -15.45,
+   "z": 3.04,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -240,8 +240,8 @@
   },
   {
    "name": "1002A",
-   "x": -5.4,
-   "z": -0.35,
+   "x": -5.73,
+   "z": -0.98,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -249,8 +249,8 @@
   },
   {
    "name": "1002B1",
-   "x": -6.87,
-   "z": 5.03,
+   "x": -6.93,
+   "z": 3.98,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -258,8 +258,8 @@
   },
   {
    "name": "1002B",
-   "x": -9.51,
-   "z": 9.53,
+   "x": -9.72,
+   "z": 8.65,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -267,8 +267,8 @@
   },
   {
    "name": "1002B2",
-   "x": -7.0,
-   "z": 10.13,
+   "x": -7.09,
+   "z": 9.29,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -276,8 +276,8 @@
   },
   {
    "name": "1002B3",
-   "x": -9.06,
-   "z": 13.45,
+   "x": -9.08,
+   "z": 12.82,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -285,8 +285,8 @@
   },
   {
    "name": "1005",
-   "x": -0.95,
-   "z": 17.41,
+   "x": -1.22,
+   "z": 17.71,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -294,8 +294,8 @@
   },
   {
    "name": "1005A",
-   "x": -0.02,
-   "z": 13.81,
+   "x": -0.18,
+   "z": 13.44,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -303,8 +303,8 @@
   },
   {
    "name": "1005B",
-   "x": 6.82,
-   "z": 19.25,
+   "x": 9.71,
+   "z": 19.34,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -312,8 +312,8 @@
   },
   {
    "name": "1009",
-   "x": 0.38,
-   "z": 10.81,
+   "x": 0.02,
+   "z": 10.5,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -321,8 +321,8 @@
   },
   {
    "name": "1011",
-   "x": 4.51,
-   "z": 3.68,
+   "x": 3.9,
+   "z": 3.01,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -330,8 +330,8 @@
   },
   {
    "name": "1011A",
-   "x": 11.73,
-   "z": 1.1,
+   "x": 11.16,
+   "z": 0.65,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -339,8 +339,8 @@
   },
   {
    "name": "1011B",
-   "x": 5.16,
-   "z": 11.94,
+   "x": 4.78,
+   "z": 11.66,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -348,8 +348,8 @@
   },
   {
    "name": "1020",
-   "x": 20.05,
-   "z": 11.3,
+   "x": 19.36,
+   "z": 11.39,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -357,8 +357,8 @@
   },
   {
    "name": "1021",
-   "x": 10.83,
-   "z": 4.58,
+   "x": 10.26,
+   "z": 4.35,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -366,8 +366,8 @@
   },
   {
    "name": "1023",
-   "x": 9.28,
-   "z": 10.53,
+   "x": 8.8,
+   "z": 10.37,
    "y": 137.3,
    "floor": 1,
    "building": "College of Communication and Media",
@@ -375,8 +375,8 @@
   },
   {
    "name": "2002",
-   "x": -9.21,
-   "z": 13.42,
+   "x": -8.76,
+   "z": 13.82,
    "y": 141.8,
    "floor": 2,
    "building": "College of Communication and Media",
@@ -384,8 +384,8 @@
   },
   {
    "name": "2004",
-   "x": -8.03,
-   "z": 8.95,
+   "x": -7.58,
+   "z": 8.96,
    "y": 141.8,
    "floor": 2,
    "building": "College of Communication and Media",
@@ -393,8 +393,8 @@
   },
   {
    "name": "2006",
-   "x": -6.69,
-   "z": 3.89,
+   "x": -6.38,
+   "z": 4.01,
    "y": 141.8,
    "floor": 2,
    "building": "College of Communication and Media",
@@ -402,8 +402,8 @@
   },
   {
    "name": "2012",
-   "x": -5.47,
-   "z": -0.69,
+   "x": -5.22,
+   "z": -0.75,
    "y": 141.8,
    "floor": 2,
    "building": "College of Communication and Media",
