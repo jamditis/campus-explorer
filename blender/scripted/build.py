@@ -46,6 +46,10 @@ def build_groundless(lay, plan_dir, data, assets, adopt_from):
     parts and adopted objects on another model's site. No ground mesh is made; building parts and
     points stand on the raw LiDAR ground of <area>/lidar.npz (no edge blend, no grading)."""
     if not (lay["interiors"] or lay["buildings"] or lay["adopt"]):
+        fp = plan_dir / "footprint.json"
+        rules = json.loads(fp.read_text()).get("supersede", {}) if fp.exists() else {}
+        if rules.get("volumes"):  # only supersede volumes: nothing to build, rules for the export
+            return lay, None, []
         sys.exit(f"{plan_dir.name}: no plan file defines the footprint")
     terrain = None
     if any(lay[k] for k in ("buildings", "points", "stands", "fences")):

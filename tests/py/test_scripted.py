@@ -151,11 +151,15 @@ class PlanFiles(unittest.TestCase):
                     zones[data["zone"]] = f
 
     def test_footprint_and_surfaces_are_usable_outlines(self):
-        for _plan, lay in self.each():
+        for plan, lay in self.each():
             if lay["footprint"] is None:
+                fp = plan / "footprint.json"
+                # or only supersede volumes: a correction over the other sources' tiles (ccomdoor)
+                rules = json.loads(fp.read_text()).get("supersede", {}) if fp.exists() else {}
+                volumes = rules.get("volumes")
                 self.assertTrue(
-                    lay["interiors"] or lay["adopt"] or lay["points"],
-                    "an area without ground holds interiors, adopted objects or points",
+                    lay["interiors"] or lay["adopt"] or lay["points"] or volumes,
+                    "an area without ground holds interiors, adopted objects, points or volumes",
                 )
                 continue
             # the smallest: the ground round Blanton Hall (4,904 m2), closed in by two areas
