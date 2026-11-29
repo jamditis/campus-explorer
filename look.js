@@ -15,7 +15,7 @@ import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 }
 import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
-import { nearestLamps } from './viewer/lamp-math.js';
+import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -481,7 +481,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         lampPoints.push(p.x, p.y, p.z); n++;
       }
     });
-    if (n) { lamps.set(root, lampPoints); showLamps(); }
+    if (n) { lamps.set(root, onePerPost(lampPoints)); showLamps(); }
   }
 
   // --- flat far ground for the lite profile, which leaves out the 4 km terrain skirt ---

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestLamps } from '../viewer/lamp-math.js';
+import { nearestLamps, onePerPost } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -21,4 +21,10 @@ test('nearestLamps: a lamp fades out as it nears the next one left out, and towa
 test('nearestLamps: fewer lamps than lights', () => {
   assert.deepEqual(nearestLamps(row([3]), 0, 4, 0, 4), [{ i: 0, w: 1 }]);
   assert.deepEqual(nearestLamps([], 0, 0, 0, 4), []);
+});
+
+test('onePerPost: the parts of one post become one point at the highest', () => {
+  // post and glass of one lamp, and a second lamp 15 m away
+  assert.deepEqual(onePerPost([0, 3.6, 0, 0.1, 4.1, 0, 15, 3.6, 0]), [0, 4.1, 0, 15, 3.6, 0]);
+  assert.deepEqual(onePerPost([]), []);
 });

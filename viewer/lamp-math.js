@@ -21,3 +21,20 @@ export function nearestLamps(xyz, x, y, z, n, reach = 60, fade = 8) {
   const next = near.length > n ? near[n].d : reach;
   return near.slice(0, n).map(({ i, d }) => ({ i, w: Math.min(1, (next - d) / fade, (reach - d) / fade) }));
 }
+
+/**
+ * One point per lamp post. A post exported as several parts (post, glass) gives one point per part at the same
+ * place: keep the highest within `r` metres across (the head).
+ * @param {number[]} xyz x, y, z, ...
+ * @returns {number[]} x, y, z, ...
+ */
+export function onePerPost(xyz, r = 0.6) {
+  const out = [];
+  for (let i = 0; i < xyz.length; i += 3) {
+    let j = 0;
+    while (j < out.length && Math.hypot(out[j] - xyz[i], out[j + 2] - xyz[i + 2]) > r) j += 3;
+    if (j === out.length) out.push(xyz[i], xyz[i + 1], xyz[i + 2]);
+    else if (xyz[i + 1] > out[j + 1]) out[j + 1] = xyz[i + 1];
+  }
+  return out;
+}
