@@ -7,10 +7,11 @@
 import { CAMPUS } from './geo.js';
 import { sunTimes } from './sun.js';
 import { squareDistance } from './schedule.js';
-import { planPlay, poseAt, pathOf, spotsOf, lightMinutes, idleBlock, restoreOf, IDLE_SECONDS, MIDDLE_END, LIGHT } from './cinema-math.js';
+import { inRing, ringGap } from './rooms-math.js';
+import { planPlay, poseAt, pathOf, spotsOf, lightMinutes, idleBlock, restoreOf, IDLE_SECONDS, MIDDLE_END, LIGHT, EYE } from './cinema-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
-const FADE_MS = 2600;           // the dissolve from one shot into the next
+const FADE_MS = 1400;           // the dissolve from one shot into the next
 const CLOCK_MS = 1000;          // the light moves on this often (look.js bakes the sky again only every 1.7 degrees of sun)
 const PLAY_LIMIT_MS = 20 * 60000; // after this the film stops and waits for input before it starts again by itself
 const MOVE_GRACE_MS = 2000;     // pointer moves this soon after the start do not stop it (the hand leaving the button)
@@ -59,7 +60,9 @@ export function createCinema(app) {
   }
   function dissolve() {
     void still.offsetWidth;
-    still.style.transition = `opacity ${calm ? FADE_MS * 1.4 : FADE_MS}ms ease`; still.style.opacity = '0';
+    // ease-out: the old frame is mostly gone in the first half second, so a dark frame over a bright sky does not
+    // linger as a pale double image
+    still.style.transition = `opacity ${calm ? FADE_MS * 1.4 : FADE_MS}ms cubic-bezier(0.05, 0.8, 0.2, 1)`; still.style.opacity = '0';
   }
 
   // ---- checks against the built collision ----
@@ -112,24 +115,87 @@ export function createCinema(app) {
     return clear(s);
   }
 
+  const DEG = Math.PI / 180, _r = new THREE.Vector3(), _q = new THREE.Vector3();
+  /** The view direction of a pose turned `yaw` degrees right and `pitch` degrees up. */
+  function aim({ position: p, target: t }, yaw, pitch) {
+    const fx = t[0] - p[0], fz = t[2] - p[2], a = Math.atan2(fx, fz) - yaw * DEG;
+    const e = Math.atan2(t[1] - p[1], Math.hypot(fx, fz)) + pitch * DEG;
+    return _r.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+  }
+  /**
+   * The first opaque surface along a ray from `p`, through up to three panes of glass (see-through materials):
+   * { d, point, glass } with `glass` the distance to the first pane (Infinity: none). d Infinity: nothing within `far`.
+   */
+  function probe(p, dir, far = 80) {
+    _q.set(...p); let gone = 0, glass = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const hit = app.world.raycast(_q, dir, far - gone, { builtOnly: true });
+      if (!hit) return { d: Infinity, point: null, glass };
+      const m = Array.isArray(hit.object.material) ? hit.object.material[0] : hit.object.material;
+      if (!m?.transparent) return { d: gone + hit.distance, point: hit.point.clone(), glass };
+      glass = Math.min(glass, gone + hit.distance);
+      gone += hit.distance + 0.05; _q.addScaledVector(dir, hit.distance + 0.05);
+    }
+    return { d: Infinity, point: null, glass };
+  }
+  const FAN = [-35, -20, 20, 35];   // degrees off the view, inside a 16:9 frame (about 39 degrees each side)
+  const WALK_SIDE = 7, ROOM_SIDE = 2.5, ROOM_AHEAD = 8;
+
+  /**
+   * An interior pose has a subject when it looks at something with depth: glass within 30 m (a glass wall, the
+   * newsroom's glazing, windows out), a void or stair ahead (a ray 25 degrees down finds no floor at the storey),
+   * or an opening out of the building (a ray that leaves the volume's plan). A grey room ending in plain walls has none.
+   */
+  function roomSubject(pose, level, ring) {
+    for (const yaw of [0, -20, 20, -35, 35]) {
+      const flat = probe(pose.position, aim(pose, yaw, 0));
+      if (flat.glass <= 30) return true;
+      if (flat.point && ring && !inRing(ring, flat.point.x, flat.point.z) && ringGap(ring, flat.point.x, flat.point.z) > 1) return true;
+      const down = probe(pose.position, aim(pose, yaw, -25), 15);
+      if (!down.point || down.point.y < level - 1.5) return true;
+    }
+    return false;
+  }
+
   function clear(s) {
-    const path = pathOf(s, s.kind === 'walk' ? 12 : 8);
     if (s.kind === 'inside') {
-      const level = s.eyeY - 1.65, a = path[0].position, end = path[path.length - 1].position;
+      const level = s.eyeY - EYE, a = poseAt(s, 0).position;
+      // the glide fits the room: it stops 8 m short of the first wall ahead (eye or knee height), at least 4 m long,
+      _o.set(s.dir[0], 0, s.dir[1]);
+      const free = Math.min(...[a[1], level + 0.5].map(y => probe([a[0], y, a[2]], _o.clone(), s.glide + ROOM_AHEAD).d));
+      // and 1.5 m short of where the storey's floor ends (a ledge over a double-height hall looks out over it)
+      let floorRun = 0;
+      for (; floorRun < s.glide + 1.5; floorRun += 1) {
+        const g = groundAt(a[0] + s.dir[0] * floorRun, a[2] + s.dir[1] * floorRun, s.eyeY);
+        if (g === null || Math.abs(g - level) > 0.6) break;
+      }
+      const glide = Math.min(s.glide, free - ROOM_AHEAD, floorRun - 1.5);
+      if (glide < 4) return free - ROOM_AHEAD < 4 ? 'a wall across the glide' : 'no floor';
+      s.glide = glide; s.seconds = Math.min(30, Math.max(20, s.glide / 0.5));
+      const path = pathOf(s), end = path[path.length - 1].position;
       // a floor under the start and the end of the glide, a ceiling over the start
       for (const p of [a, end]) { const g = groundAt(p[0], p[2], p[1]); if (g === null || Math.abs(g - level) > 0.6) return 'no floor'; }
       if (blocked(a, [a[0], a[1] + 8, a[2]]) === Infinity) return 'no ceiling';
-      // nothing across the glide at eye or knee height, and the far wall at least 4 m beyond its end
-      const far = [a[0] + s.dir[0] * (s.glide + 4), 0, a[2] + s.dir[1] * (s.glide + 4)];
-      for (const y of [a[1], level + 0.5]) if (blocked([a[0], y, a[2]], [far[0], y, far[2]]) !== Infinity) return 'a wall across the glide';
+      // at the start, the middle and the end: no wall within 8 m ahead or 2.5 m at the sides of the frame, and a subject
+      const ring = app.rooms.volumes.find(v => v.id === s.volume)?.ring;
+      for (const pose of [path[0], path[path.length >> 1], path[path.length - 1]]) {
+        if (probe(pose.position, aim(pose, 0, 0)).d < ROOM_AHEAD) return 'a wall ahead';
+        if (FAN.some(yaw => probe(pose.position, aim(pose, yaw, 0), ROOM_SIDE).d < ROOM_SIDE)) return 'a wall at the side';
+        if (!roomSubject(pose, level, ring)) return 'nothing with depth in view';
+      }
       return null;
     }
+    const path = pathOf(s, s.kind === 'walk' ? 12 : 8);
     let misses = 0;
     for (let i = 0; i < path.length; i++) {
       const { position: p, target: t } = path[i];
       const g = groundAt(p[0], p[2]);
       if (s.kind !== 'walk' && g !== null && p[1] - g < 25) return 'too near a roof'; // aerial shots stay well clear of roofs
-      if (s.kind === 'walk' && i && blocked(path[i - 1].position, p) !== Infinity) return 'a wall across the walk';
+      if (s.kind === 'walk') {
+        if (i && blocked(path[i - 1].position, p) !== Infinity) return 'a wall across the walk';
+        // nothing within 7 m in the frame's sides, at eye height and 12 degrees up (a wall or building corner beside the path)
+        for (const pitch of [0, 12]) if (FAN.some(yaw => probe(p, aim(path[i], yaw, pitch), WALK_SIDE).d < WALK_SIDE)) return 'a wall beside the walk';
+      }
       if (!s.subject) continue;
       // the subject in sight: the first surface toward it is the subject itself (within its radius). An arc looks at
       // the roof, so nothing in the way passes; a walk looks at the lower storeys, so it must reach a wall.
@@ -140,19 +206,48 @@ export function createCinema(app) {
   }
 
   // ---- the play ----
+  /**
+   * The interior candidates worth a full check: those that start over the storey's floor, the 40 with the most clear
+   * space ahead (two rays each, at eye and knee height; collision round the volume built first), at least 12 m.
+   * Yields every 100 candidates.
+   */
+  async function roomy(list, my) {
+    const v = app.rooms.volumes.find(q => q.id === list[0].volume);
+    if (v) {
+      const xs = v.ring.map(p => p[0]), zs = v.ring.map(p => p[1]);
+      const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 10;
+      await app.world.warm((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2, r);
+    }
+    const out = [], d = new THREE.Vector3();
+    for (let i = 0; i < list.length; i++) {
+      if (i % 100 === 99) { await sleep(0); if (my !== token) return []; }
+      const c = list[i], y0 = c.eyeY - EYE; d.set(c.dir[0], 0, c.dir[1]);
+      // a start over the storey's floor (not over a double-height hall or the void beside a ledge)
+      const g = groundAt(c.from[0], c.from[1], c.eyeY);
+      if (g === null || Math.abs(g - y0) > 0.6) continue;
+      const free = Math.min(probe([c.from[0], c.eyeY, c.from[1]], d, 30).d, probe([c.from[0], y0 + 0.5, c.from[1]], d, 30).d);
+      if (free >= 12) out.push({ c, free });
+    }
+    return out.sort((a, b) => b.free - a.free).slice(0, 40).map(o => o.c);
+  }
+
   /** Show `s` or one of its alternates after a cross-fade. Returns the shot that plays, or null when none passes. */
   async function show(s, my) {
     phase = 'joining'; shot = null;
     freeze();
     // a shot that fails leaves the camera at the frame on screen, so the next freeze copies that frame again
     const held = { position: [...camera.position.toArray()], target: [...controls.target.toArray()] };
-    for (const c of [s, ...(s.alternates ?? [])]) {
+    // an interior falls back to the other storeys the play has not used when none of its own passes
+    const lists = [[s, ...(s.alternates ?? [])], ...(s.fallbacks ?? [])];
+    for (const list of lists) for (const c of s.kind === 'inside' ? await roomy(list, my) : list) {
+      if (my !== token) return null;
       // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target
       c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate();
       const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS;
       for (;;) {
         for (const [x, z] of spots) app.world.prioritize(x, z);
-        if (spots.every(([x, z]) => app.world.isLoaded(x, z))) break;
+        // the opening, the views and the closing look over the whole campus: they wait for all of it too (within the limit)
+        if (spots.every(([x, z]) => app.world.isLoaded(x, z)) && (c.subject || app.state.complete)) break;
         if (performance.now() >= until) break;
         await sleep(250); if (my !== token) return null;
       }
@@ -345,5 +440,13 @@ export function createCinema(app) {
     get running() { return phase !== 'off'; },
     get phase() { return phase; },
     get skips() { return [...skips]; },
+    /** Run a shot's checks as a play would (tiles asked for, collision built): null when it passes, else the reason. The capture script uses it. */
+    async check(s) {
+      for (const [x, z] of spotsOf(s)) app.world.prioritize(x, z);
+      for (const e of areas(s)) await app.world.warm(e.x, e.z, e.r);
+      return settle(s);
+    },
+    /** The interior candidates a play would check (the capture script uses it). */
+    roomy: list => roomy(list, token),
   };
 }

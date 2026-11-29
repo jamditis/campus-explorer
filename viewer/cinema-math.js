@@ -3,6 +3,7 @@
 // hand-made closing after dark. Pure, no imports from three: viewer/cinema.js plays it and checks each shot
 // against the built collision before it shows it. Positions are viewer metres (x east, y up, -z grid north).
 import { STEPS, STREET } from './route-math.js';
+import { inRing, edgeGap } from './rooms-math.js';
 
 const DEG = Math.PI / 180;
 /** Seconds with no input before the film starts by itself. */
@@ -190,35 +191,38 @@ export function smooth(pts, w) {
 }
 
 /**
- * Interior glides for one storey of a volume (rooms.json): straight lines through the middle of the floor plan and
- * through each room on that floor (`points`, rooms.json rooms), along the plan's long axis and at 45 degree steps
- * from it, each kept 2.5 m inside the outer wall. Those nearest 30 m long come first (a longer line looks over a
- * wide empty floor at rooms far off, a shorter one at a wall); at most 24. The camera covers the first 60 % of the
- * line (at most 16 m) at eye height, looking along it. The player checks each against the partitions, floors and
- * ceilings (cinema.js) and uses the first that is clear: a line through a double-height hall or across a partition
- * fails there.
+ * Interior glide candidates for one storey of a volume (rooms.json): from each room on that floor (`points`,
+ * rooms.json rooms) and from a `step` metre grid over the plan, kept 2.5 m inside the outer wall, in 16
+ * directions (22.5 degree steps from the plan's long axis), wherever the plan leaves at least 12 m ahead. The
+ * camera glides at most 16 m at eye height, looking along the line. The partitions are not in the plan: the
+ * player measures the clear distance ahead of each with two rays, shortens the glide to stop 8 m short of the first
+ * wall, and fully checks the longest clear ones (cinema.js): a look along a blank room, a wall beside the frame or
+ * a line through a double-height hall fails there.
  */
-export function insideFor(volume, level, points = []) {
+export function insideFor(volume, level, points = [], step = 4) {
   const ring = volume.ring, n = ring.length;
   const cx = ring.reduce((s, p) => s + p[0], 0) / n, cz = ring.reduce((s, p) => s + p[1], 0) / n;
   let sxx = 0, szz = 0, sxz = 0;
   for (const [x, z] of ring) { sxx += (x - cx) ** 2; szz += (z - cz) ** 2; sxz += (x - cx) * (z - cz); }
   const axis = 0.5 * Math.atan2(2 * sxz, sxx - szz), out = [];
-  for (const [px, pz] of [[cx, cz], ...points.map(p => [p.x, p.z])]) {
-    for (let k = 0; k < 8; k++) {
-      const a = axis + k * 45 * DEG, dir = [Math.cos(a), Math.sin(a)];
-      const back = rayToRing(ring, px, pz, -dir[0], -dir[1]), ahead = rayToRing(ring, px, pz, dir[0], dir[1]);
-      const usableLen = back + ahead - 5;
-      if (!isFinite(usableLen) || usableLen < 12) continue;
-      const s0 = -back + 2.5, glide = Math.min(16, usableLen * 0.6);
+  const xs = ring.map(p => p[0]), zs = ring.map(p => p[1]), starts = points.map(p => [p.x, p.z]);
+  for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+    for (let z = Math.min(...zs) + step / 2; z < Math.max(...zs); z += step) starts.push([x, z]);
+  }
+  for (const [px, pz] of starts) {
+    if (!inRing(ring, px, pz) || edgeGap(ring, px, pz) < 2.5) continue;
+    for (let k = 0; k < 16; k++) {
+      const a = axis + k * 22.5 * DEG, dir = [Math.cos(a), Math.sin(a)];
+      const ahead = rayToRing(ring, px, pz, dir[0], dir[1]) - 2.5;
+      if (!(ahead >= 12)) continue;
+      const glide = Math.min(16, ahead - 8);
       out.push({
-        kind: 'inside', caption: `${volume.building}, floor ${level.floor}`, seconds: Math.min(30, Math.max(20, glide / 0.6)),
-        subject: { x: cx, z: cz, r: 0 }, volume: volume.id, from: [px + dir[0] * s0, pz + dir[1] * s0], dir, glide,
-        span: usableLen, eyeY: level.y + EYE,
+        kind: 'inside', caption: `${volume.building}, floor ${level.floor}`, seconds: Math.min(30, Math.max(20, glide / 0.5)),
+        subject: { x: cx, z: cz, r: 0 }, volume: volume.id, from: [px, pz], dir, glide, eyeY: level.y + EYE,
       });
     }
   }
-  return out.sort((p, q) => Math.abs(p.span - 30) - Math.abs(q.span - 30)).slice(0, 24);
+  return out;
 }
 
 // distance from (x, z) along the unit direction to the nearest crossing of the ring's edges (Infinity: none)
@@ -264,8 +268,11 @@ export function planPlay({ places = [], volumes = [], rooms: roomList = [], grap
       const r = pick(rooms);
       if (r) {
         used.add(r); at = r;
-        const c = insideFor(r.v, r.l, roomList.filter(q => q.building === r.v.building && q.floor === r.l.floor));
-        if (c.length) shot = { ...c[0], alternates: c.slice(1) };
+        // the other storeys not used yet, nearest first, are its fallbacks: a storey with nothing to show (no glass,
+        // void or opening in view) is skipped for the next
+        const lists = [r, ...rooms.filter(q => !used.has(q)).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))]
+          .map(q => insideFor(q.v, q.l, roomList.filter(p => p.building === q.v.building && p.floor === q.l.floor))).filter(c => c.length);
+        if (lists.length) shot = { ...lists[0][0], alternates: lists[0].slice(1), fallbacks: lists.slice(1) };
       }
     } else {
       // walks head for a building, a face to look at; an arc may circle a quad or a field with its buildings round it

@@ -54,6 +54,8 @@ test('a play: the opening, a generated middle by kind, the closing; each seed a 
     if (s.kind === 'arc') assert.ok(s.subject.r >= 15, 'no arcs round a shed');
     assert.notEqual(s.subject?.kind, 'parking');
   }
+  const inside = plan.middle.find(s => s.kind === 'inside');
+  assert.ok(inside.fallbacks.length >= 1 && inside.fallbacks[0][0].eyeY !== inside.eyeY, 'the other storey is its fallback');
   // each place once
   const names = plan.middle.filter(s => s.subject?.name).map(s => s.subject.name);
   assert.equal(new Set(names).size, names.length);
@@ -107,19 +109,21 @@ test('resample and smooth keep the ends', () => {
   assert.deepEqual(s[0], r[0]); assert.deepEqual(s[s.length - 1], r[r.length - 1]);
 });
 
-test('interior glides run along the long axis first, inside the walls, at eye height on their storey', () => {
+test('interior glide candidates: from rooms and a grid inside the walls, at eye height on their storey, room ahead in the plan', () => {
   const c = insideFor(ROOM, ROOM.levels[1]);
-  assert.ok(c.length >= 2);
-  assert.ok(Math.abs(c[0].dir[1]) < 1e-9, 'the 35 m line along x is nearest 30 m');
-  assert.equal(c[0].eyeY, 144 + 1.65);
-  assert.equal(c[0].caption, 'Hall A, floor 2');
-  for (const s of c) for (const { position: p } of pathOf(s)) assert.ok(Math.abs(p[0]) <= 17.5 + 1e-6 && Math.abs(p[2]) <= 10, `${p}`);
+  assert.ok(c.length > 10);
+  for (const s of c) {
+    assert.equal(s.eyeY, 144 + 1.65); assert.equal(s.caption, 'Hall A, floor 2');
+    assert.ok(Math.abs(Math.hypot(...s.dir) - 1) < 1e-9 && s.glide >= 4 && s.glide <= 16);
+    const [x, z] = s.from;
+    assert.ok(Math.abs(x) <= 17.5 + 1e-9 && Math.abs(z) <= 7.5 + 1e-9, `start ${s.from} 2.5 m inside the walls`);
+    // the plan leaves at least 12 m ahead (the end of the glide plus 8 m stays inside)
+    const end = [x + s.dir[0] * (s.glide + 8), z + s.dir[1] * (s.glide + 8)];
+    assert.ok(Math.abs(end[0]) <= 20 + 1e-6 && Math.abs(end[1]) <= 10 + 1e-6, `${s.from} ${s.dir}`);
+  }
   assert.equal(insideFor({ ...ROOM, ring: [[0, 0], [8, 0], [8, 8], [0, 8]] }, ROOM.levels[0]).length, 0, 'too small for a glide');
-  // a room off the middle adds lines through it
-  const withRoom = insideFor(ROOM, ROOM.levels[0], [{ x: 10, z: 5 }]);
-  assert.ok(withRoom.length > insideFor(ROOM, ROOM.levels[0]).length);
-  assert.ok(withRoom.some(s => Math.abs(s.from[1] - 5) < 1e-9 && Math.abs(s.dir[1]) < 1e-9), 'a line along x through the room');
-  assert.ok(withRoom.length <= 24);
+  const withRoom = insideFor(ROOM, ROOM.levels[0], [{ x: 10.3, z: 5.1 }]);
+  assert.ok(withRoom.some(s => s.from[0] === 10.3 && s.from[1] === 5.1), 'glides from the room');
 });
 
 test('every frame of every shot: the subject in the middle of the frame, aerial and interior targets below the camera, inside the flight limit', () => {

@@ -435,10 +435,13 @@ hand-made closing, then the next play.
     toward a building: from a node 30 to 120 m out, each step the edge heading most directly at it, up to 60 m,
     ending at least 15 m from its edge. The corners are smoothed; the camera looks at the building 4 m above the
     ground where the walk ends (its lower storeys). Up to four walks per building from different starts.
-  - `inside`, an interior glide in a `viewer/rooms.json` volume, one storey at a time: lines through the middle of
-    the plan and through each room on that floor, along the long axis and at 45 degree steps, those nearest 30 m
-    long first. The camera covers up to 16 m at eye height, looking along the line. Up to 24 lines per storey.
-    Housing has no interiors in rooms.json, so it gets none here (AGENTS.md rule 16).
+  - `inside`, an interior glide in a `viewer/rooms.json` volume, one storey at a time: lines from each room on that
+    floor and from a 4 m grid over the plan, in 16 directions, wherever the plan leaves 12 m ahead. The player ranks
+    them by the clear space it measures ahead (the partitions are not in the plan), keeps those that start over the
+    storey's floor, and fully checks the 40 with the most room. The glide stops 8 m short of the first wall and
+    1.5 m short of where the floor ends, so a ledge over a double-height hall looks out over it. A storey where no
+    line passes falls back to the other storeys the play has not used. Housing has no interiors in rooms.json, so
+    it gets none here (AGENTS.md rule 16).
   - `view`, the big views: toward Manhattan, and the ridges to the north-west (aimed clear of the setting sun).
     They need the 4 km skirt, so the lite profile leaves them out.
   The middle plays until 190 s of the play have gone (`MIDDLE_END`), the opening included.
@@ -450,7 +453,8 @@ as the closing plays. The light moves once a second; `look.js` bakes the sky aga
 
 **Checks before a shot shows** (`show`, `settle`, `clear` in `viewer/cinema.js`). The camera goes to the shot's
 start behind a frozen frame (the lite profile keeps the tiles near the orbit target) and the tiles under the shot
-are asked for first, up to 8 s. A generated shot whose tiles are not in is skipped. Collision for the shot is built
+are asked for first, up to 8 s; the opening, the views and the closing also wait (within the 8 s) for the whole
+campus to finish loading. A generated shot whose tiles are not in, or failed, is skipped. Collision for the shot is built
 with `world.warm` (one mesh per task, so input still stops the film at once): round the whole path for walks and
 interiors; under each camera point and round the subject for aerial shots. The checks then use built collision only:
 
@@ -458,15 +462,22 @@ interiors; under each camera point and round the subject for aerial shots. The c
 - the subject in sight from each point: the first surface toward it lies within its radius plus 15 m (a walk must
   reach a wall; one blocked point in nine or thirteen is allowed);
 - walks: ground under every point, no jump over 1.5 m between neighbours (a covered walk or bridge), no wall
-  between neighbouring camera points;
-- interiors: the storey's floor under the start and end, a ceiling over the start, no wall across the glide at eye
-  and knee height, and the far wall at least 4 m past its end.
+  between neighbouring camera points, and nothing within 7 m in the sides of the frame (rays 20 and 35 degrees off
+  the view, level and 12 degrees up) at any point;
+- interiors, at the start, middle and end of the glide: the storey's floor under the camera, a ceiling over the
+  start, the first surface ahead at least 8 m away, nothing within 2.5 m in the sides of the frame, and a subject
+  with depth in view: glass within 30 m (rays pass through see-through materials), a void or stair ahead (a ray
+  25 degrees down finds no floor at the storey), or an opening out of the plan. A look along a blank room fails,
+  so Sprague Library's rough interior (plain floor and room blocks) does not play today.
 
-A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason).
+A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason; `check(shot)`
+runs one shot's checks, for the capture scripts).
 
 **Moves and joins:** each move is eased with a third of its mean speed left at the ends (`glide`). A join is a
 cross-fade: the last frame is drawn and copied to a page canvas (same task, so the drawing buffer is still there),
-the next shot loads behind it, and the copy fades out over 2.6 s as the shot moves. A place name fades in at the
+the next shot loads behind it, and the copy fades out over 1.4 s as the shot moves, on an ease-out curve: most of
+the old frame is gone in the first half second, so a dark frame over a bright sky does not linger as a pale double
+image. A place name fades in at the
 lower left and out again. With `prefers-reduced-motion` each shot holds the middle of its move and only the
 cross-fades move. The film plays in orbit mode with orbit's polar limit lifted, so an eye-level camera can look up
 at a building on higher ground; stop puts the limit back.
