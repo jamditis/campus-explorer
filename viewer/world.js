@@ -9,6 +9,7 @@ import { orderTiles, firstBatch, tileAt, boundsOf, squareDistance } from './sche
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
+import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -54,25 +55,11 @@ export function createWorld(app, prepare, release = () => {}) {
     textures.release(root); // a shared texture goes with the last tile that uses it
   }
   function dispose() {
-    abort?.abort(); abort = null; clearInterval(watch); clearTimeout(lodTimer); lodTimer = 0; lodTimerAt = Infinity;
+    abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
     tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
-  }
-
-  async function download(tile, signal) {
-    const res = await fetch(base + tile.file, { signal });
-    if (!res.ok) throw new Error(`${tile.file}: HTTP ${res.status}`);
-    if (!res.body) return res.arrayBuffer();
-    const reader = res.body.getReader(), chunks = [];
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value); tile.got += value.byteLength; progress.loaded += value.byteLength;
-      app.emit('progress', progress);
-    }
-    return new Blob(chunks).arrayBuffer();
   }
 
   function addColliders(root, tile) {
@@ -129,7 +116,10 @@ export function createWorld(app, prepare, release = () => {}) {
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
     try {
-      const buf = await download(tile, abort.signal);
+      const buf = await fetchBytes(base + tile.file, {
+        signal: abort.signal,
+        onBytes: n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); },
+      });
       const path = base + dirOf(tile.file); // image URIs are relative to the tile's own folder
       const gltf = await loader.parseAsync(buf, path);
       if (my !== token) return;
@@ -141,7 +131,7 @@ export function createWorld(app, prepare, release = () => {}) {
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
       try { await renderer.compileAsync(root, camera, scene); } catch { /* compiled on first draw instead */ }
       if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
-      group.add(root); tile.root = root; tile.state = 'ready';
+      group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; urgent.delete(tile);
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
@@ -152,9 +142,11 @@ export function createWorld(app, prepare, release = () => {}) {
     } catch (e) {
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
-      tile.state = 'error'; tile.error = e;
+      tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
+      tile.retryAt = performance.now() + retryWait(tile.fails);
       console.error(e);
       app.emit('tile:error', { tile, error: e });
+      retryLater(my);
     }
   }
 
@@ -217,25 +209,37 @@ export function createWorld(app, prepare, release = () => {}) {
   // always use the full tiles. Far versions load nearest-first once the first round of tiles is in, and stay.
   // A far version has no instanced trees; it carries stand-ins for them instead (scene extras `trees`, scenery.js).
   const LOD_DIST = { low: 260, medium: 420, high: 650 };
-  const LOD_RETRY_MS = 20000, LOD_RETRY_MAX_MS = 300000; // a far version that failed is tried again, each wait twice the last, up to 5 min
-  const LOD_FETCH_MS = 60000; // a far-version download that takes longer fails (and is tried again): no pass can hang
-  let lodTimer = 0, lodTimerAt = Infinity, lodRetrying = 0; // the scene token of the retry pass that is running
-  // One timer and one retry pass at a time for all failed far versions, each at its own wait: a connection that
-  // drops makes every far version fail, and their retries must not all download at once when it comes back.
+  // ---- retries: one timer and one rule (fetching.js) for failed full tiles and far versions ----
+  // A failed full tile waits in 'error' until its retryAt, then goes back to 'queued' and the pump takes it again.
+  // A failed far version waits until its farWait, then the next far-version pass tries it again. A dropped
+  // connection makes many downloads fail at once: the waits double, so they do not all come back at once.
+  let retryTimer = 0, retryTimerAt = Infinity, lodRetrying = 0; // lodRetrying: the scene token of the far-version pass that runs
+  const farFailed = t => t.lod && !t.far && !t.farLoading && t.farFails;
   function retryLater(my) {
     if (my !== token) return;
-    const due = tiles.filter(t => t.lod && !t.far && !t.farLoading && t.farFails).map(t => t.farWait);
-    if (!due.length) return;
-    const at = Math.min(...due);
-    if (lodTimer && at >= lodTimerAt) return; // the timer set already comes first
-    clearTimeout(lodTimer); lodTimerAt = at;
-    lodTimer = setTimeout(async () => {
-      lodTimer = 0; lodTimerAt = Infinity;
-      if (my !== token || lodRetrying === my) return; // the running retry pass calls retryLater when it ends
-      lodRetrying = my;
-      try { await loadLods(my); } finally { if (lodRetrying === my) lodRetrying = 0; }
+    let at = Infinity;
+    for (const t of tiles) {
+      if (t.state === 'error') at = Math.min(at, t.retryAt);
+      if (farFailed(t) && lodRetrying !== my) at = Math.min(at, t.farWait); // a running pass calls retryLater when it ends
+    }
+    if (at === Infinity || (retryTimer && at >= retryTimerAt)) return; // the timer set already comes first
+    clearTimeout(retryTimer); retryTimerAt = at;
+    retryTimer = setTimeout(async () => {
+      retryTimer = 0; retryTimerAt = Infinity;
+      if (my !== token) return;
+      const now = performance.now();
+      for (const t of tiles) {
+        if (t.state === 'error' && t.retryAt <= now) { t.state = 'queued'; progress.loaded -= t.bytes; }
+      }
+      // before scene:complete the load's own pump takes them (paused: only asked-for tiles, so pump for those);
+      // a pump that runs calls retryLater when it ends
+      if (complete || paused) pump(my);
+      if (lodRetrying !== my && tiles.some(t => farFailed(t) && t.farWait <= now)) {
+        lodRetrying = my;
+        try { await loadLods(my); } finally { if (lodRetrying === my) lodRetrying = 0; }
+      }
       retryLater(my);
-    }, Math.max(0, Math.min(...due) - performance.now()));
+    }, Math.max(0, at - performance.now()));
   }
   let lods = [], lodLast = 0;
   async function loadLods(my) {
@@ -246,16 +250,13 @@ export function createWorld(app, prepare, release = () => {}) {
       tile.farLoading = true;
       let root;
       try {
-        const signal = AbortSignal.any && AbortSignal.timeout ? AbortSignal.any([abort.signal, AbortSignal.timeout(LOD_FETCH_MS)]) : abort.signal;
-        const res = await fetch(base + tile.lod, { signal });
-        if (!res.ok) throw new Error(`${tile.lod}: HTTP ${res.status}`);
+        const buf = await fetchBytes(base + tile.lod, { signal: abort.signal });
         const path = base + dirOf(tile.lod);
-        const g = await loader.parseAsync(await res.arrayBuffer(), path); dropUnmaterialled(g); root = g.scene;
+        const g = await loader.parseAsync(buf, path); dropUnmaterialled(g); root = g.scene;
         shareTextures(g, root, path);
       } catch (e) {
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
-        const wait = Math.min(LOD_RETRY_MAX_MS, LOD_RETRY_MS * 2 ** (tile.farFails - 1));
-        tile.farWait = performance.now() + wait;
+        tile.farWait = performance.now() + retryWait(tile.farFails);
         retryLater(my);
         if (e.name !== 'AbortError') console.warn('far version did not load', tile.lod, e);
         continue;
@@ -315,6 +316,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const worker = async () => { for (let t; my === token && (t = nextTile());) await loadTile(t, my); };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     pumping = false;
+    retryLater(my); // a tile that came due while the last workers finished
   }
   // As the view moves, drop the tiles that fell out of range (two tiles of slack stop flip-flopping) and fetch the new ones.
   function rebalance(my) {
@@ -333,7 +335,7 @@ export function createWorld(app, prepare, release = () => {}) {
     // while paused (data saver) only tiles someone asked for by name load
     const pending = tiles.filter(t => t.state === 'queued' && (paused ? urgent.has(t) : !want || !t.center || want.has(t)));
     if (!pending.length) return null;
-    for (const t of pending) if (urgent.has(t)) { urgent.delete(t); return t; }
+    for (const t of pending) if (urgent.has(t)) return t; // it stays urgent until it is in, through failures and retries
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
     return orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z })[0];
@@ -370,7 +372,7 @@ export function createWorld(app, prepare, release = () => {}) {
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;
-    if (first.length && first.every(t => t.state === 'error')) throw first[0].error;
+    if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
     app.emit('scene:ready');
 
@@ -418,7 +420,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function replaced(tile) {
     const old = tile.replaces; tile.replaces = null;
     if (!old) return;
-    tiles = tiles.filter(t => t !== old); progress.count--; progress.total -= old.bytes;
+    tiles = tiles.filter(t => t !== old); progress.count--; progress.total -= old.bytes; urgent.delete(old);
     if (old.root) evict(old);
     else if (old.state === 'loading') old.state = 'dropped'; // loadTile frees it when it lands
     else if (old.state === 'error') progress.loaded -= old.bytes; // a failed tile counted as loaded
@@ -575,9 +577,11 @@ export function createWorld(app, prepare, release = () => {}) {
     get paused() { return paused; },
     resume() { resume?.(); resume = null; },
     // a square can hold more than one tile (the two source models overlap in places)
-    isLoaded(x, z) { return tilesAt(x, z).every(t => t.state === 'ready' || t.state === 'error'); },
+    // ready, or failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on
+    isLoaded(x, z) { return tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS); },
     prioritize(x, z) {
-      for (const t of tilesAt(x, z)) if (t.state === 'queued') urgent.add(t);
+      // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused)
+      for (const t of tilesAt(x, z)) if (t.state !== 'ready') urgent.add(t);
       if (paused && urgent.size) pump(token); // nothing else is pumping while the download is on hold
     },
     tileAt: (x, z) => tileAt(tiles, x, z),

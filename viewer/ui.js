@@ -63,7 +63,7 @@ export function createUI(app) {
     $('retry').onclick = () => { const u = new URL(location.href); u.searchParams.set('lite', '1'); u.searchParams.set('quality', 'low'); location.href = u; };
   });
   app.on('scene:error', ({ error }) => { $('load').hidden = true; $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
-  app.on('tile:error', ({ tile }) => toast(`Part of the campus did not load (${tile.file}).`));
+  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
     if (app.world.paused) { $('load-rest').hidden = true; return app.world.resume(); }

@@ -300,7 +300,7 @@ export function createCinema(app) {
         await sleep(250); if (my !== token) return null;
       }
       // a generated shot needs its tiles: without them there is nothing to check it against
-      // isLoaded also counts a tile whose download failed: its building is missing, so the shot goes too. Every tile
+      // isLoaded also counts a tile that failed 3 times in a row: its building is missing, so the shot goes too. Every tile
       // over a spot counts (the source models overlap: Sprague Library is in sw_t_-1_0 and t_-1_0)
       const failed = ([x, z]) => app.world.tiles.some(t => t.state === 'error' && squareDistance(t, x, z) === 0);
       if (c.subject && (!spots.every(([x, z]) => app.world.isLoaded(x, z)) || spots.some(failed))) {
