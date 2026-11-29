@@ -61,7 +61,7 @@ python3 tools/evidence/plan.py /workspace/data/southwest/tiles 1.0 --name ground
 python3 blender/scripted/edge.py southwest /workspace/data/southwest/tiles
 ```
 
-`dump_tiles.mjs` imports packages, so run it from a folder whose `node_modules` holds `@gltf-transform/core`, `@gltf-transform/extensions` and `meshoptimizer` (ES modules do not read `NODE_PATH`): a copy of the script beside a link to `/workspace/nj-scenes/web/tools/node_modules` works.
+`dump_tiles.mjs` imports packages, so run it from a folder whose `node_modules` holds `@gltf-transform/core`, `@gltf-transform/extensions` and `meshoptimizer` (ES modules do not read `NODE_PATH`): install them in your own clone (`npm ci --prefix tools/web-export`) and run a copy of the script from `tools/web-export/`. Never link another folder's `node_modules` into a clone: `npm ci` follows the link and empties that folder.
 
 ## How it joins the other models
 
