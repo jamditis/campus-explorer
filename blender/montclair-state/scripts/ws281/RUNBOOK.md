@@ -17,7 +17,16 @@ Session by lgn-cemain2 (Legion WSL). Main before: ws280a (sha256 4fa0828a…; #1
      inside u 30.0..36.2 (eave overhang included), v 13.0..34.2 above 141.30 go (roof 990 faces, walls 55, eave course, soffit,
      hips, gutters). The upper window row's reveals and sills go whole above 139.5 (cut at the roof they read as sliced windows).
      No vertex outside the prism moves (checked).
-   - Step walls in Life Hall's stucco under the cut roof edges at u 30.0 and v 34.2, down to 141.30.
+   - The taller block's roof comes down to an eave on its new edges (u 30.0, and v 34.2 as far east as the wing's east wall):
+     a hip from 145.35 at the edge at Life Hall's own pitch (0.47, 147.7 within 5 m), in clay tile like its other hips; the long
+     roof faces are split every 0.5 m first. Step walls in Life Hall's stucco from the eave down to 141.30, Life Hall's cornice
+     (soffit and fascia 0.5 m out) on them and a white stucco band at their foot. Windows in that wall, the eave line and the
+     hip: UNVERIFIED (no photo of the wall found; Joe has none). The first cut stopped the taller block with a 6 m blank wall
+     and clipped hips (coordinator's look at the renders).
+   - Campus-wide roof pieces over the wing and the hip (Roof_parapet, Roof_coping, Roof_pent in context.glb, Roof_hvac in
+     t_-1_0; only Roof_hvac had faces there: 22) go above 145.4 inside RING, the wing, its hip zone and 1.5 m more.
+     blender/scripted/ccomeast holds a supersede volume with the same ring and level, so the published context.glb and t_-1_0
+     lose the same faces without a re-export (36 triangles in t_-1_0).
    - Roof: object WS281_LifeHall_low_roof_141.30_LiDAR, a membrane face at 141.30 over u 30.0..34.63, v 13.0..34.2 (new
      material WS281_LifeHall_low_roof_membrane_UNVERIFIED, a copy of the seamed membrane) and a 0.3 m metal coping on the east
      edge lapping the wall by 5 cm.
@@ -38,5 +47,6 @@ Session by lgn-cemain2 (Legion WSL). Main before: ws280a (sha256 4fa0828a…; #1
      along v 13.0..13.7 under CCOM's own north wall.
    - t_-1_-1 (Life Hall's streak decals) 5,072,944 → 5,049,216 B, 363,942 → 363,841 triangles; 201 materials same colour.
    - Both carry the ws252…ws274 main work inside them for the first time. Paint layers restored from main.
+   - Final figures after the hip (step 3): in the PR body.
 6. Review (one Codex pass, two P2s, fixed): the main model's CCOM eave pieces over the wing were left floating (now cut); the
    UNVERIFIED rail sat in an object named for LiDAR (now objects of its own).

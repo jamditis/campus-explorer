@@ -9,7 +9,10 @@
 #   upper storeys, eaves, gutters; the window reveals and sills of the upper row go whole (above 139.5). Nothing outside
 #   that prism moves (checked). The Blender renders still draw the main model's shader windows on the wall up to the roof;
 #   the tiles carry no shader windows.
-# - Where the taller block now ends (u 30.0, v 34.2), its cut roof edges get walls down to 141.30 in Life Hall's stucco.
+# - Where the taller block now ends (u 30.0, v 34.2), its clay roof comes down in a hip to an eave at 145.35 within 5 m of the
+#   edge (Life Hall's own pitch), its cut edges get walls down to 141.30 in Life Hall's stucco, with Life Hall's cornice
+#   (soffit and fascia 0.5 m out) and a white stucco band at their foot. Windows in that wall: UNVERIFIED, none drawn (no
+#   photo of it found; asked Joe).
 # - The wing's roof: one membrane face at 141.30 over u 30.0..34.63 (the main model's east wall stands at u 34.57; the LiDAR
 #   edge at 35.0 is its coping), v 13.0..34.2, with a 0.3 m coping on the east edge lapping the wall by 5 cm.
 # - The rail: yellow pipe posts every ~1.8 m 0.15 m in from the east edge, a top rail at 1.07 m and a mid rail at 0.53 m
@@ -21,6 +24,7 @@ from mathutils import Vector, kdtree
 TAG = 'F281A'; OB = bpy.data.objects
 A = math.radians(13.66); CA, SA = math.cos(A), math.sin(A)
 U0, U1, UX, V0, V1, ZR = 30.0, 34.63, 36.2, 13.0, 34.2, 141.30
+ZE, HIP, PITCH = 145.35, 5.0, 0.47  # Life Hall's eave (barrel tile course 145.33..145.60) and the depth of its hip ring
 ZWIN = 139.5  # above the ground-floor row's heads (138.1), below the upper row's sills (139.76)
 fr = lambda p: (p.x * CA - p.y * SA, p.x * SA + p.y * CA)
 W = lambda u, v, z: Vector((u * CA + v * SA, -u * SA + v * CA, z))
@@ -39,6 +43,15 @@ eu = sorted(round(fr(w.matrix_world @ p.center)[0], 2) for p in w.data.polygons
 print(TAG, 'Life Hall east wall faces at u', eu[:12], flush=True)
 targets = [o for o in OB if o.type == 'MESH' and not o.hide_render and o.name.startswith(NAMES)]
 roof_obj = OB['Life Hall roof (LiDAR)']
+HIPPED = ('Life Hall roof (LiDAR)', 'Life Hall hip + ridge cap tiles', 'Life Hall barrel tile eave course',
+          'Life Hall eave soffit + fascia + rafter tails', 'Gutters half-round (3f, Life/CCOM')
+def edge_dist(p):  # metres from the taller block's new eave lines (u U0 along the wing, v V1 along it), outside the wing
+    u, v = fr(p)
+    if v < V0 - 0.01 or (U0 + 0.01 < u and v < V1 - 0.01): return 1e9  # the cut lines themselves are on the eave (d = 0)
+    dw = math.hypot(max(0.0, U0 - u), max(0.0, v - V1)) if u <= U0 + 0.01 else 1e9
+    # the north block reaches past the wing's east wall (to u ~39); its new south eave runs to the cut's east end (UX)
+    dn = math.hypot(max(0.0, U0 - u), max(0.0, v - V1)) if v >= V1 - 0.01 and u <= UX + 0.01 else 1e9
+    return min(dw, dn)
 edges_out = []  # cut roof edges on the step lines, world coordinates
 for o in targets:
     mw = o.matrix_world; me = o.data
@@ -48,7 +61,9 @@ for o in targets:
     # roof it read as windows sliced by the coping
     zcut = ZWIN if o.name == 'Life Hall window reveals + sills' else ZR
     bm = bmesh.new(); bm.from_mesh(me); bm.transform(mw)
-    before = [v.co.copy().freeze() for v in bm.verts if not (inside(v.co, EPS) and v.co.z > zcut - EPS)]
+    hipped = o.name.startswith(HIPPED)
+    before = [v.co.copy().freeze() for v in bm.verts if not (inside(v.co, EPS) and v.co.z > zcut - EPS)
+              and not (hipped and edge_dist(v.co) < HIP and v.co.z > ZE + PITCH * edge_dist(v.co))]
     planes = [(W(U0, 0, 0), W(1, 0, 0) - W(0, 0, 0)), (W(0, V0, 0), W(0, 1, 0) - W(0, 0, 0)), (W(0, V1, 0), W(0, 1, 0) - W(0, 0, 0)),
               (W(UX, 0, 0), W(1, 0, 0) - W(0, 0, 0)), (Vector((0, 0, zcut)), Vector((0, 0, 1)))]
     for co, no in planes:
@@ -59,6 +74,27 @@ for o in targets:
     gone = [f for f in bm.faces if all(inside(v.co, EPS) and v.co.z > zcut - EPS for v in f.verts)
             and inside(f.calc_center_median()) and f.calc_center_median().z > zcut + 0.01]
     bmesh.ops.delete(bm, geom=gone, context='FACES')
+    # the taller block's roof comes down to an eave on its new edges: a hip rising from ZE at the edge at Life Hall's own
+    # pitch ((147.7 - 145.35) / 5 m), so no tile ring stands cut off above the low roof
+    if hipped:
+        # long roof faces cross the hip zone: split them every 0.5 m first, so the hip is a slope and not spikes
+        for k in range(1, int(HIP / 0.5) + 1):
+            for co, no in ((W(U0 - 0.5 * k, 0, 0), W(1, 0, 0) - W(0, 0, 0)), (W(0, V1 + 0.5 * k, 0), W(0, 1, 0) - W(0, 0, 0))):
+                fs = [f for f in bm.faces if any(edge_dist(v.co) < HIP + 0.5 for v in f.verts)]
+                if fs:
+                    bmesh.ops.bisect_plane(bm, geom=fs + list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts}),
+                                           plane_co=co, plane_no=no, dist=0.0005)
+        for v in bm.verts:
+            d = edge_dist(v.co)
+            if d < HIP and v.co.z > ZE + PITCH * d: v.co.z = ZE + PITCH * d
+        if o == roof_obj:  # the hip is clay tile, as Life Hall's other hips, not the flat top's membrane
+            names = [m.name if m else '' for m in me.materials]
+            if 'Roof_barrel_tile_course' not in names: me.materials.append(bpy.data.materials['Roof_barrel_tile_course']); names.append('Roof_barrel_tile_course')
+            ti = names.index('Roof_barrel_tile_course'); nh = 0
+            for f in bm.faces:
+                if f.normal.z > 0.3 and all(edge_dist(v.co) < HIP + 0.01 for v in f.verts) and max(v.co.z for v in f.verts) > ZR + 0.5:
+                    f.material_index = ti; nh += 1
+            print(TAG, 'hip faces in clay tile', nh, flush=True)
     if o == roof_obj:
         for e in bm.edges:
             if len(e.link_faces) != 1: continue
@@ -76,6 +112,34 @@ for o in targets:
     print(TAG, o.name[:50], 'faces removed', len(gone), 'outside verts kept', not miss, flush=True)
     if miss: raise SystemExit(TAG + ' refused: vertices outside the wing moved in ' + o.name)
     bm.transform(mw.inverted()); bm.to_mesh(me); bm.free(); me.update()
+# Campus-wide roof pieces on the part of Life Hall's flat roof the wing and the hip took (Roof_parapet, Roof_coping, Roof_pent,
+# Roof_hvac; UNVERIFIED like the rest): inside RING (the wing, the hip zone and 1.5 m more) above 145.4 they go, cut at the ring.
+# They export in context.glb and t_-1_0, which this session does not re-export: blender/scripted/ccomeast's supersede
+# volume takes the same faces out of the published tiles (same ring, same level).
+RING = [(U0 - 6.5, V0), (UX, V0), (UX, V1), (U1, V1), (U1, V1 + 6.5), (U0 - 6.5, V1 + 6.5)]  # the wing and its hip zone
+def in_ring(p):
+    u, v = fr(p); c = False
+    for i in range(len(RING)):
+        (ua, va), (ub, vb) = RING[i], RING[i - 1]
+        if (va > v) != (vb > v) and u < (ub - ua) * (v - va) / (vb - va) + ua: c = not c
+    return c
+for name in ('Roof_parapet', 'Roof_coping', 'Roof_pent', 'Roof_hvac'):
+    o = OB.get(name)
+    if o is None: continue
+    mw = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(mw)
+    lines = [(W(RING[i][0], RING[i][1], 0), W(RING[i - 1][0], RING[i - 1][1], 0)) for i in range(len(RING))]
+    near = lambda f: any(in_ring(v.co) for v in f.verts) and max(v.co.z for v in f.verts) > 145.4
+    for pa, pb in lines + [(None, None)]:
+        fs = [f for f in bm.faces if near(f)]
+        if not fs: break
+        if pa is None: co, no = Vector((0, 0, 145.4)), Vector((0, 0, 1))
+        else: d = (pb - pa); co, no = pa, Vector((-d.y, d.x, 0)).normalized()
+        bmesh.ops.bisect_plane(bm, geom=fs + list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts}),
+                               plane_co=co, plane_no=no, dist=0.0005)
+    drop = [f for f in bm.faces if in_ring(f.calc_center_median()) and f.calc_center_median().z > 145.4]
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    bm.transform(mw.inverted()); bm.to_mesh(o.data); bm.free(); o.data.update()
+    print(TAG, name, 'faces removed in the hip ring', len(drop), flush=True)
 print(TAG, 'step edges', {k: sum(1 for e in edges_out if e[2] == k) for k in 'wn'}, flush=True)
 # Step walls join the cut roof (they close it); the low roof and the rail are objects of their own, beside the roof in its
 # collection. A one-tile export reuses the chunk plan, so run281.sh's caller adds their names to t_0_0's list in
@@ -103,6 +167,17 @@ def face(pts, mi, want=None):
 east = W(1, 0, 0) - W(0, 0, 0); north = W(0, 1, 0) - W(0, 0, 0); up = Vector((0, 0, 1))
 for a, b, k in edges_out:  # step walls, facing the low roof
     face([a, b, Vector((b.x, b.y, ZR)), Vector((a.x, a.y, ZR))], M_WALL, east if k == 'w' else -north)
+# Life Hall's cornice on the new eaves (soffit and fascia 0.5 m out, as its other eaves) and a white band at the wall's foot
+M_FAS = mat('Eave_fascia_dark_wood'); M_BAND = mat('Stucco_band_white')
+OUT, ZS, BH = 0.5, ZE - 0.5, 0.25
+face([W(U0, V0, ZS), W(U0 + OUT, V0, ZS), W(U0 + OUT, V1 - OUT, ZS), W(U0, V1, ZS)], M_FAS, -up)
+face([W(U0 + OUT, V0, ZS), W(U0 + OUT, V1 - OUT, ZS), W(U0 + OUT, V1 - OUT, ZE), W(U0 + OUT, V0, ZE)], M_FAS, east)
+face([W(U0, V1, ZS), W(U0 + OUT, V1 - OUT, ZS), W(U1, V1 - OUT, ZS), W(U1, V1, ZS)], M_FAS, -up)
+face([W(U0 + OUT, V1 - OUT, ZS), W(U1, V1 - OUT, ZS), W(U1, V1 - OUT, ZE), W(U0 + OUT, V1 - OUT, ZE)], M_FAS, -north)
+face([W(U0 + 0.05, V0, ZR), W(U0 + 0.05, V1 - 0.05, ZR), W(U0 + 0.05, V1 - 0.05, ZR + BH), W(U0 + 0.05, V0, ZR + BH)], M_BAND, east)
+face([W(U0, V0, ZR + BH), W(U0 + 0.05, V0, ZR + BH), W(U0 + 0.05, V1 - 0.05, ZR + BH), W(U0, V1, ZR + BH)], M_BAND, up)
+face([W(U0 + 0.05, V1 - 0.05, ZR), W(U1, V1 - 0.05, ZR), W(U1, V1 - 0.05, ZR + BH), W(U0 + 0.05, V1 - 0.05, ZR + BH)], M_BAND, -north)
+face([W(U0, V1, ZR + BH), W(U1, V1, ZR + BH), W(U1, V1 - 0.05, ZR + BH), W(U0 + 0.05, V1 - 0.05, ZR + BH)], M_BAND, up)
 bm.to_mesh(me); bm.free(); me.update()
 def begin(name):
     global me, mw, inv, bm, uvl
