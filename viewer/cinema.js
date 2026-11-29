@@ -139,7 +139,35 @@ export function createCinema(app) {
     return { d: Infinity, point: null, glass };
   }
   // the nearest surface along a ray, glass included: a pane at 2 m fills the frame as much as a wall does
+  // trees are not in the collision: their crowns (and trunks) near a ground-level shot, looked up once per check
+  // (app.treesNear, trees.js crownsNear), each an ellipsoid of its half-size
+  let crowns = [];
+  function treesFor(s) {
+    if (s.kind !== 'walk' && s.kind !== 'inside') return [];
+    const e = areas(s)[0];
+    return (app.treesNear?.(e.x, e.z, e.r) ?? []).flatMap(t => (t.base
+      ? [t, { c: new THREE.Vector3(t.base.x, t.base.y + t.trunkH / 2, t.base.z), s: new THREE.Vector3(0.5, t.trunkH / 2 + 0.2, 0.5) }]
+      : [t]));
+  }
+  /** Distance along a ray from `p` to the first crown or trunk, 0 from inside one, Infinity when none is within `far`. */
+  function treeHit(p, dir, far) {
+    let best = Infinity;
+    for (const { c, s } of crowns) {
+      const ox = (p[0] - c.x) / s.x, oy = (p[1] - c.y) / s.y, oz = (p[2] - c.z) / s.z;
+      const dx = dir.x / s.x, dy = dir.y / s.y, dz = dir.z / s.z;
+      const a = dx * dx + dy * dy + dz * dz, b = 2 * (ox * dx + oy * dy + oz * dz), k = ox * ox + oy * oy + oz * oz - 1;
+      if (k <= 0) return 0;
+      const disc = b * b - 4 * a * k; if (disc < 0) continue;
+      const t = (-b - Math.sqrt(disc)) / (2 * a);
+      if (t > 0 && t < best && t <= far) best = t;
+    }
+    return best;
+  }
+  // the nearest surface along a ray, a pane of glass included (it fills the frame as much as a wall does)
   const near = (p, dir, far) => { const r = probe(p, dir, far); return Math.min(r.d, r.glass); };
+  // a tree is let closer than a wall: campus paths are lined with them, and a crown at the side of the frame is a
+  // view; one filling the frame is not
+  const TREE_SIDE = 4, TREE_AHEAD = 6;
   const FAN = [-38, -25, -12, 12, 25, 38]; // degrees off the view, to the edges of a 16:9 frame (about 40 degrees each side)
   const WALK_SIDE = 7, ROOM_SIDE = 2.5, ROOM_AHEAD = 8;
 
@@ -160,6 +188,8 @@ export function createCinema(app) {
   }
 
   function clear(s) {
+    crowns = treesFor(s);
+    const treeNear = (p, yaw, pitch, side) => treeHit(p.position, aim(p, yaw, pitch), side) < side;
     if (s.kind === 'inside') {
       const level = s.eyeY - EYE, a = poseAt(s, 0).position;
       // the glide fits the room: it stops 8 m short of the first wall ahead (eye or knee height), at least 4 m long,
@@ -183,6 +213,7 @@ export function createCinema(app) {
       for (const pose of [path[0], path[path.length >> 1], path[path.length - 1]]) {
         if (near(pose.position, aim(pose, 0, 0), ROOM_AHEAD) < ROOM_AHEAD) return 'a wall ahead';
         if (FAN.some(yaw => near(pose.position, aim(pose, yaw, 0), ROOM_SIDE) < ROOM_SIDE)) return 'a wall at the side';
+        if ([0, ...FAN].some(yaw => treeNear(pose, yaw, 0, TREE_AHEAD))) return 'a tree in the frame'; // through the glass
         // a wall or pane running beside the glide (the frame's side rays meet it only far ahead)
         if ([-90, -60, 60, 90].some(yaw => near(pose.position, aim(pose, yaw, 0), 2) < 2)) return 'along a wall';
         if (!roomSubject(pose, level, ring)) return 'nothing with depth in view';
@@ -197,8 +228,12 @@ export function createCinema(app) {
       if (s.kind !== 'walk' && g !== null && p[1] - g < 25) return 'too near a roof'; // aerial shots stay well clear of roofs
       if (s.kind === 'walk') {
         if (i && blocked(path[i - 1].position, p) !== Infinity) return 'a wall across the walk';
-        // nothing within 7 m in the frame's sides, at eye height and 12 degrees up (a wall or building corner beside the path)
+        // nothing within 7 m in the frame: a wall, a building corner or a tree beside or ahead of the path, at eye
+        // height, 12 degrees up and, for crowns overhanging the path, 20 degrees up
         for (const pitch of [0, 12]) if (FAN.some(yaw => near(p, aim(path[i], yaw, pitch), WALK_SIDE) < WALK_SIDE)) return 'a wall beside the walk';
+        // trees: no crown or trunk within 4 m in the frame's sides, or 6 m ahead and overhead, and never the camera in one
+        if (FAN.some(yaw => [0, 12, 20].some(pitch => treeNear(path[i], yaw, pitch, TREE_SIDE)))) return 'a tree beside the walk';
+        if ([0, -12, 12].some(yaw => [0, 12, 20].some(pitch => treeNear(path[i], yaw, pitch, TREE_AHEAD)))) return 'a tree ahead';
       }
       if (!s.subject) continue;
       // the subject in sight: the first surface toward it is the subject itself (within its radius). An arc looks at

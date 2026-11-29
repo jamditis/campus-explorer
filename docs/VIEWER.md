@@ -112,6 +112,7 @@ app = {
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
+  treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
 }
 ```
@@ -434,7 +435,7 @@ hand-made closing, then the next play.
   - `walk`, a ground-level glide at eye height along footways of `viewer/paths.json` (no streets, no steps)
     toward a building: from a node 30 to 120 m out, each step the edge heading most directly at it, up to 60 m,
     ending at least 15 m from its edge. The corners are smoothed; the camera looks at the building 4 m above the
-    ground where the walk ends (its lower storeys). Up to four walks per building from different starts.
+    ground where the walk ends (its lower storeys). Up to eight walks per building from different starts.
   - `inside`, an interior glide in a `viewer/rooms.json` volume, one storey at a time: lines from each room on that
     floor and from a 4 m grid over the plan, in 16 directions, wherever the plan leaves 12 m ahead. The player ranks
     them by the clear space it measures ahead (the partitions are not in the plan), keeps those that start over the
@@ -463,9 +464,13 @@ interiors; under each camera point and round the subject for aerial shots. The c
   reach a wall; one blocked point in nine or thirteen is allowed);
 - walks: ground under every point, no jump over 1.5 m between neighbours (a covered walk or bridge), no wall
   between neighbouring camera points, and nothing within 7 m in the sides of the frame (rays 12, 25 and 38 degrees off
-  the view, level and 12 degrees up) at any point;
+  the view, level and 12 degrees up) at any point. Trees are not in the collision: their crowns and trunks
+  (`app.treesNear`, ellipsoids of each crown's half-size and a 0.5 m trunk) may not come within 4 m in the frame's
+  sides or 6 m ahead and overhead (rays level, 12 and 20 degrees up), and the camera never passes through one. A
+  tree is let closer than a wall because campus paths are lined with them;
 - interiors, at the start, middle and end of the glide: the storey's floor under the camera, a ceiling over the
-  start, the first surface ahead (glass included) at least 8 m away, nothing within 2.5 m in the sides of the frame or within 2 m beside the camera (a wall or pane along the glide), and a subject
+  start, the first surface ahead (glass included) at least 8 m away, nothing within 2.5 m in the sides of the frame or within 2 m beside the camera (a wall or pane along the glide), no
+  tree within 6 m in the frame (seen through the glass), and a subject
   with depth in view: glass within 30 m (rays pass through see-through materials), a void or stair ahead (a ray
   25 degrees down finds no floor at the storey), or an opening out of the plan. A look along a blank room fails,
   so Sprague Library's rough interior (plain floor and room blocks) does not play today.

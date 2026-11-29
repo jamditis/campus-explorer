@@ -323,8 +323,21 @@ export function createTrees(scene, camera, onChange = () => {}) {
   function reset() {
     groups = []; plains = []; shrubs = []; ghosts.clear(); queue.length = 0; imp.count = 0; trunks.count = 0;
   }
+  /**
+   * Crowns of the trees within `r` metres of (x, z): { c, s }, centre and half-size (THREE.Vector3, world metres,
+   * shared: do not change them). Instanced trees, the stand-ins of tiles not in memory and single-mesh trees (their
+   * bounding sphere). The film keeps its eye-level shots clear of them (viewer/cinema.js).
+   */
+  function crownsNear(x, z, r) {
+    const out = [], near = c => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r;
+    for (const g of groups) for (const t of g.imps) if (near(t.c)) out.push(t);
+    for (const gh of ghosts.values()) if (gh.on) for (const t of gh.trees) if (near(t.c)) out.push(t);
+    for (const t of plains) if (near(t.c)) out.push({ c: t.c, s: new THREE.Vector3(t.r, t.r, t.r) });
+    return out;
+  }
+
   return {
-    add, remove, settle, showAll, addFar, addPoints, showPoints, update, setQuality, reset,
+    add, remove, settle, showAll, addFar, addPoints, showPoints, update, setQuality, reset, crownsNear,
     /** Trees drawn per version, plain trees drawn as a middle version, shrub batches thinned, idle work left. */
     get stats() {
       const n = (g, b) => (b === 0 ? g.list : g.mids?.[b - 1])?.[0].count ?? 0;
