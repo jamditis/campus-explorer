@@ -8,7 +8,7 @@
 // with SIGKILL, and checks that nothing is left.
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT, serve } from './lib.mjs';
 
@@ -129,9 +129,18 @@ function groupsFor(base) {
 }
 
 // ---- the browser, as an ordinary user ----
-/** Started as root: Chrome's sandbox needs an ordinary user. Copies the two scripts where that user can read them. */
+// The lock lets one Chrome run per machine, and that Chrome gets a memory budget of its own: a transient scope, so it
+// is not charged to the memory cap of whichever worker started the run (a full desktop load at medium quality takes
+// about 4 GB between the renderer and the GPU process; Legion's worker scopes allow 4.5 GB with no swap).
+// One third of the machine's memory (7G on Legion and a4000), or SHOTS_MEMORY.
+const chromeMemory = process.env.SHOTS_MEMORY || `${Math.floor(totalmem() / 3 / 2 ** 30)}G`;
+/**
+ * Started as root: Chrome's sandbox needs an ordinary user, and root can give Chrome its own memory scope. Copies the
+ * two scripts where that user can read them. Returns the command that starts shots-run.mjs.
+ */
 function asUser() {
-  if (process.getuid?.() !== 0) return { script: join(ROOT, 'tools/viewer-test/shots-run.mjs'), opts: {} };
+  const plain = { cmd: process.execPath, argv: [join(ROOT, 'tools/viewer-test/shots-run.mjs')], opts: {} };
+  if (process.getuid?.() !== 0) return plain;
   let entry;
   try { entry = execFileSync('getent', ['passwd', shooter], { encoding: 'utf8' }).trim().split(':'); } catch {
     throw new Error(`started as root, so Chrome runs as user ${shooter}, who does not exist: create it (useradd --system --create-home ${shooter}) or pass --user NAME`);
@@ -142,7 +151,12 @@ function asUser() {
   const [, , uid, gid, , home] = entry;
   // a temp folder of that user's own: the caller's TMPDIR (root's) refuses it, and Playwright's mkdtemp fails there
   const tmp = join(workDir, 'tmp'); mkdirSync(tmp, { mode: 0o700 }); chownSync(tmp, Number(uid), Number(gid));
-  return { script: join(workDir, 'shots-run.mjs'), opts: { uid: Number(uid), gid: Number(gid), cwd: workDir, env: { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter, TMPDIR: tmp } } };
+  const env = { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter, TMPDIR: tmp };
+  // systemd-run --scope puts itself in the new scope, out of the caller's, drops to the user and starts node there;
+  // the process group and the IPC channel carry through
+  const scope = ['--scope', '--collect', '--quiet', '-p', `MemoryMax=${chromeMemory}`, '-p', 'MemorySwapMax=0', `--uid=${uid}`, `--gid=${gid}`];
+  console.log(`Chrome runs as ${shooter} in its own memory scope: MemoryMax=${chromeMemory}, no swap`);
+  return { cmd: 'systemd-run', argv: [...scope, process.execPath, join(workDir, 'shots-run.mjs')], opts: { cwd: workDir, env } };
 }
 
 let failed = false;
@@ -154,8 +168,8 @@ try {
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
   if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await urlOf(await beforeSite(base))) });
 
-  const { script, opts } = asUser();
-  const child = spawn(process.execPath, [script], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...opts });
+  const { cmd, argv, opts } = asUser();
+  const child = spawn(cmd, argv, { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...opts });
   groups.add(child.pid);
   child.on('message', msg => {
     if (msg.version) { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
