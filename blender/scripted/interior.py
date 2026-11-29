@@ -16,7 +16,9 @@ BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
 
 def _mat(spec):
     kind, name, colour, rough = spec
-    return kit.mat(kind, name, kit.srgb(colour), rough=rough)
+    # glass shows the room behind it in Blender too (the viewer treats the glass category itself)
+    alpha = 0.3 if kind == "glass" else 1.0
+    return kit.mat(kind, name, kit.srgb(colour), rough=rough, alpha=alpha)
 
 
 def _add(builder, verts, faces, material):
@@ -52,10 +54,13 @@ def floor(f):
         b = kit.Builder(s["name"])
         _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(BLOCK[s["kind"]]))
         out.append(b.finish(recalc=False))
-    for s in f.get("items", []):  # finishes and fittings: a box of their own colour
+    # finishes and fittings: boxes of their own colour (`repeat`: a row of them)
+    for s in f.get("items", []):
         b = kit.Builder(s["name"])
         spec = (s.get("kind", "plaster"), "interior_" + s["colour"][1:], s["colour"], 0.6)
-        _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(spec))
+        m = _mat(spec)
+        for ring, z0, z1 in rooms.copies(s):
+            _add(b, *rooms.prism(ring, z0, z1), m)
         out.append(b.finish(recalc=False))
     if f["solids"]:
         b = kit.Builder(f"SW_{f['name']}_piers_UNVERIFIED")

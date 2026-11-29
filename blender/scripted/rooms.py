@@ -150,6 +150,21 @@ def prism(ring, z0, z1):
     return verts, faces
 
 
+def copies(item):
+    """The boxes of an interior item as (ring, z0, z1): one, or `repeat` {"count", "step": [dx,
+    dy, dz], "keep_base"} copies, each `step` on from the one before (a row of mullions, screens
+    or stair treads). With `keep_base` only the top climbs by dz and every copy keeps the bottom
+    z0 (a stair's solid body)."""
+    rep = item.get("repeat") or {"count": 1, "step": [0.0, 0.0, 0.0]}
+    dx, dy, dz = (list(rep["step"]) + [0.0, 0.0, 0.0])[:3]
+    out = []
+    for k in range(rep["count"]):
+        ring = [(x + k * dx, y + k * dy) for x, y in (p[:2] for p in item["ring"])]
+        z1 = item["z1"] + k * dz
+        out.append((ring, item["z0"] if rep.get("keep_base") else item["z0"] + k * dz, z1))
+    return out
+
+
 def box_mesh(corners):
     """Vertices and outward faces of a box from `box()`."""
     return prism([c[:2] for c in corners[:4]], corners[0][2], corners[4][2])

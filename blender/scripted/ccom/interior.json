@@ -1,14 +1,14 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, rebuilt as a scripted area with the main model's sound interior adopted (adopt.json): keep-outs only for what is adopted (the newsroom with its back offices and mezzanine, the south corridor furniture, the atrium group moved square to the shell by T1). Floor 1 slabs reach the walls (the volume rule takes the other sources' ground out of the building). Open questions for Joe: the newsroom office stack (the sign has it about 2.5 m east), the east lounge level (left out: its floor 134.85 and ceiling 138.95 cross floor 1), the lab room (not modelled). College of Communication and Media (CCOM) interior, floors 1 and 2, from Joe's two evacuation floor plans (2026-11-20). Exterior walls, windows and roof: ccom_shell.json. Levels from the main model: floor 1 slabs 137.40 (south) and 137.70 (north), floor 2 slabs 141.85 with soffits at 141.45, floor 2 ceilings 144.86. Wall runs start at 137.30 so they meet both floor 1 levels. The sign plans are diagrams: positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. The double-height lobby (Joe's photos 1000102886 and 1000102887) is the main model's atrium behind the west doors: its window wall, doors, wood panel wall, stair, glass balustrade, walk-off mat and cube seats exist there (turned 13.7 deg off the shell), so nothing of it is built here; its video wall is missing. Written by a scratch script from pixel positions; edit by hand from here.",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start there, so door heads stand 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built.",
  "interiors": [
   {
    "name": "CCOM_F1",
    "level": 1,
-   "floor": 137.3,
+   "floor": 137.55,
    "ceiling": 141.45,
-   "evidence": "1000102884_ccom_floor1_plan.jpg (Joe, 2026-11-20)",
-   "unverified": "positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign",
+   "evidence": "ccom_floor1_plan_joe_20261128.jpg (Joe's floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
+   "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
    "outline": [
     [
      -10.76,
@@ -206,47 +206,47 @@
      "name": "newsroom",
      "ring": [
       [
-       -24.64,
-       -12.42
+       -24.633,
+       -12.434
       ],
       [
-       -9.95,
-       -16.0
+       -12.535,
+       -15.375
       ],
       [
-       -5.28,
-       3.18
+       -7.883,
+       3.768
       ],
       [
-       -19.97,
-       6.76
+       -19.957,
+       6.806
       ]
      ],
-     "objects": "MS_CCOM_newsroom_studio_*, MS_CCOM_back_rooms_furnish_20261030na, CCOM newsroom back offices (mw), adopted as is",
-     "why": "room 1002 with its back offices as the main model has them; the sign puts the office stack about 2.5 m further east (open question for Joe)"
+     "objects": "the newsroom studio as the main model has it: studio floor, ceiling, lighting grid, set, anchor desk, U desks, cameras, video wall, bay and south walls and glazing (adopt.json as_is), and its north and south walls (newsroom_walls)",
+     "why": "room 1002 (the studio) as the main model has it, up to the office stack's glass front at building u -8.5 (floor 1 sign); its back offices and mezzanine are left out and the stack is built here"
     },
     {
      "name": "south_corridor",
      "ring": [
       [
-       -11.34,
-       -18.65
+       -7.924,
+       -19.48
       ],
       [
-       14.21,
-       -24.87
+       14.231,
+       -24.864
       ],
       [
-       15.28,
-       -20.5
+       15.293,
+       -20.491
       ],
       [
-       -10.27,
-       -14.27
+       -6.862,
+       -15.107
       ]
      ],
      "objects": "CCOM_1f_interior_full_dd (dd_SOUTH0_*), adopted without its back wall",
-     "why": "furniture along the south wall in 1005 and 1005B"
+     "why": "furniture along the south wall in 1005 and 1005B; starts at the office stack's east wall (building u -3.1): none of its furniture stands further west, and the stack's walls must reach the newsroom's south wall"
     },
     {
      "name": "atrium_T1",
@@ -329,42 +329,219 @@
    ],
    "walls": [
     {
-     "name": "SW_CCOM_F1_1011_W_glazed_UNVERIFIED",
+     "name": "SW_CCOM_F1_stack_E_UNVERIFIED",
      "path": [
       [
-       1.2,
-       3.12
+       -7.434,
+       -16.614
       ],
       [
-       -0.8,
-       -4.61
+       -2.758,
+       2.626
+      ]
+     ],
+     "thickness": 0.3
+    },
+    {
+     "name": "SW_CCOM_F1_stack_front_glazed_UNVERIFIED",
+     "path": [
+      [
+       -12.487,
+       -15.386
+      ],
+      [
+       -7.811,
+       3.854
       ]
      ],
      "thickness": 0.06,
-     "glazed": true
+     "glazed": true,
+     "openings": [
+      {
+       "at": [
+        -8.366,
+        1.57
+       ],
+       "to": [
+        -8.153,
+        2.445
+       ]
+      },
+      {
+       "at": [
+        -9.665,
+        -3.774
+       ],
+       "to": [
+        -9.452,
+        -2.9
+       ]
+      },
+      {
+       "at": [
+        -10.893,
+        -8.827
+       ],
+       "to": [
+        -10.68,
+        -7.953
+       ]
+      },
+      {
+       "at": [
+        -11.79,
+        -12.52
+       ],
+       "to": [
+        -11.578,
+        -11.645
+       ]
+      }
+     ]
     },
     {
-     "name": "SW_CCOM_F1_1009_W_UNVERIFIED",
+     "name": "SW_CCOM_F1_stack_N_UNVERIFIED",
      "path": [
       [
-       -0.85,
-       -4.6
+       -5.576,
+       3.31
       ],
       [
-       -2.81,
-       -12.15
+       -2.758,
+       2.626
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F1_stack_S_UNVERIFIED",
+     "path": [
+      [
+       -12.681,
+       -15.339
+      ],
+      [
+       -7.434,
+       -16.614
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F1_1002A_S_UNVERIFIED",
+     "path": [
+      [
+       -8.708,
+       0.161
+      ],
+      [
+       -3.655,
+       -1.067
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1002B1_S_UNVERIFIED",
+     "path": [
+      [
+       -10.409,
+       -6.835
+      ],
+      [
+       -5.356,
+       -8.063
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1002B3_N_UNVERIFIED",
+     "path": [
+      [
+       -11.164,
+       -9.945
+      ],
+      [
+       -6.111,
+       -11.173
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1002B_1002B2_UNVERIFIED",
+     "path": [
+      [
+       -8.929,
+       -10.488
+      ],
+      [
+       -8.174,
+       -7.378
       ]
      ],
      "thickness": 0.15,
      "openings": [
       {
        "at": [
-        -1.83,
-        -8.37
+        -8.658,
+        -9.37
        ],
        "to": [
-        -2.12,
-        -9.5
+        -8.445,
+        -8.496
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1011_W_glazed_UNVERIFIED",
+     "path": [
+      [
+       0.654,
+       3.752
+      ],
+      [
+       -1.199,
+       -3.876
+      ]
+     ],
+     "thickness": 0.06,
+     "glazed": true
+    },
+    {
+     "name": "SW_CCOM_F1_1009_1005_W_UNVERIFIED",
+     "path": [
+      [
+       -1.18,
+       -3.881
+      ],
+      [
+       -5.124,
+       -20.109
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        -2.467,
+        -9.177
+       ],
+       "to": [
+        -2.254,
+        -8.302
+       ]
+      },
+      {
+       "at": [
+        -4.888,
+        -19.137
+       ],
+       "to": [
+        -4.061,
+        -15.736
        ]
       }
      ]
@@ -373,166 +550,38 @@
      "name": "SW_CCOM_F1_1009_N_UNVERIFIED",
      "path": [
       [
-       -1.8,
-       -8.26
+       -2.179,
+       -7.991
       ],
       [
-       5.18,
-       -9.92
+       7.179,
+       -10.266
       ]
      ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1009_E_UNVERIFIED",
-     "path": [
-      [
-       3.58,
-       -9.54
-      ],
-      [
-       2.57,
-       -13.42
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1011_E_UNVERIFIED",
-     "path": [
-      [
-       9.67,
-       -2.4
-      ],
-      [
-       6.56,
-       -14.37
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1011A_N_E_UNVERIFIED",
-     "path": [
-      [
-       9.36,
-       1.3
-      ],
-      [
-       13.78,
-       0.25
-      ],
-      [
-       12.87,
-       -3.27
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1011A_W_UNVERIFIED",
-     "path": [
-      [
-       10.6,
-       1.01
-      ],
-      [
-       9.7,
-       -2.47
-      ]
-     ],
-     "thickness": 0.15,
+     "thickness": 0.2,
      "openings": [
       {
        "at": [
-        9.98,
-        -1.4
+        5.138,
+        -9.77
        ],
        "to": [
-        9.72,
-        -2.41
+        6.11,
+        -10.006
        ]
       }
      ]
     },
     {
-     "name": "SW_CCOM_F1_1011A_S_UNVERIFIED",
+     "name": "SW_CCOM_F1_1009_1011B_UNVERIFIED",
      "path": [
       [
-       9.65,
-       -2.46
+       3.243,
+       -9.309
       ],
       [
-       12.88,
-       -3.23
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1021_1023_E_UNVERIFIED",
-     "path": [
-      [
-       12.83,
-       -3.22
-      ],
-      [
-       9.74,
-       -15.12
-      ]
-     ],
-     "thickness": 0.15,
-     "openings": [
-      {
-       "at": [
-        12.81,
-        -3.31
-       ],
-       "to": [
-        12.53,
-        -4.39
-       ]
-      },
-      {
-       "at": [
-        11.91,
-        -6.74
-       ],
-       "to": [
-        11.57,
-        -8.09
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F1_1021_S_UNVERIFIED",
-     "path": [
-      [
-       8.74,
-       -5.99
-      ],
-      [
-       11.96,
-       -6.76
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1020_W_UNVERIFIED",
-     "path": [
-      [
-       16.15,
-       -6.27
-      ],
-      [
-       14.43,
-       -5.86
-      ],
-      [
-       12.58,
-       -12.98
+       2.329,
+       -13.07
       ]
      ],
      "thickness": 0.15
@@ -541,81 +590,231 @@
      "name": "SW_CCOM_F1_1009_1020_S_UNVERIFIED",
      "path": [
       [
-       -2.93,
-       -12.12
+       -3.093,
+       -11.752
       ],
       [
-       20.76,
-       -17.74
+       20.646,
+       -17.521
       ]
      ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1005_W_UNVERIFIED",
-     "path": [
-      [
-       -2.93,
-       -12.12
-      ],
-      [
-       -5.15,
-       -20.7
-      ]
-     ],
-     "thickness": 0.15
+     "thickness": 0.25,
+     "openings": [
+      {
+       "at": [
+        -1.898,
+        -12.042
+       ],
+       "to": [
+        -0.926,
+        -12.279
+       ]
+      },
+      {
+       "at": [
+        4.516,
+        -13.601
+       ],
+       "to": [
+        5.39,
+        -13.814
+       ]
+      },
+      {
+       "at": [
+        7.431,
+        -14.31
+       ],
+       "to": [
+        8.305,
+        -14.522
+       ]
+      },
+      {
+       "at": [
+        16.565,
+        -16.53
+       ],
+       "to": [
+        18.12,
+        -16.907
+       ]
+      }
+     ]
     },
     {
      "name": "SW_CCOM_F1_1005A_S_UNVERIFIED",
      "path": [
       [
-       -3.42,
-       -14.01
+       -3.523,
+       -13.521
       ],
       [
-       2.97,
-       -15.52
+       2.9,
+       -15.082
       ]
      ],
      "thickness": 0.15,
      "openings": [
       {
        "at": [
-        -1.22,
-        -14.53
+        -1.259,
+        -14.071
        ],
        "to": [
-        0.77,
-        -15.0
+        0.685,
+        -14.543
        ]
       }
      ]
     },
     {
-     "name": "SW_CCOM_F1_1005A_E_UNVERIFIED",
+     "name": "SW_CCOM_F1_1005_1005B_UNVERIFIED",
      "path": [
       [
-       3.46,
-       -13.63
+       3.33,
+       -13.313
       ],
       [
-       1.23,
-       -22.22
+       1.299,
+       -21.67
       ]
      ],
-     "thickness": 0.15,
+     "thickness": 0.25,
      "openings": [
       {
        "at": [
-        2.6,
-        -16.94
+        1.488,
+        -20.892
        ],
        "to": [
-        2.22,
-        -18.4
+        2.327,
+        -17.443
        ]
       }
      ]
+    },
+    {
+     "name": "SW_CCOM_F1_1011_E_UNVERIFIED",
+     "path": [
+      [
+       6.265,
+       -14.026
+      ],
+      [
+       10.032,
+       1.473
+      ]
+     ],
+     "thickness": 0.3,
+     "openings": [
+      {
+       "at": [
+        9.193,
+        -1.977
+       ],
+       "to": [
+        9.429,
+        -1.005
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1011A_N_UNVERIFIED",
+     "path": [
+      [
+       8.72,
+       1.791
+      ],
+      [
+       13.287,
+       0.681
+      ]
+     ],
+     "thickness": 0.3
+    },
+    {
+     "name": "SW_CCOM_F1_1011A_S_UNVERIFIED",
+     "path": [
+      [
+       9.162,
+       -2.103
+      ],
+      [
+       12.418,
+       -2.894
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1021_S_UNVERIFIED",
+     "path": [
+      [
+       8.279,
+       -5.738
+      ],
+      [
+       11.534,
+       -6.529
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1021_1023_E_UNVERIFIED",
+     "path": [
+      [
+       9.52,
+       -14.817
+      ],
+      [
+       13.287,
+       0.681
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        12.13,
+        -4.08
+       ],
+       "to": [
+        12.378,
+        -3.06
+       ]
+      },
+      {
+       "at": [
+        11.244,
+        -7.724
+       ],
+       "to": [
+        11.48,
+        -6.752
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1020_W_UNVERIFIED",
+     "path": [
+      [
+       12.382,
+       -12.992
+      ],
+      [
+       14.182,
+       -5.587
+      ],
+      [
+       15.931,
+       -6.012
+      ]
+     ],
+     "thickness": 0.2
     }
    ],
    "slabs": [
@@ -671,8 +870,8 @@
        3.19
       ]
      ],
-     "z0": 137.0,
-     "z1": 137.4,
+     "z0": 137.15,
+     "z1": 137.55,
      "unverified": "level 137.40 from the main model's newsroom and corridor floors"
     },
     {
@@ -695,8 +894,8 @@
        -15.63
       ]
      ],
-     "z0": 137.0,
-     "z1": 137.4,
+     "z0": 137.15,
+     "z1": 137.55,
      "unverified": "fills the gap between the corridor floor and the south-west notch wall"
     },
     {
@@ -751,8 +950,8 @@
        17.45
       ]
      ],
-     "z0": 137.3,
-     "z1": 137.7,
+     "z0": 137.15,
+     "z1": 137.55,
      "under": [
       "atrium_T1",
       "east_bay"
@@ -760,6 +959,31 @@
      "kind": "paint",
      "colour": "#d2cec6",
      "unverified": "level 137.70 from the main model's atrium terrazzo (dropped: this slab replaces it)"
+    },
+    {
+     "name": "SW_CCOM_F1_slab_stack_UNVERIFIED",
+     "ring": [
+      [
+       -12.487,
+       -15.386
+      ],
+      [
+       -7.337,
+       -16.638
+      ],
+      [
+       -2.661,
+       2.602
+      ],
+      [
+       -7.811,
+       3.854
+      ]
+     ],
+     "z0": 137.13,
+     "z1": 137.53,
+     "evidence": "floor 1 sign (the office stack 1002A..1002B3)",
+     "unverified": "the stack's floor: 2 cm under the studio floor (137.41) and slab_south (137.40) it overlaps, so it closes the 0.17 m crack between them and the strip at the stack's south end without flickering; its own level is a guess"
     }
    ],
    "blocks": [
@@ -785,7 +1009,7 @@
       ]
      ],
      "unverified": "a closed block for the core, not a stair: plan size from the sign, full height to the floor 2 ceiling",
-     "z0": 137.54,
+     "z0": 137.55,
      "z1": 144.86
     },
     {
@@ -810,7 +1034,7 @@
       ]
      ],
      "unverified": "a closed block for the core, not a stair: plan size from the sign, full height to the floor 2 ceiling",
-     "z0": 137.54,
+     "z0": 137.55,
      "z1": 144.86
     }
    ],
@@ -1015,7 +1239,7 @@
        17.66
       ]
      ],
-     "z0": 137.7,
+     "z0": 137.55,
      "z1": 140.9,
      "kind": "glass",
      "colour": "#9fb3bd",
@@ -1041,63 +1265,1611 @@
        17.72
       ]
      ],
-     "z0": 137.7,
+     "z0": 137.55,
      "z1": 141.0,
      "kind": "paint",
      "colour": "#592d28",
      "unverified": "maroon frame, by eye"
     },
     {
-     "name": "SW_CCOM_lobby_south_wall_white_UNVERIFIED",
+     "name": "SW_CCOM_lobby_terrazzo_UNVERIFIED",
      "ring": [
       [
-       -13.93,
-       7.05
+       -18.517,
+       8.287
       ],
       [
-       -0.62,
-       3.8
+       -0.54,
+       3.918
       ],
       [
-       -0.6,
-       3.88
+       1.862,
+       13.801
       ],
       [
-       -13.91,
-       7.13
+       -16.115,
+       18.17
       ]
      ],
-     "z0": 137.7,
-     "z1": 141.4,
-     "kind": "plaster",
-     "colour": "#f2f1ec",
-     "unverified": "white plaster in place of the main model's red panel (Joe's photo shows white walls left of the entrance)"
+     "z0": 137.55,
+     "z1": 137.56,
+     "kind": "stone",
+     "colour": "#dad7d0",
+     "unverified": "terrazzo, by eye, Joe's ledge photo"
     },
     {
-     "name": "SW_CCOM_lobby_walkoff_mat_UNVERIFIED",
+     "name": "SW_CCOM_lobby_entry_mat_UNVERIFIED",
      "ring": [
       [
-       -20.49,
-       9.68
+       -20.289,
+       9.253
       ],
       [
-       -17.87,
-       9.04
+       -17.082,
+       8.474
       ],
       [
-       -16.84,
-       13.27
+       -15.854,
+       13.527
       ],
       [
-       -19.46,
-       13.9
+       -19.061,
+       14.306
       ]
      ],
-     "z0": 137.7,
-     "z1": 137.72,
+     "z0": 137.56,
+     "z1": 137.57,
      "kind": "rubber",
-     "colour": "#3a3b3d",
-     "unverified": "dark mat inside the four doors, about 4.4 x 2.7 m by eye"
+     "colour": "#3a3b3e",
+     "unverified": "walk-off mat, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_logo_mat_UNVERIFIED",
+     "ring": [
+      [
+       -16.187,
+       8.771
+      ],
+      [
+       -11.911,
+       7.732
+      ],
+      [
+       -10.919,
+       11.813
+      ],
+      [
+       -15.195,
+       12.852
+      ]
+     ],
+     "z0": 137.56,
+     "z1": 137.57,
+     "kind": "rubber",
+     "colour": "#2b2b2e",
+     "unverified": "the lettered mat, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_logo_mat_lettering_1_UNVERIFIED",
+     "ring": [
+      [
+       -14.271,
+       8.82
+      ],
+      [
+       -13.882,
+       8.725
+      ],
+      [
+       -13.126,
+       11.835
+      ],
+      [
+       -13.515,
+       11.929
+      ]
+     ],
+     "z0": 137.57,
+     "z1": 137.573,
+     "kind": "paint",
+     "colour": "#a8242b",
+     "unverified": "its red lettering as two bands"
+    },
+    {
+     "name": "SW_CCOM_lobby_logo_mat_lettering_2_UNVERIFIED",
+     "ring": [
+      [
+       -13.424,
+       9.128
+      ],
+      [
+       -13.21,
+       9.076
+      ],
+      [
+       -12.691,
+       11.214
+      ],
+      [
+       -12.904,
+       11.266
+      ]
+     ],
+     "z0": 137.57,
+     "z1": 137.573,
+     "kind": "paint",
+     "colour": "#a8242b",
+     "unverified": "its red lettering as two bands"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_UNVERIFIED",
+     "ring": [
+      [
+       -18.487,
+       8.198
+      ],
+      [
+       -7.458,
+       5.517
+      ],
+      [
+       -7.449,
+       5.556
+      ],
+      [
+       -18.477,
+       8.237
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 145.9,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "glass wall into the newsroom, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_mullions_UNVERIFIED",
+     "ring": [
+      [
+       -18.547,
+       8.161
+      ],
+      [
+       -18.45,
+       8.137
+      ],
+      [
+       -18.417,
+       8.273
+      ],
+      [
+       -18.514,
+       8.297
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 145.9,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red mullions, spacing by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 10,
+      "step": [
+       1.225,
+       -0.298,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_panels_UNVERIFIED",
+     "ring": [
+      [
+       -17.172,
+       7.971
+      ],
+      [
+       -16.083,
+       7.706
+      ],
+      [
+       -16.078,
+       7.726
+      ],
+      [
+       -17.168,
+       7.99
+      ]
+     ],
+     "z0": 140.05,
+     "z1": 141.38,
+     "kind": "paint",
+     "colour": "#f1efe9",
+     "unverified": "white panels in the lower panes, by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 7,
+      "step": [
+       1.225,
+       -0.298,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_0_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.67,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_1_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 138.75,
+     "z1": 138.83,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_2_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 139.95,
+     "z1": 140.03,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_3_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 141.4,
+     "z1": 141.9,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_4_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 143.05,
+     "z1": 143.13,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_5_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 144.3,
+     "z1": 144.38,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_glass_transom_6_UNVERIFIED",
+     "ring": [
+      [
+       -18.499,
+       8.149
+      ],
+      [
+       -7.47,
+       5.469
+      ],
+      [
+       -7.437,
+       5.605
+      ],
+      [
+       -18.466,
+       8.285
+      ]
+     ],
+     "z0": 145.78,
+     "z1": 145.9,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_feature_wall_UNVERIFIED",
+     "ring": [
+      [
+       -7.453,
+       5.537
+      ],
+      [
+       -0.554,
+       3.86
+      ],
+      [
+       -0.486,
+       4.142
+      ],
+      [
+       -7.385,
+       5.819
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#b0262c",
+     "unverified": "red wall under the ledge, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_feature_screen_UNVERIFIED",
+     "ring": [
+      [
+       -5.781,
+       5.429
+      ],
+      [
+       -3.547,
+       4.886
+      ],
+      [
+       -3.535,
+       4.934
+      ],
+      [
+       -5.77,
+       5.477
+      ]
+     ],
+     "z0": 139.3,
+     "z1": 140.6,
+     "kind": "paint",
+     "colour": "#16233a",
+     "unverified": "its screen, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_donor_tiles_0_UNVERIFIED",
+     "ring": [
+      [
+       -6.481,
+       5.599
+      ],
+      [
+       -6.151,
+       5.519
+      ],
+      [
+       -6.132,
+       5.596
+      ],
+      [
+       -6.462,
+       5.677
+      ]
+     ],
+     "z0": 137.65,
+     "z1": 137.99,
+     "kind": "paint",
+     "colour": "#9e1f27",
+     "unverified": "blocks naming the organisations that funded the building (Joe); count and layout by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 3,
+      "step": [
+       0.875,
+       -0.213,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_donor_tiles_1_UNVERIFIED",
+     "ring": [
+      [
+       -6.918,
+       5.705
+      ],
+      [
+       -6.588,
+       5.625
+      ],
+      [
+       -6.569,
+       5.703
+      ],
+      [
+       -6.899,
+       5.783
+      ]
+     ],
+     "z0": 138.0,
+     "z1": 138.34,
+     "kind": "paint",
+     "colour": "#9e1f27",
+     "unverified": "blocks naming the organisations that funded the building (Joe); count and layout by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 4,
+      "step": [
+       0.875,
+       -0.213,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_donor_tiles_2_UNVERIFIED",
+     "ring": [
+      [
+       -6.481,
+       5.599
+      ],
+      [
+       -6.151,
+       5.519
+      ],
+      [
+       -6.132,
+       5.596
+      ],
+      [
+       -6.462,
+       5.677
+      ]
+     ],
+     "z0": 138.45,
+     "z1": 138.79,
+     "kind": "paint",
+     "colour": "#9e1f27",
+     "unverified": "blocks naming the organisations that funded the building (Joe); count and layout by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 4,
+      "step": [
+       0.875,
+       -0.213,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_donor_tiles_3_UNVERIFIED",
+     "ring": [
+      [
+       -6.044,
+       5.493
+      ],
+      [
+       -5.713,
+       5.412
+      ],
+      [
+       -5.695,
+       5.49
+      ],
+      [
+       -6.025,
+       5.57
+      ]
+     ],
+     "z0": 138.9,
+     "z1": 139.24,
+     "kind": "paint",
+     "colour": "#9e1f27",
+     "unverified": "blocks naming the organisations that funded the building (Joe); count and layout by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.875,
+       -0.213,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_donor_tiles_lit_UNVERIFIED",
+     "ring": [
+      [
+       -5.607,
+       5.386
+      ],
+      [
+       -5.276,
+       5.306
+      ],
+      [
+       -5.248,
+       5.423
+      ],
+      [
+       -5.578,
+       5.503
+      ]
+     ],
+     "z0": 138.45,
+     "z1": 138.79,
+     "kind": "paint",
+     "colour": "#e8343c",
+     "unverified": "the lit ones, by eye, Joe's ledge photo",
+     "repeat": {
+      "count": 3,
+      "step": [
+       0.875,
+       -0.213,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_0_body_UNVERIFIED",
+     "ring": [
+      [
+       -12.231,
+       14.293
+      ],
+      [
+       -11.949,
+       14.224
+      ],
+      [
+       -11.276,
+       16.994
+      ],
+      [
+       -11.558,
+       17.062
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.675,
+     "kind": "wood",
+     "colour": "#8a5a34",
+     "unverified": "stair, by eye, Joe's ledge photo (wood-clad body)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_0_treads_UNVERIFIED",
+     "ring": [
+      [
+       -12.25,
+       14.297
+      ],
+      [
+       -11.949,
+       14.224
+      ],
+      [
+       -11.276,
+       16.994
+      ],
+      [
+       -11.577,
+       17.067
+      ]
+     ],
+     "z0": 137.675,
+     "z1": 137.715,
+     "kind": "wood",
+     "colour": "#c69a5c",
+     "unverified": "stair, by eye, Joe's ledge photo (oak treads)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_0_glass_UNVERIFIED",
+     "ring": [
+      [
+       -12.226,
+       14.312
+      ],
+      [
+       -11.944,
+       14.244
+      ],
+      [
+       -11.939,
+       14.263
+      ],
+      [
+       -12.221,
+       14.332
+      ]
+     ],
+     "z0": 137.765,
+     "z1": 138.715,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_0_rail_UNVERIFIED",
+     "ring": [
+      [
+       -12.235,
+       14.273
+      ],
+      [
+       -11.954,
+       14.205
+      ],
+      [
+       -11.93,
+       14.302
+      ],
+      [
+       -12.212,
+       14.37
+      ]
+     ],
+     "z0": 138.715,
+     "z1": 138.765,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_0_posts_UNVERIFIED",
+     "ring": [
+      [
+       -12.235,
+       14.273
+      ],
+      [
+       -12.177,
+       14.259
+      ],
+      [
+       -12.158,
+       14.337
+      ],
+      [
+       -12.216,
+       14.351
+      ]
+     ],
+     "z0": 137.515,
+     "z1": 138.765,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
+     "repeat": {
+      "count": 3,
+      "step": [
+       1.127,
+       -0.274,
+       0.6615
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_1_body_UNVERIFIED",
+     "ring": [
+      [
+       -7.294,
+       13.093
+      ],
+      [
+       -7.012,
+       13.024
+      ],
+      [
+       -6.339,
+       15.794
+      ],
+      [
+       -6.621,
+       15.862
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 139.825,
+     "kind": "wood",
+     "colour": "#8a5a34",
+     "unverified": "stair, by eye, Joe's ledge photo (wood-clad body)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_1_treads_UNVERIFIED",
+     "ring": [
+      [
+       -7.314,
+       13.098
+      ],
+      [
+       -7.012,
+       13.024
+      ],
+      [
+       -6.339,
+       15.794
+      ],
+      [
+       -6.641,
+       15.867
+      ]
+     ],
+     "z0": 139.825,
+     "z1": 139.865,
+     "kind": "wood",
+     "colour": "#c69a5c",
+     "unverified": "stair, by eye, Joe's ledge photo (oak treads)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_1_glass_UNVERIFIED",
+     "ring": [
+      [
+       -7.29,
+       13.112
+      ],
+      [
+       -7.008,
+       13.044
+      ],
+      [
+       -7.003,
+       13.063
+      ],
+      [
+       -7.285,
+       13.132
+      ]
+     ],
+     "z0": 139.915,
+     "z1": 140.865,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_1_rail_UNVERIFIED",
+     "ring": [
+      [
+       -7.299,
+       13.074
+      ],
+      [
+       -7.017,
+       13.005
+      ],
+      [
+       -6.994,
+       13.102
+      ],
+      [
+       -7.275,
+       13.171
+      ]
+     ],
+     "z0": 140.865,
+     "z1": 140.915,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
+     "repeat": {
+      "count": 12,
+      "step": [
+       0.282,
+       -0.068,
+       0.1654
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_1_posts_UNVERIFIED",
+     "ring": [
+      [
+       -7.299,
+       13.074
+      ],
+      [
+       -7.241,
+       13.059
+      ],
+      [
+       -7.222,
+       13.137
+      ],
+      [
+       -7.28,
+       13.151
+      ]
+     ],
+     "z0": 139.665,
+     "z1": 140.915,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
+     "repeat": {
+      "count": 3,
+      "step": [
+       1.127,
+       -0.274,
+       0.6615
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_landing_body_UNVERIFIED",
+     "ring": [
+      [
+       -8.849,
+       13.471
+      ],
+      [
+       -7.294,
+       13.093
+      ],
+      [
+       -6.621,
+       15.862
+      ],
+      [
+       -8.176,
+       16.24
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 139.66,
+     "kind": "wood",
+     "colour": "#8a5a34",
+     "unverified": "stair, by eye, Joe's ledge photo (landing)"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_landing_top_UNVERIFIED",
+     "ring": [
+      [
+       -8.849,
+       13.471
+      ],
+      [
+       -7.294,
+       13.093
+      ],
+      [
+       -6.621,
+       15.862
+      ],
+      [
+       -8.176,
+       16.24
+      ]
+     ],
+     "z0": 139.66,
+     "z1": 139.7,
+     "kind": "wood",
+     "colour": "#c69a5c",
+     "unverified": "stair, by eye, Joe's ledge photo (landing)"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_landing_glass_UNVERIFIED",
+     "ring": [
+      [
+       -8.844,
+       13.49
+      ],
+      [
+       -7.29,
+       13.112
+      ],
+      [
+       -7.285,
+       13.132
+      ],
+      [
+       -8.84,
+       13.51
+      ]
+     ],
+     "z0": 139.75,
+     "z1": 140.7,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "stair, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_landing_rail_UNVERIFIED",
+     "ring": [
+      [
+       -8.854,
+       13.451
+      ],
+      [
+       -7.299,
+       13.074
+      ],
+      [
+       -7.275,
+       13.171
+      ],
+      [
+       -8.83,
+       13.549
+      ]
+     ],
+     "z0": 140.7,
+     "z1": 140.75,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "stair, by eye, Joe's ledge photo"
+    },
+    {
+     "name": "SW_CCOM_newsroom_office_fascia_UNVERIFIED",
+     "ring": [
+      [
+       -12.584,
+       -15.363
+      ],
+      [
+       -11.224,
+       -15.693
+      ],
+      [
+       -6.548,
+       3.547
+      ],
+      [
+       -7.908,
+       3.877
+      ]
+     ],
+     "z0": 140.6,
+     "z1": 141.85,
+     "kind": "plaster",
+     "colour": "#ecebe6",
+     "unverified": "white band between the office fronts and the floor 2 windows, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_tvs_UNVERIFIED",
+     "ring": [
+      [
+       -8.434,
+       2.05
+      ],
+      [
+       -8.357,
+       2.031
+      ],
+      [
+       -8.097,
+       3.1
+      ],
+      [
+       -8.175,
+       3.119
+      ]
+     ],
+     "z0": 140.85,
+     "z1": 141.55,
+     "kind": "paint",
+     "colour": "#1a2333",
+     "unverified": "a row of about 12 TVs between the storeys, by eye, Joe's newsroom photos",
+     "repeat": {
+      "count": 12,
+      "step": [
+       -0.378,
+       -1.555,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_newsroom_office_mullions_UNVERIFIED",
+     "ring": [
+      [
+       -7.869,
+       3.827
+      ],
+      [
+       -7.772,
+       3.803
+      ],
+      [
+       -7.753,
+       3.881
+      ],
+      [
+       -7.85,
+       3.904
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 140.6,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red office fronts, by eye, Joe's newsroom photos",
+     "repeat": {
+      "count": 15,
+      "step": [
+       -0.334,
+       -1.374,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_newsroom_upper_mullions_UNVERIFIED",
+     "ring": [
+      [
+       -6.606,
+       3.52
+      ],
+      [
+       -6.508,
+       3.496
+      ],
+      [
+       -6.49,
+       3.574
+      ],
+      [
+       -6.587,
+       3.597
+      ]
+     ],
+     "z0": 141.85,
+     "z1": 144.3,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red floor 2 window frames, by eye, Joe's newsroom photos",
+     "repeat": {
+      "count": 15,
+      "step": [
+       -0.334,
+       -1.374,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_0_UNVERIFIED",
+     "ring": [
+      [
+       -12.535,
+       -15.375
+      ],
+      [
+       -12.438,
+       -15.398
+      ],
+      [
+       -7.762,
+       3.842
+      ],
+      [
+       -7.859,
+       3.865
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.65,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_1_UNVERIFIED",
+     "ring": [
+      [
+       -12.535,
+       -15.375
+      ],
+      [
+       -12.438,
+       -15.398
+      ],
+      [
+       -7.762,
+       3.842
+      ],
+      [
+       -7.859,
+       3.865
+      ]
+     ],
+     "z0": 139.75,
+     "z1": 139.83,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_2_UNVERIFIED",
+     "ring": [
+      [
+       -12.535,
+       -15.375
+      ],
+      [
+       -12.438,
+       -15.398
+      ],
+      [
+       -7.762,
+       3.842
+      ],
+      [
+       -7.859,
+       3.865
+      ]
+     ],
+     "z0": 140.5,
+     "z1": 140.6,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_3_UNVERIFIED",
+     "ring": [
+      [
+       -11.272,
+       -15.682
+      ],
+      [
+       -11.175,
+       -15.705
+      ],
+      [
+       -6.499,
+       3.535
+      ],
+      [
+       -6.596,
+       3.558
+      ]
+     ],
+     "z0": 141.85,
+     "z1": 141.95,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_4_UNVERIFIED",
+     "ring": [
+      [
+       -11.272,
+       -15.682
+      ],
+      [
+       -11.175,
+       -15.705
+      ],
+      [
+       -6.499,
+       3.535
+      ],
+      [
+       -6.596,
+       3.558
+      ]
+     ],
+     "z0": 144.2,
+     "z1": 144.3,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_led_strips_UNVERIFIED",
+     "ring": [
+      [
+       -21.783,
+       -10.657
+      ],
+      [
+       -21.686,
+       -10.681
+      ],
+      [
+       -17.907,
+       4.867
+      ],
+      [
+       -18.004,
+       4.89
+      ]
+     ],
+     "z0": 145.82,
+     "z1": 145.86,
+     "kind": "paint",
+     "colour": "#f6f7fb",
+     "unverified": "LED strips under the dark ceiling, by eye, Joe's newsroom photos",
+     "repeat": {
+      "count": 5,
+      "step": [
+       2.138,
+       -0.52,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_0_UNVERIFIED",
+     "ring": [
+      [
+       1.311,
+       11.279
+      ],
+      [
+       11.708,
+       8.753
+      ],
+      [
+       11.746,
+       8.908
+      ],
+      [
+       1.349,
+       11.435
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway N wall' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_1_UNVERIFIED",
+     "ring": [
+      [
+       -0.352,
+       4.48
+      ],
+      [
+       10.045,
+       1.953
+      ],
+      [
+       10.083,
+       2.108
+      ],
+      [
+       -0.314,
+       4.635
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#7d2228",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_2_UNVERIFIED",
+     "ring": [
+      [
+       10.045,
+       1.953
+      ],
+      [
+       11.017,
+       1.717
+      ],
+      [
+       11.052,
+       1.863
+      ],
+      [
+       10.081,
+       2.099
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#7d2228",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red W pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_3_UNVERIFIED",
+     "ring": [
+      [
+       1.252,
+       11.376
+      ],
+      [
+       1.407,
+       11.338
+      ],
+      [
+       2.021,
+       13.865
+      ],
+      [
+       1.866,
+       13.903
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall N pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_4_UNVERIFIED",
+     "ring": [
+      [
+       -0.59,
+       3.797
+      ],
+      [
+       -0.444,
+       3.761
+      ],
+      [
+       -0.255,
+       4.539
+      ],
+      [
+       -0.401,
+       4.574
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall S pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_5_UNVERIFIED",
+     "ring": [
+      [
+       -14.359,
+       17.774
+      ],
+      [
+       1.927,
+       13.816
+      ],
+      [
+       1.965,
+       13.971
+      ],
+      [
+       -14.321,
+       17.929
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium N wall (tower face)' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_8_UNVERIFIED",
+     "ring": [
+      [
+       -13.615,
+       17.572
+      ],
+      [
+       -3.14,
+       15.027
+      ],
+      [
+       -3.135,
+       15.046
+      ],
+      [
+       -13.61,
+       17.592
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#8a5a34",
+     "unverified": "fills the 0.15 m under the main model's 'OE atrium N wall wood veneer panels (UNVERIFIED)' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_9_UNVERIFIED",
+     "ring": [
+      [
+       30.292,
+       3.495
+      ],
+      [
+       33.586,
+       2.694
+      ],
+      [
+       33.624,
+       2.85
+      ],
+      [
+       30.33,
+       3.651
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG double-height N wall' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_10_UNVERIFIED",
+     "ring": [
+      [
+       30.233,
+       3.592
+      ],
+      [
+       30.379,
+       3.556
+      ],
+      [
+       30.544,
+       4.236
+      ],
+      [
+       30.399,
+       4.272
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG double-height NW jog wall' (bottom 137.70) down to floor 1 at 137.55"
     }
    ],
    "rooms": [
@@ -1111,113 +2883,113 @@
     {
      "number": "1002",
      "at": [
-      -15.48,
-      -2.99
+      -15.454,
+      -3.036
      ]
     },
     {
      "number": "1002A",
      "at": [
-      -5.4,
-      0.35
+      -5.73,
+      0.981
      ]
     },
     {
      "number": "1002B1",
      "at": [
-      -6.87,
-      -5.03
+      -6.935,
+      -3.975
      ]
     },
     {
      "number": "1002B",
      "at": [
-      -9.51,
-      -9.53
+      -9.718,
+      -8.65
      ]
     },
     {
      "number": "1002B2",
      "at": [
-      -7.0,
-      -10.13
+      -7.094,
+      -9.287
      ]
     },
     {
      "number": "1002B3",
      "at": [
-      -9.06,
-      -13.45
+      -9.084,
+      -12.817
      ]
     },
     {
      "number": "1005",
      "at": [
-      -0.95,
-      -17.41
+      -1.218,
+      -17.713
      ]
     },
     {
      "number": "1005A",
      "at": [
-      -0.02,
-      -13.81
+      -0.179,
+      -13.438
      ]
     },
     {
      "number": "1005B",
      "at": [
-      6.82,
-      -19.25
+      9.707,
+      -19.34
      ]
     },
     {
      "number": "1009",
      "at": [
-      0.38,
-      -10.81
+      0.02,
+      -10.502
      ]
     },
     {
      "number": "1011",
      "at": [
-      4.51,
-      -3.68
+      3.9,
+      -3.006
      ]
     },
     {
      "number": "1011A",
      "at": [
-      11.73,
-      -1.1
+      11.161,
+      -0.654
      ]
     },
     {
      "number": "1011B",
      "at": [
-      5.16,
-      -11.94
+      4.782,
+      -11.659
      ]
     },
     {
      "number": "1020",
      "at": [
-      20.05,
-      -11.3
+      19.357,
+      -11.394
      ]
     },
     {
      "number": "1021",
      "at": [
-      10.83,
-      -4.58
+      10.264,
+      -4.347
      ]
     },
     {
      "number": "1023",
      "at": [
-      9.28,
-      -10.53
+      8.8,
+      -10.371
      ]
     }
    ]
@@ -1426,24 +3198,24 @@
      "name": "newsroom_mezzanine",
      "ring": [
       [
-       -24.64,
-       -12.42
+       -24.633,
+       -12.434
       ],
       [
-       -9.95,
-       -16.0
+       -12.535,
+       -15.375
       ],
       [
-       -5.28,
-       3.18
+       -7.883,
+       3.768
       ],
       [
-       -19.97,
-       6.76
+       -19.957,
+       6.806
       ]
      ],
-     "objects": "MS_CCOM_newsroom_studio_* (double height), CCOM newsroom back mezzanine slab + fascia (mw), MS_CCM_office_interior_20261030na",
-     "why": "void over 1002 and the mezzanine offices as the main model has them (the sign's 2002..2012 lie about 2.5 m east: open question)"
+     "objects": "the newsroom's double-height volume over the studio: its lighting grid, cable trays and ceiling (adopt.json as_is)",
+     "why": "the newsroom's double-height volume up to the office stack (floor 2 sign: open to below west of u -7.2)"
     },
     {
      "name": "atrium_T1",
@@ -2198,6 +3970,147 @@
       ]
      ],
      "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_stack_E_UNVERIFIED",
+     "path": [
+      [
+       -7.434,
+       -16.614
+      ],
+      [
+       -2.758,
+       2.626
+      ]
+     ],
+     "thickness": 0.3,
+     "openings": [
+      {
+       "at": [
+        -6.973,
+        -14.72
+       ],
+       "to": [
+        -6.761,
+        -13.845
+       ]
+      },
+      {
+       "at": [
+        -5.793,
+        -9.861
+       ],
+       "to": [
+        -5.58,
+        -8.986
+       ]
+      },
+      {
+       "at": [
+        -4.588,
+        -4.905
+       ],
+       "to": [
+        -4.376,
+        -4.031
+       ]
+      },
+      {
+       "at": [
+        -3.431,
+        -0.144
+       ],
+       "to": [
+        -3.218,
+        0.731
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_stack_W_glazed_UNVERIFIED",
+     "path": [
+      [
+       -11.224,
+       -15.693
+      ],
+      [
+       -6.548,
+       3.547
+      ]
+     ],
+     "thickness": 0.06,
+     "glazed": true
+    },
+    {
+     "name": "SW_CCOM_F2_stack_N_UNVERIFIED",
+     "path": [
+      [
+       -5.576,
+       3.31
+      ],
+      [
+       -2.758,
+       2.626
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_stack_S_UNVERIFIED",
+     "path": [
+      [
+       -11.224,
+       -15.693
+      ],
+      [
+       -7.434,
+       -16.614
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2002_2004_UNVERIFIED",
+     "path": [
+      [
+       -10.066,
+       -10.932
+      ],
+      [
+       -6.277,
+       -11.853
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2004_2006_UNVERIFIED",
+     "path": [
+      [
+       -8.874,
+       -6.025
+      ],
+      [
+       -5.084,
+       -6.946
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2006_2012_UNVERIFIED",
+     "path": [
+      [
+       -7.669,
+       -1.069
+      ],
+      [
+       -3.88,
+       -1.99
+      ]
+     ],
+     "thickness": 0.15
     }
    ],
    "slabs": [
@@ -2257,8 +4170,16 @@
        6.63
       ],
       [
-       -5.24,
-       3.19
+       -6.548,
+       3.547
+      ],
+      [
+       -11.224,
+       -15.693
+      ],
+      [
+       -9.941,
+       -16.005
       ]
      ],
      "z0": 141.45,
@@ -2267,7 +4188,7 @@
       "atrium_T1",
       "east_bay"
      ],
-     "unverified": "reaches the adopted 2F hallway slab (b 4.35) under the studios' north wall"
+     "unverified": "reaches the adopted 2F hallway slab (b 4.35) under the studios' north wall; extended under the office stack 2002..2012 (building u -7.2..-5.9, floor 2 sign)"
     },
     {
      "name": "SW_CCOM_F2_slab_old_bay_UNVERIFIED",
@@ -2304,29 +4225,29 @@
     {
      "number": "2002",
      "at": [
-      -9.21,
-      -13.42
+      -8.762,
+      -13.822
      ]
     },
     {
      "number": "2004",
      "at": [
-      -8.03,
-      -8.95
+      -7.581,
+      -8.963
      ]
     },
     {
      "number": "2006",
      "at": [
-      -6.69,
-      -3.89
+      -6.377,
+      -4.007
      ]
     },
     {
      "number": "2012",
      "at": [
-      -5.47,
-      0.69
+      -5.22,
+      0.754
      ]
     },
     {
