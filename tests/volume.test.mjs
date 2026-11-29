@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pattern, region, cutVolume } from '../tools/web-export/volume.mjs';
+import { pattern, region, cutVolume, inset } from '../tools/web-export/volume.mjs';
 
 const SQ = [[0, 0], [10, 0], [10, 10], [0, 10]];
 // a U: the square without a notch on its north side (x 4..6, y 5..10)
@@ -77,4 +77,31 @@ test('a ground triangle round a ring corner keeps its part outside', () => {
   const P = pts([[8, 8, 1], [14, 8, 1], [8, 14, 1]]), added = [];
   const r = cutVolume(P, added, [0, 1, 2], region(SQ));
   near(area(P, r.keep), 18 - 4, 1e-3); // the triangle less the 2 x 2 corner of the square in it
+});
+
+test('a volume with a top keeps what lies over it, cut exactly at the top', () => {
+  // a sloping sheet inside the ring from z 0 (x 2) to z 10 (x 8): rooms from z 1 to z 6
+  const P = pts([[2, 2, 0], [8, 2, 10], [8, 8, 10], [2, 8, 0]]), added = [];
+  const r = cutVolume(P, added, [0, 1, 2, 0, 2, 3], region(SQ), 1, 6);
+  const zs = used(P, r.keep).map(p => p[2]);
+  assert.ok(zs.every(z => z <= 1 + 1e-9 || z >= 6 - 1e-9), `a corner between the levels: ${zs}`);
+  // what stays: x 2..2.6 under the floor and x 5.6..8 over the top, 6 m deep
+  near(area(P, r.keep), (0.6 + 2.4) * 6 * Math.hypot(1, 10 / 6), 1e-6);
+});
+
+test('a roof over the top and a floor under the bottom stay whole', () => {
+  const P = pts([[1, 1, 7], [9, 1, 7], [1, 9, 7], [1, 1, 0.5], [9, 1, 0.5], [1, 9, 0.5]]), added = [];
+  const r = cutVolume(P, added, [0, 1, 2, 3, 4, 5], region(SQ), 1, 6);
+  assert.deepEqual(r.keep.sort(), [0, 1, 2, 3, 4, 5]);
+  assert.equal(added.length, 0);
+});
+
+test('an outline moved inward lies its distance inside every side, either winding', () => {
+  for (const ring of [U, [...U].reverse()]) {
+    const r = inset(ring, 0.5);
+    assert.equal(r.length, ring.length);
+    const reg = region(ring);
+    for (const [x, y] of r) assert.ok(reg.within(x, y), `${x} ${y} outside`);
+  }
+  assert.deepEqual(inset(SQ, 1).map(p => p.map(v => Math.round(v * 1e9) / 1e9)), [[1, 1], [9, 1], [9, 9], [1, 9]]);
 });

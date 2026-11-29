@@ -59,7 +59,8 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `build.py` | Entry point, run inside Blender |
 | `tools/places/build_rooms.py` | `viewer/rooms.json` from the interior plans and the tiles; `site.sh` runs it |
 | `tools/evidence/` | `fetch.py` (ortho, LiDAR, OSM), `overlay.py` (gridded sheets, plan overlay), `windows.py` (a rough interior's windows from the published tiles' glass, and each side's wall from a probe of the shell), `dump_tiles.mjs` and `plan.py` (plan of the published tiles), `trees.py` (tree points from the LiDAR canopy) |
-| `tools/web-export/supersede.mjs`, `cut.mjs`, `volume.mjs` | Take other sources' ground out of each area's footprint, cut exactly at the outline; take a building out of the other sources' tiles by a ring |
+| `tools/web-export/supersede.mjs`, `cut.mjs`, `volume.mjs`, `glbcut.mjs` | Take other sources' ground out of each area's footprint, cut exactly at the outline; take a building out of the other sources' tiles by a ring |
+| `tools/web-export/rooms_cut.mjs` | In the site build, the other sources' ground (`blender/scripted/ground_patterns.json`) out of every interior's rooms (`viewer/rooms.json`) |
 | `tools/web-export/compact.mjs`, `tree_instance.mjs`, `pack.mjs`, `share_tex.mjs`, `tex.mjs` | Drop unused vertex data and all-white vertex colours, and pack instance rotations; make small tree groups instances; store each repeated image once under `models/main/tex/` |
 | `tools/web-export/share_geo.mjs`, `geoshare.mjs`, `inst_filter.mjs` | Store geometry that several files carry byte for byte (the tree meshes) once under `models/main/geo/`; instance transforms through meshopt's exponential and quaternion filters, every vertex within 1 mm |
 | `tools/teaser/` | The teaser film: storyboard, frame capture from the viewer, 3D titles, grade, sound mix. Film, frames and audio stay outside the repository |

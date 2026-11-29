@@ -338,10 +338,11 @@ Each committed tile is final and carries its own images and geometry, and its la
 
 1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
-3. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
-4. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
-5. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
-6. **Check** no file is over 95 MB.
+3. **Rooms cut:** `rooms_cut.mjs` takes the other sources' ground (`blender/scripted/ground_patterns.json`) out of every tile inside each interior volume of the `viewer/rooms.json` built in step 1: the outline moved its `edge` inward, from 0.1 m under level 1 up to the top ceiling, cut exactly there. No ground shows through an interior's floor, and no committed tile changes.
+4. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
+5. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
+6. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
+7. **Check** no file is over 95 MB.
 
 A run takes about 2 minutes on a4000 from an empty cache; with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
 
