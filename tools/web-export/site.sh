@@ -2,7 +2,8 @@
 # Build the site that GitHub Pages serves (.github/workflows/pages.yml) from the committed files: the viewer, and
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
-# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the shared images and
+# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
+# rough interiors' rooms (rooms_cut.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py), and the interiors' room list (viewer/rooms.json, tools/places/build_rooms.py, from
 # the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
@@ -54,6 +55,9 @@ rm -rf "$S/lod"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 mkdir -p "$S/lod"
+
+# 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
+node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
 
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses

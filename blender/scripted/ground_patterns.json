@@ -1,0 +1,5 @@
+{
+  "about": "The other sources' ground meshes in the published tiles: a mesh is ground when 'mesh name material name' matches ground and its mesh name does not match not_ground. Read by edge.py (the ground an area's edge meets) and tools/web-export/rooms_cut.mjs (the ground taken out of an interior's rooms).",
+  "ground": "(?i)terrain|ground|skirt|farfield|lawn|asphalt|patch|apron|carriageway|walk|turf|fill|platform|ballast|verge",
+  "not_ground": "(?i)far_houses|crown|tree|roof|bleacher|field_lines|endzone|curb|wall"
+}

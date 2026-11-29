@@ -26,14 +26,15 @@ export function region(ring) {
 }
 
 /**
- * Cut the triangles `tris` (flat list of corner indices) by one volume: `reg` from region(), `above` a level or null.
+ * Cut the triangles `tris` (flat list of corner indices) by one volume: `reg` from region(), `above` a level or null,
+ * `below` a level or null (the volume ends there: what lies over it stays, cut exactly at it).
  * `pts` holds the corners' model-frame positions { X, Y, Z } (arrays) and grows by the corners the cut adds; `added`
  * gets, for each added corner, its parents [[corner, weight], ...] (earlier corners, original or added), so every
  * vertex attribute can be interpolated the same way. Returns { keep: flat corner list, removed, cut }.
  * A triangle inside the ring (and above the level) goes; one that a wall of the ring or the level crosses keeps
  * exactly its part outside the volume. Edges that two triangles share are cut at one shared new corner.
  */
-export function cutVolume(pts, added, tris, reg, above = null) {
+export function cutVolume(pts, added, tris, reg, above = null, below = null) {
   const { X, Y, Z } = pts, { ring, bx, within } = reg;
   const keep = [], memo = new Map(), inn = new Map();
   let removed = 0, cut = 0;
@@ -86,6 +87,31 @@ export function cutVolume(pts, added, tris, reg, above = null) {
     for (let j = 1; j < vs.length - 1; j++) keep.push(vs[s0], vs[(s0 + j) % vs.length], vs[(s0 + j + 1) % vs.length]);
     cut++;
   };
+  // a volume with a top: the part of every triangle over it stays whole, the rest is cut as below
+  const split = (ids, level, key) => {
+    const hi = [], lo = [];
+    for (let e = 0; e < 3; e++) {
+      const u = ids[e], v = ids[(e + 1) % 3], uu = Z[u] > level, vu = Z[v] > level;
+      (uu ? hi : lo).push(u);
+      if (uu !== vu) {
+        const [i, j] = u < v ? [u, v] : [v, u], s = (level - Z[i]) / (Z[j] - Z[i]);
+        const m = add(key + pair(i, j), [[i, 1 - s], [j, s]]);
+        hi.push(m); lo.push(m);
+      }
+    }
+    const fan = q => { const out = []; for (let j = 1; j < q.length - 1; j++) out.push(q[0], q[j], q[j + 1]); return out; };
+    return { hi: fan(hi), lo: fan(lo) };
+  };
+  if (below !== null) {
+    const under = [];
+    for (let t = 0; t < tris.length; t += 3) {
+      const ids = [tris[t], tris[t + 1], tris[t + 2]], up = ids.map(i => Z[i] > below);
+      if (up.every(Boolean)) keep.push(...ids);
+      else if (!up.some(Boolean)) under.push(...ids);
+      else { const { hi, lo } = split(ids, below, 'q'); keep.push(...hi); under.push(...lo); }
+    }
+    tris = under;
+  }
   for (let t = 0; t < tris.length; t += 3) {
     const a = tris[t], b = tris[t + 1], c = tris[t + 2];
     if (above === null) { ringCut(a, b, c, 0); continue; }
@@ -110,4 +136,24 @@ export function cutVolume(pts, added, tris, reg, above = null) {
     if (removed + cut === done && keep.length - before === 3 * (hi.length - 2)) { keep.length = before - 3 * (lo.length - 2); keep.push(a, b, c); }
   }
   return { keep, removed, cut };
+}
+
+/**
+ * The closed ring `ring` ([[x, y], ...]) moved `d` metres inward, mitred at each corner (the miter limited at sharp
+ * corners), as blender/scripted/geom.py `offset` moves a plan's outline to its inner line. Anticlockwise.
+ */
+export function inset(ring, d) {
+  let s = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  const r = s < 0 ? [...ring].reverse() : ring, n = r.length;
+  const unit = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l ? [(q[0] - p[0]) / l, (q[1] - p[1]) / l] : null; };
+  return r.map((p, i) => {
+    let u1 = unit(r[(i - 1 + n) % n], p), u2 = unit(p, r[(i + 1) % n]);
+    u1 = u1 ?? u2; u2 = u2 ?? u1;
+    let nx = -(u1[1] + u2[1]), ny = u1[0] + u2[0], m = Math.hypot(nx, ny);
+    if (m < 1e-9) { nx = -u1[1]; ny = u1[0]; m = 1; }
+    nx /= m; ny /= m;
+    const k = d / Math.max(0.2, nx * -u1[1] + ny * u1[0]);
+    return [p[0] + nx * k, p[1] + ny * k];
+  });
 }

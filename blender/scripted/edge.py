@@ -27,12 +27,11 @@ import geom  # noqa: E402
 import layout  # noqa: E402
 import terrain  # noqa: E402
 
-# ground meshes of the other sources, by "mesh name material name" (README: edge_heights.json)
-GROUND = re.compile(
-    r"(?i)terrain|ground|skirt|farfield|lawn|asphalt|patch|apron|carriageway|walk|turf|fill"
-    r"|platform|ballast|verge"
-)
-NOT_GROUND = re.compile(r"(?i)far_houses|crown|tree|roof|bleacher|field_lines|endzone|curb|wall")
+# ground meshes of the other sources: GROUND on "mesh name material name", NOT_GROUND on the
+# mesh name (ground_patterns.json, which rooms_cut.mjs reads too; README: edge_heights.json)
+_PATTERNS = json.loads((HERE / "ground_patterns.json").read_text())
+GROUND = re.compile(_PATTERNS["ground"])
+NOT_GROUND = re.compile(_PATTERNS["not_ground"])
 # metres outside the footprint at which a triangle dump is read: tiles supersede.mjs cut end
 # exactly on the outline (sw17), so the ground is read where it meets the new ground; 0.3 m (sw16)
 # read the north model's terrain, which falls up to 1 m per metre from its cut edge, up to 0.25 m
