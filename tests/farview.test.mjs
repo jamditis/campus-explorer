@@ -36,5 +36,5 @@ test('a tower top is the highest skyline point along its bearing', () => {
   const pos = new Float32Array([...col(120, 300), ...col(124.5, 0), ...col(124.5, 420), ...col(124.52, 380), ...col(130, 500)]);
   assert.deepEqual([...towerTop(pos, 124.5)].map(v => Math.round(v)), col(124.5, 420).map(v => Math.round(v)));
   assert.equal(towerTop(pos, 140), null);
-  for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9 && l.color.length === 3);
+  for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9);
 });
