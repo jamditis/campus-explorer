@@ -263,6 +263,13 @@ export function createUI(app) {
     if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels);
     wantLabels = undefined;
     press('tool-hunt', tools.hunt?.active);
+    // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
+    tools.cinema?.watchIdle(() => ({
+      ready: app.state.ready, hidden: document.hidden, follow: app.follow?.active, route: !!app.route?.current || app.nav?.active,
+      tour: tools.tour?.running, hunt: tools.hunt?.active, measure: tools.measure?.active,
+      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
+      dialog: !!document.querySelector('dialog[open]'), sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+    }));
   }
 
   // ---- panel: open on a desktop, a drop-down sheet on a phone ----

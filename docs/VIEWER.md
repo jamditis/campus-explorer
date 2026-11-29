@@ -65,8 +65,8 @@ viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entra
 viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination
 viewer/camera.js    Eased camera moves (flyTo)
 viewer/tour.js      Guided tour
-viewer/cinema.js    Film mode: plays the shots of cinema-math.js between letterbox bars
-viewer/cinema-math.js Pure. The film's shots, easing, poses along a shot, letterbox size
+viewer/cinema.js    Film: the idle screensaver; plays and checks the shots of cinema-math.js, starts after 30 s idle
+viewer/cinema-math.js Pure. The film's plan (opening, generated middle, closing), poses, clock, idle gate, restore
 viewer/hud.js       Compass, scale bar, position readout, minimap
 viewer/labels.js    Place labels drawn over the 3D view
 viewer/measure.js   Distance and height measuring tool
@@ -112,6 +112,7 @@ app = {
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
+  batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
 }
 ```
 
@@ -136,7 +137,7 @@ app = {
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
-| `cinema` | `{ running }` | Film mode started or stopped. |
+| `cinema` | `{ running }` | The film started or stopped. |
 | `route` | `{ route, place, stepFree }` or null | Walking directions were set or cleared (viewer/route.js). |
 
 ### Drawing on demand
@@ -415,23 +416,73 @@ following the camera; a still view is not redrawn.
 
 ## Film
 
-`viewer/cinema.js` (Film, key N) plays the fixed shots of `viewer/cinema-math.js`: the campus from the south-east,
-the hilltop view toward Manhattan, eye level by Susan A. Cole Hall (all 35 minutes before the real sunset of the
-date shown) and the skyline 100 minutes after sunset. Each shot is an eased move (smootherstep, starting and ending
-at rest) from one pose to another in orbit mode, so every target sits below its camera and every camera inside the
-flight limit (`tests/cinema.test.mjs` checks both). At each cut the view fades to black, the tiles under the next
-shot are asked for first (up to 5 s), the light changes and the caption names the place. The letterbox bars (2.39:1),
-the fade and the caption are page elements, so the mode adds nothing to draw; the only cost is the light change at a
-cut (one environment bake). The skyline shots keep their targets 120 m ahead of the camera, and each cut asks for
-the tiles under the camera and the target first: the lite profile keeps the nine tiles nearest the orbit target, so
-a far target would let the foreground go. With `prefers-reduced-motion` each shot holds its last
-pose. Any input on the view, Esc, the Stop button, or a camera move another module asks for stops it and gives back
-the pose, the navigation mode (fly looks from the old camera; walk stands where the walker stood), the light
-and the panel. A mode key (2, 3) during the film stops it too and leaves the view to that mode. Started while
-a walk is still landing, the film waits for it (input on the view, Esc or another camera move cancels the wait). A
-shot whose ground tiles were not all in at the cut starts on whatever surface is there (else the campus floor) and
-eases to the real ground over about a second when they arrive (checked four times a second); a held shot under
-reduced motion keeps its pose.
+`viewer/cinema.js` (Film, key N) is an idle screensaver: a slow, quiet camera over the campus while the clock runs
+from golden hour into night. It starts from the Film button or N, and by itself after 30 seconds with no input
+(`IDLE_SECONDS`). Any pointer press or move, key, touch or wheel stops it and gives back the pose, the navigation
+mode (fly looks from the old camera; walk stands where the walker stood) and the time shown. A pointer move counts
+past 12 px, and not in the first 2 s after a start (the hand leaving the button).
+
+**A play** (`planPlay` in `viewer/cinema-math.js`): a hand-made opening, a middle generated from the data, a
+hand-made closing, then the next play.
+
+- Opening: a slow high arc over the campus (in the lite profile a lower arc round where the user was).
+- Middle: slots in the order of `PATTERN`, each filled with a place near the last one (one of the three nearest
+  not used yet, at random), so each play takes a different route by neighbours. New buildings and interiors in the
+  data get shots with no code change.
+  - `arc`, a landmark flyover: a slow 36 degree arc round a building, quad or field from `viewer/places.json`
+    (radius `r` at least 15 m), starting on the sun side (south to south-west), looking at its roof.
+  - `walk`, a ground-level glide at eye height along footways of `viewer/paths.json` (no streets, no steps)
+    toward a building: from a node 30 to 120 m out, each step the edge heading most directly at it, up to 60 m,
+    ending at least 15 m from its edge. The corners are smoothed; the camera looks at the building 4 m above the
+    ground where the walk ends (its lower storeys). Up to four walks per building from different starts.
+  - `inside`, an interior glide in a `viewer/rooms.json` volume, one storey at a time: lines through the middle of
+    the plan and through each room on that floor, along the long axis and at 45 degree steps, those nearest 30 m
+    long first. The camera covers up to 16 m at eye height, looking along the line. Up to 24 lines per storey.
+    Housing has no interiors in rooms.json, so it gets none here (AGENTS.md rule 16).
+  - `view`, the big views: toward Manhattan, and the ridges to the north-west (aimed clear of the setting sun).
+    They need the 4 km skirt, so the lite profile leaves them out.
+  The middle plays until 190 s of the play have gone (`MIDDLE_END`), the opening included.
+- Closing: the skyline after dark from the hilltop (lite: the lamp-lit campus from the air).
+
+**The clock** (`lightMinutes`): minutes from the real sunset of the date shown, from 50 before (golden hour) to 5
+after by `MIDDLE_END`, then to 90 after through the closing, so the lamps, windows and the skyline's lights come on
+as the closing plays. The light moves once a second; `look.js` bakes the sky again only every 1.7 degrees of sun.
+
+**Checks before a shot shows** (`show`, `settle`, `clear` in `viewer/cinema.js`). The camera goes to the shot's
+start behind a frozen frame (the lite profile keeps the tiles near the orbit target) and the tiles under the shot
+are asked for first, up to 8 s. A generated shot whose tiles are not in is skipped. Collision for the shot is built
+with `world.warm` (one mesh per task, so input still stops the film at once): round the whole path for walks and
+interiors; under each camera point and round the subject for aerial shots. The checks then use built collision only:
+
+- aerial shots: at least 25 m over the surface under each camera point;
+- the subject in sight from each point: the first surface toward it lies within its radius plus 15 m (a walk must
+  reach a wall; one blocked point in nine or thirteen is allowed);
+- walks: ground under every point, no jump over 1.5 m between neighbours (a covered walk or bridge), no wall
+  between neighbouring camera points;
+- interiors: the storey's floor under the start and end, a ceiling over the start, no wall across the glide at eye
+  and knee height, and the far wall at least 4 m past its end.
+
+A shot that fails tries its alternates, then is skipped (`skips` lists the last 20, with the reason).
+
+**Moves and joins:** each move is eased with a third of its mean speed left at the ends (`glide`). A join is a
+cross-fade: the last frame is drawn and copied to a page canvas (same task, so the drawing buffer is still there),
+the next shot loads behind it, and the copy fades out over 2.6 s as the shot moves. A place name fades in at the
+lower left and out again. With `prefers-reduced-motion` each shot holds the middle of its move and only the
+cross-fades move. The film plays in orbit mode with orbit's polar limit lifted, so an eye-level camera can look up
+at a building on higher ground; stop puts the limit back.
+
+**Shader warm-up:** around sunset the lamp lights come on and the sun's shadow goes off, two new sets of lights a
+minute apart, and three.js compiles every material for each (about 10 s each on a desktop GPU, with nothing drawn
+and no input handled). Each play starts by stepping the clock through its range and starting a parallel compile
+(`renderer.compileAsync`) for each set not seen yet, then puts the time back in the same task.
+
+**Idle start** is checked once a second. It needs `idleSeconds` of no input (camera moves no event reports, such as
+a gamepad, count as input) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus
+ready, the tab visible, no follow me, route or guidance, no tour, hunt or measure, no search or place picker in use,
+no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait in seconds (0: off); automated
+browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. After 20 minutes the
+film stops and the idle start waits for real input before it fires again, so an unattended tab does not draw
+forever. A hidden tab stops it.
 
 ## Moving to a place
 
