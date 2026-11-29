@@ -168,7 +168,8 @@ try {
   const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
-  const missing = poses.map(p => compare ? `${p.name}.compare.png` : p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
+  // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture
+  const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? 6) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
   if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
   for (const s of servers) s.close();
 } catch (e) {
