@@ -11,7 +11,7 @@ inside the outline.
 Coordinates are written in the viewer frame: x east, y up, z = -model y, metres.
 
 Usage:
-    python3 tools/places/build_rooms.py --out _site/viewer/rooms.json   # tools/web-export/site.sh does this
+    python3 tools/places/build_rooms.py --out _site/viewer/rooms.json   # as site.sh runs it
 """
 
 from __future__ import annotations

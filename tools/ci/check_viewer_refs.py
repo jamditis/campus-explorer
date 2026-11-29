@@ -2,7 +2,8 @@
 
 For every HTML file outside vendor/: src/href attributes and import-map targets
 that point at local files must exist. Relative imports in the viewer's JavaScript
-(static and dynamic) and files it fetches by a literal relative path must exist.
+(static and dynamic) and files it fetches by a literal relative path must exist,
+unless the site build makes them (the .gitignore block "Built by tools/web-export/site.sh").
 Every tile a model manifest lists must exist, including the campus manifest that
 joins the scenes, and so must every file a listed tile names by URI (the shared
 images in models/main/tex/ and geometry packs in models/main/geo/). External URLs are ignored.
@@ -17,6 +18,21 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web-export"))
 from glb_refs import uri_files  # noqa: E402
+
+
+def site_built():
+    """Paths the site build writes into _site/, never committed: the .gitignore lines under
+    the comment that starts 'Built by tools/web-export/site.sh', up to the next blank or
+    comment line."""
+    out, inside = set(), False
+    for line in open(".gitignore", encoding="utf-8").read().splitlines():
+        if line.startswith("# Built by tools/web-export/site.sh"):
+            inside = True
+        elif inside and (not line.strip() or line.startswith("#")):
+            break
+        elif inside:
+            out.add(line.strip().rstrip("/"))
+    return out
 
 ATTR = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#?]+)""", re.I)
 IMPORTMAP = re.compile(r"<script[^>]*type=[\"']importmap[\"'][^>]*>(.*?)</script>", re.S | re.I)
@@ -77,6 +93,7 @@ def main():
         ).stdout.split()
         if not p.startswith(("vendor/", "tools/", "tests/"))
     ]
+    built = site_built()
     for script in scripts:
         text = open(script, encoding="utf-8").read()
         for ref in JS_IMPORT.findall(text):
@@ -84,7 +101,7 @@ def main():
                 problems.append(f"{script}: imports missing file {ref}")
         # fetch() paths resolve against the page, which is served from the repository root
         for ref in JS_FETCH.findall(text):
-            if not os.path.exists(os.path.normpath(ref)):
+            if not os.path.exists(os.path.normpath(ref)) and os.path.normpath(ref) not in built:
                 problems.append(f"{script}: fetches missing file {ref}")
     for manifest in glob.glob("models/manifest.json") + glob.glob("models/*/manifest.json"):
         data = json.load(open(manifest))

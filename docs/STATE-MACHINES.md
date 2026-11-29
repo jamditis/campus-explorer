@@ -319,18 +319,18 @@ stateDiagram-v2
 
 ### Export (`tools/web-export/build_web.sh`)
 
-`set -u` with a `fail` step on each command (`build_web.sh:22-23`); a failed step exits 1. Every stage works on `models/.main.stage`, a copy of `models/main` made at the start (`:39`) on the same filesystem; the copy replaces `models/main` by rename only after the last check (`:156`). A failed run leaves `models/main` as it was. Stages:
+`set -u` with a `fail` step on each command (`build_web.sh:22-23`); a failed step exits 1. Every stage works on `models/.main.stage`, a copy of `models/main` made at the start (`:41`) on the same filesystem; the copy replaces `models/main` by rename only after the last check (`:158`). A failed run leaves `models/main` as it was; a run stopped between the two renames leaves it in `models/main.old`, and the next run puts it back first (`:39`). Stages:
 
-1. **Gate** before every Blender start: no `.lock` from the hourly sessions, no other Blender, enough free memory (`gate`, `:44-53`). It only checks the locks; it does not take them. It waits with no time limit and prints what it waits for each time that changes.
-2. **Plan** (unless `SKIP_PLAN=1`): `plan_chunks.py` in Blender, then `make_chunks.py` (`:54-58`). An object goes to the 160 m tile that holds its centre. An object the build gave a tile group (custom property `tile`: `in_<area>` on everything of an interior-only area, `blender/scripted/build.py`) goes with its whole group into one tile of its own, `sw_in_<area>_t_<x>_<y>`, in the cell of the group's centre: an interior export (`ONLY="sw_in_<area>_t_..."`, built with `--areas <area>`) writes no tile that holds another area's ground or another building. The main run writes `source.txt` for the north run (`:59`).
-3. **Prune** (full build): delete staged and raw tiles that left the plan, with their labels (`:61-71`).
+1. **Gate** before every Blender start: no `.lock` from the hourly sessions, no other Blender, enough free memory (`gate`, `:46-55`). It only checks the locks; it does not take them. It waits with no time limit and prints what it waits for each time that changes.
+2. **Plan** (unless `SKIP_PLAN=1`): `plan_chunks.py` in Blender, then `make_chunks.py` (`:56-60`). An object goes to the 160 m tile that holds its centre. An object the build gave a tile group (custom property `tile`: `in_<area>` on everything of an interior-only area, `blender/scripted/build.py`) goes with its whole group into one tile of its own, `sw_in_<area>_t_<x>_<y>`, in the cell of the group's centre: an interior export (`ONLY="sw_in_<area>_t_..."`, built with `--areas <area>`) writes no tile that holds another area's ground or another building. The main run writes `source.txt` for the north run (`:61`).
+3. **Prune** (full build): delete staged and raw tiles that left the plan, with their labels (`:63-73`).
 4. **Published colours:** `published_colours.mjs` reads the colour of every untextured material in the published tiles of this scene into `published_colours.json`, before any tile is replaced. In each export, `export_web.py` gives every stand-in RGB (an RGB node where the release strip removed an image) the value that makes its material export that colour; a file that still has its images has no stand-ins.
 5. **Export** each tile with `export_web.py` under the watchdog. Object and mesh custom properties are dropped before the glTF write, except `door` on objects named `DOOR_*` (entrance leaves from `building.door_leaves`), which goes out as node extras; each leaf's materials carry a `door_leaf` extra, so optimize's dedup and join keep every leaf a node of its own for the viewer (#119).
 6. **Per tile:** leaf tint, tree instancing, optimize, compact.
-7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:123`): cut other sources' ground under the scripted footprints; tiles cut under older rules stop the run (`supersede.mjs:494-497`).
+7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:125`): cut other sources' ground under the scripted footprints; tiles cut under older rules stop the run (`supersede.mjs:494-497`).
 8. **Far field and filters** on the staged tiles: far cut, skirt, zero-area triangles, instance filters, far trees.
-9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:153`); then the 95 MB check.
-10. **Swap:** the stage becomes `models/main` (`:156`).
+9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:155`); then the 95 MB check.
+10. **Swap:** the stage becomes `models/main` (`:158`).
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json` and `viewer/rooms.json` are not committed (`.gitignore`): the site build makes them (below).
 
@@ -398,6 +398,6 @@ Each line: what decides a state without naming it, where, and the issue.
 
 | Kind | Where | What | Issue |
 |---|---|---|---|
-| Implicit | `build_web.sh:123` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |
+| Implicit | `build_web.sh:125` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |
 | Implicit | `viewer/permalink.js:81`, `viewer/ui.js:197-199` | A link without `l` turns labels off and stores that | none: by design (`encodeView` writes `l=1` only when on) |
 | Implicit | `viewer/ui.js:71-72` | The "tap again" confirmation is a DOM attribute and a 4 s timer | none: page-only, no other reader |

@@ -35,6 +35,8 @@ FILE=${1:-$DEF}; BL=/workspace/opt/blender/blender; LOCKS="$R/.lock $R/montclair
 # objects the main file links from other .blends (plans written before objects.json had "lib")
 LIBS=${LIBS:-$R/montclair-state/north/sprague_cafe_src.blend}
 export WORK FILE PREFIX SCENE LIBS
+# a run stopped between the two renames of the swap (end of this script) left the last good export in models/main.old
+[ ! -d $PUB ] && [ -d $PUB.old ] && { echo "restore $PUB from $PUB.old"; mv $PUB.old $PUB; }
 mkdir -p $B/raw $PUB
 rm -rf $S; cp -a $PUB $S || fail "stage copy of $PUB"  # same filesystem as models/main, so the swap is a rename
 [ -f $WORK/img_avg.json ] || cp $R/scripts/web/img_avg.json $WORK/ 2>/dev/null
