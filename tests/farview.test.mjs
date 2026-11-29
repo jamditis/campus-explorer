@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER, FACADES, towerFace } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -47,30 +47,31 @@ test('a tower top is the highest skyline point along its bearing', () => {
   for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9);
 });
 
-test('a skyline tower shows two faces toward the campus, each over the share of the cell it covers', () => {
-  const picked = FACADES.map(() => 0);
-  let cells = 0;
-  for (let cell = 700; cell < 1100; cell++) { // bearings 104 to 164 degrees: Newark to past Manhattan
-    const at = f => towerFace((cell + f) * TOWER);
-    const a = at(0.001), b = at(0.999);
-    assert.equal(a.cell, cell); assert.equal(b.cell, cell);
-    assert.ok(a.left && !b.left, 'left face first');
-    for (const [p, f] of [[a, 0.001], [b, 0.999]]) {
-      const bRad = (cell + f) * TOWER, toward = [-Math.sin(bRad), 0, Math.cos(bRad)], right = [Math.cos(bRad), 0, Math.sin(bRad)];
-      const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-      assert.ok(Math.abs(Math.hypot(...p.normal) - 1) < 1e-9 && p.normal[1] === 0, 'level unit normal');
-      assert.ok(dot(p.normal, toward) > 0.08, 'faces the campus'); // within 85 degrees (turn up to 40, face 45)
+test('skyline towers: uneven widths, two faces toward the campus, gaps and facade shares', () => {
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const towers = new Map(), widths = [], gapped = new Set();
+  // bearings 104 to 164 degrees (Newark to past Manhattan), 10 samples a unit
+  for (let u = 104 / 0.05 * 10; u < 164 / 0.05 * 10; u++) {
+    const b = (u + 0.5) / 10 * TOWER_UNIT, p = towerFace(b);
+    const toward = [-Math.sin(b), 0, Math.cos(b)], right = [Math.cos(b), 0, Math.sin(b)];
+    assert.ok(p.width >= 1 && p.width <= 5 && p.start + p.width <= TOWER_BLOCK, `tower in its block: ${p.start} + ${p.width}`);
+    assert.ok(p.f >= 0 && p.f < 1);
+    assert.ok(Math.abs(Math.hypot(...p.normal) - 1) < 1e-9 && p.normal[1] === 0, 'level unit normal');
+    if (p.gap) { gapped.add(p.id); assert.ok(p.f > 1 - GAP.width / p.width, 'a gap is at the right edge'); assert.ok(dot(p.normal, toward) > 1 - 1e-9, 'a gap faces the campus square'); }
+    else {
+      assert.ok(dot(p.normal, toward) > 0.5, 'faces the campus');
       assert.ok(p.left ? dot(p.normal, right) < 0 : dot(p.normal, right) > 0, 'the left face turns left');
     }
-    // the split is where the left face's width seen from the campus ends: cos of each face's angle to the view
-    const l = a.normal, r = b.normal, t = [-Math.sin(cell * TOWER), 0, Math.cos(cell * TOWER)];
-    const wl = l[0] * t[0] + l[2] * t[2], wr = r[0] * t[0] + r[2] * t[2];
-    assert.ok(Math.abs(a.split - wl / (wl + wr)) < 0.01);
-    assert.ok(a.split > 0.05 && a.split < 0.95); // a face turned 85 degrees away still shows 8 %
-    picked[a.facade]++; cells++;
+    if (!towers.has(p.id)) { towers.set(p.id, p); widths.push(p.width); }
   }
+  // the towers are not one even grid: every width from 2 to 5 is common, a width of 1 (a block's last unit) rare
+  for (const w of [2, 3, 4, 5]) assert.ok(widths.filter(v => v === w).length / widths.length > 0.12, `width ${w}`);
+  assert.ok(widths.filter(v => v === 1).length / widths.length < 0.1);
+  const all = [...towers.values()];
   FACADES.forEach((d, i) => {
-    const want = d.upTo - (i ? FACADES[i - 1].upTo : 0);
-    assert.ok(Math.abs(picked[i] / cells - want) < 0.08, `${d.name}: ${picked[i]} of ${cells}`);
+    const want = d.upTo - (i ? FACADES[i - 1].upTo : 0), got = all.filter(t => t.facade === i).length / all.length;
+    assert.ok(Math.abs(got - want) < 0.08, `${d.name}: ${got.toFixed(2)}`);
   });
+  assert.ok(Math.abs(gapped.size / all.length - GAP.share) < 0.08, `gaps: ${gapped.size} of ${all.length}`);
+  for (const c of FACADE_MEAN) assert.ok(c > 0.2 && c < 0.3, 'facade mean');
 });

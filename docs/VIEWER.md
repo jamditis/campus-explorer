@@ -293,22 +293,27 @@ anything compiles. Pure parts and tests: `viewer/haze-math.js`.
 ### Skyline by day
 
 The skyline stand-in is a flat curtain facing the campus, 700 triangles. Its shader (`look.js` `cityLights`, with
-`towerFace`, `TOWER` and `FACADES` in `viewer/farview-math.js`) draws towers on it; no extra draw, no texture.
+`towerFace`, `TOWER_UNIT`, `FACADES`, `FACET` and `GAP` in `viewer/farview-math.js`) draws towers on it; no extra
+draw, no texture.
 
-- **Towers.** Each cell of 0.15 degrees of bearing (45 m at 17 km, about 3 px in the walk view on a 1280 px screen;
-  the same cells the night windows group by) is one tower with a facade picked by a hash: pale stone (30 %),
-  blue-grey glass (35 %, smooth, so it mirrors the sky), grey concrete (20 %) or brown brick (15 %), each 15 % lighter
-  or darker. UNVERIFIED shares and colours, set by eye.
+- **Towers.** Bearing is cut into units of 0.05 degrees (15 m at 17 km), and each block of 12 units into towers 2 to
+  5 units wide by a hash (30 to 75 m at 17 km; a block's last tower can be 1 unit), so the towers are not one even
+  grid. Each has a facade picked by a hash: pale stone (30 %), blue-grey glass (35 %, smooth, so it mirrors the sky),
+  grey concrete (20 %) or brown brick (15 %), close in tone so a cluster reads as one mass, each up to 8 % lighter or
+  darker. UNVERIFIED shares and colours, set by eye.
+- **Depth.** Each tower has a depth from a hash: a farther tower in a cluster has a colour nearer the facades' mean
+  and faces that differ less. A quarter of the towers end in a gap of 0.3 units at their right edge, where a deeper
+  building shows: the mean colour, a little darker, square to the campus.
 - **Lit and shaded faces.** A tower is drawn as a box seen corner-on, turned up to 40 degrees from square to the
-  campus: two faces 45 degrees either side of that, each over the share of the cell it would show (the cosine of
-  its angle to the line of sight), the left one turned left. The shader gives the lighting those faces' normals, so
-  the sun lights one face and leaves the other in the sky's light: at midday (sun to the south) the south-west faces
-  are lit, at golden hour (sun low in the west) both faces catch it, the one turned toward the sun more. Where a
-  pixel spans a whole cell it takes the mean of the two.
+  campus: two faces 45 degrees either side of that, each over the share of the tower it would show (the cosine of
+  its angle to the line of sight), the left one turned left. The lighting gets a normal turned from square to the
+  campus toward the face's own by half (the nearest towers) to 15 % (the farthest), so at 17 to 25 km lit and shaded
+  faces differ by a little: at midday (sun to the south) the south-west faces are a shade lighter, at golden hour
+  (sun low in the west) more, and the glass towers glint (below). Where a pixel spans a whole tower it takes the
+  mean of the two faces.
 - **Floors.** Bands of 3.8 m, 40 % spandrel a quarter lighter and 60 % window a fifth darker, faded to their mean
   (1) where a pixel spans several bands, which is most views of a skyline 17 to 20 km off.
-- The haze (above) then takes it like any surface: the towers turn blue-grey with distance, the lit faces stay
-  lighter than the shaded ones.
+- The haze (above) then takes it like any surface: the towers turn blue-grey with distance.
 
 The export applies four steps to the published files (`build_web.sh`, after supersede, before the shared images):
 
@@ -437,8 +442,8 @@ following the camera; a still view is not redrawn.
   strengths, set by eye. The environment sky has it too, so night reflections and the haze colour follow.
 - **City lights.** The far houses (`far_houses.glb`, the house proxies in `context.glb`) light windows on their walls
   (3 m bays, 2.8 m storeys) one by one as it gets dark, up to one in four, from the sun 2 degrees up to 6 down. The
-  skyline stand-in has windows in cells of about a pixel (0.04 degrees of bearing by 12 m) grouped in towers of 0.15
-  degrees (50 m at 20 km), each tower lit more or less and its windows warm or cool; where a pixel covers many cells
+  skyline stand-in has windows in cells of about a pixel (0.04 degrees of bearing by 12 m) grouped by its towers
+  (see "Skyline by day": 0.1 to 0.25 degrees, 30 to 75 m at 17 km), each tower lit more or less and its windows warm or cool; where a pixel covers many cells
   it takes their mean, so the speckle does not flicker and the towers' differences stay. Which windows are lit is a
   hash of position, as for the fake rooms behind campus windows: a pattern, not data. The materials' own shaders,
   no extra draw.

@@ -12,7 +12,7 @@ import { fixTone, finishMetal } from './viewer/tone.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, NOISE_Q, LANDMARKS, towerTop, TOWER, FACADES } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -314,14 +314,26 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           uniform float cityK; uniform vec3 glint; varying vec3 vCiPos; varying vec3 vCiNrm;
           float ciHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }`)
         .replace('#include <color_fragment>', skyline ? `#include <color_fragment>
-          // the skyline by day (farview-math.js towerFace): each cell of TOWER radians of bearing is a tower with its
-          // own facade, drawn as a box seen corner-on, one face toward the light and one away. Floors in 3.8 m bands
+          // the skyline by day (farview-math.js towerFace): towers 2 to 5 units of 0.05 degrees wide, packed by a hash in
+          // blocks of TOWER_BLOCK units, each with its own facade and depth (a farther tower's colour is nearer the
+          // mean), and a narrow gap at the right of some where a deeper building shows. Floors in 3.8 m bands
           // (spandrel and window), faded to their mean where a pixel spans several. Albedo only: lit and hazed as the rest
-          float skB = atan(vCiPos.x, -vCiPos.z), skCell = floor(skB / ${TOWER}), skF = skB / ${TOWER} - skCell;
-          float skPick = ciHash(vec2(skCell, 21.0)), skTurn = (ciHash(vec2(skCell, 23.0)) - 0.5) * 1.4;
+          float skB = atan(vCiPos.x, -vCiPos.z), skU = skB / ${TOWER_UNIT}, skBlock = floor(skU / ${TOWER_BLOCK.toFixed(1)});
+          float skAt = skU - skBlock * ${TOWER_BLOCK.toFixed(1)}, skStart = 0.0, skWide = 0.0, skK = 0.0;
+          for (int k = 0; k < 6; k++) {
+            skK = float(k);
+            skWide = k == 5 ? ${TOWER_BLOCK.toFixed(1)} - skStart : min(2.0 + floor(ciHash(vec2(skBlock, skK + 40.0)) * 4.0), ${TOWER_BLOCK.toFixed(1)} - skStart);
+            if (skAt < skStart + skWide || k == 5) break;
+            skStart += skWide;
+          }
+          float skCell = skBlock * 8.0 + skK, skF = (skAt - skStart) / skWide;
+          float skPick = ciHash(vec2(skCell, 21.0)), skTurn = (ciHash(vec2(skCell, 23.0)) - 0.5) * 1.4, skDepth = ciHash(vec2(skCell, 31.0));
+          float skGap = ciHash(vec2(skCell, 30.0)) < ${GAP.share} && skF > 1.0 - ${GAP.width} / skWide ? 1.0 : 0.0;
           ${FACADES.map((d, i) => `${i ? 'else ' : ''}${i < FACADES.length - 1 ? `if (skPick < ${d.upTo.toFixed(2)}) ` : ''}diffuseColor.rgb = vec3(${d.albedo.map(v => v.toFixed(3)).join(', ')});`).join('\n          ')}
-          float skGlass = step(${FACADES[0].upTo.toFixed(2)}, skPick) * step(skPick, ${FACADES[1].upTo.toFixed(2)});
-          diffuseColor.rgb *= 0.85 + 0.3 * ciHash(vec2(skCell, 22.0));
+          float skGlass = step(${FACADES[0].upTo.toFixed(2)}, skPick) * step(skPick, ${FACADES[1].upTo.toFixed(2)}) * (1.0 - skGap);
+          vec3 skMean = vec3(${FACADE_MEAN.map(v => v.toFixed(3)).join(', ')});
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.92 + 0.16 * ciHash(vec2(skCell, 22.0))), skMean, 0.5 * skDepth);
+          diffuseColor.rgb = mix(diffuseColor.rgb, skMean * 0.85, skGap);
           float skRow = vCiPos.y / 3.8, skBand = step(0.6, fract(skRow)); // 40 % spandrel: the mean stays 1
           diffuseColor.rgb *= mix(mix(0.82, 1.27, skBand), 1.0, clamp(fwidth(skRow) * 2.0 - 0.5, 0.0, 1.0));` : '#include <color_fragment>')
         .replace('#include <roughnessmap_fragment>', skyline ? `#include <roughnessmap_fragment>
@@ -329,13 +341,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <normal_fragment_maps>', skyline ? `#include <normal_fragment_maps>
           {
             // the tower's two faces, 45 degrees either side of its turn from square to the campus; each takes the
-            // share of the cell it shows from the campus, the left one turned left. The edge between them is
-            // smoothed over a pixel, and a cell under a pixel wide takes the mean of the two
+            // share of the tower it shows from the campus, the left one turned left. The edge between them is smoothed
+            // over a pixel, and a tower under a pixel wide takes the mean of the two. The normal turns that way by
+            // FACET, less for a farther tower, so lit and shaded faces differ by a little, as at 17 to 25 km
             vec3 skT = vec3(-sin(skB), 0.0, cos(skB)), skR = vec3(cos(skB), 0.0, sin(skB));
             float skAL = skTurn - 0.7853982, skAR = skTurn + 0.7853982;
-            float skSplit = cos(skAL) / (cos(skAL) + cos(skAR)), skW = fwidth(skB / ${TOWER});
-            float skSide = skW >= 1.0 ? 1.0 - skSplit : smoothstep(skSplit - 0.5 * skW, skSplit + 0.5 * skW, skF);
-            vec3 skN = normalize(mix(cos(skAL) * skT + sin(skAL) * skR, cos(skAR) * skT + sin(skAR) * skR, skSide));
+            float skSplit = cos(skAL) / (cos(skAL) + cos(skAR)), skPx = fwidth(skU) / skWide;
+            float skSide = skPx >= 1.0 ? 1.0 - skSplit : smoothstep(skSplit - 0.5 * skPx, skSplit + 0.5 * skPx, skF);
+            vec3 skFace = normalize(mix(cos(skAL) * skT + sin(skAL) * skR, cos(skAR) * skT + sin(skAR) * skR, skSide));
+            vec3 skN = normalize(mix(skT, skFace, (1.0 - skGap) * mix(${FACET.near.toFixed(2)}, ${FACET.far.toFixed(2)}, skDepth)));
             normal = normalize((viewMatrix * vec4(skN, 0.0)).xyz);
           }` : '#include <normal_fragment_maps>')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -351,7 +365,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           if (cityK > 0.0) {
             ${skyline ? `
             // the skyline is a curtain seen from the campus: windows in cells of 0.04 degrees of bearing by 12 m of
-            // height (about a pixel each), grouped in towers of 0.15 degrees (50 m at 20 km) that are lit more or
+            // height (about a pixel each), grouped by the day towers (0.1 to 0.25 degrees, towerFace) that are lit more or
             // less, warm or cool. Windows come on one by one as it gets dark (cityK). Where a pixel covers many
             // cells it takes their mean, so the speckle does not flicker; the towers' differences stay
             vec2 c = vec2(skB / 0.0007, vCiPos.y / 12.0);
