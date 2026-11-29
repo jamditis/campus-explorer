@@ -462,10 +462,10 @@ interiors; under each camera point and round the subject for aerial shots. The c
 - the subject in sight from each point: the first surface toward it lies within its radius plus 15 m (a walk must
   reach a wall; one blocked point in nine or thirteen is allowed);
 - walks: ground under every point, no jump over 1.5 m between neighbours (a covered walk or bridge), no wall
-  between neighbouring camera points, and nothing within 7 m in the sides of the frame (rays 20 and 35 degrees off
+  between neighbouring camera points, and nothing within 7 m in the sides of the frame (rays 12, 25 and 38 degrees off
   the view, level and 12 degrees up) at any point;
 - interiors, at the start, middle and end of the glide: the storey's floor under the camera, a ceiling over the
-  start, the first surface ahead at least 8 m away, nothing within 2.5 m in the sides of the frame, and a subject
+  start, the first surface ahead (glass included) at least 8 m away, nothing within 2.5 m in the sides of the frame or within 2 m beside the camera (a wall or pane along the glide), and a subject
   with depth in view: glass within 30 m (rays pass through see-through materials), a void or stair ahead (a ray
   25 degrees down finds no floor at the storey), or an opening out of the plan. A look along a blank room fails,
   so Sprague Library's rough interior (plain floor and room blocks) does not play today.

@@ -138,7 +138,9 @@ export function createCinema(app) {
     }
     return { d: Infinity, point: null, glass };
   }
-  const FAN = [-35, -20, 20, 35];   // degrees off the view, inside a 16:9 frame (about 39 degrees each side)
+  // the nearest surface along a ray, glass included: a pane at 2 m fills the frame as much as a wall does
+  const near = (p, dir, far) => { const r = probe(p, dir, far); return Math.min(r.d, r.glass); };
+  const FAN = [-38, -25, -12, 12, 25, 38]; // degrees off the view, to the edges of a 16:9 frame (about 40 degrees each side)
   const WALK_SIDE = 7, ROOM_SIDE = 2.5, ROOM_AHEAD = 8;
 
   /**
@@ -179,8 +181,10 @@ export function createCinema(app) {
       // at the start, the middle and the end: no wall within 8 m ahead or 2.5 m at the sides of the frame, and a subject
       const ring = app.rooms.volumes.find(v => v.id === s.volume)?.ring;
       for (const pose of [path[0], path[path.length >> 1], path[path.length - 1]]) {
-        if (probe(pose.position, aim(pose, 0, 0)).d < ROOM_AHEAD) return 'a wall ahead';
-        if (FAN.some(yaw => probe(pose.position, aim(pose, yaw, 0), ROOM_SIDE).d < ROOM_SIDE)) return 'a wall at the side';
+        if (near(pose.position, aim(pose, 0, 0), ROOM_AHEAD) < ROOM_AHEAD) return 'a wall ahead';
+        if (FAN.some(yaw => near(pose.position, aim(pose, yaw, 0), ROOM_SIDE) < ROOM_SIDE)) return 'a wall at the side';
+        // a wall or pane running beside the glide (the frame's side rays meet it only far ahead)
+        if ([-90, -60, 60, 90].some(yaw => near(pose.position, aim(pose, yaw, 0), 2) < 2)) return 'along a wall';
         if (!roomSubject(pose, level, ring)) return 'nothing with depth in view';
       }
       return null;
@@ -194,7 +198,7 @@ export function createCinema(app) {
       if (s.kind === 'walk') {
         if (i && blocked(path[i - 1].position, p) !== Infinity) return 'a wall across the walk';
         // nothing within 7 m in the frame's sides, at eye height and 12 degrees up (a wall or building corner beside the path)
-        for (const pitch of [0, 12]) if (FAN.some(yaw => probe(p, aim(path[i], yaw, pitch), WALK_SIDE).d < WALK_SIDE)) return 'a wall beside the walk';
+        for (const pitch of [0, 12]) if (FAN.some(yaw => near(p, aim(path[i], yaw, pitch), WALK_SIDE) < WALK_SIDE)) return 'a wall beside the walk';
       }
       if (!s.subject) continue;
       // the subject in sight: the first surface toward it is the subject itself (within its radius). An arc looks at
