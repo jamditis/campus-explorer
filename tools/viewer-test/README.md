@@ -1,0 +1,63 @@
+# Viewer test tools
+
+- `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
+- `smoke.mjs`: optional browser check of every mode and tool (20 minutes or more where WebGL runs in software).
+- `lib.mjs`: the static server and the Chrome launch both use.
+
+## Setup
+
+- Node 22 and Playwright (`playwright` or `playwright-core`) next to the repo or in the folder `PLAYWRIGHT_PATH` names (default `/opt/node-tools/node_modules`).
+- Chrome 156.0.8078.73 or newer: `CHROME_PATH`, else `/opt/google/chrome/chrome`, else Playwright's own browser. An older build is refused.
+- The site build's tools: `npm ci --prefix tools/web-export` (the tool runs it when it has to build and they are missing).
+
+Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`); create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`).
+
+## Use
+
+```sh
+node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shots                 # this working tree
+node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shots --compare       # origin/main against this working tree
+node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --compare --base my-branch~1 --only overview,top
+node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://jamditis.github.io/campus-explorer/
+```
+
+| Option | What it does |
+|---|---|
+| `--compare` | Before/after. Shoots `--base` (default `origin/main`; fetch first) and the working tree, and writes `<name>.before.png`, `<name>.after.png` and `<name>.compare.png` (before left, after right) |
+| `--base REF` | The before build. Built once per commit with `site.sh` in a detached worktree under `~/.cache/campus-shots/<sha>`, kept for later runs (`git worktree remove` it when done). Far versions share the repo's `.lodcache` |
+| `--before-url URL` | Before/after against a site that is already served (the live site, for example) instead of building one |
+| `--url URL` | Shoot this site instead of the working tree. Without it the tool builds the working tree's `_site/` with `site.sh` on every run (about 20 s with a warm `.lodcache`, 2 minutes cold) |
+| `--only a,b` | Only these poses |
+| `--quality q` | `low`, `medium` (default) or `high`, unless a pose sets its own |
+| `--size WxH` | Viewport, default `1280x800` |
+| `--ui` | Keep the panels and buttons in the picture (default: only the 3D view) |
+| `--timeout MIN` | Hard limit for the whole run, default 60 |
+| `--user NAME` | The user Chrome runs as when the tool is started as root |
+
+Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), or the browser failed; 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
+
+## Pose file
+
+A JSON array. Each pose:
+
+| Field | Meaning |
+|---|---|
+| `name` | File name stem: letters, digits, `.`, `_`, `-` |
+| `camera`, `target` | `[x, y, z]` in viewer metres |
+| `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`) |
+| `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly` |
+| `lite` | `true` or `false` forces the lite profile (`?lite=1` or `?lite=0`); absent, the viewer decides (desktop: off) |
+| `quality` | Overrides `--quality` for this pose |
+| `time` | `"HH:MM"` on the viewer's default day (22 September 2026, Montclair daylight time), or a full ISO time with its offset. Absent: the default light |
+| `params` | More URL parameters, for example `{"interiors": "0", "tiles": 9}` |
+| `strip` | A frame strip of something that runs (the film's own layer stays in the picture): `{"press": "n", "every": 5, "frames": 6}` presses the key (`n` starts the film), takes a frame every `every` seconds, presses the key again to stop, and writes `<name>-00.png` ... and `<name>-strip.png` (with `--compare`, one `<name>.compare.png` with before on the top row) |
+| `note` | Free text |
+
+`poses/standard.json` holds the standard views. Poses that share `lite`, `quality` and `params` share one page load; the tool loads each group once per build.
+
+## How a run works
+
+1. Take the machine-wide lock: `flock` on the folder `/tmp/campus-shots` (`SHOTS_LOCK` overrides it), held by a child process of this run, waiting while another run holds it. One shots run, so one Chrome, per machine. The kernel drops the lock when that child ends, however the run ends, so there is never a stale lock; root and ordinary-user runs share it.
+2. Build the sites (`site.sh`: the working tree every run, `--base` once per commit) and serve each on a local port.
+3. Start `shots-run.mjs` in a process group of its own, as `--user` when root. It starts one Chrome and, for each build and each group: loads the page, waits until every tile is in (a progress line a minute, with any console errors or failed requests so far), then for each pose sets the time, the camera and the mode and waits until the view is settled: the tiles under the target are in and nothing has downloaded for 1.5 s (longer than the lite profile's 600 ms rebalance). Then it asks for a redraw, waits for the two frames and takes the picture. No fixed sleeps. It closes Chrome in `finally` and sends the pictures back to `shots.mjs`, which writes them (so the output belongs to the caller).
+4. On the time limit or a signal, `shots.mjs` sends SIGKILL to the `shots-run.mjs` group and to Chrome's own group (Playwright starts Chrome in a group of its own), checks that both are gone, and exits; the lock goes with its holder. If `shots.mjs` itself is killed with SIGKILL, `shots-run.mjs` sees the IPC channel close and exits, Chrome goes with it, and the lock holder ends when its input closes.

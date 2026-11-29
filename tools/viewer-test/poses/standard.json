@@ -1,0 +1,18 @@
+[
+  {"name": "overview", "camera": [181.9, 350.75, 410.6], "target": [-45, 120, 60]},
+  {"name": "top", "camera": [-45, 882.5, 60.01], "target": [-45, 95, 60]},
+  {"name": "eye_cole_hall", "note": "eye level west of Susan A. Cole Hall, looking east", "ground": [-200, 88], "camera": [-203, 1.65, 92], "target": [-150, 6, 95]},
+  {"name": "eye_college_ave", "note": "College Avenue by the accessible lot", "ground": [-278, 50.5], "camera": [-278, 1.65, 50.5], "target": [-238, 0.8, 60]},
+  {"name": "lot_oblique", "note": "painted markings in the accessible lot", "ground": [-235, 75], "camera": [-232, 28, 112], "target": [-236, 0, 74]},
+  {"name": "north_oblique", "note": "north campus toward the station", "camera": [60, 420, -330], "target": [-150, 115, -760]},
+  {"name": "seam_oblique", "note": "where the two source models meet", "camera": [-420, 330, -40], "target": [-150, 130, -260]},
+  {"name": "sw_top", "note": "southwest corner: station, Normal Avenue, Sprague Field", "ground": [-400, 215], "camera": [-400, 330, 215.01], "target": [-400, 0, 215]},
+  {"name": "sw_station", "note": "Montclair Heights station and its lot, from the east", "ground": [-454, 266], "camera": [-395, 45, 300], "target": [-456, 0, 262]},
+  {"name": "sw_field", "note": "Sprague Field from the south-west", "ground": [-336, 157], "camera": [-430, 80, 250], "target": [-336, 0, 157]},
+  {"name": "eye_crossing", "note": "Normal Avenue grade crossing at eye level", "ground": [-415, 232], "camera": [-415, 1.7, 232.5], "target": [-447, 2.2, 224.5]},
+  {"name": "tv_oblique", "note": "TV Tower block and the Clove Road junction from the south-west", "ground": [-280, -520], "camera": [-385, 95, -415], "target": [-275, 0, -535]},
+  {"name": "tv_mast", "note": "the TV Tower mast, whole height, from the south-west", "ground": [-247, -544], "camera": [-470, 45, -330], "target": [-247, 95, -544]},
+  {"name": "eye_clove_yb", "note": "Clove Road / Yogi Berra Drive junction at eye level, looking north-east", "ground": [-299.5, -492], "camera": [-299.5, 1.65, -492], "target": [-262, 6, -552]},
+  {"name": "eye_rec_center", "note": "Student Recreation Center's south-west pavilion at eye level", "ground": [165, -560], "camera": [165, 1.65, -560], "target": [205, 12, -605]},
+  {"name": "eye_carparc", "note": "CarParc Diem's south-west stair tower and the deck at eye level", "ground": [-25, -500], "camera": [-25, 1.65, -500], "target": [12, 14, -540]}
+]

@@ -73,7 +73,7 @@ viewer/measure.js   Distance and height measuring tool
 viewer/hunt.js      Landmark hunt game
 viewer/ui.js        Panel wiring, search box, keyboard shortcuts, help, toasts, photo, share link
 tests/              node --test unit tests for the pure modules
-tools/viewer-test/  Headless browser smoke test and the standard before/after screenshots
+tools/viewer-test/  Headless browser smoke test and the screenshot tool (shots.mjs)
 ```
 
 ## The `app` object
@@ -558,7 +558,7 @@ One stylesheet. Colours and sizes come from the custom properties at the top of 
 
 - `node --test` runs the unit tests in `tests/` for the pure modules. CI runs it in the `viewer` job.
 - `node tools/viewer-test/smoke.mjs` serves the checkout, opens the viewer in headless Chromium, loads a few tiles, exercises each mode and tool, and fails on any console error. It is optional and not part of CI. Each step waits for its condition, not for a fixed time, because software WebGL can take seconds per frame; a full run then takes 20 minutes or more.
-- `node tools/viewer-test/shoot.mjs <outdir>` takes the standard views for before/after comparison.
+- `node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare]` takes screenshots from a pose file (`tools/viewer-test/poses/standard.json` holds the standard views), and with `--compare` the same views of `origin/main` and side-by-side pictures. One Chrome per machine, a hard time limit, waits on tile loading instead of sleeps: [tools/viewer-test/README.md](../tools/viewer-test/README.md).
 - URL switches for testing: `?quality=low|medium|high`, `?lite=1|0` (force the phone profile on or off), `?tiles=N` (load only the N nearest tiles), `?capture` (keep the drawing buffer for screenshots), `?interiors=0` (leave `rooms.json` out: no interior rule, no room labels).
 
 ## Review checklist

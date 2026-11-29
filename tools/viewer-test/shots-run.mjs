@@ -1,0 +1,151 @@
+// The browser half of tools/viewer-test/shots.mjs. Do not run it by hand: shots.mjs starts it in its own process
+// group, sends it the job over IPC, writes the pictures it sends back and kills the group on a timeout or a signal.
+// It starts one Chrome, shoots every build and pose in turn with that one browser, and closes it in `finally`.
+import { readdirSync, readFileSync } from 'node:fs';
+import { launch } from './lib.mjs';
+
+const send = msg => new Promise(done => process.send(msg, done));
+const log = text => send({ log: text });
+
+// The parent is gone (killed, or it crashed): stop, so this browser does not outlive the run.
+process.on('disconnect', () => process.exit(1));
+
+/** Chrome's process: Playwright runs in this process and starts Chrome as its child, in a process group of its own. */
+function chromePid() {
+  for (const pid of readdirSync('/proc').filter(d => /^\d+$/.test(d))) {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8'), fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      if (Number(fields[1]) === process.pid && /chrom/i.test(stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')')))) return Number(pid);
+    } catch { /* gone, or another user's */ }
+  }
+  return null;
+}
+
+/** Default date for a pose's "HH:MM" time: the viewer's default day, in Montclair's daylight time. */
+const DAY = '2026-09-22', ZONE = '-04:00';
+
+/**
+ * In the page: put the camera at the pose, then wait until the view is settled. Settled means every tile is in
+ * (the scene's first full load), the tiles under the target are in (the lite profile keeps the tiles nearest the
+ * target, so tiles under a far camera can stay out), and no tile or far version has been downloading for `quietMs`
+ * (longer than the lite profile's 600 ms rebalance, which fetches the tiles near a new view). Then ask for a redraw and wait for its two frames. Returns the camera and target used.
+ */
+async function poseAndSettle({ pose, time, quietMs }) {
+  const c = window.__campus, app = c.app, w = app.world;
+  const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
+  await until(() => c.loaded);
+  const p = [...pose.camera, ...pose.target];
+  if (pose.ground) { const g = c.groundAt(...pose.ground) ?? 125; p[1] += g; p[4] += g; }
+  if (time) app.setTime(new Date(time)); else app.resetTime();
+  c.goto(...p);
+  if (pose.mode === 'walk') await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
+  else if (pose.mode === 'fly') await app.setMode('fly');
+  const busy = () => w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(p[3], p[5]);
+  let since = performance.now();
+  await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
+  await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
+  return p;
+}
+
+/** Draw PNGs (base64) in a grid with a label over each, in a blank page of the same browser. Returns base64 PNG. */
+async function sheet(browser, images, columns) {
+  const page = await browser.newPage();
+  try {
+    const url = await page.evaluate(async ({ images, columns }) => {
+      const bitmaps = await Promise.all(images.map(async i => createImageBitmap(await (await fetch(`data:image/png;base64,${i.png}`)).blob())));
+      const w = Math.max(...bitmaps.map(b => b.width)), h = Math.max(...bitmaps.map(b => b.height)), bar = 30, gap = 8;
+      const cols = Math.min(columns, images.length), rows = Math.ceil(images.length / cols);
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * w + (cols - 1) * gap; canvas.height = rows * (h + bar) + (rows - 1) * gap;
+      const g = canvas.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.font = '18px sans-serif'; g.fillStyle = '#000';
+      bitmaps.forEach((b, i) => {
+        const x = (i % cols) * (w + gap), y = Math.floor(i / cols) * (h + bar + gap);
+        g.fillText(images[i].label, x + 8, y + 21); g.drawImage(b, x, y + bar);
+      });
+      return canvas.toDataURL('image/png');
+    }, { images, columns });
+    return url.slice(url.indexOf(',') + 1);
+  } finally { await page.close(); }
+}
+
+/** Shoot every pose of one build. Returns { name: [{ label, png }] } (one entry, or one per frame of a strip). */
+async function shootBuild(browser, job, build) {
+  const shots = {};
+  for (const group of build.groups) {
+    const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(0); // shots.mjs owns the time limit and kills the whole run
+      const problems = [];
+      page.on('console', m => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+      page.on('pageerror', e => problems.push(`page error: ${e.message}`));
+      page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
+      page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+      let told = 0;
+      const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
+      await page.goto(group.url);
+      // every tile in; a line a minute until then, since software WebGL can take many minutes
+      for (;;) {
+        try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 60000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
+        const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
+        await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
+        // a failed manifest or a start-up error stops the load: say so now, not at the time limit
+        if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
+      }
+      await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
+      // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
+      if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
+      for (const pose of group.poses) {
+        const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
+        const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
+        const at = p.map(n => +n.toFixed(1)).join(' ');
+        if (!pose.strip) {
+          shots[pose.name] = [{ label: `${build.label || pose.name}`, png: (await page.screenshot()).toString('base64') }];
+          await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
+          continue;
+        }
+        const { press = null, every = 5, frames = 6 } = pose.strip;
+        if (press) await page.keyboard.press(press);
+        const list = shots[pose.name] = [];
+        for (let i = 0; i < frames; i++) {
+          if (i) await page.waitForTimeout(every * 1000);
+          list.push({ label: `${build.label} ${i * every} s`.trim(), png: (await page.screenshot()).toString('base64') });
+        }
+        if (press) await page.keyboard.press(press); // the same key stops what it started
+        await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
+      }
+      if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
+    } finally { await context.close(); }
+  }
+  return shots;
+}
+
+process.once('message', async job => {
+  let browser = null, code = 0;
+  try {
+    browser = await launch();
+    await send({ chrome: chromePid(), version: browser.version() });
+    const results = [];
+    for (const build of job.builds) results.push(await shootBuild(browser, job, build));
+    const [after, before] = results;
+    for (const name of Object.keys(after)) {
+      const frames = after[name], strip = frames.length > 1, out = job.compare ? `${name}.after` : name;
+      if (!job.compare) {
+        if (strip) for (const [i, f] of frames.entries()) await send({ file: `${name}-${String(i).padStart(2, '0')}.png`, png: f.png });
+        await send({ file: strip ? `${name}-strip.png` : `${out}.png`, png: strip ? await sheet(browser, frames, 4) : frames[0].png });
+        continue;
+      }
+      const old = before[name] ?? [];
+      if (!strip) { await send({ file: `${name}.after.png`, png: frames[0].png }); if (old[0]) await send({ file: `${name}.before.png`, png: old[0].png }); }
+      // before on the left (or the top row of a strip), after on the right (or the bottom row)
+      await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], strip ? frames.length : 2) });
+    }
+  } catch (e) {
+    await send({ problems: [`shots-run: ${e.stack ?? e}`], fatal: true }); code = 1;
+  } finally {
+    await browser?.close().catch(() => {});
+  }
+  process.exit(code);
+});
