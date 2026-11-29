@@ -1,0 +1,86 @@
+"""The doors a tile carries, one record per door, for room directions and walk mode (#119).
+
+export_web.py calls `records` with the tile's objects: every DOOR_* leaf's `door` property
+(blender/scripted/building.py door_leaves) and every `doorways` property (a JSON list) that a
+main-model doorway cut left on the wall that carries its reveals (main session ws279's f279a.py).
+build_web.sh commits the result as models/main/doors/<tile>.json; site.sh merges those files.
+
+A record, in Blender world metres (x east, y north, z NAVD88):
+  id         one per door; the leaves of a pair share it
+  building   the building (plan folder or name)
+  kind       "swing" | "slide" (leaves that move) | "opening" (a cut with no leaf)
+  at         [x, y, z]: the middle of the opening on its sill
+  facing     outward normal, compass degrees (0 north, 90 east)
+  width      clear width, metres
+  height     clear height, metres, or None
+  level      the interior plan's level it enters, or None
+  step_free  True | False | None (None: not measured)
+  leaves     the DOOR_* node names that move (empty for an opening)
+  entrance   {"plan": <interior plan folder>} or None
+Pure: no bpy, so it is tested on its own (tests/py/test_doors_index.py).
+"""
+
+import math
+
+FIELDS = ("id", "building", "kind", "at", "facing", "width", "height", "level", "step_free", "leaves", "entrance")
+
+
+def _bearing(nx, ny):
+    return round(math.degrees(math.atan2(nx, ny)) % 360.0, 1)
+
+
+def leaf_records(leaves):
+    """Records from DOOR_* leaves: `leaves` is [(node name, door property dict)]. The leaves of one
+    `id` make one door: its opening spans the extremes of their `span`s along the wall, at the
+    lowest `sill`, facing the leaves' `facing`. Leaves without a span (built before it was
+    recorded) still give a record, with the hinge as `at` and no width."""
+    out = {}
+    for name, d in sorted(leaves):
+        r = out.setdefault(
+            d["id"],
+            {"id": d["id"], "building": d.get("building"), "kind": d.get("kind", "swing"), "pts": [],
+             "sill": [], "head": [], "facing": d.get("facing"), "leaves": [], "hinge": d.get("hinge")},
+        )  # fmt: skip
+        r["leaves"].append(name)
+        r["pts"] += [tuple(p[:2]) for p in d.get("span", [])]
+        if "sill" in d:
+            r["sill"].append(d["sill"])
+        if "head" in d:
+            r["head"].append(d["head"])
+    recs = []
+    for r in out.values():
+        sill = min(r["sill"]) if r["sill"] else (r["hinge"][2] if r["hinge"] else None)
+        at = [None, None, sill]
+        width = None
+        if r["pts"] and r["facing"] is not None:
+            f = math.radians(r["facing"])
+            t = (math.cos(f), -math.sin(f))  # along the wall: the facing turned 90 degrees
+            s = [p[0] * t[0] + p[1] * t[1] for p in r["pts"]]
+            lo, hi = r["pts"][s.index(min(s))], r["pts"][s.index(max(s))]
+            at = [round((lo[0] + hi[0]) / 2, 3), round((lo[1] + hi[1]) / 2, 3), sill]
+            width = round(max(s) - min(s), 3)
+        elif r["hinge"]:
+            at = [r["hinge"][0], r["hinge"][1], sill]
+        height = round(max(r["head"]) - sill, 3) if r["head"] and sill is not None else None
+        recs.append(
+            {"id": r["id"], "building": r["building"], "kind": r["kind"], "at": at,
+             "facing": r["facing"], "width": width, "height": height, "level": None,
+             "step_free": None, "leaves": sorted(r["leaves"]),
+             "entrance": {"plan": r["building"]} if r["building"] else None}
+        )  # fmt: skip
+    return recs
+
+
+def records(leaves, doorways):
+    """All records of a tile: the leaves' (leaf_records) and the openings in `doorways` (lists of
+    record dicts as the cut script wrote them), by id, each with every field of FIELDS."""
+    out = {r["id"]: r for r in leaf_records(leaves)}
+    for group in doorways:
+        for r in group:
+            out[r["id"]] = {k: r.get(k, [] if k == "leaves" else None) for k in FIELDS}
+    return [out[k] for k in sorted(out)]
+
+
+def facing_of(nx, ny):
+    """Compass bearing of a horizontal outward normal (x east, y north)."""
+    return _bearing(nx, ny)

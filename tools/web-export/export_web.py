@@ -6,6 +6,7 @@ import json
 import os
 import random
 import re
+import sys
 
 import bmesh
 import bpy
@@ -602,6 +603,23 @@ json.dump(AV, open(cache_p, "w"))
 print("WEB materials", stats, flush=True)
 json.dump(LEAFT, open(OUT + ".leaf.json", "w"))
 json.dump(sorted(PAINT), open(OUT + ".paint.json", "w"))
+# the doors this tile carries (#119), one record each (doors_index.py): the DOOR_* leaves' `door`
+# and the `doorways` that a main-model doorway cut left on its wall; build_web.sh commits them
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import doors_index  # noqa: E402
+
+
+def _plain(v):
+    return v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v
+
+
+_leaves = [
+    (o.name, json.loads(json.dumps(_plain(o["door"]), default=_plain)))
+    for o in bpy.data.objects
+    if o.name.startswith("DOOR_") and "door" in o.keys()
+]
+_ways = [json.loads(o["doorways"]) for o in bpy.data.objects if "doorways" in o.keys()]
+json.dump(doors_index.records(_leaves, _ways), open(OUT + ".doors.json", "w"))
 # only material categories go out as glTF extras: drop object/mesh custom properties, except the
 # `door` of a DOOR_* leaf (blender/scripted/building.py door_leaves), which the viewer reads from
 # the node's extras to swing the leaf (#119)
