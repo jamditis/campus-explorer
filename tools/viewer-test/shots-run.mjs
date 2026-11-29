@@ -159,6 +159,8 @@ async function shootBuild(browser, job, build) {
     const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
     const problems = [];
     let g = null; // the open page; opened again after a renderer died
+    // the page's problems so far go to shots.mjs before a pose is recorded as done, so a stopped run keeps them
+    const flush = async () => { if (g && g.problems.length > (g.sent ?? 0)) { await send({ problems: g.problems.slice(g.sent ?? 0).map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal }); g.sent = g.problems.length; } };
     try {
       for (const pose of group.poses) {
         const key = `${build.label || 'shot'}/${pose.name}`;
@@ -169,11 +171,12 @@ async function shootBuild(browser, job, build) {
             shots[pose.name] = await shootPose(g.page, job, build, pose, secs);
             // a strip's sheet without --compare, at once: the pose is then finished
             if (!job.compare && shots[pose.name].length > 1) await send({ file: `${pose.name}-strip.png`, png: await sheet(browser, shots[pose.name], 4) });
+            await flush();
             await send({ done: key, frames: shots[pose.name].map(({ file, label }) => ({ file, label })) });
             break;
           } catch (e) {
             if (!(g ? g.crashed || /Target crashed/.test(e.message) : e.crashed)) throw e;
-            if (g) { problems.push(...g.problems); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
+            if (g) { problems.push(...g.problems.slice(g.sent ?? 0)); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
             g = null;
             if (attempt > 1) { problems.push(`${pose.name}: ${CRASH_HINT}, again on a fresh page: no picture`); break; }
             relaunches++;
@@ -182,7 +185,7 @@ async function shootBuild(browser, job, build) {
         }
       }
     } finally {
-      if (g) { problems.push(...g.problems); await g.context.close(); }
+      if (g) { problems.push(...g.problems.slice(g.sent ?? 0)); await g.context.close(); }
     }
     if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
   }

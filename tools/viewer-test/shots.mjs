@@ -45,7 +45,11 @@ const out = resolve(outArg); mkdirSync(out, { recursive: true });
 // Read and written only under the machine-wide lock, so two runs on one output folder cannot interleave. The fatal
 // problems of finished poses are kept too, so a resumed run that skips them still fails.
 const PROGRESS = join(out, 'progress.json');
+// the working tree's state (commit, changes, new files) when the after build is built from it
+const tree = () => [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--binary'], ['ls-files', '--others', '--exclude-standard']]
+  .map(a => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 })).join('\0');
 const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui,
+  tree: afterUrl ? null : createHash('sha256').update(tree()).digest('hex'),
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
 let progress = null;
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
@@ -53,7 +57,7 @@ function loadProgress() {
   progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [] };
   if (resume && existsSync(PROGRESS)) {
     const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
-    if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options or before commit); run without --resume to start again`);
+    if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options, working tree or before commit); run without --resume to start again`);
     progress = old;
     console.log(`resuming: ${Object.keys(progress.done).length} of ${progress.total} finished in an earlier run`);
     if (progress.problems.length) { console.log(`problems from the earlier run:\n${progress.problems.join('\n')}`); failed = true; }

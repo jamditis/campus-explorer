@@ -34,7 +34,7 @@ node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://j
 | `--ui` | Keep the panels and buttons in the picture (default: only the 3D view) |
 | `--timeout MIN` | Hard limit for the whole run, default 60 |
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
-| `--resume` | Carry on a stopped run into the same output folder: poses (and compare sheets) that `progress.json` records as finished are not shot again. Refused when the poses, the options or the `--base` commit differ from the stopped run |
+| `--resume` | Carry on a stopped run into the same output folder: poses (and compare sheets) that `progress.json` records as finished are not shot again. Refused when the poses, the options, the working tree (its commit, changes and new files, when the after build comes from it) or the `--base` commit differ from the stopped run |
 
 Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), the browser failed, or a pose ended without its picture (`no picture written:` names them); 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
 
