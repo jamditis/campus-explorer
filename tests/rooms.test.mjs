@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, INTERIOR_REACH, interiorLit, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -101,6 +101,14 @@ test('walk starts on the storey the camera is on, from orbit and from fly', () =
   assert.equal(walkStartY('fly', 143.5), 143.5);
   assert.equal(walkStartY('walk', 143.5), null);
   assert.equal(walkStartY('fly', NaN), null);
+});
+
+test('a back face inside the shell or on its outline is the shell seen from inside', () => {
+  assert.equal(shellInside(V, 20, 101, -5), true); // the outer wall face, on the outline
+  assert.equal(shellInside(V, 20.4, 101, -5), true); // a wall face standing just outside it
+  assert.equal(shellInside(V, 5, 109.9, -5), true); // a roof's underside
+  assert.equal(shellInside(V, 21, 101, -5), false); // outside the building
+  assert.equal(shellInside(V, 5, 111, -5), false); // above it
 });
 
 test('the published rooms file parses, and every room lies in its volume', () => {
