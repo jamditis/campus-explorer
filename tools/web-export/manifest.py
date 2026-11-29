@@ -5,10 +5,9 @@
 import datetime
 import glob
 import json
+import math
 import os
 import re
-
-import math
 
 from glb_refs import ground_box, shared_bytes, uri_files
 
