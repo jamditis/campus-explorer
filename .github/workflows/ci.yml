@@ -1,7 +1,7 @@
 name: checks
 
-# Required checks on main: lint, viewer, repo-guard.
-# No path filters: every PR must emit all three, including docs-only PRs.
+# Required checks on main: lint, viewer, viewer-smoke, repo-guard.
+# No path filters: every PR must emit all four, including docs-only PRs.
 on:
   pull_request:
   push:
@@ -74,6 +74,39 @@ jobs:
             --exclude-path vendor
             './**/*.md' './**/*.html'
           fail: true
+
+  viewer-smoke:
+    # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
+    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs)
+    name: viewer-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/web-export/package-lock.json
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - name: Far versions from the site builds
+        # read-only: the site workflow (pages.yml) owns and saves this cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
+          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+      - name: Build the site
+        run: tools/web-export/site.sh _site
+      - name: Playwright library (the runner's own Chrome, no browser download)
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Smoke test
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          /opt/google/chrome/chrome --version
+          node tools/viewer-test/smoke.mjs
 
   repo-guard:
     name: repo-guard
