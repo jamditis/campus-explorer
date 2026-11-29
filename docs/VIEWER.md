@@ -159,7 +159,8 @@ world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next
 world.updateLods(force)          // -> swap full tiles and far versions for the camera position and the tiles in memory; true when something changed
 world.refit(obj)                 // -> collision boxes of the meshes under obj brought to where they are (doors.js after a leaf moves)
-world.loadAll(), world.budget    // lite profile: the tile budget, and the way out of it (every tile, full versions of the light ones)
+world.profile, world.loadAll()  // 'lite' or 'full', and the one change from lite to full (every tile, full versions of the light ones)
+world.budget                     // centred tiles kept in memory: 9 in lite, Infinity in full
 ```
 
 Leaf cards, glass and instanced meshes (trees, lamps) are not solid. The BVH for a mesh is built the first time a ray needs it, and near the player in idle time.

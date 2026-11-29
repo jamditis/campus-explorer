@@ -37,7 +37,6 @@ controls.target.set(-80, 130, -160);
 // ---- the shared app object ----
 const listeners = new Map();
 const FOV = { orbit: 50, fly: 60, walk: 68 };
-const LITE_TILES = 9; // centred tiles kept in memory in the lite profile
 // Default light: a real afternoon. 22 September 2026, 2:45 pm in Montclair puts the sun in the south-west, about 41° up.
 const DEFAULT_TIME = { year: 2026, month: 9, day: 22, hour: 14, minute: 45 };
 const app = {
@@ -46,7 +45,9 @@ const app = {
   bounds: new THREE.Box3(),
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   time: { date: zonedDate(DEFAULT_TIME), preset: true },
-  batteryLow: false, // lite profile on a battery at 20 % or less and not charging (set below, Battery API)
+  // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
+  // profile change counts at once
+  get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
   on(type, fn) { (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn); return () => app.off(type, fn); },
   off(type, fn) { listeners.get(type)?.delete(fn); },
   emit(type, detail) { const set = listeners.get(type); if (set) for (const fn of set) fn(detail); },
@@ -234,7 +235,7 @@ app.load = async ({ view = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
-      budget: app.lite ? LITE_TILES : Infinity, lite: app.lite,
+      profile: liteDevice ? 'lite' : 'full',
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
@@ -256,6 +257,8 @@ app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
 });
 app.on('scene:complete', () => { app.state.complete = true; setLimit(); });
+// lite to full (Load everything): not complete again until every tile is in
+app.on('profile', () => { app.state.complete = false; });
 // the soft flight limit (viewer/flight-math.js): from the manifest's tiles and skirt, the ceiling over the campus floor
 function setLimit() {
   const m = app.manifest; if (!m) return;
@@ -271,14 +274,15 @@ function clampView() {
 // ---- idle sway: trees move in the wind while the view is still (look.js sway). A slow redraw loop, 14 frames a
 // second (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
-const swayFps = () => (app.lite ? 8 : 14), SWAY_IDLE_MS = 120000; // app.lite is set at start, after this
-let swayUntil = performance.now() + SWAY_IDLE_MS, swayAt = 0;
+const lite = () => app.world.profile === 'lite';
+const swayFps = () => (lite() ? 8 : 14), SWAY_IDLE_MS = 120000;
+let swayUntil = performance.now() + SWAY_IDLE_MS, swayAt = 0, lowCharge = false;
 let swayFrame = false; // this frame is drawn only for the sway: no forced cull, no fresh shadow map
 const wake = () => { swayUntil = performance.now() + SWAY_IDLE_MS; };
 for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 navigator.getBattery?.().then(b => {
-  const check = () => { app.batteryLow = app.lite && !b.charging && b.level <= 0.2; };
+  const check = () => { lowCharge = !b.charging && b.level <= 0.2; };
   check(); b.addEventListener('levelchange', check); b.addEventListener('chargingchange', check);
 }).catch(() => {});
 /** True while the idle sway loop runs (tests and the stats line). */
@@ -333,7 +337,7 @@ const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, 
 // Lite profile: a phone tab cannot hold the whole campus. Keep the tiles near the view and load the light versions
 // of the tiles that have one (the 4 km skirt).
 // ?lite=1 or ?lite=0 forces it either way.
-app.lite = params.has('lite') ? params.get('lite') !== '0' : phone || (navigator.deviceMemory ?? 8) <= 2;
+const liteDevice = params.has('lite') ? params.get('lite') !== '0' : phone || (navigator.deviceMemory ?? 8) <= 2;
 const ui = createUI(app);
 app.follow = createFollow(app);
 app.route = createRoute(app);

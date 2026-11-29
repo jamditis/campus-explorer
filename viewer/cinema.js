@@ -356,7 +356,7 @@ export function createCinema(app) {
     const f = before.focus;
     for (;;) {
       prewarm();
-      const plan = planPlay({ places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !!app.lite, focus: f });
+      const plan = planPlay({ places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: f });
       playAt = performance.now(); closingAt = Infinity; clockAt = 0;
       for (const s of [plan.opening, ...plan.middle]) {
         if (s !== plan.opening && (performance.now() - playAt) / 1000 >= MIDDLE_END) break;
