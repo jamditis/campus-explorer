@@ -240,11 +240,11 @@
    "entrances": [
     {
      "at": [
-      -6.0,
-      291.2
+      -7.25,
+      291.96
      ],
      "level": 2,
-     "evidence": "campus accessibility map 2026-08-26 (automatic door), south face; courtyard between the two stair towers (ortho 2020); ground 140.76 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (automatic door), south face; courtyard between the two stair towers (ortho 2020); ground 140.76 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws285) in the middle of the entry's east door unit"
     },
     {
      "at": [
