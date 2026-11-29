@@ -1,0 +1,172 @@
+// Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
+// this one tool; see tools/viewer-test/README.md for the pose file and the options.
+//   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
+//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME]
+// This process never starts a browser. It takes the node-wide lock (one shots run, so one Chrome, per machine),
+// builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
+// limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
+// with SIGKILL, and checks that nothing is left.
+import { execFileSync, spawn } from 'node:child_process';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { ROOT, serve } from './lib.mjs';
+
+const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME]';
+const args = process.argv.slice(2);
+const flag = (name, fallback = null) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
+const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
+const fail = (text, code = 2) => { console.error(text); process.exit(code); };
+
+const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
+const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui');
+const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
+const minutes = Number(flag('--timeout', '60')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
+const [posesFile, outArg] = args;
+if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
+if (!(minutes > 0)) fail('--timeout takes minutes, for example --timeout 30');
+const [width, height] = size.split('x').map(Number);
+if (!(width > 0 && height > 0)) fail('--size takes WIDTHxHEIGHT, for example --size 1280x800');
+
+let poses = JSON.parse(readFileSync(posesFile, 'utf8'));
+if (only) poses = poses.filter(p => only.includes(p.name));
+if (!poses.length) fail(`no poses to shoot in ${posesFile}${only ? ` named ${only.join(', ')}` : ''}`);
+for (const p of poses) {
+  const vec = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
+  if (!p.name || !/^[\w.-]+$/.test(p.name) || !vec(p.camera, 3) || !vec(p.target, 3) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z], optional ground [x, z]`);
+  if (p.mode && !['orbit', 'walk', 'fly'].includes(p.mode)) fail(`pose ${p.name}: mode is orbit, walk or fly`);
+}
+const out = resolve(outArg); mkdirSync(out, { recursive: true });
+
+// ---- process groups, the time limit and the signals ----
+const groups = new Set(); // process group ids this run started, except the lock holder
+let lockHolder = null; // killed last, so the next run starts only after this run's browser is gone
+const alive = pgid => { try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+let ending = false;
+async function killAll(why, code) {
+  if (ending) return; ending = true;
+  if (why) console.error(why);
+  for (const g of groups) try { process.kill(-g, 'SIGKILL'); } catch { /* already gone */ }
+  for (let i = 0; i < 50 && [...groups].some(alive); i++) await new Promise(r => setTimeout(r, 100));
+  const left = [...groups].filter(alive);
+  if (left.length) console.error(`process groups still running after SIGKILL: ${left.join(' ')}`);
+  if (lockHolder) try { process.kill(-lockHolder, 'SIGKILL'); } catch { /* already gone */ }
+  cleanup();
+  process.exit(left.length ? 1 : code);
+}
+const hardStop = setTimeout(() => killAll(`timed out after ${minutes} min: killed the browser and everything this run started`, 124), minutes * 60000);
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
+
+/** Run a command in its own process group, so killAll can stop it and everything it starts. */
+function run(cmd, argv, opts = {}) {
+  return new Promise((done, reject) => {
+    const child = spawn(cmd, argv, { stdio: ['ignore', 'inherit', 'inherit'], detached: true, ...opts });
+    groups.add(child.pid);
+    child.on('error', reject);
+    child.on('exit', code => { groups.delete(child.pid); code === 0 ? done() : reject(new Error(`${cmd} ${argv.join(' ')} exited ${code}`)); });
+  });
+}
+
+// ---- one shots run per machine: one Chrome at a time ----
+// A kernel lock (flock) on a shared folder, held by a child in this run's process groups: it is released when that
+// child ends, however this run ends, so there is no stale lock to clean up, and runs as root and as users share it.
+const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+let workDir = null;
+function cleanup() { if (workDir) rmSync(workDir, { recursive: true, force: true }); }
+async function lock() {
+  // umask 0 for the mkdir, so the folder is open to every user from the moment it exists
+  const mask = process.umask(0);
+  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
+  const holder = spawn('flock', ['-x', LOCK, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+  lockHolder = holder.pid;
+  const wait = setTimeout(() => console.log(`waiting for another shots run on this machine (flock ${LOCK})`), 1000);
+  await new Promise((done, reject) => {
+    holder.stdout.once('data', done);
+    holder.once('error', reject);
+    holder.once('exit', code => reject(new Error(`flock ${LOCK} exited ${code}`)));
+  });
+  clearTimeout(wait);
+}
+
+// ---- the sites to shoot ----
+const hasSite = dir => existsSync(join(dir, 'models/main/manifest.json'));
+const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }).trim();
+async function siteBuild(repo, outDir) {
+  if (!existsSync(join(repo, 'tools/web-export/node_modules'))) await run('npm', ['ci', '--prefix', join(repo, 'tools/web-export'), '--prefer-offline', '--no-audit', '--no-fund']);
+  await run(join(repo, 'tools/web-export/site.sh'), [outDir], { env: { ...process.env, LOD_CACHE: join(ROOT, '.lodcache') } });
+}
+/** The working tree's site, built every run (site.sh copies the viewer files, so an old _site shows old code). */
+async function afterSite() {
+  const site = join(ROOT, '_site');
+  console.log('building the working tree\'s site (tools/web-export/site.sh)');
+  await siteBuild(ROOT, site);
+  return site;
+}
+/** REF's site, built once per commit in a detached worktree under ~/.cache/campus-shots and kept for the next run. */
+async function beforeSite(ref) {
+  const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
+  const dir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'campus-shots', sha.slice(0, 12)), site = join(dir, '_site');
+  console.log(`before: ${ref} at ${sha.slice(0, 12)}`);
+  if (hasSite(site)) return site;
+  if (!existsSync(join(dir, '.git'))) { rmSync(dir, { recursive: true, force: true }); git('worktree', 'prune'); git('worktree', 'add', '--detach', dir, sha); }
+  console.log(`building ${ref}'s site in ${dir}`);
+  await siteBuild(dir, site);
+  return site;
+}
+
+/** Pose groups that share one page load: same lite profile, quality and URL parameters. */
+function groupsFor(base) {
+  const byQuery = new Map();
+  for (const p of poses) {
+    const q = new URLSearchParams({ capture: '', quality: p.quality ?? quality });
+    if (p.lite !== undefined) q.set('lite', p.lite ? '1' : '0');
+    for (const [k, v] of Object.entries(p.params ?? {})) q.set(k, String(v));
+    const query = `?${q}`.replace('capture=&', 'capture&');
+    if (!byQuery.has(query)) byQuery.set(query, { query, url: new URL(query, base).href, poses: [] });
+    byQuery.get(query).poses.push(p);
+  }
+  return [...byQuery.values()];
+}
+
+// ---- the browser, as an ordinary user ----
+/** Started as root: Chrome's sandbox needs an ordinary user. Copies the two scripts where that user can read them. */
+function asUser() {
+  if (process.getuid?.() !== 0) return { script: join(ROOT, 'tools/viewer-test/shots-run.mjs'), opts: {} };
+  let entry;
+  try { entry = execFileSync('getent', ['passwd', shooter], { encoding: 'utf8' }).trim().split(':'); } catch {
+    throw new Error(`started as root, so Chrome runs as user ${shooter}, who does not exist: create it (useradd --system --create-home ${shooter}) or pass --user NAME`);
+  }
+  // in /tmp, not TMPDIR, which can sit in a folder that user cannot enter
+  workDir = mkdtempSync('/tmp/campus-shots-'); chmodSync(workDir, 0o755);
+  for (const f of ['lib.mjs', 'shots-run.mjs']) { copyFileSync(join(ROOT, 'tools/viewer-test', f), join(workDir, f)); chmodSync(join(workDir, f), 0o644); }
+  const [, , uid, gid, , home] = entry;
+  return { script: join(workDir, 'shots-run.mjs'), opts: { uid: Number(uid), gid: Number(gid), cwd: workDir, env: { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter } } };
+}
+
+let failed = false;
+try {
+  await lock();
+  const servers = [];
+  const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
+  const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
+  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await urlOf(await beforeSite(base))) });
+
+  const { script, opts } = asUser();
+  const child = spawn(process.execPath, [script], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...opts });
+  groups.add(child.pid);
+  child.on('message', msg => {
+    if (msg.version) { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+    if (msg.log) console.log(msg.log);
+    if (msg.file) writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64'));
+    if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) failed = true; }
+  });
+  child.send({ builds, compare, width, height, ui, quietMs: 1500 });
+  const code = await new Promise(done => child.on('exit', c => done(c ?? 1)));
+  if (code !== 0) failed = true;
+  for (const s of servers) s.close();
+} catch (e) {
+  console.error(e.message ?? e); failed = true;
+}
+clearTimeout(hardStop);
+// shots-run closes Chrome itself; anything still running here (a crash, a hung close) is killed now
+await killAll(null, failed ? 1 : 0);

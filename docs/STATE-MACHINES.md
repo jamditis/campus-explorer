@@ -270,6 +270,26 @@ A run takes about 2 minutes on a4000 from an empty cache; with the cache, only c
 
 Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
 
+### Screenshots (`tools/viewer-test/shots.mjs`)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  waiting --> locked: flock on /tmp/campus-shots
+  locked --> serving: site.sh builds _site and the --base worktree; local servers start
+  serving --> shooting: shots-run.mjs starts one Chrome in its own process group
+  shooting --> shooting: per pose, settled (tiles under the target in, 1.5 s with no download), two frames, picture
+  shooting --> done: Chrome closed in finally, pictures written, lock holder ended
+  waiting --> killed: time limit or signal
+  locked --> killed: time limit or signal
+  serving --> killed: time limit or signal
+  shooting --> killed: time limit or signal, SIGKILL to the shots-run and Chrome groups
+```
+
+- **One browser per machine:** `lock` in `shots.mjs` starts `flock -x /tmp/campus-shots` as a child that holds the lock until it ends; a second run waits. The kernel releases it when the holder dies, so no stale lock exists.
+- **Kill:** every child (`site.sh`, `npm ci`, `shots-run.mjs`, the lock holder) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` waits until those groups are gone, then kills the lock holder last, so a waiting run starts only after this run's browser has ended. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
+- **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read; pictures come back over IPC and the supervisor writes them.
+
 ### Review, merge and deploy
 
 ```mermaid
