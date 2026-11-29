@@ -15,6 +15,7 @@ import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 }
 import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
+import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -101,9 +102,9 @@ const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, 
 const WARM = { asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1.05, 1.0, 0.92, 0] };
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false },
-  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true },
-  high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true },
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
+  medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6 },
+  high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8 },
 };
 const COARSE = matchMedia('(pointer: coarse)').matches;
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
@@ -242,14 +243,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // Less of it and a neutral hemisphere fill keep shade cool but closer to grey
   scene.environmentIntensity = 0.22;
 
-  const SKY_DAY = new THREE.Color('#e9e9e7'), SKY_NIGHT = new THREE.Color('#33415f');
-  const SOIL_DAY = new THREE.Color('#4f4a3a'), SOIL_NIGHT = new THREE.Color('#12151c');
+  const SKY_DAY = new THREE.Color('#e9e9e7'), SKY_NIGHT = new THREE.Color('#5a6d96');
+  const SOIL_DAY = new THREE.Color('#4f4a3a'), SOIL_NIGHT = new THREE.Color('#262a33');
   const SUN_HIGH = new THREE.Color('#fff0dc'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
   const sun = new THREE.DirectionalLight(SUN_HIGH, 2.7);
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
+  // night key: a cool light from high toward the light dome over New York (bearing 124 degrees), so after dark
+  // paths, lawns, walls and trees keep their shape from eye level and from the air. No shadow map. UNVERIFIED
+  // colour and strength, set by eye: the scene must still read as night
+  const nightKey = new THREE.DirectionalLight('#bcc8e2', 0);
+  nightKey.position.set(Math.sin(124 * Math.PI / 180), 1.2, -Math.cos(124 * Math.PI / 180)); nightKey.visible = false;
+  scene.add(nightKey);
   let shadowDirty = true, elevation = 38, night = 0;
 
   /**
@@ -268,9 +275,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
     GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x));
     hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); hemi.groundColor.copy(SOIL_NIGHT).lerp(SOIL_DAY, day);
-    hemi.intensity = 0.3 + 0.4 * (1 - day);
+    hemi.intensity = 0.3 + 0.4 * (1 - day) + 0.4 * night;
+    nightKey.intensity = 0.3 * night; nightKey.visible = lampsOn();
     if (!envTarget || envDir.angleTo(sunDir) > 0.03) bakeEnvironment();
-    glow.visible = night > 0.02; glowMat.opacity = night;
+    glow.visible = night > 0.02; glowMat.opacity = night; placePools(null);
     if (tops) { tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value; }
     applyShadows(); shadowDirty = true;
   }
@@ -348,23 +356,31 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     m.needsUpdate = true;
   }
 
-  // --- lit tower tops on the skyline after dark (farview-math.js LANDMARKS): one sprite each, at the highest point
-  // of the skyline stand-in along the landmark's bearing. One draw, shown with the city lights ---
+  // --- aviation lights on the tallest towers of the skyline after dark (farview-math.js LANDMARKS): a small red
+  // point each, at the highest point of the skyline stand-in along the landmark's bearing, pulsing slowly with the
+  // sway clock (steady when the view is not redrawn). One draw, shown with the city lights ---
   let tops = null;
+  const dotTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+    const r = g.createRadialGradient(8, 8, 0, 8, 8, 8);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 16, 16);
+    return new THREE.CanvasTexture(c);
+  })();
   function addTowerTops(mesh) {
     const p = mesh.geometry.attributes.position, v = new THREE.Vector3(), pos = new Float32Array(p.count * 3);
     mesh.updateWorldMatrix(true, false);
     for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(pos, i * 3);
-    const at = [], col = [];
+    const at = [];
     for (const l of LANDMARKS) {
       const { x, z } = latLonToLocal(l.lat, l.lon), top = towerTop(pos, Math.atan2(x, -z) * 180 / Math.PI);
-      if (top) { at.push(...top); col.push(...l.color); }
+      if (top) at.push(...top);
     }
     if (!at.length) return;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
     tops?.removeFromParent();
-    tops = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, size: 9, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+    tops = new THREE.Points(g, new THREE.PointsMaterial({ map: dotTex, color: '#ff2a14', size: 3.5, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
     tops.name = 'tower_tops'; tops.frustumCulled = false; tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value;
     scene.add(tops);
   }
@@ -408,9 +424,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     m.needsUpdate = true;
   }
   /** Advance the sway clock (seconds). */
-  function setSway(t) { SWAY.time.value = t % 3600; }
+  function setSway(t) {
+    SWAY.time.value = t % 3600;
+    if (tops?.visible) tops.material.opacity = CITY.value * (0.35 + 0.65 * Math.cos(t * Math.PI / 2.5) ** 2); // one pulse in 2.5 s
+  }
 
-  // --- lamps glow after dark: one additive sprite per lamp instance, no real lights ---
+  // --- lamps after dark: one additive sprite per lamp instance, and real lights (QUALITY lamps: 4 to 8, no
+  // shadow maps) on the lamps nearest the view, so the path and the lawn under them are lit ---
   const glowTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -418,12 +438,37 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 5, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+  const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 2.5, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+  // a lamp close by would fill half the view: no sprite larger than 6% of the view's height (scale is half of it)
+  glowMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min( gl_PointSize, scale * 0.12 );\n#include <logdepthbuf_vertex>'); };
   const glow = new THREE.Points(new THREE.BufferGeometry(), glowMat); glow.frustumCulled = false; glow.visible = false; glow.name = 'lamp_glow'; scene.add(glow);
   const lamps = new Map(); // tile root -> [x, y, z, ...]
+  let lampXyz = [];
   function showLamps() {
-    const all = [].concat(...lamps.values());
-    if (all.length) glow.geometry.setAttribute('position', new THREE.Float32BufferAttribute(all, 3)); else glow.geometry.deleteAttribute('position');
+    lampXyz = [].concat(...lamps.values());
+    if (lampXyz.length) glow.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lampXyz, 3)); else glow.geometry.deleteAttribute('position');
+    placePools(null);
+  }
+  // warm white (UNVERIFIED colour); candela with three's inverse-square falloff, cut off at
+  // 18 m. A light moving to another lamp fades out first (lamp-math.js)
+  const POOL_CD = 40;
+  const pools = Array.from({ length: Math.max(...Object.values(QUALITY).map(v => v.lamps)) }, () => {
+    const l = new THREE.PointLight('#ffd49a', 0, 18, 2); l.visible = false; scene.add(l); return l;
+  });
+  const lampsOn = () => night > 0.02;
+  const poolsAt = new THREE.Vector3(Infinity, 0, 0);
+  /** Put the lamp lights on the lamps nearest `at` (null: again at the last point, after the lamps or the light changed). */
+  function placePools(at) {
+    const k = lampsOn() ? q.lamps : 0;
+    for (let i = 0; i < pools.length; i++) pools[i].visible = i < k;
+    if (!k) return;
+    if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
+    const near = nearestLamps(lampXyz, poolsAt.x, poolsAt.y, poolsAt.z, k);
+    for (let i = 0; i < k; i++) {
+      const l = pools[i], n = near[i];
+      l.intensity = n ? POOL_CD * night * n.w : 0;
+      if (n) l.position.fromArray(lampXyz, n.i * 3);
+    }
   }
   function addLamps(root) {
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), lampPoints = []; let n = 0;
@@ -436,7 +481,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         lampPoints.push(p.x, p.y, p.z); n++;
       }
     });
-    if (n) { lamps.set(root, lampPoints); showLamps(); }
+    if (n) { lamps.set(root, onePerPost(lampPoints)); showLamps(); }
   }
 
   // --- flat far ground for the lite profile, which leaves out the 4 km terrain skirt ---
@@ -777,7 +822,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     scale = 1; applyScale(1);
     if (q.shadows) { sun.shadow.mapSize.set(q.shadows, q.shadows); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     applyShadows(); shadowDirty = true;
-    cullK = q.cull; macroUniform.value = q.macro ? 1 : 0;
+    cullK = q.cull; macroUniform.value = q.macro ? 1 : 0; placePools(null);
     if (q.ao && !composer) buildComposer();
     else if (!q.ao && composer) { gtao.dispose?.(); composer.dispose?.(); composer = gtao = null; }
     applyHaze(); // High draws through a linear target: its haze colours are linear
@@ -816,6 +861,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // shadow box follows what you look at; sized to the view distance in steps, snapped to texels, and moved
     // only past a slack (viewer/shadow-math.js): each move redraws the shadow map, every frame while walking
     focus.copy(target ?? camera.position);
+    placePools(focus);
     const half = shadowHalf(camera.position.distanceTo(focus)), reach = shadowReach(half);
     const sc = sun.shadow.camera;
     if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
