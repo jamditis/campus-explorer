@@ -34,7 +34,7 @@ ENTRANCE = 2.0  # opening in the lining at an entrance
 ENTRANCE_HEAD = 2.4  # its head above the floor
 DOOR = 0.9  # a room's door in the corridor wall
 WINDOW_MIN = 0.3  # a window opening narrower or lower than this (metres) is not cut
-WINDOW_REACH = 1.5  # a window this far from a level's lining is on a part the level lacks
+WINDOW_REACH = 1.5  # a window this far from a level's outline is on a part the level lacks
 STAIR = (6.0, 3.0)  # length along the corridor, width across it
 LIFT = (2.4, 2.4)
 REACH = 3.0  # an entrance may lie this far outside the outline (a porch, a step)
@@ -94,20 +94,22 @@ def side_walls(r, ring):
     default = r.get("wall", WALL)
     out = []
     for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
-        d = default
-        for w in r.get("walls", []):
-            p, q = tuple(w["at"]), tuple(w["to"])
-            n = math.dist(p, q)
-            if n < 1e-6:
-                continue
-            u = ((q[0] - p[0]) / n, (q[1] - p[1]) / n)
-            off = [abs((v[0] - p[0]) * u[1] - (v[1] - p[1]) * u[0]) for v in (a, b)]
-            s = sorted((v[0] - p[0]) * u[0] + (v[1] - p[1]) * u[1] for v in (a, b))
-            if max(off) <= ON and s[1] > 0.01 and s[0] < n - 0.01:
-                d = w["wall"]
-                break
-        out.append(d)
+        ws = [w["wall"] for w in r.get("walls", []) if lies_along((a, b), (w["at"], w["to"]))]
+        out.append(ws[0] if ws else default)
     return out
+
+
+def lies_along(side, line):
+    """Does the segment `side` lie along the segment `line` ((x, y), (x, y) each): both its ends
+    within ON metres of the line, and the two overlapping?"""
+    (a, b), (p, q) = side, line
+    n = math.dist(p, q)
+    if n < 1e-6:
+        return False
+    u = ((q[0] - p[0]) / n, (q[1] - p[1]) / n)
+    off = [abs((v[0] - p[0]) * u[1] - (v[1] - p[1]) * u[0]) for v in (a, b)]
+    s = sorted((v[0] - p[0]) * u[0] + (v[1] - p[1]) * u[1] for v in (a, b))
+    return max(off) <= ON and s[1] > 0.01 and s[0] < n - 0.01
 
 
 def inset_sides(ring, ds):
@@ -449,10 +451,11 @@ def _lobby(entrance, spines, inside, lining):
     )  # stand, the opening's middle and the door lie in line
 
 
-def _windows(r, lining, path, z, ceiling, doors):
+def _windows(r, outline, lining, path, z, ceiling, doors):
     """Openings in the lining's `path` behind the shell's windows on the level from `z` to
     `ceiling`: each of the plan's `windows` ({at, to, z0, z1}: glass on the shell's outer face)
-    whose height overlaps the level, moved onto the lining, with a sill and a head; windows that
+    on this level's `outline` and whose height overlaps the level, moved onto the lining however
+    deep that side's wall, with a sill and a head; windows that
     overlap along the lining are one opening, and none overlaps an entrance (`doors`), so a window
     shows the room behind it."""
     gaps = [sorted((rooms._along(path, d["at"]), rooms._along(path, d["to"]))) for d in doors]
@@ -460,9 +463,10 @@ def _windows(r, lining, path, z, ceiling, doors):
     spans = []
     for w in r.get("windows", []):
         lo, hi = max(w["z0"], z), min(w["z1"], ceiling)
-        a, b = _foot(lining, w["at"])[0], _foot(lining, w["to"])[0]
-        if max(math.dist(a, w["at"]), math.dist(b, w["to"])) >= WINDOW_REACH:
+        on = [_foot(outline, w[k])[0] for k in ("at", "to")]
+        if max(math.dist(on[0], w["at"]), math.dist(on[1], w["to"])) >= WINDOW_REACH:
             continue  # on a wing this level does not have
+        a, b = _foot(lining, w["at"])[0], _foot(lining, w["to"])[0]
         (s0, a), (s1, b) = sorted(((rooms._along(path, a), a), (rooms._along(path, b), b)))
         width = math.dist(a, b)
         if hi - lo < WINDOW_MIN or width < WINDOW_MIN:
@@ -710,7 +714,7 @@ def floors(r):
             path = closed_path(lining, at)
             doors = [_door(path, x, ENTRANCE, ENTRANCE_HEAD) for x in at]
             run = dict(name=f"SW_{tag}_lining_UNVERIFIED", path=_r(path), thickness=LINING)
-            windows = _windows(r, lining, path, z, ceiling, doors)
+            windows = _windows(r, outline, lining, path, z, ceiling, doors)
             if openings := doors + windows:
                 run["openings"] = openings
             walls.append(run)

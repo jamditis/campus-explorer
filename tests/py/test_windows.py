@@ -90,6 +90,25 @@ class SideWalls(unittest.TestCase):
         self.assertEqual(r["walls"][2]["wall"], windows.CAP)
         self.assertIn("sides [2] capped", r["walls_evidence"])
 
+    def test_a_facade_past_the_cap_is_capped_and_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.plan(Path(d), 3.4)
+        self.assertEqual(r["walls"][2]["wall"], windows.CAP)
+        self.assertIn("sides [2] capped", r["walls_evidence"])
+
+    def test_one_recessed_window_does_not_move_its_side(self):
+        # three windows in the south face's plane, one recessed 1 m: the side follows the facade
+        glass = [
+            quad((1, 0.1), (4, 0.1), 101, 103),
+            quad((6, 0.1), (9, 0.1), 101, 103),
+            quad((11, 0.1), (14, 0.1), 101, 103),
+            quad((16, 1.0), (19, 1.0), 101, 103),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            r = self.plan(Path(d), 2.0, glass)
+        self.assertEqual(len(r["windows"]), 4)
+        self.assertEqual(r["walls"][0]["wall"], 0.3)
+
     def test_the_lining_stands_behind_a_sides_window_glass(self):
         # glass set 0.8 m back in the south face, wide and tall enough to be a window
         glass = [quad((4, 0.8), (16, 0.8), 101, 103)]

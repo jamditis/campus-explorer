@@ -16,7 +16,7 @@ facade a level probe meets going in square to the side (the deepest upright surf
 SKIN past the first), every STEP metres along
 it at PROBE heights over every level (a recessed door, one deep bay or a level 1 below grade
 does not move the whole side),
-and never less than the median depth of the side's window glass, so the lining stands behind it.
+and never less than the median depth of the side's window glass.
 A side whose facade lies deeper than rough.WALL_CAP is capped there and named: its outline does
 not follow the shell, and the plan's outline should. A side the probe never meets keeps the
 entry's `wall`.
@@ -49,6 +49,7 @@ OUT = 1.0  # metres outside the outline where a probe starts (a facade may stand
 SKIN = 0.6  # metres behind a probe's first hit that still belong to the facade (its thickness,
 # reveals, frames, glass): the probe reads the deepest surface within it
 CAP = rough.WALL_CAP  # metres: a side's wall is never deeper than this
+SEEN = 2 * CAP  # metres: probes see this far in, so a facade past the cap is capped and named
 MIN = 0.3  # metres: narrower or lower windows are left out
 
 
@@ -97,14 +98,13 @@ def panes(dump: Path, ring):
 
 
 def shell(dump: Path):
-    """The other models' upright triangles (n x 3 x 3): not the scripted build (its interiors
-    and ground) and not instanced window units, whose little rooms stand in for the rooms."""
+    """The other models' upright triangles (n x 3 x 3), window units included (a probe reads their
+    glass and frame, and SKIN keeps it out of the little rooms behind them); not the scripted
+    build (its interiors and ground)."""
     meta = json.loads((dump / "tiles.json").read_text())["entries"]
     raw = np.fromfile(dump / "tiles.bin", np.float32).reshape(-1, 3, 3)
     parts = [
-        raw[e["offset"] : e["offset"] + e["tris"]]
-        for e in meta
-        if not e["tile"].startswith("sw_") and not e["instanced"]
+        raw[e["offset"] : e["offset"] + e["tris"]] for e in meta if not e["tile"].startswith("sw_")
     ]
     tri = np.concatenate(parts) if parts else np.zeros((0, 3, 3), np.float32)
     nrm = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -116,27 +116,52 @@ def shell(dump: Path):
 def side_depths(tri, ring, z):
     """For each side of `ring` (anticlockwise or not), the median depth inside it of the facade
     (_ray) met by level probes square to the side, every STEP metres along it at the
-    heights `z`; None where no probe meets one within CAP. Probes start OUT metres outside."""
+    heights and stretches `z[k]` of side k (probe_heights); None where no probe meets one
+    within SEEN. Probes start OUT metres outside."""
     ccw = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True)) > 0
     out = []
-    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+    for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
         n = math.dist(a, b)
         u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
         inward = (-u[1], u[0]) if ccw else (u[1], -u[0])
-        lo = np.minimum.reduce([np.array(a) - CAP - OUT, np.array(b) - CAP - OUT])
-        hi = np.maximum.reduce([np.array(a) + CAP + OUT, np.array(b) + CAP + OUT])
+        lo = np.minimum.reduce([np.array(a) - SEEN - OUT, np.array(b) - SEEN - OUT])
+        hi = np.maximum.reduce([np.array(a) + SEEN + OUT, np.array(b) + SEEN + OUT])
         tmin, tmax = tri[:, :, :2].min(1), tri[:, :, :2].max(1)
         near = tri[np.all(tmax >= lo, 1) & np.all(tmin <= hi, 1)]
         hits = []
         for s in np.arange(STEP / 2, n, STEP):
-            for h in z:
+            for h, lo, hi in z[k]:
+                if not lo <= s <= hi:
+                    continue
                 o = np.array(
                     [a[0] + u[0] * s - inward[0] * OUT, a[1] + u[1] * s - inward[1] * OUT, h]
                 )
                 t = _ray(near, o, np.array([inward[0], inward[1], 0.0]))
-                if t is not None and t <= CAP + OUT:
+                if t is not None and t <= SEEN + OUT:
                     hits.append(t - OUT)
         out.append(float(np.median(hits)) if hits else None)
+    return out
+
+
+def probe_heights(r, ring):
+    """For each side of `ring` (the outline), where its probes run: [(height, s0, s1), ...],
+    PROBE over the floor of each level, along the stretch s0..s1 of the side (metres from its
+    start) that the level's own outline has on it (a block set back from the side says nothing
+    about that side's facade)."""
+    out = []
+    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+        n = math.dist(a, b)
+        u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
+        runs = []
+        for lv in r["levels"]:
+            own = [tuple(p[:2]) for p in lv.get("outline", ring)]
+            for p, q in zip(own, own[1:] + own[:1], strict=True):
+                if rough.lies_along((p, q), (a, b)) or rough.lies_along((a, b), (p, q)):
+                    t = sorted((v[0] - a[0]) * u[0] + (v[1] - a[1]) * u[1] for v in (p, q))
+                    for h in PROBE:
+                        if lv["floor"] + h < r["roof"]:
+                            runs.append((lv["floor"] + h, max(0.0, t[0]), min(n, t[1])))
+        out.append(runs)
     return out
 
 
@@ -173,6 +198,9 @@ def walls(ring, depths, found, kept):
             for w in kept
         ):
             by_side.setdefault(p[0], []).append(p[5])
+    # the median, not the deepest: the lining opens behind every window, so one recessed window
+    # still shows (its recess reads as a deeper reveal), while the glass of a block set back from
+    # the side (CCIS's east face, levels 2 to 4) must not move the whole side
     glass = {k: float(np.median(v)) for k, v in by_side.items()}
     out, capped = [], []
     for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
@@ -257,8 +285,7 @@ def main(argv):
     found = panes(dump, ring)
     kept = []
     r["windows"] = windows(ring, found, kept)
-    heights = [lv["floor"] + h for lv in r["levels"] for h in PROBE if lv["floor"] + h < r["roof"]]
-    depths = side_depths(shell(dump), ring, heights)
+    depths = side_depths(shell(dump), ring, probe_heights(r, ring))
     r["walls"], capped = walls(ring, depths, found, kept)
     r["windows_evidence"] = (
         f"tools/evidence/windows.py on {date}: the clear glass of the shell within {REACH} m "
@@ -267,8 +294,8 @@ def main(argv):
     r["walls_evidence"] = (
         f"tools/evidence/windows.py on {date}: per side, the median depth of the shell's facade "
         f"(the deepest upright surface within {SKIN} m past the first) met by level probes "
-        f"every {STEP} m at {PROBE} m over each level, or the median depth of the side's window "
-        f"glass when deeper, plus {BEHIND} m"
+        f"every {STEP} m at {PROBE} m over each level, or the median depth of the side's "
+        f"window glass when deeper, plus {BEHIND} m"
         + (
             f"; sides {capped} capped at {CAP} m (the outline does not follow the shell)"
             if capped

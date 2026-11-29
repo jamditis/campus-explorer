@@ -504,6 +504,15 @@ class SideWalls(unittest.TestCase):
         self.assertEqual(ys, [0.4, 18.0])
         self.assertEqual(xs, [0.4, 59.6])
 
+    def test_a_window_on_a_deep_side_opens_the_lining_behind_it(self):
+        window = dict(at=[40, 20], to=[30, 20], z0=101.0, z1=103.0)
+        bar = dict(BAR, walls=self.DEEP, walls_evidence="t", windows=[window], windows_evidence="t")
+        (lining,) = [w for w in rough.floors(bar)[0]["walls"] if "lining" in w["name"]]
+        (opening,) = [o for o in lining["openings"] if o["head"] != rough.ENTRANCE_HEAD]
+        self.assertEqual(
+            sorted(round(p[1], 3) for p in (opening["at"], opening["to"])), [17.925] * 2
+        )
+
     def test_equal_walls_give_the_plain_inset(self):
         ring = [(0, 0), (60, 0), (60, 20), (30, 30), (0, 20)]
         a = rough.inset_sides(ring, [0.7] * 5)
