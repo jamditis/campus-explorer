@@ -447,6 +447,7 @@
    ],
    "doors": {
     "building": "ccom_main",
+    "plan": "ccom",
     "at": [
      -19.377,
      14.646

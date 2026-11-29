@@ -58,7 +58,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
 | `tools/places/build_rooms.py` | `viewer/rooms.json` from the interior plans and the tiles; `site.sh` runs it |
-| `tools/web-export/doors_index.py` | One record per entrance door (position, facing, width, step-free, interior plan) from a tile's `DOOR_*` leaves and doorway cuts: `models/main/doors/<tile>.json`, merged into `viewer/doors.json` by `site.sh` |
+| `tools/web-export/doors_index.py`, `doors_glb.py` | One record per entrance door (position, facing, width, step-free, interior plan) from a tile's `DOOR_*` leaves and doorway cuts: `models/main/doors/<tile>.json`, merged into `viewer/doors.json` by `site.sh`; `doors_glb.py` writes a committed tile's list from its node extras |
 | `tools/evidence/` | `fetch.py` (ortho, LiDAR, OSM), `overlay.py` (gridded sheets, plan overlay), `windows.py` (a rough interior's windows from the published tiles' glass, and each side's wall from a probe of the shell), `dump_tiles.mjs` and `plan.py` (plan of the published tiles), `trees.py` (tree points from the LiDAR canopy) |
 | `tools/web-export/supersede.mjs`, `cut.mjs`, `volume.mjs`, `glbcut.mjs` | Take other sources' ground out of each area's footprint, cut exactly at the outline; take a building out of the other sources' tiles by a ring |
 | `tools/web-export/rooms_cut.mjs` | In the site build, the other sources' ground (`blender/scripted/ground_patterns.json`) out of every interior's rooms (`viewer/rooms.json`) |

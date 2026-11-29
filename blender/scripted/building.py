@@ -351,7 +351,8 @@ def door_leaves(lay_part, building_id):
     of a pair open together), building, kind swing, hinge [x, y, z] and axis in Blender world
     coordinates, and `open` (degrees about the axis that turn the leaf out of the building); and
     for the export's door index, `span` (the leaf's ends on the wall line), `facing` (the outward
-    normal, compass degrees), `sill` and `head` (the opening's). Each
+    normal, compass degrees), `sill` and `head` (the opening's), and `plan`, the interior plan
+    the door enters (`doors.plan`, a folder of blender/scripted/), when the part names one. Each
     leaf has materials of its own (told apart by a `door_leaf` extra, since the export's dedup
     ignores names), so the export's join keeps it a node of its own."""
     dr = lay_part.get("doors")
@@ -410,6 +411,8 @@ def door_leaves(lay_part, building_id):
             "facing": round(math.degrees(math.atan2(n[0], n[1])) % 360.0, 1),
             "sill": round(z0, 3), "head": round(dr["z1"], 3),
         }  # fmt: skip
+        if dr.get("plan"):
+            ob["door"]["plan"] = dr["plan"]
         out.append(ob)
     return out
 

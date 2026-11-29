@@ -12,9 +12,9 @@ import doors_index  # noqa: E402
 
 
 def leaf(i, span, facing=90.0, sill=137.4, head=140.0):
-    return {"id": i, "building": "ccom", "kind": "swing", "hinge": [*span[0], sill],
+    return {"id": i, "building": "ccom_main", "kind": "swing", "hinge": [*span[0], sill],
             "axis": [0, 0, 1], "open": -90, "span": span, "facing": facing, "sill": sill,
-            "head": head}  # fmt: skip
+            "head": head, "plan": "ccom"}  # fmt: skip
 
 
 class Leaves(unittest.TestCase):
@@ -37,6 +37,17 @@ class Leaves(unittest.TestCase):
             [("DOOR_a", leaf("ccom_A", [[5.0, 10.0], [5.0, 11.0]])),
              ("DOOR_c", leaf("ccom_B", [[5.0, 20.0], [5.0, 21.0]]))], [])  # fmt: skip
         self.assertEqual([r["id"] for r in recs], ["ccom_A", "ccom_B"])
+
+    def test_a_pair_without_spans_spans_its_hinges_and_faces_out(self):
+        # the published CCOM pair A (sw_t_-1_0.glb): hinged at both ends, opening west of the wall
+        a1 = {"id": "ccom_main_A", "building": "ccom_main", "kind": "swing",
+              "hinge": [-20.009, 11.476, 137.45], "axis": [0, 0, 1], "open": -90}
+        a2 = {**a1, "hinge": [-20.464, 9.569, 137.45], "open": 90}  # fmt: skip
+        (r,) = doors_index.records([("DOOR_A1", a1), ("DOOR_A2", a2)], [])
+        self.assertEqual(r["at"], [-20.236, 10.523, 137.45])
+        self.assertAlmostEqual(r["width"], 1.961, places=3)
+        self.assertAlmostEqual(r["facing"], 283.4, places=1)
+        self.assertIsNone(r["entrance"])  # no plan in the extras
 
     def test_a_leaf_without_a_span_still_gives_a_record_at_its_hinge(self):
         d = {"id": "x_A", "building": "x", "kind": "swing", "hinge": [1.0, 2.0, 130.0],

@@ -116,8 +116,8 @@ if d:
 elif os.path.exists(sys.argv[2]):
     os.remove(sys.argv[2])
 PY
-  rm -f $f.doors.json
-  [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f  # disk is tight: raw exports are large and rebuilt every run
+  # disk is tight: raw exports are large and rebuilt every run; a kept one keeps its door list for REUSE_RAW
+  [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f $f.doors.json
   EXPORTED="$EXPORTED $C"
 done
 [ $SCENE = main ] && { OUT=$S python3 $W/paint.py || fail "paint"; }
