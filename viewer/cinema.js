@@ -189,7 +189,11 @@ export function createCinema(app) {
 
   function clear(s) {
     crowns = treesFor(s);
-    const treeNear = (p, yaw, pitch, side) => treeHit(p.position, aim(p, yaw, pitch), side) < side;
+    // a tree within `side` along a frame ray, and in front of the first opaque surface (a wall hides what is behind it)
+    const treeNear = (pose, yaw, pitch, side) => {
+      const dir = aim(pose, yaw, pitch).clone(), t = treeHit(pose.position, dir, side);
+      return t < side && t < probe(pose.position, dir, side).d;
+    };
     if (s.kind === 'inside') {
       const level = s.eyeY - EYE, a = poseAt(s, 0).position;
       // the glide fits the room: it stops 8 m short of the first wall ahead (eye or knee height), at least 4 m long,
@@ -228,11 +232,16 @@ export function createCinema(app) {
       if (s.kind !== 'walk' && g !== null && p[1] - g < 25) return 'too near a roof'; // aerial shots stay well clear of roofs
       if (s.kind === 'walk') {
         if (i && blocked(path[i - 1].position, p) !== Infinity) return 'a wall across the walk';
-        // nothing within 7 m in the frame: a wall, a building corner or a tree beside or ahead of the path, at eye
-        // height, 12 degrees up and, for crowns overhanging the path, 20 degrees up
-        for (const pitch of [0, 12]) if (FAN.some(yaw => near(p, aim(path[i], yaw, pitch), WALK_SIDE) < WALK_SIDE)) return 'a wall beside the walk';
-        // trees: no crown or trunk within 4 m in the frame's sides, or 6 m ahead and overhead, and never the camera in one
-        if (FAN.some(yaw => [0, 12, 20].some(pitch => treeNear(path[i], yaw, pitch, TREE_SIDE)))) return 'a tree beside the walk';
+        // the camera's own path between the points checked: no crown or trunk across it
+        if (i) {
+          const a = path[i - 1].position, seg = new THREE.Vector3(p[0] - a[0], p[1] - a[1], p[2] - a[2]), len = seg.length();
+          if (len > 1e-6 && treeHit(a, seg.divideScalar(len), len + 0.5) <= len + 0.5) return 'through a tree';
+        }
+        // nothing within 7 m in the frame's sides: a wall or a building corner beside the path, 8 degrees down (low
+        // things: a bin, a wall), level and 12 degrees up
+        for (const pitch of [-8, 0, 12]) if (FAN.some(yaw => near(p, aim(path[i], yaw, pitch), WALK_SIDE) < WALK_SIDE)) return 'a wall beside the walk';
+        // trees: no crown or trunk within 4 m in the frame's sides (up to its top corners), or 6 m ahead and overhead
+        if (FAN.some(yaw => [0, 12, 25].some(pitch => treeNear(path[i], yaw, pitch, TREE_SIDE)))) return 'a tree beside the walk';
         if ([0, -12, 12].some(yaw => [0, 12, 20].some(pitch => treeNear(path[i], yaw, pitch, TREE_AHEAD)))) return 'a tree ahead';
       }
       if (!s.subject) continue;

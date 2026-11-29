@@ -464,9 +464,10 @@ interiors; under each camera point and round the subject for aerial shots. The c
   reach a wall; one blocked point in nine or thirteen is allowed);
 - walks: ground under every point, no jump over 1.5 m between neighbours (a covered walk or bridge), no wall
   between neighbouring camera points, and nothing within 7 m in the sides of the frame (rays 12, 25 and 38 degrees off
-  the view, level and 12 degrees up) at any point. Trees are not in the collision: their crowns and trunks
+  the view; 8 degrees down, level and 12 degrees up) at any point. Trees are not in the collision: their crowns and trunks
   (`app.treesNear`, ellipsoids of each crown's half-size and a 0.5 m trunk) may not come within 4 m in the frame's
-  sides or 6 m ahead and overhead (rays level, 12 and 20 degrees up), and the camera never passes through one. A
+  sides (rays up to 25 degrees up, the frame's top corners) or 6 m ahead and overhead, unless a wall stands in front of it, and the
+  camera's path never passes through one (each segment between the points checked is tested too). A
   tree is let closer than a wall because campus paths are lined with them;
 - interiors, at the start, middle and end of the glide: the storey's floor under the camera, a ceiling over the
   start, the first surface ahead (glass included) at least 8 m away, nothing within 2.5 m in the sides of the frame or within 2 m beside the camera (a wall or pane along the glide), no
