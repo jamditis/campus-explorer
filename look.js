@@ -457,6 +457,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // both sides in its depth and normal pass: a wall drawn as one face (the scripted shells) seen from inside
     // is otherwise missing there, and the occlusion of what stands outside it (trees) shows on the wall
     gtao.normalMaterial.side = THREE.DoubleSide;
+    // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
+    // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane
+    gtao.overrideVisibility = function () {
+      const cache = this._visibilityCache;
+      this.scene.traverse(o => {
+        cache.set(o, o.visible);
+        if (o.isPoints || o.isLine || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
+      });
+    };
     composer.addPass(gtao); composer.addPass(new OutputPass());
   }
 
