@@ -1142,7 +1142,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             }
             return -1.0;
           }
-          bool inShellAt(vec3 p) { // rooms-math shellInside
+          bool inShellAt(vec3 p, bool mark) { // rooms-math shellInside; `mark`: set inRough from the volume found
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               float g = ${SHELL_GRACE.toFixed(2)};
@@ -1155,7 +1155,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
                 vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
                 vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
               }
-              if (odd || d2 <= g * g) return true;
+              if (odd || d2 <= g * g) { if (mark) inRough = giAt(${2 * VOL_TEX_W} + v).z; return true; }
             }
             return false;
           }`)
@@ -1168,7 +1168,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // shadows through the wall), the interior light instead
             // from outside, a back face is a model's facade drawn the wrong way round and keeps the daylight; a window
             // unit's parts (instanced) are made to be seen through its glass, so they take it from outside too
-            if (!gl_FrontFacing && inShellAt(vInPos)${unit ? '' : ' && inShellAt(cameraPosition)'}) {
+            if (!gl_FrontFacing && inShellAt(vInPos, !inLit)${unit ? '' : ' && inShellAt(cameraPosition, false)'}) {
               reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0); inLit = true;
             }
             if (inLit) {
