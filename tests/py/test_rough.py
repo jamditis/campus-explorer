@@ -513,6 +513,14 @@ class SideWalls(unittest.TestCase):
             sorted(round(p[1], 3) for p in (opening["at"], opening["to"])), [17.925] * 2
         )
 
+    def test_different_walls_almost_straight_on_keep_their_clearance(self):
+        ring = [(0, 0), (10, 0.001), (20, 0), (20, 10), (0, 10)]
+        moved = rough.inset_sides(ring, [0.3, 0.6, 0.4, 0.4, 0.4])
+        lower = [p for p in moved if p[1] < 5]
+        # every corner of the moved south sides stands its side's wall in from it
+        self.assertTrue(all(abs(p[1] - 0.3) < 0.01 or abs(p[1] - 0.6) < 0.01 for p in lower))
+        self.assertEqual(len(moved), 6)
+
     def test_equal_walls_give_the_plain_inset(self):
         ring = [(0, 0), (60, 0), (60, 20), (30, 30), (0, 20)]
         a = rough.inset_sides(ring, [0.7] * 5)

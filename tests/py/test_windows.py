@@ -59,6 +59,22 @@ def shell(north):
 
 
 @unittest.skipIf(np is None, "numpy is not installed")
+class Facades(unittest.TestCase):
+    def test_sides_that_barely_turn_are_one_facade(self):
+        ring = [(0, 0), (10, 0.01), (20, 0), (20, 10), (0, 10)]
+        self.assertEqual(windows.facades(ring), [0, 0, 1, 2, 3])
+
+    def test_one_facade_shares_one_wall(self):
+        ring = [(0, 0), (10, 0.01), (20, 0), (20, 10), (0, 10)]
+        tri = np.array(
+            [t for q in shell(2.0)[:1] + [quad((0, 0.1), (20, 0.1), 100, 112)] for t in q], float
+        )
+        heights = [[(101.0, 0.0, 30.0)] for _ in ring]
+        d = windows.side_depths(tri, ring, heights)
+        self.assertEqual(d[0], d[1])
+
+
+@unittest.skipIf(np is None, "numpy is not installed")
 class SideWalls(unittest.TestCase):
     def plan(self, folder, north, glass=()):
         dump(folder, shell(north), glass)

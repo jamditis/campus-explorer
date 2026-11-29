@@ -15,7 +15,8 @@ stands BEHIND past it there (rough.py `side_walls`). A side's facade is the medi
 facade a level probe meets going in square to the side (the deepest upright surface within
 SKIN past the first), every STEP metres along
 it at PROBE heights over every level (a recessed door, one deep bay or a level 1 below grade
-does not move the whole side),
+does not move the whole side); sides that turn less than STRAIGHT degrees from each other are one
+facade and share one wall,
 and never less than the median depth of the side's window glass.
 A side whose facade lies deeper than rough.WALL_CAP is capped there and named: its outline does
 not follow the shell, and the plan's outline should. A side the probe never meets keeps the
@@ -50,6 +51,7 @@ SKIN = 0.6  # metres behind a probe's first hit that still belong to the facade 
 # reveals, frames, glass): the probe reads the deepest surface within it
 CAP = rough.WALL_CAP  # metres: a side's wall is never deeper than this
 SEEN = 2 * CAP  # metres: probes see this far in, so a facade past the cap is capped and named
+STRAIGHT = 3.0  # degrees: sides that turn less than this from each other are one facade
 MIN = 0.3  # metres: narrower or lower windows are left out
 
 
@@ -117,7 +119,8 @@ def side_depths(tri, ring, z):
     """For each side of `ring` (anticlockwise or not), the median depth inside it of the facade
     (_ray) met by level probes square to the side, every STEP metres along it at the
     heights and stretches `z[k]` of side k (probe_heights); None where no probe meets one
-    within SEEN. Probes start OUT metres outside."""
+    within SEEN. Probes start OUT metres outside. Sides of one facade (facades()) pool their
+    probes and share one depth."""
     ccw = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True)) > 0
     out = []
     for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
@@ -139,7 +142,36 @@ def side_depths(tri, ring, z):
                 t = _ray(near, o, np.array([inward[0], inward[1], 0.0]))
                 if t is not None and t <= SEEN + OUT:
                     hits.append(t - OUT)
-        out.append(float(np.median(hits)) if hits else None)
+        out.append(hits)
+    # sides of one facade (OSM splits a straight front with a slight kink) share one depth
+    group = facades(ring)
+    pooled = {}
+    for k, hits in enumerate(out):
+        pooled.setdefault(group[k], []).extend(hits)
+    return [
+        float(np.median(pooled[group[k]])) if pooled[group[k]] else None for k in range(len(ring))
+    ]
+
+
+def facades(ring):
+    """A facade number for each side of `ring`: consecutive sides that turn less than STRAIGHT
+    degrees from each other are one facade."""
+    n = len(ring)
+    turns = []
+    for k in range(n):
+        a, b, c = ring[k - 1], ring[k], ring[(k + 1) % n]
+        h1 = math.atan2(b[1] - a[1], b[0] - a[0])
+        h2 = math.atan2(c[1] - b[1], c[0] - b[0])
+        turns.append(abs((h2 - h1 + math.pi) % (2 * math.pi) - math.pi) < math.radians(STRAIGHT))
+    if all(turns):
+        return [0] * n
+    start = turns.index(False)  # a real corner: number the facades from there
+    out, g = [0] * n, -1
+    for i in range(n):
+        k = (start + i) % n
+        if not turns[k]:  # side k starts at a real corner
+            g += 1
+        out[k] = g
     return out
 
 
@@ -201,7 +233,10 @@ def walls(ring, depths, found, kept):
     # the median, not the deepest: the lining opens behind every window, so one recessed window
     # still shows (its recess reads as a deeper reveal), while the glass of a block set back from
     # the side (CCIS's east face, levels 2 to 4) must not move the whole side
-    glass = {k: float(np.median(v)) for k, v in by_side.items()}
+    group, pooled = facades(ring), {}
+    for k, v in by_side.items():
+        pooled.setdefault(group[k], []).extend(v)
+    glass = {k: float(np.median(pooled[group[k]])) for k in range(len(ring)) if group[k] in pooled}
     out, capped = [], []
     for k, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
         if depths[k] is None and k not in glass:

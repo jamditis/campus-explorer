@@ -115,7 +115,8 @@ def lies_along(side, line):
 def inset_sides(ring, ds):
     """`ring` (anticlockwise) with each side k moved `ds[k]` metres inward: each corner where the
     two moved sides meet; mitred as geom.offset (the mitre limited at sharp corners), so equal
-    distances give inset()."""
+    distances give inset(). Where two different walls meet almost straight on, their moved sides
+    meet far away: the corner becomes a step between them instead."""
     n = len(ring)
     out = []
     for i in range(n):
@@ -134,6 +135,11 @@ def inset_sides(ring, ds):
         x, y = q1[0] + u1[0] * t, q1[1] + u1[1] * t
         lim = max(d1, d2) / 0.2  # geom.offset's mitre limit
         if math.dist((x, y), p) > lim:
+            if abs(d1 - d2) > 1e-9:
+                # two walls meeting almost straight on: a short step from one to the other keeps
+                # each side its full wall (a mitre shortened toward the corner would not)
+                out += [q1, q2]
+                continue
             k = lim / math.dist((x, y), p)
             x, y = p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k
         out.append((x, y))
