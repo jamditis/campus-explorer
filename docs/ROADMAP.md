@@ -2,7 +2,7 @@
 
 **Goal: one unified campus.** The viewer shows a single scene: main campus, north campus and Sprague Library/Café Diem at their real coordinates, on shared terrain, with no scene picker. Today the browser export merges tiles from several source `.blend` files that share one Blender origin; the long-term goal is a single `.blend` (see "One scene" below).
 
-What the browser viewer at <https://jamditis.github.io/campus-explorer/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shoot.mjs <outdir>` takes the standard set). The viewer's architecture is in [VIEWER.md](VIEWER.md).
+What the browser viewer at <https://jamditis.github.io/campus-explorer/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` takes the standard set; see `tools/viewer-test/README.md`). The viewer's architecture is in [VIEWER.md](VIEWER.md).
 
 ## Realism
 
@@ -28,6 +28,12 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] TV Tower block (`blender/scripted/tvtower/`, 2026-11-28): the ground west of the railway that the webster and village areas left out. The transmitter building (OpenStreetMap way 233913195, 'university'), the 177 m lattice mast beside it (LiDAR returns to 296.6 m NAVD88; base 15 m wide, 2.4 m at about 275 m, antenna above; aviation orange and white bands), the paved yard, Clove Road from the Village's edge to y 440 with its junction islands and slip lane, and Yogi Berra Drive west of the rail bridge. Shares the Village's edge vertex for vertex; added with `neighbours_keep_cuts`, so the published neighbours keep their cuts. Building look, the mast's face angle and members, and the yard outline under tree shadow are estimates, UNVERIFIED
 - [ ] TV Tower block, open: the bridge deck over the rail cutting (x -266 to -230) is in no model: the north model's terrain falls about 9 m into the cutting there and the engine cannot build a bridge, so the area ends at the deck's west end; the two trailers and the shed south-east of the mast, the north yard's fence and the drive's mouth on Clove Road (in the Village's ground) are not modelled; the mast's member layout is typical, not measured
 - [x] Street trees at the edge of the far-field: instanced trees snapped down to the ground after load (filler crowns without ground stay hidden)
+- [x] Night sky with the real stars and moon, the light dome over Manhattan and Newark, and city lights
+- [x] Night skyline: towers lit by building, lit tower tops (Empire State, One World Trade Center, Chrysler), lights coming on at dusk, sunset glint on the skyline
+- [x] Haze that takes the sky's colour and keeps the far view (aerial perspective)
+- [x] Far view: tree canopy from the USFS canopy cover map over the far ground, and far houses sunk into it, instead of a flat lawn
+- [x] Trees sway in the wind, with a slow idle redraw while the view is still (off under reduced motion)
+- [x] Night walk mode easy to see: lamp lights, night fill, red aviation lights on the skyline
 
 ## Completeness
 
@@ -66,7 +72,7 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [ ] North model: the track and platforms stand about 0.65 m above the LiDAR ground; the southwest build lifts its ground to them along the corridor until the track is lowered
 - [ ] Toward the College of Communication and Media: Carlisle Road north of the field, Lot 42 north part, the maintenance building, then the Red Hawk Deck, College Avenue, Cole Hall and CCOM in the main model
 
-- [x] Far-field land cover over the 4 km skirt from OpenStreetMap (woods, parks, water, roads, mapped buildings), about 36,000 far-field trees on wooded and residential land, and extruded houses (`tools/web-export/landcover.py`)
+- [x] Far-field land cover over the 4 km skirt from OpenStreetMap (woods, parks, water, roads), about 36,000 far-field trees on wooded and residential land, and extruded houses (`tools/web-export/landcover.py`)
 - [x] Far-field buildings are real footprints only: OpenStreetMap where mapped, otherwise Microsoft Global ML Building Footprints (ODbL). Heights from USGS 3DEP LiDAR where it covers the footprint: the 40th percentile of the highest last return (class-6 building points where a dataset has them; neither NJ cloud here does) inside the footprint shrunk by 1 m, minus the surrounding ground. Last returns and the shrunk footprint keep overhanging tree canopy out, which had turned some houses into towers. A height above what the footprint plausibly allows (11 m under 250 m², 15 m under 600 m², 24 m under 2,500 m², unless OSM building:levels or height says more) is capped and the building goes in the UNVERIFIED mesh; elsewhere the footprint layer's own height estimate, scaled to match the LiDAR-measured buildings (those, the capped ones and the few OSM buildings with no height anywhere, are in the separate `far_houses_height_UNVERIFIED` mesh). The generated placeholder houses are gone; where no footprint exists the ground stays bare
 - [ ] Far-field LiDAR vintage: heights come from the 2017 NW 6-County cloud (public Entwine bucket) and the 2014 Sandy cloud (both streamed from the public Entwine bucket); 98% of far buildings are covered. The 2023 NE 6-County cloud is newer but only on rockyweb (rate-limited to one slow connection); swap it in when it reaches the Entwine bucket
 
@@ -75,10 +81,15 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] Sprague Library and Café Diem: every object in `north/sprague_cafe_src.blend` is already in the main file at the same coordinates, so it ships with the main tiles
 - [x] Place names, search, labels, minimap, guided tour and landmark hunt (names and positions from OpenStreetMap)
 - [x] Georeferenced readout (latitude, longitude, NAVD88 elevation), compass, scale bar and measuring tool
+- [x] Film mode: eased camera shots at golden hour and after dark between letterbox bars, at the real sunset of the date shown; it also runs as an idle screensaver of generated flyovers, walks, interiors and views that keep clear of tree crowns and trunks
+- [x] Wayfinding: follow me (phone GPS and compass drive walk mode, the position never leaves the device), a walkable path network from OpenStreetMap with slopes and entrances, walking directions to a place's entrance, and a navigation HUD (route ribbon, arrow, next turn, arrival)
+- [ ] Entrance doors that open for the walker (#119): the viewer side is in (`viewer/doors.js`); the building side needs `DOOR_*` leaves in the exported entrances, so far only the College of Communication and Media's
+- [ ] Home-screen web app (#135): offline start and a full-screen walk view
+- [ ] Tour, measure and film: one named owner of the view instead of pairwise stops (#145)
 - [ ] Per-object names and evidence notes in the viewer: the exporter joins meshes by material, so a clicked surface cannot be traced to its Blender object. Export a `places`-style index of objects (name, bounds, UNVERIFIED flag) from Blender before joining
 - [ ] Lawn grass particle systems (excluded from the export today; needs the instanced-grass item above)
 - [ ] Interiors that matter (CCOM first floor, lounges): currently exported with their tiles but culled early by the small-object cull; give them their own tile and only load them in walk mode nearby
-- [ ] Rough interiors for every public building (housing stays exterior only): `blender/scripted/rough.py` makes slabs, lining, lobby, corridors, cores and evidence-placed restrooms from a footprint and floor levels. Plans so far: Sprague Library (levels 1 and 2 from the university's maps), the Student Center, the Center for Computing and Information Science, the Center for Environmental and Life Sciences and the Feliciano School of Business (entrances and lifts from the campus accessibility map, roof steps from the LiDAR; the atria are not placed). Still needed: a Blender build and export of them, and a way in on foot through the main model's closed shells
+- [ ] Rough interiors for every public building (housing stays exterior only): `blender/scripted/rough.py` makes slabs, lining, lobby, corridors, cores and evidence-placed restrooms from a footprint and floor levels. Plans so far: Sprague Library (levels 1 and 2 from the university's maps; in the tiles), the Student Center, the Center for Computing and Information Science, the Center for Environmental and Life Sciences, the Feliciano School of Business (entrances and lifts from the campus accessibility map, roof steps from the LiDAR; the atria are not placed), the School of Nursing/The Graduate School, and the dining floors of Balance Kitchen and Sam's Place. Still needed: plans for the other public buildings, a Blender build and export of every plan, and a way in on foot through the main model's closed shells
 - [ ] People placeholders and task chairs (excluded)
 - [ ] Daily refresh as a routine after the evening modelling session
 
@@ -105,7 +116,8 @@ The browser merge rules live in `tools/web-export/make_chunks.py` (merge mode). 
 - [ ] Decimated copies of buildings for far tiles
 - [x] Phones (lite profile): only the nine tiles nearest the view (and the few with no far version) stay in memory; far tiles are unloaded as the view moves
 - [x] Phones: show the far versions (`lod/`, 18.9 MB for the whole campus) of the tiles outside the memory budget, so the lite profile still shows the full campus
-- [ ] Phones: tree stand-ins for the tiles outside the memory budget. Far versions carry no instanced trees and `trees.js` builds its stand-ins from full tiles, so a lite tile that is not in memory shows no instanced trees; needs per-tile tree points from the export (like `far_trees.bin`)
+- [x] Phones: tree stand-ins for the tiles outside the memory budget (`tree_points.mjs` writes each tile's tree points into its far version)
+- [x] Phones: the lite profile stands on the real 3DEP ground (a light skirt, `lite/skirt.glb`) with the far houses on it, instead of a flat disc
 - [x] Trees used 2 to 4 times in a tile are instances (`tree_instance.mjs`), instance rotations are packed as 16-bit values, far versions carry half-size images
 - [x] Share repeated images between tiles (`share_tex.mjs`, `viewer/texshare.js`): each image is stored once under `models/main/tex/` (192 files, 2.5 MB) and the tiles point at it; the published tiles carry no repeated embedded image
 - [x] Two middle levels of detail for trees between the full mesh and the crown impostor, and thinned shrub leaf cards past 35 / 45 / 60 m (docs/VIEWER.md "Trees and shrubs"; viewer only, no new download): bark reordered by piece, thin twigs left out by draw range. Tree and shrub triangles drawn at Medium (sw16 tiles, counted with the viewer's rules): eye level by Cole Hall 7.0 M to 3.6 M, the overview 6.5 M to 2.7 M; at High 10.0 M to 5.2 M and 13.0 M to 5.2 M

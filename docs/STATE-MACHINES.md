@@ -268,7 +268,7 @@ A run takes about 2 minutes on a4000 from an empty cache; with the cache, only c
 
 ### Manifest (`models/main/manifest.json`, built)
 
-Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
+Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `lite_bytes`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
 
 ### Screenshots (`tools/viewer-test/shots.mjs`)
 
@@ -329,7 +329,5 @@ Each line: what decides a state without naming it, where, and the issue.
 | Implicit | `build_web.sh:39` | `gate()` waits on lock files with no limit and no message, and never takes the locks itself | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:111` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |
 | Implicit | `manifest.py:55-57` | `hide` comes from north's `clip.json` if that file exists, else `sources.json` | none: the north merge moves into main (ROADMAP "One scene") |
-| Contradictory | `CLAUDE.md` viewer index vs `supersede.py:30`; `share_tex.mjs:5`; `blender/scripted/README.md:34`; `README.md:40` | Stale numbers, order and commands | [#147](https://github.com/jamditis/campus-explorer/issues/147) |
-| Duplicated | `viewer/permalink.js:5`, `:69`, `:110-111` | A scene field (`s=main|north`) for a viewer with one scene | [#147](https://github.com/jamditis/campus-explorer/issues/147) |
 | Implicit | `viewer/permalink.js:81`, `viewer/ui.js:197-199` | A link without `l` turns labels off and stores that | none: by design (`encodeView` writes `l=1` only when on) |
 | Implicit | `viewer/ui.js:71-72` | The "tap again" confirmation is a DOM attribute and a 4 s timer | none: page-only, no other reader |

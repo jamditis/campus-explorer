@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { encodeView, decodeView } from '../viewer/permalink.js';
 
 const view = {
-  scene: 'main',
   mode: 'orbit',
   position: [181.94, 350.8, 410.6],
   target: [-45, 120, 60],
@@ -14,14 +13,14 @@ const view = {
 test('encodes in fixed order with 0.1 m rounding', () => {
   assert.equal(
     encodeView(view),
-    'v=1&s=main&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0&d=2026-09-22T14:40&l=1',
+    'v=1&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0&d=2026-09-22T14:40&l=1',
   );
 });
 
 test('omits time when null and labels when off', () => {
   assert.equal(
     encodeView({ ...view, time: null, labels: false }),
-    'v=1&s=main&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0',
+    'v=1&m=orbit&c=181.9,350.8,410.6&t=-45.0,120.0,60.0',
   );
 });
 
@@ -30,7 +29,7 @@ test('never writes -0.0', () => {
 });
 
 test('encode skips invalid fields', () => {
-  assert.equal(encodeView({ scene: 'moon', mode: 'swim', position: [NaN, 0, 0], time: 'later' }), 'v=1');
+  assert.equal(encodeView({ mode: 'swim', position: [NaN, 0, 0], time: 'later' }), 'v=1');
   assert.equal(encodeView(null), 'v=1');
 });
 
@@ -44,7 +43,7 @@ test('decodes with or without #', () => {
 test('round trip is stable', () => {
   const samples = [
     encodeView(view),
-    'v=1&s=north&m=walk&c=1.0,2.0,3.0',
+    'v=1&m=walk&c=1.0,2.0,3.0',
     'v=1&m=fly&d=2024-02-29T00:00',
     'v=1&t=-19999.9,0.0,19999.9&l=1',
   ];
@@ -67,9 +66,8 @@ test('returns null for garbage', () => {
   for (const h of [null, undefined, 42, {}, []]) assert.equal(decodeView(h), null);
 });
 
-test('unknown scene or mode is undefined, other fields survive', () => {
-  const v = decodeView('s=moon&m=swim&c=1,2,3');
-  assert.equal(v.scene, undefined);
+test('unknown mode is undefined, other fields survive', () => {
+  const v = decodeView('m=swim&c=1,2,3');
   assert.equal(v.mode, undefined);
   assert.deepEqual(v.position, [1, 2, 3]);
 });
@@ -80,9 +78,9 @@ test('rejects bad coordinates', () => {
     '20000.1,0,0', '0,-20001,0', '1e9,0,0', '1e400,0,0', '1 2 3', 'abc',
   ];
   for (const c of bad) {
-    const v = decodeView(`c=${encodeURIComponent(c)}&s=main`);
+    const v = decodeView(`c=${encodeURIComponent(c)}&m=orbit`);
     assert.equal(v.position, undefined, c);
-    assert.equal(v.scene, 'main');
+    assert.equal(v.mode, 'orbit');
   }
 });
 
@@ -108,14 +106,13 @@ test('rejects impossible dates and times', () => {
 });
 
 test('absent d and l give null time and labels off', () => {
-  const v = decodeView('s=north');
+  const v = decodeView('m=orbit');
   assert.equal(v.time, null);
   assert.equal(v.labels, false);
 });
 
 test('ignores unknown keys and decodes known fields of a later version', () => {
   const v = decodeView('v=7&zoom=3&s=north&q=hello&l=1');
-  assert.equal(v.scene, 'north');
   assert.equal(v.labels, true);
 });
 

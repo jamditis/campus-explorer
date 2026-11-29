@@ -23,9 +23,6 @@ for f in sorted(glob.glob(S + "/*.glb")):
         lod = S + "/lod/" + t["file"]
         if os.path.exists(lod):
             t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)
-            t["lod_bytes"] = os.path.getsize(lod)
-            if lod_tex := uri_files(S, t["lod"]):
-                t["lod_tex"] = lod_tex
     # light version for the lite profile (site.sh: lite/skirt.glb from skirt_lite.mjs), loaded instead of the tile
     lite = S + "/lite/" + t["file"]
     if os.path.exists(lite):
@@ -37,7 +34,7 @@ for f in sorted(glob.glob(S + "/*.glb")):
         t["tex"] = tex
     tiles.append(t)
 # every file a tile or far version names, with its size (a missing one stops the export here)
-named = {f for t in tiles for f in t.get("tex", []) + t.get("lod_tex", [])}
+named = {f for t in tiles for f in t.get("tex", []) + (uri_files(S, t["lod"]) if "lod" in t else [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0, "context.glb": 1, "n_context.glb": 1, "sw_context.glb": 1, "far_houses.glb": 1}
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
@@ -64,7 +61,7 @@ if not sources and old.get("source_saved"):
 if os.environ.get("KEEP_SOURCES") != "1" or scene not in sources:
     mt = datetime.datetime.fromtimestamp(os.path.getmtime(src)) if os.path.exists(src) else None
     saved = label("SOURCE_SAVED") or (mt.strftime("%B %-d, %Y, %-I:%M %p ET") if mt else "")
-    sources[scene] = dict(saved=saved, version=ver, file=os.path.basename(src))
+    sources[scene] = dict(saved=saved, version=ver)
 head = sources.get("main", sources[scene])
 # main ground meshes the north merge superseded (make_chunks writes them into the north work dir's clip.json)
 WN = os.environ.get("WORK_NORTH", "/workspace/nj-scenes/web/build/north")
