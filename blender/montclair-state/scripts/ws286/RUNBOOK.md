@@ -11,11 +11,11 @@ evidence.
    arched window (its sill crossed the opening) and left the threshold 0.3 m under the terrain band 0.5..1.5 m out (review).
    It needs the door clear of the window and a sill-level landing with the terrain under it cut (t_0_0, context.glb): a PR of
    its own, after #196.
-3. `f279a.py` (run286.sh = merge208 CHAIN, IDS=ccis1, on ws285a) → ws286a = MAIN (sha256 5ba26082…). CCIS 1: walls and the
+3. `f279a.py` (run286.sh = merge208 CHAIN, IDS=ccis1, on ws285a) → ws286a = MAIN (sha256 0462c17b…; on ws285a and ws284a rebuilt without CELS 3). CCIS 1: walls and the
    window/spandrel object, DOUT 0.66, DIN 0.55, reveals in Wall_stucco_mission. `probe279d.py`: CLEAR.
 4. Renders (`cams286.sh`): before on ws285a (CCIS 1, and CELS 2 and Student Center door 2 for their questions), after on ws286a.
-5. Tile: `SCENE=main SKIP_PLAN=1 ONLY=t_0_1 build_web.sh` on ws286a (labels/t_0_1.json ws286a): 3,629,432 → 3,630,224 B
-   (from ws284's), 306,051 → 306,083 triangles; 123 materials same colour as published.
+5. Tile: `SCENE=main SKIP_PLAN=1 ONLY=t_0_1 build_web.sh` on ws286a (labels/t_0_1.json ws286a): 3,629,812 → 3,629,724 B
+   (from ws284's), 306,008 → 306,040 triangles; 123 materials same colour as published.
 6. Student Center door 2 is not here: the listed point is the 1.4 m west wall of a notch in the north face, facing 113 into it;
    the plan says the north face towards Quad Road. Its door goes on that face (facing 23), 2 m west of the notch, cutting objects
    in t_0_1 and t_-1_1; it follows once #207/#210 and #209 are in.
