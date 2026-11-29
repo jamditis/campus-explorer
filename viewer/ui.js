@@ -47,7 +47,7 @@ export function createUI(app) {
     $('load').hidden = false; $('error').hidden = true; $('load-bar').value = 0;
     const north = manifest.sources?.north?.saved, southwest = manifest.sources?.sw?.saved;
     $('source-snapshot').textContent = manifest.source_saved
-      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; southwest build (station, Normal Avenue, Sprague Field) made ${southwest}` : ''}; browser export ${manifest.exported}. Later modelling changes may not appear here yet.`
+      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; scripted areas built ${southwest}` : ''}; browser export ${manifest.exported}. Later modelling changes may not appear here yet.`
       : 'Source snapshot: not recorded.';
   });
   app.on('scene:ready', () => {

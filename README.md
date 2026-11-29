@@ -37,7 +37,7 @@ notes/
 AGENTS.md                       Operating rules for AI coding agents (also CLAUDE.md, CODEX.md, GEMINI.md)
 ```
 
-The `.blend` models are not in git. Each day's model is attached to a [GitHub Release](https://github.com/jamditis/campus-explorer/releases) instead (about 180 MB per file).
+The `.blend` models are not in git. Each day's model is attached to a [GitHub Release](https://github.com/jamditis/campus-explorer/releases) instead (about 340 MB per file).
 
 ## Using the viewer
 
@@ -59,7 +59,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
 
-The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels.
+The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels. On a phone the lite profile keeps only the tiles near the view in memory and shows light far versions of the rest, with their trees, on the real ground.
 
 ## How the models are built
 

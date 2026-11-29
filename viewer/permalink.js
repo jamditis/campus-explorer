@@ -2,7 +2,6 @@
 // Coordinates are three.js viewer metres: x east, y up, -z grid north.
 
 const VERSION = 1;
-const SCENES = ['main', 'north'];
 const MODES = ['orbit', 'fly', 'walk'];
 const COORD_LIMIT = 20000;
 const COORD_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
@@ -60,13 +59,12 @@ function isTime(value) {
  * Encode a view as a URL hash body (no leading '#').
  * position and target are three.js viewer metres (x east, y up, -z grid north), rounded to 0.1 m.
  * time is local wall-clock 'YYYY-MM-DDTHH:MM' or null. Invalid or missing fields are left out.
- * @param {{scene?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean}} view
+ * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean}} view
  * @returns {string}
  */
 export function encodeView(view) {
   const v = view && typeof view === 'object' ? view : {};
   const parts = [`v=${VERSION}`];
-  if (SCENES.includes(v.scene)) parts.push(`s=${v.scene}`);
   if (MODES.includes(v.mode)) parts.push(`m=${v.mode}`);
   if (isVector(v.position)) parts.push(`c=${formatVector(v.position)}`);
   if (isVector(v.target)) parts.push(`t=${formatVector(v.target)}`);
@@ -81,7 +79,7 @@ export function encodeView(view) {
  * time null and an absent 'l' means labels false, matching what encodeView leaves out.
  * Coordinates are three.js viewer metres, each within +-20000.
  * @param {string} hash
- * @returns {{scene?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean} | null}
+ * @returns {{mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean} | null}
  *   null when no field was usable.
  */
 export function decodeView(hash) {
@@ -99,7 +97,6 @@ export function decodeView(hash) {
   };
   let usable = 0;
   const view = {
-    scene: undefined,
     mode: undefined,
     position: undefined,
     target: undefined,
@@ -107,8 +104,6 @@ export function decodeView(hash) {
     labels: false,
   };
 
-  const scene = get('s');
-  if (scene !== null && SCENES.includes(scene)) { view.scene = scene; usable++; }
   const mode = get('m');
   if (mode !== null && MODES.includes(mode)) { view.mode = mode; usable++; }
   const c = get('c');

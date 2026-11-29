@@ -5,6 +5,10 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | Area folder | What it holds |
 |---|---|
 | `southwest/` | Montclair Heights station surroundings, Normal Avenue, Carlisle Road, Sprague Field |
+| `normal/` | The university's land south of Normal Avenue and Valley Road beside it: Lots 1 and 2, President's Drive, the Bond, Legge and Coder houses, the Center for Autism and Early Childhood Mental Health |
+| `core/` | The walks, drives and lawns of the campus core between the College of Communication and Media, Sprague Library and the Student Center: Student Center Quad, Science Quad, University Promenade, Chapin Drive, Skyline Way, Lot 10 and the slope down to Valley Road |
+| `webster/` | The band north of the Student Center and south of the Ice Arena, east of the railway: Yogi Berra Drive, Carlisle and Webster roads, Quad Road, Lots 17 and 38, Webster Hall, Irvin D. Reid Hall, the Red Hawk Diner |
+| `lot60/` | The Lot 60 complex north of The Village: Lots 60 and 60N, the bus lot, University Facilities, the Center for Clinical Services and Vehicle Maintenance |
 | `west/` | Carlisle Road north of the south-west area, its roadside parking (Lots 30 and 30S), Lot 33 and the College Avenue junction beside the Red Hawk Deck: a strip between the railway and the buildings of the main and north models |
 | `village/` | West of the railway: Clove Road, Hawk Crossings, Sinatra Hall, The Village (Williams, Fenwick, Paul and Count Basie halls, the Abbott and Costello Center), Lots 27, 28, 29, 41, 45, 46, 47, 48 and 61 with its solar canopies |
 | `overlook/` | The Overlook Corporate Center block north of the stadium district (150 Clove Road): the 12-storey office tower, where many university administrative offices are, its garage, lots and loop road, and the quarry ground between it and the stadium |
@@ -16,8 +20,12 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `tvtower/` | The TV Tower block west of the railway that the webster and village areas left out: the transmitter building, the 177 m lattice mast (`mast` point), its yard, Clove Road from the Village's edge to y 440 with the Yogi Berra Drive junction, and the drive west of the rail bridge. Added beside published areas with `neighbours_keep_cuts` |
 | `ccomdoor/` | No ground and no buildings: one supersede volume, a box round CCOM's main entrance, that takes the main model's door pulls and closers out of its tiles (the ccom band kept them as 'leaf'; they stood in the doorway once the scripted doors opened) |
 | `ccom/` | The College of Communication and Media, whole: its shell (`ccom_shell.json`: walls, windows, the tiled ring roof from the LiDAR), floors 1 and 2 from Joe's two evacuation floor plans (`interior.json`), the main model's sound hand-made parts taken over (`adopt.json`) and the volumes that take the main model's CCOM out of its tiles (`footprint.json`, no ground of its own) |
+| `ccomrail/` | No ground and no buildings: one supersede volume that drops the main model's misplaced railed deck east of CCOM |
+| `green/` | Alumni Green: no ground of its own; the plaza adopted from the main model and corrected (`adopt.json`) replaces the main model's plaza mesh |
+| `ccis/`, `cels/`, `feliciano/`, `library/`, `nursing/`, `studentcenter/` | Interiors only (`interior.json`): rough interior overlays for buildings of the main model (Center for Computing and Information Science, Center for Environmental and Life Sciences, Feliciano School of Business, Sprague Library, School of Nursing/The Graduate School, Student Center) |
+| `balancekitchen/`, `samsplace/` | Interiors only (`interior.json`): the dining floors of Balance Kitchen at Freeman and Sam's Place |
 
-The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json`; object names carry the area or a zone name, and zone names are unique across areas.
+The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
 
 Evidence order here: public photographs, then the NJ 2020 ortho (plan), then 3DEP LiDAR (heights), then OpenStreetMap. Joe's photos beat all of these when they exist. Nothing in this folder may be presented as measured unless it was: inferred sizes and positions carry `UNVERIFIED` in the object name and a note in the plan file.
 
@@ -32,7 +40,9 @@ python3 tools/evidence/fetch.py osm   southwest -560 -380 -200 -50
 # 2. Paint sheets (system Python with Pillow), then the .blend (Blender 4.5)
 #    for every area (or --areas NAME,NAME)
 python3 blender/scripted/paint.py /workspace/data
-blender -b --factory-startup --python blender/scripted/build.py -- /workspace/data OUT/montclair_southwest.blend
+#    --python-exit-code 1: a raised error exits 1 (without it Blender exits 0)
+#    --adopt-from: the main-model release file (or its folder) that areas with an adopt.json take objects from
+blender -b --factory-startup --python-exit-code 1 --python blender/scripted/build.py -- /workspace/data OUT/montclair_southwest.blend --adopt-from RELEASE_DIR
 
 # 3. Tiles for the viewer (see tools/web-export/build_web.sh for the box layout it expects)
 SCENE=sw bash tools/web-export/build_web.sh OUT/montclair_southwest.blend
@@ -149,7 +159,7 @@ Model metres, the same frame as every other source: +X east, +Y grid north, Z NA
 | `rooms.py` | Pure interior geometry: wall runs with door openings as boxes, cut out of `keep_out` rings and kept inside the shell; prisms; room labels. No bpy |
 | `interior.py` | Builds a plan's `interiors`: partitions, glazed partitions, slabs, stair and lift blocks, piers |
 | `rough.py` | Pure. Rough interiors: a plan's `rough` entries made into `interiors` floors from a footprint, floor levels and the little public evidence there is (lining, lobby, corridors, cores, rooms, toilets only from evidence). No bpy |
-| `build.py` | Entry point: `blender -b --python blender/scripted/build.py -- DATA_DIR OUT.blend [--assets MAIN.blend] [--adopt-from RELEASE.blend]` |
+| `build.py` | Entry point: `blender -b --python-exit-code 1 --python blender/scripted/build.py -- DATA_DIR OUT.blend [--assets MAIN.blend] [--adopt-from RELEASE.blend\|DIR] [--areas NAME,NAME] [--preview DIR]` |
 
 Evidence is fetched with `tools/evidence/fetch.py` into a data folder outside the repository. `tools/evidence/overlay.py` draws it with a metre grid and draws plan files over it.
 
