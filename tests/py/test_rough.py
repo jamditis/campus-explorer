@@ -486,6 +486,59 @@ class Options(unittest.TestCase):
             rough.floors(dict(BAR, outline=[[0, 0], [16, 0], [16, 10], [0, 10]]))
 
 
+class SideWalls(unittest.TestCase):
+    """A measured wall per side (windows.py `walls`): the lining follows the shell side by side."""
+
+    DEEP = [
+        dict(at=[0, 0], to=[60, 0], wall=0.4),
+        dict(at=[60, 0], to=[60, 20], wall=0.4),
+        dict(at=[60, 20], to=[0, 20], wall=2.0),  # the north face stands 1.8 m in
+        dict(at=[0, 20], to=[0, 0], wall=0.4),
+    ]
+
+    def test_each_side_moves_by_its_own_wall(self):
+        bar = dict(BAR, walls=self.DEEP, walls_evidence="t")
+        inside = rough.floors(bar)[0]["inside"]
+        ys = sorted({round(p[1], 6) for p in inside})
+        xs = sorted({round(p[0], 6) for p in inside})
+        self.assertEqual(ys, [0.4, 18.0])
+        self.assertEqual(xs, [0.4, 59.6])
+
+    def test_a_window_on_a_deep_side_opens_the_lining_behind_it(self):
+        window = dict(at=[40, 20], to=[30, 20], z0=101.0, z1=103.0)
+        bar = dict(BAR, walls=self.DEEP, walls_evidence="t", windows=[window], windows_evidence="t")
+        (lining,) = [w for w in rough.floors(bar)[0]["walls"] if "lining" in w["name"]]
+        (opening,) = [o for o in lining["openings"] if o["head"] != rough.ENTRANCE_HEAD]
+        self.assertEqual(
+            sorted(round(p[1], 3) for p in (opening["at"], opening["to"])), [17.925] * 2
+        )
+
+    def test_different_walls_almost_straight_on_keep_their_clearance(self):
+        ring = [(0, 0), (10, 0.001), (20, 0), (20, 10), (0, 10)]
+        moved = rough.inset_sides(ring, [0.3, 0.6, 0.4, 0.4, 0.4])
+        lower = [p for p in moved if p[1] < 5]
+        # every corner of the moved south sides stands its side's wall in from it
+        self.assertTrue(all(abs(p[1] - 0.3) < 0.01 or abs(p[1] - 0.6) < 0.01 for p in lower))
+        self.assertEqual(len(moved), 6)
+
+    def test_equal_walls_give_the_plain_inset(self):
+        ring = [(0, 0), (60, 0), (60, 20), (30, 30), (0, 20)]
+        a = rough.inset_sides(ring, [0.7] * 5)
+        b = rough.inset(ring, 0.7)
+        for p, q in zip(a, b, strict=True):
+            self.assertLess(math.dist(p, q), 1e-9)
+
+    def test_a_side_across_the_building_keeps_the_entry_wall(self):
+        bar = dict(BAR, walls=self.DEEP, walls_evidence="t", wall=0.5)
+        upper = [(0, 0), (40, 0), (40, 20), (0, 20)]  # an upper block that stops at x 40
+        self.assertEqual(rough.side_walls(bar, upper), [0.4, 0.5, 2.0, 0.4])
+
+    def test_a_measured_wall_needs_its_evidence_and_stays_under_the_cap(self):
+        deep = [dict(w, wall=rough.WALL_CAP + 0.1) if w["wall"] > 1 else w for w in self.DEEP]
+        self.assertEqual(len(rough.check(dict(BAR, walls=deep))), 2)
+        self.assertEqual(rough.check(dict(BAR, walls=self.DEEP, walls_evidence="t")), [])
+
+
 class Check(unittest.TestCase):
     def test_housing_is_refused(self):
         for tag in ("dormitory", "apartments"):
