@@ -111,13 +111,19 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
   if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
 }
 
-/** One pose on an open page: one picture, or the frames of a strip. */
+/**
+ * One pose on an open page: one picture, or the frames of a strip. Each picture goes to shots.mjs as it is taken
+ * (`<name>.png`, `<name>-NN.png`; with --compare `<name>.<build>.png`, `<name>.<build>-NN.png`), so a run that is
+ * stopped keeps what it shot. Returns [{ file, label, png }].
+ */
 async function shootPose(page, job, build, pose, secs) {
+  const stem = job.compare ? `${pose.name}.${build.label}` : pose.name;
+  const take = async (file, label) => { const png = (await page.screenshot()).toString('base64'); await send({ file, png }); return { file, label, png }; };
   const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
   const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
   const at = p.map(n => +n.toFixed(1)).join(' ');
   if (!pose.strip) {
-    const shot = [{ label: `${build.label || pose.name}`, png: (await page.screenshot()).toString('base64') }];
+    const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];
     await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
     return shot;
   }
@@ -129,7 +135,8 @@ async function shootPose(page, job, build, pose, secs) {
     const due = start + i * every * 1000 - Date.now();
     if (due > 0) await page.waitForTimeout(due);
     const at = ((Date.now() - start) / 1000).toFixed(1);
-    list.push({ label: `${build.label} ${at} s`.trim(), png: (await page.screenshot()).toString('base64') });
+    // one frame is a plain picture (`<name>.png`), as shots.mjs expects
+    list.push(await take(frames > 1 ? `${stem}-${String(i).padStart(2, '0')}.png` : `${stem}.png`, `${build.label} ${at} s`.trim()));
   }
   if (press) await page.keyboard.press(press); // the same key stops what it started
   await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
@@ -141,22 +148,35 @@ async function shootPose(page, job, build, pose, secs) {
 const CRASH_HINT = 'the renderer process died; on Linux check dmesg for "Memory cgroup out of memory" or "Killed process"';
 let relaunches = 0;
 
-/** Shoot every pose of one build. Returns { name: [{ label, png }] } (one entry, or one per frame of a strip). */
+/**
+ * Shoot every pose of one build. Returns { name: [{ file, label, png }] } (one entry, or one per frame of a strip).
+ * A pose an earlier run finished (job.done, --resume) is not shot again: its pictures come from job.have, and a group
+ * whose poses are all done is not loaded.
+ */
 async function shootBuild(browser, job, build) {
   const shots = {};
   for (const group of build.groups) {
     const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
     const problems = [];
     let g = null; // the open page; opened again after a renderer died
+    // the page's problems so far go to shots.mjs before a pose is recorded as done, so a stopped run keeps them
+    const flush = async () => { if (g && g.problems.length > (g.sent ?? 0)) { await send({ problems: g.problems.slice(g.sent ?? 0).map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal }); g.sent = g.problems.length; } };
     try {
       for (const pose of group.poses) {
+        const key = `${build.label || 'shot'}/${pose.name}`;
+        if (job.done.includes(key)) { shots[pose.name] = job.have[key] ?? []; continue; }
         for (let attempt = 1; ; attempt++) {
           try {
             g ??= await openGroup(browser, job, build, group, t0); // loading is inside: a renderer can die there too
-            shots[pose.name] = await shootPose(g.page, job, build, pose, secs); break;
+            shots[pose.name] = await shootPose(g.page, job, build, pose, secs);
+            // a strip's sheet without --compare, at once: the pose is then finished
+            if (!job.compare && shots[pose.name].length > 1) await send({ file: `${pose.name}-strip.png`, png: await sheet(browser, shots[pose.name], 4) });
+            await flush();
+            await send({ done: key, frames: shots[pose.name].map(({ file, label }) => ({ file, label })) });
+            break;
           } catch (e) {
             if (!(g ? g.crashed || /Target crashed/.test(e.message) : e.crashed)) throw e;
-            if (g) { problems.push(...g.problems); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
+            if (g) { problems.push(...g.problems.slice(g.sent ?? 0)); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
             g = null;
             if (attempt > 1) { problems.push(`${pose.name}: ${CRASH_HINT}, again on a fresh page: no picture`); break; }
             relaunches++;
@@ -165,7 +185,7 @@ async function shootBuild(browser, job, build) {
         }
       }
     } finally {
-      if (g) { problems.push(...g.problems); await g.context.close(); }
+      if (g) { problems.push(...g.problems.slice(g.sent ?? 0)); await g.context.close(); }
     }
     if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
   }
@@ -181,18 +201,14 @@ process.once('message', async job => {
     for (const build of job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
     const [after, before] = results;
-    for (const name of Object.keys(after)) {
-      const frames = after[name], strip = frames.length > 1, out = job.compare ? `${name}.after` : name;
-      if (!job.compare) {
-        if (strip) for (const [i, f] of frames.entries()) await send({ file: `${name}-${String(i).padStart(2, '0')}.png`, png: f.png });
-        await send({ file: strip ? `${name}-strip.png` : `${out}.png`, png: strip ? await sheet(browser, frames, 4) : frames[0].png });
-        continue;
-      }
-      const old = before[name] ?? [];
+    for (const name of job.compare ? Object.keys(after) : []) {
+      if (job.done.includes(`compare/${name}`)) continue;
+      const frames = after[name], old = before[name] ?? [];
+      if (!frames?.length) continue; // no after picture: already reported
       if (!old.length) { await send({ problems: [`${name}: no before picture, so no comparison`], fatal: true }); continue; }
-      if (!strip) { await send({ file: `${name}.after.png`, png: frames[0].png }); if (old[0]) await send({ file: `${name}.before.png`, png: old[0].png }); }
       // before on the left (or the top row of a strip), after on the right (or the bottom row)
-      await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], strip ? frames.length : 2) });
+      await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], frames.length > 1 ? frames.length : 2) });
+      await send({ done: `compare/${name}`, frames: [] });
     }
   } catch (e) {
     await send({ problems: [`shots-run: ${e.stack ?? e}`], fatal: true }); code = 1;

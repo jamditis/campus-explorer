@@ -356,14 +356,15 @@ Written into `_site/` by `tools/web-export/manifest.py` in the site build, never
 stateDiagram-v2
   direction LR
   waiting --> locked: flock on /tmp/campus-shots
-  locked --> serving: site.sh builds _site and the --base worktree; local servers start
+  locked --> serving: progress.json read (--resume) or started; site.sh builds _site and the --base worktree; local servers start
   serving --> shooting: shots-run.mjs starts one Chrome in its own process group
-  shooting --> shooting: per pose, settled (tiles under the target in, 1.5 s with no download), two frames, picture
+  shooting --> shooting: per pose, settled (tiles under the target in, 1.5 s with no download), two frames, picture written at once, pose recorded in progress.json
+  shooting --> shooting: --resume, a pose progress.json records as done: skipped, its pictures kept
   shooting --> relaunched: the page's renderer died while loading or shooting a pose
   relaunched --> shooting: fresh page (fresh renderer), the pose once more; relaunch logged and counted
   relaunched --> shooting: died again on that pose: no picture, a fatal problem; the next pose gets a fresh page
-  shooting --> done: Chrome closed in finally, pictures written, lock holder ended
-  done --> failed: a pose without its picture (or a comparison without its before picture), or a fatal problem
+  shooting --> done: compare sheets written and recorded, Chrome closed in finally, lock holder ended
+  done --> failed: a pose without its picture (or a comparison without its before picture), or a fatal problem (this run's or, on --resume, one progress.json kept)
   waiting --> killed: time limit or signal
   locked --> killed: time limit or signal
   serving --> killed: time limit or signal
@@ -373,6 +374,7 @@ stateDiagram-v2
 - **One browser per machine:** `lock` in `shots.mjs` starts `flock -x /tmp/campus-shots` as a child that holds the lock until it ends; a second run waits. The kernel releases it when the holder dies, so no stale lock exists.
 - **Kill:** every child (`site.sh`, `npm ci`, `shots-run.mjs`, the lock holder) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` waits until those groups are gone, then kills the lock holder last, so a waiting run starts only after this run's browser has ended. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
 - **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read, with a `TMPDIR` of its own, inside its own memory scope (`systemd-run --scope`, `MemoryMax` one third of the machine's memory or `SHOTS_MEMORY`, no swap), so the one Chrome is not charged to the calling worker's memory cap; pictures come back over IPC and the supervisor writes them.
+- **Progress:** each picture is written when it is taken. A finished pose (its pictures, a strip's sheet) and each compare sheet is recorded in `<out>/progress.json` (`run`: a hash of the poses, options, working tree (commit, changes, new files; when the after build comes from it) and before commit; `total`; `done`; `problems`: fatal problems; `updated`), written to a temporary file and renamed. `progress.json` is read and written only under the lock. `--resume` refuses a `progress.json` whose `run` differs, skips what `done` records (a page group with every pose done is not loaded) and fails if `problems` is not empty; without `--resume` a run starts a new `progress.json`.
 - **Done means pictures:** after `shots-run.mjs` ends (`close`, so the IPC channel is drained), `shots.mjs` checks that every pose wrote its picture (`<name>.png`, `<name>-strip.png` or `<name>.compare.png`) and fails the run, naming the missing ones, if not.
 
 ### Review, merge and deploy
