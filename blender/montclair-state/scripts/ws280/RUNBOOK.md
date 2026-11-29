@@ -5,6 +5,8 @@ Session by lgn-cemain2 (Legion WSL). Main before: ws279a (sha256 ede93946…, #1
 
 1. Ask: ofj-ceinteriors' door list: Balance Kitchen door 1 at (-108.05, -235.64), sill 125.40 (the plan's floor), facing 284
    (OSM footway way/312845876 ends at the west jog); and the massing's inner vertical faces below the plan's ceiling (128.30) go.
+   UNVERIFIED, as in the plan (blender/scripted/balancekitchen/interior.json): the entrance position (to about 3 m), the floor
+   level 125.40 and the ceiling 128.30.
 2. `f279a.py` + `f280b.py` (run280.sh = merge208 CHAIN) → ws280a.
    - Door: facade object WS134_Balance_Kitchen_Freeman_dining_massing… (its west face stands 0.27-0.31 m outside the plan's
      outline), DOUT 0.36, DIN 0.55; jambs, head and threshold in WS134_cream_brick_modular_UV_UNVERIFIED and Paving_concrete.
