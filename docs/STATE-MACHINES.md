@@ -359,6 +359,7 @@ stateDiagram-v2
   serving --> shooting: shots-run.mjs starts one Chrome in its own process group
   shooting --> shooting: per pose, settled (tiles under the target in, 1.5 s with no download), two frames, picture
   shooting --> done: Chrome closed in finally, pictures written, lock holder ended
+  done --> failed: a pose without its picture, or a fatal problem
   waiting --> killed: time limit or signal
   locked --> killed: time limit or signal
   serving --> killed: time limit or signal
@@ -367,7 +368,8 @@ stateDiagram-v2
 
 - **One browser per machine:** `lock` in `shots.mjs` starts `flock -x /tmp/campus-shots` as a child that holds the lock until it ends; a second run waits. The kernel releases it when the holder dies, so no stale lock exists.
 - **Kill:** every child (`site.sh`, `npm ci`, `shots-run.mjs`, the lock holder) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` waits until those groups are gone, then kills the lock holder last, so a waiting run starts only after this run's browser has ended. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
-- **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read; pictures come back over IPC and the supervisor writes them.
+- **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read, with a `TMPDIR` of its own; pictures come back over IPC and the supervisor writes them.
+- **Done means pictures:** after `shots-run.mjs` ends (`close`, so the IPC channel is drained), `shots.mjs` checks that every pose wrote its picture (`<name>.png`, `<name>-strip.png` or `<name>.compare.png`) and fails the run, naming the missing ones, if not.
 
 ### Review, merge and deploy
 
@@ -383,7 +385,7 @@ stateDiagram-v2
   ci_green --> pr_open: a required check fails, push a fix
 ```
 
-- **Checks:** `.github/workflows/ci.yml` runs `lint`, `viewer` and `repo-guard` on every PR and push to `main` (`ci.yml:3`, `:19`, `:44`, `:78`). `viewer` runs the unit tests and `tools/ci/check_viewer_refs.py` (`ci.yml:68`). The `site` workflow builds the whole site on every PR and fails when a step of the build fails. `blender-smoke` and CodeQL run but do not gate.
+- **Checks:** `.github/workflows/ci.yml` runs `lint`, `viewer`, `viewer-smoke` and `repo-guard` on every PR and push to `main` (`ci.yml:3`, `:19`, `:44`, `:78`, `:111`). `viewer` runs the unit tests and `tools/ci/check_viewer_refs.py` (`ci.yml:68`). `viewer-smoke` builds the site and runs `tools/viewer-test/smoke.mjs` in headless Chrome. The `site` workflow builds the whole site on every PR and fails when a step of the build fails. `blender-smoke` and CodeQL run but do not gate.
 - **Review:** one independent review pass per PR, by a model from a different provider than the author. Real bugs found in that pass are fixed in the same PR; other findings are listed in the PR body. No second verify round. Codex connector threads are handled per AGENTS.md rule 12.
 - **Merge:** a PR is ready for merge when CI is green and the one review is done, at a named head SHA. The coordinator merges.
 - **Deploy:** the `site` workflow builds `_site/` from `main` after each push and publishes it with `actions/deploy-pages` (Pages source: GitHub Actions). Only `refs/heads/main` deploys; a newer push cancels a queued build. A merge goes live when its build ends.

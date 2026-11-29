@@ -1,7 +1,7 @@
 # Viewer test tools
 
 - `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
-- `smoke.mjs`: optional browser check of every mode and tool (20 minutes or more where WebGL runs in software).
+- `smoke.mjs`: browser check of every mode and tool. CI runs it on the built site in the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; 8 to 14 minutes on a hosted runner. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`.
 - `offline.mjs`: check of the offline cache (`sw.js`) on the built site: install criteria, offline reload, budget, manifest, update, kill switch, `?sw=0` (about 4 minutes; no screenshots, under the same lock as `shots.mjs`).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
 
@@ -11,7 +11,7 @@
 - Chrome 156.0.8078.73 or newer: `CHROME_PATH`, else `/opt/google/chrome/chrome`, else Playwright's own browser. An older build is refused.
 - The site build's tools: `npm ci --prefix tools/web-export` (the tool runs it when it has to build and they are missing).
 
-Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`); create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`). To run `smoke.mjs` as that user by hand, give it its home (`sudo -u shooter -H ...`): without a writable `HOME`, Chrome's crash handler stops it at launch ("chrome_crashpad_handler: --database is required").
+Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`), with that user's `HOME` and a `TMPDIR` of its own in the run's work folder; create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`). To run `smoke.mjs` as that user by hand, give it its home (`sudo -u shooter -H ...`): without a writable `HOME`, Chrome's crash handler stops it at launch ("chrome_crashpad_handler: --database is required").
 
 ## Use
 
@@ -35,7 +35,7 @@ node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://j
 | `--timeout MIN` | Hard limit for the whole run, default 60 |
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
 
-Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), or the browser failed; 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
+Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), the browser failed, or a pose ended without its picture (`no picture written:` names them); 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
 
 ## Pose file
 

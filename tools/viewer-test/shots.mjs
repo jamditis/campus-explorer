@@ -7,7 +7,7 @@
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
 // with SIGKILL, and checks that nothing is left.
 import { execFileSync, spawn } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT, serve } from './lib.mjs';
@@ -140,10 +140,13 @@ function asUser() {
   workDir = mkdtempSync('/tmp/campus-shots-'); chmodSync(workDir, 0o755);
   for (const f of ['lib.mjs', 'shots-run.mjs']) { copyFileSync(join(ROOT, 'tools/viewer-test', f), join(workDir, f)); chmodSync(join(workDir, f), 0o644); }
   const [, , uid, gid, , home] = entry;
-  return { script: join(workDir, 'shots-run.mjs'), opts: { uid: Number(uid), gid: Number(gid), cwd: workDir, env: { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter } } };
+  // a temp folder of that user's own: the caller's TMPDIR (root's) refuses it, and Playwright's mkdtemp fails there
+  const tmp = join(workDir, 'tmp'); mkdirSync(tmp, { mode: 0o700 }); chownSync(tmp, Number(uid), Number(gid));
+  return { script: join(workDir, 'shots-run.mjs'), opts: { uid: Number(uid), gid: Number(gid), cwd: workDir, env: { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter, TMPDIR: tmp } } };
 }
 
 let failed = false;
+const written = new Set(); // files written to the output folder this run
 try {
   await lock();
   const servers = [];
@@ -157,12 +160,16 @@ try {
   child.on('message', msg => {
     if (msg.version) { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
     if (msg.log) console.log(msg.log);
-    if (msg.file) writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64'));
+    if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
     if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) failed = true; }
   });
   child.send({ builds, compare, width, height, ui, quietMs: 1500 });
-  const code = await new Promise(done => child.on('exit', c => done(c ?? 1)));
+  // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
+  const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
   if (code !== 0) failed = true;
+  // a run that ends without a pose's picture failed, whatever the exit codes say
+  const missing = poses.map(p => compare ? `${p.name}.compare.png` : p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
+  if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
   for (const s of servers) s.close();
 } catch (e) {
   console.error(e.message ?? e); failed = true;
