@@ -156,16 +156,17 @@ stateDiagram-v2
   loading --> error: fetch or parse failed
   loading --> queued: aborted (new load)
   ready --> queued: evicted (lite budget)
+  ready --> [*]: light version dropped (its full version is in)
   error --> [*]: never retried (#142)
 ```
 
-- **Run:** `world.load` (`viewer/world.js:344-384`). Each run takes a new `token` and `AbortController`; every async step checks the token and frees late results (`viewer/world.js:141`). The manifest is fetched with `no-cache` (`:348`); the lite profile leaves out `skirt.glb` (`:350`).
-- **Per tile:** `tile.state` is `'queued'`, `'loading'` (`:128`), `'ready'` (`:142`) or `'error'` (`:152`). An evicted tile goes back to `'queued'` (`:306`) and emits `tile:gone` (`:308`).
-- **Scene states:** `scene:start` (`:361`) → first batch, the skirts plus the 4 nearest tiles in parallel (`viewer/world.js:15`, `:364-366`) → `scene:ready` (`:369`) → stream the rest → `scene:complete` (`:381`) → far versions (`loadLods`, `:383`). If every first-batch tile fails, `load` throws and `app.load` emits `scene:error` (`:367`, `app.js:233`). `app.state.ready` and `app.state.complete` follow these events (`app.js:252`).
-- **Order and concurrency:** 3 download loops (`PARALLEL`, `viewer/world.js:16`; `pump`, `:310-315`). `nextTile` (`:328-337`) takes urgent tiles first (`world.prioritize`), then `orderTiles` by distance to the focus and the view direction (`viewer/schedule.js:49`).
-- **Data saver:** with `saveData` on, loading pauses after the first batch (`app.js:225`, `viewer/world.js:371-373`); only prioritized tiles load while paused. "Load the full campus" calls `world.resume()` (`viewer/world.js:536`).
+- **Run:** `world.load` (`viewer/world.js:346-386`). Each run takes a new `token` and `AbortController`; every async step checks the token and frees late results (`viewer/world.js:141`). The manifest is fetched with `no-cache` (`:350`); the lite profile loads the light version of each tile that has one (`tiles[].lite`: the skirt, `lite/skirt.glb`) in its place (`:352`, `lightOf` `:388`).
+- **Per tile:** `tile.state` is `'queued'`, `'loading'` (`:128`), `'ready'` (`:142`) or `'error'` (`:153`), and `'dropped'` for a light tile still loading when its full version came in (`:413`). An evicted tile goes back to `'queued'` (`:307`) and emits `tile:gone` (`:309`).
+- **Scene states:** `scene:start` (`:363`) → first batch, the skirt (full or light) plus the 4 nearest tiles in parallel (`viewer/world.js:15`, `:366-368`) → `scene:ready` (`:371`) → stream the rest → `scene:complete` (`:383`) → far versions (`loadLods`, `:385`); in lite, Load everything sends `scene:complete` once more (`:404`). If every first-batch tile fails, `load` throws and `app.load` emits `scene:error` (`:369`, `app.js:238`). `app.state.ready` and `app.state.complete` follow these events (`app.js:252-255`).
+- **Order and concurrency:** 3 download loops (`PARALLEL`, `viewer/world.js:16`; `pump`, `:311-316`). `nextTile` (`:329-338`) takes urgent tiles first (`world.prioritize`), then `orderTiles` by distance to the focus and the view direction (`viewer/schedule.js:49`).
+- **Data saver:** with `saveData` on, loading pauses after the first batch (`app.js:230`, `viewer/world.js:373-375`); only prioritized tiles load while paused. "Load the full campus" calls `world.resume()` (`viewer/world.js:566`).
 - **Far versions (LOD):** after `scene:complete`, one at a time, nearest first (`loadLods`, `:238-269`). A failure waits 20 s, doubling to 5 min (`:217`, `:253-256`), on one shared timer (`retryLater`, `:222`); a download has a 60 s timeout where `AbortSignal.any` exists (`:218`, `:246`). `updateLods` (`:271-287`) shows a tile's far version and hides its full meshes when the full tile is not in memory or is farther than `LOD_DIST[quality]` (`:216`: 260, 420, 650 m).
-- **Lite profile:** `app.lite` (`app.js:306`: phones, devices with 2 GB or less, or `?lite=1`) sets a budget of 9 centred tiles (`app.js:36`, `app.js:229`). `wanted()` (`viewer/world.js:292-302`) keeps the nearest budget plus slack, tiles without a far version and urgent tiles. After `scene:complete`, `rebalance` runs every 600 ms (`:382`) and evicts ready tiles outside the nearest budget + 2 (`:317-326`). `loadAll` drops the budget (`:386-392`) ([#141](https://github.com/jamditis/campus-explorer/issues/141)).
+- **Lite profile:** `app.lite` (`app.js:333`: phones, devices with 2 GB or less, or `?lite=1`) sets a budget of 9 centred tiles and asks for light versions (`app.js:40`, `app.js:234`). The profile's state after that is `world.budget`: finite is lite, `Infinity` is full; grass (`viewer/scenery.js:100`), trees set on the ground and far trees (`viewer/scenery.js:153`) read it. `wanted()` (`viewer/world.js:293-303`) keeps the nearest budget plus slack, tiles without a far version and urgent tiles. After `scene:complete`, `rebalance` runs every 600 ms (`:384`) and evicts ready tiles outside the nearest budget + 2 (`:318-327`). Load everything (`loadAll`, `:393-406`) moves lite to full: it drops the budget, queues the full version of each light tile, and when every tile is in sends `scene:complete` again, so grass, settled trees and far trees follow. A light tile stays until its full version is `ready`, then `replaced` (`:408`) evicts it (or, still loading, marks it `'dropped'`, freed when it lands).
 - **Shared files:** textures under `tex/` are loaded once per URL and sampler and counted per tile root (`createTextureShare`, `viewer/texshare.js:39`); freeing a tile skips shared textures. Geometry packs under `geo/` are buffer files that the loader fetches per tile.
 - **Failure:** a full tile that fails stays `'error'`, and `isLoaded` counts it as loaded (`viewer/world.js:538`) ([#142](https://github.com/jamditis/campus-explorer/issues/142)).
 
@@ -234,14 +235,15 @@ Every stage writes into `models/main` in place. Each committed tile is final and
 1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files).
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
 3. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
-4. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`, `KEEP_SOURCES=1`: labels from `sources.json`).
-5. **Check** no file is over 95 MB.
+4. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
+5. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`, `KEEP_SOURCES=1`: labels from `sources.json`).
+6. **Check** no file is over 95 MB.
 
 A run takes about 2 minutes on a4000 from an empty cache; with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and `sources.json`, so two tile PRs on different tiles do not collide.
 
 ### Manifest (`models/main/manifest.json`, built)
 
-Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
+Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
 
 ### Review, merge and deploy
 
@@ -272,8 +274,7 @@ Each line: what decides a state without naming it, where, and the issue.
 
 | Kind | Where | What | Issue |
 |---|---|---|---|
-| Implicit | `app.js:306`, `viewer/world.js:293`, `viewer/scenery.js:98`, `:149`, `app.js:229`, `app.js:250` | The lite profile is two facts, `app.lite` and `world.budget`; `loadAll` changes only the second, so grass, skirt, disc and far trees stay in the lite state | [#141](https://github.com/jamditis/campus-explorer/issues/141) |
-| Contradictory | `viewer/world.js:379-381`, `app.js:252` | In lite, `state.complete` is true with most tiles still queued | [#141](https://github.com/jamditis/campus-explorer/issues/141) |
+| Contradictory | `viewer/world.js:381-383`, `app.js:255` | In lite, `state.complete` is true with most tiles still queued | [#141](https://github.com/jamditis/campus-explorer/issues/141) |
 | Implicit | `viewer/world.js:152`, `:331`, `:538` | `'error'` is a dead end, and `isLoaded` treats it as loaded | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
 | Implicit | `viewer/world.js:246` | The far-version timeout exists only where `AbortSignal.any` exists | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
 | Implicit | `app.js:86-87`, `app.js:97` | The landing step is a hidden sub-state of a move, cancelled only by `landSeq` | [#143](https://github.com/jamditis/campus-explorer/issues/143) |

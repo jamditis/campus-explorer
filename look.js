@@ -484,13 +484,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     if (n) { lamps.set(root, onePerPost(lampPoints)); showLamps(); }
   }
 
-  // --- flat far ground for the lite profile, which leaves out the 4 km terrain skirt ---
-  const farGround = new THREE.Mesh(new THREE.CircleGeometry(9000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8b9070', roughness: 1 }));
-  farGround.name = 'ground_far'; farGround.receiveShadow = true; farGround.visible = false; scene.add(farGround);
-  /** Show a flat ground disc at height `y` under (x, z), or hide it with `on` false. */
-  function setFarGround(on, x = 0, y = 0, z = 0) { farGround.visible = on; farGround.position.set(x, y, z); }
-
-
   // --- post: AO (high quality only) ---
   let composer = null, gtao = null;
   function buildComposer() {
@@ -626,7 +619,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     m.needsUpdate = true;
   }
 
-  canopy(farGround.material); // lite profile's flat far ground
 
 
   function texturize(m, cat) {
@@ -886,13 +878,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails). */
   function renderPlain(cam, target) {
     const fog = scene.fog, auto = sun.shadow.needsUpdate;
-    const far = farGround.visible;
     const topsOn = tops?.visible ?? false; if (tops) tops.visible = false;
-    scene.fog = null; sky.visible = false; glow.visible = false; farGround.visible = false;
+    scene.fog = null; sky.visible = false; glow.visible = false;
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
     for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
     renderer.setRenderTarget(target); renderer.render(scene, cam); renderer.setRenderTarget(null);
-    scene.fog = fog; sky.visible = true; glow.visible = night > 0.02; farGround.visible = far; sun.shadow.needsUpdate = auto;
+    scene.fog = fog; sky.visible = true; glow.visible = night > 0.02; sun.shadow.needsUpdate = auto;
     if (tops) tops.visible = topsOn;
     cull(true);
   }
@@ -1223,9 +1214,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   }
   /** Forget a tile that was dropped from memory. */
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
-  function reset() { items = []; decorated.clear(); lamps.clear(); showLamps(); farGround.visible = false; shadowDirty = true; }
+  function reset() { items = []; decorated.clear(); lamps.clear(); showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setFarGround, setPaint, setSun, setMoon, setSway, resize, reset, sun, setInteriors, canopy,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setMoon, setSway, resize, reset, sun, setInteriors, canopy,
     get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning

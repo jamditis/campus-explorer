@@ -1,9 +1,10 @@
 // Scenery the export leaves to the viewer: per-tree level of detail (trees.js), far-field trees and land
-// cover on the 4 km ground, trees lowered onto the ground, grass tufts near the camera, and the swap
+// cover on the 4 km ground (full or light), trees lowered onto the ground, grass tufts near the camera, and the swap
 // between full tiles and their far versions. Everything here runs only when the camera moved, so a still
 // view costs nothing.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
+import { isSkirt } from './schedule.js';
 
 const REFRESH_MS = 250;            // tree and far-version updates while the camera moves
 const GRASS_N = 6000, GRASS_R = 18; // tufts, and the radius they cover around the camera (m)
@@ -45,7 +46,7 @@ export function createScenery(app) {
     // while the full tile is not in memory
     if (far) { if (root.userData.trees?.length) trees.addPoints(tile.file, root.userData.trees, tile.state !== 'ready'); return; }
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
-    if (tile.file === 'skirt.glb' && manifest?.landcover) applyLandcover(root, base + manifest.landcover.file, manifest.landcover.half);
+    if (isSkirt(tile) && manifest?.landcover) applyLandcover(root, base + manifest.landcover.file, manifest.landcover.half);
   }
   function release(root) { trees.remove(root); }
 
@@ -96,7 +97,7 @@ export function createScenery(app) {
   const hideGrass = () => { if (grass.visible) { grass.visible = false; app.invalidate(); } };
   // Decide whether to scatter again. Only ground whose collision is already built is asked, so this never stalls.
   function checkGrass() {
-    if (app.lite || app.look.quality === 'low' || !app.state.ready) { hideGrass(); return; }
+    if (app.world.budget !== Infinity || app.look.quality === 'low' || !app.state.ready) { hideGrass(); return; }
     const c = camera.position;
     const under = app.world.raycast(_from.set(c.x, c.y + 2, c.z), DOWN, 800, { builtOnly: true });
     if (!under) {
@@ -147,7 +148,9 @@ export function createScenery(app) {
   app.on('tile:gone', ({ tile }) => { trees.showPoints(tile.file, true); app.look.invalidateShadows(); app.invalidate(); });
   app.on('scene:complete', () => {
     const my = run;
-    if (app.world.budget !== Infinity) return; // lite profile: the ground under far trees is not in memory
+    // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
+    // and sends scene:complete again
+    if (app.world.budget !== Infinity) return;
     settleTrees(my);
     if (manifest?.far_trees) {
       fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
