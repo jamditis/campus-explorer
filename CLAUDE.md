@@ -37,7 +37,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, ...) | Pure logic, unit tested in `tests/` |
-| `viewer/rooms.json` | Room numbers and interior volumes, built by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json` |
+| `viewer/rooms.json` | Room numbers and interior volumes, built in the site build by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json`; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 
@@ -57,7 +57,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, slabs, room numbers (pure part tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
-| `tools/places/build_rooms.py` | `viewer/rooms.json` from the interior plans; run after an interior plan changes |
+| `tools/places/build_rooms.py` | `viewer/rooms.json` from the interior plans and the tiles; `site.sh` runs it |
 | `tools/evidence/` | `fetch.py` (ortho, LiDAR, OSM), `overlay.py` (gridded sheets, plan overlay), `windows.py` (a rough interior's windows from the published tiles' glass), `dump_tiles.mjs` and `plan.py` (plan of the published tiles), `trees.py` (tree points from the LiDAR canopy) |
 | `tools/web-export/supersede.mjs`, `cut.mjs`, `volume.mjs` | Take other sources' ground out of each area's footprint, cut exactly at the outline; take a building out of the other sources' tiles by a ring |
 | `tools/web-export/compact.mjs`, `tree_instance.mjs`, `pack.mjs`, `share_tex.mjs`, `tex.mjs` | Drop unused vertex data and all-white vertex colours, and pack instance rotations; make small tree groups instances; store each repeated image once under `models/main/tex/` |

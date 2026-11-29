@@ -1,7 +1,6 @@
 """The rooms builder (tools/places/build_rooms.py): room labels and interior volumes for the viewer,
 from the scripted interior plans, in the viewer frame (x east, y up, z = -model y)."""
 
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -80,9 +79,9 @@ class Build(unittest.TestCase):
         self.assertEqual(out["volumes"][0]["short"], "")
 
 
-class Published(unittest.TestCase):
-    def test_the_viewer_file_holds_rooms_inside_their_volumes(self):
-        data = json.loads((ROOT / "viewer" / "rooms.json").read_text())
+class Built(unittest.TestCase):
+    def test_the_built_file_holds_rooms_inside_their_volumes(self):
+        data = build_rooms.build()
         vols = {v["building"]: v for v in data["volumes"]}
         self.assertTrue(data["rooms"])
         for r in data["rooms"]:

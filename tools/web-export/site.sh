@@ -4,7 +4,8 @@
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
-# and manifest.json (manifest.py). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
+# and manifest.json (manifest.py), and the interiors' room list (viewer/rooms.json, tools/places/build_rooms.py, from
+# the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
 #   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
@@ -25,6 +26,8 @@ git ls-files -z --cached --others --exclude-standard \
   | xargs -0 cp --parents -t "$OUT"
 touch "$OUT/.nojekyll"
 say "copied $(find "$OUT" -type f | wc -l) files"
+# the rooms of every interior whose objects the committed tiles carry; before the shell step, which lists it
+python3 tools/places/build_rooms.py --out "$OUT/viewer/rooms.json"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
 # and its version a hash of those files, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'
@@ -82,6 +85,7 @@ node ground_far.mjs "$S" | tail -1
 node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1
 node tree_points.mjs "$S"
-OUT=$S KEEP_SOURCES=1 TZ=America/New_York python3 manifest.py  # its times are written as ET
+OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
+rm -rf "$S/labels" "$S/hide.json"  # read into manifest.json; the viewer never fetches them
 find "$S" -size +95M | grep . && { echo "site: a file over 95 MB" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

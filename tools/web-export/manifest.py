@@ -1,7 +1,7 @@
 # writes models/main/manifest.json (one unified campus: tile list with centres for nearest-first loading, sizes,
-# paint layers, snapshot labels) for site.sh, or with SOURCES_ONLY=1 only models/main/sources.json (labels and the
-# superseded-ground list, committed) for build_web.sh.  env: OUT, SCENE, FILE, SOURCE_VERSION, SOURCE_SAVED, TILE,
-# KEEP_SOURCES, SOURCES_ONLY
+# paint layers, snapshot labels) for site.sh, or with LABEL_TILES="<tile> ..." only those tiles' snapshot labels
+# (labels/<tile>.json) and, for north, the superseded-ground list (hide.json), both committed, for build_web.sh.
+# env: OUT, SCENE, FILE, SOURCE_VERSION, SOURCE_SAVED, TILE, LABEL_TILES
 import datetime
 import glob
 import json
@@ -52,38 +52,71 @@ tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0, "context.glb": 1, "n_context.glb": 1, "sw_context.glb": 1, "far_houses.glb": 1}
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
 scene = os.environ.get("SCENE", "main")
-# SOURCE_VERSION_<SCENE> / SOURCE_SAVED_<SCENE> label one source; plain SOURCE_VERSION / SOURCE_SAVED label
-# main only, so a value exported for the main run cannot relabel the north model
+PREFIX = {"main": "", "north": "n_", "sw": "sw_"}  # the source a published file comes from, by its name
+# Snapshot labels: one small file per published tile, labels/<tile>.json {version, saved}, written by the export
+# that wrote the tile (LABEL_TILES), so two export PRs touch the same label only when they touch the same tile (#136).
+LABELS = S + "/labels"
+SAVED_FMT = "%B %-d, %Y, %-I:%M %p ET"
+
+
 def label(key):
+    """SOURCE_VERSION_<SCENE> / SOURCE_SAVED_<SCENE> label one source; plain SOURCE_VERSION / SOURCE_SAVED label main
+    only, so a value exported for the main run cannot relabel the north model."""
     v = os.environ.get(f"{key}_{scene.upper()}")
     return v if v is not None else (os.environ.get(key, "") if scene == "main" else "")
-ver = label("SOURCE_VERSION")
-paint = json.load(open(S + "/paint.json")) if os.path.exists(S + "/paint.json") else []
-# labels and the superseded-ground list live in sources.json (committed); manifest.json is built by site.sh
-SRC_JSON = S + "/sources.json"
-old = {}
-for f in (SRC_JSON, S + "/manifest.json"):
-    if os.path.exists(f):
-        old = json.load(open(f))
-        break
-# one unified campus built from several source .blends: keep each one's snapshot label
-sources = old.get("sources") or {}
-if not sources and old.get("source_saved"):
-    sources["main"] = dict(saved=old["source_saved"], version=old.get("source_version", ""))
-# KEEP_SOURCES=1 (site.sh): the site build has no .blend, so the labels stay as the export left them
-if os.environ.get("KEEP_SOURCES") != "1" or scene not in sources:
+
+
+def source_of(name):
+    return next((k for k, p in sorted(PREFIX.items(), key=lambda kv: -len(kv[1])) if name.startswith(p)), "main")
+
+
+def when(saved):
+    """A label's saved time as a sortable value (an empty or unreadable one sorts first)."""
+    try:
+        return datetime.datetime.strptime(saved, "%B %d, %Y, %I:%M %p ET")
+    except ValueError:
+        return datetime.datetime.min
+
+
+def compose(labels):
+    """One source's label for the viewer from its tiles' labels: the newest saved time, and the version most tiles
+    carry followed by the tiles that come from other versions ("ws251b; t_-1_0, t_-3_-2 from ws277b")."""
+    if not labels:
+        return dict(saved="", version="")
+    by = {}
+    for name, lab in sorted(labels.items()):
+        by.setdefault(lab.get("version", ""), []).append(name)
+    base = max(by, key=lambda v: (len(by[v]), v))
+    newest = {v: max(when(labels[n].get("saved", "")) for n in names) for v, names in by.items()}
+    rest = [f"{', '.join(by[v])} from {v}" for v in sorted(by, key=lambda v: (newest[v], v)) if v != base and v]
+    saved = max((lab.get("saved", "") for lab in labels.values()), key=when)
+    return dict(saved=saved, version="; ".join(([base] if base else []) + rest))
+
+
+if os.environ.get("LABEL_TILES") is not None:  # build_web.sh: label the files this run exported, nothing else
     mt = datetime.datetime.fromtimestamp(os.path.getmtime(src)) if os.path.exists(src) else None
-    saved = label("SOURCE_SAVED") or (mt.strftime("%B %-d, %Y, %-I:%M %p ET") if mt else "")
-    sources[scene] = dict(saved=saved, version=ver)
-head = sources.get("main", sources[scene])
-# main ground meshes the north merge superseded (make_chunks writes them into the north work dir's clip.json)
-WN = os.environ.get("WORK_NORTH", "/workspace/nj-scenes/web/build/north")
-clip = json.load(open(WN + "/clip.json")) if os.path.exists(WN + "/clip.json") else {}
-hide = clip.get("hide_main", old.get("hide", []))
-if os.environ.get("SOURCES_ONLY") == "1":  # build_web.sh: the committed part only
-    json.dump(dict(sources=sources, hide=hide), open(SRC_JSON, "w"), indent=1)
-    print("sources", ", ".join(f"{k} {v.get('version') or v.get('saved')}" for k, v in sources.items()))
+    lab = dict(version=label("SOURCE_VERSION"), saved=label("SOURCE_SAVED") or (mt.strftime(SAVED_FMT) if mt else ""))
+    os.makedirs(LABELS, exist_ok=True)
+    names = os.environ["LABEL_TILES"].split()
+    for name in names:
+        json.dump(lab, open(f"{LABELS}/{name}.json", "w"), indent=1)
+    # main ground meshes the north merge superseded (make_chunks writes them into the north work dir's clip.json)
+    WN = os.environ.get("WORK_NORTH", "/workspace/nj-scenes/web/build/north")
+    if scene == "north" and os.path.exists(WN + "/clip.json"):
+        hide = json.load(open(WN + "/clip.json")).get("hide_main", [])
+        json.dump(hide, open(S + "/hide.json", "w"), indent=1)
+    print("labels", scene, len(names), "tiles:", lab["version"] or lab["saved"])
     raise SystemExit(0)
+
+paint = json.load(open(S + "/paint.json")) if os.path.exists(S + "/paint.json") else []
+tile_labels = {}
+for t in tiles:
+    name = t["file"][:-4]
+    f = f"{LABELS}/{name}.json"
+    tile_labels.setdefault(source_of(name), {})[name] = json.load(open(f)) if os.path.exists(f) else {}
+sources = {k: compose(v) for k, v in sorted(tile_labels.items())}
+head = sources.get("main", dict(saved="", version=""))
+hide = json.load(open(S + "/hide.json")) if os.path.exists(S + "/hide.json") else []
 json.dump(
     dict(
         tiles=tiles,
