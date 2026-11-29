@@ -1,5 +1,6 @@
 # tj (Nov 4 2026 ~7:30 PM ET, MAIN, day 8 Student Center east edge). ALL UNVERIFIED, reversible (REVERT=1).
-# (1) Webster Hall site stays lawn (Joe, Nov 4): grass clumps on the lawn north of Quad Road x 60..205, y 338..416 (only where the top hit is ground).
+# (1) Grass clumps on the lawn north of Quad Road x 60..205, y 338..416 (the 2020 ortho's lawn; only where the top hit is ground,
+#     so Webster Hall's footprint, standing then, got none).
 # (2) Stone/Blanton wall material copy: warmer/darker stucco + 0.95 m concrete base band. (3) Blanton entrances at the 3 OSM footway ends that meet the wall:
 #     recessed dark-glass door bays with aluminium frames + thin canopies (design typical, NO refs). Cameras TJ_*.
 import bpy, bmesh, os, math, random
@@ -91,7 +92,7 @@ src=bpy.data.objects['QV_Richardson_NW_lawn_grass_points_UNVERIFIED']
 me=bpy.data.meshes.new('TJ_Webster_lawn_grass_points_UNVERIFIED'); me.from_pydata(pts,[],[])
 o=src.copy(); o.data=me; o.name='TJ_Webster_lawn_grass_points_UNVERIFIED'; o.matrix_world=__import__('mathutils').Matrix.Identity(4)
 for c in list(o.users_collection): c.objects.unlink(o)
-col.objects.link(o); o['tj_obj']=1; o['UNVERIFIED']='Webster Hall site kept as lawn per Joe Nov 4 2026; clump density copied from QV'
+col.objects.link(o); o['tj_obj']=1; o['UNVERIFIED']='lawn north of Quad Road from the 2020 ortho and LiDAR ground hits; clump density copied from QV'
 for k in [k for k in o.keys() if k.startswith(('qv','qx','ti'))]: del o[k]
 # (2) wall material copy
 WM=bpy.data.materials['TI_dorm_wall_windows_UNVERIFIED']; WM.use_fake_user=True; WM['tj_fake']=1; NM=WM.copy(); del NM['tj_fake']; NM.name='TJ_dorm_wall_base_UNVERIFIED'
