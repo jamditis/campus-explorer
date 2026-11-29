@@ -32,7 +32,7 @@ export function serve(root = SITE_ROOT) {
 }
 
 /** Playwright from this project's environment: a normal install, or the folder named by PLAYWRIGHT_PATH. */
-async function playwright() {
+export async function playwright() {
   for (const name of ['playwright', 'playwright-core']) { try { return await import(name); } catch { /* not installed next to the repo */ } }
   const require = createRequire(join(process.env.PLAYWRIGHT_PATH ?? '/opt/node-tools/node_modules', 'x.js'));
   try { return require('playwright'); } catch { return require('playwright-core'); }
@@ -49,16 +49,20 @@ const older = (v, min) => { for (let i = 0; i < min.length; i++) if ((v[i] ?? 0)
  * and refuses to start as root, where Chrome only runs without its sandbox.
  */
 export async function launch() {
-  if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');
   const { chromium } = await playwright();
-  const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
-  const browser = await chromium.launch({ executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
-  const version = browser.version();
-  if (older(version.split('.').map(Number), MIN_CHROME)) {
-    await browser.close();
-    throw new Error(`Chrome ${version} is older than ${MIN_CHROME.join('.')}: install a current Chrome and set CHROME_PATH`);
-  }
+  const browser = await chromium.launch(chromeOptions());
+  try { checkChrome(browser.version()); } catch (e) { await browser.close(); throw e; }
   return browser;
+}
+/** Playwright launch options for that Chrome (also for a persistent profile: `chromium.launchPersistentContext`). */
+export function chromeOptions() {
+  if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');
+  const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
+  return { executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] };
+}
+/** Throws for a Chrome build older than MIN_CHROME. */
+export function checkChrome(version) {
+  if (older(version.split('.').map(Number), MIN_CHROME)) throw new Error(`Chrome ${version} is older than ${MIN_CHROME.join('.')}: install a current Chrome and set CHROME_PATH`);
 }
 
 /** Open the viewer in headless Chromium. Collects console errors, page errors and failed requests in `problems`. */

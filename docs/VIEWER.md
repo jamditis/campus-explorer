@@ -65,6 +65,8 @@ viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entra
 viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination
 viewer/camera.js    Eased camera moves (flyTo)
 viewer/view-owner.js Pure. Who drives the view: one owner at a time (tour, measure, film, follow me), take and release
+viewer/offline.js   Registers the offline cache (sw.js) after the first view, sends it the model budget; ?sw=0 removes it
+sw.js               Service worker: app shell per version, model files up to a budget (docs/STATE-MACHINES.md "Offline cache")
 viewer/tour.js      Guided tour
 viewer/cinema.js    Film: the idle screensaver; plays and checks the shots of cinema-math.js, starts after 30 s idle
 viewer/cinema-math.js Pure. The film's plan (opening, generated middle, closing), poses, clock, idle gate, restore
@@ -613,6 +615,7 @@ One stylesheet. Colours and sizes come from the custom properties at the top of 
 - `node --test` runs the unit tests in `tests/` for the pure modules. CI runs it in the `viewer` job.
 - `node tools/viewer-test/smoke.mjs` serves the checkout, opens the viewer in headless Chromium, loads a few tiles, exercises each mode and tool, and fails on any console error. It is optional and not part of CI. Each step waits for its condition, not for a fixed time, because software WebGL can take seconds per frame; a full run then takes 20 minutes or more.
 - `node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare]` takes screenshots from a pose file (`tools/viewer-test/poses/standard.json` holds the standard views), and with `--compare` the same views of `origin/main` and side-by-side pictures. One Chrome per machine, a hard time limit, waits on tile loading instead of sleeps: [tools/viewer-test/README.md](../tools/viewer-test/README.md).
+- `node tools/viewer-test/offline.mjs` checks the offline cache on the built site (`tools/web-export/site.sh` first): install criteria, an offline reload after one visit, the model budget, a manifest error and change, a shell update, the conditional refresh, the kill switch and `?sw=0`. It takes no screenshots and shares the `shots.mjs` lock (one Chrome per machine, 20 minute limit). About 4 minutes in software WebGL. Run it after a change to `sw.js`, `viewer/offline.js` or the site build's shell step.
 - URL switches for testing: `?quality=low|medium|high`, `?lite=1|0` (force the phone profile on or off), `?tiles=N` (load only the N nearest tiles), `?capture` (keep the drawing buffer for screenshots), `?interiors=0` (leave `rooms.json` out: no interior rule, no room labels).
 
 ## Review checklist
