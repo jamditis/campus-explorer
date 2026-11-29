@@ -153,8 +153,10 @@ export function createFollow(app) {
   }
   app.on('resize', placeBox);
   app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; placeBox(); });
-  // the view owner (app.view): leaving walk mode, a move to a place, the tour, the film or measure taking the view stops it
-  app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk' });
+  // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
+  // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
+  // way), so input on the view leaves it running (userDriven)
+  app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk', userDriven: true });
 
   app.on('frame', ({ dt }) => {
     if (!active || !placed || !player.guide) return;

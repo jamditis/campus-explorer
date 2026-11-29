@@ -15,7 +15,8 @@ export function createViewOwner({ cancel = () => {}, changed = () => {} } = {}) 
   /**
    * Register a module. `stop(reason, next)` ends it when the view goes to `next` for `reason`. `mode`: the navigation
    * mode it runs in (a switch to another mode hands the view to the user). `userDriven`: the user works in the view
-   * while it owns it (measure), so their input and the moves they ask for (search, a label, the map) leave it running.
+   * while it owns it (measure: clicking points; follow me: dragging to look), so their input and the moves they ask for
+   * leave it running (a move to a place still ends follow me: it switches to orbit, and follow me runs in walk).
    */
   function define(name, { stop, mode = null, userDriven = false }) {
     owners.set(name, { stop, mode, userDriven });

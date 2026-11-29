@@ -428,8 +428,9 @@ view in one mode, registers with `app.view.define(name, { stop, mode, userDriven
 (`take`) and releases it when it ends (`release`). Taking the view stops the owner before it and cancels any eased
 move and its landing. Input on the view (pointer, wheel, touch: `app.view.input`) stops any move and landing and
 gives the view to the user. `app.flyTo` and `app.cancelFly` report who asked for each move: a move the owner did not
-ask for (search, a label, the map, a share link, the overview) gives the view to the user. Measure, which the user
-works in (`userDriven`), keeps the view through the user's input and moves. `app.setMode` reports each switch: an owner that runs in another mode
+ask for (search, a label, the map, a share link, the overview) gives the view to the user. Measure and follow me,
+which the user works in (`userDriven`: clicking measure's points, dragging to look while following), keep the view
+through the user's input and moves; a move to a place still ends follow me, because it switches to orbit. `app.setMode` reports each switch: an owner that runs in another mode
 (tour, measure and film in orbit; follow me in walk) gives the view to the user. What an old owner does while it
 stops (its own release, a mode switch back) does not take the view from the new one. No module stops another by
 name; the hunt and walking directions are not owners. The flow and the table of who ends how are in

@@ -11,7 +11,7 @@ function setup() {
   v.define('tour', { stop: stopper('tour'), mode: 'orbit' });
   v.define('film', { stop: stopper('film'), mode: 'orbit' });
   v.define('measure', { stop: stopper('measure'), mode: 'orbit', userDriven: true });
-  v.define('follow', { stop: stopper('follow'), mode: 'walk' });
+  v.define('follow', { stop: stopper('follow'), mode: 'walk', userDriven: true });
   return { v, log, changes, cancels: () => cancels };
 }
 
@@ -82,6 +82,9 @@ test('input on the view: the user takes it, except from measure; a move under wa
   assert.equal(v.input(), false, 'clicking points while measuring');
   assert.equal(v.owner, 'measure');
   assert.equal(cancels(), n + 1);
+  v.take('follow');
+  assert.equal(v.input(), false, 'dragging to look while following');
+  assert.equal(v.owner, 'follow');
 });
 
 test('a mode switch the owner cannot run in gives the view to the user', () => {

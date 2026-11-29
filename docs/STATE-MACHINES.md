@@ -109,8 +109,8 @@ One module at a time drives the view: `app.view.owner` (`viewer/view-owner.js`, 
 
 - **take(name, reason)** (`viewer/view-owner.js:25`): sets the owner, stops any eased move and its landing (`cam.cancel`), then calls the old owner's `stop(reason, next)`. While that stop runs, the moves and mode switches it makes are its own and do not take the view from the new owner (`handing`). Emits `view { owner, previous, reason }`.
 - **release(name)** (`:42`): the owner ends by itself; the view goes back to the user. A no-op for a module that does not own the view.
-- **moved(by)** (`:50`): every `app.flyTo` and `app.cancelFly` reports who asked (`app.js:86`, `:100`). A move the owner did not ask for (search, a label, the map, a share link, the overview) gives the view to the user, except from measure (`userDriven`: the user moves the camera while measuring).
-- **input()** (`:56`): pointer, wheel and touch on the canvas (`app.js:98`). Any move and landing stop; the user takes the view, except from measure (`userDriven`: the user clicks its points). The film, ended by input, gives back the user's pose, mode and time.
+- **moved(by)** (`:50`): every `app.flyTo` and `app.cancelFly` reports who asked (`app.js:86`, `:100`). A move the owner did not ask for (search, a label, the map, a share link, the overview) gives the view to the user, except from measure and follow me (`userDriven`); a move to a place still ends follow me, because it switches to orbit.
+- **input()** (`:56`): pointer, wheel and touch on the canvas (`app.js:98`). Any move and landing stop; the user takes the view, except from measure and follow me (`userDriven`: the user clicks measure's points, and drags to look while following). The film, ended by input, gives back the user's pose, mode and time.
 - **mode(next)** (`:62`): `app.setMode` reports first (`app.js:186`). A switch to a mode the owner does not run in gives the view to the user.
 
 ```mermaid
@@ -138,7 +138,7 @@ Every owner can take the view from every other; the diagram shows a few of the p
 | Tour (`viewer/tour.js`) | `start` (`:105`), then orbit | Esc or a movement key (`:152`); input on the view (`app.view.input`); an interrupted flight; after the last stop, at the overview (`finish`, `:124`) | stops where it is (`:166`) |
 | Measure (`viewer/measure.js`) | `setActive(true)` (`:248`), then orbit | Done (`:106`); Esc with no points (`:223`) | clears the path (`:245`); the user's input and moves leave it running |
 | Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land (`:393`) | any pointer press, wheel, touch or key but N (`:460`, `:468`); a pointer move past 12 px after 2 s (`:461-466`); a gamepad; N or the button; a hidden tab (`:470`); the 20 minute limit (`:370`). It gives back the pose, mode and time | input: gives back the pose, mode and time; another owner, a move or a mode switch: the light only, the view stays with the new owner (`keepView`, `:478`) |
-| Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following (`:157`) |
+| Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following; the user dragging to look leaves it running (`:159`) |
 
 The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The hunt runs beside any owner and is not one. The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:269`).
 

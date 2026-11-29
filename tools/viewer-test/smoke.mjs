@@ -128,22 +128,28 @@ try {
     let s = await state();
     assert.deepEqual([s.owner, s.film, s.tour], ['tour', 'off', true], 'the tour takes the view from the film');
     await app(() => window.__campus.tools.tour.stop());
-    // a move to the place farthest from the view, outside the tiles this test loads: once the camera is there, its
-    // landing waits for them
-    await app(() => {
-      const { app: a, controls } = window.__campus, t = controls.target, d = p => Math.hypot(p.x - t.x, p.z - t.z);
-      const far = a.places.reduce((best, p) => (d(p) > d(best) ? p : best));
-      window.__moved = 'pending'; a.goToPlace(far).then(r => { window.__moved = r; });
-    });
-    await page.waitForFunction(async () => {
-      const at = () => window.__campus.camera.position.toArray().join();
-      const a = at(); await new Promise(r => setTimeout(r, 1500)); return a === at();
-    }, null, { polling: 200 });
-    assert.equal(await app(() => window.__moved), 'pending', 'the move has arrived and is landing');
-    const box = await page.locator('#canvas').boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForFunction(() => window.__moved !== 'pending', null, { polling: 100, timeout: 5000 });
-    assert.equal(await app(() => window.__moved), false, 'input on the view stops the landing');
+    // input during a landing: a lite page (nine tiles in memory) flies to the place farthest from its view with every
+    // tile download held 5 s, so once the camera is there the landing waits for its tiles
+    const lite = await open(`${base}?lite=1&quality=low`, { width: 800, height: 500 });
+    try {
+      const lp = lite.page;
+      await waitFor(lp, 'ready');
+      await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
+      await lp.evaluate(() => {
+        const { app: a, controls } = window.__campus, t = controls.target, d = p => Math.hypot(p.x - t.x, p.z - t.z);
+        const far = a.places.reduce((best, p) => (d(p) > d(best) ? p : best));
+        window.__moved = 'pending'; a.goToPlace(far).then(r => { window.__moved = r; });
+      });
+      await lp.waitForFunction(async () => {
+        const at = () => window.__campus.camera.position.toArray().join();
+        const a = at(); await new Promise(r => setTimeout(r, 1000)); return a === at();
+      }, null, { polling: 100 });
+      assert.equal(await lp.evaluate(() => window.__moved), 'pending', 'the move has arrived and is landing');
+      const box = await lp.locator('#canvas').boundingBox();
+      await lp.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await lp.waitForFunction(() => window.__moved !== 'pending', null, { polling: 100, timeout: 5000 });
+      assert.equal(await lp.evaluate(() => window.__moved), false, 'input on the view stops the landing');
+    } finally { await lite.browser.close(); }
     // follow me: the tour, then walk mode, then follow me, then the tour again
     await page.context().grantPermissions(['geolocation']);
     await page.context().setGeolocation({ latitude: 40.8617, longitude: -74.1985, accuracy: 8 });
