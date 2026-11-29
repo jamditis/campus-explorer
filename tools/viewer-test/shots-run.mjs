@@ -135,7 +135,8 @@ async function shootPose(page, job, build, pose, secs) {
     const due = start + i * every * 1000 - Date.now();
     if (due > 0) await page.waitForTimeout(due);
     const at = ((Date.now() - start) / 1000).toFixed(1);
-    list.push(await take(`${stem}-${String(i).padStart(2, '0')}.png`, `${build.label} ${at} s`.trim()));
+    // one frame is a plain picture (`<name>.png`), as shots.mjs expects
+    list.push(await take(frames > 1 ? `${stem}-${String(i).padStart(2, '0')}.png` : `${stem}.png`, `${build.label} ${at} s`.trim()));
   }
   if (press) await page.keyboard.press(press); // the same key stops what it started
   await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);

@@ -42,18 +42,25 @@ const out = resolve(outArg); mkdirSync(out, { recursive: true });
 // ---- progress: every finished pose is recorded in <out>/progress.json as it finishes ----
 // Pictures are written as they are taken. --resume skips the poses (and compare sheets) a stopped run finished, if
 // the run is the same: the same poses and options, and with --compare the same before commit. Otherwise it refuses.
+// Read and written only under the machine-wide lock, so two runs on one output folder cannot interleave. The fatal
+// problems of finished poses are kept too, so a resumed run that skips them still fails.
 const PROGRESS = join(out, 'progress.json');
 const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui,
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
-let progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {} };
-if (resume && existsSync(PROGRESS)) {
-  const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
-  if (old.run !== sameRun) fail(`--resume: ${PROGRESS} is from another run (other poses, options or before commit); run without --resume to start again`);
-  progress = old;
-  console.log(`resuming: ${Object.keys(progress.done).length} of ${progress.total} finished in an earlier run`);
-}
+let progress = null;
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
-saveProgress();
+function loadProgress() {
+  progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [] };
+  if (resume && existsSync(PROGRESS)) {
+    const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
+    if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options or before commit); run without --resume to start again`);
+    progress = old;
+    console.log(`resuming: ${Object.keys(progress.done).length} of ${progress.total} finished in an earlier run`);
+    if (progress.problems.length) { console.log(`problems from the earlier run:\n${progress.problems.join('\n')}`); failed = true; }
+  }
+  for (const d of Object.values(progress.done)) for (const f of d.files) written.add(f);
+  saveProgress();
+}
 
 // ---- process groups, the time limit and the signals ----
 const groups = new Set(); // process group ids this run started, except the lock holder
@@ -177,9 +184,10 @@ function asUser() {
 }
 
 let failed = false;
-const written = new Set(Object.values(progress.done).flatMap(d => d.files)); // pictures in the output folder, from this run or a resumed one
+const written = new Set(); // pictures in the output folder, from this run or a resumed one
 try {
   await lock();
+  loadProgress();
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
@@ -192,7 +200,7 @@ try {
     if (msg.version) { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
     if (msg.log) console.log(msg.log);
     if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
-    if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) failed = true; }
+    if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) { failed = true; progress.problems.push(...msg.problems); saveProgress(); } }
     if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
   });
   // the pictures of finished poses, for the compare sheets this run still has to draw
