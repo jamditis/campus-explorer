@@ -184,6 +184,12 @@ def main():
     built = layout.areas(args)
     for plan_dir in built:
         lay, terrain, obs = build_area(plan_dir, data, assets, built, adopt_from)
+        if not (plan_dir / "footprint.json").exists():
+            # interiors only: the export files each such area in a tile of its own
+            # (sw_in_<area>_t_<x>_<y>, make_chunks.py), so an interior export writes no tile another
+            # area's ground or another building is in
+            for ob in obs:
+                ob["tile"] = "in_" + plan_dir.name
         objects += obs
     tris = 0
     for ob in objects:

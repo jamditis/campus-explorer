@@ -16,10 +16,13 @@ TILE = float(os.environ.get("TILE", "160"))
 tiles = []
 for f in sorted(glob.glob(S + "/*.glb")):
     t = dict(file=os.path.basename(f), bytes=os.path.getsize(f))
-    m = re.match(r"(?:n_|sw_)?t_(-?\d+)_(-?\d+)\.glb$", t["file"])
+    # any source prefix: t_ (main), n_t_ (north), sw_t_ (scripted), sw_in_<area>_t_ (a scripted interior)
+    m = re.match(r"((?:[a-z0-9]+_)*)t_(-?\d+)_(-?\d+)\.glb$", t["file"])
     if m:
         # Blender XY tile centre -> three.js XZ (z = -y)
-        t["center"] = [(int(m[1]) + 0.5) * TILE, -(int(m[2]) + 0.5) * TILE]
+        t["center"] = [(int(m[2]) + 0.5) * TILE, -(int(m[3]) + 0.5) * TILE]
+        if "in" in m[1].split("_"):
+            t["interior"] = True  # rides with its cell's tiles under a memory budget (viewer/schedule.js)
         lod = S + "/lod/" + t["file"]
         if os.path.exists(lod):
             t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)

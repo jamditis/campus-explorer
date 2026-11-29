@@ -3,11 +3,11 @@
 import { readdirSync } from 'node:fs';
 
 const TILE = 160; // metres, as manifest.py
-/** [{ file, center: [x, z] }] for every centred tile in models/main (n_, sw_ or plain t_<x>_<y>.glb). */
+/** [{ file, center: [x, z] }] for every centred tile in models/main (t_<x>_<y>.glb with any source prefix: n_, sw_, sw_in_<area>_). */
 export function campusTiles() {
   const dir = new URL('../models/main/', import.meta.url);
   return readdirSync(dir).flatMap(file => {
-    const m = /^(?:n_|sw_)?t_(-?\d+)_(-?\d+)\.glb$/.exec(file);
+    const m = /^(?:[a-z0-9]+_)*t_(-?\d+)_(-?\d+)\.glb$/.exec(file);
     return m ? [{ file, center: [(+m[1] + 0.5) * TILE, -(+m[2] + 0.5) * TILE] }] : [];
   });
 }
