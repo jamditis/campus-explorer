@@ -61,13 +61,14 @@ _RECT_A = _A / (1 + _N) * (1 + _N**2 / 4 + _N**4 / 64 + _N**6 / 256)
 # Names the university uses where OpenStreetMap has an older or other one. The owner works in the
 # first: it is the College of Communication and Media (2026-11-20), mapped as "School of ...".
 NAMES = {"way/1188721159": "College of Communication and Media"}
-# Buildings that are gone while OpenStreetMap still maps them: never offered as places. Each with the source and the
-# date it came down.
+# Buildings that are gone while OpenStreetMap still maps them: never offered as places.
+# Each with the date it came down and the source.
 DEMOLISHED = {
     "way/313029100": (
         "Webster Hall",
         "summer 2025",
-        "https://www.montclair.edu/facilities/?p=211465 (RFP #1612: https://montclair.edu/procurement/?p=211931)",
+        "https://www.montclair.edu/facilities/?p=211465"
+        " (RFP #1612: https://montclair.edu/procurement/?p=211931)",
     ),
 }
 
