@@ -101,9 +101,9 @@ app = {
   invalidate(),      // ask for a redraw; the loop draws only when something changed
   setMode(mode), setView(view),
   flyTo(pose, opts), // pose = { position: Vector3, target: Vector3 }; resolves true, or false if interrupted.
-                     //   opts.land: on arrival, once the tiles there are in, re-set the height (see "Moving to a place")
+                     //   opts.land: on arrival, once the tiles there are in, re-set the height (see "Moving to a place");
+                     //   it resolves after that step
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
-  landing,           // the promise of the landing step while it runs, else null
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap); undoes view culling for it
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
@@ -504,7 +504,7 @@ forever. A hidden tab stops it.
 
 ## Moving to a place
 
-Search results, place labels, the landmark hunt and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the minimap keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground). That guess is often wrong: far from the view the collision is not built and the tiles may not be in, and before this rule a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. A new move cancels it. Permalinks, the overview and the top view are poses, not places: they are not landed.
+Search results, place labels, the landmark hunt and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the minimap keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground). That guess is often wrong: far from the view the collision is not built and the tiles may not be in, and before this rule a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. The landing is the last step of the move: user input on the view, a new move or a mode change stops it, and `flyTo` resolves after it. Permalinks, the overview and the top view are poses, not places: they are not landed.
 
 ## Follow me
 
