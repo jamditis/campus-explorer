@@ -6,6 +6,7 @@
 // Joins are cross-fades: the last frame of a shot is copied to a page canvas and dissolves into the next.
 import { CAMPUS } from './geo.js';
 import { sunTimes } from './sun.js';
+import { squareDistance } from './schedule.js';
 import { planPlay, poseAt, pathOf, spotsOf, lightMinutes, idleBlock, restoreOf, IDLE_SECONDS, MIDDLE_END, LIGHT } from './cinema-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
@@ -156,8 +157,10 @@ export function createCinema(app) {
         await sleep(250); if (my !== token) return null;
       }
       // a generated shot needs its tiles: without them there is nothing to check it against
-      // isLoaded also counts a tile whose download failed: its building is missing, so the shot goes too
-      if (c.subject && (!spots.every(([x, z]) => app.world.isLoaded(x, z)) || spots.some(([x, z]) => app.world.tileAt(x, z)?.state === 'error'))) {
+      // isLoaded also counts a tile whose download failed: its building is missing, so the shot goes too. Every tile
+      // over a spot counts (the source models overlap: Sprague Library is in sw_t_-1_0 and t_-1_0)
+      const failed = ([x, z]) => app.world.tiles.some(t => t.state === 'error' && squareDistance(t, x, z) === 0);
+      if (c.subject && (!spots.every(([x, z]) => app.world.isLoaded(x, z)) || spots.some(failed))) {
         skip(c, 'tiles not in'); continue;
       }
       for (const e of areas(c)) { await app.world.warm(e.x, e.z, e.r); if (my !== token) return null; }
@@ -285,7 +288,7 @@ export function createCinema(app) {
     phase = 'off'; token++; shot = null;
     root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');
     document.body.classList.remove('cinema'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = polar;
-    if (rest) { armed = false; quietUntil = performance.now() + 1000; }
+    if (rest) armed = false;
     const b = before; before = null;
     if (b) {
       const r = restoreOf(b, keepView);
@@ -307,7 +310,7 @@ export function createCinema(app) {
   }
 
   // ---- input: any of it stops the film; it also restarts the idle wait ----
-  let lastInput = performance.now(), armed = true, quietUntil = 0, facts = null;
+  let lastInput = performance.now(), armed = true, facts = null;
   const touched = () => { lastInput = performance.now(); armed = true; };
   const userStop = () => { if (phase !== 'off') stop(); };
   for (const type of ['pointerdown', 'wheel', 'touchstart']) addEventListener(type, () => { userStop(); touched(); }, { capture: true, passive: true });
@@ -322,9 +325,9 @@ export function createCinema(app) {
   addEventListener('resize', () => { if (running()) { still.style.opacity = '0'; } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) userStop(); else touched(); });
   app.on('frame', onFrame);
-  // camera moves no event reports (a gamepad, follow me, the tour) count as activity; the film's own and the
-  // restore after the play limit do not
-  app.on('camera', () => { if (phase === 'off' && performance.now() > quietUntil) touched(); });
+  // camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it: the restore after the play
+  // limit moves the camera too (the field of view eases for over a second on a slow GPU), and must not start it again
+  app.on('camera', () => { if (phase === 'off') lastInput = performance.now(); });
   app.on('fly', ({ by }) => { if (by !== 'cinema') userStop(); });
   // a mode key (2, 3) during the film: the user takes the view in that mode
   app.on('mode', ({ mode }) => { if (phase === 'starting' && !switching) stop(); else if (running() && mode !== 'orbit') stop({ keepView: true }); });

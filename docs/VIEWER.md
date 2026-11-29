@@ -477,7 +477,7 @@ and no input handled). Each play starts by stepping the clock through its range 
 (`renderer.compileAsync`) for each set not seen yet, then puts the time back in the same task.
 
 **Idle start** is checked once a second. It needs `idleSeconds` of no input (camera moves no event reports, such as
-a gamepad, count as input) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus
+a gamepad, restart the wait) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus
 ready, the tab visible, no follow me, route or guidance, no tour, hunt or measure, no search or place picker in use,
 no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait in seconds (0: off); automated
 browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. After 20 minutes the
