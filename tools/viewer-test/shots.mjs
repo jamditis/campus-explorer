@@ -251,7 +251,12 @@ try {
       times.push(msg.frametime); writeFrametimes();
     }
     if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
-    if (msg.renderer) { renderers.push(msg); if (gpu) console.log(`${msg.page}: ${msg.renderer}`); }
+    if (msg.renderer) {
+      renderers.push(msg);
+      if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
+      // kept in progress.json at once, so neither a stop nor --resume loses it
+      if (gpu && SOFTWARE.test(msg.renderer)) { failed = true; progress.problems.push(`--gpu, but ${msg.page} rendered in software: ${msg.renderer}`); saveProgress(); }
+    }
     if (msg.log) console.log(msg.log);
     if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
     if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) { failed = true; progress.problems.push(...msg.problems); saveProgress(); } }
@@ -283,7 +288,7 @@ try {
     if (times.length < timed) { console.error(`frame times missing: ${timed - times.length} of ${timed}`); failed = true; }
   }
   const soft = renderers.filter(r => SOFTWARE.test(r.renderer));
-  if (gpu && soft.length) { console.error(`--gpu, but ${soft[0].page} rendered in software: ${soft[0].renderer}`); failed = true; }
+  if (gpu && soft.length) console.error(`--gpu, but ${soft[0].page} rendered in software: ${soft[0].renderer}`);
   for (const s of servers) s.close();
 } catch (e) {
   console.error(e.message ?? e); failed = true;

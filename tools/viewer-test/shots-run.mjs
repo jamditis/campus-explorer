@@ -73,12 +73,17 @@ async function frameTimes({ frames, warmup, seconds }) {
   const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   const target = app.state.mode === 'orbit' ? c.controls.target : null, px = new Uint8Array(4), t = [];
   const end = performance.now() + seconds * 1000;
-  let breath = performance.now();
+  let breath = performance.now(), triangles = 0;
+  const stats = app.renderer.info, autoReset = stats.autoReset;
   const one = async () => {
+    // the frame's triangles over every render pass (the high profile's effect passes draw after the scene and
+    // would otherwise reset the count to their own fullscreen triangle)
+    stats.autoReset = false; stats.reset();
     const t0 = performance.now();
     app.look.update(target, false); app.look.render(false);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const ms = performance.now() - t0;
+    triangles = stats.render.triangles; stats.autoReset = autoReset;
     // let the page breathe every 250 ms (not timed); not after every frame, where the GPU would idle and clock down
     if (performance.now() - breath > 250) { await new Promise(r => setTimeout(r)); breath = performance.now(); }
     return ms;
@@ -87,7 +92,7 @@ async function frameTimes({ frames, warmup, seconds }) {
   while (t.length < frames && (t.length < 5 || performance.now() < end)) t.push(await one());
   t.sort((a, b) => a - b);
   const at = q => t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)], r2 = v => Math.round(v * 100) / 100;
-  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles: app.renderer.info.render.triangles };
+  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles };
 }
 
 /** Draw PNGs (base64) in a grid with a label over each, in a blank page of the same browser. Returns base64 PNG. */
