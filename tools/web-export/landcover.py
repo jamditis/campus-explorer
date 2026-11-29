@@ -99,7 +99,7 @@ PAL = {
     "base": (88, 104, 62), "wood": (44, 60, 34), "scrub": (70, 84, 48), "grass": (98, 122, 64),
     "park": (92, 118, 60), "golf": (104, 134, 70), "residential": (84, 98, 62), "commercial": (118, 116, 110),
     "industrial": (112, 110, 104), "parking": (104, 104, 104), "water": (58, 78, 92), "rail": (92, 84, 76),
-    "road": (82, 82, 86), "building": (122, 116, 108), "cemetery": (90, 112, 64),
+    "road": (82, 82, 86), "cemetery": (90, 112, 64),
 }
 
 
@@ -170,12 +170,13 @@ for refs, t in ways.values():
     elif t.get("railway") in ("rail", "light_rail"):
         dr.line([px(p) for p in pts], fill=PAL["rail"], width=max(1, int(6 / (2 * HALF / RES))))
         cd.line([px(p) for p in pts], fill=0, width=4)
+# Buildings are not painted into the colour map: each one stands on it as a far house (below), and a footprint
+# painted at 2 m a pixel blurs past the house's walls into a pale ring round its base.
 buildings = []
 for refs, t in ways.values():
     if "building" in t and len(refs) > 3 and refs[0] == refs[-1]:
         pts = coords(refs)
         if len(pts) > 3:
-            dr.polygon([px(p) for p in pts], fill=PAL["building"])
             cd.polygon([px(p) for p in pts], fill=0)
             buildings.append((pts, t))
 # ---------- Microsoft Global ML Building Footprints (ODbL) where OSM has no building ----------
@@ -204,7 +205,6 @@ if os.path.exists(FOOTPRINTS):
         t = {"building": "yes", "source": "microsoft"}
         if h and h > 0:
             t["ms_height"] = h
-        dr.polygon([px(q) for q in pts], fill=PAL["building"])
         cd.polygon([px(q) for q in pts], fill=0)  # no far-field tree inside a building
         buildings.append((pts, t))
         n_ms += 1

@@ -38,7 +38,7 @@ export function createUI(app) {
       $('load-bar').value = f; $('load-text').textContent = `Loading the campus… ${Math.round(f * 100)}%`;
       return;
     }
-    const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.budget < Infinity;
+    const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.profile === 'lite';
     b.hidden = !app.world.paused && !lite; if (!b.hidden) b.textContent = lite ? 'Load everything' : `Load the full campus (${mb(left)})`;
     s.hidden = app.world.paused || !lite && p.tiles >= p.count;
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
@@ -55,7 +55,7 @@ export function createUI(app) {
     if (!applyView(start0)) jump(app.overviewPose());
     loadTools();
   });
-  app.on('scene:complete', () => { if (app.world.budget === Infinity) { $('stream').hidden = true; $('load-rest').hidden = true; } });
+  app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault(); $('error').hidden = false; $('error-title').textContent = 'The browser ran out of graphics memory';

@@ -14,6 +14,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
 const PARALLEL = 3;          // tile downloads at once while streaming
+const LITE_TILES = 9;        // centred tiles kept in memory in the lite profile
 const SPLIT_TRIS = 200000;   // bigger meshes are split into ground cells, so one BVH build never freezes the page
 const CELL = 96;             // metres per collision cell
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
@@ -33,6 +34,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
+  let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
 
   const tilesAt = (x, z) => tiles.filter(t => t.center && squareDistance(t, x, z) === 0);
   const urgent = new Set();
@@ -55,7 +57,7 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(lodTimer); lodTimer = 0; lodTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; pumping = false; complete = false;
+    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -340,15 +342,17 @@ export function createWorld(app, prepare, release = () => {}) {
   /**
    * Load the campus. Resolves when every tile is in (or failed). `limit` keeps only the N nearest centred tiles (testing).
    * `stream: false` stops after the first batch until `world.resume()` is called (data-saver connections).
-   * `budget` caps how many centred tiles stay in memory (phones); `lite` loads the light version of each tile that
-   * has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs) until `loadAll`.
+   * `profile` 'lite' (phones) keeps only the LITE_TILES centred tiles nearest the view in memory and loads the light
+   * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs);
+   * `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, budget: cap = Infinity, lite = false } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, profile: start = 'full' } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
     const man = await (await fetch(base + 'manifest.json', { cache: 'no-cache', signal: abort.signal })).json();
     if (my !== token) return;
+    const lite = start === 'lite';
     let list = man.tiles.map(t => ({ ...(lite && t.lite ? lightOf(t) : t), state: 'queued', root: null, got: 0 }));
     const b = boundsOf(list);
     const at = focus ?? (b ? { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 } : { x: 0, z: 0 });
@@ -356,7 +360,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const keep = new Set(orderTiles(list.filter(t => t.center), at).slice(0, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
-    tiles = list; budget = cap; hide = new Set(man.hide || []); texSizes = man.tex || {};
+    tiles = list; profile = start; budget = lite ? LITE_TILES : Infinity; hide = new Set(man.hide || []); texSizes = man.tex || {};
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
@@ -387,12 +391,14 @@ export function createWorld(app, prepare, release = () => {}) {
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });
   /**
-   * Drop the memory budget and load every tile, and the full version of each light one (each light version stays
-   * until its full version is in). `scene:complete` comes when all of them are in: again if it came already.
+   * The one profile change, lite to full: drop the memory budget and load every tile, and the full version of each
+   * light one (each light version stays until its full version is in). Sends `profile`, then `scene:complete` when
+   * all of them are in: again if it came already.
    */
   async function loadAll() {
-    if (budget === Infinity) return;
-    budget = Infinity; clearInterval(watch);
+    if (profile !== 'lite') return;
+    profile = 'full'; budget = Infinity; clearInterval(watch);
+    app.emit('profile', { profile });
     for (const t of tiles.filter(t => t.full)) {
       const full = { ...t.full, state: 'queued', root: null, got: 0, replaces: t };
       tiles.push(full); progress.total += full.bytes + sharedBytes([full], texSizes); progress.count++;
@@ -561,7 +567,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   return {
     load, loadAll, dispose, raycast, groundAt, pick, pushOut, warm,
-    get budget() { return budget; },
+    get budget() { return budget; }, get profile() { return profile; },
     updateLods, refit, get lods() { return lods.length; },
     get tiles() { return tiles; },
     get group() { return group; },

@@ -97,7 +97,7 @@ export function createScenery(app) {
   const hideGrass = () => { if (grass.visible) { grass.visible = false; app.invalidate(); } };
   // Decide whether to scatter again. Only ground whose collision is already built is asked, so this never stalls.
   function checkGrass() {
-    if (app.world.budget !== Infinity || app.look.quality === 'low' || !app.state.ready) { hideGrass(); return; }
+    if (app.world.profile === 'lite' || app.look.quality === 'low' || !app.state.ready) { hideGrass(); return; }
     const c = camera.position;
     const under = app.world.raycast(_from.set(c.x, c.y + 2, c.z), DOWN, 800, { builtOnly: true });
     if (!under) {
@@ -150,7 +150,7 @@ export function createScenery(app) {
     const my = run;
     // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
     // and sends scene:complete again
-    if (app.world.budget !== Infinity) return;
+    if (app.world.profile === 'lite') return;
     settleTrees(my);
     if (manifest?.far_trees) {
       fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
