@@ -18,7 +18,7 @@
 # - The rail: yellow pipe posts every ~1.8 m 0.15 m in from the east edge, a top rail at 1.07 m and a mid rail at 0.53 m
 #   (the main model's deck rail: CCOM_rail_yellow_20261014jf). Its line and post pitch are UNVERIFIED.
 # - The main model's misplaced railed deck in front of the bay (CCOM_rb_rail_*, CCOM_raisedbox*) goes: the LiDAR is ground there.
-# The step walls join 'Life Hall roof (LiDAR)'; the low roof and the rail are objects of their own (names below).
+# The hip, the step walls and their cornice and band, the low roof and the rail are objects of their own (names below).
 import bpy, bmesh, math
 from mathutils import Vector, kdtree
 TAG = 'F281A'; OB = bpy.data.objects
@@ -90,12 +90,15 @@ for o in targets:
         if o == roof_obj:  # the hip is clay tile, as Life Hall's other hips, not the flat top's membrane
             names = [m.name if m else '' for m in me.materials]
             if 'Roof_barrel_tile_course' not in names: me.materials.append(bpy.data.materials['Roof_barrel_tile_course']); names.append('Roof_barrel_tile_course')
-            ti = names.index('Roof_barrel_tile_course'); nh = 0
+            ti = names.index('Roof_barrel_tile_course'); hipf = []
             for f in bm.faces:
                 if f.normal.z > 0.3 and all(edge_dist(v.co) < HIP + 0.01 for v in f.verts) and max(v.co.z for v in f.verts) > ZR + 0.5:
-                    f.material_index = ti; nh += 1
+                    f.material_index = ti; hipf.append(f)
+            nh = len(hipf)
             print(TAG, 'hip faces in clay tile', nh, flush=True)
     if o == roof_obj:
+        # the hip is inferred: its faces move to the UNVERIFIED object below (world coordinates, material names)
+        hip_faces = [([v.co.copy() for v in f.verts], 'Roof_barrel_tile_course') for f in hipf]
         for e in bm.edges:
             if len(e.link_faces) != 1: continue
             a, b = e.verts[0].co, e.verts[1].co
@@ -104,6 +107,8 @@ for o in targets:
             on_w = abs(ua - U0) < 0.01 and abs(ub - U0) < 0.01 and V0 - EPS <= min(va, vb) and max(va, vb) <= V1 + EPS
             on_n = abs(va - V1) < 0.01 and abs(vb - V1) < 0.01 and U0 - EPS <= min(ua, ub) and max(ua, ub) <= UX + EPS
             if on_w or on_n: edges_out.append((a.copy(), b.copy(), 'w' if on_w else 'n'))
+    if o == roof_obj:
+        bmesh.ops.delete(bm, geom=hipf, context='FACES_ONLY')
     after = [v.co.copy().freeze() for v in bm.verts]
     kd = kdtree.KDTree(len(after))
     for i, c in enumerate(after): kd.insert(c, i)
@@ -150,7 +155,8 @@ def new_obj(name):
     m = bpy.data.meshes.new(name); o = bpy.data.objects.new(name, m)
     for c in roof_obj.users_collection: c.objects.link(o)
     return o
-me = roof_obj.data; mw = roof_obj.matrix_world; inv = mw.inverted()
+step = new_obj('WS281_LifeHall_hip_step_walls_cornice_UNVERIFIED')
+me = step.data; mw = step.matrix_world; inv = mw.inverted()
 def mat(name):
     m = bpy.data.materials.get(name)
     if m is None: raise SystemExit(TAG + ' refused: no material ' + name)
@@ -165,6 +171,9 @@ def face(pts, mi, want=None):
         w = mw @ l.vert.co; u, v = fr(w); l[uvl].uv = (u + v * 0.0, w.z) if abs(f.normal.z) < 0.5 else (u, v)
     return f
 east = W(1, 0, 0) - W(0, 0, 0); north = W(0, 1, 0) - W(0, 0, 0); up = Vector((0, 0, 1))
+M_TILE = mat('Roof_barrel_tile_course')
+for pts, _m in hip_faces:  # the hip, as it was cut out of the roof
+    face(pts, M_TILE, up)
 for a, b, k in edges_out:  # step walls, facing the low roof
     face([a, b, Vector((b.x, b.y, ZR)), Vector((a.x, a.y, ZR))], M_WALL, east if k == 'w' else -north)
 # Life Hall's cornice on the new eaves (soffit and fascia 0.5 m out, as its other eaves) and a white band at the wall's foot
