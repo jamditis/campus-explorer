@@ -94,11 +94,11 @@ body.shoot>:not(#viewer){display:none!important}
 /* ---- phones: one top bar (mark, search, full screen, controls) with the mode switch under it ---- */
 @media (max-width:700px),(max-height:520px){
   :root{--gap:8px}
-  #top{right:max(var(--gap),env(safe-area-inset-right));width:auto;padding:6px;gap:6px;grid-template-columns:auto 1fr auto auto;align-items:center}
+  #top{right:max(var(--gap),env(safe-area-inset-right));width:auto;padding:6px;gap:6px;grid-template-columns:auto 1fr auto auto auto;align-items:center}
   .brand{display:contents}.brand-text{display:none}
   .brand-mark{width:36px;height:36px}
   .search{grid-column:2;grid-row:1}
-  #fullscreen{grid-column:3;grid-row:1}#panel-toggle{grid-column:4;grid-row:1}
+  #sound{grid-column:3;grid-row:1}#fullscreen{grid-column:4;grid-row:1}#panel-toggle{grid-column:5;grid-row:1}
   #mode-slot{grid-column:1/-1}
   select,button,input[type=search],input[type=date]{min-height:36px;font-size:14px}
   input[type=search]{font-size:16px} /* below 16 px iOS zooms the page on focus */
@@ -111,11 +111,14 @@ body.shoot>:not(#viewer){display:none!important}
 }
 /* phone held sideways: everything on one row */
 @media (max-height:520px) and (min-width:560px){
-  #top{grid-template-columns:auto minmax(120px,1fr) auto auto auto;right:auto;width:min(560px,calc(100vw - 2*var(--gap)))}
-  #mode-slot{grid-column:3;grid-row:1}.search{grid-column:2}#fullscreen{grid-column:4}#panel-toggle{grid-column:5}
+  #top{grid-template-columns:auto minmax(120px,1fr) auto auto auto auto;right:auto;width:min(560px,calc(100vw - 2*var(--gap)))}
+  #mode-slot{grid-column:3;grid-row:1}.search{grid-column:2}#sound{grid-column:4}#fullscreen{grid-column:5}#panel-toggle{grid-column:6}
   .panel{right:auto;left:max(var(--gap),env(safe-area-inset-left))}
 }
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+
+/* ==== viewer/sound.js ==== */
+#sound .waves{display:none}#sound[aria-pressed=true] .waves{display:inline}#sound[aria-pressed=true] .mute{display:none}
 
 /* ==== viewer/input.js ==== */
 /* Touch controls from viewer/input.js. Positioned absolutely inside #overlay, so nothing shifts the layout. */

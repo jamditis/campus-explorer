@@ -72,6 +72,9 @@ viewer/hud.js       Compass, scale bar, position readout, minimap
 viewer/labels.js    Place labels drawn over the 3D view
 viewer/measure.js   Distance and height measuring tool
 viewer/hunt.js      Landmark hunt game
+viewer/sound.js     Ambient sound: opt-in loops of birds, insects, traffic and wind, mixed by the sun, height and streets
+viewer/sound-math.js Pure. The ambient mix: layer gains, distance to the nearest street, loop bounds
+viewer/sound/       The loops (Opus in WebM, AAC in M4A) and CREDITS.md (sources, licences, how they are cut)
 viewer/ui.js        Panel wiring, search box, keyboard shortcuts, help, toasts, photo, share link
 tests/              node --test unit tests for the pure modules
 tools/viewer-test/  Headless browser smoke test and the screenshot tool (shots.mjs)
@@ -116,6 +119,7 @@ app = {
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
+  sound,             // viewer/sound.js: { state, on, toggle(), readout() }
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
 }
 ```
@@ -523,6 +527,32 @@ no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait i
 browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. After 20 minutes the
 film stops and the idle start waits for real input before it fires again, so an unattended tab does not draw
 forever. A hidden tab stops it.
+
+## Ambient sound
+
+`viewer/sound.js` plays ambient sound behind the speaker button at the top. It is off by default; the choice is
+kept in localStorage. Four mono loops of public-domain field recordings (`viewer/sound/CREDITS.md`) run at once
+through one AudioContext, each through its own gain node, and the mix moves by gain only:
+
+- birds by day, from civil dawn (sun 6 degrees under the horizon) to full at 4 degrees up;
+- insects after dark, from the sun 10 degrees under the horizon, fading out as it reaches the horizon, so the two
+  overlap at dusk;
+- both fade as the camera rises, full at 40 m over the ground and gone at 400 m;
+- traffic: a faint hum everywhere that rises within about 100 m of a street (inverse distance from the camera to
+  the nearest street segment of `viewer/paths.json`, the camera's height counted in), half as loud at night;
+- wind under everything, louder high up.
+
+The gains follow the sun of the time shown, so the film's clock moves them too. `layerGains` in
+`viewer/sound-math.js` holds the numbers. The gains are worked out again on a camera move (at most four times a
+second; the ground under the camera on built collision, twice a second) and on a new sun position, and glide to
+the new value. The browser loads one format: Opus in WebM where it plays it, else AAC (Safari on iOS); if
+decoding the Opus file fails it falls back to AAC. Each loop repeats between `loopBounds`, which skips the silence
+an encoder adds at either end, and `joinSeam` ramps its last 256 samples to meet its first (no click at the join).
+
+Autoplay rules: the AudioContext is created only on a tap or key. With the saved choice on, the sound starts at
+the first tap or key on the page. A hidden tab, a low battery (the sway rule), and a browser interruption (a phone
+call) silence it; it comes back when they end. The film keeps the sound as it found it: silent if it was off.
+States: docs/STATE-MACHINES.md "Ambient sound".
 
 ## Moving to a place
 
