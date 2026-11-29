@@ -68,6 +68,11 @@ ENTRANCE_REACH_M = 25.0  # how far from a building outline a path may be to coun
 DOOR_M = 6.0  # a path dead end this close to a building outline is taken as a door (UNVERIFIED)
 WALL_M = 3.0  # any path point this close to the outline is taken as a way in too (UNVERIFIED)
 SAMPLE_BATCH = 400
+# Fenced sites no route may cross, read from the scripted plans (file, fence name): a construction
+# site's fence stands across paths OpenStreetMap still maps, and the viewer collides with it.
+CLOSED_FENCES = (
+    ("blender/scripted/webster/wb_buildings.json", "WB_site_ISB_construction_fence_UNVERIFIED"),
+)
 
 
 def walkable(tags: dict) -> int | None:
@@ -166,8 +171,9 @@ def crosses(a, b, c, d) -> bool:
 
 
 def drop_indoors(edges: dict, local: dict, data: bp.OsmData, way_of: dict) -> dict:
-    """Drop edges that run inside a building outline, unless OSM maps them as a passage through it.
-    Routes end at a building's entrance (and AGENTS.md rule 16 bars any route inside housing)."""
+    """Drop edges that run inside a building outline or a fenced site (CLOSED_FENCES), unless OSM
+    maps them as a passage through it. Routes end at a building's entrance (and AGENTS.md rule 16
+    bars any route inside housing)."""
     buildings = []  # (box, outer rings, inner rings)
 
     def add(outers, inners):
@@ -196,6 +202,14 @@ def drop_indoors(edges: dict, local: dict, data: bp.OsmData, way_of: dict) -> di
         outers, inners = bp.join_rings(ways["outer"]), bp.join_rings(ways["inner"])
         if all(n in data.nodes for r in outers + inners for n in r):
             add(outers, inners)
+    repo = Path(__file__).resolve().parents[2]
+    for plan, name in CLOSED_FENCES:
+        fences = json.loads((repo / plan).read_text())["fences"]
+        fence = next(f for f in fences if f["name"] == name)
+        # plan frame (x east, y north) to the viewer's (x east, -z north)
+        add_ring = [(x, -y) for x, y in fence["path"]]
+        xs, zs = [q[0] for q in add_ring], [q[1] for q in add_ring]
+        buildings.append(((min(xs), max(xs), min(zs), max(zs)), [add_ring], []))
     kept = {}
     for key, (flags, shape) in edges.items():
         tags = data.way_tags.get(way_of[key], {})
