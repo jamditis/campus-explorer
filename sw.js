@@ -21,6 +21,13 @@ const scope = new URL(self.registration.scope);
 // more: its late writes would bring back caches
 let off = false;
 const stopped = () => off || self.serviceWorker?.state === 'redundant';
+// every cache write runs through `write`, so `off` can wait for those in flight before the page deletes the caches
+const writes = new Set();
+function write(fn) {
+  const p = (async () => { if (!stopped()) await fn(); })();
+  writes.add(p); p.finally(() => writes.delete(p)).catch(() => {});
+  return p;
+}
 const HASHED = /^models\/main\/(tex|geo)\//;
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
@@ -59,9 +66,7 @@ async function readIndex() {
 function saveIndex() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    if (stopped()) return;
-    const meta = await caches.open(META);
-    await meta.put(INDEX_KEY, new Response(JSON.stringify(Object.fromEntries(index))));
+    await write(async () => (await caches.open(META)).put(INDEX_KEY, new Response(JSON.stringify(Object.fromEntries(index)))));
   }, 2000);
 }
 /** The urls to drop, oldest use first, until the total is at most `keep` bytes. */
@@ -82,11 +87,11 @@ async function forget(url) {
 }
 async function touch(url) { const map = await loadIndex(); const e = map.get(url); if (e) { e[1] = Date.now(); saveIndex(); } }
 async function store(req, res) {
-  if (stopped()) return;
   const body = await res.arrayBuffer();
   if (body.byteLength > budget) { await forget(req.url); return; } // never fits: no copy, not even an old one
   const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength));
-  await (await caches.open(MODELS)).put(req.url, new Response(body, { status: res.status, statusText: res.statusText, headers }));
+  await write(async () => (await caches.open(MODELS)).put(req.url, new Response(body, { status: res.status, statusText: res.statusText, headers })));
+  if (stopped()) return;
   (await loadIndex()).set(req.url, [body.byteLength, Date.now()]);
   await trim();
 }
@@ -113,21 +118,26 @@ async function model(e, hashed) {
   return res;
 }
 // The manifest names every tile: from the network when it answers well in time, else the stored copy. A changed
-// manifest is a new export: the stored model files whose names stay across exports go, so a tile never meets the
-// shared files (tex/, geo/: content-hash names) of another export; those stay.
+// manifest (its build time aside) is a new export: the stored model files whose names stay across exports go, so a
+// tile never meets the shared files (tex/, geo/: content-hash names) of another export; those stay.
+// what identifies the models of a manifest: all of it but the time the site was built (`exported`)
+function modelVersion(text) {
+  try { const m = JSON.parse(text); delete m.exported; return JSON.stringify(m); } catch { return text; }
+}
 async function adopt(res) {
-  if (stopped()) return;
-  const meta = await caches.open(META), text = await res.text();
-  const old = await meta.match(MANIFEST);
-  if (old && await old.text() !== text) {
-    const models = await caches.open(MODELS), map = await loadIndex();
-    for (const req of await models.keys()) {
-      if (HASHED.test(rel(new URL(req.url)) ?? '')) continue;
-      await models.delete(req); map.delete(req.url);
+  const text = await res.text();
+  await write(async () => {
+    const meta = await caches.open(META), old = await meta.match(MANIFEST);
+    if (old && modelVersion(await old.text()) !== modelVersion(text)) {
+      const models = await caches.open(MODELS), map = await loadIndex();
+      for (const req of await models.keys()) {
+        if (HASHED.test(rel(new URL(req.url)) ?? '')) continue;
+        await models.delete(req); map.delete(req.url);
+      }
+      saveIndex();
     }
-    saveIndex();
-  }
-  await meta.put(MANIFEST, new Response(text, { headers: res.headers }));
+    await meta.put(MANIFEST, new Response(text, { headers: res.headers }));
+  });
 }
 async function manifest(e) {
   let failed = null;
@@ -169,13 +179,13 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   const d = e.data;
   if (d?.type === 'off') {
-    off = true; // the page clears the caches and unregisters once this answers
-    e.ports[0]?.postMessage('off');
+    off = true; // no new writes; the page clears the caches and unregisters once those in flight are done
+    e.waitUntil(Promise.allSettled([...writes]).then(() => e.ports[0]?.postMessage('off')));
   } else if (d?.type === 'activate') {
     self.skipWaiting(); // a page starting up found this worker waiting (viewer/offline.js)
   } else if (d?.type === 'budget') {
     budget = d.bytes;
-    e.waitUntil(caches.open(META).then(m => m.put(BUDGET_KEY, new Response(String(budget)))).then(trim));
+    e.waitUntil(write(async () => (await caches.open(META)).put(BUDGET_KEY, new Response(String(budget)))).then(trim));
   } else if (d?.type === 'seen') {
     e.waitUntil((async () => {
       const models = await caches.open(MODELS);

@@ -6,17 +6,26 @@
 //   5. a new shell version replaces the old cache, with one reload at the next start, and serves the new files;
 //   6. a kill-switch deploy (KILL = true) removes the worker and every cache by the next start;
 //   7. ?sw=0 removes them on this device.
-//   node tools/viewer-test/offline.mjs [outdir]       (outdir: screenshots of the online and offline views)
-// Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). One Chrome, closed at the end.
+//   node tools/viewer-test/offline.mjs
+// Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). It takes no screenshots (shots.mjs does), and
+// shares shots.mjs's lock: one Chrome per machine, with a hard time limit.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { SITE_ROOT, checkChrome, chromeOptions, playwright } from './lib.mjs';
 
-const out = process.argv[2] ?? null;
-if (out) mkdirSync(out, { recursive: true });
+// run again under the shots lock (flock on the same folder) and a time limit that stops this run's whole process group
+const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+if (!process.env.CAMPUS_OFFLINE_LOCKED) {
+  const mask = process.umask(0);
+  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
+  const r = spawnSync('flock', ['-x', LOCK, 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)],
+    { stdio: 'inherit', env: { ...process.env, CAMPUS_OFFLINE_LOCKED: '1' } });
+  process.exit(r.status ?? 1);
+}
 assert.ok(SITE_ROOT.endsWith('_site'), 'build the site first: tools/web-export/site.sh');
 const swSource = readFileSync(join(SITE_ROOT, 'sw.js'), 'utf8');
 const build = swSource.match(/^const BUILD = '([^']+)'/m)[1];
@@ -94,7 +103,6 @@ try {
   assert.equal(visit[`shell-${build}`]?.files, shellCount, 'the whole shell is stored');
   assert.ok(visit.models?.files > 0, 'model files are stored');
   assert.ok(visit.models.bytes <= 60e6, 'the lite budget holds');
-  if (out) await page.screenshot({ path: join(out, 'online.png') });
 
   await context.setOffline(true);
   await page.reload();
@@ -103,7 +111,6 @@ try {
   const shown = await page.evaluate(() => window.__campus.app.world.tiles.filter(t => t.state === 'ready').length);
   assert.ok(shown > 0, 'tiles are shown offline');
   say(`offline reload: ready, ${shown} tiles in`);
-  if (out) { await page.waitForTimeout(4000); await page.screenshot({ path: join(out, 'offline.png') }); }
   await context.setOffline(false);
 
   // 3. budget: the least recently used files go first
@@ -141,11 +148,14 @@ try {
   edit.manifestStatus = 200;
   const kinds = await storedKinds();
   assert.ok(kinds.named > 0 && kinds.hashed > 0, `stored files: ${JSON.stringify(kinds)}`);
-  edit.manifest = s => s + ' ';
+  edit.manifest = s => s.replace(/"exported": "[^"]*"/, '"exported": "a later build"'); // a site build with the same models
+  assert.equal(await fetchManifest(), 200);
+  assert.deepEqual(await storedKinds(), kinds, 'a new build time alone keeps the stored files');
+  edit.manifest = s => s.replace('"total_bytes"', '"next": 1, "total_bytes"');
   assert.equal(await fetchManifest(), 200);
   const afterNew = await storedKinds();
   assert.deepEqual(afterNew, { hashed: kinds.hashed, named: 0 }, 'a new manifest drops the named files only');
-  say(`manifest: 503 answered from the store; a new one dropped ${kinds.named} named files, kept ${afterNew.hashed} content-hash files`);
+  say(`manifest: 503 answered from the store; a new build time kept the files; new models dropped ${kinds.named} named files, kept ${afterNew.hashed} content-hash files`);
   await page.reload();
   await until(page, () => window.__campus?.ready, null, 10);
 
