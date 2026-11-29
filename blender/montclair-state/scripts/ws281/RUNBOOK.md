@@ -32,8 +32,10 @@ Session by lgn-cemain2 (Legion WSL). Main before: ws280a (sha256 4fa0828a…; #1
      edge lapping the wall by 5 cm.
    - Rail: object WS281_LifeHall_low_roof_rail_yellow_UNVERIFIED (line and pitch UNVERIFIED), 13 yellow posts 0.15 m in from the east edge, top rail 1.07 m, mid rail 0.53 m, in the
      main model's deck rail material CCOM_rail_yellow_20261014jf.
-   - The step walls join 'Life Hall roof (LiDAR)'. The two new objects are not in the chunk plan a one-tile export reuses:
-     their names were added to t_0_0's list in web/build/main/chunks.json (a full plan places them by position). The subset
+   - Three new objects: WS281_LifeHall_hip_step_walls_cornice_UNVERIFIED (the hip, out of 'Life Hall roof (LiDAR)', with the
+     step walls, cornice and band), WS281_LifeHall_low_roof_141.30_LiDAR and WS281_LifeHall_low_roof_rail_yellow_UNVERIFIED.
+     None is in the chunk plan a one-tile export reuses: all three names were added to t_0_0's list in
+     web/build/main/chunks.json (a full plan places them by position). The subset
      renders' object list was rebuilt (`BBF=ws281a.blend` ws205/bbox205.py), or they would not render.
    - The misplaced deck's 29 objects (CCOM_rb_rail_*, CCOM_raisedbox*) leave the file; #175's ccomrail volume stays, as the
      published t_0_-1 was cut by it.

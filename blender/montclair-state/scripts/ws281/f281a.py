@@ -146,8 +146,8 @@ for name in ('Roof_parapet', 'Roof_coping', 'Roof_pent', 'Roof_hvac'):
     bm.transform(mw.inverted()); bm.to_mesh(o.data); bm.free(); o.data.update()
     print(TAG, name, 'faces removed in the hip ring', len(drop), flush=True)
 print(TAG, 'step edges', {k: sum(1 for e in edges_out if e[2] == k) for k in 'wn'}, flush=True)
-# Step walls join the cut roof (they close it); the low roof and the rail are objects of their own, beside the roof in its
-# collection. A one-tile export reuses the chunk plan, so run281.sh's caller adds their names to t_0_0's list in
+# Three new objects, beside the roof in its collection: the hip with the step walls, cornice and band, the low roof, and
+# the rail. A one-tile export reuses the chunk plan, so run281.sh's caller adds all three names to t_0_0's list in
 # web/build/main/chunks.json (a full plan puts them there by position).
 def new_obj(name):
     old = OB.get(name)
