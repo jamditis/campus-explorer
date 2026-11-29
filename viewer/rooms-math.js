@@ -137,6 +137,20 @@ export function interiorLit(v, x, y, z, ny) {
   return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > EDGE;
 }
 
+/** Back faces this near (metres) outside the outline still belong to the shell (a wall's outer face on it). */
+export const SHELL_GRACE = 0.5;
+
+/**
+ * Is the point inside the building's shell, for a back face (look.js, same rule in GLSL)? A shell drawn as
+ * single faces (the scripted buildings' walls and roofs) shows its outer face from inside: such a face gets
+ * no sun (the outside's sunlight and leaf shadows read as holes) and the interior light instead. Inside the
+ * outline or within SHELL_GRACE of it, from just below the lowest floor to the top of the shell.
+ */
+export function shellInside(v, x, y, z) {
+  if (y < v.y0 - 0.3 || y > v.y1) return false;
+  return inRing(v.ring, x, z) || edgeGap(v.ring, x, z) <= SHELL_GRACE;
+}
+
 /** Share of the interior light a surface takes by its world normal y: ceilings all, walls 0.8, floors 0.55. */
 export function ambientFactor(ny) {
   return ny < -0.5 ? 1 : ny > 0.5 ? 0.55 : 0.8;

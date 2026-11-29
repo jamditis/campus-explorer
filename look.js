@@ -10,7 +10,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal } from './viewer/tone.js';
 import { fixCat, isSeeThroughSolid, isClearGlass } from './viewer/cat.js';
-import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, EDGE } from './viewer/rooms-math.js';
+import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, EDGE, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
 import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
@@ -454,6 +454,18 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 12 });
     gtao.blendIntensity = 0.85;
+    // both sides in its depth and normal pass: a wall drawn as one face (the scripted shells) seen from inside
+    // is otherwise missing there, and the occlusion of what stands outside it (trees) shows on the wall
+    gtao.normalMaterial.side = THREE.DoubleSide;
+    // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
+    // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane
+    gtao.overrideVisibility = function () {
+      const cache = this._visibilityCache;
+      this.scene.traverse(o => {
+        cache.set(o, o.visible);
+        if (o.isPoints || o.isLine || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
+      });
+    };
     composer.addPass(gtao); composer.addPass(new OutputPass());
   }
 
@@ -960,7 +972,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     for (const root of decorated) claim(root);
     cull(true); shadowDirty = true; onChange();
   }
-  const NOTHING = new THREE.MeshBasicMaterial({ visible: false }); // a primitive another mesh draws
   function seeThrough(m) {
     if (!m?.userData.gi || m.userData.giVol) return m;
     if (!seeThroughs.has(m)) {
@@ -1012,11 +1023,34 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               if (odd && d2 > ${(EDGE * EDGE).toFixed(4)}) return true;
             }
             return false;
+          }
+          bool inShellAt(vec3 p) { // rooms-math shellInside
+            for (int v = 0; v < giN; v++) {
+              vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
+              float g = ${SHELL_GRACE.toFixed(2)};
+              if (p.y < b.z - 0.3 || p.y > b.w || p.x < bx.x - g || p.z < bx.y - g || p.x > bx.z + g || p.z > bx.w + g) continue;
+              int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
+              bool odd = false; float d2 = 1e9;
+              for (int i = 0; i < n; i++) {
+                vec2 a = giAt(s + i).xy, c = giAt(s + (i + 1) % n).xy;
+                if ((a.y > p.z) != (c.y > p.z) && p.x < a.x + (p.z - a.y) * (c.x - a.x) / (c.y - a.y)) odd = !odd;
+                vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
+                vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
+              }
+              if (odd || d2 <= g * g) return true;
+            }
+            return false;
           }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           {
             vec3 Nw = normalize(vInNrm); if (!gl_FrontFacing) Nw = -Nw;
-            if (inLitAt(vInPos, Nw.y)) reflectedLight.indirectDiffuse += material.diffuseColor * inLight * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
+            bool inLit = inLitAt(vInPos, Nw.y);
+            // a single-sided shell seen from inside: no sun on it (it would show the outside's light and leaf
+            // shadows through the wall), the interior light instead
+            if (!gl_FrontFacing && inShellAt(vInPos)) {
+              reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0); inLit = true;
+            }
+            if (inLit) reflectedLight.indirectDiffuse += material.diffuseColor * inLight * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
           }`);
     };
     m.customProgramCacheKey = () => key + '_in';
@@ -1060,30 +1094,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       o.material = Array.isArray(o.material) ? o.material.map(clear) : clear(o.material);
       o.userData.interiorGlass = true; o.castShadow = false;
     });
-    const glazed = [];
     root.traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || o.userData.interiorGlass || ![].concat(o.material).some(m => m?.userData.gi)) return;
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       _gb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-      if (interiors.some(v => v.box.intersectsBox(_gb))) glazed.push(o);
-    });
-    for (const o of glazed) {
+      if (!interiors.some(v => v.box.intersectsBox(_gb))) return;
+      o.material = Array.isArray(o.material) ? o.material.map(seeThrough) : seeThrough(o.material);
       o.userData.interiorGlass = true;
-      if (!Array.isArray(o.material) || o.material.every(m => m?.userData.gi)) {
-        o.material = Array.isArray(o.material) ? o.material.map(seeThrough) : seeThrough(o.material);
-        o.castShadow = false; // sunlight comes in through the windows
-        continue;
-      }
-      // walls and windows in one mesh (one primitive per material, as the export joins a building): the walls
-      // must keep casting, or the sun shines through the whole building. The glass moves to a twin on the same
-      // geometry that casts nothing; each draws only its own primitives (the shadow map skips hidden ones too)
-      const twin = new THREE.Mesh(o.geometry, o.material.map(m => (m?.userData.gi ? seeThrough(m) : NOTHING)));
-      o.material = o.material.map(m => (m?.userData.gi ? NOTHING : m));
-      twin.name = o.name + ' (glass)'; twin.castShadow = false; twin.receiveShadow = o.receiveShadow;
-      twin.layers = o.layers; // the same object, so a far/near swap of the mesh swaps its glass too
-      twin.userData.interiorGlass = true;
-      o.add(twin);
-    }
+      o.castShadow = false; // sunlight comes in through the windows
+    });
   }
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead
