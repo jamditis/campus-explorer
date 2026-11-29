@@ -1,25 +1,26 @@
 // Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
-//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME]
+//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--resume]
 // This process never starts a browser. It takes the node-wide lock (one shots run, so one Chrome, per machine),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
 // with SIGKILL, and checks that nothing is left.
 import { execFileSync, spawn } from 'node:child_process';
-import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT, serve } from './lib.mjs';
 
-const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME]';
+const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--resume]';
 const args = process.argv.slice(2);
 const flag = (name, fallback = null) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
 const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const fail = (text, code = 2) => { console.error(text); process.exit(code); };
 
 const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
-const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui');
+const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
 const minutes = Number(flag('--timeout', '60')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
@@ -37,6 +38,22 @@ for (const p of poses) {
   if (p.mode && !['orbit', 'walk', 'fly'].includes(p.mode)) fail(`pose ${p.name}: mode is orbit, walk or fly`);
 }
 const out = resolve(outArg); mkdirSync(out, { recursive: true });
+
+// ---- progress: every finished pose is recorded in <out>/progress.json as it finishes ----
+// Pictures are written as they are taken. --resume skips the poses (and compare sheets) a stopped run finished, if
+// the run is the same: the same poses and options, and with --compare the same before commit. Otherwise it refuses.
+const PROGRESS = join(out, 'progress.json');
+const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui,
+  base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
+let progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {} };
+if (resume && existsSync(PROGRESS)) {
+  const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
+  if (old.run !== sameRun) fail(`--resume: ${PROGRESS} is from another run (other poses, options or before commit); run without --resume to start again`);
+  progress = old;
+  console.log(`resuming: ${Object.keys(progress.done).length} of ${progress.total} finished in an earlier run`);
+}
+const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
+saveProgress();
 
 // ---- process groups, the time limit and the signals ----
 const groups = new Set(); // process group ids this run started, except the lock holder
@@ -160,7 +177,7 @@ function asUser() {
 }
 
 let failed = false;
-const written = new Set(); // files written to the output folder this run
+const written = new Set(Object.values(progress.done).flatMap(d => d.files)); // pictures in the output folder, from this run or a resumed one
 try {
   await lock();
   const servers = [];
@@ -176,8 +193,12 @@ try {
     if (msg.log) console.log(msg.log);
     if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
     if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) failed = true; }
+    if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
   });
-  child.send({ builds, compare, width, height, ui, quietMs: 1500 });
+  // the pictures of finished poses, for the compare sheets this run still has to draw
+  const have = {};
+  if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
+  child.send({ builds, compare, width, height, ui, quietMs: 1500, done: Object.keys(progress.done), have });
   // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
   const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
   if (code !== 0) failed = true;
