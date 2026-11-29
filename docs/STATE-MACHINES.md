@@ -358,8 +358,11 @@ stateDiagram-v2
   locked --> serving: site.sh builds _site and the --base worktree; local servers start
   serving --> shooting: shots-run.mjs starts one Chrome in its own process group
   shooting --> shooting: per pose, settled (tiles under the target in, 1.5 s with no download), two frames, picture
+  shooting --> relaunched: the page's renderer died while loading or shooting a pose
+  relaunched --> shooting: fresh page (fresh renderer), the pose once more; relaunch logged and counted
+  relaunched --> shooting: died again on that pose: no picture, a fatal problem; the next pose gets a fresh page
   shooting --> done: Chrome closed in finally, pictures written, lock holder ended
-  done --> failed: a pose without its picture, or a fatal problem
+  done --> failed: a pose without its picture (or a comparison without its before picture), or a fatal problem
   waiting --> killed: time limit or signal
   locked --> killed: time limit or signal
   serving --> killed: time limit or signal
@@ -368,7 +371,7 @@ stateDiagram-v2
 
 - **One browser per machine:** `lock` in `shots.mjs` starts `flock -x /tmp/campus-shots` as a child that holds the lock until it ends; a second run waits. The kernel releases it when the holder dies, so no stale lock exists.
 - **Kill:** every child (`site.sh`, `npm ci`, `shots-run.mjs`, the lock holder) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` waits until those groups are gone, then kills the lock holder last, so a waiting run starts only after this run's browser has ended. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
-- **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read, with a `TMPDIR` of its own; pictures come back over IPC and the supervisor writes them.
+- **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read, with a `TMPDIR` of its own, inside its own memory scope (`systemd-run --scope`, `MemoryMax` one third of the machine's memory or `SHOTS_MEMORY`, no swap), so the one Chrome is not charged to the calling worker's memory cap; pictures come back over IPC and the supervisor writes them.
 - **Done means pictures:** after `shots-run.mjs` ends (`close`, so the IPC channel is drained), `shots.mjs` checks that every pose wrote its picture (`<name>.png`, `<name>-strip.png` or `<name>.compare.png`) and fails the run, naming the missing ones, if not.
 
 ### Review, merge and deploy

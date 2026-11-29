@@ -87,6 +87,13 @@ async function openGroup(browser, job, build, group, t0) {
   page.on('pageerror', e => g.problems.push(`page error: ${e.message}`));
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') g.problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) g.problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+  try { await loadGroup(g, build, group, t0, job); } catch (e) {
+    await context.close().catch(() => {});
+    throw Object.assign(e, { crashed: g.crashed || /Target crashed/.test(e.message), problems: g.problems });
+  }
+  return g;
+}
+async function loadGroup({ page, problems }, build, group, t0, job) {
   let told = 0;
   const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
   await page.goto(group.url);
@@ -94,7 +101,7 @@ async function openGroup(browser, job, build, group, t0) {
   for (let n = 1; ; n++) {
     try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
     // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
-    if (g.problems.length > told) { await log(`problems so far:\n${g.problems.slice(told).join('\n')}`); told = g.problems.length; }
+    if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
     if (n % 6) continue;
     const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
     await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
@@ -102,7 +109,6 @@ async function openGroup(browser, job, build, group, t0) {
   await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
   // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
   if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
-  return g;
 }
 
 /** One pose on an open page: one picture, or the frames of a strip. */
@@ -145,11 +151,12 @@ async function shootBuild(browser, job, build) {
     try {
       for (const pose of group.poses) {
         for (let attempt = 1; ; attempt++) {
-          g ??= await openGroup(browser, job, build, group, t0);
-          try { shots[pose.name] = await shootPose(g.page, job, build, pose, secs); break; } catch (e) {
-            if (!g.crashed && !/Target crashed/.test(e.message)) throw e;
-            problems.push(...g.problems);
-            await g.context.close().catch(() => {});
+          try {
+            g ??= await openGroup(browser, job, build, group, t0); // loading is inside: a renderer can die there too
+            shots[pose.name] = await shootPose(g.page, job, build, pose, secs); break;
+          } catch (e) {
+            if (!(g ? g.crashed || /Target crashed/.test(e.message) : e.crashed)) throw e;
+            if (g) { problems.push(...g.problems); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
             g = null;
             if (attempt > 1) { problems.push(`${pose.name}: ${CRASH_HINT}, again on a fresh page: no picture`); break; }
             relaunches++;
@@ -182,6 +189,7 @@ process.once('message', async job => {
         continue;
       }
       const old = before[name] ?? [];
+      if (!old.length) { await send({ problems: [`${name}: no before picture, so no comparison`], fatal: true }); continue; }
       if (!strip) { await send({ file: `${name}.after.png`, png: frames[0].png }); if (old[0]) await send({ file: `${name}.before.png`, png: old[0].png }); }
       // before on the left (or the top row of a strip), after on the right (or the bottom row)
       await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], strip ? frames.length : 2) });
