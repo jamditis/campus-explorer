@@ -77,7 +77,7 @@ def walkable(test, f, route, label, blocks=()):
         test.assertLess(math.dist(inside[0][0], leg[0]), 1e-6, label)
         if k < len(legs) - 1:
             test.assertLess(math.dist(inside[0][1], leg[1]), 1e-6, f"{label}: leaves the floor")
-    (lining,) = [w for w in f["walls"] if "lining" in w["name"]]
+    (lining,) = [w for w in f["walls"] if w["name"].endswith("_lining_UNVERIFIED")]
     gaps = [
         ((o["at"][0] + o["to"][0]) / 2, (o["at"][1] + o["to"][1]) / 2) for o in lining["openings"]
     ]
@@ -201,9 +201,15 @@ class Floors(unittest.TestCase):
         )
         self.assertEqual(rough.check(bar), [])
         f1, f2, f3 = rough.floors(bar)
+        own = "_lining_UNVERIFIED"
         lining = {
-            f["level"]: next(w for w in f["walls"] if "lining" in w["name"]) for f in (f1, f2, f3)
+            f["level"]: next(w for w in f["walls"] if w["name"].endswith(own)) for f in (f1, f2, f3)
         }
+        # the lining's outer skin, dark as window glass, has the same openings; level 3 has none
+        skins = {f["level"]: [w for w in f["walls"] if "skin" in w["name"]] for f in (f1, f2, f3)}
+        self.assertEqual(skins[1][0]["openings"], lining[1]["openings"])
+        self.assertEqual(skins[1][0]["colour"], rough.SKIN_COLOUR)
+        self.assertEqual(skins[3], [])
         windows = [o for o in lining[1]["openings"] if o["head"] != rough.ENTRANCE_HEAD]
         sills = sorted((o.get("sill"), o["head"]) for o in windows)
         # the north one runs to level 1's ceiling
@@ -215,6 +221,23 @@ class Floors(unittest.TestCase):
         for w, piece in pieces(f1):
             if "lining" in w["name"] and 10.2 < mid(piece)[0] < 11.8 and mid(piece)[1] < 5:
                 self.assertTrue(piece["z1"] <= 101.0 + 1e-6 or piece["z0"] >= 102.5 - 1e-6, piece)
+
+    def test_a_window_across_the_lining_seam_is_cut_on_both_sides_of_it(self):
+        (f1, *_rest) = rough.floors(BAR)
+        own = "_lining_UNVERIFIED"
+        (lining,) = [w for w in f1["walls"] if w["name"].endswith(own)]
+        x, y = lining["path"][0]  # the seam, in the middle of a side
+        side = [[x - 1, y], [x + 1, y]] if abs(y - 0.55) < 1 or abs(y - 19.45) < 1 else None
+        if side is None:  # a seam on an end wall
+            side = [[x, y - 1], [x, y + 1]]
+        window = dict(at=side[0], to=side[1], z0=101, z1=102)
+        bar = dict(BAR, windows=[window], windows_evidence="t")
+        (f1, *_rest) = rough.floors(bar)
+        (lining,) = [w for w in f1["walls"] if w["name"].endswith(own)]
+        cut = [o for o in lining["openings"] if o["head"] != rough.ENTRANCE_HEAD]
+        self.assertEqual(len(cut), 2)
+        width = sum(math.dist(o["at"], o["to"]) for o in cut)
+        self.assertAlmostEqual(width, 2.0, delta=0.05)
 
     def test_a_window_needs_its_evidence_and_a_height(self):
         bad = dict(BAR, windows=[dict(at=[10, 0], to=[12, 0], z0=102.0, z1=101.0)])

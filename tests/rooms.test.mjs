@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, INTERIOR_REACH, interiorLit, shellInside, standIn, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -137,14 +137,6 @@ test('interior light: inside the ring, away from the outer wall face, not on the
   // a volume's own edge (its plan's wall): a window reveal 0.3 m in from a 0.4 m wall's outer face stays unlit
   assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.7, 101, -5, 0), false);
   assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.5, 101, -5, 0), true);
-});
-
-test('stand-in glass: in the rooms, past the wall, not in the wall or outside', () => {
-  const v = { ...V, edge: 0.4 };
-  assert.equal(standIn(v, 19.3, 101, -5), true); // dark glazing 0.7 m in from the outer face
-  assert.equal(standIn(v, 19.9, 101, -5), false); // the window pane in the wall
-  assert.equal(standIn(v, 25, 101, -5), false); // outside
-  assert.equal(standIn(v, 5, 111, -5), false); // above the shell
 });
 
 test('interior light is strongest on ceilings and weakest on floors', () => {

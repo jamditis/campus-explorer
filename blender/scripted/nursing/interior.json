@@ -105,12 +105,12 @@
    "spines": [
     [
      [
-      -84.17,
-      242.8
+      -84.15,
+      243.15
      ],
      [
-      -82.41,
-      270.76
+      -82.43,
+      270.41
      ]
     ]
    ],
@@ -118,16 +118,16 @@
     {
      "kind": "stair",
      "at": [
-      -84.36,
-      239.8
+      -84.34,
+      240.15
      ],
      "angle": 86.39
     },
     {
      "kind": "stair",
      "at": [
-      -82.22,
-      273.76
+      -82.24,
+      273.41
      ],
      "angle": 86.39
     },
@@ -158,7 +158,7 @@
      "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), accessible entrance on the east face; OSM footway way/313026405 ends there; ground 140.1 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
     }
    ],
-   "evidence": "outline OSM way/313026395; a four-storey, 49,000 sq ft building, three floors for nursing clinical training (Clarke Caton Hintz, clarkecatonhintz.com/project/montclair-state-university-partridge-hall/); entrances from the campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map) and OSM footway ends at the west and east jogs; level 1 at the published shell's entrance landings (138.55 to 140.2, 'TY Partridge entrance steps+landings'), the ground round it 139.9 to 140.15 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the top ceiling under the shell's window glass top (154.26, 'WS26_Partridge_window_glass') and eave (157.85); outlines moved onto the published shell's outer face at each level's door height where they stood 0.3 m or more off it (tiles of 2026-11-28; an upper floor only comes in)",
+   "evidence": "outline OSM way/313026395; a four-storey, 49,000 sq ft building, three floors for nursing clinical training (Clarke Caton Hintz, clarkecatonhintz.com/project/montclair-state-university-partridge-hall/); entrances from the campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map) and OSM footway ends at the west and east jogs; level 1 at the published shell's entrance landings (138.55 to 140.2, 'TY Partridge entrance steps+landings'), the ground round it 139.9 to 140.15 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the top ceiling under the shell's window glass top (154.26, 'WS26_Partridge_window_glass') and eave (157.85); outlines moved onto the published shell's outer face at each level's door height where they stood 0.3 m or more off it (tiles of 2026-11-28; an upper floor only comes in); the stairs and the corridor ends 0.35 m in from where they stood, behind the lining at the facade's depth (wall 0.75 m from tools/evidence/windows.py)",
    "unverified": "levels 2 to 4 (equal storeys from level 1 to under the eave), the corridor (the long axis), every room wall, the stairs and the lift (the generator's defaults: no public source places them), entrance positions to about 3 m; the simulation rooms, skills lab and tiered lecture halls are not placed: no public source gives their positions",
    "windows": [
     {
@@ -1194,7 +1194,8 @@
      "z1": 154.26
     }
    ],
-   "windows_evidence": "tools/evidence/windows.py on the tiles of main 68e5d00 (2026-11-29): the clear glass of the shell within 1.5 m of the outline, panes within 0.2 m joined"
+   "wall": 0.75,
+   "windows_evidence": "tools/evidence/windows.py on the tiles of main 68e5d00 (2026-11-29): the clear glass of the shell within 1.5 m of the outline, panes within 0.2 m joined; the facade reaches 0.55 m inside the outline (a plan with no wall of its own gets 0.2 m more)"
   }
  ]
 }

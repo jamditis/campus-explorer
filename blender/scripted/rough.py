@@ -30,6 +30,9 @@ ENTRANCE = 2.0  # opening in the lining at an entrance
 ENTRANCE_HEAD = 2.4  # its head above the floor
 DOOR = 0.9  # a room's door in the corridor wall
 WINDOW_MIN = 0.3  # a window opening narrower or lower than this (metres) is not cut
+SKIN = 0.02  # the lining's outer skin, behind a shell's window glazing
+WINDOW_REACH = 1.5  # a window this far from a level's lining is on a part the level lacks
+SKIN_COLOUR = "#1c262e"  # as the viewer tints window glass: between windows it reads as glazing
 STAIR = (6.0, 3.0)  # length along the corridor, width across it
 LIFT = (2.4, 2.4)
 REACH = 3.0  # an entrance may lie this far outside the outline (a porch, a step)
@@ -389,16 +392,28 @@ def _windows(r, lining, path, z, ceiling, doors):
     overlap along the lining are one opening, and none overlaps an entrance (`doors`), so a window
     shows the room behind it."""
     gaps = [sorted((rooms._along(path, d["at"]), rooms._along(path, d["to"]))) for d in doors]
+    total = sum(math.dist(p, q) for p, q in zip(path, path[1:], strict=False))
     spans = []
     for w in r.get("windows", []):
         lo, hi = max(w["z0"], z), min(w["z1"], ceiling)
         a, b = _foot(lining, w["at"])[0], _foot(lining, w["to"])[0]
-        s0, s1 = sorted((rooms._along(path, a), rooms._along(path, b)))
-        if hi - lo < WINDOW_MIN or s1 - s0 < WINDOW_MIN:
+        if max(math.dist(a, w["at"]), math.dist(b, w["to"])) >= WINDOW_REACH:
+            continue  # on a wing this level does not have
+        (s0, a), (s1, b) = sorted(((rooms._along(path, a), a), (rooms._along(path, b), b)))
+        width = math.dist(a, b)
+        if hi - lo < WINDOW_MIN or width < WINDOW_MIN:
             continue
-        if any(s0 < g1 and g0 < s1 for g0, g1 in gaps):
-            continue
-        spans.append([s0, s1, lo, hi, a, b])
+        if s1 - s0 <= width + 0.5:
+            parts = [[s0, s1, a, b]]
+        elif total - s1 + s0 <= width + 0.5:
+            # across the path's seam (its start and end): an opening to the end, one from the start
+            parts = [[s1, total, b, tuple(path[-1])], [0.0, s0, tuple(path[0]), a]]
+        else:
+            continue  # its ends fall on sides apart (round a corner): not one stretch of the lining
+        for p0, p1, pa, pb in parts:
+            if p1 - p0 < WINDOW_MIN or any(p0 < g1 and g0 < p1 for g0, g1 in gaps):
+                continue
+            spans.append([p0, p1, lo, hi, pa, pb])
     spans.sort(key=lambda w: w[0])
     merged = []
     for w in spans:
@@ -627,9 +642,21 @@ def floors(r):
             path = closed_path(lining, at)
             doors = [_door(path, x, ENTRANCE, ENTRANCE_HEAD) for x in at]
             run = dict(name=f"SW_{tag}_lining_UNVERIFIED", path=_r(path), thickness=LINING)
-            if openings := doors + _windows(r, lining, path, z, ceiling, doors):
+            windows = _windows(r, lining, path, z, ceiling, doors)
+            if openings := doors + windows:
                 run["openings"] = openings
             walls.append(run)
+            if windows:  # seen through the glazing, the lining between windows reads as glass
+                skin = closed_path(inset(lining, -(LINING + SKIN) / 2), at)
+                walls.append(
+                    dict(
+                        name=f"SW_{tag}_lining_skin_UNVERIFIED",
+                        path=_r(skin),
+                        thickness=SKIN,
+                        colour=SKIN_COLOUR,
+                        openings=openings,
+                    )
+                )
         open_floor = lv.get("open", r.get("open", False))
         for j, (p, q) in enumerate(spines):
             if open_floor:

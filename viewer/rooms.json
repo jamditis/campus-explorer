@@ -322,7 +322,7 @@
    "unverified": [
     "levels 2 to 4 (equal storeys from level 1 to under the eave), the corridor (the long axis), every room wall, the stairs and the lift (the generator's defaults: no public source places them), entrance positions to about 3 m; the simulation rooms, skills lab and tiered lecture halls are not placed: no public source gives their positions"
    ],
-   "edge": 0.4
+   "edge": 0.75
   }
  ],
  "rooms": [

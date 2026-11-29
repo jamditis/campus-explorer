@@ -2118,7 +2118,7 @@
      "z1": 144.5
     }
    ],
-   "windows_evidence": "tools/evidence/windows.py on the tiles of main 68e5d00 (2026-11-29): the clear glass of the shell within 1.5 m of the outline, panes within 0.2 m joined"
+   "windows_evidence": "tools/evidence/windows.py on the tiles of main 68e5d00 (2026-11-29): the clear glass of the shell within 1.5 m of the outline, panes within 0.2 m joined; the facade reaches 1.43 m inside the outline (a plan with no wall of its own gets 0.2 m more)"
   }
  ]
 }
