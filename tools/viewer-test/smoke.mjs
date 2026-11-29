@@ -27,6 +27,36 @@ try {
     // the overlay ignores pointer events; a control inside it must still take a click
     assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
   });
+  await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
+    assert.equal(await app(() => window.__campus.app.sound.state), 'off');
+    await page.click('#sound');
+    await page.waitForFunction(() => window.__campus.app.sound.state === 'playing');
+    // stand the camera at a pose and time, let the gains glide (time constant 0.8 s), read the mix
+    const mix = async (name, [x, z, dx, dz], time) => {
+      await app(([x, z, dx, dz, time]) => {
+        const c = window.__campus, y = (c.groundAt(x, z) ?? 130) + 1.7;
+        c.app.setTime(new Date(time)); c.goto(x, y, z, x + dx, y, z + dz);
+      }, [x, z, dx, dz, time]);
+      await settle(5000);
+      const r = await app(() => window.__campus.app.sound.readout());
+      console.log(`     ${name}: ${JSON.stringify(r)}`);
+      return r;
+    };
+    // 6 m off the street east of Kasser Theater, 1 pm; the middle of the Student Center Quad, 11 pm
+    const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-09-22T13:00:00-04:00');
+    assert.equal(day.context, 'running');
+    assert.ok(day.gains.birds > 0.4 && day.gains.insects < 0.01 && day.gains.traffic > 0.3, 'day mix');
+    const night = await mix('night on the quad', [-41.2, -188, 0, -5], '2026-09-22T23:00:00-04:00');
+    assert.ok(night.gains.insects > 0.4 && night.gains.birds < 0.01 && night.gains.traffic < day.gains.traffic, 'night mix');
+    await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'suspended');
+    console.log(`     hidden tab: ${JSON.stringify(await app(() => window.__campus.app.sound.readout()))}`);
+    await app(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'running');
+    await page.click('#sound');
+    assert.equal(await app(() => window.__campus.app.sound.state), 'off');
+    await app(() => window.__campus.app.resetTime());
+  });
   await step('every tile loads', () => waitFor(page, 'loaded'));
   await step('sunlight follows the real sun', async () => {
     const day = await app(() => window.__campus.app.sun);

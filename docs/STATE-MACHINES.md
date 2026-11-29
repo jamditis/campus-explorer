@@ -4,7 +4,7 @@ How each flow in the viewer and the pipeline works now: its states, the events t
 
 Marks: **In flight (#n, owner)** names open work that is not on `main` yet. The mark goes when that work lands, and the section is rewritten to match.
 
-Contents: [viewer](#viewer) (camera modes, view owner, hunt, frame loop, tile loading, interiors, labels and places, time and panels) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
+Contents: [viewer](#viewer) (camera modes, view owner, hunt, frame loop, tile loading, interiors, labels and places, time and panels, ambient sound) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
 
 ## Viewer
 
@@ -250,6 +250,26 @@ stateDiagram-v2
 - **Time:** `app.time = { date, preset }` (`app.js:43`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film (its clock runs once a second while it plays and is put back when it stops) and share links. `app.setTime` emits `sun` and invalidates (`app.js:111-121`); the night sky, haze and lights follow the sun in `look.js`.
 - **Night lights:** two states, off and on, set by `setSun` from `night` (on above 0.02: the sun under the horizon, `look.js:458`). On, the night key light and the first `QUALITY.lamps` lamp lights (4, 6 or 8) are visible; off, all are hidden, so a crossing of dusk compiles the materials again (`look.js:279`, `:461-475`); the sun's shadow going off a minute later is another light set, another compile. The film compiles both ahead in parallel (`prewarm`). While on, `placePools` puts the lights on the lamps nearest the view: `update` passes the orbit target or the camera every drawn frame (`look.js:864`) and the lights move only when that point is 2 m from the last one they were placed for. A new or forgotten tile (`showLamps`, `look.js:450`), a new sun position (`look.js:281`) and a quality change (`look.js:825`) place them again at that same point. The skyline's aviation lights pulse on the sway clock (`setSway`, `look.js:427`), so they hold still whenever no frame is drawn.
 - **Panels:** the panel and help dialog keep their open state in the DOM (`hidden`, `open`). The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); it redraws only when idle (`viewer/hud.js:205-206`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
+
+### Ambient sound
+
+`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound` (`:19`); it is off by default. `why()` (`:29`) names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`, `:168`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`, `:127`). `sync` (`:107`) moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
+
+```mermaid
+stateDiagram-v2
+  [*] --> off
+  off --> starting: speaker button on, or a tap or key with the saved choice on (creates and resumes the AudioContext)
+  starting --> off: a loop fails to load (toast; the choice goes back to off)
+  starting --> playing: loops decoded and started, why() null (master fades in)
+  starting --> suspended: loops decoded, why() names a reason
+  playing --> suspended: tab hidden, low battery, browser interruption (master fades out, then the context suspends)
+  suspended --> playing: every reason gone (context resumed; after an interruption, at the next tap or key)
+  playing --> off: speaker button off
+  suspended --> off: speaker button off
+  starting --> off: speaker button off
+```
+
+The AudioContext is created only inside a user gesture (`start`, `:76`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page (`:162`). The same gestures resume a context the browser interrupted. The loops load once (`loading`) and keep running while suspended; off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
 
 ## Pipeline
 
