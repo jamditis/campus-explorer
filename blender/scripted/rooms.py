@@ -83,24 +83,31 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
 
     `run`: {"path": [[x, y], ...], "thickness" (default WALL), "openings": [{"at": [x, y],
     "to": [x, y], "head": metres above z0 (default DOOR_HEAD; null for an opening to the
-    ceiling)}]}. Each piece of the path is carried on by half the thickness past an inner corner,
-    so the corners close. An opening leaves a lintel from its head to z1. Pieces are then cut to
-    lie inside `inside` and outside every `keep_out` ring.
+    ceiling), "sill": metres above z0 (default 0: a door)}]}. Each piece of the path is carried on
+    by half the thickness past an inner corner, so the corners close. An opening leaves a lintel
+    from its head to z1 and, with a sill (a window), a wall from z0 to the sill. Pieces are then
+    cut to lie inside `inside` and outside every `keep_out` ring.
     """
     path = [tuple(v[:2]) for v in run["path"]]
     t = run.get("thickness", WALL)
     spans = []  # (s0, s1, z0, z1) along the path
     total = sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
     gaps = sorted(
-        (sorted((_along(path, o["at"]), _along(path, o["to"]))), o.get("head", DOOR_HEAD))
+        (
+            sorted((_along(path, o["at"]), _along(path, o["to"]))),
+            o.get("head", DOOR_HEAD),
+            o.get("sill", 0.0),
+        )
         for o in run.get("openings", [])
     )
     s = 0.0
-    for (g0, g1), head in gaps:
+    for (g0, g1), head, sill in gaps:
         if g0 > s:
             spans.append((s, g0, z0, z1))
         if head is not None and z0 + head < z1:
             spans.append((g0, g1, z0 + head, z1))
+        if sill > 0:
+            spans.append((g0, g1, z0, min(z0 + sill, z1)))
         s = max(s, g1)
     if s < total:
         spans.append((s, total, z0, z1))

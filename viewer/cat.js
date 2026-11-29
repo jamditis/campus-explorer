@@ -46,3 +46,11 @@ export function isSeeThroughSolid(name, cat) {
 export function isClearGlass(name) {
   return !/screen|monitor|lens|frost|opal|dark|fibreglass|fiberglass|mirror|led\b|_tv_|tvm/i.test(name);
 }
+
+/**
+ * True for dark glazing: glass that is not clear only because it is dark (a tinted pane, or the dark glass a model
+ * puts behind its windows to stand in for rooms). Inside a building with a real interior it is looked through.
+ */
+export function isDarkGlass(name) {
+  return /dark/i.test(name) && isClearGlass(name.replace(/dark/gi, ''));
+}

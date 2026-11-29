@@ -9,7 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal } from './viewer/tone.js';
-import { fixCat, isSeeThroughSolid, isClearGlass } from './viewer/cat.js';
+import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
 import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
@@ -907,7 +907,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // 3.4 m storeys, 5 m deep) aligned to each facade; per-room tint and lights from a hash of the cell.
   // `vol` (glass near a building with a real interior, see setInteriors): vertical glass inside a volume
   // grown by GLASS_GROW gets no fake rooms; 2 also draws it see-through (clear glazing), 1 keeps it opaque.
-  function glassInterior(m, vol = 0) {
+  function glassInterior(m, vol = 0, standIn = false) {
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
@@ -938,6 +938,24 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               if (odd || d2 <= GROW * GROW) return true;
             }
             return false;
+          }
+          // in a volume's rooms: inside its ring, past its edge (the wall), within its height (rooms-math standIn)
+          bool giDeep(vec3 p) {
+            for (int v = 0; v < giN; v++) {
+              vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
+              if (p.y < b.z - 0.3 || p.y > b.w || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) continue;
+              float eg = giAt(${2 * VOL_TEX_W} + v).y;
+              int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
+              bool odd = false; float d2 = 1e9;
+              for (int i = 0; i < n; i++) {
+                vec2 a = giAt(s + i).xy, c = giAt(s + (i + 1) % n).xy;
+                if ((a.y > p.z) != (c.y > p.z) && p.x < a.x + (p.z - a.y) * (c.x - a.x) / (c.y - a.y)) odd = !odd;
+                vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
+                vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
+              }
+              if (odd && d2 > eg * eg) return true;
+            }
+            return false;
           }` : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           {
@@ -945,6 +963,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             if (!gl_FrontFacing) Nw = -Nw;
             vec3 V = normalize(vGiPos - cameraPosition);
             ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
+            ${standIn ? 'if (giDeep(vGiPos)) discard; // glass that is not clear, in the rooms: a stand-in for them' : ''}
             ${vol === 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
             if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
               vec3 N = normalize(vec3(Nw.x, 0.0, Nw.z)), T = vec3(-N.z, 0.0, N.x);
@@ -1012,10 +1031,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function seeThrough(m) {
     if (!m?.userData.gi || m.userData.giVol) return m;
     if (!seeThroughs.has(m)) {
-      const c = m.clone(), clear = isClearGlass(m.name || '');
+      // dark glazing is looked through once rooms stand behind it (a model's dark pane behind a window stands in for
+      // them); glass that is not clear and lies deep in the rooms is dropped there (standIn in rooms-math.js)
+      const name = m.name || '', clear = isClearGlass(name) || isDarkGlass(name);
+      const c = m.clone();
       c.userData.giVol = true;
       if (clear) { c.transparent = true; c.depthWrite = false; c.side = THREE.DoubleSide; c.forceSinglePass = true; }
-      glassInterior(c, clear ? 2 : 1);
+      glassInterior(c, clear ? 2 : 1, !isClearGlass(name));
       seeThroughs.set(m, c);
     }
     return seeThroughs.get(m);

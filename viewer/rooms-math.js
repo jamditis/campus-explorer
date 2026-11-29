@@ -138,6 +138,16 @@ export function interiorLit(v, x, y, z, ny) {
   return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > (v.edge ?? EDGE);
 }
 
+/**
+ * Does the point lie in a volume's rooms (look.js, same rule in GLSL)? Inside the outline, more than its edge (the
+ * wall) from it, from just below the lowest floor to the top of the shell. Glass there that is not clear glass is a
+ * stand-in for rooms (a model's dark glazing behind its windows) and is not drawn once real rooms stand there.
+ */
+export function standIn(v, x, y, z) {
+  if (y < v.y0 - 0.3 || y > v.y1) return false;
+  return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > (v.edge ?? EDGE);
+}
+
 /** Back faces this near (metres) outside the outline still belong to the shell (a wall's outer face on it). */
 export const SHELL_GRACE = 0.5;
 
