@@ -256,7 +256,8 @@ and of the far houses:
 - It changes the albedo (and the water's roughness) only, so it is lit, shadowed and hazed like the ground. No extra
   draw: one texture lookup for the canopy and, on the far 3DEP ground only, one for the land cover. The canopy map
   loads when the first far-ground or far-house material is prepared and the land cover map with the far 3DEP
-  ground; until each has loaded (or if it fails) the ground keeps its own look.
+  ground; until each has loaded the ground keeps its own look. A map that fails to load is tried again by the next
+  material that needs it and on a timer (15 s, doubling to 4 minutes), since the far ground's tile stays loaded.
 
 ### Haze
 

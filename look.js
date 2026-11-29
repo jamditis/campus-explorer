@@ -577,10 +577,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     farMap: { value: EMPTY },
     farBox: { value: box4(FARCOVER.box) },
   };
+  // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
+  // the far ground's tile stays loaded, so no later material may come
+  const retry = {}, tries = {};
   function loadMap(file, map, on, what) {
     if (CANOPY_U[map].value !== EMPTY) return;
-    const t = loader.load(file, () => { CANOPY_U[on].value = 1; onChange(); },
-      undefined, e => { console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY; }); // a later tile tries again
+    clearTimeout(retry[map]);
+    const t = loader.load(file, () => { CANOPY_U[on].value = 1; onChange(); }, undefined, e => {
+      console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
+      tries[map] = (tries[map] ?? 0) + 1;
+      retry[map] = setTimeout(() => loadMap(file, map, on, what), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
+    });
     t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
     CANOPY_U[map].value = t;
   }
