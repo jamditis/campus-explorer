@@ -51,8 +51,13 @@ export function createSound(app) {
     }
   }
 
+  /** The street network for the traffic layer; a failed fetch leaves none and is tried again at the next start. */
+  async function loadStreets() {
+    try { segs = streetSegments(await (await fetch('./viewer/paths.json')).json()); } catch { /* tried again at the next start */ }
+  }
+
   async function load() {
-    try { segs = streetSegments(await (await fetch('./viewer/paths.json')).json()); } catch { segs = new Float32Array(0); }
+    loadStreets();
     const buffers = await Promise.all(LAYERS.map(decode));
     LAYERS.forEach((name, i) => {
       const buf = buffers[i], bounds = loopBounds(buf.getChannelData(0)), { start, end } = bounds;
@@ -79,6 +84,7 @@ export function createSound(app) {
     ctx.resume().catch(() => {});
     if (state === 'off') state = 'starting';
     render();
+    if (loading && !segs.length) loadStreets();
     loading ??= load();
     try { await loading; } catch (e) {
       console.warn('sound:', e); loading = null;
