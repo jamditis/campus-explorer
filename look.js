@@ -960,6 +960,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     for (const root of decorated) claim(root);
     cull(true); shadowDirty = true; onChange();
   }
+  const NOTHING = new THREE.MeshBasicMaterial({ visible: false }); // a primitive another mesh draws
   function seeThrough(m) {
     if (!m?.userData.gi || m.userData.giVol) return m;
     if (!seeThroughs.has(m)) {
@@ -1059,15 +1060,30 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       o.material = Array.isArray(o.material) ? o.material.map(clear) : clear(o.material);
       o.userData.interiorGlass = true; o.castShadow = false;
     });
+    const glazed = [];
     root.traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || o.userData.interiorGlass || ![].concat(o.material).some(m => m?.userData.gi)) return;
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       _gb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-      if (!interiors.some(v => v.box.intersectsBox(_gb))) return;
-      o.material = Array.isArray(o.material) ? o.material.map(seeThrough) : seeThrough(o.material);
-      o.userData.interiorGlass = true;
-      o.castShadow = false; // sunlight comes in through the windows
+      if (interiors.some(v => v.box.intersectsBox(_gb))) glazed.push(o);
     });
+    for (const o of glazed) {
+      o.userData.interiorGlass = true;
+      if (!Array.isArray(o.material) || o.material.every(m => m?.userData.gi)) {
+        o.material = Array.isArray(o.material) ? o.material.map(seeThrough) : seeThrough(o.material);
+        o.castShadow = false; // sunlight comes in through the windows
+        continue;
+      }
+      // walls and windows in one mesh (one primitive per material, as the export joins a building): the walls
+      // must keep casting, or the sun shines through the whole building. The glass moves to a twin on the same
+      // geometry that casts nothing; each draws only its own primitives (the shadow map skips hidden ones too)
+      const twin = new THREE.Mesh(o.geometry, o.material.map(m => (m?.userData.gi ? seeThrough(m) : NOTHING)));
+      o.material = o.material.map(m => (m?.userData.gi ? NOTHING : m));
+      twin.name = o.name + ' (glass)'; twin.castShadow = false; twin.receiveShadow = o.receiveShadow;
+      twin.layers = o.layers; // the same object, so a far/near swap of the mesh swaps its glass too
+      twin.userData.interiorGlass = true;
+      o.add(twin);
+    }
   }
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead

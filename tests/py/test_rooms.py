@@ -84,6 +84,18 @@ class Runs(unittest.TestCase):
         for (i, j) in edges:  # every edge is used once in each direction: a closed, outward shell
             self.assertIn((j, i), edges)
 
+    def test_a_repeated_item_steps_each_copy_and_keep_base_holds_the_bottom(self):
+        item = {"ring": [(0, 0), (1, 0), (1, 1), (0, 1)], "z0": 0.0, "z1": 0.2,
+                "repeat": {"count": 3, "step": [0.3, 0.0, 0.15]}}
+        boxes = rooms.copies(item)
+        self.assertEqual(len(boxes), 3)
+        self.assertEqual(boxes[2][0][0], (0.6, 0))
+        self.assertAlmostEqual(boxes[2][1], 0.3)
+        self.assertAlmostEqual(boxes[2][2], 0.5)
+        item["repeat"]["keep_base"] = True
+        self.assertEqual([b[1] for b in rooms.copies(item)], [0.0, 0.0, 0.0])
+        self.assertEqual(len(rooms.copies({"ring": SQUARE, "z0": 0, "z1": 1})), 1)
+
     def test_overlap_finds_a_shared_area(self):
         self.assertTrue(rooms.overlaps(SQUARE, [[(9, 9), (12, 9), (12, 12), (9, 12)]]))
         self.assertFalse(rooms.overlaps(SQUARE, [[(11, 0), (12, 0), (12, 1), (11, 1)]]))
@@ -140,8 +152,9 @@ class CcomPlan(unittest.TestCase):
             # slabs reach the walls (the other sources' ground is taken out of the building), so
             # they only have to stay inside the outline; lobby items stand inside it too
             for item in f["slabs"] + f.get("items", []):
-                for x, y in item["ring"]:
-                    self.assertTrue(geom.inside(f["outline"], x, y), item["name"])
+                for ring, _z0, _z1 in rooms.copies(item):
+                    for x, y in ring:
+                        self.assertTrue(geom.inside(f["outline"], x, y), item["name"])
             for item in f["slabs"]:  # `under`: keep-outs whose adopted objects stand on the slab
                 rest = [k["ring"] for k in f["keep_out"] if k["name"] not in item.get("under", ())]
                 self.assertFalse(rooms.overlaps(item["ring"], rest), item["name"])
