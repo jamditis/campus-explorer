@@ -326,11 +326,11 @@
    "entrances": [
     {
      "at": [
-      9.05,
-      199.78
+      8.45,
+      198.4
      ],
      "level": 1,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door at the south-west end; ground 138.5 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door at the south-west end; ground 138.5 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws286) on the long west face 1.5 m south of the jog corner (UNVERIFIED: the listed point was the corner of a 1.2 m jog)"
     },
     {
      "at": [
