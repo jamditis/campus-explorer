@@ -90,11 +90,11 @@
    "levels": [
     {
      "level": 1,
-     "floor": 134.0
+     "floor": 134.16
     },
     {
      "level": 2,
-     "floor": 138.8,
+     "floor": 139.0,
      "outline": [
       [
        -191.8,
@@ -401,7 +401,270 @@
     }
    ],
    "evidence": "outline OSM way/375626230; 6 storeys, 143,000 sq ft (patch.com/new-jersey/verona/msu-dedicates-66-million-school-business-building-essex-county); entrances and the elevator mark from the campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map) and OSM footways; level 1 at the west, south and north ground (133.8 to 134.0), level 2 at the east ground (138.7), the roof steps from the NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m) (144 to 148 at the west edge, 155 to 158, main 158 to 165); outlines moved onto the published shell's outer face at each level's door height where they stood 0.3 m or more off it (tiles of 2026-11-28; an upper floor only comes in)",
-   "unverified": "levels 3 to 6 (equal storeys to the roof), the corridor and every room wall, the stairs, entrance positions to about 5 m, the lift (5 m east of the map's mark, beside the hall from the north door); the atrium, the 150-seat lecture hall and the trading floor are not placed: no public source gives their position"
+   "unverified": "levels 3 to 6 (equal storeys to the roof), the corridor and every room wall, the stairs, entrance positions to about 5 m, the lift (5 m east of the map's mark, beside the hall from the north door); the atrium, the 150-seat lecture hall and the trading floor are not placed: no public source gives their position; levels 1 and 2 at the measured sills of the cut doors (ground 0.5 m outside each door plus 0.02 m: 134.16 and 139.00, lgn-cemain2's LiDAR samples, Nov. 29), so the doors enter flush",
+   "windows": [
+    {
+     "at": [
+      -199.2,
+      165.85
+     ],
+     "to": [
+      -201.53,
+      166.06
+     ],
+     "z0": 133.74,
+     "z1": 137.91
+    },
+    {
+     "at": [
+      -203.64,
+      166.25
+     ],
+     "to": [
+      -205.97,
+      166.47
+     ],
+     "z0": 133.74,
+     "z1": 137.91
+    },
+    {
+     "at": [
+      -212.5,
+      167.06
+     ],
+     "to": [
+      -212.81,
+      167.09
+     ],
+     "z0": 138.39,
+     "z1": 138.89
+    },
+    {
+     "at": [
+      -218.62,
+      167.44
+     ],
+     "to": [
+      -218.92,
+      167.46
+     ],
+     "z0": 138.39,
+     "z1": 138.89
+    }
+   ],
+   "walls": [
+    {
+     "at": [
+      -191.8,
+      216.77
+     ],
+     "to": [
+      -193.27,
+      192.26
+     ],
+     "wall": 0.43
+    },
+    {
+     "at": [
+      -193.27,
+      192.26
+     ],
+     "to": [
+      -194.53,
+      171.64
+     ],
+     "wall": 0.43
+    },
+    {
+     "at": [
+      -194.53,
+      171.64
+     ],
+     "to": [
+      -197.06,
+      171.8
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -197.06,
+      171.8
+     ],
+     "to": [
+      -197.39,
+      166.18
+     ],
+     "wall": 0.56
+    },
+    {
+     "at": [
+      -197.39,
+      166.18
+     ],
+     "to": [
+      -198.99,
+      165.83
+     ],
+     "wall": 0.39
+    },
+    {
+     "at": [
+      -198.99,
+      165.83
+     ],
+     "to": [
+      -213.01,
+      167.11
+     ],
+     "wall": 0.4
+    },
+    {
+     "at": [
+      -213.01,
+      167.11
+     ],
+     "to": [
+      -219.9,
+      167.52
+     ],
+     "wall": 0.4
+    },
+    {
+     "at": [
+      -219.9,
+      167.52
+     ],
+     "to": [
+      -219.5,
+      174.12
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -219.5,
+      174.12
+     ],
+     "to": [
+      -255.13,
+      176.26
+     ],
+     "wall": 0.45
+    },
+    {
+     "at": [
+      -255.13,
+      176.26
+     ],
+     "to": [
+      -254.56,
+      185.6
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -254.56,
+      185.6
+     ],
+     "to": [
+      -258.58,
+      185.84
+     ],
+     "wall": 0.34
+    },
+    {
+     "at": [
+      -258.58,
+      185.84
+     ],
+     "to": [
+      -257.08,
+      210.72
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -257.08,
+      210.72
+     ],
+     "to": [
+      -252.25,
+      210.44
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -252.25,
+      210.44
+     ],
+     "to": [
+      -251.63,
+      220.5
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -251.63,
+      220.5
+     ],
+     "to": [
+      -203.71,
+      217.62
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -203.71,
+      217.62
+     ],
+     "to": [
+      -203.44,
+      222.08
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -203.44,
+      222.08
+     ],
+     "to": [
+      -193.75,
+      221.49
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -193.75,
+      221.49
+     ],
+     "to": [
+      -194.03,
+      216.9
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      -194.03,
+      216.9
+     ],
+     "to": [
+      -191.8,
+      216.77
+     ],
+     "wall": 0.2
+    }
+   ],
+   "windows_evidence": "tools/evidence/windows.py on the tiles of #188 9b5022a (2026-11-29): the clear glass of the shell within 1.5 m outside the outline or 3.0 m inside it, panes within 0.2 m joined",
+   "walls_evidence": "tools/evidence/windows.py on the tiles of #188 9b5022a (2026-11-29): per side, the median depth of the shell's facade (the deepest upright surface within 0.6 m past the first) met by level probes every 0.5 m at (0.8, 2.0) m over each level, or the median depth of the side's window glass when deeper, plus 0.2 m"
   }
  ]
 }
