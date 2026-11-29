@@ -1142,7 +1142,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             }
             return -1.0;
           }
-          bool inShellAt(vec3 p, bool mark) { // rooms-math shellInside; `mark`: set inRough from the volume found
+          bool inShellAt(vec3 p, bool mark) { // rooms-math shellInside; mark: set inRough from the volume found
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               float g = ${SHELL_GRACE.toFixed(2)};
