@@ -175,8 +175,9 @@ export function createUI(app) {
   }
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
   // while the walker stands where follow me put them, the view is the user's real position: the address holds no view
+  // nor while the film plays: its poses and clock are not the user's view (stopping it restores the view, which writes)
   const writeHash = () => {
-    if (!app.state.ready) return;
+    if (!app.state.ready || tools.cinema?.running) return;
     history.replaceState(null, '', app.follow?.private ? location.pathname + location.search : `#${encodeView(currentView())}`);
   };
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };

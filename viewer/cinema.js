@@ -139,9 +139,12 @@ export function createCinema(app) {
   }
 
   // ---- the play ----
+  /** Show `s` or one of its alternates after a cross-fade. Returns the shot that plays, or null when none passes. */
   async function show(s, my) {
     phase = 'joining'; shot = null;
     freeze();
+    // a shot that fails leaves the camera at the frame on screen, so the next freeze copies that frame again
+    const held = { position: [...camera.position.toArray()], target: [...controls.target.toArray()] };
     for (const c of [s, ...(s.alternates ?? [])]) {
       // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target
       c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate();
@@ -150,20 +153,24 @@ export function createCinema(app) {
         for (const [x, z] of spots) app.world.prioritize(x, z);
         if (spots.every(([x, z]) => app.world.isLoaded(x, z))) break;
         if (performance.now() >= until) break;
-        await sleep(250); if (my !== token) return false;
+        await sleep(250); if (my !== token) return null;
       }
       // a generated shot needs its tiles: without them there is nothing to check it against
-      if (c.subject && !spots.every(([x, z]) => app.world.isLoaded(x, z))) { skip(c, 'tiles not in'); continue; }
-      for (const e of areas(c)) { await app.world.warm(e.x, e.z, e.r); if (my !== token) return false; }
+      // isLoaded also counts a tile whose download failed: its building is missing, so the shot goes too
+      if (c.subject && (!spots.every(([x, z]) => app.world.isLoaded(x, z)) || spots.some(([x, z]) => app.world.tileAt(x, z)?.state === 'error'))) {
+        skip(c, 'tiles not in'); continue;
+      }
+      for (const e of areas(c)) { await app.world.warm(e.x, e.z, e.r); if (my !== token) return null; }
       const why = settle(c);
       if (why) { skip(c, why); continue; }
       shot = c; t0 = performance.now(); phase = 'playing';
       apply(poseAt(c, 0, calm)); app.invalidate();
       name.textContent = c.caption; replay(name);
       dissolve();
-      return true;
+      return c;
     }
-    return false;
+    apply(held);
+    return null;
   }
 
   function skip(s, why) { skips.push(`${s.kind} ${s.caption}: ${why}`); if (skips.length > 20) skips.shift(); }
@@ -207,7 +214,8 @@ export function createCinema(app) {
       playAt = performance.now(); closingAt = Infinity; clockAt = 0;
       for (const s of [plan.opening, ...plan.middle]) {
         if (s !== plan.opening && (performance.now() - playAt) / 1000 >= MIDDLE_END) break;
-        if (await show(s, my)) await hold(s, my);
+        const played = await show(s, my); // an alternate has its own length
+        if (played) await hold(played, my);
         if (my !== token) return;
       }
       closingAt = (performance.now() - playAt) / 1000; closingSeconds = plan.closing.seconds;
@@ -219,6 +227,10 @@ export function createCinema(app) {
 
   function onFrame() {
     if (!running()) return;
+    // orbit mode does not read the gamepad (app.input.update runs in fly and walk only): a stick or button stops it here
+    for (const pad of navigator.getGamepads?.() ?? []) {
+      if (pad && (pad.buttons.some(b => b.pressed) || pad.axes.some(a => Math.abs(a) > 0.3))) { stop(); return; }
+    }
     const now = performance.now();
     if (sunset && now - clockAt >= CLOCK_MS) {
       clockAt = now;
