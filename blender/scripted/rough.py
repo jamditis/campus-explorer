@@ -30,9 +30,7 @@ ENTRANCE = 2.0  # opening in the lining at an entrance
 ENTRANCE_HEAD = 2.4  # its head above the floor
 DOOR = 0.9  # a room's door in the corridor wall
 WINDOW_MIN = 0.3  # a window opening narrower or lower than this (metres) is not cut
-SKIN = 0.02  # the lining's outer skin, behind a shell's window glazing
 WINDOW_REACH = 1.5  # a window this far from a level's lining is on a part the level lacks
-SKIN_COLOUR = "#1c262e"  # as the viewer tints window glass: between windows it reads as glazing
 STAIR = (6.0, 3.0)  # length along the corridor, width across it
 LIFT = (2.4, 2.4)
 REACH = 3.0  # an entrance may lie this far outside the outline (a porch, a step)
@@ -425,8 +423,9 @@ def _windows(r, lining, path, z, ceiling, doors):
         else:
             merged.append(w)
     out = []
-    for _s0, _s1, lo, hi, a, b in merged:
+    for s0, s1, lo, hi, a, b in merged:
         opening = {"at": [round(a[0], 3), round(a[1], 3)], "to": [round(b[0], 3), round(b[1], 3)]}
+        opening["s0"], opening["s1"] = round(s0, 3), round(s1, 3)
         opening["head"] = None if hi >= ceiling - 0.01 else round(hi - z, 3)
         if lo > z + 0.01:
             opening["sill"] = round(lo - z, 3)
@@ -646,17 +645,6 @@ def floors(r):
             if openings := doors + windows:
                 run["openings"] = openings
             walls.append(run)
-            if windows:  # seen through the glazing, the lining between windows reads as glass
-                skin = closed_path(inset(lining, -(LINING + SKIN) / 2), at)
-                walls.append(
-                    dict(
-                        name=f"SW_{tag}_lining_skin_UNVERIFIED",
-                        path=_r(skin),
-                        thickness=SKIN,
-                        colour=SKIN_COLOUR,
-                        openings=openings,
-                    )
-                )
         open_floor = lv.get("open", r.get("open", False))
         for j, (p, q) in enumerate(spines):
             if open_floor:

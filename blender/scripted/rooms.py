@@ -83,8 +83,10 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
 
     `run`: {"path": [[x, y], ...], "thickness" (default WALL), "openings": [{"at": [x, y],
     "to": [x, y], "head": metres above z0 (default DOOR_HEAD; null for an opening to the
-    ceiling), "sill": metres above z0 (default 0: a door)}]}. Each piece of the path is carried on
-    by half the thickness past an inner corner, so the corners close. An opening leaves a lintel
+    ceiling), "sill": metres above z0 (default 0: a door), "s0"/"s1": its ends as distances along
+    the path, which win over `at` and `to` (a closed path's start and end are the same point)}]}.
+    Each piece of the path is carried on by half the thickness past an inner corner, so the corners
+    close. An opening leaves a lintel
     from its head to z1 and, with a sill (a window), a wall from z0 to the sill. Pieces are then
     cut to lie inside `inside` and outside every `keep_out` ring.
     """
@@ -94,7 +96,7 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
     total = sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
     gaps = sorted(
         (
-            sorted((_along(path, o["at"]), _along(path, o["to"]))),
+            sorted((o.get("s0", _along(path, o["at"])), o.get("s1", _along(path, o["to"])))),
             o.get("head", DOOR_HEAD),
             o.get("sill", 0.0),
         )

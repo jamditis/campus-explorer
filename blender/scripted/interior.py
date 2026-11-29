@@ -30,23 +30,14 @@ def floor(f):
     keep = [k["ring"] for k in f["keep_out"]]
     out = []
     groups = {
-        "walls": [w for w in f["walls"] if not w.get("glazed") and not w.get("colour")],
+        "walls": [w for w in f["walls"] if not w.get("glazed")],
         "glazing": [w for w in f["walls"] if w.get("glazed")],
     }
-    for colour in sorted({w["colour"] for w in f["walls"] if w.get("colour")}):
-        groups["walls_" + colour[1:]] = [w for w in f["walls"] if w.get("colour") == colour]
     for kind, runs in groups.items():
         if not runs:
             continue
         b = kit.Builder(f"SW_{f['name']}_{kind}_UNVERIFIED")
-        colour = runs[0].get("colour")
-        m = _mat(
-            GLASS
-            if kind == "glazing"
-            else ("plaster", "interior_" + colour[1:], colour, 0.6)
-            if colour
-            else WALL
-        )
+        m = _mat(GLASS if kind == "glazing" else WALL)
         for run in runs:
             for piece in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"]):
                 _add(b, *rooms.box_mesh(rooms.box(piece)), m)

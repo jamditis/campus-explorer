@@ -205,11 +205,6 @@ class Floors(unittest.TestCase):
         lining = {
             f["level"]: next(w for w in f["walls"] if w["name"].endswith(own)) for f in (f1, f2, f3)
         }
-        # the lining's outer skin, dark as window glass, has the same openings; level 3 has none
-        skins = {f["level"]: [w for w in f["walls"] if "skin" in w["name"]] for f in (f1, f2, f3)}
-        self.assertEqual(skins[1][0]["openings"], lining[1]["openings"])
-        self.assertEqual(skins[1][0]["colour"], rough.SKIN_COLOUR)
-        self.assertEqual(skins[3], [])
         windows = [o for o in lining[1]["openings"] if o["head"] != rough.ENTRANCE_HEAD]
         sills = sorted((o.get("sill"), o["head"]) for o in windows)
         # the north one runs to level 1's ceiling
@@ -238,6 +233,8 @@ class Floors(unittest.TestCase):
         self.assertEqual(len(cut), 2)
         width = sum(math.dist(o["at"], o["to"]) for o in cut)
         self.assertAlmostEqual(width, 2.0, delta=0.05)
+        # each part keeps its own end of the path: no opening reads as the rest of the perimeter
+        self.assertAlmostEqual(sum(o["s1"] - o["s0"] for o in cut), 2.0, delta=0.05)
 
     def test_a_window_needs_its_evidence_and_a_height(self):
         bad = dict(BAR, windows=[dict(at=[10, 0], to=[12, 0], z0=102.0, z1=101.0)])
