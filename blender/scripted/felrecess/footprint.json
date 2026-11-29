@@ -1,0 +1,34 @@
+{
+ "zone": "felrecess",
+ "notes": "No ground and no buildings: one supersede volume over the main model's context tile at the Feliciano School of Business east recess. Main session ws254 replaced the terrain there (x -197.6..-195.0, y 163.8..172.0, 0.3-0.6 m above the treads) with the recess stairs and landing, deleting 11 Terrain_LiDAR_DTM_1m faces. The stairs ship in t_-2_1 (from ws279a); the terrain ships in context.glb, still from ws251b, so this volume takes the same faces out of it. Delete this area when context.glb is exported from ws254 or later.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "east_recess_terrain",
+    "ring": [
+     [
+      -197.6,
+      163.8
+     ],
+     [
+      -195.0,
+      163.8
+     ],
+     [
+      -195.0,
+      172.0
+     ],
+     [
+      -197.6,
+      172.0
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!Terrain_LiDAR_DTM_1m)"
+    ],
+    "why": "ws254 deleted the terrain faces inside this rectangle under the recess stairs (ws254 RUNBOOK 3); the published context tile predates it"
+   }
+  ]
+ }
+}
