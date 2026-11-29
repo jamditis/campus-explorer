@@ -2,7 +2,8 @@
 
 - `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
 - `smoke.mjs`: optional browser check of every mode and tool (20 minutes or more where WebGL runs in software).
-- `lib.mjs`: the static server and the Chrome launch both use.
+- `offline.mjs`: check of the offline cache (`sw.js`) on the built site: install criteria, offline reload, budget, update, kill switch (about 3 minutes).
+- `lib.mjs`: the static server and the Chrome launch the tools use.
 
 ## Setup
 

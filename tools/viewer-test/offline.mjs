@@ -1,0 +1,157 @@
+// Headless check of the offline cache (sw.js, viewer/offline.js) on the built site (tools/web-export/site.sh):
+//   1. the page meets Chrome's install criteria (no installability errors);
+//   2. after one visit (lite profile), a reload with the network off shows the campus;
+//   3. a smaller model budget drops the least recently used model files;
+//   4. a new shell version replaces the old cache once the old page is closed, and serves the new files;
+//   5. a kill-switch deploy (KILL = true) removes the worker and every cache by the next start.
+//   node tools/viewer-test/offline.mjs [outdir]       (outdir: screenshots of the online and offline views)
+// Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). One Chrome, closed at the end.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize } from 'node:path';
+import { SITE_ROOT, checkChrome, chromeOptions, playwright } from './lib.mjs';
+
+const out = process.argv[2] ?? null;
+if (out) mkdirSync(out, { recursive: true });
+assert.ok(SITE_ROOT.endsWith('_site'), 'build the site first: tools/web-export/site.sh');
+const swSource = readFileSync(join(SITE_ROOT, 'sw.js'), 'utf8');
+const build = swSource.match(/^const BUILD = '([^']+)'/m)[1];
+assert.notEqual(build, 'dev', 'sw.js has no shell list: build the site first');
+
+// the built site, with sw.js and index.html swapped for later versions on demand
+let edit = { sw: s => s, index: s => s }, notModified = 0;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const server = createServer((req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  if (path.endsWith('/')) path += 'index.html';
+  const file = join(SITE_ROOT, path);
+  try {
+    const st = statSync(file), tag = `"${st.size}-${st.mtimeMs}"`;
+    // an ETag as GitHub Pages sends, so the worker's background refresh gets a 304 for an unchanged file
+    if (path !== '/sw.js' && path !== '/index.html' && req.headers['if-none-match'] === tag) { notModified++; res.writeHead(304, { etag: tag }).end(); return; }
+    let body = readFileSync(file);
+    if (path === '/sw.js') body = edit.sw(body.toString());
+    if (path === '/index.html') body = edit.index(body.toString());
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=600', etag: tag }).end(body);
+  } catch { res.writeHead(404).end('not found'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${server.address().port}/`;
+
+const { chromium } = await playwright();
+// a profile on disk: Chrome does not offer to install from an incognito window
+const profile = mkdtempSync(join(tmpdir(), 'campus-offline-'));
+const context = await chromium.launchPersistentContext(profile, { ...chromeOptions(), viewport: { width: 390, height: 844 } });
+const t0 = Date.now(), say = m => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s  ${m}`);
+const until = (page, fn, arg, minutes = 20) => page.waitForFunction(fn, arg, { polling: 1000, timeout: minutes * 60e3 });
+const cacheState = page => page.evaluate(async () => {
+  const names = await caches.keys(), state = {};
+  for (const n of names) {
+    const c = await caches.open(n), keys = await c.keys();
+    let bytes = 0; for (const k of keys) bytes += Number((await c.match(k))?.headers.get('x-bytes')) || 0;
+    state[n] = { files: keys.length, bytes };
+  }
+  return state;
+});
+
+try {
+  let page = context.pages()[0] ?? await context.newPage();
+  checkChrome((await page.evaluate(() => navigator.userAgent)).match(/Chrome\/([\d.]+)/)[1]);
+  const problems = [];
+  page.on('pageerror', e => problems.push(e.message));
+  await page.goto(`${url}?lite=1&quality=low`);
+
+  // 1. install criteria
+  const cdp = await context.newCDPSession(page);
+  await until(page, () => window.__campus?.ready);
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  assert.deepEqual(installabilityErrors, [], 'installability errors');
+  say('installable: no errors');
+
+  // 2. one visit, then the network off
+  await until(page, () => navigator.serviceWorker.controller);
+  await until(page, () => window.__campus.loaded);
+  // the worker has the shell and the files this visit loaded (models change no more once the view is still)
+  let last = '';
+  for (let i = 0; i < 60; i++) {
+    await page.waitForTimeout(3000);
+    const s = JSON.stringify(await cacheState(page));
+    if (s === last) break; last = s;
+  }
+  const visit = await cacheState(page);
+  say(`after one visit: ${JSON.stringify(visit)}`);
+  const shellCount = JSON.parse(swSource.match(/^const SHELL = (.*);$/m)[1]).length;
+  assert.equal(visit[`shell-${build}`]?.files, shellCount, 'the whole shell is stored');
+  assert.ok(visit.models?.files > 0, 'model files are stored');
+  assert.ok(visit.models.bytes <= 60e6, 'the lite budget holds');
+  if (out) await page.screenshot({ path: join(out, 'online.png') });
+
+  await context.setOffline(true);
+  await page.reload();
+  await until(page, () => window.__campus?.ready, null, 10);
+  await until(page, () => window.__campus.loaded, null, 10);
+  const shown = await page.evaluate(() => window.__campus.app.world.tiles.filter(t => t.state === 'ready').length);
+  assert.ok(shown > 0, 'tiles are shown offline');
+  say(`offline reload: ready, ${shown} tiles in`);
+  if (out) { await page.waitForTimeout(4000); await page.screenshot({ path: join(out, 'offline.png') }); }
+  await context.setOffline(false);
+
+  // 3. budget: the least recently used files go first
+  // the use index as saved once the page has stopped loading (it is saved 2 s after each change)
+  const readIndex = () => page.evaluate(async () => (await (await caches.open('models-meta')).match('./__models-index'))?.json() ?? {});
+  let before = await readIndex();
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(5000);
+    const now = await readIndex();
+    if (JSON.stringify(now) === JSON.stringify(before)) break;
+    before = now;
+  }
+  const target = Math.floor(visit.models.bytes / 2);
+  await page.evaluate(b => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: b }), target);
+  await page.waitForTimeout(3000);
+  const after = await cacheState(page);
+  assert.ok(after.models.bytes <= target, `models ${after.models.bytes} bytes over the ${target} budget`);
+  const kept = new Set(await page.evaluate(async () => (await (await caches.open('models')).keys()).map(r => r.url)));
+  const order = Object.entries(before).sort((a, b) => a[1][1] - b[1][1]).map(([u]) => u);
+  const dropped = order.filter(u => !kept.has(u)), keptOrdered = order.filter(u => kept.has(u));
+  if (dropped.length && keptOrdered.length) assert.ok(before[dropped.at(-1)][1] <= before[keptOrdered[0]][1], 'a newer file was dropped before an older one');
+  say(`budget ${target}: ${after.models.files} files, ${after.models.bytes} bytes kept, ${dropped.length} oldest dropped`);
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: 60e6 }));
+
+  // 4. a new shell version: installs beside the old one and waits; the next start takes it, with one reload
+  edit = { sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
+  const waiting = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting));
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+  for (let i = 0; i < 60 && !await waiting(); i++) await page.waitForTimeout(2000);
+  assert.ok(await waiting(), 'the new version is waiting');
+  assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell stays while the old page runs');
+  await page.reload();
+  await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, 5);
+  await until(page, () => window.__campus?.ready, null, 10);
+  const names = await caches(page);
+  assert.ok(names.includes('shell-next') && !names.includes(`shell-${build}`), `caches after the update: ${names}`);
+  assert.ok(names.includes('models'), 'the model files survive a shell update');
+  say(`update: ${names.join(', ')}`);
+  await page.waitForTimeout(5000);
+  assert.ok(notModified > 0, 'stored tiles are refreshed with a conditional request');
+  say(`background refresh: ${notModified} files unchanged (304)`);
+
+  // 5. kill switch
+  edit.sw = s => s.replace(/^const KILL = false;$/m, 'const KILL = true;');
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+  // like any new version it may wait while this page loads; the next start lets it take over
+  for (let i = 0; i < 30 && await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.installing)); i++) await page.waitForTimeout(1000);
+  await page.reload();
+  const gone = () => page.evaluate(async () => !await navigator.serviceWorker.getRegistration() && (await caches.keys()).length === 0);
+  for (let i = 0; i < 60 && !await gone(); i++) await page.waitForTimeout(2000);
+  assert.ok(await gone(), `the worker and its caches are gone: ${await page.evaluate(async () => JSON.stringify({ reg: !!await navigator.serviceWorker.getRegistration(), names: await caches.keys() }))}`);
+  say('kill switch: no worker, no caches');
+  assert.deepEqual(problems, [], 'page errors');
+  console.log('offline: all checks passed');
+} finally {
+  await context.close(); server.close(); rmSync(profile, { recursive: true });
+}
+
+function caches(page) { return page.evaluate(() => globalThis.caches.keys()); }

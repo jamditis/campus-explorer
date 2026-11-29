@@ -22,6 +22,7 @@ import { parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
+import { startOffline } from './viewer/offline.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -330,6 +331,7 @@ const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, 
 // ?lite=1 or ?lite=0 forces it either way.
 const liteDevice = params.has('lite') ? params.get('lite') !== '0' : phone || (navigator.deviceMemory ?? 8) <= 2;
 const ui = createUI(app);
+const offline = startOffline(app, params);
 app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
@@ -338,7 +340,7 @@ app.setQuality(params.get('quality') || saved || (phone ? 'low' : 'medium'));
 app.resetTime();
 resize();
 requestAnimationFrame(loop);
-ui.start();
+offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over
 
 // test hook for headless screenshots and the smoke test
 window.__campus = {

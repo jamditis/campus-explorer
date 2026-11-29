@@ -1,0 +1,41 @@
+// The offline cache (sw.js): registered once the first view is up, so it never slows the first load.
+// ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
+
+// bytes of model files kept on the device: the lite profile's tiles near the view fit well inside the smaller one
+export const MODEL_BUDGET = { lite: 60e6, full: 100e6 };
+
+const TAKEOVER_MS = 3000; // a new version that has not taken over by then waits for the next start
+
+/** Resolves when the campus may start loading: at once, or after a new version took over (then the page reloads). */
+export async function startOffline(app, params) {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  if (params.get('sw') === '0') {
+    for (const r of await sw.getRegistrations()) await r.unregister();
+    for (const n of await globalThis.caches?.keys() ?? []) await caches.delete(n);
+    return;
+  }
+  const budget = () => ({ type: 'budget', bytes: MODEL_BUDGET[app.world.profile] ?? MODEL_BUDGET.lite });
+  // model files this page loaded before the worker controlled it (the first visit): the worker stores them too
+  const seen = () => ({ type: 'seen', urls: performance.getEntriesByType('resource').map(r => r.name).filter(u => u.includes('/models/')) });
+  performance.setResourceTimingBufferSize?.(2000); // the default 250 entries run out before the first tiles are in
+  const off = app.on('scene:ready', () => {
+    off();
+    sw.register('./sw.js').then(() => sw.ready).then(reg => {
+      reg.active.postMessage(budget());
+      reg.active.postMessage(seen());
+      app.on('profile', () => reg.active?.postMessage(budget()));
+      // tiles that arrived between this message and the worker taking control of the page
+      sw.addEventListener('controllerchange', () => sw.controller?.postMessage(seen()), { once: true });
+    }).catch(e => console.warn('offline cache not available', e));
+  });
+  // A new version installed during an earlier visit takes over now, before the campus loads: the old worker must
+  // have no requests in flight to hand over, and a loading page would keep it busy. Then one reload.
+  const r = await sw.getRegistration().catch(() => null);
+  if (!r?.waiting || !sw.controller) return;
+  await new Promise(done => {
+    sw.addEventListener('controllerchange', () => location.reload(), { once: true });
+    r.waiting.postMessage({ type: 'activate' });
+    setTimeout(done, TAKEOVER_MS);
+  });
+}

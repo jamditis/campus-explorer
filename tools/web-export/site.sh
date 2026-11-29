@@ -25,6 +25,25 @@ git ls-files -z --cached --others --exclude-standard \
   | xargs -0 cp --parents -t "$OUT"
 touch "$OUT/.nojekyll"
 say "copied $(find "$OUT" -type f | wc -l) files"
+# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
+# and its version a hash of those files, so a deploy that changes only models keeps the installed worker
+python3 - "$OUT" <<'PY'
+import hashlib, json, pathlib, re, sys
+out = pathlib.Path(sys.argv[1])
+skip = re.compile(r"^(models/|sw\.js$|\.nojekyll$|LICENSE|social-card\.png$)|\.md$")
+files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+shell = [f for f in files if not skip.search(f)]
+h = hashlib.sha256()
+for f in shell:
+    h.update(f.encode() + b"\0" + (out / f).read_bytes())
+sw = out / "sw.js"
+text = sw.read_text()
+text, n1 = re.subn(r"^const BUILD = .*$", f"const BUILD = '{h.hexdigest()[:12]}';", text, count=1, flags=re.M)
+text, n2 = re.subn(r"^const SHELL = .*$", "const SHELL = " + json.dumps(shell) + ";", text, count=1, flags=re.M)
+assert n1 == n2 == 1, "sw.js: BUILD or SHELL line not found"
+sw.write_text(text)
+print(f"sw.js: shell {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes, version {h.hexdigest()[:12]}")
+PY
 
 # 2. tiles as committed, with any shared images and geometry back inside them; far versions are rebuilt below
 cd "$W"

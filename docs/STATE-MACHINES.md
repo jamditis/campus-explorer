@@ -230,6 +230,30 @@ stateDiagram-v2
 
 - **Source:** `manifest.json` is built with the site (pipeline: site build), not committed; a local checkout has none until `tools/web-export/site.sh` has run, and the viewer-test tools serve `_site/`.
 
+### Offline cache
+
+The service worker (`sw.js`) lets a second visit start from the device, offline or on weak campus wifi. The page registers it once, after the first `scene:ready`, so it never slows the first load (`viewer/offline.js`). `app.js` starts loading the campus when `startOffline` resolves (below).
+
+```mermaid
+stateDiagram-v2
+  [*] --> none
+  none --> installing: first scene:ready registers sw.js
+  installing --> none: a shell file fails (all or nothing; tried again next visit)
+  installing --> active: whole shell stored, old shell caches deleted, page claimed
+  active --> waiting: a deploy changes the shell (new BUILD)
+  waiting --> active: the next page start, before the campus loads; that page reloads once
+  active --> none: a KILL deploy, or ?sw=0 on this device
+```
+
+- **Caches:** `shell-<BUILD>`: every served file outside `models/`, stored at install (site build step 1). `models`: model files the visitor loaded, each with its size (`x-bytes`). `models-meta`: the stored `manifest.json`, the page's budget and the use index.
+- **Requests** (`fetch`): a page load gets `index.html` from the shell. Shell files come from the shell cache, else the network. `manifest.json` comes from the network if it answers in 4 s, else the stored copy. Files under `models/main/tex/` and `geo/` have content-hash names: stored, never fetched again. Other model files keep their names across exports: a stored copy is answered at once and asked for again in the background with its ETag, so an unchanged file costs a 304 and a changed one is there on the next visit.
+- **Budget:** the page sends its model budget at registration and on each `profile` event (`MODEL_BUDGET`: lite 60 MB, full 100 MB). After each store, the least recently used files go until the total fits; one file over a quarter of the budget is not stored. The use index is saved 2 s after a change and rebuilt from the cache if it falls behind.
+- **First visit:** model files loaded before the worker controlled the page are listed from resource timing and sent to it (`seen`), at registration and once more when it takes control; it stores them from the browser's HTTP cache, with the manifest.
+- **Updates:** the site build writes `BUILD` as a hash of the shell files, so a deploy of models only keeps the worker. A new shell installs beside the old one (the browser checks `sw.js` on each page load) and waits; the running page keeps a consistent old shell. At the next page start, `startOffline` finds it waiting and asks it to take over (`activate`, `skipWaiting`) before the campus starts loading: the old worker can hand over only with no requests in flight, which a loading page never allows. On the switch the page reloads once from the new shell; if the switch has not come in 3 s (`TAKEOVER_MS`), the campus loads on the old shell and the next start tries again. A worker replaced this way, or by the kill switch, stores nothing more. Model files survive a shell update.
+- **Kill switch:** a deploy with `KILL = true` installs a worker that takes over like any new version (at once when no page holds the old one busy, else at the next start), deletes every cache and unregisters; pages carry on from the network, and a page that registers it again gets the same until `KILL` is false. `?sw=0` does the same on one device.
+- **Installed launch:** `manifest.webmanifest` opens full screen (`display: fullscreen`, then `standalone`); with no shared view in the link, an installed launch starts in the walk view at the campus centre (`viewer/ui.js`, `installed()`).
+- **Check:** `tools/viewer-test/offline.mjs` on the built site: install criteria, offline reload after one visit, budget order, update, conditional refresh, kill switch.
+
 ### Interiors and the glass rule
 
 - **Data:** `app.rooms` from `viewer/rooms.json` through `parseRooms` (`app.js:245`, `viewer/rooms-math.js:16`). `?interiors=0` or a failed fetch gives no volumes. `look.setInteriors(volumes)` (`app.js:247`, `look.js:902`) runs once per load.
@@ -311,7 +335,7 @@ Every stage writes into `models/main` in place. Each committed tile is final and
 
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
-1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files).
+1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
 3. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
 4. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.

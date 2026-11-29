@@ -21,6 +21,7 @@ export function createUI(app) {
   const { camera, controls, canvas } = app;
   const tools = {}; // name -> module API, filled by loadTools()
   const start0 = decodeView(location.hash);
+  const installed = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
 
   // ---- toast ----
   let toastTimer = 0;
@@ -52,7 +53,8 @@ export function createUI(app) {
   });
   app.on('scene:ready', () => {
     $('load').hidden = true;
-    if (!applyView(start0)) jump(app.overviewPose());
+    // opened from the home screen with no shared view: straight into the walk view at the campus centre
+    if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
@@ -301,7 +303,7 @@ export function createUI(app) {
       } catch { /* refused: fall through to hiding the interface */ }
     }
     const on = document.body.classList.toggle('immersive');
-    if (on && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) toast('Interface hidden. For true full screen, add this page to your Home Screen.');
+    if (on && !installed()) toast('Interface hidden. For true full screen, add this page to your Home Screen.');
     showFull();
   }
   $('fullscreen').onclick = fullscreen; $('immersive-exit').onclick = fullscreen;

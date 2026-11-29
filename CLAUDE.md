@@ -35,6 +35,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/cinema.js` | Film: the idle screensaver's shots (plan in `cinema-math.js`) |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`; the navigation HUD (route ribbon, arrow, next turn, arrival) |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |
+| `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, ...) | Pure logic, unit tested in `tests/` |
 | `viewer/rooms.json` | Room numbers and interior volumes, built by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json` |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
