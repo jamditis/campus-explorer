@@ -189,6 +189,7 @@ stateDiagram-v2
 ### Time, sun and panels
 
 - **Time:** `app.time = { date, preset }` (`app.js:44`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film and share links. `app.setTime` emits `sun` and invalidates (`app.js:110-118`); the night sky, haze and lights follow the sun in `look.js`.
+- **Night lights:** two states, off and on, set by `setSun` from `night` (on above 0.02: the sun under the horizon, `look.js:458`). On, the night key light and the first `QUALITY.lamps` lamp lights (4, 6 or 8) are visible; off, all are hidden, so a crossing of dusk compiles the materials once (`look.js:279`, `:461-475`). While on, `placePools` puts the lights on the lamps nearest the view: `update` passes the orbit target or the camera every drawn frame (`look.js:864`) and the lights move only when that point is 2 m from the last one they were placed for. A new or forgotten tile (`showLamps`, `look.js:450`), a new sun position (`look.js:281`) and a quality change (`look.js:825`) place them again at that same point. The skyline's aviation lights pulse on the sway clock (`setSway`, `look.js:427`), so they hold still whenever no frame is drawn.
 - **Panels:** the panel and help dialog keep their open state in the DOM (`hidden`, `open`). The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); it redraws only when idle (`viewer/hud.js:205-206`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
 
 ## Pipeline
