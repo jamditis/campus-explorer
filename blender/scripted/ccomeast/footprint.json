@@ -1,0 +1,43 @@
+{
+ "zone": "ccomeast",
+ "notes": "No ground and no buildings: one supersede volume over the main model's published tiles at Life Hall's low wing north-east of CCOM's east bay. Main session ws281 lowered the wing to its LiDAR roof (141.30) and hipped Life Hall's taller roof down to an eave on the new edges; the campus-wide roof pieces that stood on the flat roof over the wing and on the part the hip took (Roof_parapet, Roof_coping, Roof_pent in context.glb; Roof_hvac in t_-1_0) would float over the slope. This volume takes them out above 145.4 inside the wing, its hip zone and 1.5 m more (ws281 f281a.py RING), as f281a does in the main file. Delete this area when context.glb and t_-1_0 are exported from ws281 or later.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "life_hall_hip_roof_pieces",
+    "ring": [
+     [
+      25.905,
+      7.083
+     ],
+     [
+      38.246,
+      4.083
+     ],
+     [
+      43.253,
+      24.684
+     ],
+     [
+      41.727,
+      25.054
+     ],
+     [
+      43.262,
+      31.371
+     ],
+     [
+      32.447,
+      33.999
+     ]
+    ],
+    "drop": "all",
+    "above": 145.4,
+    "keep": [
+     "^(?!Roof_(parapet|coping|pent|hvac))"
+    ],
+    "why": "ws281 hipped Life Hall's roof here; the roof pieces on its old flat top go (f281a.py RING, above 145.4)"
+   }
+  ]
+ }
+}
