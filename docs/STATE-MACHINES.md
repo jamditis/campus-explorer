@@ -33,6 +33,8 @@ stateDiagram-v2
 
 **Entering walk** (`app.js:204-214`): the spot is the `at` argument, else a pick at the screen centre (from orbit), else the orbit target or the camera. `player.teleport` (`viewer/player.js:127-146`) waits until the tiles there are in, builds collision and stands on the surface at or below the storey under the camera (`walkStartY`, `viewer/rooms-math.js:118`). It resolves `true` (standing), `false` (nothing to stand on) or `null` (a newer teleport or a mode change cancelled it). On `false`, `respawn` tries seven spots around `app.home` (`viewer/player.js:148-156`). Falling more than 60 m under the campus also respawns (`viewer/player.js:97`).
 
+**Moving the walker from the minimap** (`viewer/hud.js:242`): the height comes from `standY` (`viewer/rooms-math.js:132`), the rule for every walker sent to a spot with no height of its own (minimap, follow me). A spot inside a building with an interior (`viewer/rooms.json`) gets the walker's own height when it already stands in that building, so it stays on its floor, else that building's ground floor. A spot inside a closed block at that height (a stair or lift core, `blocks` in `rooms.json`, built by `tools/places/build_rooms.py` from the interior plan) gets the top surface, so the walker stands on the block. Anywhere else `teleport` takes the top surface: the ground in the open, or the roof of a building with no interior, which the walker can walk off. The lowest surface is not a safe default: under Sprague Library it is a void 2.9 m below the ground floor, and in a building with no interior it is inside a closed shell.
+
 **Leaving for orbit** (`app.js:192-196`): the orbit target goes where the view points (a ray on built collision, else 60 m ahead), so the view does not jump.
 
 **Eased moves and landing** (`viewer/camera.js`, `app.js:81-103`): one move at a time (`move`, `viewer/camera.js:9`). Pointer, wheel and touch on the canvas cancel it (`viewer/camera.js:17`); it resolves `false`. `app.flyTo` emits `fly { by }` first (`app.js:82`). With `land: true`, after arrival `land()` waits for the tiles and collision under the target and the camera, then applies `landPose`. Only a newer `fly` event (`landSeq`, `app.js:87-88`) or a mode other than orbit at the end (`app.js:98`) stops it ([#143](https://github.com/jamditis/campus-explorer/issues/143)).
@@ -54,7 +56,7 @@ stateDiagram-v2
   off --> waiting: tap (no prompt)
   waiting --> placing: first fix on campus, accuracy 80 m or better
   waiting --> waiting: fix off campus or weak (says how far / waits)
-  placing --> following: teleport, then the lowest surface there
+  placing --> following: teleport (standY inside an interior), else the lowest surface there
   placing --> off: tap or walk mode left (cancelMove of its own teleport)
   following --> off: tap or walk mode left
   waiting --> off: tap, walk mode left, or location refused
@@ -322,7 +324,6 @@ Each line: what decides a state without naming it, where, and the issue.
 | Implicit | `viewer/world.js:154`, `:333`, `:544` | `'error'` is a dead end, and `isLoaded` treats it as loaded | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
 | Implicit | `viewer/world.js:248` | The far-version timeout exists only where `AbortSignal.any` exists | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
 | Implicit | `app.js:87-88`, `app.js:98` | The landing step is a hidden sub-state of a move, cancelled only by `landSeq` | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
-| Duplicated | `viewer/hud.js:241`, `app.js:213` | Two rules for the height a walker lands at: minimap teleport takes the roof, mode entry takes the storey | [#144](https://github.com/jamditis/campus-explorer/issues/144) |
 | Implicit | `app.js:85`, `viewer/tour.js:93-96` | The tour hold starts while the landing step may still run | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
 | Implicit | `viewer/ui.js:237-240`, `viewer/tour.js:165`, `viewer/cinema.js:474-476`, `viewer/measure.js:231` | Which tool owns the view is spread over handlers and listeners | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
 | Contradictory | `build_web.sh:47-57`, `:160`; `supersede.mjs:482-497`; `README.md` "Refreshing the viewer" step 1 | The README says a failed tile stops the build before anything is published; the export writes in place | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
