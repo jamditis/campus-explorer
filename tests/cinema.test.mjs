@@ -1,4 +1,5 @@
 import { campusTiles } from './campus-tiles.mjs';
+import { builtRooms } from './built-rooms.mjs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -128,7 +129,7 @@ test('interior glide candidates: from rooms and a grid inside the walls, at eye 
 
 test('every frame of every shot: the subject in the middle of the frame, aerial and interior targets below the camera, inside the flight limit', () => {
   const limit = flightLimit(campusTiles(), { skirtHalf: 2000, floorY: 100 });
-  const graph = parsePaths(json('paths.json')), rooms = parseRooms(json('rooms.json'));
+  const graph = parsePaths(json('paths.json')), rooms = parseRooms(builtRooms());
   const places = json('places.json').places;
   for (let seed = 1; seed <= 6; seed++) {
     const plan = planPlay({ places, volumes: rooms.volumes, rooms: rooms.rooms, graph, rng: seeded(seed), lite: seed > 4, focus: [-77, -32] });

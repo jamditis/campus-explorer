@@ -319,34 +319,35 @@ stateDiagram-v2
 
 ### Export (`tools/web-export/build_web.sh`)
 
-`set -u` with a `fail` step on each command (`build_web.sh:18-19`); a failed step exits 1. Stages:
+`set -u` with a `fail` step on each command (`build_web.sh:22-23`); a failed step exits 1. Every stage works on `models/.main.stage`, a copy of `models/main` made at the start (`:41`) on the same filesystem; the copy replaces `models/main` by rename only after the last check (`:158`). A failed run leaves `models/main` as it was; a run stopped between the two renames leaves it in `models/main.old`, and the next run puts it back first (`:39`). Stages:
 
-1. **Gate** before every Blender start: no `.lock` from the hourly sessions, no other Blender, enough free memory (`gate`, `:36-39`). It only checks the locks; it does not take them. It waits with no time limit.
-2. **Plan** (unless `SKIP_PLAN=1`): `plan_chunks.py` in Blender, then `make_chunks.py` (`:40-44`). An object goes to the 160 m tile that holds its centre. An object the build gave a tile group (custom property `tile`: `in_<area>` on everything of an interior-only area, `blender/scripted/build.py`) goes with its whole group into one tile of its own, `sw_in_<area>_t_<x>_<y>`, in the cell of the group's centre: an interior export (`ONLY="sw_in_<area>_t_..."`, built with `--areas <area>`) writes no tile that holds another area's ground or another building. The main run writes `source.txt` for the north run (`:45`).
-3. **Prune** (full build): delete published and raw tiles that left the plan (`:47-57`).
+1. **Gate** before every Blender start: no `.lock` from the hourly sessions, no other Blender, enough free memory (`gate`, `:46-55`). It only checks the locks; it does not take them. It waits with no time limit and prints what it waits for each time that changes.
+2. **Plan** (unless `SKIP_PLAN=1`): `plan_chunks.py` in Blender, then `make_chunks.py` (`:56-60`). An object goes to the 160 m tile that holds its centre. An object the build gave a tile group (custom property `tile`: `in_<area>` on everything of an interior-only area, `blender/scripted/build.py`) goes with its whole group into one tile of its own, `sw_in_<area>_t_<x>_<y>`, in the cell of the group's centre: an interior export (`ONLY="sw_in_<area>_t_..."`, built with `--areas <area>`) writes no tile that holds another area's ground or another building. The main run writes `source.txt` for the north run (`:61`).
+3. **Prune** (full build): delete staged and raw tiles that left the plan, with their labels (`:63-73`).
 4. **Published colours:** `published_colours.mjs` reads the colour of every untextured material in the published tiles of this scene into `published_colours.json`, before any tile is replaced. In each export, `export_web.py` gives every stand-in RGB (an RGB node where the release strip removed an image) the value that makes its material export that colour; a file that still has its images has no stand-ins.
 5. **Export** each tile with `export_web.py` under the watchdog. Object and mesh custom properties are dropped before the glTF write, except `door` on objects named `DOOR_*` (entrance leaves from `building.door_leaves`), which goes out as node extras; each leaf's materials carry a `door_leaf` extra, so optimize's dedup and join keep every leaf a node of its own for the viewer (#119).
 6. **Per tile:** leaf tint, tree instancing, optimize, compact.
-7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:111`): cut other sources' ground under the scripted footprints; tiles cut under older rules stop the run (`supersede.mjs:494-497`).
-8. **Far field and filters** on the published tiles: far cut, skirt, zero-area triangles, instance filters, far trees.
-9. **Sources:** `manifest.py` with `SOURCES_ONLY=1` writes `models/main/sources.json` (snapshot labels and the superseded-ground list), then the 95 MB check.
+7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:125`): cut other sources' ground under the scripted footprints; tiles cut under older rules stop the run (`supersede.mjs:494-497`).
+8. **Far field and filters** on the staged tiles: far cut, skirt, zero-area triangles, instance filters, far trees.
+9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:155`); then the 95 MB check.
+10. **Swap:** the stage becomes `models/main` (`:158`).
 
-Every stage writes into `models/main` in place. Each committed tile is final and carries its own images and geometry. Far versions, shared images and geometry, tree stand-ins and `manifest.json` are not committed (`.gitignore`): the site build makes them (below).
+Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json` and `viewer/rooms.json` are not committed (`.gitignore`): the site build makes them (below).
 
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
-1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
+1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
 3. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
 4. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
-5. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`, `KEEP_SOURCES=1`: labels from `sources.json`).
+5. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
 6. **Check** no file is over 95 MB.
 
-A run takes about 2 minutes on a4000 from an empty cache; with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and `sources.json`, so two tile PRs on different tiles do not collide.
+A run takes about 2 minutes on a4000 from an empty cache; with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
 
 ### Manifest (`models/main/manifest.json`, built)
 
-Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `lite_bytes`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). Each export run rewrites the whole file; tile PRs regenerate it on the rebased branch.
+Written into `_site/` by `tools/web-export/manifest.py` in the site build, never committed: `tiles[]` (`file`, `bytes`, `center` for `t_` tiles, `lod`, `lite`, `lite_bytes`, `tex`), `paint`, `source_saved`, `source_version`, `sources`, `landcover`, `far_trees`, `hide`, `exported`, `tex` (shared file sizes), `total_bytes`. Read by `viewer/world.js` (tiles, hide, tex, lod, lite), `app.js` (paint, landcover), `viewer/scenery.js` (landcover, far_trees) and `viewer/ui.js:46-50` (source snapshot line). `sources` gives each source (by file prefix: none main, `n_` north, `sw_` sw) the newest `saved` of its tiles and a `version` of the version most of its tiles carry, then the tiles from other versions ("ws251b; t_-1_0, t_-3_-2 from ws277b"). `hide` comes from `hide.json`, else empty.
 
 ### Screenshots (`tools/viewer-test/shots.mjs`)
 
@@ -397,9 +398,6 @@ Each line: what decides a state without naming it, where, and the issue.
 
 | Kind | Where | What | Issue |
 |---|---|---|---|
-| Contradictory | `build_web.sh:47-57`, `:160`; `supersede.mjs:482-497`; `README.md` "Refreshing the viewer" step 1 | The README says a failed tile stops the build before anything is published; the export writes in place | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
-| Implicit | `build_web.sh:39` | `gate()` waits on lock files with no limit and no message, and never takes the locks itself | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
-| Implicit | `build_web.sh:111` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |
-| Implicit | `manifest.py:55-57` | `hide` comes from north's `clip.json` if that file exists, else `sources.json` | none: the north merge moves into main (ROADMAP "One scene") |
+| Implicit | `build_web.sh:125` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |
 | Implicit | `viewer/permalink.js:81`, `viewer/ui.js:197-199` | A link without `l` turns labels off and stores that | none: by design (`encodeView` writes `l=1` only when on) |
 | Implicit | `viewer/ui.js:71-72` | The "tap again" confirmation is a DOM attribute and a 4 s timer | none: page-only, no other reader |

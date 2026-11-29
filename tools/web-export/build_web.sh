@@ -11,7 +11,10 @@
 #   TREE_INSTANCE=0 leaves trees used 2 to 4 times in a tile to optimize (joined into one plain mesh), as before
 #   What several tiles share (far versions, shared images and geometry, tree stand-ins, manifest.json) is not
 #   committed: tools/web-export/site.sh makes it when the site is built (.github/workflows/pages.yml, #136).
-#   This script leaves each tile final and writes models/main/sources.json (snapshot labels, superseded ground).
+#   This script leaves each tile final and writes one snapshot label per tile it exported (models/main/labels/<tile>.json)
+#   and, for north, the superseded-ground list (models/main/hide.json).
+#   Every step works on a copy of models/main (models/.main.stage); the copy replaces models/main only when every step
+#   passed, so a failed run publishes nothing (#146).
 #   SOURCE_VERSION / SOURCE_SAVED = label shown in the viewer for main (default: file mtime); SOURCE_VERSION_NORTH /
 #   SOURCE_SAVED_NORTH label north. Plain SOURCE_* never relabel north
 # Read-only on the .blend. Waits for /workspace/nj-scenes/.lock and montclair-state/.lock to be free, for no other Blender, and for
@@ -19,7 +22,7 @@
 set -u
 fail(){ echo "$(date +%T) FAILED: $*" >&2; exit 1; }
 W=$(cd "$(dirname "$0")" && pwd); R=/workspace/nj-scenes; SCENE=${SCENE:-main}
-SITE=${SITE:-$(cd "$W/../.." && pwd)}; S=$SITE/models/main; WORK=$R/web/build/$SCENE; B=$WORK
+SITE=${SITE:-$(cd "$W/../.." && pwd)}; PUB=$SITE/models/main; S=$SITE/models/.main.stage; WORK=$R/web/build/$SCENE; B=$WORK
 case $SCENE in
   main) DEF=$R/montclair-state/montclair_state.blend; PREFIX="" ;;
   north) DEF=$R/montclair-state/north/montclair_north.blend; PREFIX=n_; export MERGE_WITH=$R/web/build/main
@@ -32,12 +35,24 @@ FILE=${1:-$DEF}; BL=/workspace/opt/blender/blender; LOCKS="$R/.lock $R/montclair
 # objects the main file links from other .blends (plans written before objects.json had "lib")
 LIBS=${LIBS:-$R/montclair-state/north/sprague_cafe_src.blend}
 export WORK FILE PREFIX SCENE LIBS
-mkdir -p $B/raw $S
+# a run stopped between the two renames of the swap (end of this script) left the last good export in models/main.old
+[ ! -d $PUB ] && [ -d $PUB.old ] && { echo "restore $PUB from $PUB.old"; mv $PUB.old $PUB; }
+mkdir -p $B/raw $PUB
+rm -rf $S; cp -a $PUB $S || fail "stage copy of $PUB"  # same filesystem as models/main, so the swap is a rename
 [ -f $WORK/img_avg.json ] || cp $R/scripts/web/img_avg.json $WORK/ 2>/dev/null
 locked(){ for l in $LOCKS; do [ -e $l ] && return 0; done; return 1; }
 # never start Blender while an hourly session holds either scene lock, while another Blender runs,
 # or below the memory gate; the watchdog (wd.sh) kills the export if MemAvailable drops under 1.5 GB
-gate(){ until ! locked && ! pgrep -x blender >/dev/null && [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -ge ${GATE:-6000} ]; do sleep 5; done; }
+gate(){
+  local why last=
+  while :; do
+    why=""; for l in $LOCKS; do [ -e $l ] && why="$why lock $l;"; done
+    pgrep -x blender >/dev/null && why="$why another Blender running;"
+    m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo); [ $m -ge ${GATE:-6000} ] || why="$why MemAvailable ${m} MB < ${GATE:-6000};"
+    [ -z "$why" ] && return 0
+    [ "$why" != "$last" ] && echo "$(date +%T) waiting:$why"; last=$why; sleep 5
+  done
+}
 if [ "${SKIP_PLAN:-0}" != 1 ]; then
   gate; WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/plan_chunks.py 2>&1 | grep -E "^N |MEM|rror"
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail "chunk planning"
@@ -53,7 +68,7 @@ if [ -z "${ONLY:-}" ]; then
     c=$(basename "$f" .glb)
     [[ $c == far_* ]] && continue  # far-field houses come from landcover.py, not the chunk plan
     if [ -n "$PREFIX" ]; then [[ $c == ${PREFIX}* ]] || continue; else [[ $c == n_* || $c == sw_* ]] && continue; fi
-    [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json; }
+    [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json "$S/labels/$c.json"; }
   done
 fi
 # the colour each material has in the published tiles, read before this run replaces any: export_web.py gives the
@@ -70,6 +85,7 @@ for C in $CHUNKS; do
   DECIMATE=$DEC CHUNK=$C OUT=$B/raw/$C.glb WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/export_web.py 2>&1 | grep --line-buffered -E "WEB (appended|from libraries|missing library|trimmed|main ground|WARNING|materials|WROTE|MEM|stand-in)|rror|Trace|WATCH"
   [ "${PIPESTATUS[0]}" -eq 0 ] && [ -s $B/raw/$C.glb ] || fail "export $C (no new GLB; not publishing)"
 done
+EXPORTED=""  # the tiles this run writes, labelled at the end
 cd $R/web/tools
 # geometry the published tiles share (geo/, share_geo.mjs) goes back into them first: gltf-transform writes a GLB
 # with one buffer only, so every tool below that reads a published tile needs it inside; the last step shares it again
@@ -91,6 +107,7 @@ for f in $B/raw/*.glb; do
   # optimize leaves an unused second copy of every instance transform in the file: drop it
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./; node compact.mjs $S/$C.glb || fail "compact $C"
   [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f  # disk is tight: raw exports are large and rebuilt every run
+  EXPORTED="$EXPORTED $C"
 done
 [ $SCENE = main ] && { OUT=$S python3 $W/paint.py || fail "paint"; }
 # far-field land cover, trees and houses from OpenStreetMap (needs pyproj/shapely: GEO_PY) and the OSM
@@ -101,7 +118,7 @@ if [ $SCENE = main ] && [ -x "$GEO_PY" ] && ls $OSM/*.osm >/dev/null 2>&1; then
   rm -f $S/far_houses.glb
   (cd $R/web/tools && npx gltf-transform optimize $WORK/far_houses.raw.glb $S/far_houses.glb --compress meshopt --simplify false --palette false --join false) \
     || fail "far houses optimize (not publishing)"
-  [ -s $S/far_houses.glb ] || fail "far houses"; rm -f $WORK/far_houses.raw.glb
+  [ -s $S/far_houses.glb ] || fail "far houses"; rm -f $WORK/far_houses.raw.glb; EXPORTED="$EXPORTED far_houses"
 fi
 # The southwest build owns the ground inside its footprint: take the other sources' ground out of their tiles
 # there (once per tile: a done tile is marked).
@@ -134,7 +151,9 @@ node inst_filter.mjs $S/*.glb | tail -1; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "i
 # far trees under 4 px wide: fewer, wider crowns, same covered area (far_thin.py; a second run changes nothing)
 if [ -e $S/far_trees.bin ]; then python3 $W/far_thin.py $S/far_trees.bin || fail "far trees"; fi
 # Images and geometry stay inside each tile; site.sh shares them, builds the far versions and the manifest.
-# Here only the snapshot labels and the superseded ground list are written (models/main/sources.json).
-SOURCES_ONLY=1 OUT=$S python3 $W/manifest.py || fail "sources"
+# Here only the exported tiles' snapshot labels (labels/<tile>.json) and north's superseded ground (hide.json).
+LABEL_TILES="$EXPORTED" OUT=$S python3 $W/manifest.py || fail "labels"
 find $S -size +95M | grep . && fail "file over 95 MB"
-ls -la $S; du -sh $S
+# every step passed: the stage becomes models/main (two renames on one filesystem)
+rm -rf $PUB.old; mv $PUB $PUB.old && mv $S $PUB && rm -rf $PUB.old || fail "swap $S into $PUB"
+ls -la $PUB; du -sh $PUB

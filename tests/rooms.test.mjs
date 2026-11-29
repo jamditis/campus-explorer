@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
   roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
@@ -131,8 +131,8 @@ test('a back face inside the shell or on its outline is the shell seen from insi
   assert.equal(shellInside(V, 5, 111, -5), false); // above it
 });
 
-test('the published rooms file parses, and every room lies in its volume', () => {
-  const data = parseRooms(JSON.parse(readFileSync(new URL('../viewer/rooms.json', import.meta.url))));
+test('the built rooms file parses, and every room lies in its volume', () => {
+  const data = parseRooms(builtRooms());
   assert.ok(data.volumes.length >= 1 && data.rooms.length >= 1);
   for (const r of data.rooms) {
     const v = data.volumes.find(x => x.building === r.building);
