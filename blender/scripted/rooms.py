@@ -151,9 +151,10 @@ def prism(ring, z0, z1):
 
 
 def copies(item):
-    """The boxes of an interior item as (ring, z0, z1): one, or `repeat` {"count", "step": [dx, dy, dz],
-    "keep_base"} copies, each `step` on from the one before (a row of mullions, screens or stair treads).
-    With `keep_base` only the top climbs by dz and every copy keeps the bottom z0 (a stair's solid body)."""
+    """The boxes of an interior item as (ring, z0, z1): one, or `repeat` {"count", "step": [dx,
+    dy, dz], "keep_base"} copies, each `step` on from the one before (a row of mullions, screens
+    or stair treads). With `keep_base` only the top climbs by dz and every copy keeps the bottom
+    z0 (a stair's solid body)."""
     rep = item.get("repeat") or {"count": 1, "step": [0.0, 0.0, 0.0]}
     dx, dy, dz = (list(rep["step"]) + [0.0, 0.0, 0.0])[:3]
     out = []

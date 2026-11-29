@@ -458,7 +458,16 @@
      "OB 2F stool 5 oak seat (UNVERIFIED)",
      "OB 2F stool 6 back posts (UNVERIFIED)",
      "OB 2F stool 6 oak back (UNVERIFIED)",
-     "OB 2F stool 6 oak seat (UNVERIFIED)"
+     "OB 2F stool 6 oak seat (UNVERIFIED)",
+     "NG 1F hallway N wall",
+     "NG 1F hallway S wall red",
+     "NG 1F hallway S wall red W pier",
+     "NG atrium E wall N pier",
+     "NG atrium E wall S pier",
+     "NG atrium N wall (tower face)",
+     "NG bridge fascia wood",
+     "OE atrium N wall panel reveal backer (UNVERIFIED)",
+     "OE atrium N wall wood veneer panels (UNVERIFIED)"
     ],
     "transform": {
      "rotate_z_deg": -13.7,
@@ -498,18 +507,11 @@
    {
     "name": "atrium_floor1",
     "objects": [
-     "NG 1F hallway N wall",
-     "NG 1F hallway S wall red",
-     "NG 1F hallway S wall red W pier",
-     "NG atrium E wall N pier",
-     "NG atrium E wall S pier",
-     "NG atrium N wall (tower face)",
      "NG atrium ottoman 0",
      "NG atrium ottoman 1",
      "NG atrium ottoman 2",
      "NG atrium ottoman 3",
      "NG atrium ottoman 4",
-     "NG bridge fascia wood",
      "NG cafe chair 4_0 back",
      "NG cafe chair 4_0 seat",
      "NG cafe chair 4_0 stem",
@@ -820,9 +822,7 @@
      "OD 1F table H2 chair S+0.55 back (UNVERIFIED)",
      "OD 1F table H2 chair S+0.55 seat (UNVERIFIED)",
      "OD 1F table H2 chair S-0.55 back (UNVERIFIED)",
-     "OD 1F table H2 chair S-0.55 seat (UNVERIFIED)",
-     "OE atrium N wall panel reveal backer (UNVERIFIED)",
-     "OE atrium N wall wood veneer panels (UNVERIFIED)"
+     "OD 1F table H2 chair S-0.55 seat (UNVERIFIED)"
     ],
     "transform": {
      "rotate_z_deg": -13.7,
@@ -858,7 +858,7 @@
       "colour": "#d99a2b"
      }
     },
-    "why": "the atrium's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55 (Joe: one level)"
+    "why": "the atrium's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55 (Joe: one level); walls that reach the floor 2 slab or the ceiling stay where they are, on a base strip down to the floor (interior.json)"
    },
    {
     "name": "east_bay",
@@ -871,7 +871,9 @@
      "NG maroon window transom",
      "NG east balcony glass rail",
      "NG east balcony handrail",
-     "NP 2F east balcony walnut fascia (UNVERIFIED)"
+     "NP 2F east balcony walnut fascia (UNVERIFIED)",
+     "NG double-height N wall",
+     "NG double-height NW jog wall"
     ],
     "transform": {
      "rotate_z_deg": -13.7,
@@ -978,8 +980,6 @@
    {
     "name": "east_bay_floor1",
     "objects": [
-     "NG double-height N wall",
-     "NG double-height NW jog wall",
      "NP sprinkler double-height east 22 (UNVERIFIED)",
      "NP sprinkler double-height east 23 (UNVERIFIED)",
      "NP sprinkler double-height east 24 (UNVERIFIED)",
@@ -1085,7 +1085,7 @@
      }
     ],
     "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess",
-    "why": "the east bay's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55"
+    "why": "the east bay's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55; walls that reach the floor 2 slab or the ceiling stay where they are, on a base strip down to the floor (interior.json)"
    },
    {
     "name": "east_bay_furniture",
@@ -1163,12 +1163,12 @@
      {
       "ring": [
        [
-        -20.42,
-        7.021
+        -20.538,
+        6.535
        ],
        [
-        -0.499,
-        2.18
+        -0.617,
+        1.694
        ],
        [
         0.209,
@@ -1182,7 +1182,7 @@
       "keep": "outside"
      }
     ],
-    "why": "the newsroom's north and south walls stay; its full-height east wall at building u -6.0 goes, because the signs put the office stack's east wall 2.7 m further east (u -3.3), where interior.json builds it; its north wall goes too: the lobby's two-storey glass wall (interior.json) stands there (Joe's photos); 0.14 m up onto floor 1 at 137.55",
+    "why": "the newsroom's north and south walls stay; its full-height east wall at building u -6.0 goes, because the signs put the office stack's east wall 2.7 m further east (u -3.3), where interior.json builds it; its north wall (building v 1.9) goes too: the lobby's two-storey glass wall (interior.json) stands there (Joe's photos); 0.14 m up onto floor 1 at 137.55",
     "transform": {
      "rotate_z_deg": 0.0,
      "about": [

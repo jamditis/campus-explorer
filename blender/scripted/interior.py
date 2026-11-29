@@ -52,7 +52,8 @@ def floor(f):
         b = kit.Builder(s["name"])
         _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(BLOCK[s["kind"]]))
         out.append(b.finish(recalc=False))
-    for s in f.get("items", []):  # finishes and fittings: boxes of their own colour (`repeat`: a row)
+    # finishes and fittings: boxes of their own colour (`repeat`: a row of them)
+    for s in f.get("items", []):
         b = kit.Builder(s["name"])
         spec = (s.get("kind", "plaster"), "interior_" + s["colour"][1:], s["colour"], 0.6)
         m = _mat(spec)

@@ -1,11 +1,11 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, rebuilt as a scripted area with the main model's sound interior adopted (adopt.json): keep-outs only for what is adopted (the newsroom with its back offices and mezzanine, the south corridor furniture, the atrium group moved square to the shell by T1). Floor 1 slabs reach the walls (the volume rule takes the other sources' ground out of the building). Open questions for Joe: the newsroom office stack (the sign has it about 2.5 m east), the east lounge level (left out: its floor 134.85 and ceiling 138.95 cross floor 1), the lab room (not modelled). College of Communication and Media (CCOM) interior, floors 1 and 2, from Joe's two evacuation floor plans (2026-11-20). Exterior walls, windows and roof: ccom_shell.json. Levels from the main model: floor 1 slabs 137.40 (south) and 137.70 (north), floor 2 slabs 141.85 with soffits at 141.45, floor 2 ceilings 144.86. Wall runs start at 137.30 so they meet both floor 1 levels. The sign plans are diagrams: positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. The double-height lobby (Joe's photos 1000102886 and 1000102887) is the main model's atrium behind the west doors: its window wall, doors, wood panel wall, stair, glass balustrade, walk-off mat and cube seats exist there (turned 13.7 deg off the shell), so nothing of it is built here; its video wall is missing. Written by a scratch script from pixel positions; edit by hand from here. REVISED 2026-11-28: the newsroom's office stack from Joe's floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline): floor 1 glass front at building u -8.5, east wall u -3.3, 1002A / 1002B1 / 1002B and 1002B2 / 1002B3 divided at v -1.9, -9.1, -12.3 (1002B and 1002B2 split at u -6.2); floor 2 rooms 2002..2012 between u -7.2 (glass to the newsroom's void) and -3.3, divided at v -13.0, -7.95, -2.85. The stack's north and south ends are held to the main model's newsroom walls (v 1.9 and -17.9; the signs have them 2.0 m and 1.0 m further north and south, within what the signs settle). Door positions and widths are not on the signs: one 0.9 m door per room, UNVERIFIED. The floor 2 rooms' east wall is put on floor 1's (u -3.3; the floor 2 sign has it at -2.3).",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start there, so door heads stand 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built.",
  "interiors": [
   {
    "name": "CCOM_F1",
    "level": 1,
-   "floor": 137.3,
+   "floor": 137.55,
    "ceiling": 141.45,
    "evidence": "ccom_floor1_plan_joe_20261128.jpg (Joe's floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
    "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
@@ -2638,108 +2638,238 @@
      }
     },
     {
-     "name": "SW_CCOM_newsroom_set_backdrop_UNVERIFIED",
+     "name": "SW_CCOM_adopted_wall_base_0_UNVERIFIED",
      "ring": [
       [
-       -20.745,
-       -11.681
+       1.311,
+       11.279
       ],
       [
-       -15.109,
-       -13.051
+       11.708,
+       8.753
       ],
       [
-       -15.062,
-       -12.857
+       11.746,
+       8.908
       ],
       [
-       -20.698,
-       -11.487
-      ]
-     ],
-     "z0": 137.95,
-     "z1": 140.6,
-     "kind": "paint",
-     "colour": "#3e6a9e",
-     "unverified": "blue skyline backdrop, by eye, Joe's newsroom photos"
-    },
-    {
-     "name": "SW_CCOM_newsroom_set_wainscot_UNVERIFIED",
-     "ring": [
-      [
-       -20.757,
-       -11.73
-      ],
-      [
-       -15.121,
-       -13.099
-      ],
-      [
-       -15.062,
-       -12.857
-      ],
-      [
-       -20.698,
-       -11.487
+       1.349,
+       11.435
       ]
      ],
      "z0": 137.55,
-     "z1": 137.95,
-     "kind": "wood",
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway N wall' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_1_UNVERIFIED",
+     "ring": [
+      [
+       -0.352,
+       4.48
+      ],
+      [
+       10.045,
+       1.953
+      ],
+      [
+       10.083,
+       2.108
+      ],
+      [
+       -0.314,
+       4.635
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#7d2228",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_2_UNVERIFIED",
+     "ring": [
+      [
+       10.045,
+       1.953
+      ],
+      [
+       11.017,
+       1.717
+      ],
+      [
+       11.052,
+       1.863
+      ],
+      [
+       10.081,
+       2.099
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#7d2228",
+     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red W pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_3_UNVERIFIED",
+     "ring": [
+      [
+       1.252,
+       11.376
+      ],
+      [
+       1.407,
+       11.338
+      ],
+      [
+       2.021,
+       13.865
+      ],
+      [
+       1.866,
+       13.903
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall N pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_4_UNVERIFIED",
+     "ring": [
+      [
+       -0.59,
+       3.797
+      ],
+      [
+       -0.444,
+       3.761
+      ],
+      [
+       -0.255,
+       4.539
+      ],
+      [
+       -0.401,
+       4.574
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall S pier' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_5_UNVERIFIED",
+     "ring": [
+      [
+       -14.359,
+       17.774
+      ],
+      [
+       1.927,
+       13.816
+      ],
+      [
+       1.965,
+       13.971
+      ],
+      [
+       -14.321,
+       17.929
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG atrium N wall (tower face)' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_adopted_wall_base_8_UNVERIFIED",
+     "ring": [
+      [
+       -13.615,
+       17.572
+      ],
+      [
+       -3.14,
+       15.027
+      ],
+      [
+       -3.135,
+       15.046
+      ],
+      [
+       -13.61,
+       17.592
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
      "colour": "#8a5a34",
-     "unverified": "wood wainscot, by eye, Joe's newsroom photos"
+     "unverified": "fills the 0.15 m under the main model's 'OE atrium N wall wood veneer panels (UNVERIFIED)' (bottom 137.70) down to floor 1 at 137.55"
     },
     {
-     "name": "SW_CCOM_newsroom_set_side_panel_UNVERIFIED",
+     "name": "SW_CCOM_adopted_wall_base_9_UNVERIFIED",
      "ring": [
       [
-       -14.927,
-       -13.147
+       30.292,
+       3.495
       ],
       [
-       -13.178,
-       -13.572
+       33.586,
+       2.694
       ],
       [
-       -13.119,
-       -13.329
+       33.624,
+       2.85
       ],
       [
-       -14.868,
-       -12.904
+       30.33,
+       3.651
       ]
      ],
      "z0": 137.55,
-     "z1": 140.4,
-     "kind": "paint",
-     "colour": "#8796b8",
-     "unverified": "side panel with the logo pattern, as a plain panel, by eye, Joe's newsroom photos"
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG double-height N wall' (bottom 137.70) down to floor 1 at 137.55"
     },
     {
-     "name": "SW_CCOM_newsroom_set_tall_screen_UNVERIFIED",
+     "name": "SW_CCOM_adopted_wall_base_10_UNVERIFIED",
      "ring": [
       [
-       -14.565,
-       -12.926
+       30.233,
+       3.592
       ],
       [
-       -13.69,
-       -13.139
+       30.379,
+       3.556
       ],
       [
-       -13.666,
-       -13.041
+       30.544,
+       4.236
       ],
       [
-       -14.541,
-       -12.829
+       30.399,
+       4.272
       ]
      ],
-     "z0": 138.0,
-     "z1": 140.1,
-     "kind": "paint",
-     "colour": "#2a6fb8",
-     "unverified": "tall vertical screen, by eye, Joe's newsroom photos"
+     "z0": 137.55,
+     "z1": 137.71,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "fills the 0.15 m under the main model's 'NG double-height NW jog wall' (bottom 137.70) down to floor 1 at 137.55"
     }
    ],
    "rooms": [
