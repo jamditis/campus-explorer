@@ -20,6 +20,7 @@ import { sunPosition, zonedDate } from './viewer/sun.js';
 import { parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
+import { createViewOwner } from './viewer/view-owner.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -82,11 +83,21 @@ const cam = createCamera(app);
  * asked, so others can tell their own moves from a new one.
  */
 app.flyTo = (pose, opts = {}) => {
+  app.view.moved(opts.by ?? null);
   app.emit('fly', { by: opts.by ?? null });
   return cam.flyTo(pose, opts);
 };
+/**
+ * Who drives the view (viewer/view-owner.js, docs/STATE-MACHINES.md "View owner"): null (the user), 'tour', 'film',
+ * 'measure' or 'follow'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
+ * move, a mode switch or input on the view that the owner did not make gives it back to the user. Emits `view`.
+ */
+app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit('view', d) });
+// input on the view: the user takes it (the tour and the film stop; measure, which the user works in, stays) and any
+// move or landing under way stops
+for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
-app.cancelFly = (by = null) => { app.emit('fly', { by }); cam.cancel(); };
+app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
@@ -172,6 +183,7 @@ app.topView = opts => app.flyTo(app.topPose(), opts);
 app.setMode = async (mode, { at = null } = {}) => {
   const from = app.state.mode;
   if (mode === from && !at) return;
+  app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
   if (mode === 'orbit') {
     // keep looking at what was ahead instead of snapping back to the old orbit centre

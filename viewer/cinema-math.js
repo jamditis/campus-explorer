@@ -352,11 +352,9 @@ export function spotsOf(shot) {
 export function idleBlock(f) {
   if (!f.ready) return 'loading';
   if (f.hidden) return 'hidden tab';
-  if (f.follow) return 'follow me';
+  if (f.owner) return f.owner; // the tour, measure or follow me drives the view (app.view)
   if (f.route) return 'route';
-  if (f.tour) return 'tour';
   if (f.hunt) return 'hunt';
-  if (f.measure) return 'measure';
   if (f.search) return 'search';
   if (f.dialog) return 'dialog';
   if (f.sheet) return 'panel';

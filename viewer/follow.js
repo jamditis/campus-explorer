@@ -111,6 +111,7 @@ export function createFollow(app) {
     if (active || starting) return;
     if (!('geolocation' in navigator)) { app.toast('This browser cannot read your location.'); return; }
     const my = ++gen; starting = true;
+    app.view.take('follow'); // follow me drives the walker: it stops the tour, the film or measure
     try {
       // iOS asks for motion access only from a tap, so this comes before anything else awaits
       const ask = window.DeviceOrientationEvent?.requestPermission;
@@ -120,7 +121,7 @@ export function createFollow(app) {
       }
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
-    if (my !== gen || app.state.mode !== 'walk') return;
+    if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
     active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
@@ -131,6 +132,7 @@ export function createFollow(app) {
 
   function stop() {
     gen++;
+    app.view.release('follow');
     if (placing) { player.cancelMove(moveSeq); placing = false; }
     if (watch !== null) navigator.geolocation.clearWatch(watch);
     watch = null; active = false; placed = false; track.reset();
@@ -150,7 +152,11 @@ export function createFollow(app) {
     box.style.top = `${Math.round(Math.max(0, bottom)) + 8}px`;
   }
   app.on('resize', placeBox);
-  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; placeBox(); if (mode !== 'walk' && (active || starting)) stop(); });
+  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; placeBox(); });
+  // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
+  // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
+  // way), so input on the view leaves it running (userDriven)
+  app.view.define('follow', { stop: () => { if (active || starting) stop(); }, mode: 'walk', userDriven: true });
 
   app.on('frame', ({ dt }) => {
     if (!active || !placed || !player.guide) return;

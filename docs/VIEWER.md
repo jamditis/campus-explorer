@@ -64,6 +64,7 @@ viewer/nav-math.js  Pure. Progress along a route, its turns and their words, the
 viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entrances, walking time
 viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination
 viewer/camera.js    Eased camera moves (flyTo)
+viewer/view-owner.js Pure. Who drives the view: one owner at a time (tour, measure, film, follow me), take and release
 viewer/tour.js      Guided tour
 viewer/cinema.js    Film: the idle screensaver; plays and checks the shots of cinema-math.js, starts after 30 s idle
 viewer/cinema-math.js Pure. The film's plan (opening, generated middle, closing), poses, clock, idle gate, restore
@@ -109,6 +110,8 @@ app = {
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
   isIdle(),          // true when the camera has been still for a moment
+  view,              // who drives the view (viewer/view-owner.js): .owner is null (the user), 'tour', 'measure', 'film' or 'follow';
+                     //   .define(name, { stop, mode, userDriven }), .take(name), .release(name). See "View owner"
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
@@ -139,6 +142,7 @@ app = {
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `cinema` | `{ running }` | The film started or stopped. |
+| `view` | `{ owner, previous, reason }` | The view changed hands (`app.view`): reason `take`, `release`, `move`, `mode` or `input`. |
 | `route` | `{ route, place, stepFree }` or null | Walking directions were set or cleared (viewer/route.js). |
 
 ### Drawing on demand
@@ -416,13 +420,31 @@ following the camera; a still view is not redrawn.
   is a curtain with no facades, so which towers glint is a hash of bearing, not data; it stands for the west-facing
   glass of Manhattan that mirrors a low western sun toward New Jersey.
 
+## View owner
+
+One module at a time drives the view (`viewer/view-owner.js`, wired in `app.js` as `app.view`): the user (null),
+the guided tour, measure, the film or follow me. A module that moves the camera or the walker by itself, or holds the
+view in one mode, registers with `app.view.define(name, { stop, mode, userDriven })`, takes the view when it starts
+(`take`) and releases it when it ends (`release`). Taking the view stops the owner before it and cancels any eased
+move and its landing. Input on the view (pointer, wheel, touch: `app.view.input`) stops any move and landing and
+gives the view to the user. `app.flyTo` and `app.cancelFly` report who asked for each move: a move the owner did not
+ask for (search, a label, the map, a share link, the overview) gives the view to the user. Measure and follow me,
+which the user works in (`userDriven`: clicking measure's points, dragging to look while following), keep the view
+through the user's input and moves; a move to a place still ends follow me, because it switches to orbit. `app.setMode` reports each switch: an owner that runs in another mode
+(tour, measure and film in orbit; follow me in walk) gives the view to the user. What an old owner does while it
+stops (its own release, a mode switch back) does not take the view from the new one. No module stops another by
+name; the hunt and walking directions are not owners. The flow and the table of who ends how are in
+docs/STATE-MACHINES.md "View owner".
+
 ## Film
 
 `viewer/cinema.js` (Film, key N) is an idle screensaver: a slow, quiet camera over the campus while the clock runs
 from golden hour into night. It starts from the Film button or N, and by itself after 30 seconds with no input
 (`IDLE_SECONDS`). Any pointer press or move, key, touch or wheel stops it and gives back the pose, the navigation
 mode (fly looks from the old camera; walk stands where the walker stood) and the time shown. A pointer move counts
-past 12 px, and not in the first 2 s after a start (the hand leaving the button).
+past 12 px, and not in the first 2 s after a start (the hand leaving the button). The film is a view owner (see
+"View owner"): starting it stops the tour, measure or follow me; the tour, measure or follow me starting, a move
+another module asks for, or a mode switch stops it where the view then is, giving back only the light.
 
 **A play** (`planPlay` in `viewer/cinema-math.js`): a hand-made opening, a middle generated from the data, a
 hand-made closing, then the next play.
@@ -496,7 +518,7 @@ and no input handled). Each play starts by stepping the clock through its range 
 
 **Idle start** is checked once a second. It needs `idleSeconds` of no input (camera moves no event reports, such as
 a gamepad, restart the wait) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus
-ready, the tab visible, no follow me, route or guidance, no tour, hunt or measure, no search or place picker in use,
+ready, the tab visible, no view owner (tour, measure, follow me), no route or guidance, no hunt, no search or place picker in use,
 no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait in seconds (0: off); automated
 browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. After 20 minutes the
 film stops and the idle start waits for real input before it fires again, so an unattended tab does not draw

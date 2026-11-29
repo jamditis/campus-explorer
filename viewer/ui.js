@@ -234,10 +234,11 @@ export function createUI(app) {
   const toggles = {
     labels: () => tools.labels?.setVisible(!tools.labels.visible),
     map: () => tools.hud?.setMap(!tools.hud.map),
-    measure: () => { if (!tools.measure) return; if (!tools.measure.active) { tools.tour?.stop(); if (app.state.mode !== 'orbit') app.setMode('orbit'); } tools.measure.setActive(!tools.measure.active); },
-    tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else { tools.measure?.setActive(false); if (app.state.mode !== 'orbit') app.setMode('orbit'); tools.tour.start(); } },
+    // tour, measure and film take the view when they start (app.view), which stops whichever of them ran before
+    measure: () => tools.measure?.setActive(!tools.measure.active),
+    tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else tools.tour.start(); },
     hunt: () => { if (!tools.hunt) return; if (tools.hunt.active) tools.hunt.stop(); else tools.hunt.start(); },
-    cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else { tools.tour?.stop(); tools.measure?.setActive(false); tools.cinema.start(); } },
+    cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else tools.cinema.start(); },
     photo, share,
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
   };
@@ -266,8 +267,8 @@ export function createUI(app) {
     press('tool-hunt', tools.hunt?.active);
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
     tools.cinema?.watchIdle(() => ({
-      ready: app.state.ready, hidden: document.hidden, follow: app.follow?.active, route: !!app.route?.current || app.nav?.active,
-      tour: tools.tour?.running, hunt: tools.hunt?.active, measure: tools.measure?.active,
+      ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
+      hunt: tools.hunt?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
       dialog: !!document.querySelector('dialog[open]'), sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));

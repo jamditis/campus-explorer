@@ -18,7 +18,7 @@ const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Key
  * @returns {{ start(): void, stop(): void, next(): void, previous(): void, readonly running: boolean, dispose(): void }}
  */
 export function createTour(app) {
-  const { camera, controls, canvas } = app;
+  const { camera, controls } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, index = 0, stops = [], token = 0;
   let circling = null;          // { until, resolve, spin } while holding at a stop
@@ -92,39 +92,41 @@ export function createTour(app) {
       app.world.prioritize(place.x, place.z);
       const arrived = await app.flyTo(poseFor(place), { duration: FLY_SECONDS, by: 'tour', land: true });
       if (my !== token) return;
-      if (!arrived) { stop({ halt: false }); return; }
+      if (!arrived) { stop(); return; }
       await hold();
       if (my !== token) return;
       index++;
     }
     if (my !== token || !running) return;
-    // the last stop is done: hand the view back at the overview
-    running = false; token++; announce();
-    app.overview();
+    finish();
   }
 
-  /** Start the tour from the first stop. */
+  /** Start the tour from the first stop: it takes the view (stopping whatever drove it) and needs orbit. */
   function start() {
     stops = selectStops(app.places, TOUR_NAMES);
     if (!stops.length) { app.toast('No tour stops are loaded yet'); return; }
+    app.view.take('tour');
+    if (app.state.mode !== 'orbit') app.setMode('orbit');
     running = true; index = 0;
     run();
   }
 
-  /** Stop the tour and leave the camera where it is. */
-  function stop({ halt = true } = {}) {
+  /** Stop the tour and leave the camera where it is: a flight in progress stops too. */
+  function stop() {
     if (!running) return;
     running = false; token++;
     endHold();
-    // a flight in progress would otherwise carry on to the stop; a zero-length move to here ends it
-    if (halt && app.state.mode === 'orbit') app.flyTo({ position: camera.position.clone(), target: controls.target.clone() }, { duration: 0, by: 'tour' });
+    app.view.release('tour');
+    app.cancelFly('tour');
     announce();
   }
+  /** The tour has shown its last stop: the view goes back to the user at the overview. */
+  function finish() { running = false; token++; app.view.release('tour'); announce(); app.overview(); }
 
   function jump(to) {
     if (!running) return;
     endHold();
-    if (to >= stops.length) { index = stops.length; token++; running = false; announce(); app.overview(); return; }
+    if (to >= stops.length) { index = stops.length; finish(); return; }
     index = Math.max(0, to);
     run();
   }
@@ -145,8 +147,8 @@ export function createTour(app) {
     camera.lookAt(controls.target);
   }
 
-  // ---- anything the user does to the view stops the tour ----
-  const userInput = () => stop({ halt: false });
+  // ---- the user taking the view stops the tour: input on it (app.view.input), a move, a mode switch, Esc or a
+  // movement key; so does another owner taking it ----
   function onKey(e) {
     if (!running) return;
     if (e.key === 'Escape') { stop(); return; }
@@ -157,13 +159,12 @@ export function createTour(app) {
     if (tag === 'BUTTON' && (e.code === 'Space' || e.code.startsWith('Arrow'))) return;
     stop(); // halts the flight too: unlike a pointer or wheel event, a key does not cancel a camera move by itself
   }
-  const onMode = ({ mode }) => { if (mode !== 'orbit') stop({ halt: false }); };
 
-  for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, userInput, { passive: true });
   addEventListener('keydown', onKey);
-  // a camera move that something else asked for (search, a label, the map, a share link) takes the view over
-  const onFly = ({ by }) => { if (by !== 'tour') stop({ halt: false }); };
-  const offs = [app.on('frame', onFrame), app.on('mode', onMode), app.on('fly', onFly)];
+  // a move another module asks for (search, a label, the map, a share link) or a mode switch gives the view to the
+  // user, and the film or follow me can take it: each stops the tour through its owner entry
+  app.view.define('tour', { stop: () => stop(), mode: 'orbit' });
+  const offs = [app.on('frame', onFrame)];
 
   return {
     start, stop: () => stop(), next, previous,
@@ -171,7 +172,6 @@ export function createTour(app) {
     get index() { return index; },
     dispose() {
       stop();
-      for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.removeEventListener(type, userInput);
       removeEventListener('keydown', onKey);
       for (const off of offs) off();
       card.remove();
