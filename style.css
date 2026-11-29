@@ -308,19 +308,19 @@ body.shoot>:not(#viewer){display:none!important}
   .tour-card{bottom:calc(46px + env(safe-area-inset-bottom,0px))}
 }
 
-/* film mode (viewer/cinema.js): letterbox bars, a fade at each cut, the caption in the lower bar */
+/* film (viewer/cinema.js): the screensaver hides the interface; a page canvas holds the last frame for each cross-fade,
+   and the place name fades in and out in the lower left */
 body.cinema>:not(#viewer):not(#overlay):not(#toast){display:none!important}
 body.cinema #overlay>:not(.cine){display:none!important}
+body.cinema{cursor:none}
 .cine{position:fixed;inset:0;pointer-events:none;z-index:30}
-.cine-bar{position:absolute;left:0;right:0;background:#000}
-.cine-top{top:0}
-.cine-bottom{bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4vw}
-.cine-caption{margin:0;color:#e8e4da;font-size:clamp(14px,1.6vw,20px);letter-spacing:.04em}
-.cine-stop{pointer-events:auto;background:transparent;color:#cfcac0;border:1px solid #555;border-radius:var(--radius);padding:4px 10px;font:inherit;font-size:13px}
-.cine-stop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cine-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .7s ease}
-.cine-fade.on{opacity:1}
-@media (prefers-reduced-motion: reduce){.cine-fade{transition:opacity 1s linear}}
+.cine-still{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.cine-name,.cine-hint{position:absolute;margin:0;color:#f2efe8;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0}
+.cine-name{left:4vw;bottom:5vh;font-size:clamp(14px,1.5vw,19px);letter-spacing:.03em}
+.cine-hint{right:4vw;bottom:5vh;font-size:13px}
+.cine-name.show{animation:cine-name 8s ease 1.5s both}
+.cine-hint.show{animation:cine-name 5s ease .5s both}
+@keyframes cine-name{0%{opacity:0}20%{opacity:.92}75%{opacity:.92}100%{opacity:0}}
 /* Follow me from viewer/follow.js: GPS and compass drive walk mode. Top left under the header (follow.js sets top), clear of the HUD and the touch buttons. */
 .follow{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .follow[hidden]{display:none}

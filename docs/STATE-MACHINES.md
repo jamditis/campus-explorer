@@ -103,20 +103,35 @@ stateDiagram-v2
 
 ### View tools: tour, measure, film, hunt
 
-Tour, measure and film each need orbit. Hunt runs beside any mode. Tour and measure stop each other, and film stops both when it starts, but measure started during film leaves both running: the measure handler stops only the tour, and film stays in orbit, so no `mode` or `fly` event stops it (the film keeps moving the camera while measure is on).
+Tour, measure and film each need orbit. Hunt runs beside any mode. Tour and measure stop each other; film stops both when it starts. Any key stops the film before the key's own handler runs (`viewer/cinema.js:419`, capture phase), so a tool key pressed during the film stops it and then starts that tool.
 
 | Tool | State | Starts | Stops |
 |---|---|---|---|
-| Tour (`viewer/tour.js`) | `running`, `index`, `token`, `circling` (`:23-24`) | G or button: stops measure, forces orbit (`viewer/ui.js:233`) | Esc or a movement key (`:150-159`); pointer, wheel, touch (`:149`, `:162`); a non-orbit `mode` (`:160`); a `fly` not by `'tour'` (`:165`); an interrupted flight (`:95`); after the last stop it moves to the overview (`:100-103`) |
-| Measure (`viewer/measure.js`) | `active`, `points` | R or button: stops the tour, forces orbit (`viewer/ui.js:232`) | Done button (`:106`); Esc with no points (`:223`); a non-orbit `mode` (`:231`) |
-| Film (`viewer/cinema.js`) | `running`, `token`, `shot`, `t0`, `before` (`:19`) | N or button: stops tour and measure (`viewer/ui.js:235`); waits for a walker teleport, needs `scene:ready`, switches to orbit (`:75-93`) | pointer, wheel, touch (`:120-121`); Esc (`:122`); Stop button (`:27`); a `fly` not by `'cinema'` (`:125`); a non-orbit `mode` (`:127`, keeps the new mode); after the last shot (`:66-67`) |
+| Tour (`viewer/tour.js`) | `running`, `index`, `token`, `circling` (`:23-24`) | G or button: stops measure, forces orbit (`viewer/ui.js:238`) | Esc or a movement key (`:150-159`); pointer, wheel, touch (`:149`, `:162`); a non-orbit `mode` (`:160`); a `fly` not by `'tour'` (`:165`); an interrupted flight (`:95`); after the last stop it moves to the overview (`:100-103`) |
+| Measure (`viewer/measure.js`) | `active`, `points` | R or button: stops the tour, forces orbit (`viewer/ui.js:237`) | Done button (`:106`); Esc with no points (`:223`); a non-orbit `mode` (`:231`) |
+| Film (`viewer/cinema.js`) | `phase`, `token`, `asked`, `shot`, `before`; idle: `lastInput`, `armed` (`:32`, `:408`) | N or button: stops tour and measure (`viewer/ui.js:240`); idle start (below) | any pointer press, wheel, touch or key but N (`:411`, `:419`); a pointer move past 12 px after 2 s (`:412-417`); a gamepad stick or button (`onFrame`); N or the button; a hidden tab (`:421`); a `fly` not by `'cinema'` (`:426`); a non-orbit `mode` (`:428`, keeps the new mode); the 20 minute limit (`:322`) |
 | Hunt (`viewer/hunt.js`) | `active`, found set in localStorage (`:20`, `:85-89`) | button or H | button; a find counts only in walk (once standing) or fly (`:104-105`) |
 
 Tour per stop: emit `place`, ask for its tiles, fly with `land`, hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` resolves when the flight arrives, not when landing ends (`app.js:84`), so the hold starts while the landing step may still wait for tiles; a landing that finishes during the hold moves the target and camera under the circling. With no stops loaded it shows a toast and stays off (`:109`).
 
-Film per shot (`viewer/cinema.js:45-68`): fade to black, ask for the tiles under the shot's camera and target until they are in or 5 s pass, set the light for the shot (minutes from the real sunset), then each frame put the camera on the eased pose (`onFrame`, `:70-73`). On stop it gives back the time, the panel and the pose and mode it started from (`:97-116`): fly looks from the old camera, walk stands where the walker stood.
+**Film.** `phase` names the state: `off`, `starting` (a walker still landing has no place to come back to yet), `joining` (a frozen frame on screen while the next shot loads and is checked) and `playing` (`onFrame` puts the camera on the shot's pose every frame, `:326-338`). The idle start runs beside it: a one-second check (`:430-434`) starts the film when `phase` is `off`, the start is armed, `idleSeconds` have passed since the last input and `idleBlock` (`viewer/cinema-math.js`) finds nothing going on (facts from `viewer/ui.js:268-274`). Input re-arms it and restarts the wait. Camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it, so the restore after the play limit, which moves the camera, cannot start it again.
 
-The exclusion lives in the button handlers and in each tool's `fly` and `mode` listeners, not in one state ([#145](https://github.com/jamditis/campus-explorer/issues/145)).
+```mermaid
+stateDiagram-v2
+  [*] --> off
+  off --> starting: N, button, or idle 30 s with idleBlock null
+  starting --> off: input, a fly, a mode change, not ready
+  starting --> joining: walker landed; saved pose, mode, time; orbit; frozen frame
+  joining --> joining: shot fails tiles or checks (skipped, next shot)
+  joining --> playing: shot passes; place name; frozen frame fades out
+  playing --> joining: shot ends (next shot; after the closing, the next play)
+  joining --> off: input, hidden tab, fly, mode key
+  playing --> off: input, hidden tab, fly, mode key, 20 minute limit
+```
+
+Per shot (`show`, `viewer/cinema.js:235-272`): freeze the frame, put the camera at the shot's start, ask for its tiles until they are in or 8 s pass (the wide shots also wait for the whole campus; a generated shot whose tiles are not in is skipped), build the collision the checks use (`world.warm`, one mesh per task), look up the heights, run the checks (`settle`, `clear`), try the alternates (an interior: the 40 roomiest, `roomy`, then the other storeys); on a pass, start the shot clock and fade the frozen frame out. Each play starts by compiling the night light sets in parallel (`prewarm`, `:289-303`). On stop (`:380-405`) it puts back orbit's polar limit, the time (`restoreOf`: the default light or the user's date) and the pose and mode it started from: fly looks from the old camera, walk stands where the walker stood. A mode key during the film is pressed after the film has stopped and restored, so it switches from the restored view; another module's mode change during the film keeps that mode (`keepView`). After the 20 minute limit the idle start is disarmed until input.
+
+The exclusion between tour, measure and film lives in the button handlers and in each tool's `fly` and `mode` listeners, not in one state ([#145](https://github.com/jamditis/campus-explorer/issues/145)).
 
 ### Frame loop
 
@@ -142,7 +157,7 @@ stateDiagram-v2
 - **Idle:** `app.isIdle()` is true 400 ms after the last camera change (`app.js:59`). Collision warm-up and the minimap redraw wait for it (`viewer/hud.js:206`).
 - **Who calls `invalidate`:** texture arrival and interior setup (`look.js`), sun and time (`app.js:117`), resize (`app.js:125`), mode and view (`app.js:200`, `app.js:215`), scenery refresh at most every 250 ms while the camera moves (`viewer/scenery.js:8`, `:161-170`), far-version swaps and evictions (`viewer/world.js`), teleport (`viewer/player.js:141`), measure edits.
 - **Shadow map:** redrawn only on a draw after `shadowDirty` was set (`look.js` `update`): by the sun, the quality level, culling that hid or showed something large, `invalidateShadows()` (scenery refresh, doors), or the shadow box moving. The box follows the focus only past a slack of 1/16 of its half-width (`viewer/shadow-math.js` `shadowMoves`) or when the map is redrawn anyway; the shadow camera is that much wider, so the area round the focus keeps its shadows. Walking or flying redraws it only when the focus leaves the slack; a visible walking avatar asks for a redraw when it moves (`viewer/player.js`).
-- **Nothing draws forever on its own.** Water has no clock; the tour circles only while it holds at a stop; the film moves the camera only while a shot plays. While the camera moves, `govern` scales the drawing resolution down on a slow GPU and back up (`look.js:740-744`).
+- **Nothing draws forever on its own.** Water has no clock; the tour circles only while it holds at a stop; the film moves the camera only while a shot plays, and stops after 20 minutes and waits for input before it starts by itself again. While the camera moves, `govern` scales the drawing resolution down on a slow GPU and back up (`look.js:740-744`).
 
 **In flight (lgn-cevista):** tree sway, an idle animation that will draw while the view is still. When it lands this section names the state that keeps the loop drawing and how it stops (hidden tab, reduced motion, quality).
 
@@ -189,8 +204,8 @@ stateDiagram-v2
 
 ### Time, sun and panels
 
-- **Time:** `app.time = { date, preset }` (`app.js:44`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film and share links. `app.setTime` emits `sun` and invalidates (`app.js:110-118`); the night sky, haze and lights follow the sun in `look.js`.
-- **Night lights:** two states, off and on, set by `setSun` from `night` (on above 0.02: the sun under the horizon, `look.js:458`). On, the night key light and the first `QUALITY.lamps` lamp lights (4, 6 or 8) are visible; off, all are hidden, so a crossing of dusk compiles the materials once (`look.js:279`, `:461-475`). While on, `placePools` puts the lights on the lamps nearest the view: `update` passes the orbit target or the camera every drawn frame (`look.js:864`) and the lights move only when that point is 2 m from the last one they were placed for. A new or forgotten tile (`showLamps`, `look.js:450`), a new sun position (`look.js:281`) and a quality change (`look.js:825`) place them again at that same point. The skyline's aviation lights pulse on the sway clock (`setSway`, `look.js:427`), so they hold still whenever no frame is drawn.
+- **Time:** `app.time = { date, preset }` (`app.js:44`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film (its clock runs once a second while it plays and is put back when it stops) and share links. `app.setTime` emits `sun` and invalidates (`app.js:110-118`); the night sky, haze and lights follow the sun in `look.js`.
+- **Night lights:** two states, off and on, set by `setSun` from `night` (on above 0.02: the sun under the horizon, `look.js:458`). On, the night key light and the first `QUALITY.lamps` lamp lights (4, 6 or 8) are visible; off, all are hidden, so a crossing of dusk compiles the materials again (`look.js:279`, `:461-475`); the sun's shadow going off a minute later is another light set, another compile. The film compiles both ahead in parallel (`prewarm`). While on, `placePools` puts the lights on the lamps nearest the view: `update` passes the orbit target or the camera every drawn frame (`look.js:864`) and the lights move only when that point is 2 m from the last one they were placed for. A new or forgotten tile (`showLamps`, `look.js:450`), a new sun position (`look.js:281`) and a quality change (`look.js:825`) place them again at that same point. The skyline's aviation lights pulse on the sway clock (`setSway`, `look.js:427`), so they hold still whenever no frame is drawn.
 - **Panels:** the panel and help dialog keep their open state in the DOM (`hidden`, `open`). The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); it redraws only when idle (`viewer/hud.js:205-206`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
 
 ## Pipeline
@@ -279,9 +294,8 @@ Each line: what decides a state without naming it, where, and the issue.
 | Implicit | `viewer/world.js:246` | The far-version timeout exists only where `AbortSignal.any` exists | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
 | Implicit | `app.js:86-87`, `app.js:97` | The landing step is a hidden sub-state of a move, cancelled only by `landSeq` | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
 | Duplicated | `viewer/hud.js:241`, `app.js:210` | Two rules for the height a walker lands at: minimap teleport takes the roof, mode entry takes the storey | [#144](https://github.com/jamditis/campus-explorer/issues/144) |
-| Contradictory | `viewer/ui.js:232`, `viewer/cinema.js:125-127` | Measure started during film leaves both running | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
 | Implicit | `app.js:84`, `viewer/tour.js:93-96` | The tour hold starts while the landing step may still run | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
-| Implicit | `viewer/ui.js:232-235`, `viewer/tour.js:165`, `viewer/cinema.js:125`, `viewer/measure.js:231` | Which tool owns the view is spread over handlers and listeners | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
+| Implicit | `viewer/ui.js:237-240`, `viewer/tour.js:165`, `viewer/cinema.js:426-428`, `viewer/measure.js:231` | Which tool owns the view is spread over handlers and listeners | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
 | Contradictory | `build_web.sh:47-57`, `:160`; `supersede.mjs:482-497`; `README.md` "Refreshing the viewer" step 1 | The README says a failed tile stops the build before anything is published; the export writes in place | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:39` | `gate()` waits on lock files with no limit and no message, and never takes the locks itself | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:111` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |

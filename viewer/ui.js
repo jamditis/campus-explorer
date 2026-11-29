@@ -175,8 +175,9 @@ export function createUI(app) {
   }
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
   // while the walker stands where follow me put them, the view is the user's real position: the address holds no view
+  // nor while the film plays: its poses and clock are not the user's view (stopping it restores the view, which writes)
   const writeHash = () => {
-    if (!app.state.ready) return;
+    if (!app.state.ready || tools.cinema?.running) return;
     history.replaceState(null, '', app.follow?.private ? location.pathname + location.search : `#${encodeView(currentView())}`);
   };
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
@@ -263,6 +264,13 @@ export function createUI(app) {
     if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels);
     wantLabels = undefined;
     press('tool-hunt', tools.hunt?.active);
+    // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
+    tools.cinema?.watchIdle(() => ({
+      ready: app.state.ready, hidden: document.hidden, follow: app.follow?.active, route: !!app.route?.current || app.nav?.active,
+      tour: tools.tour?.running, hunt: tools.hunt?.active, measure: tools.measure?.active,
+      search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
+      dialog: !!document.querySelector('dialog[open]'), sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+    }));
   }
 
   // ---- panel: open on a desktop, a drop-down sheet on a phone ----

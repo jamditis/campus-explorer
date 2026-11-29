@@ -46,6 +46,7 @@ const app = {
   bounds: new THREE.Box3(),
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   time: { date: zonedDate(DEFAULT_TIME), preset: true },
+  batteryLow: false, // lite profile on a battery at 20 % or less and not charging (set below, Battery API)
   on(type, fn) { (listeners.get(type) ?? listeners.set(type, new Set()).get(type)).add(fn); return () => app.off(type, fn); },
   off(type, fn) { listeners.get(type)?.delete(fn); },
   emit(type, detail) { const set = listeners.get(type); if (set) for (const fn of set) fn(detail); },
@@ -269,17 +270,17 @@ function clampView() {
 // second (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
 const swayFps = () => (app.lite ? 8 : 14), SWAY_IDLE_MS = 120000; // app.lite is set at start, after this
-let swayUntil = performance.now() + SWAY_IDLE_MS, swayLow = false, swayAt = 0;
+let swayUntil = performance.now() + SWAY_IDLE_MS, swayAt = 0;
 let swayFrame = false; // this frame is drawn only for the sway: no forced cull, no fresh shadow map
 const wake = () => { swayUntil = performance.now() + SWAY_IDLE_MS; };
 for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 navigator.getBattery?.().then(b => {
-  const check = () => { swayLow = app.lite && !b.charging && b.level <= 0.2; };
+  const check = () => { app.batteryLow = app.lite && !b.charging && b.level <= 0.2; };
   check(); b.addEventListener('levelchange', check); b.addEventListener('chargingchange', check);
 }).catch(() => {});
 /** True while the idle sway loop runs (tests and the stats line). */
-app.swayIdle = () => app.look.swaying && !document.hidden && !swayLow && performance.now() < swayUntil;
+app.swayIdle = () => app.look.swaying && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
 
 // ---- frame loop: draw only when something changed ----
 const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0;
@@ -347,5 +348,6 @@ window.__campus = {
   get loaded() { return app.state.complete; }, get ready() { return app.state.ready; },
   goto(x, y, z, tx, ty, tz) { if (app.state.mode !== 'orbit') app.setMode('orbit'); cam.cancel(); camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); app.invalidate(); },
   groundAt: (x, z) => app.world.groundAt(x, z),
+  get tools() { return ui.tools; },
   trees: scenery.trees, sky: nightSky, get lods() { return app.world.lods; }, get grass() { return scenery.grass; },
 };
