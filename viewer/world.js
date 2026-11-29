@@ -32,7 +32,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
-  let budget = Infinity, pumping = false, watch = 0;
+  let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
 
   const tilesAt = (x, z) => tiles.filter(t => t.center && squareDistance(t, x, z) === 0);
   const urgent = new Set();
@@ -55,7 +55,7 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(lodTimer); lodTimer = 0; lodTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; pumping = false;
+    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -380,7 +380,7 @@ export function createWorld(app, prepare, release = () => {}) {
     }
     await pump(my);
     if (my !== token) return;
-    app.emit('scene:complete');
+    complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
     loadLods(my);
   }
@@ -388,7 +388,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });
   /**
    * Drop the memory budget and load every tile, and the full version of each light one (each light version stays
-   * until its full version is in). `scene:complete` comes again when all of them are in.
+   * until its full version is in). `scene:complete` comes when all of them are in: again if it came already.
    */
   async function loadAll() {
     if (budget === Infinity) return;
@@ -398,7 +398,11 @@ export function createWorld(app, prepare, release = () => {}) {
       tiles.push(full); progress.total += full.bytes + sharedBytes([full], texSizes); progress.count++;
     }
     app.emit('progress', progress);
+    // still streaming the first round (or paused): that run's pump takes the new tiles and sends scene:complete
+    if (!complete) return;
     const my = token;
+    while (pumping) await new Promise(r => setTimeout(r, 100)); // a rebalance pump: pump() would return at once
+    if (my !== token) return;
     await pump(my);
     if (my !== token) return;
     app.emit('scene:complete');
