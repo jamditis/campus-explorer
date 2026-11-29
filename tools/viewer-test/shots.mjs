@@ -1,7 +1,7 @@
 // Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
-//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--resume]
+//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--gpu] [--resume]
 // This process never starts a browser. It takes the node-wide lock (one shots run, so one Chrome, per machine),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
@@ -11,16 +11,17 @@ import { createHash } from 'node:crypto';
 import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
 import { ROOT, serve } from './lib.mjs';
 
-const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--resume]';
+const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--gpu] [--resume]';
 const args = process.argv.slice(2);
 const flag = (name, fallback = null) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
 const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const fail = (text, code = 2) => { console.error(text); process.exit(code); };
 
 const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
-const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), resume = bool('--resume');
+const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), gpu = bool('--gpu'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
 const minutes = Number(flag('--timeout', '60')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
@@ -36,6 +37,8 @@ for (const p of poses) {
   const vec = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
   if (!p.name || !/^[\w.-]+$/.test(p.name) || !vec(p.camera, 3) || !vec(p.target, 3) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z], optional ground [x, z]`);
   if (p.mode && !['orbit', 'walk', 'fly'].includes(p.mode)) fail(`pose ${p.name}: mode is orbit, walk or fly`);
+  const count = n => n === undefined || (Number.isInteger(n) && n > 0);
+  if (p.frametime !== undefined && p.frametime !== true && !(typeof p.frametime === 'object' && count(p.frametime.frames) && count(p.frametime.seconds) && (p.frametime.warmup === undefined || p.frametime.warmup === 0 || count(p.frametime.warmup)))) fail(`pose ${p.name}: frametime is true or { "frames": N, "warmup": N, "seconds": N }`);
 }
 const out = resolve(outArg); mkdirSync(out, { recursive: true });
 
@@ -48,13 +51,13 @@ const PROGRESS = join(out, 'progress.json');
 // the working tree's state (commit, changes, new files) when the after build is built from it
 const tree = () => [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--binary'], ['ls-files', '--others', '--exclude-standard']]
   .map(a => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 })).join('\0');
-const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui,
+const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
   tree: afterUrl ? null : createHash('sha256').update(tree()).digest('hex'),
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
-let progress = null;
+let progress = null, times = []; // times: frame time results (poses with "frametime"), kept in progress.json
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
 function loadProgress() {
-  progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [] };
+  progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
   if (resume && existsSync(PROGRESS)) {
     const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
     if (old.run !== sameRun) throw new Error(`--resume: ${PROGRESS} is from another run (other poses, options, working tree or before commit); run without --resume to start again`);
@@ -62,6 +65,7 @@ function loadProgress() {
     console.log(`resuming: ${Object.keys(progress.done).length} of ${progress.total} finished in an earlier run`);
     if (progress.problems.length) { console.log(`problems from the earlier run:\n${progress.problems.join('\n')}`); failed = true; }
   }
+  times = progress.frametime;
   for (const d of Object.values(progress.done)) for (const f of d.files) written.add(f);
   saveProgress();
 }
@@ -69,11 +73,13 @@ function loadProgress() {
 // ---- process groups, the time limit and the signals ----
 const groups = new Set(); // process group ids this run started, except the lock holder
 let lockHolder = null; // killed last, so the next run starts only after this run's browser is gone
+let winPid = null; // --gpu: the Windows node.exe that drives the browser (taskkill /T stops it and its browser)
 const alive = pgid => { try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 let ending = false;
 async function killAll(why, code) {
   if (ending) return; ending = true;
   if (why) console.error(why);
+  if (winPid) try { execFileSync('taskkill.exe', ['/F', '/T', '/PID', String(winPid)], { stdio: 'ignore' }); } catch { /* already gone */ }
   for (const g of groups) try { process.kill(-g, 'SIGKILL'); } catch { /* already gone */ }
   for (let i = 0; i < 50 && [...groups].some(alive); i++) await new Promise(r => setTimeout(r, 100));
   const left = [...groups].filter(alive);
@@ -99,8 +105,8 @@ function run(cmd, argv, opts = {}) {
 // A kernel lock (flock) on a shared folder, held by a child in this run's process groups: it is released when that
 // child ends, however this run ends, so there is no stale lock to clean up, and runs as root and as users share it.
 const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
-let workDir = null;
-function cleanup() { if (workDir) rmSync(workDir, { recursive: true, force: true }); }
+let workDir = null, gpuDir = null;
+function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
 async function lock() {
   // umask 0 for the mkdir, so the folder is open to every user from the moment it exists
   const mask = process.umask(0);
@@ -187,8 +193,40 @@ function asUser() {
   return { cmd: 'systemd-run', argv: [...scope, process.execPath, join(workDir, 'shots-run.mjs')], opts: { cwd: workDir, env } };
 }
 
+// ---- --gpu: the browser on the Windows side of a WSL machine, on its GPU ----
+// WSL has no GPU for Chrome, so shots-run.mjs runs under Windows node.exe and drives a Windows Chrome (or Edge) with
+// Direct3D 11. WSL's NAT network lets Windows reach this side's local server, not the other way round, so the
+// messages travel on node.exe's stdin and stdout. Playwright for Windows is kept in %LOCALAPPDATA%\campus-shots\pw.
+const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
+const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
+async function gpuRunner() {
+  if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) throw new Error('--gpu runs from WSL on a Windows machine with a GPU (Legion, a4000): no Windows interop here');
+  const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\r/g, '').trim();
+  const local = out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%']), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
+  const home = toWsl(`${local}\\campus-shots`), pw = join(home, 'pw');
+  mkdirSync(pw, { recursive: true });
+  const have = (() => { try { return JSON.parse(readFileSync(join(pw, 'node_modules/playwright-core/package.json'), 'utf8')).version; } catch { return null; } })();
+  if (have !== GPU_PLAYWRIGHT) {
+    console.log(`installing playwright-core@${GPU_PLAYWRIGHT} for Windows node in ${toWin(pw)}`);
+    await run('cmd.exe', ['/c', 'npm', 'install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', '--prefix', toWin(pw), `playwright-core@${GPU_PLAYWRIGHT}`]);
+  }
+  const browser = process.env.GPU_BROWSER || GPU_BROWSERS.map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
+  if (!browser) throw new Error(`--gpu: no Chrome or Edge on the Windows side (looked for ${GPU_BROWSERS.join(', ')}); set GPU_BROWSER`);
+  gpuDir = mkdtempSync(join(home, 'run-'));
+  for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
+  console.log(`--gpu: ${browser} through Windows node.exe`);
+  return { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
+}
+/** frametime.json: every frame time so far, rewritten as each pose's arrives. */
+function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, results: times }, null, 1)}\n`); }
+// renderers that mean the GPU was not used
+const SOFTWARE = /SwiftShader|Basic Render|llvmpipe|software/i;
+
 let failed = false;
 const written = new Set(); // pictures in the output folder, from this run or a resumed one
+const renderers = []; // { renderer, page } for every page loaded
+let browserVersion = null;
 try {
   await lock();
   loadProgress();
@@ -197,20 +235,39 @@ try {
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
   if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await urlOf(await beforeSite(base))) });
 
-  const { cmd, argv, opts } = asUser();
-  const child = spawn(cmd, argv, { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...opts });
+  const runner = gpu ? await gpuRunner() : asUser();
+  const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
   groups.add(child.pid);
-  child.on('message', msg => {
-    if (msg.version) { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+  const onMessage = msg => {
+    if (msg.version) {
+      browserVersion = msg.version;
+      if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
+      else { if (msg.chrome) groups.add(msg.chrome); else console.error('Chrome process not found: a kill reaches only shots-run'); console.log(`Chrome ${msg.version}, process ${msg.chrome}, sandbox on`); }
+    }
+    if (msg.frametime) {
+      // a pose stopped after its timing and before its picture is timed again on --resume: keep the newer result
+      const i = times.findIndex(t => t.pose === msg.frametime.pose && t.build === msg.frametime.build);
+      if (i >= 0) times.splice(i, 1);
+      times.push(msg.frametime); writeFrametimes();
+    }
+    if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
+    if (msg.renderer) { renderers.push(msg); if (gpu) console.log(`${msg.page}: ${msg.renderer}`); }
     if (msg.log) console.log(msg.log);
     if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
     if (msg.problems) { console.log(`problems:\n${msg.problems.join('\n')}`); if (msg.fatal) { failed = true; progress.problems.push(...msg.problems); saveProgress(); } }
-    if (msg.done) { progress.done[msg.done] = { frames: msg.frames, files: [...msg.frames.map(f => f.file), ...(msg.done.startsWith('compare/') ? [`${msg.done.slice(8)}.compare.png`] : []), ...(!compare && msg.frames.length > 1 ? [`${msg.done.split('/')[1]}-strip.png`] : [])] }; saveProgress(); }
-  });
+  };
   // the pictures of finished poses, for the compare sheets this run still has to draw
   const have = {};
   if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-  child.send({ builds, compare, width, height, ui, quietMs: 1500, done: Object.keys(progress.done), have });
+  const job = { builds, compare, width, height, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
+  if (gpu) {
+    // one JSON message a line; anything else on node.exe's stdout is passed through
+    createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
+    child.stdin.write(`${JSON.stringify(job)}\n`);
+  } else {
+    child.on('message', onMessage);
+    child.send(job);
+  }
   // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
   const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
   if (code !== 0) failed = true;
@@ -218,6 +275,15 @@ try {
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture
   const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? 6) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
   if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
+  const timed = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
+  if (timed) {
+    writeFrametimes();
+    console.log(`frame times (ms, one still frame, CPU and GPU): ${join(out, 'frametime.json')}`);
+    for (const t of times) console.log(`  ${[t.build, t.pose].filter(Boolean).join(' ')}: median ${t.median_ms}, p95 ${t.p95_ms} (${t.frames} frames, ${t.triangles} triangles)`);
+    if (times.length < timed) { console.error(`frame times missing: ${timed - times.length} of ${timed}`); failed = true; }
+  }
+  const soft = renderers.filter(r => SOFTWARE.test(r.renderer));
+  if (gpu && soft.length) { console.error(`--gpu, but ${soft[0].page} rendered in software: ${soft[0].renderer}`); failed = true; }
   for (const s of servers) s.close();
 } catch (e) {
   console.error(e.message ?? e); failed = true;

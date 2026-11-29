@@ -1,0 +1,124 @@
+[
+ {
+  "name": "overview_lite",
+  "note": "the whole campus from the south-east",
+  "camera": [
+   181.9,
+   350.75,
+   410.6
+  ],
+  "target": [
+   -45,
+   120,
+   60
+  ],
+  "lite": true,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ },
+ {
+  "name": "eye_cole_hall_lite",
+  "note": "eye level west of Susan A. Cole Hall, looking east",
+  "ground": [
+   -200,
+   88
+  ],
+  "camera": [
+   -203,
+   1.65,
+   92
+  ],
+  "target": [
+   -150,
+   6,
+   95
+  ],
+  "lite": true,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ },
+ {
+  "name": "north_oblique_lite",
+  "note": "north campus toward the station",
+  "camera": [
+   60,
+   420,
+   -330
+  ],
+  "target": [
+   -150,
+   115,
+   -760
+  ],
+  "lite": true,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ },
+ {
+  "name": "overview_full",
+  "note": "the whole campus from the south-east",
+  "camera": [
+   181.9,
+   350.75,
+   410.6
+  ],
+  "target": [
+   -45,
+   120,
+   60
+  ],
+  "lite": false,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ },
+ {
+  "name": "eye_cole_hall_full",
+  "note": "eye level west of Susan A. Cole Hall, looking east",
+  "ground": [
+   -200,
+   88
+  ],
+  "camera": [
+   -203,
+   1.65,
+   92
+  ],
+  "target": [
+   -150,
+   6,
+   95
+  ],
+  "lite": false,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ },
+ {
+  "name": "north_oblique_full",
+  "note": "north campus toward the station",
+  "camera": [
+   60,
+   420,
+   -330
+  ],
+  "target": [
+   -150,
+   115,
+   -760
+  ],
+  "lite": false,
+  "frametime": {
+   "frames": 300,
+   "warmup": 30
+  }
+ }
+]
