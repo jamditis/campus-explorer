@@ -12,9 +12,9 @@ Contents: [viewer](#viewer) (camera modes, view tools, frame loop, tile loading,
 
 Three navigation modes exclude each other: orbit, fly, walk. Walk has two views: first and third person.
 
-- **State:** `app.state.mode` and `app.state.view` (`app.js:41`). `app.setMode` (`app.js:185-212`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, avatar visibility, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
-- **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:213-216`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:171-179`, flies and then enters walk); `app.load` forces orbit (`app.js:222`); a share link (below).
-- **Event out:** `mode { mode, view }` (`app.js:200`).
+- **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:186-213`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, avatar visibility, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
+- **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:214-217`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:172-180`, flies and then enters walk); `app.load` forces orbit (`app.js:223`); a share link (below).
+- **Event out:** `mode { mode, view }` (`app.js:201`).
 
 ```mermaid
 stateDiagram-v2
@@ -31,11 +31,11 @@ stateDiagram-v2
   }
 ```
 
-**Entering walk** (`app.js:201-211`): the spot is the `at` argument, else a pick at the screen centre (from orbit), else the orbit target or the camera. `player.teleport` (`viewer/player.js:127-146`) waits until the tiles there are in, builds collision and stands on the surface at or below the storey under the camera (`walkStartY`, `viewer/rooms-math.js:118`). It resolves `true` (standing), `false` (nothing to stand on) or `null` (a newer teleport or a mode change cancelled it). On `false`, `respawn` tries seven spots around `app.home` (`viewer/player.js:148-156`). Falling more than 60 m under the campus also respawns (`viewer/player.js:97`).
+**Entering walk** (`app.js:202-212`): the spot is the `at` argument, else a pick at the screen centre (from orbit), else the orbit target or the camera. `player.teleport` (`viewer/player.js:127-146`) waits until the tiles there are in, builds collision and stands on the surface at or below the storey under the camera (`walkStartY`, `viewer/rooms-math.js:118`). It resolves `true` (standing), `false` (nothing to stand on) or `null` (a newer teleport or a mode change cancelled it). On `false`, `respawn` tries seven spots around `app.home` (`viewer/player.js:148-156`). Falling more than 60 m under the campus also respawns (`viewer/player.js:97`).
 
-**Leaving for orbit** (`app.js:189-193`): the orbit target goes where the view points (a ray on built collision, else 60 m ahead), so the view does not jump.
+**Leaving for orbit** (`app.js:190-194`): the orbit target goes where the view points (a ray on built collision, else 60 m ahead), so the view does not jump.
 
-**Eased moves and landing** (`viewer/camera.js`, `app.js:80-102`): one move at a time (`move`, `viewer/camera.js:9`). Pointer, wheel and touch on the canvas cancel it (`viewer/camera.js:17`); it resolves `false`. `app.flyTo` emits `fly { by }` first (`app.js:81`). With `land: true`, after arrival `land()` waits for the tiles and collision under the target and the camera, then applies `landPose`. Only a newer `fly` event (`landSeq`, `app.js:86-87`) or a mode other than orbit at the end (`app.js:97`) stops it ([#143](https://github.com/jamditis/campus-explorer/issues/143)).
+**Eased moves and landing** (`viewer/camera.js`, `app.js:81-103`): one move at a time (`move`, `viewer/camera.js:9`). Pointer, wheel and touch on the canvas cancel it (`viewer/camera.js:17`); it resolves `false`. `app.flyTo` emits `fly { by }` first (`app.js:82`). With `land: true`, after arrival `land()` waits for the tiles and collision under the target and the camera, then applies `landPose`. Only a newer `fly` event (`landSeq`, `app.js:87-88`) or a mode other than orbit at the end (`app.js:98`) stops it ([#143](https://github.com/jamditis/campus-explorer/issues/143)).
 
 **Share links** (`viewer/permalink.js`, `viewer/ui.js:176-203`): the hash holds mode, camera, target, time and labels. It is applied on `scene:ready` (`viewer/ui.js:55`) and on `hashchange` (`viewer/ui.js:203`); a fly or walk link sets the pose and then calls `setMode`. The hash is written 700 ms after the last camera, sun, mode or labels change (`viewer/ui.js:178`). The walk view (first or third) is not in the link.
 
@@ -112,7 +112,7 @@ Tour, measure and film each need orbit. Hunt runs beside any mode. Tour and meas
 | Film (`viewer/cinema.js`) | `phase`, `token`, `asked`, `shot`, `before`; idle: `lastInput`, `armed` (`:32`, `:456`) | N or button: stops tour and measure (`viewer/ui.js:240`); idle start (below) | any pointer press, wheel, touch or key but N (`:459`, `:467`); a pointer move past 12 px after 2 s (`:460-465`); a gamepad stick or button (`onFrame`); N or the button; a hidden tab (`:469`); a `fly` not by `'cinema'` (`:474`); a non-orbit `mode` (`:476`, keeps the new mode); the 20 minute limit (`:370`) |
 | Hunt (`viewer/hunt.js`) | `active`, found set in localStorage (`:20`, `:85-89`) | button or H | button; a find counts only in walk (once standing) or fly (`:104-105`) |
 
-Tour per stop: emit `place`, ask for its tiles, fly with `land`, hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` resolves when the flight arrives, not when landing ends (`app.js:84`), so the hold starts while the landing step may still wait for tiles; a landing that finishes during the hold moves the target and camera under the circling. With no stops loaded it shows a toast and stays off (`:109`).
+Tour per stop: emit `place`, ask for its tiles, fly with `land`, hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` resolves when the flight arrives, not when landing ends (`app.js:85`), so the hold starts while the landing step may still wait for tiles; a landing that finishes during the hold moves the target and camera under the circling. With no stops loaded it shows a toast and stays off (`:109`).
 
 **Film.** `phase` names the state: `off`, `starting` (a walker still landing has no place to come back to yet), `joining` (a frozen frame on screen while the next shot loads and is checked) and `playing` (`onFrame` puts the camera on the shot's pose every frame, `:374-386`). The idle start runs beside it: a one-second check (`:478-482`) starts the film when `phase` is `off`, the start is armed, `idleSeconds` have passed since the last input and `idleBlock` (`viewer/cinema-math.js`) finds nothing going on (facts from `viewer/ui.js:268-274`). Input re-arms it and restarts the wait. Camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it, so the restore after the play limit, which moves the camera, cannot start it again.
 
@@ -135,11 +135,11 @@ The exclusion between tour, measure and film lives in the button handlers and in
 
 ### Frame loop
 
-`requestAnimationFrame(loop)` runs on every tick (`app.js:274-299`). Each tick emits `frame`, steps the orbit controls or the player, clamps the view to the flight limit and eases the field of view. It draws only when one of these holds (`app.js:290`):
+`requestAnimationFrame(loop)` runs on every tick (`app.js:278-303`). Each tick emits `frame`, steps the orbit controls or the player, clamps the view to the flight limit and eases the field of view. It draws only when one of these holds (`app.js:294`):
 
-- **changed:** the camera matrix or projection differs from the last frame (`cameraChanged`, `app.js:264-272`). Emits `camera`.
-- **settle:** the first still frame after motion: one full-resolution frame with fresh culling (`app.js:288`).
-- **dirty:** a countdown set to at least 2 by `app.invalidate()` (`app.js:53-56`, `app.js:63`); each draw takes one off.
+- **changed:** the camera matrix or projection differs from the last frame (`cameraChanged`, `app.js:267-275`). Emits `camera`.
+- **settle:** the first still frame after motion: one full-resolution frame with fresh culling (`app.js:292`).
+- **dirty:** a countdown set to at least 2 by `app.invalidate()` (`app.js:54-57`, `app.js:64`); each draw takes one off.
 
 ```mermaid
 stateDiagram-v2
@@ -153,9 +153,9 @@ stateDiagram-v2
   lazy --> dirty: lazyAt reached, or any draw
 ```
 
-- **Lazy redraw:** `invalidate(true)` (a tile arrived, `viewer/world.js:148`) puts the redraw off to `lazyAt` when the smoothed frame time is over the slow threshold (`app.js:53-55`, `app.js:279`). Any draw clears it.
-- **Idle:** `app.isIdle()` is true 400 ms after the last camera change (`app.js:59`). Collision warm-up and the minimap redraw wait for it (`viewer/hud.js:206`).
-- **Who calls `invalidate`:** texture arrival and interior setup (`look.js`), sun and time (`app.js:117`), resize (`app.js:125`), mode and view (`app.js:200`, `app.js:215`), scenery refresh at most every 250 ms while the camera moves (`viewer/scenery.js:8`, `:161-170`), far-version swaps and evictions (`viewer/world.js`), teleport (`viewer/player.js:141`), measure edits.
+- **Lazy redraw:** `invalidate(true)` (a tile arrived, `viewer/world.js:150`) puts the redraw off to `lazyAt` when the smoothed frame time is over the slow threshold (`app.js:54-56`, `app.js:283`). Any draw clears it.
+- **Idle:** `app.isIdle()` is true 400 ms after the last camera change (`app.js:60`). Collision warm-up and the minimap redraw wait for it (`viewer/hud.js:206`).
+- **Who calls `invalidate`:** texture arrival and interior setup (`look.js`), sun and time (`app.js:118`), resize (`app.js:126`), mode and view (`app.js:201`, `app.js:216`), scenery refresh at most every 250 ms while the camera moves (`viewer/scenery.js:8`, `:161-170`), far-version swaps and evictions (`viewer/world.js`), teleport (`viewer/player.js:141`), measure edits.
 - **Shadow map:** redrawn only on a draw after `shadowDirty` was set (`look.js` `update`): by the sun, the quality level, culling that hid or showed something large, `invalidateShadows()` (scenery refresh, doors), or the shadow box moving. The box follows the focus only past a slack of 1/16 of its half-width (`viewer/shadow-math.js` `shadowMoves`) or when the map is redrawn anyway; the shadow camera is that much wider, so the area round the focus keeps its shadows. Walking or flying redraws it only when the focus leaves the slack; a visible walking avatar asks for a redraw when it moves (`viewer/player.js`).
 - **Nothing draws forever on its own.** Water has no clock; the tour circles only while it holds at a stop; the film moves the camera only while a shot plays, and stops after 20 minutes and waits for input before it starts by itself again. While the camera moves, `govern` scales the drawing resolution down on a slow GPU and back up (`look.js:740-744`).
 
@@ -177,11 +177,11 @@ stateDiagram-v2
 
 - **Run:** `world.load` (`viewer/world.js:349-390`). Each run takes a new `token` and `AbortController`; every async step checks the token and frees late results (`viewer/world.js:143`). The manifest is fetched with `no-cache` (`:353`); the lite profile loads the light version of each tile that has one (`tiles[].lite`: the skirt, `lite/skirt.glb`) in its place (`:356`, `lightOf` `:392`).
 - **Per tile:** `tile.state` is `'queued'`, `'loading'` (`:130`), `'ready'` (`:144`) or `'error'` (`:155`), and `'dropped'` for a light tile still loading when its full version came in (`:423`). An evicted tile goes back to `'queued'` (`:309`) and emits `tile:gone` (`:311`).
-- **Scene states:** `scene:start` (`:367`) → first batch, the skirt (full or light) plus the 4 nearest tiles in parallel (`viewer/world.js:15`, `:370-372`) → `scene:ready` (`:375`) → stream the rest → `scene:complete` (`:387`) → far versions (`loadLods`, `:389`); Load everything sends it once more (`:414`). If every first-batch tile fails, `load` throws and `app.load` emits `scene:error` (`:373`, `app.js:237`). `app.state.ready` and `app.state.complete` follow these events (`app.js:251-256`).
+- **Scene states:** `scene:start` (`:367`) → first batch, the skirt (full or light) plus the 4 nearest tiles in parallel (`viewer/world.js:15`, `:370-372`) → `scene:ready` (`:375`) → stream the rest → `scene:complete` (`:387`) → far versions (`loadLods`, `:389`); Load everything sends it once more (`:414`). If every first-batch tile fails, `load` throws and `app.load` emits `scene:error` (`:373`, `app.js:240`). `app.state.ready` and `app.state.complete` follow these events (`app.js:254-259`).
 - **Order and concurrency:** 3 download loops (`PARALLEL`, `viewer/world.js:16`; `pump`, `:313-318`). `nextTile` (`:331-340`) takes urgent tiles first (`world.prioritize`), then `orderTiles` by distance to the focus and the view direction (`viewer/schedule.js:49`).
-- **Data saver:** with `saveData` on, loading pauses after the first batch (`app.js:229`, `viewer/world.js:377-379`); only prioritized tiles load while paused. "Load the full campus" calls `world.resume()` (`viewer/world.js:572`).
+- **Data saver:** with `saveData` on, loading pauses after the first batch (`app.js:232`, `viewer/world.js:377-379`); only prioritized tiles load while paused. "Load the full campus" calls `world.resume()` (`viewer/world.js:572`).
 - **Far versions (LOD):** after `scene:complete`, one at a time, nearest first (`loadLods`, `:240-271`). A failure waits 20 s, doubling to 5 min (`:219`, `:255-258`), on one shared timer (`retryLater`, `:224`); a download has a 60 s timeout where `AbortSignal.any` exists (`:220`, `:248`). `updateLods` (`:273-289`) shows a tile's far version and hides its full meshes when the full tile is not in memory or is farther than `LOD_DIST[quality]` (`:218`: 260, 420, 650 m).
-- **Profile:** `world.profile` is `'lite'` or `'full'` (`viewer/world.js:37`); `app.load` starts a run in lite on phones, devices with 2 GB or less, or `?lite=1` (`app.js:233`, `liteDevice` `app.js:335`), else in full. Lite keeps the 9 centred tiles nearest the view in memory (`LITE_TILES`, `viewer/world.js:17`; `world.budget`) and loads the light version of each tile that has one; full keeps every tile, at full version. Everything that differs between the two reads `world.profile`: grass (`viewer/scenery.js:100`), trees set on the ground and far trees (`viewer/scenery.js:153`), the Load everything button and the stream line (`viewer/ui.js:41`, `:58`), and the idle sway rate and its low-battery stop (`app.js:272`).
+- **Profile:** `world.profile` is `'lite'` or `'full'` (`viewer/world.js:37`); `app.load` starts a run in lite on phones, devices with 2 GB or less, or `?lite=1` (`app.js:236`, `liteDevice` `app.js:338`), else in full. Lite keeps the 9 centred tiles nearest the view in memory (`LITE_TILES`, `viewer/world.js:17`; `world.budget`) and loads the light version of each tile that has one; full keeps every tile, at full version. Everything that differs between the two reads `world.profile`: grass (`viewer/scenery.js:100`), trees set on the ground and far trees (`viewer/scenery.js:153`), the Load everything button and the stream line (`viewer/ui.js:41`, `:58`), and the idle sway rate and its low-battery stop (`app.js:275`).
 
 ```mermaid
 stateDiagram-v2
@@ -191,7 +191,7 @@ stateDiagram-v2
 ```
 
 - **Lite:** `scene:complete` comes when the tiles near the view are in, so `app.state.complete` (and `__campus.loaded`) means "the profile's tiles are in", not every tile. After it, `rebalance` runs every 600 ms (`viewer/world.js:388`) and evicts ready tiles outside the nearest budget + 2 (`:320-330`); `wanted()` (`:295-305`) keeps the nearest budget plus slack, tiles without a far version and urgent tiles.
-- **Lite to full:** `loadAll` (`viewer/world.js:398-416`) is the only transition. It sets `profile` to `'full'`, drops the budget, emits `profile` (`:401`), which sets `app.state.complete` false (`app.js:256`), and queues the full version of each light tile. Pressed while the first round still streams, it leaves the new tiles to that run, whose `scene:complete` then comes with every tile in; pressed after it, it waits for any running pump, pumps, and sends `scene:complete` again (`:414`). Either way grass, settled trees and far trees follow from that `scene:complete`. A light tile stays until its full version is `ready`, then `replaced` (`:418`) evicts it (or, still loading, marks it `'dropped'`, freed when it lands).
+- **Lite to full:** `loadAll` (`viewer/world.js:398-416`) is the only transition. It sets `profile` to `'full'`, drops the budget, emits `profile` (`:401`), which sets `app.state.complete` false (`app.js:259`), and queues the full version of each light tile. Pressed while the first round still streams, it leaves the new tiles to that run, whose `scene:complete` then comes with every tile in; pressed after it, it waits for any running pump, pumps, and sends `scene:complete` again (`:414`). Either way grass, settled trees and far trees follow from that `scene:complete`. A light tile stays until its full version is `ready`, then `replaced` (`:418`) evicts it (or, still loading, marks it `'dropped'`, freed when it lands).
 - **Shared files:** textures under `tex/` are loaded once per URL and sampler and counted per tile root (`createTextureShare`, `viewer/texshare.js:39`); freeing a tile skips shared textures. Geometry packs under `geo/` are buffer files that the loader fetches per tile.
 - **Failure:** a full tile that fails stays `'error'`, and `isLoaded` counts it as loaded (`viewer/world.js:538`) ([#142](https://github.com/jamditis/campus-explorer/issues/142)).
 
@@ -199,7 +199,7 @@ stateDiagram-v2
 
 ### Interiors and the glass rule
 
-- **Data:** `app.rooms` from `viewer/rooms.json` through `parseRooms` (`app.js:242`, `viewer/rooms-math.js:16`). `?interiors=0` or a failed fetch gives no volumes. `look.setInteriors(volumes)` (`app.js:244`, `look.js:902`) runs once per load.
+- **Data:** `app.rooms` from `viewer/rooms.json` through `parseRooms` (`app.js:243`, `viewer/rooms-math.js:16`). `?interiors=0` or a failed fetch gives no volumes. `look.setInteriors(volumes)` (`app.js:245`, `look.js:902`) runs once per load.
 - **Cull state:** in the cull pass (at most every 200 ms while moving, and on settle, `look.js:693`), `nearVolumes` finds the volumes within `INTERIOR_REACH` (40 m) of the camera (`look.js:696`, `viewer/rooms-math.js:6`, `:67`). Meshes whose centre lies in those volumes, grown by 1 m, skip the screen-size cull. The test uses the camera position, not the orbit target.
 - **Glass rule:** decided once per mesh in `setInteriors`, not per frame. Glass whose box reaches into a grown volume gets its own material copy (`look.js:902-920`); per pixel, vertical glass inside the volume draws no fake rooms, and clear glazing (`isClearGlass`) is see-through from both sides with a Fresnel sky reflection and casts no shadow. Instanced clear window units inside a volume use a 22 % opacity copy (`look.js:995-1006`). Shell and roof always draw; glass is never solid for collision (`viewer/world.js`).
 - **Interior light:** each material reaching into a volume gets a copy with an even indirect light inside the outline (`look.js:924-986`). No light objects, no extra draw calls.
@@ -214,7 +214,7 @@ stateDiagram-v2
 
 ### Time, sun and panels
 
-- **Time:** `app.time = { date, preset }` (`app.js:44`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film (its clock runs once a second while it plays and is put back when it stops) and share links. `app.setTime` emits `sun` and invalidates (`app.js:110-118`); the night sky, haze and lights follow the sun in `look.js`.
+- **Time:** `app.time = { date, preset }` (`app.js:43`). No clock runs: the time changes only through the time controls, "now", `[` and `]`, the film (its clock runs once a second while it plays and is put back when it stops) and share links. `app.setTime` emits `sun` and invalidates (`app.js:111-119`); the night sky, haze and lights follow the sun in `look.js`.
 - **Night lights:** two states, off and on, set by `setSun` from `night` (on above 0.02: the sun under the horizon, `look.js:458`). On, the night key light and the first `QUALITY.lamps` lamp lights (4, 6 or 8) are visible; off, all are hidden, so a crossing of dusk compiles the materials again (`look.js:279`, `:461-475`); the sun's shadow going off a minute later is another light set, another compile. The film compiles both ahead in parallel (`prewarm`). While on, `placePools` puts the lights on the lamps nearest the view: `update` passes the orbit target or the camera every drawn frame (`look.js:864`) and the lights move only when that point is 2 m from the last one they were placed for. A new or forgotten tile (`showLamps`, `look.js:450`), a new sun position (`look.js:281`) and a quality change (`look.js:825`) place them again at that same point. The skyline's aviation lights pulse on the sway clock (`setSway`, `look.js:427`), so they hold still whenever no frame is drawn.
 - **Panels:** the panel and help dialog keep their open state in the DOM (`hidden`, `open`). The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); it redraws only when idle (`viewer/hud.js:205-206`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
 
@@ -299,11 +299,11 @@ Each line: what decides a state without naming it, where, and the issue.
 
 | Kind | Where | What | Issue |
 |---|---|---|---|
-| Implicit | `viewer/world.js:152`, `:331`, `:538` | `'error'` is a dead end, and `isLoaded` treats it as loaded | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
-| Implicit | `viewer/world.js:246` | The far-version timeout exists only where `AbortSignal.any` exists | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
-| Implicit | `app.js:86-87`, `app.js:97` | The landing step is a hidden sub-state of a move, cancelled only by `landSeq` | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
-| Duplicated | `viewer/hud.js:241`, `app.js:210` | Two rules for the height a walker lands at: minimap teleport takes the roof, mode entry takes the storey | [#144](https://github.com/jamditis/campus-explorer/issues/144) |
-| Implicit | `app.js:84`, `viewer/tour.js:93-96` | The tour hold starts while the landing step may still run | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
+| Implicit | `viewer/world.js:154`, `:333`, `:544` | `'error'` is a dead end, and `isLoaded` treats it as loaded | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
+| Implicit | `viewer/world.js:248` | The far-version timeout exists only where `AbortSignal.any` exists | [#142](https://github.com/jamditis/campus-explorer/issues/142) |
+| Implicit | `app.js:87-88`, `app.js:98` | The landing step is a hidden sub-state of a move, cancelled only by `landSeq` | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
+| Duplicated | `viewer/hud.js:241`, `app.js:211` | Two rules for the height a walker lands at: minimap teleport takes the roof, mode entry takes the storey | [#144](https://github.com/jamditis/campus-explorer/issues/144) |
+| Implicit | `app.js:85`, `viewer/tour.js:93-96` | The tour hold starts while the landing step may still run | [#143](https://github.com/jamditis/campus-explorer/issues/143) |
 | Implicit | `viewer/ui.js:237-240`, `viewer/tour.js:165`, `viewer/cinema.js:474-476`, `viewer/measure.js:231` | Which tool owns the view is spread over handlers and listeners | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
 | Contradictory | `build_web.sh:47-57`, `:160`; `supersede.mjs:482-497`; `README.md` "Refreshing the viewer" step 1 | The README says a failed tile stops the build before anything is published; the export writes in place | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:39` | `gate()` waits on lock files with no limit and no message, and never takes the locks itself | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
