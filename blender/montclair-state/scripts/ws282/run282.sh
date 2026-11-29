@@ -12,5 +12,5 @@ DOORS=$PWD/scripts/ws279/doors279.json IDS=${IDS:?} CHAIN="$CHAIN" INF=${INF:-$P
 RC=$?
 grep -E "F279|F280|OFF208|POKE208|SAVED|MEM208 VmHWM|rror|Trace|WATCH|refused" "$LOG" | cut -c1-400
 grep -q '^SAVED' "$LOG" && [ $RC -eq 0 ] && [ -s "$PWD/$TMPN" ] || { rm -f "$PWD/$TMPN"; echo "RUN282 FAILED rc=$RC (log $LOG)"; exit 1; }
-mv -f "$PWD/$TMPN" "$PWD/$OUTN"
+mv -f "$PWD/$TMPN" "$PWD/$OUTN" || { echo "RUN282 FAILED: could not install $OUTN (log $LOG)"; exit 1; }
 rm -f "$LOG"
