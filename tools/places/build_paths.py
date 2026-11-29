@@ -335,6 +335,10 @@ class Heights:
                     file.write_bytes(body)  # only a full answer is cached
                     break
                 time.sleep(2 * (attempt + 1))
+            else:
+                # a failed batch would turn measured grades into unknown ones (and drop their
+                # steep flag): stop; answered batches stay cached, so a rerun asks only for the rest
+                raise SystemExit(f"DEM: no full answer for {len(pts)} heights; run again")
             print(f"sampled {len(pts)} heights", file=sys.stderr)
         values: list[float | None] = [None] * len(pts)
         try:
