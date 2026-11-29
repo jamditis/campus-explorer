@@ -109,6 +109,10 @@ export const QUALITY = {
 const COARSE = matchMedia('(pointer: coarse)').matches;
 // indirect light inside a building with rooms (linear, warm white), before ambientFactor: see interiorLight()
 const INTERIOR_LIGHT = 0.6;
+// light in a rough interior (a volume made from a footprint, rooms.json `rough`): no sun (its shell's single-sided
+// walls cast no shadow it can trust), the sky's share left deep inside and the metres in from its walls over which it
+// falls to that, and the share of the electric light (see interiorLight)
+const IN_DAY = 0.25, IN_FALL = 2.5, IN_LAMP = 0.5;
 const MIN_SCALE = 0.5; // lowest resolution scale the governor may use while the view moves
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const FILLER = /^(WS62_crown_|MID_street_trunk|Icosphere\.?001$)/; // far-field filler; glTF names drop the dot
@@ -1119,7 +1123,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vInPos; varying vec3 vInNrm;
           ${GI_GLSL} uniform vec3 inLight;
-          bool inLitAt(vec3 p, float ny) { // rooms-math interiorLit
+          float inRough = 0.0; // set by inDepthAt: 1 inside a rough interior
+          float inDepthAt(vec3 p, float ny) { // rooms-math interiorDepth: metres in from the rooms' edge, or -1
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               if (p.y < b.z - 0.3 || p.y > b.w || (p.y > b.w - 0.5 && ny > -0.5) || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) continue;
@@ -1133,11 +1138,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
                 vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
                 vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
               }
-              if (odd && d2 > ce.y * ce.y) return true;
+              if (odd && d2 > ce.y * ce.y) { inRough = ce.z; return sqrt(d2) - ce.y; }
             }
-            return false;
+            return -1.0;
           }
-          bool inShellAt(vec3 p) { // rooms-math shellInside
+          bool inShellAt(vec3 p, bool mark) { // rooms-math shellInside; mark: set inRough from the volume found
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               float g = ${SHELL_GRACE.toFixed(2)};
@@ -1150,22 +1155,33 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
                 vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
                 vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
               }
-              if (odd || d2 <= g * g) return true;
+              if (odd || d2 <= g * g) { if (mark) inRough = giAt(${2 * VOL_TEX_W} + v).z; return true; }
             }
             return false;
           }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           {
             vec3 Nw = normalize(vInNrm); if (!gl_FrontFacing) Nw = -Nw;
-            bool inLit = inLitAt(vInPos, Nw.y);
+            float inD = inDepthAt(vInPos, Nw.y);
+            bool inLit = inD >= 0.0;
             // a single-sided shell seen from inside: no sun on it (it would show the outside's light and leaf
             // shadows through the wall), the interior light instead
             // from outside, a back face is a model's facade drawn the wrong way round and keeps the daylight; a window
             // unit's parts (instanced) are made to be seen through its glass, so they take it from outside too
-            if (!gl_FrontFacing && inShellAt(vInPos)${unit ? '' : ' && inShellAt(cameraPosition)'}) {
+            if (!gl_FrontFacing && inShellAt(vInPos, !inLit)${unit ? '' : ' && inShellAt(cameraPosition, false)'}) {
               reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0); inLit = true;
             }
-            if (inLit) reflectedLight.indirectDiffuse += material.diffuseColor * inLight * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
+            if (inLit) {
+              float lamp = 1.0;
+              if (inRough > 0.5) {
+                // a rough interior: no sun, and the sky's light falls off from its walls inward (the openings are in
+                // the walls) to IN_DAY of it deep inside, so a doorway shows a room darker than the facade
+                float day = mix(${IN_DAY.toFixed(2)}, 1.0, exp(-max(inD, 0.0) / ${IN_FALL.toFixed(1)}));
+                reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0);
+                reflectedLight.indirectDiffuse *= day; lamp = ${IN_LAMP.toFixed(2)};
+              }
+              reflectedLight.indirectDiffuse += material.diffuseColor * inLight * lamp * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
+            }
           }`);
     };
     m.customProgramCacheKey = () => key + (unit ? '_inU' : '_in');

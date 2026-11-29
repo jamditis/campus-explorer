@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -214,4 +214,23 @@ test('packVolumes puts every volume and every ring point in the texture, past th
   const r = at(3 * W2 + 330); assert.ok(Math.abs(r[0] - 1110) < 1e-3 && Math.abs(r[1]) < 1e-3);
   assert.equal(big.height, 3 + Math.ceil(360 / W2));
   assert.equal(packVolumes([]).n, 0);
+});
+
+test('a rough interior is darker deeper in: depth in from the edge, daylight falling to a floor', () => {
+  const v = { ring: [[0, 0], [10, 0], [10, -10], [0, -10]], y0: 100, y1: 108, ceiling: 107, edge: 0.4 };
+  assert.equal(interiorDepth(v, 5, 101, -5, 0), 5 - 0.4);
+  assert.equal(interiorDepth(v, 0.2, 101, -5, 0), -1); // in the wall
+  assert.equal(interiorDepth(v, 20, 101, -5, 0), -1); // outside
+  assert.equal(roughDaylight(0, 0.3, 2.5), 1);
+  assert.ok(Math.abs(roughDaylight(100, 0.3, 2.5) - 0.3) < 1e-9);
+  assert.ok(roughDaylight(1, 0.3, 2.5) > roughDaylight(3, 0.3, 2.5));
+});
+
+test('a rough interior keeps its flag from rooms.json into the volume texture', () => {
+  const ring = [[0, 0], [10, 0], [10, -10], [0, -10]];
+  const { volumes } = parseRooms({ volumes: [{ id: 'a', ring, y0: 100, y1: 108, rough: true }, { id: 'b', ring, y0: 100, y1: 108 }] });
+  assert.deepEqual(volumes.map(v => v.rough), [true, false]);
+  const { data } = packVolumes(volumes);
+  assert.equal(data[(2 * VOL_TEX_W) * 4 + 2], 1);
+  assert.equal(data[(2 * VOL_TEX_W + 1) * 4 + 2], 0);
 });

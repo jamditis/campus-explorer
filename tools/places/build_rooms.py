@@ -79,7 +79,7 @@ def _view(ring):
     return [[round(p[0], 2), round(-p[1], 2) + 0.0] for p in ring]
 
 
-def area(name, floors, places, buildings, short=SHORT):
+def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
     """Volume and rooms of one area's interior plan (`floors`: the plan's `interiors` list).
 
     `places`: viewer places ({name, kind, x, z}); `buildings`: the area's shell buildings
@@ -118,6 +118,8 @@ def area(name, floors, places, buildings, short=SHORT):
     )
     if floors[0].get("inside"):
         volume["edge"] = wall(outline, floors[0]["inside"])
+    if rough_plan:  # made from a footprint (rough.py), not drawn: lit as a rough interior
+        volume["rough"] = True
     out = []
     for lab in rooms.labels(floors):
         out.append(
@@ -150,13 +152,14 @@ def build(
         rooms=[],
     )
     for plan in sorted(Path(scripted).glob("*/interior.json")):
-        floors = rough.expand(json.loads(plan.read_text()))
+        data = json.loads(plan.read_text())
+        floors = rough.expand(data)
         if not floors or not exported(floors, names):
             continue
         buildings = []
         for other in sorted(plan.parent.glob("*.json")):
             buildings += json.loads(other.read_text()).get("buildings", [])
-        one = area(plan.parent.name, floors, places, buildings)
+        one = area(plan.parent.name, floors, places, buildings, rough_plan=bool(data.get("rough")))
         out["volumes"] += one["volumes"]
         out["rooms"] += one["rooms"]
     return out
