@@ -155,7 +155,7 @@ world.raycast(origin, dir, far, { builtOnly, bigOnly })  // -> { point, normal, 
                                  //    bigOnly: wide surfaces only (ground, paving, roofs)
 world.groundAt(x, z, fromY, opts) // -> y | null. Highest solid surface at or below fromY (default: above everything)
 world.pick(clientX, clientY)     // -> same as raycast, through the camera
-world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene
+world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried)
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next
 world.updateLods(force)          // -> swap full tiles and far versions for the camera position and the tiles in memory; true when something changed
 world.refit(obj)                 // -> collision boxes of the meshes under obj brought to where they are (doors.js after a leaf moves)
