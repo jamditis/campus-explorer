@@ -1192,19 +1192,6 @@
         "building": "yes",
         "amenity": "events_venue"
       }
-    },
-    {
-      "name": "Webster Hall",
-      "kind": "building",
-      "x": 115.9,
-      "z": -369.81,
-      "lat": 40.8633321,
-      "lon": -74.1957963,
-      "r": 34.6,
-      "osm": "way/313029100",
-      "tags": {
-        "building": "university"
-      }
     }
   ]
 }
