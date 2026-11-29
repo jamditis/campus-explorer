@@ -16,7 +16,9 @@ BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
 
 def _mat(spec):
     kind, name, colour, rough = spec
-    return kit.mat(kind, name, kit.srgb(colour), rough=rough)
+    # glass shows the room behind it in Blender too (the viewer treats the glass category itself)
+    alpha = 0.3 if kind == "glass" else 1.0
+    return kit.mat(kind, name, kit.srgb(colour), rough=rough, alpha=alpha)
 
 
 def _add(builder, verts, faces, material):
