@@ -18,7 +18,9 @@ export function parseRooms(data) {
   for (const v of Array.isArray(data?.volumes) ? data.volumes : []) {
     if (!v || !Array.isArray(v.ring) || v.ring.length < 3 || !v.ring.every(point) || !num(v.y0) || !num(v.y1)) continue;
     const levels = (Array.isArray(v.levels) ? v.levels : []).filter(l => l && num(l.floor) && num(l.y)).sort((a, b) => a.y - b.y);
-    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, levels });
+    const blocks = (Array.isArray(v.blocks) ? v.blocks : []).filter(b => b && Array.isArray(b.ring) && b.ring.length >= 3 && b.ring.every(point) && num(b.y0) && num(b.y1))
+      .map(b => ({ ring: b.ring.map(p => [p[0], p[1]]), y0: b.y0, y1: b.y1 }));
+    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, levels, blocks });
   }
   for (const r of Array.isArray(data?.rooms) ? data.rooms : []) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
@@ -117,6 +119,21 @@ export function searchPool(places, rooms, query) {
 /** Height to start walking from when walk mode starts: the storey the camera is on (orbit, fly), else none. */
 export function walkStartY(from, y) {
   return (from === 'orbit' || from === 'fly') && num(y) ? y : null;
+}
+
+/**
+ * Height to give player.teleport for a walker sent to (x, z) with no height of its own (minimap, follow me).
+ * Inside a building with an interior: the walker's own height when it already stands in that building (it
+ * stays on its floor), else the building's ground floor. Elsewhere null: the top surface, which is the ground
+ * in the open and the roof of a building with no interior (there is no inside to stand in; the walker can
+ * walk off the roof). A spot inside a closed block (a stair or lift core) at that height is null too: the top
+ * surface, so the walker stands on the block, never inside it. `from`: the walker's position, or null.
+ */
+export function standY(volumes, x, z, from = null) {
+  const v = volumes.find(v => inRing(v.ring, x, z));
+  if (!v) return null;
+  const y = from && num(from.y) && inVolume(v, from.x, from.y, from.z) ? from.y : v.levels[0]?.y ?? v.y0;
+  return v.blocks.some(b => y + 0.5 >= b.y0 && y + 0.5 <= b.y1 && inRing(b.ring, x, z)) ? null : y;
 }
 
 /** Fragments nearer than this (metres) to the outline are the shell's outer face: no interior light. */

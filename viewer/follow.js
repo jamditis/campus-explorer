@@ -2,6 +2,7 @@
 // The position never leaves the device: nothing here stores, logs or sends it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
+import { standY } from './rooms-math.js';
 import { DECLINATION, phoneView, compassOf, easeAngle, angleDiff, yawForBearing, createTrack, campusCheck } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
@@ -86,10 +87,12 @@ export function createFollow(app) {
     const my = gen;
     placing = true; shown = true; // the camera moves to the user's position from here on
     try {
-      let move = player.teleport(x, z); moveSeq = player.moveSeq;
+      // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
+      const y = standY(app.rooms.volumes, x, z);
+      let move = player.teleport(x, z, y); moveSeq = player.moveSeq;
       let ok = await move;
       if (my !== gen) return;
-      const low = ok ? lowestAt(x, z) : null;
+      const low = ok && y === null ? lowestAt(x, z) : null;
       if (low !== null && low < player.position.y - 1) { move = player.teleport(x, z, low); moveSeq = player.moveSeq; ok = await move; }
       if (my !== gen) return;
       if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; }

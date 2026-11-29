@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -101,6 +101,26 @@ test('walk starts on the storey the camera is on, from orbit and from fly', () =
   assert.equal(walkStartY('fly', 143.5), 143.5);
   assert.equal(walkStartY('walk', 143.5), null);
   assert.equal(walkStartY('fly', NaN), null);
+});
+
+test('a walker sent to a spot with no height keeps its floor inside the same building', () => {
+  const vols = D.volumes;
+  assert.equal(standY(vols, 15, -5, { x: 5, y: 104.02, z: -5 }), 104.02); // on floor 2, to another spot in the building
+  assert.equal(standY(vols, 15, -5, { x: -30, y: 98, z: 4 }), 100);       // from outside: the ground floor, not the roof
+  assert.equal(standY(vols, 15, -5), 100);
+  assert.equal(standY(vols, 15, -5, { x: 5, y: 120, z: -5 }), 100);       // above the building (on its roof): the ground floor
+  assert.equal(standY(vols, 40, -5, { x: 5, y: 104.02, z: -5 }), null);   // out of the building: the top surface there
+  assert.equal(standY([], 15, -5), null);
+});
+
+test('a spot inside a closed block (a stair core) gets the top surface, not the inside of the block', () => {
+  const core = { ring: [[2, -2], [5, -2], [5, -6], [2, -6]], y0: 100, y1: 110 };
+  const [v] = parseRooms({ volumes: [{ ...DATA.volumes[0], blocks: [core, { ring: [[0, 0]], y0: 1, y1: 2 }] }] }).volumes;
+  assert.equal(v.blocks.length, 1); // a broken block is dropped
+  assert.equal(standY([v], 3, -4), null);
+  assert.equal(standY([v], 3, -4, { x: 15, y: 104.02, z: -5 }), null);
+  assert.equal(standY([v], 15, -5), 100); // beside the core
+  assert.equal(standY(D.volumes, 3, -4), 100); // no blocks in the file: as before
 });
 
 test('a back face inside the shell or on its outline is the shell seen from inside', () => {

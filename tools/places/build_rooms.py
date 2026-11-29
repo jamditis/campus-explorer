@@ -93,6 +93,12 @@ def area(name, floors, places, buildings, short=SHORT):
         y1=max(tops) if tops else max(f["ceiling"] for f in floors),
         ceiling=max(f["ceiling"] for f in floors),
         levels=[dict(floor=f["level"], y=f["floor"]) for f in floors],
+        # closed blocks (stair and lift cores): nobody stands inside one (rooms-math.js standY)
+        blocks=[
+            dict(ring=_view(b["ring"]), y0=b["z0"], y1=b["z1"])
+            for f in floors
+            for b in f.get("blocks", [])
+        ],
         unverified=sorted({f["unverified"] for f in floors if f.get("unverified")}),
     )
     out = []

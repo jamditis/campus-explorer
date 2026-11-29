@@ -51,6 +51,15 @@ class Build(unittest.TestCase):
         self.assertEqual(vol["y0"], 100.0)
         self.assertEqual(vol["ceiling"], 107.0)  # the highest interior ceiling
 
+    def test_closed_blocks_go_with_the_volume_in_the_viewer_frame(self):
+        ring = [[2, 2], [5, 2], [5, 6], [2, 6]]
+        core = dict(name="T_stair0", kind="stair", ring=ring, z0=100.0, z1=110.0)
+        plan = [dict(PLAN[1], blocks=[core]), PLAN[0]]
+        (vol,) = build_rooms.area("t", plan, PLACES, SHELL)["volumes"]
+        view = [[2, -2], [5, -2], [5, -6], [2, -6]]
+        self.assertEqual(vol["blocks"], [dict(ring=view, y0=100.0, y1=110.0)])
+        self.assertEqual(self.out["volumes"][0]["blocks"], [])
+
     def test_the_volume_reaches_the_top_of_the_shell_that_holds_it(self):
         self.assertEqual(self.out["volumes"][0]["y1"], 110.5)
         alone = build_rooms.area("t", PLAN, PLACES, [])

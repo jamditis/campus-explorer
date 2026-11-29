@@ -7,6 +7,7 @@ import {
   metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, worldToMap, mapToWorld,
   northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb,
 } from './hud-math.js';
+import { standY } from './rooms-math.js';
 
 const MAP_PX = 512;            // render target and picture size; the SVG marks use the same units
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -238,7 +239,7 @@ export function createHud(app) {
       app.world.prioritize?.(x, z);
       app.flyTo({ position: next.clone().add(off), target: next }, { duration, land: true }); // land: keeps the camera above the ground there
     } else if (mode === 'walk') {
-      app.player.teleport(x, z);
+      app.player.teleport(x, z, standY(app.rooms.volumes, x, z, app.player.position)); // the same floor inside a building, not its roof
     } else {
       camera.position.x = x; camera.position.z = z; app.invalidate();
     }
