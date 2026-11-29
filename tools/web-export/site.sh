@@ -29,6 +29,15 @@ touch "$OUT/.nojekyll"
 say "copied $(find "$OUT" -type f | wc -l) files"
 # the rooms of every interior whose objects the committed tiles carry; before the shell step, which lists it
 python3 tools/places/build_rooms.py --out "$OUT/viewer/rooms.json"
+# the doors the committed tiles carry (models/main/doors/<tile>.json, written by their export), merged for the viewer;
+# the per-tile files stay, for tools that read them
+python3 - "$OUT" <<'PY'
+import json, pathlib, sys
+out = pathlib.Path(sys.argv[1])
+doors = [d for f in sorted((out / "models/main/doors").glob("*.json")) for d in json.loads(f.read_text())["doors"]]
+(out / "viewer/doors.json").write_text(json.dumps({"doors": doors}, separators=(",", ":")) + "\n")
+print(f"site: doors.json {len(doors)} doors")
+PY
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
 # and its version a hash of those files, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'

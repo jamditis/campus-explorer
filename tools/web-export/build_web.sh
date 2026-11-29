@@ -68,7 +68,7 @@ if [ -z "${ONLY:-}" ]; then
     c=$(basename "$f" .glb)
     [[ $c == far_* ]] && continue  # far-field houses come from landcover.py, not the chunk plan
     if [ -n "$PREFIX" ]; then [[ $c == ${PREFIX}* ]] || continue; else [[ $c == n_* || $c == sw_* ]] && continue; fi
-    [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json "$S/labels/$c.json"; }
+    [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json "$S/labels/$c.json" "$S/doors/$c.json"; }
   done
 fi
 # the colour each material has in the published tiles, read before this run replaces any: export_web.py gives the
@@ -106,7 +106,18 @@ for f in $B/raw/*.glb; do
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail "optimize $C"
   # optimize leaves an unused second copy of every instance transform in the file: drop it
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./; node compact.mjs $S/$C.glb || fail "compact $C"
-  [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f  # disk is tight: raw exports are large and rebuilt every run
+  # the doors this tile carries (export_web.py, doors_index.py), committed beside it; none, no file
+  mkdir -p $S/doors
+  python3 - $f.doors.json $S/doors/$C.json <<'PY' || fail "doors $C"
+import json, os, sys
+d = json.load(open(sys.argv[1]))
+if d:
+    json.dump({"doors": d}, open(sys.argv[2], "w"), indent=1)
+elif os.path.exists(sys.argv[2]):
+    os.remove(sys.argv[2])
+PY
+  # disk is tight: raw exports are large and rebuilt every run; a kept one keeps its door list for REUSE_RAW
+  [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f $f.doors.json
   EXPORTED="$EXPORTED $C"
 done
 [ $SCENE = main ] && { OUT=$S python3 $W/paint.py || fail "paint"; }

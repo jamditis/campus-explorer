@@ -349,7 +349,10 @@ def door_leaves(lay_part, building_id):
     `to`, `hinge` "at" or "to", `pair`) as objects of their own, each a glass leaf in a frame with
     a pull, carrying a `door` custom property for the viewer (#119): id (one per pair; the leaves
     of a pair open together), building, kind swing, hinge [x, y, z] and axis in Blender world
-    coordinates, and `open` (degrees about the axis that turn the leaf out of the building). Each
+    coordinates, and `open` (degrees about the axis that turn the leaf out of the building); and
+    for the export's door index, `span` (the leaf's ends on the wall line), `facing` (the outward
+    normal, compass degrees), `sill` and `head` (the opening's), and `plan`, the interior plan
+    the door enters (`doors.plan`, a folder of blender/scripted/), when the part names one. Each
     leaf has materials of its own (told apart by a `door_leaf` extra, since the export's dedup
     ignores names), so the export's join keeps it a node of its own."""
     dr = lay_part.get("doors")
@@ -398,11 +401,18 @@ def door_leaves(lay_part, building_id):
         hinge, angle = massing.door_swing(
             pt(hinge_s, 0, -back)[:2], pt(free, 0, -back)[:2], "at", n
         )
+        # span (the leaf's ends on the wall line), facing (outward, compass degrees), sill and
+        # head: the export's door index (tools/web-export/doors_index.py) makes one record a pair
+        span = [[round(c, 3) for c in pt(s, 0, 0)[:2]] for s in (s0, s1)]
         ob["door"] = {
             "id": f"{building_id}_{lf['pair']}", "building": building_id, "kind": "swing",
             "hinge": [round(hinge[0], 3), round(hinge[1], 3), round(z0, 3)], "axis": [0, 0, 1],
-            "open": angle,
+            "open": angle, "span": span,
+            "facing": round(math.degrees(math.atan2(n[0], n[1])) % 360.0, 1),
+            "sill": round(z0, 3), "head": round(dr["z1"], 3),
         }  # fmt: skip
+        if dr.get("plan"):
+            ob["door"]["plan"] = dr["plan"]
         out.append(ob)
     return out
 

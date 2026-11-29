@@ -53,6 +53,7 @@ viewer/trees-math.js Pure. Far-field trees grouped in ground cells
 viewer/treelod-math.js Pure. Middle versions of trees (bark order by piece), thinned shrub cards, their distances
 viewer/rooms-math.js Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places
 viewer/rooms.json   Built by the site build (tools/places/build_rooms.py) from the scripted interior plans: volumes and room numbers; not committed
+viewer/doors.json   Built by the site build from models/main/doors/<tile>.json (tools/web-export/doors_index.py): one record per entrance door; not committed
 viewer/world.js     Streams GLB tiles, swaps far versions (LOD), owns the collision index (BVH built on demand), ray casts
 viewer/scenery.js   Tree level of detail, far trees, land cover on the far ground, trees set on the ground, grass tufts
 trees.js            Per-instance culling of instanced trees, two middle versions, simple crowns past a distance;
