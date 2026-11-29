@@ -7,7 +7,7 @@ const KEY = 'campus-sound';
 const FADE = 0.25;      // seconds, time constant of a master fade in or out
 const GLIDE = 0.8;      // seconds, time constant of a layer gain change
 const MIX_MS = 250;     // at most this often the layer gains are worked out again
-const GROUND_MS = 500;  // and the ground under the camera looked up
+const GROUND_MS = 500;  // and the ground under the camera looked up (fly mode)
 const GESTURES = ['pointerup', 'keydown', 'touchend'];
 
 /**
@@ -86,7 +86,7 @@ export function createSound(app) {
       return;
     }
     if (!on) return;
-    clearInterval(timer); timer = setInterval(sync, 1000);
+    clearInterval(timer); timer = setInterval(() => { sync(); mix(); }, 1000); // mix: the last move inside MIX_MS counts too
     mix(true); sync();
   }
 
@@ -131,10 +131,14 @@ export function createSound(app) {
     if (!force && now - mixAt < MIX_MS) return;
     mixAt = now;
     const c = app.camera.position;
-    if (force || now - groundAt >= GROUND_MS) {
+    // height over the ground: orbit looks at a point on the ground, walk stands on it, fly looks it up
+    const mode = app.state.mode;
+    if (mode === 'orbit') height = c.y - app.controls.target.y;
+    else if (mode === 'walk') height = 1.7;
+    else if (force || now - groundAt >= GROUND_MS) {
       groundAt = now;
-      const y = app.world.groundAt?.(c.x, c.z, null, { builtOnly: true });
-      height = y != null ? c.y - y : app.state.mode === 'orbit' ? c.y - app.controls.target.y : app.state.mode === 'walk' ? 1.7 : height;
+      const y = app.world.groundAt(c.x, c.z, null, { builtOnly: true });
+      if (y != null) height = c.y - y;
     }
     road = roadDistance(c.x, c.z, segs);
     Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road }));

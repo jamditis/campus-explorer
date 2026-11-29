@@ -544,7 +544,7 @@ through one AudioContext, each through its own gain node, and the mix moves by g
 
 The gains follow the sun of the time shown, so the film's clock moves them too. `layerGains` in
 `viewer/sound-math.js` holds the numbers. The gains are worked out again on a camera move (at most four times a
-second; the ground under the camera on built collision, twice a second) and on a new sun position, and glide to
+second, and once a second while the sound plays so the last move counts; the height over the orbit target in orbit, eye height in walk, and over the built collision under the camera, twice a second, in fly) and on a new sun position, and glide to
 the new value. The browser loads one format: Opus in WebM where it plays it, else AAC (Safari on iOS); if
 decoding the Opus file fails it falls back to AAC. Each loop repeats between `loopBounds`, which skips the silence
 an encoder adds at either end, and `joinSeam` ramps its last 256 samples to meet its first (no click at the join).
