@@ -19,6 +19,10 @@ import geom
 import rooms
 
 WALL = 0.4  # outline to the shell's inner face when the entry gives none (UNVERIFIED)
+# the deepest wall a side may have (tools/evidence/windows.py caps its measurement here):
+# deeper, the outline is not this building's facade any more (a courtyard, a neighbour), and
+# that side needs a plan outline that follows the shell
+WALL_CAP = 3.0
 LINING = 0.15  # the inner lining's thickness
 SLAB = 0.3  # floor slab thickness: a floor's ceiling is the next level less this
 CEILING = 0.1  # the top floor's ceiling slab under the roof: its windows show a ceiling
@@ -34,6 +38,7 @@ WINDOW_REACH = 1.5  # a window this far from a level's lining is on a part the l
 STAIR = (6.0, 3.0)  # length along the corridor, width across it
 LIFT = (2.4, 2.4)
 REACH = 3.0  # an entrance may lie this far outside the outline (a porch, a step)
+ON = 0.05  # metres: a side lies along a measured wall side when both ends are this near it
 PASS = 0.3  # a walk crosses the lining at least this far inside its door's opening's edges
 CLEAR = 1.0  # a hall round a corner keeps this far from the shell's inner face
 FAR = 1000.0  # a line long enough to cross any building, cut back to the shell
@@ -78,6 +83,68 @@ def inset(ring, d):
     if geom.area(ring) < 0:
         ring = ring[::-1]
     return geom.offset(ring, d, closed=True)
+
+
+def side_walls(r, ring):
+    """The wall (outline to the shell's inner face) of each side of `ring` (anticlockwise; side k
+    runs from point k to point k + 1): the entry's measured `walls` side that the side lies along
+    (both ends within ON metres of its line and overlapping it), else the entry's `wall`, else
+    WALL. A level's own outline shares the building's sides where its block meets the facade; a
+    side across the building (where an upper block stops) has no measured wall."""
+    default = r.get("wall", WALL)
+    out = []
+    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+        d = default
+        for w in r.get("walls", []):
+            p, q = tuple(w["at"]), tuple(w["to"])
+            n = math.dist(p, q)
+            if n < 1e-6:
+                continue
+            u = ((q[0] - p[0]) / n, (q[1] - p[1]) / n)
+            off = [abs((v[0] - p[0]) * u[1] - (v[1] - p[1]) * u[0]) for v in (a, b)]
+            s = sorted((v[0] - p[0]) * u[0] + (v[1] - p[1]) * u[1] for v in (a, b))
+            if max(off) <= ON and s[1] > 0.01 and s[0] < n - 0.01:
+                d = w["wall"]
+                break
+        out.append(d)
+    return out
+
+
+def inset_sides(ring, ds):
+    """`ring` (anticlockwise) with each side k moved `ds[k]` metres inward: each corner where the
+    two moved sides meet; mitred as geom.offset (the mitre limited at sharp corners), so equal
+    distances give inset()."""
+    n = len(ring)
+    out = []
+    for i in range(n):
+        a, p, b = ring[i - 1], ring[i], ring[(i + 1) % n]
+        u1, u2 = _unit(a, p), _unit(p, b)
+        n1, n2 = (-u1[1], u1[0]), (-u2[1], u2[0])  # inward (left) normals of the two sides
+        d1, d2 = ds[i - 1], ds[i]
+        den = u1[0] * u2[1] - u1[1] * u2[0]
+        if abs(den) < 1e-9:  # straight on: the later side's distance
+            out.append((p[0] + n2[0] * d2, p[1] + n2[1] * d2))
+            continue
+        # the point d1 in from the first side's line and d2 in from the second's
+        q1 = (p[0] + n1[0] * d1, p[1] + n1[1] * d1)
+        q2 = (p[0] + n2[0] * d2, p[1] + n2[1] * d2)
+        t = ((q2[0] - q1[0]) * u2[1] - (q2[1] - q1[1]) * u2[0]) / den
+        x, y = q1[0] + u1[0] * t, q1[1] + u1[1] * t
+        lim = max(d1, d2) / 0.2  # geom.offset's mitre limit
+        if math.dist((x, y), p) > lim:
+            k = lim / math.dist((x, y), p)
+            x, y = p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k
+        out.append((x, y))
+    return out
+
+
+def lined(r, ring, extra=0.0):
+    """`ring` moved inward by each side's wall (side_walls) plus `extra` metres, anticlockwise."""
+    ring = [tuple(p[:2]) for p in ring]
+    ring = [p for i, p in enumerate(ring) if math.dist(p, ring[i - 1]) > 1e-6]
+    if geom.area(ring) < 0:
+        ring = ring[::-1]
+    return inset_sides(ring, [w + extra for w in side_walls(r, ring)])
 
 
 def _centroid(ring):
@@ -223,8 +290,7 @@ def _cores(r, ends, spines, lobbies, rings):
         at = (p[0] + u[0] * s - u[1] * off, p[1] + u[1] * s + u[0] * off)
         lifts.append(dict(kind="lift", ring=_box(at, u, *LIFT)))
     # a stair stands inside the lining of every level, since it runs from the lowest to the roof
-    wall = r.get("wall", WALL)
-    rooms_in = [inset(outline, wall + LINING - 0.01) for outline, _in, _li in rings.values()]
+    rooms_in = [lined(r, outline, LINING - 0.01) for outline, _in, _li in rings.values()]
     walks = [leg for lob in lobbies for leg in zip(lob["route"], lob["route"][1:], strict=False)]
     out = []
     for p, q in ends:
@@ -463,11 +529,10 @@ def _blocked(lob, inside, lining, cores):
 def _spines(r, building):
     """The corridor centrelines: `ends` as given (or the default), `spines` cut back for the
     stairs at their ends when the entry gives no cores."""
-    wall = r.get("wall", WALL)
     ends = (
         [tuple(tuple(v[:2]) for v in s) for s in r["spines"]]
         if "spines" in r
-        else [default_spine(inset(building, wall + LINING))]  # stairs stand inside the lining
+        else [default_spine(lined(r, building, LINING))]  # stairs stand inside the lining
     )
     if "cores" in r:
         return ends, ends
@@ -491,13 +556,12 @@ def _spines(r, building):
 def _outlines(r, building):
     """Each level's outline (anticlockwise), its floor ring (the shell's inner face) and its
     lining's path."""
-    wall = r.get("wall", WALL)
     out = {}
     for lv in r["levels"]:
         ring = [tuple(p[:2]) for p in lv.get("outline", building)]
         if geom.area(ring) < 0:
             ring = ring[::-1]
-        out[lv["level"]] = (ring, inset(ring, wall), inset(ring, wall + LINING / 2))
+        out[lv["level"]] = (ring, lined(r, ring), lined(r, ring, LINING / 2))
     return out
 
 
@@ -578,6 +642,11 @@ def check(r):
             out.append(f"{r['name']}: a window needs at, to and z0 under z1")
     if r.get("windows") and not r.get("windows_evidence"):
         out.append(f"{r['name']}: windows need their windows_evidence")
+    for w in r.get("walls", []):
+        if not all(k in w for k in ("at", "to", "wall")) or not 0 < w["wall"] <= WALL_CAP:
+            out.append(f"{r['name']}: a measured wall needs at, to and a wall in (0, {WALL_CAP}]")
+    if r.get("walls") and not r.get("walls_evidence"):
+        out.append(f"{r['name']}: measured walls need their walls_evidence")
     for x in r.get("rooms", []):  # the viewer shows a label's last word and finds rooms by digits
         if " " in x["number"] or not any(ch.isdigit() for ch in x["number"]):
             out.append(f"{r['name']}: room label {x['number']!r} is not a room number")
