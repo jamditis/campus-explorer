@@ -2,8 +2,10 @@
 //   1. the page meets Chrome's install criteria (no installability errors);
 //   2. after one visit (lite profile), a reload with the network off shows the campus;
 //   3. a smaller model budget drops the least recently used model files;
-//   4. a new shell version replaces the old cache once the old page is closed, and serves the new files;
-//   5. a kill-switch deploy (KILL = true) removes the worker and every cache by the next start.
+//   4. a server error gives the stored manifest; a changed manifest drops the stored named model files;
+//   5. a new shell version replaces the old cache, with one reload at the next start, and serves the new files;
+//   6. a kill-switch deploy (KILL = true) removes the worker and every cache by the next start;
+//   7. ?sw=0 removes them on this device.
 //   node tools/viewer-test/offline.mjs [outdir]       (outdir: screenshots of the online and offline views)
 // Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). One Chrome, closed at the end.
 import assert from 'node:assert/strict';
@@ -21,7 +23,9 @@ const build = swSource.match(/^const BUILD = '([^']+)'/m)[1];
 assert.notEqual(build, 'dev', 'sw.js has no shell list: build the site first');
 
 // the built site, with sw.js and index.html swapped for later versions on demand
-let edit = { sw: s => s, index: s => s }, notModified = 0;
+let edit = { sw: s => s, index: s => s, manifest: s => s, manifestStatus: 200 }, notModified = 0;
+// the files the check swaps: no ETag, so the browser never revalidates them to an earlier body
+const edited = path => ['/sw.js', '/index.html', '/models/main/manifest.json'].includes(path);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
@@ -30,11 +34,15 @@ const server = createServer((req, res) => {
   try {
     const st = statSync(file), tag = `"${st.size}-${st.mtimeMs}"`;
     // an ETag as GitHub Pages sends, so the worker's background refresh gets a 304 for an unchanged file
-    if (path !== '/sw.js' && path !== '/index.html' && req.headers['if-none-match'] === tag) { notModified++; res.writeHead(304, { etag: tag }).end(); return; }
+    if (!edited(path) && req.headers['if-none-match'] === tag) { notModified++; res.writeHead(304, { etag: tag }).end(); return; }
     let body = readFileSync(file);
     if (path === '/sw.js') body = edit.sw(body.toString());
     if (path === '/index.html') body = edit.index(body.toString());
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=600', etag: tag }).end(body);
+    if (path === '/models/main/manifest.json') {
+      if (edit.manifestStatus !== 200) { res.writeHead(edit.manifestStatus).end('unavailable'); return; }
+      body = edit.manifest(body.toString());
+    }
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=600', ...(edited(path) ? {} : { etag: tag }) }).end(body);
   } catch { res.writeHead(404).end('not found'); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -120,8 +128,29 @@ try {
   say(`budget ${target}: ${after.models.files} files, ${after.models.bytes} bytes kept, ${dropped.length} oldest dropped`);
   await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: 60e6 }));
 
-  // 4. a new shell version: installs beside the old one and waits; the next start takes it, with one reload
-  edit = { sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
+  // 4. the manifest: a server error gives the stored copy; a changed one (a new export) drops the stored model files
+  // whose names stay across exports, and keeps the content-hash ones
+  const fetchManifest = () => page.evaluate(() => fetch('./models/main/manifest.json', { cache: 'no-cache' }).then(r => r.status));
+  const storedKinds = () => page.evaluate(async () => {
+    const keys = (await (await caches.open('models')).keys()).map(r => new URL(r.url).pathname);
+    const hashed = keys.filter(k => /\/models\/main\/(tex|geo)\//.test(k)).length;
+    return { hashed, named: keys.length - hashed };
+  });
+  edit.manifestStatus = 503;
+  assert.equal(await fetchManifest(), 200, 'a 503 gives the stored manifest');
+  edit.manifestStatus = 200;
+  const kinds = await storedKinds();
+  assert.ok(kinds.named > 0 && kinds.hashed > 0, `stored files: ${JSON.stringify(kinds)}`);
+  edit.manifest = s => s + ' ';
+  assert.equal(await fetchManifest(), 200);
+  const afterNew = await storedKinds();
+  assert.deepEqual(afterNew, { hashed: kinds.hashed, named: 0 }, 'a new manifest drops the named files only');
+  say(`manifest: 503 answered from the store; a new one dropped ${kinds.named} named files, kept ${afterNew.hashed} content-hash files`);
+  await page.reload();
+  await until(page, () => window.__campus?.ready, null, 10);
+
+  // 5. a new shell version: installs beside the old one and waits; the next start takes it, with one reload
+  edit = { manifest: edit.manifest, manifestStatus: 200, sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
   const waiting = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting));
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
   for (let i = 0; i < 60 && !await waiting(); i++) await page.waitForTimeout(2000);
@@ -138,7 +167,7 @@ try {
   assert.ok(notModified > 0, 'stored tiles are refreshed with a conditional request');
   say(`background refresh: ${notModified} files unchanged (304)`);
 
-  // 5. kill switch
+  // 6. kill switch
   edit.sw = s => s.replace(/^const KILL = false;$/m, 'const KILL = true;');
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
   // like any new version it may wait while this page loads; the next start lets it take over
@@ -149,6 +178,16 @@ try {
   assert.ok(await gone(), `the worker and its caches are gone: ${await page.evaluate(async () => JSON.stringify({ reg: !!await navigator.serviceWorker.getRegistration(), names: await caches.keys() }))}`);
   say('kill switch: no worker, no caches');
   assert.deepEqual(problems, [], 'page errors');
+  // 7. ?sw=0 on a device: the worker that controls the page stops storing, then it and its caches go
+  edit.sw = s => s;
+  await page.goto(`${url}?lite=1&quality=low`);
+  await until(page, () => window.__campus?.ready, null, 10);
+  await until(page, () => navigator.serviceWorker.controller, null, 5);
+  await page.goto(`${url}?lite=1&quality=low&sw=0`);
+  await until(page, () => window.__campus?.loaded, null, 10);
+  await page.waitForTimeout(3000);
+  assert.ok(await gone(), `?sw=0 leaves no worker and no caches: ${await page.evaluate(async () => JSON.stringify(await caches.keys()))}`);
+  say('?sw=0: no worker, no caches after a full load');
   console.log('offline: all checks passed');
 } finally {
   await context.close(); server.close(); rmSync(profile, { recursive: true });

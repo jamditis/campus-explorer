@@ -17,8 +17,11 @@ const SHELL_CACHE = `shell-${BUILD}`, MODELS = 'models', META = 'models-meta';
 const INDEX_KEY = './__models-index', BUDGET_KEY = './__models-budget';
 const MANIFEST = 'models/main/manifest.json', MANIFEST_WAIT_MS = 4000;
 const scope = new URL(self.registration.scope);
-// a worker a newer one replaced (or a kill switch removed) stores nothing more: its late writes would bring back caches
-const replaced = () => self.serviceWorker?.state === 'redundant';
+// a worker a newer one replaced (or a kill switch removed), or one the page switched off (?sw=0), stores nothing
+// more: its late writes would bring back caches
+let off = false;
+const stopped = () => off || self.serviceWorker?.state === 'redundant';
+const HASHED = /^models\/main\/(tex|geo)\//;
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
 self.addEventListener('install', e => {
@@ -56,7 +59,7 @@ async function readIndex() {
 function saveIndex() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    if (replaced()) return;
+    if (stopped()) return;
     const meta = await caches.open(META);
     await meta.put(INDEX_KEY, new Response(JSON.stringify(Object.fromEntries(index))));
   }, 2000);
@@ -73,11 +76,15 @@ async function trim() {
   for (const url of overBudget(map, budget)) { map.delete(url); await models.delete(url); }
   saveIndex();
 }
+async function forget(url) {
+  await (await caches.open(MODELS)).delete(url);
+  (await loadIndex()).delete(url); saveIndex();
+}
 async function touch(url) { const map = await loadIndex(); const e = map.get(url); if (e) { e[1] = Date.now(); saveIndex(); } }
 async function store(req, res) {
-  if (replaced()) return;
+  if (stopped()) return;
   const body = await res.arrayBuffer();
-  if (body.byteLength > budget / 4) return; // one file may not push out most of the others
+  if (body.byteLength > budget) { await forget(req.url); return; } // never fits: no copy, not even an old one
   const headers = new Headers(res.headers); headers.set('x-bytes', String(body.byteLength));
   await (await caches.open(MODELS)).put(req.url, new Response(body, { status: res.status, statusText: res.statusText, headers }));
   (await loadIndex()).set(req.url, [body.byteLength, Date.now()]);
@@ -105,20 +112,39 @@ async function model(e, hashed) {
   if (res.ok && res.status === 200) e.waitUntil(store(e.request, res.clone()).catch(() => {}));
   return res;
 }
-// the manifest names every tile: from the network when it answers in time, else the stored copy
+// The manifest names every tile: from the network when it answers well in time, else the stored copy. A changed
+// manifest is a new export: the stored model files whose names stay across exports go, so a tile never meets the
+// shared files (tex/, geo/: content-hash names) of another export; those stay.
+async function adopt(res) {
+  if (stopped()) return;
+  const meta = await caches.open(META), text = await res.text();
+  const old = await meta.match(MANIFEST);
+  if (old && await old.text() !== text) {
+    const models = await caches.open(MODELS), map = await loadIndex();
+    for (const req of await models.keys()) {
+      if (HASHED.test(rel(new URL(req.url)) ?? '')) continue;
+      await models.delete(req); map.delete(req.url);
+    }
+    saveIndex();
+  }
+  await meta.put(MANIFEST, new Response(text, { headers: res.headers }));
+}
 async function manifest(e) {
-  const meta = await caches.open(META);
-  const net = fetch(e.request.url, { cache: 'no-cache' }).then(async res => { if (res.ok && !replaced()) await meta.put(MANIFEST, res.clone()); return res; });
-  const late = new Promise(r => setTimeout(r, MANIFEST_WAIT_MS));
-  const first = await Promise.race([net.catch(() => null), late]);
+  let failed = null;
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(async res => {
+    if (!res.ok) { failed = res; return null; }
+    await adopt(res.clone()).catch(() => {}); // storing it is best effort: the page gets it either way
+    return res;
+  }, () => null);
+  const first = await Promise.race([net, new Promise(r => setTimeout(r, MANIFEST_WAIT_MS))]);
   if (first) return first;
-  return (await meta.match(MANIFEST)) ?? net;
+  return (await caches.match(MANIFEST, { cacheName: META })) ?? (await net) ?? failed ?? Response.error();
 }
 
 // ---- requests ----
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (KILL || req.method !== 'GET' || url.origin !== scope.origin) return;
+  if (KILL || off || req.method !== 'GET' || url.origin !== scope.origin) return;
   const path = rel(url);
   if (path === null) return;
   if (req.mode === 'navigate') {
@@ -126,7 +152,7 @@ self.addEventListener('fetch', e => {
   } else if (path === MANIFEST) {
     e.respondWith(manifest(e));
   } else if (path.startsWith('models/')) {
-    e.respondWith(model(e, /^models\/main\/(tex|geo)\//.test(path)));
+    e.respondWith(model(e, HASHED.test(path)));
   } else if (BUILD === 'dev') {
     // an unbuilt checkout has no shell list, and its files change under the developer: network first, kept for offline
     e.respondWith(fetch(req).then(res => {
@@ -142,7 +168,10 @@ self.addEventListener('fetch', e => {
 // first tiles): those come from the browser's HTTP cache, in the order the page loaded them
 self.addEventListener('message', e => {
   const d = e.data;
-  if (d?.type === 'activate') {
+  if (d?.type === 'off') {
+    off = true; // the page clears the caches and unregisters once this answers
+    e.ports[0]?.postMessage('off');
+  } else if (d?.type === 'activate') {
     self.skipWaiting(); // a page starting up found this worker waiting (viewer/offline.js)
   } else if (d?.type === 'budget') {
     budget = d.bytes;
@@ -154,7 +183,7 @@ self.addEventListener('message', e => {
         const path = rel(new URL(url));
         if (path === MANIFEST) {
           const res = await fetch(url).catch(() => null); // the browser asked with no-cache: this copy is current
-          if (res?.ok) await (await caches.open(META)).put(MANIFEST, res);
+          if (res?.ok) await adopt(res).catch(() => {});
           continue;
         }
         if (!path?.startsWith('models/') || await models.match(url)) continue;

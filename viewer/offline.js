@@ -11,6 +11,9 @@ export async function startOffline(app, params) {
   const sw = navigator.serviceWorker;
   if (!sw) return;
   if (params.get('sw') === '0') {
+    // the worker keeps control of this page after unregistering: it stops storing first
+    const c = sw.controller;
+    if (c) await new Promise(done => { const ch = new MessageChannel(); ch.port1.onmessage = done; c.postMessage({ type: 'off' }, [ch.port2]); setTimeout(done, 2000); });
     for (const r of await sw.getRegistrations()) await r.unregister();
     for (const n of await globalThis.caches?.keys() ?? []) await caches.delete(n);
     return;
