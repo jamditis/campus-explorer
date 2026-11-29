@@ -95,7 +95,273 @@
     }
    ],
    "evidence": "outline OSM way/312845862 (amenity=restaurant), joined to Freeman Hall; 'Freeman Dining Hall: Balance Kitchen provides all-you-care-to-eat dining' (university campus map (montclair.edu/campus-map)); one storey: the NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m) roof is 129 to 130.7 m over the whole outline and the published shell 'WS134_Balance_Kitchen_Freeman_dining_massing' tops out at 130.75; the floor at the west door's ground; the ceiling under the shell's lowest roof deck, the south strip (roof 128.75, deck 0.35 lower: blender/montclair-state/scripts/ws134/main134d.py), so the lining stays under every roof zone; outlines moved onto the published shell's outer face at each level's door height where they stood 0.3 m or more off it (tiles of 2026-11-28; an upper floor only comes in)",
-   "unverified": "the floor level (the ground falls to 121.8 on the east side, so a lower level may stand there: not built), the ceiling, the entrance position to about 3 m; no servery, kitchen or seating is placed: no public source gives their positions"
+   "unverified": "the floor level (the ground falls to 121.8 on the east side, so a lower level may stand there: not built), the ceiling, the entrance position to about 3 m; no servery, kitchen or seating is placed: no public source gives their positions",
+   "windows": [
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 129.16,
+     "z1": 130.48
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 131.78,
+     "z1": 133.1
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 134.39,
+     "z1": 135.71
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 137.01,
+     "z1": 138.32
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 139.62,
+     "z1": 140.93
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 142.23,
+     "z1": 143.55
+    },
+    {
+     "at": [
+      -88.62,
+      -217.3
+     ],
+     "to": [
+      -89.82,
+      -222.34
+     ],
+     "z0": 144.85,
+     "z1": 146.17
+    }
+   ],
+   "walls": [
+    {
+     "at": [
+      -90.2,
+      -223.91
+     ],
+     "to": [
+      -91.75,
+      -230.39
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -91.75,
+      -230.39
+     ],
+     "to": [
+      -105.97,
+      -226.99
+     ],
+     "wall": 0.21
+    },
+    {
+     "at": [
+      -105.97,
+      -226.99
+     ],
+     "to": [
+      -108.07,
+      -235.72
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -108.07,
+      -235.72
+     ],
+     "to": [
+      -108.55,
+      -237.71
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -108.55,
+      -237.71
+     ],
+     "to": [
+      -110.16,
+      -237.33
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -110.16,
+      -237.33
+     ],
+     "to": [
+      -116.33,
+      -263.05
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -116.33,
+      -263.05
+     ],
+     "to": [
+      -101.01,
+      -266.71
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -101.01,
+      -266.71
+     ],
+     "to": [
+      -101.35,
+      -268.13
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -101.35,
+      -268.13
+     ],
+     "to": [
+      -92.4,
+      -270.25
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -92.4,
+      -270.25
+     ],
+     "to": [
+      -91.92,
+      -268.25
+     ],
+     "wall": 0.47
+    },
+    {
+     "at": [
+      -91.92,
+      -268.25
+     ],
+     "to": [
+      -78.43,
+      -271.45
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -78.43,
+      -271.45
+     ],
+     "to": [
+      -72.18,
+      -245.29
+     ],
+     "wall": 0.47
+    },
+    {
+     "at": [
+      -72.18,
+      -245.29
+     ],
+     "to": [
+      -78.99,
+      -243.68
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -78.99,
+      -243.68
+     ],
+     "to": [
+      -72.92,
+      -218.26
+     ],
+     "wall": 0.47
+    },
+    {
+     "at": [
+      -72.92,
+      -218.26
+     ],
+     "to": [
+      -88.0,
+      -214.69
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -88.0,
+      -214.69
+     ],
+     "to": [
+      -90.2,
+      -223.91
+     ],
+     "wall": 0.2
+    }
+   ],
+   "windows_evidence": "tools/evidence/windows.py on the tiles of #190 b02eefd (2026-11-29): the clear glass of the shell within 1.5 m outside the outline or 3.0 m inside it, panes within 0.2 m joined",
+   "walls_evidence": "tools/evidence/windows.py on the tiles of #190 b02eefd (2026-11-29): per side, the median depth of the shell's facade (the deepest upright surface within 0.6 m past the first) met by level probes every 0.5 m at (0.8, 2.0) m over each level, or the median depth of the side's window glass when deeper, plus 0.2 m"
   }
  ]
 }
