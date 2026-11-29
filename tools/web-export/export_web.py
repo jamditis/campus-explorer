@@ -403,7 +403,9 @@ def standins(nt):
 
 
 def restore_standins(m, base):
-    want = PUBLISHED.get(re.sub(r"\.\d{3}$", "", m.name))
+    # the exact name first ('X' and 'X.001' can be different materials); the name without .00N when only that one is
+    # published (the release copy made a library material local and renamed it X.001)
+    want = PUBLISHED.get(m.name) or PUBLISHED.get(re.sub(r"\.\d{3}$", "", m.name))
     rgbs = standins(m.node_tree) if want else []
     if not rgbs:
         return
