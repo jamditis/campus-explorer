@@ -388,6 +388,43 @@ def category(m, glass, leaf):
     return ""
 
 
+# A release copy of the main file has lost its ortho images: the release strip set each Image Texture node's image to
+# None and fed a fixed stand-in RGB node at the same place instead, so an export from it would grey those materials.
+# published_colours.json (published_colours.mjs, written by build_web.sh before this run) holds the colour each
+# material has in the published tiles, exported from the original file. sock_col is affine in a stand-in's value
+# (mixes are lerps, the other nodes pass their colour on), so two evaluations give the stand-in value that exports
+# that colour. A file that still has its images has no stand-ins: nothing changes.
+PUBLISHED = json.load(open(W + "published_colours.json")) if os.path.exists(W + "published_colours.json") else {}
+
+
+def standins(nt):
+    gone = [n.location for n in nt.nodes if n.type == "TEX_IMAGE" and n.image is None]
+    return [n for n in nt.nodes if n.type == "RGB" and any((n.location - g).length < 1e-3 for g in gone)]
+
+
+def restore_standins(m, base):
+    want = PUBLISHED.get(re.sub(r"\.\d{3}$", "", m.name))
+    rgbs = standins(m.node_tree) if want else []
+    if not rgbs:
+        return
+    old = list(rgbs[0].outputs[0].default_value)[:3]
+
+    def at(v):
+        for n in rgbs:
+            n.outputs[0].default_value = list(v) + [1.0]
+        return sock_col(base)
+
+    c0, c1 = at((0, 0, 0)), at((1, 1, 1))
+    k = [c1[i] - c0[i] for i in range(3)]
+    if all(abs(x) < 1e-4 for x in k):  # the stand-in does not reach the exported colour
+        at(old)
+        return
+    v = [max(0.0, min(1.0, (want[i] - c0[i]) / k[i])) if abs(k[i]) > 1e-4 else old[i] for i in range(3)]
+    got = at(v)
+    print("WEB stand-in", m.name, "->", [round(x, 3) for x in v], "exports", [round(x, 3) for x in got[:3]],
+          "published", want[:3], flush=True)
+
+
 LEAFT = {}
 RAMPS = {}
 done = set()
@@ -408,6 +445,7 @@ def flatten(m):
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         if bs is not None:
+            restore_standins(m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0])
             if bs.type == "BSDF_PRINCIPLED":
                 col = sock_col(bs.inputs["Base Color"])
                 img = uv_image(bs.inputs["Base Color"])
