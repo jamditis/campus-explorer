@@ -253,7 +253,7 @@ stateDiagram-v2
 
 ### Ambient sound
 
-`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound` (`:19`); it is off by default. `why()` (`:29`) names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`, `:157`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`, `:120`). `sync` (`:100`) moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
+`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound` (`:19`); it is off by default. `why()` (`:29`) names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`, `:168`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`, `:127`). `sync` (`:107`) moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
 
 ```mermaid
 stateDiagram-v2
@@ -269,7 +269,7 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
-The AudioContext is created only inside a user gesture (`start`, `:70`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page (`:151`). The same gestures resume a context the browser interrupted. The loops load once (`loading`) and keep running while suspended; off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
+The AudioContext is created only inside a user gesture (`start`, `:76`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page (`:162`). The same gestures resume a context the browser interrupted. The loops load once (`loading`) and keep running while suspended; off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
 
 ## Pipeline
 
