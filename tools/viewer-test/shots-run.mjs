@@ -76,58 +76,98 @@ async function sheet(browser, images, columns) {
   } finally { await page.close(); }
 }
 
+/** Open a group's page and wait until every tile is in. Returns { context, page, problems, crashed }. */
+async function openGroup(browser, job, build, group, t0) {
+  const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(0); // shots.mjs owns the time limit and kills the whole run
+  const g = { context, page, problems: [], crashed: false };
+  page.on('crash', () => { g.crashed = true; });
+  page.on('console', m => { if (m.type() === 'error') g.problems.push(`console: ${m.text()}`); });
+  page.on('pageerror', e => g.problems.push(`page error: ${e.message}`));
+  page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') g.problems.push(`request failed: ${r.url()}`); });
+  page.on('response', r => { if (r.status() >= 400) g.problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+  try { await loadGroup(g, build, group, t0, job); } catch (e) {
+    await context.close().catch(() => {});
+    throw Object.assign(e, { crashed: g.crashed || /Target crashed/.test(e.message), problems: g.problems });
+  }
+  return g;
+}
+async function loadGroup({ page, problems }, build, group, t0, job) {
+  let told = 0;
+  const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
+  await page.goto(group.url);
+  // every tile in; a progress line a minute until then, since software WebGL can take many minutes
+  for (let n = 1; ; n++) {
+    try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
+    // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
+    if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
+    if (n % 6) continue;
+    const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
+    await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
+  }
+  await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
+  // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
+  if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
+}
+
+/** One pose on an open page: one picture, or the frames of a strip. */
+async function shootPose(page, job, build, pose, secs) {
+  const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
+  const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
+  const at = p.map(n => +n.toFixed(1)).join(' ');
+  if (!pose.strip) {
+    const shot = [{ label: `${build.label || pose.name}`, png: (await page.screenshot()).toString('base64') }];
+    await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
+    return shot;
+  }
+  const { press = null, every = 5, frames = 6 } = pose.strip;
+  if (press) await page.keyboard.press(press);
+  // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
+  const list = [], start = Date.now();
+  for (let i = 0; i < frames; i++) {
+    const due = start + i * every * 1000 - Date.now();
+    if (due > 0) await page.waitForTimeout(due);
+    const at = ((Date.now() - start) / 1000).toFixed(1);
+    list.push({ label: `${build.label} ${at} s`.trim(), png: (await page.screenshot()).toString('base64') });
+  }
+  if (press) await page.keyboard.press(press); // the same key stops what it started
+  await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
+  return list;
+}
+
+// A renderer that dies (on Linux most often the out-of-memory killer, for example a worker's memory cgroup) takes its
+// page with it. The pose gets one fresh page, which is a fresh renderer; a second death on the same pose fails it.
+const CRASH_HINT = 'the renderer process died; on Linux check dmesg for "Memory cgroup out of memory" or "Killed process"';
+let relaunches = 0;
+
 /** Shoot every pose of one build. Returns { name: [{ label, png }] } (one entry, or one per frame of a strip). */
 async function shootBuild(browser, job, build) {
   const shots = {};
   for (const group of build.groups) {
-    const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
+    const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
+    const problems = [];
+    let g = null; // the open page; opened again after a renderer died
     try {
-      const page = await context.newPage();
-      page.setDefaultTimeout(0); // shots.mjs owns the time limit and kills the whole run
-      const problems = [];
-      page.on('console', m => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
-      page.on('pageerror', e => problems.push(`page error: ${e.message}`));
-      page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
-      page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
-      let told = 0;
-      const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
-      await page.goto(group.url);
-      // every tile in; a progress line a minute until then, since software WebGL can take many minutes
-      for (let n = 1; ; n++) {
-        try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
-        // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
-        if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
-        if (n % 6) continue;
-        const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
-        await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
-      }
-      await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
-      // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
-      if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
       for (const pose of group.poses) {
-        const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
-        const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
-        const at = p.map(n => +n.toFixed(1)).join(' ');
-        if (!pose.strip) {
-          shots[pose.name] = [{ label: `${build.label || pose.name}`, png: (await page.screenshot()).toString('base64') }];
-          await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
-          continue;
+        for (let attempt = 1; ; attempt++) {
+          try {
+            g ??= await openGroup(browser, job, build, group, t0); // loading is inside: a renderer can die there too
+            shots[pose.name] = await shootPose(g.page, job, build, pose, secs); break;
+          } catch (e) {
+            if (!(g ? g.crashed || /Target crashed/.test(e.message) : e.crashed)) throw e;
+            if (g) { problems.push(...g.problems); await g.context.close().catch(() => {}); } else problems.push(...e.problems);
+            g = null;
+            if (attempt > 1) { problems.push(`${pose.name}: ${CRASH_HINT}, again on a fresh page: no picture`); break; }
+            relaunches++;
+            await log(`renderer relaunch ${relaunches}: ${build.label} ${pose.name} at ${secs()} s: ${CRASH_HINT}; shooting it again on a fresh page`);
+          }
         }
-        const { press = null, every = 5, frames = 6 } = pose.strip;
-        if (press) await page.keyboard.press(press);
-        // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
-        const list = shots[pose.name] = [], start = Date.now();
-        for (let i = 0; i < frames; i++) {
-          const due = start + i * every * 1000 - Date.now();
-          if (due > 0) await page.waitForTimeout(due);
-          const at = ((Date.now() - start) / 1000).toFixed(1);
-          list.push({ label: `${build.label} ${at} s`.trim(), png: (await page.screenshot()).toString('base64') });
-        }
-        if (press) await page.keyboard.press(press); // the same key stops what it started
-        await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
       }
-      if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
-    } finally { await context.close(); }
+    } finally {
+      if (g) { problems.push(...g.problems); await g.context.close(); }
+    }
+    if (problems.length) await send({ problems: problems.map(p => `${build.label || 'page'}: ${p}`), fatal: build.fatal });
   }
   return shots;
 }
@@ -139,6 +179,7 @@ process.once('message', async job => {
     await send({ chrome: chromePid(), version: browser.version() });
     const results = [];
     for (const build of job.builds) results.push(await shootBuild(browser, job, build));
+    if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
     const [after, before] = results;
     for (const name of Object.keys(after)) {
       const frames = after[name], strip = frames.length > 1, out = job.compare ? `${name}.after` : name;
@@ -148,6 +189,7 @@ process.once('message', async job => {
         continue;
       }
       const old = before[name] ?? [];
+      if (!old.length) { await send({ problems: [`${name}: no before picture, so no comparison`], fatal: true }); continue; }
       if (!strip) { await send({ file: `${name}.after.png`, png: frames[0].png }); if (old[0]) await send({ file: `${name}.before.png`, png: old[0].png }); }
       // before on the left (or the top row of a strip), after on the right (or the bottom row)
       await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], strip ? frames.length : 2) });

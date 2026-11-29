@@ -1,7 +1,7 @@
 # Viewer test tools
 
 - `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
-- `smoke.mjs`: optional browser check of every mode and tool (20 minutes or more where WebGL runs in software).
+- `smoke.mjs`: browser check of every mode and tool. CI runs it on the built site in the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; 8 to 14 minutes on a hosted runner. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`.
 - `offline.mjs`: check of the offline cache (`sw.js`) on the built site: install criteria, offline reload, budget, manifest, update, kill switch, `?sw=0` (about 4 minutes; no screenshots, under the same lock as `shots.mjs`).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
 
@@ -11,7 +11,7 @@
 - Chrome 156.0.8078.73 or newer: `CHROME_PATH`, else `/opt/google/chrome/chrome`, else Playwright's own browser. An older build is refused.
 - The site build's tools: `npm ci --prefix tools/web-export` (the tool runs it when it has to build and they are missing).
 
-Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`); create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`). To run `smoke.mjs` as that user by hand, give it its home (`sudo -u shooter -H ...`): without a writable `HOME`, Chrome's crash handler stops it at launch ("chrome_crashpad_handler: --database is required").
+Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`), with that user's `HOME` and a `TMPDIR` of its own in the run's work folder, in a memory scope of its own (`systemd-run --scope`, `MemoryMax` one third of the machine's memory, 7G on Legion and a4000, or `SHOTS_MEMORY`; no swap). The lock allows one Chrome per machine, and that scope keeps it from being charged to the memory cap of the worker that started the run: a full desktop load at medium quality takes about 4 GB between the renderer and the GPU process, and Legion's worker scopes allow 4.5 GB. Started as an ordinary user, Chrome stays in the caller's own memory limits; create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`). To run `smoke.mjs` as that user by hand, give it its home (`sudo -u shooter -H ...`): without a writable `HOME`, Chrome's crash handler stops it at launch ("chrome_crashpad_handler: --database is required").
 
 ## Use
 
@@ -35,7 +35,7 @@ node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://j
 | `--timeout MIN` | Hard limit for the whole run, default 60 |
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
 
-Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), or the browser failed; 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
+Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), the browser failed, or a pose ended without its picture (`no picture written:` names them); 2 bad arguments; 124 the time limit; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
 
 ## Pose file
 
@@ -60,5 +60,5 @@ A JSON array. Each pose:
 
 1. Take the machine-wide lock: `flock` on the folder `/tmp/campus-shots` (`SHOTS_LOCK` overrides it), held by a child process of this run, waiting while another run holds it. One shots run, so one Chrome, per machine. The kernel drops the lock when that child ends, however the run ends, so there is never a stale lock; root and ordinary-user runs share it.
 2. Build the sites (`site.sh`: the working tree every run, `--base` once per commit) and serve each on a local port.
-3. Start `shots-run.mjs` in a process group of its own, as `--user` when root. It starts one Chrome and, for each build and each group: loads the page, waits until every tile is in (a progress line a minute; console errors or failed requests show within 10 s), then for each pose sets the time, the camera and the mode and waits until the view is settled: the tiles under the target are in and nothing has downloaded for 1.5 s (longer than the lite profile's 600 ms rebalance). Then it asks for a redraw, waits for the two frames and takes the picture. No fixed sleeps. It closes Chrome in `finally` and sends the pictures back to `shots.mjs`, which writes them (so the output belongs to the caller).
+3. Start `shots-run.mjs` in a process group of its own, as `--user` when root. It starts one Chrome and, for each build and each group: loads the page, waits until every tile is in (a progress line a minute; console errors or failed requests show within 10 s), then for each pose sets the time, the camera and the mode and waits until the view is settled: the tiles under the target are in and nothing has downloaded for 1.5 s (longer than the lite profile's 600 ms rebalance). Then it asks for a redraw, waits for the two frames and takes the picture. No fixed sleeps. If the page's renderer process dies (on Linux most often the out-of-memory killer), the pose is shot again once on a fresh page, which is a fresh renderer. Each relaunch is logged (`renderer relaunch N`, with a pointer to `dmesg`) and the total is printed at the end. A second death on the same pose leaves it without a picture, and the run fails. It closes Chrome in `finally` and sends the pictures back to `shots.mjs`, which writes them (so the output belongs to the caller).
 4. On the time limit or a signal, `shots.mjs` sends SIGKILL to the `shots-run.mjs` group and to Chrome's own group (Playwright starts Chrome in a group of its own), checks that both are gone, then ends the lock holder, so a waiting run starts only after this run's browser has ended. If `shots.mjs` itself is killed with SIGKILL, `shots-run.mjs` sees the IPC channel close and exits, Chrome goes with it, and the lock holder ends when its input closes.
