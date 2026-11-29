@@ -82,10 +82,10 @@
 "plan": "feliciano",
 "x": -193.22,
 "y": 193.54,
-"sill": 138.8,
+"sill": 139.0,
 "facing": 93.0,
 "lvl": 2,
-"floor": 138.8,
+"floor": 139.0,
 "outline_depth": -0.01,
 "wall": 0.4,
 "din": 0.54,
@@ -93,17 +93,20 @@
 -193.28,
 192.39
 ],
-"moved": "to the middle of the nearest window bay (glass u 0.05..2.25; 3.6 m pitch); the listed point is the pier edge, so a 2 m opening cut through half a window"
+"moved": "to the middle of the nearest window bay (glass u 0.05..2.25; 3.6 m pitch); the listed point is the pier edge, so a 2 m opening cut through half a window",
+"plan_floor_before": 138.8,
+"DOUT": 0.04,
+"DIN": 0.55
 },
 {
 "id": "feliciano2",
 "plan": "feliciano",
 "x": -215.72,
 "y": 167.25,
-"sill": 134.0,
+"sill": 134.16,
 "facing": 183.0,
 "lvl": 1,
-"floor": 134.0,
+"floor": 134.16,
 "outline_depth": 0.02,
 "wall": 0.4,
 "din": 0.57,
@@ -111,17 +114,20 @@
 -213.2,
 167.12
 ],
-"moved": "to the middle of the pavilion storefront glass (u -4.81..-0.22 from the listed point); the listed point is the 2015 date-stone pier"
+"moved": "to the middle of the pavilion storefront glass (u -4.81..-0.22 from the listed point); the listed point is the 2015 date-stone pier",
+"plan_floor_before": 134.0,
+"DOUT": 0.14,
+"DIN": 0.57
 },
 {
 "id": "feliciano3",
 "plan": "feliciano",
 "x": -219.94,
 "y": 218.59,
-"sill": 134.0,
+"sill": 134.16,
 "facing": 3.0,
 "lvl": 1,
-"floor": 134.0,
+"floor": 134.16,
 "outline_depth": -0.01,
 "wall": 0.4,
 "din": 0.54,
@@ -129,7 +135,10 @@
 -218.5,
 218.51
 ],
-"moved": "to the middle of the nearest window bay (glass u 0.34..2.54; 3.6 m pitch); the listed point cut through half a window"
+"moved": "to the middle of the nearest window bay (glass u 0.34..2.54; 3.6 m pitch); the listed point cut through half a window",
+"plan_floor_before": 134.0,
+"DOUT": 0.34,
+"DIN": 0.54
 },
 {
 "id": "nursing1",
