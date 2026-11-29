@@ -14,7 +14,8 @@ function hasCentre(tile) {
   return Array.isArray(c) && c.length >= 2 && Number.isFinite(c[0]) && Number.isFinite(c[1]);
 }
 
-function isSkirt(tile) {
+/** The far-field skirt (`skirt.glb`, or its light version `lite/skirt.glb`). */
+export function isSkirt(tile) {
   const file = tile && typeof tile.file === 'string' ? tile.file : '';
   return file === 'skirt.glb' || file.endsWith('/skirt.glb');
 }

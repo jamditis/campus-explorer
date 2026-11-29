@@ -103,6 +103,8 @@ test('firstBatch: skirt plus the nearest tiles, focus tile first, no context', (
   assert.ok(!out.includes(context));
   assert.deepEqual(names(firstBatch(tiles, { x: 0, z: 0 }, 0)), ['skirt.glb']);
   assert.equal(firstBatch(tiles, { x: 0, z: 0 }, 1000).length, 26);
+  // the lite profile's light version of the skirt comes first too
+  assert.deepEqual(names(firstBatch([context, { file: 'lite/skirt.glb', bytes: 1 }], { x: 0, z: 0 }, 0)), ['lite/skirt.glb']);
 });
 
 test('tileAt finds the containing tile', () => {

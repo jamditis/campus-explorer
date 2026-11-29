@@ -32,7 +32,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
-  let budget = Infinity, pumping = false, watch = 0;
+  let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
 
   const tilesAt = (x, z) => tiles.filter(t => t.center && squareDistance(t, x, z) === 0);
   const urgent = new Set();
@@ -55,7 +55,7 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(lodTimer); lodTimer = 0; lodTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; pumping = false;
+    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -138,8 +138,9 @@ export function createWorld(app, prepare, release = () => {}) {
       root.updateMatrixWorld(true);
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
       try { await renderer.compileAsync(root, camera, scene); } catch { /* compiled on first draw instead */ }
-      if (my !== token) { free(root); release(root); return; }
+      if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
       group.add(root); tile.root = root; tile.state = 'ready';
+      replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
       addColliders(root, tile);
@@ -339,15 +340,16 @@ export function createWorld(app, prepare, release = () => {}) {
   /**
    * Load the campus. Resolves when every tile is in (or failed). `limit` keeps only the N nearest centred tiles (testing).
    * `stream: false` stops after the first batch until `world.resume()` is called (data-saver connections).
-   * `budget` caps how many centred tiles stay in memory (phones); `skirt: false` leaves out the far-field ground.
+   * `budget` caps how many centred tiles stay in memory (phones); `lite` loads the light version of each tile that
+   * has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs) until `loadAll`.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, budget: cap = Infinity, skirt = true } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, budget: cap = Infinity, lite = false } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
     const man = await (await fetch(base + 'manifest.json', { cache: 'no-cache', signal: abort.signal })).json();
     if (my !== token) return;
-    let list = man.tiles.filter(t => skirt || !t.file.endsWith('skirt.glb')).map(t => ({ ...t, state: 'queued', root: null, got: 0 }));
+    let list = man.tiles.map(t => ({ ...(lite && t.lite ? lightOf(t) : t), state: 'queued', root: null, got: 0 }));
     const b = boundsOf(list);
     const at = focus ?? (b ? { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 } : { x: 0, z: 0 });
     if (limit < Infinity) {
@@ -378,17 +380,42 @@ export function createWorld(app, prepare, release = () => {}) {
     }
     await pump(my);
     if (my !== token) return;
-    app.emit('scene:complete');
+    complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
     loadLods(my);
   }
-  /** Drop the memory budget and load every tile. */
+  /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
+  const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });
+  /**
+   * Drop the memory budget and load every tile, and the full version of each light one (each light version stays
+   * until its full version is in). `scene:complete` comes when all of them are in: again if it came already.
+   */
   async function loadAll() {
     if (budget === Infinity) return;
-    budget = Infinity; clearInterval(watch); app.emit('progress', progress);
+    budget = Infinity; clearInterval(watch);
+    for (const t of tiles.filter(t => t.full)) {
+      const full = { ...t.full, state: 'queued', root: null, got: 0, replaces: t };
+      tiles.push(full); progress.total += full.bytes + sharedBytes([full], texSizes); progress.count++;
+    }
+    app.emit('progress', progress);
+    // still streaming the first round (or paused): that run's pump takes the new tiles and sends scene:complete
+    if (!complete) return;
     const my = token;
+    while (pumping) await new Promise(r => setTimeout(r, 100)); // a rebalance pump: pump() would return at once
+    if (my !== token) return;
     await pump(my);
-    if (my === token) loadLods(my);
+    if (my !== token) return;
+    app.emit('scene:complete');
+    loadLods(my);
+  }
+  /** A full version is in: drop the light version it replaces. */
+  function replaced(tile) {
+    const old = tile.replaces; tile.replaces = null;
+    if (!old) return;
+    tiles = tiles.filter(t => t !== old); progress.count--; progress.total -= old.bytes;
+    if (old.root) evict(old);
+    else if (old.state === 'loading') old.state = 'dropped'; // loadTile frees it when it lands
+    else if (old.state === 'error') progress.loaded -= old.bytes; // a failed tile counted as loaded
   }
 
   // The proxy stand-ins are not in the scene graph: drop their BVHs with the scene.

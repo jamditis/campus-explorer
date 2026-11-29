@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build the site that GitHub Pages serves (.github/workflows/pages.yml) from the committed files: the viewer, and
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
-# tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the shared images and
+# tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
+# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
@@ -52,7 +53,13 @@ done
 say "far versions: $built built, $cached from the cache"
 ls "$S"/lod/*.glb >/dev/null 2>&1 && node drop_zero.mjs "$S"/lod/*.glb | tail -1
 
-# 4. what several tiles share, the tree stand-ins, the manifest
+# 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb), then the far houses
+# and far trees stood on the lower of the two skirts (ground_far.mjs), so they stand on the ground in both profiles
+rm -rf "$S/lite"
+[ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
+node ground_far.mjs "$S" | tail -1
+
+# 5. what several tiles share, the tree stand-ins, the manifest
 node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1
 node tree_points.mjs "$S"

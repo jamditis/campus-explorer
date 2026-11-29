@@ -157,7 +157,7 @@ world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next
 world.updateLods(force)          // -> swap full tiles and far versions for the camera position and the tiles in memory; true when something changed
 world.refit(obj)                 // -> collision boxes of the meshes under obj brought to where they are (doors.js after a leaf moves)
-world.loadAll(), world.budget    // lite profile: the tile budget, and the way out of it
+world.loadAll(), world.budget    // lite profile: the tile budget, and the way out of it (every tile, full versions of the light ones)
 ```
 
 Leaf cards, glass and instanced meshes (trees, lamps) are not solid. The BVH for a mesh is built the first time a ray needs it, and near the player in idle time.
@@ -178,7 +178,8 @@ Other manifest fields the viewer uses:
 |---|---|
 | `tiles[].lod` | Far version of a tile (`lod/`). `world.js` loads them nearest-first once the first round of tiles is in, keeps them, and swaps by distance (260 / 420 / 650 m for Low / Medium / High). A far version also stands in for its tile while the tile is not in memory, so the lite profile, which keeps the nine tiles nearest the view (two more of slack before it drops one) and every tile with no far version (8 tiles, 1.4 MB), still shows the whole campus (all far versions: 18.9 MB download, 1.5 M triangles). A far version that fails to load (or takes over 60 s) is tried again 20 s after the failure, the wait doubling with each failure up to 5 min. One timer, set for the earliest wait that is due, and one retry pass at a time serve all failed far versions, so a dropped connection does not start them all at once when it comes back (a pass started by Load everything can also take one once its wait is over). Known limit: the 60 s timeout covers a far version's own download, not the shared images and geometry the loader then fetches for it; a stalled one of those holds the retry pass until the browser gives the request up. Far versions carry no instanced trees; instead each carries stand-ins for them (scene extras `trees`, written by `tools/web-export/tree_points.mjs`: crown centre and size, trunk base, height and leaf colour per tree, `STAND_IN` in `viewer/trees-math.js`, the same record `trees.js` builds from a full tile). `scenery.js` hands them to `trees.js`, which draws them as impostors while the full tile is not in memory. Collision and picks always use the full tiles. A piece at least 4 m tall that simplifying would cut down by 1 m or more (a mast's antenna, goalposts) keeps all its triangles (`keepSkyline` in `pack.mjs`; pieces joined where their vertices meet), so the skyline stays the same at a distance. Their images are half size per side (`lod.mjs`): from 260 m a half-size paint texel is still under a screen pixel. A tile whose far version would keep 80 % or more of both its plain triangles and its draw calls, or nothing, has none (`farWorthIt` in `pack.mjs`): it would be downloaded and held in GPU memory beside the full tile for almost no saving, so the full tile draws at every distance. Trees used twice or more in a tile are instances (`tree_instance.mjs`), so they are not in the far versions; the tree stand-ins of `trees.js` show them at distance. |
 | `tiles[].tex`, `tiles[].lod_tex`, `tex` | Shared files (see "Shared images" and "Shared geometry" below): the files in `tex/` and `geo/` a tile and its far version name, and the size of each. `world.js` adds each file's bytes once to the download total and to the progress when the first tile naming it is in. `total_bytes` is the full tiles plus, once each, the shared files they name. |
-| `landcover` | An image draped over the 4 km skirt (`scenery.js`). |
+| `tiles[].lite` | Light version of a tile for the lite profile (`lite/`, with `lite_bytes`); today only the skirt has one (`lite/skirt.glb`, see "Far field"). `world.load({ lite: true })` loads it in place of the tile. `world.loadAll` (Load everything) queues the full tile and drops the light one when the full one is in, then sends `scene:complete` again, so the steps that wait for the whole campus (trees set on the ground, far trees) run then. |
+| `landcover` | An image draped over the 4 km skirt, full or light (`scenery.js`). |
 | `far_trees` | Positions and sizes of far-field trees, drawn as simple crowns (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. |
 | `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers. |
 | `source_saved`, `source_version`, `exported`, `sources` | Shown under "About this model". |
@@ -201,7 +202,7 @@ Every tile carries its own copy of each tree mesh it plants (the instanced `Tree
 
 ### Far field
 
-What is not the campus: `skirt.glb` (the 4 km 3DEP ground), `context.glb` (campus terrain, roads and paths, the far
+What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile loads its light version `lite/skirt.glb`), `context.glb` (campus terrain, roads and paths, the far
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km, and
 the skyline), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `far_trees.bin` and `landcover.webp`. Three
 facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a surface's own colour at 2 km, 59 %
@@ -216,8 +217,8 @@ campus is suburbs under dense tree canopy. `viewer/canopy.webp` (97 kB, 533 x 50
 (NLCD, 2023, public domain), the share of each 30 m cell under tree crowns, resampled by
 `tools/farview/build_canopy.py` onto 60 m cells in the model's frame over x -10 to 22 km, y -20 to 10 km (Blender):
 the campus, the ridges round it and east past Manhattan (`viewer/canopy.json` records the box and source). One
-texture lookup in the shaders of the far ground (the 4 km skirt, the far 3DEP ground out to 29 km, the lite profile's
-flat disc) and of the far houses:
+texture lookup in the shaders of the far ground (the 4 km skirt or its light version, the far 3DEP ground out to 29 km)
+and of the far houses:
 
 - **Ground.** Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
@@ -286,6 +287,22 @@ The export applies four steps to the published files (`build_web.sh`, after supe
   width, and only the share (old radius / new radius)^2 of them stays, chosen by a hash of the position: the same
   covered area, fewer crowns (35,134 to 30,510). Fog leaves 56 % even at the skirt's corners, so none is dropped
   for fog. A second run changes nothing.
+
+The site build (`site.sh`) adds two far-field steps that depend on the skirt:
+
+- `skirt_lite.mjs`: the lite profile's far ground, `lite/skirt.glb`. The skirt's five primitives joined into one mesh
+  (the viewer drapes one land-cover material over all of them), welded at 2 cm, simplified within 0.1 m with its
+  edges free (the dense ring along the campus edge thins; an edge moves less than the 0.25 m the campus ground
+  overlaps it), then within 0.5 m with its edges locked, so it meets the campus ground and the far 3DEP ground at
+  2 km where the full skirt does. 606,266 to 53,229 triangles, 2.72 MB to 225 kB. The phone gets the same hills,
+  roads and land cover as the desktop for one more draw.
+- `ground_far.mjs`: the far houses and far trees stood on the ground the viewer draws. `landcover.py` places them
+  on the 10 m DEM, while the skirt is a finer mesh (1 m LiDAR next to the campus), so a house on a bank stood up to
+  6.7 m above the skirt (418 of 7,081 more than 0.5 m). Each house (a connected piece of `far_houses.glb`) is
+  moved so its base is 0.3 m under the lowest ground below its corners, each far tree 0.5 m under the ground below
+  it, the ground being the lower of the full and the light skirt, so both profiles stand them on the ground (1 house
+  of 7,080 is more than 0.5 m above either: it hangs over the skirt's 2 km edge). Points with no skirt under them
+  keep their height.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets

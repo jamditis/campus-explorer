@@ -26,6 +26,11 @@ for f in sorted(glob.glob(S + "/*.glb")):
             t["lod_bytes"] = os.path.getsize(lod)
             if lod_tex := uri_files(S, t["lod"]):
                 t["lod_tex"] = lod_tex
+    # light version for the lite profile (site.sh: lite/skirt.glb from skirt_lite.mjs), loaded instead of the tile
+    lite = S + "/lite/" + t["file"]
+    if os.path.exists(lite):
+        t["lite"] = "lite/" + t["file"]
+        t["lite_bytes"] = os.path.getsize(lite)
     # shared files the tile refers to (images in tex/, share_tex.mjs; geometry packs in geo/, share_geo.mjs):
     # downloaded once, whichever tile asks first
     if tex := uri_files(S, t["file"]):
