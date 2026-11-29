@@ -351,27 +351,27 @@
    "entrances": [
     {
      "at": [
-      -193.26,
-      192.39
+      -193.22,
+      193.54
      ],
      "level": 2,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the east face; OSM footway way/375626231 ends there; ground 138.7 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the east face; OSM footway way/375626231 ends there; ground 138.7 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws279) in the middle of the nearest window bay"
     },
     {
      "at": [
-      -213.2,
-      167.12
+      -215.72,
+      167.25
      ],
      "level": 1,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the south face; OSM footway way/375626232 ends there; ground 134.0 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the south face; OSM footway way/375626232 ends there; ground 134.0 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws279) in the middle of the south pavilion's storefront glass (the listed point was the \"2015\" date-stone pier)"
     },
     {
      "at": [
-      -218.5,
-      218.51
+      -219.94,
+      218.59
      ],
      "level": 1,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the north face; ground 133.8 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), automatic door on the north face; ground 133.8 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws279) in the middle of the nearest window bay"
     }
    ],
    "cores": [

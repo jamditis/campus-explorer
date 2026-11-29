@@ -39,3 +39,10 @@ any shell whose command line names both "render" and "blender", and waits on it)
      published main tiles came from ws251b).
    - Colours (colcmp276.mjs): 36 materials same, Ground_ortho_grass 0.002 lighter, 6 new materials from ws252…ws274.
    - Paint layers restored from main (paint.py drops them on a one-tile run).
+8. Review (one Codex pass) found two P2s, both fixed in this PR:
+   - The interior plan's entrances (blender/scripted/feliciano/interior.json) moved to the three doorways, or its lining would stand
+     across them.
+   - t_-2_1 now carries ws253/ws254's east recess stairs, but the terrain they replaced ships in context.glb, still from ws251b
+     (0.3-0.6 m above the treads). blender/scripted/felrecess: one supersede volume drops Terrain_LiDAR_DTM_1m inside ws254's
+     rectangle (x -197.6..-195.0, y 163.8..172.0) from the published tiles; delete it when context.glb is exported from ws254 or
+     later. The other ws252...ws274 terrain edits only blend or skin over the terrain (no faces deleted).
