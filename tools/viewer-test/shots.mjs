@@ -132,7 +132,8 @@ function asUser() {
   try { entry = execFileSync('getent', ['passwd', shooter], { encoding: 'utf8' }).trim().split(':'); } catch {
     throw new Error(`started as root, so Chrome runs as user ${shooter}, who does not exist: create it (useradd --system --create-home ${shooter}) or pass --user NAME`);
   }
-  workDir = mkdtempSync('/tmp/campus-shots-'); // not TMPDIR, which can sit in a folder that user cannot enter chmodSync(workDir, 0o755);
+  // in /tmp, not TMPDIR, which can sit in a folder that user cannot enter
+  workDir = mkdtempSync('/tmp/campus-shots-'); chmodSync(workDir, 0o755);
   for (const f of ['lib.mjs', 'shots-run.mjs']) { copyFileSync(join(ROOT, 'tools/viewer-test', f), join(workDir, f)); chmodSync(join(workDir, f), 0o644); }
   const [, , uid, gid, , home] = entry;
   return { script: join(workDir, 'shots-run.mjs'), opts: { uid: Number(uid), gid: Number(gid), cwd: workDir, env: { ...process.env, HOME: home, USER: shooter, LOGNAME: shooter } } };

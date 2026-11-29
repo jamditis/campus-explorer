@@ -26,8 +26,8 @@ const DAY = '2026-09-22', ZONE = '-04:00';
 
 /**
  * In the page: put the camera at the pose, then wait until the view is settled. Settled means every tile is in
- * (the scene's first full load), the tiles under the target are in (the lite profile keeps the tiles nearest the
- * target, so tiles under a far camera can stay out), and no tile or far version has been downloading for `quietMs`
+ * (the scene's first full load), the tiles under the view's focus are in (the lite profile keeps only the tiles
+ * nearest it: the target in orbit, the camera in fly, the walker in walk), and no tile or far version has been downloading for `quietMs`
  * (longer than the lite profile's 600 ms rebalance, which fetches the tiles near a new view). Then ask for a redraw and wait for its two frames. Returns the camera and target used.
  */
 async function poseAndSettle({ pose, time, quietMs }) {
@@ -38,9 +38,15 @@ async function poseAndSettle({ pose, time, quietMs }) {
   if (pose.ground) { const g = c.groundAt(...pose.ground) ?? 125; p[1] += g; p[4] += g; }
   if (time) app.setTime(new Date(time)); else app.resetTime();
   c.goto(...p);
-  if (pose.mode === 'walk') await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
-  else if (pose.mode === 'fly') await app.setMode('fly');
-  const busy = () => w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(p[3], p[5]);
+  if (pose.mode === 'fly' || pose.mode === 'walk') {
+    // set the pose directly, as a share link does (viewer/ui.js applyView): orbit's angle clamp would move an upward look
+    c.camera.position.set(p[0], p[1], p[2]); c.controls.target.set(p[3], p[4], p[5]); c.camera.lookAt(p[3], p[4], p[5]); app.invalidate();
+    if (pose.mode === 'fly') await app.setMode('fly');
+    else await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
+  }
+  // the tiles the viewer streams around: the target in orbit, the camera in fly, the walker in walk (app.focus)
+  const focus = new c.THREE.Vector3();
+  const busy = () => { app.focus(focus); return w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   let since = performance.now();
   await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
   await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
@@ -108,10 +114,13 @@ async function shootBuild(browser, job, build) {
         }
         const { press = null, every = 5, frames = 6 } = pose.strip;
         if (press) await page.keyboard.press(press);
-        const list = shots[pose.name] = [];
+        // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
+        const list = shots[pose.name] = [], start = Date.now();
         for (let i = 0; i < frames; i++) {
-          if (i) await page.waitForTimeout(every * 1000);
-          list.push({ label: `${build.label} ${i * every} s`.trim(), png: (await page.screenshot()).toString('base64') });
+          const due = start + i * every * 1000 - Date.now();
+          if (due > 0) await page.waitForTimeout(due);
+          const at = ((Date.now() - start) / 1000).toFixed(1);
+          list.push({ label: `${build.label} ${at} s`.trim(), png: (await page.screenshot()).toString('base64') });
         }
         if (press) await page.keyboard.press(press); // the same key stops what it started
         await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
