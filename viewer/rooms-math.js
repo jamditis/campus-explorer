@@ -20,7 +20,7 @@ export function parseRooms(data) {
     const levels = (Array.isArray(v.levels) ? v.levels : []).filter(l => l && num(l.floor) && num(l.y)).sort((a, b) => a.y - b.y);
     const blocks = (Array.isArray(v.blocks) ? v.blocks : []).filter(b => b && Array.isArray(b.ring) && b.ring.length >= 3 && b.ring.every(point) && num(b.y0) && num(b.y1))
       .map(b => ({ ring: b.ring.map(p => [p[0], p[1]]), y0: b.y0, y1: b.y1 }));
-    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, edge: num(v.edge) && v.edge > 0 ? v.edge : EDGE, levels, blocks });
+    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, edge: num(v.edge) && v.edge > 0 ? v.edge : EDGE, rough: v.rough === true, levels, blocks });
   }
   for (const r of Array.isArray(data?.rooms) ? data.rooms : []) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
@@ -155,6 +155,18 @@ export function interiorLit(v, x, y, z, ny) {
   return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > (v.edge ?? EDGE);
 }
 
+/** How far (metres) a point that takes the interior light (interiorLit) lies in from the rooms' edge (the outline moved
+ * its edge inward), or -1 where it takes none: a rough interior's sky light falls off with it (look.js, same in GLSL). */
+export function interiorDepth(v, x, y, z, ny) {
+  return interiorLit(v, x, y, z, ny) ? edgeGap(v.ring, x, z) - (v.edge ?? EDGE) : -1;
+}
+
+/** Sky light left in a rough interior at `depth` metres in from its edge: the full outdoor sky light at the edge,
+ * falling to `deep` of it over `fall` metres (look.js IN_DAY, IN_FALL). */
+export function roughDaylight(depth, deep, fall) {
+  return deep + (1 - deep) * Math.exp(-Math.max(depth, 0) / fall);
+}
+
 /** Back faces this near (metres) outside the outline still belong to the shell (a wall's outer face on it). */
 export const SHELL_GRACE = 0.5;
 
@@ -217,7 +229,7 @@ export const VOL_TEX_W = 256;
  * Every volume packed for the shaders (look.js), as RGBA float texels in rows of VOL_TEX_W, so the count is limited
  * only by the texture (256 volumes, any number of ring points), not by shader uniform slots. Texel index i lies at
  * (i % W, floor(i / W)). Texel v: ring start, ring length, y0, y1. Texel W + v: the ring's box grown by `grow`
- * (x0, z0, x1, z1). Texel 2W + v: ceiling, edge. Texel 3W + k: ring point k (x, z). Returns { data, width, height, n }.
+ * (x0, z0, x1, z1). Texel 2W + v: ceiling, edge, rough (1 for a rough interior). Texel 3W + k: ring point k (x, z). Returns { data, width, height, n }.
  */
 export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
   const vs = volumes.slice(0, W), points = vs.reduce((s, v) => s + v.ring.length, 0);
@@ -228,7 +240,7 @@ export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
     const xs = v.ring.map(p => p[0]), zs = v.ring.map(p => p[1]);
     put(k, at, v.ring.length, v.y0, v.y1);
     put(W + k, Math.min(...xs) - grow, Math.min(...zs) - grow, Math.max(...xs) + grow, Math.max(...zs) + grow);
-    put(2 * W + k, v.ceiling ?? v.y1, v.edge ?? EDGE, 0, 0);
+    put(2 * W + k, v.ceiling ?? v.y1, v.edge ?? EDGE, v.rough ? 1 : 0, 0);
     v.ring.forEach((p, j) => put(3 * W + at + j, p[0], p[1], 0, 0));
     at += v.ring.length;
   });

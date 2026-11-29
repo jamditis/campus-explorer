@@ -8,7 +8,8 @@ finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on
 import kit
 import rooms
 
-WALL = ("plaster", "interior_wall", "#ebe9e4", 0.9)
+# warm white in the range of the published CCOM interior's walls (0.66 to 0.74 linear)
+WALL = ("plaster", "interior_wall", "#d6d0c6", 0.9)
 GLASS = ("glass", "interior_partition", "#9fb3bd", 0.05)
 SLAB = ("concrete", "interior_floor", "#a4a4a0", 0.8)
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
