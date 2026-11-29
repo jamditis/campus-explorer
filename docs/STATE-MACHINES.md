@@ -277,7 +277,7 @@ stateDiagram-v2
 ```
 
 - **One browser per machine:** `lock` in `shots.mjs` starts `flock -x /tmp/campus-shots` as a child that holds the lock until it ends; a second run waits. The kernel releases it when the holder dies, so no stale lock exists.
-- **Kill:** every child (the lock holder, `site.sh`, `npm ci`, `shots-run.mjs`) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` then checks every group is gone. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
+- **Kill:** every child (`site.sh`, `npm ci`, `shots-run.mjs`, the lock holder) starts `detached`, so each is a group `killAll` can SIGKILL; Chrome's pid comes back over IPC and its group is killed too. `killAll` waits until those groups are gone, then kills the lock holder last, so a waiting run starts only after this run's browser has ended. `shots-run.mjs` exits when its IPC channel closes, so a supervisor killed with SIGKILL does not leave a browser behind.
 - **Root:** Chrome's sandbox stays on, so as root `shots-run.mjs` runs as `--user` (default `shooter`) from a copy of the two scripts in a temporary folder that user can read; pictures come back over IPC and the supervisor writes them.
 
 ### Review, merge and deploy

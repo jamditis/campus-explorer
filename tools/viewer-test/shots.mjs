@@ -39,7 +39,8 @@ for (const p of poses) {
 const out = resolve(outArg); mkdirSync(out, { recursive: true });
 
 // ---- process groups, the time limit and the signals ----
-const groups = new Set(); // process group ids this run started
+const groups = new Set(); // process group ids this run started, except the lock holder
+let lockHolder = null; // killed last, so the next run starts only after this run's browser is gone
 const alive = pgid => { try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 let ending = false;
 async function killAll(why, code) {
@@ -49,6 +50,7 @@ async function killAll(why, code) {
   for (let i = 0; i < 50 && [...groups].some(alive); i++) await new Promise(r => setTimeout(r, 100));
   const left = [...groups].filter(alive);
   if (left.length) console.error(`process groups still running after SIGKILL: ${left.join(' ')}`);
+  if (lockHolder) try { process.kill(-lockHolder, 'SIGKILL'); } catch { /* already gone */ }
   cleanup();
   process.exit(left.length ? 1 : code);
 }
@@ -72,9 +74,11 @@ const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
 let workDir = null;
 function cleanup() { if (workDir) rmSync(workDir, { recursive: true, force: true }); }
 async function lock() {
-  try { mkdirSync(LOCK); chmodSync(LOCK, 0o777); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+  // umask 0 for the mkdir, so the folder is open to every user from the moment it exists
+  const mask = process.umask(0);
+  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
   const holder = spawn('flock', ['-x', LOCK, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
-  groups.add(holder.pid);
+  lockHolder = holder.pid;
   const wait = setTimeout(() => console.log(`waiting for another shots run on this machine (flock ${LOCK})`), 1000);
   await new Promise((done, reject) => {
     holder.stdout.once('data', done);

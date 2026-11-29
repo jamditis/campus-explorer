@@ -92,13 +92,14 @@ async function shootBuild(browser, job, build) {
       let told = 0;
       const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(0);
       await page.goto(group.url);
-      // every tile in; a line a minute until then, since software WebGL can take many minutes
-      for (;;) {
-        try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 60000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
+      // every tile in; a progress line a minute until then, since software WebGL can take many minutes
+      for (let n = 1; ; n++) {
+        try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
+        // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
+        if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
+        if (n % 6) continue;
         const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
         await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
-        // a failed manifest or a start-up error stops the load: say so now, not at the time limit
-        if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
       }
       await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
       // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
