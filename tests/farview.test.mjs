@@ -1,13 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
   const [x0, y0, x1, y1] = meta.box; // Blender x east, y north; rows run north to south
   assert.deepEqual(CANOPY.box, [x0, -y1, x1, -y0]);
   assert.deepEqual(meta.size, [(x1 - x0) / meta.cell, (y1 - y0) / meta.cell]);
+});
+
+test('the land cover box and mean are farcover.json\'s, in the viewer frame', () => {
+  const meta = JSON.parse(readFileSync(new URL('../viewer/farcover.json', import.meta.url)));
+  const [x0, y0, x1, y1] = meta.box;
+  assert.deepEqual(FARCOVER.box, [x0, -y1, x1, -y0]);
+  assert.deepEqual(meta.size, [(x1 - x0) / meta.cell, (y1 - y0) / meta.cell]);
+  assert.equal(FARCOVER.mean.built, meta.mean.built);
 });
 
 test('map coordinates: row 0 is the north edge, outside is null', () => {
@@ -37,4 +45,33 @@ test('a tower top is the highest skyline point along its bearing', () => {
   assert.deepEqual([...towerTop(pos, 124.5)].map(v => Math.round(v)), col(124.5, 420).map(v => Math.round(v)));
   assert.equal(towerTop(pos, 140), null);
   for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9);
+});
+
+test('skyline towers: uneven widths, two faces toward the campus, gaps and facade shares', () => {
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const towers = new Map(), widths = [], gapped = new Set();
+  // bearings 104 to 164 degrees (Newark to past Manhattan), 10 samples a unit
+  for (let u = 104 / 0.05 * 10; u < 164 / 0.05 * 10; u++) {
+    const b = (u + 0.5) / 10 * TOWER_UNIT, p = towerFace(b);
+    const toward = [-Math.sin(b), 0, Math.cos(b)], right = [Math.cos(b), 0, Math.sin(b)];
+    assert.ok(p.width >= 1 && p.width <= 5 && p.start + p.width <= TOWER_BLOCK, `tower in its block: ${p.start} + ${p.width}`);
+    assert.ok(p.f >= 0 && p.f < 1);
+    assert.ok(Math.abs(Math.hypot(...p.normal) - 1) < 1e-9 && p.normal[1] === 0, 'level unit normal');
+    if (p.gap) { gapped.add(p.id); assert.ok(p.f > 1 - GAP.width / p.width, 'a gap is at the right edge'); assert.ok(dot(p.normal, toward) > 1 - 1e-9, 'a gap faces the campus square'); }
+    else {
+      assert.ok(dot(p.normal, toward) > 0.5, 'faces the campus');
+      assert.ok(p.left ? dot(p.normal, right) < 0 : dot(p.normal, right) > 0, 'the left face turns left');
+    }
+    if (!towers.has(p.id)) { towers.set(p.id, p); widths.push(p.width); }
+  }
+  // the towers are not one even grid: every width from 2 to 5 is common, a width of 1 (a block's last unit) rare
+  for (const w of [2, 3, 4, 5]) assert.ok(widths.filter(v => v === w).length / widths.length > 0.12, `width ${w}`);
+  assert.ok(widths.filter(v => v === 1).length / widths.length < 0.1);
+  const all = [...towers.values()];
+  FACADES.forEach((d, i) => {
+    const want = d.upTo - (i ? FACADES[i - 1].upTo : 0), got = all.filter(t => t.facade === i).length / all.length;
+    assert.ok(Math.abs(got - want) < 0.08, `${d.name}: ${got.toFixed(2)}`);
+  });
+  assert.ok(Math.abs(gapped.size / all.length - GAP.share) < 0.08, `gaps: ${gapped.size} of ${all.length}`);
+  for (const c of FACADE_MEAN) assert.ok(c > 0.2 && c < 0.3, 'facade mean');
 });
