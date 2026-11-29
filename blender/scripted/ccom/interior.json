@@ -1,11 +1,11 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start there, so door heads stand 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built.",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built.",
  "interiors": [
   {
    "name": "CCOM_F1",
    "level": 1,
-   "floor": 137.55,
+   "floor": 137.53,
    "ceiling": 141.45,
    "evidence": "ccom_floor1_plan_joe_20261128.jpg (Joe's floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
    "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
@@ -2870,6 +2870,257 @@
      "kind": "plaster",
      "colour": "#ebe9e4",
      "unverified": "fills the 0.15 m under the main model's 'NG double-height NW jog wall' (bottom 137.70) down to floor 1 at 137.55"
+    },
+    {
+     "name": "SW_CCOM_hall_E_wall_S_UNVERIFIED",
+     "ring": [
+      [
+       1.787,
+       14.128
+      ],
+      [
+       1.981,
+       14.08
+      ],
+      [
+       2.182,
+       14.906
+      ],
+      [
+       1.988,
+       14.954
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess"
+    },
+    {
+     "name": "SW_CCOM_hall_E_wall_N_UNVERIFIED",
+     "ring": [
+      [
+       2.413,
+       16.703
+      ],
+      [
+       2.607,
+       16.655
+      ],
+      [
+       4.78,
+       25.595
+      ],
+      [
+       4.585,
+       25.642
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess"
+    },
+    {
+     "name": "SW_CCOM_hall_E_door_head_UNVERIFIED",
+     "ring": [
+      [
+       1.988,
+       14.954
+      ],
+      [
+       2.182,
+       14.906
+      ],
+      [
+       2.607,
+       16.655
+      ],
+      [
+       2.413,
+       16.703
+      ]
+     ],
+     "z0": 140.0,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (double door, open)"
+    },
+    {
+     "name": "SW_CCOM_hall_N_wall_UNVERIFIED",
+     "ring": [
+      [
+       -12.711,
+       29.846
+      ],
+      [
+       4.78,
+       25.595
+      ],
+      [
+       4.827,
+       25.79
+      ],
+      [
+       -12.664,
+       30.04
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess"
+    },
+    {
+     "name": "SW_CCOM_hall_floor_UNVERIFIED",
+     "ring": [
+      [
+       -15.51,
+       18.331
+      ],
+      [
+       1.787,
+       14.128
+      ],
+      [
+       4.585,
+       25.642
+      ],
+      [
+       -12.711,
+       29.846
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.56,
+     "kind": "rubber",
+     "colour": "#4a3f3c",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (carpet)"
+    },
+    {
+     "name": "SW_CCOM_hall_stage_UNVERIFIED",
+     "ring": [
+      [
+       -14.514,
+       18.192
+      ],
+      [
+       0.839,
+       14.461
+      ],
+      [
+       1.335,
+       16.502
+      ],
+      [
+       -14.018,
+       20.233
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 138.0,
+     "kind": "wood",
+     "colour": "#5e4630",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (low stage)"
+    },
+    {
+     "name": "SW_CCOM_hall_tiers_UNVERIFIED",
+     "ring": [
+      [
+       -14.565,
+       22.218
+      ],
+      [
+       2.732,
+       18.014
+      ],
+      [
+       2.968,
+       18.986
+      ],
+      [
+       -14.329,
+       23.19
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.73,
+     "kind": "rubber",
+     "colour": "#4a3f3c",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (raked tiers)",
+     "repeat": {
+      "count": 7,
+      "step": [
+       0.236,
+       0.972,
+       0.18
+      ],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_hall_seats_UNVERIFIED",
+     "ring": [
+      [
+       -13.316,
+       22.275
+      ],
+      [
+       1.648,
+       18.638
+      ],
+      [
+       1.766,
+       19.124
+      ],
+      [
+       -13.198,
+       22.761
+      ]
+     ],
+     "z0": 137.73,
+     "z1": 138.48,
+     "kind": "plastic",
+     "colour": "#7a1f27",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (seat rows as low blocks)",
+     "repeat": {
+      "count": 7,
+      "step": [
+       0.236,
+       0.972,
+       0.18
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_hall_screen_UNVERIFIED",
+     "ring": [
+      [
+       -12.59,
+       17.642
+      ],
+      [
+       -1.124,
+       14.856
+      ],
+      [
+       -1.109,
+       14.914
+      ],
+      [
+       -12.576,
+       17.701
+      ]
+     ],
+     "z0": 139.2,
+     "z1": 142.6,
+     "kind": "paint",
+     "colour": "#eef0f2",
+     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (projection screen)"
     }
    ],
    "rooms": [
@@ -2991,6 +3242,13 @@
       8.8,
       -10.371
      ]
+    },
+    {
+     "number": "1040",
+     "at": [
+      -5.462,
+      21.987
+     ]
     }
    ]
   },
@@ -2999,8 +3257,8 @@
    "level": 2,
    "floor": 141.8,
    "ceiling": 144.86,
-   "evidence": "1000102885_ccom_floor2_plan.jpg (Joe, 2026-11-20)",
-   "unverified": "positions from an evacuation sign, registered to the shell by an affine fit on 9 exterior corners: rms 0.83 m, worst 1.6 m; heights and door widths not on the sign; studio wall thickness as drawn (0.35 to 0.5 m)",
+   "evidence": "ccom_floor2_plan_joe_20261128.jpg (Joe's floor 2 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg (Joe)",
+   "unverified": "Joe's floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn",
    "outline": [
     [
      -10.76,
@@ -3298,736 +3556,6 @@
    ],
    "walls": [
     {
-     "name": "SW_CCOM_F2_N_band_1_UNVERIFIED",
-     "path": [
-      [
-       30.19,
-       1.73
-      ],
-      [
-       26.53,
-       2.59
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_2_UNVERIFIED",
-     "path": [
-      [
-       27.14,
-       2.44
-      ],
-      [
-       27.98,
-       5.63
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_3_UNVERIFIED",
-     "path": [
-      [
-       24.09,
-       3.16
-      ],
-      [
-       24.94,
-       6.34
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_4_UNVERIFIED",
-     "path": [
-      [
-       22.26,
-       3.58
-      ],
-      [
-       23.11,
-       6.77
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_5_UNVERIFIED",
-     "path": [
-      [
-       20.03,
-       4.11
-      ],
-      [
-       20.87,
-       7.29
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_6_UNVERIFIED",
-     "path": [
-      [
-       16.98,
-       4.82
-      ],
-      [
-       17.83,
-       8.01
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_N_band_7_UNVERIFIED",
-     "path": [
-      [
-       12.34,
-       9.29
-      ],
-      [
-       11.5,
-       6.1
-      ],
-      [
-       6.21,
-       7.33
-      ],
-      [
-       6.78,
-       9.47
-      ]
-     ],
-     "thickness": 0.3
-    },
-    {
-     "name": "SW_CCOM_F2_2025_2023_UNVERIFIED",
-     "path": [
-      [
-       13.29,
-       -25.08
-      ],
-      [
-       14.75,
-       -21.5
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2023_2021_UNVERIFIED",
-     "path": [
-      [
-       10.2,
-       -24.36
-      ],
-      [
-       11.16,
-       -20.74
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2021_2019_UNVERIFIED",
-     "path": [
-      [
-       6.14,
-       -23.41
-      ],
-      [
-       7.42,
-       -19.87
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2019_2017_UNVERIFIED",
-     "path": [
-      [
-       2.68,
-       -22.6
-      ],
-      [
-       3.64,
-       -18.98
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2017_2015_UNVERIFIED",
-     "path": [
-      [
-       -1.18,
-       -21.7
-      ],
-      [
-       -0.22,
-       -18.08
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2015_E_UNVERIFIED",
-     "path": [
-      [
-       -5.12,
-       -20.78
-      ],
-      [
-       -3.75,
-       -17.26
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2015_2023_front_UNVERIFIED",
-     "path": [
-      [
-       14.73,
-       -21.58
-      ],
-      [
-       -3.75,
-       -17.26
-      ]
-     ],
-     "thickness": 0.15,
-     "openings": [
-      {
-       "at": [
-        14.53,
-        -21.53
-       ],
-       "to": [
-        13.31,
-        -21.24
-       ]
-      },
-      {
-       "at": [
-        11.16,
-        -20.74
-       ],
-       "to": [
-        9.86,
-        -20.44
-       ]
-      },
-      {
-       "at": [
-        7.42,
-        -19.87
-       ],
-       "to": [
-        5.92,
-        -19.52
-       ]
-      },
-      {
-       "at": [
-        3.64,
-        -18.98
-       ],
-       "to": [
-        2.14,
-        -18.63
-       ]
-      },
-      {
-       "at": [
-        -0.22,
-        -18.08
-       ],
-       "to": [
-        -1.72,
-        -17.73
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F2_2027_N_UNVERIFIED",
-     "path": [
-      [
-       20.39,
-       -20.59
-      ],
-      [
-       15.39,
-       -19.91
-      ],
-      [
-       16.4,
-       -16.1
-      ]
-     ],
-     "thickness": 0.35
-    },
-    {
-     "name": "SW_CCOM_F2_2027_W_UNVERIFIED",
-     "path": [
-      [
-       19.85,
-       -20.5
-      ],
-      [
-       20.16,
-       -15.74
-      ]
-     ],
-     "thickness": 0.35
-    },
-    {
-     "name": "SW_CCOM_F2_2027_S_UNVERIFIED",
-     "path": [
-      [
-       20.97,
-       -15.93
-      ],
-      [
-       16.71,
-       -14.94
-      ]
-     ],
-     "thickness": 0.25
-    },
-    {
-     "name": "SW_CCOM_F2_2031_2031A_UNVERIFIED",
-     "path": [
-      [
-       20.89,
-       -15.91
-      ],
-      [
-       21.98,
-       -11.83
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2031A_E_UNVERIFIED",
-     "path": [
-      [
-       16.71,
-       -14.94
-      ],
-      [
-       17.79,
-       -10.85
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2031A_S_UNVERIFIED",
-     "path": [
-      [
-       21.92,
-       -12.03
-      ],
-      [
-       17.74,
-       -11.05
-      ]
-     ],
-     "thickness": 0.15,
-     "openings": [
-      {
-       "at": [
-        21.92,
-        -12.03
-       ],
-       "to": [
-        20.79,
-        -11.76
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F2_2035_N_UNVERIFIED",
-     "path": [
-      [
-       26.73,
-       -11.29
-      ],
-      [
-       18.2,
-       -9.3
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2035_E_UNVERIFIED",
-     "path": [
-      [
-       18.2,
-       -9.3
-      ],
-      [
-       19.41,
-       -4.75
-      ]
-     ],
-     "thickness": 0.15,
-     "openings": [
-      {
-       "at": [
-        19.23,
-        -5.41
-       ],
-       "to": [
-        19.41,
-        -4.75
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F2_2026_2028_W_UNVERIFIED",
-     "path": [
-      [
-       13.56,
-       -18.33
-      ],
-      [
-       15.42,
-       -11.33
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2026_S_UNVERIFIED",
-     "path": [
-      [
-       14.35,
-       -15.38
-      ],
-      [
-       11.5,
-       -14.71
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2028_S_UNVERIFIED",
-     "path": [
-      [
-       15.44,
-       -11.25
-      ],
-      [
-       12.6,
-       -10.59
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2032_W_UNVERIFIED",
-     "path": [
-      [
-       15.44,
-       -11.25
-      ],
-      [
-       16.81,
-       -6.08
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2032_S_UNVERIFIED",
-     "path": [
-      [
-       16.22,
-       -8.3
-      ],
-      [
-       13.66,
-       -7.7
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2034_S_UNVERIFIED",
-     "path": [
-      [
-       16.81,
-       -6.08
-      ],
-      [
-       14.25,
-       -5.48
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2010A_E_UNVERIFIED",
-     "path": [
-      [
-       9.14,
-       -9.78
-      ],
-      [
-       9.79,
-       -7.33
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2010A_S_UNVERIFIED",
-     "path": [
-      [
-       13.63,
-       -7.82
-      ],
-      [
-       9.77,
-       -6.92
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_studios_N_UNVERIFIED",
-     "path": [
-      [
-       13.42,
-       -19.2
-      ],
-      [
-       -3.73,
-       -15.2
-      ]
-     ],
-     "thickness": 0.5
-    },
-    {
-     "name": "SW_CCOM_F2_studios_E_UNVERIFIED",
-     "path": [
-      [
-       -3.55,
-       -15.49
-      ],
-      [
-       1.46,
-       3.41
-      ]
-     ],
-     "thickness": 0.5
-    },
-    {
-     "name": "SW_CCOM_F2_studios_S_UNVERIFIED",
-     "path": [
-      [
-       15.66,
-       -0.16
-      ],
-      [
-       1.16,
-       3.23
-      ]
-     ],
-     "thickness": 0.5
-    },
-    {
-     "name": "SW_CCOM_F2_2010_W_UNVERIFIED",
-     "path": [
-      [
-       13.43,
-       -7.77
-      ],
-      [
-       15.52,
-       0.12
-      ]
-     ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_2009_W_UNVERIFIED",
-     "path": [
-      [
-       10.62,
-       -18.05
-      ],
-      [
-       12.2,
-       -10.79
-      ]
-     ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_2009_2005_UNVERIFIED",
-     "path": [
-      [
-       12.52,
-       -10.86
-      ],
-      [
-       -1.7,
-       -7.54
-      ]
-     ],
-     "thickness": 0.35,
-     "openings": [
-      {
-       "at": [
-        8.75,
-        -9.98
-       ],
-       "to": [
-        6.51,
-        -9.46
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F2_2005_2010_UNVERIFIED",
-     "path": [
-      [
-       9.74,
-       -7.03
-      ],
-      [
-       -0.9,
-       -4.54
-      ]
-     ],
-     "thickness": 0.35,
-     "openings": [
-      {
-       "at": [
-        9.54,
-        -6.98
-       ],
-       "to": [
-        7.3,
-        -6.46
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F2_2009_2007_UNVERIFIED",
-     "path": [
-      [
-       4.04,
-       -16.52
-      ],
-      [
-       5.35,
-       -14.64
-      ],
-      [
-       6.38,
-       -10.75
-      ],
-      [
-       5.87,
-       -9.6
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2010_2008_UNVERIFIED",
-     "path": [
-      [
-       6.82,
-       -6.02
-      ],
-      [
-       8.0,
-       -4.64
-      ],
-      [
-       9.14,
-       -0.37
-      ],
-      [
-       8.72,
-       1.17
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_stack_E_UNVERIFIED",
-     "path": [
-      [
-       -7.434,
-       -16.614
-      ],
-      [
-       -2.758,
-       2.626
-      ]
-     ],
-     "thickness": 0.3,
-     "openings": [
-      {
-       "at": [
-        -6.973,
-        -14.72
-       ],
-       "to": [
-        -6.761,
-        -13.845
-       ]
-      },
-      {
-       "at": [
-        -5.793,
-        -9.861
-       ],
-       "to": [
-        -5.58,
-        -8.986
-       ]
-      },
-      {
-       "at": [
-        -4.588,
-        -4.905
-       ],
-       "to": [
-        -4.376,
-        -4.031
-       ]
-      },
-      {
-       "at": [
-        -3.431,
-        -0.144
-       ],
-       "to": [
-        -3.218,
-        0.731
-       ]
-      }
-     ]
-    },
-    {
      "name": "SW_CCOM_F2_stack_W_glazed_UNVERIFIED",
      "path": [
       [
@@ -4035,26 +3563,82 @@
        -15.693
       ],
       [
-       -6.548,
-       3.547
+       -6.13,
+       5.267
       ]
      ],
      "thickness": 0.06,
      "glazed": true
     },
     {
+     "name": "SW_CCOM_F2_stack_E_UNVERIFIED",
+     "path": [
+      [
+       -6.074,
+       -16.945
+      ],
+      [
+       -0.98,
+       4.015
+      ]
+     ],
+     "thickness": 0.25,
+     "openings": [
+      {
+       "at": [
+        -5.589,
+        -14.953
+       ],
+       "to": [
+        -5.377,
+        -14.078
+       ]
+      },
+      {
+       "at": [
+        -4.432,
+        -10.192
+       ],
+       "to": [
+        -4.22,
+        -9.317
+       ]
+      },
+      {
+       "at": [
+        -3.228,
+        -5.236
+       ],
+       "to": [
+        -3.015,
+        -4.361
+       ]
+      },
+      {
+       "at": [
+        -1.858,
+        0.4
+       ],
+       "to": [
+        -1.646,
+        1.275
+       ]
+      }
+     ]
+    },
+    {
      "name": "SW_CCOM_F2_stack_N_UNVERIFIED",
      "path": [
       [
-       -5.576,
-       3.31
+       -6.227,
+       5.29
       ],
       [
-       -2.758,
-       2.626
+       -0.98,
+       4.015
       ]
      ],
-     "thickness": 0.2
+     "thickness": 0.25
     },
     {
      "name": "SW_CCOM_F2_stack_S_UNVERIFIED",
@@ -4064,8 +3648,8 @@
        -15.693
       ],
       [
-       -7.434,
-       -16.614
+       -6.074,
+       -16.945
       ]
      ],
      "thickness": 0.2
@@ -4074,12 +3658,12 @@
      "name": "SW_CCOM_F2_2002_2004_UNVERIFIED",
      "path": [
       [
-       -10.066,
-       -10.932
+       -10.074,
+       -10.961
       ],
       [
-       -6.277,
-       -11.853
+       -4.923,
+       -12.213
       ]
      ],
      "thickness": 0.15
@@ -4092,8 +3676,8 @@
        -6.025
       ],
       [
-       -5.084,
-       -6.946
+       -3.724,
+       -7.276
       ]
      ],
      "thickness": 0.15
@@ -4102,12 +3686,792 @@
      "name": "SW_CCOM_F2_2006_2012_UNVERIFIED",
      "path": [
       [
-       -7.669,
-       -1.069
+       -7.665,
+       -1.05
       ],
       [
-       -3.88,
-       -1.99
+       -2.515,
+       -2.301
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_studios_W_UNVERIFIED",
+     "path": [
+      [
+       -2.331,
+       -15.096
+      ],
+      [
+       2.031,
+       2.851
+      ]
+     ],
+     "thickness": 0.4,
+     "openings": [
+      {
+       "at": [
+        -0.272,
+        -6.623
+       ],
+       "to": [
+        -0.059,
+        -5.749
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_studios_N_UNVERIFIED",
+     "path": [
+      [
+       1.836,
+       2.898
+      ],
+      [
+       14.974,
+       -0.295
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_studios_S_UNVERIFIED",
+     "path": [
+      [
+       -2.525,
+       -15.049
+      ],
+      [
+       10.35,
+       -18.178
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_2010_E_UNVERIFIED",
+     "path": [
+      [
+       15.021,
+       -0.1
+      ],
+      [
+       13.722,
+       -5.445
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_2010A_E_UNVERIFIED",
+     "path": [
+      [
+       13.786,
+       -7.004
+      ],
+      [
+       12.251,
+       -13.32
+      ]
+     ],
+     "thickness": 0.25
+    },
+    {
+     "name": "SW_CCOM_F2_2009_E_UNVERIFIED",
+     "path": [
+      [
+       11.105,
+       -14.225
+      ],
+      [
+       10.113,
+       -18.306
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_2008_2010_S_UNVERIFIED",
+     "path": [
+      [
+       0.212,
+       -4.631
+      ],
+      [
+       13.156,
+       -7.777
+      ]
+     ],
+     "thickness": 0.4,
+     "openings": [
+      {
+       "at": [
+        2.399,
+        -5.162
+       ],
+       "to": [
+        3.273,
+        -5.375
+       ]
+      },
+      {
+       "at": [
+        9.201,
+        -6.816
+       ],
+       "to": [
+        10.075,
+        -7.028
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2007_2009_N_UNVERIFIED",
+     "path": [
+      [
+       -0.532,
+       -7.692
+      ],
+      [
+       12.829,
+       -10.939
+      ]
+     ],
+     "thickness": 0.4,
+     "openings": [
+      {
+       "at": [
+        1.655,
+        -8.223
+       ],
+       "to": [
+        2.529,
+        -8.436
+       ]
+      },
+      {
+       "at": [
+        8.068,
+        -9.782
+       ],
+       "to": [
+        8.943,
+        -9.995
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2008_2010_UNVERIFIED",
+     "path": [
+      [
+       8.979,
+       1.163
+      ],
+      [
+       7.16,
+       -6.32
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_2007_2009_UNVERIFIED",
+     "path": [
+      [
+       6.436,
+       -9.385
+      ],
+      [
+       4.636,
+       -16.79
+      ]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_2005_2010A_UNVERIFIED",
+     "path": [
+      [
+       10.61,
+       -7.158
+      ],
+      [
+       9.866,
+       -10.219
+      ]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [
+        10.35,
+        -8.227
+       ],
+       "to": [
+        10.137,
+        -9.101
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2026_2034_E_UNVERIFIED",
+     "path": [
+      [
+       17.424,
+       -6.221
+      ],
+      [
+       14.491,
+       -18.289
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        17.325,
+        -6.629
+       ],
+       "to": [
+        17.112,
+        -7.503
+       ]
+      },
+      {
+       "at": [
+        16.687,
+        -9.252
+       ],
+       "to": [
+        16.474,
+        -10.127
+       ]
+      },
+      {
+       "at": [
+        16.12,
+        -11.585
+       ],
+       "to": [
+        15.908,
+        -12.459
+       ]
+      },
+      {
+       "at": [
+        14.916,
+        -16.54
+       ],
+       "to": [
+        14.703,
+        -17.415
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2034_N_UNVERIFIED",
+     "path": [
+      [
+       14.169,
+       -5.43
+      ],
+      [
+       17.618,
+       -6.268
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2032_2034_UNVERIFIED",
+     "path": [
+      [
+       13.774,
+       -7.052
+      ],
+      [
+       17.029,
+       -7.844
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2028_2032_UNVERIFIED",
+     "path": [
+      [
+       12.889,
+       -10.696
+      ],
+      [
+       16.144,
+       -11.487
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2026_2028_UNVERIFIED",
+     "path": [
+      [
+       11.908,
+       -14.729
+      ],
+      [
+       15.164,
+       -15.52
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2026_S_UNVERIFIED",
+     "path": [
+      [
+       10.361,
+       -17.286
+      ],
+      [
+       14.491,
+       -18.289
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2035_S_UNVERIFIED",
+     "path": [
+      [
+       18.844,
+       -9.056
+      ],
+      [
+       26.569,
+       -10.934
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2035_W_UNVERIFIED",
+     "path": [
+      [
+       18.893,
+       -9.068
+      ],
+      [
+       19.908,
+       -4.89
+      ]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [
+        19.649,
+        -5.959
+       ],
+       "to": [
+        19.861,
+        -5.084
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2027_2031A_W_UNVERIFIED",
+     "path": [
+      [
+       16.412,
+       -19.065
+      ],
+      [
+       18.289,
+       -11.34
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        17.073,
+        -16.344
+       ],
+       "to": [
+        17.286,
+        -15.47
+       ]
+      },
+      {
+       "at": [
+        18.041,
+        -12.36
+       ],
+       "to": [
+        18.254,
+        -11.486
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2031A_N_UNVERIFIED",
+     "path": [
+      [
+       18.289,
+       -11.34
+      ],
+      [
+       22.05,
+       -12.254
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2031_2031A_UNVERIFIED",
+     "path": [
+      [
+       22.605,
+       -9.97
+      ],
+      [
+       20.172,
+       -19.979
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        22.463,
+        -10.553
+       ],
+       "to": [
+        22.251,
+        -11.428
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2027_2031_S_UNVERIFIED",
+     "path": [
+      [
+       17.002,
+       -16.636
+      ],
+      [
+       24.727,
+       -18.513
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2025_N_UNVERIFIED",
+     "path": [
+      [
+       15.975,
+       -18.959
+      ],
+      [
+       20.172,
+       -19.979
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2015_2023_N_UNVERIFIED",
+     "path": [
+      [
+       -3.001,
+       -17.64
+      ],
+      [
+       15.219,
+       -22.068
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        -1.543,
+        -17.995
+       ],
+       "to": [
+        -0.669,
+        -18.207
+       ]
+      },
+      {
+       "at": [
+        2.149,
+        -18.892
+       ],
+       "to": [
+        3.024,
+        -19.104
+       ]
+      },
+      {
+       "at": [
+        5.939,
+        -19.813
+       ],
+       "to": [
+        6.814,
+        -20.026
+       ]
+      },
+      {
+       "at": [
+        9.534,
+        -20.687
+       ],
+       "to": [
+        10.409,
+        -20.899
+       ]
+      },
+      {
+       "at": [
+        13.032,
+        -21.537
+       ],
+       "to": [
+        13.907,
+        -21.749
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2015_W_UNVERIFIED",
+     "path": [
+      [
+       -3.001,
+       -17.64
+      ],
+      [
+       -3.745,
+       -20.701
+      ]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2015_2017_UNVERIFIED",
+     "path": [
+      [
+       0.74,
+       -18.55
+      ],
+      [
+       -0.004,
+       -21.61
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2017_2019_UNVERIFIED",
+     "path": [
+      [
+       4.481,
+       -19.459
+      ],
+      [
+       3.737,
+       -22.52
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2019_2021_UNVERIFIED",
+     "path": [
+      [
+       8.222,
+       -20.368
+      ],
+      [
+       7.479,
+       -23.429
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2021_2023_UNVERIFIED",
+     "path": [
+      [
+       11.818,
+       -21.242
+      ],
+      [
+       11.074,
+       -24.303
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2023_2025_UNVERIFIED",
+     "path": [
+      [
+       15.975,
+       -18.959
+      ],
+      [
+       14.475,
+       -25.129
+      ]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [
+        15.762,
+        -19.833
+       ],
+       "to": [
+        15.549,
+        -20.708
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_S_UNVERIFIED",
+     "path": [
+      [
+       14.881,
+       5.337
+      ],
+      [
+       27.319,
+       2.314
+      ]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [
+        15.61,
+        5.159
+       ],
+       "to": [
+        16.485,
+        4.947
+       ]
+      },
+      {
+       "at": [
+        18.525,
+        4.451
+       ],
+       "to": [
+        19.4,
+        4.238
+       ]
+      },
+      {
+       "at": [
+        21.149,
+        3.813
+       ],
+       "to": [
+        22.023,
+        3.601
+       ]
+      },
+      {
+       "at": [
+        25.327,
+        2.798
+       ],
+       "to": [
+        26.202,
+        2.585
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_15_UNVERIFIED",
+     "path": [
+      [
+       17.456,
+       4.711
+      ],
+      [
+       18.377,
+       8.5
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_19_UNVERIFIED",
+     "path": [
+      [
+       20.469,
+       3.979
+      ],
+      [
+       21.39,
+       7.768
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_21_UNVERIFIED",
+     "path": [
+      [
+       22.684,
+       3.44
+      ],
+      [
+       23.605,
+       7.23
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_23_UNVERIFIED",
+     "path": [
+      [
+       24.355,
+       3.034
+      ],
+      [
+       25.276,
+       6.824
+      ]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_26_UNVERIFIED",
+     "path": [
+      [
+       27.319,
+       2.314
+      ],
+      [
+       28.24,
+       6.103
       ]
      ],
      "thickness": 0.15
@@ -4158,20 +4522,12 @@
        4.54
       ],
       [
-       -0.54,
-       3.68
+       -0.453,
+       4.021
       ],
       [
-       -18.95,
-       8.17
-      ],
-      [
-       -19.33,
-       6.63
-      ],
-      [
-       -6.548,
-       3.547
+       -6.099,
+       5.393
       ],
       [
        -11.224,
@@ -4225,169 +4581,169 @@
     {
      "number": "2002",
      "at": [
-      -8.762,
-      -13.822
+      -8.107,
+      -13.878
      ]
     },
     {
      "number": "2004",
      "at": [
-      -7.581,
-      -8.963
+      -6.95,
+      -9.117
      ]
     },
     {
      "number": "2006",
      "at": [
-      -6.377,
-      -4.007
+      -5.745,
+      -4.161
      ]
     },
     {
      "number": "2012",
      "at": [
-      -5.22,
-      0.754
+      -4.375,
+      1.475
      ]
     },
     {
      "number": "2005",
      "at": [
-      3.35,
-      -7.07
+      3.344,
+      -6.987
      ]
     },
     {
      "number": "2007",
      "at": [
-      1.95,
-      -12.35
+      2.069,
+      -12.235
      ]
     },
     {
      "number": "2008",
      "at": [
-      4.77,
-      -1.7
+      4.62,
+      -1.74
      ]
     },
     {
      "number": "2009",
      "at": [
-      8.81,
-      -13.96
+      8.288,
+      -13.746
      ]
     },
     {
      "number": "2010",
      "at": [
-      11.64,
-      -3.3
+      11.033,
+      -3.299
      ]
     },
     {
      "number": "2010A",
      "at": [
-      11.15,
-      -8.89
+      11.701,
+      -9.018
      ]
     },
     {
      "number": "2015",
      "at": [
-      -2.62,
-      -19.5
+      -1.496,
+      -19.704
      ]
     },
     {
      "number": "2017",
      "at": [
-      1.11,
-      -20.37
+      2.197,
+      -20.602
      ]
     },
     {
      "number": "2019",
      "at": [
-      4.69,
-      -21.21
+      5.987,
+      -21.523
      ]
     },
     {
      "number": "2021",
      "at": [
-      8.71,
-      -22.15
+      9.582,
+      -22.396
      ]
     },
     {
      "number": "2023",
      "at": [
-      12.21,
-      -22.97
+      13.08,
+      -23.247
      ]
     },
     {
      "number": "2025",
      "at": [
-      16.74,
-      -22.95
+      17.368,
+      -22.539
      ]
     },
     {
      "number": "2026",
      "at": [
-      12.6,
-      -16.91
+      13.181,
+      -16.479
      ]
     },
     {
      "number": "2027",
      "at": [
-      18.05,
-      -17.85
+      18.602,
+      -18.311
      ]
     },
     {
      "number": "2028",
      "at": [
-      13.68,
-      -12.86
+      14.008,
+      -13.078
      ]
     },
     {
      "number": "2031",
      "at": [
-      23.15,
-      -14.25
+      23.62,
+      -14.179
      ]
     },
     {
      "number": "2031A",
      "at": [
-      19.25,
-      -13.34
+      19.546,
+      -14.424
      ]
     },
     {
      "number": "2032",
      "at": [
-      14.66,
-      -9.13
+      14.929,
+      -9.288
      ]
     },
     {
      "number": "2034",
      "at": [
-      15.36,
-      -6.53
+      15.566,
+      -6.665
      ]
     },
     {
      "number": "2035",
      "at": [
-      22.66,
-      -7.45
+      23.19,
+      -7.9
      ]
     }
    ]
