@@ -1,0 +1,33 @@
+{
+ "source": "NLCD 2021 Land Cover, via MRLC; public domain",
+ "year": 2021,
+ "frame": "Blender metres from the EPSG:6527 origin; x east, y grid north",
+ "box": [
+  -10000.0,
+  -20000.0,
+  21920.0,
+  10000.0
+ ],
+ "cell": 120.0,
+ "size": [
+  266,
+  250
+ ],
+ "rows": "north to south",
+ "channels": {
+  "r": "built-up share * 255 (mean impervious share of the developed classes)",
+  "g": "open water share * 255"
+ },
+ "steps": 16,
+ "developed": {
+  "21": 0.1,
+  "22": 0.35,
+  "23": 0.65,
+  "24": 0.9,
+  "31": 0.5
+ },
+ "mean": {
+  "built": 0.418,
+  "water": 0.085
+ }
+}

@@ -1,9 +1,23 @@
-// The far view's tree canopy (viewer/canopy.webp, built by tools/farview/build_canopy.py from the USFS Tree
-// Canopy Cover): where the map lies in the viewer frame, and how a cover share becomes visible crowns. Pure,
-// no imports from three; look.js draws it.
+// The far view's maps (viewer/canopy.webp from the USFS Tree Canopy Cover, viewer/farcover.webp from the NLCD
+// Land Cover, both built by tools/farview/build_farview.py): where they lie in the viewer frame, how a cover share
+// becomes visible crowns, and the skyline's towers by day. Pure, no imports from three; look.js draws them.
 
 /** The canopy map: file and its box in viewer metres [x0, z0, x1, z1] (canopy.json's Blender box, y north -> -z). */
 export const CANOPY = { file: './viewer/canopy.webp', box: [-10000, -10000, 21980, 20000] };
+
+/**
+ * The land cover map of the far ground: red how built up a 120 m cell is, green its share of open water; its box
+ * as CANOPY's (farcover.json), and the built-up mean over the box, which the ground takes past it.
+ */
+export const FARCOVER = { file: './viewer/farcover.webp', box: [-10000, -10000, 21920, 20000], mean: { built: 0.418 } };
+
+/**
+ * Far ground albedo (linear) of open land (fields, lawns, marsh), built-up land (roofs, roads, car parks, as a mean
+ * seen from kilometres away) and water. UNVERIFIED: set by eye; the canopy's crowns go over the first two.
+ */
+export const FAR_OPEN = [0.06, 0.08, 0.04];
+export const FAR_BUILT = [0.13, 0.125, 0.115];
+export const FAR_WATER = [0.02, 0.03, 0.035];
 
 /** Map coordinates (0 to 1, row 0 north) of a viewer point, or null outside the map. */
 export function canopyUv(x, z, box = CANOPY.box) {
@@ -52,6 +66,41 @@ export function crownShare(cover, n, detail) {
   if (cover >= 1) return 1;
   const s = 0.02, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s)));
   return x * x * (3 - 2 * x) * detail + cover * (1 - detail);
+}
+
+/** Width of a tower cell of the skyline stand-in, in radians of bearing (0.15 degrees, 45 m at 17 km); the night lights use the same cells. */
+export const TOWER = 0.0026;
+
+/**
+ * Day facades of the skyline's towers, linear albedo, each with the share of towers that use it and how rough it
+ * is: pale stone and precast, blue-grey glass (smooth, so it mirrors the sky), grey concrete and steel, brown
+ * brick. UNVERIFIED: shares and colours set by eye, not from data.
+ */
+export const FACADES = [
+  { name: 'stone', upTo: 0.3, albedo: [0.46, 0.43, 0.38], rough: 0.9 },
+  { name: 'glass', upTo: 0.65, albedo: [0.13, 0.17, 0.21], rough: 0.3 },
+  { name: 'concrete', upTo: 0.85, albedo: [0.3, 0.3, 0.29], rough: 0.9 },
+  { name: 'brick', upTo: 1, albedo: [0.26, 0.17, 0.12], rough: 0.9 },
+];
+
+/**
+ * A tower of the skyline stand-in seen at bearing `b` (radians, grid: atan2(x, -z) from the campus origin). The
+ * stand-in is a flat curtain facing the campus; each cell of TOWER radians draws as a box seen corner-on: turned
+ * by `turn` (-40 to 40 degrees, from a hash of the cell) from square to the campus, so its two visible faces
+ * point 45 degrees either side of that. A face's share of the cell's width is its width seen from the campus,
+ * the cosine of its angle to the line of sight; the face on the left (smaller bearing) is the one whose normal
+ * turns left. Normals are world unit vectors (x east, y up, z south). Mirrors the skyline chunk in look.js.
+ */
+export function towerFace(b) {
+  const cell = Math.floor(b / TOWER), f = b / TOWER - cell;
+  const pick = caHash(cell, 21), shade = caHash(cell, 22), turn = (caHash(cell, 23) - 0.5) * 1.4;
+  const facade = FACADES.findIndex(d => pick < d.upTo);
+  const t = [-Math.sin(b), 0, Math.cos(b)], r = [Math.cos(b), 0, Math.sin(b)]; // toward the campus; screen right
+  const face = a => [Math.cos(a) * t[0] + Math.sin(a) * r[0], 0, Math.cos(a) * t[2] + Math.sin(a) * r[2]];
+  const aL = turn - Math.PI / 4, aR = turn + Math.PI / 4;
+  const split = Math.cos(aL) / (Math.cos(aL) + Math.cos(aR));
+  const left = f < split;
+  return { cell, facade, shade, split, left, normal: face(left ? aL : aR) };
 }
 
 /** The tallest towers of the skyline, which carry a red aviation light after dark. */

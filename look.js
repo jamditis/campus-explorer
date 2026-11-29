@@ -12,7 +12,7 @@ import { fixTone, finishMetal } from './viewer/tone.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
-import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, NOISE_Q, LANDMARKS, towerTop, TOWER, FACADES } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -313,17 +313,40 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           uniform float cityK; uniform vec3 glint; varying vec3 vCiPos; varying vec3 vCiNrm;
           float ciHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }`)
+        .replace('#include <color_fragment>', skyline ? `#include <color_fragment>
+          // the skyline by day (farview-math.js towerFace): each cell of TOWER radians of bearing is a tower with its
+          // own facade, drawn as a box seen corner-on, one face toward the light and one away. Floors in 3.8 m bands
+          // (spandrel and window), faded to their mean where a pixel spans several. Albedo only: lit and hazed as the rest
+          float skB = atan(vCiPos.x, -vCiPos.z), skCell = floor(skB / ${TOWER}), skF = skB / ${TOWER} - skCell;
+          float skPick = ciHash(vec2(skCell, 21.0)), skTurn = (ciHash(vec2(skCell, 23.0)) - 0.5) * 1.4;
+          ${FACADES.map((d, i) => `${i ? 'else ' : ''}${i < FACADES.length - 1 ? `if (skPick < ${d.upTo.toFixed(2)}) ` : ''}diffuseColor.rgb = vec3(${d.albedo.map(v => v.toFixed(3)).join(', ')});`).join('\n          ')}
+          float skGlass = step(${FACADES[0].upTo.toFixed(2)}, skPick) * step(skPick, ${FACADES[1].upTo.toFixed(2)});
+          diffuseColor.rgb *= 0.85 + 0.3 * ciHash(vec2(skCell, 22.0));
+          float skRow = vCiPos.y / 3.8, skBand = step(0.6, fract(skRow)); // 40 % spandrel: the mean stays 1
+          diffuseColor.rgb *= mix(mix(0.82, 1.27, skBand), 1.0, clamp(fwidth(skRow) * 2.0 - 0.5, 0.0, 1.0));` : '#include <color_fragment>')
+        .replace('#include <roughnessmap_fragment>', skyline ? `#include <roughnessmap_fragment>
+          roughnessFactor = mix(${FACADES[0].rough.toFixed(2)}, ${FACADES[1].rough.toFixed(2)}, skGlass); // glass mirrors the sky` : '#include <roughnessmap_fragment>')
+        .replace('#include <normal_fragment_maps>', skyline ? `#include <normal_fragment_maps>
+          {
+            // the tower's two faces, 45 degrees either side of its turn from square to the campus; each takes the
+            // share of the cell it shows from the campus, the left one turned left. The edge between them is
+            // smoothed over a pixel, and a cell under a pixel wide takes the mean of the two
+            vec3 skT = vec3(-sin(skB), 0.0, cos(skB)), skR = vec3(cos(skB), 0.0, sin(skB));
+            float skAL = skTurn - 0.7853982, skAR = skTurn + 0.7853982;
+            float skSplit = cos(skAL) / (cos(skAL) + cos(skAR)), skW = fwidth(skB / ${TOWER});
+            float skSide = skW >= 1.0 ? 1.0 - skSplit : smoothstep(skSplit - 0.5 * skW, skSplit + 0.5 * skW, skF);
+            vec3 skN = normalize(mix(cos(skAL) * skT + sin(skAL) * skR, cos(skAR) * skT + sin(skAR) * skR, skSide));
+            normal = normalize((viewMatrix * vec4(skN, 0.0)).xyz);
+          }` : '#include <normal_fragment_maps>')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           ${skyline ? `
           if (glint.r > 0.0) {
             // the low sun behind the campus blazes in the glass of some towers (the curtain faces the campus, so a
-            // facade facing west mirrors a sun low in the west toward it): one tower in three, in window rows
-            float b = atan(vCiPos.x, -vCiPos.z);
-            float glass = step(0.66, ciHash(vec2(floor(b / 0.0026), 11.0)));
+            // facade facing west mirrors a sun low in the west toward it): the glass towers, in window rows
             // window rows of 4 m, faded to their mean where a pixel spans several (most views of a skyline 20 km off)
             float rowY = vCiPos.y / 4.0;
             float row = mix(0.55 + 0.45 * step(0.5, fract(rowY)), 0.775, clamp(fwidth(rowY) * 2.0 - 0.5, 0.0, 1.0));
-            totalEmissiveRadiance += glint * glass * row;
+            totalEmissiveRadiance += glint * skGlass * row;
           }` : ''}
           if (cityK > 0.0) {
             ${skyline ? `
@@ -331,9 +354,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // height (about a pixel each), grouped in towers of 0.15 degrees (50 m at 20 km) that are lit more or
             // less, warm or cool. Windows come on one by one as it gets dark (cityK). Where a pixel covers many
             // cells it takes their mean, so the speckle does not flicker; the towers' differences stay
-            float b = atan(vCiPos.x, -vCiPos.z);
-            vec2 c = vec2(b / 0.0007, vCiPos.y / 12.0);
-            float tower = ciHash(vec2(floor(b / 0.0026), 3.0));
+            vec2 c = vec2(skB / 0.0007, vCiPos.y / 12.0);
+            float tower = ciHash(vec2(skCell, 3.0));
             float share = (0.2 + 0.45 * tower) * cityK;
             float lit = step(1.0 - share, ciHash(floor(c))) * (0.6 + 0.8 * ciHash(floor(c) + 7.0));
             vec3 tint = mix(vec3(1.0, 0.8, 0.55), vec3(0.85, 0.92, 1.0), step(0.62, ciHash(floor(c) + 3.1)));
@@ -543,23 +565,34 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // over the far houses. The map's 60 m cells give the cover share; near, crowns come from noise at 9 m cells
   // thresholded so the covered area matches the map (farview-math.js crownShare); far, a pixel takes the share
   // itself. Not within 150 m of the camera (the modelled trees are there). The colour is a summer canopy green
-  // (UNVERIFIED tone, set by eye against the modelled trees). Changes albedo only, so it is lit like the ground
+  // (UNVERIFIED tone, set by eye against the modelled trees). Changes albedo only, so it is lit like the ground.
+  // The far 3DEP ground past the skirt has no land cover of its own (one grey): it takes it from farcover.webp,
+  // how built up each 120 m cell is and its share of open water (NLCD 2021), under the same crowns
+  const box4 = b => new THREE.Vector4(b[0], b[1], b[2] - b[0], b[3] - b[1]);
   const CANOPY_U = {
     canopyOn: { value: 0 }, // 1 once the map has loaded: until then (or if it fails) the ground keeps its own look
     canopyMap: { value: EMPTY },
-    canopyBox: { value: new THREE.Vector4(CANOPY.box[0], CANOPY.box[1], CANOPY.box[2] - CANOPY.box[0], CANOPY.box[3] - CANOPY.box[1]) },
+    canopyBox: { value: box4(CANOPY.box) },
+    farOn: { value: 0 }, // the same for the land cover map
+    farMap: { value: EMPTY },
+    farBox: { value: box4(FARCOVER.box) },
   };
-  function loadCanopy() {
-    if (CANOPY_U.canopyMap.value !== EMPTY) return;
-    const t = loader.load(CANOPY.file, () => { CANOPY_U.canopyOn.value = 1; onChange(); },
-      undefined, e => { console.warn('canopy map did not load', e); CANOPY_U.canopyMap.value = EMPTY; }); // a later tile tries again
+  function loadMap(file, map, on, what) {
+    if (CANOPY_U[map].value !== EMPTY) return;
+    const t = loader.load(file, () => { CANOPY_U[on].value = 1; onChange(); },
+      undefined, e => { console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY; }); // a later tile tries again
     t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
-    CANOPY_U.canopyMap.value = t;
+    CANOPY_U[map].value = t;
   }
-  /** Draw canopy over a far-ground material, or (houses) sink a far-house material into it. */
-  function canopy(m, houses = false) {
+  /**
+   * Draw canopy over a ground material (`kind` 'ground': the skirt, which has land cover of its own; 'far': the far
+   * 3DEP ground, which takes its land cover from farcover.webp), or ('houses') sink a far-house material into it.
+   */
+  function canopy(m, kind = 'ground') {
     if (!m || m.userData.canopy) return;
-    m.userData.canopy = true; loadCanopy();
+    const houses = kind === 'houses', far = kind === 'far';
+    m.userData.canopy = true; loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+    if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
@@ -575,6 +608,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
+          uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
           float caHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float caNoise(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -586,7 +620,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             return mix(caQ[i], caQ[i + 1], t - float(i));
           }
 `)
-        .replace('#include <alphamap_fragment>', `{
+        .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share (far ground)
+          ${far ? `
+          if (farOn > 0.0) {
+            // open land (fields, lawns, marsh), built up (roofs, roads, car parks) and water by the land cover map;
+            // past its box, the box's mean
+            vec2 fuv = (vCaPos.xz - farBox.xy) / farBox.zw;
+            vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
+            diffuseColor.rgb = mix(vec3(${FAR_OPEN.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fc.r);
+            caWet = fc.g;
+          }` : ''}
+          {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             float caNear = canopyOn * smoothstep(150.0, 600.0, length(vCaPos - cameraPosition));
             if (caNear > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
@@ -597,7 +641,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               float detail = 1.0 - smoothstep(0.6, 2.5, length(fwidth(q)));
               // water (blue in the land cover map) keeps its colour: no crowns, no suburb tint (the 60 m canopy cells
               // blur the shore, so a pond can sample some cover from the land round it)
-              float caWater = ${houses ? '0.0' : 'smoothstep(0.0, 0.03, diffuseColor.b - max(diffuseColor.r, diffuseColor.g))'};
+              float caWater = ${houses ? '0.0' : far ? 'caWet' : 'smoothstep(0.0, 0.03, diffuseColor.b - max(diffuseColor.r, diffuseColor.g))'};
               ${houses ? `
               vec3 Nw = normalize(vCaNrm);
               float share = cover * (abs(Nw.y) < 0.5 ? 0.75 : 0.35); // walls sink into the trees more than roofs` : `
@@ -605,17 +649,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               float x = clamp((n - caQuantile(1.0 - cover) + 0.02) / 0.04, 0.0, 1.0);
               float crowns = cover <= 0.0 ? 0.0 : cover >= 1.0 ? 1.0 : x * x * (3.0 - 2.0 * x);
               float share = crowns * detail + cover * (1.0 - detail);
-              // the open ground between the trees of a suburb is roofs, roads and lawn, not all lawn: from afar a
-              // grey-brown (UNVERIFIED mean, set by eye), more of it where there are fewer trees
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.080, 0.068), 0.5 * (1.0 - cover) * caNear * (1.0 - caWater));`}
+              ${far ? '' : `// the open ground between the trees of a suburb is roofs, roads and lawn, not all lawn: from afar a
+              // grey-brown (UNVERIFIED mean, set by eye), more of it where there are fewer trees (the far ground takes
+              // this from the land cover map instead)
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.080, 0.068), 0.5 * (1.0 - cover) * caNear * (1.0 - caWater));`}`}
               vec3 green = vec3(0.030, 0.046, 0.020) * (0.75 + 0.5 * mix(0.5, n, detail));
               green = mix(green, vec3(0.040, 0.044, 0.022), caHash(floor(vCaPos.xz / 23.0)) * 0.5); // some crowns yellower
               diffuseColor.rgb = mix(diffuseColor.rgb, green, share * caNear * (1.0 - caWater));
             }
           }
-          #include <alphamap_fragment>`);
+          ${far ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_WATER.join(', ')}), caWet);` : ''}
+          #include <alphamap_fragment>`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`);
     };
-    m.customProgramCacheKey = () => key + (houses ? '_canopyH' : '_canopyG');
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', ground: '_canopyG' }[kind];
     m.needsUpdate = true;
   }
 
@@ -1214,8 +1262,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
         if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
-        if (/farfield_ortho/i.test(m.name)) canopy(m); // the far 3DEP ground out to 29 km
-        if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, true);
+        if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
+        if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
     root.traverse(o => { if (o.isMesh && /skyline_silhouette/i.test([].concat(o.material)[0]?.name || '')) addTowerTops(o); });

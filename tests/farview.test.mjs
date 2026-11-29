@@ -1,13 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER, FACADES, towerFace } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
   const [x0, y0, x1, y1] = meta.box; // Blender x east, y north; rows run north to south
   assert.deepEqual(CANOPY.box, [x0, -y1, x1, -y0]);
   assert.deepEqual(meta.size, [(x1 - x0) / meta.cell, (y1 - y0) / meta.cell]);
+});
+
+test('the land cover box and mean are farcover.json\'s, in the viewer frame', () => {
+  const meta = JSON.parse(readFileSync(new URL('../viewer/farcover.json', import.meta.url)));
+  const [x0, y0, x1, y1] = meta.box;
+  assert.deepEqual(FARCOVER.box, [x0, -y1, x1, -y0]);
+  assert.deepEqual(meta.size, [(x1 - x0) / meta.cell, (y1 - y0) / meta.cell]);
+  assert.equal(FARCOVER.mean.built, meta.mean.built);
 });
 
 test('map coordinates: row 0 is the north edge, outside is null', () => {
@@ -37,4 +45,32 @@ test('a tower top is the highest skyline point along its bearing', () => {
   assert.deepEqual([...towerTop(pos, 124.5)].map(v => Math.round(v)), col(124.5, 420).map(v => Math.round(v)));
   assert.equal(towerTop(pos, 140), null);
   for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9);
+});
+
+test('a skyline tower shows two faces toward the campus, each over the share of the cell it covers', () => {
+  const picked = FACADES.map(() => 0);
+  let cells = 0;
+  for (let cell = 700; cell < 1100; cell++) { // bearings 104 to 164 degrees: Newark to past Manhattan
+    const at = f => towerFace((cell + f) * TOWER);
+    const a = at(0.001), b = at(0.999);
+    assert.equal(a.cell, cell); assert.equal(b.cell, cell);
+    assert.ok(a.left && !b.left, 'left face first');
+    for (const [p, f] of [[a, 0.001], [b, 0.999]]) {
+      const bRad = (cell + f) * TOWER, toward = [-Math.sin(bRad), 0, Math.cos(bRad)], right = [Math.cos(bRad), 0, Math.sin(bRad)];
+      const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+      assert.ok(Math.abs(Math.hypot(...p.normal) - 1) < 1e-9 && p.normal[1] === 0, 'level unit normal');
+      assert.ok(dot(p.normal, toward) > 0.08, 'faces the campus'); // within 85 degrees (turn up to 40, face 45)
+      assert.ok(p.left ? dot(p.normal, right) < 0 : dot(p.normal, right) > 0, 'the left face turns left');
+    }
+    // the split is where the left face's width seen from the campus ends: cos of each face's angle to the view
+    const l = a.normal, r = b.normal, t = [-Math.sin(cell * TOWER), 0, Math.cos(cell * TOWER)];
+    const wl = l[0] * t[0] + l[2] * t[2], wr = r[0] * t[0] + r[2] * t[2];
+    assert.ok(Math.abs(a.split - wl / (wl + wr)) < 0.01);
+    assert.ok(a.split > 0.05 && a.split < 0.95); // a face turned 85 degrees away still shows 8 %
+    picked[a.facade]++; cells++;
+  }
+  FACADES.forEach((d, i) => {
+    const want = d.upTo - (i ? FACADES[i - 1].upTo : 0);
+    assert.ok(Math.abs(picked[i] / cells - want) < 0.08, `${d.name}: ${picked[i]} of ${cells}`);
+  });
 });
