@@ -15,7 +15,7 @@
 # - The rail: yellow pipe posts every ~1.8 m 0.15 m in from the east edge, a top rail at 1.07 m and a mid rail at 0.53 m
 #   (the main model's deck rail: CCOM_rail_yellow_20261014jf). Its line and post pitch are UNVERIFIED.
 # - The main model's misplaced railed deck in front of the bay (CCOM_rb_rail_*, CCOM_raisedbox*) goes: the LiDAR is ground there.
-# New faces join 'Life Hall roof (LiDAR)', so they export in its tile.
+# The step walls join 'Life Hall roof (LiDAR)'; the low roof and the rail are objects of their own (names below).
 import bpy, bmesh, math
 from mathutils import Vector, kdtree
 TAG = 'F281A'; OB = bpy.data.objects
@@ -27,7 +27,11 @@ W = lambda u, v, z: Vector((u * CA + v * SA, -u * SA + v * CA, z))
 EPS = 0.005
 def inside(p, e=0.0):
     u, v = fr(p); return U0 - e <= u <= UX + e and V0 - e <= v <= V1 + e
-NAMES = ('Life Hall', 'Gutters half-round (3f, Life/CCOM', 'Downspouts (3f)', 'Eave drip / moss streaks on stucco (3g)')
+# Life Hall, the gutters, downspouts and streak decals it shares with CCOM, and the main model's own CCOM eave pieces that
+# ran on under Life Hall's taller roof (barrel tile course, fascia, coping strips at 143.1..143.5): the tiles take the main
+# model's CCOM out only within the ccom volumes, which end at v 13.7 here.
+NAMES = ('Life Hall', 'Gutters half-round (3f, Life/CCOM', 'Downspouts (3f)', 'Eave drip / moss streaks on stucco (3g)',
+         'School of Communication and Media', 'el coping strips School of Communication and Media', 'CCOM_east_')
 w = OB['Life Hall walls']
 eu = sorted(round(fr(w.matrix_world @ p.center)[0], 2) for p in w.data.polygons
             if abs((w.matrix_world.to_3x3() @ p.normal).z) < 0.2 and 33 < fr(w.matrix_world @ p.center)[0] < 37
@@ -73,18 +77,22 @@ for o in targets:
     if miss: raise SystemExit(TAG + ' refused: vertices outside the wing moved in ' + o.name)
     bm.transform(mw.inverted()); bm.to_mesh(me); bm.free(); me.update()
 print(TAG, 'step edges', {k: sum(1 for e in edges_out if e[2] == k) for k in 'wn'}, flush=True)
-# new faces on the roof object
+# Step walls join the cut roof (they close it); the low roof and the rail are objects of their own, beside the roof in its
+# collection. A one-tile export reuses the chunk plan, so run281.sh's caller adds their names to t_0_0's list in
+# web/build/main/chunks.json (a full plan puts them there by position).
+def new_obj(name):
+    old = OB.get(name)
+    if old: bpy.data.objects.remove(old)
+    m = bpy.data.meshes.new(name); o = bpy.data.objects.new(name, m)
+    for c in roof_obj.users_collection: c.objects.link(o)
+    return o
 me = roof_obj.data; mw = roof_obj.matrix_world; inv = mw.inverted()
 def mat(name):
     m = bpy.data.materials.get(name)
     if m is None: raise SystemExit(TAG + ' refused: no material ' + name)
     if name not in [x.name for x in me.materials if x]: me.materials.append(m)
     return [x.name if x else '' for x in me.materials].index(name)
-M_WALL = mat('Wall_stucco_mission'); M_RAIL = mat('CCOM_rail_yellow_20261014jf')
-mem = bpy.data.materials.get('WS281_LifeHall_low_roof_membrane_UNVERIFIED')
-if mem is None:
-    mem = bpy.data.materials['PO_Feliciano_membrane_seamed_UNVERIFIED'].copy(); mem.name = 'WS281_LifeHall_low_roof_membrane_UNVERIFIED'
-M_ROOF = mat(mem.name); M_CAP = mat('ek_coping_metal')
+M_WALL = mat('Wall_stucco_mission')
 bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active or bm.loops.layers.uv.new()
 def face(pts, mi, want=None):
     f = bm.faces.new([bm.verts.new(inv @ p) for p in pts]); f.material_index = mi; f.normal_update()
@@ -95,6 +103,17 @@ def face(pts, mi, want=None):
 east = W(1, 0, 0) - W(0, 0, 0); north = W(0, 1, 0) - W(0, 0, 0); up = Vector((0, 0, 1))
 for a, b, k in edges_out:  # step walls, facing the low roof
     face([a, b, Vector((b.x, b.y, ZR)), Vector((a.x, a.y, ZR))], M_WALL, east if k == 'w' else -north)
+bm.to_mesh(me); bm.free(); me.update()
+def begin(name):
+    global me, mw, inv, bm, uvl
+    o = new_obj(name); me = o.data; mw = o.matrix_world; inv = mw.inverted()
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new()
+    return o
+low = begin('WS281_LifeHall_low_roof_141.30_LiDAR')
+mem = bpy.data.materials.get('WS281_LifeHall_low_roof_membrane_UNVERIFIED')
+if mem is None:
+    mem = bpy.data.materials['PO_Feliciano_membrane_seamed_UNVERIFIED'].copy(); mem.name = 'WS281_LifeHall_low_roof_membrane_UNVERIFIED'
+M_ROOF = mat(mem.name); M_CAP = mat('ek_coping_metal')
 face([W(U0, V0, ZR), W(U1, V0, ZR), W(U1, V1, ZR), W(U0, V1, ZR)], M_ROOF, up)
 CAP = 0.3; ZC = ZR + 0.25  # coping on the east edge: top, outer and inner faces
 face([W(U1 - CAP, V0, ZC), W(U1, V0, ZC), W(U1, V1, ZC), W(U1 - CAP, V1, ZC)], M_CAP, up)
@@ -106,6 +125,8 @@ def bar(p, q, s):  # a square bar from p to q, side s
     for i in range(4):
         face([c[i], c[(i + 1) % 4], e[(i + 1) % 4], e[i]], M_RAIL, (c[i] + c[(i + 1) % 4]) / 2 - p)
     face(c[::-1], M_RAIL, -d); face(e, M_RAIL, d)
+bm.to_mesh(me); bm.free(); me.update()
+rail = begin('WS281_LifeHall_low_roof_rail_yellow_UNVERIFIED'); M_RAIL = mat('CCOM_rail_yellow_20261014jf')
 UR = U1 - 0.15; n = max(2, round((V1 - V0 - 0.4) / 1.8)); vs = [V0 + 0.2 + i * (V1 - V0 - 0.4) / n for i in range(n + 1)]
 for v in vs: bar(W(UR, v, ZC), W(UR, v, ZR + 1.07), 0.05)
 for h in (1.07, 0.53): bar(W(UR, vs[0], ZR + h), W(UR, vs[-1], ZR + h), 0.045)

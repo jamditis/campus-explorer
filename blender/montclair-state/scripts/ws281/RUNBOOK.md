@@ -11,25 +11,32 @@ Session by lgn-cemain2 (Legion WSL). Main before: ws280a (sha256 4fa0828a…; #1
    - Probe (`probe_ccomE`, kept off the repo): the main model runs 'Life Hall roof (LiDAR)' at 147.7 and 'Life Hall walls'
      over the whole wing; nothing in it at 141.3. Life Hall's east wall stands at u 34.57 (the LiDAR edge at 35.0 is its coping).
 3. `f281a.py` (run281.sh = merge208 CHAIN) → ws281a.
-   - Every rendered Life Hall object, and the shared gutters, downspouts and streak decals, bisected on the wing's planes; faces
+   - Every rendered Life Hall object, the shared gutters, downspouts and streak decals, and the main model's CCOM eave pieces that
+     ran on under Life Hall's roof (barrel tile course 336 faces, fascia, coping strips, 143.1..143.5; the ccom volumes end at
+     v 13.7 here), bisected on the wing's planes; faces
      inside u 30.0..36.2 (eave overhang included), v 13.0..34.2 above 141.30 go (roof 990 faces, walls 55, eave course, soffit,
      hips, gutters). The upper window row's reveals and sills go whole above 139.5 (cut at the roof they read as sliced windows).
      No vertex outside the prism moves (checked).
    - Step walls in Life Hall's stucco under the cut roof edges at u 30.0 and v 34.2, down to 141.30.
-   - Roof: a membrane face at 141.30 over u 30.0..34.63, v 13.0..34.2 (new material WS281_LifeHall_low_roof_membrane_UNVERIFIED,
-     a copy of the seamed membrane); a 0.3 m metal coping on the east edge lapping the wall by 5 cm.
-   - Rail (UNVERIFIED line and pitch): 13 yellow posts 0.15 m in from the east edge, top rail 1.07 m, mid rail 0.53 m, in the
+   - Roof: object WS281_LifeHall_low_roof_141.30_LiDAR, a membrane face at 141.30 over u 30.0..34.63, v 13.0..34.2 (new
+     material WS281_LifeHall_low_roof_membrane_UNVERIFIED, a copy of the seamed membrane) and a 0.3 m metal coping on the east
+     edge lapping the wall by 5 cm.
+   - Rail: object WS281_LifeHall_low_roof_rail_yellow_UNVERIFIED (line and pitch UNVERIFIED), 13 yellow posts 0.15 m in from the east edge, top rail 1.07 m, mid rail 0.53 m, in the
      main model's deck rail material CCOM_rail_yellow_20261014jf.
-   - New faces join 'Life Hall roof (LiDAR)', so they export in its tile (t_0_0).
+   - The step walls join 'Life Hall roof (LiDAR)'. The two new objects are not in the chunk plan a one-tile export reuses:
+     their names were added to t_0_0's list in web/build/main/chunks.json (a full plan places them by position). The subset
+     renders' object list was rebuilt (`BBF=ws281a.blend` ws205/bbox205.py), or they would not render.
    - The misplaced deck's 29 objects (CCOM_rb_rail_*, CCOM_raisedbox*) leave the file; #175's ccomrail volume stays, as the
      published t_0_-1 was cut by it.
 4. Renders (`cams281.sh`, blender/srun.sh): eye from the east lawn, high oblique from the south-east, close-up over the roof;
    before on ws280a, after on ws281a. Blender draws the main model's CCOM (the tiles carry the scripted shell) and Life Hall's
    shader windows (not in the tiles).
-5. Tiles: `SCENE=main SKIP_PLAN=1 ONLY="t_0_0 t_-1_-1" build_web.sh` on ws281a = MAIN (sha256 0953ca00…), with the export's
+5. Tiles: `SCENE=main SKIP_PLAN=1 ONLY="t_0_0 t_-1_-1" build_web.sh` on ws281a = MAIN (sha256 10f43e3c…), with the export's
    stand-in colour step.
-   - t_0_0 3,654,548 → 3,625,168 B, 341,126 → 337,828 triangles; 185 materials same colour as published, CCOM_hatch gone with the
+   - t_0_0 3,654,548 → 3,618,324 B, 341,126 → 336,895 triangles; 185 materials same colour as published, CCOM_hatch gone with the
      deck. The rail is in it whole (180 triangles): of the supersede volumes only ccom's band reaches the wing, a 0.7 m strip
      along v 13.0..13.7 under CCOM's own north wall.
-   - t_-1_-1 (Life Hall's streak decals) 5,072,944 → 5,049,168 B, 363,942 → 363,837 triangles; 201 materials same colour.
+   - t_-1_-1 (Life Hall's streak decals) 5,072,944 → 5,049,216 B, 363,942 → 363,841 triangles; 201 materials same colour.
    - Both carry the ws252…ws274 main work inside them for the first time. Paint layers restored from main.
+6. Review (one Codex pass, two P2s, fixed): the main model's CCOM eave pieces over the wing were left floating (now cut); the
+   UNVERIFIED rail sat in an object named for LiDAR (now objects of its own).
