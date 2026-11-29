@@ -17,7 +17,7 @@ await MeshoptDecoder.ready;
 const MESHOPT = 'EXT_meshopt_compression', INST = 'EXT_mesh_gpu_instancing';
 const TYPED = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-const TILE = /^(n_|sw_)?t_-?\d+_-?\d+\.glb$/;
+const TILE = /^([a-z0-9]+_)*t_-?\d+_-?\d+\.glb$/;
 
 function reader(file) {
   const { json, bin } = parseGlb(readFileSync(file)), cache = new Map();

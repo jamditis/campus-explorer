@@ -52,6 +52,13 @@ if MERGE:
 CLIPPED = re.compile(r"terrain|apron", re.I)
 DROP = re.compile(r"skirt|Context_", re.I)
 ch = collections.defaultdict(list)
+# centre of each tile group's box (objects.json "tile", set by the build): the group's one tile
+group_box = {}
+for v in d.values():
+    if v.get("tile"):
+        b, (x0, x1, y0, y1) = group_box.get(v["tile"]), v["bb"][:4]
+        group_box[v["tile"]] = [x0, x1, y0, y1] if b is None else [min(b[0], x0), max(b[1], x1), min(b[2], y0), max(b[3], y1)]
+group_centre = {k: ((b[0] + b[1]) / 2, (b[2] + b[3]) / 2) for k, b in group_box.items()}
 skipped = []
 merged_out = collections.Counter()
 # buildings are kept or dropped whole: group by name prefix, drop a group only if most of it overlaps main
@@ -137,12 +144,17 @@ for n, v in d.items():
         key = PREFIX + ("context" if w > 350 else "t_%d_%d" % (math.floor(cx / TILE), math.floor(cy / TILE)))
     elif n.startswith("Context_skirt"):
         key = "skirt"  # real-elevation 4 km far-field terrain, exported with its skirt_under GN
-    elif w > 350 or n.startswith(("BD_", "MID_")):
+    elif not v.get("tile") and (w > 350 or n.startswith(("BD_", "MID_"))):
         key = PREFIX + "context"
     else:
         cx = (x0 + x1) / 2
         cy = (y0 + y1) / 2
-        key = PREFIX + "t_%d_%d" % (math.floor(cx / TILE), math.floor(cy / TILE))  # PREFIX: "" for main, "sw_" for the southwest build
+        if v.get("tile"):  # a tile group from the build: one tile, in the cell of the group's centre
+            cx, cy = group_centre[v["tile"]]
+        # PREFIX: "" for main, "sw_" for the scripted build; a group gets its own tile on the same grid
+        # (sw_in_<area>_t_<x>_<y>: an interior-only area)
+        group = v["tile"] + "_" if v.get("tile") else ""
+        key = PREFIX + group + "t_%d_%d" % (math.floor(cx / TILE), math.floor(cy / TILE))
     ch[key].append(n)
 tri = lambda k: sum(d[n]["tri"] for n in ch[k])
 out = {k: dict(objects=sorted(ch[k]), tri=tri(k)) for k in sorted(ch)}

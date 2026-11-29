@@ -159,7 +159,7 @@ def load_tiles(repo: Path) -> list[tuple[float, float]]:
     # the same rule as tools/web-export/manifest.py: tile <x>_<y> (160 m) -> centre in viewer x, z
     out = set()
     for f in (repo / "models" / "main").glob("*.glb"):
-        m = re.match(r"(?:n_|sw_)?t_(-?\d+)_(-?\d+)\.glb$", f.name)
+        m = re.match(r"(?:[a-z0-9]+_)*t_(-?\d+)_(-?\d+)\.glb$", f.name)
         if m:
             out.add(((int(m[1]) + 0.5) * 160, -(int(m[2]) + 0.5) * 160))
     return sorted(out)

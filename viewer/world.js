@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { orderTiles, firstBatch, tileAt, boundsOf, squareDistance } from './schedule.js';
+import { orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -296,11 +296,12 @@ export function createWorld(app, prepare, release = () => {}) {
   function wanted(slack = 0) {
     if (budget === Infinity) return null;
     app.focus(_focus);
-    const set = new Set(orderTiles(tiles.filter(t => t.center), { x: _focus.x, z: _focus.z }).slice(0, budget + slack));
+    const set = new Set(nearestTiles(tiles, { x: _focus.x, z: _focus.z }, budget + slack));
     // a tile with no far version has nothing to stand in for it, so it stays. The export leaves a far version out
     // where it would be empty or keep 80 % or more of the tile's plain triangles and draw calls (farWorthIt in
-    // pack.mjs); instanced trees are not counted there. The 8 such tiles today hold 1.4 MB.
-    for (const t of tiles) if (t.center && !t.lod) set.add(t);
+    // pack.mjs); instanced trees are not counted there. The 8 such tiles today hold 1.4 MB. An interior tile needs no
+    // stand-in: its shell hides it from afar.
+    for (const t of tiles) if (t.center && !t.lod && !t.interior) set.add(t);
     for (const t of urgent) set.add(t);
     return set;
   }
@@ -359,7 +360,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const b = boundsOf(list);
     const at = focus ?? (b ? { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 } : { x: 0, z: 0 });
     if (limit < Infinity) {
-      const keep = new Set(orderTiles(list.filter(t => t.center), at).slice(0, limit));
+      const keep = new Set(nearestTiles(list, at, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
     tiles = list; profile = start; budget = lite ? LITE_TILES : Infinity; hide = new Set(man.hide || []); texSizes = man.tex || {};

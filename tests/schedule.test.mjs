@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, firstBatch, tileAt, boundsOf, squareDistance } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -105,6 +105,21 @@ test('firstBatch: skirt plus the nearest tiles, focus tile first, no context', (
   assert.equal(firstBatch(tiles, { x: 0, z: 0 }, 1000).length, 26);
   // the lite profile's light version of the skirt comes first too
   assert.deepEqual(names(firstBatch([context, { file: 'lite/skirt.glb', bytes: 1 }], { x: 0, z: 0 }, 0)), ['lite/skirt.glb']);
+});
+
+test('nearestTiles: interior tiles ride with their square and never count', () => {
+  const inner = (i, j) => ({ ...tile(i, j), file: `sw_in_a${i}_t_${i}_${j}.glb`, interior: true });
+  const tiles = [inner(0, 0), inner(2, 0), ...grid(2)];
+  assert.deepEqual(names(nearestTiles(tiles, { x: 0, z: 0 }, 1)), ['t_0_0.glb', 'sw_in_a0_t_0_0.glb']);
+  const all = nearestTiles(tiles, { x: 0, z: 0 }, Infinity);
+  assert.equal(all.length, 27);
+  assert.equal(all.indexOf(tiles[1]), all.findIndex((t) => t.file === 't_2_0.glb') + 1);
+  assert.deepEqual(names(firstBatch([skirt, ...tiles], { x: 0, z: 0 }, 1)), ['skirt.glb', 't_0_0.glb', 'sw_in_a0_t_0_0.glb']);
+  // a building that crosses into the next square rides with that square too, once
+  const across = { ...inner(1, 1), squares: [tile(1, 1).center, tile(2, 1).center] };
+  assert.deepEqual(names(nearestTiles([across, ...grid(2)], { x: 2 * TILE_SIZE, z: TILE_SIZE }, 1)), ['t_2_1.glb', 'sw_in_a1_t_1_1.glb']);
+  assert.equal(nearestTiles([across, ...grid(2)], { x: 0, z: 0 }, Infinity).filter((t) => t === across).length, 1);
+  assert.equal(squareDistance(across, 2 * TILE_SIZE, TILE_SIZE), 0);
 });
 
 test('tileAt finds the containing tile', () => {

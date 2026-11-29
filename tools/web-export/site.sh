@@ -40,7 +40,7 @@ tools=$( (echo "$LOD_ARGS"; cat lod.mjs pack.mjs tex.mjs package-lock.json) | sh
 built=0 cached=0
 for f in "$S"/*.glb; do
   c=$(basename "$f")
-  [[ $c =~ ^(n_|sw_)?t_-?[0-9]+_-?[0-9]+\.glb$ ]] || continue
+  [[ $c =~ ^([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb$ ]] || continue
   key=$CACHE/$tools-$(sha256sum "$f" | cut -c1-32)
   if [ -e "$key.glb" ]; then cp "$key.glb" "$S/lod/$c"; cached=$((cached + 1))
   elif [ -e "$key.none" ]; then cached=$((cached + 1))  # lod.mjs wrote none: the tile draws at every distance

@@ -30,15 +30,25 @@ function unitDir(dir) {
   return len > 0 ? { x: dir.x / len, z: dir.z / len } : null;
 }
 
+/** Centres of the squares a tile covers: its manifest `squares` (an interior tile whose building crosses into the
+ * next square), else its own square. */
+function squaresOf(tile) {
+  return Array.isArray(tile.squares) && tile.squares.length ? tile.squares : [tile.center];
+}
+
 /**
- * Distance in metres on the ground plane (x, z in viewer metres) from a point to a tile's
- * square; 0 when the point is inside or on the edge. Infinity for a tile with no centre.
+ * Distance in metres on the ground plane (x, z in viewer metres) from a point to the nearest of
+ * a tile's squares; 0 when the point is inside or on the edge of one. Infinity for a tile with no centre.
  */
 export function squareDistance(tile, x, z) {
   if (!hasCentre(tile)) return Infinity;
-  const dx = Math.max(Math.abs(x - tile.center[0]) - HALF, 0);
-  const dz = Math.max(Math.abs(z - tile.center[1]) - HALF, 0);
-  return Math.hypot(dx, dz);
+  let best = Infinity;
+  for (const c of squaresOf(tile)) {
+    const dx = Math.max(Math.abs(x - c[0]) - HALF, 0);
+    const dz = Math.max(Math.abs(z - c[1]) - HALF, 0);
+    best = Math.min(best, Math.hypot(dx, dz));
+  }
+  return best;
 }
 
 /**
@@ -81,15 +91,41 @@ export function orderTiles(tiles, focus, dir = null) {
 }
 
 /**
+ * The `count` nearest centred tiles to focus = { x, z } (viewer metres), in load order, each
+ * followed by the interior tiles that reach its square (manifest `interior`: sw_in_<area>_t_*,
+ * with `squares`). Interior tiles are small and ride with the squares they reach, so they never
+ * count against `count` and never push a ground tile out of a memory budget.
+ */
+export function nearestTiles(tiles, focus, count) {
+  if (!Array.isArray(tiles)) return [];
+  const n = count === Infinity ? Infinity : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  const key = (t) => `${t.center[0]},${t.center[1]}`;
+  const riders = new Map();
+  for (const t of tiles) {
+    if (!hasCentre(t) || !t.interior) continue;
+    for (const c of squaresOf(t)) {
+      const k = key({ center: c });
+      if (!riders.has(k)) riders.set(k, []);
+      riders.get(k).push(t);
+    }
+  }
+  const out = [], taken = new Set();
+  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && !t.interior), focus).slice(0, n)) {
+    out.push(t);
+    for (const r of riders.get(key(t)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
+  }
+  return out;
+}
+
+/**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
- * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first.
+ * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
+ * with their interior tiles (nearestTiles).
  */
 export function firstBatch(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];
-  const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
-  const nearest = orderTiles(tiles.filter(hasCentre), focus).slice(0, n);
-  return skirts.concat(nearest);
+  return skirts.concat(nearestTiles(tiles, focus, count));
 }
 
 /**
