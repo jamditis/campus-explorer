@@ -145,10 +145,23 @@ try {
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 216, t.z - 30) < 15; });
   });
   await step('nothing is drawn while the view is still', async () => {
-    // the last frames after a move (sharpening, late textures) can take a while in software; then it must go quiet
-    let n = Infinity;
-    for (let i = 0; i < 20 && n > 0; i++) n = await app(() => new Promise(done => { let c = 0; const off = window.__campus.app.on('drawn', () => c++); setTimeout(() => { off(); done(c); }, 3000); }));
-    assert.equal(n, 0, `${n} frames drawn in 3 s while idle`);
+    // The idle sway redraws the trees for 2 minutes after the last input, as fast as the renderer allows; sway k 0 stops
+    // it (look.js swayUniforms), so only stray draws are left. In software the GPU process then still works through the
+    // frames already sent, and the frame loop does not tick until it is done (main thread free, no ticks): 60 to 100 s on
+    // a hosted runner. A window counts only once the loop runs freely (30 ticks in 3 s), so a stalled loop cannot pass.
+    await app(() => { window.__campus.app.look.swayUniforms.k.value = 0; });
+    try {
+      const window3s = () => app(() => new Promise(done => {
+        const a = window.__campus.app; let drawn = 0, ticks = 0;
+        const offs = [a.on('drawn', () => drawn++), a.on('frame', () => ticks++)];
+        setTimeout(() => { offs.forEach(off => off()); done({ drawn, ticks }); }, 3000);
+      }));
+      let w = { ticks: 0 };
+      for (let i = 0; i < 70 && w.ticks < 30; i++) w = await window3s();
+      assert.ok(w.ticks >= 30, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
+      w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
+      assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
+    } finally { await app(() => { window.__campus.app.look.swayUniforms.k.value = 1; }); }
   });
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
     const state = () => app(() => { const { app: a, tools: t } = window.__campus; return { owner: a.view.owner, film: t.cinema.phase, tour: t.tour.running, follow: a.follow.active, mode: a.state.mode }; });
@@ -177,7 +190,9 @@ try {
       assert.equal(await lp.evaluate(() => window.__moved), 'pending', 'the move has arrived and is landing');
       const box = await lp.locator('#canvas').boundingBox();
       await lp.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await lp.waitForFunction(() => window.__moved !== 'pending', null, { polling: 100, timeout: 5000 });
+      // no time limit: the landing sees the stop at its next check, which in software can come after a long warm()
+      // (collision near the target); a landing that ignores the input ends true once its tiles arrive, and fails below
+      await lp.waitForFunction(() => window.__moved !== 'pending', null, { polling: 100 });
       assert.equal(await lp.evaluate(() => window.__moved), false, 'input on the view stops the landing');
     } finally { await lite.browser.close(); }
     // follow me: the tour, then walk mode, then follow me, then the tour again
@@ -215,9 +230,10 @@ try {
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
       await p.tap('#fullscreen');
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
-      // tiles in memory stay within the budget (plus the slack that stops flip-flopping)
-      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.state === 'ready').length);
-      assert.ok(ready <= 11, `${ready} centred tiles in memory`);
+      // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
+      // always stays, because nothing would stand in for it (world.js wanted), so only tiles with one count
+      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && t.state === 'ready').length);
+      assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
