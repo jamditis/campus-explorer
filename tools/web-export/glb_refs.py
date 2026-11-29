@@ -46,3 +46,57 @@ def _uris(base, tile, kinds):
 def shared_bytes(tiles, sizes):
     """Bytes of the files that `tiles` (manifest entries with a `tex` list) refer to, each file once."""
     return sum(sizes[f] for f in {f for t in tiles for f in t.get("tex", [])})
+
+
+# normalized integer positions (meshopt quantisation): value / the type's largest magnitude
+_NORM = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
+
+
+def _matrix(node):
+    """A node's local 4x4 matrix (column-major as glTF stores it) as rows."""
+    if "matrix" in node:
+        m = node["matrix"]
+        return [[m[c * 4 + r] for c in range(4)] for r in range(4)]
+    tx, ty, tz = node.get("translation", (0, 0, 0))
+    qx, qy, qz, qw = node.get("rotation", (0, 0, 0, 1))
+    sx, sy, sz = node.get("scale", (1, 1, 1))
+    rot = [
+        [1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy - qz * qw), 2 * (qx * qz + qy * qw)],
+        [2 * (qx * qy + qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qx * qw)],
+        [2 * (qx * qz - qy * qw), 2 * (qy * qz + qx * qw), 1 - 2 * (qx * qx + qy * qy)],
+    ]
+    t = (tx, ty, tz)
+    return [[rot[r][0] * sx, rot[r][1] * sy, rot[r][2] * sz, t[r]] for r in range(3)] + [[0, 0, 0, 1]]
+
+
+def _mul(a, b):
+    return [[sum(a[r][k] * b[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
+
+
+def ground_box(path):
+    """[x0, z0, x1, z1] (viewer metres, three.js x and z) round every mesh of a GLB, from its accessors' min and
+    max and the node transforms; None for a tile with no mesh."""
+    j = gltf_json(path)
+    xs, zs = [], []
+
+    def walk(i, parent):
+        node = j["nodes"][i]
+        m = _mul(parent, _matrix(node))
+        if "mesh" in node:
+            for prim in j["meshes"][node["mesh"]]["primitives"]:
+                acc = j["accessors"][prim["attributes"]["POSITION"]]
+                d = _NORM.get(acc["componentType"], 1.0) if acc.get("normalized") else 1.0
+                lo, hi = [v / d for v in acc["min"]], [v / d for v in acc["max"]]
+                for cx in (lo[0], hi[0]):
+                    for cy in (lo[1], hi[1]):
+                        for cz in (lo[2], hi[2]):
+                            xs.append(m[0][0] * cx + m[0][1] * cy + m[0][2] * cz + m[0][3])
+                            zs.append(m[2][0] * cx + m[2][1] * cy + m[2][2] * cz + m[2][3])
+        for c in node.get("children", []):
+            walk(c, m)
+
+    eye = [[1.0 if r == c else 0.0 for c in range(4)] for r in range(4)]
+    for scene in j.get("scenes", []):
+        for i in scene.get("nodes", []):
+            walk(i, eye)
+    return [min(xs), min(zs), max(xs), max(zs)] if xs else None

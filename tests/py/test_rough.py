@@ -77,7 +77,7 @@ def walkable(test, f, route, label, blocks=()):
         test.assertLess(math.dist(inside[0][0], leg[0]), 1e-6, label)
         if k < len(legs) - 1:
             test.assertLess(math.dist(inside[0][1], leg[1]), 1e-6, f"{label}: leaves the floor")
-    (lining,) = [w for w in f["walls"] if "lining" in w["name"]]
+    (lining,) = [w for w in f["walls"] if w["name"].endswith("_lining_UNVERIFIED")]
     gaps = [
         ((o["at"][0] + o["to"][0]) / 2, (o["at"][1] + o["to"][1]) / 2) for o in lining["openings"]
     ]
@@ -126,8 +126,12 @@ class Floors(unittest.TestCase):
         self.assertEqual([f["level"] for f in self.floors], [1, 2, 3])
         self.assertEqual([f["ceiling"] for f in self.floors], [103.7, 107.7, 112.0])
         for f in self.floors:
-            (slab,) = f["slabs"]
+            slab = f["slabs"][0]
             self.assertEqual((slab["z0"], slab["z1"]), (round(f["floor"] - 0.3, 2), f["floor"]))
+        # the top floor also has a ceiling under the roof, so its windows show a ceiling
+        self.assertEqual([len(f["slabs"]) for f in self.floors], [1, 1, 2])
+        top = self.floors[-1]["slabs"][1]
+        self.assertEqual((top["z0"], top["z1"]), (round(112.0 - rough.CEILING, 2), 112.0))
 
     def test_cores_are_one_block_each_from_the_lowest_floor_to_the_roof(self):
         blocks = [b for f in self.floors for b in f["blocks"]]
@@ -184,6 +188,57 @@ class Floors(unittest.TestCase):
             self.assertEqual(len(doors), bays, side)
             for o in doors:
                 self.assertAlmostEqual(math.dist(o["at"], o["to"]), rough.DOOR, places=1)
+
+    def test_the_lining_opens_behind_each_window_on_the_levels_it_reaches(self):
+        bar = dict(
+            BAR,
+            windows=[
+                dict(at=[10, 0], to=[12, 0], z0=101.0, z1=102.5),  # level 1, south side
+                dict(at=[10, 20], to=[12, 20], z0=103.0, z1=105.0),  # levels 1 and 2, north side
+                dict(at=[29, 0], to=[31, 0], z0=100.5, z1=102.0),  # behind the entrance: left out
+            ],
+            windows_evidence="test",
+        )
+        self.assertEqual(rough.check(bar), [])
+        f1, f2, f3 = rough.floors(bar)
+        own = "_lining_UNVERIFIED"
+        lining = {
+            f["level"]: next(w for w in f["walls"] if w["name"].endswith(own)) for f in (f1, f2, f3)
+        }
+        windows = [o for o in lining[1]["openings"] if o["head"] != rough.ENTRANCE_HEAD]
+        sills = sorted((o.get("sill"), o["head"]) for o in windows)
+        # the north one runs to level 1's ceiling
+        self.assertEqual(sills, [(1.0, 2.5), (3.0, None)])
+        (up,) = lining[2]["openings"]
+        self.assertEqual((up.get("sill"), up["head"]), (None, 1.0))  # from level 2's floor to 105
+        self.assertNotIn("openings", lining[3])
+        # the lining's pieces leave the window open between its sill and head
+        for w, piece in pieces(f1):
+            if "lining" in w["name"] and 10.2 < mid(piece)[0] < 11.8 and mid(piece)[1] < 5:
+                self.assertTrue(piece["z1"] <= 101.0 + 1e-6 or piece["z0"] >= 102.5 - 1e-6, piece)
+
+    def test_a_window_across_the_lining_seam_is_cut_on_both_sides_of_it(self):
+        (f1, *_rest) = rough.floors(BAR)
+        own = "_lining_UNVERIFIED"
+        (lining,) = [w for w in f1["walls"] if w["name"].endswith(own)]
+        x, y = lining["path"][0]  # the seam, in the middle of a side
+        side = [[x - 1, y], [x + 1, y]] if abs(y - 0.55) < 1 or abs(y - 19.45) < 1 else None
+        if side is None:  # a seam on an end wall
+            side = [[x, y - 1], [x, y + 1]]
+        window = dict(at=side[0], to=side[1], z0=101, z1=102)
+        bar = dict(BAR, windows=[window], windows_evidence="t")
+        (f1, *_rest) = rough.floors(bar)
+        (lining,) = [w for w in f1["walls"] if w["name"].endswith(own)]
+        cut = [o for o in lining["openings"] if o["head"] != rough.ENTRANCE_HEAD]
+        self.assertEqual(len(cut), 2)
+        width = sum(math.dist(o["at"], o["to"]) for o in cut)
+        self.assertAlmostEqual(width, 2.0, delta=0.05)
+        # each part keeps its own end of the path: no opening reads as the rest of the perimeter
+        self.assertAlmostEqual(sum(o["s1"] - o["s0"] for o in cut), 2.0, delta=0.05)
+
+    def test_a_window_needs_its_evidence_and_a_height(self):
+        bad = dict(BAR, windows=[dict(at=[10, 0], to=[12, 0], z0=102.0, z1=101.0)])
+        self.assertEqual(len(rough.check(bad)), 2)
 
     def test_the_lining_opens_at_the_entrance_on_its_level_only(self):
         f1, f2 = self.floors[:2]

@@ -9,8 +9,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal } from './viewer/tone.js';
-import { fixCat, isSeeThroughSolid, isClearGlass } from './viewer/cat.js';
-import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, EDGE, SHELL_GRACE } from './viewer/rooms-math.js';
+import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
+import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
 import { CANOPY, NOISE_Q, LANDMARKS, towerTop } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
@@ -945,7 +945,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             if (!gl_FrontFacing) Nw = -Nw;
             vec3 V = normalize(vGiPos - cameraPosition);
             ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
-            ${vol === 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
+            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
             if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
               vec3 N = normalize(vec3(Nw.x, 0.0, Nw.z)), T = vec3(-N.z, 0.0, N.x);
               const vec3 CELL = vec3(3.6, 3.4, 5.0);
@@ -971,8 +971,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             }
           }`);
       // real glass: mostly see-through face on, mostly reflection at grazing angles
-      if (vol === 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-          if (giIn) gl_FragColor.a = mix(0.16, 0.92, giFres);`);
+      // vol 3: dark glazing, looked through but still dark
+      if (vol >= 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+          if (giIn) gl_FragColor.a = mix(${vol === 3 ? '0.35' : '0.16'}, 0.92, giFres);`);
     };
     m.customProgramCacheKey = () => 'glass_interior' + (vol ? '_vol' + vol : '');
     m.needsUpdate = true;
@@ -997,7 +998,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     inLight: { value: new THREE.Color(1, 0.95, 0.86).multiplyScalar(INTERIOR_LIGHT) },
   };
   let interiors = [];
-  const decorated = new Set(), seeThroughs = new WeakMap(), clearUnits = new WeakMap(), lits = new WeakMap(), _gb = new THREE.Box3();
+  const decorated = new Set(), seeThroughs = new WeakMap(), clearUnits = new WeakMap(), lits = new WeakMap(), units = new WeakMap(), _gb = new THREE.Box3();
   /** Use these volumes ({ ring: [[x, z]], y0, y1 }, viewer metres) for the interior rule. */
   function setInteriors(volumes) {
     interiors = volumes.map(v => {
@@ -1009,24 +1010,29 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     for (const root of decorated) claim(root);
     cull(true); shadowDirty = true; onChange();
   }
-  function seeThrough(m) {
+  // `other`: the material is another model's, not the scripted build's whose rooms the volume is (sw_ tiles). In
+  // another model's shell, dark glazing is looked through once rooms stand behind it: its dark pane behind a window
+  // stood in for them.
+  const scripted = root => /^(lod_)?sw_/.test(root.name); // the scripted build's tiles and their far versions
+  function seeThrough(m, other = false) {
     if (!m?.userData.gi || m.userData.giVol) return m;
     if (!seeThroughs.has(m)) {
-      const c = m.clone(), clear = isClearGlass(m.name || '');
+      const name = m.name || '', clear = isClearGlass(name) || (other && isDarkGlass(name));
+      const c = m.clone();
       c.userData.giVol = true;
       if (clear) { c.transparent = true; c.depthWrite = false; c.side = THREE.DoubleSide; c.forceSinglePass = true; }
-      glassInterior(c, clear ? 2 : 1);
+      glassInterior(c, !clear ? 1 : isClearGlass(name) ? 2 : 3);
       seeThroughs.set(m, c);
     }
     return seeThroughs.get(m);
   }
   // Interior light: rooms get only sky and hemisphere light, so ceilings took the dark ground colour and walls
-  // sat in shade. Every pixel inside a volume (interiorLit in rooms-math.js: inside the outline, more than EDGE
-  // from it, not the roof) gains an even warm-white indirect light, more on ceilings, less on floors
+  // sat in shade. Every pixel inside a volume (interiorLit in rooms-math.js: inside the outline, more than the
+  // volume's edge from it (its wall, so window reveals stay outside), not the roof) gains an even warm-white indirect light, more on ceilings, less on floors
   // (ambientFactor). It is electric light: the same by day and by night, so after dark a building with rooms
   // reads as lit from inside. No light objects, no extra draws: a copy of each material of a mesh that reaches
   // into a volume, with the test in its shader.
-  function interiorLight(m, from) {
+  function interiorLight(m, from, unit = false) {
     // a cloned material does not keep its shader hook: chain the original's (textures, paint, water)
     const base = from.onBeforeCompile, key = from.customProgramCacheKey.call(from);
     m.onBeforeCompile = (sh, r) => {
@@ -1048,7 +1054,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             for (int v = 0; v < giN; v++) {
               vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
               if (p.y < b.z - 0.3 || p.y > b.w || (p.y > b.w - 0.5 && ny > -0.5) || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) continue;
-              if (ny > 0.5 && p.y > giAt(${2 * VOL_TEX_W} + v).x + 0.5) continue;
+              vec4 ce = giAt(${2 * VOL_TEX_W} + v); // ceiling, edge
+              if (ny > 0.5 && p.y > ce.x + 0.5) continue;
               int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
               bool odd = false; float d2 = 1e9;
               for (int i = 0; i < n; i++) {
@@ -1057,7 +1064,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
                 vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
                 vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
               }
-              if (odd && d2 > ${(EDGE * EDGE).toFixed(4)}) return true;
+              if (odd && d2 > ce.y * ce.y) return true;
             }
             return false;
           }
@@ -1084,19 +1091,22 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             bool inLit = inLitAt(vInPos, Nw.y);
             // a single-sided shell seen from inside: no sun on it (it would show the outside's light and leaf
             // shadows through the wall), the interior light instead
-            if (!gl_FrontFacing && inShellAt(vInPos)) {
+            // from outside, a back face is a model's facade drawn the wrong way round and keeps the daylight; a window
+            // unit's parts (instanced) are made to be seen through its glass, so they take it from outside too
+            if (!gl_FrontFacing && inShellAt(vInPos)${unit ? '' : ' && inShellAt(cameraPosition)'}) {
               reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0); inLit = true;
             }
             if (inLit) reflectedLight.indirectDiffuse += material.diffuseColor * inLight * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
           }`);
     };
-    m.customProgramCacheKey = () => key + '_in';
+    m.customProgramCacheKey = () => key + (unit ? '_inU' : '_in');
     m.needsUpdate = true;
   }
-  function litFor(m) {
+  function litFor(m, unit = false) {
     if (!m?.isMeshStandardMaterial || m.userData.gi || m.userData.glass || m.userData.cat === 'glass' || m.userData.inLit || m.userData.leaf) return m;
-    if (!lits.has(m)) { const c = m.clone(); c.userData.inLit = true; interiorLight(c, m); lits.set(m, c); }
-    return lits.get(m);
+    const k = unit ? units : lits;
+    if (!k.has(m)) { const c = m.clone(); c.userData.inLit = true; interiorLight(c, m, unit); k.set(m, c); }
+    return k.get(m);
   }
   function claim(root) {
     if (!interiors.length) return;
@@ -1107,7 +1117,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       _gb.copy(bb).applyMatrix4(o.matrixWorld);
       if (!interiors.some(v => v.box.intersectsBox(_gb))) return;
       o.userData.interiorLit = true;
-      o.material = Array.isArray(o.material) ? o.material.map(litFor) : litFor(o.material);
+      const unit = o.isInstancedMesh;
+      o.material = Array.isArray(o.material) ? o.material.map(m => litFor(m, unit)) : litFor(o.material, unit);
     });
     // instanced window units (the carried-over north wing of the College of Communication and Media): their glass
     // has no shader hook (decorate leaves instanced glass at 82 % opacity), so it read as dark panes. A unit set
@@ -1136,7 +1147,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       _gb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
       if (!interiors.some(v => v.box.intersectsBox(_gb))) return;
-      o.material = Array.isArray(o.material) ? o.material.map(seeThrough) : seeThrough(o.material);
+      const other = !scripted(root);
+      o.material = Array.isArray(o.material) ? o.material.map(m => seeThrough(m, other)) : seeThrough(o.material, other);
       o.userData.interiorGlass = true;
       o.castShadow = false; // sunlight comes in through the windows
     });

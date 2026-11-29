@@ -163,7 +163,8 @@
    "unverified": [
     "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
     "Joe's floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn"
-   ]
+   ],
+   "edge": 0.34
   },
   {
    "id": "library",
@@ -418,7 +419,180 @@
    ],
    "unverified": [
     "level 2 height, slab and ceiling depth, core and toilet sizes and door sides; the lower level is not built (its map has its own outline, not registered yet)"
-   ]
+   ],
+   "edge": 0.2
+  },
+  {
+   "id": "nursing",
+   "building": "School of Nursing/The Graduate School",
+   "short": "",
+   "ring": [
+    [
+     -97.08,
+     -278.25
+    ],
+    [
+     -97.68,
+     -268.71
+    ],
+    [
+     -96.08,
+     -268.61
+    ],
+    [
+     -96.22,
+     -266.53
+    ],
+    [
+     -97.36,
+     -248.47
+    ],
+    [
+     -97.47,
+     -246.78
+    ],
+    [
+     -98.96,
+     -246.88
+    ],
+    [
+     -99.57,
+     -237.2
+    ],
+    [
+     -91.22,
+     -236.68
+    ],
+    [
+     -70.3,
+     -235.36
+    ],
+    [
+     -69.69,
+     -244.94
+    ],
+    [
+     -70.4,
+     -244.98
+    ],
+    [
+     -70.28,
+     -246.86
+    ],
+    [
+     -69.72,
+     -255.68
+    ],
+    [
+     -69.17,
+     -264.18
+    ],
+    [
+     -69.01,
+     -266.76
+    ],
+    [
+     -67.97,
+     -266.69
+    ],
+    [
+     -67.35,
+     -276.38
+    ]
+   ],
+   "y0": 140.2,
+   "y1": 154.6,
+   "ceiling": 154.6,
+   "levels": [
+    {
+     "floor": 1,
+     "y": 140.2
+    },
+    {
+     "floor": 2,
+     "y": 143.8
+    },
+    {
+     "floor": 3,
+     "y": 147.4
+    },
+    {
+     "floor": 4,
+     "y": 151.0
+    }
+   ],
+   "blocks": [
+    {
+     "ring": [
+      [
+       -83.03,
+       -237.06
+      ],
+      [
+       -82.65,
+       -243.05
+      ],
+      [
+       -85.65,
+       -243.24
+      ],
+      [
+       -86.03,
+       -237.25
+      ]
+     ],
+     "y0": 140.2,
+     "y1": 154.6
+    },
+    {
+     "ring": [
+      [
+       -80.93,
+       -270.32
+      ],
+      [
+       -80.55,
+       -276.31
+      ],
+      [
+       -83.55,
+       -276.5
+      ],
+      [
+       -83.93,
+       -270.51
+      ]
+     ],
+     "y0": 140.2,
+     "y1": 154.6
+    },
+    {
+     "ring": [
+      [
+       -80.28,
+       -247.37
+      ],
+      [
+       -80.13,
+       -249.76
+      ],
+      [
+       -82.52,
+       -249.91
+      ],
+      [
+       -82.67,
+       -247.52
+      ]
+     ],
+     "y0": 140.2,
+     "y1": 154.6
+    }
+   ],
+   "unverified": [
+    "levels 2 to 4 (equal storeys from level 1 to under the eave), the corridor (the long axis), every room wall, the stairs and the lift (the generator's defaults: no public source places them), entrance positions to about 3 m; the simulation rooms, skills lab and tiered lecture halls are not placed: no public source gives their positions"
+   ],
+   "edge": 0.75
   }
  ],
  "rooms": [

@@ -20,7 +20,7 @@ export function parseRooms(data) {
     const levels = (Array.isArray(v.levels) ? v.levels : []).filter(l => l && num(l.floor) && num(l.y)).sort((a, b) => a.y - b.y);
     const blocks = (Array.isArray(v.blocks) ? v.blocks : []).filter(b => b && Array.isArray(b.ring) && b.ring.length >= 3 && b.ring.every(point) && num(b.y0) && num(b.y1))
       .map(b => ({ ring: b.ring.map(p => [p[0], p[1]]), y0: b.y0, y1: b.y1 }));
-    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, levels, blocks });
+    volumes.push({ id: String(v.id ?? ''), building: String(v.building ?? ''), short: String(v.short ?? ''), ring: v.ring.map(p => [p[0], p[1]]), y0: v.y0, y1: v.y1, ceiling: num(v.ceiling) ? v.ceiling : v.y1, edge: num(v.edge) && v.edge > 0 ? v.edge : EDGE, levels, blocks });
   }
   for (const r of Array.isArray(data?.rooms) ? data.rooms : []) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
@@ -136,14 +136,15 @@ export function standY(volumes, x, z, from = null) {
   return v.blocks.some(b => y + 0.5 >= b.y0 && y + 0.5 <= b.y1 && inRing(b.ring, x, z)) ? null : y;
 }
 
-/** Fragments nearer than this (metres) to the outline are the shell's outer face: no interior light. */
+/** Fragments nearer than this (metres) to the outline are the shell's outer face: no interior light. A volume's own
+ * `edge` (rooms.json: the plan's wall, outline to the shell's inner line) takes its place. */
 export const EDGE = 0.2;
 /** Room points nearer than this (metres) to the camera, on its floor, mark the room it stands in. */
 export const ROOM_HERE = 5;
 
 /**
  * Does the point (with world normal y `ny`) take the interior light (look.js, same rule in GLSL)? Inside
- * the outline and more than EDGE from it, from just below the lowest floor to the top of the shell (in its
+ * the outline and more than its edge (EDGE when it has none) from it, from just below the lowest floor to the top of the shell (in its
  * top half metre only surfaces facing down: the roof's underside, not the parapets), and not a surface
  * facing up above the interior ceiling (the roof).
  */
@@ -151,7 +152,7 @@ export function interiorLit(v, x, y, z, ny) {
   if (y < v.y0 - 0.3 || y > v.y1) return false;
   if (y > v.y1 - 0.5 && ny > -0.5) return false; // the top half metre: parapets, but the roof's underside is lit
   if (ny > 0.5 && y > v.ceiling + 0.5) return false;
-  return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > EDGE;
+  return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > (v.edge ?? EDGE);
 }
 
 /** Back faces this near (metres) outside the outline still belong to the shell (a wall's outer face on it). */
@@ -216,7 +217,7 @@ export const VOL_TEX_W = 256;
  * Every volume packed for the shaders (look.js), as RGBA float texels in rows of VOL_TEX_W, so the count is limited
  * only by the texture (256 volumes, any number of ring points), not by shader uniform slots. Texel index i lies at
  * (i % W, floor(i / W)). Texel v: ring start, ring length, y0, y1. Texel W + v: the ring's box grown by `grow`
- * (x0, z0, x1, z1). Texel 2W + v: ceiling. Texel 3W + k: ring point k (x, z). Returns { data, width, height, n }.
+ * (x0, z0, x1, z1). Texel 2W + v: ceiling, edge. Texel 3W + k: ring point k (x, z). Returns { data, width, height, n }.
  */
 export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
   const vs = volumes.slice(0, W), points = vs.reduce((s, v) => s + v.ring.length, 0);
@@ -227,7 +228,7 @@ export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
     const xs = v.ring.map(p => p[0]), zs = v.ring.map(p => p[1]);
     put(k, at, v.ring.length, v.y0, v.y1);
     put(W + k, Math.min(...xs) - grow, Math.min(...zs) - grow, Math.max(...xs) + grow, Math.max(...zs) + grow);
-    put(2 * W + k, v.ceiling ?? v.y1, 0, 0, 0);
+    put(2 * W + k, v.ceiling ?? v.y1, v.edge ?? EDGE, 0, 0);
     v.ring.forEach((p, j) => put(3 * W + at + j, p[0], p[1], 0, 0));
     at += v.ring.length;
   });

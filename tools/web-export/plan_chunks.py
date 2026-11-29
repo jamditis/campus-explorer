@@ -53,6 +53,8 @@ for o in bpy.context.scene.objects:
         parent=o.parent.name if o.parent else None,
         # objects linked in from another .blend (Sprague/Café Diem come from north/sprague_cafe_src.blend)
         lib=bpy.path.abspath(o.library.filepath) if o.library else None,
+        # tile group the build gave the object (blender/scripted/build.py: "in_<area>" for interior-only areas)
+        tile=o.get("tile"),
     )
 json.dump(
     out, open(os.environ.get("WORK", "/workspace/nj-scenes/web/build/main") + "/objects.json", "w")

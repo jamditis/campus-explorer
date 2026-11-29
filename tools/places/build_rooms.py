@@ -51,6 +51,21 @@ def exported(floors, names):
 SHORT = {"College of Communication and Media": "CCOM"}
 
 
+def wall(outline, inner):
+    """The shell's wall from the plan: the least distance from a point of its inner line
+    (`inside`) to the outline, metres. The viewer lights nothing nearer the outline than this
+    (window reveals, the outer face)."""
+    gaps = []
+    for x, y in (p[:2] for p in inner):
+        best = float("inf")
+        for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1], strict=True):
+            vx, vy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * vx + (y - ay) * vy) / ((vx * vx + vy * vy) or 1e-9)))
+            best = min(best, ((x - ax - t * vx) ** 2 + (y - ay - t * vy) ** 2) ** 0.5)
+        gaps.append(best)
+    return round(min(gaps), 2)
+
+
 def inside(ring, x, y):
     """Is (x, y) inside the closed ring [[x, y], ...]? Even-odd rule."""
     hit = False
@@ -101,6 +116,8 @@ def area(name, floors, places, buildings, short=SHORT):
         ],
         unverified=sorted({f["unverified"] for f in floors if f.get("unverified")}),
     )
+    if floors[0].get("inside"):
+        volume["edge"] = wall(outline, floors[0]["inside"])
     out = []
     for lab in rooms.labels(floors):
         out.append(

@@ -154,6 +154,9 @@ test('interior light: inside the ring, away from the outer wall face, not on the
   assert.equal(interiorLit(v, 5, 109.7, -5, -1), true); // the underside of a flat roof with no ceiling under it
   assert.equal(interiorLit(v, 25, 101, -5, 0), false); // outside
   assert.equal(interiorLit(v, 5, 111, -5, -1), false); // above the volume
+  // a volume's own edge (its plan's wall): a window reveal 0.3 m in from a 0.4 m wall's outer face stays unlit
+  assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.7, 101, -5, 0), false);
+  assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.5, 101, -5, 0), true);
 });
 
 test('interior light is strongest on ceilings and weakest on floors', () => {
@@ -207,6 +210,7 @@ test('packVolumes puts every volume and every ring point in the texture, past th
   assert.deepEqual(at(11), [330, 30, 111, 131]);
   const b = at(W2 + 11); assert.ok(Math.abs(b[0] - (1100 - 11)) < 1e-3 && Math.abs(b[2] - (1100 + 11)) < 1e-3);
   assert.equal(at(2 * W2 + 11)[0], 129);
+  assert.equal(at(2 * W2 + 11)[1], Math.fround(0.2)); // no edge of its own: EDGE
   const r = at(3 * W2 + 330); assert.ok(Math.abs(r[0] - 1110) < 1e-3 && Math.abs(r[1]) < 1e-3);
   assert.equal(big.height, 3 + Math.ceil(360 / W2));
   assert.equal(packVolumes([]).n, 0);

@@ -21,6 +21,7 @@ import rooms
 WALL = 0.4  # outline to the shell's inner face when the entry gives none (UNVERIFIED)
 LINING = 0.15  # the inner lining's thickness
 SLAB = 0.3  # floor slab thickness: a floor's ceiling is the next level less this
+CEILING = 0.1  # the top floor's ceiling slab under the roof: its windows show a ceiling
 CORRIDOR = 2.4  # corridor width between wall centres
 BAY = 7.2  # room width along a corridor: two 3.6 m window bays
 DEPTH = 9.0  # deepest room behind a corridor wall; deeper floor stays open
@@ -28,6 +29,8 @@ LOBBY = 6.0  # lobby width: from the entrance to the middle of the nearest corri
 ENTRANCE = 2.0  # opening in the lining at an entrance
 ENTRANCE_HEAD = 2.4  # its head above the floor
 DOOR = 0.9  # a room's door in the corridor wall
+WINDOW_MIN = 0.3  # a window opening narrower or lower than this (metres) is not cut
+WINDOW_REACH = 1.5  # a window this far from a level's lining is on a part the level lacks
 STAIR = (6.0, 3.0)  # length along the corridor, width across it
 LIFT = (2.4, 2.4)
 REACH = 3.0  # an entrance may lie this far outside the outline (a porch, a step)
@@ -380,6 +383,56 @@ def _lobby(entrance, spines, inside, lining):
     )  # stand, the opening's middle and the door lie in line
 
 
+def _windows(r, lining, path, z, ceiling, doors):
+    """Openings in the lining's `path` behind the shell's windows on the level from `z` to
+    `ceiling`: each of the plan's `windows` ({at, to, z0, z1}: glass on the shell's outer face)
+    whose height overlaps the level, moved onto the lining, with a sill and a head; windows that
+    overlap along the lining are one opening, and none overlaps an entrance (`doors`), so a window
+    shows the room behind it."""
+    gaps = [sorted((rooms._along(path, d["at"]), rooms._along(path, d["to"]))) for d in doors]
+    total = sum(math.dist(p, q) for p, q in zip(path, path[1:], strict=False))
+    spans = []
+    for w in r.get("windows", []):
+        lo, hi = max(w["z0"], z), min(w["z1"], ceiling)
+        a, b = _foot(lining, w["at"])[0], _foot(lining, w["to"])[0]
+        if max(math.dist(a, w["at"]), math.dist(b, w["to"])) >= WINDOW_REACH:
+            continue  # on a wing this level does not have
+        (s0, a), (s1, b) = sorted(((rooms._along(path, a), a), (rooms._along(path, b), b)))
+        width = math.dist(a, b)
+        if hi - lo < WINDOW_MIN or width < WINDOW_MIN:
+            continue
+        if s1 - s0 <= width + 0.5:
+            parts = [[s0, s1, a, b]]
+        elif total - s1 + s0 <= width + 0.5:
+            # across the path's seam (its start and end): an opening to the end, one from the start
+            parts = [[s1, total, b, tuple(path[-1])], [0.0, s0, tuple(path[0]), a]]
+        else:
+            continue  # its ends fall on sides apart (round a corner): not one stretch of the lining
+        for p0, p1, pa, pb in parts:
+            if p1 - p0 < WINDOW_MIN or any(p0 < g1 and g0 < p1 for g0, g1 in gaps):
+                continue
+            spans.append([p0, p1, lo, hi, pa, pb])
+    spans.sort(key=lambda w: w[0])
+    merged = []
+    for w in spans:
+        if merged and w[0] <= merged[-1][1]:
+            m = merged[-1]
+            if w[1] > m[1]:
+                m[1], m[5] = w[1], w[5]
+            m[2], m[3] = min(m[2], w[2]), max(m[3], w[3])
+        else:
+            merged.append(w)
+    out = []
+    for s0, s1, lo, hi, a, b in merged:
+        opening = {"at": [round(a[0], 3), round(a[1], 3)], "to": [round(b[0], 3), round(b[1], 3)]}
+        opening["s0"], opening["s1"] = round(s0, 3), round(s1, 3)
+        opening["head"] = None if hi >= ceiling - 0.01 else round(hi - z, 3)
+        if lo > z + 0.01:
+            opening["sill"] = round(lo - z, 3)
+        out.append(opening)
+    return out
+
+
 def _blocked(lob, inside, lining, cores):
     """Why the walk in from an entrance (`lob["route"]`) is not clear, or None: it must stay in
     the floor (`inside`) up to the lining, cross the lining within the door's opening with PASS
@@ -520,6 +573,11 @@ def check(r):
             )
         if "evidence" not in t:
             out.append(f"{r['name']}: a toilet or room label needs its evidence")
+    for w in r.get("windows", []):
+        if not all(k in w for k in ("at", "to", "z0", "z1")) or w["z1"] <= w["z0"]:
+            out.append(f"{r['name']}: a window needs at, to and z0 under z1")
+    if r.get("windows") and not r.get("windows_evidence"):
+        out.append(f"{r['name']}: windows need their windows_evidence")
     for x in r.get("rooms", []):  # the viewer shows a label's last word and finds rooms by digits
         if " " in x["number"] or not any(ch.isdigit() for ch in x["number"]):
             out.append(f"{r['name']}: room label {x['number']!r} is not a room number")
@@ -583,8 +641,9 @@ def floors(r):
             path = closed_path(lining, at)
             doors = [_door(path, x, ENTRANCE, ENTRANCE_HEAD) for x in at]
             run = dict(name=f"SW_{tag}_lining_UNVERIFIED", path=_r(path), thickness=LINING)
-            if doors:
-                run["openings"] = doors
+            windows = _windows(r, lining, path, z, ceiling, doors)
+            if openings := doors + windows:
+                run["openings"] = openings
             walls.append(run)
         open_floor = lv.get("open", r.get("open", False))
         for j, (p, q) in enumerate(spines):
@@ -677,7 +736,19 @@ def floors(r):
                     z0=round(z - r.get("slab", SLAB), 2),
                     z1=z,
                 )
-            ],
+            ]
+            + (
+                [
+                    dict(
+                        name=f"SW_{tag}_ceiling_UNVERIFIED",
+                        ring=_r(inside),
+                        z0=round(top - CEILING, 2),
+                        z1=top,
+                    )
+                ]
+                if k + 1 == len(levels)
+                else []
+            ),
             blocks=[],
             solids=[],
             rooms=labels,
