@@ -87,10 +87,10 @@ for o in targets:
         for v in bm.verts:
             d = edge_dist(v.co)
             if d < HIP and v.co.z > ZE + PITCH * d: v.co.z = ZE + PITCH * d
-        if o == roof_obj:  # the hip is clay tile, as Life Hall's other hips, not the flat top's membrane
+        if o == roof_obj:  # the hip faces (moved to the UNVERIFIED object below)
             names = [m.name if m else '' for m in me.materials]
-            if 'Roof_barrel_tile_course' not in names: me.materials.append(bpy.data.materials['Roof_barrel_tile_course']); names.append('Roof_barrel_tile_course')
-            ti = names.index('Roof_barrel_tile_course'); hipf = []
+            if 'Roof_tile_or_membrane' not in names: me.materials.append(bpy.data.materials['Roof_tile_or_membrane']); names.append('Roof_tile_or_membrane')
+            ti = names.index('Roof_tile_or_membrane'); hipf = []
             for f in bm.faces:
                 if f.normal.z > 0.3 and all(edge_dist(v.co) < HIP + 0.01 for v in f.verts) and max(v.co.z for v in f.verts) > ZR + 0.5:
                     f.material_index = ti; hipf.append(f)
@@ -98,7 +98,7 @@ for o in targets:
             print(TAG, 'hip faces in clay tile', nh, flush=True)
     if o == roof_obj:
         # the hip is inferred: its faces move to the UNVERIFIED object below (world coordinates, material names)
-        hip_faces = [([v.co.copy() for v in f.verts], 'Roof_barrel_tile_course') for f in hipf]
+        hip_faces = [([v.co.copy() for v in f.verts], 'Roof_tile_or_membrane') for f in hipf]
         for e in bm.edges:
             if len(e.link_faces) != 1: continue
             a, b = e.verts[0].co, e.verts[1].co
@@ -171,7 +171,7 @@ def face(pts, mi, want=None):
         w = mw @ l.vert.co; u, v = fr(w); l[uvl].uv = (u + v * 0.0, w.z) if abs(f.normal.z) < 0.5 else (u, v)
     return f
 east = W(1, 0, 0) - W(0, 0, 0); north = W(0, 1, 0) - W(0, 0, 0); up = Vector((0, 0, 1))
-M_TILE = mat('Roof_barrel_tile_course')
+M_TILE = mat('Roof_tile_or_membrane')  # the material of Life Hall's own roof, tile ring and flat top alike
 for pts, _m in hip_faces:  # the hip, as it was cut out of the roof
     face(pts, M_TILE, up)
 for a, b, k in edges_out:  # step walls, facing the low roof
