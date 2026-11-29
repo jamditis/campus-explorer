@@ -1,0 +1,36 @@
+{
+ "zone": "ccomrail",
+ "notes": "No ground and no buildings: a supersede volume over the main model's tiles east of the College of Communication and Media. The main model has a railed deck (CCOM_rb_rail_*: yellow pipe rails, posts from 139.04) straight in front of the east bay's window. The 2017 3DEP returns there are ground (134.5..135.5); the only raised deck near the bay is a low roof north-east of it at 141.0..141.3 (building u 30.0..34.5, v 13..33), to the left of the window as Joe saw it (2026-11-28), which the main model draws as part of a taller block. This volume drops the misplaced deck and its rails. The ccom area's own volumes cannot change without a main re-export (supersede marks), so this is an area of its own, as ccomdoor is.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "east_deck_north",
+    "ring": [
+     [
+      31.674,
+      -7.08
+     ],
+     [
+      41.731,
+      -9.525
+     ],
+     [
+      44.636,
+      2.427
+     ],
+     [
+      34.579,
+      4.872
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "(?i)terrain|lawn|ground|skirt|walk|path|paving|forecourt|threshold|apron|bikepad",
+     "(?i)mulch|bed|shrub|azalea|boxwood|yew|euonymus|grass|clump|flower|leafcard|weed|tree|trunk|crown|foliage|leaf",
+     "(?i)lamp|bin|bench"
+    ],
+    "why": "the main model's railed deck in front of the east bay window (CCOM_rb_rail_*, building u 32.7..42.2, v 1.0..13.4); LiDAR: ground there"
+   }
+  ]
+ }
+}
