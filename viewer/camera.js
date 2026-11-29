@@ -1,37 +1,61 @@
-// Eased camera moves in orbit mode. A move ends early when the user touches the view.
+// Eased camera moves in orbit mode, and the landing step that can follow one. A move ends early, at any step,
+// when the user touches the view, a newer move starts, `cancel` is called or the mode changes (app.setMode cancels).
 import * as THREE from 'three';
+import { landPose } from './pose-math.js';
 
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export function createCamera(app) {
   const { camera, controls, canvas } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let move = null;
+  let move = null, seq = 0; // seq names the current move, through its landing: every stop bumps it
   const p0 = new THREE.Vector3(), t0 = new THREE.Vector3(), p = new THREE.Vector3(), t = new THREE.Vector3();
 
   function finish(done) {
     if (!move) return;
     const m = move; move = null; m.resolve(done);
   }
-  // any direct manipulation of the view cancels the move
-  for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => finish(false), { passive: true });
+  function stop() { seq++; finish(false); }
+  // any direct manipulation of the view stops the move, its landing too
+  for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, stop, { passive: true });
 
   /**
    * Glide to a pose. `pose` = { position: Vector3, target: Vector3 }. Options: `duration` seconds,
-   * `lift` extra height at the middle of the move as a fraction of the distance travelled.
-   * Resolves true when it arrives and false when the user interrupts.
+   * `lift` extra height at the middle of the move as a fraction of the distance travelled, `land` (moves to a
+   * place): after arrival, wait for the tiles there, then put the target on the real ground and keep the camera
+   * above the ground or roof under it (pose-math.js landPose).
+   * Resolves true when it arrives (and has landed) and false when it was stopped at any step.
    */
-  function flyTo(pose, { duration = 1.6, lift = 0.12 } = {}) {
-    finish(false);
+  function flyTo(pose, { duration = 1.6, lift = 0.12, land = false } = {}) {
+    stop();
     if (app.state.mode !== 'orbit') app.setMode('orbit');
+    const my = ++seq; // after setMode, which cancels
+    let eased;
     if (calm || duration <= 0) {
       camera.position.copy(pose.position); controls.target.copy(pose.target); controls.update(); app.invalidate();
-      return Promise.resolve(true);
+      eased = Promise.resolve(true);
+    } else {
+      p0.copy(camera.position); t0.copy(controls.target);
+      eased = new Promise(resolve => {
+        move = { pose: { position: pose.position.clone(), target: pose.target.clone() }, t: 0, duration, arc: p0.distanceTo(pose.position) * lift, resolve };
+      });
     }
-    p0.copy(camera.position); t0.copy(controls.target);
-    return new Promise(resolve => {
-      move = { pose: { position: pose.position.clone(), target: pose.target.clone() }, t: 0, duration, arc: p0.distanceTo(pose.position) * lift, resolve };
-    });
+    return land ? eased.then(done => done && landing(my)) : eased;
+  }
+
+  // the lookup before the move may have hit nothing (tiles still streaming) or only the far-field skirt
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function landing(my) {
+    const t = controls.target, c = camera.position, w = app.world;
+    while (!w.isLoaded(t.x, t.z) || !w.isLoaded(c.x, c.z)) {
+      w.prioritize(t.x, t.z); w.prioritize(c.x, c.z);
+      await sleep(250); if (my !== seq) return false;
+    }
+    await w.warm(t.x, t.z, 2); await w.warm(c.x, c.z, 2);
+    if (my !== seq) return false;
+    const next = landPose({ position: c, target: t }, w.groundAt(t.x, t.z), w.groundAt(c.x, c.z));
+    if (next) { c.set(next.position.x, next.position.y, next.position.z); t.set(next.target.x, next.target.y, next.target.z); controls.update(); app.invalidate(); }
+    return true;
   }
 
   app.on('frame', ({ dt }) => {
@@ -44,5 +68,5 @@ export function createCamera(app) {
     if (move.t >= 1) { controls.update(); finish(true); }
   });
 
-  return { flyTo, cancel: () => finish(false), get busy() { return !!move; } };
+  return { flyTo, cancel: stop, get busy() { return !!move; } };
 }
