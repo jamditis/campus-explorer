@@ -52,8 +52,9 @@ SHORT = {"College of Communication and Media": "CCOM"}
 
 
 def wall(outline, inner):
-    """The shell's wall from the plan: the least distance from a point of its inner line (`inside`) to the
-    outline, metres. The viewer lights nothing nearer the outline than this (window reveals, the outer face)."""
+    """The shell's wall from the plan: the least distance from a point of its inner line
+    (`inside`) to the outline, metres. The viewer lights nothing nearer the outline than this
+    (window reveals, the outer face)."""
     gaps = []
     for x, y in (p[:2] for p in inner):
         best = float("inf")

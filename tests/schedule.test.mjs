@@ -115,6 +115,11 @@ test('nearestTiles: interior tiles ride with their square and never count', () =
   assert.equal(all.length, 27);
   assert.equal(all.indexOf(tiles[1]), all.findIndex((t) => t.file === 't_2_0.glb') + 1);
   assert.deepEqual(names(firstBatch([skirt, ...tiles], { x: 0, z: 0 }, 1)), ['skirt.glb', 't_0_0.glb', 'sw_in_a0_t_0_0.glb']);
+  // a building that crosses into the next square rides with that square too, once
+  const across = { ...inner(1, 1), squares: [tile(1, 1).center, tile(2, 1).center] };
+  assert.deepEqual(names(nearestTiles([across, ...grid(2)], { x: 2 * TILE_SIZE, z: TILE_SIZE }, 1)), ['t_2_1.glb', 'sw_in_a1_t_1_1.glb']);
+  assert.equal(nearestTiles([across, ...grid(2)], { x: 0, z: 0 }, Infinity).filter((t) => t === across).length, 1);
+  assert.equal(squareDistance(across, 2 * TILE_SIZE, TILE_SIZE), 0);
 });
 
 test('tileAt finds the containing tile', () => {

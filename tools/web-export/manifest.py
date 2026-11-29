@@ -8,7 +8,9 @@ import json
 import os
 import re
 
-from glb_refs import shared_bytes, uri_files
+import math
+
+from glb_refs import ground_box, shared_bytes, uri_files
 
 S = os.environ.get("OUT", "/workspace/nj-scenes/web/campus/models/main")
 src = os.environ.get("FILE", "/workspace/nj-scenes/montclair-state/montclair_state.blend")
@@ -22,7 +24,16 @@ for f in sorted(glob.glob(S + "/*.glb")):
         # Blender XY tile centre -> three.js XZ (z = -y)
         t["center"] = [(int(m[2]) + 0.5) * TILE, -(int(m[3]) + 0.5) * TILE]
         if "in" in m[1].split("_"):
-            t["interior"] = True  # rides with its cell's tiles under a memory budget (viewer/schedule.js)
+            # an interior rides with the tiles of every square it reaches (viewer/schedule.js): one area's tile
+            # sits in the cell of its centre, but the building may cross into the next square
+            t["interior"] = True
+            if box := ground_box(f):
+                x0, z0, x1, z1 = box
+                t["squares"] = [
+                    [(i + 0.5) * TILE, -(j + 0.5) * TILE]
+                    for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1)
+                    for j in range(math.floor(-z1 / TILE), math.floor(-z0 / TILE) + 1)
+                ]
         lod = S + "/lod/" + t["file"]
         if os.path.exists(lod):
             t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)
