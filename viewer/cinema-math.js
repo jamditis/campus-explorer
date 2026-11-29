@@ -121,7 +121,7 @@ const dist = (g, n, p) => Math.hypot(g.x[n] - p.x, g.z[n] - p.z);
  * the way. The player uses the first that passes its checks (another building in the way fails one). Empty when
  * no start gives 30 m of walk.
  */
-export function walksFor(g, place, rng = Math.random, n = 4) {
+export function walksFor(g, place, rng = Math.random, n = 8) {
   if (!g?.edges?.length) return [];
   const starts = [];
   for (let k = 0; k < g.x.length; k++) {

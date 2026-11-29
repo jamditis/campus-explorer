@@ -108,6 +108,8 @@ async function land(my) {
 }
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
 app.cancelFly = (by = null) => { app.emit('fly', { by }); cam.cancel(); };
+/** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
+app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
 app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.look.renderPlain(camera2, target); nightSky.setVisible(true); scenery.trees.update(true); };
 

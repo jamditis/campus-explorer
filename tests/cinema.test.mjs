@@ -84,7 +84,7 @@ test('walks follow footways toward their building and end near it, several to ch
   const g = grid(), hall = PLACES[0];
   for (let seed = 1; seed < 6; seed++) {
     const ws = walksFor(g, hall, seeded(seed));
-    assert.ok(ws.length >= 2 && ws.length <= 4, `seed ${seed}`);
+    assert.ok(ws.length >= 2 && ws.length <= 8, `seed ${seed}`);
     for (let i = 1; i < ws.length; i++) assert.ok(ws[i].len <= ws[i - 1].len, 'longest first');
     const w = ws[0];
     const first = w.line[0], last = w.line[w.line.length - 1];
