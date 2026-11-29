@@ -61,6 +61,16 @@ _RECT_A = _A / (1 + _N) * (1 + _N**2 / 4 + _N**4 / 64 + _N**6 / 256)
 # Names the university uses where OpenStreetMap has an older or other one. The owner works in the
 # first: it is the College of Communication and Media (2026-11-20), mapped as "School of ...".
 NAMES = {"way/1188721159": "College of Communication and Media"}
+# Buildings that are gone while OpenStreetMap still maps them: never offered as places.
+# Each with the date it came down and the source.
+DEMOLISHED = {
+    "way/313029100": (
+        "Webster Hall",
+        "summer 2025",
+        "https://www.montclair.edu/facilities/?p=211465"
+        " (RFP #1612: https://montclair.edu/procurement/?p=211931)",
+    ),
+}
 
 
 def place_name(osm_type, oid, tags):
@@ -401,7 +411,7 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
     for osm_type, table in sources:
         for oid, tags in table.items():
             kind = classify(tags)
-            if kind is None:
+            if kind is None or f"{osm_type}/{oid}" in DEMOLISHED:
                 continue
             if osm_type == "relation" and tags.get("type") not in ("multipolygon", "boundary"):
                 continue

@@ -1,7 +1,7 @@
 # tl (Nov 4 2026 ~9:45 PM ET, MAIN): trees round the east dorms (Stone/Blanton/Bohn, Webster lawn edges) at LiDAR tree tops
 # (data/tl/dorm_tree_tops.json from scripts/tl/tl_tree_tops.py: 2017 B17 J5D6 1 m CHM local maxima >= 4 m).
 # Positions + heights from LiDAR (approx +-1 m); species/model = existing Trees_assets_LiDAR meshes (shared data), UNVERIFIED.
-# Skips: OSM buildings +2 m, Webster site +6 m (demolished 2025, kept as lawn per Joe), modelled roads/lots/walks (ray hit not ground), existing trees < 4 m.
+# Skips: OSM buildings +2 m, Webster site +6 m (demolished 2025; the site was then read as lawn, no source), modelled roads/lots/walks (ray hit not ground), existing trees < 4 m.
 import bpy, json, math, os, random
 from mathutils import Vector, Matrix
 REV=os.environ.get('REVERT')=='1'
