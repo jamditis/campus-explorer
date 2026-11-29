@@ -20,7 +20,7 @@ export function createScenery(app) {
   const { scene, camera } = app;
   // the middle versions of trees are built in idle time; when they are ready the view and its shadows redraw
   const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); });
-  let manifest = null, base = '', moved = true, last = 0, run = 0;
+  let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) draped over the 4 km skirt ----
   function applyLandcover(root, url, half) {
@@ -58,6 +58,7 @@ export function createScenery(app) {
   function settleTrees(my) {
     const pending = [];
     trees.settle((b, g) => { if (g.list.some(o => /^(Tree_|T_)/.test(o.name)) && !g.settled) pending.push({ b, g }); return 0; });
+    for (const { g } of pending) g.settled = true; // taken by this pass: a pass that starts before it ends leaves them alone
     const gaps = new Map(); let i = 0;
     const slice = deadline => {
       if (my !== run) return;
@@ -68,7 +69,6 @@ export function createScenery(app) {
         if (gap > 0.8 && gap < 25) gaps.set(b, gap);
       }
       if (i < pending.length) { idle(slice); return; }
-      for (const { g } of pending) g.settled = true;
       const n = trees.settle(b => gaps.get(b) ?? 0);
       if (n) { app.look.invalidateShadows(); app.invalidate(); }
       window.__campusSnapped = n;
@@ -142,6 +142,7 @@ export function createScenery(app) {
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
     trees.add(tile.root); trees.showPoints(tile.file, false);
+    if (settled === run) settleTrees(run); // a tile that came after the campus was in (a retry): its trees only
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw)
     grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
@@ -151,7 +152,7 @@ export function createScenery(app) {
     // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
     // and sends scene:complete again
     if (app.world.profile === 'lite') return;
-    settleTrees(my);
+    settled = my; settleTrees(my);
     if (manifest?.far_trees) {
       fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
         .then(b => { if (my === run) { trees.addFar(new Float32Array(b)); app.invalidate(); } })

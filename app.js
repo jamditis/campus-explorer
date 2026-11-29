@@ -18,7 +18,6 @@ import { createNav } from './viewer/nav.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate } from './viewer/sun.js';
 import { parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
-import { landPose } from './viewer/pose-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 
@@ -78,35 +77,14 @@ app.input = createInput(canvas, document.getElementById('overlay'));
 app.player = createPlayer(app);
 app.doors = createDoors(app); // entrance doors that open in walk mode
 const cam = createCamera(app);
-/** Ease the camera to a pose. `by` names the module that asked, so others can tell their own moves from a new one. */
 /**
- * `land: true` (moves to a place): once the move arrives and the tiles there are in, put the target on the
- * real ground and keep the camera above the ground or roof under it (viewer/pose-math.js landPose).
- * `app.landing` is the promise of that last step while it runs.
+ * Ease the camera to a pose (viewer/camera.js; `land: true` adds the landing step). `by` names the module that
+ * asked, so others can tell their own moves from a new one.
  */
 app.flyTo = (pose, opts = {}) => {
   app.emit('fly', { by: opts.by ?? null });
-  const moved = cam.flyTo(pose, opts);
-  if (!opts.land) return moved;
-  return moved.then(done => { if (done) { const my = landSeq; app.landing = land(my).finally(() => { if (my === landSeq) app.landing = null; }); } return done; });
+  return cam.flyTo(pose, opts);
 };
-let landSeq = 0;
-app.on('fly', () => { landSeq++; });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function land(my) {
-  const t = controls.target, c = camera.position, w = app.world;
-  // the lookup before the move may have hit nothing (tiles still streaming) or only the far-field skirt
-  while (!w.isLoaded(t.x, t.z) || !w.isLoaded(c.x, c.z)) {
-    w.prioritize(t.x, t.z); w.prioritize(c.x, c.z);
-    await sleep(250); if (my !== landSeq) return;
-  }
-  await w.warm(t.x, t.z, 2); await w.warm(c.x, c.z, 2);
-  if (my !== landSeq || app.state.mode !== 'orbit') return;
-  const next = landPose({ position: c, target: t }, w.groundAt(t.x, t.z), w.groundAt(c.x, c.z));
-  if (!next) return;
-  c.set(next.position.x, next.position.y, next.position.z); t.set(next.target.x, next.target.y, next.target.z);
-  controls.update(); app.invalidate();
-}
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
 app.cancelFly = (by = null) => { app.emit('fly', { by }); cam.cancel(); };
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
