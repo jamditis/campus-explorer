@@ -228,7 +228,6 @@ export function createMeasure(app) {
   }
 
   function onCamera() { if (active && points.length) { updateScene(); place(); } }
-  function onMode({ mode }) { if (mode !== 'orbit' && active) setActive(false); }
   function onResize() { if (active) { reserve(); onCamera(); } }
 
   // other top-centre cards (the hunt) sit below the toolbar
@@ -240,13 +239,16 @@ export function createMeasure(app) {
   canvas.addEventListener('pointerup', onUp, { passive: true });
   canvas.addEventListener('pointercancel', onCancel, { passive: true });
   addEventListener('keydown', onKey);
-  const offs = [app.on('camera', onCamera), app.on('mode', onMode), app.on('resize', onResize)];
+  const offs = [app.on('camera', onCamera), app.on('resize', onResize)];
+  // measure holds the view in orbit (app.view): the tour, the film or follow me taking it, or a switch to fly or walk,
+  // ends it; the user's own input and moves (search, labels, the map) do not
+  app.view.define('measure', { stop: () => setActive(false), mode: 'orbit', userDriven: true });
 
-  /** Turn the tool on or off. Turning it on switches to orbit mode; turning it off clears the path. */
+  /** Turn the tool on or off. Turning it on takes the view and switches to orbit mode; turning it off clears the path. */
   function setActive(on) {
     on = !!on;
     if (on === active) return;
-    if (on && app.state.mode !== 'orbit') app.setMode('orbit');
+    if (on) { app.view.take('measure'); if (app.state.mode !== 'orbit') app.setMode('orbit'); } else app.view.release('measure');
     active = on;
     if (on) {
       savedCursor = canvas.style.cursor; canvas.style.cursor = 'crosshair';

@@ -16,8 +16,7 @@ export function createCamera(app) {
     const m = move; move = null; m.resolve(done);
   }
   function stop() { seq++; finish(false); }
-  // any direct manipulation of the view stops the move, its landing too
-  for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, stop, { passive: true });
+  // input on the view stops the move and its landing through the view owner (app.js app.view.input: cancel)
 
   /**
    * Glide to a pose. `pose` = { position: Vector3, target: Vector3 }. Options: `duration` seconds,

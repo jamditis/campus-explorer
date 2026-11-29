@@ -31,7 +31,7 @@ export function createCinema(app) {
   // phase: 'off' | 'starting' (waiting for a walker to land) | 'joining' (frozen frame, next shot loading) | 'playing'
   let phase = 'off', token = 0, asked = 0, shot = null, t0 = 0, before = null, startedAt = 0, playAt = 0;
   const skips = []; // the last shots that failed their checks, with the reason (tests and the capture script read them)
-  let closingAt = Infinity, closingSeconds = 1, sunset = null, clockAt = 0, moveFrom = null, switching = false, polar = controls.maxPolarAngle, graph;
+  let closingAt = Infinity, closingSeconds = 1, sunset = null, clockAt = 0, moveFrom = null, polar = controls.maxPolarAngle, graph;
 
   const root = document.createElement('div');
   root.className = 'cine'; root.hidden = true;
@@ -389,12 +389,13 @@ export function createCinema(app) {
     if (phase !== 'off') return;
     const my = ++asked;
     phase = 'starting';
+    // the film takes the view (app.view): the tour, measure or follow me stops, and so does a move or landing under way
+    app.view.take('film');
     // a walk still finding its ground has no place to come back to yet (player.position is stale until it lands);
-    // input, a move another module asks for or a mode change while waiting cancels the start
-    while (app.state.mode === 'walk' && app.player.busy) { await sleep(200); if (my !== asked) { phase = 'off'; return; } }
-    if (my !== asked) { phase = 'off'; return; }
-    if (!app.state.ready) { phase = 'off'; app.toast('The campus is still loading'); return; }
-    app.cancelFly('cinema');
+    // input, a move another module asks for or a mode change while waiting cancels the start (stop)
+    while (app.state.mode === 'walk' && app.player.busy) { await sleep(200); if (my !== asked) return; }
+    if (my !== asked) return;
+    if (!app.state.ready) { stop(); app.toast('The campus is still loading'); return; }
     const focus = app.focus();
     before = {
       position: camera.position.clone(), quaternion: camera.quaternion.clone(), target: controls.target.clone(),
@@ -405,8 +406,7 @@ export function createCinema(app) {
     const { sunset: s } = sunTimes(app.time.date, CAMPUS.lat, CAMPUS.lon);
     sunset = s ? s.getTime() : null;
     const go = () => {
-      switching = false;
-      if (my !== asked) { phase = 'off'; return; }
+      if (my !== asked) return;
       freeze(); // the user's own view, to dissolve from
       root.hidden = false; replay(hint);
       document.body.classList.add('cinema'); controls.enabled = false;
@@ -418,7 +418,7 @@ export function createCinema(app) {
       app.emit('cinema', { running: true });
       run(my2);
     };
-    if (app.state.mode !== 'orbit') { switching = true; app.setMode('orbit').then(go); } else go();
+    if (app.state.mode !== 'orbit') app.setMode('orbit').then(go); else go();
   }
 
   /**
@@ -426,9 +426,10 @@ export function createCinema(app) {
    * and the panel come back. `rest`: the play limit ran out; the idle start waits for input before it fires again.
    */
   function stop({ keepView = false, rest = false } = {}) {
-    if (phase === 'starting') { asked++; phase = 'off'; return; }
+    if (phase === 'starting') { asked++; phase = 'off'; app.view.release('film'); return; }
     if (!running()) return;
     phase = 'off'; token++; shot = null;
+    app.view.release('film'); // before the restore below switches the mode back
     root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');
     document.body.classList.remove('cinema'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = polar;
     if (rest) armed = false;
@@ -471,9 +472,10 @@ export function createCinema(app) {
   // camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it: the restore after the play
   // limit moves the camera too (the field of view eases for over a second on a slow GPU), and must not start it again
   app.on('camera', () => { if (phase === 'off') lastInput = performance.now(); });
-  app.on('fly', ({ by }) => { if (by !== 'cinema') userStop(); });
-  // a mode key (2, 3) during the film: the user takes the view in that mode
-  app.on('mode', ({ mode }) => { if (phase === 'starting' && !switching) stop(); else if (running() && mode !== 'orbit') stop({ keepView: true }); });
+  // the view owner (app.view): input on the view gives the user back their own view; a move another module asks for
+  // (search, a label, a share link), a mode switch, or the tour, measure or follow me taking the view stops the film
+  // where the view now is, and only the light is given back
+  app.view.define('film', { stop: reason => stop({ keepView: reason !== 'input' }), mode: 'orbit' });
 
   setInterval(() => {
     if (!idleSeconds || phase !== 'off' || !armed || !facts) return;

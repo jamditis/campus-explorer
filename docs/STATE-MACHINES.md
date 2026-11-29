@@ -4,7 +4,7 @@ How each flow in the viewer and the pipeline works now: its states, the events t
 
 Marks: **In flight (#n, owner)** names open work that is not on `main` yet. The mark goes when that work lands, and the section is rewritten to match.
 
-Contents: [viewer](#viewer) (camera modes, view tools, frame loop, tile loading, interiors, labels and places, time and panels) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
+Contents: [viewer](#viewer) (camera modes, view owner, hunt, frame loop, tile loading, interiors, labels and places, time and panels) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
 
 ## Viewer
 
@@ -37,7 +37,7 @@ stateDiagram-v2
 
 **Leaving for orbit** (`app.js:192-196`): the orbit target goes where the view points (a ray on built collision, else 60 m ahead), so the view does not jump.
 
-**Eased moves and landing** (`viewer/camera.js`): one move at a time, from `flyTo` (`viewer/camera.js:29`) to arrival, and with `land: true` (moves to a place) on through the landing step: wait until the tiles under the target and the camera are in (`world.isLoaded`), build collision there, then apply `landPose` (`landing`, `viewer/camera.js:48`). `seq` names the current move through both steps (`viewer/camera.js:11`). `stop` bumps it and ends the eased step, so any of these ends the move at whatever step it is in: pointer, wheel and touch on the canvas (`viewer/camera.js:20`), a newer `flyTo`, `cam.cancel` (`app.cancelFly`, and `app.setMode` on every mode change, `app.js:175`). `app.flyTo` emits `fly { by }` first (`app.js:84-87`). The move resolves `true` when it has arrived (and landed) and `false` when it was stopped, so a caller that awaits it (the tour) goes on only after the landing.
+**Eased moves and landing** (`viewer/camera.js`): one move at a time, from `flyTo` (`viewer/camera.js:29`) to arrival, and with `land: true` (moves to a place) on through the landing step: wait until the tiles under the target and the camera are in (`world.isLoaded`), build collision there, then apply `landPose` (`landing`, `viewer/camera.js:48`). `seq` names the current move through both steps (`viewer/camera.js:11`). `stop` bumps it and ends the eased step, so any of these ends the move at whatever step it is in: pointer, wheel and touch on the canvas (through the view owner, `app.view.input`, `app.js:98`), a newer `flyTo`, a change of view owner, `cam.cancel` (`app.cancelFly`, and `app.setMode` on every mode change, `app.js:187`). `app.flyTo` reports the move to the view owner and emits `fly { by }` first (`app.js:85-89`). The move resolves `true` when it has arrived (and landed) and `false` when it was stopped, so a caller that awaits it (the tour) goes on only after the landing.
 
 **Share links** (`viewer/permalink.js`, `viewer/ui.js:176-203`): the hash holds mode, camera, target, time and labels. It is applied on `scene:ready` (`viewer/ui.js:55`) and on `hashchange` (`viewer/ui.js:203`); a fly or walk link sets the pose and then calls `setMode`. The hash is written 700 ms after the last camera, sun, mode or labels change (`viewer/ui.js:178`). The walk view (first or third) is not in the link.
 
@@ -103,37 +103,67 @@ stateDiagram-v2
 ```
 **In flight (#119 and PR #140, a4k-ceopt; door leaves from the export, a4k-cebldg):** entrance doors that open for the walker in walk mode.
 
-### View tools: tour, measure, film, hunt
+### View owner: tour, measure, film, follow me
 
-Tour, measure and film each need orbit. Hunt runs beside any mode. Tour and measure stop each other; film stops both when it starts. Any key stops the film before the key's own handler runs (`viewer/cinema.js:467`, capture phase), so a tool key pressed during the film stops it and then starts that tool.
+One module at a time drives the view: `app.view.owner` (`viewer/view-owner.js`, `app.js:95`) is null (the user), `'tour'`, `'measure'`, `'film'` or `'follow'`. Each registers once with `app.view.define(name, { stop, mode, userDriven })`: how it ends when another takes the view, and the navigation mode it runs in (`'orbit'` for tour, measure and film; `'walk'` for follow me). No module stops another by name: the exclusion is this one state.
 
-| Tool | State | Starts | Stops |
+- **take(name, reason)** (`viewer/view-owner.js:25`): sets the owner, stops any eased move and its landing (`cam.cancel`), then calls the old owner's `stop(reason, next)`. While that stop runs, the moves and mode switches it makes are its own and do not take the view from the new owner (`handing`). Emits `view { owner, previous, reason }`.
+- **release(name)** (`:42`): the owner ends by itself; the view goes back to the user. A no-op for a module that does not own the view.
+- **moved(by)** (`:50`): every `app.flyTo` and `app.cancelFly` reports who asked (`app.js:86`, `:100`). A move the owner did not ask for (search, a label, the map, a share link, the overview) gives the view to the user, except from measure (`userDriven`: the user moves the camera while measuring).
+- **input()** (`:56`): pointer, wheel and touch on the canvas (`app.js:98`). Any move and landing stop; the user takes the view, except from measure (`userDriven`: the user clicks its points). The film, ended by input, gives back the user's pose, mode and time.
+- **mode(next)** (`:62`): `app.setMode` reports first (`app.js:186`). A switch to a mode the owner does not run in gives the view to the user.
+
+```mermaid
+stateDiagram-v2
+  [*] --> user
+  user --> tour: G / button (take)
+  user --> measure: R / button (take)
+  user --> film: N / button / idle 30 s (take)
+  user --> follow: Use my location in walk mode (take)
+  tour --> film: take (the tour stops)
+  film --> tour: take (the film stops, keeps the view)
+  tour --> follow: take
+  measure --> tour: take
+  follow --> film: take
+  tour --> user: release (input, Esc, last stop) / a move by another / a mode switch
+  measure --> user: release (Done, Esc) / a mode switch
+  film --> user: release (input, stop, limit) / a move by another / a mode switch
+  follow --> user: release (tap) / a move by another / leaving walk mode
+```
+
+Every owner can take the view from every other; the diagram shows a few of the pairs.
+
+| Owner | Takes the view | Ends by itself (release) | Ended by `take` |
 |---|---|---|---|
-| Tour (`viewer/tour.js`) | `running`, `index`, `token`, `circling` (`:23-24`) | G or button: stops measure, forces orbit (`viewer/ui.js:238`) | Esc or a movement key (`:150-159`); pointer, wheel, touch (`:149`, `:162`); a non-orbit `mode` (`:160`); a `fly` not by `'tour'` (`:165`); an interrupted flight (`:95`); after the last stop it moves to the overview (`:100-103`) |
-| Measure (`viewer/measure.js`) | `active`, `points` | R or button: stops the tour, forces orbit (`viewer/ui.js:237`) | Done button (`:106`); Esc with no points (`:223`); a non-orbit `mode` (`:231`) |
-| Film (`viewer/cinema.js`) | `phase`, `token`, `asked`, `shot`, `before`; idle: `lastInput`, `armed` (`:32`, `:456`) | N or button: stops tour and measure (`viewer/ui.js:240`); idle start (below) | any pointer press, wheel, touch or key but N (`:459`, `:467`); a pointer move past 12 px after 2 s (`:460-465`); a gamepad stick or button (`onFrame`); N or the button; a hidden tab (`:469`); a `fly` not by `'cinema'` (`:474`); a non-orbit `mode` (`:476`, keeps the new mode); the 20 minute limit (`:370`) |
-| Hunt (`viewer/hunt.js`) | `active`, found set in localStorage (`:20`, `:85-89`) | button or H | button; a find counts only in walk (once standing) or fly (`:104-105`) |
+| Tour (`viewer/tour.js`) | `start` (`:105`), then orbit | Esc or a movement key (`:152`); input on the view (`app.view.input`); an interrupted flight; after the last stop, at the overview (`finish`, `:124`) | stops where it is (`:166`) |
+| Measure (`viewer/measure.js`) | `setActive(true)` (`:248`), then orbit | Done (`:106`); Esc with no points (`:223`) | clears the path (`:245`); the user's input and moves leave it running |
+| Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land (`:393`) | any pointer press, wheel, touch or key but N (`:460`, `:468`); a pointer move past 12 px after 2 s (`:461-466`); a gamepad; N or the button; a hidden tab (`:470`); the 20 minute limit (`:370`). It gives back the pose, mode and time | input: gives back the pose, mode and time; another owner, a move or a mode switch: the light only, the view stays with the new owner (`keepView`, `:478`) |
+| Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following (`:157`) |
 
-Tour per stop: emit `place`, ask for its tiles, fly with `land`, hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` with `land` resolves after the landing step, so the hold starts with the camera already landed. With no stops loaded it shows a toast and stays off (`:109`).
+The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The hunt runs beside any owner and is not one. The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:269`).
 
-**Film.** `phase` names the state: `off`, `starting` (a walker still landing has no place to come back to yet), `joining` (a frozen frame on screen while the next shot loads and is checked) and `playing` (`onFrame` puts the camera on the shot's pose every frame, `:374-386`). The idle start runs beside it: a one-second check (`:478-482`) starts the film when `phase` is `off`, the start is armed, `idleSeconds` have passed since the last input and `idleBlock` (`viewer/cinema-math.js`) finds nothing going on (facts from `viewer/ui.js:268-274`). Input re-arms it and restarts the wait. Camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it, so the restore after the play limit, which moves the camera, cannot start it again.
+Tour per stop: emit `place`, ask for its tiles, fly with `land` (`by: 'tour'`, so the owner's own moves keep the view), hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` with `land` resolves after the landing step, so the hold starts with the camera already landed. With no stops loaded it shows a toast and stays off (`:109`).
+
+**Film.** `phase` names the state: `off`, `starting` (a walker still landing has no place to come back to yet), `joining` (a frozen frame on screen while the next shot loads and is checked) and `playing` (`onFrame` puts the camera on the shot's pose every frame, `:374-386`). The idle start runs beside it: a one-second check (`:480-484`) starts the film when `phase` is `off`, the start is armed, `idleSeconds` have passed since the last input and `idleBlock` (`viewer/cinema-math.js`) finds nothing going on. Input re-arms it and restarts the wait. Camera moves no event reports (a gamepad, the tour) restart the wait but do not arm it, so the restore after the play limit, which moves the camera, cannot start it again.
 
 ```mermaid
 stateDiagram-v2
   [*] --> off
-  off --> starting: N, button, or idle 30 s with idleBlock null
-  starting --> off: input, a fly, a mode change, not ready
+  off --> starting: N, button, or idle 30 s with idleBlock null (takes the view)
+  starting --> off: input, another owner, a move, a mode switch, not ready
   starting --> joining: walker landed; saved pose, mode, time; orbit; frozen frame
   joining --> joining: shot fails tiles or checks (skipped, next shot)
   joining --> playing: shot passes; place name; frozen frame fades out
   playing --> joining: shot ends (next shot; after the closing, the next play)
-  joining --> off: input, hidden tab, fly, mode key
-  playing --> off: input, hidden tab, fly, mode key, 20 minute limit
+  joining --> off: input, hidden tab, another owner, a move, a mode switch
+  playing --> off: input, hidden tab, another owner, a move, a mode switch, 20 minute limit
 ```
 
-Per shot (`show`, `viewer/cinema.js:283-320`): freeze the frame, put the camera at the shot's start, ask for its tiles until they are in or 8 s pass (the wide shots also wait for the whole campus; a generated shot whose tiles are not in is skipped), build the collision the checks use (`world.warm`, one mesh per task), look up the heights, run the checks (`settle`, `clear`), try the alternates (an interior: the 40 roomiest, `roomy`, then the other storeys); on a pass, start the shot clock and fade the frozen frame out. Each play starts by compiling the night light sets in parallel (`prewarm`, `:337-351`). On stop (`:428-453`) it puts back orbit's polar limit, the time (`restoreOf`: the default light or the user's date) and the pose and mode it started from: fly looks from the old camera, walk stands where the walker stood. A mode key during the film is pressed after the film has stopped and restored, so it switches from the restored view; another module's mode change during the film keeps that mode (`keepView`). After the 20 minute limit the idle start is disarmed until input.
+Per shot (`show`, `viewer/cinema.js:283-320`): freeze the frame, put the camera at the shot's start, ask for its tiles until they are in or 8 s pass (the wide shots also wait for the whole campus; a generated shot whose tiles are not in is skipped), build the collision the checks use (`world.warm`, one mesh per task), look up the heights, run the checks (`settle`, `clear`), try the alternates (an interior: the 40 roomiest, `roomy`, then the other storeys); on a pass, start the shot clock and fade the frozen frame out. Each play starts by compiling the night light sets in parallel (`prewarm`, `:337-351`). On stop (`:428-454`) it releases the view, puts back orbit's polar limit, the time (`restoreOf`: the default light or the user's date) and, when it ended by itself, the pose and mode it started from: fly looks from the old camera, walk stands where the walker stood. A mode key during the film stops it first (any key does), then switches from the restored view.
 
-The exclusion between tour, measure and film lives in the button handlers and in each tool's `fly` and `mode` listeners, not in one state ([#145](https://github.com/jamditis/campus-explorer/issues/145)).
+### Hunt
+
+The landmark hunt (`viewer/hunt.js`) runs beside any mode and any view owner: `active` and the found set in localStorage; button or H starts and stops it; a find counts only in walk (once standing) or fly.
 
 ### Frame loop
 
@@ -322,7 +352,6 @@ Each line: what decides a state without naming it, where, and the issue.
 
 | Kind | Where | What | Issue |
 |---|---|---|---|
-| Implicit | `viewer/ui.js:237-240`, `viewer/tour.js:165`, `viewer/cinema.js:474-476`, `viewer/measure.js:231` | Which tool owns the view is spread over handlers and listeners | [#145](https://github.com/jamditis/campus-explorer/issues/145) |
 | Contradictory | `build_web.sh:47-57`, `:160`; `supersede.mjs:482-497`; `README.md` "Refreshing the viewer" step 1 | The README says a failed tile stops the build before anything is published; the export writes in place | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:39` | `gate()` waits on lock files with no limit and no message, and never takes the locks itself | [#146](https://github.com/jamditis/campus-explorer/issues/146) |
 | Implicit | `build_web.sh:111` | Whether supersede runs depends on `sw_*.glb` existing | none: the sw tiles always exist while scripted areas do |

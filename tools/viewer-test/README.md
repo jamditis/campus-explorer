@@ -10,7 +10,7 @@
 - Chrome 156.0.8078.73 or newer: `CHROME_PATH`, else `/opt/google/chrome/chrome`, else Playwright's own browser. An older build is refused.
 - The site build's tools: `npm ci --prefix tools/web-export` (the tool runs it when it has to build and they are missing).
 
-Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`); create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`).
+Chrome always runs with its sandbox on, which it cannot do as root. Started as root (a4000 and Legion WSL), `shots.mjs` runs the browser as the user named by `--user` (default `shooter`, or `SHOTS_USER`); create it once with `useradd --system --create-home shooter`. Playwright must then sit where that user can read it (`PLAYWRIGHT_PATH`). To run `smoke.mjs` as that user by hand, give it its home (`sudo -u shooter -H ...`): without a writable `HOME`, Chrome's crash handler stops it at launch ("chrome_crashpad_handler: --database is required").
 
 ## Use
 
