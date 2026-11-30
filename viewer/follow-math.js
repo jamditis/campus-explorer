@@ -32,22 +32,27 @@ export function angleDiff(a, b) {
  * Held up, the view follows the back of the phone (where its camera looks). Held flat, the back points at the
  * ground and has no heading, so the view follows the top of the screen: the phone's top edge, or a side edge
  * once the screen turns to landscape (a quarter counterclockwise: the right edge). One vector covers both and
- * every tilt between, with no jump: the back of the phone plus the screen's top edge weighted by how far the
- * back points down (1 flat, 0 upright or looking up). `flat`: the back points more than 53 degrees down.
+ * every tilt between, with no jump: the screen's top edge weighted by how far the back points down (1 flat, 0
+ * upright or looking up), plus the back weighted by (1 + the top edge's up part) / 2 (1 upright, 1/2 flat or
+ * held sideways, 0 top edge straight down). The two horizontal parts point opposite ways only when the phone
+ * turns about a level side edge; there, with the top edge at elevation e, the sum is (1 + sin e)(2 - sin e) / 2
+ * along the top edge, never zero above straight down. `flat`: the back points more than 53 degrees down.
  */
 export function phoneView(alpha, beta, gamma, screenAngle = 0) {
   const a = alpha * DEG, b = beta * DEG, g = gamma * DEG, s = screenAngle * DEG;
   const sA = Math.sin(a), cA = Math.cos(a), sB = Math.sin(b), cB = Math.cos(b), sG = Math.sin(g), cG = Math.cos(g);
   // columns of the W3C rotation matrix Rz(alpha) Rx(beta) Ry(gamma) in the earth frame (x east, y north, z up):
   // the phone's x axis (right edge), y axis (top edge), and minus its z axis (out of its back)
-  const xE = cA * cG - sA * sB * sG, xN = sA * cG + cA * sB * sG;
-  const yE = -sA * cB, yN = cA * cB;
+  const xE = cA * cG - sA * sB * sG, xN = sA * cG + cA * sB * sG, xU = -cB * sG;
+  const yE = -sA * cB, yN = cA * cB, yU = sB;
   const east = -(cG * sA * sB + cA * sG), north = -(sA * sG - cA * cG * sB), up = -cB * cG;
   const pitch = Math.asin(Math.max(-1, Math.min(1, up))) / DEG;
   // the top of the screen: the top edge turned toward the right edge by the screen's turn
-  const tE = Math.cos(s) * yE + Math.sin(s) * xE, tN = Math.cos(s) * yN + Math.sin(s) * xN;
-  const w = Math.max(0, -up);
-  return { heading: wrap360(Math.atan2(east + w * tE, north + w * tN) / DEG), pitch, flat: up < -0.8 };
+  const tE = Math.cos(s) * yE + Math.sin(s) * xE, tN = Math.cos(s) * yN + Math.sin(s) * xN, tU = Math.cos(s) * yU + Math.sin(s) * xU;
+  const wt = Math.max(0, -up), wb = (1 + tU) / 2;
+  let vE = wt * tE + wb * east, vN = wt * tN + wb * north;
+  if (Math.hypot(vE, vN) < 1e-6) { vE = east + tE; vN = north + tN; } // screen to the floor: neither says, take both
+  return { heading: wrap360(Math.atan2(vE, vN) / DEG), pitch, flat: up < -0.8 };
 }
 
 /**

@@ -43,6 +43,9 @@ test('phone held flat in landscape faces the top of the screen, on Android and i
   near(orientHeading(android, null, 0.02, 270).magnetic, 180, 1e-9, 'left edge to south');
   // held up, the back of the phone looks the same way whichever way the screen turns
   near(orientHeading({ ...android, beta: 90 }, null, 0.02, 90).magnetic, 270, 1e-9, 'upright: back to west');
+  // held upright sideways (top edge level, screen locked in portrait): the back, never the side edge
+  near(phoneView(180, 0, -90, 0).heading, 270, 1e-9, 'sideways upright, portrait screen: back to west');
+  near(phoneView(180, 0, -90, 90).heading, 270, 1e-9, 'sideways upright, landscape screen: back to west');
   // iOS: a relative alpha and webkitCompassHeading 270 (the top edge to the west). The offset is learned on
   // the top edge, so the screen's turn does not leak into it
   const ios = orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false, webkitCompassHeading: 270 }, null, 0.02, 90);
@@ -65,8 +68,18 @@ test('the view turns smoothly as the phone tilts, in any screen orientation', ()
       }
     }
   }
-  // the reviewer's case: landscape, tilted 36 and 38 degrees
+  // the screen's top edge tilted down from flat (portrait: beta below 0; landscape: gamma), screen still up
+  for (const [screen, axis] of [[0, 'beta'], [90, 'gamma'], [270, 'gamma']]) {
+    let last = null;
+    for (let t = -60; t <= 89; t++) {
+      const h = axis === 'beta' ? phoneView(0, t, 0, screen).heading : phoneView(0, 0, t, screen).heading;
+      if (last !== null) assert.ok(Math.abs(angleDiff(last, h)) < 5, `screen ${screen}, ${axis} ${t - 1} to ${t} jumps ${last} to ${h}`);
+      last = h;
+    }
+  }
+  // the reviewers' cases: landscape, tilted 36 and 38 degrees; and gamma 38.17 and 38.18
   assert.ok(Math.abs(angleDiff(phoneView(0, 36, 0, 90).heading, phoneView(0, 38, 0, 90).heading)) < 5);
+  assert.ok(Math.abs(angleDiff(phoneView(0, 0, 38.17, 90).heading, phoneView(0, 0, 38.18, 90).heading)) < 1);
   // looking up past upright follows the back
   near(phoneView(0, 120, 0).heading, 0, 1e-9, 'looking up, north');
 });
