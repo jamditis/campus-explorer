@@ -25,22 +25,29 @@ export function angleDiff(a, b) {
 /**
  * Where the phone looks, from DeviceOrientation angles in degrees (W3C: alpha about the up axis,
  * counterclockwise seen from above, 0 with the top of the phone to the reference north; beta about
- * the phone's x axis; gamma about its y axis). Returns { heading, pitch, flat } where heading is degrees
- * clockwise from the reference north and pitch is degrees above the horizon.
+ * the phone's x axis; gamma about its y axis) and the screen's turn (`screenAngle`: screen.orientation.angle,
+ * degrees counterclockwise from portrait). Returns { heading, pitch, flat } where heading is degrees clockwise
+ * from the reference north and pitch is degrees above the horizon.
  *
- * Held up, the view follows the back of the phone (where its camera looks). Held flat, the back points at
- * the ground and has no useful heading, so the heading follows the top edge and `flat` is true.
+ * Held up, the view follows the back of the phone (where its camera looks). Held flat, the back points at the
+ * ground and has no heading, so the view follows the top of the screen: the phone's top edge, or a side edge
+ * once the screen turns to landscape (a quarter counterclockwise: the right edge). One vector covers both and
+ * every tilt between, with no jump: the back of the phone plus the screen's top edge weighted by how far the
+ * back points down (1 flat, 0 upright or looking up). `flat`: the back points more than 53 degrees down.
  */
-export function phoneView(alpha, beta, gamma) {
-  const a = alpha * DEG, b = beta * DEG, g = gamma * DEG;
+export function phoneView(alpha, beta, gamma, screenAngle = 0) {
+  const a = alpha * DEG, b = beta * DEG, g = gamma * DEG, s = screenAngle * DEG;
   const sA = Math.sin(a), cA = Math.cos(a), sB = Math.sin(b), cB = Math.cos(b), sG = Math.sin(g), cG = Math.cos(g);
-  // the phone's -z axis (out of its back) in the earth frame (x east, y north, z up): minus the
-  // third column of the W3C rotation matrix Rz(alpha) Rx(beta) Ry(gamma)
+  // columns of the W3C rotation matrix Rz(alpha) Rx(beta) Ry(gamma) in the earth frame (x east, y north, z up):
+  // the phone's x axis (right edge), y axis (top edge), and minus its z axis (out of its back)
+  const xE = cA * cG - sA * sB * sG, xN = sA * cG + cA * sB * sG;
+  const yE = -sA * cB, yN = cA * cB;
   const east = -(cG * sA * sB + cA * sG), north = -(sA * sG - cA * cG * sB), up = -cB * cG;
   const pitch = Math.asin(Math.max(-1, Math.min(1, up))) / DEG;
-  if (Math.abs(up) < 0.8) return { heading: wrap360(Math.atan2(east, north) / DEG), pitch, flat: false };
-  // the phone's +y axis (its top edge): the second column
-  return { heading: wrap360(Math.atan2(-cB * sA, cA * cB) / DEG), pitch, flat: true };
+  // the top of the screen: the top edge turned toward the right edge by the screen's turn
+  const tE = Math.cos(s) * yE + Math.sin(s) * xE, tN = Math.cos(s) * yN + Math.sin(s) * xN;
+  const w = Math.max(0, -up);
+  return { heading: wrap360(Math.atan2(east + w * tE, north + w * tN) / DEG), pitch, flat: up < -0.8 };
 }
 
 /**
@@ -63,15 +70,16 @@ export const OFFSET_RATE = 0.5;
  * event. `screenAngle`: screen.orientation.angle, degrees the screen is turned counterclockwise from portrait.
  * Returns { magnetic, pitch, offset } or null when the event cannot say where north is.
  *
- * Held flat, the user faces the top of the screen: the top edge, or once the screen turns to landscape a side
- * edge (a quarter counterclockwise: the right edge). The offset is learned on the phone's own top edge, which
- * is what alpha and webkitCompassHeading both measure, and the screen's turn is added after it.
+ * The view follows the screen (phoneView with `screenAngle`). The iOS offset is learned on the portrait view, the
+ * phone's own top edge or back, which is what alpha and webkitCompassHeading both measure, so the screen's turn
+ * never leaks into it.
  */
 export function orientHeading(e, offset, dt, screenAngle = 0) {
   if (e.alpha === null || e.beta === null) return null;
-  const view = phoneView(e.alpha, e.beta ?? 0, e.gamma ?? 0), compass = compassOf(e);
+  const view = phoneView(e.alpha, e.beta ?? 0, e.gamma ?? 0), seen = phoneView(e.alpha, e.beta ?? 0, e.gamma ?? 0, screenAngle);
+  const compass = compassOf(e);
   let heading;
-  if (e.absolute && typeof e.webkitCompassHeading !== 'number') heading = view.heading; // alpha already measured from north
+  if (e.absolute && typeof e.webkitCompassHeading !== 'number') heading = seen.heading; // alpha already measured from north
   else if (compass !== null) {
     // iOS: alpha starts anywhere; webkitCompassHeading says where north is. Learn the offset between them,
     // only where the phone is clearly flat or clearly held up so both name the same edge.
@@ -79,30 +87,9 @@ export function orientHeading(e, offset, dt, screenAngle = 0) {
     const d = angleDiff(view.heading, compass);
     if (offset === null) offset = d;
     else if (clear) offset += angleDiff(offset, d) * Math.min(1, OFFSET_RATE * Math.max(0.016, dt));
-    heading = view.heading + offset;
+    heading = seen.heading + offset;
   } else return null; // a relative event with no compass cannot say where north is
-  return { magnetic: wrap360(heading + (view.flat ? screenAngle : 0)), pitch: view.pitch, offset };
-}
-
-/** GPS course is used only at a walking pace or faster (m/s): standing still, a fix has no course. */
-export const COURSE_SPEED = 0.9;
-/** A course further than this (degrees) from the view is the user looking aside while walking, not compass error. */
-export const COURSE_AGREE = 50;
-/** Per second: how fast the compass correction follows the course. */
-export const COURSE_RATE = 0.2;
-
-/**
- * Correct the compass from the GPS course while walking. A phone's magnetometer is often off by tens of degrees
- * (not calibrated, steel or a car nearby) and nothing else says so; a walker mostly faces the way they walk.
- * `corr`: the correction so far (degrees, added to the compass heading). `view`: the corrected true heading
- * now. `course`, `speed`: GeolocationCoordinates heading (degrees from true north; NaN or null standing
- * still) and speed (m/s). `dt`: seconds since the last fix. Returns the new correction.
- */
-export function learnCourse(corr, view, course, speed, dt) {
-  if (!(speed >= COURSE_SPEED) || !Number.isFinite(course) || course === null) return corr;
-  const d = angleDiff(view, course);
-  if (Math.abs(d) > COURSE_AGREE) return corr;
-  return corr + d * Math.min(1, COURSE_RATE * Math.max(0, dt));
+  return { magnetic: wrap360(heading), pitch: seen.pitch, offset };
 }
 
 /**

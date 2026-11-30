@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
   GEOID_N, navd88, pickLevel, HOLD,
-  learnCourse, COURSE_AGREE, orientHeading,
+  orientHeading,
 } from '../viewer/follow-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -52,19 +52,23 @@ test('phone held flat in landscape faces the top of the screen, on Android and i
   assert.equal(orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false }, null, 0.02, 0), null, 'no compass');
 });
 
-// W3C Geolocation: coords.heading is degrees clockwise from true north, NaN when speed is 0.
-test('GPS course corrects a compass that is off, only while walking', () => {
-  assert.equal(learnCourse(0, 30, NaN, 0, 1), 0, 'standing still: no course');
-  assert.equal(learnCourse(0, 30, null, null, 1), 0, 'no course from this browser');
-  assert.equal(learnCourse(0, 30, 60, 0.4, 1), 0, 'too slow: GPS drift, not a walk');
-  // a compass 30 degrees off, walking at 1.4 m/s with a fix a second: the correction closes on 30 degrees
-  let corr = 0;
-  for (let i = 0; i < 30; i++) corr = learnCourse(corr, 30 + corr, 60, 1.4, 1);
-  near(corr, 30, 0.1, 'learned');
-  // the user looks aside while walking: the course says nothing about the compass
-  assert.equal(learnCourse(5, 60 + COURSE_AGREE + 10, 60, 1.4, 1), 5);
-  // the short way across north
-  assert.ok(learnCourse(0, 350, 10, 1.4, 1) > 0);
+// Tilting the phone moves the view smoothly between the top of the screen (flat) and the back (upright), in
+// portrait and landscape and with the phone rolled: no step between two W3C events one degree apart.
+test('the view turns smoothly as the phone tilts, in any screen orientation', () => {
+  for (const screen of [0, 90, 270]) {
+    for (const gamma of [0, 10, -10]) {
+      let last = null;
+      for (let beta = 0; beta <= 89; beta++) {
+        const h = phoneView(0, beta, gamma, screen).heading;
+        if (last !== null) assert.ok(Math.abs(angleDiff(last, h)) < 5, `screen ${screen}, gamma ${gamma}: ${beta - 1} to ${beta} jumps ${last} to ${h}`);
+        last = h;
+      }
+    }
+  }
+  // the reviewer's case: landscape, tilted 36 and 38 degrees
+  assert.ok(Math.abs(angleDiff(phoneView(0, 36, 0, 90).heading, phoneView(0, 38, 0, 90).heading)) < 5);
+  // looking up past upright follows the back
+  near(phoneView(0, 120, 0).heading, 0, 1e-9, 'looking up, north');
 });
 
 test('compass readings from iOS and Android events', () => {
