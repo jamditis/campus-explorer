@@ -1,0 +1,16 @@
+{
+ "zone": "plazawear",
+ "notes": "No ground and no buildings: one supersede volume over the main model's tile t_0_1. Its mesh QY_wear_junctions (node QY_walk_junction_wear_decals_UNVERIFIED, material QY_walk_junction_wear_UNVERIFIED) is a wear decal at the walk junctions of the Student Center plaza; it exports opaque at base colour (0.035, 0.030, 0.024), so it draws as 16 black discs (72.5 m2) on the paving (#242, #224). A 0.5 m raster of every published tile found no other near-black opaque ground mesh. Delete this area when t_0_1 is exported from a main file without the decals.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "junction_wear",
+    "meshes": [
+     "QY_wear_junctions"
+    ],
+    "drop": "all",
+    "why": "an opaque near-black decal on the plaza paving (#242); the wear it stands for is UNVERIFIED"
+   }
+  ]
+ }
+}
