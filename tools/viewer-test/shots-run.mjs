@@ -33,7 +33,7 @@ const DAY = '2026-09-22', ZONE = '-04:00';
 
 /**
  * In the page: put the camera at the pose, then wait until the view is settled. Settled means every tile is in
- * (the scene's first full load), the tiles under the view's focus are in (the lite profile keeps only the tiles
+ * (the scene's first full load), the WebGL context is not lost, the tiles under the view's focus are in (the lite profile keeps only the tiles
  * nearest it: the target in orbit, the camera in fly, the walker in walk), and no tile or far version has been downloading for `quietMs`
  * (longer than the lite profile's 600 ms rebalance, which fetches the tiles near a new view). Then ask for a redraw and wait for its two frames. Returns the camera and target used.
  */
@@ -53,7 +53,8 @@ async function poseAndSettle({ pose, time, quietMs }) {
   }
   // the tiles the viewer streams around: the target in orbit, the camera in fly, the walker in walk (app.focus)
   const focus = new c.THREE.Vector3();
-  const busy = () => { app.focus(focus); return w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  const gl = app.renderer.getContext();
+  const busy = () => { app.focus(focus); return gl.isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   let since = performance.now();
   await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
   await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
@@ -129,7 +130,7 @@ async function onRoute({ to, stepFree, mark, quietMs }) {
   const [ax, az] = on ? pointAt(line, Math.min(s + 5, lim)) : [2 * x - pointAt(line, s - 5)[0], 2 * z - pointAt(line, s - 5)[1]];
   await app.player.teleport(x, z, y);
   app.player.yaw = Math.atan2(-(ax - x), -(az - z)); app.player.pitch = -0.12; app.player.refresh();
-  const busy = () => w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(x, z);
+  const busy = () => app.renderer.getContext().isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(x, z);
   let since = performance.now();
   await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
   await new Promise(done => { let n = 0; const off2 = app.on('drawn', () => { if (++n === 2) { off2(); done(); } }); app.invalidate(); });
@@ -166,7 +167,11 @@ async function openGroup(browser, job, build, group, t0) {
   page.setDefaultTimeout(0); // shots.mjs owns the time limit and kills the whole run
   const g = { context, page, problems: [], crashed: false };
   page.on('crash', () => { g.crashed = true; });
-  page.on('console', m => { if (m.type() === 'error') g.problems.push(`console: ${m.text()}`); });
+  page.on('console', m => {
+    if (m.type() === 'error') g.problems.push(`console: ${m.text()}`);
+    // a lost WebGL context (Chrome on a Windows GPU loses the first page's once, at start): poses wait until it is back
+    else if (/^THREE\.WebGLRenderer: Context (Lost|Restored)/.test(m.text())) log(`${build.label}${group.query}: ${m.text()}`);
+  });
   page.on('pageerror', e => g.problems.push(`page error: ${e.message}`));
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') g.problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) g.problems.push(`HTTP ${r.status()}: ${r.url()}`); });

@@ -295,6 +295,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     moonK = NIGHT_SKY.moonK.value = k;
     if (NIGHT_SKY.nightK.value > 0) { bakeEnvironment(); onChange(); }
   }
+  // A lost WebGL context comes back empty. three.js restores its own state and uploads geometry and textures again,
+  // but what was drawn into a render target once is gone: the sky light (scene.environment) and the shadow map.
+  // Chrome on a Windows GPU loses the first page's context about a second after it starts (seen Nov. 30, 2026 on
+  // a4000 through tools/viewer-test/shots.mjs --gpu); without this, shade had no sky light until the sun moved.
+  // three.js listens first (its renderer was made before this), so its state is back when this runs.
+  renderer.domElement.addEventListener('webglcontextrestored', () => { bakeEnvironment(); shadowDirty = true; onChange(); });
 
   // --- city lights after dark: lit windows on the far houses and the skyline stand-in, drawn from a hash of
   // world position (UNVERIFIED pattern, not data: which windows are lit is chosen at random, as for the fake
