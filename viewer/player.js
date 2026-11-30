@@ -2,7 +2,7 @@
 // Walking: a capsule slides along walls, a ground ray follows the surface, steps up curbs and stairs,
 // and refuses to step where the model has no ground (the model is a work in progress and has gaps).
 import * as THREE from 'three';
-import { CLIMB } from './ground-math.js';
+import { groundAhead } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
@@ -107,7 +107,7 @@ export function createPlayer(app) {
     const dx0 = guide.x - position.x, dz0 = guide.z - position.z, far = Math.hypot(dx0, dz0);
     const k = far > 40 ? 1 : 1 - Math.exp(-dt * 3);
     const nx = position.x + dx0 * k, nz = position.z + dz0 * k;
-    const g = world.groundAt(nx, nz, position.y + CLIMB); // walkable ground: never a tree's branches
+    const g = groundAhead(top => world.groundAt(nx, nz, top), position.y, Math.hypot(nx - position.x, nz - position.z)); // never a tree's branches
     if (g !== null && g > position.y - 60) position.set(nx, g, nz);
     else { world.prioritize(nx, nz); position.x = nx; position.z = nz; } // tile not in yet: keep the height
     const d = Math.hypot(dx0, dz0) * k;

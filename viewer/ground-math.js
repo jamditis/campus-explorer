@@ -6,6 +6,8 @@
 export const FLAT = 0.45;
 /** A walker climbs at most this much between two nearby ground reads (curbs, steps, a steep path over 2 m). */
 export const CLIMB = 1.5;
+/** Rise per metre of the steepest walkable surface (normal y FLAT): about 2. */
+export const STEEPEST = Math.tan(Math.acos(FLAT));
 const TREE = /^(Tree_|T_)/;
 
 /**
@@ -30,4 +32,17 @@ export function scanDown(cast, top, tries = 8) {
     top = h.y - 0.05;
   }
   return null;
+}
+
+/**
+ * The ground at a point `run` metres on from a walker at height `y`. `read(fromY)` is world.groundAt at that
+ * point. First from CLIMB over `y`, which keeps a roof, a wall top or a canopy out of reach. A walkable slope can
+ * rise STEEPEST per metre, more than CLIMB over a long run: when that read finds nothing, or a surface lower than
+ * any slope could fall in that run (the ray started under the slope and went through it), read again from over
+ * the top of the steepest rise.
+ */
+export function groundAhead(read, y, run) {
+  const reach = run * STEEPEST, g = read(y + CLIMB);
+  if (g !== null && g >= y - reach - CLIMB) return g;
+  return read(y + CLIMB + reach) ?? g;
 }

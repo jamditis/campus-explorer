@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkable, scanDown, CLIMB } from '../viewer/ground-math.js';
+import { walkable, scanDown, groundAhead, CLIMB } from '../viewer/ground-math.js';
 
 // A column of surfaces under one point, highest first, as a ray straight down meets them.
 const column = list => top => list.find(s => s.y < top) ?? null;
@@ -36,4 +36,17 @@ test('walls and banks steeper than the walker can climb are not ground', () => {
 test('nothing walkable below is null', () => {
   assert.equal(scanDown(column([{ y: 140, ny: 0.9, name: 'T_Maple' }]), 141), null);
   assert.equal(scanDown(column([]), 141), null);
+});
+
+test('the ground ahead: a steep walkable slope still climbs, a roof overhead is still out of reach', () => {
+  // a 45 degree slope (normal y 0.71, walkable): 2 m on it rises 2 m, more than CLIMB. The surface is one-sided,
+  // so a ray that starts under it passes through to the terrain 10 m below (a cut, a basement)
+  const slope = column([{ y: 102, ny: 0.71, name: 'ground' }, { y: 90, ny: 1, name: 'ground' }]);
+  const under = top => (top <= 102 ? column([{ y: 90, ny: 1 }])(top) : slope(top));
+  assert.equal(groundAhead(top => scanDown(under, top), 100, 2), 102);
+  // nothing at all under the near read (the slope's edge of the model): read again from over the steepest rise
+  const edge = top => (top <= 102 ? null : { y: 102, ny: 0.71, name: 'ground' });
+  assert.equal(groundAhead(top => scanDown(edge, top), 100, 2), 102);
+  // level walk beside a 14 m roof: the first read is good, so the roof is never read
+  assert.equal(groundAhead(top => scanDown(besideBuilding, top), 136, 2), 136);
 });
