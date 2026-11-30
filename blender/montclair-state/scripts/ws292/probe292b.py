@@ -1,5 +1,7 @@
 # ws292 probe (read only): every material whose Principled Alpha is linked to anything but an image texture, with its
-# blend method and the meshes that use it (#242's class: the export draws such a material opaque)
+# blend method and the meshes that use it (#242's class: the export draws such a material opaque). Kept with ws292 as
+# the session's record of that inventory (coordinator, Nov 30, on the review's request to move it out); the class is its
+# own issue.
 import bpy
 def src(sock, seen=0):
     if not sock.is_linked or seen > 6: return []
