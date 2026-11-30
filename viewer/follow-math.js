@@ -49,6 +49,11 @@ export function phoneView(alpha, beta, gamma, screenAngle = 0) {
   const pitch = Math.asin(Math.max(-1, Math.min(1, up))) / DEG;
   // the top of the screen: the top edge turned toward the right edge by the screen's turn
   const tE = Math.cos(s) * yE + Math.sin(s) * xE, tN = Math.cos(s) * yN + Math.sin(s) * xN, tU = Math.cos(s) * yU + Math.sin(s) * xU;
+  // One pose flips, on purpose: the screen's top edge straight down (tU -1), the phone upright with its content upside
+  // down. Turned about a level side edge from flat, the two ends need opposite headings (flat, the user faces the top
+  // edge; upside down upright, the screen faces the other way and the user faces where the back points), so no
+  // continuous rule exists on that path. Auto-rotation never shows it (screen.orientation keeps the highest edge on
+  // top); only rotation lock with the phone upside down reaches it. Coordinator ruling on #262, Nov. 30, 2026.
   const wt = Math.max(0, -up), wb = (1 + tU) / 2;
   let vE = wt * tE + wb * east, vN = wt * tN + wb * north;
   if (Math.hypot(vE, vN) < 1e-6) { vE = east + tE; vN = north + tN; } // screen to the floor: neither says, take both
