@@ -46,3 +46,29 @@ export function groundAhead(read, y, run) {
   if (g !== null && g >= y - reach - CLIMB) return g;
   return read(y + CLIMB + reach) ?? g;
 }
+
+/** Every walkable surface straight down from `top`, highest first (ground, deck levels, floors, stair landings). */
+export function surfacesDown(cast, top, tries = 24) {
+  const out = [];
+  for (let i = 0; i < tries; i++) {
+    const h = cast(top);
+    if (!h) break;
+    if (walkable(h)) out.push(h.y);
+    top = h.y - 0.05;
+  }
+  return out;
+}
+
+/** A level this far (metres) from the walker's feet is another storey or deck, not the slope between two GPS fixes. */
+export const STOREY = 2.5;
+
+/**
+ * Height to read the ground ahead from while follow me glides the walker. `feet`: the walker's height. `level`:
+ * the level follow me chose by the phone's altitude, or null. Another storey: read from it, so the walker moves
+ * onto that floor or deck. The same storey: from the higher of the two, so a slope between fixes is never read
+ * from under the ground.
+ */
+export function glideFrom(feet, level) {
+  if (level === null || !Number.isFinite(level)) return feet;
+  return Math.abs(level - feet) > STOREY ? level : Math.max(feet, level);
+}

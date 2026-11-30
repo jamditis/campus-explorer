@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkable, scanDown, groundAhead, CLIMB } from '../viewer/ground-math.js';
+import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB } from '../viewer/ground-math.js';
 
 // A column of surfaces under one point, highest first, as a ray straight down meets them.
 const column = list => top => list.find(s => s.y < top) ?? null;
@@ -49,4 +49,20 @@ test('the ground ahead: a steep walkable slope still climbs, a roof overhead is 
   assert.equal(groundAhead(top => scanDown(edge, top), 100, 2), 102);
   // level walk beside a 14 m roof: the first read is good, so the roof is never read
   assert.equal(groundAhead(top => scanDown(besideBuilding, top), 136, 2), 136);
+});
+
+test('every walkable level under a point, highest first, trees and walls passed through', () => {
+  const deck = column([
+    { y: 141, ny: 1, name: 'roof' }, { y: 139, ny: 0.8, name: 'Tree_Oak' },
+    { y: 137, ny: 1, name: 'deck2' }, { y: 135, ny: 0.1, name: 'wall' }, { y: 133.5, ny: 1, name: 'deck1' }, { y: 130, ny: 1, name: 'ground' },
+  ]);
+  assert.deepEqual(surfacesDown(deck, 1000), [141, 137, 133.5, 130]);
+});
+
+test('follow me glides from the chosen storey, or from the higher of the two on one storey', () => {
+  assert.equal(glideFrom(130, null), 130);
+  assert.equal(glideFrom(130, 137), 137, 'up to a deck');
+  assert.equal(glideFrom(137, 130), 130, 'down to the ground');
+  assert.equal(glideFrom(131, 130), 131, 'downhill between fixes: from the feet, never under the slope');
+  assert.equal(glideFrom(130, 131.5), 131.5, 'uphill between fixes');
 });

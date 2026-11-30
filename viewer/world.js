@@ -10,7 +10,7 @@ import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedByte
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
-import { scanDown } from './ground-math.js';
+import { scanDown, surfacesDown } from './ground-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -487,13 +487,18 @@ export function createWorld(app, prepare, release = () => {}) {
    * Read from just over a nearby walker's height (`CLIMB`), so roofs and canopies above are not reached.
    */
   function groundAt(x, z, fromY = null, opts) {
-    const start = fromY ?? (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
-    return scanDown(top => {
-      const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level, as before
-      if (!h) return null;
-      const m = [].concat(h.object.material)[0];
-      return { y: h.point.y, ny: h.normal.y, name: h.object.name, cat: m?.userData.cat ?? '' };
-    }, start);
+    return scanDown(top => castDown(x, z, top, opts), fromY ?? skyTop());
+  }
+  /** Every walkable surface at (x, z), highest first: the ground, deck levels, floors, stair landings, a flat roof. */
+  function groundsAt(x, z, opts) {
+    return surfacesDown(top => castDown(x, z, top, opts), skyTop());
+  }
+  const skyTop = () => (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
+  function castDown(x, z, top, opts) {
+    const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level
+    if (!h) return null;
+    const m = [].concat(h.object.material)[0];
+    return { y: h.point.y, ny: h.normal.y, name: h.object.name, cat: m?.userData.cat ?? '' };
   }
 
   const _mouse = new THREE.Vector2(), _pickRay = new THREE.Raycaster();
@@ -579,7 +584,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, dispose, raycast, groundAt, pick, pushOut, warm,
+    load, loadAll, dispose, raycast, groundAt, groundsAt, pick, pushOut, warm,
     get budget() { return budget; }, get profile() { return profile; },
     updateLods, refit, get lods() { return lods.length; },
     get tiles() { return tiles; },

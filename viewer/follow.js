@@ -3,11 +3,13 @@
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
-import { DECLINATION, phoneView, compassOf, easeAngle, angleDiff, yawForBearing, createTrack, campusCheck } from './follow-math.js';
+import { DECLINATION, phoneView, compassOf, easeAngle, angleDiff, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
 const OFFSET_RATE = 0.5;  // per second: how fast an iOS compass offset settles
+// iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
+const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PRIVACY = 'Your location stays on this device. It is not stored or sent.';
 
 /** Builds the "Use my location" button for walk mode. Returns { start, stop, get active }. */
@@ -32,7 +34,7 @@ export function createFollow(app) {
 
   const track = createTrack();
   let active = false, starting = false, shown = false, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
-  let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0;
+  let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
@@ -71,9 +73,12 @@ export function createFollow(app) {
     }
     if (acc > WEAK_M) { say(`Weak GPS signal (±${Math.round(acc)} m). Waiting for a better fix.`); return; }
     accuracy = acc;
+    altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
     say(`±${Math.round(acc)} m`);
     if (!placed && !placing) place(s.x, s.z);
+    // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
+    else if (placed && player.guide) { const lv = levelAt(s.x, s.z, player.position.y); player.guide.y = lv?.by === 'altitude' ? lv.y : null; }
   }
 
   /** The lowest surface at (x, z): a person with a phone is on the ground or the ground floor, not on a roof. */
@@ -82,6 +87,8 @@ export function createFollow(app) {
     for (let i = 0; i < 8 && y !== null; i++) { y = app.world.groundAt(x, z, y - 0.3); if (y !== null) low = y; }
     return low;
   }
+
+  const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   async function place(x, z) {
     const my = gen;
@@ -92,8 +99,11 @@ export function createFollow(app) {
       let move = player.teleport(x, z, y); moveSeq = player.moveSeq;
       let ok = await move;
       if (my !== gen) return;
-      const low = ok && y === null ? lowestAt(x, z) : null;
-      if (low !== null && low < player.position.y - 1) { move = player.teleport(x, z, low); moveSeq = player.moveSeq; ok = await move; }
+      // the level nearest the phone's altitude; with no good altitude, inside an interior its ground floor (standY), else the lowest surface
+      const level = ok ? levelAt(x, z) : null;
+      const low = ok && !level && y === null ? lowestAt(x, z) : null;
+      const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
+      if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(x, z, to); moveSeq = player.moveSeq; ok = await move; }
       if (my !== gen) return;
       if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; }
       else if (ok === false) say('No ground in the model here yet');
@@ -122,7 +132,7 @@ export function createFollow(app) {
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = null;
+    active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
