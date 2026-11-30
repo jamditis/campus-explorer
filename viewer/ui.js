@@ -59,11 +59,14 @@ export function createUI(app) {
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
+  let lost = false;
   canvas.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); $('error').hidden = false; $('error-title').textContent = 'The browser ran out of graphics memory';
+    e.preventDefault(); lost = true; $('error').hidden = false; $('error-title').textContent = 'The browser ran out of graphics memory';
     $('error-text').textContent = 'Reload to try again in lite mode, which keeps only the part of the campus near the view.';
     $('retry').onclick = () => { const u = new URL(location.href); u.searchParams.set('lite', '1'); u.searchParams.set('quality', 'low'); location.href = u; };
   });
+  // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
+  canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
   app.on('scene:error', ({ error }) => { $('load').hidden = true; $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
   $('retry').onclick = () => app.load();
