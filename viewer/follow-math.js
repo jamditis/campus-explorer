@@ -122,3 +122,47 @@ export function campusCheck(x, z, box, margin = 150) {
   const distance = Math.hypot(dx, dz);
   return { on: distance === 0, distance };
 }
+
+/**
+ * GEOID18 geoid height on the campus, metres (NGS geoid API, 40.8625 N, 74.198 W: -32.324, error 0.031). The model's
+ * heights are NAVD88 (GEOID18): NAVD88 = ellipsoid height - GEOID_N.
+ */
+export const GEOID_N = -32.324;
+/** A fix whose vertical accuracy is worse than this (metres) does not choose a level. */
+export const ALT_ACCURACY = 8;
+/** Another level must be this much (metres) nearer the altitude than the walker's own before the walker moves. */
+export const ALT_SWITCH = 2;
+/** A phone in the hand is about this high (metres) over the floor its user stands on. */
+export const HOLD = 1.3;
+/** The walker stands on a surface within this (metres) of its feet. */
+const ON = 0.6;
+
+/**
+ * NAVD88 metres from a fix's altitude, or null. W3C Geolocation gives height over the WGS84 ellipsoid (Android);
+ * iOS gives CoreLocation's height over mean sea level, close to NAVD88 already (`orthometric`).
+ */
+export function navd88(altitude, orthometric = false) {
+  if (altitude === null || !Number.isFinite(altitude)) return null;
+  return orthometric ? altitude : altitude - GEOID_N;
+}
+
+/**
+ * The level to stand the walker on. `levels`: walkable surface heights under the fix (world.groundsAt).
+ * `altitude`: the phone's NAVD88 metres or null (compared HOLD under it: the floor under the hand); `accuracy`: its altitudeAccuracy (metres) or null; `current`: the walker's
+ * height, or null before it is placed. With a usable altitude, the level nearest it, unless the walker's own level
+ * is within ALT_SWITCH of being as near (no flipping between floors on altitude noise). Without one, the walker's
+ * own level. Returns { y, by: 'altitude' | 'current' } or null (no altitude and no own level here: the caller's
+ * ground rule decides).
+ */
+export function pickLevel(levels, { altitude = null, accuracy = null, current = null } = {}) {
+  if (!levels.length) return null;
+  const own = current === null ? null : levels.find(y => Math.abs(y - current) <= ON) ?? null;
+  const usable = altitude !== null && Number.isFinite(accuracy) && accuracy <= ALT_ACCURACY;
+  if (usable) {
+    altitude -= HOLD;
+    const best = levels.reduce((a, y) => (Math.abs(y - altitude) < Math.abs(a - altitude) ? y : a));
+    if (own !== null && Math.abs(own - altitude) - Math.abs(best - altitude) < ALT_SWITCH) return { y: own, by: 'current' };
+    return { y: best, by: 'altitude' };
+  }
+  return own === null ? null : { y: own, by: 'current' };
+}

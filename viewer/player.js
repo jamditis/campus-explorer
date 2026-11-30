@@ -2,7 +2,7 @@
 // Walking: a capsule slides along walls, a ground ray follows the surface, steps up curbs and stairs,
 // and refuses to step where the model has no ground (the model is a work in progress and has gaps).
 import * as THREE from 'three';
-import { groundAhead } from './ground-math.js';
+import { groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
@@ -14,7 +14,7 @@ export function createPlayer(app) {
   const { camera, scene, world } = app;
   const position = new THREE.Vector3(), vel = new THREE.Vector3(), flyVel = new THREE.Vector3();
   let yaw = 0, pitch = 0, grounded = false, eyeY = 0, busy = false, flySpeed = 40, stride = 0, seq = 0;
-  let guide = null;   // { x, z, look } while viewer/follow.js steers: walk to (x, z); `look` lets the user turn
+  let guide = null;   // { x, z, look, y } while viewer/follow.js steers: walk to (x, z) on the level near y (null: its own); `look` lets the user turn
   let placed = false; // true once a teleport has put the walker on the ground; until then `position` is stale
   const going = new THREE.Vector3(); // where a teleport in progress is heading
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,7 +107,8 @@ export function createPlayer(app) {
     const dx0 = guide.x - position.x, dz0 = guide.z - position.z, far = Math.hypot(dx0, dz0);
     const k = far > 40 ? 1 : 1 - Math.exp(-dt * 3);
     const nx = position.x + dx0 * k, nz = position.z + dz0 * k;
-    const g = groundAhead(top => world.groundAt(nx, nz, top), position.y, Math.hypot(nx - position.x, nz - position.z)); // never a tree's branches
+    // from the level follow me chose (guide.y: a floor or deck by the phone's altitude), else from the walker's feet
+    const g = groundAhead(top => world.groundAt(nx, nz, top), glideFrom(position.y, guide.y ?? null), Math.hypot(nx - position.x, nz - position.z)); // never a tree's branches
     if (g !== null && g > position.y - 60) position.set(nx, g, nz);
     else { world.prioritize(nx, nz); position.x = nx; position.z = nz; } // tile not in yet: keep the height
     const d = Math.hypot(dx0, dz0) * k;

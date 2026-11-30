@@ -43,7 +43,7 @@ stateDiagram-v2
 
 **Follow me** (`viewer/follow.js`): in walk mode the phone's GPS and compass drive the walker.
 
-- **State:** `active`, `starting` (the iOS motion prompt is open), `placing` (the first teleport is waiting for tiles), `placed`, `shown` (the view shows where the user is), `gen` (a token that every start and stop bumps), and `player.guide` (`{ x, z, look }`, `viewer/player.js`).
+- **State:** `active`, `starting` (the iOS motion prompt is open), `placing` (the first teleport is waiting for tiles), `placed`, `shown` (the view shows where the user is), `gen` (a token that every start and stop bumps), the last fix's `altitude` (NAVD88, `navd88`) and `altAccuracy`, and `player.guide` (`{ x, z, look, y }`, `viewer/player.js`; `y` is the level chosen by altitude, or null).
 - **Events in:** the button (start or stop); geolocation fixes (`watchPosition`); orientation events; `mode` (leaving walk stops it); `fly` (a move to a place clears `shown` when not active).
 - **Effects:** while `player.guide` is set, `player.step` glides toward it with no collision instead of reading the sticks, its height from the walkable ground ahead (`groundAhead` in `viewer/ground-math.js`: never a tree's branches or a roof over it); the compass sets `player.yaw` and `player.pitch` each frame. While `app.follow.private` (`active` or `shown`), `viewer/ui.js` writes no view into the address bar.
 
@@ -56,7 +56,8 @@ stateDiagram-v2
   off --> waiting: tap (no prompt)
   waiting --> placing: first fix on campus, accuracy 80 m or better
   waiting --> waiting: fix off campus or weak (says how far / waits)
-  placing --> following: teleport (standY inside an interior), else the lowest walkable surface there
+  placing --> following: teleport to the level nearest a good altitude (pickLevel), else standY inside an interior, else the lowest walkable surface there
+  following --> following: fix (guide.x, guide.z; guide.y the level at the walker's own point nearest the floor under a good altitude, else null: the walker's own level)
   placing --> off: tap or walk mode left (cancelMove of its own teleport)
   following --> off: tap or walk mode left
   waiting --> off: tap, walk mode left, or location refused

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
+  GEOID_N, navd88, pickLevel, HOLD,
 } from '../viewer/follow-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -76,4 +77,29 @@ test('campus check grows the box by a margin', () => {
   assert.equal(campusCheck(240, 0, box).on, true);
   const off = campusCheck(1250, 0, box);
   assert.equal(off.on, false); near(off.distance, 1000, 1e-9, 'distance');
+});
+
+// NGS geoid API, GEOID18 at 40.8625 N, 74.198 W: geoid height -32.324 m; NAVD88 = ellipsoid height - N.
+// Joe's #256 readout: 134.5 m NAVD88, which an Android fix reports as 102.176 m over the WGS84 ellipsoid.
+test("GPS altitude to the model's NAVD88 heights", () => {
+  assert.equal(GEOID_N, -32.324);
+  near(navd88(102.176), 134.5, 1e-9, 'Android: ellipsoid height');
+  assert.equal(navd88(134.5, true), 134.5, 'iOS: already over mean sea level');
+  assert.equal(navd88(null), null); assert.equal(navd88(NaN), null);
+});
+
+test("the level nearest the phone's altitude, the walker's own without a good altitude", () => {
+  const levels = [137, 133.5, 130]; // a parking deck: top level, middle level, ground
+  assert.deepEqual(pickLevel(levels, { altitude: 137.8, accuracy: 5 }), { y: 137, by: 'altitude' });
+  assert.deepEqual(pickLevel(levels, { altitude: 129, accuracy: 4 }), { y: 130, by: 'altitude' });
+  // poor or missing vertical accuracy: the walker's own level, else nothing (the caller's ground rule)
+  assert.deepEqual(pickLevel(levels, { altitude: 137.8, accuracy: 12, current: 133.6 }), { y: 133.5, by: 'current' });
+  assert.equal(pickLevel(levels, { altitude: 137.8, accuracy: null }), null);
+  assert.equal(pickLevel(levels, { altitude: null, accuracy: 3, current: 120 }), null);
+  // altitude noise between two levels keeps the walker where it is; a clear difference moves it
+  assert.deepEqual(pickLevel(levels, { altitude: 136.5, accuracy: 4, current: 133.5 }), { y: 133.5, by: 'current' });
+  assert.deepEqual(pickLevel(levels, { altitude: 137 + HOLD, accuracy: 4, current: 133.5 }), { y: 137, by: 'altitude' });
+  // the phone is in the hand, not on the floor: a user on the ground holding it 1.8 m up stays on the ground
+  assert.deepEqual(pickLevel(levels, { altitude: 131.8, accuracy: 0 }), { y: 130, by: 'altitude' });
+  assert.equal(pickLevel([], { altitude: 130, accuracy: 3 }), null);
 });
