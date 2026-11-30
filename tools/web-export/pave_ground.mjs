@@ -104,6 +104,9 @@ for (const f of files) {
       if (!plan) return;
       // the split triangles and their new corners (every attribute interpolated), on accessors of this primitive's own
       rewrite(prim, plan.n, plan.added, plan.tris);
+      // only vertices over paving go down: a triangle across the paving's edge still rises from its lowered corner to
+      // the one outside, so within LMIN of the edge it can stand a little over the paving (about 1 cm). Cutting the
+      // ground exactly at the paving's outline is #269, to be done if that band still shows (coordinator, #267)
       const acc = prim.getAttribute('POSITION'), p = [0, 0, 0];
       for (let i = 0; i < acc.getCount(); i++) {
         const [x, y, z] = toModel(w, acc.getElement(i, p));
