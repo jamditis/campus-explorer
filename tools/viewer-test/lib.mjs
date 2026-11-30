@@ -31,10 +31,10 @@ export function serve(root = SITE_ROOT) {
   return new Promise(done => server.listen(0, '127.0.0.1', () => done({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
 }
 
-/** Playwright from this project's environment: a normal install, or the folder named by PLAYWRIGHT_PATH. */
-export async function playwright() {
-  for (const name of ['playwright', 'playwright-core']) { try { return await import(name); } catch { /* not installed next to the repo */ } }
-  const require = createRequire(join(process.env.PLAYWRIGHT_PATH ?? '/opt/node-tools/node_modules', 'x.js'));
+/** Playwright from this project's environment: a normal install, or the folder named by PLAYWRIGHT_PATH (or `path`). */
+export async function playwright(path = null) {
+  if (!path) for (const name of ['playwright', 'playwright-core']) { try { return await import(name); } catch { /* not installed next to the repo */ } }
+  const require = createRequire(join(path ?? process.env.PLAYWRIGHT_PATH ?? '/opt/node-tools/node_modules', 'x.js'));
   try { return require('playwright'); } catch { return require('playwright-core'); }
 }
 
@@ -47,10 +47,12 @@ const older = (v, min) => { for (let i = 0; i < min.length; i++) if ((v[i] ?? 0)
  * Start headless Chrome with the sandbox on, rendering WebGL in software so it runs on a machine with no GPU.
  * Uses CHROME_PATH, else the system Chrome, else Playwright's own browser. Refuses a build older than MIN_CHROME,
  * and refuses to start as root, where Chrome only runs without its sandbox.
+ * `gpu` ({ browser, playwright }: Windows paths, from shots.mjs --gpu): that Chrome or Edge on the machine's GPU
+ * through Direct3D 11 instead.
  */
-export async function launch() {
-  const { chromium } = await playwright();
-  const browser = await chromium.launch(chromeOptions());
+export async function launch(gpu = null) {
+  const { chromium } = await playwright(gpu?.playwright);
+  const browser = await chromium.launch(gpu ? gpuOptions(gpu) : chromeOptions());
   try { checkChrome(browser.version()); } catch (e) { await browser.close(); throw e; }
   return browser;
 }
@@ -59,6 +61,10 @@ export function chromeOptions() {
   if (process.getuid?.() === 0) throw new Error('Chrome needs its sandbox, which does not run as root: run as an ordinary user (tools/viewer-test/shots.mjs does this with --user)');
   const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
   return { executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] };
+}
+/** Launch options for a Windows Chrome or Edge on the GPU (Direct3D 11 through ANGLE), sandbox on. */
+export function gpuOptions({ browser }) {
+  return { executablePath: browser, chromiumSandbox: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] };
 }
 /** Throws for a Chrome build older than MIN_CHROME. */
 export function checkChrome(version) {

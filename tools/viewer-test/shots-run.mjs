@@ -1,17 +1,24 @@
 // The browser half of tools/viewer-test/shots.mjs. Do not run it by hand: shots.mjs starts it in its own process
 // group, sends it the job over IPC, writes the pictures it sends back and kills the group on a timeout or a signal.
 // It starts one Chrome, shoots every build and pose in turn with that one browser, and closes it in `finally`.
+// With --gpu it runs under Windows node.exe (started from WSL), where there is no IPC channel: the job comes as one
+// JSON line on stdin and every message goes back as one JSON line on stdout.
 import { readdirSync, readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { launch } from './lib.mjs';
 
-const send = msg => new Promise(done => process.send(msg, done));
+const ipc = Boolean(process.send);
+const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
 const log = text => send({ log: text });
 
 // The parent is gone (killed, or it crashed): stop, so this browser does not outlive the run.
-process.on('disconnect', () => process.exit(1));
+if (ipc) process.on('disconnect', () => process.exit(1));
+const lines = ipc ? null : createInterface({ input: process.stdin });
+if (lines) lines.on('close', () => process.exit(1));
 
 /** Chrome's process: Playwright runs in this process and starts Chrome as its child, in a process group of its own. */
 function chromePid() {
+  if (process.platform === 'win32') return null; // shots.mjs stops the Windows tree with taskkill instead
   for (const pid of readdirSync('/proc').filter(d => /^\d+$/.test(d))) {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, 'utf8'), fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
@@ -51,6 +58,41 @@ async function poseAndSettle({ pose, time, quietMs }) {
   await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
   await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
   return p;
+}
+
+/**
+ * In the page, at a settled pose: the cost of one still frame, `frames` times after `warmup` unmeasured ones, or as
+ * many as fit in `seconds` (at least 5: software rendering takes seconds a frame). Each
+ * frame is the viewer's own per-frame work (look.update, look.render at full resolution) followed by a one-pixel
+ * readPixels, which waits until the GPU has finished it, so a sample is CPU and GPU time for one frame. Frames are
+ * drawn back to back, not on the display's clock (headless Chrome paces requestAnimationFrame at 60 Hz).
+ */
+async function frameTimes({ frames, warmup, seconds }) {
+  const c = window.__campus, app = c.app, gl = app.renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const target = app.state.mode === 'orbit' ? c.controls.target : null, px = new Uint8Array(4), t = [];
+  const end = performance.now() + seconds * 1000;
+  let breath = performance.now(), triangles = 0;
+  const stats = app.renderer.info, autoReset = stats.autoReset;
+  const one = async () => {
+    // the frame's triangles over every render pass (the high profile's effect passes draw after the scene and
+    // would otherwise reset the count to their own fullscreen triangle)
+    stats.autoReset = false; stats.reset();
+    const t0 = performance.now();
+    app.look.update(target, false); app.look.render(false);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const ms = performance.now() - t0;
+    triangles = stats.render.triangles; stats.autoReset = autoReset;
+    // let the page breathe every 250 ms (not timed); not after every frame, where the GPU would idle and clock down
+    if (performance.now() - breath > 250) { await new Promise(r => setTimeout(r)); breath = performance.now(); }
+    return ms;
+  };
+  for (let i = 0; i < warmup && performance.now() < end; i++) await one();
+  while (t.length < frames && (t.length < 5 || performance.now() < end)) t.push(await one());
+  t.sort((a, b) => a - b);
+  const at = q => t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)], r2 = v => Math.round(v * 100) / 100;
+  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles };
 }
 
 /** Draw PNGs (base64) in a grid with a label over each, in a blank page of the same browser. Returns base64 PNG. */
@@ -107,6 +149,12 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
     await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
   }
   await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
+  // the WebGL renderer, so shots.mjs --gpu can refuse a page that fell back to software
+  const renderer = await page.evaluate(() => {
+    const gl = window.__campus.app.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  });
+  await send({ renderer, page: `${build.label}${group.query}` });
   // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
   if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
 }
@@ -122,6 +170,12 @@ async function shootPose(page, job, build, pose, secs) {
   const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
   const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
   const at = p.map(n => +n.toFixed(1)).join(' ');
+  if (pose.frametime) {
+    const { frames = 300, warmup = 30, seconds = 60 } = pose.frametime === true ? {} : pose.frametime;
+    const ft = await page.evaluate(frameTimes, { frames, warmup, seconds });
+    await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, ...ft } });
+    await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`);
+  }
   if (!pose.strip) {
     const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];
     await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
@@ -192,11 +246,11 @@ async function shootBuild(browser, job, build) {
   return shots;
 }
 
-process.once('message', async job => {
+async function main(job) {
   let browser = null, code = 0;
   try {
-    browser = await launch();
-    await send({ chrome: chromePid(), version: browser.version() });
+    browser = await launch(job.gpu);
+    await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
     const results = [];
     for (const build of job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
@@ -216,4 +270,5 @@ process.once('message', async job => {
     await browser?.close().catch(() => {});
   }
   process.exit(code);
-});
+}
+if (ipc) process.once('message', main); else lines.once('line', line => main(JSON.parse(line)));
