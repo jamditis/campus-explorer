@@ -322,7 +322,7 @@ stateDiagram-v2
 
 ### Export (`tools/web-export/build_web.sh`)
 
-`set -u` with a `fail` step on each command (`build_web.sh:22-23`); a failed step exits 1. Every stage works on `models/.main.stage`, a copy of `models/main` made at the start (`:41`) on the same filesystem; the copy replaces `models/main` by rename only after the last check (`:158`). A failed run leaves `models/main` as it was; a run stopped between the two renames leaves it in `models/main.old`, and the next run puts it back first (`:39`). Stages:
+`set -u` with a `fail` step on each command (`build_web.sh:22-23`); a failed step exits 1. Every stage works on `models/.main.stage`, a copy of `models/main` made at the start (`:41`) on the same filesystem; the copy replaces `models/main` by rename only after the last check (`:178`). A failed run leaves `models/main` as it was; a run stopped between the two renames leaves it in `models/main.old`, and the next run puts it back first (`:39`). Stages:
 
 1. **Gate** before every Blender start: no `.lock` from the hourly sessions, no other Blender, enough free memory (`gate`, `:46-55`). It only checks the locks; it does not take them. It waits with no time limit and prints what it waits for each time that changes.
 2. **Plan** (unless `SKIP_PLAN=1`): `plan_chunks.py` in Blender, then `make_chunks.py` (`:56-60`). An object goes to the 160 m tile that holds its centre. An object the build gave a tile group (custom property `tile`: `in_<area>` on everything of an interior-only area, `blender/scripted/build.py`) goes with its whole group into one tile of its own, `sw_in_<area>_t_<x>_<y>`, in the cell of the group's centre: an interior export (`ONLY="sw_in_<area>_t_..."`, built with `--areas <area>`) writes no tile that holds another area's ground or another building. The main run writes `source.txt` for the north run (`:61`).
@@ -331,9 +331,9 @@ stateDiagram-v2
 5. **Export** each tile with `export_web.py` under the watchdog. Object and mesh custom properties are dropped before the glTF write, except `door` on objects named `DOOR_*` (entrance leaves from `building.door_leaves`), which goes out as node extras; each leaf's materials carry a `door_leaf` extra, so optimize's dedup and join keep every leaf a node of its own for the viewer (#119). Before the strip, `doors_index.py` turns the `DOOR_*` leaves and any `doorways` property (a JSON list a main-model doorway cut leaves on its wall) into one record per door (`at`, `facing`, `width`, `height`, `level`, `step_free`, `leaves`, `entrance`), written next to the raw tile; optimize copies the list to `doors/<tile>.json`, or removes that file when the tile has no doors. `doors_glb.py` writes the same list from a committed tile's `DOOR_*` node extras (leaves only).
 6. **Per tile:** leaf tint, tree instancing, optimize, compact.
 7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:125`): cut other sources' ground under the scripted footprints; tiles cut under older rules stop the run (`supersede.mjs:494-497`).
-8. **Far field and filters** on the staged tiles: far cut, skirt, zero-area triangles, instance filters, far trees.
-9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:155`); then the 95 MB check.
-10. **Swap:** the stage becomes `models/main` (`:158`).
+8. **Far field and filters** on the staged tiles: far cut, skirt (simplified, then re-heighted from the 1 m LiDAR where it is the only ground in the campus box: `skirt_dem.py` makes the grid once, `skirt_ground.mjs` applies it once per grid), zero-area triangles, instance filters, far trees.
+9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:175`); then the 95 MB check.
+10. **Swap:** the stage becomes `models/main` (`:178`).
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 

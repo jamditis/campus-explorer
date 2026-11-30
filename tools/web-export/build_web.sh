@@ -154,6 +154,15 @@ fi
 cp $W/farcut.mjs $W/skyline.mjs $W/skirt.mjs $W/drop_zero.mjs $W/zero.mjs $W/tex.mjs ./
 for f in $S/*context.glb; do node farcut.mjs $f || fail "far cut $(basename $f)"; done
 if [ -e $S/skirt.glb ]; then node skirt.mjs $S/skirt.glb || fail "skirt"; fi
+# the skirt where it is the campus's only ground: re-heighted from the 1 m LiDAR with graded roads and paths, on a
+# 1.5 m mesh, wherever no other tile's ground covers it, once per grid (skirt_ground.mjs). skirt_dem.py makes the grid
+# once into $SKIRT_DEM (needs numpy, and laspy and pyproj to fetch the LiDAR and OpenStreetMap the first time)
+SKIRT_DEM=${SKIRT_DEM:-$R/web/build/skirt_dem}
+if [ -e $S/skirt.glb ]; then
+  [ -s $SKIRT_DEM/skirt_dem.json ] || python3 $W/skirt_dem.py $SKIRT_DEM || fail "skirt grid (skirt_dem.py)"
+  cp $W/skirt_ground.mjs $W/volume.mjs $W/cut.mjs $W/glbcut.mjs ./
+  node skirt_ground.mjs $S/skirt.glb $SKIRT_DEM $S $W/../../blender/scripted/ground_patterns.json || fail "skirt ground"
+fi
 node drop_zero.mjs $S/*.glb | tail -1; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "zero-area triangles"
 # instance transforms through the meshopt filters made for them (inst_filter.mjs: every vertex within 1 mm), after
 # the last step that writes tiles through gltf-transform, which stores them unfiltered
