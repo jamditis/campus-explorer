@@ -1,0 +1,34 @@
+{
+ "zone": "treecut",
+ "notes": "No ground and no buildings: supersede volumes that drop main-model tree instances standing in a building (#243). cafe_diem: the Tree_TulipPoplar_LOD1 instance in t_-1_0 whose origin is (-53.71, 69.81, 144.89), mid-crown; its crown (x -59.2..-47.6, y 63.8..76.3, top 146.1) runs through the Cafe Diem glass pavilion's roof (141.7..142.1) and Sprague Library's east wall (#247 shot 7). The 1 m box round its origin holds no other instance. Delete a volume when the main file has its tree moved or removed and the tile is exported again.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "cafe_diem",
+    "ring": [
+     [
+      -54.21,
+      69.31
+     ],
+     [
+      -53.21,
+      69.31
+     ],
+     [
+      -53.21,
+      70.31
+     ],
+     [
+      -54.21,
+      70.31
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "why": "a tulip poplar instance whose crown passes through the Cafe Diem pavilion roof and Sprague Library's east wall (#243, #247 shot 7)"
+   }
+  ]
+ }
+}
