@@ -1,4 +1,5 @@
-// Walkable ground: the one rule every ground-height read in the viewer goes through (world.groundAt).
+// Walkable ground: the one rule every ground-height lookup in the viewer goes through (world.groundAt). The walker's
+// own collision (player.js tryStep and the fall) stays on world.raycast: it stands on whatever it touches.
 // No imports, so node --test can run it without three.
 
 /** A surface steeper than this (normal y below it, about 63 degrees) is a wall or a bank, not ground. The walker's own limit. */

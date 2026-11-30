@@ -172,7 +172,7 @@ world.raycast(origin, dir, far, { builtOnly, bigOnly })  // -> { point, normal, 
                                  //    bigOnly: wide surfaces only (ground, paving, roofs)
 world.groundAt(x, z, fromY, opts) // -> y | null. The walkable ground: the first surface at or below fromY (default: above everything)
                                  //    a person can stand on (viewer/ground-math.js: normal y at least 0.45, not a tree's bark or branches).
-                                 //    Every ground-height read goes through it. A read for a walker starts CLIMB (1.5 m) over its feet,
+                                 //    Every ground-height lookup goes through it; the walker's collision (player.js) uses raycast. A read for a walker starts CLIMB (1.5 m) over its feet,
                                  //    so a roof, a wall top or a canopy over the point is never reached
 world.pick(clientX, clientY)     // -> same as raycast, through the camera
 world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried)

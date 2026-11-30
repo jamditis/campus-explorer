@@ -483,7 +483,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const DOWN = new THREE.Vector3(0, -1, 0), _o = new THREE.Vector3();
   /**
    * Height of the walkable ground at (x, z): the first surface down from `fromY` (default: over the whole
-   * campus) a person can stand on (ground-math.js: not a wall, not a tree). Every ground read goes through it.
+   * campus) a person can stand on (ground-math.js: not a wall, not a tree). Every ground-height lookup goes through it.
    * Read from just over a nearby walker's height (`CLIMB`), so roofs and canopies above are not reached.
    */
   function groundAt(x, z, fromY = null, opts) {
