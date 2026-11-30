@@ -63,6 +63,9 @@ const profile = mkdtempSync(join(tmpdir(), 'campus-offline-'));
 const context = await chromium.launchPersistentContext(profile, { ...chromeOptions(), viewport: { width: 390, height: 844 } });
 const t0 = Date.now(), say = m => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s  ${m}`);
 const until = (page, fn, arg, minutes = 20) => page.waitForFunction(fn, arg, { polling: 1000, timeout: minutes * 60e3 });
+// the worker's own state (caches, registrations, requests seen here) settles on its own time: check it every second
+// until it holds, for at most `seconds`; a check after a fixed sleep fails or passes by chance
+const poll = async (check, seconds) => { for (let i = 0; i < seconds && !await check(); i++) await new Promise(r => setTimeout(r, 1000)); };
 const cacheState = page => page.evaluate(async () => {
   const names = await caches.keys(), state = {};
   for (const n of names) {
@@ -125,7 +128,7 @@ try {
   }
   const target = Math.floor(visit.models.bytes / 2);
   await page.evaluate(b => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: b }), target);
-  await page.waitForTimeout(3000);
+  await poll(async () => (await cacheState(page)).models.bytes <= target, 60);
   const after = await cacheState(page);
   assert.ok(after.models.bytes <= target, `models ${after.models.bytes} bytes over the ${target} budget`);
   const kept = new Set(await page.evaluate(async () => (await (await caches.open('models')).keys()).map(r => r.url)));
@@ -163,7 +166,7 @@ try {
   edit = { manifest: edit.manifest, manifestStatus: 200, sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
   const waiting = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting));
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-  for (let i = 0; i < 60 && !await waiting(); i++) await page.waitForTimeout(2000);
+  await poll(waiting, 120);
   assert.ok(await waiting(), 'the new version is waiting');
   assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell stays while the old page runs');
   await page.reload();
@@ -173,7 +176,7 @@ try {
   assert.ok(names.includes('shell-next') && !names.includes(`shell-${build}`), `caches after the update: ${names}`);
   assert.ok(names.includes('models'), 'the model files survive a shell update');
   say(`update: ${names.join(', ')}`);
-  await page.waitForTimeout(5000);
+  await poll(() => notModified > 0, 60);
   assert.ok(notModified > 0, 'stored tiles are refreshed with a conditional request');
   say(`background refresh: ${notModified} files unchanged (304)`);
 
@@ -181,10 +184,10 @@ try {
   edit.sw = s => s.replace(/^const KILL = false;$/m, 'const KILL = true;');
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
   // like any new version it may wait while this page loads; the next start lets it take over
-  for (let i = 0; i < 30 && await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.installing)); i++) await page.waitForTimeout(1000);
+  await poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !r?.installing)), 30);
   await page.reload();
   const gone = () => page.evaluate(async () => !await navigator.serviceWorker.getRegistration() && (await caches.keys()).length === 0);
-  for (let i = 0; i < 60 && !await gone(); i++) await page.waitForTimeout(2000);
+  await poll(gone, 120);
   assert.ok(await gone(), `the worker and its caches are gone: ${await page.evaluate(async () => JSON.stringify({ reg: !!await navigator.serviceWorker.getRegistration(), names: await caches.keys() }))}`);
   say('kill switch: no worker, no caches');
   assert.deepEqual(problems, [], 'page errors');
@@ -195,7 +198,7 @@ try {
   await until(page, () => navigator.serviceWorker.controller, null, 5);
   await page.goto(`${url}?lite=1&quality=low&sw=0`);
   await until(page, () => window.__campus?.loaded, null, 10);
-  await page.waitForTimeout(3000);
+  await poll(gone, 60);
   assert.ok(await gone(), `?sw=0 leaves no worker and no caches: ${await page.evaluate(async () => JSON.stringify(await caches.keys()))}`);
   say('?sw=0: no worker, no caches after a full load');
   console.log('offline: all checks passed');
