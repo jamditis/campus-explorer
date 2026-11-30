@@ -160,9 +160,13 @@ if [ -e $S/skirt.glb ]; then node skirt.mjs $S/skirt.glb || fail "skirt"; fi
 # makes it once into $SKIRT_DEM (needs numpy, and laspy and pyproj to fetch the LiDAR and OpenStreetMap the first time)
 SKIRT_DEM=${SKIRT_DEM:-$R/web/build/skirt_dem}
 cp $W/skirt_ground.mjs $W/volume.mjs $W/cut.mjs $W/glbcut.mjs ./
-if [ -e $S/skirt.glb ] && node skirt_ground.mjs --pending $S/skirt.glb; then
-  [ -s $SKIRT_DEM/skirt_dem.json ] || python3 $W/skirt_dem.py $SKIRT_DEM || fail "skirt grid (skirt_dem.py)"
-  node skirt_ground.mjs $S/skirt.glb $SKIRT_DEM $S $W/../../blender/scripted/ground_patterns.json || fail "skirt ground"
+if [ -e $S/skirt.glb ]; then
+  # --pending: 0 the step is due, 10 it is done; anything else (a crash, a missing file) fails the run
+  pend=0; node skirt_ground.mjs --pending $S/skirt.glb || pend=$?
+  if [ $pend -eq 0 ]; then
+    [ -s $SKIRT_DEM/skirt_dem.json ] || python3 $W/skirt_dem.py $SKIRT_DEM || fail "skirt grid (skirt_dem.py)"
+    node skirt_ground.mjs $S/skirt.glb $SKIRT_DEM $S $W/../../blender/scripted/ground_patterns.json || fail "skirt ground"
+  elif [ $pend -ne 10 ]; then fail "skirt ground check (exit $pend)"; fi
 fi
 node drop_zero.mjs $S/*.glb | tail -1; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "zero-area triangles"
 # instance transforms through the meshopt filters made for them (inst_filter.mjs: every vertex within 1 mm), after

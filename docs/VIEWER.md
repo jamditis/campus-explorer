@@ -318,7 +318,7 @@ draw, no texture.
   (1) where a pixel spans several bands, which is most views of a skyline 17 to 20 km off.
 - The haze (above) then takes it like any surface: the towers turn blue-grey with distance.
 
-The export applies four steps to the published files (`build_web.sh`, after supersede, before the shared images):
+The export applies five steps to the published files (`build_web.sh`, after supersede, before the shared images):
 
 - `farcut.mjs`: every mesh that is not ground and lies wholly past 10 km (the New York, Jersey City and American
   Dream buildings of the main model, 148,598 triangles in six meshes) becomes one stand-in,

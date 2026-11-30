@@ -2,7 +2,8 @@
 // LiDAR ground with graded carriageways and paths (skirt_dem.py's grid) on a mesh of 1.5 m or finer, instead of its
 // own coarse surface (about 10 m triangles in the ring of campus tiles no area has built; #216). Runs after skirt.mjs.
 //   node skirt_ground.mjs SKIRT.glb DEM_DIR TILES_DIR GROUND_PATTERNS.json
-//   node skirt_ground.mjs --pending SKIRT.glb   exit 0 when the skirt still needs the step, 1 when it has had it
+//   node skirt_ground.mjs --pending SKIRT.glb   exit 0 when the skirt still needs the step, 10 when it has had it
+//   (any other code is a failure)
 // - Covered: a 1 m cell under any other tile's ground (ground_patterns.json; instanced meshes and ground wider than
 //   FAR_SPAN, the far fields, do not count), grown by one cell. There the skirt lies under that ground (the main
 //   model's geometry-node patches lower it) and keeps its heights, so the two never meet.
@@ -47,7 +48,7 @@ for (const node of root.listNodes()) {
   for (const prim of mesh.listPrimitives()) if (prim.getMode() === 4 && prim.getIndices()) prims.push({ node, prim });
 }
 const had = prims.find(p => p.prim.getExtras().lidar)?.prim.getExtras().lidar;
-if (pending) process.exit(prims.length && !had ? 0 : 1);
+if (pending) process.exit(prims.length && !had ? 0 : 10);
 if (!prims.length || had) {
   console.log(`skirt ground ${basename(file)}: ${prims.length ? `done already (grid ${had})` : 'no skirt'}`); process.exit(0);
 }
