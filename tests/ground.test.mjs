@@ -47,6 +47,9 @@ test('the ground ahead: a steep walkable slope still climbs, a roof overhead is 
   // nothing at all under the near read (the slope's edge of the model): read again from over the steepest rise
   const edge = top => (top <= 102 ? null : { y: 102, ny: 0.71, name: 'ground' });
   assert.equal(groundAhead(top => scanDown(edge, top), 100, 2), 102);
+  // the second read reaches a canopy roof 5 m up over the slope's top: the slope under it is the ground
+  const roofed = top => (top <= 102 ? null : top <= 105 ? { y: 102, ny: 0.71, name: 'ground' } : { y: 105, ny: 1, name: 'canopy' });
+  assert.equal(groundAhead(top => scanDown(roofed, top), 100, 2), 102);
   // level walk beside a 14 m roof: the first read is good, so the roof is never read
   assert.equal(groundAhead(top => scanDown(besideBuilding, top), 136, 2), 136);
 });
