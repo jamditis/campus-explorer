@@ -11,6 +11,7 @@
 # - #243: the tulip poplar instance whose crown runs through the Cafe Diem pavilion and Sprague's east wall goes
 #   (origin (-53.71, 69.81, 144.89); blender/scripted/treecut takes it out of the published t_-1_0).
 import bpy, bmesh
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 TAG = 'F292A'; OB = bpy.data.objects
@@ -18,6 +19,20 @@ ZTOP, ZC = 147.2, 148.13
 
 # --- Calcia parapet
 FACADE = 'facade'  # the UV layer Calcia's brick materials sample (the top infill continues it too)
+def uv_rate(n, pos, uvs):
+    # a wall face's UV change per metre of height: u and v fitted as linear functions of the horizontal position along
+    # the face and of height over all its corners (least squares), so a face's horizontal span does not leak into it
+    h = Vector((-n.y, n.x, 0.0))
+    if h.length < 1e-6: return None
+    h.normalize()
+    rows = [(pos[vi].dot(h), pos[vi].z) for vi in uvs]
+    if max(r[1] for r in rows) - min(r[1] for r in rows) < 0.05: return None
+    A = np.array([[sh, z, 1.0] for sh, z in rows]); out = []
+    for k in (0, 1):
+        sol, _, rank, _ = np.linalg.lstsq(A, np.array([uvs[vi][k] for vi in uvs]), rcond=None)
+        if rank < 3: return None
+        out.append(sol[1])
+    return Vector(out)
 def tops(o):
     # each top edge with its face's 'facade' UVs at both ends and their rate per metre of height, so the parapet's
     # courses carry on from the wall's
@@ -30,9 +45,7 @@ def tops(o):
         n = (mw.to_3x3() @ p.normal).normalized()
         if abs(n.z) > 0.3: continue
         lu = {me.loops[li].vertex_index: uvl.data[li].uv.copy() for li in p.loop_indices}
-        zs = {vi: (mw @ me.vertices[vi].co).z for vi in lu}
-        lo = min(zs, key=zs.get); hi = max(zs, key=zs.get); dz = zs[hi] - zs[lo]
-        rate = (lu[hi] - lu[lo]) / dz if dz > 0.05 else None
+        rate = uv_rate(n, {vi: mw @ me.vertices[vi].co for vi in lu}, lu)
         for k in p.edge_keys:
             a, b = (mw @ me.vertices[k[0]].co, mw @ me.vertices[k[1]].co)
             if cnt[k] == 1 and ZTOP <= a.z < ZC - 0.05 and ZTOP <= b.z < ZC - 0.05 and abs(a.z - b.z) < 0.02 and (a - b).length > 0.01:
@@ -80,6 +93,9 @@ bm.to_mesh(me); bm.free()
 for m in mats: me.materials.append(m)
 po = OB.new('WS292_Calcia_parapet_brick_UNVERIFIED', me)
 for c in walls.users_collection: c.objects.link(po)
+rates = sorted(abs(x[5][2].y) for x in segs if x[5][2] is not None)
+print(TAG, 'v rate per m: median %.3f max %.3f; |u rate| max %.3f' % (rates[len(rates) // 2], rates[-1],
+      max(abs(x[5][2].x) for x in segs if x[5][2] is not None)), flush=True)
 print(TAG, 'parapet: infill edges', len(ti), 'wall edges', len(tw), 'kept', len(segs), 'length %.1f m' % length, 'no rate', norate,
       'faces', len(me.polygons), 'materials', [m.name for m in mats], flush=True)
 zb = sorted(round(min(s[0].z, s[1].z), 2) for s in segs)
