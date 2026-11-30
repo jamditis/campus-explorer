@@ -112,7 +112,19 @@ export function createHud(app) {
       app.player.refresh(); app.invalidate();
     }
   }
-  compass.addEventListener('click', faceNorth);
+  // walk mode on a phone (style.css, "Walk mode on a phone"): the compass alone stays up, and a tap on it shows or
+  // hides the readout, scale and map instead of turning north (follow me turns the view with the phone)
+  const phone = matchMedia('(max-width:700px)');
+  const folded = () => phone.matches && app.state.mode === 'walk';
+  function syncCompass() {
+    const f = folded(), open = root.classList.contains('open');
+    const label = f ? (open ? 'Hide position and map' : 'Show position and map') : 'Face north';
+    compass.setAttribute('aria-label', label); compass.title = label;
+    if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
+  }
+  compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); } else faceNorth(); });
+  phone.addEventListener('change', syncCompass);
+  app.on('mode', syncCompass);
 
   // ---- scale bar and position readout ----
   function setText(node, key, text) {

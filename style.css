@@ -359,3 +359,32 @@ body.cinema{cursor:none}
 .nav.arrived{background:rgba(22,96,52,.9)}
 .nav.arrived .nav-arrow{display:none}
 @media (prefers-reduced-motion:no-preference){.nav-arrow{transition:transform .2s ease-out}}
+.follow-icon,.nav-more{display:none}
+/* GPS following glides the walker: jumping does nothing, so the button goes */
+body.following .touch-jump{display:none}
+
+/* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
+   for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
+   at the bottom only the compass, which shows the readout, scale and map when tapped (viewer/hud.js). */
+@media (max-width:700px){
+  body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
+  body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
+  body.walking .nav-arrow{width:32px;height:32px}
+  body.walking .nav-step{font-size:15px}
+  body.walking .nav-text{flex:1}
+  body.walking .nav-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.walking .nav-more{display:block;flex:none;font-size:18px;opacity:.8}
+  body.walking .nav.arrived .nav-more{display:none}
+  body.walking .follow-btn{grid-row:2;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+  body.walking .follow-btn .follow-main,body.walking .follow-btn .follow-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.walking .follow-icon{display:block;width:20px;height:20px;fill:currentColor}
+  body.walking .route-open{grid-column:3;justify-self:start}
+  body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
+  body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
+  /* the banner already says where and how far: the card waits for a tap on it */
+  body.walking .follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
+  body.walking .hud:not(.open) :is(.hud-info,.hud-map){display:none}
+  body.walking .hud:not(.open) .hud-bearing{display:none}
+  body.walking .hud:not(.open) .hud-compass{padding-right:3px}
+  body.walking .touch-jump{min-width:56px;min-height:56px}
+}

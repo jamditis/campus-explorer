@@ -230,6 +230,10 @@ try {
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await p.waitForSelector('.touch-jump', { state: 'visible' });
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
+      // walk mode on a phone keeps the view clear: the readout waits for a tap on the compass
+      assert.equal(await p.isVisible('.hud-readout'), false, 'walk mode on a phone shows the readout before the compass is tapped');
+      await p.tap('.hud-compass');
+      assert.equal(await p.isVisible('.hud-readout'), true, 'a tap on the compass does not show the readout');
       await p.tap('#fullscreen');
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
       // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
