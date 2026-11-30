@@ -1,0 +1,16 @@
+[
+  {
+    "name": "walk-256-a",
+    "camera": [-99.6, 1.65, 55.3], "target": [-84.1, 1.65, 42.7], "ground": [-99.6, 55.3],
+    "mode": "walk", "time": "09:15",
+    "strip": { "route": "College of Communication and Media", "at": ["start", "start+6", "start+20"] },
+    "note": "#256 readout 1 (40.85951 N, 74.19837 W, heading 51): the route to CCOM starts under trees"
+  },
+  {
+    "name": "walk-256-b",
+    "camera": [-38.2, 1.65, 16.3], "target": [-18.3, 1.65, 14.1], "ground": [-38.2, 16.3],
+    "mode": "walk", "time": "09:16",
+    "strip": { "route": "College of Communication and Media", "at": ["start", "start+6", "start+15"] },
+    "note": "#256 readout 2 (40.85986 N, 74.19764 W, heading 84): the route turns right beside a building"
+  }
+]

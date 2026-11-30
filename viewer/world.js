@@ -10,6 +10,7 @@ import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedByte
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { scanDown } from './ground-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -480,10 +481,19 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   const DOWN = new THREE.Vector3(0, -1, 0), _o = new THREE.Vector3();
+  /**
+   * Height of the walkable ground at (x, z): the first surface down from `fromY` (default: over the whole
+   * campus) a person can stand on (ground-math.js: not a wall, not a tree). Every ground read goes through it.
+   * Read from just over a nearby walker's height (`CLIMB`), so roofs and canopies above are not reached.
+   */
   function groundAt(x, z, fromY = null, opts) {
-    const top = fromY ?? (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
-    const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts);
-    return h ? h.point.y : null;
+    const start = fromY ?? (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
+    return scanDown(top => {
+      const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level, as before
+      if (!h) return null;
+      const m = [].concat(h.object.material)[0];
+      return { y: h.point.y, ny: h.normal.y, name: h.object.name, cat: m?.userData.cat ?? '' };
+    }, start);
   }
 
   const _mouse = new THREE.Vector2(), _pickRay = new THREE.Raycaster();

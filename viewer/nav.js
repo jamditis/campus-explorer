@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop } from './nav-math.js';
 import { walkMinutes } from './route-math.js';
 import { canvasTexture } from './canvas-texture.js';
+import { CLIMB } from './ground-math.js';
 
 const WIDTH = 1.4;      // ribbon width, metres
 const LIFT = 0.1;       // above the ground
@@ -67,8 +68,9 @@ export function createNav(app) {
       const { x: px, z: pz } = flat[Math.max(0, i - 1)], { x: nx, z: nz } = flat[Math.min(n - 1, i + 1)];
       let dx = nx - px, dz = nz - pz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       if (i) along.push(along[i - 1] + Math.hypot(x - flat[i - 1].x, z - flat[i - 1].z));
-      // indoors: the floor under a point a metre over the floor level, so the ribbon is not laid on the roof
-      const g = Number.isFinite(fy) ? world.groundAt(x, z, fy + 1) : world.groundAt(x, z, y + 8);
+      // the ground at most CLIMB over the last point (indoors: over the floor level), so the ribbon is never laid
+      // on a roof, a wall top or a tree it passes under
+      const g = world.groundAt(x, z, (Number.isFinite(fy) ? fy : y) + CLIMB);
       if (g !== null) y = g; else if (Number.isFinite(fy)) y = fy;
       // the two edges, half the width either side across the direction of travel
       const hx = -dz * WIDTH / 2, hz = dx * WIDTH / 2;
