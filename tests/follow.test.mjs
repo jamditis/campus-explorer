@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
   GEOID_N, navd88, pickLevel, HOLD,
+  orientHeading,
 } from '../viewer/follow-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -31,6 +32,56 @@ test('phone held upright looks out of its back', () => {
 test('phone held flat takes its heading from the top edge', () => {
   const v = phoneView(90, 0, 0);
   assert.equal(v.flat, true); near(v.heading, 270, 1e-9, 'top to west'); near(v.pitch, -90, 1e-9, 'back to ground');
+});
+
+// Screen Orientation spec: angle is how far the screen is turned counterclockwise from its natural (portrait)
+// orientation; 90 is landscape with the phone's right edge at the top of the screen.
+test('phone held flat in landscape faces the top of the screen, on Android and iOS', () => {
+  // Android deviceorientationabsolute: flat, top to the west (alpha 90)
+  const android = { alpha: 90, beta: 0, gamma: 0, absolute: true };
+  near(orientHeading(android, null, 0.02, 90).magnetic, 0, 1e-9, 'right edge to north');
+  near(orientHeading(android, null, 0.02, 270).magnetic, 180, 1e-9, 'left edge to south');
+  // held up, the back of the phone looks the same way whichever way the screen turns
+  near(orientHeading({ ...android, beta: 90 }, null, 0.02, 90).magnetic, 270, 1e-9, 'upright: back to west');
+  // held upright sideways (top edge level, screen locked in portrait): the back, never the side edge
+  near(phoneView(180, 0, -90, 0).heading, 270, 1e-9, 'sideways upright, portrait screen: back to west');
+  near(phoneView(180, 0, -90, 90).heading, 270, 1e-9, 'sideways upright, landscape screen: back to west');
+  // iOS: a relative alpha and webkitCompassHeading 270 (the top edge to the west). The offset is learned on
+  // the top edge, so the screen's turn does not leak into it
+  const ios = orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false, webkitCompassHeading: 270 }, null, 0.02, 90);
+  near(ios.magnetic, 0, 1e-9, 'iOS landscape: north'); near(ios.offset, 0, 1e-9, 'offset from the top edge');
+  const up = orientHeading({ alpha: 90, beta: 90, gamma: 0, absolute: false, webkitCompassHeading: 270 }, ios.offset, 0.02, 90);
+  near(up.magnetic, 270, 1e-9, 'iOS raised upright: back to west');
+  assert.equal(orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false }, null, 0.02, 0), null, 'no compass');
+});
+
+// Tilting the phone moves the view smoothly between the top of the screen (flat) and the back (upright), in
+// portrait and landscape and with the phone rolled: no step between two W3C events one degree apart.
+test('the view turns smoothly as the phone tilts, in any screen orientation', () => {
+  for (const screen of [0, 90, 270]) {
+    for (const gamma of [0, 10, -10]) {
+      let last = null;
+      for (let beta = 0; beta <= 89; beta++) {
+        const h = phoneView(0, beta, gamma, screen).heading;
+        if (last !== null) assert.ok(Math.abs(angleDiff(last, h)) < 5, `screen ${screen}, gamma ${gamma}: ${beta - 1} to ${beta} jumps ${last} to ${h}`);
+        last = h;
+      }
+    }
+  }
+  // the screen's top edge tilted down from flat (portrait: beta below 0; landscape: gamma), screen still up
+  for (const [screen, axis] of [[0, 'beta'], [90, 'gamma'], [270, 'gamma']]) {
+    let last = null;
+    for (let t = -60; t <= 89; t++) {
+      const h = axis === 'beta' ? phoneView(0, t, 0, screen).heading : phoneView(0, 0, t, screen).heading;
+      if (last !== null) assert.ok(Math.abs(angleDiff(last, h)) < 5, `screen ${screen}, ${axis} ${t - 1} to ${t} jumps ${last} to ${h}`);
+      last = h;
+    }
+  }
+  // the reviewers' cases: landscape, tilted 36 and 38 degrees; and gamma 38.17 and 38.18
+  assert.ok(Math.abs(angleDiff(phoneView(0, 36, 0, 90).heading, phoneView(0, 38, 0, 90).heading)) < 5);
+  assert.ok(Math.abs(angleDiff(phoneView(0, 0, 38.17, 90).heading, phoneView(0, 0, 38.18, 90).heading)) < 1);
+  // looking up past upright follows the back
+  near(phoneView(0, 120, 0).heading, 0, 1e-9, 'looking up, north');
 });
 
 test('compass readings from iOS and Android events', () => {

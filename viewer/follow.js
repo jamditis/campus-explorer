@@ -3,11 +3,10 @@
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
-import { DECLINATION, phoneView, compassOf, easeAngle, angleDiff, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
+import { DECLINATION, orientHeading, easeAngle, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
-const OFFSET_RATE = 0.5;  // per second: how fast an iOS compass offset settles
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PRIVACY = 'Your location stays on this device. It is not stored or sent.';
@@ -40,23 +39,12 @@ export function createFollow(app) {
   const say = text => { info.textContent = text; };
 
   function onOrient(e) {
-    if (e.alpha === null || e.beta === null) return;
-    const view = phoneView(e.alpha, e.beta ?? 0, e.gamma ?? 0);
-    const compass = compassOf(e);
-    let magnetic;
-    if (e.absolute && typeof e.webkitCompassHeading !== 'number') magnetic = view.heading; // alpha already measured from north
-    else if (compass !== null) {
-      // iOS: alpha starts anywhere; webkitCompassHeading says where north is. Learn the offset between them,
-      // only where the phone is clearly flat or clearly held up so both name the same edge.
-      const clear = view.flat ? Math.abs(view.pitch) > 64 : Math.abs(view.pitch) < 37;
-      const d = angleDiff(view.heading, compass);
-      if (offset === null) offset = d;
-      else if (clear) offset += angleDiff(offset, d) * Math.min(1, OFFSET_RATE * Math.max(0.016, (e.timeStamp - lastOrient) / 1000));
-      magnetic = view.heading + offset;
-    } else return; // a relative event with no compass cannot say where north is
+    const o = orientHeading(e, offset, (e.timeStamp - lastOrient) / 1000, screen.orientation?.angle ?? window.orientation ?? 0);
+    if (!o) return;
+    offset = o.offset;
     lastOrient = e.timeStamp;
-    wantHeading = magnetic + DECLINATION;
-    wantPitch = Math.max(-60, Math.min(45, view.pitch));
+    wantHeading = o.magnetic + DECLINATION;
+    wantPitch = Math.max(-60, Math.min(45, o.pitch));
     player.guide && (player.guide.look = false);
   }
 
