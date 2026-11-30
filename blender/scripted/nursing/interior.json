@@ -143,19 +143,19 @@
    "entrances": [
     {
      "at": [
-      -96.21,
-      266.69
+      -96.32,
+      265.05
      ],
      "level": 1,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), accessible entrance on the west face; OSM footway way/313026403 ends there; ground 139.9 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), accessible entrance on the west face; OSM footway way/313026403 ends there; ground 139.9 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws282) in the middle of the main model's entrance glass (u 0.34..2.94 from the listed point), under its canopy"
     },
     {
      "at": [
-      -69.16,
-      264.29
+      -69.27,
+      262.7
      ],
      "level": 1,
-     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), accessible entrance on the east face; OSM footway way/313026405 ends there; ground 140.1 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map), accessible entrance on the east face; OSM footway way/313026405 ends there; ground 140.1 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws282) in the middle of the main model's entrance glass (u -2.89..-0.29 from the listed point)"
     }
    ],
    "evidence": "outline OSM way/313026395; a four-storey, 49,000 sq ft building, three floors for nursing clinical training (Clarke Caton Hintz, clarkecatonhintz.com/project/montclair-state-university-partridge-hall/); entrances from the campus accessibility map 2026-08-26 (inside.montclair.edu/news/university-facilities-launches-new-campus-accessibility-map) and OSM footway ends at the west and east jogs; level 1 at the published shell's entrance landings (138.55 to 140.2, 'TY Partridge entrance steps+landings'), the ground round it 139.9 to 140.15 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m)); the top ceiling under the shell's window glass top (154.26, 'WS26_Partridge_window_glass') and eave (157.85); outlines moved onto the published shell's outer face at each level's door height where they stood 0.3 m or more off it (tiles of 2026-11-28; an upper floor only comes in); the stairs and the corridor ends 0.35 m in from where they stood, behind the lining at the facade's depth (wall 0.75 m from tools/evidence/windows.py)",
@@ -1195,7 +1195,208 @@
     }
    ],
    "wall": 0.75,
-   "windows_evidence": "tools/evidence/windows.py on the tiles of main 68e5d00 (2026-11-29): the clear glass of the shell within 1.5 m of the outline, panes within 0.2 m joined; the facade reaches 0.55 m inside the outline (a plan with no wall of its own gets 0.2 m more)"
+   "windows_evidence": "tools/evidence/windows.py on the tiles of #200 8db1b43 (2026-11-29): the clear glass of the shell within 1.5 m outside the outline or 3.0 m inside it, panes within 0.2 m joined",
+   "walls": [
+    {
+     "at": [
+      -97.08,
+      278.25
+     ],
+     "to": [
+      -97.68,
+      268.71
+     ],
+     "wall": 0.33
+    },
+    {
+     "at": [
+      -97.68,
+      268.71
+     ],
+     "to": [
+      -96.08,
+      268.61
+     ],
+     "wall": 0.63
+    },
+    {
+     "at": [
+      -96.08,
+      268.61
+     ],
+     "to": [
+      -96.22,
+      266.53
+     ],
+     "wall": 0.33
+    },
+    {
+     "at": [
+      -96.22,
+      266.53
+     ],
+     "to": [
+      -97.36,
+      248.47
+     ],
+     "wall": 0.33
+    },
+    {
+     "at": [
+      -97.36,
+      248.47
+     ],
+     "to": [
+      -97.47,
+      246.78
+     ],
+     "wall": 0.33
+    },
+    {
+     "at": [
+      -97.47,
+      246.78
+     ],
+     "to": [
+      -98.96,
+      246.88
+     ],
+     "wall": 0.41
+    },
+    {
+     "at": [
+      -98.96,
+      246.88
+     ],
+     "to": [
+      -99.57,
+      237.2
+     ],
+     "wall": 0.33
+    },
+    {
+     "at": [
+      -99.57,
+      237.2
+     ],
+     "to": [
+      -91.22,
+      236.68
+     ],
+     "wall": 0.63
+    },
+    {
+     "at": [
+      -91.22,
+      236.68
+     ],
+     "to": [
+      -70.3,
+      235.36
+     ],
+     "wall": 0.63
+    },
+    {
+     "at": [
+      -70.3,
+      235.36
+     ],
+     "to": [
+      -69.69,
+      244.94
+     ],
+     "wall": 0.27
+    },
+    {
+     "at": [
+      -69.69,
+      244.94
+     ],
+     "to": [
+      -70.4,
+      244.98
+     ],
+     "wall": 0.41
+    },
+    {
+     "at": [
+      -70.4,
+      244.98
+     ],
+     "to": [
+      -70.28,
+      246.86
+     ],
+     "wall": 0.71
+    },
+    {
+     "at": [
+      -70.28,
+      246.86
+     ],
+     "to": [
+      -69.72,
+      255.68
+     ],
+     "wall": 0.71
+    },
+    {
+     "at": [
+      -69.72,
+      255.68
+     ],
+     "to": [
+      -69.17,
+      264.18
+     ],
+     "wall": 0.71
+    },
+    {
+     "at": [
+      -69.17,
+      264.18
+     ],
+     "to": [
+      -69.01,
+      266.76
+     ],
+     "wall": 0.71
+    },
+    {
+     "at": [
+      -69.01,
+      266.76
+     ],
+     "to": [
+      -67.97,
+      266.69
+     ],
+     "wall": 0.63
+    },
+    {
+     "at": [
+      -67.97,
+      266.69
+     ],
+     "to": [
+      -67.35,
+      276.38
+     ],
+     "wall": 0.27
+    },
+    {
+     "at": [
+      -67.35,
+      276.38
+     ],
+     "to": [
+      -97.08,
+      278.25
+     ],
+     "wall": 0.41
+    }
+   ],
+   "walls_evidence": "tools/evidence/windows.py on the tiles of #200 8db1b43 (2026-11-29): per side, the median depth of the shell's facade (the deepest upright surface within 0.6 m past the first) met by level probes every 0.5 m at (0.8, 2.0) m over each level, or the median depth of the side's window glass when deeper, plus 0.2 m"
   }
  ]
 }

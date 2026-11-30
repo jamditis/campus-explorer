@@ -143,28 +143,38 @@
 {
 "id": "nursing1",
 "plan": "nursing",
-"x": -96.21,
-"y": 266.69,
+"x": -96.32,
+"y": 265.05,
 "sill": 140.2,
 "facing": 274.0,
 "lvl": 1,
 "floor": 140.2,
-"outline_depth": 0.0,
-"wall": 0.4,
-"din": 0.55
+"outline_depth": 0.01,
+"wall": 0.75,
+"din": 0.91,
+"listed": [
+-96.21,
+266.69
+],
+"moved": "to the middle of the main model's entrance glass (u 0.34..2.94 from the listed point), under its canopy"
 },
 {
 "id": "nursing2",
 "plan": "nursing",
-"x": -69.16,
-"y": 264.29,
+"x": -69.27,
+"y": 262.7,
 "sill": 140.2,
 "facing": 94.0,
 "lvl": 1,
 "floor": 140.2,
-"outline_depth": 0.0,
-"wall": 0.4,
-"din": 0.55
+"outline_depth": -0.0,
+"wall": 0.75,
+"din": 0.9,
+"listed": [
+-69.16,
+264.29
+],
+"moved": "to the middle of the main model's entrance glass (u -2.89..-0.29 from the listed point)"
 },
 {
 "id": "studentcenter1",
