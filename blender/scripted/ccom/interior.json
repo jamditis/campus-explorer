@@ -1494,19 +1494,173 @@
        7.99
       ]
      ],
-     "z0": 140.05,
-     "z1": 141.38,
+     "z0": 141.95,
+     "z1": 143.0,
      "kind": "paint",
      "colour": "#f1efe9",
-     "unverified": "white panels in the lower panes, by eye, Joe's ledge photo",
+     "unverified": "Joe's photo 04 (#255), by eye: six white banners (Montclair News Lab, WMSC, Hawk Communications, The Montclarion, Hawk+, Red Hawk Sports Network) over the doors, bays 1 to 6; the band under the floor 2 transom is clear glass",
      "repeat": {
-      "count": 7,
+      "count": 6,
       "step": [
        1.225,
        -0.298,
        0.0
       ]
      }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_banner_strips_UNVERIFIED",
+     "ring": [
+      [
+       -17.17,
+       7.981
+      ],
+      [
+       -16.081,
+       7.716
+      ],
+      [
+       -16.076,
+       7.736
+      ],
+      [
+       -17.166,
+       8.0
+      ]
+     ],
+     "z0": 141.95,
+     "z1": 142.12,
+     "kind": "paint",
+     "colour": "#c8232c",
+     "unverified": "Joe's photo 04 (#255), by eye: the red college strip along the foot of each banner",
+     "repeat": {
+      "count": 6,
+      "step": [
+       1.225,
+       -0.298,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_frosted_east_low_UNVERIFIED",
+     "ring": [
+      [
+       -9.822,
+       6.183
+      ],
+      [
+       -8.733,
+       5.918
+      ],
+      [
+       -8.728,
+       5.938
+      ],
+      [
+       -9.818,
+       6.202
+      ]
+     ],
+     "z0": 137.67,
+     "z1": 138.75,
+     "kind": "paint",
+     "colour": "#dde1e1",
+     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
+     "repeat": {
+      "count": 2,
+      "step": [
+       1.225,
+       -0.298,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_frosted_east_high_UNVERIFIED",
+     "ring": [
+      [
+       -9.822,
+       6.183
+      ],
+      [
+       -8.733,
+       5.918
+      ],
+      [
+       -8.728,
+       5.938
+      ],
+      [
+       -9.818,
+       6.202
+      ]
+     ],
+     "z0": 138.83,
+     "z1": 139.95,
+     "kind": "paint",
+     "colour": "#dde1e1",
+     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
+     "repeat": {
+      "count": 2,
+      "step": [
+       1.225,
+       -0.298,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_frosted_west_low_UNVERIFIED",
+     "ring": [
+      [
+       -18.397,
+       8.269
+      ],
+      [
+       -17.308,
+       8.004
+      ],
+      [
+       -17.303,
+       8.024
+      ],
+      [
+       -18.393,
+       8.288
+      ]
+     ],
+     "z0": 137.67,
+     "z1": 138.75,
+     "kind": "paint",
+     "colour": "#dde1e1",
+     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, west end"
+    },
+    {
+     "name": "SW_CCOM_lobby_newsroom_frosted_west_high_UNVERIFIED",
+     "ring": [
+      [
+       -18.397,
+       8.269
+      ],
+      [
+       -17.308,
+       8.004
+      ],
+      [
+       -17.303,
+       8.024
+      ],
+      [
+       -18.393,
+       8.288
+      ]
+     ],
+     "z0": 138.83,
+     "z1": 139.95,
+     "kind": "paint",
+     "colour": "#dde1e1",
+     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, west end"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_0_UNVERIFIED",
@@ -5127,6 +5281,136 @@
      "kind": "paint",
      "colour": "#eef0f2",
      "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (projection screen)"
+    },
+    {
+     "name": "SW_CCOM_hall_E_wood_N_UNVERIFIED",
+     "ring": [
+      [
+       2.61,
+       16.66
+      ],
+      [
+       3.602,
+       20.741
+      ],
+      [
+       3.621,
+       20.736
+      ],
+      [
+       2.629,
+       16.655
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 141.4,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+    },
+    {
+     "name": "SW_CCOM_hall_E_wood_S_UNVERIFIED",
+     "ring": [
+      [
+       1.98,
+       14.08
+      ],
+      [
+       2.182,
+       14.911
+      ],
+      [
+       2.201,
+       14.906
+      ],
+      [
+       1.999,
+       14.075
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 141.4,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+    },
+    {
+     "name": "SW_CCOM_hall_E_door_frame_UNVERIFIED",
+     "ring": [
+      [
+       2.182,
+       14.911
+      ],
+      [
+       2.607,
+       16.66
+      ],
+      [
+       2.636,
+       16.653
+      ],
+      [
+       2.211,
+       14.904
+      ]
+     ],
+     "z0": 139.95,
+     "z1": 140.05,
+     "kind": "metal",
+     "colour": "#9a9c9e",
+     "unverified": "Joe's photo 02 (#255), by eye: the doorway's head trim"
+    },
+    {
+     "name": "SW_CCOM_hall_sign_UNVERIFIED",
+     "ring": [
+      [
+       2.842,
+       17.53
+      ],
+      [
+       3.043,
+       18.356
+      ],
+      [
+       3.057,
+       18.352
+      ],
+      [
+       2.857,
+       17.526
+      ]
+     ],
+     "z0": 138.95,
+     "z1": 139.35,
+     "kind": "metal",
+     "colour": "#e4e5e6",
+     "unverified": "Joe's photo 02 (#255), by eye: the 'PRESENTATION HALL' plate, brushed aluminium"
+    },
+    {
+     "name": "SW_CCOM_hall_sign_text_UNVERIFIED",
+     "ring": [
+      [
+       2.88,
+       17.623
+      ],
+      [
+       3.034,
+       18.255
+      ],
+      [
+       3.037,
+       18.254
+      ],
+      [
+       2.883,
+       17.623
+      ]
+     ],
+     "z0": 139.06,
+     "z1": 139.24,
+     "kind": "paint",
+     "colour": "#c8232c",
+     "unverified": "Joe's photo 02 (#255), by eye: its red lettering as one band"
     }
    ],
    "rooms": [
