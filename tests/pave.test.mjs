@@ -39,12 +39,14 @@ test('the index gives the top paving under a point', () => {
   assert.deepEqual(p.at(0, -0.5), [10.2, 'deck']);
 });
 
-test('a big lawn triangle over a narrow walk is split, but not where other soft ground lies over it', () => {
+test('a big lawn triangle over a narrow walk is split, but not under soft ground that stays over the walk', () => {
   const p = walk(), soft = new TopIndex(0);
   const [a, b, c] = [[-20, -10, 10.1], [20, -10, 10.1], [0, 10, 10.1]];
   soft.add(a, b, c);
   assert.ok(overPaving(p, soft, a, b, c));
-  soft.add([-20, -10, 10.25], [20, -10, 10.25], [0, 10, 10.25]); // a lawn over this one
+  soft.add([-20, -10, 10.25], [20, -10, 10.25], [0, 10, 10.25]); // a lawn over this one, which goes under the walk too
+  assert.ok(overPaving(p, soft, a, b, c));
+  soft.add([-20, -10, 10.5], [20, -10, 10.5], [0, 10, 10.5]); // a bank over both, which stays
   assert.ok(!overPaving(p, soft, a, b, c));
 });
 

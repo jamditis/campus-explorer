@@ -120,9 +120,10 @@ export function under(z, top) {
 // vertices land on the paving and can go under it; STEP is the spacing of the points that find paving inside it
 export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
 
-/** Whether soft triangle a, b, c ([x, y, z]) is the top soft ground (`soft`, a TopIndex of it) and stands from FLUSH
- * to REACH over the paving at any point inside it (a grid STEP apart in each direction, corners left out: those go
- * under by themselves). Soft ground under other soft ground does not show and is not split. */
+/** Whether soft triangle a, b, c ([x, y, z]) stands from FLUSH to REACH over the paving at any point inside it (a grid
+ * STEP apart in each direction, corners left out: those go under by themselves) where it will show: no soft ground
+ * (`soft`, a TopIndex of it) stays over it there. Soft ground under ground that stays does not show and is not split;
+ * under ground that goes under the paving too, it would show, so it is split as well. */
 export function overPaving(paving, soft, a, b, c) {
   const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
   for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) {
@@ -131,7 +132,9 @@ export function overPaving(paving, soft, a, b, c) {
     const [u, v, w] = [i / n, j / n, k / n];
     const x = u * a[0] + v * b[0] + w * c[0], y = u * a[1] + v * b[1] + w * c[1], z = u * a[2] + v * b[2] + w * c[2];
     const top = paving.top(x, y);
-    if (top !== null && under(z, top) !== z && z >= soft.top(x, y) - FLUSH) return true;
+    if (top === null || under(z, top) === z) continue;
+    const over = soft.top(x, y);
+    if (z >= over - FLUSH || over < top + REACH) return true;
   }
   return false;
 }
