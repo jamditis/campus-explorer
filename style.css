@@ -373,7 +373,8 @@ body.following .touch-jump{display:none}
   body.walking .nav-step{font-size:15px}
   body.walking .nav-text{flex:1}
   body.walking .nav-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body.walking .nav-more{display:block;flex:none;font-size:18px;opacity:.8}
+  body.walking .nav-more{display:block;flex:none;min-width:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:18px;opacity:.85;cursor:pointer}
+  body.walking .nav-more:focus-visible{outline:2px solid #fff;outline-offset:1px}
   body.walking .nav.arrived .nav-more{display:none}
   body.walking .follow-btn{grid-row:2;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
   body.walking .follow-btn .follow-main,body.walking .follow-btn .follow-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

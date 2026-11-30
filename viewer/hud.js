@@ -117,7 +117,9 @@ export function createHud(app) {
   const phone = matchMedia('(max-width:700px)');
   const folded = () => phone.matches && app.state.mode === 'walk';
   function syncCompass() {
-    const f = folded(), open = root.classList.contains('open');
+    const f = folded();
+    if (!f) root.classList.remove('open'); // out of walk mode on a phone the readout is always up: a later walk starts folded
+    const open = root.classList.contains('open');
     const label = f ? (open ? 'Hide position' : 'Show position') : 'Face north';
     compass.setAttribute('aria-label', label); compass.title = label;
     if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
@@ -125,6 +127,7 @@ export function createHud(app) {
   compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); } else faceNorth(); });
   phone.addEventListener('change', syncCompass);
   app.on('mode', syncCompass);
+  syncCompass();
 
   // ---- scale bar and position readout ----
   function setText(node, key, text) {
