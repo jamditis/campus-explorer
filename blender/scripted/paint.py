@@ -145,8 +145,8 @@ def football_extras(sheet, ff):
             ],
             "white",
         )
-    # end lettering: +u end and -u end; the southern end carries RED HAWKS, the northern apron
-    # MONTCLAIR STATE
+    # end lettering, read from the field: RED HAWKS on the southern end, MONTCLAIR on the north
+    # apron (Joe, #240)
     south = 1 if to_model(1, 0)[1] < to_model(0, 0)[1] else -1
     hl = 60 * YD
     sheet.text(
@@ -154,18 +154,9 @@ def football_extras(sheet, ff):
     )
     north = -south
     # the north apron: beyond the cross walk (3 to 6 m past the end line) the turf runs on to about
-    # 15.7 m, and carries MONTCLAIR over STATE, read from the field (photo 0151)
+    # 14.6 m on the axis; the word sits in the middle of that band (size and place UNVERIFIED)
     sheet.text(
-        "MONTCLAIR",
-        to_model(north * (hl + 11.2), 0),
-        ang - 90 * north + 180,
-        2.8,
-        22.0,
-        "red",
-        "white",
-    )
-    sheet.text(
-        "STATE", to_model(north * (hl + 8.0), 0), ang - 90 * north + 180, 2.0, 9.0, "red", "white"
+        "MONTCLAIR", to_model(north * (hl + 10.5), 0), ang - 90 * north, 2.8, 22.0, "red", "white"
     )
 
 
