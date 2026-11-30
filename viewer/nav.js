@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop } from './nav-math.js';
 import { walkMinutes } from './route-math.js';
+import { canvasTexture } from './canvas-texture.js';
 
 const WIDTH = 1.4;      // ribbon width, metres
 const LIFT = 0.1;       // above the ground
@@ -21,16 +22,15 @@ const OFF_S = 3;
 const UI_MS = 200;
 
 function chevronTexture() {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-  const g = c.getContext('2d');
-  // soft glow across the ribbon (u), bright chevron pointing along it (v up)
-  const glow = g.createLinearGradient(0, 0, 64, 0);
-  glow.addColorStop(0, 'rgba(70,160,255,0)'); glow.addColorStop(0.25, 'rgba(70,160,255,0.55)');
-  glow.addColorStop(0.75, 'rgba(70,160,255,0.55)'); glow.addColorStop(1, 'rgba(70,160,255,0)');
-  g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
-  g.strokeStyle = 'rgba(235,248,255,0.95)'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(16, 46); g.lineTo(32, 22); g.lineTo(48, 46); g.stroke();
-  const t = new THREE.CanvasTexture(c);
+  const t = canvasTexture(64, g => {
+    // soft glow across the ribbon (u), bright chevron pointing along it (v up)
+    const glow = g.createLinearGradient(0, 0, 64, 0);
+    glow.addColorStop(0, 'rgba(70,160,255,0)'); glow.addColorStop(0.25, 'rgba(70,160,255,0.55)');
+    glow.addColorStop(0.75, 'rgba(70,160,255,0.55)'); glow.addColorStop(1, 'rgba(70,160,255,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = 'rgba(235,248,255,0.95)'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(16, 46); g.lineTo(32, 22); g.lineTo(48, 46); g.stroke();
+  });
   t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
