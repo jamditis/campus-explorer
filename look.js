@@ -16,6 +16,7 @@ import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, NOISE_Q, LANDMARKS, t
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
+import { canvasTexture } from './viewer/canvas-texture.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -400,13 +401,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // point each, at the highest point of the skyline stand-in along the landmark's bearing, pulsing slowly with the
   // sway clock (steady when the view is not redrawn). One draw, shown with the city lights ---
   let tops = null;
-  const dotTex = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  const dotTex = canvasTexture(16, g => {
     const r = g.createRadialGradient(8, 8, 0, 8, 8, 8);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 16, 16);
-    return new THREE.CanvasTexture(c);
-  })();
+  });
   function addTowerTops(mesh) {
     const p = mesh.geometry.attributes.position, v = new THREE.Vector3(), pos = new Float32Array(p.count * 3);
     mesh.updateWorldMatrix(true, false);
@@ -471,13 +470,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
 
   // --- lamps after dark: one additive sprite per lamp instance, and real lights (QUALITY lamps: 4 to 8, no
   // shadow maps) on the lamps nearest the view, so the path and the lawn under them are lit ---
-  const glowTex = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const glowTex = canvasTexture(64, g => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,236,190,1)'); r.addColorStop(0.25, 'rgba(255,214,140,.55)'); r.addColorStop(1, 'rgba(255,190,90,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
+  });
+  glowTex.colorSpace = THREE.SRGBColorSpace;
   const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 2.5, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
   // a lamp close by would fill half the view: no sprite larger than 6% of the view's height (scale is half of it)
   glowMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min( gl_PointSize, scale * 0.12 );\n#include <logdepthbuf_vertex>'); };
