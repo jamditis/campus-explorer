@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
-  GEOID_N, navd88, pickLevel,
+  GEOID_N, navd88, pickLevel, HOLD,
 } from '../viewer/follow-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -97,7 +97,9 @@ test("the level nearest the phone's altitude, the walker's own without a good al
   assert.equal(pickLevel(levels, { altitude: 137.8, accuracy: null }), null);
   assert.equal(pickLevel(levels, { altitude: null, accuracy: 3, current: 120 }), null);
   // altitude noise between two levels keeps the walker where it is; a clear difference moves it
-  assert.deepEqual(pickLevel(levels, { altitude: 135.2, accuracy: 4, current: 133.5 }), { y: 133.5, by: 'current' });
-  assert.deepEqual(pickLevel(levels, { altitude: 136.8, accuracy: 4, current: 133.5 }), { y: 137, by: 'altitude' });
+  assert.deepEqual(pickLevel(levels, { altitude: 136.5, accuracy: 4, current: 133.5 }), { y: 133.5, by: 'current' });
+  assert.deepEqual(pickLevel(levels, { altitude: 137 + HOLD, accuracy: 4, current: 133.5 }), { y: 137, by: 'altitude' });
+  // the phone is in the hand, not on the floor: a user on the ground holding it 1.8 m up stays on the ground
+  assert.deepEqual(pickLevel(levels, { altitude: 131.8, accuracy: 0 }), { y: 130, by: 'altitude' });
   assert.equal(pickLevel([], { altitude: 130, accuracy: 3 }), null);
 });

@@ -57,7 +57,7 @@ stateDiagram-v2
   waiting --> placing: first fix on campus, accuracy 80 m or better
   waiting --> waiting: fix off campus or weak (says how far / waits)
   placing --> following: teleport to the level nearest a good altitude (pickLevel), else standY inside an interior, else the lowest walkable surface there
-  following --> following: fix (guide.x, guide.z; guide.y the level nearest a good altitude, else null: the walker's own level)
+  following --> following: fix (guide.x, guide.z; guide.y the level at the walker's own point nearest the floor under a good altitude, else null: the walker's own level)
   placing --> off: tap or walk mode left (cancelMove of its own teleport)
   following --> off: tap or walk mode left
   waiting --> off: tap, walk mode left, or location refused

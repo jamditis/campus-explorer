@@ -132,6 +132,8 @@ export const GEOID_N = -32.324;
 export const ALT_ACCURACY = 8;
 /** Another level must be this much (metres) nearer the altitude than the walker's own before the walker moves. */
 export const ALT_SWITCH = 2;
+/** A phone in the hand is about this high (metres) over the floor its user stands on. */
+export const HOLD = 1.3;
 /** The walker stands on a surface within this (metres) of its feet. */
 const ON = 0.6;
 
@@ -146,7 +148,7 @@ export function navd88(altitude, orthometric = false) {
 
 /**
  * The level to stand the walker on. `levels`: walkable surface heights under the fix (world.groundsAt).
- * `altitude`: NAVD88 metres or null; `accuracy`: its altitudeAccuracy (metres) or null; `current`: the walker's
+ * `altitude`: the phone's NAVD88 metres or null (compared HOLD under it: the floor under the hand); `accuracy`: its altitudeAccuracy (metres) or null; `current`: the walker's
  * height, or null before it is placed. With a usable altitude, the level nearest it, unless the walker's own level
  * is within ALT_SWITCH of being as near (no flipping between floors on altitude noise). Without one, the walker's
  * own level. Returns { y, by: 'altitude' | 'current' } or null (no altitude and no own level here: the caller's
@@ -157,6 +159,7 @@ export function pickLevel(levels, { altitude = null, accuracy = null, current = 
   const own = current === null ? null : levels.find(y => Math.abs(y - current) <= ON) ?? null;
   const usable = altitude !== null && Number.isFinite(accuracy) && accuracy <= ALT_ACCURACY;
   if (usable) {
+    altitude -= HOLD;
     const best = levels.reduce((a, y) => (Math.abs(y - altitude) < Math.abs(a - altitude) ? y : a));
     if (own !== null && Math.abs(own - altitude) - Math.abs(best - altitude) < ALT_SWITCH) return { y: own, by: 'current' };
     return { y: best, by: 'altitude' };

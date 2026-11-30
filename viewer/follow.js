@@ -78,7 +78,9 @@ export function createFollow(app) {
     say(`±${Math.round(acc)} m`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
-    else if (placed && player.guide) { const lv = levelAt(s.x, s.z, player.position.y); player.guide.y = lv?.by === 'altitude' ? lv.y : null; }
+    // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
+    // a floor), never the next stretch of a slope
+    else if (placed && player.guide) { const at = player.position, lv = levelAt(at.x, at.z, at.y); player.guide.y = lv?.by === 'altitude' ? lv.y : null; }
   }
 
   /** The lowest surface at (x, z): a person with a phone is on the ground or the ground floor, not on a roof. */
