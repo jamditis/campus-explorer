@@ -4,7 +4,7 @@
 //   3. a smaller model budget drops the least recently used model files;
 //   4. a server error gives the stored manifest; a changed manifest drops the stored named model files;
 //   5. a new shell version replaces the old cache, with one reload at the next start, and serves the new files;
-//   6. a kill-switch deploy (KILL = true) removes the worker and every cache by the next start;
+//   6. a kill-switch deploy (KILL = true) removes the worker and every cache, and a start that registers it again too;
 //   7. ?sw=0 removes them on this device.
 //   node tools/viewer-test/offline.mjs
 // Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). It takes no screenshots (shots.mjs does), and
@@ -66,6 +66,19 @@ const until = (page, fn, arg, minutes = 20) => page.waitForFunction(fn, arg, { p
 // the worker's own state (caches, registrations, requests seen here) settles on its own time: check it every second
 // until it holds, for at most `seconds`; a check after a fixed sleep fails or passes by chance
 const poll = async (check, seconds) => { for (let i = 0; i < seconds && !await check(); i++) await new Promise(r => setTimeout(r, 1000)); };
+// a deploy of sw.js: the browser checks sw.js on its own round page loads, and `update()` joins a check already
+// running, which may have fetched the version before; so ask again every second until a new version is installing,
+// waiting or switching, or the registration is gone (a kill switch that has already run)
+const deploy = (page, seconds) => poll(() => page.evaluate(async () => {
+  const r = await navigator.serviceWorker.getRegistration();
+  if (!r || r.installing || r.waiting || r.active?.state === 'activating') return true;
+  await r.update().catch(() => {});
+  return false;
+}), seconds);
+// how long a waiting version that asked to take over (`skipWaiting`) may wait: Chrome stops the old worker to switch,
+// and when a page request starts it again in between, makes the switch only 5 minutes after it was asked
+// (`kMaxLameDuckTime`); seen on a4000 about 1 run in 6, the switch at 300 s
+const SWITCH_SECONDS = 330;
 const cacheState = page => page.evaluate(async () => {
   const names = await caches.keys(), state = {};
   for (const n of names) {
@@ -165,12 +178,12 @@ try {
   // 5. a new shell version: installs beside the old one and waits; the next start takes it, with one reload
   edit = { manifest: edit.manifest, manifestStatus: 200, sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
   const waiting = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting));
-  await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+  await deploy(page, 60);
   await poll(waiting, 120);
   assert.ok(await waiting(), 'the new version is waiting');
   assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell stays while the old page runs');
   await page.reload();
-  await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, 5);
+  await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, SWITCH_SECONDS / 60 + 1);
   await until(page, () => window.__campus?.ready, null, 10);
   const names = await caches(page);
   assert.ok(names.includes('shell-next') && !names.includes(`shell-${build}`), `caches after the update: ${names}`);
@@ -182,13 +195,18 @@ try {
 
   // 6. kill switch
   edit.sw = s => s.replace(/^const KILL = false;$/m, 'const KILL = true;');
-  await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-  // like any new version it may wait while this page loads; the next start lets it take over
-  await poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !r?.installing)), 30);
-  await page.reload();
+  await deploy(page, 60);
+  // it asks to take over at once, as a new version asked by a starting page does: no reload while that switch is
+  // pending (a reload then hung the navigation for over 30 s on a4000)
   const gone = () => page.evaluate(async () => !await navigator.serviceWorker.getRegistration() && (await caches.keys()).length === 0);
-  await poll(gone, 120);
-  assert.ok(await gone(), `the worker and its caches are gone: ${await page.evaluate(async () => JSON.stringify({ reg: !!await navigator.serviceWorker.getRegistration(), names: await caches.keys() }))}`);
+  const state = () => page.evaluate(async () => JSON.stringify({ reg: !!await navigator.serviceWorker.getRegistration(), names: await caches.keys() }));
+  await poll(gone, SWITCH_SECONDS + 60);
+  assert.ok(await gone(), `the worker and its caches are gone: ${await state()}`);
+  // a page that registers it again gets the same
+  await page.reload();
+  await until(page, () => window.__campus?.ready, null, 10);
+  await poll(gone, 60);
+  assert.ok(await gone(), `after the next start, still no worker and no caches: ${await state()}`);
   say('kill switch: no worker, no caches');
   assert.deepEqual(problems, [], 'page errors');
   // 7. ?sw=0 on a device: the worker that controls the page stops storing, then it and its caches go

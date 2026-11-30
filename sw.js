@@ -17,9 +17,9 @@ const SHELL_CACHE = `shell-${BUILD}`, MODELS = 'models', META = 'models-meta';
 const INDEX_KEY = './__models-index', BUDGET_KEY = './__models-budget';
 const MANIFEST = 'models/main/manifest.json', MANIFEST_WAIT_MS = 4000;
 const scope = new URL(self.registration.scope);
-// a worker a newer one replaced (or a kill switch removed), or one the page switched off (?sw=0), stores nothing
-// more: its late writes would bring back caches
-let off = false;
+// a worker a newer one replaced (or a kill switch removed), one the page switched off (?sw=0), and the kill switch
+// itself store nothing: their late writes would bring back caches
+let off = KILL;
 const stopped = () => off || self.serviceWorker?.state === 'redundant';
 // every cache write runs through `write`, so `off` can wait for those in flight before the page deletes the caches
 const writes = new Set();
@@ -183,6 +183,9 @@ self.addEventListener('message', e => {
     e.waitUntil(Promise.allSettled([...writes]).then(() => e.ports[0]?.postMessage('off')));
   } else if (d?.type === 'activate') {
     self.skipWaiting(); // a page starting up found this worker waiting (viewer/offline.js)
+  } else if (stopped()) {
+    // a page that this worker took over while it ran sends `seen` and `budget` again: opening a cache for them would
+    // bring back a cache the kill switch deleted
   } else if (d?.type === 'budget') {
     budget = d.bytes;
     e.waitUntil(write(async () => (await caches.open(META)).put(BUDGET_KEY, new Response(String(budget)))).then(trim));
