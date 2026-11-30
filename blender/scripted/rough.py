@@ -25,7 +25,6 @@ WALL = 0.4  # outline to the shell's inner face when the entry gives none (UNVER
 WALL_CAP = 3.0
 LINING = 0.15  # the inner lining's thickness
 SLAB = 0.3  # floor slab thickness: a floor's ceiling is the next level less this
-CEILING = 0.1  # the top floor's ceiling slab under the roof: its windows show a ceiling
 CORRIDOR = 2.4  # corridor width between wall centres
 BAY = 7.2  # room width along a corridor: two 3.6 m window bays
 DEPTH = 9.0  # deepest room behind a corridor wall; deeper floor stays open
@@ -815,19 +814,7 @@ def floors(r):
                     z0=round(z - r.get("slab", SLAB), 2),
                     z1=z,
                 )
-            ]
-            + (
-                [
-                    dict(
-                        name=f"SW_{tag}_ceiling_UNVERIFIED",
-                        ring=_r(inside),
-                        z0=round(top - CEILING, 2),
-                        z1=top,
-                    )
-                ]
-                if k + 1 == len(levels)
-                else []
-            ),
+            ],
             blocks=[],
             solids=[],
             rooms=labels,

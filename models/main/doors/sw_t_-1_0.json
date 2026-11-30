@@ -5,13 +5,13 @@
    "building": "ccom_main",
    "kind": "swing",
    "at": [
-    -20.236,
-    10.523,
+    -20.354,
+    10.55,
     137.45
    ],
    "facing": 283.4,
    "width": 1.961,
-   "height": null,
+   "height": 2.4,
    "level": null,
    "step_free": null,
    "leaves": [
@@ -27,13 +27,13 @@
    "building": "ccom_main",
    "kind": "swing",
    "at": [
-    -19.652,
-    12.974,
+    -19.769,
+    13.002,
     137.45
    ],
    "facing": 283.4,
    "width": 2.06,
-   "height": null,
+   "height": 2.4,
    "level": null,
    "step_free": null,
    "leaves": [

@@ -1,10 +1,11 @@
 """Interiors from a plan's `interiors` list (see rooms.py and <area>/interior.json): partitions,
-glazed partitions, slabs, stair and lift blocks and piers, one object per floor and kind.
+glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
 
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
 """
 
+import geom
 import kit
 import rooms
 
@@ -13,6 +14,8 @@ WALL = ("plaster", "interior_wall", "#d6d0c6", 0.9)
 GLASS = ("glass", "interior_partition", "#9fb3bd", 0.05)
 SLAB = ("concrete", "interior_floor", "#a4a4a0", 0.8)
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
+# white lay-in tile, as in Joe's CCOM photos (#255); every interior floor gets one (UNVERIFIED)
+CEILING = ("plaster", "interior_ceiling", "#eceae5", 0.9)
 
 
 def _mat(spec):
@@ -26,13 +29,15 @@ def _add(builder, verts, faces, material):
     builder.faces(verts, [tuple(f) for f in faces], material)
 
 
-def floor(f):
-    """Objects of one floor: {"walls", "slabs", "blocks", "solids", ...} as rooms.py reads them."""
+def floor(f, ceiling=None):
+    """Objects of one floor: {"walls", "slabs", "blocks", "solids", ...} as rooms.py reads them;
+    `ceiling`: (z, rings) of its ceiling (rooms.ceilings), one face each, facing down."""
     keep = [k["ring"] for k in f["keep_out"]]
     out = []
+    runs = rooms.met_runs(f)
     groups = {
-        "walls": [w for w in f["walls"] if not w.get("glazed")],
-        "glazing": [w for w in f["walls"] if w.get("glazed")],
+        "walls": [w for w in runs if not w.get("glazed")],
+        "glazing": [w for w in runs if w.get("glazed")],
     }
     for kind, runs in groups.items():
         if not runs:
@@ -46,9 +51,11 @@ def floor(f):
             out.append(b.finish(recalc=False))
     for s in f["slabs"]:
         b = kit.Builder(s["name"])
-        spec = (s.get("kind", SLAB[0]), "interior_" + s["colour"][1:], s["colour"], 0.6) if s.get(
-            "colour"
-        ) else SLAB  # a slab may give its own finish (the lobby's terrazzo)
+        spec = (
+            (s.get("kind", SLAB[0]), "interior_" + s["colour"][1:], s["colour"], 0.6)
+            if s.get("colour")
+            else SLAB
+        )  # a slab may give its own finish (the lobby's terrazzo)
         _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(spec))
         out.append(b.finish(recalc=False))
     for s in f["blocks"]:
@@ -63,6 +70,14 @@ def floor(f):
         for ring, z0, z1 in rooms.copies(s):
             _add(b, *rooms.prism(ring, z0, z1), m)
         out.append(b.finish(recalc=False))
+    if ceiling and ceiling[1]:
+        z, rings = ceiling
+        b = kit.Builder(f"SW_{f['name']}_ceiling_UNVERIFIED")
+        m = _mat(CEILING)
+        for ring in rings:
+            ring = ring if geom.area(ring) < 0 else ring[::-1]  # clockwise from above: faces down
+            _add(b, [(x, y, z) for x, y in ring], [list(range(len(ring)))], m)
+        out.append(b.finish(recalc=False))
     if f["solids"]:
         b = kit.Builder(f"SW_{f['name']}_piers_UNVERIFIED")
         for s in f["solids"]:
@@ -73,4 +88,8 @@ def floor(f):
 
 def build(lay):
     """Every interior of the area's plan."""
-    return [ob for f in lay.get("interiors", []) for ob in floor(f)]
+    return [
+        ob
+        for f, z, rings in rooms.ceilings(lay.get("interiors", []))
+        for ob in floor(f, (z, rings))
+    ]

@@ -158,7 +158,7 @@ def walkable(f, grid, lowest, blocks=None):
                 grid.fill_ring(on, s["ring"])
         mask = bytearray(a & b for a, b in zip(mask, on, strict=True))
     keep = [k["ring"] for k in f.get("keep_out", [])]
-    for run in f.get("walls", []):
+    for run in rooms.met_runs(f):  # the walls as the build makes them (ends carried on)
         for piece in rooms.run_pieces(run, z, f["ceiling"], keep, f.get("inside")):
             if _blocks_body(piece["z0"], piece["z1"], z):
                 grid.block_segment(mask, piece["p"], piece["q"], piece["t"] / 2)
