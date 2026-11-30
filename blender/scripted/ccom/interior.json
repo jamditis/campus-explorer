@@ -6859,10 +6859,11 @@
      "z0": 141.45,
      "z1": 141.85,
      "evidence": "ccom_f1_east_photo2_joe_20261128 (one single-height lounge west of the bay); floor 2 sign",
-     "unverified": "floor 2 over the place the main model had its east bay (building u 9.3..13.1): the floor 2 sign shades no void there; edges from the adopted hallway slab and the scripted floor 2 slab",
+     "unverified": "floor 2 over the place the main model had its east bay (building u 9.3..13.1): the floor 2 sign shades no void there; edges from the adopted hallway slab and the scripted floor 2 slab; the main model had a void here and no ceiling under it, so floor 1's ceiling goes on under this slab (#247 shot 6)",
      "under": [
       "atrium_T1"
-     ]
+     ],
+     "ceiling_below": true
     }
    ],
    "blocks": [],

@@ -176,6 +176,20 @@ class Ceilings(unittest.TestCase):
         self.assertAlmostEqual(sum(geom.area(r) for r in r1), 60.0)  # under the slab only
         self.assertAlmostEqual(sum(geom.area(r) for r in r2), 80.0)  # all but the keep-out
 
+    def test_a_slab_over_a_void_of_the_keep_out_gets_a_ceiling_under_it(self):
+        low = _floor([], keep=[[(0, 0), (4, 0), (4, 10), (0, 10)]], z=0.0)
+        high = _floor([], z=4.0)
+        high["slabs"] = [
+            dict(ring=SQUARE),
+            dict(ring=[(2, 2), (6, 2), (6, 6), (2, 6)], ceiling_below=True),
+        ]
+        rings = rooms.ceilings([low, high])[0][2]
+        self.assertAlmostEqual(
+            sum(geom.area(r) for r in rings), 60.0 + 8.0
+        )  # plus 2x4 in the keep-out
+        self.assertTrue(any(geom.inside(r, 3, 3) for r in rings))
+        self.assertFalse(any(geom.inside(r, 1, 1) for r in rings))
+
     def test_every_interior_floor_has_a_ceiling(self):
         for plan in sorted(SCRIPTED.glob("*/interior.json")):
             for f, z, rings in rooms.ceilings(layout.load(plan.parent).get("interiors", [])):

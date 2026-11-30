@@ -275,7 +275,8 @@ def region(include, exclude=(), within=None):
 def ceilings(floors):
     """Each floor's ceiling as (floor, z, rings): under the next floor up's slabs (an open void goes
     on to the ceiling of the floor above it), and wherever no floor stands above (a top floor, a
-    lower wing); never in a keep-out, whose model has its own. Floors are of one building when
+    lower wing); never in a keep-out, whose model has its own, except under a slab marked
+    `ceiling_below`. Floors are of one building when
     their outlines share area."""
     out = []
     for f in floors:
@@ -289,8 +290,13 @@ def ceilings(floors):
         rings = region(shell, keep + [g.get("inside") or g["outline"] for g in above])
         if above:
             nxt = min(g["floor"] for g in above)
-            slabs = [s["ring"] for g in above if g["floor"] == nxt for s in g["slabs"]]
-            rings += region(shell, keep, slabs)
+            slabs = [s for g in above if g["floor"] == nxt for s in g["slabs"]]
+            rings += region(shell, keep, [s["ring"] for s in slabs])
+            # a slab the plan lays over a void of the adopted model (`ceiling_below`): that model
+            # has no ceiling under it, so this floor's ceiling goes on under it in the keep-outs too
+            over = [s["ring"] for s in slabs if s.get("ceiling_below")]
+            if over:
+                rings += [r for k in keep for r in region(k, [], over)]
         out.append((f, round(f["ceiling"] - CEILING_DROP, 3), rings))
     return out
 
