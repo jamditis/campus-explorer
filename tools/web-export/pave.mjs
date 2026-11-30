@@ -16,6 +16,10 @@ const SOFT = new Set(['grass', 'mulch', 'gravel', 'turf']);
 const SOFT_NAME = /terrain|ground|lawn|skirt|farfield|fill|patch|verge|dtm|soil/i;
 const SOFT_MAT = /grass|lawn|skirt|ground|soil|mulch|terrain|ortho/i;
 const NOT_SOFT = /ballast/i;
+// a built part whose material has a soft category (a bed's concrete edge, a precast wall) is not ground
+const BUILT_MAT = /curb|kerb|concrete|precast|brick|stone|wall|step|stair|coping|parapet|roof|window|glass|metal|steel|asphalt|paving|pavers/i;
+// soft ground laid on paving on purpose, by what it is: a curbed island or median, a planter, a tree pit
+export const LAID_ON = /island|isl_|median|planter|tree_pit/i;
 // a paving triangle counts when its normal is within 45 deg of up (ramps, sloped walks and paving draped over a bank
 // stay in; the faces of steps and slab edges are steeper)
 export const FLAT = 0.7;
@@ -24,8 +28,8 @@ export const FLAT = 0.7;
 export const DEPTH = 0.03, REACH = 0.3;
 // a vertex less than FLUSH over the paving meets it (the seam of one ground mesh) and stays
 export const FLUSH = 0.005;
-// a soft primitive with at least ISLAND of its vertices over paving is laid on it on purpose (a curbed median island,
-// a tree pit, a planter) and stays whole
+// a soft primitive named as laid on paving (LAID_ON), or with at least ISLAND of its vertices over paving, is laid on
+// it on purpose (a curbed median island, a tree pit, a planter) and stays whole
 export const ISLAND = 0.9;
 const CELL = 2; // metres: the paving index's grid
 const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CELL) + 1e5;
@@ -34,7 +38,7 @@ const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CE
 export function kind(mesh, mat, cat) {
   const label = `${mesh} ${mat ?? ''}`;
   if (PAVING.has(cat)) return NOT_PAVING.test(label) ? null : 'paving';
-  if (NOT_SOFT.test(label)) return null;
+  if (NOT_SOFT.test(label) || BUILT_MAT.test(mat ?? '')) return null;
   if (SOFT.has(cat)) return 'soft';
   return !cat && SOFT_NAME.test(mesh) && SOFT_MAT.test(mat ?? '') ? 'soft' : null;
 }

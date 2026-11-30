@@ -9,7 +9,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { ISLAND, kind, overPaving, refine, TopIndex, under } from './pave.mjs';
+import { ISLAND, kind, LAID_ON, overPaving, refine, TopIndex, under } from './pave.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -73,7 +73,7 @@ for (const f of files) {
       const name = `${mesh.getName()} ${prim.getMaterial()?.getName() ?? ''}`;
       const P0 = points(w, prim.getAttribute('POSITION')), n = P0.length;
       const tops = P0.map(([x, y]) => paving.top(x, y));
-      if (tops.filter(t => t !== null).length >= ISLAND * n) {
+      if (LAID_ON.test(name) || tops.filter(t => t !== null).length >= ISLAND * n) {
         islands.add(`${f} ${name}`);
         return null;
       }
