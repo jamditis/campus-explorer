@@ -1,0 +1,23 @@
+{
+ "zone": "celsland",
+ "notes": "No ground and no buildings: one supersede volume over the level path main session ws291 cut into the rise in front of the Center for Environmental and Life Sciences door 2 (south face, facing 203, sill 137.40). The ground there stands 0.27..0.45 m over the sill (LiDAR terrain, the terrain band, the walk joints, the OSM footpath); the path (WS291_CELS2_path_UNVERIFIED) and its retaining wall (WS291_CELS2_retaining_wall_UNVERIFIED) ship in t_0_0. The main model's terrain takes its height from a node stack, so the main file keeps that ground and this volume takes it out of every export: the ring is the path and its wall as f291a.py prints it, from 0.3 m under the sill up.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "cels2_path_ground",
+    "ring": [
+     [105.3, 151.28],
+     [111.46, 148.67],
+     [110.6, 146.64],
+     [104.44, 149.26]
+    ],
+    "above": 137.1,
+    "drop": "all",
+    "keep": [
+     "^(?!(Terrain_LiDAR_DTM_1m|QM_terrain_band_underlay_UNVERIFIED|OZ_walk_joints_auto_GN_UNVERIFIED|Footpaths_OSM))"
+    ],
+    "why": "ws291 lowered the walk to the sill there (f291a.py); the main file's ground over it stays because the terrain's height comes from its node stack"
+   }
+  ]
+ }
+}
