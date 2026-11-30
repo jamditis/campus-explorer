@@ -191,7 +191,7 @@ class TextLog:
     def __init__(self):
         self.calls = []
 
-    def text(self, text, centre, right_angle, height, width, colour, outline=None):
+    def text(self, text, centre, right_angle, height, width, colour, outline=None, bold=0):
         self.calls.append((text, centre, right_angle))
 
     def area(self, ring, colour):
