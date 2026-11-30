@@ -43,11 +43,11 @@ try {
       console.log(`     ${name}: ${JSON.stringify(r)}`);
       return r;
     };
-    // 6 m off the street east of Kasser Theater, 1 pm; the middle of the Student Center Quad, 11 pm
+    // 6 m off the street east of Kasser Theater, 1 pm; a lawn in the same tile square (?tiles=3 loads only that one), 11 pm
     const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-09-22T13:00:00-04:00');
     assert.equal(day.context, 'running');
     assert.ok(day.gains.birds > 0.4 && day.gains.insects < 0.01 && day.gains.traffic > 0.3, 'day mix');
-    const night = await mix('night on the quad', [-41.2, -188, 0, -5], '2026-09-22T23:00:00-04:00');
+    const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
     assert.ok(night.gains.insects > 0.4 && night.gains.birds < 0.01 && night.gains.traffic < day.gains.traffic, 'night mix');
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'suspended');

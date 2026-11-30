@@ -93,7 +93,8 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  * In the page, once the viewer has started (`page.evaluate(viewTools)`): installs `window.__view`, the one wait every
  * check uses before it shoots or measures.
  * - `groundAt(x, z)`: the ground height there once its tile is in. The lite profile keeps only the tiles near the
- *   view, so the tile is asked for first, as the walker's teleport does. Throws where there is nothing to stand on.
+ *   view, so the tile is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
+ *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
  * - `settle(quietMs)`: every tile in (the first full load), the WebGL context not lost, the tiles under the view's
  *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or far version
  *   downloading for `quietMs`; then a redraw and its two frames.
@@ -108,7 +109,7 @@ export function viewTools() {
     async groundAt(x, z) {
       if (!w.isLoaded(x, z)) { w.prioritize(x, z); await until(() => w.isLoaded(x, z)); }
       const g = c.groundAt(x, z);
-      if (g === null) throw new Error(`no ground at ${x} ${z}`);
+      if (g === null) throw new Error(`no ground at ${x} ${z}${w.tileAt(x, z) ? '' : ': no tile of this page covers it'}`);
       return g;
     },
     async settle(quietMs) {
