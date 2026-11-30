@@ -154,6 +154,20 @@ fi
 cp $W/farcut.mjs $W/skyline.mjs $W/skirt.mjs $W/drop_zero.mjs $W/zero.mjs $W/tex.mjs ./
 for f in $S/*context.glb; do node farcut.mjs $f || fail "far cut $(basename $f)"; done
 if [ -e $S/skirt.glb ]; then node skirt.mjs $S/skirt.glb || fail "skirt"; fi
+# the skirt where it is the campus's only ground: re-heighted from the 1 m LiDAR with graded roads and paths, on a
+# 1.5 m mesh, wherever no other tile's ground covers it, once per exported skirt (skirt_ground.mjs; a skirt that has
+# had it, the published one included, is left alone). Only a skirt that still needs it needs the grid: skirt_dem.py
+# makes it once into $SKIRT_DEM (needs numpy, and laspy and pyproj to fetch the LiDAR and OpenStreetMap the first time)
+SKIRT_DEM=${SKIRT_DEM:-$R/web/build/skirt_dem}
+cp $W/skirt_ground.mjs $W/volume.mjs $W/cut.mjs $W/glbcut.mjs ./
+if [ -e $S/skirt.glb ]; then
+  # --pending: 0 the step is due, 10 it is done; anything else (a crash, a missing file) fails the run
+  pend=0; node skirt_ground.mjs --pending $S/skirt.glb || pend=$?
+  if [ $pend -eq 0 ]; then
+    [ -s $SKIRT_DEM/skirt_dem.json ] || python3 $W/skirt_dem.py $SKIRT_DEM || fail "skirt grid (skirt_dem.py)"
+    node skirt_ground.mjs $S/skirt.glb $SKIRT_DEM $S $W/../../blender/scripted/ground_patterns.json || fail "skirt ground"
+  elif [ $pend -ne 10 ]; then fail "skirt ground check (exit $pend)"; fi
+fi
 node drop_zero.mjs $S/*.glb | tail -1; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "zero-area triangles"
 # instance transforms through the meshopt filters made for them (inst_filter.mjs: every vertex within 1 mm), after
 # the last step that writes tiles through gltf-transform, which stores them unfiltered

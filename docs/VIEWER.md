@@ -319,7 +319,7 @@ draw, no texture.
   (1) where a pixel spans several bands, which is most views of a skyline 17 to 20 km off.
 - The haze (above) then takes it like any surface: the towers turn blue-grey with distance.
 
-The export applies four steps to the published files (`build_web.sh`, after supersede, before the shared images):
+The export applies five steps to the published files (`build_web.sh`, after supersede, before the shared images):
 
 - `farcut.mjs`: every mesh that is not ground and lies wholly past 10 km (the New York, Jersey City and American
   Dream buildings of the main model, 148,598 triangles in six meshes) becomes one stand-in,
@@ -334,6 +334,24 @@ The export applies four steps to the published files (`build_web.sh`, after supe
   its trunks and the 1,300-triangle street-tree crowns `Icosphere.001`, about 3.1 M triangles in 133,000 instances,
   never drawn because they float above the skirt): 3.3 MB that was downloaded and decoded for nothing.
 - `skirt.mjs`: the skirt simplified to 5 cm (borders locked, only existing vertices kept), once (marked in extras).
+- `skirt_ground.mjs`: the skirt where it is the campus's only ground. In the ring of campus tiles that no area or
+  session has built (65.9 ha when this was written), the skirt was the ground, with triangles about 10 m across
+  and 42.9 % of it more than 0.5 m off the 1 m LiDAR (#216). Inside the campus box (x -700..700, y -700..1700,
+  60 m past the tiles) the step takes the heights of `skirt_dem.py`'s grid: 3DEP class-2 ground on a 1 m grid
+  (2017, else 2014), gaps under roofs and canopy filled from round them, lightly smoothed, and OpenStreetMap
+  carriageways and paths graded as the scripted build grades paving (`terrain.py`; widths from the lanes tag,
+  else UNVERIFIED defaults). Where another tile's ground covers a 1 m cell the skirt lies under it and keeps its
+  heights; on its own borders (the scripted areas' cuts, whose ground meets it there) and at the box edge too.
+  Between, the weight eases from 0 to 1 over 1 + 4 m (50 m at the box edge), and edges longer than 1.5 m there are
+  split until none is left, conforming across the skirt's primitives. The changed triangles are then simplified,
+  their borders locked: 3 cm on graded paving and 10 cm on soft ground (about the LiDAR's own 10 cm RMSE).
+  606,266 to 1,257,676 triangles, 2.72 to 5.31 MB. Once per exported skirt: each primitive carries the grid's id
+  in its extras, and a skirt with a mark is left alone, whatever grid it names (its heights are a grid's already),
+  so a new grid reaches the next skirt the export writes. Only a skirt without the mark needs the grid, made once
+  on the box (`$SKIRT_DEM`, default `web/build/skirt_dem`), fetching the LiDAR in 200 m blocks and OpenStreetMap
+  with `tools/evidence/fetch.py`'s sources the first time. A main-model ground patch added in
+  the ring after the step ran on a published skirt stays over the re-heighted skirt until the skirt is exported
+  again (a fresh skirt carries no mark).
 - `drop_zero.mjs`: triangles of zero area in the stored positions are dropped from every tile and far version
   (3.98 M of 22.4 M when this was written, 2.75 M of them in the skirt). They draw nothing. Most come from the
   main model: the skirt's `*_skirt_under_*` geometry-node patches each subdivide the mesh again (levels 2 to 5),
