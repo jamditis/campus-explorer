@@ -365,7 +365,7 @@ body.following .touch-jump{display:none}
 
 /* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
    for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
-   at the bottom only the compass, which shows the readout, scale and map when tapped (viewer/hud.js). */
+   at the bottom only the compass, which shows the readout (and the minimap when it is on) when tapped (viewer/hud.js). */
 @media (max-width:700px){
   body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
   body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
