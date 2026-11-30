@@ -107,7 +107,7 @@ export function roomPlaces(data) {
   const short = new Map(data.volumes.map(v => [v.building, v.short || v.building]));
   return data.rooms.map(r => ({
     name: `${short.get(r.building) ?? r.building} ${r.name}`, kind: 'room', x: r.x, z: r.z, y: r.y, r: 3,
-    floor: r.floor, building: r.building, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
+    floor: r.floor, building: r.building, number: r.name, unverified: r.unverified, tags: { alt_name: `Room ${r.name};${r.name}` },
   }));
 }
 

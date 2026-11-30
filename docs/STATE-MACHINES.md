@@ -64,10 +64,11 @@ stateDiagram-v2
 
 A late answer never starts anything: each await is followed by a `gen` check.
 
-**Walking directions** (`viewer/route.js`, `viewer/route-math.js`): in walk mode "Go to a place" picks a place and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json`.
+**Walking directions** (`viewer/route.js`, `viewer/route-math.js`, `viewer/indoor-math.js`): in walk mode "Go to a place" picks a place or a room and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json`; to a room, on through `viewer/indoor.json` to the room.
 
-- **State:** `graph` (the parsed path map, fetched on first use), `loading` (its promise, dropped on failure so the next try fetches again), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
-- **Events in:** a picked place (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while the map loaded stops at its `ask` check.
+- **State:** `graph` (the parsed path map, fetched on first use), `loading` (its promise, dropped on failure so the next try fetches again), `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
+- **Events in:** a picked place or room (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while a map loaded stops at its `ask` check.
+- **A room:** a walker inside the room's building (`volumeAt` in `rooms.json`, at the walker's feet) starts at the node of the room they stand in (`roomHere`) when the plan draws a door into it (a doorless room's node lies outside its walls), else the nearest indoor node on their floor; anyone else gets the outdoor route to the entrance whose indoor walk to the room, added to the walk there, is shortest, counting only entrances cut into the model while the building has one. With no cut entrance the route ends at the entrance and the card tells the walk inside (`indoor.cut` false). A building with no indoor graph gets the route to the building (`buildingOnly`): a toast, a card note and an arrival message say it ends at the building.
 - **Event out:** `route { route, place, stepFree }` or `route null`.
 
 ```mermaid
@@ -85,18 +86,20 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along }` or null), `arrived`, `offSince` (when the walker first went off the route).
-- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second.
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events }` or null; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route).
+- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
 stateDiagram-v2
   [*] --> idle
   idle --> guiding: route event with a route
-  guiding --> guiding: next turn passed / new route
-  guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s
+  guiding --> guiding: next turn passed, went in / new route
+  guiding --> riding: within 2.5 m of a stair or lift landing on its floor
+  riding --> guiding: teleport to the next floor's landing done (ride done) or cancelled (ride still to do)
+  guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s, not while a teleport places the walker
   rerouting --> guiding: route.go from here
   rerouting --> idle: no route from here
-  guiding --> arrived: within 10 m of the entrance
+  guiding --> arrived: within 10 m of the entrance, or 3 m of the room on its floor with no ride left
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
   arrived --> idle: route null
@@ -332,11 +335,11 @@ stateDiagram-v2
 9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:155`); then the 95 MB check.
 10. **Swap:** the stage becomes `models/main` (`:158`).
 
-Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json`, `viewer/rooms.json` and `viewer/doors.json` are not committed (`.gitignore`): the site build makes them (below).
+Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
-1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. The tiles' `doors/<tile>.json` are merged into `viewer/doors.json`; the per-tile files stay. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
+1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. The tiles' `doors/<tile>.json` are merged into `viewer/doors.json`; the per-tile files stay. `build_indoor.py` writes `viewer/indoor.json` from the interior plans and the same door files. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
 3. **Rooms cut:** `rooms_cut.mjs` takes the other sources' ground (`blender/scripted/ground_patterns.json`) out of every tile inside each interior volume of the `viewer/rooms.json` built in step 1: the outline moved its `edge` inward, from 0.1 m under level 1 up to the top ceiling, cut exactly there. No ground shows through an interior's floor, and no committed tile changes.
 4. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.

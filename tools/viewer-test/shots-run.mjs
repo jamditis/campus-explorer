@@ -95,6 +95,47 @@ async function frameTimes({ frames, warmup, seconds }) {
   return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles };
 }
 
+/**
+ * In the page: walking directions for a route strip. Sets the route to the place or room named `to` (from where the
+ * walker stands) if it is not the current one, puts the walker at `mark` along it, facing along the route, then waits
+ * as poseAndSettle does. `mark`: metres from the start, or start, enter (the entrance), ride (the first stair or lift
+ * landing; ride2 the second) or end, each with an optional +n or -n metres (after a ride, + counts from the landing
+ * on the next floor). Returns { label, s } or { error }.
+ */
+async function onRoute({ to, stepFree, mark, quietMs }) {
+  const c = window.__campus, app = c.app, w = app.world;
+  const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
+  const { polyline, pointAt, isHop } = await import(new URL('viewer/nav-math.js', location.href).href);
+  if (app.route.current?.place.name !== to) {
+    const place = [...app.places, ...app.roomPlaces].find(p => p.name === to);
+    if (!place || !(await app.route.go(place, { stepFree }))) return { error: `no route to ${to}` };
+  }
+  const r = app.route.current.route, line = polyline(r.points), events = r.indoor?.events ?? [];
+  const rides = events.filter(e => e.kind !== 'enter'), enter = events.find(e => e.kind === 'enter');
+  const m = /^(start|enter|ride2?|end)?([+-]\d+(?:\.\d+)?)?$/.exec(String(mark));
+  if (!m) return { error: `bad mark ${mark}` };
+  const off = Number(m[2] ?? 0), ride = m[1]?.startsWith('ride') ? rides[m[1] === 'ride2' ? 1 : 0] : null;
+  if (m[1]?.startsWith('ride') && !ride) return { error: `no ${m[1]} on the route to ${to}` };
+  if (m[1] === 'enter' && !enter) return { error: `the route to ${to} does not go in` };
+  const base = { start: 0, end: line.length, enter: enter && line.at[enter.index] }[m[1] ?? 'start'] ?? (off > 0 ? line.at[ride.to] : line.at[ride.index]);
+  const s = Math.max(0, Math.min(line.length, base + off));
+  // the floor at s: the segment's own height indoors (both its ends on one floor), none outdoors
+  let i = 1; while (i < line.pts.length - 1 && line.at[i] < s) i++;
+  const y = line.pts[i][2] === line.pts[i - 1][2] ? line.pts[i][2] ?? null : null;
+  // face 5 m on along the route on this floor (at the end of a floor's run: the way it came)
+  let lim = line.length;
+  for (let k = i - 1; k < line.pts.length - 1; k++) if (isHop(line.pts, k)) { lim = line.at[k]; break; }
+  const [x, z] = pointAt(line, s), on = Math.min(s + 5, lim) - s > 0.5;
+  const [ax, az] = on ? pointAt(line, Math.min(s + 5, lim)) : [2 * x - pointAt(line, s - 5)[0], 2 * z - pointAt(line, s - 5)[1]];
+  await app.player.teleport(x, z, y);
+  app.player.yaw = Math.atan2(-(ax - x), -(az - z)); app.player.pitch = -0.12; app.player.refresh();
+  const busy = () => w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(x, z);
+  let since = performance.now();
+  await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
+  await new Promise(done => { let n = 0; const off2 = app.on('drawn', () => { if (++n === 2) { off2(); done(); } }); app.invalidate(); });
+  return { label: `${mark} (${Math.round(s)} m)`, s };
+}
+
 /** Draw PNGs (base64) in a grid with a label over each, in a blank page of the same browser. Returns base64 PNG. */
 async function sheet(browser, images, columns) {
   const page = await browser.newPage();
@@ -180,6 +221,17 @@ async function shootPose(page, job, build, pose, secs) {
     const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];
     await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
     return shot;
+  }
+  if (pose.strip.route) {
+    // a route strip: one frame at each mark along the walking directions
+    const { route: to, stepFree = false, at: marks = ['start', 'end'] } = pose.strip, list = [];
+    for (const mark of marks) {
+      const f = await page.evaluate(onRoute, { to, stepFree, mark, quietMs: job.quietMs });
+      if (f.error) throw new Error(`${pose.name}: ${f.error}`);
+      list.push({ label: `${build.label} ${f.label}`.trim(), png: (await page.screenshot()).toString('base64') });
+    }
+    await log(`${build.label} ${pose.name}: route to ${to}, ${marks.length} frames, at ${secs()} s`);
+    return list;
   }
   const { press = null, every = 5, frames = 6 } = pose.strip;
   if (press) await page.keyboard.press(press);

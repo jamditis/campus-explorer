@@ -33,11 +33,12 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
 | `viewer/measure.js`, `viewer/hunt.js` | Measuring tool; landmark hunt |
 | `viewer/cinema.js` | Film: the idle screensaver's shots (plan in `cinema-math.js`) |
-| `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`; the navigation HUD (route ribbon, arrow, next turn, arrival) |
+| `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change, arrival) |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, ...) | Pure logic, unit tested in `tests/` |
 | `viewer/rooms.json` | Room numbers and interior volumes, built in the site build by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json`; not committed |
+| `viewer/indoor.json` | The walking graph inside each building with rooms (doors, corridors, stairs, lifts), built in the site build by `tools/places/build_indoor.py` from the same plans; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 
@@ -57,7 +58,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, slabs, room numbers (pure part tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
-| `tools/places/build_rooms.py` | `viewer/rooms.json` from the interior plans and the tiles; `site.sh` runs it |
+| `tools/places/build_rooms.py`, `build_indoor.py` | `viewer/rooms.json` and `viewer/indoor.json` from the interior plans, the tiles and the door index (`models/main/doors`); `site.sh` runs them |
 | `tools/web-export/doors_index.py`, `doors_glb.py` | One record per entrance door (position, facing, width, step-free, interior plan) from a tile's `DOOR_*` leaves and doorway cuts: `models/main/doors/<tile>.json`, merged into `viewer/doors.json` by `site.sh`; `doors_glb.py` writes a committed tile's list from its node extras |
 | `tools/evidence/` | `fetch.py` (ortho, LiDAR, OSM), `overlay.py` (gridded sheets, plan overlay), `windows.py` (a rough interior's windows from the published tiles' glass, and each side's wall from a probe of the shell), `dump_tiles.mjs` and `plan.py` (plan of the published tiles), `trees.py` (tree points from the LiDAR canopy) |
 | `tools/web-export/supersede.mjs`, `cut.mjs`, `volume.mjs`, `glbcut.mjs` | Take other sources' ground out of each area's footprint, cut exactly at the outline; take a building out of the other sources' tiles by a ring |

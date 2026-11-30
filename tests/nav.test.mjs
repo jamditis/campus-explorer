@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bearing, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle } from '../viewer/nav-math.js';
+import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle } from '../viewer/nav-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -77,4 +77,28 @@ test('the arrow turns from the view toward the route ahead', () => {
   near(arrowAngle(0, 0, 0, -10, 0), 0, 1e-9, 'ahead');
   near(arrowAngle(0, 0, 10, 0, 0), 90, 1e-9, 'to the right');
   near(arrowAngle(0, 0, 0, -10, 90), -90, 1e-9, 'facing east, route north: left');
+});
+
+// indoors: floor 1 along z = 0 to a stair at x = 20, a hop to floor 2, then back west over the same line
+const floors = polyline([[0, 0, 100], [20, 0, 100], [20, 0.5, 104], [0, 0.5, 104]]);
+
+test('a hop between floors is not walked, not a turn, and floors do not mix', () => {
+  assert.equal(isHop(floors.pts, 1), true);
+  assert.equal(isHop(floors.pts, 0), false);
+  assert.equal(isHop([[0, 0], [1, 0]], 0), false);
+  assert.deepEqual(turns(floors), []);
+  // on floor 1 at x 5: floor 1, though floor 2's segment lies half a metre away
+  near(progress(floors, 5, 0.4, 0, 0, 40, 100).s, 5, 1e-9, 'floor 1');
+  // the same spot on floor 2
+  near(progress(floors, 5, 0.4, 0, 0, 40, 104).s, floors.at[2] + 15, 1e-9, 'floor 2');
+});
+
+test('an event ahead wins over a turn at the same place, and is passed once done', () => {
+  const line = polyline([[0, 0], [0, -50], [50, -50]]);
+  const list = turns(line);
+  const events = [{ s: 49, text: 'Go in to TH', done: false }];
+  assert.equal(nextStep(line, list, 0, 'TH 201', events).text, 'Go in to TH');
+  events[0].done = true;
+  assert.equal(nextStep(line, list, 0, 'TH 201', events).text, 'Turn right');
+  assert.equal(nextStep(line, list, 60, 'TH 201', events).text, 'Arrive at TH 201');
 });

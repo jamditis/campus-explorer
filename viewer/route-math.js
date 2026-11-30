@@ -92,9 +92,12 @@ function heap() {
  * stepFree: no stairs and nothing steeper than paths.json's steep_pct. The start snaps to the nearest
  * usable path that reaches the place (up to six nearby edges are tried), so an unconnected scrap of
  * path next to the walker does not hide a route.
+ * `goals`: where the route may end instead of the place's own (goalsFor); a goal's `extra` (metres) is
+ * added to the cost of ending there, so the search weighs what lies beyond it (indoor-math.js: the walk
+ * from an entrance to a room).
  */
-export function route(g, from, place, { stepFree = false } = {}) {
-  const goals = goalsFor(g, place, { stepFree });
+export function route(g, from, place, { stepFree = false, goals: given = null } = {}) {
+  const goals = given ?? goalsFor(g, place, { stepFree });
   if (!goals.length) return null;
   for (const start of snaps(g, from.x, from.z, { stepFree })) {
     const r = search(g, start, goals, stepFree);
@@ -114,8 +117,9 @@ function search(g, start, goals, stepFree) {
   // links into G: [node, cost, goal]
   const toGoal = new Map(), link = (i, c, o) => { if (!toGoal.has(i)) toGoal.set(i, []); toGoal.get(i).push([c, o]); };
   for (const o of goals) {
-    if (o.node !== undefined) link(o.node, 0, o);
-    else { const e = g.edges[o.edge]; link(e.a, cost(e) * o.t, o); link(e.b, cost(e) * (1 - o.t), o); }
+    const x = o.extra ?? 0;
+    if (o.node !== undefined) link(o.node, x, o);
+    else { const e = g.edges[o.edge]; link(e.a, cost(e) * o.t + x, o); link(e.b, cost(e) * (1 - o.t) + x, o); }
   }
   const dist = new Float64Array(n + 1).fill(Infinity), via = new Int32Array(n + 1).fill(-1);
   let goalVia = null; // { node, goal } or { direct: goal }
@@ -128,7 +132,7 @@ function search(g, start, goals, stepFree) {
   // a goal on the start's own edge: walk straight along it
   for (const o of goals) {
     if (o.edge === start.edge) {
-      const d = cost(se) * Math.abs(o.t - start.t);
+      const d = cost(se) * Math.abs(o.t - start.t) + (o.extra ?? 0);
       if (d < dist[G]) { dist[G] = d; goalVia = { direct: o }; q.push(d, G); }
     }
   }
