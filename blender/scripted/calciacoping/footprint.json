@@ -1,0 +1,35 @@
+{
+ "zone": "calciacoping",
+ "notes": "No ground and no buildings: one supersede volume over the main model's context tile at Calcia Hall (#246). The campus-wide Roof_coping doubles Calcia_coping_parapet at 148.12..148.20 over the same outline (a second coping that z-fights with the first) and floats another ring at 148.9..149.0 over the north block, 1.5 m over Calcia's roof (147.37) with nothing under it. Main session ws292 deleted those faces from the main file; the published context.glb is older, so this volume takes Roof_coping above 148.0 inside Calcia's outline box out of it. Delete this area when context.glb is exported from ws292 or later.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "calcia_coping",
+    "ring": [
+     [
+      -108.7,
+      141.8
+     ],
+     [
+      -74.8,
+      141.8
+     ],
+     [
+      -74.8,
+      220.9
+     ],
+     [
+      -108.7,
+      220.9
+     ]
+    ],
+    "above": 148.0,
+    "drop": "all",
+    "keep": [
+     "^(?!Roof_coping)"
+    ],
+    "why": "Roof_coping doubles Calcia's own coping at 148.12..148.20 and floats a second ring 1.5 m over its roof at 148.9..149.0 (#246); ws292 took both out of the main file"
+   }
+  ]
+ }
+}
