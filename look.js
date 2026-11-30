@@ -980,6 +980,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // 3.4 m storeys, 5 m deep) aligned to each facade; per-room tint and lights from a hash of the cell.
   // `vol` (glass near a building with a real interior, see setInteriors): vertical glass inside a volume
   // grown by GLASS_GROW gets no fake rooms; 2 also draws it see-through (clear glazing), 1 keeps it opaque.
+  // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
+  // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
+  // outside the pane keeps its fake rooms as it does on a building with no interior.
   function glassInterior(m, vol = 0) {
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
@@ -994,21 +997,27 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           float giHash(vec3 c) { return fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
-          // inside a volume's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
-          bool giInside(vec3 p) {
+          // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
+          bool giVol(int v, vec3 p) {
             const float GROW = ${GLASS_GROW.toFixed(2)};
+            vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
+            if (p.y < b.z - GROW || p.y > b.w + GROW || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) return false;
+            int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
+            bool odd = false; float d2 = 1e9;
+            for (int i = 0; i < n; i++) {
+              vec2 a = giAt(s + i).xy, c = giAt(s + (i + 1) % n).xy;
+              if ((a.y > p.z) != (c.y > p.z) && p.x < a.x + (p.z - a.y) * (c.x - a.x) / (c.y - a.y)) odd = !odd;
+              vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
+              vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
+            }
+            return odd || d2 <= GROW * GROW;
+          }
+          bool giInside(vec3 p) {
             for (int v = 0; v < giN; v++) {
-              vec4 b = giAt(v), bx = giAt(${VOL_TEX_W} + v);
-              if (p.y < b.z - GROW || p.y > b.w + GROW || p.x < bx.x || p.z < bx.y || p.x > bx.z || p.z > bx.w) continue;
-              int s = ${3 * VOL_TEX_W} + int(b.x), n = int(b.y);
-              bool odd = false; float d2 = 1e9;
-              for (int i = 0; i < n; i++) {
-                vec2 a = giAt(s + i).xy, c = giAt(s + (i + 1) % n).xy;
-                if ((a.y > p.z) != (c.y > p.z) && p.x < a.x + (p.z - a.y) * (c.x - a.x) / (c.y - a.y)) odd = !odd;
-                vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
-                vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
-              }
-              if (odd || d2 <= GROW * GROW) return true;
+              if (!giVol(v, p)) continue;
+              ${vol === 3 ? `// a rough volume's dark pane lies on the shell's own wall: looked through only from inside the volume
+              if (giAt(${2 * VOL_TEX_W} + v).z > 0.5 && !giVol(v, cameraPosition)) continue;` : ''}
+              return true;
             }
             return false;
           }` : ''}`)
