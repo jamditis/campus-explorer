@@ -15,15 +15,21 @@
 {
 "id": "ccis1",
 "plan": "ccis",
-"x": 9.05,
-"y": 199.78,
+"x": 8.45,
+"y": 198.4,
 "sill": 138.6,
-"facing": 203.0,
+"facing": 293.4,
 "lvl": 1,
 "floor": 138.6,
-"outline_depth": -0.0,
+"outline_depth": 0.0,
 "wall": 0.4,
-"din": 0.55
+"din": 0.55,
+"listed": [
+9.05,
+199.78
+],
+"listed_facing": 203.0,
+"moved": "off the 1.2 m jog at the outline corner (9.05, 199.78) to the long west face running south from it, 1.5 m from the corner"
 },
 {
 "id": "ccis2",
