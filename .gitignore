@@ -54,6 +54,7 @@ models/main/geo/
 models/main/manifest.json
 viewer/rooms.json
 viewer/doors.json
+viewer/indoor.json
 # build_web.sh's working copy of models/main and the one it replaces (#146)
 models/.main.stage/
 models/main.old/

@@ -5,8 +5,8 @@
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
 # rough interiors' rooms (rooms_cut.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
-# and manifest.json (manifest.py), and the interiors' room list (viewer/rooms.json, tools/places/build_rooms.py, from
-# the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
+# and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
+# viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
 #   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
@@ -38,6 +38,8 @@ doors = [d for f in sorted((out / "models/main/doors").glob("*.json")) for d in 
 (out / "viewer/doors.json").write_text(json.dumps({"doors": doors}, separators=(",", ":")) + "\n")
 print(f"site: doors.json {len(doors)} doors")
 PY
+# the walking graph inside each building, from the interior plans and the same door files
+python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
 # and its version a hash of those files, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'

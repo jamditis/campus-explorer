@@ -1,0 +1,23 @@
+[
+  {
+    "name": "route-ccom-2007",
+    "camera": [-41.2, 1.65, -188], "target": [-41.2, 1.2, -170], "ground": [-41.2, -188],
+    "mode": "walk", "time": "11:00",
+    "strip": { "route": "CCOM 2007", "at": ["start", "start+120", "enter-8", "enter+4", "ride-4", "ride+2", "end-8", "end"] },
+    "note": "Directions to a room: Student Center Quad to CCOM 2007 (outdoor leg, door, lobby, stair, floor 2 corridor, arrival). Shoot with --ui for the HUD"
+  },
+  {
+    "name": "route-ccom-2007-step-free",
+    "camera": [-41.2, 1.65, -188], "target": [-41.2, 1.2, -170], "ground": [-41.2, -188],
+    "mode": "walk", "time": "11:00",
+    "strip": { "route": "CCOM 2007", "stepFree": true, "at": ["enter+4", "ride-4", "ride+2", "end"] },
+    "note": "The step-free route takes the lift"
+  },
+  {
+    "name": "route-sprague-110",
+    "camera": [-41.2, 1.65, -188], "target": [-41.2, 1.2, -170], "ground": [-41.2, -188],
+    "mode": "walk", "time": "11:00",
+    "strip": { "route": "Sprague Library 110", "at": ["start", "start+100", "end-10", "end"] },
+    "note": "No door is cut into Sprague Library yet: the route ends at its entrance and the card tells the walk inside"
+  }
+]

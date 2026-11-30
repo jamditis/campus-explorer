@@ -1,5 +1,6 @@
 // Pure maths for viewer/nav.js: progress along a route, its turns, and the direction arrow.
-// Points are [x, z] in viewer metres (+x east, -z grid north). No imports.
+// Points are [x, z] in viewer metres (+x east, -z grid north), or [x, z, y] indoors (y: the floor's height).
+// A segment between two indoor points on different floors is a hop: a stair or lift ride, not walked. No imports.
 
 const DEG = 180 / Math.PI;
 const MERGE_M = 6;     // bends closer together than this count as one turn
@@ -12,6 +13,12 @@ export function bearing(ax, az, bx, bz) {
 }
 const turnOf = (b0, b1) => { const d = ((b1 - b0) % 360 + 540) % 360 - 180; return d; }; // + is a right turn
 
+/** Is segment i (pts[i] to pts[i + 1]) a hop between floors? */
+export function isHop(pts, i) {
+  const a = pts[i], b = pts[i + 1];
+  return !!a && !!b && Number.isFinite(a[2]) && Number.isFinite(b[2]) && Math.abs(a[2] - b[2]) > 1;
+}
+
 /** { pts, at: cumulative metres at each point, length } */
 export function polyline(points) {
   const at = [0];
@@ -23,11 +30,14 @@ export function polyline(points) {
  * Where (x, z) is along the line: { s (metres from the start), off (metres from the line), seg }.
  * Only segments from `from` - 1 that start within `ahead` metres of `s` (the last progress) are searched,
  * so GPS noise near a later, parallel stretch of the route does not skip the walker ahead, and a route
- * that doubles back does not jump back.
+ * that doubles back does not jump back. With the walker's height `y`, indoor segments on another floor and
+ * hops are left out, so floors that lie over each other do not mix.
  */
-export function progress(line, x, z, from = 0, s = 0, ahead = 40) {
+export function progress(line, x, z, from = 0, s = 0, ahead = 40, y = null) {
   let best = { s, off: Infinity, seg: from };
   for (let i = Math.max(0, from - 1); i < line.pts.length - 1 && line.at[i] <= s + ahead; i++) {
+    if (isHop(line.pts, i)) continue;
+    if (Number.isFinite(y) && Number.isFinite(line.pts[i][2]) && Number.isFinite(line.pts[i + 1][2]) && Math.abs(line.pts[i][2] - y) > 2.5) continue;
     const [ax, az] = line.pts[i], [bx, bz] = line.pts[i + 1];
     const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
     const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
@@ -53,11 +63,13 @@ export function pointAt(line, s) {
 /**
  * The turns along the line: [{ s, angle }] where angle is the change of direction in degrees (+ right).
  * Bends the same way within MERGE_M of each other add up into one turn at their middle; under TURN_DEG is no turn.
+ * No turn is told at either end of a hop (the stair or lift sets the way the walker faces).
  */
 export function turns(line) {
   const { pts, at } = line, out = [];
   const bends = [];
   for (let i = 1; i < pts.length - 1; i++) {
+    if (isHop(pts, i - 1) || isHop(pts, i)) continue;
     const b0 = bearing(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
     const b1 = bearing(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
     bends.push({ s: at[i], angle: turnOf(b0, b1) });
@@ -79,11 +91,15 @@ export function turnWords(angle) {
 }
 
 /**
- * The next thing to tell the walker at `s` metres along: { text, inM, angle } for the next turn,
- * or the arrival when no turn is left. `goal` is the place name.
+ * The next thing to tell the walker at `s` metres along: { text, inM, angle } for the next turn or event
+ * (`events`: [{ s, text, done }], such as going in or taking the stairs; one not done yet and no more than a
+ * metre behind counts, and wins over a turn at the same place), or the arrival when nothing is left.
+ * `goal` is the place name.
  */
-export function nextStep(line, list, s, goal) {
+export function nextStep(line, list, s, goal, events = []) {
   const t = list.find(x => x.s > s + 1);
+  const e = events.find(x => !x.done && x.s > s - 1);
+  if (e && (!t || e.s <= t.s + 3)) return { text: e.text, inM: Math.max(0, e.s - s), angle: 0, event: e };
   if (t) return { text: turnWords(t.angle), inM: t.s - s, angle: t.angle };
   return { text: `Arrive at ${goal}`, inM: Math.max(0, line.length - s), angle: 0 };
 }
