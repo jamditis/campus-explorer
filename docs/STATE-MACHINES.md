@@ -343,12 +343,17 @@ Each committed tile is final and carries its own images and geometry, and its la
 1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. The tiles' `doors/<tile>.json` are merged into `viewer/doors.json`; the per-tile files stay. `build_indoor.py` writes `viewer/indoor.json` from the interior plans and the same door files. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
 2. **Embed** any shared images and geometry back into the tiles (none once tiles are committed whole).
 3. **Rooms cut:** `rooms_cut.mjs` takes the other sources' ground (`blender/scripted/ground_patterns.json`) out of every tile inside each interior volume of the `viewer/rooms.json` built in step 1: the outline moved its `edge` inward, from 0.1 m under level 1 up to the top ceiling, cut exactly there. No ground shows through an interior's floor, and no committed tile changes.
-4. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
-5. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
-6. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
-7. **Check** no file is over 95 MB.
+4. **Paving on top:** `pave_ground.mjs` reads the near-horizontal paving of every tile (`pave.mjs` `kind`: a material `cat` of asphalt, concrete, pavers, brick or stone, but not curbs, steps, sills, walls, terrain or the context's `MID_` far layer). Then, tile by tile, it moves the soft ground (grass, mulch, gravel and turf, or ground-named meshes with a ground material; not ballast, and not a built part whose material names concrete, a curb, a wall or the like) that stands from 0.5 cm to 30 cm over that paving, from any tile, to 3 cm under it:
+   - A triangle that is the top soft ground over paving anywhere inside it is split edge by edge, down to 0.5 m in at most 8 rounds, with every attribute interpolated. Its neighbours split on the same edges, so the mesh stays closed, and its vertices over the paving go under it.
+   - A soft primitive named as an island, median, planter or tree pit, or with 90% or more of its vertices over paving, was laid on the paving on purpose and stays.
+   - Vertices within 0.5 cm of the paving (one ground mesh's own seam) stay.
+   - Paving never moves, and no committed tile changes. The log names each kept primitive.
+5. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
+6. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
+7. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
+8. **Check** no file is over 95 MB.
 
-A run takes about 2 minutes on a4000 from an empty cache; with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
+A run takes about 2 minutes on a4000 from an empty cache, and the paving step about 80 s more (Legion); with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
 
 ### Manifest (`models/main/manifest.json`, built)
 
