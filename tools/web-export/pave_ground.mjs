@@ -1,0 +1,129 @@
+// Paving is the surface: in the site build (site.sh), every soft-ground vertex (lawn, bed, terrain, skirt) that stands
+// from pave.DEPTH under to pave.REACH over a walk, plaza, lot or road of any tile goes to pave.DEPTH under it, so no
+// grass shows through paving and a bed's edge runs on under the walk it meets (#241). The paving is read first from
+// every tile (pave.kind, near-horizontal triangles only), so ground in one tile goes under paving in another. Runs on
+// the committed tiles' copies in _site, so every export (the hourly sessions', the scripted build's, the far field's)
+// gets it without a tile change. Paving and everything else stay as they are.
+//   node pave_ground.mjs MODELS_DIR
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { readdirSync, writeFileSync } from 'node:fs';
+import { ISLAND, kind, overPaving, refine, TopIndex, under } from './pave.mjs';
+import { rewrite, toModel } from './glbcut.mjs';
+import { keepShared, sharedRefs } from './tex.mjs';
+
+const dir = process.argv[2];
+if (!dir) { console.error('usage: node pave_ground.mjs MODELS_DIR'); process.exit(2); }
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
+const kindOf = (mesh, prim) => kind(mesh.getName(), prim.getMaterial()?.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
+
+// each non-instanced node with its triangle-list primitives of one kind
+function* nodes(doc, want) {
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+    const list = mesh.listPrimitives().filter(p => p.getMode() === 4 && p.getIndices() && kindOf(mesh, p) === want);
+    if (list.length) yield { node, mesh, list };
+  }
+}
+const points = (w, pos) => {
+  const p = [0, 0, 0];
+  return Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p)));
+};
+
+// 1. the paving of every tile
+const paving = new TopIndex();
+for (const f of files) {
+  const doc = await io.read(`${dir}/${f}`);
+  for (const { node, mesh, list } of nodes(doc, 'paving')) for (const prim of list) {
+    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
+    const label = `${f}:${mesh.getName()}`;
+    for (let t = 0; t < ix.length; t += 3) paving.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], label);
+  }
+}
+console.log(`pave ground: ${paving.t.length} paving triangles`);
+
+// 2. the soft ground near it, to tell the top soft ground from ground under it
+const soft = new TopIndex(0);
+for (const f of files) {
+  const doc = await io.read(`${dir}/${f}`);
+  for (const { node, list } of nodes(doc, 'soft')) for (const prim of list) {
+    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
+    for (let t = 0; t < ix.length; t += 3) {
+      const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
+      if (paving.meets(a, b, c)) soft.add(a, b, c);
+    }
+  }
+}
+console.log(`pave ground: ${soft.t.length} soft-ground triangles near paving`);
+
+// 3. the top soft ground over paving goes under it
+let total = 0, added = 0;
+const islands = new Set();
+for (const f of files) {
+  const doc = await io.read(`${dir}/${f}`);
+  const what = new Map(); // 'soft mesh material <- paving' -> vertices moved
+  for (const { node, mesh, list } of nodes(doc, 'soft')) {
+    const w = node.getWorldMatrix();
+    // per primitive: its triangles split over the paving (pave.refine), or null when nothing of it is over paving
+    const plans = list.map(prim => {
+      const name = `${mesh.getName()} ${prim.getMaterial()?.getName() ?? ''}`;
+      const P0 = points(w, prim.getAttribute('POSITION')), n = P0.length;
+      const tops = P0.map(([x, y]) => paving.top(x, y));
+      if (tops.filter(t => t !== null).length >= ISLAND * n) {
+        islands.add(`${f} ${name}`);
+        return null;
+      }
+      const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) };
+      const r = refine(P, Array.from(prim.getIndices().getArray()), (a, b, c) => overPaving(paving, soft, a, b, c));
+      const low = P0.some(([, , z], i) => under(z, tops[i]) !== z);
+      return r.added.length || low ? { name, n, ...r } : null;
+    });
+    if (!plans.some(Boolean)) continue;
+    // a mesh that two nodes share is changed for this node only: it gets a copy of its own first
+    let own = list;
+    if (mesh.listParents().filter(x => x.propertyType === 'Node').length > 1) {
+      const copy = doc.createMesh(mesh.getName());
+      own = [];
+      for (const p of mesh.listPrimitives()) {
+        const c = p.clone();
+        copy.addPrimitive(c);
+        if (list.includes(p)) own.push(c);
+      }
+      node.setMesh(copy);
+    }
+    // a model-frame rise dz is (0, dz, 0) in the viewer frame; in the node's space, that through its inverse 3x3
+    const m = [w[0], w[1], w[2], w[4], w[5], w[6], w[8], w[9], w[10]];
+    const det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]);
+    const up = [(m[5] * m[6] - m[3] * m[8]) / det, (m[0] * m[8] - m[2] * m[6]) / det, (m[2] * m[3] - m[0] * m[5]) / det];
+    own.forEach((prim, k) => {
+      const plan = plans[k];
+      if (!plan) return;
+      // the split triangles and their new corners (every attribute interpolated), on accessors of this primitive's own
+      rewrite(prim, plan.n, plan.added, plan.tris);
+      const acc = prim.getAttribute('POSITION'), p = [0, 0, 0];
+      for (let i = 0; i < acc.getCount(); i++) {
+        const [x, y, z] = toModel(w, acc.getElement(i, p));
+        const [top, label] = paving.at(x, y), d = under(z, top) - z;
+        if (!d) continue;
+        acc.setElement(i, [p[0] + up[0] * d, p[1] + up[1] * d, p[2] + up[2] * d]);
+        const k2 = `${plan.name} <- ${label}`;
+        what.set(k2, (what.get(k2) ?? 0) + 1);
+      }
+      added += plan.added.length;
+      if (plan.added.length) console.log(`pave ground ${f} ${plan.name}: ${plan.added.length} vertices added`);
+    });
+  }
+  if (!what.size) continue;
+  for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
+  // same encoding as `gltf-transform optimize --compress meshopt` wrote
+  doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  const path = `${dir}/${f}`;
+  writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+  for (const [k, n] of what) { console.log(`pave ground ${f} ${k}: ${n} vertices`); total += n; }
+}
+for (const k of [...islands].sort()) console.log(`pave ground: kept ${k} (laid on paving)`);
+console.log(`pave ground: ${added} vertices added where soft triangles over paving were split; ${total} soft-ground vertices moved under paving`);

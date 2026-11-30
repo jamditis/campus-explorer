@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEPTH, FLUSH, REACH, kind, overPaving, refine, TopIndex, under } from '../tools/web-export/pave.mjs';
+
+// a 2 m wide walk along x at height 10, as two triangles
+const walk = () => {
+  const p = new TopIndex();
+  p.add([-50, -1, 10], [50, -1, 10], [50, 1, 10]);
+  p.add([-50, -1, 10], [50, 1, 10], [-50, 1, 10]);
+  return p;
+};
+
+test('paving and soft ground are told by category and name', () => {
+  assert.equal(kind('QXP_footway_313026396_UNVERIFIED', 'OV_Paving_concrete_walk_tone', 'concrete'), 'paving');
+  assert.equal(kind('SW_curbs_northeast_concrete', 'SW_curb', 'concrete'), null);
+  assert.equal(kind('North_terrain_LiDAR_1m.001', 'North_road_tone', 'asphalt'), null); // ground with a road's colour
+  assert.equal(kind('MID_streets_far_20261015ag_me', 'MID_street_asphalt', 'asphalt'), null);
+  assert.equal(kind('Terrain_LiDAR_DTM_1m_pf', 'Ground_ortho_grass', 'grass'), 'soft');
+  assert.equal(kind('SA_ground_lower_patch_UNVERIFIED', 'OW2_Context_skirt_ortho_strip_tone', ''), 'soft');
+  assert.equal(kind('QP_Richardson_ground_storey_glass_piers', 'QP_Richardson_mullion_bronze', ''), null);
+  assert.equal(kind('Ballast 0 (Montclair Line)', 'Ballast', 'gravel'), null);
+});
+
+test('soft ground a little over the paving goes under it; ground flush with it, under it or well over it stays', () => {
+  assert.equal(under(10.1, 10), 10 - DEPTH);
+  assert.equal(under(10 + FLUSH / 2, 10), 10 + FLUSH / 2); // the seam of one ground mesh
+  assert.equal(under(9.9, 10), 9.9);
+  assert.equal(under(10 + REACH + 0.1, 10), 10 + REACH + 0.1); // a raised bed
+  assert.equal(under(10.1, null), 10.1);
+});
+
+test('the index gives the top paving under a point', () => {
+  const p = walk();
+  assert.equal(p.top(0, 0), 10);
+  assert.equal(p.top(0, 3), null);
+  p.add([-50, -1, 10.2], [50, -1, 10.2], [50, 1, 10.2], 'deck');
+  assert.deepEqual(p.at(0, -0.5), [10.2, 'deck']);
+});
+
+test('a big lawn triangle over a narrow walk is split, but not where other soft ground lies over it', () => {
+  const p = walk(), soft = new TopIndex(0);
+  const [a, b, c] = [[-20, -10, 10.1], [20, -10, 10.1], [0, 10, 10.1]];
+  soft.add(a, b, c);
+  assert.ok(overPaving(p, soft, a, b, c));
+  soft.add([-20, -10, 10.25], [20, -10, 10.25], [0, 10, 10.25]); // a lawn over this one
+  assert.ok(!overPaving(p, soft, a, b, c));
+});
+
+test('refine splits wanted triangles on shared edges, so the mesh stays closed', () => {
+  // two triangles sharing the edge (1, 2); only the first is wanted
+  const P = { X: [0, 4, 0, 4], Y: [0, 0, 4, 4], Z: [0, 0, 0, 0] };
+  const { tris, added } = refine(P, [0, 1, 2, 2, 1, 3], a => a[0] === 0 && a[1] === 0);
+  assert.equal(P.X.length, 4 + added.length);
+  for (const w of added) near(w.reduce((s, [, f]) => s + f, 0), 1);
+  // every edge inside the square is shared by exactly two triangles, every edge on its outline by one
+  const edges = new Map();
+  for (let t = 0; t < tris.length; t += 3) {
+    for (const [i, j] of [[tris[t], tris[t + 1]], [tris[t + 1], tris[t + 2]], [tris[t + 2], tris[t]]]) {
+      const k = i < j ? `${i},${j}` : `${j},${i}`;
+      edges.set(k, (edges.get(k) ?? 0) + 1);
+    }
+  }
+  for (const [k, n] of edges) {
+    const [i, j] = k.split(',').map(Number);
+    const mx = (P.X[i] + P.X[j]) / 2, my = (P.Y[i] + P.Y[j]) / 2;
+    const outline = mx === 0 || mx === 4 || my === 0 || my === 4;
+    assert.equal(n, outline ? 1 : 2, `edge ${k}`);
+  }
+  // the split covers the square once: total area 16
+  let area = 0;
+  for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
+    area += Math.abs((P.X[b] - P.X[a]) * (P.Y[c] - P.Y[a]) - (P.X[c] - P.X[a]) * (P.Y[b] - P.Y[a])) / 2;
+  }
+  near(area, 16);
+});
+
+const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
