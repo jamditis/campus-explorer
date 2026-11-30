@@ -54,6 +54,57 @@ export function compassOf(e) {
   return null;
 }
 
+/** Per second: how fast an iOS compass offset settles. */
+export const OFFSET_RATE = 0.5;
+
+/**
+ * One orientation event to a magnetic heading. `e`: the event (alpha, beta, gamma, absolute,
+ * webkitCompassHeading). `offset`: the iOS offset learned so far (null at first). `dt`: seconds since the last
+ * event. `screenAngle`: screen.orientation.angle, degrees the screen is turned counterclockwise from portrait.
+ * Returns { magnetic, pitch, offset } or null when the event cannot say where north is.
+ *
+ * Held flat, the user faces the top of the screen: the top edge, or once the screen turns to landscape a side
+ * edge (a quarter counterclockwise: the right edge). The offset is learned on the phone's own top edge, which
+ * is what alpha and webkitCompassHeading both measure, and the screen's turn is added after it.
+ */
+export function orientHeading(e, offset, dt, screenAngle = 0) {
+  if (e.alpha === null || e.beta === null) return null;
+  const view = phoneView(e.alpha, e.beta ?? 0, e.gamma ?? 0), compass = compassOf(e);
+  let heading;
+  if (e.absolute && typeof e.webkitCompassHeading !== 'number') heading = view.heading; // alpha already measured from north
+  else if (compass !== null) {
+    // iOS: alpha starts anywhere; webkitCompassHeading says where north is. Learn the offset between them,
+    // only where the phone is clearly flat or clearly held up so both name the same edge.
+    const clear = view.flat ? Math.abs(view.pitch) > 64 : Math.abs(view.pitch) < 37;
+    const d = angleDiff(view.heading, compass);
+    if (offset === null) offset = d;
+    else if (clear) offset += angleDiff(offset, d) * Math.min(1, OFFSET_RATE * Math.max(0.016, dt));
+    heading = view.heading + offset;
+  } else return null; // a relative event with no compass cannot say where north is
+  return { magnetic: wrap360(heading + (view.flat ? screenAngle : 0)), pitch: view.pitch, offset };
+}
+
+/** GPS course is used only at a walking pace or faster (m/s): standing still, a fix has no course. */
+export const COURSE_SPEED = 0.9;
+/** A course further than this (degrees) from the view is the user looking aside while walking, not compass error. */
+export const COURSE_AGREE = 50;
+/** Per second: how fast the compass correction follows the course. */
+export const COURSE_RATE = 0.2;
+
+/**
+ * Correct the compass from the GPS course while walking. A phone's magnetometer is often off by tens of degrees
+ * (not calibrated, steel or a car nearby) and nothing else says so; a walker mostly faces the way they walk.
+ * `corr`: the correction so far (degrees, added to the compass heading). `view`: the corrected true heading
+ * now. `course`, `speed`: GeolocationCoordinates heading (degrees from true north; NaN or null standing
+ * still) and speed (m/s). `dt`: seconds since the last fix. Returns the new correction.
+ */
+export function learnCourse(corr, view, course, speed, dt) {
+  if (!(speed >= COURSE_SPEED) || !Number.isFinite(course) || course === null) return corr;
+  const d = angleDiff(view, course);
+  if (Math.abs(d) > COURSE_AGREE) return corr;
+  return corr + d * Math.min(1, COURSE_RATE * Math.max(0, dt));
+}
+
 /**
  * Ease an angle toward a target along the shortest turn. `rate` is per second; `dt` in seconds.
  * Small differences ease more slowly (half rate under `still` degrees), so a phone held still does not shimmer.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DECLINATION, wrap360, angleDiff, phoneView, compassOf, easeAngle, yawForBearing, createTrack, campusCheck,
   GEOID_N, navd88, pickLevel, HOLD,
+  learnCourse, COURSE_AGREE, orientHeading,
 } from '../viewer/follow-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -31,6 +32,39 @@ test('phone held upright looks out of its back', () => {
 test('phone held flat takes its heading from the top edge', () => {
   const v = phoneView(90, 0, 0);
   assert.equal(v.flat, true); near(v.heading, 270, 1e-9, 'top to west'); near(v.pitch, -90, 1e-9, 'back to ground');
+});
+
+// Screen Orientation spec: angle is how far the screen is turned counterclockwise from its natural (portrait)
+// orientation; 90 is landscape with the phone's right edge at the top of the screen.
+test('phone held flat in landscape faces the top of the screen, on Android and iOS', () => {
+  // Android deviceorientationabsolute: flat, top to the west (alpha 90)
+  const android = { alpha: 90, beta: 0, gamma: 0, absolute: true };
+  near(orientHeading(android, null, 0.02, 90).magnetic, 0, 1e-9, 'right edge to north');
+  near(orientHeading(android, null, 0.02, 270).magnetic, 180, 1e-9, 'left edge to south');
+  // held up, the back of the phone looks the same way whichever way the screen turns
+  near(orientHeading({ ...android, beta: 90 }, null, 0.02, 90).magnetic, 270, 1e-9, 'upright: back to west');
+  // iOS: a relative alpha and webkitCompassHeading 270 (the top edge to the west). The offset is learned on
+  // the top edge, so the screen's turn does not leak into it
+  const ios = orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false, webkitCompassHeading: 270 }, null, 0.02, 90);
+  near(ios.magnetic, 0, 1e-9, 'iOS landscape: north'); near(ios.offset, 0, 1e-9, 'offset from the top edge');
+  const up = orientHeading({ alpha: 90, beta: 90, gamma: 0, absolute: false, webkitCompassHeading: 270 }, ios.offset, 0.02, 90);
+  near(up.magnetic, 270, 1e-9, 'iOS raised upright: back to west');
+  assert.equal(orientHeading({ alpha: 90, beta: 0, gamma: 0, absolute: false }, null, 0.02, 0), null, 'no compass');
+});
+
+// W3C Geolocation: coords.heading is degrees clockwise from true north, NaN when speed is 0.
+test('GPS course corrects a compass that is off, only while walking', () => {
+  assert.equal(learnCourse(0, 30, NaN, 0, 1), 0, 'standing still: no course');
+  assert.equal(learnCourse(0, 30, null, null, 1), 0, 'no course from this browser');
+  assert.equal(learnCourse(0, 30, 60, 0.4, 1), 0, 'too slow: GPS drift, not a walk');
+  // a compass 30 degrees off, walking at 1.4 m/s with a fix a second: the correction closes on 30 degrees
+  let corr = 0;
+  for (let i = 0; i < 30; i++) corr = learnCourse(corr, 30 + corr, 60, 1.4, 1);
+  near(corr, 30, 0.1, 'learned');
+  // the user looks aside while walking: the course says nothing about the compass
+  assert.equal(learnCourse(5, 60 + COURSE_AGREE + 10, 60, 1.4, 1), 5);
+  // the short way across north
+  assert.ok(learnCourse(0, 350, 10, 1.4, 1) > 0);
 });
 
 test('compass readings from iOS and Android events', () => {
