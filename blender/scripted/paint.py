@@ -146,7 +146,7 @@ def football_extras(sheet, ff):
             "white",
         )
     # end lettering, read from the field: RED HAWKS on the southern end, MONTCLAIR on the north
-    # apron (Joe, #240)
+    # apron (Joe, https://github.com/jamditis/campus-explorer/issues/240)
     south = 1 if to_model(1, 0)[1] < to_model(0, 0)[1] else -1
     hl = 60 * YD
     sheet.text(
