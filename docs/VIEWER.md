@@ -64,6 +64,7 @@ viewer/player.js    Fly and walk movement, collision, first and third person cam
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
 viewer/nav.js       Navigation HUD: glowing route ribbon on the ground, direction arrow, next turn, distance and time, arrival
+viewer/canvas-texture.js Small textures drawn once on a 2D canvas kept in main memory (route chevrons, lamp glow, tower dot)
 viewer/nav-math.js  Pure. Progress along a route, its turns and their words, the arrow's angle
 viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entrances, walking time
 viewer/indoor-math.js Pure. The indoor graphs, the walk inside a building, the route to a room
