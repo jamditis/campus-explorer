@@ -70,9 +70,10 @@ for a, b, mi, n, o, (ua, ub, rate) in segs:
         else:
             r = rate
         top_a, top_b = ua + r * (ZC - a.z), ub + r * (ZC - b.z)
-        uvs = (ua, ub, top_b, top_a) if ccw else (ub, ua, top_a, top_b)
-        for loop, t in zip(f.loops, uvs):
-            loop[uv].uv = t
+        # by vertex, not loop order: normal_flip above reverses the loops
+        at = dict(zip(vs, (ua, ub, top_b, top_a) if ccw else (ub, ua, top_a, top_b)))
+        for loop in f.loops:
+            loop[uv].uv = at[loop.vert]
     length += L
 me = bpy.data.meshes.new('WS292_Calcia_parapet_brick_UNVERIFIED')
 bm.to_mesh(me); bm.free()

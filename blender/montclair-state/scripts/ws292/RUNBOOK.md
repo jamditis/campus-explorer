@@ -1,7 +1,7 @@
 # ws292 runbook (Mon Nov 30, 2026, ~6 PM ET): Calcia Hall's parapet (#246), and the main-file side of #242 and #243
 
 Session by lgn-ce247 (Legion WSL). Main before: ws290a (sha256 a2ddaaa9…; backup montclair_state_pre_20261130ws292.blend).
-Main after: ws292b (sha256 41c82867…), built from ws290a in one run: CHAIN="ws292/f292a.py ws292/f292b.py". No Void session since Nov 28 (main's log, pinned #38).
+Main after: ws292b (sha256 8d3946e9…), built from ws290a in one run: CHAIN="ws292/f292a.py ws292/f292b.py". No Void session since Nov 28 (main's log, pinned #38).
 
 1. Ask: Joe's phone shot 8 (#247, 10:46, walk, model (-89.3, 126.8), heading N 9°) shows flat slabs over the top of Calcia
    Hall's brick walls, apart from them, with sky between.
@@ -34,5 +34,5 @@ Main after: ws292b (sha256 41c82867…), built from ws290a in one run: CHAIN="ws
 6. `probe292b.py` (read only): 32 materials have a Principled Alpha linked to something other than an image (noise masks,
    stains, drips, tyre wear, soil edges, blinds, chain link). The export draws them all opaque at full strength, which is #242's
    class; filed as its own issue.
-7. Review (one Codex pass): the parapet first had only a `UVMap` layer, but Calcia's brick samples `facade`; fixed as in step 3.
+7. Review (Codex): the parapet first had only a `UVMap` layer, but Calcia's brick samples `facade`, fixed as in step 3; then the UVs went by loop order after a normal flip, now by vertex.
 8. Not here: the Cole Hall beds (#245), the next session.
