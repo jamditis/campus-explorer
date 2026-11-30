@@ -2,7 +2,7 @@
 // any console error, page error or failed request.
 //   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL]
 import assert from 'node:assert/strict';
-import { open, serve, waitFor } from './lib.mjs';
+import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const server = flag('--url') ? null : await serve();
@@ -19,6 +19,7 @@ let failed = false;
 try {
   await step('first tiles arrive and the view is usable', async () => {
     await waitFor(page, 'ready');
+    await page.evaluate(viewTools);
     assert.equal(await page.isHidden('#load'), true);
   });
   await step('tools start', async () => {
@@ -33,8 +34,8 @@ try {
     await page.waitForFunction(() => window.__campus.app.sound.state === 'playing');
     // stand the camera at a pose and time, let the gains glide (time constant 0.8 s), read the mix
     const mix = async (name, [x, z, dx, dz], time) => {
-      await app(([x, z, dx, dz, time]) => {
-        const c = window.__campus, y = (c.groundAt(x, z) ?? 130) + 1.7;
+      await app(async ([x, z, dx, dz, time]) => {
+        const c = window.__campus, y = await window.__view.groundAt(x, z) + 1.7;
         c.app.setTime(new Date(time)); c.goto(x, y, z, x + dx, y, z + dz);
       }, [x, z, dx, dz, time]);
       await settle(5000);
@@ -42,11 +43,11 @@ try {
       console.log(`     ${name}: ${JSON.stringify(r)}`);
       return r;
     };
-    // 6 m off the street east of Kasser Theater, 1 pm; the middle of the Student Center Quad, 11 pm
+    // 6 m off the street east of Kasser Theater, 1 pm; a lawn in the same tile square (?tiles=3 loads only that one), 11 pm
     const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-09-22T13:00:00-04:00');
     assert.equal(day.context, 'running');
     assert.ok(day.gains.birds > 0.4 && day.gains.insects < 0.01 && day.gains.traffic > 0.3, 'day mix');
-    const night = await mix('night on the quad', [-41.2, -188, 0, -5], '2026-09-22T23:00:00-04:00');
+    const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
     assert.ok(night.gains.insects > 0.4 && night.gains.birds < 0.01 && night.gains.traffic < day.gains.traffic, 'night mix');
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'suspended');
@@ -100,9 +101,10 @@ try {
   await step('tools toggle', async () => {
     for (const [key, id] of [['KeyL', 'tool-labels'], ['KeyM', 'tool-map'], ['KeyR', 'tool-measure'], ['KeyH', 'tool-hunt']]) {
       const before = await page.getAttribute(`#${id}`, 'aria-pressed');
-      await page.keyboard.press(key); await settle(300);
-      assert.notEqual(await page.getAttribute(`#${id}`, 'aria-pressed'), before, `${id} did not toggle`);
-      await page.keyboard.press(key); await settle(300);
+      // the key toggles the tool, the same key again toggles it back; a software frame can hold the page for seconds
+      const pressed = (same, msg) => page.waitForFunction(([id, was, same]) => (document.getElementById(id).getAttribute('aria-pressed') === was) === same, [id, before, same], { timeout: 30000 }).catch(() => assert.fail(msg));
+      await page.keyboard.press(key); await pressed(false, `${id} did not toggle`);
+      await page.keyboard.press(key); await pressed(true, `${id} did not toggle back`);
     }
   });
   await step('cancelling a walk leaves the camera where it was', async () => {
@@ -212,8 +214,8 @@ try {
     await app(() => window.__campus.tools.tour.stop());
   });
   await step('phone size', async () => {
-    await page.setViewportSize({ width: 390, height: 844 }); await settle(800);
-    assert.equal(await page.isVisible('#panel-toggle'), true);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: 30000 });
   });
   assert.deepEqual(problems, [], 'the page reported problems');
   await step('phone profile: lite mode, touch controls, full screen', async () => {

@@ -88,3 +88,35 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
 
 /** Wait until the first tiles are in (`ready`) or every tile is in (`loaded`). */
 export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus?.[f], flag, { polling: 500 });
+
+/**
+ * In the page, once the viewer has started (`page.evaluate(viewTools)`): installs `window.__view`, the one wait every
+ * check uses before it shoots or measures.
+ * - `groundAt(x, z)`: the ground height there once its tile is in. The lite profile keeps only the tiles near the
+ *   view, so the tile is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
+ *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
+ * - `settle(quietMs)`: every tile in (the first full load), the WebGL context not lost, the tiles under the view's
+ *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or far version
+ *   downloading for `quietMs`; then a redraw and its two frames.
+ * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
+ */
+export function viewTools() {
+  const c = window.__campus, app = c.app, w = app.world, gl = app.renderer.getContext(), focus = new c.THREE.Vector3();
+  const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
+  const busy = () => { app.focus(focus); return gl.isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  window.__view = {
+    until,
+    async groundAt(x, z) {
+      if (!w.isLoaded(x, z)) { w.prioritize(x, z); await until(() => w.isLoaded(x, z)); }
+      const g = c.groundAt(x, z);
+      if (g === null) throw new Error(`no ground at ${x} ${z}${w.tileAt(x, z) ? '' : ': no tile of this page covers it'}`);
+      return g;
+    },
+    async settle(quietMs) {
+      await until(() => c.loaded);
+      let since = performance.now();
+      await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
+      await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
+    },
+  };
+}

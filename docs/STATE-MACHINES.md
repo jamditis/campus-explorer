@@ -362,7 +362,8 @@ stateDiagram-v2
   waiting --> locked: flock on /tmp/campus-shots
   locked --> serving: progress.json read (--resume) or started; site.sh builds _site and the --base worktree; local servers start
   serving --> shooting: shots-run.mjs starts one Chrome in its own process group
-  shooting --> shooting: per pose, settled (WebGL context not lost, tiles under the target in, 1.5 s with no download), two frames, picture written at once, pose recorded in progress.json
+  shooting --> shooting: per pose, a ground pose's tile asked for and its ground read once that tile is in, camera placed, settled (WebGL context not lost, tiles under the view's focus in, 1.5 s with no download), two frames, picture written at once, pose recorded in progress.json
+  shooting --> failed: a ground pose with nothing to stand on (no ground, or no tile of the page there), or another error that is not a renderer crash
   shooting --> shooting: --resume, a pose progress.json records as done: skipped, its pictures kept
   shooting --> relaunched: the page's renderer died while loading or shooting a pose
   relaunched --> shooting: fresh page (fresh renderer), the pose once more; relaunch logged and counted

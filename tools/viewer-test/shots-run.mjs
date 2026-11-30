@@ -5,7 +5,7 @@
 // JSON line on stdin and every message goes back as one JSON line on stdout.
 import { readdirSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { launch } from './lib.mjs';
+import { launch, viewTools } from './lib.mjs';
 
 const ipc = Boolean(process.send);
 const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
@@ -32,17 +32,14 @@ function chromePid() {
 const DAY = '2026-09-22', ZONE = '-04:00';
 
 /**
- * In the page: put the camera at the pose, then wait until the view is settled. Settled means every tile is in
- * (the scene's first full load), the WebGL context is not lost, the tiles under the view's focus are in (the lite profile keeps only the tiles
- * nearest it: the target in orbit, the camera in fly, the walker in walk), and no tile or far version has been downloading for `quietMs`
- * (longer than the lite profile's 600 ms rebalance, which fetches the tiles near a new view). Then ask for a redraw and wait for its two frames. Returns the camera and target used.
+ * In the page: put the camera at the pose, then wait until the view is settled (lib.mjs viewTools: the one wait).
+ * A pose's `ground` height is read once the tile there is in. Returns the camera and target used.
  */
 async function poseAndSettle({ pose, time, quietMs }) {
-  const c = window.__campus, app = c.app, w = app.world;
-  const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
-  await until(() => c.loaded);
+  const c = window.__campus, app = c.app, v = window.__view;
+  await v.until(() => c.loaded);
   const p = [...pose.camera, ...pose.target];
-  if (pose.ground) { const g = c.groundAt(...pose.ground) ?? 125; p[1] += g; p[4] += g; }
+  if (pose.ground) { const g = await v.groundAt(...pose.ground); p[1] += g; p[4] += g; }
   if (time) app.setTime(new Date(time)); else app.resetTime();
   c.goto(...p);
   if (pose.mode === 'fly' || pose.mode === 'walk') {
@@ -51,13 +48,7 @@ async function poseAndSettle({ pose, time, quietMs }) {
     if (pose.mode === 'fly') await app.setMode('fly');
     else await app.setMode('walk', { at: { x: p[0], y: p[1] - 1.65, z: p[2] } });
   }
-  // the tiles the viewer streams around: the target in orbit, the camera in fly, the walker in walk (app.focus)
-  const focus = new c.THREE.Vector3();
-  const gl = app.renderer.getContext();
-  const busy = () => { app.focus(focus); return gl.isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
-  let since = performance.now();
-  await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
-  await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
+  await v.settle(quietMs);
   return p;
 }
 
@@ -104,8 +95,7 @@ async function frameTimes({ frames, warmup, seconds }) {
  * on the next floor). Returns { label, s } or { error }.
  */
 async function onRoute({ to, stepFree, mark, quietMs }) {
-  const c = window.__campus, app = c.app, w = app.world;
-  const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
+  const app = window.__campus.app;
   const { polyline, pointAt, isHop } = await import(new URL('viewer/nav-math.js', location.href).href);
   if (app.route.current?.place.name !== to) {
     const place = [...app.places, ...app.roomPlaces].find(p => p.name === to);
@@ -130,10 +120,7 @@ async function onRoute({ to, stepFree, mark, quietMs }) {
   const [ax, az] = on ? pointAt(line, Math.min(s + 5, lim)) : [2 * x - pointAt(line, s - 5)[0], 2 * z - pointAt(line, s - 5)[1]];
   await app.player.teleport(x, z, y);
   app.player.yaw = Math.atan2(-(ax - x), -(az - z)); app.player.pitch = -0.12; app.player.refresh();
-  const busy = () => app.renderer.getContext().isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(x, z);
-  let since = performance.now();
-  await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
-  await new Promise(done => { let n = 0; const off2 = app.on('drawn', () => { if (++n === 2) { off2(); done(); } }); app.invalidate(); });
+  await window.__view.settle(quietMs);
   return { label: `${mark} (${Math.round(s)} m)`, s };
 }
 
@@ -201,6 +188,7 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   });
   await send({ renderer, page: `${build.label}${group.query}` });
+  await page.evaluate(viewTools);
   // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
   if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
 }
