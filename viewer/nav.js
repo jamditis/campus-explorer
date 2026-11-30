@@ -41,9 +41,14 @@ export function createNav(app) {
   const box = document.querySelector('.follow') ?? document.getElementById('overlay');
   const hud = document.createElement('div'); hud.className = 'nav'; hud.hidden = true; hud.setAttribute('role', 'status');
   hud.innerHTML = `<svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg>
-    <div class="nav-text"><span class="nav-step"></span><span class="nav-left"></span></div>`;
+    <div class="nav-text"><span class="nav-step"></span><span class="nav-left"></span></div><button type="button" class="nav-more" aria-label="Route details" aria-expanded="false">⋯</button>`;
   box.append(hud);
   const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), leftEl = hud.querySelector('.nav-left');
+  // on a phone the banner is the route: the route card (destination, notes, Clear route) opens from a tap on it, or
+  // from its details button (keyboard)
+  const more = hud.querySelector('.nav-more');
+  function showCard(on) { box.classList.toggle('route-open-card', on); more.setAttribute('aria-expanded', String(on)); }
+  hud.onclick = () => showCard(!box.classList.contains('route-open-card'));
 
   const material = new THREE.MeshBasicMaterial({
     map: chevronTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -106,6 +111,7 @@ export function createNav(app) {
   }
 
   app.on('route', r => {
+    showCard(false);
     if (!r) { nav = null; hud.hidden = true; build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
@@ -178,7 +184,7 @@ export function createNav(app) {
     const view = (Math.atan2(_dir.x, -_dir.z) * 180 / Math.PI + 360) % 360;
     arrow.style.transform = `rotate(${arrowAngle(from.x, from.z, tx, tz, view).toFixed(0)}deg)`;
     stepEl.textContent = next.inM < 8 ? next.text : `${next.text} in ${roundDistance(next.inM)}`;
-    leftEl.textContent = `${roundDistance(left)} · ${walkMinutes(left)} min`;
+    leftEl.textContent = `${roundDistance(left)} · ${walkMinutes(left)} min · ${nav.place.name}`;
   }
 
   app.on('frame', ({ time }) => { if (nav && app.state.mode === 'walk') update(time); });

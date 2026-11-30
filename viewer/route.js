@@ -13,7 +13,8 @@ export function createRoute(app) {
   const box = document.querySelector('.follow') ?? document.getElementById('overlay');
   const open = document.createElement('button');
   open.type = 'button'; open.className = 'follow-btn route-open'; open.setAttribute('aria-expanded', 'false');
-  open.innerHTML = '<span class="follow-main">Go to a place</span><span class="follow-note">Walking directions</span>';
+  open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span><span class="follow-note">Walking directions</span>';
+  open.setAttribute('aria-label', 'Go to a place');
   const pick = document.createElement('div'); pick.className = 'route-pick'; pick.hidden = true;
   pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Building, place or room" autocomplete="off" spellcheck="false" aria-label="Where to">
     <button type="button" class="route-close" aria-label="Close">×</button></div>

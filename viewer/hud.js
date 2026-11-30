@@ -112,7 +112,22 @@ export function createHud(app) {
       app.player.refresh(); app.invalidate();
     }
   }
-  compass.addEventListener('click', faceNorth);
+  // walk mode on a phone (style.css, "Walk mode on a phone"): the compass alone stays up, and a tap on it shows or
+  // hides the readout (and the minimap when it is on) instead of turning north (follow me turns the view with the phone)
+  const phone = matchMedia('(max-width:700px)');
+  const folded = () => phone.matches && app.state.mode === 'walk';
+  function syncCompass() {
+    const f = folded();
+    if (!f) root.classList.remove('open'); // out of walk mode on a phone the readout is always up: a later walk starts folded
+    const open = root.classList.contains('open');
+    const label = f ? (open ? 'Hide position' : 'Show position') : 'Face north';
+    compass.setAttribute('aria-label', label); compass.title = label;
+    if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
+  }
+  compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); } else faceNorth(); });
+  phone.addEventListener('change', syncCompass);
+  app.on('mode', syncCompass);
+  syncCompass();
 
   // ---- scale bar and position readout ----
   function setText(node, key, text) {

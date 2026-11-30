@@ -18,7 +18,7 @@ export function createFollow(app) {
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'follow-btn'; button.setAttribute('aria-pressed', 'false');
   button.title = PRIVACY;
-  button.innerHTML = '<span class="follow-main">Use my location</span><span class="follow-note">Stays on this device</span>';
+  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span><span class="follow-note">Stays on this device</span>';
   const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
   box.append(button, info); overlay.append(box);
   const label = button.querySelector('.follow-main'), note = button.querySelector('.follow-note');
@@ -123,7 +123,7 @@ export function createFollow(app) {
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
     active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = null;
-    button.setAttribute('aria-pressed', 'true'); button.classList.add('on');
+    button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
     addEventListener(orientEvent, onOrient);
@@ -138,7 +138,7 @@ export function createFollow(app) {
     watch = null; active = false; placed = false; track.reset();
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
-    button.setAttribute('aria-pressed', 'false'); button.classList.remove('on');
+    button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
     label.textContent = 'Use my location'; note.textContent = 'Stays on this device';
     say(''); app.invalidate();
   }
@@ -152,7 +152,8 @@ export function createFollow(app) {
     box.style.top = `${Math.round(Math.max(0, bottom)) + 8}px`;
   }
   app.on('resize', placeBox);
-  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; placeBox(); });
+  // body.walking: on a phone, walk mode folds the panels away from the view (style.css, "Walk mode on a phone")
+  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; document.body.classList.toggle('walking', mode === 'walk'); placeBox(); });
   // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
   // way), so input on the view leaves it running (userDriven)
