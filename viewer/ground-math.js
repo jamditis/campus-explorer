@@ -1,0 +1,48 @@
+// Walkable ground: the one rule every ground-height lookup in the viewer goes through (world.groundAt). The walker's
+// own collision (player.js tryStep and the fall) stays on world.raycast: it stands on whatever it touches.
+// No imports, so node --test can run it without three.
+
+/** A surface steeper than this (normal y below it, about 63 degrees) is a wall or a bank, not ground. The walker's own limit. */
+export const FLAT = 0.45;
+/** A walker climbs at most this much between two nearby ground reads (curbs, steps, a steep path over 2 m). */
+export const CLIMB = 1.5;
+/** Rise per metre of the steepest walkable surface (normal y FLAT): about 2. */
+export const STEEPEST = Math.tan(Math.acos(FLAT));
+const TREE = /^(Tree_|T_)/;
+
+/**
+ * Can a person stand on this hit? `ny`: the world normal's y, facing the ray. `name`: the mesh name.
+ * `cat`: the material category (look.js). Trees never: their bark and branches are colliders (you walk
+ * around the trunk), but a ray down through a crown hits branches metres over the path.
+ */
+export function walkable({ ny, name = '', cat = '' }) {
+  return ny >= FLAT && cat !== 'bark' && !TREE.test(name);
+}
+
+/**
+ * Height of the first walkable surface straight down from `top`, or null. `cast(top)` returns the first
+ * surface below that height as { y, ny, name, cat } or null. Surfaces that are not walkable are passed
+ * through: the next cast starts just under them. At most `tries` casts.
+ */
+export function scanDown(cast, top, tries = 8) {
+  for (let i = 0; i < tries; i++) {
+    const h = cast(top);
+    if (!h) return null;
+    if (walkable(h)) return h.y;
+    top = h.y - 0.05;
+  }
+  return null;
+}
+
+/**
+ * The ground at a point `run` metres on from a walker at height `y`. `read(fromY)` is world.groundAt at that
+ * point. First from CLIMB over `y`, which keeps a roof, a wall top or a canopy out of reach. A walkable slope can
+ * rise STEEPEST per metre, more than CLIMB over a long run: when that read finds nothing, or a surface lower than
+ * any slope could fall in that run (the ray started under the slope and went through it), read again from over
+ * the top of the steepest rise.
+ */
+export function groundAhead(read, y, run) {
+  const reach = run * STEEPEST, g = read(y + CLIMB);
+  if (g !== null && g >= y - reach - CLIMB) return g;
+  return read(y + CLIMB + reach) ?? g;
+}
