@@ -16,6 +16,11 @@ sys.path.insert(0, str(ROOT / "blender" / "scripted"))
 import geom  # noqa: E402
 import layout  # noqa: E402
 
+try:
+    import paint
+except ImportError:  # no Pillow on this machine
+    paint = None
+
 
 def extent(rings, angle):
     """(u0, u1, v0, v1) of every point of `rings` in a frame turned by `angle` degrees."""
@@ -178,6 +183,45 @@ class Standards(unittest.TestCase):
         self.assertAlmostEqual(tip[1] + 1.25, 1.7, places=2)  # `at` is 1.25 m from the tail
         self.assertAlmostEqual(top[1] - tip[1], 0.8, places=2)
         self.assertTrue(math.isclose(min(p[1] for p in ring), -1.25))
+
+
+class TextLog:
+    """A stand-in sheet that records the `text` calls."""
+
+    def __init__(self):
+        self.calls = []
+
+    def text(self, text, centre, right_angle, height, width, colour, outline=None, bold=0):
+        self.calls.append((text, centre, right_angle))
+
+    def area(self, ring, colour):
+        pass
+
+
+@unittest.skipIf(paint is None, "Pillow is not installed")
+class FootballEnds(unittest.TestCase):
+    def setUp(self):
+        plan = json.loads((ROOT / "blender/scripted/southwest/field.json").read_text())
+        self.ff = plan["field_frame"]
+        self.sheet = TextLog()
+        paint.football_extras(self.sheet, self.ff)
+        self.ends = {t: (c, a) for t, c, a in self.sheet.calls if not t.isdigit()}
+
+    def test_the_north_apron_has_montclair_with_state_on_its_field_side(self):
+        self.assertEqual(sorted(self.ends), ["MONTCLAIR", "RED HAWKS", "STATE"])
+        centre = self.ff["centre"]
+        far = {w: math.dist(at, centre) for w, (at, _) in self.ends.items()}
+        north = self.ends["MONTCLAIR"][0]
+        self.assertGreater(north[1], self.ends["RED HAWKS"][0][1])
+        self.assertGreater(self.ends["STATE"][0][1], centre[1])
+        self.assertLess(far["STATE"], far["MONTCLAIR"])
+
+    def test_each_end_word_reads_from_the_field(self):
+        centre = self.ff["centre"]
+        for word, (at, right) in self.ends.items():
+            up = math.radians(right + 90)  # the letters' up, a quarter turn left of reading
+            out = (at[0] - centre[0], at[1] - centre[1])
+            self.assertGreater(math.cos(up) * out[0] + math.sin(up) * out[1], 0, word)
 
 
 if __name__ == "__main__":
