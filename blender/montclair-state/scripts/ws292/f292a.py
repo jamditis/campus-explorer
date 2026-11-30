@@ -3,7 +3,8 @@
 #   slot windows to a flat top: the walls are a parapet. The model stops the brick at 147.37..147.42 under the roof (147.37)
 #   and floats Calcia_coping_parapet at 148.12..148.44 over it, with sky between (Joe's shot 8). The brick rises here from
 #   every top edge of the outer wall faces ('Calcia Hall walls', 'PT_Calcia_wall_top_infill_UNVERIFIED') to ZC, just under
-#   the coping, faced both ways, in the wall's own brick material. Parapet height from the LiDAR coping: UNVERIFIED.
+#   the coping, faced both ways, in the wall's own brick material, on the 'facade' UV layer carried on from the wall's
+#   face (its courses continue). Parapet height from the LiDAR coping: UNVERIFIED.
 # - The campus-wide Roof_coping doubles Calcia's coping at 148.12..148.20: its faces within 0.6 m of Calcia_coping_parapet
 #   and under 148.5 go (blender/scripted/calciacoping takes the same faces out of the published context.glb).
 # - #242: the wear decal QY_walk_junction_wear_decals_UNVERIFIED goes (its Alpha is a noise mask; the export drew it opaque).
@@ -16,18 +17,27 @@ TAG = 'F292A'; OB = bpy.data.objects
 ZTOP, ZC = 147.2, 148.13
 
 # --- Calcia parapet
+FACADE = 'facade'  # the UV layer Calcia's brick materials sample (the top infill continues it too)
 def tops(o):
+    # each top edge with its face's 'facade' UVs at both ends and their rate per metre of height, so the parapet's
+    # courses carry on from the wall's
     mw = o.matrix_world; me = o.data; out = []
+    uvl = me.uv_layers.get(FACADE) or me.uv_layers.active
     cnt = {}
     for p in me.polygons:
         for k in p.edge_keys: cnt[k] = cnt.get(k, 0) + 1
     for p in me.polygons:
         n = (mw.to_3x3() @ p.normal).normalized()
         if abs(n.z) > 0.3: continue
+        lu = {me.loops[li].vertex_index: uvl.data[li].uv.copy() for li in p.loop_indices}
+        zs = {vi: (mw @ me.vertices[vi].co).z for vi in lu}
+        lo = min(zs, key=zs.get); hi = max(zs, key=zs.get); dz = zs[hi] - zs[lo]
+        rate = (lu[hi] - lu[lo]) / dz if dz > 0.05 else None
         for k in p.edge_keys:
             a, b = (mw @ me.vertices[k[0]].co, mw @ me.vertices[k[1]].co)
             if cnt[k] == 1 and ZTOP <= a.z < ZC - 0.05 and ZTOP <= b.z < ZC - 0.05 and abs(a.z - b.z) < 0.02 and (a - b).length > 0.01:
-                out.append((a.copy(), b.copy(), p.material_index, n, o))
+                out.append((a.copy(), b.copy(), p.material_index, n, o, (lu[k[0]], lu[k[1]], rate)))
+    print(TAG, o.name, 'uv layer', uvl.name, flush=True)
     return out
 walls, infill = OB['Calcia Hall walls'], OB['PT_Calcia_wall_top_infill_UNVERIFIED']
 ti, tw = tops(infill), tops(walls)
@@ -41,9 +51,9 @@ def near_seg(p, segs, d=0.05):
     return False
 segs = ti + [s for s in tw if not near_seg((s[0] + s[1]) / 2, ti)]
 mats = []
-bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-length = 0.0
-for a, b, mi, n, o in segs:
+bm = bmesh.new(); uv = bm.loops.layers.uv.new(FACADE)
+length = 0.0; norate = 0
+for a, b, mi, n, o, (ua, ub, rate) in segs:
     m = o.material_slots[mi].material
     if m not in mats: mats.append(m)
     k = mats.index(m)
@@ -54,18 +64,24 @@ for a, b, mi, n, o in segs:
         f = bm.faces.new(vs); f.material_index = k
         f.normal_update()
         if (f.normal.x * n.x + f.normal.y * n.y > 0) != ccw: f.normal_flip()
-        us = (length, length + L, length + L, length) if ccw else (length + L, length, length, length + L)
-        for loop, u, v in zip(f.loops, us, [quad[0].z, quad[1].z, ZC, ZC]):
-            loop[uv].uv = (u / 2.0, v / 2.0)
+        if rate is None:
+            norate += 1
+            r = Vector((0.0, 0.5))  # a face too short to read its rate: 0.5 per metre of height
+        else:
+            r = rate
+        top_a, top_b = ua + r * (ZC - a.z), ub + r * (ZC - b.z)
+        uvs = (ua, ub, top_b, top_a) if ccw else (ub, ua, top_a, top_b)
+        for loop, t in zip(f.loops, uvs):
+            loop[uv].uv = t
     length += L
 me = bpy.data.meshes.new('WS292_Calcia_parapet_brick_UNVERIFIED')
 bm.to_mesh(me); bm.free()
 for m in mats: me.materials.append(m)
 po = OB.new('WS292_Calcia_parapet_brick_UNVERIFIED', me)
 for c in walls.users_collection: c.objects.link(po)
-print(TAG, 'parapet: infill edges', len(ti), 'wall edges', len(tw), 'kept', len(segs), 'length %.1f m' % length,
+print(TAG, 'parapet: infill edges', len(ti), 'wall edges', len(tw), 'kept', len(segs), 'length %.1f m' % length, 'no rate', norate,
       'faces', len(me.polygons), 'materials', [m.name for m in mats], flush=True)
-zb = sorted(round(min(a.z, b.z), 2) for a, b, *_ in segs)
+zb = sorted(round(min(s[0].z, s[1].z), 2) for s in segs)
 print(TAG, 'parapet bottoms', zb[:3], zb[len(zb) // 2], zb[-3:], flush=True)
 
 # --- Roof_coping faces doubling Calcia's coping
