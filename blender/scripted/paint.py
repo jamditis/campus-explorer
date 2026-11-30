@@ -38,7 +38,8 @@ PAINT = {
     "red": (172, 30, 38),
     "blue": (40, 80, 170),
 }
-YD, FT = 0.9144, 0.3048
+YD, FT, IN = 0.9144, 0.3048, 0.0254
+ARROW = (36**2 - 9**2) ** 0.5 * IN  # a direction arrow's length, base to tip
 ROOF = "#8f9194"  # a flat roof's colour when the part gives none (building.py, `roof_colour`)
 
 
@@ -116,8 +117,8 @@ class Sheet:
 
 
 def football_extras(sheet, ff):
-    """Numerals and the lettering seen in the May 2025 drone photographs. Typeface and letter sizes
-    UNVERIFIED.
+    """Numerals, direction arrows and the end lettering seen in the May 2025 drone photographs and
+    Joe's aerial (#240). Typeface UNVERIFIED.
     """
     to_model = geom.frame(ff["centre"], ff["angle"])[1]
     ang = ff["angle"]
@@ -132,6 +133,20 @@ def football_extras(sheet, ff):
             first, second = (units, tens) if side > 0 else (tens, units)  # as laid out along +u
             sheet.text(first, to_model(u - 3.2 * FT, v), facing, 6 * FT, 4 * FT, "white")
             sheet.text(second, to_model(u + 3.2 * FT, v), facing, 6 * FT, 4 * FT, "white")
+            if i:
+                # direction arrow beside the top of the number, pointing to the nearer goal line:
+                # 18 in base along the yard line, 36 in sides (NCAA; place UNVERIFIED, seen in
+                # Joe's aerial, #240)
+                to, vt = (1 if i > 0 else -1), side * (half_w - 9 * YD - 6 * FT + 9 * IN)
+                base, tip = u + to * 5.7 * FT, u + to * (5.7 * FT + ARROW)
+                sheet.area(
+                    [
+                        to_model(base, vt - 9 * IN),
+                        to_model(tip, vt),
+                        to_model(base, vt + 9 * IN),
+                    ],
+                    "white",
+                )
     # white team-area bands outside both sidelines between the 25 yd lines (extent read from the
     # photo: UNVERIFIED)
     for side in (-1, 1):
@@ -145,19 +160,22 @@ def football_extras(sheet, ff):
             ],
             "white",
         )
-    # end lettering, read from the field: RED HAWKS on the southern end, MONTCLAIR on the north
-    # apron (Joe, https://github.com/jamditis/campus-explorer/issues/240)
+    # end lettering, all read from the field, measured on Joe's aerial (#240; 5.5 px/m, so
+    # positions and sizes to about 0.3 m): RED HAWKS on the southern apron; on the northern one a
+    # large MONTCLAIR with a small STATE on the field side of it, both beyond the cross walk (3 to
+    # 6.3 m past the end line in the plan; STATE's centre is 0.7 m further out than in the aerial
+    # so it clears that walk)
     south = 1 if to_model(1, 0)[1] < to_model(0, 0)[1] else -1
-    hl = 60 * YD
-    sheet.text(
-        "RED HAWKS", to_model(south * (hl + 6.5), 0), ang - 90 * south, 3.4, 27.0, "red", "white"
-    )
     north = -south
-    # the north apron: beyond the cross walk (3 to 6 m past the end line) the turf runs on to about
-    # 14.6 m on the axis; the word sits in the middle of that band (size and place UNVERIFIED)
-    sheet.text(
-        "MONTCLAIR", to_model(north * (hl + 10.5), 0), ang - 90 * north, 2.8, 22.0, "red", "white"
-    )
+    hl = 60 * YD
+    for word, end, past, height, width in (
+        ("RED HAWKS", south, 5.7, 4.1, 30.2),
+        ("MONTCLAIR", north, 9.8, 3.2, 24.7),
+        ("STATE", north, 7.1, 1.5, 8.2),
+    ):
+        sheet.text(
+            word, to_model(end * (hl + past), 0), ang - 90 * end, height, width, "red", "white"
+        )
 
 
 def draw(sheet, marks):

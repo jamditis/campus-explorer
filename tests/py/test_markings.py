@@ -207,10 +207,14 @@ class FootballEnds(unittest.TestCase):
         paint.football_extras(self.sheet, self.ff)
         self.ends = {t: (c, a) for t, c, a in self.sheet.calls if not t.isdigit()}
 
-    def test_the_north_apron_says_only_montclair(self):
-        self.assertEqual(sorted(self.ends), ["MONTCLAIR", "RED HAWKS"])
+    def test_the_north_apron_has_montclair_with_state_on_its_field_side(self):
+        self.assertEqual(sorted(self.ends), ["MONTCLAIR", "RED HAWKS", "STATE"])
+        centre = self.ff["centre"]
+        far = {w: math.dist(at, centre) for w, (at, _) in self.ends.items()}
         north = self.ends["MONTCLAIR"][0]
         self.assertGreater(north[1], self.ends["RED HAWKS"][0][1])
+        self.assertGreater(self.ends["STATE"][0][1], centre[1])
+        self.assertLess(far["STATE"], far["MONTCLAIR"])
 
     def test_each_end_word_reads_from_the_field(self):
         centre = self.ff["centre"]
