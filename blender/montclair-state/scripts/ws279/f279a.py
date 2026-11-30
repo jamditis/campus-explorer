@@ -28,13 +28,13 @@ def mat_name(me, i):
     return me.materials[i].name if i < len(me.materials) and me.materials[i] else ''
 for D in DOORS:
     n = Vector((math.sin(math.radians(D['facing'])), math.cos(math.radians(D['facing'])), 0.0)); t = Vector((-n.y, n.x, 0.0))
-    C = Vector((D['x'], D['y'], 0.0)); S = D['sill']
+    C = Vector((D['x'], D['y'], 0.0)); SILL = D['sill']
     loc = lambda p: ((p - C).dot(t), (p - C).dot(n), p.z)
     cands = []
     for o in OB:
         if o.type != 'MESH' or o.hide_render or o.name.startswith(SKIP_PREFIX): continue
         bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
-        if max(v.z for v in bb) < S + 0.05 or min(v.z for v in bb) > S + H: continue
+        if max(v.z for v in bb) < SILL + 0.05 or min(v.z for v in bb) > SILL + H: continue
         L = [loc(v) for v in bb]
         if max(l[0] for l in L) < -W2 - 3 or min(l[0] for l in L) > W2 + 3 or max(l[1] for l in L) < -3 or min(l[1] for l in L) > 3:
             # a long face's bbox can miss in corner frames; test the axis-aligned box too
@@ -52,8 +52,8 @@ for D in DOORS:
             if abs(dn) < 0.7: continue
             L = [loc(mw @ me.vertices[i].co) for i in p.vertices]
             us = [l[0] for l in L]; zs = [l[2] for l in L]; dc = sum(l[1] for l in L) / len(L)
-            if min(us) >= W2 or max(us) <= -W2 or min(zs) >= S + H or max(zs) <= S + 0.05 or not -1.5 < dc < 2: continue
-            low = max(zs) < S + TALL  # a base course or curb: cut with its wall, but it does not set the box
+            if min(us) >= W2 or max(us) <= -W2 or min(zs) >= SILL + H or max(zs) <= SILL + 0.05 or not -1.5 < dc < 2: continue
+            low = max(zs) < SILL + TALL  # a base course or curb: cut with its wall, but it does not set the box
             sq.setdefault(o.name, []).append((dc, min(us), max(us), min(zs), max(zs), mat_name(me, p.material_index), low))
     def vertical_share(o):
         mw = o.matrix_world; nm = mw.to_3x3().inverted().transposed(); me = o.data; va = ta = 0.0
@@ -79,11 +79,11 @@ for D in DOORS:
                 if f[6]: continue
                 if f[1] - EPS <= u <= f[2] + EPS and f[3] - EPS <= z <= f[4] + EPS and (best is None or f[0] > best[0]): best = (f[0], nm_)
         return best
-    fl = front_at(-W2 + 0.02, S + 1.2); fr = front_at(W2 - 0.02, S + 1.2); fh = front_at(0.0, S + H - 0.02); fm = front_at(0.0, S + 1.2)
+    fl = front_at(-W2 + 0.02, SILL + 1.2); fr = front_at(W2 - 0.02, SILL + 1.2); fh = front_at(0.0, SILL + H - 0.02); fm = front_at(0.0, SILL + 1.2)
     print(TAG, D['id'], 'facade objects', {k[:50]: len(v) for k, v in sq.items()}, 'DOUT %.2f DIN %.2f' % (DOUT, DIN),
           'front L/R/head/mid', [None if f is None else round(f[0], 2) for f in (fl, fr, fh, fm)], flush=True)
-    inbox = lambda u, d, z, e=0.0: -W2 - e <= u <= W2 + e and -DIN - e <= d <= DOUT + e and S - e <= z <= S + H + e
-    planes = [(C + t * W2, t), (C - t * W2, t), (Vector((0, 0, S)), Vector((0, 0, 1))), (Vector((0, 0, S + H)), Vector((0, 0, 1))),
+    inbox = lambda u, d, z, e=0.0: -W2 - e <= u <= W2 + e and -DIN - e <= d <= DOUT + e and SILL - e <= z <= SILL + H + e
+    planes = [(C + t * W2, t), (C - t * W2, t), (Vector((0, 0, SILL)), Vector((0, 0, 1))), (Vector((0, 0, SILL + H)), Vector((0, 0, 1))),
               (C + n * DOUT, n), (C - n * DIN, n)]
     removed_mats = {}; front_obj = OB[max(tall.items(), key=lambda kv: max(f[0] for f in kv[1] if not f[6]))[0]]
     for nm_ in sq:
@@ -98,7 +98,7 @@ for D in DOORS:
                 L = [loc(v.co) for v in f.verts]
                 if max(l[0] for l in L) < -W2 - EPS or min(l[0] for l in L) > W2 + EPS: continue
                 if max(l[1] for l in L) < -DIN - EPS or min(l[1] for l in L) > DOUT + EPS: continue
-                if max(l[2] for l in L) < S - EPS or min(l[2] for l in L) > S + H + EPS: continue
+                if max(l[2] for l in L) < SILL - EPS or min(l[2] for l in L) > SILL + H + EPS: continue
                 fs.append(f)
             return fs
         for co, no in planes:
@@ -109,7 +109,7 @@ for D in DOORS:
         gone = []; left = 0
         for f in touching():
             c = f.calc_center_median(); u, d, z = loc(c)
-            if -W2 + 0.001 < u < W2 - 0.001 and -DIN + 0.001 < d < DOUT - 0.001 and S + 0.03 < z < S + H - 0.001:
+            if -W2 + 0.001 < u < W2 - 0.001 and -DIN + 0.001 < d < DOUT - 0.001 and SILL + 0.03 < z < SILL + H - 0.001:
                 # only faces wholly in the box go; a face the bisect could not split (a concave n-gon) stays and is counted
                 if not all(inbox(*loc(v.co), e=0.002) for v in f.verts): left += 1; continue
                 gone.append(f); mn = mat_name(me, f.material_index)
@@ -147,14 +147,14 @@ for D in DOORS:
     MI = mi.index(mat)
     P = lambda u, d, z: mw.inverted() @ (C + t * u + n * d + Vector((0, 0, z)))
     quads = []
-    if fl and fl[0] > -DIN: quads.append(('jambL', [(-W2, fl[0], S), (-W2, -DIN, S), (-W2, -DIN, S + H), (-W2, fl[0], S + H)]))
-    if fr and fr[0] > -DIN: quads.append(('jambR', [(W2, fr[0], S), (W2, fr[0], S + H), (W2, -DIN, S + H), (W2, -DIN, S)]))
-    if fh and fh[0] > -DIN: quads.append(('head', [(-W2, fh[0], S + H), (-W2, -DIN, S + H), (W2, -DIN, S + H), (W2, fh[0], S + H)]))
+    if fl and fl[0] > -DIN: quads.append(('jambL', [(-W2, fl[0], SILL), (-W2, -DIN, SILL), (-W2, -DIN, SILL + H), (-W2, fl[0], SILL + H)]))
+    if fr and fr[0] > -DIN: quads.append(('jambR', [(W2, fr[0], SILL), (W2, fr[0], SILL + H), (W2, -DIN, SILL + H), (W2, -DIN, SILL)]))
+    if fh and fh[0] > -DIN: quads.append(('head', [(-W2, fh[0], SILL + H), (-W2, -DIN, SILL + H), (W2, -DIN, SILL + H), (W2, fh[0], SILL + H)]))
     # threshold: the terrain runs on under the facade, so without it a strip of lawn shows between the wall and the plan's floor
     TH = os.environ.get('THRESHOLD', 'Paving_concrete')
     if TH not in mi:
         me.materials.append(bpy.data.materials.get(TH)); mi.append(TH)
-    TI = mi.index(TH); ZT = S + 0.01
+    TI = mi.index(TH); ZT = SILL + 0.01
     quads.append(('sill', [(-W2, DOUT, ZT), (W2, DOUT, ZT), (W2, -DIN, ZT), (-W2, -DIN, ZT)]))
     bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active or bm.loops.layers.uv.new()
     for name, q in quads:
