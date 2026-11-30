@@ -185,15 +185,20 @@
 {
 "id": "studentcenter1",
 "plan": "studentcenter",
-"x": -5.92,
-"y": 291.39,
+"x": -7.25,
+"y": 291.96,
 "sill": 140.8,
 "facing": 203.0,
 "lvl": 2,
 "floor": 140.8,
-"outline_depth": -0.0,
+"outline_depth": -0.01,
 "wall": 0.5,
-"din": 0.65
+"din": 0.64,
+"listed": [
+-5.92,
+291.39
+],
+"moved": "to the middle of the entry's east door unit in the glass curtain wall (1.45 m west of the listed point, read from the eye render: the listed point cut its frame)"
 },
 {
 "id": "studentcenter2",

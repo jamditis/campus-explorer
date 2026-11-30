@@ -240,11 +240,11 @@
    "entrances": [
     {
      "at": [
-      -6.0,
-      291.2
+      -7.25,
+      291.96
      ],
      "level": 2,
-     "evidence": "campus accessibility map 2026-08-26 (automatic door), south face; courtyard between the two stair towers (ortho 2020); ground 140.76 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (automatic door), south face; courtyard between the two stair towers (ortho 2020); ground 140.76 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws285) in the middle of the entry's east door unit"
     },
     {
      "at": [
@@ -294,7 +294,441 @@
     }
    ],
    "evidence": "outline OSM way/313026743; 4 floors from inside.montclair.edu/campus-life-and-recreation/student-center (4 floors and what is on each) (1st: pub, bookstore, ID office; 2nd: ballrooms, cafeteria, information desk; 3rd: Commuter Commons; 4th: Dean of Students, meeting rooms); entrances from the campus accessibility map 2026-08-26 (automatic door); floors 3 and 4 only in the tall block, the LiDAR surface at 152.7 (the wings stop at 145.5); two towers to 155.5 flank the south courtyard (3.7 by 8.8 m, likely stairs), in notches of the OSM outline and so outside the shell this overlay fills: not built; level 1 at the south ground (136.9), level 2 at both doors (140.5 to 140.8)",
-   "unverified": "floor heights 3 and 4, the shell's inner face (0.5 m inside the OSM line), the corridor along the tall block and every room wall, the stairs at the ends of the tall block and the lift (the map shows an elevator route but no position), entrance positions to about 5 m"
+   "unverified": "floor heights 3 and 4, the shell's inner face (0.5 m inside the OSM line), the corridor along the tall block and every room wall, the stairs at the ends of the tall block and the lift (the map shows an elevator route but no position), entrance positions to about 5 m",
+   "windows": [],
+   "walls": [
+    {
+     "at": [
+      36.93,
+      315.87
+     ],
+     "to": [
+      28.22,
+      295.33
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      28.22,
+      295.33
+     ],
+     "to": [
+      34.42,
+      292.71
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      34.42,
+      292.71
+     ],
+     "to": [
+      27.41,
+      276.68
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      27.41,
+      276.68
+     ],
+     "to": [
+      20.96,
+      278.91
+     ],
+     "wall": 0.26
+    },
+    {
+     "at": [
+      20.96,
+      278.91
+     ],
+     "to": [
+      14.57,
+      263.86
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      14.57,
+      263.86
+     ],
+     "to": [
+      13.71,
+      261.83
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      13.71,
+      261.83
+     ],
+     "to": [
+      -1.89,
+      268.46
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -1.89,
+      268.46
+     ],
+     "to": [
+      -0.38,
+      272.0
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -0.38,
+      272.0
+     ],
+     "to": [
+      3.51,
+      281.2
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      3.51,
+      281.2
+     ],
+     "to": [
+      -0.5,
+      282.88
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -0.5,
+      282.88
+     ],
+     "to": [
+      -1.47,
+      280.6
+     ],
+     "wall": 0.43
+    },
+    {
+     "at": [
+      -1.47,
+      280.6
+     ],
+     "to": [
+      -4.26,
+      281.77
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -4.26,
+      281.77
+     ],
+     "to": [
+      -1.04,
+      289.33
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -1.04,
+      289.33
+     ],
+     "to": [
+      -17.7,
+      296.36
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -17.7,
+      296.36
+     ],
+     "to": [
+      -20.74,
+      289.2
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      -20.74,
+      289.2
+     ],
+     "to": [
+      -23.14,
+      290.21
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -23.14,
+      290.21
+     ],
+     "to": [
+      -21.94,
+      293.03
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -21.94,
+      293.03
+     ],
+     "to": [
+      -25.94,
+      294.73
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -25.94,
+      294.73
+     ],
+     "to": [
+      -30.17,
+      284.78
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      -30.17,
+      284.78
+     ],
+     "to": [
+      -33.02,
+      278.08
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      -33.02,
+      278.08
+     ],
+     "to": [
+      -48.22,
+      284.51
+     ],
+     "wall": 0.24
+    },
+    {
+     "at": [
+      -48.22,
+      284.51
+     ],
+     "to": [
+      -45.69,
+      290.43
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -45.69,
+      290.43
+     ],
+     "to": [
+      -40.51,
+      302.61
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -40.51,
+      302.61
+     ],
+     "to": [
+      -39.37,
+      305.28
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -39.37,
+      305.28
+     ],
+     "to": [
+      -44.13,
+      307.28
+     ],
+     "wall": 0.25
+    },
+    {
+     "at": [
+      -44.13,
+      307.28
+     ],
+     "to": [
+      -37.01,
+      324.02
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -37.01,
+      324.02
+     ],
+     "to": [
+      -32.44,
+      322.08
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -32.44,
+      322.08
+     ],
+     "to": [
+      -30.59,
+      326.42
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -30.59,
+      326.42
+     ],
+     "to": [
+      -24.08,
+      341.71
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -24.08,
+      341.71
+     ],
+     "to": [
+      -7.64,
+      334.76
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -7.64,
+      334.76
+     ],
+     "to": [
+      -8.2,
+      333.45
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      -8.2,
+      333.45
+     ],
+     "to": [
+      -7.57,
+      333.18
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -7.57,
+      333.18
+     ],
+     "to": [
+      -6.78,
+      332.85
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -6.78,
+      332.85
+     ],
+     "to": [
+      -4.5,
+      338.24
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      -4.5,
+      338.24
+     ],
+     "to": [
+      21.02,
+      327.48
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      21.02,
+      327.48
+     ],
+     "to": [
+      18.51,
+      321.56
+     ],
+     "wall": 0.42
+    },
+    {
+     "at": [
+      18.51,
+      321.56
+     ],
+     "to": [
+      20.2,
+      320.84
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      20.2,
+      320.84
+     ],
+     "to": [
+      20.96,
+      322.6
+     ],
+     "wall": 0.2
+    },
+    {
+     "at": [
+      20.96,
+      322.6
+     ],
+     "to": [
+      36.93,
+      315.87
+     ],
+     "wall": 0.2
+    }
+   ],
+   "windows_evidence": "tools/evidence/windows.py on the tiles of #209 15efd9e (2026-11-29): the clear glass of the shell within 1.5 m outside the outline or 3.0 m inside it, panes within 0.2 m joined",
+   "walls_evidence": "tools/evidence/windows.py on the tiles of #209 15efd9e (2026-11-29): per side, the median depth of the shell's facade (the deepest upright surface within 0.6 m past the first) met by level probes every 0.5 m at (0.8, 2.0) m over each level, or the median depth of the side's window glass when deeper, plus 0.2 m"
   }
  ]
 }
