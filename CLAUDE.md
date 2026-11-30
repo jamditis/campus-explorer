@@ -55,7 +55,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `stand.py`, `fixtures.py`, `place.py` | Grandstands (aluminium kit, solid concrete bowl) and fixtures, and where the plan puts them |
 | `marks.py` | Shapes of lane arrows, crosswalks and pavement words as paint outlines (pure, tested) |
 | `massing.py`, `building.py` | Buildings from measured parts: roof shapes (pure, tested), walls, windows, deck levels, roof wells, ramp bays, paint on a deck roof |
-| `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, slabs, room numbers (pure part tested) |
+| `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, slabs, ceilings, room numbers (pure part tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
 | `tools/places/build_rooms.py`, `build_indoor.py` | `viewer/rooms.json` and `viewer/indoor.json` from the interior plans, the tiles and the door index (`models/main/doors`); `site.sh` runs them |

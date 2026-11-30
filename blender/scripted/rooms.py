@@ -11,6 +11,10 @@ import geom
 
 DOOR_HEAD = 2.1  # metres above the floor: a door's head when the plan gives none (UNVERIFIED)
 WALL = 0.15  # partition thickness when the plan gives none
+# a wall end that stops this short (clear gap, metres) of a wall, the shell, a pier or a keep-out
+# it points at is carried on to meet it: narrower than any door, so the gap is a drawing error
+MEET = 0.8
+CEILING_DROP = 0.01  # a floor's ceiling hangs this far under its `ceiling`, clear of the slab above
 
 
 def _cuts(p, q, ring):
@@ -134,6 +138,160 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
                 q = (q[0] + ux * t / 2, q[1] + uy * t / 2)
             for a, b in clip((p, q), keep_out, inside):
                 out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
+    return out
+
+
+def _ray(o, d, a, b):
+    """Distance along the ray from `o` in unit direction `d` to segment a-b, or None."""
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    den = d[0] * ey - d[1] * ex
+    if abs(den) < 1e-12:
+        return None
+    t = ((a[0] - o[0]) * ey - (a[1] - o[1]) * ex) / den
+    u = ((a[0] - o[0]) * d[1] - (a[1] - o[1]) * d[0]) / den
+    return t if t > 1e-9 and -1e-9 <= u <= 1 + 1e-9 else None
+
+
+def _edges(ring):
+    ring = [tuple(p[:2]) for p in ring]
+    return list(zip(ring, ring[1:] + ring[:1], strict=True))
+
+
+def met_runs(f, reach=MEET):
+    """The floor's wall runs, each open end that stops short of what it points at carried on to it.
+
+    An end of an open run (not a closed path, not inside a keep-out) is moved along its last
+    segment to the first thing the ray meets: another run's centre line (only its pieces that
+    stand on the floor, so a door opening is passed by), the shell's inner line (`inside`), the
+    edge of a pier, a block or a keep-out. It moves only when the clear gap (to the other wall's
+    face) is under `reach`; a wider gap is a passage and stays."""
+    keep = [k["ring"] for k in f.get("keep_out", [])]
+    inside = f.get("inside")
+    z = f["floor"]
+    standing = [
+        [
+            (pc["p"], pc["q"], pc["t"] / 2)
+            for pc in run_pieces(run, z, f["ceiling"], keep, inside)
+            if pc["z0"] <= z + 1e-6
+        ]
+        for run in f["walls"]
+    ]
+    rings = keep + [s["ring"] for s in f.get("solids", []) + f.get("blocks", [])]
+    if inside:
+        rings.append(inside)
+    out = []
+    for k, run in enumerate(f["walls"]):
+        drawn = [list(v[:2]) for v in run["path"]]
+        path = [list(v) for v in drawn]
+        if len(path) < 2 or math.dist(path[0], path[-1]) < 1e-6:  # closed: no ends
+            out.append(run)
+            continue
+        for end, prev in ((len(path) - 1, len(path) - 2), (0, 1)):
+            o, back = tuple(path[end]), path[prev]
+            if any(geom.inside(r, *o) for r in keep) or (inside and not geom.inside(inside, *o)):
+                continue
+            n = math.dist(o, back)
+            d = ((o[0] - back[0]) / n, (o[1] - back[1]) / n)
+            hits = [
+                (t, t - h)
+                for j, pcs in enumerate(standing)
+                if j != k
+                for p, q, h in pcs
+                if (t := _ray(o, d, p, q)) is not None
+            ]
+            hits += [
+                (t, t) for r in rings for a, b in _edges(r) if (t := _ray(o, d, a, b)) is not None
+            ]
+            if not hits:
+                continue
+            t, gap = min(hits)
+            if 1e-3 < gap < reach:
+                path[end] = [round(o[0] + d[0] * t, 3), round(o[1] + d[1] * t, 3)]
+        out.append(run if path == drawn else dict(run, path=path))
+    return out
+
+
+def region(include, exclude=(), within=None):
+    """The area inside `include`, outside every `exclude` ring and (when given) inside at least one
+    `within` ring, as anticlockwise trapezoids that tile it exactly: the plane is cut into strips
+    at every vertex and every crossing of two edges, and in a strip the area between two edges is
+    kept or not as a whole. Adjacent strips between the same two edges are one piece."""
+    rings = [[tuple(p[:2]) for p in r] for r in [include, *exclude, *(within or [])]]
+    edges = [(a, b) for r in rings for a, b in _edges(r) if abs(a[0] - b[0]) > 1e-9]
+    xs = {p[0] for r in rings for p in r}
+    for i, (a, b) in enumerate(edges):
+        for c, e in edges[i + 1 :]:
+            n = math.dist(a, b)
+            t = _ray(a, ((b[0] - a[0]) / n, (b[1] - a[1]) / n), c, e)
+            if t is not None and t < n:
+                xs.add(a[0] + (b[0] - a[0]) * t / n)
+    xs = sorted(xs)
+
+    def keep(x, y):
+        return (
+            geom.inside(include, x, y)
+            and not any(geom.inside(r, x, y) for r in exclude)
+            and (within is None or any(geom.inside(r, x, y) for r in within))
+        )
+
+    def y_at(e, x):
+        (ax, ay), (bx, by) = e
+        return ay + (by - ay) * (x - ax) / (bx - ax)
+
+    out, open_ = [], {}  # open_: (lower edge, upper edge) -> its piece, still growing east
+    for xa, xb in zip(xs, xs[1:], strict=False):
+        if xb - xa < 1e-7:
+            continue
+        xm = (xa + xb) / 2
+        span = sorted(
+            (
+                e
+                for e in edges
+                if min(e[0][0], e[1][0]) <= xa + 1e-9 and max(e[0][0], e[1][0]) >= xb - 1e-9
+            ),
+            key=lambda e: y_at(e, xm),
+        )
+        now = {}
+        for lo, hi in zip(span, span[1:], strict=False):
+            if y_at(hi, xm) - y_at(lo, xm) < 1e-9 or not keep(
+                xm, (y_at(lo, xm) + y_at(hi, xm)) / 2
+            ):
+                continue
+            piece = open_.get((lo, hi))
+            if piece is None:
+                piece = [(xa, y_at(lo, xa)), None, None, (xa, y_at(hi, xa))]
+                out.append(piece)
+            piece[1], piece[2] = (xb, y_at(lo, xb)), (xb, y_at(hi, xb))
+            now[(lo, hi)] = piece
+        open_ = now
+    rings_out = []
+    for piece in out:
+        ring = [p for i, p in enumerate(piece) if math.dist(p, piece[i - 1]) > 1e-9]
+        if len(ring) >= 3 and geom.area(ring) > 1e-6:
+            rings_out.append([(round(x, 3), round(y, 3)) for x, y in ring])
+    return rings_out
+
+
+def ceilings(floors):
+    """Each floor's ceiling as (floor, z, rings): under the next floor up's slabs (an open void goes
+    on to the ceiling of the floor above it), and wherever no floor stands above (a top floor, a
+    lower wing); never in a keep-out, whose model has its own. Floors are of one building when
+    their outlines share area."""
+    out = []
+    for f in floors:
+        keep = [k["ring"] for k in f.get("keep_out", [])]
+        shell = f.get("inside") or f["outline"]
+        above = [
+            g
+            for g in floors
+            if g["floor"] > f["floor"] + 0.5 and overlaps(g["outline"], [f["outline"]])
+        ]
+        rings = region(shell, keep + [g.get("inside") or g["outline"] for g in above])
+        if above:
+            nxt = min(g["floor"] for g in above)
+            slabs = [s["ring"] for g in above if g["floor"] == nxt for s in g["slabs"]]
+            rings += region(shell, keep, slabs)
+        out.append((f, round(f["ceiling"] - CEILING_DROP, 3), rings))
     return out
 
 

@@ -128,10 +128,13 @@ class Floors(unittest.TestCase):
         for f in self.floors:
             slab = f["slabs"][0]
             self.assertEqual((slab["z0"], slab["z1"]), (round(f["floor"] - 0.3, 2), f["floor"]))
-        # the top floor also has a ceiling under the roof, so its windows show a ceiling
-        self.assertEqual([len(f["slabs"]) for f in self.floors], [1, 1, 2])
-        top = self.floors[-1]["slabs"][1]
-        self.assertEqual((top["z0"], top["z1"]), (round(112.0 - rough.CEILING, 2), 112.0))
+        self.assertEqual([len(f["slabs"]) for f in self.floors], [1, 1, 1])
+        # the build hangs a ceiling under every floor's ceiling level, the top one included,
+        # so its windows show a ceiling (rooms.ceilings)
+        top = rooms.ceilings(self.floors)[-1]
+        self.assertAlmostEqual(top[1], 112.0 - rooms.CEILING_DROP)
+        area = sum(geom.area(r) for r in top[2])
+        self.assertAlmostEqual(area, geom.area(self.floors[-1]["inside"]), delta=0.05)
 
     def test_cores_are_one_block_each_from_the_lowest_floor_to_the_roof(self):
         blocks = [b for f in self.floors for b in f["blocks"]]

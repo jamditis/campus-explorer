@@ -611,7 +611,6 @@
      "NO PIR sensor S0 lens",
      "NO PIR sensor S1 body",
      "NO PIR sensor S1 lens",
-     "NO S office lay-in ceiling grid 2x2 ft (UNVERIFIED)",
      "NO chair legs (N classroom chair r0 t0 +0.45 seat)",
      "NO chair legs (N classroom chair r0 t0 -0.45 seat)",
      "NO chair legs (N classroom chair r0 t1 +0.45 seat)",
@@ -1461,6 +1460,9 @@
    "School of Communication and Media hip + ridge cap tiles",
    "el coping strips School of Communication and Media (generic, UN",
    "Gutters half-round (3f, Life/CCOM UNVERIFIED)"
+  ],
+  "S office lay-in ceiling grid (NO): it hung 0.7 m under the scripted ceiling over part of room 1011 only (#247 shot 6); 1011 has the scripted floor 1 ceiling": [
+   "NO S office lay-in ceiling grid 2x2 ft (UNVERIFIED)"
   ]
  }
 }

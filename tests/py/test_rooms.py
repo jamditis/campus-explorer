@@ -81,12 +81,16 @@ class Runs(unittest.TestCase):
         for f in faces:
             for i, j in zip(f, f[1:] + f[:1], strict=True):
                 edges[(i, j)] = edges.get((i, j), 0) + 1
-        for (i, j) in edges:  # every edge is used once in each direction: a closed, outward shell
+        for i, j in edges:  # every edge is used once in each direction: a closed, outward shell
             self.assertIn((j, i), edges)
 
     def test_a_repeated_item_steps_each_copy_and_keep_base_holds_the_bottom(self):
-        item = {"ring": [(0, 0), (1, 0), (1, 1), (0, 1)], "z0": 0.0, "z1": 0.2,
-                "repeat": {"count": 3, "step": [0.3, 0.0, 0.15]}}
+        item = {
+            "ring": [(0, 0), (1, 0), (1, 1), (0, 1)],
+            "z0": 0.0,
+            "z1": 0.2,
+            "repeat": {"count": 3, "step": [0.3, 0.0, 0.15]},
+        }
         boxes = rooms.copies(item)
         self.assertEqual(len(boxes), 3)
         self.assertEqual(boxes[2][0][0], (0.6, 0))
@@ -99,6 +103,84 @@ class Runs(unittest.TestCase):
     def test_overlap_finds_a_shared_area(self):
         self.assertTrue(rooms.overlaps(SQUARE, [[(9, 9), (12, 9), (12, 12), (9, 12)]]))
         self.assertFalse(rooms.overlaps(SQUARE, [[(11, 0), (12, 0), (12, 1), (11, 1)]]))
+
+
+def _floor(walls, keep=(), solids=(), z=0.0):
+    return dict(
+        name="T",
+        floor=z,
+        ceiling=z + 3.0,
+        outline=SQUARE,
+        inside=SQUARE,
+        keep_out=[dict(name=f"k{i}", ring=r) for i, r in enumerate(keep)],
+        walls=walls,
+        slabs=[],
+        blocks=[],
+        solids=[dict(ring=r) for r in solids],
+    )
+
+
+class MetRuns(unittest.TestCase):
+    def test_an_end_short_of_a_wall_is_carried_on_to_it(self):
+        walls = [{"path": [(0, 5), (10, 5)]}, {"path": [(5, 0), (5, 4.6)]}]
+        (_, short) = rooms.met_runs(_floor(walls))
+        self.assertEqual(short["path"][-1], [5.0, 5.0])
+        self.assertEqual(short["path"][0], [5.0, 0.0])  # already on the shell
+
+    def test_an_end_short_of_the_shell_or_a_keep_out_meets_it(self):
+        walls = [{"path": [(2, 9.5), (2, 3)]}, {"path": [(4, 2), (4, 6.6)]}]
+        keep = [[(3, 7), (6, 7), (6, 9), (3, 9)]]
+        a, b = rooms.met_runs(_floor(walls, keep))
+        self.assertEqual(a["path"][0], [2.0, 10.0])
+        self.assertEqual(b["path"][-1], [4.0, 7.0])
+
+    def test_a_passage_wider_than_a_door_stays_open(self):
+        walls = [{"path": [(0, 5), (10, 5)]}, {"path": [(5, 0), (5, 4.0)]}]
+        self.assertEqual(list(rooms.met_runs(_floor(walls))[1]["path"][-1]), [5, 4.0])
+
+    def test_a_door_in_the_wall_ahead_is_passed_through_and_a_closed_run_kept(self):
+        door = {"path": [(0, 5), (10, 5)], "openings": [{"at": (4.5, 5), "to": (5.5, 5)}]}
+        room = {"path": [(1, 1), (3, 1), (3, 3), (1, 1)]}
+        walls = [door, {"path": [(5, 0), (5, 4.6)]}, room]
+        _, short, closed = rooms.met_runs(_floor(walls))
+        self.assertEqual(list(short["path"][-1]), [5, 4.6])  # the next thing ahead is 5 m on
+        self.assertIs(closed, room)
+
+
+class Region(unittest.TestCase):
+    def area(self, rings):
+        return sum(geom.area(r) for r in rings)
+
+    def test_a_hole_is_left_out_exactly(self):
+        rings = rooms.region(SQUARE, [[(3, 3), (6, 3), (6, 6), (3, 6)]])
+        self.assertAlmostEqual(self.area(rings), 91.0)
+        self.assertTrue(all(geom.area(r) > 0 for r in rings))  # anticlockwise
+        self.assertFalse(any(geom.inside(r, 4.5, 4.5) for r in rings))
+
+    def test_within_keeps_only_the_shared_part_of_slanted_rings(self):
+        tilted = [(5, -3), (13, 5), (5, 13), (-3, 5)]
+        rings = rooms.region(SQUARE, within=[tilted])
+        self.assertAlmostEqual(self.area(rings), 100.0 - 4 * 2.0)  # four 2x2/2 corners cut off
+        for x, y in [(1, 5), (5, 5), (9.4, 5)]:
+            self.assertEqual(sum(geom.inside(r, x, y) for r in rings), 1)
+
+
+class Ceilings(unittest.TestCase):
+    def test_a_void_is_open_to_the_ceiling_of_the_floor_above(self):
+        low = _floor([], z=0.0)
+        low["slabs"] = [dict(ring=SQUARE)]
+        high = _floor([], keep=[[(0, 0), (2, 0), (2, 10), (0, 10)]], z=4.0)
+        high["slabs"] = [dict(ring=[(4, 0), (10, 0), (10, 10), (4, 10)])]  # open over x < 4
+        (f1, z1, r1), (f2, z2, r2) = rooms.ceilings([low, high])
+        self.assertAlmostEqual(z1, 3.0 - rooms.CEILING_DROP)
+        self.assertAlmostEqual(sum(geom.area(r) for r in r1), 60.0)  # under the slab only
+        self.assertAlmostEqual(sum(geom.area(r) for r in r2), 80.0)  # all but the keep-out
+
+    def test_every_interior_floor_has_a_ceiling(self):
+        for plan in sorted(SCRIPTED.glob("*/interior.json")):
+            for f, z, rings in rooms.ceilings(layout.load(plan.parent).get("interiors", [])):
+                self.assertTrue(rings, f["name"])
+                self.assertLess(z, f["ceiling"])
 
 
 class CcomPlan(unittest.TestCase):
