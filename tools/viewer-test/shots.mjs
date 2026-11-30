@@ -8,7 +8,7 @@
 // with SIGKILL, and checks that nothing is left.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -200,10 +200,24 @@ function asUser() {
 const GPU_PLAYWRIGHT = '1.65.1'; // the version CI's viewer-smoke job uses
 const GPU_BROWSERS = ['%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'];
+// Windows programs start through the WSL session socket that WSL_INTEROP names. A detached job (jawn-ops fleet run
+// --detach) inherits the socket of the wsl.exe session that started it, which closes when that session ends; the
+// sockets of the sessions still open under /run/WSL work. Use the first that answers `ask`, and keep it in this
+// process's environment, so node.exe and taskkill.exe go through it too.
+function windowsSession(ask) {
+  let sockets = [];
+  try { sockets = readdirSync('/run/WSL').filter(f => f.endsWith('_interop')).map(f => `/run/WSL/${f}`); } catch { /* no WSL session folder */ }
+  const own = process.env.WSL_INTEROP;
+  for (const socket of [own, ...sockets.filter(s => s !== own)]) {
+    if (socket) process.env.WSL_INTEROP = socket;
+    try { return ask(); } catch { /* this session's socket is closed */ }
+  }
+  throw new Error(`--gpu: no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
+}
 async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) throw new Error('--gpu runs from WSL on a Windows machine with a GPU (Legion, a4000): no Windows interop here');
-  const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\r/g, '').trim();
-  const local = out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%']), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
+  const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
+  const local = windowsSession(() => out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%'])), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
   const home = toWsl(`${local}\\campus-shots`), pw = join(home, 'pw');
   mkdirSync(pw, { recursive: true });
   const have = (() => { try { return JSON.parse(readFileSync(join(pw, 'node_modules/playwright-core/package.json'), 'utf8')).version; } catch { return null; } })();
