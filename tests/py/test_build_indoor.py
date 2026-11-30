@@ -146,8 +146,6 @@ class Build(unittest.TestCase):
         self.assertTrue(mask[j * grid.nx + i])
 
 
-
-
 class DoorIndex(unittest.TestCase):
     def test_reads_the_door_index_beside_the_tiles(self):
         rec = dict(id="x_A", building="x", kind="swing", at=[1.0, 0.0, 100.0], facing=90.0)

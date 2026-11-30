@@ -13,10 +13,11 @@ landing, joins them into one graph, cuts the cell steps into straight runs by li
 links the landings of each stair and lift core from floor to floor.
 
 Entrances: each door cut into the published model near the plan's outline (the door index the
-export writes beside the tiles, models/main/doors/<tile>.json, #119: `cut: true`) and each rough entry's `entrances` with
-no such door within CUT_NEAR metres (`cut: false`: the model's wall there is not open). Each
-entrance has an inside node and an outside point (OUT metres out from the door's middle) where the
-outdoor route ends. Everything is UNVERIFIED: walls, doors and rooms are read off plans.
+export writes beside the tiles, models/main/doors/<tile>.json, #119: `cut: true`) and each rough
+entry's `entrances` with no such door within CUT_NEAR metres (`cut: false`: the model's wall there
+is not open). Each entrance has an inside node and an outside point (OUT metres out from the
+door's middle) where the outdoor route ends. Everything is UNVERIFIED: walls, doors and rooms are
+read off plans.
 
 Coordinates are written in the viewer frame: x east, z = -model y, metres; floors by number.
 
