@@ -80,9 +80,9 @@ class Sheet:
         if self.visible(pts):
             self.dr.polygon(pts, fill=PAINT.get(colour, colour))
 
-    def text(self, text, centre, right_angle, height, width, colour, outline=None):
+    def text(self, text, centre, right_angle, height, width, colour, outline=None, bold=0):
         """Letters `height` m tall over `width` m, centred at `centre`, reading toward `right_angle`
-        (deg from east).
+        (deg from east); `bold` thickens the strokes (pixels of the 200 px letters).
         """
         c = self.px(centre)
         if not (-2000 < c[0] < self.im.width + 2000 and -2000 < c[1] < self.im.height + 2000):
@@ -91,7 +91,14 @@ class Sheet:
         box = font.getbbox(text)
         pad = 24
         tile = Image.new("L", (box[2] - box[0] + 2 * pad, box[3] - box[1] + 2 * pad), 0)
-        ImageDraw.Draw(tile).text((pad - box[0], pad - box[1]), text, fill=255, font=font)
+        ImageDraw.Draw(tile).text(
+            (pad - box[0], pad - box[1]),
+            text,
+            fill=255,
+            font=font,
+            stroke_width=bold,
+            stroke_fill=255,
+        )
         edge = None
         if outline:
             edge = Image.new("L", tile.size, 0)
@@ -164,7 +171,7 @@ def football_extras(sheet, ff):
     # positions and sizes to about 0.3 m): RED HAWKS on the southern apron; on the northern one a
     # large MONTCLAIR with a small STATE on the field side of it, both beyond the cross walk (3 to
     # 6.3 m past the end line in the plan; STATE's centre is 0.7 m further out than in the aerial
-    # so it clears that walk)
+    # so it clears that walk); block letters, as in the aerial
     south = 1 if to_model(1, 0)[1] < to_model(0, 0)[1] else -1
     north = -south
     hl = 60 * YD
@@ -174,7 +181,7 @@ def football_extras(sheet, ff):
         ("STATE", north, 7.1, 1.5, 8.2),
     ):
         sheet.text(
-            word, to_model(end * (hl + past), 0), ang - 90 * end, height, width, "red", "white"
+            word, to_model(end * (hl + past), 0), ang - 90 * end, height, width, "red", "white", 6
         )
 
 
