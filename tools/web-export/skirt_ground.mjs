@@ -2,6 +2,7 @@
 // LiDAR ground with graded carriageways and paths (skirt_dem.py's grid) on a mesh of 1.5 m or finer, instead of its
 // own coarse surface (about 10 m triangles in the ring of campus tiles no area has built; #216). Runs after skirt.mjs.
 //   node skirt_ground.mjs SKIRT.glb DEM_DIR TILES_DIR GROUND_PATTERNS.json
+//   node skirt_ground.mjs --pending SKIRT.glb   exit 0 when the skirt still needs the step, 1 when it has had it
 // - Covered: a 1 m cell under any other tile's ground (ground_patterns.json; instanced meshes and ground wider than
 //   FAR_SPAN, the far fields, do not count), grown by one cell. There the skirt lies under that ground (the main
 //   model's geometry-node patches lower it) and keeps its heights, so the two never meet.
@@ -14,7 +15,9 @@
 // - The changed triangles are then simplified, every border of them locked (the rest of the skirt, the primitives'
 //   own seams): to PAVED_ERR on the grid's graded paving (and the cells round it), so the grade is not lost, and to
 //   SOFT_ERR elsewhere, about the LiDAR's own vertical accuracy (3DEP quality level 2: 10 cm RMSE).
-// Marks each primitive with the grid's id (`lidar`), so a second run leaves the file alone.
+// Marks each primitive with the grid's id (`lidar`). A skirt that carries a mark has had the step and is left alone,
+// whatever grid it names: its heights are the grid's already, so a second grid would be blended into the first one's
+// result, not into the skirt's own. A new grid reaches the next skirt the export writes (it carries no mark).
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -27,14 +30,11 @@ import { keepShared, sharedRefs } from './tex.mjs';
 
 const MAX_EDGE = 1.5, GAP = 1.0, BLEND = 4.0, BOX_BLEND = 50.0, FAR_SPAN = 3000, ROUNDS = 8, PAVED_ERR = 0.03, SOFT_ERR = 0.10;
 const NAME = /^Context_skirt/;
-const [file, demDir, tilesDir, groundFile] = process.argv.slice(2);
-if (!groundFile) { console.error('usage: node skirt_ground.mjs SKIRT.glb DEM_DIR TILES_DIR GROUND_PATTERNS.json'); process.exit(2); }
-const head = JSON.parse(readFileSync(`${demDir}/skirt_dem.json`, 'utf8'));
-const raw = readFileSync(`${demDir}/skirt_dem.f32`);
-const DEM = new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
-const [X0, Y0, X1, Y1] = head.box, C = head.cell, NX = head.cols, NY = head.rows;
-const PAVED = readFileSync(`${demDir}/skirt_dem_paved.u8`);  // 1: graded paving, or within 2 cells of it
-if (DEM.length !== NX * NY || PAVED.length !== NX * NY) throw new Error('skirt_dem.f32 or skirt_dem_paved.u8 does not match skirt_dem.json');
+const args = process.argv.slice(2), pending = args[0] === '--pending';
+const [file, demDir, tilesDir, groundFile] = pending ? args.slice(1) : args;
+if (!file || (!pending && !groundFile)) {
+  console.error('usage: node skirt_ground.mjs SKIRT.glb DEM_DIR TILES_DIR GROUND_PATTERNS.json | --pending SKIRT.glb'); process.exit(2);
+}
 
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -46,9 +46,17 @@ for (const node of root.listNodes()) {
   if (!mesh || !NAME.test(node.getName()) || node.getExtension('EXT_mesh_gpu_instancing')) continue;
   for (const prim of mesh.listPrimitives()) if (prim.getMode() === 4 && prim.getIndices()) prims.push({ node, prim });
 }
-if (!prims.length || prims.every(p => p.prim.getExtras().lidar === head.id)) {
-  console.log(`skirt ground ${basename(file)}: ${prims.length ? 'done already' : 'no skirt'}`); process.exit(0);
+const had = prims.find(p => p.prim.getExtras().lidar)?.prim.getExtras().lidar;
+if (pending) process.exit(prims.length && !had ? 0 : 1);
+if (!prims.length || had) {
+  console.log(`skirt ground ${basename(file)}: ${prims.length ? `done already (grid ${had})` : 'no skirt'}`); process.exit(0);
 }
+const head = JSON.parse(readFileSync(`${demDir}/skirt_dem.json`, 'utf8'));
+const raw = readFileSync(`${demDir}/skirt_dem.f32`);
+const DEM = new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
+const [X0, Y0, X1, Y1] = head.box, C = head.cell, NX = head.cols, NY = head.rows;
+const PAVED = readFileSync(`${demDir}/skirt_dem_paved.u8`);  // 1: graded paving, or within 2 cells of it
+if (DEM.length !== NX * NY || PAVED.length !== NX * NY) throw new Error('skirt_dem.f32 or skirt_dem_paved.u8 does not match skirt_dem.json');
 
 // grid sampling (row 0 north, cell centres carry the values)
 const cellOf = (x, y) => [Math.floor((x - X0) / C), Math.floor((Y1 - y) / C)];

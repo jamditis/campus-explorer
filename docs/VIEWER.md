@@ -344,9 +344,11 @@ The export applies four steps to the published files (`build_web.sh`, after supe
   Between, the weight eases from 0 to 1 over 1 + 4 m (50 m at the box edge), and edges longer than 1.5 m there are
   split until none is left, conforming across the skirt's primitives. The changed triangles are then simplified,
   their borders locked: 3 cm on graded paving and 10 cm on soft ground (about the LiDAR's own 10 cm RMSE).
-  606,266 to 1,257,676 triangles, 2.72 to 5.31 MB. Once per grid (the grid's id in each primitive's extras). The
-  grid is made once on the box (`$SKIRT_DEM`, default `web/build/skirt_dem`), fetching the LiDAR in 200 m blocks
-  and OpenStreetMap with `tools/evidence/fetch.py`'s sources the first time. A main-model ground patch added in
+  606,266 to 1,257,676 triangles, 2.72 to 5.31 MB. Once per exported skirt: each primitive carries the grid's id
+  in its extras, and a skirt with a mark is left alone, whatever grid it names (its heights are a grid's already),
+  so a new grid reaches the next skirt the export writes. Only a skirt without the mark needs the grid, made once
+  on the box (`$SKIRT_DEM`, default `web/build/skirt_dem`), fetching the LiDAR in 200 m blocks and OpenStreetMap
+  with `tools/evidence/fetch.py`'s sources the first time. A main-model ground patch added in
   the ring after the step ran on a published skirt stays over the re-heighted skirt until the skirt is exported
   again (a fresh skirt carries no mark).
 - `drop_zero.mjs`: triangles of zero area in the stored positions are dropped from every tile and far version
