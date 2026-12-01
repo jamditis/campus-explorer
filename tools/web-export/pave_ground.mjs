@@ -96,15 +96,24 @@ for (const f of files) {
         if (paving.meets(a, b, c)) for (const p of lowPoints(paving, a, b, c, q.r, DROP)) low.add(...p);
       }
     }
-    // terrain that goes under anywhere in this mesh feathers every terrain primitive of it
-    const feather = prims.some(q => q?.r === TERRAIN_REACH && q.goes);
-    // per primitive: its triangles split over the paving (pave.refine), or null when nothing of it changes
-    const plans = prims.map(q => {
+    // per primitive: its triangles split over the paving (pave.refine), and whether any vertex of it, one the split
+    // added included, goes under (paving can cross a coarse triangle and cover none of its corners)
+    const splits = prims.map(q => {
       if (!q) return null;
-      const { prim, name, r, P0, n, goes } = q;
+      const { prim, r, P0, n, goes } = q;
       const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) }, ix = Array.from(prim.getIndices().getArray());
       const split = refine(P, ix, (a, b, c) => overPaving(paving, soft, a, b, c, r) || (r === TERRAIN_REACH && inBand(paving, soft, low, a, b, c)));
-      return split.added.length || goes || (feather && r === TERRAIN_REACH) ? { name, n, r, ...split } : null;
+      let sinks = goes;
+      for (let i = n; !sinks && i < P.X.length; i++) sinks = under(P.Z[i], paving.top(P.X[i], P.Y[i]), r) !== P.Z[i];
+      return { split, sinks };
+    });
+    // terrain that goes under anywhere in this mesh feathers every terrain primitive of it
+    const feather = prims.some((q, k) => q?.r === TERRAIN_REACH && splits[k].sinks);
+    // per primitive: its plan, or null when nothing of it changes
+    const plans = prims.map((q, k) => {
+      if (!q) return null;
+      const { name, r, n } = q, { split, sinks } = splits[k];
+      return split.added.length || sinks || (feather && r === TERRAIN_REACH) ? { name, n, r, ...split } : null;
     });
     if (!plans.some(Boolean)) continue;
     // a mesh that two nodes share is changed for this node only: it gets a copy of its own first
