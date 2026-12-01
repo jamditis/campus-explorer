@@ -1,0 +1,58 @@
+{
+ "zone": "rhdground",
+ "notes": "No ground and no buildings: one supersede volume over the main model's tile t_-2_-1 at the Red Hawk Deck (#257). The DTM lawn WS68_RHD_ground_northDTM runs on inside the deck under its ground slab (121.5) and, as the ground rises to the north, stands up to about 1.5 m over the floor, so the open ground-level bays by the south-west driveway (OSM way 287540418) showed grass hills. Main session ws294 deleted the faces under the slab from the main file; this volume takes WS68 out of the published tile inside the deck's outline (OSM way 312849085), cut there. Delete this area when t_-2_-1 is exported from ws294 or later.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "under_deck",
+    "ring": [
+     [
+      -323.58,
+      29.76
+     ],
+     [
+      -335.47,
+      -17.13
+     ],
+     [
+      -329.44,
+      -18.65
+     ],
+     [
+      -331.36,
+      -26.25
+     ],
+     [
+      -320.63,
+      -28.96
+     ],
+     [
+      -256.59,
+      -45.06
+     ],
+     [
+      -250.06,
+      -46.71
+     ],
+     [
+      -237.25,
+      3.85
+     ],
+     [
+      -236.25,
+      7.79
+     ],
+     [
+      -243.93,
+      9.72
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!WS68_RHD_ground_northDTM)"
+    ],
+    "why": "the DTM lawn stands over the deck's ground floor inside the deck (#257); ws294 took it out of the main file"
+   }
+  ]
+ }
+}
