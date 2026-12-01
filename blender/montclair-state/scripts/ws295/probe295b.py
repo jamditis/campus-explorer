@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 f, out = sys.argv[sys.argv.index("--") + 1:][:2]
 BOWL, TERRAIN, WALKS = "Kasser_amphitheater_bowl_hl", "Terrain_LiDAR_DTM_1m", "Footpaths_OSM"
 APRON = "WS60_terrain_edge_apron_LiDAR_to_skirt"  # lies over the terrain in places: the ground is the higher of the two
-SLOPE, REACH, GRID, LIFT, UNDER, CLEAR = 2.5, 4.5, 0.25, 0.03, 0.05, 1.0
+SLOPE, REACH, GRID, LIFT, UNDER, CLEAR = 2.5, 8.0, 0.25, 0.01, 0.05, 1.0  # REACH: the highest step (2.56 m) needs 6.4 m
 bpy.ops.wm.open_mainfile(filepath=f, load_ui=False)
 for o in bpy.data.objects:
     if o.name not in (BOWL, TERRAIN, WALKS, APRON):
@@ -74,6 +74,7 @@ cats = {"berm": 0, "under_bowl": 0, "walk": 0, "ground_higher": 0}
 for j, y in enumerate(ys):
     d = np.hypot(R[None, :, 0] - xs[:, None], R[None, :, 1] - y)  # (nx, nrim)
     env = (R[None, :, 2] - d / SLOPE).max(axis=1)
+    near_rim = d.min(axis=1)
     for i, x in enumerate(xs):
         top = float(env[i])
         b, *_ = bowl_t.ray_cast(Vector((x, y, top + 30)), Vector((0, 0, -1)), 60)
@@ -94,6 +95,8 @@ for j, y in enumerate(ys):
             K[j, i] = 4
             cats["walk"] += 1
             continue
+        # where the ground falls away faster than the cones, the berm still comes down to it before REACH, 1 in 1 at the end
+        top = min(top, g.z + LIFT + max(0.0, REACH - 0.5 - float(near_rim[i])))
         if top <= g.z + LIFT:  # the ground is higher: kept at the ground, so the berm's outer edge lies on it
             Z[j, i] = g.z + LIFT
             K[j, i] = 3
@@ -114,4 +117,7 @@ if len(wk):
 mat = terr_m[terr_t.ray_cast(Vector((R[0, 0] + 3, R[0, 1], 300)), Vector((0, 0, -1)), 400)[2]] if len(R) else ""
 json.dump({"x0": float(x0), "y0": float(y0), "step": GRID, "z": [[None if np.isnan(v) else round(float(v), 3) for v in r] for r in Z],
            "k": K.tolist(), "material": "COLE_lawn_post2020_bs", "ground_material_sample": mat}, open(out, "w"))
+edge = np.concatenate([K[0, :], K[-1, :], K[:, 0], K[:, -1]])
+if (edge == 1).any():
+    raise SystemExit(f"PROBE295B berm cells on the grid's border: {int((edge == 1).sum())} (the berm would end in mid-air)")
 print("PROBE295B rim verts", len(R), "grid", Z.shape, cats, flush=True)
