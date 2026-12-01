@@ -29,10 +29,18 @@ function write(fn) {
   return p;
 }
 const HASHED = /^models\/main\/(tex|geo)\//;
+// the files the browser asks for on its own (the web app manifest and its icons) go straight to the network, so they
+// never start the worker: Chrome downloads an install icon just after a page loads, the moment it stops the old worker
+// for an update, and a request then starts that worker again; the switch then waits for Chrome's 5-minute limit
+const BROWSER_FILES = ['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
 self.addEventListener('install', e => {
   if (KILL) { self.skipWaiting(); return; }
+  if (e.addRoutes && self.URLPattern) {
+    const routes = BROWSER_FILES.map(f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source: 'network' }));
+    e.waitUntil(e.addRoutes(routes).catch(() => {})); // a browser without static routes runs the fetch handler instead
+  }
   // no-cache: revalidate with the server, so a copy in the HTTP cache from the last version cannot slip in
   e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: 'no-cache' })))));
   if (BUILD === 'dev') self.skipWaiting(); // an unbuilt checkout: nothing to keep consistent

@@ -75,10 +75,11 @@ const deploy = (page, seconds) => poll(() => page.evaluate(async () => {
   await r.update().catch(() => {});
   return false;
 }), seconds);
-// how long a waiting version that asked to take over (`skipWaiting`) may wait: Chrome stops the old worker to switch,
-// and when a page request starts it again in between, makes the switch only 5 minutes after it was asked
-// (`kMaxLameDuckTime`); seen on a4000 about 1 run in 6, the switch at 300 s
-const SWITCH_SECONDS = 330;
+// how long the kill switch may wait to take over a running page (step 6): Chrome stops the old worker to switch, and
+// when a page request starts it again in between, makes the switch only 5 minutes after it was asked
+// (`kMaxLameDuckTime`). A starting page (step 5) has no requests in flight then, so its switch comes in seconds:
+// minutes there are a fault
+const SWITCH_SECONDS = 330, UPDATE_MINUTES = 2;
 const cacheState = page => page.evaluate(async () => {
   const names = await caches.keys(), state = {};
   for (const n of names) {
@@ -91,13 +92,14 @@ const cacheState = page => page.evaluate(async () => {
 
 try {
   let page = context.pages()[0] ?? await context.newPage();
-  checkChrome((await page.evaluate(() => navigator.userAgent)).match(/Chrome\/([\d.]+)/)[1]);
+  // the full version: a reduced user agent gives only the major one (Chrome/156.0.0.0)
+  const cdp = await context.newCDPSession(page);
+  checkChrome((await cdp.send('Browser.getVersion')).product.split('/')[1]);
   const problems = [];
   page.on('pageerror', e => problems.push(e.message));
   await page.goto(`${url}?lite=1&quality=low`);
 
   // 1. install criteria
-  const cdp = await context.newCDPSession(page);
   await until(page, () => window.__campus?.ready);
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
   assert.deepEqual(installabilityErrors, [], 'installability errors');
@@ -182,8 +184,11 @@ try {
   await poll(waiting, 120);
   assert.ok(await waiting(), 'the new version is waiting');
   assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell stays while the old page runs');
+  // the install icon Chrome downloads just after load must not start the old worker while Chrome stops it to switch
+  const icon = page.waitForResponse(r => r.url().endsWith('/favicon.svg'), { timeout: 120e3 });
   await page.reload();
-  await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, SWITCH_SECONDS / 60 + 1);
+  assert.equal((await icon).fromServiceWorker(), false, 'the install icon goes past the worker');
+  await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, UPDATE_MINUTES);
   await until(page, () => window.__campus?.ready, null, 10);
   const names = await caches(page);
   assert.ok(names.includes('shell-next') && !names.includes(`shell-${build}`), `caches after the update: ${names}`);
