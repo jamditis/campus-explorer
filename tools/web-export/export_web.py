@@ -356,6 +356,114 @@ def cutout_mask(sock, dep=0):
     return n.operation in JOIN and all(cutout_mask(i, dep + 1) for i in n.inputs[:2])
 
 
+# A procedural mask that reads only the mesh UVs (UV Map or Texture Coordinate UV, through math, ramps and procedural
+# textures) has the same value at a UV on every object, so it is baked once to an opacity image (#286): the white
+# pines' needle cards (a Wave Texture on the card UVs, cut through a Mix Shader with a Transparent BSDF), the Cafe Diem
+# leaf cards, UV-mapped drip stains. Cycles bakes the mask as emission on a stand-in plane laid out in UV space. A
+# nearly binary result exports as a cutout (MASK); a soft one as a decal with that image as its alpha. A mask that
+# reads object or geometry data (Object Info, Generated or Object coordinates, attributes) keeps the rule above.
+PROC_TEX = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
+            "TEX_BRICK", "TEX_CHECKER"}
+UV_SAFE = PROC_TEX | {"MATH", "VECT_MATH", "MAP_RANGE", "CLAMP", "SEPXYZ", "COMBXYZ", "MAPPING", "VALTORGB", "REROUTE",
+                      "VALUE", "RGBTOBW", "INVERT"}
+MASK_SIZE = 512
+SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
+
+
+def mask_socket(nt, bs):
+    # (socket, invert) of a procedural opacity mask: a Principled Alpha not fed by an image, or the factor of a
+    # Mix Shader at the output whose other shader is a Transparent BSDF; None when the material has neither
+    if bs is not None and bs.type == "BSDF_PRINCIPLED":
+        al = bs.inputs["Alpha"]
+        if al.is_linked and not uv_image(al):
+            return al, False
+    out = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output]
+    s = out[0].inputs["Surface"] if out else None
+    if s is None or not s.is_linked or s.links[0].from_node.type != "MIX_SHADER":
+        return None
+    mx = s.links[0].from_node
+
+    def clear(i):
+        return i.is_linked and i.links[0].from_node.type == "BSDF_TRANSPARENT"
+
+    if not mx.inputs[0].is_linked or clear(mx.inputs[1]) == clear(mx.inputs[2]):
+        return None
+    return mx.inputs[0], clear(mx.inputs[2])  # factor 1 picks the second shader
+
+
+def uv_only(sock, dep=0):
+    # does this socket's value depend on nothing but the mesh UVs?
+    if not sock.is_linked:
+        return True
+    if dep > 32:
+        return False
+    link = sock.links[0]
+    n = link.from_node
+    if n.type == "UVMAP":
+        return True
+    if n.type == "TEX_COORD":
+        return link.from_socket.name == "UV"
+    if n.type not in UV_SAFE or (n.type in PROC_TEX and not n.inputs["Vector"].is_linked):  # unlinked: Generated
+        return False
+    return all(uv_only(i, dep + 1) for i in n.inputs if i.enabled)
+
+
+def bake_mask(m, sock, invert):
+    # bake the mask feeding `sock` to an image: a copy of the material sends it to an Emission shader on a plane whose
+    # positions are its UVs, Cycles bakes EMIT. Returns (image, share of soft pixels).
+    scene = bpy.context.scene
+    me = bpy.data.meshes.new("_mask_plane")
+    me.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)])
+    for name in {n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}:
+        uv = me.uv_layers.new(name=name)
+        for i, loop in enumerate(me.loops):
+            uv.data[i].uv = me.vertices[loop.vertex_index].co.xy
+    tmp = m.copy()
+    nt = tmp.node_tree
+    fs = sock.links[0].from_socket
+    src = next(o for o in nt.nodes[fs.node.name].outputs if o.identifier == fs.identifier)
+    if invert:
+        inv = nt.nodes.new("ShaderNodeMath")
+        inv.operation = "SUBTRACT"
+        inv.inputs[0].default_value = 1.0
+        nt.links.new(src, inv.inputs[1])
+        src = inv.outputs[0]
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(src, em.inputs["Color"])
+    for n in nt.nodes:
+        if n.type == "OUTPUT_MATERIAL":
+            n.is_active_output = False
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    out.is_active_output = True
+    img = bpy.data.images.new(m.name + "_baked_Opacity", MASK_SIZE, MASK_SIZE, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    tn = nt.nodes.new("ShaderNodeTexImage")
+    tn.image = img
+    nt.nodes.active = tn
+    ob = bpy.data.objects.new("_mask_plane", me)
+    scene.collection.objects.link(ob)
+    me.materials.append(tmp)
+    engine = scene.render.engine
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 4
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    try:
+        bpy.ops.object.bake(type="EMIT", margin=0, use_clear=True)
+    finally:
+        scene.render.engine = engine
+        bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(me)
+        bpy.data.materials.remove(tmp)
+    img.pack()
+    px = np.array(img.pixels[:], dtype=np.float32)[0::4]
+    return img, float(np.mean((px > 0.1) & (px < 0.9)))
+
+
 # ---------- material categories (viewer applies CC0 world-space textures per category) ----------
 CATS = [
     ("glass", r"glass|glazing|window_pane|curtainwall"),
@@ -462,7 +570,7 @@ def restore_standins(m, base):
 LEAFT = {}
 RAMPS = {}
 done = set()
-stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0}
+stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0, "baked": 0}
 
 
 def flatten(m):
@@ -477,6 +585,7 @@ def flatten(m):
     aimg = None
     glass = False
     decal = False
+    baked = None
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         if bs is not None:
@@ -502,6 +611,13 @@ def flatten(m):
                 col = sock_col(bs.inputs[0])
             else:
                 col = sock_col(bs.inputs[0])
+        ms = mask_socket(m.node_tree, bs)
+        if ms and uv_only(ms[0]):
+            aimg, soft = bake_mask(m, *ms)
+            baked = "decal" if soft > SOFT_SHARE else "cutout"
+            decal = False
+            stats["baked"] += 1
+            print("WEB baked", baked, m.name, round(soft, 3), flush=True)
     # leaf/alpha-card materials: allowed *_Opacity image fed from UVs (optionally via Mapping) anywhere in the tree
     leaf = None
     if m.use_nodes and m.node_tree:
@@ -557,7 +673,7 @@ def flatten(m):
             if x.type == "VALTORGB"
             for e in x.color_ramp.elements
         ]
-    m["cat"] = "decal" if decal and not leaf else category(m, glass, leaf)
+    m["cat"] = "decal" if (decal or baked == "decal") and not leaf else category(m, glass, leaf)
     nt = m.node_tree if m.use_nodes else None
     if nt is None:
         m.use_nodes = True
@@ -617,13 +733,23 @@ def flatten(m):
     if aimg:
         ta = nt.nodes.new("ShaderNodeTexImage")
         ta.image = aimg
-        nt.links.new(ta.outputs[0], p.inputs["Alpha"])
-        m.blend_method = "CLIP" if hasattr(m, "blend_method") else None
-        m.alpha_threshold = 0.5
-        try:
-            m.surface_render_method = "DITHERED"
-        except Exception:
-            pass
+        if baked == "cutout":  # the glTF exporter writes alphaMode MASK for an alpha that passes a Math Round
+            rd = nt.nodes.new("ShaderNodeMath")
+            rd.operation = "ROUND"
+            nt.links.new(ta.outputs[0], rd.inputs[0])
+            nt.links.new(rd.outputs[0], p.inputs["Alpha"])
+        else:
+            nt.links.new(ta.outputs[0], p.inputs["Alpha"])
+        if baked == "decal":  # a soft baked mask: see-through by its image
+            m.surface_render_method = "BLENDED"
+            m.blend_method = "BLEND"
+        else:
+            m.blend_method = "CLIP" if hasattr(m, "blend_method") else None
+            m.alpha_threshold = 0.5
+            try:
+                m.surface_render_method = "DITHERED"
+            except Exception:
+                pass
     elif alpha < 1:
         p.inputs["Alpha"].default_value = alpha
         try:
