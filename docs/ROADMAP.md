@@ -79,7 +79,7 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] One unified scene: north campus merged into `models/main/` at its real coordinates (`n_` tiles), scene selector removed
 - [x] Export refresh: `SCENE=main bash tools/web-export/build_web.sh` then `SCENE=north ...` (north merges against main's plan); prunes stale tiles, fails without publishing on any export error
 - [x] Sprague Library and Café Diem: every object in `north/sprague_cafe_src.blend` is already in the main file at the same coordinates, so it ships with the main tiles
-- [x] Place names, search, labels, minimap, guided tour and landmark hunt (names and positions from OpenStreetMap)
+- [x] Place names, search, labels, minimap and guided tour (names and positions from OpenStreetMap)
 - [x] Georeferenced readout (latitude, longitude, NAVD88 elevation), compass, scale bar and measuring tool
 - [x] Film mode: eased camera shots at golden hour and after dark between letterbox bars, at the real sunset of the date shown; it also runs as an idle screensaver of generated flyovers, walks, interiors and views that keep clear of tree crowns and trunks
 - [x] Wayfinding: follow me (phone GPS and compass drive walk mode, the position never leaves the device), a walkable path network from OpenStreetMap with slopes and entrances, walking directions to a place's entrance, and a navigation HUD (route ribbon, arrow, next turn, arrival)

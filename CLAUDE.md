@@ -31,7 +31,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
-| `viewer/measure.js`, `viewer/hunt.js` | Measuring tool; landmark hunt |
+| `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js` | Film: the idle screensaver's shots (plan in `cinema-math.js`) |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change, arrival) |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |

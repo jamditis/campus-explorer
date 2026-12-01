@@ -99,7 +99,6 @@ Plan for the viewer work on branch `joe/wizardly-pasteur-n7mq4j`. Architecture a
 - [x] Search and fly to any named building; labels over the model
 - [x] Minimap drawn from the model itself; click to go there
 - [x] Guided tour
-- [x] Landmark hunt in walk mode
 - [x] Touch sticks and gamepad support; smoother fly and walk
 - [x] Share link that restores the exact view; photo button
 - [x] Keyboard shortcuts and a help sheet
@@ -118,7 +117,7 @@ Plan for the viewer work on branch `joe/wizardly-pasteur-n7mq4j`. Architecture a
 
 What was checked, and how:
 
-- Unit tests: 111 pass (`node --test`). They cover the georeference, solar position, tile order, share links, place search, and the arithmetic of the compass, labels, measuring tool and hunt.
+- Unit tests: 111 pass (`node --test`). They cover the georeference, solar position, tile order, share links, place search, and the arithmetic of the compass, labels and measuring tool.
 - Georeference: `viewer/geo.js` agrees with pyproj to 5.5e-9 m. Building positions in both source models agree with OpenStreetMap to 4 m or better, with no systematic shift.
 - Headless browser (software WebGL): smoke test of every mode and tool, plus screenshots at 1280x800, 390x844 (portrait, touch) and 844x390 (landscape, touch). No overlapping controls, no console errors.
 - An independent review of the viewer core found 15 defects; all are fixed (commit 77d2500).

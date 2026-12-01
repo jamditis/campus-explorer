@@ -24,7 +24,7 @@ try {
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
-    for (const id of ['tool-labels', 'tool-map', 'tool-measure', 'tool-tour', 'tool-hunt']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
+    for (const id of ['tool-labels', 'tool-map', 'tool-measure', 'tool-tour']) assert.equal(await page.isDisabled(`#${id}`), false, `${id} is disabled: its module failed to start`);
     // the overlay ignores pointer events; a control inside it must still take a click
     assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
   });
@@ -99,7 +99,7 @@ try {
     assert.equal(await app(() => window.__campus.app.state.mode), 'orbit');
   });
   await step('tools toggle', async () => {
-    for (const [key, id] of [['KeyL', 'tool-labels'], ['KeyM', 'tool-map'], ['KeyR', 'tool-measure'], ['KeyH', 'tool-hunt']]) {
+    for (const [key, id] of [['KeyL', 'tool-labels'], ['KeyM', 'tool-map'], ['KeyR', 'tool-measure']]) {
       const before = await page.getAttribute(`#${id}`, 'aria-pressed');
       // the key toggles the tool, the same key again toggles it back; a software frame can hold the page for seconds
       const pressed = (same, msg) => page.waitForFunction(([id, was, same]) => (document.getElementById(id).getAttribute('aria-pressed') === was) === same, [id, before, same], { timeout: 30000 }).catch(() => assert.fail(msg));

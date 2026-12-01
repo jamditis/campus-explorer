@@ -1,5 +1,5 @@
 // Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, photo, share link
-// and the loading display. The optional tools (map, labels, tour, measure, hunt) load after the
+// and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
 import { searchPlaces } from './places.js';
@@ -242,7 +242,6 @@ export function createUI(app) {
     // tour, measure and film take the view when they start (app.view), which stops whichever of them ran before
     measure: () => tools.measure?.setActive(!tools.measure.active),
     tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else tools.tour.start(); },
-    hunt: () => { if (!tools.hunt) return; if (tools.hunt.active) tools.hunt.stop(); else tools.hunt.start(); },
     cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else tools.cinema.start(); },
     photo, share,
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
@@ -252,7 +251,6 @@ export function createUI(app) {
   app.on('hud:map', ({ on }) => press('tool-map', on));
   app.on('measure', ({ active }) => press('tool-measure', active));
   app.on('tour', ({ running }) => press('tool-tour', running));
-  app.on('hunt', ({ active }) => press('tool-hunt', active));
   app.on('cinema', ({ running }) => press('tool-cinema', running));
 
   async function loadTools() {
@@ -263,17 +261,15 @@ export function createUI(app) {
     };
     await Promise.all([
       load('hud', import('./hud.js'), 'createHud'), load('labels', import('./labels.js'), 'createLabels'), load('tour', import('./tour.js'), 'createTour'),
-      load('measure', import('./measure.js'), 'createMeasure'), load('hunt', import('./hunt.js'), 'createHunt'),
+      load('measure', import('./measure.js'), 'createMeasure'),
       load('cinema', import('./cinema.js'), 'createCinema'),
     ]);
     press('tool-labels', tools.labels?.visible); press('tool-map', tools.hud?.map);
     if (wantLabels !== undefined && tools.labels && tools.labels.visible !== wantLabels) tools.labels.setVisible(wantLabels);
     wantLabels = undefined;
-    press('tool-hunt', tools.hunt?.active);
     // the film starts by itself only while nothing else is going on (cinema-math.js idleBlock)
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
-      hunt: tools.hunt?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
       dialog: !!document.querySelector('dialog[open]'), sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
@@ -316,7 +312,7 @@ export function createUI(app) {
   const KEYS = {
     Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
-    KeyG: toggles.tour, KeyH: toggles.hunt, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen,
+    KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen,
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15),
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },

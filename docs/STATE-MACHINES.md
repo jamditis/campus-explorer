@@ -4,7 +4,7 @@ How each flow in the viewer and the pipeline works now: its states, the events t
 
 Marks: **In flight (#n, owner)** names open work that is not on `main` yet. The mark goes when that work lands, and the section is rewritten to match.
 
-Contents: [viewer](#viewer) (camera modes, view owner, hunt, frame loop, tile loading, interiors, labels and places, time and panels, ambient sound) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
+Contents: [viewer](#viewer) (camera modes, view owner, frame loop, tile loading, interiors, labels and places, time and panels, ambient sound) · [pipeline](#pipeline) (scripted build, export, manifest, review and deploy, daily model release) · [implicit, duplicated and contradictory state](#implicit-duplicated-and-contradictory-state).
 
 ## Viewer
 
@@ -144,7 +144,7 @@ Every owner can take the view from every other; the diagram shows a few of the p
 | Film (`viewer/cinema.js`) | `start`, before it waits for a walker to land (`:393`) | any pointer press, wheel, touch or key but N (`:460`, `:468`); a pointer move past 12 px after 2 s (`:461-466`); a gamepad; N or the button; a hidden tab (`:470`); the 20 minute limit (`:370`). It gives back the pose, mode and time | input: gives back the pose, mode and time; another owner, a move or a mode switch: the light only, the view stays with the new owner (`keepView`, `:478`) |
 | Follow me (`viewer/follow.js`) | `start` (`:114`), in walk mode | the button (`stop`, `:133`) | stops following; the user dragging to look leaves it running (`:159`) |
 
-The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The hunt runs beside any owner and is not one. The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:269`).
+The buttons and keys only start or stop their own tool (`viewer/ui.js:238`). The route and its guidance draw the walking directions and do not move the camera; they belong to walk mode (`viewer/route.js` clears on leaving it). The film's idle start waits while anyone owns the view (`idleBlock`, facts from `viewer/ui.js:271`).
 
 Tour per stop: emit `place`, ask for its tiles, fly with `land` (`by: 'tour'`, so the owner's own moves keep the view), hold (circle 7 s, or 5 s still with reduced motion), next (`viewer/tour.js:88-99`). `app.flyTo` with `land` resolves after the landing step, so the hold starts with the camera already landed. With no stops loaded it shows a toast and stays off (`:109`).
 
@@ -164,10 +164,6 @@ stateDiagram-v2
 ```
 
 Per shot (`show`, `viewer/cinema.js:283-320`): freeze the frame, put the camera at the shot's start, ask for its tiles until they are in or 8 s pass (the wide shots also wait for the whole campus; a generated shot whose tiles are not in is skipped), build the collision the checks use (`world.warm`, one mesh per task), look up the heights, run the checks (`settle`, `clear`), try the alternates (an interior: the 40 roomiest, `roomy`, then the other storeys); on a pass, start the shot clock and fade the frozen frame out. Each play starts by compiling the night light sets in parallel (`prewarm`, `:337-351`). On stop (`:428-454`) it releases the view, puts back orbit's polar limit, the time (`restoreOf`: the default light or the user's date) and, when it ended by itself, the pose and mode it started from: fly looks from the old camera, walk stands where the walker stood. A mode key during the film stops it first (any key does), then switches from the restored view.
-
-### Hunt
-
-The landmark hunt (`viewer/hunt.js`) runs beside any mode and any view owner: `active` and the found set in localStorage; button or H starts and stops it; a find counts only in walk (once standing) or fly.
 
 ### Frame loop
 
