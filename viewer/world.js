@@ -12,6 +12,7 @@ import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
+import { inVolume } from './rooms-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -74,14 +75,17 @@ export function createWorld(app, prepare, release = () => {}) {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler) return;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
-      if (m?.userData.leaf || m?.userData.glass) return; // you walk through foliage and look through glass
+      if (m?.userData.leaf) return; // you walk through foliage
+      // glass: rays and picks look through it, but it holds the walker out of a building, except near a building
+      // with an interior (pushOut): a shell has nothing inside to walk into (#295)
+      const glass = !!m?.userData.glass;
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
       const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
       const big = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 15 && box.max.y - box.min.y < 150;
-      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; colliders.push(part); }
-      else colliders.push({ mesh: o, box, tris, big });
+      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; colliders.push(part); }
+      else colliders.push({ mesh: o, box, tris, big, glass });
     });
   }
 
@@ -457,7 +461,7 @@ export function createWorld(app, prepare, release = () => {}) {
     ray.set(origin, dir); ray.near = 0;
     _cand.length = 0;
     for (const c of colliders) {
-      if ((builtOnly && !c.mesh.geometry.boundsTree) || (bigOnly && !c.big) || c.mesh.userData.doorOpen) continue;
+      if (c.glass || (builtOnly && !c.mesh.geometry.boundsTree) || (bigOnly && !c.big) || c.mesh.userData.doorOpen) continue;
       let enter = 0;
       if (!c.box.containsPoint(origin)) {
         if (!ray.ray.intersectBox(c.box, _p)) continue;
@@ -512,7 +516,10 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
-  const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3();
+  const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3(), _gp = new THREE.Vector3();
+  // metres round an interior volume within which its glass (entrance doors, storefronts) stays open to the walker
+  const GLASS_DOOR_REACH = 2;
+  const throughGlass = p => (app.rooms?.volumes ?? []).some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
   /**
    * Push a vertical capsule (world space, `a` bottom sphere centre, `b` top) out of steep surfaces.
    * Adds the horizontal correction to `out` and returns true if it touched a wall. Floors are left to the ground ray.
@@ -535,6 +542,9 @@ export function createWorld(app, prepare, release = () => {}) {
           if (Math.abs(_tn.y) > 0.6) return; // floor or soffit
           const d = tri.closestPointToSegment(_seg, _tp, _cp);
           if (d >= r) return;
+          // glass of a building with an interior lets the walker in (its rooms.json volume, read now: it loads after
+          // the first tiles); a shell's glass is a wall
+          if (c.glass && throughGlass(_gp.copy(_tp).applyMatrix4(mw))) return;
           _cp.sub(_tp); _cp.y = 0; // walls only push sideways
           if (_cp.lengthSq() < 1e-12) return;
           _cp.normalize().multiplyScalar(r - d);

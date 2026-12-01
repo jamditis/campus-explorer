@@ -226,8 +226,9 @@ async function shootPose(page, job, build, pose, secs) {
     await log(`${build.label} ${pose.name}: route to ${to}, ${marks.length} frames, at ${secs()} s`);
     return list;
   }
-  const { press = null, every = 5, frames = 6 } = pose.strip;
+  const { press = null, hold = null, every = 5, frames = 6 } = pose.strip;
   if (press) await page.keyboard.press(press);
+  if (hold) await page.keyboard.down(hold); // held for the whole strip: a walk into a wall (Playwright key name, `KeyW`)
   // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
   const list = [], start = Date.now();
   for (let i = 0; i < frames; i++) {
@@ -237,6 +238,7 @@ async function shootPose(page, job, build, pose, secs) {
     // one frame is a plain picture (`<name>.png`), as shots.mjs expects
     list.push(await take(frames > 1 ? `${stem}-${String(i).padStart(2, '0')}.png` : `${stem}.png`, `${build.label} ${at} s`.trim()));
   }
+  if (hold) await page.keyboard.up(hold);
   if (press) await page.keyboard.press(press); // the same key stops what it started
   await log(`${build.label} ${pose.name}: ${frames} frames every ${every} s, at ${secs()} s`);
   return list;
