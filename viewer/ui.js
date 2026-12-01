@@ -299,7 +299,7 @@ export function createUI(app) {
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
-      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
   }
 
@@ -320,8 +320,8 @@ export function createUI(app) {
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
   const info = $('info'), infoBtn = $('info-toggle'), credit = $('credit');
   const foldCredit = () => { credit.hidden = true; };
-  // the credit has been on screen since the page opened (on the loading overlay): it stays five seconds in all
-  function foldCreditLater() { setTimeout(foldCredit, Math.max(0, 5000 - performance.now())); }
+  // the map shows with its credit: five seconds from the overlay lifting
+  function foldCreditLater() { setTimeout(foldCredit, 5000); }
   function setInfo(open) {
     info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
     if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the panel now
