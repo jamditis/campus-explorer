@@ -1,5 +1,6 @@
 # ws294 f294a (merge208 CHAIN, base meshes): the Red Hawk Deck's ground level by the south-west driveway (#257).
-# Joe (Nov 30): keep the east entrance and add the west one. The west driveway is already there: OSM way 287540418
+# Joe (Nov 30, relayed by the coordinator; https://github.com/jamditis/campus-explorer/issues/257#issuecomment-7299058821):
+# keep the east entrance and add the west one. The west driveway is already there: OSM way 287540418
 # (service=driveway) from College Avenue at (-328.2, -37.4) to the deck's outline corner (-320.6, -29.0), drawn by the
 # scripted west area as W_road_RHD_drive. It runs at grade into the ground level: the slab eu_rhd_ground_slab at 121.5,
 # with the ground outside at 121.1..121.7. The ground level is open bays between columns (no glass). It still did not

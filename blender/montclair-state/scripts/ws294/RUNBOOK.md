@@ -4,7 +4,7 @@ Session by lgn-ce247. The Blender run and shots ran on a4000 WSL; Legion's GPU w
 - Main before: ws293a on a4000. Main after: ws294a on a4000.
 
 1. Ask:
-   - Joe (Nov 30) says the model has the deck's car entrance too far up College Ave. His ruling, after the evidence below: keep the east entrance and add the west one.
+   - Joe (Nov 30) says the model has the deck's car entrance too far up College Ave. His ruling, after the evidence below: keep the east entrance and add the west one (https://github.com/jamditis/campus-explorer/issues/257#issuecomment-7299058821, relayed by the coordinator).
 2. Evidence for the east entrance (kept):
    - Joe's Sep 2021 Street View: the inset shows the camera looking east, with Kasser to the north-east.
    - MSU's directions: "College Avenue will bend to the left and the Red Hawk Deck entrance is located on the right".
