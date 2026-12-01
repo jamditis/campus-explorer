@@ -364,13 +364,16 @@ def cutout_mask(sock, dep=0):
 # pines' needle cards (a Wave Texture on the card UVs, cut through a Mix Shader with a Transparent BSDF), the Cafe Diem
 # leaf cards, UV-mapped drip stains. Cycles bakes the mask as emission on a stand-in plane laid out in UV space. A
 # nearly binary result exports as a cutout (MASK); a soft one as a decal with that image as its alpha. A mask that
-# reads object or geometry data (Object Info, Generated or Object coordinates, attributes), or whose UVs leave 0..1,
-# keeps the rule above. A baked cutout that is not foliage carries the extra `cutout`: the viewer keeps it solid.
+# reads object or geometry data (Object Info, Generated or Object coordinates, attributes) keeps the rule above. The
+# bake covers the UV range the material's meshes use (uv_box), so a mask tiled past 0..1 keeps its period. A baked
+# cutout that is not foliage carries the extra `cutout`: the viewer keeps it solid.
 PROC_TEX = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
             "TEX_BRICK", "TEX_CHECKER"}
 UV_SAFE = PROC_TEX | {"MATH", "VECT_MATH", "MAP_RANGE", "CLAMP", "SEPXYZ", "COMBXYZ", "MAPPING", "VALTORGB", "REROUTE",
                       "VALUE", "RGBTOBW", "INVERT"}
 MASK_SIZE = 512
+MASK_MAX = 2048
+MASK_DENSITY = 128  # pixels per UV unit at the least: a range wider than MASK_MAX / MASK_DENSITY units is not baked
 FOLIAGE = r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass"
 SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
 
@@ -428,9 +431,11 @@ def mask_uv(sock, dep=0):
     return next((u for u in (mask_uv(i, dep + 1) for i in n.inputs if i.enabled) if u), "")
 
 
-def uv_in_unit(m, layer):
-    # do the UVs of every mesh that uses this material (on the mask's layer, else the active one) stay in 0..1? The bake
-    # covers that square only; a mask tiled past it (the field's nets, UVs to 7.4) would break at every integer
+def uv_box(m, layer):
+    # (u0, v0, u1, v1): the UV range of every mesh that uses this material, on the mask's layer (else the active one).
+    # The bake covers that range, so a mask tiled past the unit square (the field's nets, UVs to 7.4) keeps its period
+    # instead of breaking at every integer; (0, 0, 1, 1) when no mesh here gives a range
+    lo, hi = [np.inf, np.inf], [-np.inf, -np.inf]
     for me in bpy.data.meshes:
         if m.name not in me.materials:
             continue
@@ -439,21 +444,32 @@ def uv_in_unit(m, layer):
             continue
         a = np.empty(len(uv.data) * 2, dtype=np.float32)
         uv.data.foreach_get("uv", a)
-        if a.min() < -1e-3 or a.max() > 1 + 1e-3:
-            return False
-    return True
+        a = a.reshape(-1, 2)
+        lo, hi = np.minimum(lo, a.min(0)), np.maximum(hi, a.max(0))
+    if not np.all(np.isfinite(lo)) or np.any(hi - lo < 1e-4):
+        return 0.0, 0.0, 1.0, 1.0
+    return float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1])
 
 
-def bake_mask(m, sock, invert):
+def bake_mask(m, sock, invert, box):
     # bake the mask feeding `sock` to an image: a copy of the material sends it to an Emission shader on a plane whose
     # positions are its UVs, Cycles bakes EMIT. Returns (image, share of soft pixels).
     scene = bpy.context.scene
     me = bpy.data.meshes.new("_mask_plane")
-    me.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)])
-    for name in {n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}:
+    u0, v0, u1, v1 = box
+    me.from_pydata([(u0, v0, 0), (u1, v0, 0), (u1, v1, 0), (u0, v1, 0)], [], [(0, 1, 2, 3)])
+    # the layers the shader reads carry the real UVs (the plane's positions; the first is the render layer, which
+    # Texture Coordinate UV reads); Cycles writes the bake through the active layer, which maps the box onto 0..1
+    for name in sorted({n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}):
         uv = me.uv_layers.new(name=name)
         for i, loop in enumerate(me.loops):
             uv.data[i].uv = me.vertices[loop.vertex_index].co.xy
+    me.uv_layers[0].active_render = True
+    target = me.uv_layers.new(name="_bake_target")
+    for i, loop in enumerate(me.loops):
+        x, y = me.vertices[loop.vertex_index].co.xy
+        target.data[i].uv = ((x - u0) / (u1 - u0), (y - v0) / (v1 - v0))
+    me.uv_layers.active = target
     tmp = m.copy()
     nt = tmp.node_tree
     fs = sock.links[0].from_socket
@@ -472,7 +488,9 @@ def bake_mask(m, sock, invert):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], out.inputs["Surface"])
     out.is_active_output = True
-    img = bpy.data.images.new(m.name + "_baked_Opacity", MASK_SIZE, MASK_SIZE, alpha=False)
+    # MASK_SIZE pixels per UV unit up to MASK_MAX on a side (fewer per unit past MASK_MAX / MASK_SIZE units)
+    w, h = (min(MASK_MAX, max(MASK_SIZE, int(np.ceil(MASK_SIZE * d)))) for d in (u1 - u0, v1 - v0))
+    img = bpy.data.images.new(m.name + "_baked_Opacity", w, h, alpha=False)
     img.colorspace_settings.name = "Non-Color"
     tn = nt.nodes.new("ShaderNodeTexImage")
     tn.image = img
@@ -623,10 +641,18 @@ def flatten(m):
     decal = False
     baked = None
     auv = ""
+    abox = (0.0, 0.0, 1.0, 1.0)
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         ms = mask_socket(m.node_tree, bs)
-        ms = ms if ms and uv_only(ms[0]) and uv_in_unit(m, mask_uv(ms[0])) else None
+        ms = ms if ms and uv_only(ms[0]) else None
+        if ms:
+            auv = mask_uv(ms[0])
+            abox = uv_box(m, auv)
+            if max(abox[2] - abox[0], abox[3] - abox[1]) * MASK_DENSITY > MASK_MAX:
+                ms = None  # UVs in metres along a long wall: its drips would be under a pixel; the rule above applies
+                abox, auv = (0.0, 0.0, 1.0, 1.0), ""
+                print("WEB not baked (UV range too wide)", m.name, flush=True)
         if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
             bs = bsdf_from(ms[2])
         if bs is not None:
@@ -653,8 +679,7 @@ def flatten(m):
             else:
                 col = sock_col(bs.inputs[0])
         if ms:
-            aimg, soft = bake_mask(m, ms[0], ms[1])
-            auv = mask_uv(ms[0])
+            aimg, soft = bake_mask(m, ms[0], ms[1], abox)
             baked = "decal" if soft > SOFT_SHARE else "cutout"
             if baked == "cutout" and not re.search(FOLIAGE, m.name, re.I):
                 m["cutout"] = 1  # a solid part with holes (a screen, a grille): the viewer keeps it solid, not a leaf card
@@ -776,10 +801,23 @@ def flatten(m):
     if aimg:
         ta = nt.nodes.new("ShaderNodeTexImage")
         ta.image = aimg
-        if auv:  # a baked mask read through a named UV layer: sample it with that layer
-            un = nt.nodes.new("ShaderNodeUVMap")
-            un.uv_map = auv
-            nt.links.new(un.outputs["UV"], ta.inputs["Vector"])
+        if auv or abox != (0.0, 0.0, 1.0, 1.0):
+            # a baked mask: sampled with the UV layer it reads, its image laid over the UV range it was baked on
+            # (a Mapping node, which the glTF exporter writes as KHR_texture_transform)
+            if auv:
+                un = nt.nodes.new("ShaderNodeUVMap")
+                un.uv_map = auv
+                src_uv = un.outputs["UV"]
+            else:
+                src_uv = nt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
+            if abox != (0.0, 0.0, 1.0, 1.0):
+                u0, v0, u1, v1 = abox
+                mp = nt.nodes.new("ShaderNodeMapping")
+                mp.inputs["Scale"].default_value = (1 / (u1 - u0), 1 / (v1 - v0), 1)
+                mp.inputs["Location"].default_value = (-u0 / (u1 - u0), -v0 / (v1 - v0), 0)
+                nt.links.new(src_uv, mp.inputs["Vector"])
+                src_uv = mp.outputs["Vector"]
+            nt.links.new(src_uv, ta.inputs["Vector"])
         if baked == "cutout":  # the glTF exporter writes alphaMode MASK for an alpha that passes a Math Round
             rd = nt.nodes.new("ShaderNodeMath")
             rd.operation = "ROUND"
