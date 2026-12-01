@@ -304,7 +304,8 @@ export function createUI(app) {
   }
   infoBtn.onclick = () => setInfo(info.hidden);
   $('info-close').onclick = closeInfo;
-  addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+  // Escape with the panel open closes only the panel: captured first, so measure and the tour do not also see it
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) { closeInfo(); e.stopPropagation(); } }, { capture: true });
   document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
   app.on('scene:ready', () => setTimeout(foldCredit, 5000));
   canvas.addEventListener('pointerdown', foldCredit, { once: true });
