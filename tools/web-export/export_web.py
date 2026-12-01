@@ -1043,6 +1043,15 @@ bpy.ops.export_scene.gltf(
     export_morph=False,
 )
 print("WEB WROTE", OUT, os.path.getsize(OUT), flush=True)
+# every material flatten made carries 'cat' (possibly empty). One without it went out unflattened (its node tree as
+# the model had it): stop, so build_web.sh publishes nothing (the #294 export shipped 11 tiles so before the depsgraph
+# refresh above).
+with open(OUT, "rb") as _fh:
+    _head = _fh.read(20)
+    _gj = json.loads(_fh.read(int.from_bytes(_head[12:16], "little")))
+_bare = [mm.get("name", "?") for mm in _gj.get("materials", []) if "cat" not in mm.get("extras", {})]
+if _bare:
+    raise SystemExit(f"WEB unflattened materials in {OUT}: {_bare[:10]}")
 for l in open("/proc/self/status"):
     if l.startswith("VmHWM"):
         print("WEB MEM", l.strip(), flush=True)
