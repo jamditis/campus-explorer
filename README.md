@@ -4,7 +4,7 @@ Open 3D models of New Jersey college campuses, built in Blender from free public
 
 **Live viewer:** https://jamditis.github.io/campus-explorer/
 
-This is a work in progress, not a survey or an as-built record. Anything inferred rather than measured is marked UNVERIFIED in the notes and in object names.
+Anything inferred rather than measured is marked UNVERIFIED in the notes and in object names.
 
 ## What's here
 
@@ -54,10 +54,11 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Orbit, fly, walk.** Mouse and keyboard, touch sticks on a phone, or a gamepad. Walk follows the modelled ground, climbs steps and slides along walls. Press `?` for the full list of controls.
 - **Find a place.** Search any named building, lot or field and fly to it. Labels and a minimap drawn from the model keep you oriented. Names and positions come from OpenStreetMap.
 - **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark the lamps glow.
-- **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The readout at the bottom gives latitude, longitude and NAVD88 elevation. These are model values, not survey values.
+- **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
+- **About this map.** The `i` button at the bottom right (or `I`) opens the credits, the latitude, longitude and NAVD88 elevation of the view, the frame rate and triangle count, and how the model was made.
 
 The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels. On a phone the lite profile keeps only the tiles near the view in memory and shows light far versions of the rest, with their trees, on the real ground.
 

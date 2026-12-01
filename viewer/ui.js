@@ -48,7 +48,7 @@ export function createUI(app) {
     $('load').hidden = false; $('error').hidden = true; $('load-bar').value = 0;
     const north = manifest.sources?.north?.saved, southwest = manifest.sources?.sw?.saved;
     $('source-snapshot').textContent = manifest.source_saved
-      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; scripted areas built ${southwest}` : ''}; browser export ${manifest.exported}. Later modelling changes may not appear here yet.`
+      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; scripted areas built ${southwest}` : ''}; browser export ${manifest.exported}.`
       : 'Source snapshot: not recorded.';
   });
   app.on('scene:ready', () => {
@@ -222,7 +222,7 @@ export function createUI(app) {
     app.look.update(app.state.mode === 'orbit' ? controls.target : null, true); app.look.render(false);
     const w = canvas.width, h = canvas.height, out = document.createElement('canvas'); out.width = w; out.height = h;
     const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); // same task as the draw, so the buffer is still there
-    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State campus · working model, not a survey · Map data © OpenStreetMap contributors';
+    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State campus · Map data © OpenStreetMap contributors';
     g.font = `${size}px system-ui, sans-serif`; g.textBaseline = 'bottom';
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - size * 1.9, g.measureText(text).width + size * 1.6, size * 1.9);
     g.fillStyle = '#fff'; g.fillText(text, size * 0.8, h - size * 0.45);
@@ -271,7 +271,7 @@ export function createUI(app) {
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
-      dialog: !!document.querySelector('dialog[open]'), sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
   }
 
@@ -286,6 +286,29 @@ export function createUI(app) {
   app.on('mode', ({ mode }) => { if (narrow.matches && mode !== 'orbit') setPanel(false); });
   // other cards sit below the top bar, whatever height it wraps to
   new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', `${Math.round($('top').getBoundingClientRect().bottom)}px`)).observe($('top'));
+
+  // ---- info: one button at the bottom right holds the credits, the position, the drawing stats and notes on the model ----
+  // The short credit beside it shows on load and folds into the panel on the first touch of the view, or five seconds
+  // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
+  const info = $('info'), infoBtn = $('info-toggle'), credit = $('credit');
+  const foldCredit = () => { credit.hidden = true; };
+  function setInfo(open) {
+    info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
+    if (open) foldCredit();
+  }
+  function closeInfo() {
+    if (info.hidden) return;
+    const had = info.contains(document.activeElement);
+    setInfo(false);
+    if (had) infoBtn.focus(); // focus was inside the panel that just closed
+  }
+  infoBtn.onclick = () => setInfo(info.hidden);
+  $('info-close').onclick = closeInfo;
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
+  document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
+  app.on('scene:ready', () => setTimeout(foldCredit, 5000));
+  canvas.addEventListener('pointerdown', foldCredit, { once: true });
+  canvas.addEventListener('wheel', foldCredit, { once: true, passive: true });
 
   // ---- full screen ----
   const root = document.documentElement;
@@ -312,7 +335,7 @@ export function createUI(app) {
   const KEYS = {
     Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
-    KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen,
+    KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15),
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },

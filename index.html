@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#b3282d">
-<title>Montclair State campus · working model</title>
-<meta name="description" content="Orbit, fly and walk through an open 3D model of the Montclair State University campus, built from free public data. A work in progress, not a survey.">
+<title>Montclair State campus</title>
+<meta name="description" content="Orbit, fly and walk through an open 3D model of the Montclair State University campus, built from free public data.">
 <link rel="canonical" href="https://jamditis.github.io/campus-explorer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Campus explorer">
-<meta property="og:title" content="Montclair State campus · working model">
+<meta property="og:title" content="Montclair State campus">
 <meta property="og:description" content="Orbit, fly and walk through an open 3D model of the Montclair State University campus, built from free public data.">
 <meta property="og:url" content="https://jamditis.github.io/campus-explorer/">
 <meta property="og:image" content="https://jamditis.github.io/campus-explorer/social-card.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Campus explorer: an open 3D model of the Montclair State University campus">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Montclair State campus · working model">
+<meta name="twitter:title" content="Montclair State campus">
 <meta name="twitter:description" content="Orbit, fly and walk through an open 3D model of the Montclair State University campus, built from free public data.">
 <meta name="twitter:image" content="https://jamditis.github.io/campus-explorer/social-card.png">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -39,7 +39,7 @@
 <header id="top" class="card">
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">M</div>
-    <div class="brand-text"><h1>Montclair State campus</h1><p>Working model · not a survey</p></div>
+    <div class="brand-text"><h1>Montclair State campus</h1></div>
     <button type="button" id="sound" class="icon" aria-pressed="false" aria-label="Ambient sound" title="Sound off. Turn on ambient sound"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="waves" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M13.5 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button type="button" id="fullscreen" class="icon" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" id="panel-toggle" class="icon" aria-expanded="true" aria-controls="panel" aria-label="Controls" title="Show or hide the controls"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -94,16 +94,6 @@
     </fieldset>
     <label class="label" for="quality">Quality</label>
     <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
-    <details>
-      <summary>About this model</summary>
-      <p id="source-snapshot">Source snapshot: loading…</p>
-      <p>This is a work in progress, not a survey or an as-built record. Building detail, ground grading and geographic alignment remain provisional, and many parts are marked unverified in the source model.</p>
-      <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented.</p>
-      <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
-      <p>Sunlight uses the real position of the sun over the campus for the chosen date and time. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame and NJ LiDAR as modelled. Measurements are taken on the model and are not survey values.</p>
-      <p>Place names and their positions are from OpenStreetMap. Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
-      <p>Selected surface and leaf textures are from <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a>, licensed CC0; other leaf atlases are authored for this project. Reference photographs and aerial imagery are not redistributed. Elevation comes from public NJ/USGS LiDAR; some layout follows OpenStreetMap.</p>
-    </details>
   </div>
 </section>
 <div id="load" class="card" role="status" aria-live="polite">
@@ -119,7 +109,7 @@
     <section><h3>Fly and walk</h3><dl>
       <dt>W A S D or arrows</dt><dd>Move</dd><dt>Mouse or right thumb</dt><dd>Look</dd><dt>Shift</dt><dd>Faster</dd><dt>Space</dt><dd>Jump, or rise when flying</dd><dt>Q or C, and E</dt><dd>Down and up when flying</dd><dt>Scroll</dt><dd>Flight speed</dd><dt>V</dt><dd>First or third person</dd><dt>Gamepad</dt><dd>Sticks move and look, A jumps</dd></dl></section>
     <section><h3>Anywhere</h3><dl>
-      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>P, K</dt><dd>Photo, copy link</dd><dt>F</dt><dd>Full screen</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
+      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>P, K</dt><dd>Photo, copy link</dd><dt>F</dt><dd>Full screen</dd><dt>I</dt><dd>About this map</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
   </div>
   <form method="dialog"><button type="submit" id="help-close">Close</button></form>
 </dialog>
@@ -128,9 +118,24 @@
 <footer>
   <span id="stream" hidden></span>
   <button type="button" id="load-rest" hidden>Load the full campus</button>
-  <span class="footnote" id="footnote">Working model · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · ODbL</span>
-  <span id="performance" aria-live="off"></span>
 </footer>
+<div id="info-dock">
+  <span id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></span>
+  <button type="button" id="info-toggle" class="icon" aria-expanded="false" aria-controls="info" aria-label="About this map" title="About this map (I)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="6.3" r="1.2" fill="currentColor"/><path d="M10 9v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<section id="info" class="card" aria-labelledby="info-title" hidden>
+  <div class="info-head"><h2 id="info-title">About this map</h2><button type="button" id="info-close" class="icon" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings beyond the campus © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>. Selected surface and leaf textures from <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0); other leaf atlases are authored for this project. Elevation from NJ and USGS LiDAR.</p>
+  <dl class="info-stats">
+    <dt>Position</dt><dd id="info-position"></dd>
+    <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
+  </dl>
+  <p id="source-snapshot">Source snapshot: loading…</p>
+  <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented.</p>
+  <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
+  <p>Sunlight uses the real position of the sun over the campus for the chosen date and time. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
+  <p>Place names and their positions are from OpenStreetMap. Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
+</section>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
