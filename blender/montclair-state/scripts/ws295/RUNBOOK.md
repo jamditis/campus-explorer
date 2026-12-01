@@ -12,4 +12,5 @@ Session by a4k-cepickn30 on a4000 WSL (main-file owner after lgn-ce247; coordina
    - A first build from per-edge strips (probe295a) left 0.4 m seams where the seat rows step (review of the first PR head); the height field replaced it.
    - `berm295.json` stays on the box with the scripts: `/workspace/nj-scenes/montclair-state/scripts/ws295/`.
 5. Tile: t_-2_0 exported from ws295a (`build_web.sh`, `ONLY=t_-2_0`). The run's empty paint.json and paint sheet deletions (#293) and its skirt.glb rewrite were left out.
-6. When the PR merges, copy ws295a.blend over montclair_state.blend (the main file stays the copy of the newest session).
+6. Shots (a4000, --gpu, before = the #306 tiles): kasser_stage_east_eye, kasser_back_seats, kasser_bowl_air and Joe's readout (j247_05). After: the lawn rises to the stage edge and to the seat rows' ends; the brown side band and the black line beside the seats are gone. Faint hairlines remain where the berm's outer edge meets the 1 m terrain (#228's class).
+7. When the PR merges, copy ws295a.blend over montclair_state.blend (the main file stays the copy of the newest session).
