@@ -276,7 +276,10 @@ def find_bsdf(nt, dep=0):
     ]
     if not out or not out[0].inputs["Surface"].is_linked:
         return None
-    n = out[0].inputs["Surface"].links[0].from_node
+    return bsdf_from(out[0].inputs["Surface"].links[0].from_node)
+
+
+def bsdf_from(n):
     for _ in range(10):
         if n.type in (
             "BSDF_PRINCIPLED",
@@ -371,12 +374,13 @@ SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between
 
 
 def mask_socket(nt, bs):
-    # (socket, invert) of a procedural opacity mask: a Principled Alpha not fed by an image, or the factor of a
-    # Mix Shader at the output whose other shader is a Transparent BSDF; None when the material has neither
+    # (socket, invert, shown node) of a procedural opacity mask: a Principled Alpha not fed by an image (shown None), or
+    # the factor of a Mix Shader at the output whose other shader is a Transparent BSDF (shown: the visible shader's
+    # node); None when the material has neither
     if bs is not None and bs.type == "BSDF_PRINCIPLED":
         al = bs.inputs["Alpha"]
         if al.is_linked and not uv_image(al):
-            return al, False
+            return al, False, None
     out = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output]
     s = out[0].inputs["Surface"] if out else None
     if s is None or not s.is_linked or s.links[0].from_node.type != "MIX_SHADER":
@@ -388,7 +392,10 @@ def mask_socket(nt, bs):
 
     if not mx.inputs[0].is_linked or clear(mx.inputs[1]) == clear(mx.inputs[2]):
         return None
-    return mx.inputs[0], clear(mx.inputs[2])  # factor 1 picks the second shader
+    shown = mx.inputs[1] if clear(mx.inputs[2]) else mx.inputs[2]
+    if not shown.is_linked:
+        return None
+    return mx.inputs[0], clear(mx.inputs[2]), shown.links[0].from_node  # factor 1 picks the second shader
 
 
 def uv_only(sock, dep=0):
@@ -406,6 +413,17 @@ def uv_only(sock, dep=0):
     if n.type not in UV_SAFE or (n.type in PROC_TEX and not n.inputs["Vector"].is_linked):  # unlinked: Generated
         return False
     return all(uv_only(i, dep + 1) for i in n.inputs if i.enabled)
+
+
+def mask_uv(sock, dep=0):
+    # the named UV layer a mask reads through a UV Map node ("" for the active layer): the baked image is sampled
+    # with the same layer, which need not be the one glTF exports first (the pines' needle cards read "leafUV")
+    if not sock.is_linked or dep > 32:
+        return ""
+    n = sock.links[0].from_node
+    if n.type == "UVMAP":
+        return n.uv_map
+    return next((u for u in (mask_uv(i, dep + 1) for i in n.inputs if i.enabled) if u), "")
 
 
 def bake_mask(m, sock, invert):
@@ -586,8 +604,13 @@ def flatten(m):
     glass = False
     decal = False
     baked = None
+    auv = ""
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
+        ms = mask_socket(m.node_tree, bs)
+        ms = ms if ms and uv_only(ms[0]) else None
+        if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
+            bs = bsdf_from(ms[2])
         if bs is not None:
             restore_standins(m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0])
             if bs.type == "BSDF_PRINCIPLED":
@@ -611,9 +634,9 @@ def flatten(m):
                 col = sock_col(bs.inputs[0])
             else:
                 col = sock_col(bs.inputs[0])
-        ms = mask_socket(m.node_tree, bs)
-        if ms and uv_only(ms[0]):
-            aimg, soft = bake_mask(m, *ms)
+        if ms:
+            aimg, soft = bake_mask(m, ms[0], ms[1])
+            auv = mask_uv(ms[0])
             baked = "decal" if soft > SOFT_SHARE else "cutout"
             decal = False
             stats["baked"] += 1
@@ -733,6 +756,10 @@ def flatten(m):
     if aimg:
         ta = nt.nodes.new("ShaderNodeTexImage")
         ta.image = aimg
+        if auv:  # a baked mask read through a named UV layer: sample it with that layer
+            un = nt.nodes.new("ShaderNodeUVMap")
+            un.uv_map = auv
+            nt.links.new(un.outputs["UV"], ta.inputs["Vector"])
         if baked == "cutout":  # the glTF exporter writes alphaMode MASK for an alpha that passes a Math Round
             rd = nt.nodes.new("ShaderNodeMath")
             rd.operation = "ROUND"
