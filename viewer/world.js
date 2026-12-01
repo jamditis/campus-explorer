@@ -264,6 +264,7 @@ export function createWorld(app, prepare, release = () => {}) {
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
         tile.farWait = performance.now() + retryWait(tile.farFails);
         retryLater(my);
+        app.invalidate(); // a draw runs the checks that wait on this tile (viewState: the loading overlay)
         if (e.name !== 'AbortError') console.warn('far version did not load', tile.lod, e);
         continue;
       }
