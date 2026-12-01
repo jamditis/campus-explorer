@@ -203,7 +203,7 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> queued: manifest read
   queued --> loading: pump picks it
-  loading --> ready: parsed, compiled, added
+  loading --> ready: parsed, compiled (compileReady: ready, gone or 30 s), added
   loading --> error: fetch, stall or parse failed
   error --> queued: retry timer (wait doubles from 5 s to 5 min)
   loading --> queued: aborted (new load)

@@ -75,6 +75,7 @@ viewer/view-owner.js Pure. Who drives the view: one owner at a time (tour, measu
 viewer/offline.js   Registers the offline cache (sw.js) after the first view, sends it the model budget; ?sw=0 removes it
 sw.js               Service worker: app shell per version, model files up to a budget (docs/STATE-MACHINES.md "Offline cache")
 viewer/tour.js      Guided tour
+viewer/compile.js  Shader compiles that always settle (tiles, the film's prewarm): ready, gone or 30 s, never a throw
 viewer/cinema.js    Film: the idle screensaver; plays and checks the shots of cinema-math.js, starts after 30 s idle
 viewer/cinema-math.js Pure. The film's plan (opening, generated middle, closing), poses, clock, idle gate, restore
 viewer/hud.js       Compass, scale bar, position readout, minimap
@@ -592,7 +593,7 @@ at a building on higher ground; stop puts the limit back.
 **Shader warm-up:** around sunset the lamp lights come on and the sun's shadow goes off, two new sets of lights a
 minute apart, and three.js compiles every material for each (about 10 s each on a desktop GPU, with nothing drawn
 and no input handled). Each play starts by stepping the clock through its range and starting a parallel compile
-(`renderer.compileAsync`) for each set not seen yet, then puts the time back in the same task.
+(`compileReady`, `viewer/compile.js`) for each set not seen yet, then puts the time back in the same task.
 
 **Idle start** is checked once a second. It needs `idleSeconds` of no input (camera moves no event reports, such as
 a gamepad, restart the wait) and nothing else going on (`idleBlock`, facts gathered in `viewer/ui.js`): the campus

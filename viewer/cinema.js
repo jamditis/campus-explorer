@@ -5,6 +5,7 @@
 // Each shot is checked against the built collision before it shows; a shot that fails is skipped.
 // Joins are cross-fades: the last frame of a shot is copied to a page canvas and dissolves into the next.
 import { CAMPUS } from './geo.js';
+import { compileReady } from './compile.js';
 import { sunTimes } from './sun.js';
 import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
@@ -331,7 +332,7 @@ export function createCinema(app) {
    * Around sunset the lamp lights come on and the sun's shadow goes off, each a different set of lights, and three.js
    * compiles every material again for a new set: on a desktop GPU 10 s or more with nothing drawn and no input
    * handled. Each play starts by stepping the clock through its range and, for each light set not seen yet, starting
-   * a parallel compile (renderer.compileAsync, KHR_parallel_shader_compile), then puts the time back in the same
+   * a parallel compile (compileReady, KHR_parallel_shader_compile), then puts the time back in the same
    * task, so nothing is drawn in between. The compiles finish while the opening plays.
    */
   function prewarm() {
@@ -345,7 +346,7 @@ export function createCinema(app) {
     for (let m = LIGHT.start; m <= LIGHT.end; m += 2) {
       app.setTime(new Date(sunset + m * 60000));
       const k = key();
-      if (!seen.has(k)) { seen.add(k); app.renderer.compileAsync(app.scene, camera); }
+      if (!seen.has(k)) { seen.add(k); compileReady(app.renderer, app.scene, camera); }
     }
     app.setTime(keep.date, keep.preset);
   }

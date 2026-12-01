@@ -11,6 +11,7 @@ import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
+import { compileReady } from './compile.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -130,7 +131,7 @@ export function createWorld(app, prepare, release = () => {}) {
       prepare(root, tile, { far: false });
       root.updateMatrixWorld(true);
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
-      try { await renderer.compileAsync(root, camera, scene); } catch { /* compiled on first draw instead */ }
+      await compileReady(renderer, root, camera, scene); // what it cannot compile is compiled on first draw
       if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
       group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; urgent.delete(tile);
       replaced(tile);
