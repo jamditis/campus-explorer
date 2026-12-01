@@ -264,7 +264,7 @@ export function createWorld(app, prepare, release = () => {}) {
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
         tile.farWait = performance.now() + retryWait(tile.farFails);
         retryLater(my);
-        app.invalidate(); // a draw runs the checks that wait on this tile (viewState: the loading overlay)
+        app.invalidate(true); // a draw runs the checks that wait on this tile (viewState: the loading overlay); lazy as for a tile
         if (e.name !== 'AbortError') console.warn('far version did not load', tile.lod, e);
         continue;
       }
@@ -275,7 +275,9 @@ export function createWorld(app, prepare, release = () => {}) {
       root.traverse(o => { if (o.isMesh) { o.userData.hidden = o.userData.lod = true; o.layers.set(2); } });
       group.add(root); tile.far = root;
       lods.push({ tile, lo: root, box: new THREE.Box3().setFromObject(root), root: null, hi: [], far: null });
-      if (updateLods(true)) app.invalidate();
+      // always a draw, even when nothing swaps: it runs the checks that wait on this tile (viewState: the loading
+      // overlay). Lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
+      updateLods(true); app.invalidate(true);
     }
   }
   /** Swap full tiles and far versions for the camera position and what is in memory. Returns true when something changed. */
