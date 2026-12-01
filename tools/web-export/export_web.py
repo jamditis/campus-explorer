@@ -1051,7 +1051,8 @@ with open(OUT, "rb") as _fh:
     _gj = json.loads(_fh.read(int.from_bytes(_head[12:16], "little")))
 _bare = [mm.get("name", "?") for mm in _gj.get("materials", []) if "cat" not in mm.get("extras", {})]
 if _bare:
-    raise SystemExit(f"WEB unflattened materials in {OUT}: {_bare[:10]}")
+    os.remove(OUT)  # never left for a resumed build (REUSE_RAW=1 takes any raw tile that exists) to publish
+    raise SystemExit(f"WEB unflattened materials in {OUT} (removed): {_bare[:10]}")
 for l in open("/proc/self/status"):
     if l.startswith("VmHWM"):
         print("WEB MEM", l.strip(), flush=True)
