@@ -34,10 +34,20 @@ export function distanceOpacity(distance, near = 800, far = 1400) {
   return 1 - (distance - near) / (far - near);
 }
 
-/** Whether a place of `kind` may show at `distance` metres. Parking only shows close up. */
+/**
+ * How far place labels reach in a camera mode: `far` hides them, `fadeFrom` starts the fade. From the
+ * air a label 1.4 km off sits over the place it names. At eye level (walk) the same label floats over
+ * the lawn and the trees in front of the place, which the walker cannot see (leaves do not block the
+ * view rays), so walk reaches 250 m: about the farthest a building shows between the campus trees.
+ */
+export function labelReach(mode) {
+  return mode === 'walk' ? { far: 250, fadeFrom: 150 } : { far: 1400, fadeFrom: 800 };
+}
+
+/** Whether a place of `kind` may show at `distance` metres. Parking only shows close up, never beyond `far`. */
 export function inRange(kind, distance, { far = 1400, parking = 350, minimum = 0 } = {}) {
   if (!(distance >= minimum)) return false;
-  return distance <= (kind === 'parking' ? parking : far);
+  return distance <= (kind === 'parking' ? Math.min(parking, far) : far);
 }
 
 function overlaps(a, b, pad) {
