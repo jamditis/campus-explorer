@@ -37,6 +37,15 @@ function squaresOf(tile) {
 }
 
 /**
+ * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`
+ * is true (world.js passes the camera frustum). What the first view needs before the loading overlay lifts.
+ */
+export function tilesInView(tiles, sees) {
+  return tiles.filter(t => hasCentre(t) && !t.interior
+    && squaresOf(t).some(c => sees(c[0] - HALF, c[1] - HALF, c[0] + HALF, c[1] + HALF)));
+}
+
+/**
  * Distance in metres on the ground plane (x, z in viewer metres) from a point to the nearest of
  * a tile's squares; 0 when the point is inside or on the edge of one. Infinity for a tile with no centre.
  */
