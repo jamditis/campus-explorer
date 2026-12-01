@@ -5338,8 +5338,8 @@
      "name": "SW_CCOM_hall_E_door_frame_UNVERIFIED",
      "ring": [
       [
-       2.182,
-       14.911
+       2.406,
+       15.834
       ],
       [
        2.607,
@@ -5350,15 +5350,15 @@
        16.653
       ],
       [
-       2.211,
-       14.904
+       2.435,
+       15.827
       ]
      ],
-     "z0": 139.95,
-     "z1": 140.05,
+     "z0": 139.64,
+     "z1": 139.7,
      "kind": "metal",
      "colour": "#9a9c9e",
-     "unverified": "Joe's photo 02 (#255), by eye: the doorway's head trim"
+     "unverified": "Joe's photo 02 (#255), by eye: the Presentation Hall door's head trim; the door is drawn open (walkers pass)"
     },
     {
      "name": "SW_CCOM_hall_sign_UNVERIFIED",
@@ -5411,6 +5411,292 @@
      "kind": "paint",
      "colour": "#c8232c",
      "unverified": "Joe's photo 02 (#255), by eye: its red lettering as one band"
+    },
+    {
+     "name": "SW_CCOM_stair_E_door_UNVERIFIED",
+     "ring": [
+      [
+       2.124,
+       14.925
+      ],
+      [
+       2.313,
+       15.702
+      ],
+      [
+       2.361,
+       15.691
+      ],
+      [
+       2.172,
+       14.913
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 139.7,
+     "kind": "wood",
+     "colour": "#8f5b45",
+     "unverified": "Joe's photo 02 (#255), by eye: Stair E's door, closed, south of the Presentation Hall door; the stair behind it is not drawn"
+    },
+    {
+     "name": "SW_CCOM_stair_E_door_stripe_UNVERIFIED",
+     "ring": [
+      [
+       2.208,
+       15.059
+      ],
+      [
+       2.231,
+       15.156
+      ],
+      [
+       2.235,
+       15.155
+      ],
+      [
+       2.212,
+       15.058
+      ]
+     ],
+     "z0": 137.7,
+     "z1": 139.67999999999998,
+     "kind": "wood",
+     "colour": "#c98f62",
+     "unverified": "Joe's photo 02 (#255), by eye: the door's light veneer stripe"
+    },
+    {
+     "name": "SW_CCOM_stair_E_pier_UNVERIFIED",
+     "ring": [
+      [
+       2.177,
+       15.735
+      ],
+      [
+       2.212,
+       15.881
+      ],
+      [
+       2.406,
+       15.834
+      ],
+      [
+       2.371,
+       15.688
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "Joe's photo 02 (#255), by eye: the narrow wall between the two doors"
+    },
+    {
+     "name": "SW_CCOM_stair_E_pier_wood_UNVERIFIED",
+     "ring": [
+      [
+       2.371,
+       15.688
+      ],
+      [
+       2.406,
+       15.834
+      ],
+      [
+       2.426,
+       15.829
+      ],
+      [
+       2.39,
+       15.683
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 141.4,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+    },
+    {
+     "name": "SW_CCOM_stair_E_sign_UNVERIFIED",
+     "ring": [
+      [
+       2.394,
+       15.698
+      ],
+      [
+       2.422,
+       15.815
+      ],
+      [
+       2.43,
+       15.813
+      ],
+      [
+       2.402,
+       15.696
+      ]
+     ],
+     "z0": 138.9,
+     "z1": 139.02,
+     "kind": "metal",
+     "colour": "#e4e5e6",
+     "unverified": "Joe's photo 02 (#255), by eye: the small 'Stair E' plate"
+    },
+    {
+     "name": "SW_CCOM_hall_E_transom_UNVERIFIED",
+     "ring": [
+      [
+       1.988,
+       14.958
+      ],
+      [
+       2.413,
+       16.707
+      ],
+      [
+       2.627,
+       16.655
+      ],
+      [
+       2.201,
+       14.906
+      ]
+     ],
+     "z0": 139.7,
+     "z1": 140.0,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: wood panel over both doors, down to the door heads"
+    },
+    {
+     "name": "SW_CCOM_hall_E_wood_over_UNVERIFIED",
+     "ring": [
+      [
+       2.182,
+       14.911
+      ],
+      [
+       2.607,
+       16.66
+      ],
+      [
+       2.627,
+       16.655
+      ],
+      [
+       2.201,
+       14.906
+      ]
+     ],
+     "z0": 140.0,
+     "z1": 141.4,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: the wood panelling goes on over both doors"
+    },
+    {
+     "name": "SW_CCOM_hall_E_base_S_UNVERIFIED",
+     "ring": [
+      [
+       1.999,
+       14.075
+      ],
+      [
+       2.201,
+       14.906
+      ],
+      [
+       2.211,
+       14.904
+      ],
+      [
+       2.009,
+       14.073
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.65,
+     "kind": "metal",
+     "colour": "#a7a9ab",
+     "unverified": "Joe's photo 02 (#255), by eye: brushed steel base trim"
+    },
+    {
+     "name": "SW_CCOM_hall_E_base_N_UNVERIFIED",
+     "ring": [
+      [
+       2.627,
+       16.655
+      ],
+      [
+       3.619,
+       20.736
+      ],
+      [
+       3.628,
+       20.734
+      ],
+      [
+       2.636,
+       16.653
+      ]
+     ],
+     "z0": 137.55,
+     "z1": 137.65,
+     "kind": "metal",
+     "colour": "#a7a9ab",
+     "unverified": "Joe's photo 02 (#255), by eye: brushed steel base trim"
+    },
+    {
+     "name": "SW_CCOM_hall_1040_plate_UNVERIFIED",
+     "ring": [
+      [
+       2.642,
+       16.718
+      ],
+      [
+       2.661,
+       16.796
+      ],
+      [
+       2.667,
+       16.795
+      ],
+      [
+       2.648,
+       16.717
+      ]
+     ],
+     "z0": 138.95,
+     "z1": 139.0,
+     "kind": "metal",
+     "colour": "#e4e5e6",
+     "unverified": "Joe's photo 02 (#255), by eye: the room number plate, 1040, beside the Presentation Hall door"
+    },
+    {
+     "name": "SW_CCOM_hall_fire_alarm_UNVERIFIED",
+     "ring": [
+      [
+       2.826,
+       17.476
+      ],
+      [
+       2.854,
+       17.593
+      ],
+      [
+       2.903,
+       17.581
+      ],
+      [
+       2.875,
+       17.464
+      ]
+     ],
+     "z0": 140.0,
+     "z1": 140.15,
+     "kind": "plastic",
+     "colour": "#c8232c",
+     "unverified": "Joe's photo 02 (#255), by eye: the fire alarm pull station"
     }
    ],
    "rooms": [
