@@ -251,6 +251,7 @@
    },
    {
     "name": "atrium",
+    "fix": "ccom_adopt_fixes:apply",
     "objects": [
      "NG 1F hallway LED 0",
      "NG 1F hallway LED 1",
