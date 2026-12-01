@@ -521,6 +521,7 @@ def bake_mask(m, sock, invert, box):
         bpy.data.materials.remove(tmp)
     if failed is not None:  # a bake never stops a tile's export: the material keeps the rule for masks not baked
         bpy.data.images.remove(img)
+        stats["bake_failed"] += 1  # counted in the WEB materials line, which build_web.sh's log keeps
         print("WEB bake failed", m.name, str(failed).splitlines()[0][:200], flush=True)
         return None
     img.pack()
@@ -634,7 +635,7 @@ def restore_standins(m, base):
 LEAFT = {}
 RAMPS = {}
 done = set()
-stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0, "baked": 0}
+stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0, "baked": 0, "bake_failed": 0}
 
 
 def flatten(m):
