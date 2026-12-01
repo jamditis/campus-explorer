@@ -146,7 +146,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   const HORIZON = new THREE.Color('#c6d4e1');
   // aerial perspective: about 15% haze at 1.5 km and 25% at 2 km on a clear afternoon; the far term
   // (HAZE.shape) takes over past about 4 km. Its colour is read off the sky (sampleHorizon)
-  scene.fog = new THREE.FogExp2(HORIZON, 0.00027);
+  // the look's own fog: renderPlain lends the scene's slot out, so the haze is always set on this object and the
+  // slot is given it back, whatever happened while it was lent
+  const FOG = new THREE.FogExp2(HORIZON, 0.00027);
+  scene.fog = FOG;
   scene.background = HORIZON;
 
   // image-based light from the same sky (gives glass and metal something to reflect)
@@ -239,7 +242,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // the away colour as the target takes it (on High the chunk encodes it); the tint and its curve in screen
     // colours on every level, so High and Medium show the same haze toward the sun
     if (linear) HORIZON.setRGB(...hazeLinear.away, THREE.LinearSRGBColorSpace); else HORIZON.setRGB(...h.away, THREE.SRGBColorSpace);
-    scene.fog.color.copy(HORIZON); // FogExp2 keeps its own copy of the colour
+    FOG.color.copy(HORIZON); // FogExp2 keeps its own copy of the colour
     Object.assign(HAZE.tint.value, { x: h.tint[0], y: h.tint[1], z: h.tint[2] });
     HAZE.shape.value.z = h.power;
     HAZE.sun.value.y = linear ? renderer.toneMappingExposure : 0; // the fog chunk's output transform on High
@@ -973,15 +976,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   }
   /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails). */
   function renderPlain(cam, target) {
-    const fog = scene.fog, auto = sun.shadow.needsUpdate;
+    const auto = sun.shadow.needsUpdate;
     const topsOn = tops?.visible ?? false; if (tops) tops.visible = false;
     scene.fog = null; sky.visible = false; glow.visible = false;
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
     for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
-    renderer.setRenderTarget(target); renderer.render(scene, cam); renderer.setRenderTarget(null);
-    scene.fog = fog; sky.visible = true; glow.visible = night > 0.02; sun.shadow.needsUpdate = auto;
-    if (tops) tops.visible = topsOn;
-    cull(true);
+    // a render that throws (a lost WebGL context) must not leave the scene without its fog, sky or glow: the
+    // restored context draws the scene as it is left, and the haze writes to the fog (#295)
+    try {
+      renderer.setRenderTarget(target); renderer.render(scene, cam);
+    } finally {
+      renderer.setRenderTarget(null);
+      scene.fog = FOG; sky.visible = true; glow.visible = night > 0.02; sun.shadow.needsUpdate = auto;
+      if (tops) tops.visible = topsOn;
+      cull(true);
+    }
   }
   function fixMaterials(root) {
     root.traverse(o => {
