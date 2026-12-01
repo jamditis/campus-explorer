@@ -228,12 +228,7 @@ export function createMeasure(app) {
   }
 
   function onCamera() { if (active && points.length) { updateScene(); place(); } }
-  function onResize() { if (active) { reserve(); onCamera(); } }
-
-  // other top-centre cards (the hunt) sit below the toolbar
-  function reserve() {
-    document.documentElement.style.setProperty('--msr-bar-h', active ? `${bar.offsetHeight + 8}px` : '0px');
-  }
+  function onResize() { if (active) onCamera(); }
 
   canvas.addEventListener('pointerdown', onDown, { passive: true });
   canvas.addEventListener('pointerup', onUp, { passive: true });
@@ -259,7 +254,7 @@ export function createMeasure(app) {
       points.length = 0; changed(false);
       scene.remove(group); bar.hidden = true; layer.hidden = true;
     }
-    reserve(); app.invalidate();
+    app.invalidate();
     app.emit('measure', { active, count: points.length });
   }
 
@@ -279,7 +274,6 @@ export function createMeasure(app) {
       bar.remove(); layer.remove();
       for (const { m } of [outlineMat, coreMat, dotOutlineMat, dotMat]) m.dispose();
       outline.geometry.dispose(); core.geometry.dispose(); dotGeo.dispose();
-      document.documentElement.style.removeProperty('--msr-bar-h');
     },
   };
 }

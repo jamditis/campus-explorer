@@ -55,7 +55,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Find a place.** Search any named building, lot or field and fly to it. Labels and a minimap drawn from the model keep you oriented. Names and positions come from OpenStreetMap.
 - **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark the lamps glow.
 - **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The readout at the bottom gives latitude, longitude and NAVD88 elevation. These are model values, not survey values.
-- **Tour and hunt.** A guided tour of the main buildings, and a landmark hunt to play on foot.
+- **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
 

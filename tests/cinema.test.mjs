@@ -171,7 +171,7 @@ test('the clock: golden hour into night across a play', () => {
 });
 
 test('idle start: blocked while anything else is going on', () => {
-  const calm = { ready: true, hidden: false, owner: null, route: false, hunt: false, search: false, dialog: false, sheet: false, lowBattery: false };
+  const calm = { ready: true, hidden: false, owner: null, route: false, search: false, dialog: false, sheet: false, lowBattery: false };
   assert.equal(idleBlock(calm), null);
   for (const k of Object.keys(calm)) {
     const f = { ...calm, [k]: k === 'ready' ? false : true };
