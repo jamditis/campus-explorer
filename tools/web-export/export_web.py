@@ -187,6 +187,22 @@ def lerp(a, b, t):
     return [a[i] * (1 - t) + b[i] * t for i in range(4)]
 
 
+def ramp_mean(ramp):
+    # a Color Ramp's mean colour over a uniform factor in 0..1 (#288): the first stop's colour below it, the last one's
+    # above it, and between two stops their mean (linear and the smooth modes) or the left one (constant), each weighted
+    # by its span. The plain mean of the stops gave a short span at the end as much weight as a long one.
+    e = sorted(ramp.elements, key=lambda x: x.position)
+    if not e:
+        return [0.5, 0.5, 0.5, 1]
+    step = ramp.interpolation == "CONSTANT"
+    acc = [e[0].color[i] * e[0].position + e[-1].color[i] * (1 - e[-1].position) for i in range(4)]
+    for a, b in zip(e, e[1:], strict=False):
+        w = b.position - a.position
+        for i in range(4):
+            acc[i] += w * (a.color[i] if step else (a.color[i] + b.color[i]) / 2)
+    return acc
+
+
 def sock_col(s, dep=0):
     if s is None:
         return [0.5, 0.5, 0.5, 1]
@@ -210,8 +226,7 @@ def sock_col(s, dep=0):
     if t == "TEX_IMAGE" and n.image:
         return img_avg(n.image)
     if t == "VALTORGB":
-        e = n.color_ramp.elements
-        return [sum(x.color[i] for x in e) / len(e) for i in range(4)]
+        return ramp_mean(n.color_ramp)
     if t in ("MIX", "MIX_RGB"):
         if t == "MIX":
             ins = [i for i in n.inputs if i.enabled]
@@ -735,12 +750,7 @@ def flatten(m):
         metal = 0.0
         stats["glass"] += 1
     if leaf and m.node_tree:
-        RAMPS[m.name] = [
-            tuple(e.color[:3])
-            for x in m.node_tree.nodes
-            if x.type == "VALTORGB"
-            for e in x.color_ramp.elements
-        ]
+        RAMPS[m.name] = [tuple(ramp_mean(x.color_ramp)[:3]) for x in m.node_tree.nodes if x.type == "VALTORGB"]
     m["cat"] = "decal" if (decal or baked == "decal") and not leaf else category(m, glass, leaf)
     nt = m.node_tree if m.use_nodes else None
     if nt is None:
