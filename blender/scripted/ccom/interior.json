@@ -5569,6 +5569,32 @@
      "unverified": "Joe's photo 02 (#255), by eye: wood panel over both doors, down to the door heads"
     },
     {
+     "name": "SW_CCOM_hall_E_wood_over_UNVERIFIED",
+     "ring": [
+      [
+       2.182,
+       14.911
+      ],
+      [
+       2.607,
+       16.66
+      ],
+      [
+       2.627,
+       16.655
+      ],
+      [
+       2.201,
+       14.906
+      ]
+     ],
+     "z0": 140.0,
+     "z1": 141.4,
+     "kind": "wood",
+     "colour": "#a5683c",
+     "unverified": "Joe's photo 02 (#255), by eye: the wood panelling goes on over both doors"
+    },
+    {
      "name": "SW_CCOM_hall_E_base_S_UNVERIFIED",
      "ring": [
       [
