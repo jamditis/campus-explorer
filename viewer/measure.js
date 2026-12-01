@@ -8,7 +8,6 @@ import { isClick, pathTotals, formatRise, formatSlope, formatBearing } from './m
 const CORE_PX = 3, OUTLINE_PX = 6, DOT_PX = 4, DOT_OUTLINE_PX = 6;
 const ACCENT = '#b3282d';
 const HINT = 'Click two or more points on the model';
-const NOTE = 'Measured on the model, a work in progress. Not a survey.';
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 /**
@@ -137,7 +136,7 @@ export function createMeasure(app) {
       row('Height', formatRise(t.rise));
       row('Slope', formatSlope(t.slope));
       row('Bearing', t.bearing === null ? '' : `${formatBearing(t.bearing)} (true)`);
-      card.append(dl, el('p', 'msr-note', NOTE));
+      card.append(dl);
     }
     card.hidden = t.count < 2;
     undoBtn.disabled = clearBtn.disabled = !points.length;

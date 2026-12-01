@@ -28,7 +28,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
 #top{position:fixed;top:var(--gap);left:var(--gap);width:344px;padding:10px 12px;display:grid;gap:8px;top:max(var(--gap),env(safe-area-inset-top));left:max(var(--gap),env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:8px}
 .brand-text{flex:1;min-width:0}
-.brand h1{font-size:15px;margin:0}.brand p{font-size:12px;margin:2px 0 0;color:var(--muted)}
+.brand h1{font-size:15px;margin:0}
 button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0}
 #mode-slot:empty{display:none}#mode-slot .mode{margin:0}
 .brand-mark{flex:none;width:30px;height:30px;border-radius:7px;background:var(--accent);color:#fff;font:700 18px Georgia,serif;display:grid;place-items:center}
@@ -51,9 +51,6 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
 .sun .row>input{flex:2}
 #sun-readout{margin-bottom:0;font-variant-numeric:tabular-nums}
-details{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
-summary{cursor:pointer;font-weight:600}
-details p{font-size:12px;line-height:1.45;color:#33363a}
 
 /* ---- loading, errors, toast, help ---- */
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px;min-width:260px}
@@ -72,18 +69,32 @@ dialog h2{font-size:17px;margin:0 0 10px}dialog h3{font-size:13px;margin:0 0 6px
 dialog form{margin-top:14px;text-align:right}
 
 /* ---- footer ---- */
-footer{position:fixed;left:var(--gap);right:var(--gap);bottom:8px;display:flex;gap:8px;align-items:center;font-size:11px;color:#2c2f33;pointer-events:none;bottom:max(8px,env(safe-area-inset-bottom))}
+footer{position:fixed;left:var(--gap);right:calc(var(--gap) + 44px);bottom:8px;display:flex;gap:8px;align-items:center;font-size:11px;color:#2c2f33;pointer-events:none;bottom:max(8px,env(safe-area-inset-bottom))}
 /* the far ground can be dark woodland: the footer text sits on its own light chips */
 footer>span{background:rgba(255,255,255,.78);padding:2px 7px;border-radius:6px}footer>span:empty{display:none}
 footer a,footer button{pointer-events:auto;color:inherit}
 footer button{font-size:11px;min-height:0;padding:3px 8px}
 #stream{font-weight:600}
-#performance{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
+#info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
+#info-toggle{background:var(--card);box-shadow:var(--shadow);border-radius:50%;width:32px;height:32px;min-height:0}
+#info-toggle[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#credit{font-size:11px;color:#2c2f33;background:rgba(255,255,255,.78);padding:2px 7px;border-radius:6px;white-space:nowrap}
+#credit a{color:inherit}
+#info{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 40px);width:min(340px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 64px);overflow:auto;padding:10px 14px 12px;font-size:12px;line-height:1.45;z-index:20;background:linear-gradient(var(--card),var(--card)),#fff}
+.info-head{display:flex;align-items:center;gap:8px}
+.info-head h2{flex:1;margin:0;font-size:14px}
+#info-close{width:30px;height:30px;min-height:0;border:0;background:none}
+#info p{margin:8px 0 0;color:#33363a}
+.info-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;padding:8px 0;border-block:1px solid var(--line)}
+.info-stats dt{color:var(--muted)}
+.info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
 
 /* no browser full screen (iPhone Safari): hide the interface instead */
 body.immersive>:not(#viewer):not(#overlay):not(#immersive-exit):not(#toast){display:none!important}
 #immersive-exit{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:12px;opacity:.85;z-index:30}
-canvas,#overlay,header,footer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas,#overlay,header,footer,#info-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #canvas{touch-action:none}
 
 /* fly and walk: the page is a viewfinder, keep the chrome quiet */
@@ -104,7 +115,8 @@ body.shoot>:not(#viewer){display:none!important}
   input[type=search]{font-size:16px} /* below 16 px iOS zooms the page on focus */
   .panel{top:calc(var(--top-h,96px) + var(--gap));left:auto;width:min(300px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 56px);z-index:10}
   .tools button{font-size:13px}
-  .footnote,#performance{display:none}
+  #credit{position:absolute;right:0;bottom:100%;margin-bottom:6px}
+  #info-toggle{width:36px;height:36px}
   footer{gap:8px}#stream{white-space:nowrap}
   footer button{min-height:28px;font-size:12px;white-space:nowrap}
   #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -125,7 +137,7 @@ body.shoot>:not(#viewer){display:none!important}
 .touch-stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:var(--shadow);pointer-events:none;touch-action:none;opacity:.85}
 .touch-stick[hidden]{display:none}
 .touch-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
-.touch-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
+.touch-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
 .touch-buttons[hidden]{display:none}
 .touch-btn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;min-width:56px;min-height:56px;padding:0 14px;border-radius:var(--radius,10px);border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);box-shadow:var(--shadow);font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;opacity:.85}
 .touch-btn[hidden]{display:none}
@@ -136,7 +148,7 @@ body.shoot>:not(#viewer){display:none!important}
 @media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s,opacity .1s}}
 
 /* ==== viewer/hud.js ==== */
-/* HUD from viewer/hud.js: compass, scale bar, position readout, minimap. Bottom left, clear of the footer line. */
+/* HUD from viewer/hud.js: compass, scale bar and minimap at the bottom left, clear of the footer line; the position readout sits in the info panel. */
 .hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .hud[hidden],.hud [hidden]{display:none}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -157,11 +169,11 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-wedge{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-opacity:.6;stroke-width:2}
 .hud-dot{fill:var(--accent);stroke:#fff;stroke-width:5}
 .hud-map-close{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
-.hud-scale,.hud-readout{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud-scale{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud-scale{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 8px 4px;font-size:11px}
 .hud-scale-bar{display:block;height:6px;border:2px solid var(--ink);border-top:0;box-sizing:border-box}
 .hud-scale-label{white-space:nowrap}
-.hud-readout{padding:5px 8px;font-size:11px;color:var(--ink);cursor:help}
+.hud-readout{color:var(--ink)}
 .hud-readout span{white-space:nowrap}
 .hud-readout span:empty{display:none}
 .hud-where{font-weight:600}
@@ -244,7 +256,6 @@ body.shoot>:not(#viewer){display:none!important}
 .msr-totals{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:0}
 .msr-totals dt{color:var(--muted)}
 .msr-totals dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-.msr-note{margin:6px 0 0;font-size:10.5px;line-height:1.35;color:var(--muted)}
 /* not enough room between the header and the panel: sit under the header (--top-h is its bottom, set by ui.js) */
 @media (max-width:1179px){.msr-bar{left:var(--gap,12px);top:calc(var(--top-h,110px) + var(--gap,12px));transform:none;max-width:calc(100vw - 256px - 3 * var(--gap,12px))}}
 @media (max-width:700px),(max-height:520px){
@@ -318,7 +329,7 @@ body.following .touch-jump{display:none}
 
 /* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
    for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
-   at the bottom only the compass, which shows the readout (and the minimap when it is on) when tapped (viewer/hud.js). */
+   at the bottom only the compass, which shows the minimap, when it is on, when tapped (viewer/hud.js). */
 @media (max-width:700px){
   body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
   body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
@@ -337,7 +348,7 @@ body.following .touch-jump{display:none}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
   /* the banner already says where and how far: the card waits for a tap on it */
   body.walking .follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
-  body.walking .hud:not(.open) :is(.hud-info,.hud-map){display:none}
+  body.walking .hud:not(.open) .hud-map{display:none}
   body.walking .hud:not(.open) .hud-bearing{display:none}
   body.walking .hud:not(.open) .hud-compass{padding-right:3px}
   body.walking .touch-jump{min-width:56px;min-height:56px}

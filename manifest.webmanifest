@@ -1,7 +1,7 @@
 {
   "name": "Campus explorer: Montclair State",
   "short_name": "Campus explorer",
-  "description": "An open 3D model of the Montclair State University campus. A work in progress, not a survey.",
+  "description": "An open 3D model of the Montclair State University campus.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
