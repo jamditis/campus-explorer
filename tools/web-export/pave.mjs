@@ -293,21 +293,22 @@ export function normals(prims) {
 /** Split the triangles `tris` (indices into P = {X, Y, Z}) that `want(a, b, c)` names, edge by edge: an edge of a
  * wanted triangle longer than LMIN gets a vertex at its middle, and every triangle with such an edge (wanted or its
  * neighbour) is split on it, so the mesh stays closed. New vertices are added to P; returns the triangles and, per
- * new vertex, its [index, weight] pairs over the original vertices (glbcut.rewrite's `added`). */
-export function refine(P, tris, want) {
+ * new vertex, its [index, weight] pairs over the original vertices (glbcut.rewrite's `added`). `lmin` and `rounds`
+ * default to LMIN and ROUNDS. */
+export function refine(P, tris, want, lmin = LMIN, rounds = ROUNDS) {
   const n0 = P.X.length, added = [];
   const weights = i => (i < n0 ? [[i, 1]] : added[i - n0]);
   const pt = i => [P.X[i], P.Y[i], P.Z[i]];
   // a triangle that was not wanted and not split stays so: only the pieces of split ones are asked again
   let fresh = new Uint8Array(tris.length / 3).fill(1);
-  for (let round = 0; round < ROUNDS; round++) {
+  for (let round = 0; round < rounds; round++) {
     const mids = new Map();
     const key = (i, j) => (i < j ? `${i},${j}` : `${j},${i}`);
     for (let t = 0; t < tris.length; t += 3) {
       const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
       if (!fresh[t / 3] || !want(pt(a), pt(b), pt(c))) continue;
       for (const [i, j] of [[a, b], [b, c], [c, a]]) {
-        if (Math.hypot(P.X[i] - P.X[j], P.Y[i] - P.Y[j], P.Z[i] - P.Z[j]) > LMIN) mids.set(key(i, j), [i, j]);
+        if (Math.hypot(P.X[i] - P.X[j], P.Y[i] - P.Y[j], P.Z[i] - P.Z[j]) > lmin) mids.set(key(i, j), [i, j]);
       }
     }
     if (!mids.size) break;
