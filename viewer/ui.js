@@ -35,8 +35,8 @@ export function createUI(app) {
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
   // (to a quarter), then the bytes of the tiles in view. ----
   const mb = b => `${Math.round(b / 1e6)} MB`;
-  const load = $('load'), STALL_MS = 15000;
-  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, waiting = false;
+  const load = $('load'), STALL_MS = 15000, FADE_MS = 450; // FADE_MS: the #load opacity transition in style.css
+  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
   function watchStall() {
     clearInterval(stallTimer);
@@ -49,10 +49,11 @@ export function createUI(app) {
     waiting = false; clearInterval(stallTimer);
     if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
     load.classList.add('lift');
+    // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
     foldCreditLater();
   }
   lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
-  load.addEventListener('transitionend', e => { if (e.target === load && e.propertyName === 'opacity' && load.classList.contains('lift')) load.hidden = true; });
   function showLoad(f) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
@@ -72,7 +73,7 @@ export function createUI(app) {
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
   });
   app.on('scene:start', ({ manifest }) => {
-    load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; watchStall();
     // the export date only ("December 1, 2026"); the manifest keeps the full provenance
     const day = String(manifest.exported ?? '').split(', ').slice(0, 2).join(', ');
