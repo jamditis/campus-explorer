@@ -7130,6 +7130,14 @@
        1.994
       ],
       [
+       9.85,
+       1.15
+      ],
+      [
+       13.5,
+       0.26
+      ],
+      [
        13.891,
        1.049
       ],
@@ -7145,7 +7153,7 @@
      "z0": 141.45,
      "z1": 141.85,
      "evidence": "ccom_f1_east_photo2_joe_20261128 (one single-height lounge west of the bay); floor 2 sign",
-     "unverified": "floor 2 over the place the main model had its east bay (building u 9.3..13.1): the floor 2 sign shades no void there; edges from the adopted hallway slab and the scripted floor 2 slab; the main model had a void here and no ceiling under it, so floor 1's ceiling goes on under this slab (#247 shot 6)",
+     "unverified": "floor 2 over the place the main model had its east bay (building u 9.3..13.1): the floor 2 sign shades no void there; edges from the adopted hallway slab and the scripted floor 2 slab; the main model had a void here and no ceiling under it, so floor 1's ceiling goes on under this slab (#247 shot 6); its south edge is the scripted floor 2 slab's notch edge (9.85, 1.15 to 13.5, 0.26, the studios' north wall face), not the red hallway wall's line: drawn on that line it left a strip 0.6 to 0.9 m wide over room 1011A's north side with no floor 2 and no ceiling, open to the roof (#295 spot 9)",
      "under": [
       "atrium_T1"
      ],

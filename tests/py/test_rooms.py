@@ -196,6 +196,39 @@ class Ceilings(unittest.TestCase):
                 self.assertTrue(rings, f["name"])
                 self.assertLess(z, f["ceiling"])
 
+    def test_no_room_looks_up_into_a_keep_out_of_the_floor_above(self):
+        # a floor's ceiling stops at the floor above's keep-out, whose model has its own; where
+        # this floor is not a keep-out itself and no slab of the floor above lies over it, nobody
+        # builds that ceiling, and the room looked up to the roof (CCOM 1011A, #295 spot 9)
+        step = 0.25
+        for plan in sorted(SCRIPTED.glob("*/interior.json")):
+            ce = rooms.ceilings(layout.load(plan.parent).get("interiors", []))
+            for f, _z, rings in ce:
+                above = [
+                    (g, gr)
+                    for g, _gz, gr in ce
+                    if g["floor"] > f["floor"] + 0.5
+                    and rooms.overlaps(g["outline"], [f["outline"]])
+                ]
+                upper_keep = [k["ring"] for g, _ in above for k in g.get("keep_out", [])]
+                if not upper_keep:
+                    continue
+                keep = [k["ring"] for k in f.get("keep_out", [])]
+                shell = f.get("inside") or f["outline"]
+                x0, y0, x1, y1 = geom.bounds(shell)
+                bare = 0
+                for i in range(int((x1 - x0) / step)):
+                    for j in range(int((y1 - y0) / step)):
+                        x, y = x0 + (i + 0.637) * step, y0 + (j + 0.419) * step  # off the grid
+                        if not geom.inside(shell, x, y) or any(geom.inside(k, x, y) for k in keep):
+                            continue
+                        if any(geom.inside(r, x, y) for r in rings):
+                            continue
+                        if any(geom.inside(r, x, y) for _g, gr in above for r in gr):
+                            continue
+                        bare += any(geom.inside(k, x, y) for k in upper_keep)
+                self.assertLess(bare * step * step, 0.1, f"{plan.parent.name} {f['name']}")
+
 
 class CcomPlan(unittest.TestCase):
     """The CCOM interior plan: nothing over the main model's own interior, nothing through the
