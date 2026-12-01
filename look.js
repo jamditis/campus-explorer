@@ -434,6 +434,25 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // crown bends with its height above the trunk base, each tree in its own phase; every leaf also flutters a few
   // centimetres. app.js advances the clock while frames run anyway and in a slow idle loop. Shadows stay still
   // (the shadow map is drawn only when something changes) ---
+  // --- leaf light: leaf cards are double-sided, and three.js turns a back face's normal toward the camera, so a leaf
+  // seen from below (overhead, under a crown) faces the ground and gets only the soil half of the sky light: near
+  // black at noon, solid black at dusk (#223). A real leaf passes light through and is lit by the sky in the gaps
+  // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
+  // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
+  const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
+  function leafLight(m) {
+    if (!m || m.userData.leafLight) return;
+    m.userData.leafLight = true;
+    const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+    m.onBeforeCompile = (sh, r) => {
+      base.call(m, sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), ${LEAF_UP.toFixed(2)}));`);
+    };
+    m.customProgramCacheKey = () => key + '_leaflight';
+    m.needsUpdate = true;
+  }
+
   /** `floor`: the lowest leaf height in the mesh's own (quantized) space, where the crown starts to bend. */
   function sway(m, floor = 0) {
     if (!m || m.userData.sway) return;
@@ -1309,6 +1328,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }
+        if (m.userData.leaf) leafLight(m);
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
         if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
