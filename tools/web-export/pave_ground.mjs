@@ -1,5 +1,6 @@
 // Paving is the surface: in the site build (site.sh), every soft-ground vertex (lawn, bed, terrain, skirt) that stands
-// from pave.DEPTH under to pave.REACH over a walk, plaza, lot or road of any tile goes to pave.DEPTH under it, so no
+// from pave.FLUSH to pave.REACH over a walk, plaza, lot or road of any tile (pave.TERRAIN_REACH for terrain, pave.reach)
+// goes to pave.DEPTH under it, so no
 // grass shows through paving and a bed's edge runs on under the walk it meets (#241). The paving is read first from
 // every tile (pave.kind, near-horizontal triangles only), so ground in one tile goes under paving in another. Runs on
 // the committed tiles' copies in _site, so every export (the hourly sessions', the scripted build's, the far field's)
@@ -9,7 +10,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { ISLAND, kind, LAID_ON, overPaving, refine, TopIndex, under } from './pave.mjs';
+import { ISLAND, kind, LAID_ON, overPaving, reach, refine, TopIndex, under } from './pave.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -50,11 +51,12 @@ console.log(`pave ground: ${paving.t.length} paving triangles`);
 const soft = new TopIndex(0);
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, list } of nodes(doc, 'soft')) for (const prim of list) {
+  for (const { node, mesh, list } of nodes(doc, 'soft')) for (const prim of list) {
     const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
+    const r = reach(mesh.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
     for (let t = 0; t < ix.length; t += 3) {
       const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
-      if (paving.meets(a, b, c)) soft.add(a, b, c);
+      if (paving.meets(a, b, c)) soft.add(a, b, c, r);
     }
   }
 }
@@ -71,6 +73,7 @@ for (const f of files) {
     // per primitive: its triangles split over the paving (pave.refine), or null when nothing of it is over paving
     const plans = list.map(prim => {
       const name = `${mesh.getName()} ${prim.getMaterial()?.getName() ?? ''}`;
+      const r = reach(mesh.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
       const P0 = points(w, prim.getAttribute('POSITION')), n = P0.length;
       const tops = P0.map(([x, y]) => paving.top(x, y));
       if (LAID_ON.test(name) || tops.filter(t => t !== null).length >= ISLAND * n) {
@@ -78,9 +81,9 @@ for (const f of files) {
         return null;
       }
       const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) };
-      const r = refine(P, Array.from(prim.getIndices().getArray()), (a, b, c) => overPaving(paving, soft, a, b, c));
-      const low = P0.some(([, , z], i) => under(z, tops[i]) !== z);
-      return r.added.length || low ? { name, n, ...r } : null;
+      const split = refine(P, Array.from(prim.getIndices().getArray()), (a, b, c) => overPaving(paving, soft, a, b, c, r));
+      const low = P0.some(([, , z], i) => under(z, tops[i], r) !== z);
+      return split.added.length || low ? { name, n, r, ...split } : null;
     });
     if (!plans.some(Boolean)) continue;
     // a mesh that two nodes share is changed for this node only: it gets a copy of its own first
@@ -110,7 +113,7 @@ for (const f of files) {
       const acc = prim.getAttribute('POSITION'), p = [0, 0, 0];
       for (let i = 0; i < acc.getCount(); i++) {
         const [x, y, z] = toModel(w, acc.getElement(i, p));
-        const [top, label] = paving.at(x, y), d = under(z, top) - z;
+        const [top, label] = paving.at(x, y), d = under(z, top, plan.r) - z;
         if (!d) continue;
         acc.setElement(i, [p[0] + up[0] * d, p[1] + up[1] * d, p[2] + up[2] * d]);
         const k2 = `${plan.name} <- ${label}`;

@@ -26,6 +26,12 @@ export const FLAT = 0.7;
 // soft ground from FLUSH up to REACH over the paving goes to DEPTH under it: the faults #241 measured stand
 // 0.5 cm to 30 cm over the paving; a bed or bank higher than REACH is a built feature and stays
 export const DEPTH = 0.03, REACH = 0.3;
+// terrain (LiDAR ground, the scripted builds' one ground mesh SW_ground_ with heights from it, and the patches, aprons
+// and fills laid from it) has no designed height: the paving over it is
+// the surface up to TERRAIN_REACH (#295: grass triangles showed through the Student Center plaza, where an apron of
+// the context terrain stands up to 1.5 m over it); beds keep REACH
+export const TERRAIN_REACH = 2;
+const TERRAIN = /^SW_ground_|terrain|dtm|lidar|apron|skirt|farfield|patch|feather|fill|stitch|under/i;
 // a vertex less than FLUSH over the paving meets it (the seam of one ground mesh) and stays
 export const FLUSH = 0.005;
 // a soft primitive named as laid on paving (LAID_ON), or with at least ISLAND of its vertices over paving, is laid on
@@ -41,6 +47,12 @@ export function kind(mesh, mat, cat) {
   if (NOT_SOFT.test(label) || BUILT_MAT.test(mat ?? '')) return null;
   if (SOFT.has(cat)) return 'soft';
   return !cat && SOFT_NAME.test(mesh) && SOFT_MAT.test(mat ?? '') ? 'soft' : null;
+}
+
+/** How far over the paving a soft primitive of `mesh` with category `cat` goes under it: TERRAIN_REACH for
+ * terrain, REACH for a bed (mulch) or anything else. */
+export function reach(mesh, cat) {
+  return cat !== 'mulch' && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
 }
 
 /** Up component of the unit normal of triangle a, b, c ([x, y, z], model frame), either winding. */
@@ -110,9 +122,10 @@ export class TopIndex {
   }
 }
 
-/** The new height of a soft-ground vertex at height z over paving at height top (null: no paving there). */
-export function under(z, top) {
-  if (top === null || z <= top + FLUSH || z >= top + REACH) return z;
+/** The new height of a soft-ground vertex at height z over paving at height top (null: no paving there), for soft
+ * ground that goes under paving up to `r` over it. */
+export function under(z, top, r = REACH) {
+  if (top === null || z <= top + FLUSH || z >= top + r) return z;
   return top - DEPTH;
 }
 
@@ -120,11 +133,11 @@ export function under(z, top) {
 // vertices land on the paving and can go under it; STEP is the spacing of the points that find paving inside it
 export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
 
-/** Whether soft triangle a, b, c ([x, y, z]) stands from FLUSH to REACH over the paving at any point inside it (a grid
+/** Whether soft triangle a, b, c ([x, y, z]) stands from FLUSH to `r` over the paving at any point inside it (a grid
  * STEP apart in each direction, corners left out: those go under by themselves) where it will show: no soft ground
- * (`soft`, a TopIndex of it) stays over it there. Soft ground under ground that stays does not show and is not split;
+ * (`soft`, a TopIndex of it labelled with each triangle's reach) stays over it there. Soft ground under ground that stays does not show and is not split;
  * under ground that goes under the paving too, it would show, so it is split as well. */
-export function overPaving(paving, soft, a, b, c) {
+export function overPaving(paving, soft, a, b, c, r = REACH) {
   const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
   for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) {
     const k = n - i - j;
@@ -132,9 +145,10 @@ export function overPaving(paving, soft, a, b, c) {
     const [u, v, w] = [i / n, j / n, k / n];
     const x = u * a[0] + v * b[0] + w * c[0], y = u * a[1] + v * b[1] + w * c[1], z = u * a[2] + v * b[2] + w * c[2];
     const top = paving.top(x, y);
-    if (top === null || under(z, top) === z) continue;
-    const over = soft.top(x, y);
-    if (z >= over - FLUSH || over < top + REACH) return true;
+    if (top === null || under(z, top, r) === z) continue;
+    // the top soft ground here goes under too when it stands within its own reach (its label; REACH without one)
+    const [over, reachOver] = soft.at(x, y);
+    if (z >= over - FLUSH || over < top + (typeof reachOver === 'number' ? reachOver : REACH)) return true;
   }
   return false;
 }
