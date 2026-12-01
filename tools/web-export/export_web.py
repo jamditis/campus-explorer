@@ -488,7 +488,7 @@ def bake_mask(m, sock, invert, box):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], out.inputs["Surface"])
     out.is_active_output = True
-    # at least MASK_SIZE pixels per UV unit, at most MASK_MAX on a side
+    # MASK_SIZE pixels per UV unit up to MASK_MAX on a side (fewer per unit past MASK_MAX / MASK_SIZE units)
     w, h = (min(MASK_MAX, max(MASK_SIZE, int(np.ceil(MASK_SIZE * d)))) for d in (u1 - u0, v1 - v0))
     img = bpy.data.images.new(m.name + "_baked_Opacity", w, h, alpha=False)
     img.colorspace_settings.name = "Non-Color"
