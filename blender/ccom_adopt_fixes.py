@@ -29,7 +29,8 @@ CAP = [
         "joins it into the wall's node by material) rose to 144.90 beside the main model's "
         "double-height east bay; it ran through the plan's floor 2 slab over that bay (old_bay, "
         "141.45 to 141.85) and stood 3 m tall on floor 2 (#295 spot 9); the wall itself stops "
-        "at 141.45, the slab's underside",
+        "at 141.45, the slab's underside. UNVERIFIED: the pier's real top is not measured; it is "
+        "taken to stop where the wall it ends does, under the plan's (also UNVERIFIED) slab",
     ),
 ]
 
