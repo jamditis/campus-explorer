@@ -126,12 +126,19 @@ export function createScenery(app) {
       const hit = app.world.raycast(_from.set(j.c.x + Math.cos(a) * r, j.top, j.c.z + Math.sin(a) * r), DOWN, 800, { builtOnly: true });
       const m = hit && [].concat(hit.object.material)[0];
       if (!m || m.userData.tp !== 'grass' || hit.normal.y < 0.7) continue;
+      // the ray passes meshes whose collision is not built yet, so the lawn it found may lie under a plaza's paving
+      // (the site build lowers lawn there, #295): no tuft until that collision is built
+      if (app.world.unbuiltOver(hit.point)) { j.unbuilt = true; continue; }
       _q.setFromAxisAngle(DOWN, Math.random() * Math.PI * 2); const k = 0.7 + Math.random() * 0.8; _s.set(k, k * (0.8 + Math.random() * 0.5), k);
       _m4.compose(hit.point, _q, _s); grass.setMatrixAt(j.n, _m4);
       _col.copy(m.color).multiplyScalar(1.5 + Math.random() * 0.6); grass.setColorAt(j.n, _col); j.n++;
     }
     grass.count = Math.max(grass.count, j.n); grass.instanceMatrix.needsUpdate = true; if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
-    if (j.i >= GRASS_N * 1.6 || j.n >= GRASS_N) { grass.count = j.n; grassJob = null; }
+    if (j.i >= GRASS_N * 1.6 || j.n >= GRASS_N) {
+      grass.count = j.n; grassJob = null;
+      // some ground was skipped under meshes with no collision yet: build it near the camera, then scatter again
+      if (j.unbuilt) { const at = grassAt; app.world.warm(j.c.x, j.c.z, GRASS_R + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); app.invalidate(); } }); }
+    }
     app.invalidate();
   }
 

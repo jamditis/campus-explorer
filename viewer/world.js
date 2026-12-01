@@ -564,6 +564,16 @@ export function createWorld(app, prepare, release = () => {}) {
     return touched;
   }
 
+  /** Whether a mesh whose collision is not built yet covers the point `p` from above: a ray with `builtOnly` passes
+   * through it, so a hit at `p` may lie under it (a lawn under a plaza's paving). */
+  function unbuiltOver(p) {
+    for (const c of colliders) {
+      if (c.mesh.geometry.boundsTree || c.mesh.userData.doorOpen) continue;
+      const b = c.box;
+      if (p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && b.max.y > p.y + 0.005) return true;
+    }
+    return false;
+  }
   /** Build the BVHs within `radius` metres of a point, yielding between meshes so the page stays alive. */
   async function warm(x, z, radius = 60) {
     const my = token;
@@ -600,7 +610,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, dispose, raycast, groundAt, groundsAt, pick, pushOut, warm,
+    load, loadAll, dispose, raycast, groundAt, groundsAt, pick, pushOut, warm, unbuiltOver,
     get budget() { return budget; }, get profile() { return profile; },
     updateLods, refit, get lods() { return lods.length; },
     get tiles() { return tiles; },

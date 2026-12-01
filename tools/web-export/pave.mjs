@@ -129,8 +129,9 @@ export function under(z, top, r = REACH) {
   return top - DEPTH;
 }
 
-// a soft triangle over paving is split until its edges are shorter than LMIN, in at most ROUNDS halvings, so that
-// vertices land on the paving and can go under it; STEP is the spacing of the points that find paving inside it
+// a soft triangle over paving, or terrain in the band beside terrain that goes under (inBand), is split until its edges
+// are shorter than LMIN, in at most ROUNDS halvings, so that vertices land on the paving and can go under it and the
+// band's bank is a slope, not one triangle's drop; STEP is the spacing of the points that find paving inside it
 export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
 
 /** Whether soft triangle a, b, c ([x, y, z]) stands from FLUSH to `r` over the paving at any point inside it (a grid
@@ -138,12 +139,7 @@ export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
  * (`soft`, a TopIndex of it labelled with each triangle's reach) stays over it there. Soft ground under ground that stays does not show and is not split;
  * under ground that goes under the paving too, it would show, so it is split as well. */
 export function overPaving(paving, soft, a, b, c, r = REACH) {
-  const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
-  for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) {
-    const k = n - i - j;
-    if (i === n || j === n || k === n) continue;
-    const [u, v, w] = [i / n, j / n, k / n];
-    const x = u * a[0] + v * b[0] + w * c[0], y = u * a[1] + v * b[1] + w * c[1], z = u * a[2] + v * b[2] + w * c[2];
+  for (const [x, y, z] of inside(a, b, c)) {
     const top = paving.top(x, y);
     if (top === null || under(z, top, r) === z) continue;
     // the top soft ground here goes under too when it stands within its own reach (its label; REACH without one)
@@ -151,6 +147,145 @@ export function overPaving(paving, soft, a, b, c, r = REACH) {
     if (z >= over - FLUSH || over < top + (typeof reachOver === 'number' ? reachOver : REACH)) return true;
   }
   return false;
+}
+
+/** Points [x, y, z] of triangle a, b, c on a grid STEP apart in each direction, its corners too when `corners`. */
+export function* inside(a, b, c, corners = false) {
+  const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
+  for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) {
+    const k = n - i - j;
+    if (!corners && (i === n || j === n || k === n)) continue;
+    const [u, v, w] = [i / n, j / n, k / n];
+    yield [u * a[0] + v * b[0] + w * c[0], u * a[1] + v * b[1] + w * c[1], u * a[2] + v * b[2] + w * c[2]];
+  }
+}
+
+// terrain that went under paving is feathered up to the ground beside it: a terrain vertex off the paving stands at
+// most SLOPE times its plan distance over every vertex of its mesh (all its primitives) that went under within
+// FEATHER (#295: a drop of up to 2 m at the paving's edge read as spikes and trenches). SLOPE 0.5 (1 in 2, about
+// 27 deg) is about the steepest a mown bank is laid at; FEATHER 3 m takes the bank up 1.5 m, the largest drop #295
+// measured (Student Center terrace), and keeps the band short. Ground off the paving only goes down, and only within the band. Terrain
+// beside ground that went down DROP or more is split to LMIN in the band, where a trench or spike can show; beside a
+// smaller drop the feather moves only the vertices there are (the site build's ground near paving would double)
+export const SLOPE = 0.5, FEATHER = 3, DROP = 0.3;
+
+/** Points [x, y, z] (model frame) found by plan position, a FEATHER grid. */
+export class Points {
+  constructor() {
+    this.cells = new Map();
+    this.n = 0;
+  }
+
+  add(x, y, z = 0) {
+    const k = (Math.floor(x / FEATHER) + 1e5) * 4e5 + Math.floor(y / FEATHER) + 1e5;
+    const l = this.cells.get(k);
+    if (l) l.push([x, y, z]); else this.cells.set(k, [[x, y, z]]);
+    this.n++;
+  }
+
+  /** Every point in the cells within d of plan point (x, y) (all points when that is fewer cells to look at). */
+  *around(x, y, d) {
+    const x0 = Math.floor((x - d) / FEATHER), x1 = Math.floor((x + d) / FEATHER);
+    const y0 = Math.floor((y - d) / FEATHER), y1 = Math.floor((y + d) / FEATHER);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > this.cells.size) {
+      for (const l of this.cells.values()) yield* l;
+      return;
+    }
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) yield* this.cells.get((i + 1e5) * 4e5 + j + 1e5) ?? [];
+  }
+
+  /** The highest a vertex at plan point (x, y) may stand: the least of z + SLOPE * plan distance over the points
+   * within FEATHER; Infinity when there is none. */
+  cap(x, y) {
+    let best = Infinity;
+    for (const [px, py, pz] of this.around(x, y, FEATHER)) {
+      const d = Math.hypot(px - x, py - y);
+      if (d <= FEATHER) best = Math.min(best, pz + SLOPE * d);
+    }
+    return best;
+  }
+
+  /** Whether triangle a, b, c may come within FEATHER of a point (its centre within FEATHER plus its reach). */
+  near(a, b, c) {
+    const x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3;
+    const d = FEATHER + Math.max(...[a, b, c].map(p => Math.hypot(p[0] - x, p[1] - y)));
+    for (const [px, py] of this.around(x, y, d)) if (Math.hypot(px - x, py - y) <= d) return true;
+    return false;
+  }
+}
+
+/** The points of soft triangle a, b, c (corners and a grid STEP apart) that go down `drop` or more under the paving,
+ * for ground that goes under it up to `r` over it, at the height they go to. */
+export function lowPoints(paving, a, b, c, r = REACH, drop = 0) {
+  const out = [];
+  for (const [x, y, z] of inside(a, b, c, true)) {
+    const top = paving.top(x, y), z2 = under(z, top, r);
+    if (z2 !== z && z - z2 >= drop) out.push([x, y, z2]);
+  }
+  return out;
+}
+
+/** Whether terrain triangle a, b, c lies in the band of ground that is feathered (`low`, Points where terrain went
+ * down DROP or more): at a point of it off the paving (a corner or a grid STEP apart) it would come down more than DEPTH, and it is
+ * the top soft ground there (`soft`, as in overPaving; ground under ground that stays does not show). Flat ground
+ * beside terrain that went under by a little is not split. */
+export function inBand(paving, soft, low, a, b, c) {
+  if (!low.n || !low.near(a, b, c)) return false;
+  for (const [x, y, z] of inside(a, b, c, true)) {
+    if (paving.top(x, y) !== null || low.cap(x, y) >= z - DEPTH) continue;
+    const over = soft.top(x, y);
+    if (over === null || z >= over - FLUSH) return true;
+  }
+  return false;
+}
+
+/** The vertices X, Y, Z (model frame) of one soft primitive that go under the paving (tops and r as in settle), at
+ * the height they go to, added to `low` (Points). A terrain mesh split by material into several primitives gets one
+ * `low` from all of them, so each is feathered beside the others' lowered ground too, with no step at their seams. */
+export function lowered(X, Y, Z, tops, r = REACH, low = new Points()) {
+  Z.forEach((z, i) => { const z2 = under(z, tops[i], r); if (z2 !== z) low.add(X[i], Y[i], z2); });
+  return low;
+}
+
+/** New heights of the vertices X, Y, Z (model frame) of one soft primitive, with the paving's top at each in `tops`
+ * (null: none), for ground that goes under paving up to `r` over it: those over paving go under it (under), and for
+ * terrain (r = TERRAIN_REACH) those off the paving near ones that went under (`low`, Points; this primitive's own
+ * by default) come down to their cap (Points.cap). */
+export function settle(X, Y, Z, tops, r = REACH, low = lowered(X, Y, Z, tops, r)) {
+  const out = Z.map((z, i) => under(z, tops[i], r));
+  if (r !== TERRAIN_REACH) return out;
+  if (!low.n) return out;
+  for (let i = 0; i < Z.length; i++) if (tops[i] === null) out[i] = Math.min(Z[i], low.cap(X[i], Y[i]));
+  return out;
+}
+
+/** New normals for the vertices of one node's primitives `prims` ({P: x, y, z per vertex in the node's space, tris:
+ * indices, moved: per vertex, truthy where it moved}) that moved, and for every vertex at the same position as one
+ * that did (in any of them, so a seam stays smooth): the unit sum of the face normals of the triangles round that
+ * position, each weighted by its area. Returns per primitive a Map from vertex to its normal [x, y, z]; the other
+ * vertices keep theirs. */
+export function normals(prims) {
+  const key = (P, i) => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
+  const sums = new Map();
+  for (const { P, moved } of prims) for (let i = 0; i < P.length / 3; i++) if (moved[i]) sums.set(key(P, i), [0, 0, 0]);
+  for (const { P, tris } of prims) for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]].map(i => 3 * i);
+    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+    // the cross product's length is twice the triangle's area
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (const k of new Set([tris[t], tris[t + 1], tris[t + 2]].map(i => key(P, i)))) {
+      const s = sums.get(k);
+      if (s) for (let q = 0; q < 3; q++) s[q] += n[q];
+    }
+  }
+  return prims.map(({ P }) => {
+    const out = new Map();
+    for (let i = 0; i < P.length / 3; i++) {
+      const s = sums.get(key(P, i)), l = s && Math.hypot(...s);
+      if (l) out.set(i, s.map(x => x / l));
+    }
+    return out;
+  });
 }
 
 /** Split the triangles `tris` (indices into P = {X, Y, Z}) that `want(a, b, c)` names, edge by edge: an edge of a
