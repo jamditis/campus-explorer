@@ -453,7 +453,7 @@ def uv_box(m, layer):
 
 def bake_mask(m, sock, invert, box):
     # bake the mask feeding `sock` to an image: a copy of the material sends it to an Emission shader on a plane whose
-    # positions are its UVs, Cycles bakes EMIT. Returns (image, share of soft pixels).
+    # positions are its UVs, Cycles bakes EMIT. Returns (image, share of soft pixels), or None when the bake failed.
     scene = bpy.context.scene
     me = bpy.data.meshes.new("_mask_plane")
     u0, v0, u1, v1 = box
@@ -506,13 +506,23 @@ def bake_mask(m, sock, invert, box):
         o.select_set(False)
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
+    failed = None
     try:
-        bpy.ops.object.bake(type="EMIT", margin=0, use_clear=True)
+        # the bake takes the context's selected objects: name the plane alone, so no tile object (selected or hidden,
+        # with or without UVs) ever joins it
+        with bpy.context.temp_override(selected_objects=[ob], selected_editable_objects=[ob], active_object=ob, object=ob):
+            bpy.ops.object.bake(type="EMIT", margin=0, use_clear=True)
+    except RuntimeError as exc:
+        failed = exc
     finally:
         scene.render.engine = engine
         bpy.data.objects.remove(ob)
         bpy.data.meshes.remove(me)
         bpy.data.materials.remove(tmp)
+    if failed is not None:  # a bake never stops a tile's export: the material keeps the rule for masks not baked
+        bpy.data.images.remove(img)
+        print("WEB bake failed", m.name, str(failed).splitlines()[0][:200], flush=True)
+        return None
     img.pack()
     px = np.array(img.pixels[:], dtype=np.float32)[0::4]
     return img, float(np.mean((px > 0.1) & (px < 0.9)))
@@ -678,8 +688,9 @@ def flatten(m):
                 col = sock_col(bs.inputs[0])
             else:
                 col = sock_col(bs.inputs[0])
-        if ms:
-            aimg, soft = bake_mask(m, ms[0], ms[1], abox)
+        done_bake = bake_mask(m, ms[0], ms[1], abox) if ms else None
+        if done_bake:
+            aimg, soft = done_bake
             baked = "decal" if soft > SOFT_SHARE else "cutout"
             if baked == "cutout" and not re.search(FOLIAGE, m.name, re.I):
                 m["cutout"] = 1  # a solid part with holes (a screen, a grille): the viewer keeps it solid, not a leaf card
