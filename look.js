@@ -995,7 +995,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         if (/^Leaf_|needle/i.test(m.name) && !(m.alphaTest > 0) && !m.transparent) { m.map = null; m.color.set('#4f5a33'); m.side = THREE.DoubleSide; m.userData.leaf = true; m.needsUpdate = true; continue; } // still a crown: tree stand-ins at distance, no collision
         if (m.alphaTest > 0 || (m.transparent && m.map)) { m.alphaTest = 0.45; m.transparent = false; m.side = THREE.DoubleSide; m.userData.leaf = true; }
         // see-through and not glazing (fence fabric, netting) keeps its category and stays see-through
-        else if (m.transparent) { m.depthWrite = false; m.userData.glass = !isSeeThroughSolid(m.name || '', m.userData.cat || ''); }
+        else if (m.transparent) {
+          m.depthWrite = false; m.userData.glass = !isSeeThroughSolid(m.name || '', m.userData.cat || '');
+          // a decal (stain, drip, soft edge; the exporter's procedural masks, #272) lies on or a few mm off its surface:
+          // drawn a little nearer, so it never flickers through it
+          if (m.userData.cat === 'decal') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
+        }
       }
     });
   }

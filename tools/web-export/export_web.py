@@ -325,6 +325,37 @@ def uv_image(sock):
     return None
 
 
+# A Principled Alpha linked to anything but an image is a procedural mask, and glTF cannot carry one (#272). Two kinds:
+# - a cutout: the mask ends in a hard comparison (Math Greater Than, Less Than, Compare, Round, ...), or a Minimum,
+#   Maximum or Multiply of such. Blinds lowered by an Object Info switch, chain-link mesh, the Cafe Diem leaf cards.
+#   It stays solid: the part is there, only its holes are lost.
+# - every other mask is soft (noise or an attribute through Map Range, Power, Multiply): a decal's stain, drip, worn
+#   or soft edge. It exports at its base colour, see-through at DECAL_ALPHA (about a soft mask's mean cover), in
+#   category "decal".
+# The rule reads the node tree, not the name, so a mask added later is covered; an unknown mask counts as soft.
+# It takes effect at each tile's next export: the committed tiles are not regenerated with this rule (the #272 PR
+# changes the exporter only, coordinator's choice). Far versions drop decals with every BLEND primitive (lod.mjs).
+HARD = {"GREATER_THAN", "LESS_THAN", "COMPARE", "ROUND", "FLOOR", "CEIL", "TRUNC", "SIGN"}
+JOIN = {"MINIMUM", "MAXIMUM", "MULTIPLY"}
+DECAL_ALPHA = 0.3
+
+
+def cutout_mask(sock, dep=0):
+    # is this socket's value 0 or 1 everywhere: a comparison, or a min/max/product of comparisons and 0/1 constants?
+    if not sock.is_linked:
+        return getattr(sock, "default_value", 0.5) in (0.0, 1.0)
+    if dep > 24:
+        return False
+    n = sock.links[0].from_node
+    if n.type == "REROUTE":
+        return cutout_mask(n.inputs[0], dep + 1)
+    if n.type != "MATH":
+        return False
+    if n.operation in HARD:
+        return True
+    return n.operation in JOIN and all(cutout_mask(i, dep + 1) for i in n.inputs[:2])
+
+
 # ---------- material categories (viewer applies CC0 world-space textures per category) ----------
 CATS = [
     ("glass", r"glass|glazing|window_pane|curtainwall"),
@@ -431,7 +462,7 @@ def restore_standins(m, base):
 LEAFT = {}
 RAMPS = {}
 done = set()
-stats = {"flat": 0, "tex": 0, "glass": 0}
+stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0}
 
 
 def flatten(m):
@@ -445,6 +476,7 @@ def flatten(m):
     img = None
     aimg = None
     glass = False
+    decal = False
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         if bs is not None:
@@ -464,8 +496,7 @@ def flatten(m):
                 if not al.is_linked and al.default_value < 0.6:
                     glass = True
                     alpha = max(0.2, al.default_value)
-                if bs.inputs["Alpha"].is_linked and not aimg:
-                    aimg = None
+                decal = al.is_linked and not aimg and not cutout_mask(al)
             elif bs.type in ("BSDF_GLASS", "BSDF_TRANSPARENT"):
                 glass = True
                 col = sock_col(bs.inputs[0])
@@ -503,9 +534,14 @@ def flatten(m):
                 )
                 glass = False
                 break
-    if glass and re.search(r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass", m.name, re.I):
-        glass = False
+    if (glass or decal) and re.search(r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass", m.name, re.I):
+        glass = decal = False
         alpha = 1.0
+    if decal and not leaf:
+        glass = False
+        alpha = DECAL_ALPHA
+        stats["decal"] += 1
+        print("WEB decal", m.name, flush=True)
     if glass and sw_kind(m) not in (None, "glass"):
         glass = False  # a see-through part that is not glazing (chain-link, netting): keeps its colour and category
     if glass:
@@ -521,7 +557,7 @@ def flatten(m):
             if x.type == "VALTORGB"
             for e in x.color_ramp.elements
         ]
-    m["cat"] = category(m, glass, leaf)
+    m["cat"] = "decal" if decal and not leaf else category(m, glass, leaf)
     nt = m.node_tree if m.use_nodes else None
     if nt is None:
         m.use_nodes = True
