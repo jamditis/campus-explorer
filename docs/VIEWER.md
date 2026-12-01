@@ -392,6 +392,10 @@ filter stores unit quaternions, and normalizing one moves its card by more than 
 
 Scenery runs only when the camera moved: `scenery.js` refreshes the tree level of detail, the far versions and the grass tufts at most four times a second, then asks for one redraw and a fresh shadow map. The shadow box itself follows the view only past a slack of 1/16 of its half-width, or with a shadow map redrawn anyway (`viewer/shadow-math.js`), so walking and flying do not redraw the shadow map on every frame.
 
+### Leaf light
+
+Leaf cards are double-sided, and three.js turns a back face's normal toward the camera, so a leaf seen from below faced the ground and took only the soil half of the sky light: overhead leaves were black blobs at eye level (#223). In the fragment shader of every leaf material (`look.js` `leafLight`) the normal is bent 65 % of the way to world up, whichever face is seen. Crowns read lit by the sky from above and below, and the sun's shadow map still darkens the leaves in a crown's own shade. The 65 % is UNVERIFIED, set by eye against the walk shots. Conifer crowns made of a few large cards still read as flat cards close up; that is the model's geometry, not the light.
+
 ### Tree sway
 
 Leaves move in the wind, in the vertex shader of every leaf material (`look.js` `sway`): no per-tree work in JS and
