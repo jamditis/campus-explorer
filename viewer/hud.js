@@ -1,4 +1,5 @@
-// Heads-up display over the 3D view: compass, scale bar, position readout and a top-down minimap.
+// Heads-up display over the 3D view: compass, scale bar and a top-down minimap, and the position readout in the
+// info panel (#info-position).
 // DOM only, except the minimap picture, which is the model itself drawn once from above into a
 // render target and kept as a static image until tiles change.
 import * as THREE from 'three';
@@ -16,7 +17,6 @@ const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
 const STORE = 'campus-map';
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
-const TIP = "Position from the model's New Jersey State Plane frame (EPSG:6527). Elevation from NJ LiDAR as modelled; not a survey.";
 const SVG = 'http://www.w3.org/2000/svg';
 
 function el(tag, cls, attrs = {}) {
@@ -75,12 +75,13 @@ export function createHud(app) {
   const bar = el('span', 'hud-scale-bar');
   const scaleText = el('span', 'hud-scale-label');
   scale.append(bar, scaleText);
-  const readout = el('div', 'hud-readout', { title: TIP });
+  const readout = el('div', 'hud-readout');
   const where = el('span', 'hud-where');
   const latlon = el('span', 'hud-latlon');
   const elev = el('span', 'hud-elev');
   readout.append(where, latlon, elev);
-  info.append(scale, readout);
+  info.append(scale);
+  document.getElementById('info-position').append(readout);
   root.append(left, info);
   overlay.append(root);
 
@@ -112,15 +113,15 @@ export function createHud(app) {
       app.player.refresh(); app.invalidate();
     }
   }
-  // walk mode on a phone (style.css, "Walk mode on a phone"): the compass alone stays up, and a tap on it shows or
-  // hides the readout (and the minimap when it is on) instead of turning north (follow me turns the view with the phone)
+  // walk mode on a phone (style.css, "Walk mode on a phone"): the compass alone stays up, and while the minimap is on
+  // a tap on the compass shows or hides it instead of turning north (follow me turns the view with the phone)
   const phone = matchMedia('(max-width:700px)');
-  const folded = () => phone.matches && app.state.mode === 'walk';
+  const folded = () => phone.matches && app.state.mode === 'walk' && mapOn;
   function syncCompass() {
     const f = folded();
-    if (!f) root.classList.remove('open'); // out of walk mode on a phone the readout is always up: a later walk starts folded
+    if (!f) root.classList.remove('open'); // out of walk mode on a phone the minimap is always up: a later walk starts folded
     const open = root.classList.contains('open');
-    const label = f ? (open ? 'Hide position' : 'Show position') : 'Face north';
+    const label = f ? (open ? 'Hide map' : 'Show map') : 'Face north';
     compass.setAttribute('aria-label', label); compass.title = label;
     if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
   }
@@ -282,6 +283,7 @@ export function createHud(app) {
     if (on === mapOn) return;
     mapOn = on; map.hidden = !on; save(on);
     if (on) { shown.u = NaN; updateMarks(); if (stale) schedule(0); }
+    syncCompass();
     app.emit('hud:map', { on });
   }
   close.addEventListener('click', () => {
@@ -315,7 +317,7 @@ export function createHud(app) {
       for (const off of offs) off();
       clearTimeout(timer); timer = 0;
       target?.dispose(); target = null;
-      root.remove();
+      root.remove(); readout.remove();
     },
   };
 }

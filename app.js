@@ -1,4 +1,4 @@
-// Montclair State campus · working model — static three.js viewer (no build step).
+// Montclair State campus: static three.js viewer (no build step).
 // Entry point: builds the renderer and the shared `app` object, runs the frame loop and wires the
 // modules in viewer/. The contract between modules is in docs/VIEWER.md.
 import * as THREE from 'three';
