@@ -373,6 +373,7 @@ UV_SAFE = PROC_TEX | {"MATH", "VECT_MATH", "MAP_RANGE", "CLAMP", "SEPXYZ", "COMB
                       "VALUE", "RGBTOBW", "INVERT"}
 MASK_SIZE = 512
 MASK_MAX = 2048
+MASK_DENSITY = 128  # pixels per UV unit at the least: a range wider than MASK_MAX / MASK_DENSITY units is not baked
 FOLIAGE = r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass"
 SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
 
@@ -457,10 +458,18 @@ def bake_mask(m, sock, invert, box):
     me = bpy.data.meshes.new("_mask_plane")
     u0, v0, u1, v1 = box
     me.from_pydata([(u0, v0, 0), (u1, v0, 0), (u1, v1, 0), (u0, v1, 0)], [], [(0, 1, 2, 3)])
-    for name in {n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}:
+    # the layers the shader reads carry the real UVs (the plane's positions; the first is the render layer, which
+    # Texture Coordinate UV reads); Cycles writes the bake through the active layer, which maps the box onto 0..1
+    for name in sorted({n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}):
         uv = me.uv_layers.new(name=name)
         for i, loop in enumerate(me.loops):
             uv.data[i].uv = me.vertices[loop.vertex_index].co.xy
+    me.uv_layers[0].active_render = True
+    target = me.uv_layers.new(name="_bake_target")
+    for i, loop in enumerate(me.loops):
+        x, y = me.vertices[loop.vertex_index].co.xy
+        target.data[i].uv = ((x - u0) / (u1 - u0), (y - v0) / (v1 - v0))
+    me.uv_layers.active = target
     tmp = m.copy()
     nt = tmp.node_tree
     fs = sock.links[0].from_socket
@@ -637,6 +646,13 @@ def flatten(m):
         bs = find_bsdf(m.node_tree)
         ms = mask_socket(m.node_tree, bs)
         ms = ms if ms and uv_only(ms[0]) else None
+        if ms:
+            auv = mask_uv(ms[0])
+            abox = uv_box(m, auv)
+            if max(abox[2] - abox[0], abox[3] - abox[1]) * MASK_DENSITY > MASK_MAX:
+                ms = None  # UVs in metres along a long wall: its drips would be under a pixel; the rule above applies
+                abox, auv = (0.0, 0.0, 1.0, 1.0), ""
+                print("WEB not baked (UV range too wide)", m.name, flush=True)
         if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
             bs = bsdf_from(ms[2])
         if bs is not None:
@@ -663,8 +679,6 @@ def flatten(m):
             else:
                 col = sock_col(bs.inputs[0])
         if ms:
-            auv = mask_uv(ms[0])
-            abox = uv_box(m, auv)
             aimg, soft = bake_mask(m, ms[0], ms[1], abox)
             baked = "decal" if soft > SOFT_SHARE else "cutout"
             if baked == "cutout" and not re.search(FOLIAGE, m.name, re.I):
