@@ -177,6 +177,7 @@ world.groundAt(x, z, fromY, opts) // -> y | null. The walkable ground: the first
 world.groundsAt(x, z, opts)      // -> [y, ...]. Every walkable surface at (x, z), highest first: ground, deck levels, floors, landings, a flat roof
 world.pick(clientX, clientY)     // -> same as raycast, through the camera
 world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried)
+world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (full or far version, or settled) and their bytes
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next
 world.updateLods(force)          // -> swap full tiles and far versions for the camera position and the tiles in memory; true when something changed
 world.refit(obj)                 // -> collision boxes of the meshes under obj brought to where they are (doors.js after a leaf moves)
@@ -210,7 +211,7 @@ Other manifest fields the viewer uses:
 | `landcover` | An image draped over the 4 km skirt, full or light (`scenery.js`). |
 | `far_trees` | Positions and sizes of far-field trees, drawn as simple crowns (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. |
 | `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers. |
-| `source_saved`, `source_version`, `exported`, `sources` | Shown in the info panel (`i`, bottom right). |
+| `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the date of `exported` as "Model updated"; the rest stays in the manifest. |
 
 ### Shared images
 

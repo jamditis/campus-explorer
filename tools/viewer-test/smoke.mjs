@@ -14,13 +14,14 @@ const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 
 const step = async (name, fn) => { const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
+// the first tiles are in and the loading overlay has lifted off the drawn view
+const viewReady = async pg => { await waitFor(pg, 'ready'); await pg.waitForSelector('#load', { state: 'hidden', timeout: 30000 }); };
 const MOVE_MS = 180000; // longest wait for a held key to move the view
 let failed = false;
 try {
   await step('first tiles arrive and the view is usable', async () => {
-    await waitFor(page, 'ready');
+    await viewReady(page);
     await page.evaluate(viewTools);
-    assert.equal(await page.isHidden('#load'), true);
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
@@ -178,7 +179,7 @@ try {
     const lite = await open(`${base}?lite=1&quality=low`, { width: 800, height: 500 });
     try {
       const lp = lite.page;
-      await waitFor(lp, 'ready');
+      await viewReady(lp);
       await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
       await lp.evaluate(() => {
         const { app: a, controls } = window.__campus, t = controls.target, d = p => Math.hypot(p.x - t.x, p.z - t.z);
@@ -222,7 +223,7 @@ try {
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
     const p = phone.page;
     try {
-      await waitFor(p, 'ready');
+      await viewReady(p);
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       await p.tap('#walk');
@@ -234,6 +235,7 @@ try {
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
       assert.equal(await p.isVisible('.hud-readout'), true, 'the info button does not show the position readout');
+      assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
       await p.tap('#info-close');
       assert.equal(await p.isVisible('#info'), false, 'the close button does not close the info panel');
       await p.tap('#fullscreen');

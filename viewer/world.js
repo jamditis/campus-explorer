@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance } from './schedule.js';
+import { orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -516,6 +516,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
+  const _frustum = new THREE.Frustum(), _viewProj = new THREE.Matrix4(), _viewBox = new THREE.Box3(), _lo = new THREE.Vector3(), _hi = new THREE.Vector3();
   const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3(), _gp = new THREE.Vector3();
   // metres round an interior volume within which its glass (entrance doors, storefronts) stays open to the walker
   const GLASS_DOOR_REACH = 2;
@@ -621,6 +622,24 @@ export function createWorld(app, prepare, release = () => {}) {
     // a square can hold more than one tile (the two source models overlap in places)
     // ready, or failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on
     isLoaded(x, z) { return tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS); },
+    /**
+     * The tiles the camera sees now and how far they are: { ready, loaded, total } (bytes). A tile counts as in when it
+     * is ready, its far version is in (the lite profile keeps only the nearest tiles), or either has settled after its
+     * retries, as in isLoaded.
+     */
+    viewState() {
+      const cam = camera, b = app.bounds;
+      _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      const y0 = isFinite(b.min.y) ? b.min.y : -1000, y1 = isFinite(b.max.y) ? b.max.y : 1000;
+      const seen = tilesInView(tiles, (x0, z0, x1, z1) => _frustum.intersectsBox(_viewBox.set(_lo.set(x0, y0, z0), _hi.set(x1, y1, z1))));
+      let loaded = 0, total = 0, ready = true;
+      for (const t of seen) {
+        const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS;
+        total += t.bytes; loaded += done ? t.bytes : Math.min(t.got, t.bytes);
+        if (!done) ready = false;
+      }
+      return { ready, loaded, total };
+    },
     prioritize(x, z) {
       // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused)
       for (const t of tilesAt(x, z)) if (t.state !== 'ready') urgent.add(t);

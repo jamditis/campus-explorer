@@ -58,7 +58,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
-- **About this map.** The `i` button at the bottom right (or `I`) opens the credits, the latitude, longitude and NAVD88 elevation of the view, the frame rate and triangle count, and how the model was made.
+- **About this map.** The `i` button at the bottom right (or `I`) opens the credits, the latitude, longitude and NAVD88 elevation of the view, the frame rate and triangle count, the lite mode switch on a phone, the date the model was updated, and notes on how it was made.
 
 The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels. On a phone the lite profile keeps only the tiles near the view in memory and shows light far versions of the rest, with their trees, on the real ground.
 

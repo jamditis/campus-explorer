@@ -31,31 +31,58 @@ export function createUI(app) {
   }
   app.on('toast', ({ text }) => toast(text));
 
-  // ---- loading ----
+  // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
+  // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
+  // (to a quarter), then the bytes of the tiles in view. ----
   const mb = b => `${Math.round(b / 1e6)} MB`;
+  const load = $('load'), STALL_MS = 15000;
+  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, waiting = false;
+  function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
+  function watchStall() {
+    clearInterval(stallTimer);
+    stallTimer = setInterval(() => {
+      const quiet = performance.now() - lastBytesAt;
+      if (quiet >= STALL_MS) loadText(`No data for ${Math.round(quiet / 1000)} s. Still trying; check the connection.`);
+    }, 1000);
+  }
+  function lift() {
+    waiting = false; clearInterval(stallTimer);
+    if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
+    load.classList.add('lift');
+    foldCreditLater();
+  }
+  lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
+  load.addEventListener('transitionend', e => { if (e.target === load && e.propertyName === 'opacity' && load.classList.contains('lift')) load.hidden = true; });
+  function showLoad(f) {
+    $('load-bar').value = f;
+    if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
+  }
+  // the view is in: every tile it shows is in, full or far version, or has settled after its retries
+  // (world.viewState), or data saver paused the stream
+  const viewDone = () => app.world.paused || app.world.viewState().ready;
+  app.on('drawn', () => { if (waiting && viewDone()) lift(); });
+  for (const type of ['tile:error', 'scene:complete']) app.on(type, () => { if (waiting) app.invalidate(); }); // check again
   app.on('progress', p => {
-    if (!app.state.ready) {
-      const f = p.first ? Math.min(1, p.loaded / p.first) : 0;
-      $('load-bar').value = f; $('load-text').textContent = `Loading the campus… ${Math.round(f * 100)}%`;
-      return;
-    }
+    if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
+    if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
+    if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); }
     const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.profile === 'lite';
     b.hidden = !app.world.paused && !lite; if (!b.hidden) b.textContent = lite ? 'Load everything' : `Load the full campus (${mb(left)})`;
     s.hidden = app.world.paused || !lite && p.tiles >= p.count;
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
   });
   app.on('scene:start', ({ manifest }) => {
-    $('load').hidden = false; $('error').hidden = true; $('load-bar').value = 0;
-    const north = manifest.sources?.north?.saved, southwest = manifest.sources?.sw?.saved;
-    $('source-snapshot').textContent = manifest.source_saved
-      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; scripted areas built ${southwest}` : ''}; browser export ${manifest.exported}.`
-      : 'Source snapshot: not recorded.';
+    load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
+    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; watchStall();
+    // the export date only ("December 1, 2026"); the manifest keeps the full provenance
+    const day = String(manifest.exported ?? '').split(', ').slice(0, 2).join(', ');
+    $('model-updated').textContent = day ? `Model updated ${day}` : '';
   });
   app.on('scene:ready', () => {
-    $('load').hidden = true;
     // opened from the home screen with no shared view: straight into the walk view at the campus centre
     if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
+    waiting = true; app.invalidate(); // the overlay lifts on a drawn frame of that view once its tiles are in
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -67,7 +94,8 @@ export function createUI(app) {
   });
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
-  app.on('scene:error', ({ error }) => { $('load').hidden = true; $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
+  app.on('scene:error', ({ error }) => {
+    clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
@@ -292,6 +320,8 @@ export function createUI(app) {
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
   const info = $('info'), infoBtn = $('info-toggle'), credit = $('credit');
   const foldCredit = () => { credit.hidden = true; };
+  // the credit has been on screen since the page opened (on the loading overlay): it stays five seconds in all
+  function foldCreditLater() { setTimeout(foldCredit, Math.max(0, 5000 - performance.now())); }
   function setInfo(open) {
     info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
     if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the panel now
@@ -310,7 +340,6 @@ export function createUI(app) {
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Space']);
   addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.code) && info.contains(document.activeElement)) e.stopPropagation(); }, { capture: true });
   document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
-  app.on('scene:ready', () => setTimeout(foldCredit, 5000));
   canvas.addEventListener('pointerdown', foldCredit, { once: true });
   canvas.addEventListener('wheel', foldCredit, { once: true, passive: true });
 
