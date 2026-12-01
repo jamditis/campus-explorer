@@ -1016,6 +1016,14 @@ def _fast(target, obj):
 
 
 setattr(_cls, "_" + _cls.__name__ + "__append_unique_and_get_index", staticmethod(_fast))
+# The glTF writer reads materials from the evaluated depsgraph. A mask bake (Cycles) evaluates it in the middle of the
+# material loop, and a custom property set after that (the 'cat' every material gets) does not tag a material for
+# evaluation again, so every material flattened after the first bake went out as its evaluated copy from before
+# flatten: original node tree, no category (#294 published 11 tiles so). Right before the write, tag every material
+# and evaluate once more, so the file always carries what this script made.
+for mat in bpy.data.materials:
+    mat.update_tag()
+bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(
     filepath=OUT,
     export_format="GLB",
@@ -1035,6 +1043,16 @@ bpy.ops.export_scene.gltf(
     export_morph=False,
 )
 print("WEB WROTE", OUT, os.path.getsize(OUT), flush=True)
+# every material flatten made carries 'cat' (possibly empty). One without it went out unflattened (its node tree as
+# the model had it): stop, so build_web.sh publishes nothing (the #294 export shipped 11 tiles so before the depsgraph
+# refresh above).
+with open(OUT, "rb") as _fh:
+    _head = _fh.read(20)
+    _gj = json.loads(_fh.read(int.from_bytes(_head[12:16], "little")))
+_bare = [mm.get("name", "?") for mm in _gj.get("materials", []) if "cat" not in mm.get("extras", {})]
+if _bare:
+    os.remove(OUT)  # never left for a resumed build (REUSE_RAW=1 takes any raw tile that exists) to publish
+    raise SystemExit(f"WEB unflattened materials in {OUT} (removed): {_bare[:10]}")
 for l in open("/proc/self/status"):
     if l.startswith("VmHWM"):
         print("WEB MEM", l.strip(), flush=True)
