@@ -82,7 +82,7 @@ for C in $CHUNKS; do
   gate; echo "$(date +%T) export $C"
   rm -f $B/raw/$C.glb
   DEC=0.5; case $C in *context) DEC=0.3 ;; skirt) DEC=0.6 ;; esac
-  DECIMATE=$DEC CHUNK=$C OUT=$B/raw/$C.glb WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/export_web.py 2>&1 | grep --line-buffered -E "WEB (appended|from libraries|missing library|trimmed|main ground|WARNING|materials|WROTE|MEM|stand-in)|rror|Trace|WATCH"
+  DECIMATE=$DEC CHUNK=$C OUT=$B/raw/$C.glb WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/export_web.py 2>&1 | grep --line-buffered -E "WEB (appended|from libraries|missing library|trimmed|main ground|WARNING|materials|decal|WROTE|MEM|stand-in)|rror|Trace|WATCH"
   [ "${PIPESTATUS[0]}" -eq 0 ] && [ -s $B/raw/$C.glb ] || fail "export $C (no new GLB; not publishing)"
 done
 EXPORTED=""  # the tiles this run writes, labelled at the end

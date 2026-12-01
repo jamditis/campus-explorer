@@ -38,7 +38,9 @@ for (const node of root.listNodes()) {
   if (d < MIN) { node.setMesh(null); dropped++; }
 }
 // interiors (floors, ceilings, rooms) only show through gaps from far away, and glazing is see-through:
-// drop those primitives, keeping the opaque rest of a mesh (a roof mesh can carry a few glass triangles)
+// drop those primitives, keeping the opaque rest of a mesh (a roof mesh can carry a few glass triangles).
+// Decals (export_web.py: a soft procedural mask, see-through at 0.3; #272) go too, by the same BLEND rule: a faint
+// stain or soil edge is below a pixel's worth of contrast at far-version distance, as the small parts dropped above.
 const INTERIOR = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
 for (const n of root.listNodes()) { const m = n.getMesh(); if (m && INTERIOR.test(m.getName())) { n.setMesh(null); dropped++; } }
 for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) {
