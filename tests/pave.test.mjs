@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, FLUSH, REACH, kind, overPaving, refine, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, FLUSH, REACH, TERRAIN_REACH, kind, overPaving, reach, refine, TopIndex, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -29,6 +29,20 @@ test('soft ground a little over the paving goes under it; ground flush with it, 
   assert.equal(under(9.9, 10), 9.9);
   assert.equal(under(10 + REACH + 0.1, 10), 10 + REACH + 0.1); // a raised bed
   assert.equal(under(10.1, null), 10.1);
+});
+
+test('terrain goes under paving it stands well over; a bed keeps its height', () => {
+  assert.equal(reach('WS60_terrain_edge_apron_LiDAR_to_skirt', 'grass'), TERRAIN_REACH);
+  assert.equal(reach('SA_ground_lower_patch_UNVERIFIED', ''), TERRAIN_REACH);
+  assert.equal(reach('WS159_PanzerE_bank_mulch_bed_LiDAR2023', 'mulch'), REACH);
+  assert.equal(reach('SW_ground_core_lawn_-2_1', 'grass'), TERRAIN_REACH); // the scripted ground, LiDAR heights
+  assert.equal(reach('WS73_curb_back_lawn_verge_UNVERIFIED', 'grass'), REACH);
+  const r = reach('Terrain_LiDAR_DTM_1m', 'grass');
+  assert.equal(under(10.7, 10, r), 10 - DEPTH);
+  assert.equal(under(10.7, 10), 10.7);
+  assert.equal(under(10 + TERRAIN_REACH + 0.1, 10, r), 10 + TERRAIN_REACH + 0.1);
+  assert.equal(overPaving(walk(), new TopIndex(0), [-2, -0.5, 10.7], [2, -0.5, 10.7], [0, 0.5, 10.7], r), true);
+  assert.equal(overPaving(walk(), new TopIndex(0), [-2, -0.5, 10.7], [2, -0.5, 10.7], [0, 0.5, 10.7]), false);
 });
 
 test('the index gives the top paving under a point', () => {
