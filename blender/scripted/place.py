@@ -330,8 +330,9 @@ TREES = {
 
 def _tree_meshes(assets, wanted):
     """Load the tree meshes for the wanted species from a main-model .blend (once per run).
-    Returns {species: (mesh, lowest z, highest z)}; a species whose mesh is missing is left out.
-    The meshes do not all start at z 0, so both ends are needed to seat a scaled tree.
+    Returns {species: (mesh, lowest z, highest z, crown radius)}; a species whose mesh is missing is
+    left out. The meshes do not all start at z 0, so both ends are needed to seat a scaled tree; the
+    crown radius (the farthest vertex from the trunk axis) scales a tree to a plan's `crown`.
     """
     import bpy
 
@@ -347,7 +348,8 @@ def _tree_meshes(assets, wanted):
             print("SW", n, "not found in", assets)
             continue
         zs = [v.co.z for v in mesh.vertices]
-        out[sp] = (mesh, min(zs), max(zs))
+        r = max(math.hypot(v.co.x, v.co.y) for v in mesh.vertices)
+        out[sp] = (mesh, min(zs), max(zs), r)
     return out
 
 
@@ -356,8 +358,8 @@ def trees(lay, terrain, assets):
 
     `assets` is a main-model .blend (a release file will do). Position and height are from the plan.
     The species is a guess at best (the plan's `species`, red maple when it gives none), so every
-    tree is UNVERIFIED for it. Trees that another source model already has (plan field `skip`) and
-    trees outside the footprint are left out.
+    tree is UNVERIFIED for it. `crown` (metres across, optional) sets its width. Trees that another
+    source model already has (plan field `skip`) and trees outside the footprint are left out.
     """
     import bpy
 
@@ -376,12 +378,15 @@ def trees(lay, terrain, assets):
         sp = p.get("species", "red_maple")
         if sp not in meshes:
             continue
-        mesh, low, high = meshes[sp]
+        mesh, low, high, r = meshes[sp]
         x, y = p["at"]
         ob = bpy.data.objects.new(_name(p["zone"], p, "tree") + "_UNVERIFIEDspecies", mesh)
         k = p.get("height", 12.0) / (high - low)
+        # a plan `crown` (metres across) sets the width apart from the height: a young columnar
+        # conifer against a wall is far narrower than the species mesh scaled to its height
+        kxy = p["crown"] / (2 * r) if "crown" in p else k
         ob.location = (x, y, terrain.at(x, y) - 0.1 - low * k)
-        ob.scale = (k, k, k)
+        ob.scale = (kxy, kxy, k)
         ob.rotation_euler = (0, 0, math.radians((i * 137.5) % 360))
         kit.collection().objects.link(ob)
         out.append(ob)
