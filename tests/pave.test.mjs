@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, FLUSH, REACH, TERRAIN_REACH, kind, overPaving, reach, refine, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, TERRAIN_REACH, inBand, kind, lowPoints, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -98,6 +98,68 @@ test('refine splits wanted triangles on shared edges, so the mesh stays closed',
     area += Math.abs((P.X[b] - P.X[a]) * (P.Y[c] - P.Y[a]) - (P.X[c] - P.X[a]) * (P.Y[b] - P.Y[a])) / 2;
   }
   near(area, 16);
+});
+
+// a terrain strip from y -1 to 12 on a 1 m grid, height z(x, y), over the walk (y -1 to 1), split and settled the
+// way pave_ground does it
+const strip = (z, r = TERRAIN_REACH) => {
+  const p = walk(), P = { X: [], Y: [], Z: [] }, tris = [], W = 9, H = 14;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { P.X.push(i - 4); P.Y.push(j - 1); P.Z.push(z(i - 4, j - 1)); }
+  for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const q = j * W + i;
+    tris.push(q, q + 1, q + W + 1, q, q + W + 1, q + W);
+  }
+  const pt = k => [P.X[k], P.Y[k], P.Z[k]], low = new Points();
+  if (r === TERRAIN_REACH) for (let t = 0; t < tris.length; t += 3) for (const q of lowPoints(p, pt(tris[t]), pt(tris[t + 1]), pt(tris[t + 2]), r, DROP)) low.add(...q);
+  const split = refine(P, tris, (a, b, c) => overPaving(p, new TopIndex(0), a, b, c, r) || inBand(p, new TopIndex(0), low, a, b, c));
+  const tops = P.X.map((x, k) => p.top(x, P.Y[k]));
+  return { P, tops, tris: split.tris, Z: settle(P.X, P.Y, P.Z, tops, r) };
+};
+
+test('terrain that goes under a walk rises from its edge as a bank no steeper than SLOPE', () => {
+  const { P, tops, tris, Z } = strip(() => 11.5); // 1.5 m over the walk
+  const low = P.X.map((_, k) => k).filter(k => Z[k] !== P.Z[k] && tops[k] !== null);
+  assert.ok(low.length);
+  for (let k = 0; k < Z.length; k++) {
+    assert.ok(Z[k] <= P.Z[k], 'nothing goes up');
+    if (tops[k] !== null) continue;
+    const d = Math.min(...low.map(q => Math.hypot(P.X[q] - P.X[k], P.Y[q] - P.Y[k])));
+    assert.ok(Z[k] <= 10 - DEPTH + SLOPE * d + 1e-9, `vertex ${P.X[k]}, ${P.Y[k]} at ${Z[k]}`);
+    if (d > FEATHER) assert.equal(Z[k], P.Z[k], 'ground away from the lowered ground stays');
+  }
+  // the band is split fine, so no triangle beside the walk is steeper than the bank
+  for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
+    if ([a, b, c].some(k => tops[k] !== null)) continue;
+    for (const [i, j] of [[a, b], [b, c], [c, a]]) {
+      assert.ok(Math.abs(Z[i] - Z[j]) <= SLOPE * Math.hypot(P.X[i] - P.X[j], P.Y[i] - P.Y[j]) + 1e-9, `edge ${i}-${j}`);
+    }
+  }
+  // and the ground 1.5 m up meets the bank about 3 m out
+  assert.ok(Z.every((z, k) => P.Y[k] < 1 + (11.5 - 10 + DEPTH) / SLOPE || z === 11.5));
+});
+
+test('a bank beside a walk that nothing went under, and a bed beside one, stay as they are', () => {
+  const bank = strip((x, y) => (y <= 1 ? 12.5 : 12.5 + y)); // 2.5 m over the walk: a built bank, not lowered
+  assert.deepEqual(bank.Z, bank.P.Z);
+  const bed = strip(() => 10.2, REACH); // a bed goes under, but its ground beside the walk stays
+  for (let k = 0; k < bed.Z.length; k++) near(bed.Z[k], bed.tops[k] === null ? 10.2 : 10 - DEPTH);
+});
+
+test('the band of lowered ground is split only beside it, where the bank comes down', () => {
+  const p = walk(), low = new Points(), none = new TopIndex(0);
+  low.add(0, 0.9, 9.97);
+  assert.ok(inBand(p, none, low, [0, 1, 11], [1, 2, 11], [0, 2, 11]));
+  assert.ok(!inBand(p, none, low, [0, 1, 10.1], [1, 2, 10.1], [0, 2, 10.1])); // flat ground: nothing comes down
+  assert.ok(!inBand(p, none, low, [0, 2 + FEATHER, 11], [1, 3 + FEATHER, 11], [0, 3 + FEATHER, 11])); // too far
+  assert.ok(!inBand(p, none, low, [0, -0.5, 11], [1, 0.5, 11], [0, 0.5, 11])); // all over the walk
+  const cover = new TopIndex(0);
+  cover.add([-5, 1, 12], [5, 1, 12], [0, 6, 12]);
+  assert.ok(!inBand(p, cover, low, [0, 1, 11], [1, 2, 11], [0, 2, 11])); // under a bank that stays: it does not show
+  assert.equal(low.cap(0, 2.9), 9.97 + SLOPE * 2);
+  assert.equal(low.cap(0, 1 + FEATHER), Infinity);
+  for (const q of lowPoints(p, [0, 0, 10.5], [1, 0, 10.5], [0, 0.5, 10.5], TERRAIN_REACH)) near(q[2], 10 - DEPTH); // at the height they go to
+  assert.deepEqual(lowPoints(p, [0, 0, 10.2], [1, 0, 10.2], [0, 0.5, 10.2], TERRAIN_REACH, DROP), []); // a small drop: no band split
 });
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);

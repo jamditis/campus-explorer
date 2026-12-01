@@ -1,16 +1,19 @@
 // Paving is the surface: in the site build (site.sh), every soft-ground vertex (lawn, bed, terrain, skirt) that stands
 // from pave.FLUSH to pave.REACH over a walk, plaza, lot or road of any tile (pave.TERRAIN_REACH for terrain, pave.reach)
-// goes to pave.DEPTH under it, so no
-// grass shows through paving and a bed's edge runs on under the walk it meets (#241). The paving is read first from
-// every tile (pave.kind, near-horizontal triangles only), so ground in one tile goes under paving in another. Runs on
-// the committed tiles' copies in _site, so every export (the hourly sessions', the scripted build's, the far field's)
-// gets it without a tile change. Paving and everything else stay as they are.
+// goes to pave.DEPTH under it, so no grass shows through paving and a bed's edge runs on under the walk it meets
+// (#241). Terrain that went under is feathered: its vertices off the paving within pave.FEATHER of them come down so
+// that they stand at most pave.SLOPE times their plan distance over them, so the ground rises from the paving's edge
+// as a bank, not a drop (#295); terrain triangles in that band, beside ground that went pave.DROP or more under, are
+// split to pave.LMIN too. The paving is read first from every tile (pave.kind, near-horizontal triangles only), so
+// ground in one tile goes under paving in another. Runs on the committed tiles' copies in _site, so every export (the
+// hourly sessions', the scripted build's, the far field's) gets it without a tile change. Paving and everything else
+// stay as they are, and nothing goes up.
 //   node pave_ground.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { ISLAND, kind, LAID_ON, overPaving, reach, refine, TopIndex, under } from './pave.mjs';
+import { DROP, inBand, ISLAND, kind, LAID_ON, lowPoints, overPaving, Points, reach, refine, settle, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -63,7 +66,7 @@ for (const f of files) {
 console.log(`pave ground: ${soft.t.length} soft-ground triangles near paving`);
 
 // 3. the top soft ground over paving goes under it
-let total = 0, added = 0;
+let total = 0, added = 0, feathered = 0;
 const islands = new Set();
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
@@ -80,10 +83,16 @@ for (const f of files) {
         islands.add(`${f} ${name}`);
         return null;
       }
-      const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) };
-      const split = refine(P, Array.from(prim.getIndices().getArray()), (a, b, c) => overPaving(paving, soft, a, b, c, r));
-      const low = P0.some(([, , z], i) => under(z, tops[i], r) !== z);
-      return split.added.length || low ? { name, n, r, ...split } : null;
+      const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) }, ix = Array.from(prim.getIndices().getArray());
+      // terrain: the points of it that go DROP or more under, so the band beside them is split as well (pave.inBand)
+      const low = new Points();
+      if (r === TERRAIN_REACH) for (let t = 0; t < ix.length; t += 3) {
+        const [a, b, c] = [P0[ix[t]], P0[ix[t + 1]], P0[ix[t + 2]]];
+        if (paving.meets(a, b, c)) for (const p of lowPoints(paving, a, b, c, r, DROP)) low.add(...p);
+      }
+      const split = refine(P, ix, (a, b, c) => overPaving(paving, soft, a, b, c, r) || inBand(paving, soft, low, a, b, c));
+      const goes = P0.some(([, , z], i) => under(z, tops[i], r) !== z);
+      return split.added.length || goes ? { name, n, r, ...split } : null;
     });
     if (!plans.some(Boolean)) continue;
     // a mesh that two nodes share is changed for this node only: it gets a copy of its own first
@@ -107,17 +116,25 @@ for (const f of files) {
       if (!plan) return;
       // the split triangles and their new corners (every attribute interpolated), on accessors of this primitive's own
       rewrite(prim, plan.n, plan.added, plan.tris);
-      // only vertices over paving go down: a triangle across the paving's edge still rises from its lowered corner to
-      // the one outside, so within LMIN of the edge it can stand a little over the paving (about 1 cm). Cutting the
-      // ground exactly at the paving's outline is #269, to be done if that band still shows (coordinator, #267)
-      const acc = prim.getAttribute('POSITION'), p = [0, 0, 0];
-      for (let i = 0; i < acc.getCount(); i++) {
-        const [x, y, z] = toModel(w, acc.getElement(i, p));
-        const [top, label] = paving.at(x, y), d = under(z, top, plan.r) - z;
+      // vertices over paving go down (pave.settle), and terrain beside them comes down to a bank. A triangle across the
+      // paving's edge still rises from its lowered corner to the one outside, so within LMIN of the edge it can stand a
+      // little over the paving (about 1 cm). Cutting the ground exactly at the paving's outline is #269, to be done if
+      // that band still shows (coordinator, #267)
+      const acc = prim.getAttribute('POSITION'), p = [0, 0, 0], m = acc.getCount();
+      const X = new Array(m), Y = new Array(m), Z = new Array(m), tops = new Array(m), labels = new Array(m);
+      for (let i = 0; i < m; i++) {
+        [X[i], Y[i], Z[i]] = toModel(w, acc.getElement(i, p));
+        [tops[i], labels[i]] = paving.at(X[i], Y[i]);
+      }
+      const Z2 = settle(X, Y, Z, tops, plan.r);
+      for (let i = 0; i < m; i++) {
+        const d = Z2[i] - Z[i];
         if (!d) continue;
+        acc.getElement(i, p);
         acc.setElement(i, [p[0] + up[0] * d, p[1] + up[1] * d, p[2] + up[2] * d]);
-        const k2 = `${plan.name} <- ${label}`;
+        const k2 = tops[i] === null ? `${plan.name}: feathered` : `${plan.name} <- ${labels[i]}`;
         what.set(k2, (what.get(k2) ?? 0) + 1);
+        if (tops[i] === null) feathered++;
       }
       added += plan.added.length;
       if (plan.added.length) console.log(`pave ground ${f} ${plan.name}: ${plan.added.length} vertices added`);
@@ -132,4 +149,4 @@ for (const f of files) {
   for (const [k, n] of what) { console.log(`pave ground ${f} ${k}: ${n} vertices`); total += n; }
 }
 for (const k of [...islands].sort()) console.log(`pave ground: kept ${k} (laid on paving)`);
-console.log(`pave ground: ${added} vertices added where soft triangles over paving were split; ${total} soft-ground vertices moved under paving`);
+console.log(`pave ground: ${added} vertices added where soft triangles over paving or beside it were split; ${total - feathered} soft-ground vertices moved under paving, ${feathered} terrain vertices beside it feathered down`);
