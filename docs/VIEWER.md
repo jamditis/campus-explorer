@@ -185,7 +185,7 @@ world.profile, world.loadAll()  // 'lite' or 'full', and the one change from lit
 world.budget                     // centred tiles kept in memory: 9 in lite, Infinity in full
 ```
 
-Leaf cards and instanced meshes (trees, lamps) are not solid. Rays and picks pass through glass. For the walker, glass is a wall, except within 2 m of an interior volume (`rooms.json`, read at each contact because it loads after the first tiles), so a building with an interior can be entered through its glass doors and a shell cannot be entered at all. The BVH for a mesh is built the first time a ray needs it, and near the player in idle time.
+Leaf cards and instanced meshes (trees, lamps) are not solid. Rays and picks pass through glass. For the walker, glass is a wall, except within 2 m of an interior volume (`rooms.json`, read at each contact because it loads after the first tiles), so a building with an interior can be entered through its glass doors and a shell cannot be entered through its glass. With no volumes (`?interiors=0`, a failed `rooms.json`, or before it arrives) all glass stays open. Instanced meshes, instanced window glazing among them, have no collision at all. The BVH for a mesh is built the first time a ray needs it, and near the player in idle time.
 
 ## One campus
 
