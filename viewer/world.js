@@ -519,7 +519,12 @@ export function createWorld(app, prepare, release = () => {}) {
   const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3(), _gp = new THREE.Vector3();
   // metres round an interior volume within which its glass (entrance doors, storefronts) stays open to the walker
   const GLASS_DOOR_REACH = 2;
-  const throughGlass = p => (app.rooms?.volumes ?? []).some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
+  // with no volumes (?interiors=0, a failed rooms.json, or before it arrives) no building is known to be a shell, so
+  // glass stays open everywhere
+  const throughGlass = p => {
+    const vols = app.rooms?.volumes ?? [];
+    return !vols.length || vols.some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
+  };
   /**
    * Push a vertical capsule (world space, `a` bottom sphere centre, `b` top) out of steep surfaces.
    * Adds the horizontal correction to `out` and returns true if it touched a wall. Floors are left to the ground ray.
@@ -543,7 +548,7 @@ export function createWorld(app, prepare, release = () => {}) {
           const d = tri.closestPointToSegment(_seg, _tp, _cp);
           if (d >= r) return;
           // glass of a building with an interior lets the walker in (its rooms.json volume, read now: it loads after
-          // the first tiles); a shell's glass is a wall
+          // the first tiles); a shell's glass is a wall (throughGlass)
           if (c.glass && throughGlass(_gp.copy(_tp).applyMatrix4(mw))) return;
           _cp.sub(_tp); _cp.y = 0; // walls only push sideways
           if (_cp.lengthSq() < 1e-12) return;
