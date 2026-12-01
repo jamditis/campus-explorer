@@ -1,8 +1,10 @@
 // Paving is the surface: in the site build (site.sh), every soft-ground vertex (lawn, bed, terrain, skirt) that stands
 // from pave.FLUSH to pave.REACH over a walk, plaza, lot or road of any tile (pave.TERRAIN_REACH for terrain, pave.reach)
 // goes to pave.DEPTH under it, so no grass shows through paving and a bed's edge runs on under the walk it meets
-// (#241). Terrain that went under is feathered: its vertices off the paving within pave.FEATHER of them (in any
-// primitive of its mesh) come down so that they stand at most pave.SLOPE times their plan distance over them, so the
+// (#241). Before it goes under, soft ground is split to pave.LMIN over the paving and cut exactly at the paving's outline
+// (pave_cut.mjs, #269: the edges one paving triangle uses, with no paving beside them), so the part over the paving goes
+// wholly under and the rest keeps its heights. Terrain that went under is feathered: its vertices off the paving within
+// pave.FEATHER of them (in any primitive of its mesh) come down so that they stand at most pave.SLOPE times their plan distance over them, so the
 // ground rises from the paving's edge as a bank, not a drop (#295); terrain triangles in that band, beside ground that
 // went pave.DROP or more under, are split to pave.LMIN too. Moved vertices get the normals of the reshaped ground
 // (pave.normals). The paving is read first from every tile (pave.kind, near-horizontal triangles only), so
@@ -15,6 +17,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { DROP, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
+import { cutOutline, Outline, stats } from './pave_cut.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -49,7 +52,10 @@ for (const f of files) {
     for (let t = 0; t < ix.length; t += 3) paving.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], label);
   }
 }
-console.log(`pave ground: ${paving.t.length} paving triangles`);
+// its outline: the edges one paving triangle uses, merged across meshes and tiles, with no paving beside them and no
+// higher paving just inside them (pave_cut.Outline)
+const outline = new Outline(paving.t, paving.label, (x, y) => paving.top(x, y));
+console.log(`pave ground: ${paving.t.length} paving triangles, ${outline.size} outline segments`);
 
 // 2. the soft ground near it, to tell the top soft ground from ground under it
 const soft = new TopIndex(0);
@@ -67,7 +73,7 @@ for (const f of files) {
 console.log(`pave ground: ${soft.t.length} soft-ground triangles near paving`);
 
 // 3. the top soft ground over paving goes under it
-let total = 0, added = 0, feathered = 0;
+let total = 0, added = 0, feathered = 0, cutTris = 0, trisBefore = 0, trisAfter = 0;
 const islands = new Set();
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
@@ -103,8 +109,15 @@ for (const f of files) {
       const { prim, r, P0, n, goes } = q;
       const P = { X: P0.map(p => p[0]), Y: P0.map(p => p[1]), Z: P0.map(p => p[2]) }, ix = Array.from(prim.getIndices().getArray());
       const split = refine(P, ix, (a, b, c) => overPaving(paving, soft, a, b, c, r) || (r === TERRAIN_REACH && inBand(paving, soft, low, a, b, c)));
+      // then cut exactly at the paving's outline where any of it over the paving goes under (pave_cut.cutOutline), so
+      // the part over the paving goes wholly under and the rest keeps its heights
+      const c = cutOutline(P, split.tris, outline, (x, y) => paving.top(x, y), r, split.added);
+      split.tris = c.tris;
+      split.onLine = c.onLine;
+      split.cut = c.cut;
+      split.before = ix.length / 3;
       let sinks = goes;
-      for (let i = n; !sinks && i < P.X.length; i++) sinks = under(P.Z[i], paving.top(P.X[i], P.Y[i]), r) !== P.Z[i];
+      for (let i = n; !sinks && i < P.X.length; i++) sinks = under(P.Z[i], paving.top(P.X[i], P.Y[i]) ?? c.onLine.get(i)?.[0] ?? null, r) !== P.Z[i];
       return { split, sinks };
     });
     // terrain that goes under anywhere in this mesh feathers every terrain primitive of it
@@ -145,6 +158,20 @@ for (const f of files) {
         [X[i], Y[i], Z[i]] = toModel(w, acc.getElement(i, p));
         [tops[i], labels[i]] = paving.at(X[i], Y[i]);
       }
+      // a vertex the cut put on the outline takes the paving's height there when, stored, it lies a hair off the paving
+      // (glbcut.rewrite compacts the vertices in the order the triangles first use them)
+      if (plan.onLine.size) {
+        const remap = new Int32Array(plan.n + plan.added.length).fill(-1);
+        let next = 0;
+        for (const v of plan.tris) if (remap[v] < 0) remap[v] = next++;
+        for (const [v, [t, label]] of plan.onLine) {
+          const i = remap[v];
+          if (i >= 0 && tops[i] === null) [tops[i], labels[i]] = [t, label];
+        }
+      }
+      cutTris += plan.cut;
+      trisBefore += plan.before;
+      trisAfter += plan.tris.length / 3;
       done.push({ prim, plan, X, Y, Z, tops, labels });
     });
     // the terrain vertices of all this mesh's primitives that go under, for the feather (pave.lowered)
@@ -152,10 +179,8 @@ for (const f of files) {
     for (const e of done) if (e.plan.r === TERRAIN_REACH) lowered(e.X, e.Y, e.Z, e.tops, e.plan.r, sunk);
     for (const e of done) {
       const { prim, plan, X, Y, Z, tops, labels } = e;
-      // vertices over paving go down (pave.settle), and terrain beside them comes down to a bank. A triangle across the
-      // paving's edge still rises from its lowered corner to the one outside, so within LMIN of the edge it can stand a
-      // little over the paving (about 1 cm). Cutting the ground exactly at the paving's outline is #269, to be done if
-      // that band still shows (coordinator, #267)
+      // vertices over paving go down (pave.settle), and terrain beside them comes down to a bank; no triangle crosses
+      // the paving's outline where it goes under (the cut above), so none rises over the paving from a lowered corner
       const acc = prim.getAttribute('POSITION'), p = [0, 0, 0], m = acc.getCount();
       const Z2 = settle(X, Y, Z, tops, plan.r, plan.r === TERRAIN_REACH ? sunk : undefined);
       const moved = new Uint8Array(m);
@@ -192,4 +217,5 @@ for (const f of files) {
   for (const [k, n] of what) { console.log(`pave ground ${f} ${k}: ${n} vertices`); total += n; }
 }
 for (const k of [...islands].sort()) console.log(`pave ground: kept ${k} (laid on paving)`);
-console.log(`pave ground: ${added} vertices added where soft triangles over paving or beside it were split; ${total - feathered} soft-ground vertices moved under paving, ${feathered} terrain vertices beside it feathered down`);
+console.log(`pave ground: ${cutTris} soft triangles cut at the paving's outline, ${stats.plain} split only at its edges where its runs were not plain (${stats.fine} vertices added to split them finer first); ${trisBefore} soft triangles split or cut became ${trisAfter}`);
+console.log(`pave ground: ${added} vertices added where soft triangles over paving or beside it were split or cut; ${total - feathered} soft-ground vertices moved under paving, ${feathered} terrain vertices beside it feathered down`);
