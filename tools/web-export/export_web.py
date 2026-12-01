@@ -364,12 +364,14 @@ def cutout_mask(sock, dep=0):
 # pines' needle cards (a Wave Texture on the card UVs, cut through a Mix Shader with a Transparent BSDF), the Cafe Diem
 # leaf cards, UV-mapped drip stains. Cycles bakes the mask as emission on a stand-in plane laid out in UV space. A
 # nearly binary result exports as a cutout (MASK); a soft one as a decal with that image as its alpha. A mask that
-# reads object or geometry data (Object Info, Generated or Object coordinates, attributes) keeps the rule above.
+# reads object or geometry data (Object Info, Generated or Object coordinates, attributes), or whose UVs leave 0..1,
+# keeps the rule above. A baked cutout that is not foliage carries the extra `cutout`: the viewer keeps it solid.
 PROC_TEX = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
             "TEX_BRICK", "TEX_CHECKER"}
 UV_SAFE = PROC_TEX | {"MATH", "VECT_MATH", "MAP_RANGE", "CLAMP", "SEPXYZ", "COMBXYZ", "MAPPING", "VALTORGB", "REROUTE",
                       "VALUE", "RGBTOBW", "INVERT"}
 MASK_SIZE = 512
+FOLIAGE = r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass"
 SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
 
 
@@ -424,6 +426,22 @@ def mask_uv(sock, dep=0):
     if n.type == "UVMAP":
         return n.uv_map
     return next((u for u in (mask_uv(i, dep + 1) for i in n.inputs if i.enabled) if u), "")
+
+
+def uv_in_unit(m, layer):
+    # do the UVs of every mesh that uses this material (on the mask's layer, else the active one) stay in 0..1? The bake
+    # covers that square only; a mask tiled past it (the field's nets, UVs to 7.4) would break at every integer
+    for me in bpy.data.meshes:
+        if m.name not in me.materials:
+            continue
+        uv = me.uv_layers.get(layer) if layer else me.uv_layers.active
+        if uv is None or not len(uv.data):
+            continue
+        a = np.empty(len(uv.data) * 2, dtype=np.float32)
+        uv.data.foreach_get("uv", a)
+        if a.min() < -1e-3 or a.max() > 1 + 1e-3:
+            return False
+    return True
 
 
 def bake_mask(m, sock, invert):
@@ -608,7 +626,7 @@ def flatten(m):
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         ms = mask_socket(m.node_tree, bs)
-        ms = ms if ms and uv_only(ms[0]) else None
+        ms = ms if ms and uv_only(ms[0]) and uv_in_unit(m, mask_uv(ms[0])) else None
         if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
             bs = bsdf_from(ms[2])
         if bs is not None:
@@ -638,6 +656,8 @@ def flatten(m):
             aimg, soft = bake_mask(m, ms[0], ms[1])
             auv = mask_uv(ms[0])
             baked = "decal" if soft > SOFT_SHARE else "cutout"
+            if baked == "cutout" and not re.search(FOLIAGE, m.name, re.I):
+                m["cutout"] = 1  # a solid part with holes (a screen, a grille): the viewer keeps it solid, not a leaf card
             decal = False
             stats["baked"] += 1
             print("WEB baked", baked, m.name, round(soft, 3), flush=True)
@@ -673,7 +693,7 @@ def flatten(m):
                 )
                 glass = False
                 break
-    if (glass or decal) and re.search(r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass", m.name, re.I):
+    if (glass or decal) and re.search(FOLIAGE, m.name, re.I):
         glass = decal = False
         alpha = 1.0
     if decal and not leaf:

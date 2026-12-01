@@ -993,6 +993,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         if (m.map) m.map.anisotropy = /_painted_/.test(m.name) ? 16 : 4; // paint sheets lie flat and are seen at grazing angles
         // leaf cards exported without an opacity map would show their white texture background: draw them as solid foliage
         if (/^Leaf_|needle/i.test(m.name) && !(m.alphaTest > 0) && !m.transparent) { m.map = null; m.color.set('#4f5a33'); m.side = THREE.DoubleSide; m.userData.leaf = true; m.needsUpdate = true; continue; } // still a crown: tree stand-ins at distance, no collision
+        // a baked cutout that is not foliage (export_web.py `cutout`, #286): a solid part with holes, never a leaf card
+        if (m.userData.cutout) { m.side = THREE.DoubleSide; continue; }
         if ((m.alphaTest > 0 || (m.transparent && m.map)) && m.userData.cat !== 'decal') { m.alphaTest = 0.45; m.transparent = false; m.side = THREE.DoubleSide; m.userData.leaf = true; }
         // see-through and not glazing (fence fabric, netting) keeps its category and stays see-through
         else if (m.transparent) {
