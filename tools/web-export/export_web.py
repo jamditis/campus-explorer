@@ -613,7 +613,7 @@ def restore_standins(m, base):
     want = PUBLISHED.get(m.name) or PUBLISHED.get(re.sub(r"\.\d{3}$", "", m.name))
     rgbs = standins(m.node_tree) if want else []
     if not rgbs:
-        return
+        return None
     old = list(rgbs[0].outputs[0].default_value)[:3]
 
     def at(v):
@@ -625,11 +625,18 @@ def restore_standins(m, base):
     k = [c1[i] - c0[i] for i in range(3)]
     if all(abs(x) < 1e-4 for x in k):  # the stand-in does not reach the exported colour
         at(old)
-        return
+        return None
     v = [max(0.0, min(1.0, (want[i] - c0[i]) / k[i])) if abs(k[i]) > 1e-4 else old[i] for i in range(3)]
     got = at(v)
     print("WEB stand-in", m.name, "->", [round(x, 3) for x in v], "exports", [round(x, 3) for x in got[:3]],
           "published", want[:3], flush=True)
+    # a stand-in value in 0..1 cannot always reach the published colour: a chain that multiplies the stand-in by
+    # something darker needs a value over 1 (WS68's north lawn needed about 90, #278). Then the published colour is
+    # the material's colour, as a flat factor, so an export never darkens what is published.
+    if max(abs(got[i] - want[i]) for i in range(3)) > 0.01:
+        print("WEB stand-in pinned", m.name, "to the published colour", want[:3], flush=True)
+        return list(want[:3]) + [1.0]
+    return None
 
 
 LEAFT = {}
@@ -667,7 +674,7 @@ def flatten(m):
         if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
             bs = bsdf_from(ms[2])
         if bs is not None:
-            restore_standins(m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0])
+            pinned = restore_standins(m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0])
             if bs.type == "BSDF_PRINCIPLED":
                 col = sock_col(bs.inputs["Base Color"])
                 img = uv_image(bs.inputs["Base Color"])
@@ -689,6 +696,8 @@ def flatten(m):
                 col = sock_col(bs.inputs[0])
             else:
                 col = sock_col(bs.inputs[0])
+            if pinned:
+                col = pinned
         done_bake = bake_mask(m, ms[0], ms[1], abox) if ms else None
         if done_bake:
             aimg, soft = done_bake
