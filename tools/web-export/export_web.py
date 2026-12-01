@@ -1016,6 +1016,14 @@ def _fast(target, obj):
 
 
 setattr(_cls, "_" + _cls.__name__ + "__append_unique_and_get_index", staticmethod(_fast))
+# The glTF writer reads materials from the evaluated depsgraph. A mask bake (Cycles) evaluates it in the middle of the
+# material loop, and a custom property set after that (the 'cat' every material gets) does not tag a material for
+# evaluation again, so every material flattened after the first bake went out as its evaluated copy from before
+# flatten: original node tree, no category (#294 published 11 tiles so). Right before the write, tag every material
+# and evaluate once more, so the file always carries what this script made.
+for mat in bpy.data.materials:
+    mat.update_tag()
+bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(
     filepath=OUT,
     export_format="GLB",
