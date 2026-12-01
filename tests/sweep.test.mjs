@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clusters, humpOverGround, indexWalls, outside, passable, pointTriangle } from '../tools/web-export/sweep_geom.mjs';
 
-test('clusters join diagonal neighbours and split at a gap', () => {
-  const pts = [[0, 0], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
+test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
+  const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
   const sizes = clusters(pts, 0.5).map(c => c.length).sort();
-  assert.deepEqual(sizes, [2, 3]);
+  assert.deepEqual(sizes, [2, 4]);
 });
 
 test('a domed bed gives its height over the ground round it, on a slope', () => {

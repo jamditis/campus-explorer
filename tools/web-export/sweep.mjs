@@ -105,7 +105,8 @@ const findings = [], treeStats = [];
 const add = (cls, o, p, measure) =>
   findings.push({ cls, tile: o.tile, object: o.object, mat: o.mat, owner: owner(o.tile), x: +p[0].toFixed(1), y: +p[1].toFixed(1), z: +p[2].toFixed(2), ...measure });
 const rooms = `${dir}/../../viewer/rooms.json`;
-const volumes = existsSync(rooms) ? JSON.parse(readFileSync(rooms)).volumes : [];
+// rooms.json outlines are in the viewer frame ([x, z], z south): turned to the model frame ([x, y], y north)
+const volumes = (existsSync(rooms) ? JSON.parse(readFileSync(rooms)).volumes : []).map(v => ({ ...v, ring: v.ring.map(([x, z]) => [x, -z]) }));
 
 // a triangle near the current box, and not one of the huge ones of the far ground
 const triNear = (a, b, c, m = M) => {
@@ -277,7 +278,11 @@ function bareBranches() {
     const frac = bare / tot, mats = [...g.mats].join(' ');
     treeStats.push({ tile: g.tile, mesh: g.mesh, frac: +frac.toFixed(3), n: g.at.length, at: g.at.map(p => p.map(v => +v.toFixed(1))), mats });
     if (frac < 0.08) continue;
-    for (const p of g.at) add('bare_branches', { tile: g.tile, object: g.mesh, mat: mats }, p, { bare_fraction: +frac.toFixed(2), white_bark_vertices: white });
+    // trees are judged once for the whole run, so only the box asked for (--box) limits where they are reported
+    for (const p of g.at) {
+      if (asked && !(p[0] >= asked[0] && p[0] <= asked[2] && p[1] >= asked[1] && p[1] <= asked[3])) continue;
+      add('bare_branches', { tile: g.tile, object: g.mesh, mat: mats }, p, { bare_fraction: +frac.toFixed(2), white_bark_vertices: white });
+    }
   }
   say('bare_branches done');
 }

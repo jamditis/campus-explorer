@@ -6,8 +6,8 @@ import { isSeeThroughSolid } from '../../viewer/cat.js';
 /** Sample points ({x, y, ...}) on a grid of `step` metres, grouped by 8-connectivity: [[point, ...], ...]. */
 export function clusters(samples, step) {
   const cell = v => Math.round(v / step);
-  const at = new Map();
-  samples.forEach((s, i) => at.set(`${cell(s.x)},${cell(s.y)}`, i));
+  const at = new Map(); // cell -> every sample in it
+  samples.forEach((s, i) => { const k = `${cell(s.x)},${cell(s.y)}`, l = at.get(k); if (l) l.push(i); else at.set(k, [i]); });
   const seen = new Uint8Array(samples.length), out = [];
   for (let i = 0; i < samples.length; i++) {
     if (seen[i]) continue;
@@ -18,8 +18,7 @@ export function clusters(samples, step) {
       c.push(samples[j]);
       const gx = cell(samples[j].x), gy = cell(samples[j].y);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-        const k = at.get(`${gx + dx},${gy + dy}`);
-        if (k !== undefined && !seen[k]) { seen[k] = 1; stack.push(k); }
+        for (const k of at.get(`${gx + dx},${gy + dy}`) ?? []) if (!seen[k]) { seen[k] = 1; stack.push(k); }
       }
     }
     out.push(c);
