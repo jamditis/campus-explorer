@@ -325,29 +325,33 @@ def uv_image(sock):
     return None
 
 
-# A Principled Alpha driven by a procedural texture (noise through Map Range and Math, for example) is a decal's
-# mask: a stain, a drip, a worn or soft edge. glTF has no procedural textures and flat colours cannot carry the mask,
-# so such a material exports see-through at DECAL_ALPHA, about a mask's mean cover, in category "decal" (#272).
-# A mask with no procedural texture (an Object Info or attribute switch: the blinds' lowered share) and foliage
-# stay solid. The rule reads the node tree, not the name, so a decal added later is covered too.
-PROCEDURAL = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
-              "TEX_BRICK", "TEX_CHECKER"}
+# A Principled Alpha linked to anything but an image is a procedural mask, and glTF cannot carry one (#272). Two kinds:
+# - a cutout: the mask ends in a hard comparison (Math Greater Than, Less Than, Compare, Round, ...), or a Minimum,
+#   Maximum or Multiply of such. Blinds lowered by an Object Info switch, chain-link mesh, the Cafe Diem leaf cards.
+#   It stays solid: the part is there, only its holes are lost.
+# - every other mask is soft (noise or an attribute through Map Range, Power, Multiply): a decal's stain, drip, worn
+#   or soft edge. It exports at its base colour, see-through at DECAL_ALPHA (about a soft mask's mean cover), in
+#   category "decal".
+# The rule reads the node tree, not the name, so a mask added later is covered; an unknown mask counts as soft.
+HARD = {"GREATER_THAN", "LESS_THAN", "COMPARE", "ROUND", "FLOOR", "CEIL", "TRUNC", "SIGN"}
+JOIN = {"MINIMUM", "MAXIMUM", "MULTIPLY"}
 DECAL_ALPHA = 0.3
 
 
-def procedural_mask(sock, dep=0):
-    # does a procedural texture feed this socket, through any chain of nodes (and node groups)?
-    if not sock or not sock.is_linked or dep > 24:
+def cutout_mask(sock, dep=0):
+    # is this socket's value 0 or 1 everywhere: a comparison, or a min/max/product of comparisons and 0/1 constants?
+    if not sock.is_linked:
+        return getattr(sock, "default_value", 0.5) in (0.0, 1.0)
+    if dep > 24:
         return False
     n = sock.links[0].from_node
-    if n.type in PROCEDURAL:
+    if n.type == "REROUTE":
+        return cutout_mask(n.inputs[0], dep + 1)
+    if n.type != "MATH":
+        return False
+    if n.operation in HARD:
         return True
-    if n.type == "GROUP" and n.node_tree:
-        out = next((x for x in n.node_tree.nodes if x.type == "GROUP_OUTPUT"), None)
-        inner = out and out.inputs.get(sock.links[0].from_socket.name)
-        if inner is not None and procedural_mask(inner, dep + 1):
-            return True
-    return any(procedural_mask(i, dep + 1) for i in n.inputs if i.is_linked)
+    return n.operation in JOIN and all(cutout_mask(i, dep + 1) for i in n.inputs[:2])
 
 
 # ---------- material categories (viewer applies CC0 world-space textures per category) ----------
@@ -490,7 +494,7 @@ def flatten(m):
                 if not al.is_linked and al.default_value < 0.6:
                     glass = True
                     alpha = max(0.2, al.default_value)
-                decal = al.is_linked and not aimg and procedural_mask(al)
+                decal = al.is_linked and not aimg and not cutout_mask(al)
             elif bs.type in ("BSDF_GLASS", "BSDF_TRANSPARENT"):
                 glass = True
                 col = sock_col(bs.inputs[0])
