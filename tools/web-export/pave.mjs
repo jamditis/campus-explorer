@@ -249,13 +249,15 @@ export function lowered(X, Y, Z, tops, r = REACH, low = new Points()) {
 
 /** New heights of the vertices X, Y, Z (model frame) of one soft primitive, with the paving's top at each in `tops`
  * (null: none), for ground that goes under paving up to `r` over it: those over paving go under it (under), and for
- * terrain (r = TERRAIN_REACH) those off the paving near ones that went under (`low`, Points; this primitive's own
- * by default) come down to their cap (Points.cap). */
+ * terrain (r = TERRAIN_REACH) those off the paving, or more than FLUSH under a paving top they did not go to (ground
+ * within FLUSH of it is the paving's flush seam and stays), near ones that went under (`low`, Points; this primitive's own by default) come down to their cap (Points.cap). */
 export function settle(X, Y, Z, tops, r = REACH, low = lowered(X, Y, Z, tops, r)) {
   const out = Z.map((z, i) => under(z, tops[i], r));
   if (r !== TERRAIN_REACH) return out;
   if (!low.n) return out;
-  for (let i = 0; i < Z.length; i++) if (tops[i] === null) out[i] = Math.min(Z[i], low.cap(X[i], Y[i]));
+  // off the paving, or under a paving top it was not taken down to (a deck or a guardrail's frame over the ground
+  // beside a sunk walk: #295, the Student Center terrace's grass wedge, whose vertices under the deck stayed high)
+  for (let i = 0; i < Z.length; i++) if (tops[i] === null || Z[i] < tops[i] - FLUSH) out[i] = Math.min(out[i], low.cap(X[i], Y[i]));
   return out;
 }
 

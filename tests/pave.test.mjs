@@ -184,6 +184,15 @@ test('a terrain mesh split by material is feathered across the seam of its primi
   assert.ok(ZB[B.Y.indexOf(3)] < 11.5);
 });
 
+test('terrain under a deck beside a sunk walk comes down with the bank, not left high', () => {
+  // two vertices over a walk at 10 go under it; the third, 0.5 m north under a deck whose top is 11.5, was 0.8 m over
+  // the walk and below the deck, so under() keeps it: the feather still brings it to SLOPE * 0.5 over the lowered ground
+  const X = [0, 1, 0], Y = [0, 0, 0.5], Z = [10.8, 10.8, 10.8], tops = [10, 10, 11.5];
+  const out = settle(X, Y, Z, tops, TERRAIN_REACH);
+  assert.equal(out[0], 10 - DEPTH);
+  assert.ok(out[2] < 10.8 && out[2] <= 10 - DEPTH + 0.5 * SLOPE + 1e-9);
+});
+
 test('normals of moved vertices are the area-weighted face normals round their position, across primitives', () => {
   // a dip: the centre (0, 0, -1) of a fan of four triangles, two in each primitive; only A's centre moved
   const ring = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]];
