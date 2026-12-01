@@ -325,6 +325,31 @@ def uv_image(sock):
     return None
 
 
+# A Principled Alpha driven by a procedural texture (noise through Map Range and Math, for example) is a decal's
+# mask: a stain, a drip, a worn or soft edge. glTF has no procedural textures and flat colours cannot carry the mask,
+# so such a material exports see-through at DECAL_ALPHA, about a mask's mean cover, in category "decal" (#272).
+# A mask with no procedural texture (an Object Info or attribute switch: the blinds' lowered share) and foliage
+# stay solid. The rule reads the node tree, not the name, so a decal added later is covered too.
+PROCEDURAL = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
+              "TEX_BRICK", "TEX_CHECKER"}
+DECAL_ALPHA = 0.3
+
+
+def procedural_mask(sock, dep=0):
+    # does a procedural texture feed this socket, through any chain of nodes (and node groups)?
+    if not sock or not sock.is_linked or dep > 24:
+        return False
+    n = sock.links[0].from_node
+    if n.type in PROCEDURAL:
+        return True
+    if n.type == "GROUP" and n.node_tree:
+        out = next((x for x in n.node_tree.nodes if x.type == "GROUP_OUTPUT"), None)
+        inner = out and out.inputs.get(sock.links[0].from_socket.name)
+        if inner is not None and procedural_mask(inner, dep + 1):
+            return True
+    return any(procedural_mask(i, dep + 1) for i in n.inputs if i.is_linked)
+
+
 # ---------- material categories (viewer applies CC0 world-space textures per category) ----------
 CATS = [
     ("glass", r"glass|glazing|window_pane|curtainwall"),
@@ -431,7 +456,7 @@ def restore_standins(m, base):
 LEAFT = {}
 RAMPS = {}
 done = set()
-stats = {"flat": 0, "tex": 0, "glass": 0}
+stats = {"flat": 0, "tex": 0, "glass": 0, "decal": 0}
 
 
 def flatten(m):
@@ -445,6 +470,7 @@ def flatten(m):
     img = None
     aimg = None
     glass = False
+    decal = False
     if m.use_nodes and m.node_tree:
         bs = find_bsdf(m.node_tree)
         if bs is not None:
@@ -464,8 +490,7 @@ def flatten(m):
                 if not al.is_linked and al.default_value < 0.6:
                     glass = True
                     alpha = max(0.2, al.default_value)
-                if bs.inputs["Alpha"].is_linked and not aimg:
-                    aimg = None
+                decal = al.is_linked and not aimg and procedural_mask(al)
             elif bs.type in ("BSDF_GLASS", "BSDF_TRANSPARENT"):
                 glass = True
                 col = sock_col(bs.inputs[0])
@@ -503,9 +528,14 @@ def flatten(m):
                 )
                 glass = False
                 break
-    if glass and re.search(r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass", m.name, re.I):
-        glass = False
+    if (glass or decal) and re.search(r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass", m.name, re.I):
+        glass = decal = False
         alpha = 1.0
+    if decal and not leaf:
+        glass = False
+        alpha = DECAL_ALPHA
+        stats["decal"] += 1
+        print("WEB decal", m.name, flush=True)
     if glass and sw_kind(m) not in (None, "glass"):
         glass = False  # a see-through part that is not glazing (chain-link, netting): keeps its colour and category
     if glass:
@@ -521,7 +551,7 @@ def flatten(m):
             if x.type == "VALTORGB"
             for e in x.color_ramp.elements
         ]
-    m["cat"] = category(m, glass, leaf)
+    m["cat"] = "decal" if decal and not leaf else category(m, glass, leaf)
     nt = m.node_tree if m.use_nodes else None
     if nt is None:
         m.use_nodes = True

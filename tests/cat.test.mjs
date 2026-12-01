@@ -36,6 +36,11 @@ test('fence fabric and netting exported as glass are see-through metal', () => {
   assert.equal(isSeeThroughSolid('SW_metal_chainlink_black', 'metal'), true);
 });
 
+test('#272: a decal (procedural mask, category decal) is see-through and never glass', () => {
+  assert.equal(fixCat('PW_sill_drip_stain_UNVERIFIED', 'decal'), 'decal');
+  assert.equal(isSeeThroughSolid('PW_sill_drip_stain_UNVERIFIED', 'decal'), true);
+});
+
 test('window and lamp glass, and see-through materials without a category, stay glass', () => {
   assert.equal(isSeeThroughSolid('CELS_win_glass_thin', 'glass'), false);
   assert.equal(isSeeThroughSolid('Glass_Lamp_Frosted', 'glass'), false);

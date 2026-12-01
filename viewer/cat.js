@@ -30,7 +30,7 @@ export function fixCat(name, cat) {
 }
 
 /**
- * True for a see-through material that is not glazing: fence fabric, netting. It keeps its own category
+ * True for a see-through material that is not glazing: fence fabric, netting, a decal. It keeps its own category
  * and stays see-through; every other see-through material is treated as window or lamp glass.
  */
 export function isSeeThroughSolid(name, cat) {
