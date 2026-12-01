@@ -349,10 +349,11 @@ Each committed tile is final and carries its own images and geometry, and its la
    - A soft primitive named as an island, median, planter or tree pit, or with 90% or more of its vertices over paving, was laid on the paving on purpose and stays.
    - Vertices within 0.5 cm of the paving (one ground mesh's own seam) stay.
    - Paving never moves, and no committed tile changes. The log names each kept primitive.
-5. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
-6. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
-7. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
-8. **Check** no file is over 95 MB.
+5. **Ground edges:** `ground_edges.mjs` finds every open edge of soft ground (`edges.mjs`: an edge one triangle uses, a mesh's soft primitives taken together so a material seam is not one). It skips triangles steeper than about 70° and primitives whose triangles mostly stand up (plant cards). It reads the ground beside each edge 5 cm out, from every tile's soft ground, paving and water. Where that ground is more than 2 cm lower, or there is none, the edge gets a face down from it: 10 cm past the lower ground, or 1 m. The face is in the mesh's own material, faces away from it, and its normals point out. A step where one source's cut ground stands over another's then reads as a bank, not a dark line (#244). Tile seams and flush neighbours get none, and no committed tile changes. An accessor keeps its quantised type unless a lowered point falls outside its range.
+6. **Far versions:** `lod.mjs` per `t_` tile, cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs); then zero-area triangles.
+7. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
+8. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
+9. **Check** no file is over 95 MB.
 
 A run takes about 2 minutes on a4000 from an empty cache, and the paving step about 80 s more (Legion); with the cache, only changed tiles rebuild their far versions. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
 
