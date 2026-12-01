@@ -161,10 +161,10 @@ export function* inside(a, b, c, corners = false) {
 }
 
 // terrain that went under paving is feathered up to the ground beside it: a terrain vertex off the paving stands at
-// most SLOPE times its plan distance over every vertex of its primitive that went under within FEATHER (#295: a drop
-// of up to 2 m at the paving's edge read as spikes and trenches). SLOPE 0.5 (1 in 2, about 27 deg) is about the
-// steepest a mown bank is laid at; FEATHER 3 m takes the bank up 1.5 m, the largest drop #295 measured (Student
-// Center terrace), and keeps the band short. Ground off the paving only goes down, and only within the band. Terrain
+// most SLOPE times its plan distance over every vertex of its mesh (all its primitives) that went under within
+// FEATHER (#295: a drop of up to 2 m at the paving's edge read as spikes and trenches). SLOPE 0.5 (1 in 2, about
+// 27 deg) is about the steepest a mown bank is laid at; FEATHER 3 m takes the bank up 1.5 m, the largest drop #295
+// measured (Student Center terrace), and keeps the band short. Ground off the paving only goes down, and only within the band. Terrain
 // beside ground that went down DROP or more is split to LMIN in the band, where a trench or spike can show; beside a
 // smaller drop the feather moves only the vertices there are (the site build's ground near paving would double)
 export const SLOPE = 0.5, FEATHER = 3, DROP = 0.3;
@@ -239,17 +239,53 @@ export function inBand(paving, soft, low, a, b, c) {
   return false;
 }
 
+/** The vertices X, Y, Z (model frame) of one soft primitive that go under the paving (tops and r as in settle), at
+ * the height they go to, added to `low` (Points). A terrain mesh split by material into several primitives gets one
+ * `low` from all of them, so each is feathered beside the others' lowered ground too, with no step at their seams. */
+export function lowered(X, Y, Z, tops, r = REACH, low = new Points()) {
+  Z.forEach((z, i) => { const z2 = under(z, tops[i], r); if (z2 !== z) low.add(X[i], Y[i], z2); });
+  return low;
+}
+
 /** New heights of the vertices X, Y, Z (model frame) of one soft primitive, with the paving's top at each in `tops`
  * (null: none), for ground that goes under paving up to `r` over it: those over paving go under it (under), and for
- * terrain (r = TERRAIN_REACH) those off the paving near ones that went under come down to their cap (Points.cap). */
-export function settle(X, Y, Z, tops, r = REACH) {
+ * terrain (r = TERRAIN_REACH) those off the paving near ones that went under (`low`, Points; this primitive's own
+ * by default) come down to their cap (Points.cap). */
+export function settle(X, Y, Z, tops, r = REACH, low = lowered(X, Y, Z, tops, r)) {
   const out = Z.map((z, i) => under(z, tops[i], r));
   if (r !== TERRAIN_REACH) return out;
-  const low = new Points();
-  out.forEach((z, i) => { if (z !== Z[i]) low.add(X[i], Y[i], z); });
   if (!low.n) return out;
   for (let i = 0; i < Z.length; i++) if (tops[i] === null) out[i] = Math.min(Z[i], low.cap(X[i], Y[i]));
   return out;
+}
+
+/** New normals for the vertices of one node's primitives `prims` ({P: x, y, z per vertex in the node's space, tris:
+ * indices, moved: per vertex, truthy where it moved}) that moved, and for every vertex at the same position as one
+ * that did (in any of them, so a seam stays smooth): the unit sum of the face normals of the triangles round that
+ * position, each weighted by its area. Returns per primitive a Map from vertex to its normal [x, y, z]; the other
+ * vertices keep theirs. */
+export function normals(prims) {
+  const key = (P, i) => `${P[3 * i]},${P[3 * i + 1]},${P[3 * i + 2]}`;
+  const sums = new Map();
+  for (const { P, moved } of prims) for (let i = 0; i < P.length / 3; i++) if (moved[i]) sums.set(key(P, i), [0, 0, 0]);
+  for (const { P, tris } of prims) for (let t = 0; t < tris.length; t += 3) {
+    const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]].map(i => 3 * i);
+    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+    // the cross product's length is twice the triangle's area
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (const k of new Set([tris[t], tris[t + 1], tris[t + 2]].map(i => key(P, i)))) {
+      const s = sums.get(k);
+      if (s) for (let q = 0; q < 3; q++) s[q] += n[q];
+    }
+  }
+  return prims.map(({ P }) => {
+    const out = new Map();
+    for (let i = 0; i < P.length / 3; i++) {
+      const s = sums.get(key(P, i)), l = s && Math.hypot(...s);
+      if (l) out.set(i, s.map(x => x / l));
+    }
+    return out;
+  });
 }
 
 /** Split the triangles `tris` (indices into P = {X, Y, Z}) that `want(a, b, c)` names, edge by edge: an edge of a

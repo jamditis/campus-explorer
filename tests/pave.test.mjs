@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, TERRAIN_REACH, inBand, kind, lowPoints, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -160,6 +160,43 @@ test('the band of lowered ground is split only beside it, where the bank comes d
   assert.equal(low.cap(0, 1 + FEATHER), Infinity);
   for (const q of lowPoints(p, [0, 0, 10.5], [1, 0, 10.5], [0, 0.5, 10.5], TERRAIN_REACH)) near(q[2], 10 - DEPTH); // at the height they go to
   assert.deepEqual(lowPoints(p, [0, 0, 10.2], [1, 0, 10.2], [0, 0.5, 10.2], TERRAIN_REACH, DROP), []); // a small drop: no band split
+});
+
+test('a terrain mesh split by material is feathered across the seam of its primitives', () => {
+  // two primitives of one terrain mesh, 1.5 m over the walk, on a 1 m grid sharing the row y = 2: A from y -1 to 2
+  // (over the walk), B from y 2 to 6 (none of it over the walk)
+  const p = walk(), grid = (y0, y1) => {
+    const X = [], Y = [];
+    for (let y = y0; y <= y1; y++) for (let x = -4; x <= 4; x++) { X.push(x); Y.push(y); }
+    return { X, Y, Z: X.map(() => 11.5), tops: X.map((x, k) => p.top(x, Y[k])) };
+  };
+  const A = grid(-1, 2), B = grid(2, 6);
+  assert.ok(B.tops.every(t => t === null));
+  assert.deepEqual(settle(B.X, B.Y, B.Z, B.tops, TERRAIN_REACH), B.Z); // on its own, B has nothing lowered to feather to
+  const low = lowered(A.X, A.Y, A.Z, A.tops, TERRAIN_REACH);
+  lowered(B.X, B.Y, B.Z, B.tops, TERRAIN_REACH, low);
+  const ZA = settle(A.X, A.Y, A.Z, A.tops, TERRAIN_REACH, low), ZB = settle(B.X, B.Y, B.Z, B.tops, TERRAIN_REACH, low);
+  for (let k = 0; k < ZB.length; k++) {
+    near(ZB[k], Math.min(11.5, 10 - DEPTH + SLOPE * (B.Y[k] - 1)), 1e-9);
+    const j = A.X.findIndex((x, q) => x === B.X[k] && A.Y[q] === B.Y[k]);
+    if (j >= 0) assert.equal(ZB[k], ZA[j], `seam vertex ${B.X[k]}, ${B.Y[k]}`); // no step at the seam
+  }
+  assert.ok(ZB[B.Y.indexOf(3)] < 11.5);
+});
+
+test('normals of moved vertices are the area-weighted face normals round their position, across primitives', () => {
+  // a dip: the centre (0, 0, -1) of a fan of four triangles, two in each primitive; only A's centre moved
+  const ring = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]];
+  const A = { P: [0, 0, -1, ...ring[0], ...ring[1], ...ring[2]], tris: [0, 1, 2, 0, 2, 3], moved: [1, 0, 0, 0] };
+  const B = { P: [0, 0, -1, ...ring[2], ...ring[3], ...ring[0]], tris: [0, 1, 2, 0, 2, 3], moved: [0, 0, 0, 0] };
+  const [na, nb] = normals([A, B]);
+  assert.deepEqual([...na.keys()], [0]); // the ring did not move and keeps its normals
+  assert.deepEqual([...nb.keys()], [0]); // B's centre is at the moved position: the seam stays smooth
+  for (const n of [na.get(0), nb.get(0)]) { near(n[0], 0); near(n[1], 0); near(n[2], 1); }
+  // a corner of a flat triangle of area 2 and an upright one of area 0.5: weighted 4 to 1
+  const [nc] = normals([{ P: [0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 0, -1, 0], tris: [0, 1, 2, 0, 3, 4], moved: [1, 0, 0, 0, 0] }]);
+  const n = nc.get(0);
+  near(n[0], 1 / Math.hypot(1, 4)); near(n[1], 0); near(n[2], 4 / Math.hypot(1, 4));
 });
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
