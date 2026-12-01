@@ -294,7 +294,7 @@ export function createUI(app) {
   const foldCredit = () => { credit.hidden = true; };
   function setInfo(open) {
     info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
-    if (open) foldCredit();
+    if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the panel now
   }
   function closeInfo() {
     if (info.hidden) return;
@@ -306,6 +306,9 @@ export function createUI(app) {
   $('info-close').onclick = closeInfo;
   // Escape with the panel open closes only the panel: captured first, so measure and the tour do not also see it
   addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) { closeInfo(); e.stopPropagation(); } }, { capture: true });
+  // scroll keys with focus in the panel scroll it (the browser's default) and do not reach fly or walk movement
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Space']);
+  addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.code) && info.contains(document.activeElement)) e.stopPropagation(); }, { capture: true });
   document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
   app.on('scene:ready', () => setTimeout(foldCredit, 5000));
   canvas.addEventListener('pointerdown', foldCredit, { once: true });
