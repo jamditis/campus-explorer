@@ -1,6 +1,6 @@
 {
  "zone": "green_sprague_foot",
- "notes": "Along the south face of Sprague Library (the face the green looks at; the wall line is the main model's L0 base, (-100.3, -10.2) along 103.5 degrees). Photo 1000102881 (2026-11-20) shows seven young conifers clear of the big tree, at even spacing, and more of the row behind it to the lamp post, and six black benches in front of them. Bearings were read from the photo with a camera fitted to the library's raised bay (top corners at 147.25 m, LiDAR), then cut with lines 0.7 m (conifers, between the wall and the main model's walk) and 3.6 m (benches, on the walk's outer side) out from the wall. The row is even from the first to the last tree seen; the count behind the tree is UNVERIFIED. The main model has neither the row nor the benches.",
+ "notes": "Along the south face of Sprague Library (the face the green looks at; the wall line is the main model's L0 base, (-100.3, -10.2) along 103.5 degrees). Photo 1000102881 (2026-11-20) shows seven young conifers clear of the big tree, at even spacing, and more of the row behind it to the lamp post, and six black benches in front of them. Bearings were read from the photo with a camera fitted to the library's raised bay (top corners at 147.25 m, LiDAR), then cut with lines 0.7 m (conifers, between the wall and the main model's walk) and 3.6 m (benches, on the walk's outer side) out from the wall. The row is even from the first to the last tree seen; the count behind the tree is UNVERIFIED. The main model has neither the row nor the benches. The conifers carry crown 1.2: the white pine mesh scaled to 4.5 m ran into the wall 0.7 m away (#243); the photo's young conifers are narrow (width UNVERIFIED).",
  "points": [
   {
    "name": "Sprague_S_conifer_01",
@@ -12,7 +12,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_02",
@@ -24,7 +25,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_03",
@@ -36,7 +38,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_04",
@@ -48,7 +51,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_05",
@@ -60,7 +64,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_06",
@@ -72,7 +77,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_07",
@@ -84,7 +90,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_08",
@@ -96,7 +103,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_09",
@@ -108,7 +116,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_10",
@@ -120,7 +129,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_11",
@@ -132,7 +142,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_12",
@@ -144,7 +155,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_13",
@@ -156,7 +168,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_14",
@@ -168,7 +181,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_conifer_15",
@@ -180,7 +194,8 @@
    ],
    "height": 4.5,
    "evidence": "1000102881_alumni_green_sprague_library.jpg",
-   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads"
+   "unverified": "position 1.5 m along the wall, 1 m across; species (young spruce or juniper in the photo: white pine is the engine's only conifer); height 4.5 m from the first-floor window heads; crown 1.2 m across, from the 0.7 m gap to the wall (#243: the species mesh at 4.5 m reached through the wall)",
+   "crown": 1.2
   },
   {
    "name": "Sprague_S_bench_1",
