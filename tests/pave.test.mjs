@@ -45,6 +45,13 @@ test('terrain goes under paving it stands well over; a bed keeps its height', ()
   assert.equal(overPaving(walk(), new TopIndex(0), [-2, -0.5, 10.7], [2, -0.5, 10.7], [0, 0.5, 10.7]), false);
 });
 
+test('ground under other soft ground is split only where that ground goes under too, by its own reach', () => {
+  const tri = [[-2, -0.5, 10.4], [2, -0.5, 10.4], [0, 0.5, 10.4]], r = TERRAIN_REACH;
+  const cover = (h, reachOf) => { const s = new TopIndex(0); s.add([-3, -1, h], [3, -1, h], [0, 1, h], reachOf); return s; };
+  assert.equal(overPaving(walk(), cover(10.5, REACH), ...tri, r), false); // a bed 0.5 m over the walk stays: terrain under it does not show
+  assert.equal(overPaving(walk(), cover(10.5, TERRAIN_REACH), ...tri, r), true); // terrain over it goes under too: this shows
+});
+
 test('the index gives the top paving under a point', () => {
   const p = walk();
   assert.equal(p.top(0, 0), 10);

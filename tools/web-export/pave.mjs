@@ -135,7 +135,7 @@ export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
 
 /** Whether soft triangle a, b, c ([x, y, z]) stands from FLUSH to `r` over the paving at any point inside it (a grid
  * STEP apart in each direction, corners left out: those go under by themselves) where it will show: no soft ground
- * (`soft`, a TopIndex of it) stays over it there. Soft ground under ground that stays does not show and is not split;
+ * (`soft`, a TopIndex of it labelled with each triangle's reach) stays over it there. Soft ground under ground that stays does not show and is not split;
  * under ground that goes under the paving too, it would show, so it is split as well. */
 export function overPaving(paving, soft, a, b, c, r = REACH) {
   const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
@@ -146,8 +146,9 @@ export function overPaving(paving, soft, a, b, c, r = REACH) {
     const x = u * a[0] + v * b[0] + w * c[0], y = u * a[1] + v * b[1] + w * c[1], z = u * a[2] + v * b[2] + w * c[2];
     const top = paving.top(x, y);
     if (top === null || under(z, top, r) === z) continue;
-    const over = soft.top(x, y);
-    if (z >= over - FLUSH || over < top + r) return true;
+    // the top soft ground here goes under too when it stands within its own reach (its label; REACH without one)
+    const [over, reachOver] = soft.at(x, y);
+    if (z >= over - FLUSH || over < top + (typeof reachOver === 'number' ? reachOver : REACH)) return true;
   }
   return false;
 }

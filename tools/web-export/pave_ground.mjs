@@ -51,11 +51,12 @@ console.log(`pave ground: ${paving.t.length} paving triangles`);
 const soft = new TopIndex(0);
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, list } of nodes(doc, 'soft')) for (const prim of list) {
+  for (const { node, mesh, list } of nodes(doc, 'soft')) for (const prim of list) {
     const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
+    const r = reach(mesh.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
     for (let t = 0; t < ix.length; t += 3) {
       const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
-      if (paving.meets(a, b, c)) soft.add(a, b, c);
+      if (paving.meets(a, b, c)) soft.add(a, b, c, r);
     }
   }
 }
