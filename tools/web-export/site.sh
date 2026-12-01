@@ -3,7 +3,8 @@
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
-# rough interiors' rooms (rooms_cut.mjs), soft ground put under the paving it stood over (pave_ground.mjs), the shared images and
+# rough interiors' rooms (rooms_cut.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
+# (ground_edges.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
 # viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
@@ -71,6 +72,8 @@ mkdir -p "$S/lod"
 node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
 # 2c. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
 node pave_ground.mjs "$S" | grep '^pave ground: '
+# 2d. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
+node ground_edges.mjs "$S" | grep '^ground edges: '
 
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
