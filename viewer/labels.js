@@ -3,13 +3,11 @@
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
-import { labelPriority, distanceOpacity, inRange, declutter, sourceTitle } from './labels-math.js';
+import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle } from './labels-math.js';
 import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './rooms-math.js';
 
 const STORE = 'campus-labels';
 const ABOVE = 6;            // metres above the top of the model
-const FAR = 1400;           // hide beyond this
-const FADE_FROM = 800;      // start fading here
 const PARKING = 350;        // lots only show within this
 const NEAR_MOVING = 12;     // in walk and fly, hide labels nearer than this
 const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missing
@@ -154,6 +152,7 @@ export function createLabels(app) {
     dirty = false;
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
+    const { far, fadeFrom } = labelReach(app.state.mode); // walk (eye level) reaches less far than the air
     const max = width < 700 ? 12 : 28;
     const items = [], owners = [];
     const rooms = app.rooms?.rooms.length ? roomsInSight() : null;
@@ -163,7 +162,7 @@ export function createLabels(app) {
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
       const ok = l.room >= 0 ? !!rooms?.has(l.room)
-        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: FAR, parking: PARKING, minimum: moving ? NEAR_MOVING : 0 });
+        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far, parking: PARKING, minimum: moving ? NEAR_MOVING : 0 });
       if (!ok) { hide(l); continue; }
       // camera space first: anything at or behind the camera plane has no sensible projection
       v.copy(l.anchor).applyMatrix4(camera.matrixWorldInverse);
@@ -187,7 +186,7 @@ export function createLabels(app) {
       // stale measurement can only affect decluttering, never where the dot lands
       const key = `translate3d(${(it.x + it.w / 2).toFixed(1)}px,${(it.y + it.h).toFixed(1)}px,0) translate(-50%,-100%)`;
       if (key !== l.key) { l.key = key; l.el.style.transform = key; }
-      const op = it.forced ? 1 : Math.round(distanceOpacity(it.dist, FADE_FROM, FAR) * 20) / 20;
+      const op = it.forced ? 1 : Math.round(distanceOpacity(it.dist, fadeFrom, far) * 20) / 20;
       if (op !== l.opacity) { l.opacity = op; l.el.style.opacity = String(op); }
       if (!l.shown) { l.shown = true; l.el.classList.add('lbl-shown'); }
     }
