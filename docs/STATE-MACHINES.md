@@ -270,7 +270,7 @@ stateDiagram-v2
 
 - **State** (`viewer/labels.js`): `visible` (localStorage `campus-labels`, `:35`, `:45`), `highlighted` (cleared after 6 s, `:17`, `:226`), and per label `hit`, `checks`, `found`, `nextTry`, `shown` (`:34`).
 - **Anchor lookup** (`pump`, `:100-117`): a few ground lookups a frame on built collision only. A miss retries after a pause; a hit is confirmed several times before `found`. A new tile resets `nextTry` for labels not yet found (`:217`).
-- **Layout** (`layout`, `:151`) runs on `camera` (`:219`) and on `frame` when something marked it dirty (`:228`). A label shows when it is in range (`inRange`, within `labelReach` of the mode: 1400 m in orbit and fly, 250 m in walk, parking 350 m at most, `viewer/labels-math.js`), on screen, not a place name while the camera is inside a volume (unless highlighted), and it survives `declutter` (`viewer/labels-math.js:53`). Room labels also need a clear line of sight (`sightPass`).
+- **Layout** (`layout`, `:151`) runs on `camera` (`:219`) and on `frame` when something marked it dirty (`:228`). A label shows when it is in range (`inRange`, within `labelReach` of the mode: 1400 m in orbit and fly, 250 m in walk, parking 350 m at most, `viewer/labels-math.js`), on screen, not a place name while the camera is inside a volume (unless highlighted), and it survives `declutter` (`viewer/labels-math.js:63`). Room labels also need a clear line of sight (`sightPass`).
 - **Places:** `app.places` is set before the `places` event. Search ranks with `searchPlaces` (`viewer/places.js:85`); a query with a digit also searches rooms. Choosing a result or clicking a label calls `app.goToPlace`: prioritize the tiles, emit `place`, `flyTo` with `land`.
 
 ### Time, sun and panels
