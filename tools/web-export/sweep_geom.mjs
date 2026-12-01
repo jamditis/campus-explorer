@@ -63,19 +63,25 @@ export function humpOverGround(P, around, keep = () => true) {
 export const WALL_CELL = 2;
 const WALL_SPAN = 400;
 // a wall counts under a roof at height z when its top is no more than 1 m under the roof and its foot at least
-// 0.2 m under it; a roof point is outside its walls when one of RAYS rays RAY metres long meets none of them
-const RAYS = 8, RAY = 80;
+// 0.2 m under it; a roof point is outside its walls when one of RAYS rays, each run to the edge of the indexed
+// walls, meets none of them
+const RAYS = 8;
 const reaches = (s, z) => s[5] >= z - 1.0 && s[4] <= z - 0.2;
+// a cell's key, a number (a string key slows the long rays)
+const wallKey = (x, y) => (x + 1e5) * 4e5 + y + 1e5;
 
-/** The cell index of wall segments `segs`: Map 'cx,cy' -> [segment index, ...]. */
+/** The cell index of wall segments `segs`: Map cell key -> [segment index, ...], with `extent` [x0, y0, x1, y1] the
+ * plan box of the indexed segments. */
 export function indexWalls(segs) {
-  const cells = new Map();
+  const cells = new Map(), e = [Infinity, Infinity, -Infinity, -Infinity];
+  cells.extent = e;
   segs.forEach((s, id) => {
     const x0 = Math.floor(Math.min(s[0], s[2]) / WALL_CELL), x1 = Math.floor(Math.max(s[0], s[2]) / WALL_CELL);
     const y0 = Math.floor(Math.min(s[1], s[3]) / WALL_CELL), y1 = Math.floor(Math.max(s[1], s[3]) / WALL_CELL);
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > WALL_SPAN) return;
+    e[0] = Math.min(e[0], s[0], s[2]); e[1] = Math.min(e[1], s[1], s[3]); e[2] = Math.max(e[2], s[0], s[2]); e[3] = Math.max(e[3], s[1], s[3]);
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-      const k = `${x},${y}`, l = cells.get(k);
+      const k = wallKey(x, y), l = cells.get(k);
       if (l) l.push(id); else cells.set(k, [id]);
     }
   });
@@ -102,7 +108,7 @@ export function crosses(x, y, ex, ey, s) {
 export function nearestWall(x, y, z, segs, cells) {
   let best = Infinity;
   const cx = Math.floor(x / WALL_CELL), cy = Math.floor(y / WALL_CELL);
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const id of cells.get(`${cx + i},${cy + j}`) ?? []) {
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const id of cells.get(wallKey(cx + i, cy + j)) ?? []) {
     if (reaches(segs[id], z)) best = Math.min(best, segDist(x, y, segs[id]));
   }
   return best;
@@ -111,21 +117,30 @@ export function nearestWall(x, y, z, segs, cells) {
 /** Whether a roof point (x, y, z) is outside its walls: a ray in one of RAYS directions meets no wall that reaches
  * it. */
 export function outside(x, y, z, segs, cells) {
+  const e = cells.extent;
+  // how far a ray runs along (d) from v before it leaves [lo, hi]
+  const run = (v, lo, hi, d) => (d > 1e-9 ? (hi - v) / d : d < -1e-9 ? (lo - v) / d : Infinity);
   for (let k = 0; k < RAYS; k++) {
     const dx = Math.cos(k * 2 * Math.PI / RAYS), dy = Math.sin(k * 2 * Math.PI / RAYS);
-    const ex = x + RAY * dx, ey = y + RAY * dy;
+    // to the far side of every indexed wall, so a long building's far wall is reached
+    const ray = Math.max(0, Math.min(run(x, e[0], e[2], dx), run(y, e[1], e[3], dy))) + WALL_CELL;
+    const ex = x + ray * dx, ey = y + ray * dy;
     let hit = false;
     const seen = new Set();
-    // walk the ray a cell at a time, reading the cells round it
-    for (let q = 0; q <= RAY / WALL_CELL && !hit; q++) {
-      const cx = Math.floor((x + WALL_CELL * q * dx) / WALL_CELL), cy = Math.floor((y + WALL_CELL * q * dy) / WALL_CELL);
-      for (let i = -1; i <= 1 && !hit; i++) for (let j = -1; j <= 1 && !hit; j++) {
-        for (const id of cells.get(`${cx + i},${cy + j}`) ?? []) {
-          if (seen.has(id)) continue;
-          seen.add(id);
-          if (reaches(segs[id], z) && crosses(x, y, ex, ey, segs[id])) { hit = true; break; }
-        }
+    // walk the cells the ray passes through (Amanatides and Woo): a wall it crosses is filed in the cell of the crossing
+    let cx = Math.floor(x / WALL_CELL), cy = Math.floor(y / WALL_CELL);
+    const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
+    const stepX = Math.abs(dx) > 1e-9 ? WALL_CELL / Math.abs(dx) : Infinity, stepY = Math.abs(dy) > 1e-9 ? WALL_CELL / Math.abs(dy) : Infinity;
+    let tx = stepX === Infinity ? Infinity : ((cx + (dx > 0 ? 1 : 0)) * WALL_CELL - x) / dx;
+    let ty = stepY === Infinity ? Infinity : ((cy + (dy > 0 ? 1 : 0)) * WALL_CELL - y) / dy;
+    for (;;) {
+      for (const id of cells.get(wallKey(cx, cy)) ?? []) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        if (reaches(segs[id], z) && crosses(x, y, ex, ey, segs[id])) { hit = true; break; }
       }
+      if (hit || Math.min(tx, ty) > ray) break;
+      if (tx < ty) { cx += sx; tx += stepX; } else { cy += sy; ty += stepY; }
     }
     if (!hit) return true;
   }
@@ -160,6 +175,55 @@ export function pointTriangle(p, [a, b, c]) {
   }
   const den = 1 / (va + vb + vc), v = vb * den, w = vc * den;
   return Math.hypot(p[0] - (a[0] + ab[0] * v + ac[0] * w), p[1] - (a[1] + ab[1] * v + ac[1] * w), p[2] - (a[2] + ab[2] * v + ac[2] * w));
+}
+
+/** The nearest a part (triangles `tris`, [a, b, c] each) comes to other triangles. `near(lo, hi)` gives the other
+ * triangles filed in the cells the box lo..hi meets. First the part's corners, edge middles and centroids against
+ * the triangles within 1 m of each, stopping under `stop`; then, if that leaves it over `reach` away, the corners of
+ * the triangles within `reach` of each of its own triangles against that triangle, so a face resting on a post or an
+ * edge on a face counts as contact. Infinity when nothing is near. */
+export function partGap(tris, near, stop = 0.02, reach = 0.15) {
+  let best = Infinity;
+  const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2], done = new Set();
+  for (const [a, b, c] of tris) {
+    // a corner shared by several triangles (the same array) is read once
+    const ps = [a, b, c].filter(p => !done.has(p) && done.add(p));
+    ps.push(mid(a, b), mid(b, c), mid(c, a), [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3]);
+    for (const p of ps) {
+      for (const t of near(p.map(v => v - 1), p.map(v => v + 1))) best = Math.min(best, pointTriangle(p, t));
+      if (best < stop) return best;
+    }
+  }
+  if (best <= reach) return best;
+  for (const T of tris) {
+    const lo = [0, 1, 2].map(q => Math.min(T[0][q], T[1][q], T[2][q]) - reach), hi = [0, 1, 2].map(q => Math.max(T[0][q], T[1][q], T[2][q]) + reach);
+    for (const t of near(lo, hi)) for (const p of t) best = Math.min(best, pointTriangle(p, T));
+    if (best < stop) return best;
+  }
+  return best;
+}
+
+// a 4x4 column-major matrix from an instance's translation, rotation (quaternion x, y, z, w) and scale, and the
+// product of two (as tools/evidence/dump_tiles.mjs)
+const trs = (t, q, s) => {
+  const [x, y, z, w] = q, [sx, sy, sz] = s;
+  return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0, 2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+    2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, t[0], t[1], t[2], 1];
+};
+const compose = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+
+/** The lowest point, in the model frame, of an instanced mesh (`local`, flat x, y, z in the viewer frame: y up) under
+ * its node's world matrix `w` and one instance's translation t, rotation q and scale s; null for no points. */
+export function instanceLow(local, w, t, q = [0, 0, 0, 1], s = [1, 1, 1]) {
+  const m = compose(w, trs(t, q, s));
+  let lo = null;
+  for (let i = 0; i < local.length; i += 3) {
+    const x = local[i], y = local[i + 1], z = local[i + 2];
+    const up = m[1] * x + m[5] * y + m[9] * z + m[13];
+    if (lo && up >= lo[2]) continue;
+    lo = [m[0] * x + m[4] * y + m[8] * z + m[12], -(m[2] * x + m[6] * y + m[10] * z + m[14]), up];
+  }
+  return lo;
 }
 
 /** Whether the walker passes through a primitive, as the viewer's collision leaves it out (look.js tile materials,

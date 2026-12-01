@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clusters, humpOverGround, indexWalls, outside, passable, pointTriangle } from '../tools/web-export/sweep_geom.mjs';
+import { clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -29,6 +29,15 @@ test('a roof point inside a closed square of walls is not outside them, one past
   assert.equal(outside(5, 5, 9, segs, cells), true);
 });
 
+test('a roof point in a building longer than the old 80 m rays is inside its walls', () => {
+  // a closed 100 x 20 m rectangle of walls 0 to 6 m high; the roof at 6 m, 10 m in from the west end
+  const segs = [[0, 0, 100, 0], [100, 0, 100, 20], [100, 20, 0, 20], [0, 20, 0, 0]].map(s => [...s, 0, 6]);
+  const cells = indexWalls(segs);
+  assert.equal(nearestWall(10, 10, 6, segs, cells), Infinity);
+  assert.equal(outside(10, 10, 6, segs, cells), false);
+  assert.equal(outside(110, 10, 6, segs, cells), true);
+});
+
 test('point to triangle distance: over the face, past an edge, past a corner', () => {
   const T = [[0, 0, 0], [2, 0, 0], [0, 2, 0]];
   assert.equal(pointTriangle([0.5, 0.5, 3], T), 3);
@@ -43,4 +52,28 @@ test('the walker passes through glass, not fence fabric or a baked cutout', () =
   assert.equal(passable({ ...glass, mat: 'chainlink_fence', cat: 'metal' }), false);
   assert.equal(passable({ ...glass, alpha: 'MASK', tex: true, cutout: true }), false);
   assert.equal(passable({ ...glass, alpha: 'OPAQUE' }), false);
+});
+
+test('a slab resting on a post under its face meets it; lifted half a metre it does not', () => {
+  // a 4 m slab's underside at z 3 (two triangles) and a 20 cm post from 0 to 3 under it at (3, 1), away from the
+  // slab's corners, edge middles and centroids (four sides)
+  const slab = z => [[[0, 0, z], [4, 0, z], [4, 4, z]], [[0, 0, z], [4, 4, z], [0, 4, z]]];
+  const ring = [[2.9, 0.9], [3.1, 0.9], [3.1, 1.1], [2.9, 1.1]], post = [];
+  ring.forEach(([x, y], i) => {
+    const [u, v] = ring[(i + 1) % 4];
+    post.push([[x, y, 0], [u, v, 0], [u, v, 3]], [[x, y, 0], [u, v, 3], [x, y, 3]]);
+  });
+  const near = (lo, hi) => post.filter(t => [0, 1, 2].every(q => Math.max(...t.map(p => p[q])) >= lo[q] && Math.min(...t.map(p => p[q])) <= hi[q]));
+  assert.ok(partGap(slab(3), near) < 0.02);
+  assert.ok(partGap(slab(3.5), near) > 0.5);
+});
+
+test('an instanced tree foot is its lowest bark after the instance rotation and scale', () => {
+  // bark (viewer frame, y up) from 1 m under its origin to 5 m over it, placed at 130 m, turned upside down
+  // about x and scaled 2: the bark reaches 10 m under the translation
+  const local = [0, -1, 0, 0, 5, 0, 0.3, 0, 0];
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  assert.deepEqual(instanceLow(local, I, [10, 130, -20]), [10, 20, 129]);
+  const lo = instanceLow(local, I, [10, 130, -20], [1, 0, 0, 0], [2, 2, 2]);
+  assert.ok(Math.abs(lo[2] - 120) < 1e-9 && Math.abs(lo[0] - 10) < 1e-9 && Math.abs(lo[1] - 20) < 1e-9);
 });

@@ -14,13 +14,14 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { kind, LAID_ON, REACH, TopIndex, upness } from './pave.mjs';
 import { Ground, openEdges, outward } from './edges.mjs';
 import { toModel } from './glbcut.mjs';
-import { clusters, humpOverGround, indexWalls, nearestWall, outside, passable, pointTriangle, summarize } from './sweep_geom.mjs';
+import { clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, summarize } from './sweep_geom.mjs';
 
 const DETECTORS = ['ground_over_paving', 'edge_over_ground', 'bed_hump', 'dark_on_ground', 'bare_branches',
   'part_not_meeting', 'roof_past_walls', 'walk_into_shell', 'tree_in_building'];
 const ALIAS = { terrain_through_paving: 'ground_over_paving' };
 const REGION = 160; // metres: the side of a region
 const M = 3; // metres of margin round a region for the surface indexes
+const WALLS = 300; // metres round a region that roof_past_walls loads walls from
 
 const raw = process.argv.slice(2), argv = [];
 let box = null, only = null;
@@ -75,9 +76,15 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
       if (inst) {
         const local = new Float64Array(pos.getCount() * 3);
         for (let i = 0; i < pos.getCount(); i++) local.set(pos.getElement(i, e), 3 * i);
-        const T = inst.getAttribute('TRANSLATION'), at = [];
-        for (let i = 0; i < (T ? T.getCount() : 0); i++) at.push(toModel(w, T.getElement(i, [])));
-        trees.push({ ...rec, local, at, up: 1 }); // a local mesh is in the viewer frame: y up
+        const T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE'), at = [], low = [];
+        // the bark's lowest point under each instance's full transform: a mesh reaches below its origin
+        const bark = rec.cat === 'bark' || /bark|trunk/i.test(rec.mat);
+        for (let i = 0; i < (T ? T.getCount() : 0); i++) {
+          const t = T.getElement(i, []);
+          at.push(toModel(w, t));
+          if (bark) low.push(instanceLow(local, w, t, R ? R.getElement(i, []) : undefined, S ? S.getElement(i, []) : undefined) ?? toModel(w, t));
+        }
+        trees.push({ ...rec, local, at, low, up: 1 }); // a local mesh is in the viewer frame: y up
         continue;
       }
       const P = new Float64Array(pos.getCount() * 3), bb = [Infinity, Infinity, -Infinity, -Infinity];
@@ -288,7 +295,7 @@ function bareBranches() {
 }
 
 // a built part (a connected piece of one primitive, at least 2 m across) that stands 1.5 m or more over the ground
-// and comes no nearer than 15 cm to any other built triangle: it floats
+// and comes no nearer than 15 cm to any other built triangle (corners, edges and faces both ways): it floats
 function partNotMeeting({ local }) {
   const ground = new Ground();
   for (const r of local) if (r.kind) for (const [a, b, c] of triangles(r)) ground.add(a, b, c);
@@ -314,7 +321,8 @@ function partNotMeeting({ local }) {
     }
   }
   say(`part_not_meeting: ${count} built triangles hashed`);
-  let id0 = 0;
+  const seen = new Uint32Array(count);
+  let id0 = 0, stamp = 0;
   for (const r of built) {
     const n = r.P.length / 3, ntri = r.ix.length / 3;
     // connected pieces, corners joined by position (1 mm)
@@ -353,14 +361,18 @@ function partNotMeeting({ local }) {
       if (g === null || zmin - g < 1.5) continue; // standing on the ground
       if (Math.hypot(bx1 - bx0, by1 - by0) < 2 || /wire|cable|downspout|light|lamp|flag|banner|sign/i.test(`${r.node} ${r.mat}`)) continue;
       const mine = new Set(ts.map(t => id0 + t));
-      let best = Infinity;
-      for (const i of vs) {
-        const p = V(r, i), c0 = p.map(v => Math.floor(v / H));
-        for (let a = -1; a <= 1 && best >= 0.02; a++) for (let b = -1; b <= 1 && best >= 0.02; b++) for (let d = -1; d <= 1 && best >= 0.02; d++) {
-          for (const t of hash.get(cell(c0[0] + a, c0[1] + b, c0[2] + d)) ?? []) if (!mine.has(t)) best = Math.min(best, pointTriangle(p, triangle(t)));
+      // the other triangles filed in the cells a box meets, each once a call; none past 4000 cells, as in the hash
+      const near = (lo, hi) => {
+        const a = lo.map(v => Math.floor(v / H)), b = hi.map(v => Math.floor(v / H)), got = [];
+        if ((b[0] - a[0] + 1) * (b[1] - a[1] + 1) * (b[2] - a[2] + 1) > 4000) return got;
+        stamp++;
+        for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) {
+          for (const t of hash.get(cell(x, y, z)) ?? []) if (seen[t] !== stamp && !mine.has(t)) { seen[t] = stamp; got.push(triangle(t)); }
         }
-        if (best < 0.02) break;
-      }
+        return got;
+      };
+      const corner = new Map(), at = i => corner.get(i) ?? corner.set(i, V(r, i)).get(i);
+      const best = partGap(ts.map(t => [0, 1, 2].map(q => at(rep[r.ix[3 * t + q]]))), near);
       if (best > 0.15) add('part_not_meeting', { tile: r.tile, object: r.node, mat: r.mat }, [cx, cy, zmin],
         { gap_m: best === Infinity ? null : +best.toFixed(2), triangles: ts.length, height_m: +(zmax - zmin).toFixed(2) });
     }
@@ -372,11 +384,13 @@ function partNotMeeting({ local }) {
 // a roof slab (at least 1 m2) more than 1 m from any wall under it and outside the walls round it
 function roofPastWalls({ local }) {
   const isRoof = r => (r.cat === 'rooftile' || /roof/i.test(`${r.node} ${r.mat}`)) && !/vent|fan|hood|rtu|curb|penthouse|equipment|solar|hatch|skylight/i.test(`${r.node} ${r.mat}`);
-  // walls: steep built triangles within 60 m, each as its longest edge in plan with its height range
+  // walls: steep built triangles within WALLS m, each as its longest edge in plan with its height range; the rays of
+  // outside() run to the edge of them, so a roof as long as that still finds its far wall
   const segs = [];
-  for (const r of local) {
+  for (const r of prims) {
+    if (!(r.bb[2] > box[0] - WALLS && r.bb[0] < box[2] + WALLS && r.bb[3] > box[1] - WALLS && r.bb[1] < box[3] + WALLS)) continue;
     if (r.kind || isRoof(r) || r.cat === 'glass' || /glazing|bark|leaf|tree|rail|fence|lamp|sign/i.test(`${r.cat} ${r.mat} ${r.node}`)) continue;
-    for (const [a, b, c] of triangles(r, 60)) {
+    for (const [a, b, c] of triangles(r, WALLS)) {
       if (upness(a, b, c) > 0.3) continue;
       let best = [a, b], bd = -1;
       for (const [u, v] of [[a, b], [b, c], [c, a]]) {
@@ -483,7 +497,7 @@ function region() {
 }
 
 // a tree whose foot stands under a built top 1 to 8 m over it: it grows out of a roof, a canopy or a deck (#247 row 7,
-// a tree through the Cafe Diem pavilion). The foot is an instance's place, or the lowest bark of a plain tree
+// a tree through the Cafe Diem pavilion). The foot is the lowest bark of an instance or of a plain tree
 function treeInBuilding({ local }) {
   const tops = new Ground();
   for (const r of local) {
@@ -497,7 +511,7 @@ function treeInBuilding({ local }) {
   const seen = new Set();
   for (const r of trees) {
     if (!(r.cat === 'bark' || /bark|trunk/i.test(r.mat))) continue;
-    let feet = r.at;
+    let feet = r.low ?? r.at;
     if (r.up === 2) { let lo = null; for (let i = 0; i < r.local.length; i += 3) if (!lo || r.local[i + 2] < lo[2]) lo = [r.local[i], r.local[i + 1], r.local[i + 2]]; feet = lo ? [lo] : []; }
     for (const f of feet) {
       if (!inBox(f[0], f[1])) continue;
