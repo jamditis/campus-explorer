@@ -97,5 +97,34 @@ class OnSurface(unittest.TestCase):
         self.assertTrue(trees.on_surface([dict(kind="asphalt", ring=square)], 5.0, 5.0))
 
 
+class TreeRoom(unittest.TestCase):
+    """No trunk in a building, stand, wall or fence, and no crown wider than its room (#243)."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "blender" / "scripted"))
+        import geom
+
+        self.geom = geom
+
+    def test_a_trunk_in_a_retaining_wall_has_no_room(self):
+        # the descent's retaining wall 6 and the LiDAR beech (Tree_125) 0.37 m from it
+        wall = [[380.7, 695.39], [382.31, 695.11], [383.94, 695.02]]
+        _, to_wall = self.geom.tree_room(382.2, 694.8, [], [wall])
+        self.assertLess(to_wall, self.geom.TRUNK_CLEAR)
+        _, to_wall = self.geom.tree_room(382.2, 692.0, [], [wall])
+        self.assertGreater(to_wall, self.geom.TRUNK_CLEAR)
+
+    def test_a_closed_fence_keeps_its_closing_side(self):
+        pen = dict(path=[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]], closed=True)
+        _, to_fence = self.geom.tree_room(0.3, 5.0, [], self.geom.fence_lines([pen]))
+        self.assertAlmostEqual(to_fence, 0.3)
+
+    def test_a_trunk_inside_a_building_has_none_and_one_beside_it_the_gap(self):
+        hall = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+        self.assertEqual(self.geom.tree_room(5.0, 5.0, [hall], [])[0], 0.0)
+        self.assertAlmostEqual(self.geom.tree_room(13.0, 5.0, [hall], [])[0], 3.0)
+        self.assertEqual(self.geom.tree_room(13.0, 5.0, [], []), (float("inf"), float("inf")))
+
+
 if __name__ == "__main__":
     unittest.main()
