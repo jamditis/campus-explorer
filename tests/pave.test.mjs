@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -21,6 +21,7 @@ test('paving and soft ground are told by category and name', () => {
   assert.equal(kind('Ballast 0 (Montclair Line)', 'Ballast', 'gravel'), null);
   assert.equal(kind('WS159_PanzerE_bank_toe_edge', 'WS159_bed_edge_concrete_curb', 'mulch'), null); // a built part
   assert.equal(kind('WS73_curb_back_lawn_verge_UNVERIFIED', 'COLE_lawn_post2020_bs', 'grass'), 'soft');
+  assert.equal(kind('SW_TV_mast_UNVERIFIED', 'SW_concrete_footing', 'concrete'), null); // a fixture's footing, a built part
 });
 
 test('soft ground a little over the paving goes under it; ground flush with it, under it or well over it stays', () => {
@@ -50,6 +51,12 @@ test('ground under other soft ground is split only where that ground goes under 
   const cover = (h, reachOf) => { const s = new TopIndex(0); s.add([-3, -1, h], [3, -1, h], [0, 1, h], reachOf); return s; };
   assert.equal(overPaving(walk(), cover(10.5, REACH), ...tri, r), false); // a bed 0.5 m over the walk stays: terrain under it does not show
   assert.equal(overPaving(walk(), cover(10.5, TERRAIN_REACH), ...tri, r), true); // terrain over it goes under too: this shows
+});
+
+test("the scripted ground's walks go under other paving as terrain; its lots and the other sources' paving do not", () => {
+  assert.ok(sinksAsTerrain('SW_ground_blanton_concrete_0_2_UNVERIFIED', 'concrete'));
+  assert.ok(!sinksAsTerrain('SW_ground_west_asphalt_-3_-1_UNVERIFIED', 'asphalt')); // lot paving is only raised
+  assert.ok(!sinksAsTerrain('TU_Blanton_entrance_0_landing_UNVERIFIED', 'concrete'));
 });
 
 test('the index gives the top paving under a point', () => {
