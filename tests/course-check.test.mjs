@@ -30,10 +30,15 @@ test('a look aside on one leg and straight ahead after the turn leaves the compa
   assert.ok(out.every(v => v === 0), 'no correction at any fix');
 });
 
-test('the correction goes back to zero when the compass agrees with the course again', () => {
-  const { out, target } = walk([{ s: 20, course: 0, err: 25 }, { s: 20, course: 90, err: 25 }, { s: 20, course: 180 }]);
+test('the correction goes back to zero when the compass agrees with the course on two legs after a turn', () => {
+  const { out, target } = walk([{ s: 20, course: 0, err: 25 }, { s: 20, course: 90, err: 25 }, { s: 20, course: 180 }, { s: 20, course: 270 }]);
   assert.ok(out.some(v => Math.abs(v - 25) < 4), 'corrected on the way');
   assert.equal(target, 0);
+});
+
+test('one look aside the other way does not clear a correction already set', () => {
+  const { target } = walk([{ s: 20, course: 0, err: 25 }, { s: 20, course: 90, err: 25 }, { s: 20, course: 90, err: 25, look: -25 }, { s: 20, course: 90, err: 25 }]);
+  assert.ok(Math.abs(angleDiff(target, 25)) < 4, `target ${target}`);
 });
 
 test('a later look aside does not move a correction already set', () => {

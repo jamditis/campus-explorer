@@ -225,10 +225,15 @@ export const COURSE = { speed: 0.9, accuracy: 20, steady: 15, legSeconds: 8, leg
  * compass to the course both steady (within `steady` of the leg's mean) for `legSeconds` and `legFixes`.
  *
  * On one straight leg, a compass that is off and a user looking aside give the same gap, so one leg never sets
- * a correction. A compass that is off stays off after a turn and a look aside does not: the correction is set
- * only when two legs within `keep` seconds, with courses at least `turn` apart, give gaps within `match` of each
- * other (their mean). A leg whose gap is within `agree` of zero says the compass is right again: the
- * correction goes back to zero. Any other leg changes nothing.
+ * or clears a correction. A compass that is off stays off after a turn and a look aside does not: the target
+ * changes only when two legs within `keep` seconds, with courses at least `turn` apart, give gaps within `match`
+ * of each other. Their mean gap is the new target, or zero when it is within `agree` of zero (the compass is
+ * right again). Any other leg changes nothing.
+ *
+ * Known limit, UNVERIFIED against real readings (#271): a phone held at the same angle to the path on both legs
+ * looks the same as a compass that is off by that angle, and sets that correction; the GPS course cannot tell
+ * them apart. A compass fault that changes with the heading (hard iron near the phone) is not a constant offset
+ * and is not corrected.
  *
  * Returns { fix(t, course, speed, accuracy, compass), target }: `target` is the degrees to take off the
  * compass's heading.
@@ -240,14 +245,15 @@ export function createCourseCheck(o = COURSE) {
   const mean = (x, y) => wrap360(Math.atan2(y, x) / DEG);
   const signed = a => angleDiff(0, a);
 
+  // setting and clearing take the same evidence: two legs after a turn that agree
   function judge(l) {
-    if (Math.abs(l.gap) <= o.agree) { target = 0; legs.length = 0; legs.push(l); return; }
     for (let i = legs.length - 1; i >= 0; i--) {
       const e = legs[i];
       if (e === l || l.t - e.t > o.keep) continue;
       if (Math.abs(angleDiff(e.course, l.course)) >= o.turn && Math.abs(angleDiff(e.gap, l.gap)) <= o.match) {
         const g = signed(e.gap + angleDiff(e.gap, l.gap) / 2);
-        if (Math.abs(g) <= o.max) target = g;
+        if (Math.abs(g) <= o.agree) target = 0;
+        else if (Math.abs(g) <= o.max) target = g;
         return;
       }
     }
