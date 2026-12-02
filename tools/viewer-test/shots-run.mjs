@@ -3,7 +3,8 @@
 // It starts one Chrome, shoots every build and pose in turn with that one browser, and closes it in `finally`.
 // With --gpu it runs under Windows node.exe (started from WSL), where there is no IPC channel: the job comes as one
 // JSON line on stdin and every message goes back as one JSON line on stdout.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { launch, viewTools } from './lib.mjs';
 
@@ -21,6 +22,13 @@ if (lines) lines.on('close', () => process.exit(1));
 /** Chrome's process: Playwright runs in this process and starts Chrome as its child, in a process group of its own. */
 function chromePid() {
   if (process.platform === 'win32') return null; // shots.mjs stops the Windows tree with taskkill instead
+  if (!existsSync('/proc')) { // macOS: no /proc, so ask ps for this process's children
+    for (const row of execFileSync('ps', ['-A', '-o', 'pid=,ppid=,comm='], { encoding: 'utf8' }).split('\n')) {
+      const [pid, ppid, ...comm] = row.trim().split(/\s+/);
+      if (Number(ppid) === process.pid && /chrom/i.test(comm.join(' '))) return Number(pid);
+    }
+    return null;
+  }
   for (const pid of readdirSync('/proc').filter(d => /^\d+$/.test(d))) {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, 'utf8'), fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');

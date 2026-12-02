@@ -10,7 +10,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { ROOT, checkChrome, serve } from './lib.mjs';
 
@@ -57,10 +57,11 @@ const tree = () => {
   const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(Boolean);
   return [g('rev-parse', 'HEAD'), g('diff', 'HEAD', '--binary'), ...fresh.flatMap(f => [f, createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex')])].join('\0');
 };
+let builtTree = null; // the tree the after build came from, set by afterSite
 const treeHash = () => createHash('sha256').update(tree()).digest('hex');
 let sameRun = null; // set after `gpu` is settled: pictures of a GPU run and a software run never mix
 const runHash = () => createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
-  tree: afterUrl ? null : treeHash(),
+  tree: builtTree, // null with --after-url or --url
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
 let progress = null, times = []; // times: frame time results (poses with "frametime"), kept in progress.json
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
@@ -89,7 +90,7 @@ function browserStep(text) {
   stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"; killed the browser and everything this run started`, 124), stallMin * 60000);
 }
 const groups = new Set(); // process group ids this run started, except the lock holder
-let lockHolder = null; // killed last, so the next run starts only after this run's browser is gone
+const lockHolders = []; // killed last, so the next run starts only after this run's browser is gone
 let winPid = null; // --gpu: the Windows node.exe that drives the browser (taskkill /T stops it and its browser)
 const alive = pgid => { try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 let ending = false;
@@ -101,7 +102,7 @@ async function killAll(why, code) {
   for (let i = 0; i < 50 && [...groups].some(alive); i++) await new Promise(r => setTimeout(r, 100));
   const left = [...groups].filter(alive);
   if (left.length) console.error(`process groups still running after SIGKILL: ${left.join(' ')}`);
-  if (lockHolder) try { process.kill(-lockHolder, 'SIGKILL'); } catch { /* already gone */ }
+  for (const h of lockHolders) try { process.kill(-h, 'SIGKILL'); } catch { /* already gone */ }
   cleanup();
   process.exit(left.length ? 1 : code);
 }
@@ -124,19 +125,25 @@ function run(cmd, argv, opts = {}) {
 const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
 let workDir = null, gpuDir = null;
 function cleanup() { for (const d of [workDir, gpuDir]) if (d) rmSync(d, { recursive: true, force: true }); }
-async function lock() {
+async function browserLock() {
   // umask 0 for the mkdir, so the folder is open to every user from the moment it exists
   const mask = process.umask(0);
   try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
-  const holder = spawn('flock', ['-x', LOCK, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
-  lockHolder = holder.pid;
-  const wait = setTimeout(() => console.log(`waiting for another shots run on this machine (flock ${LOCK})`), 1000);
+  await lock(LOCK, 'the one browser');
+}
+/** Take the kernel lock on folder `dir`; returns a function that gives it back before the run ends. */
+async function lock(dir, what) {
+  setStep(`waiting for the lock on ${dir} (${what})`);
+  const holder = spawn('flock', ['-x', dir, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+  lockHolders.push(holder.pid);
+  const wait = setTimeout(() => console.log(`waiting for another shots run on this machine: ${what} (flock ${dir})`), 1000);
   await new Promise((done, reject) => {
     holder.stdout.once('data', done);
     holder.once('error', reject);
-    holder.once('exit', code => reject(new Error(`flock ${LOCK} exited ${code}`)));
+    holder.once('exit', code => reject(new Error(`flock ${dir} exited ${code}`)));
   });
   clearTimeout(wait);
+  return () => { lockHolders.splice(lockHolders.indexOf(holder.pid), 1); holder.stdin.end(); };
 }
 
 // ---- the sites to shoot ----
@@ -149,7 +156,8 @@ async function siteBuild(repo, outDir) {
 }
 /** The working tree's site, built when the tree (commit, changes, new files) is not the one the last build came from. */
 async function afterSite() {
-  const site = join(ROOT, '_site'), stamp = join(site, '.shots-tree'), hash = treeHash();
+  await lock(ROOT, 'this working tree\'s site'); // to the end of the run: no other run rebuilds the site being shot
+  const site = join(ROOT, '_site'), stamp = join(site, '.shots-tree'), hash = builtTree = treeHash();
   if (hasSite(site) && existsSync(stamp) && readFileSync(stamp, 'utf8') === hash) { console.log('the working tree\'s site is already built'); return site; }
   console.log('building the working tree\'s site (tools/web-export/site.sh)');
   await siteBuild(ROOT, site);
@@ -177,10 +185,13 @@ async function beforeSite(ref) {
   const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
   const dir = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'campus-shots', sha.slice(0, 12)), site = join(dir, '_site');
   console.log(`before: ${ref} at ${sha.slice(0, 12)}`);
-  if (hasSite(site)) return site;
+  mkdirSync(dirname(dir), { recursive: true });
+  const unlock = await lock(dirname(dir), 'before builds'); // one at a time; a finished one never changes
+  if (hasSite(site)) { unlock(); return site; }
   if (!existsSync(join(dir, '.git'))) { rmSync(dir, { recursive: true, force: true }); git('worktree', 'prune'); git('worktree', 'add', '--detach', dir, sha); }
   console.log(`building ${ref}'s site in ${dir}`);
   await siteBuild(dir, site);
+  unlock();
   return site;
 }
 
@@ -281,8 +292,12 @@ const written = new Set(); // pictures in the output folder, from this run or a 
 const renderers = []; // { renderer, page } for every page loaded
 let browserVersion = null;
 try {
-  setStep('waiting for the machine-wide lock');
-  await lock();
+  // the sites first, without the browser lock: a cold build takes minutes, and another run can shoot in them
+  const servers = [];
+  const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
+  const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
+  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base))) });
+  await browserLock();
   let runner = null;
   if (gpu) {
     setStep('starting the GPU browser runner');
@@ -293,10 +308,6 @@ try {
   }
   runner ??= asUser();
   loadProgress();
-  const servers = [];
-  const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
-  const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
-  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base))) });
 
   browserStep('starting the browser');
   const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });

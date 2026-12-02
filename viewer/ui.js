@@ -53,8 +53,12 @@ export function createUI(app) {
   });
   app.on('scene:ready', () => {
     $('load').hidden = true;
+    // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then Use my location) keeps it;
+    // the start view's pose and mode would switch modes and stop what they started; its time and labels still apply
+    const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     // opened from the home screen with no shared view: straight into the walk view at the campus centre
-    if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
+    if (chose) applyView(start0, { pose: false });
+    else if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
@@ -188,9 +192,11 @@ export function createUI(app) {
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
   app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash);
   /** Restore a decoded permalink. Returns false when it holds no camera pose. */
-  function applyView(v) {
+  /** A view from a share link. `pose: false` applies only its time and labels, keeping the user's mode and camera. */
+  function applyView(v, { pose = true } = {}) {
     if (!v) return false;
     if (v.time) { const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v.time); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); }
+    if (!pose) { applyLabels(v); return false; }
     if (!v.position || !v.target) return false;
     const position = new THREE.Vector3(...v.position), target = new THREE.Vector3(...v.target);
     if (position.distanceTo(target) < 0.5) return false;
@@ -204,11 +210,13 @@ export function createUI(app) {
       if (v.mode === 'fly') app.setMode('fly');
       else app.setMode('walk', { at: position.clone().setY(position.y - 1.65) });
     } else jump({ position, target });
-    if (typeof v.labels === 'boolean') {
-      if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels); wantLabels = undefined; }
-      else wantLabels = v.labels;
-    }
+    applyLabels(v);
     return true;
+  }
+  function applyLabels(v) {
+    if (typeof v.labels !== 'boolean') return;
+    if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels); wantLabels = undefined; }
+    else wantLabels = v.labels;
   }
   addEventListener('hashchange', () => applyView(decodeView(location.hash)));
   async function share() {

@@ -1138,6 +1138,15 @@
     "height": 3.0,
     "spacing": 4.0
    },
+   "openings": [
+    {
+     "at": [175.306, 695.4577],
+     "to": [175.5497, 697.4428],
+     "z0": 131.5,
+     "z1": 133.9,
+     "why": "Sam's Place public west door, centred on the OSM footway end and aligned with the rough dining lining. Opening width and height are UNVERIFIED."
+    }
+   ],
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (grey flat roof inside red sloped bands); https://www.langan.com/portfolio/montclair-state-university-heights (24,000 sq ft of dining)",
    "unverified": "read as the dining hall from its plan and the dining area the project lists; east edge runs under the west wing; floors and look guessed"
   },
@@ -1164,6 +1173,7 @@
    "roof": "shed",
    "top": 138.6,
    "eave": 134.6,
+   "base": 134.6,
    "ridge_angle": 83.0,
    "style": "hall",
    "floors": 2,
@@ -1171,7 +1181,7 @@
    "trim": "#d8ccb3",
    "roof_colour": "#876957",
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights (rises from about 134.6 m at the west wall to 138.6 m 8 m in); ortho2020 (red roof band)",
-   "unverified": "a mansard-like band read as one pitch; its inner face to the flat roof is guessed"
+   "unverified": "a mansard-like band starting at its measured eave; its inner face to the flat roof is guessed"
   },
   {
    "name": "NE_bldg_Machuga_dining_north_roof",
@@ -1196,6 +1206,7 @@
    "roof": "shed",
    "top": 138.5,
    "eave": 135.4,
+   "base": 135.4,
    "ridge_angle": 173.0,
    "style": "hall",
    "floors": 2,
@@ -1203,7 +1214,7 @@
    "trim": "#d8ccb3",
    "roof_colour": "#876957",
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights (rises from 135.4 m at the north wall to 138.5 m 12 m in); ortho2020",
-   "unverified": "read as one pitch; colours guessed"
+   "unverified": "one pitch starting at its measured eave; colours guessed"
   },
   {
    "name": "NE_bldg_Machuga_dining_south_bay",

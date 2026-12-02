@@ -120,10 +120,7 @@ def stands(lay, terrain):
 
 def fences(lay, terrain):
     out = []
-    for f in lay["fences"]:
-        line = geom.expand(f["path"], f.get("closed", False))
-        if f.get("closed"):
-            line = line + line[:1]
+    for f, line in zip(lay["fences"], geom.fence_lines(lay["fences"]), strict=True):
         name, kind = _name(f["zone"], f, "fence"), f.get("kind", "chain_link_black")
         if kind == "hedge":
             out.append(hedge(name, line, terrain, f.get("height", 4.5), f.get("width", 1.6)))
@@ -301,8 +298,8 @@ def buildings(lay, terrain):
     wall = kit.mat("plaster", "massing_wall", kit.srgb("#b9b6ad"), rough=0.9)
     roof = kit.mat("metal", "massing_roof", kit.srgb("#7d8084"), rough=0.6, metal=0.3)
     for b in lay["buildings"]:
-        if "top" in b:
-            continue  # a part with a measured roof height: building.py makes it
+        if "top" in b or b.get("style") in building.EXTERIOR_MODELS:
+            continue  # building.py makes roofed parts and site-specific models
         ring = geom.expand(b["ring"], True)
         if geom.area(ring) < 0:
             ring = ring[::-1]
@@ -359,7 +356,9 @@ def trees(lay, terrain, assets):
     `assets` is a main-model .blend (a release file will do). Position and height are from the plan.
     The species is a guess at best (the plan's `species`, red maple when it gives none), so every
     tree is UNVERIFIED for it. `crown` (metres across, optional) sets its width. Trees that another
-    source model already has (plan field `skip`) and trees outside the footprint are left out.
+    source model already has (plan field `skip`), trees outside the footprint and trees whose trunk
+    stands in a building, stand, wall or fence (geom.tree_room) are left out, and a crown is never
+    wider than the room its trunk has to the nearest building.
     """
     import bpy
 
@@ -367,6 +366,23 @@ def trees(lay, terrain, assets):
     # an area with no ground of its own has no outline to keep its trees inside
     foot = lay["footprint"]
     todo = [p for p in todo if foot is None or geom.inside(foot, *p["at"])]
+    # no trunk in or against a building, stand, wall or fence of the plan (geom.tree_room, #243);
+    # a crown that would reach a building is narrowed to the room the trunk has, as a plan
+    # `crown` does
+    # (a part placed by a point, like a cupola, has no outline)
+    rings = [geom.expand(b["ring"], True) for b in lay["buildings"] + lay["stands"] if "ring" in b]
+    lines = geom.fence_lines(lay["fences"])
+    room = {id(p): geom.tree_room(*p["at"], rings, lines) for p in todo}
+    for p in todo:
+        if min(room[id(p)]) < geom.TRUNK_CLEAR:
+            print(
+                "SW tree",
+                p["name"],
+                "at",
+                p["at"],
+                "left out: its trunk stands in a building, wall or fence",
+            )
+    todo = [p for p in todo if min(room[id(p)]) >= geom.TRUNK_CLEAR]
     if not todo:
         return []
     if not assets:
@@ -384,7 +400,7 @@ def trees(lay, terrain, assets):
         k = p.get("height", 12.0) / (high - low)
         # a plan `crown` (metres across) sets the width apart from the height: a young columnar
         # conifer against a wall is far narrower than the species mesh scaled to its height
-        kxy = p["crown"] / (2 * r) if "crown" in p else k
+        kxy = min(p["crown"] / (2 * r) if "crown" in p else k, room[id(p)][0] / r)
         ob.location = (x, y, terrain.at(x, y) - 0.1 - low * k)
         ob.scale = (kxy, kxy, k)
         ob.rotation_euler = (0, 0, math.radians((i * 137.5) % 360))

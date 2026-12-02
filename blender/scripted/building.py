@@ -11,11 +11,19 @@ import geom
 import kit
 import layout
 import massing
+from colecupola import model as cole_cupola
 from ground import sheet_material
+from kasseraccess import model as kasser_access
+from streetcrossing import model as street_crossing
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
 PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
+EXTERIOR_MODELS = {
+    "cole_cupola": cole_cupola.build,
+    "kasser_access": kasser_access.build,
+    "street_crossing": street_crossing.build,
+}
 
 
 def _edges(ring):
@@ -666,10 +674,9 @@ def build(lay, terrain, name_of):
     """Every plan building that gives a roof height (`top`). Returns the objects."""
     out = []
     for p in lay["buildings"]:
-        if p.get("style") == "cole_cupola":
-            from colecupola import model  # noqa: PLC0415
-
-            out.append(model.build(p, name_of(p) + "_UNVERIFIED"))
+        model = EXTERIOR_MODELS.get(p.get("style"))
+        if model:
+            out += model(p, name_of(p) + "_UNVERIFIED")
         elif "top" in p:
             out.append(part(p, name_of(p) + "_UNVERIFIED", terrain.at, lay.get("image_dir")))
             out += door_leaves(p, p.get("doors", {}).get("building", "building"))

@@ -187,6 +187,46 @@ def inside(ring, x, y):
     return hit
 
 
+def line_distance(line, x, y, closed=False):
+    """Plan distance from (x, y) to a polyline through its points as given (expand arcs first)."""
+    pts = line + [line[0]] if closed else line
+    if len(pts) == 1:
+        return math.hypot(x - pts[0][0], y - pts[0][1])
+    best = math.inf
+    for a, b in zip(pts, pts[1:], strict=False):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ll = dx * dx + dy * dy
+        t = 0.0 if ll == 0 else max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / ll))
+        best = min(best, math.hypot(x - a[0] - t * dx, y - a[1] - t * dy))
+    return best
+
+
+# metres: a trunk closer than this to a building, a stand, a wall or a fence stands in it
+# (#243: a LiDAR beech in the descent's retaining wall)
+TRUNK_CLEAR = 0.75
+
+
+def fence_lines(fences):
+    """The plan's walls and fences as polylines, a closed one with its closing segment."""
+    out = []
+    for f in fences:
+        line = expand(f["path"], f.get("closed", False))
+        out.append(line + line[:1] if f.get("closed") else line)
+    return out
+
+
+def tree_room(x, y, rings, lines):
+    """(to_rings, to_lines) for a trunk at (x, y): the plan distance to the nearest closed outline
+    (`rings`: buildings and stands, 0 inside one) and to the nearest polyline (`lines`: walls and
+    fences, fence_lines), math.inf where there are none. A trunk with either under TRUNK_CLEAR has
+    no room; a crown wider than `to_rings` runs into a building."""
+    to_rings = min(
+        (0.0 if inside(r, x, y) else line_distance(r, x, y, True) for r in rings), default=math.inf
+    )
+    to_lines = min((line_distance(p, x, y) for p in lines), default=math.inf)
+    return to_rings, to_lines
+
+
 def bounds(ring):
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     return min(xs), min(ys), max(xs), max(ys)

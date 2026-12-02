@@ -1,0 +1,20 @@
+{
+  "zone": "rhdroof",
+  "notes": "The Red Hawk Deck parking surface in t_-2_-1 (#232). The 2020 NJOGIS ortho shows a largely even concrete deck with painted stalls. The aisle-wear overlay ships with the glass used at the Kasser lobby door. The upper concrete wearing mesh sits a few millimeters above the corresponding native parking slab and shows bright patches where the two draw at the same depth.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "deck_aisle_wear",
+        "meshes": ["es_rhd_top_aisle_wear"],
+        "why": "Remove the glass aisle-wear mesh from the parking slab and ramps."
+      },
+      {
+        "name": "duplicate_upper_wearing_surface",
+        "ring": [[-337, -58], [-230, -58], [-230, 38], [-337, 38]],
+        "above": 137.5,
+        "keep": ["^(?!es_rhd_top_wearing_surface(?:[.][0-9]+)? )"],
+        "why": "Expose the original slab on the top level and the parking runs visible through its open ramps."
+      }
+    ]
+  }
+}

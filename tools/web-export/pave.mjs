@@ -9,7 +9,7 @@
 // the 4 km skirt, which would have to be split to half a metre for kilometres to go under them)
 const PAVING = new Set(['asphalt', 'concrete', 'pavers', 'brick', 'stone']);
 const NOT_PAVING =
-  /curb|kerb|step|stair|tread|seat|sill|coping|parapet|wall|roof|(^|[^a-z])rail|ties|letter|window|facade|bowl|block|storey|pier|floor|terrain|dtm|skirt|seam_mesh|ground_patch|^MID_/i;
+  /curb|kerb|step|stair|tread|seat|sill|coping|parapet|footing|wall|roof|(^|[^a-z])rail|ties|letter|window|facade|bowl|block|storey|pier|floor|terrain|dtm|skirt|seam_mesh|ground_patch|^MID_/i;
 // soft ground: these categories, or no category on a mesh named as ground with a ground material; rail ballast stands
 // over its ties on purpose
 const SOFT = new Set(['grass', 'mulch', 'gravel', 'turf']);
@@ -53,6 +53,18 @@ export function kind(mesh, mat, cat) {
  * terrain, REACH for a bed (mulch) or anything else. */
 export function reach(mesh, cat) {
   return cat !== 'mulch' && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
+}
+
+// the scripted builds' one ground mesh is terrain in its paving too: its walks are graded on the LiDAR, so another
+// source's paving under them is the designed surface (#241: its concrete stood 31 cm over Blanton Hall's entrance
+// landing)
+export const TERRAIN_PAVING = /^SW_ground_/;
+
+/** Whether a paving primitive of `mesh` with category `cat` goes under the other sources' paving as terrain: the
+ * scripted ground's, but not its asphalt, since lot paving is only raised (AGENTS.md rule 6). The west area's asphalt
+ * over main's Lot 33 needs that lot clipped from the west footprint (supersede), not lowered. */
+export function sinksAsTerrain(mesh, cat) {
+  return TERRAIN_PAVING.test(mesh) && cat !== 'asphalt';
 }
 
 /** Up component of the unit normal of triangle a, b, c ([x, y, z], model frame), either winding. */
