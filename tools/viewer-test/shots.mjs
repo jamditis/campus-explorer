@@ -12,7 +12,7 @@ import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync,
 import { homedir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { ROOT, serve } from './lib.mjs';
+import { ROOT, checkChrome, serve } from './lib.mjs';
 
 const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
@@ -51,9 +51,12 @@ const out = resolve(outArg); mkdirSync(out, { recursive: true });
 // Read and written only under the machine-wide lock, so two runs on one output folder cannot interleave. The fatal
 // problems of finished poses are kept too, so a resumed run that skips them still fails.
 const PROGRESS = join(out, 'progress.json');
-// the working tree's state (commit, changes, new files) when the after build is built from it
-const tree = () => [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--binary'], ['ls-files', '--others', '--exclude-standard']]
-  .map(a => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 })).join('\0');
+// the working tree's state (commit, changes, new files and their contents) when the after build is built from it
+const tree = () => {
+  const g = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 });
+  const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(Boolean);
+  return [g('rev-parse', 'HEAD'), g('diff', 'HEAD', '--binary'), ...fresh.flatMap(f => [f, createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex')])].join('\0');
+};
 const treeHash = () => createHash('sha256').update(tree()).digest('hex');
 let sameRun = null; // set after `gpu` is settled: pictures of a GPU run and a software run never mix
 const runHash = () => createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
@@ -155,12 +158,16 @@ async function afterSite() {
 }
 const PAGES = 'https://jamditis.github.io/campus-explorer/', DEPLOYS = 'repos/jamditis/campus-explorer/deployments';
 /** The published site, when GitHub says its newest successful deployment is REF's commit; else null (REF is built). */
-function publishedSite(ref) {
+async function publishedSite(ref) {
   const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
   const api = (path, jq) => execFileSync('gh', ['api', path, '--jq', jq], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   try {
     const [id, live] = api(`${DEPLOYS}?environment=github-pages&per_page=1`, '.[0] | "\\(.id) \\(.sha)"').split(' ');
-    if (live === sha && api(`${DEPLOYS}/${id}/statuses?per_page=1`, '.[0].state') === 'success') { console.log(`before: ${ref} at ${sha.slice(0, 12)}, the published site ${PAGES}`); return PAGES; }
+    if (live === sha && api(`${DEPLOYS}/${id}/statuses?per_page=1`, '.[0].state') === 'success') {
+      const r = await fetch(`${PAGES}models/main/manifest.json`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+      if (r?.ok) { console.log(`before: ${ref} at ${sha.slice(0, 12)}, the published site ${PAGES}`); return PAGES; }
+      console.log(`the published site does not answer (${r?.status ?? 'no connection'})`); return null;
+    }
     console.log(`the published site is ${live.slice(0, 12)}, not ${ref} (${sha.slice(0, 12)})`);
   } catch { console.log('the published site\'s commit could not be read (gh api)'); }
   return null;
@@ -256,6 +263,9 @@ async function gpuRunner() {
   }
   const browser = process.env.GPU_BROWSER || GPU_BROWSERS.map(b => b.replace('%LOCALAPPDATA%', local)).find(b => existsSync(toWsl(b)));
   if (!browser) throw new Error(`--gpu: no Chrome or Edge on the Windows side (looked for ${GPU_BROWSERS.join(', ')}); set GPU_BROWSER`);
+  // what the launch would refuse, checked here, where a run that did not ask for --gpu can still fall back to software
+  out('node.exe', ['--version']);
+  checkChrome(out('powershell.exe', ['-NoProfile', '-Command', `(Get-Item '${browser}').VersionInfo.ProductVersion`]));
   gpuDir = mkdtempSync(join(home, 'run-'));
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
   console.log(`--gpu: ${browser} through Windows node.exe`);
@@ -286,7 +296,7 @@ try {
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
-  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? publishedSite(base) ?? await urlOf(await beforeSite(base))) });
+  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await publishedSite(base) ?? await urlOf(await beforeSite(base))) });
 
   browserStep('starting the browser');
   const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });

@@ -29,7 +29,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft 
 | `--compare` | Before/after. Shoots `--base` (default `origin/main`; fetch first) and the working tree, and writes `<name>.before.png`, `<name>.after.png` (a strip's frames as `<name>.before-NN.png`, `<name>.after-NN.png`) and `<name>.compare.png` (before left, after right) |
 | `--base REF` | The before build. When the newest successful Pages deployment is REF's commit (`gh api`), it is the published site and nothing is built. Otherwise built once per commit with `site.sh` in a detached worktree under `~/.cache/campus-shots/<sha>`, kept for later runs (`git worktree remove` it when done). Far versions share the repo's `.lodcache` |
 | `--before-url URL` | Before/after against a site that is already served (the live site, for example) instead of building one |
-| `--url URL` | Shoot this site instead of the working tree. Without it the tool builds the working tree's `_site/` with `site.sh`, unless the last build came from the same tree (its commit, changes and new files) |
+| `--url URL` | Shoot this site instead of the working tree. Without it the tool builds the working tree's `_site/` with `site.sh`, unless the last build came from the same tree (its commit, changes and new files with their contents) |
 | `--only a,b` | Only these poses |
 | `--quality q` | `low`, `medium` (default) or `high`, unless a pose sets its own |
 | `--size WxH` | Viewport, default `1280x800` |
