@@ -28,7 +28,7 @@ let gpu = askedGpu || (!software && existsSync('/proc/sys/fs/binfmt_misc/WSLInte
 const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
-if (!(minutes > 0 && stallMin > 0)) fail('--timeout and --stall take minutes, for example --timeout 30');
+if (!(minutes > 0 && stallMin >= 1)) fail('--timeout and --stall take minutes, for example --timeout 30; --stall is 1 or more (a load reports every 10 s)');
 if (askedGpu && software) fail('--gpu and --software exclude each other');
 const [width, height] = size.split('x').map(Number);
 if (!(width > 0 && height > 0)) fail('--size takes WIDTHxHEIGHT, for example --size 1280x800');
@@ -43,7 +43,10 @@ for (const p of poses) {
   const count = n => n === undefined || (Number.isInteger(n) && n > 0);
   if (p.frametime !== undefined && p.frametime !== true && !(typeof p.frametime === 'object' && count(p.frametime.frames) && count(p.frametime.seconds) && (p.frametime.warmup === undefined || p.frametime.warmup === 0 || count(p.frametime.warmup)))) fail(`pose ${p.name}: frametime is true or { "frames": N, "warmup": N, "seconds": N }`);
 }
-const out = resolve(outArg); mkdirSync(out, { recursive: true });
+const out = resolve(outArg);
+// the pictures are left out of the tree hash, so the folder must hold no source
+if (!/^\.\.(\/|$)/.test(relative(ROOT, out)) && execFileSync('git', ['-C', ROOT, 'ls-files', '--', out], { encoding: 'utf8' })) fail(`output folder ${out} holds files of the checkout: use one of its own`);
+mkdirSync(out, { recursive: true });
 
 // ---- progress: every finished pose is recorded in <out>/progress.json as it finishes ----
 // Pictures are written as they are taken. --resume skips the poses (and compare sheets) a stopped run finished, if
@@ -55,7 +58,7 @@ const PROGRESS = join(out, 'progress.json');
 // build is built from it
 const tree = () => {
   const g = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 });
-  const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(f => f && relative(out, join(ROOT, f)).startsWith('..'));
+  const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(f => f && /^\.\.(\/|$)/.test(relative(out, join(ROOT, f))));
   return [g('rev-parse', 'HEAD'), g('diff', 'HEAD', '--binary'), ...fresh.flatMap(f => [f, createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex')])].join('\0');
 };
 let builtTree = null; // the tree the after build came from, set by afterSite
@@ -275,9 +278,16 @@ async function tryLaunch({ cmd, argv, gpu }) {
   });
   child.stdin.on('error', () => { /* it ended first: its exit code says so */ });
   child.stdin.write(`${JSON.stringify({ probe: true, gpu })}\n`);
+  let late = false;
   const code = await new Promise((done, reject) => {
-    timer = setTimeout(() => { child.stdin.end(); done('no answer in 60 s'); }, 60000); // shots-run ends when its input closes
-    child.once('error', reject); child.once('close', done);
+    // end it and its browser, then wait for the close: nothing of it may run beside the software browser
+    timer = setTimeout(() => {
+      late = true;
+      if (winPid) try { execFileSync('taskkill.exe', ['/F', '/T', '/PID', String(winPid)], { stdio: 'ignore' }); } catch { /* already gone */ }
+      child.stdin.end(); // shots-run ends when its input closes
+      timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already gone */ } }, 20000);
+    }, 60000);
+    child.once('error', reject); child.once('close', c => done(late ? 'no answer in 60 s' : c));
   }).finally(() => clearTimeout(timer));
   groups.delete(child.pid); winPid = null;
   if (code !== 0) throw new Error(`the GPU browser does not start (${code}): ${why}`);

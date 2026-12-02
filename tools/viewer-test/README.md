@@ -35,7 +35,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft 
 | `--size WxH` | Viewport, default `1280x800` |
 | `--ui` | Keep the panels and buttons in the picture (default: only the 3D view) |
 | `--timeout MIN` | Hard limit for the whole run, default 60. The message names the step the run was in |
-| `--stall MIN` | End the run when one browser step (opening the page, loading tiles with no new bytes, settling a view, taking a picture) makes no progress for this long, default 15. The message names the step |
+| `--stall MIN` | End the run when one browser step (opening the page, loading tiles with no new bytes, settling a view, taking a picture) makes no progress for this long, default 15, at least 1. The message names the step |
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
 | `--resume` | Carry on a stopped run into the same output folder: poses (and compare sheets) that `progress.json` records as finished are not shot again. Refused when the poses, the options, the working tree (its commit, changes and new files, when the after build comes from it) or the `--base` commit differ from the stopped run |
 | `--software` | Render in software (SwiftShader) on a machine where the GPU is the default |
