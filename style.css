@@ -346,6 +346,7 @@ body.following .touch-jump{display:none}
   body.walking .route-open{grid-column:3;justify-self:start}
   body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
+  body.walking .follow-btn.follow-save{grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
   /* the banner already says where and how far: the card waits for a tap on it */
   body.walking .follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
   body.walking .hud:not(.open) .hud-map{display:none}

@@ -16,13 +16,14 @@ export function createSensorLog(box) {
   const save = document.createElement('button');
   save.type = 'button'; save.className = 'follow-btn follow-save'; save.hidden = true;
   box.append(save);
-  const show = () => { save.hidden = rows.length === 0; save.textContent = `Save sensor log (${rows.length})`; };
-  const push = row => { if (rows.length < MAX) { rows.push(row); show(); } };
+  let full = false; // rows reached MAX: later readings are not kept, and the label and the file say so
+  const show = () => { save.hidden = rows.length === 0; save.textContent = `Save sensor log (${rows.length}${full ? ', full' : ''})`; };
+  const push = row => { if (rows.length < MAX) rows.push(row); else full = true; show(); };
   const now = () => Math.round(performance.now() - started);
 
   save.onclick = async () => {
     const name = `sensors-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
-    const file = new File([JSON.stringify({ ua: navigator.userAgent, rows })], name, { type: 'application/json' });
+    const file = new File([JSON.stringify({ ua: navigator.userAgent, truncated: full, rows })], name, { type: 'application/json' });
     // iOS: the share sheet saves to Files or AirDrops; elsewhere a download
     if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* cancelled */ } return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
@@ -31,7 +32,7 @@ export function createSensorLog(box) {
 
   return {
     /** A new follow session clears the last one's rows. */
-    start() { rows.length = 0; started = performance.now(); lastOrient = -Infinity; show(); },
+    start() { rows.length = 0; full = false; started = performance.now(); lastOrient = -Infinity; show(); },
     stop: show,
     /** e: the orientation event; o: orientHeading's result or null; view: the true heading the view eases toward. */
     orient(e, o, view, screenAngle) {

@@ -11,6 +11,7 @@ const WEAK_M = 80;        // a fix less accurate than this is not used
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PRIVACY = 'Your location stays on this device. It is not stored or sent.';
+const PRIVACY_LOG = 'Sensor log on: your location and compass readings stay in memory on this device until you save them as a file or close the page. Nothing is sent.';
 
 /** Builds the "Use my location" button for walk mode. Returns { start, stop, get active }. */
 export function createFollow(app) {
@@ -19,12 +20,13 @@ export function createFollow(app) {
   const box = document.createElement('div'); box.className = 'follow'; box.hidden = true;
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'follow-btn'; button.setAttribute('aria-pressed', 'false');
-  button.title = PRIVACY;
-  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span><span class="follow-note">Stays on this device</span>';
+  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span><span class="follow-note"></span>';
   const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
   box.append(button, info); overlay.append(box);
   const label = button.querySelector('.follow-main'), note = button.querySelector('.follow-note');
   const sensors = createSensorLog(box); // null unless ?sensors=1 (#271)
+  const NOTE = sensors ? 'Sensor log on' : 'Stays on this device';
+  note.textContent = NOTE; button.title = sensors ? PRIVACY_LOG : PRIVACY;
 
   // the accuracy circle on the ground around the walker
   const ring = new THREE.Mesh(
@@ -146,7 +148,7 @@ export function createFollow(app) {
     player.guide = null; ring.visible = false;
     sensors?.stop();
     button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
-    label.textContent = 'Use my location'; note.textContent = 'Stays on this device';
+    label.textContent = 'Use my location'; note.textContent = NOTE;
     say(''); app.invalidate();
   }
 
