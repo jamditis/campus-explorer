@@ -16,6 +16,8 @@ set -euo pipefail
 W=$(cd "$(dirname "$0")" && pwd); R=$(cd "$W/../.." && pwd)
 OUT=$(realpath -m "${1:-$R/_site}"); CACHE=$(realpath -m "${LOD_CACHE:-$R/.lodcache}")
 S=$OUT/models/main
+# ground_edges.mjs needs more heap than Node takes by itself in a 4 GB worker (1.5 GB)
+export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=3000"
 t0=$(date +%s); say() { echo "site: $* ($(( $(date +%s) - t0 )) s)"; }
 
 # 1. the served files: everything in git except sources, tools, tests and notes
@@ -68,30 +70,43 @@ node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 mkdir -p "$S/lod"
 
-# 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
-node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
-# 2c. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
-node pave_ground.mjs "$S" | grep '^pave ground: '
-# 2d. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
-node ground_edges.mjs "$S" | grep '^ground edges: '
+# 2b to 2d change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# key of everything they read: the tiles, the rooms, the ground patterns, the tools and the pinned packages
+ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$ground" ]; then
+  tar -xf "$ground" -C "$S"
+  touch "$ground"
+  say "ground steps from the cache"
+else
+  # 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
+  node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
+  # 2c. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
+  node pave_ground.mjs "$S" | grep '^pave ground: '
+  # 2d. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
+  node ground_edges.mjs "$S" | grep '^ground edges: '
+  rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
+  (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
+  say "ground steps built"
+fi
 
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
 # the cache key covers everything a far version depends on: settings, scripts and the pinned packages
 tools=$( (echo "$LOD_ARGS"; cat lod.mjs meshopt-float.mjs pack.mjs tex.mjs package-lock.json) | sha256sum | cut -c1-16)
-built=0 cached=0
+built=0 cached=0 made=()
 for f in "$S"/*.glb; do
   c=$(basename "$f")
   [[ $c =~ ^([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb$ ]] || continue
   key=$CACHE/$tools-$(sha256sum "$f" | cut -c1-32)
   if [ -e "$key.glb" ]; then cp "$key.glb" "$S/lod/$c"; cached=$((cached + 1))
   elif [ -e "$key.none" ]; then cached=$((cached + 1))  # lod.mjs wrote none: the tile draws at every distance
-  else
-    env $LOD_ARGS node lod.mjs "$f" "$S/lod/$c" >/dev/null
-    if [ -e "$S/lod/$c" ]; then cp "$S/lod/$c" "$key.glb"; else touch "$key.none"; fi
-    built=$((built + 1))
+  else made+=("$f" "$S/lod/$c" "$key"); built=$((built + 1))
   fi
 done
+# one lod.mjs per CPU; xargs stops the build when one fails
+[ $built = 0 ] || printf '%s\0' "${made[@]}" | env $LOD_ARGS xargs -0 -n 3 -P "$(nproc)" bash -c '
+  node lod.mjs "$1" "$2" >/dev/null || exit 255
+  if [ -e "$2" ]; then cp "$2" "$3.glb"; else touch "$3.none"; fi' lod
 say "far versions: $built built, $cached from the cache"
 ls "$S"/lod/*.glb >/dev/null 2>&1 && node drop_zero.mjs "$S"/lod/*.glb | tail -1
 
