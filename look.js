@@ -747,6 +747,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
+      sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -761,7 +762,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
-          uniform float tpMixedRoof;
+          uniform float tpMixedRoof; uniform vec4 tpWarm;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
           float tpTile = 1.0;
@@ -789,14 +790,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             if (tpMacro > 0.5) t = mix(t, tpSample(vTpPos * tpScale * 0.13 + 0.37, w).rgb, 0.35);
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
-            ${warm ? `{
-              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = ${warm[3].toFixed(2)};
+            {
+              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
               ${painted ? `
                 // a surface with its own paint sheet: coloured paint (yellow lines, red letters) keeps its colour
                 float chroma = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * vec3(${warm.slice(0, 3).map(x => x.toFixed(3)).join(',')});
-            }` : ''}
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
+            }
             ${isAsphalt ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
               if (i >= pN) break;
@@ -840,7 +841,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             normal = normalize(abs(det) * normal - g);
           }`);
     };
-    m.customProgramCacheKey = () => 'tp_' + cat + (painted ? '_painted' : '');
+    // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
+    // materials with the same key share a program, each with its own uniforms. A program per category made a visit
+    // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '');
     m.needsUpdate = true;
   }
 
