@@ -78,7 +78,7 @@ node ground_edges.mjs "$S" | grep '^ground edges: '
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
 # the cache key covers everything a far version depends on: settings, scripts and the pinned packages
-tools=$( (echo "$LOD_ARGS"; cat lod.mjs pack.mjs tex.mjs package-lock.json) | sha256sum | cut -c1-16)
+tools=$( (echo "$LOD_ARGS"; cat lod.mjs meshopt-float.mjs pack.mjs tex.mjs package-lock.json) | sha256sum | cut -c1-16)
 built=0 cached=0
 for f in "$S"/*.glb; do
   c=$(basename "$f")
