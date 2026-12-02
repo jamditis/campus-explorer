@@ -724,7 +724,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     const def = CATS[cat]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
     const mixedRoof = cat === 'rooftile' && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
-    if (cat === 'rooftile' && !mixedRoof && !m.map) fixClayRoofTone(m.color);
+    if (cat === 'rooftile' && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
     if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
     if (cat !== 'metal') m.metalness = 0;
     m.envMapIntensity = ENV[cat] ?? 0.5;
@@ -777,7 +777,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               // The flattened glTF has one material, so select each finish from the world normal.
               float up = normalize(vTpNrm).y;
               float wall = 1.0 - smoothstep(0.40, 0.48, up);
-              float membrane = smoothstep(0.95, 0.985, up);
+              // LiDAR hips include shallow triangles along their crests. Reserve the membrane for level runs.
+              float membrane = smoothstep(0.99995, 0.999995, up);
               tpTile = (1.0 - wall) * (1.0 - membrane);
               diffuseColor.rgb = mix(mix(vec3(${CLAY_ROOF_TONE.join(', ')}), vec3(0.74, 0.73, 0.69), wall),
                                      vec3(0.45, 0.445, 0.425), membrane);

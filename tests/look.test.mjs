@@ -10,14 +10,19 @@ const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
 
 test('clay roofs recover their pigment from a washed-out export', () => {
   const pale = color(0.823, 0.604, 0.558);
-  fixClayRoofTone(pale);
+  fixClayRoofTone('SW_rooftile_roof_eaccc5', pale);
   assert.deepEqual([pale.r, pale.g, pale.b], [0.41, 0.13, 0.068]);
   const authored = color(0.38, 0.085, 0.05);
-  fixClayRoofTone(authored);
+  fixClayRoofTone('Eave_tile_top_soffit_under', authored);
   assert.deepEqual([authored.r, authored.g, authored.b], [0.38, 0.085, 0.05]);
   const neutral = color(0.75, 0.73, 0.71);
-  fixClayRoofTone(neutral);
+  fixClayRoofTone('light_roof_tile', neutral);
   assert.deepEqual([neutral.r, neutral.g, neutral.b], [0.75, 0.73, 0.71]);
+  for (const name of ['SW_rooftile_cap_898a86', 'Roof_barrel_tile_course']) {
+    const course = color(0.25, 0.254, 0.238);
+    fixClayRoofTone(name, course);
+    assert.deepEqual([course.r, course.g, course.b], [0.41, 0.13, 0.068]);
+  }
 });
 
 test('fixTone darkens Granite_Curb when the granite image was dropped', () => {

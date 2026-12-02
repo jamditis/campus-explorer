@@ -26,9 +26,13 @@ function setColor(color, rgb) {
   else { color.r = rgb[0]; color.g = rgb[1]; color.b = rgb[2]; }
 }
 
-/** The pale peach export overwhelms the tile detail. Restore the clay pigment. */
-export function fixClayRoofTone(color) {
-  if (color.r > 0.7 && color.g > 0.5 && color.r - color.b > 0.15) {
+/** Restore the clay pigment on pale roof planes and neutral grey tile courses. */
+export function fixClayRoofTone(name, color) {
+  const pale = color.r > 0.7 && color.g > 0.5 && color.r - color.b > 0.15;
+  const greyCourse = /barrel_tile|tile_course|eave_tile|^SW_rooftile_cap_/i.test(name)
+    && color.r > 0.18 && color.r < 0.4
+    && Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) < 0.035;
+  if (pale || greyCourse) {
     setColor(color, CLAY_ROOF_TONE);
   }
 }
