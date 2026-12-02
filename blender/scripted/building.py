@@ -11,6 +11,7 @@ import geom
 import kit
 import layout
 import massing
+from blantonexterior import model as blanton_exterior
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
@@ -20,6 +21,7 @@ WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concre
 PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
 EXTERIOR_MODELS = {
+    "blanton_exterior": blanton_exterior.build,
     "cole_cupola": cole_cupola.build,
     "kasser_access": kasser_access.build,
     "street_crossing": street_crossing.build,
