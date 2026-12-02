@@ -23,6 +23,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `plazawear/` | No ground and no buildings: one supersede volume that drops the main model's opaque near-black wear decal at the Student Center plaza's walk junctions (`QY_wear_junctions`, t_0_1, #242); goes when t_0_1 is exported from a main file without the decals |
 | `treecut/` | No ground and no buildings: supersede volumes that drop main-model tree instances standing in a building (#243), each a 1 m box round one instance's origin that keeps everything but `Tree_`; `cafe_diem` drops the tulip poplar through the Cafe Diem pavilion and Sprague Library's east wall (t_-1_0). A volume goes when the main file moves its tree |
 | `calciacoping/` | No ground and no buildings: one supersede volume that takes the campus-wide `Roof_coping` above 148.0 off Calcia Hall's outline in context.glb: a second coping on Calcia's own and a ring floating 1.5 m over its roof (#246, main session ws292); goes when context.glb is exported from ws292 or later |
+| `colecupola/` | Cole Hall's west cupola (#314), modelled from the restoration and close-up photos. The survey sets its centre and spire height. Profile widths, stage heights and hardware locations are UNVERIFIED. The supersede volume takes the west cupola out of the shared tower mesh. The scripted file exports the replacement as `sw_colecupola_t_-1_-1`. |
 | `rhdground/` | No ground and no buildings: one supersede volume that takes the main model's DTM lawn (`WS68_RHD_ground_northDTM`) out of t_-2_-1 inside the Red Hawk Deck's outline, where it stood up to 1.5 m over the deck's ground floor and filled the open bays by the south-west driveway with grass (#257, main session ws294); goes when t_-2_-1 is exported from ws294 or later |
 | `ccom/` | The College of Communication and Media, whole: its shell (`ccom_shell.json`: walls, windows, the tiled ring roof from the LiDAR), floors 1 and 2 from Joe's two evacuation floor plans (`interior.json`), the main model's sound hand-made parts taken over (`adopt.json`) and the volumes that take the main model's CCOM out of its tiles (`footprint.json`, no ground of its own) |
 | `ccomrail/` | No ground and no buildings: one supersede volume that drops the main model's misplaced railed deck east of CCOM |
@@ -53,6 +54,11 @@ blender -b --factory-startup --python-exit-code 1 --python blender/scripted/buil
 # 3. Tiles for the viewer (see tools/web-export/build_web.sh for the box layout it expects)
 SCENE=sw bash tools/web-export/build_web.sh OUT/montclair_southwest.blend
 ```
+
+To build only the west cupola, pass `--areas colecupola` to `build.py`. Export it with
+`SCENE=sw SW_AREAS=colecupola ONLY=sw_colecupola_t_-1_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
+The cupola mesh sets its own exterior tile group. Its supersede volume cuts the west cupola from
+the published main tile during the export.
 
 `python3 -m unittest discover -s tests/py` checks the geometry helpers and every plan file. CI runs it.
 
