@@ -170,12 +170,15 @@ def main():
     height = d["dsm"] - fill(d["ground"])
     lay = layout.load(area)
     keep_out = [geom.offset(_ccw(geom.expand(b["ring"], True)), -2.5, True)
-                for b in lay["buildings"] + lay["stands"]]  # fmt: skip
+                for b in lay["buildings"] + lay["stands"] if "ring" in b]  # fmt: skip
     on = [s for s in lay["surfaces"] if s["kind"] in PAVED]
     if (data / "osm.json").exists():
         osm = json.loads((data / "osm.json").read_text())
         # the same 2.5 m margin as the plan's own buildings: a roof edge leans in the survey
         keep_out += [geom.offset(_ccw(r), -2.5, True) for r in mapped_buildings(osm)]
+    # a crown over a wall returns like a crown beside it: no trunk in or against a wall or fence
+    # (geom.tree_room, #243)
+    walls = geom.fence_lines(lay["fences"])
     # a lattice tower returns like a tall crown: no trees within 9 m of one
     towers = [q["at"] for q in lay["points"] if q["kind"] in ("pylon", "mast")]
     taken = existing(Path(args[args.index("--existing") + 1])) if "--existing" in args else set()
@@ -187,7 +190,7 @@ def main():
         x, y = round(x0 + (i + 0.5) * cell, 1), round(y1 - (j + 0.5) * cell, 1)
         if not geom.inside(lay["footprint"], x, y) or any(geom.inside(r, x, y) for r in keep_out):
             continue
-        if on_surface(on, x, y):
+        if on_surface(on, x, y) or geom.tree_room(x, y, [], walls)[1] < geom.TRUNK_CLEAR:
             continue
         if any((x - t[0]) ** 2 + (y - t[1]) ** 2 < 81 for t in towers):
             continue
