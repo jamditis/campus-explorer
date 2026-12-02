@@ -13,6 +13,7 @@ import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { inVolume } from './rooms-math.js';
+import { fitImage, LITE_TEX } from './fit.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -132,6 +133,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const root = gltf.scene; root.name = tile.file.replace('.glb', '').split('/').pop();
       shareTextures(gltf, root, path);
       strip(root); dropUnmaterialled(gltf);
+      await fitTextures(root, LITE_TEX.tile);
+      if (my !== token) return;
       prepare(root, tile, { far: false });
       root.updateMatrixWorld(true);
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
@@ -206,6 +209,22 @@ export function createWorld(app, prepare, release = () => {}) {
     });
   }
 
+  // Lite profile (phones): every texture within LITE_TEX (viewer/fit.js) before its first upload. Far versions are
+  // drawn from 260 m or in place of a tile outside the nearest 9, so they get the smaller limit. A far version and a
+  // full tile share no image files. Full keeps every pixel.
+  async function fitTextures(root, max) {
+    if (profile !== 'lite') return;
+    const textures = new Set();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) if (m) for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+    });
+    for (const t of textures) {
+      const im = await fitImage(t.image, max);
+      if (im !== t.image) { t.image = im; t.needsUpdate = true; }
+    }
+  }
+
   // ---- far versions of tiles (LOD) ----
   // A tile can ship a far version (lod/<tile>.glb from tools/web-export/lod.mjs: no instances, small parts or
   // interiors, about 0.5 m error). Past a distance set by the quality level, the full tile's plain meshes move
@@ -260,6 +279,7 @@ export function createWorld(app, prepare, release = () => {}) {
         const path = base + dirOf(tile.lod);
         const g = await loader.parseAsync(buf, path); dropUnmaterialled(g); root = g.scene;
         shareTextures(g, root, path);
+        await fitTextures(root, LITE_TEX.far);
       } catch (e) {
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
         tile.farWait = performance.now() + retryWait(tile.farFails);
