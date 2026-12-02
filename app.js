@@ -64,6 +64,7 @@ const app = {
   },
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
+  covered: false, // the loading overlay hides the view (ui.js): nothing is drawn, the first draw waits for its tiles
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
 };
@@ -311,7 +312,7 @@ function loop(now) {
   }
   const settle = moving && !changed; // the camera just stopped: one sharp frame with fresh culling
   moving = changed;
-  if (changed || settle || dirty > 0) {
+  if (!app.covered && (changed || settle || dirty > 0)) {
     app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
     swayFrame = false;
     app.look.render(changed);

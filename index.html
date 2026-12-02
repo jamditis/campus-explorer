@@ -96,9 +96,15 @@
     <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
   </div>
 </section>
-<div id="load" class="card" role="status" aria-live="polite">
-  <span class="spinner"></span><span id="load-text">Preparing campus…</span>
-  <progress id="load-bar" max="1" value="0" aria-label="Loading progress"></progress>
+<div id="load">
+  <div class="load-floor" aria-hidden="true"></div>
+  <div class="load-body">
+    <div class="load-mark" aria-hidden="true">M</div>
+    <h2 class="load-title">Montclair State campus</h2>
+    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
+    <p id="load-text" role="status" aria-live="polite">Preparing campus…</p>
+  </div>
+  <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
 </div>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
 <dialog id="help-dialog" aria-labelledby="help-title">
@@ -115,10 +121,6 @@
 </dialog>
 <div id="toast" class="card" role="status" aria-live="polite" hidden></div>
 <button type="button" id="immersive-exit" class="card" hidden>Show controls</button>
-<footer>
-  <span id="stream" hidden></span>
-  <button type="button" id="load-rest" hidden>Load the full campus</button>
-</footer>
 <div id="info-dock">
   <span id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></span>
   <button type="button" id="info-toggle" class="icon" aria-expanded="false" aria-controls="info" aria-label="About this map" title="About this map (I)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="6.3" r="1.2" fill="currentColor"/><path d="M10 9v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -129,12 +131,16 @@
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
+    <dt class="stream-row">Detail</dt><dd class="stream-row"><span id="stream" hidden></span> <button type="button" id="load-rest" hidden>Load the full campus</button></dd>
   </dl>
-  <p id="source-snapshot">Source snapshot: loading…</p>
-  <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented.</p>
-  <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
-  <p>Sunlight uses the real position of the sun over the campus for the chosen date and time. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
-  <p>Place names and their positions are from OpenStreetMap. Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
+  <p id="model-updated"></p>
+  <details>
+    <summary>Model details</summary>
+    <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented.</p>
+    <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
+    <p>Sunlight uses the real position of the sun over the campus for the chosen date and time. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
+    <p>Place names and their positions are from OpenStreetMap. Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
+  </details>
 </section>
 <script type="module" src="./app.js"></script>
 </body>

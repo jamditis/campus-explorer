@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -144,4 +144,20 @@ test('tileAt finds the containing tile', () => {
 test('boundsOf is the union of squares', () => {
   const tiles = [skirt, tile(0, 0), tile(2, -1)];
   assert.deepEqual(boundsOf(tiles), { minX: -80, maxX: 400, minZ: -240, maxZ: 80 });
+});
+
+test('tilesInView: centred tiles with a square in view, without interiors', () => {
+  const H = TILE_SIZE / 2;
+  const tiles = [
+    { file: 'a', center: [0, 0] },
+    { file: 'b', center: [TILE_SIZE * 3, 0] },
+    { file: 'c', center: [TILE_SIZE * 3, 0], squares: [[TILE_SIZE * 3, 0], [0, TILE_SIZE]] },
+    { file: 'room', center: [0, 0], interior: 'library' },
+    { file: 'skirt.glb' },
+  ];
+  // sees only boxes that touch x in [-H, H]
+  const seen = [];
+  const sees = (x0, z0, x1, z1) => { seen.push([x0, z0, x1, z1]); return x0 <= H && x1 >= -H; };
+  assert.deepEqual(tilesInView(tiles, sees).map(t => t.file), ['a', 'c']);
+  assert.deepEqual(seen[0], [-H, -H, H, H], 'a square is its centre plus and minus half a tile');
 });

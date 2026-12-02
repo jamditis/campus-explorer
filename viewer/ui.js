@@ -31,28 +31,69 @@ export function createUI(app) {
   }
   app.on('toast', ({ text }) => toast(text));
 
-  // ---- loading ----
+  // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
+  // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
+  // (to a quarter), then the bytes of the tiles in view. ----
   const mb = b => `${Math.round(b / 1e6)} MB`;
+  const load = $('load'), STALL_MS = 15000, FADE_MS = 450; // FADE_MS: the #load opacity transition in style.css
+  let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
+  function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
+  function watchStall() {
+    clearInterval(stallTimer);
+    stallTimer = setInterval(() => {
+      const quiet = performance.now() - lastBytesAt;
+      if (quiet < STALL_MS) return;
+      // once the first tiles are in there is a campus to show: the rest keeps loading into it
+      if (waiting) uncover();
+      else loadText(`No data for ${Math.round(quiet / 1000)} s. Still trying; check the connection.`);
+    }, 1000);
+  }
+  // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
+  function cover(on) {
+    app.covered = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast'].includes(el.id)) el.inert = on;
+  }
+  function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
+  function lift() {
+    waiting = false; clearInterval(stallTimer);
+    if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
+    load.classList.add('lift');
+    // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
+    clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
+    foldCreditLater();
+  }
+  cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
+  function showLoad(f) {
+    $('load-bar').value = f;
+    if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
+  }
+  function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
+  // the view is in: every tile it shows is in, full or far version, or has settled after its retries
+  // (world.viewState), or data saver paused the stream
+  const viewDone = () => app.world.paused || app.world.viewState().ready;
+  app.on('drawn', () => { if (waiting) lift(); });
+  // the overlay is opaque, so no frame is drawn under it until the view is in: then one draw, and it lifts on that
+  app.on('frame', () => { if (waiting && app.covered && viewDone()) uncover(); });
+  // far versions are not in progress.loaded: each one that settles moves the bar and counts as data
+  app.on('far', () => { lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
-    if (!app.state.ready) {
-      const f = p.first ? Math.min(1, p.loaded / p.first) : 0;
-      $('load-bar').value = f; $('load-text').textContent = `Loading the campus… ${Math.round(f * 100)}%`;
-      return;
-    }
+    if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
+    if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
+    showView();
     const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.profile === 'lite';
     b.hidden = !app.world.paused && !lite; if (!b.hidden) b.textContent = lite ? 'Load everything' : `Load the full campus (${mb(left)})`;
     s.hidden = app.world.paused || !lite && p.tiles >= p.count;
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
   });
   app.on('scene:start', ({ manifest }) => {
-    $('load').hidden = false; $('error').hidden = true; $('load-bar').value = 0;
-    const north = manifest.sources?.north?.saved, southwest = manifest.sources?.sw?.saved;
-    $('source-snapshot').textContent = manifest.source_saved
-      ? `Source snapshot: model saved ${manifest.source_saved}${manifest.source_version ? ` (${manifest.source_version})` : ''}${north ? `; north campus model saved ${north}` : ''}${southwest ? `; scripted areas built ${southwest}` : ''}; browser export ${manifest.exported}.`
-      : 'Source snapshot: not recorded.';
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
+    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
+    // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
+    const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
+    const day = saved.sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    $('model-updated').textContent = day ? `Model updated ${day}` : '';
   });
   app.on('scene:ready', () => {
-    $('load').hidden = true;
     // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then Use my location) keeps it;
     // the start view's pose and mode would switch modes and stop what they started; its time and labels still apply
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
@@ -60,6 +101,7 @@ export function createUI(app) {
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
+    waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -71,7 +113,8 @@ export function createUI(app) {
   });
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
-  app.on('scene:error', ({ error }) => { $('load').hidden = true; $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
+  app.on('scene:error', ({ error }) => {
+    clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
@@ -279,7 +322,7 @@ export function createUI(app) {
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
-      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
   }
 
@@ -300,6 +343,8 @@ export function createUI(app) {
   // after the first view is up (OSMF attribution guidelines, 1.5.2 Interactive maps).
   const info = $('info'), infoBtn = $('info-toggle'), credit = $('credit');
   const foldCredit = () => { credit.hidden = true; };
+  // the map shows with its credit: five seconds from the overlay lifting
+  function foldCreditLater() { setTimeout(foldCredit, 5000); }
   function setInfo(open) {
     info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
     if (open) { foldCredit(); if (document.pointerLockElement) document.exitPointerLock(); } // the mouse is for the panel now
@@ -318,7 +363,6 @@ export function createUI(app) {
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Space']);
   addEventListener('keydown', e => { if (SCROLL_KEYS.has(e.code) && info.contains(document.activeElement)) e.stopPropagation(); }, { capture: true });
   document.addEventListener('pointerdown', e => { if (!info.contains(e.target) && !infoBtn.contains(e.target)) closeInfo(); }, true);
-  app.on('scene:ready', () => setTimeout(foldCredit, 5000));
   canvas.addEventListener('pointerdown', foldCredit, { once: true });
   canvas.addEventListener('wheel', foldCredit, { once: true, passive: true });
 

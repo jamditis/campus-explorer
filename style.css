@@ -53,11 +53,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #sun-readout{margin-bottom:0;font-variant-numeric:tabular-nums}
 
 /* ---- loading, errors, toast, help ---- */
-#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px;min-width:260px}
-#load progress{grid-column:1/-1;width:100%;height:6px;accent-color:var(--accent)}
-.spinner{width:16px;height:16px;border:2px solid #ccc;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#error{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
+#error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
 #error h2{font-size:16px;margin:0 0 6px}#error p{font-size:13px;margin:0 0 10px}
 #toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);padding:8px 14px;font-size:13px;max-width:92vw;background:#1c1d1f;color:#fff;border-color:#1c1d1f;z-index:20;bottom:calc(44px + env(safe-area-inset-bottom))}
 dialog{border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px;max-width:min(760px,94vw);color:var(--ink)}
@@ -68,13 +64,41 @@ dialog h2{font-size:17px;margin:0 0 10px}dialog h3{font-size:13px;margin:0 0 6px
 .keys dt{font-weight:600;white-space:nowrap}.keys dd{margin:0;color:var(--muted)}
 dialog form{margin-top:14px;text-align:right}
 
-/* ---- footer ---- */
-footer{position:fixed;left:var(--gap);right:calc(var(--gap) + 44px);bottom:8px;display:flex;gap:8px;align-items:center;font-size:11px;color:#2c2f33;pointer-events:none;bottom:max(8px,env(safe-area-inset-bottom))}
-/* the far ground can be dark woodland: the footer text sits on its own light chips */
-footer>span{background:rgba(255,255,255,.78);padding:2px 7px;border-radius:6px}footer>span:empty{display:none}
-footer a,footer button{pointer-events:auto;color:inherit}
-footer button{font-size:11px;min-height:0;padding:3px 8px}
-#stream{font-weight:600}
+
+/* ---- loading overlay: covers the model until the first view is drawn, then fades (viewer/ui.js); carries the credits ---- */
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:#f4efe9;
+  background:radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);transition:opacity .45s ease,visibility 0s .45s}
+#load.lift{opacity:0;visibility:hidden;pointer-events:none}
+.load-floor{position:absolute;left:-60%;right:-60%;bottom:0;height:60%;transform:perspective(360px) rotateX(55deg);transform-origin:50% 100%;
+  overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent 100%);mask-image:linear-gradient(to top,#000 20%,transparent 100%)}
+/* the grid moves by a transform, so the compositor runs it with no repaint while tiles load */
+.load-floor::before{content:"";position:absolute;inset:-48px 0 0;will-change:transform;
+  background-image:linear-gradient(rgba(255,120,120,.7) 2px,transparent 2px),linear-gradient(90deg,rgba(255,120,120,.7) 2px,transparent 2px);background-size:48px 48px;
+  animation:load-floor 1.6s linear infinite}
+@keyframes load-floor{to{transform:translateY(48px)}}
+.load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease}
+#load.lift .load-body{transform:scale(1.06)}
+.load-mark{width:64px;height:64px;border-radius:14px;background:var(--accent);color:#fff;font:700 40px Georgia,serif;display:grid;place-items:center;
+  position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 12px 40px rgba(179,40,45,.55)}
+/* the glow pulses by opacity (compositor only), not by animating the shadow */
+.load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;
+  box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 64px rgba(230,70,75,.85);animation:load-mark 2.4s ease-in-out infinite}
+@keyframes load-mark{50%{opacity:1}}
+.load-title{margin:0;font-size:clamp(20px,4vw,28px);font-weight:650;letter-spacing:.01em}
+#load-bar{-webkit-appearance:none;appearance:none;width:100%;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#load-bar::-webkit-progress-bar{background:rgba(255,255,255,.14)}
+#load-bar::-webkit-progress-value{background:linear-gradient(90deg,#e0474d,#ff9a8a);transition:width .25s ease}
+#load-bar::-moz-progress-bar{background:linear-gradient(90deg,#e0474d,#ff9a8a)}
+#load-text{margin:0;min-height:1.4em;font-size:13px;color:rgba(244,239,233,.82);font-variant-numeric:tabular-nums}
+.load-credit{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font-size:12px;color:rgba(244,239,233,.85);text-shadow:0 1px 3px #000,0 0 8px #000}
+.load-credit a{color:inherit}
+#load.failed .load-floor::before,#load.failed .load-mark::after{animation:none}
+#load.failed #load-bar{display:none}
+@media (prefers-reduced-motion:reduce){
+  .load-floor::before,.load-mark::after{animation:none}
+  #load{transition-duration:.15s,0s;transition-delay:0s,.15s}
+  #load.lift .load-body{transform:none}
+}
 
 /* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
 #info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
@@ -90,11 +114,17 @@ footer button{font-size:11px;min-height:0;padding:3px 8px}
 .info-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;padding:8px 0;border-block:1px solid var(--line)}
 .info-stats dt{color:var(--muted)}
 .info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
+.info-stats:not(:has(#stream:not([hidden]),#load-rest:not([hidden]))) .stream-row{display:none}
+#load-rest{font-size:12px;min-height:0;padding:3px 8px;margin-top:2px}
+#stream{font-weight:600}
+#model-updated:empty{display:none}
+#info details{margin-top:8px}
+#info summary{cursor:pointer;font-weight:600}
 
 /* no browser full screen (iPhone Safari): hide the interface instead */
 body.immersive>:not(#viewer):not(#overlay):not(#immersive-exit):not(#toast){display:none!important}
 #immersive-exit{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:12px;opacity:.85;z-index:30}
-canvas,#overlay,header,footer,#info-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas,#overlay,header,#info-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #canvas{touch-action:none}
 
 /* fly and walk: the page is a viewfinder, keep the chrome quiet */
@@ -117,8 +147,6 @@ body.shoot>:not(#viewer){display:none!important}
   .tools button{font-size:13px}
   #credit{position:absolute;right:0;bottom:100%;margin-bottom:6px}
   #info-toggle{width:36px;height:36px}
-  footer{gap:8px}#stream{white-space:nowrap}
-  footer button{min-height:28px;font-size:12px;white-space:nowrap}
   #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
 }
 /* phone held sideways: everything on one row */
@@ -127,7 +155,6 @@ body.shoot>:not(#viewer){display:none!important}
   #mode-slot{grid-column:3;grid-row:1}.search{grid-column:2}#sound{grid-column:4}#fullscreen{grid-column:5}#panel-toggle{grid-column:6}
   .panel{right:auto;left:max(var(--gap),env(safe-area-inset-left))}
 }
-@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
 
 /* ==== viewer/sound.js ==== */
 #sound .waves{display:none}#sound[aria-pressed=true] .waves{display:inline}#sound[aria-pressed=true] .mute{display:none}
@@ -148,8 +175,8 @@ body.shoot>:not(#viewer){display:none!important}
 @media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s,opacity .1s}}
 
 /* ==== viewer/hud.js ==== */
-/* HUD from viewer/hud.js: compass, scale bar and minimap at the bottom left, clear of the footer line; the position readout sits in the info panel. */
-.hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+/* HUD from viewer/hud.js: compass, scale bar and minimap at the bottom left; the position readout sits in the info panel. */
+.hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .hud[hidden],.hud [hidden]{display:none}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .hud-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
@@ -222,7 +249,7 @@ body.shoot>:not(#viewer){display:none!important}
 
 /* ==== viewer/tour.js ==== */
 /* Guided tour caption from viewer/tour.js. Opaque (the card colour over white) so the map and labels
-   under it never show through the text. Bottom centre, clear of the footer line (34 px), the HUD at
+   under it never show through the text. Bottom centre, clear of the info button, the HUD at
    the bottom left and the touch buttons at the bottom right. */
 .tour-card{position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;
   width:min(92vw,420px);padding:12px 14px 10px;background:linear-gradient(var(--card),var(--card)),#fff;border:1px solid var(--line);border-radius:var(--radius,10px);
@@ -269,9 +296,7 @@ body.shoot>:not(#viewer){display:none!important}
 @media (max-width:700px),(max-height:520px){
   /* the tour caption needs the full width: the compass and readouts step aside while it is up */
   body:has(.tour-card:not([hidden])) .hud{display:none}
-  /* the footer holds a button here (lite mode), so the compass and the touch buttons sit above it */
-  .hud{bottom:calc(46px + env(safe-area-inset-bottom,0px))}
-  .touch-buttons{bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+  /* the full-width tour caption sits above the info button */
   .tour-card{bottom:calc(46px + env(safe-area-inset-bottom,0px))}
 }
 
