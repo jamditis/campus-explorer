@@ -1,0 +1,55 @@
+{
+ "zone": "universityhall_interior",
+ "notes": "University Hall's first-floor north lobby, elevator waiting area and adjoining public passage. The area ends in the passage between 1010 and 1020. The north model owns the exterior shell and the existing closed facade at the entrance.",
+ "rough": [
+  {
+   "name": "UniversityHall",
+   "building": "University Hall",
+   "osm": "relation/4198963",
+   "osm_building": "university",
+   "shell": "north",
+   "method": "overlay",
+   "outline": [
+    [-141.9, 283],
+    [-141.9, 293.5],
+    [-138.5, 292.9],
+    [-135.6, 292.7],
+    [-132.3, 293.5],
+    [-131, 294.8],
+    [-129.1, 294.8],
+    [-129.1, 303.2],
+    [-125.3, 303.2],
+    [-125.3, 298.1],
+    [-123.9, 298.1],
+    [-123.9, 295.3],
+    [-119.6, 295.3],
+    [-119.6, 292.55],
+    [-117.8, 291.8],
+    [-117.8, 285.9],
+    [-124.6, 285.9],
+    [-124.6, 285.6],
+    [-128.9, 285.6],
+    [-128.9, 282.8],
+    [-130.9, 282.8],
+    [-130.9, 283.7],
+    [-134, 284.6],
+    [-137.6, 284.9],
+    [-140.4, 284.2]
+   ],
+   "levels": [{"level": 1, "floor": 140.25}],
+   "roof": 144.8,
+   "entrances": [
+    {
+     "at": [-117.8, 289.7],
+     "level": 1,
+     "evidence": "The orientation sign puts the north entry between the stair and lift bank. Campus visitor directions confirm this approach. The north tile's entrance glass starts at about 140.2 m NAVD88."
+    }
+   ],
+   "spines": [[[-121, 289.7], [-139.7, 289.7]]],
+   "cores": [],
+   "open": true,
+   "evidence": "Montclair State University Interior Signage Standards Manual, page 50 (SP-1), north lobby and adjoining passage: https://inside.montclair.edu/documents/interior-signage-standards-manual2023-07-25#page=50 . The route begins at the north lobby: https://www.montclair.edu/clean-energy-sustainability-analytics/wp-content/uploads/sites/151/2025/05/summit-directions.pdf#page=3 . University facade photo and 2020 NJOGIS orthophoto establish orientation: https://inside.montclair.edu/departments/conference-center .",
+   "unverified": "The signage diagram has no survey scale. The outline registers to the courtyard and the two entries and is trimmed where the published north shell steps back. Passage cutoff, wall and slab thicknesses, floor and ceiling heights, finishes and alignment to the exterior are approximate. The south lobby and floors above level 1 are outside this overlay."
+  }
+ ]
+}

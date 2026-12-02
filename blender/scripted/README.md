@@ -35,6 +35,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `green/` | Alumni Green: no ground of its own; the plaza adopted from the main model and corrected (`adopt.json`) replaces the main model's plaza mesh |
 | `ccis/`, `cels/`, `feliciano/`, `library/`, `nursing/`, `studentcenter/` | Interiors only (`interior.json`): rough interior overlays for buildings of the main model (Center for Computing and Information Science, Center for Environmental and Life Sciences, Feliciano School of Business, Sprague Library, School of Nursing/The Graduate School, Student Center) |
 | `balancekitchen/`, `samsplace/` | Interiors only (`interior.json`): the dining floors of Balance Kitchen at Freeman and Sam's Place |
+| `universityhall/` | Interiors only (`interior.json`): University Hall’s first-floor north lobby and passage inside the north model’s shell |
 
 The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
 
