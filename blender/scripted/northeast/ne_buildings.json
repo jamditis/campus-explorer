@@ -801,6 +801,15 @@
     "height": 2.4,
     "spacing": 4.5
    },
+   "openings": [
+    {
+     "at": [197.665, 592.69],
+     "to": [197.983, 595.286],
+     "z0": 138.92,
+     "z1": 141.6,
+     "why": "Public lobby passage on the approach axis from the south-west entrance pavilion. Width and head are UNVERIFIED."
+    }
+   ],
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (white flat roof); https://campusrecmag.com/montclair-state-university-the-student-recreation-center/; photo https://inside.montclair.edu/sites/default/files/styles/920x920/public/2026-06/041420_2451_Campus%20Spring.jpg",
    "unverified": "edges under the two hip halls are hidden and approximate; no parapet seen; windows guessed; cream stucco walls, a beige band and a red-brown clay tile roof follow the one public photograph (of the south-west pavilion) and are carried over unseen to the other parts"
   },
@@ -849,6 +858,22 @@
    "trim": "#bcb3a9",
    "roof_colour": "#a5543e",
    "windows": {"width": 1.8, "height": 1.4, "spacing": 2.3, "rows": [[148.3, 149.7]], "style": "recessed", "frame": "#6c2d34"},
+   "openings": [
+    {
+     "at": [191.421, 590.007],
+     "to": [190.529, 592.083],
+     "z0": 138.92,
+     "z1": 141.6,
+     "why": "Public doorway below the entrance tower, on the walkway centerline visible in NJOGIS 2020 imagery. Width and head are UNVERIFIED."
+    },
+    {
+     "at": [197.54, 592.636],
+     "to": [196.648, 594.713],
+     "z0": 138.92,
+     "z1": 141.6,
+     "why": "The other end of the public vestibule, aligned with the lobby passage. Width and head are UNVERIFIED."
+    }
+   ],
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (small red hip roof); photo https://inside.montclair.edu/sites/default/files/styles/920x920/public/2026-06/041420_2451_Campus%20Spring.jpg",
    "unverified": "entrance or stair pavilion; plan angle from the LiDAR, colours guessed; cream stucco walls, a beige band and a red-brown clay tile roof follow the one public photograph (of the south-west pavilion) and are carried over unseen to the other parts; the red-framed clerestory band is from that photograph; its arched window and lettering are not modelled; eaves 1.5 m deep (photographs show wide eaves; depth estimated): the walls stand that far inside the LiDAR roof edge and the eave height is the wall top, raised so the roof planes stay the measured ones"
   },
