@@ -1,12 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTone, finishMetal } from '../viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
   multiplyScalar(s) { this.r *= s; this.g *= s; this.b *= s; return this; },
 });
 const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+
+test('clay roofs recover their pigment from a washed-out export', () => {
+  const pale = color(0.823, 0.604, 0.558);
+  fixClayRoofTone(pale);
+  assert.deepEqual([pale.r, pale.g, pale.b], [0.41, 0.13, 0.068]);
+  const authored = color(0.38, 0.085, 0.05);
+  fixClayRoofTone(authored);
+  assert.deepEqual([authored.r, authored.g, authored.b], [0.38, 0.085, 0.05]);
+  const neutral = color(0.75, 0.73, 0.71);
+  fixClayRoofTone(neutral);
+  assert.deepEqual([neutral.r, neutral.g, neutral.b], [0.75, 0.73, 0.71]);
+});
 
 test('fixTone darkens Granite_Curb when the granite image was dropped', () => {
   const c = color(0.8, 0.8, 0.8);
