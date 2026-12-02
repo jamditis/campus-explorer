@@ -11,13 +11,13 @@
 // ground in one tile goes under paving in another. Runs on the committed tiles' copies in _site, so every export (the
 // hourly sessions', the scripted build's, the far field's) gets it without a tile change. The paving and everything else
 // stay as they are, and nothing goes up. A first pass does the same to the scripted builds' terrain paving
-// (pave.sinksAsTerrain: not its asphalt) over the other sources' paving, as terrain, so the soft ground then meets it at its new heights.
+// (pave.TERRAIN_PAVING) over the other sources' paving, as terrain, so the soft ground then meets it at its new heights.
 //   node pave_ground.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { DROP, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
+import { DROP, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
 import { cutOutline, Outline, stats } from './pave_cut.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -30,7 +30,11 @@ const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const kindOf = (mesh, prim) => kind(mesh.getName(), prim.getMaterial()?.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
 
 const isPaving = (mesh, prim) => kindOf(mesh, prim) === 'paving';
-const isTerrainPaving = (mesh, prim) => isPaving(mesh, prim) && sinksAsTerrain(mesh.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
+// asphalt too, painted stalls and all (coordinator, Dec. 2, 2026): where the scripted asphalt lies over another source's
+// lot, that lot is the designed one (main's Lot 33, raised per AGENTS.md rule 6) and stays on top; the scripted stalls
+// drawn there are a copy of a lot the scripted area no longer owns (#328), and the designed lot's own paint is a main
+// export fault (#326), not a reason to keep the copy over it
+const isTerrainPaving = (mesh, prim) => isPaving(mesh, prim) && TERRAIN_PAVING.test(mesh.getName());
 const isSoft = (mesh, prim) => kindOf(mesh, prim) === 'soft';
 
 // each non-instanced node with its triangle-list primitives that `want` (mesh, primitive) takes
@@ -66,7 +70,7 @@ const indexOf = prims => {
   return idx;
 };
 
-// 1. terrain paving (pave.sinksAsTerrain) goes under the other sources' paving; 2. soft ground goes under all paving,
+// 1. terrain paving (pave.TERRAIN_PAVING) goes under the other sources' paving; 2. soft ground goes under all paving,
 // the terrain paving at its new heights
 await sink(indexOf((await pavingOf()).filter(p => !p.terrain)), isTerrainPaving, 'terrain paving', false);
 await sink(indexOf(await pavingOf()), isSoft, 'soft', true);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, TERRAIN_PAVING, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -53,10 +53,11 @@ test('ground under other soft ground is split only where that ground goes under 
   assert.equal(overPaving(walk(), cover(10.5, TERRAIN_REACH), ...tri, r), true); // terrain over it goes under too: this shows
 });
 
-test("the scripted ground's walks go under other paving as terrain; its lots and the other sources' paving do not", () => {
-  assert.ok(sinksAsTerrain('SW_ground_blanton_concrete_0_2_UNVERIFIED', 'concrete'));
-  assert.ok(!sinksAsTerrain('SW_ground_west_asphalt_-3_-1_UNVERIFIED', 'asphalt')); // lot paving is only raised
-  assert.ok(!sinksAsTerrain('TU_Blanton_entrance_0_landing_UNVERIFIED', 'concrete'));
+test("the scripted ground's paving goes under other paving as terrain; the other sources' paving does not", () => {
+  assert.ok(TERRAIN_PAVING.test('SW_ground_blanton_concrete_0_2_UNVERIFIED'));
+  assert.ok(TERRAIN_PAVING.test('SW_ground_west_asphalt_-3_-1_UNVERIFIED')); // under main's raised Lot 33
+  assert.ok(!TERRAIN_PAVING.test('WS268_W72_CollegeAve_Lot33_paving'));
+  assert.ok(!TERRAIN_PAVING.test('TU_Blanton_entrance_0_landing_UNVERIFIED'));
 });
 
 test('the index gives the top paving under a point', () => {

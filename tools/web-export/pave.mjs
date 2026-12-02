@@ -55,17 +55,12 @@ export function reach(mesh, cat) {
   return cat !== 'mulch' && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
 }
 
-// the scripted builds' one ground mesh is terrain in its paving too: its walks are graded on the LiDAR, so another
-// source's paving under them is the designed surface (#241: its concrete stood 31 cm over Blanton Hall's entrance
-// landing)
+// the scripted builds' one ground mesh is terrain in its paving too: its walks and lots are graded on the LiDAR, so
+// another source's paving under them is the designed surface (#241: its concrete stood 31 cm over Blanton Hall's
+// entrance landing, its asphalt up to 42 cm over main's Lot 33 in patches). Lowering it keeps AGENTS.md rule 6
+// (raise lot paving, never lower it): the lot that rule protects is the designed one, which stays on top as it was
+// raised; the scripted copy under it is not a lot anyone sees (coordinator, Dec. 2, 2026)
 export const TERRAIN_PAVING = /^SW_ground_/;
-
-/** Whether a paving primitive of `mesh` with category `cat` goes under the other sources' paving as terrain: the
- * scripted ground's, but not its asphalt, since lot paving is only raised (AGENTS.md rule 6). The west area's asphalt
- * over main's Lot 33 needs that lot clipped from the west footprint (supersede), not lowered. */
-export function sinksAsTerrain(mesh, cat) {
-  return TERRAIN_PAVING.test(mesh) && cat !== 'asphalt';
-}
 
 /** Up component of the unit normal of triangle a, b, c ([x, y, z], model frame), either winding. */
 export function upness(a, b, c) {
