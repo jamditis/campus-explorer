@@ -58,15 +58,19 @@ export function createUI(app) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
   }
+  function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   // the view is in: every tile it shows is in, full or far version, or has settled after its retries
   // (world.viewState), or data saver paused the stream
   const viewDone = () => app.world.paused || app.world.viewState().ready;
-  app.on('drawn', () => { if (waiting && viewDone()) lift(); });
-  for (const type of ['tile:error', 'scene:complete']) app.on(type, () => { if (waiting) app.invalidate(); }); // check again
+  app.on('drawn', () => { if (waiting) lift(); });
+  // the overlay is opaque, so no frame is drawn under it until the view is in: then one draw, and it lifts on that
+  app.on('frame', () => { if (waiting && app.covered && viewDone()) { app.covered = false; app.invalidate(); } });
+  // far versions are not in progress.loaded: each one that settles moves the bar and counts as data
+  app.on('far', () => { lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
     if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
-    if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); }
+    showView();
     const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.profile === 'lite';
     b.hidden = !app.world.paused && !lite; if (!b.hidden) b.textContent = lite ? 'Load everything' : `Load the full campus (${mb(left)})`;
     s.hidden = app.world.paused || !lite && p.tiles >= p.count;
@@ -74,7 +78,7 @@ export function createUI(app) {
   });
   app.on('scene:start', ({ manifest }) => {
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
-    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; watchStall();
+    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; app.covered = true; watchStall();
     // the export date only ("December 1, 2026"); the manifest keeps the full provenance
     const day = String(manifest.exported ?? '').split(', ').slice(0, 2).join(', ');
     $('model-updated').textContent = day ? `Model updated ${day}` : '';
@@ -83,7 +87,7 @@ export function createUI(app) {
     // opened from the home screen with no shared view: straight into the walk view at the campus centre
     if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
-    waiting = true; app.invalidate(); // the overlay lifts on a drawn frame of that view once its tiles are in
+    waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture

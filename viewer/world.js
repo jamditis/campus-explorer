@@ -212,7 +212,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // to layer 2 (not drawn, no shadows) and the far version takes layer 0. A far version also stands in for its
   // tile while the tile is not in memory: under a memory budget (phones) the evicted tiles stay in view that way.
   // Instanced trees stay with the full tile: trees.js culls and swaps those per instance. Collision and picks
-  // always use the full tiles. Far versions load nearest-first once the first round of tiles is in, and stay.
+  // always use the full tiles. Far versions load once the first round of tiles is in (those in view first), and stay.
   // A far version has no instanced trees; it carries stand-ins for them instead (scene extras `trees`, scenery.js).
   const LOD_DIST = { low: 260, medium: 420, high: 650 };
   // ---- retries: one timer and one rule (fetching.js) for failed full tiles and far versions ----
@@ -248,9 +248,15 @@ export function createWorld(app, prepare, release = () => {}) {
     }, Math.max(0, at - performance.now()));
   }
   let lods = [], lodLast = 0;
+  /** The far versions still to load: the tiles in view first (the loading overlay waits for them), each part nearest first. */
   async function loadLods(my) {
     app.focus(_focus);
-    for (const tile of orderTiles(tiles.filter(t => t.lod), { x: _focus.x, z: _focus.z })) {
+    const seen = new Set(inView()), near = orderTiles(tiles.filter(t => t.lod), { x: _focus.x, z: _focus.z });
+    const queue = [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))].values();
+    await Promise.all(Array.from({ length: PARALLEL }, () => loadFars(queue, my))); // the workers share the one iterator
+  }
+  async function loadFars(queue, my) {
+    for (const tile of queue) {
       if (my !== token) return;
       if (tile.far || tile.farLoading || tile.farWait > performance.now()) continue; // loadAll can start a second pass while this one runs
       tile.farLoading = true;
@@ -264,7 +270,7 @@ export function createWorld(app, prepare, release = () => {}) {
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
         tile.farWait = performance.now() + retryWait(tile.farFails);
         retryLater(my);
-        app.invalidate(true); // a draw runs the checks that wait on this tile (viewState: the loading overlay); lazy as for a tile
+        app.emit('far', { tile }); // viewState counts a tile whose far version has settled
         if (e.name !== 'AbortError') console.warn('far version did not load', tile.lod, e);
         continue;
       }
@@ -272,12 +278,15 @@ export function createWorld(app, prepare, release = () => {}) {
       root.name = `lod_${tile.file.replace('.glb', '').split('/').pop()}`;
       strip(root); // the far version carries the same objects as the full tile
       prepare(root, tile, { far: true });
+      root.updateMatrixWorld(true);
+      await compileReady(renderer, root, camera, scene); // as for a full tile: adding it does not stall a frame
+      if (my !== token) { free(root); release(root); return; }
       root.traverse(o => { if (o.isMesh) { o.userData.hidden = o.userData.lod = true; o.layers.set(2); } });
       group.add(root); tile.far = root;
       lods.push({ tile, lo: root, box: new THREE.Box3().setFromObject(root), root: null, hi: [], far: null });
-      // always a draw, even when nothing swaps: it runs the checks that wait on this tile (viewState: the loading
-      // overlay). Lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
-      updateLods(true); app.invalidate(true);
+      // lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
+      if (updateLods(true)) app.invalidate(true);
+      app.emit('far', { tile });
     }
   }
   /** Swap full tiles and far versions for the camera position and what is in memory. Returns true when something changed. */
@@ -613,6 +622,14 @@ export function createWorld(app, prepare, release = () => {}) {
     idle(tick);
   }
 
+  /** The centred tiles in the camera frustum, interiors left out. */
+  function inView() {
+    const cam = camera, b = app.bounds;
+    _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const y0 = isFinite(b.min.y) ? b.min.y : -1000, y1 = isFinite(b.max.y) ? b.max.y : 1000;
+    return tilesInView(tiles, (x0, z0, x1, z1) => _frustum.intersectsBox(_viewBox.set(_lo.set(x0, y0, z0), _hi.set(x1, y1, z1))));
+  }
+
   return {
     load, loadAll, dispose, raycast, groundAt, groundsAt, pick, pushOut, warm, unbuiltOver,
     get budget() { return budget; }, get profile() { return profile; },
@@ -631,10 +648,7 @@ export function createWorld(app, prepare, release = () => {}) {
      * retries, as in isLoaded.
      */
     viewState() {
-      const cam = camera, b = app.bounds;
-      _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-      const y0 = isFinite(b.min.y) ? b.min.y : -1000, y1 = isFinite(b.max.y) ? b.max.y : 1000;
-      const seen = tilesInView(tiles, (x0, z0, x1, z1) => _frustum.intersectsBox(_viewBox.set(_lo.set(x0, y0, z0), _hi.set(x1, y1, z1))));
+      const seen = inView();
       let loaded = 0, total = 0, ready = true;
       for (const t of seen) {
         const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS;

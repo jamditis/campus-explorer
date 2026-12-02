@@ -743,6 +743,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       sh.uniforms.tpMacro = macroUniform;
       sh.uniforms.tpBump = { value: BUMP[cat] ?? 1 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
+      if (warm) sh.uniforms.tpWarm = { value: new THREE.Vector4(...warm) };
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
@@ -759,6 +760,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
+          ${warm ? 'uniform vec4 tpWarm;' : ''}
           float tpH = 0.5;
           ${isAsphalt ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
           vec4 tpSample(vec3 p, vec3 w) {
@@ -774,12 +776,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK);
             ${warm ? `{
-              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = ${warm[3].toFixed(2)};
+              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
               ${painted ? `
                 // a surface with its own paint sheet: coloured paint (yellow lines, red letters) keeps its colour
                 float chroma = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * vec3(${warm.slice(0, 3).map(x => x.toFixed(3)).join(',')});
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }` : ''}
             ${isAsphalt ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
@@ -824,7 +826,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             normal = normalize(abs(det) * normal - g);
           }`);
     };
-    m.customProgramCacheKey = () => 'tp_' + cat + (painted ? '_painted' : '');
+    // one program for every category with the same code: what differs between them is in the uniforms. Each program is
+    // a compile the first draw can wait for (1.3 s in software on a Raspberry Pi 5)
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (warm ? '_warm' : '') + (warm && painted ? '_painted' : '');
     m.needsUpdate = true;
   }
 
