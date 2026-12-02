@@ -22,11 +22,22 @@ const step = async (name, fn) => {
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
-// The loader must have the first view within 30 s. The overlay then lifts on the first drawn frame, which in software
-// waits for every shader to compile, so that wait has the page's own limit.
+// The loader must have the first view within 30 s of `ready`. The page itself watches for that moment: the overlay then
+// uncovers the view on the next frame, and in software that first draw holds the page's thread for a minute or more
+// (50 to 110 s measured on a Pi 5), so a poll from here can miss the moment and time out with the view already in. The
+// overlay lifts after that draw, so that wait has the page's own limit. The time taken is printed.
+const VIEW_MS = 30000; // longest measured on a Pi 5 with the main page open beside it: about 20 s
 const viewReady = async pg => {
   await waitFor(pg, 'ready');
-  await pg.waitForFunction(() => window.__campus.app.world.viewState().ready, null, { timeout: 30000, polling: 200 });
+  const ms = await pg.evaluate(limit => new Promise((done, fail) => {
+    const { app: a } = window.__campus, t = performance.now(), offs = [];
+    const end = f => { offs.forEach(off => off()); clearTimeout(timer); f(); };
+    const check = () => { if (a.world.viewState().ready) end(() => done(Math.round(performance.now() - t))); };
+    const timer = setTimeout(() => end(() => fail(new Error(`the first view was not in ${limit} ms after ready: ${JSON.stringify(a.world.viewState())}`))), limit);
+    for (const e of ['frame', 'tile', 'far']) offs.push(a.on(e, check));
+    check();
+  }), VIEW_MS);
+  console.log(`     first view in ${(ms / 1000).toFixed(1)} s after ready`);
   await pg.waitForSelector('#load', { state: 'hidden' });
 };
 // The main page draws everything once (the second step); after that each page draws what the steps use. In software a
@@ -290,7 +301,7 @@ try {
     } finally { await phone.browser.close(); }
   });
 } catch (e) {
-  failed = true; console.error(`FAIL ${e.message}`);
+  failed = true; console.error(`FAIL ${e.stack}`); // the stack names the wait that failed
   if (problems.length) console.error(problems.join('\n'));
 }
 await browser.close(); server?.close();
