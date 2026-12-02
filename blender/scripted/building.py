@@ -666,7 +666,11 @@ def build(lay, terrain, name_of):
     """Every plan building that gives a roof height (`top`). Returns the objects."""
     out = []
     for p in lay["buildings"]:
-        if "top" in p:
+        if p.get("style") == "cole_cupola":
+            from colecupola import model  # noqa: PLC0415
+
+            out.append(model.build(p, name_of(p) + "_UNVERIFIED"))
+        elif "top" in p:
             out.append(part(p, name_of(p) + "_UNVERIFIED", terrain.at, lay.get("image_dir")))
             out += door_leaves(p, p.get("doors", {}).get("building", "building"))
     return out

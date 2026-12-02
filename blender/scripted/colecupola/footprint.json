@@ -1,0 +1,25 @@
+{
+  "zone": "Cole",
+  "buildings": [
+    {
+      "name": "west cupola",
+      "style": "cole_cupola",
+      "at": [-137.0, -89.4],
+      "angle": -13.25,
+      "base": 146.5,
+      "top": 155.72,
+      "evidence": "LiDAR placement and top from the Cole Hall tower survey (20261016bq). Form from the west cupola close-up in issue #314 and the first post-restoration exterior photo at https://www.hmr-architects.com/architecture/institutional/cole-hall/.",
+      "unverified": "Profile widths, stage heights, and hardware locations are estimated from photographs."
+    }
+  ],
+  "supersede": {
+    "volumes": [
+      {
+        "name": "cole_west_cupola",
+        "ring": [[-141, -93.4], [-133, -93.4], [-133, -85.4], [-141, -85.4]],
+        "keep": ["^(?!TW_Cole_roof_towers_UNVERIFIED(?:[.][0-9]+)? )"],
+        "why": "Replace the west cupola within the shared tower mesh while keeping Cole Hall's roof, other cupolas and south belvederes."
+      }
+    ]
+  }
+}
