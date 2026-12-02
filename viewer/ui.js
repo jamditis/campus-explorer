@@ -53,8 +53,11 @@ export function createUI(app) {
   });
   app.on('scene:ready', () => {
     $('load').hidden = true;
+    // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then Use my location) keeps it;
+    // the start view would switch modes and stop what they started
+    const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     // opened from the home screen with no shared view: straight into the walk view at the campus centre
-    if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
+    if (!chose && !applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
     loadTools();
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
