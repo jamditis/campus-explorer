@@ -122,6 +122,17 @@ test('nearestTiles: interior tiles ride with their square and never count', () =
   assert.equal(squareDistance(across, 2 * TILE_SIZE, TILE_SIZE), 0);
 });
 
+test('nearestTiles keeps coincident base tiles when exterior overlays reach their square', () => {
+  const main = tile(0, 0);
+  const north = { ...main, file: 'n_t_0_0.glb' };
+  const scripted = { ...main, file: 'sw_t_0_0.glb' };
+  const rail = { ...main, file: 'sw_rail_t_0_0.glb', overlay: true };
+  const figures = { ...main, file: 'sw_figures_t_0_0.glb', overlay: true, squares: [main.center, tile(1, 0).center] };
+  const out = nearestTiles([north, rail, figures, scripted, main, tile(1, 0)], { x: 0, z: 0 }, 3);
+  assert.deepEqual(out, [north, rail, figures, scripted, main]);
+  assert.deepEqual(nearestTiles([main, rail, figures, tile(1, 0)], { x: TILE_SIZE, z: 0 }, 1), [tile(1, 0), figures]);
+});
+
 test('tileAt finds the containing tile', () => {
   const tiles = [skirt, ...grid(1)];
   assert.equal(tileAt(tiles, 0, 0).file, 't_0_0.glb');
