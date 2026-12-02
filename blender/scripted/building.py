@@ -14,11 +14,16 @@ import massing
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
+from streetcrossing import model as street_crossing
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
 PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
-EXTERIOR_MODELS = {"cole_cupola": cole_cupola.build, "kasser_access": kasser_access.build}
+EXTERIOR_MODELS = {
+    "cole_cupola": cole_cupola.build,
+    "kasser_access": kasser_access.build,
+    "street_crossing": street_crossing.build,
+}
 
 
 def _edges(ring):

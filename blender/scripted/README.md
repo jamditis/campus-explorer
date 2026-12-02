@@ -25,6 +25,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `calciacoping/` | No ground and no buildings: one supersede volume that takes the campus-wide `Roof_coping` above 148.0 off Calcia Hall's outline in context.glb: a second coping on Calcia's own and a ring floating 1.5 m over its roof (#246, main session ws292); goes when context.glb is exported from ws292 or later |
 | `colecupola/` | Cole Hall's west cupola (#314), modelled from the restoration and close-up photos. The survey sets its centre and spire height. Profile widths, stage heights and hardware locations are UNVERIFIED. The supersede volume takes the west cupola out of the shared tower mesh. The scripted file exports the replacement as `sw_colecupola_t_-1_-1`. |
 | `kasseraccess/` | The Kasser Theater plaza ramp, concrete parapets and stair handrails (#314). The ramp meets the plaza and the retained upper stair landing. The ramp's intermediate level, wall profiles and rail dimensions are UNVERIFIED. Supersede volumes clear the ramp lanes and the two existing stair pipes. |
+| `streetcrossing/` | George Segal's seven white bronze figures on the plaza by the curved arcade (#314). The figure models use the plaza's published elevations. Exact poses, sizes and placements are UNVERIFIED. The export drops the published combined proxy mesh from the main tile. |
 | `rhdground/` | No ground and no buildings: one supersede volume that takes the main model's DTM lawn (`WS68_RHD_ground_northDTM`) out of t_-2_-1 inside the Red Hawk Deck's outline, where it stood up to 1.5 m over the deck's ground floor and filled the open bays by the south-west driveway with grass (#257, main session ws294); goes when t_-2_-1 is exported from ws294 or later |
 | `rhdroof/` | Red Hawk Deck's parking surface (#232). Supersede volumes drop the aisle-wear mesh that ships as glass and cut the duplicate wearing surface above 137.5 m in `t_-2_-1`. |
 | `ccom/` | The College of Communication and Media, whole: its shell (`ccom_shell.json`: walls, windows, the tiled ring roof from the LiDAR), floors 1 and 2 from Joe's two evacuation floor plans (`interior.json`), the main model's sound hand-made parts taken over (`adopt.json`) and the volumes that take the main model's CCOM out of its tiles (`footprint.json`, no ground of its own) |
@@ -65,6 +66,9 @@ the published main tile during the export.
 
 To build only the Kasser entry approaches, pass `--areas kasseraccess` to `build.py`. Export with
 `SCENE=sw SW_AREAS=kasseraccess ONLY=sw_kasseraccess_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
+
+To build only the Street Crossing figures, pass `--areas streetcrossing` to `build.py`. Export with
+`SCENE=sw SW_AREAS=streetcrossing ONLY=sw_streetcrossing_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
 
 `python3 -m unittest discover -s tests/py` checks the geometry helpers and every plan file. CI runs it.
 
