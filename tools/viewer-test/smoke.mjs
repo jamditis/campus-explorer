@@ -31,9 +31,14 @@ const viewReady = async pg => {
   await waitFor(pg, 'ready');
   const ms = await pg.evaluate(limit => new Promise((done, fail) => {
     const { app: a } = window.__campus, t = performance.now(), offs = [];
-    const end = f => { offs.forEach(off => off()); clearTimeout(timer); f(); };
-    const check = () => { if (a.world.viewState().ready) end(() => done(Math.round(performance.now() - t))); };
-    const timer = setTimeout(() => end(() => fail(new Error(`the first view was not in ${limit} ms after ready: ${JSON.stringify(a.world.viewState())}`))), limit);
+    // the elapsed time decides, not the timer: work on the page's thread can hold the timer past the limit
+    const check = () => {
+      const ms = Math.round(performance.now() - t), v = a.world.viewState();
+      if (!v.ready && ms < limit) return;
+      offs.forEach(off => off()); clearTimeout(timer);
+      if (v.ready && ms <= limit) done(ms); else fail(new Error(`the first view ${v.ready ? 'took' : 'was not in after'} ${ms} ms from ready, limit ${limit} ms: ${JSON.stringify(v)}`));
+    };
+    const timer = setTimeout(check, limit + 1);
     for (const e of ['frame', 'tile', 'far']) offs.push(a.on(e, check));
     check();
   }), VIEW_MS);
