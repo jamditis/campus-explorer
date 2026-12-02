@@ -15,6 +15,7 @@ from blantonexterior import model as blanton_exterior
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
+from northeast import energy_plant
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -24,6 +25,7 @@ PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flic
 EXTERIOR_MODELS = {
     "blanton_exterior": blanton_exterior.build,
     "cole_cupola": cole_cupola.build,
+    "district_energy_plant": energy_plant.build,
     "kasser_access": kasser_access.build,
     "red_hawk_diner": diner.build,
     "street_crossing": street_crossing.build,
