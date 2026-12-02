@@ -15,14 +15,14 @@ import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
-import { SITE_ROOT, checkChrome, chromeOptions, playwright } from './lib.mjs';
+import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright } from './lib.mjs';
 
-// run again under the shots lock (flock on the same folder) and a time limit that stops this run's whole process group
+// run again under the shots locks (flock on the working tree, whose site this serves, then the browser's folder) and a time limit that stops this run's whole process group
 const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
 if (!process.env.CAMPUS_OFFLINE_LOCKED) {
   const mask = process.umask(0);
   try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
-  const r = spawnSync('flock', ['-x', LOCK, 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)],
+  const r = spawnSync('flock', ['-x', ROOT, 'flock', '-x', LOCK, 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)],
     { stdio: 'inherit', env: { ...process.env, CAMPUS_OFFLINE_LOCKED: '1' } });
   process.exit(r.status ?? 1);
 }
