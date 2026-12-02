@@ -1,0 +1,29 @@
+{
+  "zone": "Street Crossing",
+  "buildings": [
+    {
+      "name": "figures",
+      "style": "street_crossing",
+      "figures": [
+        {"pose": "long_stride", "at": [-181.3, -78.8, 129.681], "angle": -12, "height": 1.81},
+        {"pose": "backpack", "at": [-181.5, -80.1, 129.621], "angle": 163, "height": 1.77},
+        {"pose": "satchel", "at": [-180.6, -80.7, 129.773], "angle": 97, "height": 1.64},
+        {"pose": "short_jacket", "at": [-181.2, -82.5, 129.625], "angle": 82, "height": 1.63},
+        {"pose": "shoulder_bag", "at": [-180.3, -83.9, 129.747], "angle": 164, "height": 1.69},
+        {"pose": "shirt", "at": [-179.7, -85.4, 129.786], "angle": 57, "height": 1.85},
+        {"pose": "coat", "at": [-180.25, -85.7, 129.721], "angle": 126, "height": 1.65}
+      ],
+      "evidence": "The Dec. 1 plaza reference in #314 shows the present placement and poses at the curved arcade. Montclair identifies the installation in its 2006 Annual Institutional Profile (https://irdata.montclair.edu/institutionalresearch/AIP/AIP%202006.pdf#page=63). Public Art Fund records seven figures and the plaster-like finish (https://www.publicartfund.org/exhibitions/view/street-crossing/). Base elevations were sampled at the placements from the published plaza paving.",
+      "unverified": "Exact positions, orientations, poses, clothing silhouettes and life-size heights are interpreted from the photographs."
+    }
+  ],
+  "supersede": {
+    "volumes": [
+      {
+        "name": "street_crossing_original_figures",
+        "meshes": ["WS89_Segal_walker_A_man_coat"],
+        "why": "Remove the joined proxy figures from the main tile."
+      }
+    ]
+  }
+}
