@@ -312,11 +312,34 @@ async function shootBuild(browser, job, build) {
   return shots;
 }
 
+/**
+ * Wait until a small WebGL page keeps its context for 2 s. Chrome on a Windows GPU loses every context about 0.3 s after
+ * it starts. A campus page opened then can lose its context again while it compiles: its shaders fail to link, and after
+ * a third loss the context does not come back.
+ */
+async function gpuSettled(browser) {
+  await step('waiting for the GPU to keep a WebGL context');
+  for (let n = 1; n <= 5; n++) {
+    const page = await browser.newPage();
+    const held = await page.evaluate(() => new Promise(done => {
+      const c = document.createElement('canvas'), g = c.getContext('webgl2');
+      if (!g) { done(false); return; }
+      c.addEventListener('webglcontextlost', () => done(false));
+      const draw = () => { g.clear(g.COLOR_BUFFER_BIT); requestAnimationFrame(draw); }; draw();
+      setTimeout(() => done(true), 2000);
+    }));
+    await page.close();
+    if (held) return;
+  }
+  await log('no WebGL context lasted 2 s in 5 tries: the pages may lose theirs');
+}
+
 async function main(job) {
   let browser = null, code = 0;
   try {
     browser = await launch(job.gpu);
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
+    if (job.gpu && !job.probe) await gpuSettled(browser);
     const results = [];
     for (const build of job.probe ? [] : job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
