@@ -251,9 +251,11 @@ export function createCourseCheck(o = COURSE) {
       const e = legs[i];
       if (e === l || l.t - e.t > o.keep) continue;
       if (Math.abs(angleDiff(e.course, l.course)) >= o.turn && Math.abs(angleDiff(e.gap, l.gap)) <= o.match) {
-        const g = signed(e.gap + angleDiff(e.gap, l.gap) / 2);
-        if (Math.abs(g) <= o.agree) target = 0;
-        else if (Math.abs(g) <= o.max) target = g;
+        const g = signed(e.gap + angleDiff(e.gap, l.gap) / 2), next = Math.abs(g) <= o.agree ? 0 : g;
+        if (Math.abs(g) > o.max || next === target) return;
+        target = next;
+        // only legs from now on can change it again: an older leg plus one look aside must not undo it
+        legs.length = 0; legs.push(e, l);
         return;
       }
     }

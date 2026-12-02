@@ -41,6 +41,11 @@ test('one look aside the other way does not clear a correction already set', () 
   assert.ok(Math.abs(angleDiff(target, 25)) < 4, `target ${target}`);
 });
 
+test('a leg from before a correction cannot pair with one look aside to clear it', () => {
+  const { target } = walk([{ s: 20, course: 0 }, { s: 20, course: 90, err: 25 }, { s: 20, course: 180, err: 25 }, { s: 20, course: 180, err: 25, look: -25 }]);
+  assert.ok(Math.abs(angleDiff(target, 25)) < 4, `target ${target}`);
+});
+
 test('a later look aside does not move a correction already set', () => {
   const { target } = walk([{ s: 20, course: 0, err: -20 }, { s: 20, course: 270, err: -20 }, { s: 20, course: 180, err: -20, look: 40 }]);
   assert.ok(Math.abs(angleDiff(target, -20)) < 4, `target ${target}`);
