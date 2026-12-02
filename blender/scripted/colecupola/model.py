@@ -216,4 +216,4 @@ def build(plan, name):
     obj.location = (*plan["at"], plan["top"])
     obj.rotation_euler.z = math.radians(plan["angle"])
     obj["tile"] = "colecupola"
-    return obj
+    return [obj]

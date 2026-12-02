@@ -298,8 +298,8 @@ def buildings(lay, terrain):
     wall = kit.mat("plaster", "massing_wall", kit.srgb("#b9b6ad"), rough=0.9)
     roof = kit.mat("metal", "massing_roof", kit.srgb("#7d8084"), rough=0.6, metal=0.3)
     for b in lay["buildings"]:
-        if "top" in b:
-            continue  # a part with a measured roof height: building.py makes it
+        if "top" in b or b.get("style") in building.EXTERIOR_MODELS:
+            continue  # building.py makes roofed parts and site-specific models
         ring = geom.expand(b["ring"], True)
         if geom.area(ring) < 0:
             ring = ring[::-1]
