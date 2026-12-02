@@ -1,0 +1,72 @@
+{
+  "zone": "Blanton",
+  "buildings": [
+    {
+      "name": "exterior",
+      "style": "blanton_exterior",
+      "outline": [[88.58, 420.67], [105.077, 413.679], [177.740, 442.560], [194.730, 480.310], [178.129, 487.211], [105.019, 458.686]],
+      "bays": [4, 20, 10, 4, 20, 10],
+      "arcade_back": [[91.941, 419.246], [109.803, 460.552]],
+      "arcade_floor": [
+        [0.0, 136.74, 136.74], [0.1, 136.75, 136.75], [0.2, 136.75, 136.77],
+        [0.3, 136.76, 136.78], [0.4, 136.54, 136.75], [0.5, 136.46, 136.72],
+        [0.6, 136.48, 136.70], [0.7, 136.72, 136.74], [0.8, 136.73, 136.77],
+        [0.9, 136.69, 136.71], [1.0, 136.53, 136.60]
+      ],
+      "roof_vents": [[108.8, 437.9], [116.5, 441.0], [124.6, 444.3], [133.7, 447.7], [145.6, 452.6], [155.1, 456.1], [164.2, 459.9], [174.4, 463.7]],
+      "evidence": "Exterior elevations and glazing from Montclair Residence Life (https://inside.montclair.edu/campus-life-and-recreation/residence-life/residence-halls) and its published residence hall briefing (https://www.montclair.edu/procurement/wp-content/uploads/sites/159/2022/04/1522-Campus-Streaming-IPTV-Services-Residence-Hall-Slide-Deck.pdf#page=2). The ground-level arcade and colonnade are visible in the Montclarion move-in coverage (https://themontclarion.org/news/red-hawks-fill-the-nest-on-move-in-day/). The published model sets the footprint and roof levels. The west walk elevations and north platform grade come from the existing scripted paving. Vent centres come from NJOGIS Natural2020. Dock and arcade evidence is described in the Blanton survey in docs/ROADMAP.md.",
+      "unverified": "The regular facade bays, tint, arcade depth, lettering, vent profiles, dock edge and rail dimensions were fitted to photographs and the published ground. The exterior is an approximation."
+    }
+  ],
+  "supersede": {
+    "volumes": [
+      {
+        "name": "blanton_facade_trim",
+        "meshes": [
+          "TN_Blanton_piers_UNVERIFIED",
+          "TU_Blanton_block_base_doorcut_UNVERIFIED",
+          "VU_Blanton_spandrel_bands_doorcut_UNVERIFIED",
+          "TJ_Blanton_entrance_0_frame_UNVERIFIED",
+          "TJ_Blanton_entrance_0_glass_UNVERIFIED"
+        ],
+        "why": "Replace the facade frame and flush doors with the photo-based exterior and recessed entrances."
+      },
+      {
+        "name": "blanton_southwest_infill",
+        "ring": [[87.683, 420.398], [105.506, 412.846], [105.974, 413.951], [88.151, 421.503]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Replace the exposed wall and keep the surveyed roof surfaces."
+      },
+      {
+        "name": "blanton_plaza_infill",
+        "ring": [[104.630, 412.855], [178.631, 442.268], [178.187, 443.384], [104.186, 413.971]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Replace the exposed wall and keep the surveyed roof surfaces."
+      },
+      {
+        "name": "blanton_east_infill",
+        "ring": [[177.992, 441.657], [195.573, 480.720], [194.478, 481.213], [176.897, 442.150]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Replace the exposed wall and keep the surveyed roof surfaces."
+      },
+      {
+        "name": "blanton_northeast_infill",
+        "ring": [[195.625, 480.588], [177.694, 488.041], [177.234, 486.933], [195.165, 479.480]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Replace the exposed wall and keep the surveyed roof surfaces."
+      },
+      {
+        "name": "blanton_dock_infill",
+        "ring": [[178.582, 488.032], [104.130, 458.983], [104.566, 457.865], [179.018, 486.914]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Replace the exposed wall and keep the surveyed roof surfaces."
+      },
+      {
+        "name": "blanton_west_arcade_infill",
+        "ring": [[104.754, 459.585], [87.744, 420.247], [88.845, 419.771], [105.855, 459.109]],
+        "keep": ["^(?!TI_Blanton_Hall_313029108_lower_UNVERIFIED TR_Blanton_infill_cream_UNVERIFIED$)"],
+        "why": "Open the sheltered west walk and keep the surveyed roof surfaces."
+      }
+    ]
+  }
+}
