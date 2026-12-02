@@ -1,7 +1,7 @@
 // Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
-//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--gpu] [--resume]
+//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]
 // This process never starts a browser. It takes the node-wide lock (one shots run, so one Chrome, per machine),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
@@ -14,19 +14,22 @@ import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { ROOT, serve } from './lib.mjs';
 
-const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--user NAME] [--gpu] [--resume]';
+const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
 const flag = (name, fallback = null) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
 const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const fail = (text, code = 2) => { console.error(text); process.exit(code); };
 
 const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
-const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), gpu = bool('--gpu'), resume = bool('--resume');
+const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), askedGpu = bool('--gpu'), software = bool('--software'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
-const minutes = Number(flag('--timeout', '60')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
+// on WSL with Windows interop (Legion, a4000) the browser runs on the GPU unless --software; `gpu` is settled after the lock
+let gpu = askedGpu || (!software && existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'));
+const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
 const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
-if (!(minutes > 0)) fail('--timeout takes minutes, for example --timeout 30');
+if (!(minutes > 0 && stallMin > 0)) fail('--timeout and --stall take minutes, for example --timeout 30');
+if (askedGpu && software) fail('--gpu and --software exclude each other');
 const [width, height] = size.split('x').map(Number);
 if (!(width > 0 && height > 0)) fail('--size takes WIDTHxHEIGHT, for example --size 1280x800');
 
@@ -51,12 +54,15 @@ const PROGRESS = join(out, 'progress.json');
 // the working tree's state (commit, changes, new files) when the after build is built from it
 const tree = () => [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--binary'], ['ls-files', '--others', '--exclude-standard']]
   .map(a => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 })).join('\0');
-const sameRun = createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
-  tree: afterUrl ? null : createHash('sha256').update(tree()).digest('hex'),
+const treeHash = () => createHash('sha256').update(tree()).digest('hex');
+let sameRun = null; // set after `gpu` is settled: pictures of a GPU run and a software run never mix
+const runHash = () => createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
+  tree: afterUrl ? null : treeHash(),
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
 let progress = null, times = []; // times: frame time results (poses with "frametime"), kept in progress.json
 const saveProgress = () => { progress.updated = new Date().toISOString(); writeFileSync(`${PROGRESS}.tmp`, `${JSON.stringify(progress, null, 1)}\n`); renameSync(`${PROGRESS}.tmp`, PROGRESS); };
 function loadProgress() {
+  sameRun = runHash();
   progress = { run: sameRun, total: poses.length * (compare ? 3 : 1), done: {}, problems: [], frametime: [] };
   if (resume && existsSync(PROGRESS)) {
     const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
@@ -71,6 +77,14 @@ function loadProgress() {
 }
 
 // ---- process groups, the time limit and the signals ----
+// what the run is doing now, for the time-limit and stall messages; a browser step that does not change for --stall
+// minutes ends the run (a page that hangs still answers nothing, so nothing else would say so before --timeout)
+let step = 'starting', stallTimer = null;
+function setStep(text) { step = text; clearTimeout(stallTimer); }
+function browserStep(text) {
+  setStep(text);
+  stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"; killed the browser and everything this run started`, 124), stallMin * 60000);
+}
 const groups = new Set(); // process group ids this run started, except the lock holder
 let lockHolder = null; // killed last, so the next run starts only after this run's browser is gone
 let winPid = null; // --gpu: the Windows node.exe that drives the browser (taskkill /T stops it and its browser)
@@ -88,7 +102,7 @@ async function killAll(why, code) {
   cleanup();
   process.exit(left.length ? 1 : code);
 }
-const hardStop = setTimeout(() => killAll(`timed out after ${minutes} min: killed the browser and everything this run started`, 124), minutes * 60000);
+const hardStop = setTimeout(() => killAll(`timed out after ${minutes} min in step "${step}": killed the browser and everything this run started`, 124), minutes * 60000);
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => killAll(`${sig}: killed the browser and everything this run started`, code));
 
 /** Run a command in its own process group, so killAll can stop it and everything it starts. */
@@ -127,14 +141,29 @@ const hasSite = dir => existsSync(join(dir, 'models/main/manifest.json'));
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }).trim();
 async function siteBuild(repo, outDir) {
   if (!existsSync(join(repo, 'tools/web-export/node_modules'))) await run('npm', ['ci', '--prefix', join(repo, 'tools/web-export'), '--prefer-offline', '--no-audit', '--no-fund']);
+  setStep(`building the site in ${repo}`);
   await run(join(repo, 'tools/web-export/site.sh'), [outDir], { env: { ...process.env, LOD_CACHE: join(ROOT, '.lodcache') } });
 }
-/** The working tree's site, built every run (site.sh copies the viewer files, so an old _site shows old code). */
+/** The working tree's site, built when the tree (commit, changes, new files) is not the one the last build came from. */
 async function afterSite() {
-  const site = join(ROOT, '_site');
+  const site = join(ROOT, '_site'), stamp = join(site, '.shots-tree'), hash = treeHash();
+  if (hasSite(site) && existsSync(stamp) && readFileSync(stamp, 'utf8') === hash) { console.log('the working tree\'s site is already built'); return site; }
   console.log('building the working tree\'s site (tools/web-export/site.sh)');
   await siteBuild(ROOT, site);
+  writeFileSync(stamp, hash); // in _site, so any other site.sh run removes it
   return site;
+}
+const PAGES = 'https://jamditis.github.io/campus-explorer/', DEPLOYS = 'repos/jamditis/campus-explorer/deployments';
+/** The published site, when GitHub says its newest successful deployment is REF's commit; else null (REF is built). */
+function publishedSite(ref) {
+  const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
+  const api = (path, jq) => execFileSync('gh', ['api', path, '--jq', jq], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const [id, live] = api(`${DEPLOYS}?environment=github-pages&per_page=1`, '.[0] | "\\(.id) \\(.sha)"').split(' ');
+    if (live === sha && api(`${DEPLOYS}/${id}/statuses?per_page=1`, '.[0].state') === 'success') { console.log(`before: ${ref} at ${sha.slice(0, 12)}, the published site ${PAGES}`); return PAGES; }
+    console.log(`the published site is ${live.slice(0, 12)}, not ${ref} (${sha.slice(0, 12)})`);
+  } catch { console.log('the published site\'s commit could not be read (gh api)'); }
+  return null;
 }
 /** REF's site, built once per commit in a detached worktree under ~/.cache/campus-shots and kept for the next run. */
 async function beforeSite(ref) {
@@ -242,17 +271,28 @@ const written = new Set(); // pictures in the output folder, from this run or a 
 const renderers = []; // { renderer, page } for every page loaded
 let browserVersion = null;
 try {
+  setStep('waiting for the machine-wide lock');
   await lock();
+  let runner = null;
+  if (gpu) {
+    setStep('starting the GPU browser runner');
+    try { runner = await gpuRunner(); } catch (e) {
+      if (askedGpu) throw e;
+      console.log(`no GPU browser, so this run renders in software: ${e.message}`); gpu = false;
+    }
+  }
+  runner ??= asUser();
   loadProgress();
   const servers = [];
   const urlOf = async site => { const s = await serve(site); servers.push(s); return s.url; };
   const builds = [{ label: compare ? 'after' : '', fatal: true, groups: groupsFor(afterUrl ?? await urlOf(await afterSite())) }];
-  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? await urlOf(await beforeSite(base))) });
+  if (compare) builds.push({ label: 'before', fatal: false, groups: groupsFor(beforeUrl ?? publishedSite(base) ?? await urlOf(await beforeSite(base))) });
 
-  const runner = gpu ? await gpuRunner() : asUser();
+  browserStep('starting the browser');
   const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
   groups.add(child.pid);
   const onMessage = msg => {
+    if (msg.step) { if (msg.step !== step) browserStep(msg.step); return; }
     if (msg.version) {
       browserVersion = msg.version;
       if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
@@ -269,7 +309,7 @@ try {
       renderers.push(msg);
       if (gpu) console.log(`${msg.page}: ${msg.renderer}`);
       // kept in progress.json at once, so neither a stop nor --resume loses it
-      if (gpu && SOFTWARE.test(msg.renderer)) { failed = true; progress.problems.push(`--gpu, but ${msg.page} rendered in software: ${msg.renderer}`); saveProgress(); }
+      if (gpu && SOFTWARE.test(msg.renderer)) { failed = true; progress.problems.push(`--gpu, but ${msg.page} rendered in software: ${msg.renderer} (--software allows it)`); saveProgress(); }
     }
     if (msg.log) console.log(msg.log);
     if (msg.file) { writeFileSync(join(out, msg.file), Buffer.from(msg.png, 'base64')); written.add(msg.file); }
@@ -289,6 +329,7 @@ try {
   }
   // 'close', not 'exit': it comes after the IPC channel is drained, so no picture still in it is lost
   const code = await new Promise(done => child.on('close', c => done(c ?? 1)));
+  setStep('finishing');
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture

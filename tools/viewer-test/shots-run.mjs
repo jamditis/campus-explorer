@@ -10,6 +10,8 @@ import { launch, viewTools } from './lib.mjs';
 const ipc = Boolean(process.send);
 const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
 const log = text => send({ log: text });
+// what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
+const step = text => send({ step: text });
 
 // The parent is gone (killed, or it crashed): stop, so this browser does not outlive the run.
 if (ipc) process.on('disconnect', () => process.exit(1));
@@ -171,14 +173,17 @@ async function openGroup(browser, job, build, group, t0) {
 async function loadGroup({ page, problems }, build, group, t0, job) {
   let told = 0;
   const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
+  const label = `${build.label}${group.query}`;
+  await step(`${label}: opening the page`);
   await page.goto(group.url);
   // every tile in; a progress line a minute until then, since software WebGL can take many minutes
   for (let n = 1; ; n++) {
     try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }
     // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
     if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
-    if (n % 6) continue;
     const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
+    await step(`${label}: loading tiles, ${p.tiles ?? 0} of ${p.count ?? '?'} in, ${Math.round((p.loaded ?? 0) / 1e6)} MB`);
+    if (n % 6) continue;
     await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
   }
   await log(`${build.label}${group.query}: every tile in after ${secs()} s`);
@@ -202,14 +207,18 @@ async function shootPose(page, job, build, pose, secs) {
   const stem = job.compare ? `${pose.name}.${build.label}` : pose.name;
   const take = async (file, label) => { const png = (await page.screenshot()).toString('base64'); await send({ file, png }); return { file, label, png }; };
   const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
+  const name = `${build.label} ${pose.name}`.trim();
+  await step(`${name}: settling the view`);
   const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
   const at = p.map(n => +n.toFixed(1)).join(' ');
   if (pose.frametime) {
     const { frames = 300, warmup = 30, seconds = 60 } = pose.frametime === true ? {} : pose.frametime;
+    await step(`${name}: timing frames`);
     const ft = await page.evaluate(frameTimes, { frames, warmup, seconds });
     await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, ...ft } });
     await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`);
   }
+  await step(`${name}: taking the picture`);
   if (!pose.strip) {
     const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];
     await log(`${build.label} ${pose.name} at ${secs()} s: ${at}`);
@@ -219,6 +228,7 @@ async function shootPose(page, job, build, pose, secs) {
     // a route strip: one frame at each mark along the walking directions
     const { route: to, stepFree = false, at: marks = ['start', 'end'] } = pose.strip, list = [];
     for (const mark of marks) {
+      await step(`${name}: route mark ${mark}`);
       const f = await page.evaluate(onRoute, { to, stepFree, mark, quietMs: job.quietMs });
       if (f.error) throw new Error(`${pose.name}: ${f.error}`);
       list.push({ label: `${build.label} ${f.label}`.trim(), png: (await page.screenshot()).toString('base64') });
@@ -232,6 +242,7 @@ async function shootPose(page, job, build, pose, secs) {
   // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
   const list = [], start = Date.now();
   for (let i = 0; i < frames; i++) {
+    await step(`${name}: strip frame ${i + 1} of ${frames}`);
     const due = start + i * every * 1000 - Date.now();
     if (due > 0) await page.waitForTimeout(due);
     const at = ((Date.now() - start) / 1000).toFixed(1);
@@ -307,6 +318,7 @@ async function main(job) {
       const frames = after[name], old = before[name] ?? [];
       if (!frames?.length) continue; // no after picture: already reported
       if (!old.length) { await send({ problems: [`${name}: no before picture, so no comparison`], fatal: true }); continue; }
+      await step(`${name}: drawing the compare sheet`);
       // before on the left (or the top row of a strip), after on the right (or the bottom row)
       await send({ file: `${name}.compare.png`, png: await sheet(browser, [...old, ...frames], frames.length > 1 ? frames.length : 2) });
       await send({ done: `compare/${name}`, frames: [] });
