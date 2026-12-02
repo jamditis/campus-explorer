@@ -191,9 +191,6 @@ def main():
             # area's ground or another building is in
             for ob in obs:
                 ob["tile"] = "in_" + plan_dir.name
-        elif not lay["footprint"] and lay["buildings"]:
-            for ob in obs:
-                ob["tile"] = plan_dir.name
         objects += obs
     tris = 0
     for ob in objects:
