@@ -1,7 +1,7 @@
 # Viewer test tools
 
 - `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
-- `smoke.mjs`: browser check of every mode and tool. CI runs it on the built site as three parallel parts (`--part N`) behind the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; about 5 minutes on hosted runners, 9 when tiles changed. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`.
+- `smoke.mjs`: browser check of every mode and tool. CI runs it on the built site as three parallel parts (`--part N`) behind the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; about 6 minutes on hosted runners, 9 when tiles changed. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`.
 - `offline.mjs`: check of the offline cache (`sw.js`) on the built site: install criteria, offline reload, budget, manifest, update, kill switch, `?sw=0` (about 4 minutes; no screenshots, under the same lock as `shots.mjs`).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
 
