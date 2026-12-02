@@ -90,11 +90,11 @@ def _storefront(builder, side, span, floor, depth, materials):
         )
 
 
-def _arcade(builder, paving, outer, back, grades, concrete, soffit, brick, frame, glass):
+def _arcade(builder, paving, outer, back, grades, concrete, walk, brick, frame, glass):
     """The roof above the open walk, free-standing piers and set-back exterior doors."""
     outside = [outer.point(s, 0, SOFFIT) for s in (0, outer.length)]
     inside = [back.point(s, 0, SOFFIT) for s in (0, back.length)]
-    builder.faces(outside + inside, [(2, 3, 1, 0)], soffit)
+    builder.faces(outside + inside, [(2, 3, 1, 0)], concrete)
     for a, b in zip(grades, grades[1:], strict=False):
         (t0, outer0, inner0), (t1, outer1, inner1) = a, b
         top = [
@@ -107,7 +107,7 @@ def _arcade(builder, paving, outer, back, grades, concrete, soffit, brick, frame
         paving.faces(
             top + bottom,
             [(0, 1, 2, 3), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)],
-            concrete,
+            walk,
         )
     for i in range(10):
         s = 0.32 + (outer.length - 0.64) * i / 9
@@ -143,7 +143,7 @@ def _sign(side, start, end, brass, name):
     return obj
 
 
-def _plaza_entry(builder, side, concrete, soffit, brick, frame, glass):
+def _plaza_entry(builder, side, concrete, walk, brick, frame, glass):
     start, end, depth = 48.1, 59.7, 2.65
     for span in ((0, start), (end, side.length)):
         side.block(builder, span, (0, 0.25), (BASE, SOFFIT), brick)
@@ -151,16 +151,16 @@ def _plaza_entry(builder, side, concrete, soffit, brick, frame, glass):
         side.block(builder, (s - 0.30, s + 0.30), (-0.21, 0.46), (BASE, SOFFIT), concrete)
     for s in (start, end):
         side.block(builder, (s - 0.09, s + 0.09), (0, depth), (BASE, SOFFIT), brick)
-    side.block(builder, (start, end), (0, depth), (SOFFIT, SOFFIT + 0.17), soffit)
-    side.block(builder, (start, end), (-0.19, 0.24), (SOFFIT - 0.50, SOFFIT), soffit)
-    side.block(builder, (start, end), (0.01, depth), (136.77, 136.98), concrete)
+    side.block(builder, (start, end), (0, depth), (SOFFIT, SOFFIT + 0.17), concrete)
+    side.block(builder, (start, end), (-0.19, 0.24), (SOFFIT - 0.50, SOFFIT), concrete)
+    side.block(builder, (start, end), (0.01, depth), (136.77, 136.98), walk)
     _storefront(builder, side, (start, end), 136.98, depth, (brick, frame, glass))
     return start, end
 
 
-def _dock(builder, side, concrete, brick, frame, steel):
+def _dock(builder, side, walk, brick, frame, steel):
     start, end, front, level = 10.6, 20.2, -5.80, 136.82
-    side.block(builder, (start, end), (front, 0.02), (135.58, level), concrete)
+    side.block(builder, (start, end), (front, 0.02), (135.58, level), walk)
     # Dock door and the return rails alongside the clear loading edge.
     opening = (start + 4.2, start + 5.4)
     for span in ((0, opening[0]), (opening[1], side.length)):
@@ -181,12 +181,12 @@ def _dock(builder, side, concrete, brick, frame, steel):
 
 
 def build(plan, name):
-    brick = kit.mat("brick", "blanton_tan_brown", kit.srgb("#806456"), 0.90)
+    brick = kit.mat("brick", "blanton_facade_tan_brown", kit.srgb("#806456"), 0.90)
     dark = kit.mat("paint", "blanton_charcoal_panels", kit.srgb("#393737"), 0.82)
     precast = kit.srgb("#aaa69b")
-    concrete = kit.mat("concrete", "blanton_precast", precast, 0.90)
-    # The smoother soffit stays distinct through export. The paving pass excludes roof materials.
-    soffit = kit.mat("concrete", "blanton_soffit_roof", precast, 0.82)
+    concrete = kit.mat("concrete", "blanton_facade_precast", precast, 0.90)
+    # The paving pass excludes facades. Rougher walk surfaces stay distinct through export.
+    walk = kit.mat("concrete", "blanton_walk_precast", precast, 0.96)
     frame = kit.mat("metal", "blanton_window_frames", kit.srgb("#292829"), 0.55, metal=0.18)
     steel = kit.mat("metal", "blanton_galvanized", kit.srgb("#8c8d87"), 0.71, metal=0.34)
     brass = kit.mat("metal", "blanton_lettering_bronze", kit.srgb("#997444"), 0.55, metal=0.33)
@@ -215,13 +215,13 @@ def build(plan, name):
         Side(west_north, west_south),
         plan["arcade_floor"],
         concrete,
-        soffit,
+        walk,
         brick,
         frame,
         glass[0],
     )
-    start, end = _plaza_entry(shell, sides[1], concrete, soffit, brick, frame, glass[1])
-    _dock(shell, Side(ring[4], west_north), concrete, brick, frame, steel)
+    start, end = _plaza_entry(shell, sides[1], concrete, walk, brick, frame, glass[1])
+    _dock(shell, Side(ring[4], west_north), walk, brick, frame, steel)
     for x, y in plan["roof_vents"]:
         shell.tube((x, y, 153.18), (x, y, 153.64), 0.29, steel, sides=12)
         shell.tube((x, y, 153.63), (x, y, 153.76), 0.39, frame, sides=12, radius1=0.32)
