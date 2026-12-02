@@ -12,7 +12,7 @@ const ipc = Boolean(process.send);
 const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
 const log = text => send({ log: text });
 // what this process is doing now; shots.mjs ends the run when it stays the same for --stall minutes
-const step = text => send({ step: text });
+const step = (text, more = {}) => send({ step: text, ...more });
 
 // The parent is gone (killed, or it crashed): stop, so this browser does not outlive the run.
 if (ipc) process.on('disconnect', () => process.exit(1));
@@ -190,7 +190,7 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
     // a failed manifest or a start-up error stops the load: say so within 10 s, not at the time limit
     if (problems.length > told) { await log(`problems so far:\n${problems.slice(told).join('\n')}`); told = problems.length; }
     const p = await page.evaluate(() => window.__campus?.app.world.progress ?? {});
-    await step(`${label}: loading tiles, ${p.tiles ?? 0} of ${p.count ?? '?'} in, ${Math.round((p.loaded ?? 0) / 1e6)} MB`);
+    await step(`${label}: loading tiles, ${p.tiles ?? 0} of ${p.count ?? '?'} in, ${Math.round((p.loaded ?? 0) / 1e6)} MB`, { key: p.loaded });
     if (n % 6) continue;
     await log(`${build.label}${group.query}: ${p.tiles ?? 0} of ${p.count ?? '?'} tiles after ${secs()} s`);
   }
@@ -250,8 +250,8 @@ async function shootPose(page, job, build, pose, secs) {
   // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
   const list = [], start = Date.now();
   for (let i = 0; i < frames; i++) {
-    await step(`${name}: strip frame ${i + 1} of ${frames}`);
     const due = start + i * every * 1000 - Date.now();
+    await step(`${name}: strip frame ${i + 1} of ${frames}`, { wait: Math.max(0, due) });
     if (due > 0) await page.waitForTimeout(due);
     const at = ((Date.now() - start) / 1000).toFixed(1);
     // one frame is a plain picture (`<name>.png`), as shots.mjs expects
@@ -318,7 +318,7 @@ async function main(job) {
     browser = await launch(job.gpu);
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
     const results = [];
-    for (const build of job.builds) results.push(await shootBuild(browser, job, build));
+    for (const build of job.probe ? [] : job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
     const [after, before] = results;
     for (const name of job.compare ? Object.keys(after) : []) {

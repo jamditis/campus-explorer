@@ -10,7 +10,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, chownSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, totalmem } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { ROOT, checkChrome, serve } from './lib.mjs';
 
@@ -51,10 +51,11 @@ const out = resolve(outArg); mkdirSync(out, { recursive: true });
 // Read and written only under the machine-wide lock, so two runs on one output folder cannot interleave. The fatal
 // problems of finished poses are kept too, so a resumed run that skips them still fails.
 const PROGRESS = join(out, 'progress.json');
-// the working tree's state (commit, changes, new files and their contents) when the after build is built from it
+// the working tree's state (commit, changes, new files and their contents, but not this run's own pictures) when the after
+// build is built from it
 const tree = () => {
   const g = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 30 });
-  const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(Boolean);
+  const fresh = g('ls-files', '-z', '--others', '--exclude-standard').toString().split('\0').filter(f => f && relative(out, join(ROOT, f)).startsWith('..'));
   return [g('rev-parse', 'HEAD'), g('diff', 'HEAD', '--binary'), ...fresh.flatMap(f => [f, createHash('sha256').update(readFileSync(join(ROOT, f))).digest('hex')])].join('\0');
 };
 let builtTree = null; // the tree the after build came from, set by afterSite
@@ -83,11 +84,11 @@ function loadProgress() {
 // ---- process groups, the time limit and the signals ----
 // what the run is doing now, for the time-limit and stall messages; a browser step that does not change for --stall
 // minutes ends the run (a page that hangs still answers nothing, so nothing else would say so before --timeout)
-let step = 'starting', stallTimer = null;
+let step = 'starting', stepKey, stallTimer = null;
 function setStep(text) { step = text; clearTimeout(stallTimer); }
-function browserStep(text) {
+function browserStep(text, wait = 0) {
   setStep(text);
-  stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"; killed the browser and everything this run started`, 124), stallMin * 60000);
+  stallTimer = setTimeout(() => killAll(`stalled: no progress for ${stallMin} min in step "${step}"; killed the browser and everything this run started`, 124), stallMin * 60000 + wait);
 }
 const groups = new Set(); // process group ids this run started, except the lock holder
 const lockHolders = []; // killed last, so the next run starts only after this run's browser is gone
@@ -151,8 +152,11 @@ const hasSite = dir => existsSync(join(dir, 'models/main/manifest.json'));
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }).trim();
 async function siteBuild(repo, outDir) {
   if (!existsSync(join(repo, 'tools/web-export/node_modules'))) await run('npm', ['ci', '--prefix', join(repo, 'tools/web-export'), '--prefer-offline', '--no-audit', '--no-fund']);
+  mkdirSync(join(ROOT, '.lodcache'), { recursive: true });
+  const unlock = await lock(join(ROOT, '.lodcache'), 'the far version cache'); // site.sh writes its entries in place
   setStep(`building the site in ${repo}`);
   await run(join(repo, 'tools/web-export/site.sh'), [outDir], { env: { ...process.env, LOD_CACHE: join(ROOT, '.lodcache') } });
+  unlock();
 }
 /** The working tree's site, built when the tree (commit, changes, new files) is not the one the last build came from. */
 async function afterSite() {
@@ -261,6 +265,23 @@ function windowsSession(ask) {
   }
   throw new Error(`--gpu: no WSL session socket starts Windows programs (WSL_INTEROP ${own ?? 'unset'}, ${sockets.length} under /run/WSL); run it from a WSL shell or a foreground jawn-ops fleet run`);
 }
+/** Start and close the GPU browser once: a launch that fails must show before the run is committed to the GPU. */
+async function tryLaunch({ cmd, argv, gpu }) {
+  const child = spawn(cmd, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+  groups.add(child.pid);
+  let why = 'it ended without a message', timer = null;
+  createInterface({ input: child.stdout }).on('line', line => {
+    try { const m = JSON.parse(line); if (m.winPid) winPid = m.winPid; if (m.problems) why = m.problems[0].split('\n')[0]; } catch { /* not a message */ }
+  });
+  child.stdin.on('error', () => { /* it ended first: its exit code says so */ });
+  child.stdin.write(`${JSON.stringify({ probe: true, gpu })}\n`);
+  const code = await new Promise((done, reject) => {
+    timer = setTimeout(() => { child.stdin.end(); done('no answer in 60 s'); }, 60000); // shots-run ends when its input closes
+    child.once('error', reject); child.once('close', done);
+  }).finally(() => clearTimeout(timer));
+  groups.delete(child.pid); winPid = null;
+  if (code !== 0) throw new Error(`the GPU browser does not start (${code}): ${why}`);
+}
 async function gpuRunner() {
   if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) throw new Error('--gpu runs from WSL on a Windows machine with a GPU (Legion, a4000): no Windows interop here');
   const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
@@ -279,8 +300,10 @@ async function gpuRunner() {
   checkChrome(out('powershell.exe', ['-NoProfile', '-Command', `(Get-Item '${browser}').VersionInfo.ProductVersion`]));
   gpuDir = mkdtempSync(join(home, 'run-'));
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
+  const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
+  await tryLaunch(runner);
   console.log(`--gpu: ${browser} through Windows node.exe`);
-  return { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
+  return runner;
 }
 /** frametime.json: every frame time so far, rewritten as each pose's arrives. */
 function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, results: times }, null, 1)}\n`); }
@@ -313,7 +336,8 @@ try {
   const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
   groups.add(child.pid);
   const onMessage = msg => {
-    if (msg.step) { if (msg.step !== step) browserStep(msg.step); return; }
+    // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
+    if (msg.step) { if (msg.step !== step || msg.key !== stepKey) browserStep(msg.step, msg.wait); stepKey = msg.key; return; }
     if (msg.version) {
       browserVersion = msg.version;
       if (msg.winPid) { winPid = msg.winPid; console.log(`browser ${msg.version}, Windows process ${msg.winPid}, GPU, sandbox on`); }
