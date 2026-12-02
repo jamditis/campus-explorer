@@ -254,8 +254,9 @@ export function createCourseCheck(o = COURSE) {
         const g = signed(e.gap + angleDiff(e.gap, l.gap) / 2), next = Math.abs(g) <= o.agree ? 0 : g;
         if (Math.abs(g) > o.max || next === target) return;
         target = next;
-        // only legs from now on can change it again: an older leg plus one look aside must not undo it
-        legs.length = 0; legs.push(e, l);
+        // only legs that start after this can change it again: no older leg, and not the open one (a look aside
+        // would drift its mean), so undoing it takes two new legs after a turn
+        legs.length = 0; leg = null;
         return;
       }
     }
