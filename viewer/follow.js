@@ -11,7 +11,7 @@ const WEAK_M = 80;        // a fix less accurate than this is not used
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PRIVACY = 'Your location stays on this device. It is not stored or sent.';
-const PRIVACY_LOG = 'Sensor log on: your location and compass readings stay in memory on this device until you save them as a file or close the page. Nothing is sent.';
+const PRIVACY_LOG = 'Sensor log on: your location and compass readings stay in memory on this device until you save or share them as a file, or close the page. The page itself sends nothing.';
 
 /** Builds the "Use my location" button for walk mode. Returns { start, stop, get active }. */
 export function createFollow(app) {

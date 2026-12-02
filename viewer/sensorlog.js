@@ -1,7 +1,7 @@
 // Sensor log for Follow me (#271), on only with ?sensors=1: the raw compass and GPS values while following, so a
 // course correction can be designed from real readings. It stays in memory until the user saves it as a file on
-// this device; nothing is sent. Positions are model metres (x east, z = -grid north, viewer/geo.js), not
-// latitude and longitude.
+// this device or shares it from the share sheet; the page itself sends nothing. Positions are model metres
+// (x east, z = -grid north, viewer/geo.js), not latitude and longitude.
 
 const ORIENT_MS = 100; // at most ten orientation records a second
 const MAX = 60000;     // about an hour and a half at the full rate
@@ -14,11 +14,16 @@ export function createSensorLog(box) {
   const rows = [];
   let lastOrient = -Infinity, started = 0;
   const save = document.createElement('button');
-  save.type = 'button'; save.className = 'follow-btn follow-save'; save.hidden = true;
+  save.type = 'button'; save.className = 'follow-btn follow-save';
   box.append(save);
   let full = false; // rows reached MAX: later readings are not kept, and the label and the file say so
-  const show = () => { save.hidden = rows.length === 0; save.textContent = `Save sensor log (${rows.length}${full ? ', full' : ''})`; };
+  // always shown with the flag, so a phone (where the follow button's note is hidden) still says the log is on
+  const show = () => {
+    save.disabled = rows.length === 0;
+    save.textContent = rows.length ? `Sensor log on: save ${rows.length} rows${full ? ' (full)' : ''}` : 'Sensor log on';
+  };
   const push = row => { if (rows.length < MAX) rows.push(row); else full = true; show(); };
+  show();
   const now = () => Math.round(performance.now() - started);
 
   save.onclick = async () => {
