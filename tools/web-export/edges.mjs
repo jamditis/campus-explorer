@@ -3,6 +3,8 @@
 // an edge gets a face down from it, facing away from the mesh, in the mesh's own material, so the step reads as a
 // bank. No dependencies; unit-tested from node --test.
 
+import { meet, sumCells } from './cells.mjs';
+
 // metres: ground beside an edge less than STEP under it meets it (a tile seam, a material seam, a flush neighbour)
 // and gets no face; a face reaches PAST under the ground beside it, or DROP when there is none
 export const STEP = 0.02, PAST = 0.1, DROP = 1.0;
@@ -49,14 +51,13 @@ const cellOf = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CEL
 
 /** Cells (CELL metres) that query points fall in. */
 export class Cells {
-  constructor() { this.s = new Set(); }
-  add(x, y) { this.s.add(cellOf(x, y)); }
+  constructor() { this.s = new Set(); this.full = null; }
+  add(x, y) { this.s.add(cellOf(x, y)); this.full = null; }
   /** Whether the plan box of triangle a, b, c meets a cell that holds a point. */
   meets(a, b, c) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
     const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (this.s.has((x + 1e5) * 4e5 + y + 1e5)) return true;
-    return false;
+    return meet(this.full ??= sumCells(this.s), x0, x1, y0, y1);
   }
 }
 

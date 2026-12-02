@@ -3,6 +3,8 @@
 // soft ground's edge runs on under the paving's edge (#241). Paving never moves (AGENTS.md rule 6). No dependencies;
 // unit-tested from node --test.
 
+import { meet, sumCells } from './cells.mjs';
+
 // a material's `cat` (export_web.py) that makes a near-horizontal triangle paving, unless its mesh or material
 // name says it is a built part that only looks like it from above (a curb's top, a step, a sill, a rail tie), ground
 // with a road's colour (terrain, skirt), or the context model's middle-distance layer (MID_: the far streets lie on
@@ -83,14 +85,15 @@ export class TopIndex {
     this.t = [];
     this.label = [];
     this.cells = new Map();
+    this.f = new Float64Array(12 * 1024); // per triangle, for at(): four edge differences, d, c's x and y, the three heights
+    this.full = null; // meets(): counts of the cells that hold a triangle, summed over x and y; built when asked, dropped by add()
   }
 
   /** Whether the plan box of triangle a, b, c meets a cell that holds a triangle. */
   meets(a, b, c) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
     const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (this.cells.has(cellKey(x * CELL, y * CELL))) return true;
-    return false;
+    return meet(this.full ??= sumCells(this.cells.keys()), x0, x1, y0, y1);
   }
 
   /** Add triangle a, b, c (model frame) named `label`; one steeper than `flat` allows is left out. */
@@ -99,6 +102,9 @@ export class TopIndex {
     const i = this.t.length;
     this.t.push([a, b, c]);
     this.label.push(label);
+    this.full = null;
+    if (this.f.length < 12 * (i + 1)) { const f = new Float64Array(this.f.length * 2); f.set(this.f); this.f = f; }
+    this.f.set([b[1] - c[1], c[0] - b[0], c[1] - a[1], a[0] - c[0], (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]), c[0], c[1], a[2], b[2], c[2]], 12 * i);
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
     const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / CELL), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / CELL);
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
@@ -119,15 +125,15 @@ export class TopIndex {
     const l = this.cells.get(cellKey(x, y));
     if (!l) return [null, null];
     let best = null, label = null;
-    for (const i of l) {
-      const [a, b, c] = this.t[i];
-      const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+    const f = this.f;
+    for (let k = 0; k < l.length; k++) {
+      const i = l[k], o = 12 * i, d = f[o + 4];
       if (!d) continue;
-      const wa = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d;
-      const wb = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d;
+      const px = x - f[o + 5], py = y - f[o + 6];
+      const wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d;
       const wc = 1 - wa - wb;
       if (wa < 0 || wb < 0 || wc < 0) continue;
-      const z = wa * a[2] + wb * b[2] + wc * c[2];
+      const z = wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9];
       if (best === null || z > best) [best, label] = [z, this.label[i]];
     }
     return [best, label];
@@ -151,7 +157,12 @@ export const LMIN = 0.5, ROUNDS = 8, STEP = 1;
  * (`soft`, a TopIndex of it labelled with each triangle's reach) stays over it there. Soft ground under ground that stays does not show and is not split;
  * under ground that goes under the paving too, it would show, so it is split as well. */
 export function overPaving(paving, soft, a, b, c, r = REACH) {
-  for (const [x, y, z] of inside(a, b, c)) {
+  // the points of inside(), without a generator: this runs for every soft triangle and every split of one
+  const n = gridOf(a, b, c);
+  for (let i = 0; i < n; i++) for (let j = 0; i + j <= n; j++) {
+    const k = n - i - j;
+    if (j === n || k === n) continue;
+    const u = i / n, v = j / n, w = k / n, x = u * a[0] + v * b[0] + w * c[0], y = u * a[1] + v * b[1] + w * c[1], z = u * a[2] + v * b[2] + w * c[2];
     const top = paving.top(x, y);
     if (top === null || under(z, top, r) === z) continue;
     // the top soft ground here goes under too when it stands within its own reach (its label; REACH without one)
@@ -161,9 +172,12 @@ export function overPaving(paving, soft, a, b, c, r = REACH) {
   return false;
 }
 
+/** How many STEPs apart the points of inside() and overPaving() are along triangle a, b, c's longest side (at least 2). */
+const gridOf = (a, b, c) => Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
+
 /** Points [x, y, z] of triangle a, b, c on a grid STEP apart in each direction, its corners too when `corners`. */
 export function* inside(a, b, c, corners = false) {
-  const n = Math.max(2, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / STEP));
+  const n = gridOf(a, b, c);
   for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) {
     const k = n - i - j;
     if (!corners && (i === n || j === n || k === n)) continue;
