@@ -28,6 +28,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/player.js` | Fly and walk movement and collision |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
+| `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
 | `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
