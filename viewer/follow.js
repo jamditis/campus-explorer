@@ -1,8 +1,9 @@
 // Follow me: the phone's GPS position and compass drive the walk camera.
-// The position never leaves the device: nothing here stores, logs or sends it.
+// The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
+import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
@@ -23,6 +24,7 @@ export function createFollow(app) {
   const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
   box.append(button, info); overlay.append(box);
   const label = button.querySelector('.follow-main'), note = button.querySelector('.follow-note');
+  const sensors = createSensorLog(box); // null unless ?sensors=1 (#271)
 
   // the accuracy circle on the ground around the walker
   const ring = new THREE.Mesh(
@@ -39,7 +41,9 @@ export function createFollow(app) {
   const say = text => { info.textContent = text; };
 
   function onOrient(e) {
-    const o = orientHeading(e, offset, (e.timeStamp - lastOrient) / 1000, screen.orientation?.angle ?? window.orientation ?? 0);
+    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    const o = orientHeading(e, offset, (e.timeStamp - lastOrient) / 1000, angle);
+    sensors?.orient(e, o, o ? o.magnetic + DECLINATION : null, angle);
     if (!o) return;
     offset = o.offset;
     lastOrient = e.timeStamp;
@@ -52,6 +56,7 @@ export function createFollow(app) {
     if (!active) return;
     const { latitude, longitude, accuracy: acc } = p.coords;
     const { x, z } = latLonToLocal(latitude, longitude);
+    sensors?.fix(p.coords, x, z, Date.now() - p.timestamp);
     const b = app.bounds;
     const where = campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z });
     if (!where.on) {
@@ -126,6 +131,7 @@ export function createFollow(app) {
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
+    sensors?.start();
     addEventListener(orientEvent, onOrient);
     watch = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   }
@@ -138,6 +144,7 @@ export function createFollow(app) {
     watch = null; active = false; placed = false; track.reset();
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
+    sensors?.stop();
     button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
     label.textContent = 'Use my location'; note.textContent = 'Stays on this device';
     say(''); app.invalidate();

@@ -62,6 +62,7 @@ trees.js            Per-instance culling of instanced trees, two middle versions
 viewer/input.js     Keyboard, pointer lock, touch sticks and gamepad -> one intent object
 viewer/player.js    Fly and walk movement, collision, first and third person camera
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
+viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, saved as a file on the device (#271)
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
 viewer/nav.js       Navigation HUD: glowing route ribbon on the ground, direction arrow, next turn, distance and time, arrival
 viewer/canvas-texture.js Small textures drawn once on a 2D canvas kept in main memory (route chevrons, lamp glow, tower dot)

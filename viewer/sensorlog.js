@@ -1,0 +1,50 @@
+// Sensor log for Follow me (#271), on only with ?sensors=1: the raw compass and GPS values while following, so a
+// course correction can be designed from real readings. It stays in memory until the user saves it as a file on
+// this device; nothing is sent. Positions are model metres (x east, z = -grid north, viewer/geo.js), not
+// latitude and longitude.
+
+const ORIENT_MS = 100; // at most ten orientation records a second
+const MAX = 60000;     // about an hour and a half at the full rate
+
+const r1 = v => (typeof v === 'number' ? Math.round(v * 10) / 10 : null);
+
+/** Returns null unless the page was opened with ?sensors=1. */
+export function createSensorLog(box) {
+  if (new URLSearchParams(location.search).get('sensors') !== '1') return null;
+  const rows = [];
+  let lastOrient = -Infinity, started = 0;
+  const save = document.createElement('button');
+  save.type = 'button'; save.className = 'follow-btn follow-save'; save.hidden = true;
+  box.append(save);
+  const show = () => { save.hidden = rows.length === 0; save.textContent = `Save sensor log (${rows.length})`; };
+  const push = row => { if (rows.length < MAX) { rows.push(row); show(); } };
+  const now = () => Math.round(performance.now() - started);
+
+  save.onclick = async () => {
+    const name = `sensors-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+    const file = new File([JSON.stringify({ ua: navigator.userAgent, rows })], name, { type: 'application/json' });
+    // iOS: the share sheet saves to Files or AirDrops; elsewhere a download
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* cancelled */ } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+
+  return {
+    /** A new follow session clears the last one's rows. */
+    start() { rows.length = 0; started = performance.now(); lastOrient = -Infinity; show(); },
+    stop: show,
+    /** e: the orientation event; o: orientHeading's result or null; view: the true heading the view eases toward. */
+    orient(e, o, view, screenAngle) {
+      const t = now();
+      if (t - lastOrient < ORIENT_MS) return;
+      lastOrient = t;
+      push({ k: 'o', t, a: r1(e.alpha), b: r1(e.beta), g: r1(e.gamma), abs: !!e.absolute, wch: r1(e.webkitCompassHeading),
+        wca: r1(e.webkitCompassAccuracy), scr: screenAngle, mag: r1(o?.magnetic), off: r1(o?.offset), view: r1(view) });
+    },
+    /** One geolocation fix in model metres; hd and sp are the GPS course (degrees from true north) and speed (m/s). */
+    fix(c, x, z, ageMs) {
+      push({ k: 'f', t: now(), x: r1(x), z: r1(z), acc: r1(c.accuracy), hd: r1(c.heading), sp: r1(c.speed),
+        alt: r1(c.altitude), altAcc: r1(c.altitudeAccuracy), age: Math.round(ageMs) });
+    },
+  };
+}
