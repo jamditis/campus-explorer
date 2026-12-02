@@ -213,7 +213,7 @@ Other manifest fields the viewer uses:
 | `landcover` | An image draped over the 4 km skirt, full or light (`scenery.js`). |
 | `far_trees` | Positions and sizes of far-field trees, drawn as simple crowns (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. |
 | `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers. |
-| `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the date of `exported` as "Model updated"; the rest stays in the manifest. |
+| `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the newest date in `sources` as "Model updated" (`exported` is the site build's time, which every deploy moves); the rest stays in the manifest. |
 
 ### Shared images
 

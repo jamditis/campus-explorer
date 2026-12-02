@@ -42,9 +42,18 @@ export function createUI(app) {
     clearInterval(stallTimer);
     stallTimer = setInterval(() => {
       const quiet = performance.now() - lastBytesAt;
-      if (quiet >= STALL_MS) loadText(`No data for ${Math.round(quiet / 1000)} s. Still trying; check the connection.`);
+      if (quiet < STALL_MS) return;
+      // once the first tiles are in there is a campus to show: the rest keeps loading into it
+      if (waiting) uncover();
+      else loadText(`No data for ${Math.round(quiet / 1000)} s. Still trying; check the connection.`);
     }, 1000);
   }
+  // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
+  function cover(on) {
+    app.covered = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast'].includes(el.id)) el.inert = on;
+  }
+  function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     waiting = false; clearInterval(stallTimer);
     if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
@@ -53,7 +62,7 @@ export function createUI(app) {
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
     foldCreditLater();
   }
-  lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
+  cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
   function showLoad(f) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
@@ -64,7 +73,7 @@ export function createUI(app) {
   const viewDone = () => app.world.paused || app.world.viewState().ready;
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the view is in: then one draw, and it lifts on that
-  app.on('frame', () => { if (waiting && app.covered && viewDone()) { app.covered = false; app.invalidate(); } });
+  app.on('frame', () => { if (waiting && app.covered && viewDone()) uncover(); });
   // far versions are not in progress.loaded: each one that settles moves the bar and counts as data
   app.on('far', () => { lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
@@ -78,9 +87,10 @@ export function createUI(app) {
   });
   app.on('scene:start', ({ manifest }) => {
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
-    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; app.covered = true; watchStall();
-    // the export date only ("December 1, 2026"); the manifest keeps the full provenance
-    const day = String(manifest.exported ?? '').split(', ').slice(0, 2).join(', ');
+    lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
+    // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
+    const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
+    const day = saved.sort((a, b) => Date.parse(b) - Date.parse(a))[0];
     $('model-updated').textContent = day ? `Model updated ${day}` : '';
   });
   app.on('scene:ready', () => {
