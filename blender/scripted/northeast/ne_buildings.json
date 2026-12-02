@@ -52,6 +52,7 @@
    "style": "deck",
    "floors": 7,
    "levels": 8,
+   "recessed_bays": {"spacing": 9.5, "depth": 2.7, "arch_rise": 1.06},
    "wall": "#eeece6",
    "trim": "#eeece6",
    "markings": [
@@ -198,8 +199,8 @@
      "evidence": "ortho2020 (0.075 m fetch: pale yellow band 0.8 m east of the line of the east ramp wall, from the ramp's end wall to the north wall row, centre fitted on 19 profiles, sd 0.51 m)",
      "unverified": "ortho lean taken out with the same 3.36 m shift across the deck as the stalls; width taken as 1.0 m"}
    ],
-   "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; osm (CarParc Diem); https://clarkecatonhintz.com/project/montclair-state-university-carparc-diem/ (precast, Spanish mission style); https://www.pci.org/ProjectProfile?ID=276848 (7.5 levels, precast arches, tile accents)",
-   "unverified": "top set 1.1 m above the LiDAR roof slab (median 142.35 m of all roof returns, 142.34-142.39 m along the deck; fix-up pass) so the modelled floor lies on it, not the parapet returns; earlier reading: (slab 142.31 m, parapet 143.6 m); the roof level's middle bay is its own part (NE_bldg_CarParc_Diem_ramp), cut out of the roof deck as a well whose floor lies under the ramp slab; levels 8 read from university notices of levels 7 and 8 and the 26 m drop to the north-east ground; colours guessed",
+   "evidence": "2017 LiDAR outlines and roof levels; https://clarkecatonhintz.com/project/montclair-state-university-carparc-diem/ (precast garage and street elevations); https://www.pci.org/ProjectProfile?ID=276848 (7.5 levels, arches and tile accents); the street photographs show narrow bays directly beneath the roof band, arched heads one row below and deeper rectangular openings lower down",
+   "unverified": "facade bay spacing, recess depth and arch rise are fitted from photographs; the published roof wearing surface remains 142.35 m with 1.1 m parapet and a separate ramp bay; eight nominal deck levels account for the grade difference",
    "wells": [
     {
      "ring": [

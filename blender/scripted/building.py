@@ -15,7 +15,7 @@ from blantonexterior import model as blanton_exterior
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
-from northeast import energy_plant
+from northeast import energy_plant, parking_facade
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -513,6 +513,7 @@ def part(lay_part, name, ground, image_dir=None):
     if geom.area(ring) < 0:
         ring = ring[::-1]
     style = p.get("style", "shed")
+    recessed_bays = p.get("recessed_bays")
     hexes = dict(wall=p.get("wall", "#b9b6ad"), trim=p.get("trim", "#d9d6cc"))
     hexes["roof"] = p.get("roof_colour", "#8f9194")
     wall = kit.mat(
@@ -550,7 +551,7 @@ def part(lay_part, name, ground, image_dir=None):
                 corners = ((s0, za), (s1, za), (s1, zb), (s0, zb))
                 q = [(a[0] + u[0] * s, a[1] + u[1] * s, z) for s, z in corners]
                 b.faces(q, [(0, 1, 2, 3)], wall)
-    elif not (kind == "shed" and style == "deck"):
+    elif not recessed_bays and not (kind == "shed" and style == "deck"):
         b.faces(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], wall)
     for face in gables:
         b.faces(face, [tuple(range(len(face)))], wall)
@@ -621,8 +622,13 @@ def part(lay_part, name, ground, image_dir=None):
         return p["base"] if "base" in p else ground(x, y)
 
     if style == "deck" and kind == "flat":
-        void = kit.mat("paint", "deck_opening", kit.srgb("#1b1c1e"), 0.95)
-        _deck_levels(b, p, ring, p["top"], local, wall, void)
+        if recessed_bays:
+            low = min(local(*corner) for corner in ring)
+            levels = (base, low, wall_top, p["levels"] - 1)
+            parking_facade.build(b, ring, levels, recessed_bays, wall)
+        else:
+            void = kit.mat("paint", "deck_opening", kit.srgb("#1b1c1e"), 0.95)
+            _deck_levels(b, p, ring, p["top"], local, wall, void)
     elif cells:
         _recessed(b, p, cells, hexes)
     elif p.get("windows"):
