@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/tone.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
@@ -723,6 +723,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function texturize(m, cat) {
     const def = CATS[cat]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
+    const mixedRoof = cat === 'rooftile' && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
+    if (cat === 'rooftile' && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
     if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
     if (cat !== 'metal') m.metalness = 0;
     m.envMapIntensity = ENV[cat] ?? 0.5;
@@ -742,8 +744,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       sh.uniforms.tpK = { value: def.k };
       sh.uniforms.tpMacro = macroUniform;
       sh.uniforms.tpBump = { value: BUMP[cat] ?? 1 };
+      sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
-      if (warm) sh.uniforms.tpWarm = { value: new THREE.Vector4(...warm) };
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
@@ -759,9 +761,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
+          uniform float tpMixedRoof;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
-          ${warm ? 'uniform vec4 tpWarm;' : ''}
           float tpH = 0.5;
+          float tpTile = 1.0;
           ${isAsphalt ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
           vec4 tpSample(vec3 p, vec3 w) {
             return texture2D(tpMap, p.zy) * w.x + texture2D(tpMap, p.xz) * w.y + texture2D(tpMap, p.xy) * w.z;
@@ -769,19 +772,30 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
             vec3 w = pow(abs(normalize(vTpNrm)), vec3(4.0)); w /= (w.x + w.y + w.z);
+            if (tpMixedRoof > 0.5) {
+              // The Blender roof material uses terracotta on slopes, membrane on flat runs and stucco on risers.
+              // The flattened glTF has one material, so select each finish from the world normal.
+              float up = normalize(vTpNrm).y;
+              float wall = 1.0 - smoothstep(0.40, 0.48, up);
+              // LiDAR hips include shallow triangles along their crests. Reserve the membrane for level runs.
+              float membrane = smoothstep(0.99995, 0.999995, up);
+              tpTile = (1.0 - wall) * (1.0 - membrane);
+              diffuseColor.rgb = mix(mix(vec3(${CLAY_ROOF_TONE.join(', ')}), vec3(0.74, 0.73, 0.69), wall),
+                                     vec3(0.45, 0.445, 0.425), membrane);
+            }
             vec4 t4 = tpSample(vTpPos * tpScale, w);
-            tpH = t4.a;
+            tpH = mix(0.5, t4.a, tpTile);
             vec3 t = t4.rgb;
             if (tpMacro > 0.5) t = mix(t, tpSample(vTpPos * tpScale * 0.13 + 0.37, w).rgb, 0.35);
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)
-            diffuseColor.rgb *= mix(vec3(1.0), t, tpK);
+            diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             ${warm ? `{
-              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
+              float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = ${warm[3].toFixed(2)};
               ${painted ? `
                 // a surface with its own paint sheet: coloured paint (yellow lines, red letters) keeps its colour
                 float chroma = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * vec3(${warm.slice(0, 3).map(x => x.toFixed(3)).join(',')});
             }` : ''}
             ${isAsphalt ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
@@ -810,7 +824,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             vec3 ny = vec3(ty.xy + Nw.xz, abs(ty.z) * Nw.y);
             vec3 nz = vec3(tz.xy + Nw.xy, abs(tz.z) * Nw.z);
             vec3 Nb = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
-            normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade);
+            normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade * tpTile);
           }` : `#include <normal_fragment_maps>
           {
             float fade = clamp(1.0 - length(vViewPosition) / 80.0, 0.0, 1.0);
@@ -826,9 +840,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             normal = normalize(abs(det) * normal - g);
           }`);
     };
-    // one program for every category with the same code: what differs between them is in the uniforms. Each program is
-    // a compile the first draw can wait for (1.3 s in software on a Raspberry Pi 5)
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (warm ? '_warm' : '') + (warm && painted ? '_painted' : '');
+    m.customProgramCacheKey = () => 'tp_' + cat + (painted ? '_painted' : '');
     m.needsUpdate = true;
   }
 

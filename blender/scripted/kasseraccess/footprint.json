@@ -1,0 +1,33 @@
+{
+  "zone": "Kasser",
+  "buildings": [
+    {
+      "name": "entry access",
+      "style": "kasser_access",
+      "stair_rails": [
+        [[76.29, 7.97, 130.33], [73.23, 7.97, 131.80]],
+        [[76.29, 9.65, 130.33], [73.23, 9.65, 131.80]],
+        [[75.37, 15.86, 130.32], [72.38, 14.91, 131.80]],
+        [[74.84, 17.61, 130.47], [72.14, 16.72, 131.80]]
+      ],
+      "evidence": "Dec. 1 entry and ramp photos in #314, the Commons theater facade photograph (https://commons.wikimedia.org/wiki/File:MSU_Kasser_Theater.jpg), NJOGIS 2020 ortho, the published stair and plaza surfaces, and Montclair's venue directions (https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-venue-rentals-and-box-office).",
+      "unverified": "Ramp lengths, landing elevations between surveyed levels, walls and rail positions are fitted to photographs and the published model."
+    }
+  ],
+  "supersede": {
+    "volumes": [
+      {
+        "name": "kasser_ramp_clearing",
+        "ring": [[-190.241, -59.871], [-174.984, -63.738], [-173.91, -59.502], [-189.167, -55.635]],
+        "keep": ["^(?!Alexander Kasser Theater roof .* (?:Arcade_concrete_floor_ck|Arcade_stucco_white_ck|Arcade_rail_maroon_ck)$)"],
+        "why": "Clear the part of the filled terrace, cheek wall and guard that stand in the two ramp lanes."
+      },
+      {
+        "name": "kasser_stair_rails",
+        "ring": [[-177.81, -57.183], [-173.641, -58.239], [-172.45, -53.538], [-176.618, -52.481]],
+        "keep": ["^(?!Alexander Kasser Theater roof .* Arcade_rail_maroon_ck$)"],
+        "why": "Replace the existing entry stair pipes while keeping the concrete tread geometry."
+      }
+    ]
+  }
+}

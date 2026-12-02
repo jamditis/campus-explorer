@@ -18,10 +18,23 @@ const AUTHORED = {
 };
 
 const TURF = [0.03, 0.12, 0.04]; // COLOUR["turf"] in blender/scripted/ground.py (UNVERIFIED tone)
+// Linear RGB follows the terracotta eave material. The photos establish the hue.
+export const CLAY_ROOF_TONE = [0.41, 0.13, 0.068];
 
 function setColor(color, rgb) {
   if (typeof color.setRGB === 'function') color.setRGB(rgb[0], rgb[1], rgb[2]);
   else { color.r = rgb[0]; color.g = rgb[1]; color.b = rgb[2]; }
+}
+
+/** Restore the clay pigment on pale roof planes and neutral grey tile courses. */
+export function fixClayRoofTone(name, color) {
+  const pale = color.r > 0.7 && color.g > 0.5 && color.r - color.b > 0.15;
+  const greyCourse = /barrel_tile|tile_course|eave_tile|^SW_rooftile_cap_/i.test(name)
+    && color.r > 0.18 && color.r < 0.4
+    && Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) < 0.035;
+  if (pale || greyCourse) {
+    setColor(color, CLAY_ROOF_TONE);
+  }
 }
 
 export function fixTone(name, color, hasMap) {

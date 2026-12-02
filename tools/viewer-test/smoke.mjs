@@ -1,27 +1,64 @@
 // Headless smoke test of the viewer: loads a few tiles, exercises every mode and tool, and fails on
 // any console error, page error or failed request.
-//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL]
+//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3]
+// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the three at the same time. Without it
+// every step runs on one page.
 import assert from 'node:assert/strict';
 import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
+const part = flag('--part') ? +flag('--part') : null;
+assert.ok(part === null || [1, 2, 3].includes(part), `--part ${flag('--part')}: 1, 2 or 3`);
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
 const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&quality=low${START}`);
-const step = async (name, fn) => { const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
+let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
+const step = async (name, fn) => {
+  if (part && at && at !== part) return;
+  const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
+};
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
-// the first tiles are in and the loading overlay has lifted off the drawn view
-const viewReady = async pg => { await waitFor(pg, 'ready'); await pg.waitForSelector('#load', { state: 'hidden', timeout: 30000 }); };
+// The loader must have the first view within 30 s. The overlay then lifts on the first drawn frame, which in software
+// waits for every shader to compile, so that wait has the page's own limit.
+const viewReady = async pg => {
+  await waitFor(pg, 'ready');
+  await pg.waitForFunction(() => window.__campus.app.world.viewState().ready, null, { timeout: 30000, polling: 200 });
+  await pg.waitForSelector('#load', { state: 'hidden' });
+};
+// The main page draws everything once (the second step); after that each page draws what the steps use. In software a
+// frame costs by its triangles: the far layers below are about 3 million of 4, and the idle sway redraws them without a
+// stop, so the steps would wait behind the queue of sent frames. Collision, picking and loading do not change.
+const FAR = { full: ['context', 'skirt', 'far_trees_cells'], lite: ['context'] };
+const lighten = (pg, names) => pg.evaluate(names => {
+  const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
+  a.look.swayUniforms.k.value = 0; a.on('tile', hide); hide(); a.invalidate();
+}, names);
+/** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
+const beginPart = async n => {
+  at = n;
+  if (n > 1 && part === n) { await waitFor(page, 'loaded'); await lighten(page, FAR.full); }
+};
 const MOVE_MS = 180000; // longest wait for a held key to move the view
 let failed = false;
 try {
   await step('first tiles arrive and the view is usable', async () => {
     await viewReady(page);
     await page.evaluate(viewTools);
+  });
+  await beginPart(1);
+  await step('every tile loads and draws', async () => {
+    await waitFor(page, 'loaded');
+    await app(() => window.__view.settle(1500));
+    const tris = await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); return r.info.render.triangles; });
+    assert.ok(tris > 2e6, `${tris} triangles drawn: the far layers are not in the frame`);
+    await lighten(page, FAR.full);
+    await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }); // the frames sent so far are done
+    const left = await app(() => window.__campus.app.renderer.info.render.triangles);
+    assert.ok(left < tris / 2, `${left} of ${tris} triangles left after hiding the far layers: their names changed`);
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
@@ -59,18 +96,26 @@ try {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
     await app(() => window.__campus.app.resetTime());
   });
-  await step('every tile loads', () => waitFor(page, 'loaded'));
   await step('sunlight follows the real sun', async () => {
     const day = await app(() => window.__campus.app.sun);
     assert.ok(day.elevation > 30 && day.azimuth > 180 && day.azimuth < 260, `default light should be an afternoon sun in the south-west: ${JSON.stringify(day)}`);
-    await page.fill('#sun-date', '2026-12-21'); await page.dispatchEvent('#sun-date', 'change');
-    await app(() => { const s = document.getElementById('sun-time'); s.value = 12 * 60; s.dispatchEvent(new Event('input')); });
-    const noon = await app(() => window.__campus.app.sun);
-    assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
-    await app(() => { const s = document.getElementById('sun-time'); s.value = 23 * 60; s.dispatchEvent(new Event('input')); });
-    assert.ok((await app(() => window.__campus.app.look.night)) > 0.9, 'night');
+    // the controls' events run one after the other in the page with no frame between them: each light is checked, not
+    // drawn (a change between day and night compiles every shader again; the sound step draws both)
+    const { noon, night } = await app(() => {
+      const c = window.__campus, $ = id => document.getElementById(id), set = (el, v, type) => { el.value = v; el.dispatchEvent(new Event(type, { bubbles: true })); };
+      set($('sun-date'), '2026-12-21', 'change'); set($('sun-time'), 12 * 60, 'input');
+      const noon = { ...c.app.sun };
+      set($('sun-time'), 23 * 60, 'input');
+      const night = c.app.look.night;
+      set($('sun-time'), 12 * 60, 'input');
+      return { noon, night };
+    });
     await page.click('#sun-reset');
+    assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
+    assert.ok(night > 0.9, 'night');
+    assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
   });
+  await beginPart(2);
   await step('search flies to a place', async () => {
     await page.fill('#search', 'kasser');
     await page.waitForSelector('#search-results li');
@@ -148,24 +193,21 @@ try {
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 216, t.z - 30) < 15; });
   });
   await step('nothing is drawn while the view is still', async () => {
-    // The idle sway redraws the trees for 2 minutes after the last input, as fast as the renderer allows; sway k 0 stops
-    // it (look.js swayUniforms), so only stray draws are left. In software the GPU process then still works through the
-    // frames already sent, and the frame loop does not tick until it is done (main thread free, no ticks): 60 to 100 s on
-    // a hosted runner. A window counts only once the loop runs freely (30 ticks in 3 s), so a stalled loop cannot pass.
-    await app(() => { window.__campus.app.look.swayUniforms.k.value = 0; });
-    try {
-      const window3s = () => app(() => new Promise(done => {
-        const a = window.__campus.app; let drawn = 0, ticks = 0;
-        const offs = [a.on('drawn', () => drawn++), a.on('frame', () => ticks++)];
-        setTimeout(() => { offs.forEach(off => off()); done({ drawn, ticks }); }, 3000);
-      }));
-      let w = { ticks: 0 };
-      for (let i = 0; i < 70 && w.ticks < 30; i++) w = await window3s();
-      assert.ok(w.ticks >= 30, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
-      w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
-      assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
-    } finally { await app(() => { window.__campus.app.look.swayUniforms.k.value = 1; }); }
+    // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames
+    // already sent, and the frame loop does not tick until it is done. A window counts only once the loop runs freely
+    // (30 ticks in 3 s), so a stalled loop cannot pass.
+    const window3s = () => app(() => new Promise(done => {
+      const a = window.__campus.app; let drawn = 0, ticks = 0;
+      const offs = [a.on('drawn', () => drawn++), a.on('frame', () => ticks++)];
+      setTimeout(() => { offs.forEach(off => off()); done({ drawn, ticks }); }, 3000);
+    }));
+    let w = { ticks: 0 };
+    for (let i = 0; i < 70 && w.ticks < 30; i++) w = await window3s();
+    assert.ok(w.ticks >= 30, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
+    w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
+    assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
   });
+  await beginPart(3);
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
     const state = () => app(() => { const { app: a, tools: t } = window.__campus; return { owner: a.view.owner, film: t.cinema.phase, tour: t.tour.running, follow: a.follow.active, mode: a.state.mode }; });
     await page.keyboard.press('KeyN');
@@ -179,7 +221,7 @@ try {
     const lite = await open(`${base}?lite=1&quality=low`, { width: 800, height: 500 });
     try {
       const lp = lite.page;
-      await viewReady(lp);
+      await viewReady(lp); await lighten(lp, FAR.lite);
       await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
       await lp.evaluate(() => {
         const { app: a, controls } = window.__campus, t = controls.target, d = p => Math.hypot(p.x - t.x, p.z - t.z);
@@ -223,7 +265,7 @@ try {
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
     const p = phone.page;
     try {
-      await viewReady(p);
+      await viewReady(p); await lighten(p, FAR.lite);
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       await p.tap('#walk');

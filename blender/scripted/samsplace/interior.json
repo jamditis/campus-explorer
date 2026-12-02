@@ -1,6 +1,6 @@
 {
  "zone": "samsplace_interior",
- "notes": "Sam's Place: the dining floor of a dining hall in or attached to housing, and its entrance, as AGENTS.md rule 16 allows: an open floor inside the shell, no corridors, stairs, lifts, rooms or labels. Every object UNVERIFIED. Nothing of the shell is cut: the overlay stands inside it.",
+ "notes": "Sam's Place has one open public dining floor and its west entrance under AGENTS.md rule 16. Every object is UNVERIFIED. The corresponding exterior opening is in NE_bldg_Machuga_dining. The published walkway at the entrance is 131.46 m, so the sill and floor meet it at 131.50 m.",
  "rough": [
   {
    "name": "SAMS",
@@ -48,7 +48,7 @@
    "levels": [
     {
      "level": 1,
-     "floor": 131.2
+     "floor": 131.5
     }
    ],
    "roof": 134.2,
@@ -59,10 +59,10 @@
       696.45
      ],
      "level": 1,
-     "evidence": "OSM footway way/313032844 ends on the west face; ground 131.24 (NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "OSM footway way/313032844 ends on the west face. Bare ground reads 131.24 m in the 0.5 m NJ LiDAR grid from USGS 3DEP EPT."
     }
    ],
-   "evidence": "Sam's Place is in Mills Hall, Machuga Heights (university campus map (montclair.edu/campus-map): 'Mills Hall also houses Sam's Place'; the marker lies in the dining wing); the outline is the scripted north-east area's dining wing 'NE_bldg_Machuga_dining' (LiDAR 2017 roof edges; 24,000 sq ft of dining, www.langan.com/portfolio/montclair-state-university-heights) less the part under the residential west wing 'NE_bldg_Machuga_west_wing'; the floor at the south-west door's ground; the ceiling under the west eave (134.6, NJ LiDAR via USGS 3DEP EPT (tools/evidence/fetch.py lidar, 0.5 m))",
+   "evidence": "The university campus map locates Sam's Place in Mills Hall's dining wing. Langan lists 24,000 square feet of dining. The outline follows NE_bldg_Machuga_dining from the 2017 LiDAR roof edges and ends before the residential west wing. The published paving at the west door measures 131.46 m. The floor and sill sit at 131.50 m, and the ceiling lies below the 134.6 m west eave. Sources are montclair.edu/campus-map, www.langan.com/portfolio/montclair-state-university-heights, and NJ LiDAR via USGS 3DEP EPT.",
    "unverified": "the floor level and the ceiling; the entrance position to about 3 m; the accessible entrance on the west face at ground 127.4 to 128.1 (campus accessibility map 2026-08-26, with an elevator route) serves a lower level and is not built; no servery or seating is placed: no public source gives their positions"
   }
  ]

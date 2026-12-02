@@ -30,10 +30,14 @@ function unitDir(dir) {
   return len > 0 ? { x: dir.x / len, z: dir.z / len } : null;
 }
 
-/** Centres of the squares a tile covers: its manifest `squares` (an interior tile whose building crosses into the
- * next square), else its own square. */
+/** Centres of the squares a tile covers: its manifest `squares` if present, else its own square. */
 function squaresOf(tile) {
   return Array.isArray(tile.squares) && tile.squares.length ? tile.squares : [tile.center];
+}
+
+/** Interior and exterior detail tiles follow the base tiles of the squares they reach. */
+function followsGround(tile) {
+  return tile.interior || tile.overlay;
 }
 
 /**
@@ -100,28 +104,26 @@ export function orderTiles(tiles, focus, dir = null) {
 }
 
 /**
- * The `count` nearest centred tiles to focus = { x, z } (viewer metres), in load order, each
- * followed by the interior tiles that reach its square (manifest `interior`: sw_in_<area>_t_*,
- * with `squares`). Interior tiles are small and ride with the squares they reach, so they never
- * count against `count` and never push a ground tile out of a memory budget.
+ * The `count` nearest centred base tiles to focus = { x, z } (viewer metres), in load order,
+ * each followed by any interior and exterior detail tiles that reach its square.
  */
 export function nearestTiles(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];
   const n = count === Infinity ? Infinity : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-  const key = (t) => `${t.center[0]},${t.center[1]}`;
+  const key = ([x, z]) => `${x},${z}`;
   const riders = new Map();
   for (const t of tiles) {
-    if (!hasCentre(t) || !t.interior) continue;
+    if (!hasCentre(t) || !followsGround(t)) continue;
     for (const c of squaresOf(t)) {
-      const k = key({ center: c });
+      const k = key(c);
       if (!riders.has(k)) riders.set(k, []);
       riders.get(k).push(t);
     }
   }
   const out = [], taken = new Set();
-  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && !t.interior), focus).slice(0, n)) {
+  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && !followsGround(t)), focus).slice(0, n)) {
     out.push(t);
-    for (const r of riders.get(key(t)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
+    for (const r of riders.get(key(t.center)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
   }
   return out;
 }
@@ -129,7 +131,7 @@ export function nearestTiles(tiles, focus, count) {
 /**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
- * with their interior tiles (nearestTiles).
+ * with their detail tiles (nearestTiles).
  */
 export function firstBatch(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];

@@ -17,15 +17,18 @@ TILE = float(os.environ.get("TILE", "160"))
 tiles = []
 for f in sorted(glob.glob(S + "/*.glb")):
     t = dict(file=os.path.basename(f), bytes=os.path.getsize(f))
-    # any source prefix: t_ (main), n_t_ (north), sw_t_ (scripted), sw_in_<area>_t_ (a scripted interior)
+    # Base tiles: t_ (main), n_t_ (north), sw_t_ (scripted). Dedicated scripted tiles add an area prefix.
     m = re.match(r"((?:[a-z0-9]+_)*)t_(-?\d+)_(-?\d+)\.glb$", t["file"])
     if m:
         # Blender XY tile centre -> three.js XZ (z = -y)
         t["center"] = [(int(m[2]) + 0.5) * TILE, -(int(m[3]) + 0.5) * TILE]
-        if "in" in m[1].split("_"):
-            # an interior rides with the tiles of every square it reaches (viewer/schedule.js): one area's tile
-            # sits in the cell of its centre, but the building may cross into the next square
+        prefix = m[1]
+        if "in" in prefix.split("_"):
             t["interior"] = True
+        elif prefix.startswith("sw_") and prefix != "sw_":
+            t["overlay"] = True
+        if t.get("interior") or t.get("overlay"):
+            # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):
                 x0, z0, x1, z1 = box
                 t["squares"] = [

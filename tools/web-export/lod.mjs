@@ -9,10 +9,13 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, prune, dedup, meshopt, getBounds, compactPrimitive, dequantize, compressTexture } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
+import { basename } from 'node:path';
+import { meshoptFloatPositions } from './meshopt-float.mjs';
 import { farImageSize, farWorthIt, keepSkyline } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
+const scripted = basename(inp).startsWith('sw_');
 const MIN = +(process.env.MIN || 6), RATIO = +(process.env.RATIO || 0.3), ERR_M = +(process.env.ERR_M || 0.25); // error in metres
 await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -49,9 +52,8 @@ for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) {
 }
 for (const n of root.listNodes()) if (n.getMesh() && !n.getMesh().listPrimitives().length) n.setMesh(null);
 await doc.transform(prune(), dedup(), dequantize(), weld());
-// topology-preserving simplification (seams, hard edges and borders stay, so walls don't tear), with an error
-// bound in metres sized for viewing from a few hundred metres away; 'Prune' also removes small disconnected
-// pieces (tile courses, mullions, rails) that would vanish at that distance anyway
+// Ground primitives share edges with other materials and tiles. Keep those borders when reducing the mesh.
+// Elsewhere, prune small disconnected details that disappear at a few hundred metres.
 let before = 0, after = 0, restored = 0;
 const meshScale = new Map(), meshWorld = new Map();
 for (const node of root.listNodes()) {
@@ -64,7 +66,8 @@ for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) 
   const idx = prim.getIndices(), pos = prim.getAttribute('POSITION'); if (!idx || !pos || prim.getMode() !== 4) continue;
   const P = new Float32Array(pos.getArray()), I = new Uint32Array(idx.getArray());
   const errLocal = ERR_M / (meshScale.get(mesh) || 1);
-  const [S] = MeshoptSimplifier.simplify(I, P, 3, Math.max(3, Math.floor(I.length * RATIO / 3) * 3), errLocal, ['ErrorAbsolute', 'Prune']);
+  const ground = scripted && mesh.getName().startsWith('SW_ground_');
+  const [S] = MeshoptSimplifier.simplify(I, P, 3, Math.max(3, Math.floor(I.length * RATIO / 3) * 3), errLocal, ['ErrorAbsolute', ground ? 'LockBorder' : 'Prune']);
   // pieces that simplifying cut down (a mast, goalposts) come back whole, so the skyline stays
   const { indices: J, restored: r } = keepSkyline(P, I, S, meshWorld.get(mesh)); restored += r;
   before += I.length / 3; after += J.length / 3;
@@ -72,16 +75,15 @@ for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) 
   idx.setArray(J); compactPrimitive(prim);
 }
 for (const mesh of root.listMeshes()) if (!mesh.listPrimitives().length) mesh.dispose();
-// meshopt at its default level, as `optimize` writes the full tiles: positions and UVs quantized, normals 8-bit
-// octahedral through the meshopt filter. Level 'medium' stored them as plain 16-bit vectors: a third of a far
-// version's bytes went to normals finer than its own full tile's.
 const far = plain();
 if (!farWorthIt(full, far)) {
   rmSync(out, { force: true });
   console.log('lod', inp.split('/').pop(), `not written: ${far.tris} of ${full.tris} triangles, ${far.draws} of ${full.draws} draw calls`);
   process.exit(0);
 }
-await doc.transform(prune(), meshopt({ encoder: MeshoptEncoder }));
+await doc.transform(prune());
+if (scripted) await meshoptFloatPositions(doc);
+else await doc.transform(meshopt({ encoder: MeshoptEncoder }));
 for (const t of root.listTextures()) {
   const size = t.getSize(), want = size && farImageSize(size);
   if (want && (want[0] !== size[0] || want[1] !== size[1])) await compressTexture(t, { encoder: sharp, targetFormat: 'webp', resize: want });

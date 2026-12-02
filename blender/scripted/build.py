@@ -20,6 +20,7 @@ import bpy
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import building  # noqa: E402
 import geom  # noqa: E402
 import ground  # noqa: E402
 import kit  # noqa: E402
@@ -52,7 +53,9 @@ def build_groundless(lay, plan_dir, data, assets, adopt_from):
             return lay, None, []
         sys.exit(f"{plan_dir.name}: no plan file defines the footprint")
     terrain = None
-    buildings_need_ground = any(part.get("style") != "cole_cupola" for part in lay["buildings"])
+    buildings_need_ground = any(
+        part.get("style") not in building.EXTERIOR_MODELS for part in lay["buildings"]
+    )
     if buildings_need_ground or any(lay[k] for k in ("points", "stands", "fences")):
         lidar = data / plan_dir.name / "lidar.npz"
         if not lidar.exists():

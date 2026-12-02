@@ -1,15 +1,17 @@
 // Follow me: the phone's GPS position and compass drive the walk camera.
-// The position never leaves the device: nothing here stores, logs or sends it.
+// The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
-import { DECLINATION, orientHeading, easeAngle, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
+import { createSensorLog } from './sensorlog.js';
+import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
 // iOS reports altitude over mean sea level, the W3C ellipsoid height elsewhere (follow-math.js navd88)
 const ORTHOMETRIC = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PRIVACY = 'Your location stays on this device. It is not stored or sent.';
+const PRIVACY_LOG = 'Sensor log on: your location and compass readings stay in memory on this device until you close the page or start following again. Saving copies them to a file or the share sheet; the page itself sends nothing.';
 
 /** Builds the "Use my location" button for walk mode. Returns { start, stop, get active }. */
 export function createFollow(app) {
@@ -18,11 +20,13 @@ export function createFollow(app) {
   const box = document.createElement('div'); box.className = 'follow'; box.hidden = true;
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'follow-btn'; button.setAttribute('aria-pressed', 'false');
-  button.title = PRIVACY;
-  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span><span class="follow-note">Stays on this device</span>';
+  button.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="follow-main">Use my location</span><span class="follow-note"></span>';
   const info = document.createElement('span'); info.className = 'follow-info'; info.setAttribute('aria-live', 'polite');
   box.append(button, info); overlay.append(box);
   const label = button.querySelector('.follow-main'), note = button.querySelector('.follow-note');
+  const sensors = createSensorLog(box); // null unless ?sensors=1 (#271)
+  const NOTE = sensors ? 'Sensor log on' : 'Stays on this device';
+  note.textContent = NOTE; button.title = sensors ? PRIVACY_LOG : PRIVACY;
 
   // the accuracy circle on the ground around the walker
   const ring = new THREE.Mesh(
@@ -32,14 +36,19 @@ export function createFollow(app) {
   ring.name = 'follow-accuracy'; ring.visible = false; ring.renderOrder = 2; scene.add(ring);
 
   const track = createTrack();
+  let course = createCourseCheck(), correction = 0; // #271: degrees taken off the compass, eased toward course.target
   let active = false, starting = false, shown = false, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
   let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
+  // the correction is inferred, never measured (createCourseCheck's known limit): the readout says so
+  const corrected = () => (Math.abs(correction) >= 2 ? ` · compass ${correction > 0 ? '−' : '+'}${Math.round(Math.abs(correction))}° (guessed from GPS)` : '');
 
   function onOrient(e) {
-    const o = orientHeading(e, offset, (e.timeStamp - lastOrient) / 1000, screen.orientation?.angle ?? window.orientation ?? 0);
+    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    const o = orientHeading(e, offset, (e.timeStamp - lastOrient) / 1000, angle);
+    sensors?.orient(e, o, o ? o.magnetic + DECLINATION : null, angle);
     if (!o) return;
     offset = o.offset;
     lastOrient = e.timeStamp;
@@ -52,6 +61,7 @@ export function createFollow(app) {
     if (!active) return;
     const { latitude, longitude, accuracy: acc } = p.coords;
     const { x, z } = latLonToLocal(latitude, longitude);
+    sensors?.fix(p.coords, x, z, Date.now() - p.timestamp, correction);
     const b = app.bounds;
     const where = campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z });
     if (!where.on) {
@@ -63,7 +73,8 @@ export function createFollow(app) {
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
-    say(`±${Math.round(acc)} m`);
+    if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
+    say(`±${Math.round(acc)} m${corrected()}`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
@@ -122,10 +133,11 @@ export function createFollow(app) {
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
+    active = true; placed = false; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
+    sensors?.start();
     addEventListener(orientEvent, onOrient);
     watch = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   }
@@ -138,8 +150,9 @@ export function createFollow(app) {
     watch = null; active = false; placed = false; track.reset();
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
+    sensors?.stop();
     button.setAttribute('aria-pressed', 'false'); button.classList.remove('on'); document.body.classList.remove('following');
-    label.textContent = 'Use my location'; note.textContent = 'Stays on this device';
+    label.textContent = 'Use my location'; note.textContent = NOTE;
     say(''); app.invalidate();
   }
 
@@ -164,7 +177,9 @@ export function createFollow(app) {
     const s = track.state();
     if (s) { player.guide.x = s.x; player.guide.z = s.z; }
     if (wantHeading !== null) {
-      heading = easeAngle(heading, wantHeading, dt);
+      // the course check's correction comes in slowly (15 s), so a wrong one never jerks the view
+      correction += angleDiff(correction, course.target) * (1 - Math.exp(-dt / 15));
+      heading = easeAngle(heading, wantHeading - correction, dt);
       pitch = pitch === null ? wantPitch : pitch + (wantPitch - pitch) * (1 - Math.exp(-dt * 8));
       player.yaw = yawForBearing(heading, CONV);
       player.pitch = THREE.MathUtils.degToRad(pitch);

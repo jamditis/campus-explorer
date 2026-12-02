@@ -78,6 +78,12 @@ class Build(unittest.TestCase):
         self.assertEqual(out["volumes"][0]["building"], "t")
         self.assertEqual(out["volumes"][0]["short"], "")
 
+    def test_a_partial_floor_keeps_the_building_name_when_its_marker_is_outside(self):
+        plan = [dict(floor, building="Far Hall") for floor in PLAN]
+        out = build_rooms.area("t", plan, PLACES[:1], SHELL)
+        self.assertEqual(out["volumes"][0]["building"], "Far Hall")
+        self.assertEqual({r["building"] for r in out["rooms"]}, {"Far Hall"})
+
 
 class Built(unittest.TestCase):
     def test_the_built_file_holds_rooms_inside_their_volumes(self):

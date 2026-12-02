@@ -798,6 +798,7 @@ def floors(r):
         ]
         floor = dict(
             name=tag,
+            building=r["building"],
             level=lv["level"],
             floor=z,
             ceiling=round(ceiling, 2),
