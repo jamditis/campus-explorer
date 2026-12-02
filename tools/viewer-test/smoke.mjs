@@ -1,17 +1,25 @@
 // Headless smoke test of the viewer: loads a few tiles, exercises every mode and tool, and fails on
 // any console error, page error or failed request.
-//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL]
+//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3]
+// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the three at the same time. Without it
+// every step runs on one page.
 import assert from 'node:assert/strict';
 import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
+const part = flag('--part') ? +flag('--part') : null;
+assert.ok(part === null || [1, 2, 3].includes(part), `--part ${flag('--part')}: 1, 2 or 3`);
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
 const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&quality=low${START}`);
-const step = async (name, fn) => { const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
+let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
+const step = async (name, fn) => {
+  if (part && at && at !== part) return;
+  const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
+};
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
 // The main page draws everything once (the second step); after that each page draws what the steps use. In software a
@@ -22,6 +30,11 @@ const lighten = (pg, names) => pg.evaluate(names => {
   const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
   a.look.swayUniforms.k.value = 0; a.on('tile', hide); hide(); a.invalidate();
 }, names);
+/** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
+const beginPart = async n => {
+  at = n;
+  if (n > 1 && part === n) { await waitFor(page, 'loaded'); await lighten(page, FAR.full); }
+};
 const MOVE_MS = 180000; // longest wait for a held key to move the view
 let failed = false;
 try {
@@ -30,6 +43,7 @@ try {
     await page.evaluate(viewTools);
     assert.equal(await page.isHidden('#load'), true);
   });
+  await beginPart(1);
   await step('every tile loads and draws', async () => {
     await waitFor(page, 'loaded');
     await app(() => window.__view.settle(1500));
@@ -95,6 +109,7 @@ try {
     assert.ok(night > 0.9, 'night');
     assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
   });
+  await beginPart(2);
   await step('search flies to a place', async () => {
     await page.fill('#search', 'kasser');
     await page.waitForSelector('#search-results li');
@@ -186,6 +201,7 @@ try {
     w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
   });
+  await beginPart(3);
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
     const state = () => app(() => { const { app: a, tools: t } = window.__campus; return { owner: a.view.owner, film: t.cinema.phase, tour: t.tour.running, follow: a.follow.active, mode: a.state.mode }; });
     await page.keyboard.press('KeyN');
