@@ -474,22 +474,9 @@
   {
    "name": "WB_bldg_Red_Hawk_Diner",
    "ring": [
-    [
-     -42.2,
-     370.6
-    ],
-    [
-     -11.8,
-     370.6
-    ],
-    [
-     -11.8,
-     379.4
-    ],
-    [
-     -42.2,
-     379.4
-    ]
+    [-42.2, 370.6], [-28.6, 370.6], [-28.6, 368.3], [-22.0, 368.3],
+    [-22.0, 370.6], [-11.8, 370.6], [-11.8, 382.0], [-22.9, 382.0],
+    [-22.9, 379.4], [-42.2, 379.4]
    ],
    "style": "red_hawk_diner",
    "base": 140.18,
@@ -931,6 +918,14 @@
     ],
     [
      -30.6,
+     369.10
+    ],
+    [
+     -37.90,
+     369.10
+    ],
+    [
+     -37.90,
      369.9
     ],
     [
@@ -939,8 +934,8 @@
     ]
    ],
    "layer": 5.5,
-   "evidence": "ortho2020 0.075 m (fetched into scratch): dark planter bed in front of the diner",
-   "unverified": "bed outline read at 0.075 m; plants not modelled"
+   "evidence": "NJ 2020 ortho 0.075 m for the outer edge of the dark planter bed; the New Jersey film-location photograph shows the ramp behind the shrubs along its north side",
+   "unverified": "the inset along the ramp follows the photograph; the exact planter edge beside the ramp is obscured"
   },
   {
    "name": "WB_bldg_Red_Hawk_Diner_S_bed_E",

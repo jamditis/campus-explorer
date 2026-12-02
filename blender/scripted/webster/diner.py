@@ -94,8 +94,8 @@ def _entry_access(builder, bounds, threshold, plinth, steel):
     ramp = [(bottom, near, foot), (landing, near, threshold),
             (landing, far, threshold), (bottom, far, foot)]  # fmt: skip
     verts = ramp + [(x, y, z - 0.16) for x, y, z in ramp]
-    builder.faces(verts, [(0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2),
-                          (2, 6, 7, 3), (3, 7, 4, 0)], plinth)  # fmt: skip
+    builder.faces(verts, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1),
+                          (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], plinth)  # fmt: skip
     for xa, xb, ya, yb in ((landing, x0, front - 0.62, far),
                            (x0, center - 1.09, front - 0.62, front)):  # fmt: skip
         builder.box(((xa + xb) / 2, (ya + yb) / 2, threshold - 0.18),
@@ -115,10 +115,12 @@ def _entry_access(builder, bounds, threshold, plinth, steel):
 
 
 def build(plan, name):
-    main = _bounds(plan["ring"])
     entry = plan["entry"]
     annex = plan["annex"]
     rx, ry, front, back = _bounds(entry["ring"])
+    x0, x1, _, _ = _bounds(plan["ring"])
+    _, _, annex_front, _ = _bounds(annex["ring"])
+    main = x0, x1, back, annex_front
     rname = name.removesuffix("_UNVERIFIED")
     facade = kit.Builder(name)
     metal = kit.mat("metal", "Diner_chrome", kit.srgb("#b7c1c4"), rough=0.24, metal=0.68)
@@ -153,8 +155,9 @@ def build(plan, name):
         _band(facade, a, b, 143.48, 143.53, 0.04, accent, 0.132)
     _fascia(facade, main, 143.56, plan["top"], plan["deck"], enamel, metal, roof)
 
-    facade.prism(annex["ring"], base, annex["top"], annex_wall, top=False)
-    facade.prism(annex["ring"], annex["top"] - 0.09, annex["top"], roof)
+    annex_eave = annex["top"] - 0.09
+    facade.prism(annex["ring"], base, annex_eave, annex_wall, top=False)
+    facade.prism(annex["ring"], annex_eave, annex["top"], roof)
 
     middle = (rx + ry) / 2
     threshold = 140.87
@@ -170,6 +173,9 @@ def build(plan, name):
     _windows(facade, (middle - 1.0, front), (middle + 1.0, front), threshold, head, 2, metal, glass)
     for x in (middle - 0.18, middle + 0.18):
         facade.tube((x, front + 0.029, 141.65), (x, front + 0.029, 142.0), 0.023, metal)
+    canopy_base = entry["top"] - 0.46
+    for a, b in (((rx, front), (ry, front)), ((ry, front), (ry, back)), ((rx, back), (rx, front))):
+        _band(facade, a, b, head, canopy_base, 0.18, enamel)
     facade.box((middle, (front + back) / 2, entry["top"] - 0.23),
                (ry - rx + 0.32, back - front + 0.28, 0.46), metal)  # fmt: skip
     for z, material in ((entry["top"] - 0.39, enamel), (entry["top"] - 0.10, accent)):
@@ -187,4 +193,7 @@ def build(plan, name):
     sign = _lettering(middle, front - 0.069, sign_z, accent, rname + "_sign_UNVERIFIED")
     # Keep the four curved fascia strips smooth along the bend and sharp at the corners.
     facade_ob = facade.finish(weld=0)
-    return [facade_ob, sign]
+    objects = [facade_ob, sign]
+    for ob in objects:
+        ob["tile"] = "diner"
+    return objects
