@@ -5,6 +5,7 @@
 #   Run main first; the north run reads main's plan and skips anything main already has.
 #   sw is the scripted build (blender/scripted/, every area in one .blend): its tiles carry the sw_ prefix, and every run
 #   ends by taking the other sources' ground out of their tiles inside every area's footprint (supersede.mjs).
+#   Scripted tile positions stay as floats when compressed so ground boundaries line up across meshes and tiles.
 #   SITE   = viewer checkout to publish into (default: this repo); tiles land in $SITE/models/$SCENE
 #   ONLY   = "t_0_0 context" to rebuild some tiles; SKIP_PLAN=1 to reuse the last chunk plan
 #   REPACK=1 = run this version's compact and far-version steps on the other sources' published tiles too
@@ -91,6 +92,11 @@ cd $R/web/tools
 # with one buffer only, so every tool below that reads a published tile needs it inside; the last step shares it again
 cp $W/share_geo.mjs $W/geoshare.mjs $W/tex.mjs ./
 node share_geo.mjs $S --embed || fail "embed shared geometry"
+compression=meshopt
+if [ "$SCENE" = sw ]; then
+  compression=false
+  cp "$W/meshopt-float.mjs" ./ || fail "stage scripted compression tool"
+fi
 for f in $B/raw/*.glb; do
   C=$(basename $f .glb); [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" $C "* ]] && continue
   echo "$(date +%T) optimize $C"
@@ -101,9 +107,12 @@ for f in $B/raw/*.glb; do
     cp $W/tree_instance.mjs $W/pack.mjs ./; node tree_instance.mjs $f || fail "tree instances $C"
   fi
   # no palette: materials keep their names and the 'cat' extras the viewer textures by
-  npx gltf-transform optimize $f $S/$C.glb --compress meshopt --texture-compress webp --texture-size ${TEX:-1024} \
+  npx gltf-transform optimize $f $S/$C.glb --compress "$compression" --texture-compress webp --texture-size ${TEX:-1024} \
      --simplify false --palette false --join true --instance true --flatten true 2>&1 | grep -iE "error|warn" | head -3
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail "optimize $C"
+  if [ "$SCENE" = sw ]; then
+    node meshopt-float.mjs "$S/$C.glb" || fail "compress $C"
+  fi
   # optimize leaves an unused second copy of every instance transform in the file: drop it
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./; node compact.mjs $S/$C.glb || fail "compact $C"
   # the doors this tile carries (export_web.py, doors_index.py), committed beside it; none, no file
