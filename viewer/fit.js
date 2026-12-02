@@ -11,11 +11,12 @@ const fitting = new WeakMap(); // original image -> promise of its resized Image
  * `im` itself when its longest side is within `max` (or it is not a decoded image), else a promise of a copy
  * resized to `max` on its longest side. Each original is resized once, so callers that share it wait on the same
  * copy, and an ImageBitmap original is closed as soon as the copy exists. Await the result before the texture's
- * first upload. A failed resize keeps the original.
+ * first upload. A failed resize, or a browser without createImageBitmap, keeps the original.
  */
 export function fitImage(im, max) {
   const w = im?.width, h = im?.height;
-  if (!w || !h || Math.max(w, h) <= max || !(im instanceof ImageBitmap || im instanceof HTMLImageElement)) return im;
+  if (!w || !h || Math.max(w, h) <= max || typeof createImageBitmap !== 'function') return im; // no ImageBitmap: GLTFLoader's image elements stay as they are
+  if (!(im instanceof ImageBitmap || im instanceof HTMLImageElement)) return im;
   if (!fitting.has(im)) {
     const k = max / Math.max(w, h);
     fitting.set(im, createImageBitmap(im, {

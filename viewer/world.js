@@ -40,6 +40,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
+  let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
 
   const tilesAt = (x, z) => tiles.filter(t => t.center && squareDistance(t, x, z) === 0);
   const urgent = new Set();
@@ -62,7 +63,7 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; pumping = false; complete = false;
+    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -209,11 +210,12 @@ export function createWorld(app, prepare, release = () => {}) {
     });
   }
 
-  // Lite profile (phones): every texture within LITE_TEX (viewer/fit.js) before its first upload. Far versions are
-  // drawn from 260 m or in place of a tile outside the nearest 9, so they get the smaller limit. A far version and a
-  // full tile share no image files. Full keeps every pixel.
+  // A run that starts lite (phones): every texture within LITE_TEX (viewer/fit.js) before its first upload. Far
+  // versions are drawn from 260 m or in place of a tile outside the nearest 9, so they get the smaller limit. A far
+  // version and a full tile share no image files. The limits follow the device, so they stay after Load everything
+  // (loadAll), which needs them most; a run that starts full keeps every pixel.
   async function fitTextures(root, max) {
-    if (profile !== 'lite') return;
+    if (!small) return;
     const textures = new Set();
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -389,7 +391,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const keep = new Set(nearestTiles(list, at, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
-    tiles = list; profile = start; budget = lite ? LITE_TILES : Infinity; hide = new Set(man.hide || []); texSizes = man.tex || {};
+    tiles = list; profile = start; small = lite; budget = lite ? LITE_TILES : Infinity; hide = new Set(man.hide || []); texSizes = man.tex || {};
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
