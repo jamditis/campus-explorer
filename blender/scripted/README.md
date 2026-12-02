@@ -16,7 +16,8 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `northeast/` | CarParc Diem, Dinallo Heights, Machuga Heights, the Student Recreation Center, the District Energy Plant, the softball stadium, the tennis courts, and the lots and roads between them |
 | `descent/` | Yogi Berra Drive's descent from the stadium area to Valley Road: the hairpin and its retaining wall, the wooded slope between the north-east area and Valley Road, and Valley Road round the drive's mouth (deceleration lane, painted gore, island nose, the mouth of Charles Street) |
 | `ponds/` | The two ponds west of Lot 45 and south-west of Lot 60 (the roadmap's Peckman River ponds; not campus ground): level water, the wooded spit between them, trees on hummocks in the water and on the floor round it, up to the foot of the 8 to 25 m faces that close them in on the north, west and south-west |
-| `blanton/` | The ground round and under Blanton Hall (main model; not rebuilt), closed in by the webster and north-east areas: the walk along its north-west wall, the service yard and loading dock at its north end, the 1 m aprons at its south side and west end. Most of it lies under the hall's leaning roof in the ortho: laid out from the LiDAR and the neighbours' surfaces, all UNVERIFIED |
+| `blanton/` | The ground round and under Blanton Hall, closed in by the webster and north-east areas: the north-west walk, service yard and 1 m aprons. Most lies under the roof in the ortho. Its edges and levels are UNVERIFIED. |
+| `blantonexterior/` | Blanton Hall's perimeter facades, open west arcade, plaza entrance, north dock and roof vents. The published footprint and roof levels set the envelope. The facade, arcade and dock details are UNVERIFIED. The tile supersede volumes replace the old perimeter walls and trim and retain the surveyed roof. |
 | `tvtower/` | The TV Tower block west of the railway that the webster and village areas left out: the transmitter building, the 177 m lattice mast (`mast` point), its yard, Clove Road from the Village's edge to y 440 with the Yogi Berra Drive junction, and the drive west of the rail bridge. Added beside published areas with `neighbours_keep_cuts` |
 | `ccomdoor/` | No ground and no buildings: one supersede volume, a box round CCOM's main entrance, that takes the main model's door pulls and closers out of its tiles (the ccom band kept them as 'leaf'; they stood in the doorway once the scripted doors opened) |
 | `felrecess/` | No ground and no buildings: one supersede volume that takes the main model's terrain out of the Feliciano School of Business east recess, where main session ws254 replaced it with stairs (t_-2_1) but the published context tile still holds it; goes when context.glb is exported from ws254 or later |
@@ -34,6 +35,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `green/` | Alumni Green: no ground of its own; the plaza adopted from the main model and corrected (`adopt.json`) replaces the main model's plaza mesh |
 | `ccis/`, `cels/`, `feliciano/`, `library/`, `nursing/`, `studentcenter/` | Interiors only (`interior.json`): rough interior overlays for buildings of the main model (Center for Computing and Information Science, Center for Environmental and Life Sciences, Feliciano School of Business, Sprague Library, School of Nursing/The Graduate School, Student Center) |
 | `balancekitchen/`, `samsplace/` | Interiors only (`interior.json`): the dining floors of Balance Kitchen at Freeman and Sam's Place |
+| `universityhall/` | Interiors only (`interior.json`): University Hall’s first-floor north lobby and passage inside the north model’s shell |
 
 The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
 
@@ -69,6 +71,9 @@ To build only the Kasser entry approaches, pass `--areas kasseraccess` to `build
 
 To build only the Street Crossing figures, pass `--areas streetcrossing` to `build.py`. Export with
 `SCENE=sw SW_AREAS=streetcrossing ONLY=sw_streetcrossing_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
+
+To build only Blanton Hall's exterior, pass `--areas blantonexterior` to `build.py`. Export with
+`SCENE=sw SW_AREAS=blantonexterior ONLY=sw_blantonexterior_t_0_2 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
 
 `python3 -m unittest discover -s tests/py` checks the geometry helpers and every plan file. CI runs it.
 

@@ -5,8 +5,8 @@ into floors by blender/scripted/rough.py) whose objects are in the published til
 plan's own label rule (blender/scripted/rooms.py `labels`), so no Blender is needed. Each area with
 an interior gives one volume: the floor outline, from the lowest floor up to the top of the shell
 building that holds it (the highest ceiling when there is none), with the floor levels and the
-highest interior ceiling. The building's name is the viewer place (viewer/places.json) that lies
-inside the outline.
+highest interior ceiling. The name comes from the viewer place within the outline or from the
+rough plan when the building marker is outside that part of the floor.
 
 Coordinates are written in the viewer frame: x east, y up, z = -model y, metres.
 
@@ -93,7 +93,7 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
             for p in places
             if p.get("kind") == "building" and inside(outline, p["x"], -p["z"])
         ),
-        name,
+        floors[0].get("building", name),
     )
     cx = sum(p[0] for p in outline) / len(outline)
     cy = sum(p[1] for p in outline) / len(outline)
