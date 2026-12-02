@@ -1,6 +1,6 @@
 // Sensor log for Follow me (#271), on only with ?sensors=1: the raw compass and GPS values while following, so a
-// course correction can be designed from real readings. It stays in memory until the user saves it as a file on
-// this device or shares it from the share sheet; the page itself sends nothing. Positions are model metres
+// course correction can be designed from real readings. It stays in memory until the page closes or a new follow
+// session starts; Save copies it to a file or the share sheet. The page itself sends nothing. Positions are model metres
 // (x east, z = -grid north, viewer/geo.js), not latitude and longitude.
 
 const ORIENT_MS = 100; // at most ten orientation records a second
