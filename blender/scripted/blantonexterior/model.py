@@ -90,11 +90,11 @@ def _storefront(builder, side, span, floor, depth, materials):
         )
 
 
-def _arcade(builder, paving, outer, back, grades, concrete, brick, frame, glass):
+def _arcade(builder, paving, outer, back, grades, concrete, soffit, brick, frame, glass):
     """The roof above the open walk, free-standing piers and set-back exterior doors."""
     outside = [outer.point(s, 0, SOFFIT) for s in (0, outer.length)]
     inside = [back.point(s, 0, SOFFIT) for s in (0, back.length)]
-    builder.faces(outside + inside, [(2, 3, 1, 0)], concrete)
+    builder.faces(outside + inside, [(2, 3, 1, 0)], soffit)
     for a, b in zip(grades, grades[1:], strict=False):
         (t0, outer0, inner0), (t1, outer1, inner1) = a, b
         top = [
@@ -136,14 +136,14 @@ def _sign(side, start, end, brass, name):
     mesh.materials.append(brass)
     obj = bpy.data.objects.new(name, mesh)
     kit.collection().objects.link(obj)
-    obj.location = side.point((start + end) / 2, -0.205, SOFFIT - 0.31)
+    obj.location = side.point((start + end) / 2, -0.27, SOFFIT - 0.31)
     obj.rotation_euler = Matrix(
         ((side.tx, 0, side.ty), (side.ty, 0, -side.tx), (0, 1, 0))
     ).to_euler()
     return obj
 
 
-def _plaza_entry(builder, side, concrete, brick, frame, glass):
+def _plaza_entry(builder, side, concrete, soffit, brick, frame, glass):
     start, end, depth = 48.1, 59.7, 2.65
     for span in ((0, start), (end, side.length)):
         side.block(builder, span, (0, 0.25), (BASE, SOFFIT), brick)
@@ -151,8 +151,8 @@ def _plaza_entry(builder, side, concrete, brick, frame, glass):
         side.block(builder, (s - 0.30, s + 0.30), (-0.21, 0.46), (BASE, SOFFIT), concrete)
     for s in (start, end):
         side.block(builder, (s - 0.09, s + 0.09), (0, depth), (BASE, SOFFIT), brick)
-    side.block(builder, (start, end), (0, depth), (SOFFIT, SOFFIT + 0.17), concrete)
-    side.block(builder, (start, end), (-0.19, 0.24), (SOFFIT - 0.50, SOFFIT), concrete)
+    side.block(builder, (start, end), (0, depth), (SOFFIT, SOFFIT + 0.17), soffit)
+    side.block(builder, (start, end), (-0.19, 0.24), (SOFFIT - 0.50, SOFFIT), soffit)
     side.block(builder, (start, end), (0.01, depth), (136.77, 136.98), concrete)
     _storefront(builder, side, (start, end), 136.98, depth, (brick, frame, glass))
     return start, end
@@ -183,7 +183,10 @@ def _dock(builder, side, concrete, brick, frame, steel):
 def build(plan, name):
     brick = kit.mat("brick", "blanton_tan_brown", kit.srgb("#806456"), 0.90)
     dark = kit.mat("paint", "blanton_charcoal_panels", kit.srgb("#393737"), 0.82)
-    concrete = kit.mat("concrete", "blanton_precast", kit.srgb("#aaa69b"), 0.90)
+    precast = kit.srgb("#aaa69b")
+    concrete = kit.mat("concrete", "blanton_precast", precast, 0.90)
+    # The smoother soffit stays distinct through export. The paving pass excludes roof materials.
+    soffit = kit.mat("concrete", "blanton_soffit_roof", precast, 0.82)
     frame = kit.mat("metal", "blanton_window_frames", kit.srgb("#292829"), 0.55, metal=0.18)
     steel = kit.mat("metal", "blanton_galvanized", kit.srgb("#8c8d87"), 0.71, metal=0.34)
     brass = kit.mat("metal", "blanton_lettering_bronze", kit.srgb("#997444"), 0.55, metal=0.33)
@@ -212,11 +215,12 @@ def build(plan, name):
         Side(west_north, west_south),
         plan["arcade_floor"],
         concrete,
+        soffit,
         brick,
         frame,
         glass[0],
     )
-    start, end = _plaza_entry(shell, sides[1], concrete, brick, frame, glass[1])
+    start, end = _plaza_entry(shell, sides[1], concrete, soffit, brick, frame, glass[1])
     _dock(shell, Side(ring[4], west_north), concrete, brick, frame, steel)
     for x, y in plan["roof_vents"]:
         shell.tube((x, y, 153.18), (x, y, 153.64), 0.29, steel, sides=12)
