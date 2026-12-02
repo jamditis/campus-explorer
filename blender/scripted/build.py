@@ -52,7 +52,8 @@ def build_groundless(lay, plan_dir, data, assets, adopt_from):
             return lay, None, []
         sys.exit(f"{plan_dir.name}: no plan file defines the footprint")
     terrain = None
-    if any(lay[k] for k in ("buildings", "points", "stands", "fences")):
+    buildings_need_ground = any(part.get("style") != "cole_cupola" for part in lay["buildings"])
+    if buildings_need_ground or any(lay[k] for k in ("points", "stands", "fences")):
         lidar = data / plan_dir.name / "lidar.npz"
         if not lidar.exists():
             sys.exit(f"{plan_dir.name}: its building parts need ground heights from {lidar}")
