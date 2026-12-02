@@ -42,7 +42,8 @@ export function createFollow(app) {
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
-  const corrected = () => (Math.abs(correction) >= 2 ? ` · compass ${correction > 0 ? '−' : '+'}${Math.round(Math.abs(correction))}°` : '');
+  // the correction is inferred, never measured (createCourseCheck's known limit): the readout says so
+  const corrected = () => (Math.abs(correction) >= 2 ? ` · compass ${correction > 0 ? '−' : '+'}${Math.round(Math.abs(correction))}° (guessed from GPS)` : '');
 
   function onOrient(e) {
     const angle = screen.orientation?.angle ?? window.orientation ?? 0;
