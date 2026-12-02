@@ -1,0 +1,92 @@
+{
+ "zone": "colehall_interior",
+ "notes": "The public Red Hawk Central atrium, its gallery stair and the adjoining historic public corridor. The fitted geometry comes from the renovation photographs and the published north addition.",
+ "interiors": [
+  {
+   "name": "COLE_F2",
+   "level": 2,
+   "floor": 134.91,
+   "ceiling": 137.88,
+   "outline": [[-124.018, -96.662], [-103.484, -101.516], [-99.182, -83.317], [-97.684, -83.672], [-93.412, -65.6], [-116.856, -60.058], [-121.128, -78.13], [-119.716, -78.464]],
+   "inside": [[-123.686, -96.432], [-103.678, -101.162], [-99.383, -82.993], [-97.952, -83.331], [-93.812, -65.814], [-116.613, -60.424], [-120.754, -77.941], [-119.392, -78.263]],
+   "keep_out": [],
+   "walls": [
+    {"name": "SW_COLE_F2_historic_corridor_west_UNVERIFIED", "path": [[-116.303, -98.106], [-113.011, -84.179]], "thickness": 0.19},
+    {"name": "SW_COLE_F2_historic_corridor_east_UNVERIFIED", "path": [[-110.552, -99.465], [-107.26, -85.539]], "thickness": 0.19},
+    {"name": "SW_COLE_F2_historic_corridor_end_UNVERIFIED", "path": [[-116.303, -98.106], [-110.552, -99.465]], "thickness": 0.19},
+    {"name": "SW_COLE_F2_reception_west_UNVERIFIED", "path": [[-120.317, -82.309], [-119.351, -78.221]], "thickness": 0.19},
+    {"name": "SW_COLE_F2_reception_east_UNVERIFIED", "path": [[-100.367, -87.024], [-99.401, -82.937]], "thickness": 0.19},
+    {"name": "SW_COLE_F2_historic_portal_UNVERIFIED", "path": [[-120.317, -82.309], [-100.367, -87.024]], "thickness": 0.19, "openings": [{"at": [-112.775, -84.091], "to": [-107.422, -85.357], "head": 2.65}]}
+   ],
+   "slabs": [
+    {"name": "SW_COLE_F2_atrium_terrazzo_UNVERIFIED", "ring": [[-120.742, -77.933], [-97.97, -83.316], [-93.836, -65.828], [-116.608, -60.445]], "z0": 134.64, "z1": 134.91, "kind": "stone", "colour": "#c8c5bc"},
+    {"name": "SW_COLE_F2_reception_terrazzo_UNVERIFIED", "ring": [[-120.333, -82.377], [-100.383, -87.093], [-99.41, -82.976], [-119.36, -78.26]], "z0": 134.64, "z1": 134.91, "kind": "stone", "colour": "#c8c5bc"},
+    {"name": "SW_COLE_F2_historic_oak_UNVERIFIED", "ring": [[-116.298, -98.127], [-110.576, -99.48], [-107.263, -85.466], [-112.986, -84.113]], "z0": 134.64, "z1": 134.91, "kind": "wood", "colour": "#8f684c"}
+   ],
+   "blocks": [],
+   "solids": [],
+   "items": [
+    {"name": "SW_COLE_F2_counter_UNVERIFIED", "ring": [[-118.981, -80.353], [-114.359, -81.446], [-114.17, -80.648], [-118.793, -79.555]], "z0": 134.91, "z1": 135.93, "kind": "wood", "colour": "#9a5634"},
+    {"name": "SW_COLE_F2_counter_return_UNVERIFIED", "ring": [[-115.137, -81.262], [-114.359, -81.446], [-113.956, -79.743], [-114.735, -79.559]], "z0": 134.91, "z1": 135.93, "kind": "wood", "colour": "#9a5634"},
+    {"name": "SW_COLE_F2_counter_top_UNVERIFIED", "ring": [[-119.075, -80.403], [-114.297, -81.533], [-114.081, -80.618], [-118.859, -79.488]], "z0": 135.92, "z1": 136.0, "kind": "wood", "colour": "#aa7555"},
+    {"name": "SW_COLE_F2_entrance_mat_UNVERIFIED", "ring": [[-108.388, -65.749], [-103.23, -66.968], [-102.501, -63.883], [-107.658, -62.664]], "z0": 134.91, "z1": 134.926, "kind": "paint", "colour": "#34393c"},
+    {"name": "SW_COLE_F2_stair_lower_flight_UNVERIFIED", "ring": [[-99.76, -72.72], [-97.638, -73.222], [-97.574, -72.949], [-99.696, -72.448]], "z0": 134.75, "z1": 135.09, "kind": "concrete", "colour": "#545658", "repeat": {"count": 18, "step": [-0.06441, -0.27249, 0.18], "keep_base": true}},
+    {"name": "SW_COLE_F2_stair_glass_0_UNVERIFIED", "ring": [[-99.787, -72.704], [-99.753, -72.712], [-99.693, -72.459], [-99.727, -72.451]], "z0": 135.11, "z1": 135.91, "kind": "glass", "colour": "#8ba3ac", "repeat": {"count": 18, "step": [-0.06441, -0.27249, 0.18]}},
+    {"name": "SW_COLE_F2_stair_guard_0_UNVERIFIED", "ring": [[-99.812, -72.713], [-99.727, -72.733], [-99.659, -72.446], [-99.744, -72.426]], "z0": 135.89, "z1": 135.95, "kind": "metal", "colour": "#393b3e", "repeat": {"count": 18, "step": [-0.06441, -0.27249, 0.18]}},
+    {"name": "SW_COLE_F2_stair_glass_1_UNVERIFIED", "ring": [[-97.617, -73.217], [-97.583, -73.225], [-97.523, -72.972], [-97.557, -72.964]], "z0": 135.11, "z1": 135.91, "kind": "glass", "colour": "#8ba3ac", "repeat": {"count": 18, "step": [-0.06441, -0.27249, 0.18]}},
+    {"name": "SW_COLE_F2_stair_guard_1_UNVERIFIED", "ring": [[-97.642, -73.226], [-97.557, -73.246], [-97.489, -72.959], [-97.574, -72.939]], "z0": 135.89, "z1": 135.95, "kind": "metal", "colour": "#393b3e", "repeat": {"count": 18, "step": [-0.06441, -0.27249, 0.18]}},
+    {"name": "SW_COLE_F2_pendants_0_UNVERIFIED", "ring": [[-117.092, -74.1], [-117.048, -74.111], [-117.038, -74.067], [-117.082, -74.056]], "z0": 140.7, "z1": 142.45, "kind": "plaster", "colour": "#e9e0c8", "repeat": {"count": 6, "step": [3.01686, -0.71313, 0]}},
+    {"name": "SW_COLE_F2_pendants_1_UNVERIFIED", "ring": [[-116.46, -71.424], [-116.416, -71.434], [-116.406, -71.391], [-116.449, -71.38]], "z0": 140.85, "z1": 142.45, "kind": "plaster", "colour": "#e9e0c8", "repeat": {"count": 6, "step": [3.01686, -0.71313, 0]}},
+    {"name": "SW_COLE_F2_pendants_2_UNVERIFIED", "ring": [[-115.827, -68.748], [-115.783, -68.758], [-115.773, -68.714], [-115.817, -68.704]], "z0": 141.0, "z1": 142.45, "kind": "plaster", "colour": "#e9e0c8", "repeat": {"count": 6, "step": [3.01686, -0.71313, 0]}},
+    {"name": "SW_COLE_F2_pendants_3_UNVERIFIED", "ring": [[-115.194, -66.071], [-115.151, -66.082], [-115.14, -66.038], [-115.184, -66.028]], "z0": 141.15, "z1": 142.45, "kind": "plaster", "colour": "#e9e0c8", "repeat": {"count": 6, "step": [3.01686, -0.71313, 0]}},
+    {"name": "SW_COLE_F2_pendants_4_UNVERIFIED", "ring": [[-114.562, -63.395], [-114.518, -63.406], [-114.508, -63.362], [-114.551, -63.351]], "z0": 141.3, "z1": 142.45, "kind": "plaster", "colour": "#e9e0c8", "repeat": {"count": 6, "step": [3.01686, -0.71313, 0]}},
+    {"name": "SW_COLE_F2_lounge_0_seat_UNVERIFIED", "ring": [[-114.935, -68.363], [-114.117, -68.556], [-113.968, -67.923], [-114.785, -67.73]], "z0": 135.03, "z1": 135.39, "kind": "paint", "colour": "#652d52"},
+    {"name": "SW_COLE_F2_lounge_0_back_UNVERIFIED", "ring": [[-114.815, -67.857], [-113.997, -68.05], [-113.956, -67.875], [-114.774, -67.681]], "z0": 135.33, "z1": 135.82, "kind": "paint", "colour": "#652d52"},
+    {"name": "SW_COLE_F2_lounge_0_table_stem_UNVERIFIED", "ring": [[-113.465, -68.71], [-113.485, -68.589], [-113.584, -68.518], [-113.705, -68.537], [-113.776, -68.636], [-113.757, -68.757], [-113.658, -68.829], [-113.537, -68.809]], "z0": 134.91, "z1": 135.39, "kind": "wood", "colour": "#a78762"},
+    {"name": "SW_COLE_F2_lounge_0_table_top_UNVERIFIED", "ring": [[-113.154, -68.784], [-113.212, -68.421], [-113.51, -68.206], [-113.873, -68.265], [-114.088, -68.563], [-114.029, -68.925], [-113.731, -69.14], [-113.369, -69.082]], "z0": 135.38, "z1": 135.44, "kind": "wood", "colour": "#b49875"},
+    {"name": "SW_COLE_F2_lounge_1_seat_UNVERIFIED", "ring": [[-112.908, -65.441], [-112.09, -65.634], [-111.941, -65.001], [-112.758, -64.808]], "z0": 135.03, "z1": 135.39, "kind": "paint", "colour": "#333b79"},
+    {"name": "SW_COLE_F2_lounge_1_back_UNVERIFIED", "ring": [[-112.788, -64.934], [-111.971, -65.128], [-111.929, -64.953], [-112.747, -64.759]], "z0": 135.33, "z1": 135.82, "kind": "paint", "colour": "#333b79"},
+    {"name": "SW_COLE_F2_lounge_1_table_stem_UNVERIFIED", "ring": [[-111.438, -65.788], [-111.458, -65.667], [-111.557, -65.595], [-111.678, -65.615], [-111.75, -65.714], [-111.73, -65.835], [-111.631, -65.907], [-111.51, -65.887]], "z0": 134.91, "z1": 135.39, "kind": "wood", "colour": "#a78762"},
+    {"name": "SW_COLE_F2_lounge_1_table_top_UNVERIFIED", "ring": [[-111.127, -65.862], [-111.186, -65.499], [-111.484, -65.284], [-111.846, -65.343], [-112.061, -65.641], [-112.003, -66.003], [-111.705, -66.218], [-111.342, -66.159]], "z0": 135.38, "z1": 135.44, "kind": "wood", "colour": "#b49875"},
+    {"name": "SW_COLE_F2_lounge_2_seat_UNVERIFIED", "ring": [[-102.968, -68.468], [-102.15, -68.662], [-102.001, -68.029], [-102.818, -67.836]], "z0": 135.03, "z1": 135.39, "kind": "paint", "colour": "#682c54"},
+    {"name": "SW_COLE_F2_lounge_2_back_UNVERIFIED", "ring": [[-102.848, -67.962], [-102.031, -68.156], [-101.989, -67.98], [-102.807, -67.787]], "z0": 135.33, "z1": 135.82, "kind": "paint", "colour": "#682c54"},
+    {"name": "SW_COLE_F2_lounge_2_table_stem_UNVERIFIED", "ring": [[-101.498, -68.816], [-101.518, -68.695], [-101.617, -68.623], [-101.738, -68.643], [-101.81, -68.742], [-101.79, -68.863], [-101.691, -68.935], [-101.57, -68.915]], "z0": 134.91, "z1": 135.39, "kind": "wood", "colour": "#a78762"},
+    {"name": "SW_COLE_F2_lounge_2_table_top_UNVERIFIED", "ring": [[-101.187, -68.889], [-101.246, -68.527], [-101.544, -68.312], [-101.906, -68.371], [-102.121, -68.669], [-102.063, -69.031], [-101.765, -69.246], [-101.402, -69.187]], "z0": 135.38, "z1": 135.44, "kind": "wood", "colour": "#b49875"},
+    {"name": "SW_COLE_F2_lounge_3_seat_UNVERIFIED", "ring": [[-103.853, -73.212], [-103.035, -73.405], [-102.886, -72.773], [-103.703, -72.579]], "z0": 135.03, "z1": 135.39, "kind": "paint", "colour": "#283e83"},
+    {"name": "SW_COLE_F2_lounge_3_back_UNVERIFIED", "ring": [[-103.733, -72.706], [-102.916, -72.899], [-102.874, -72.724], [-103.692, -72.531]], "z0": 135.33, "z1": 135.82, "kind": "paint", "colour": "#283e83"},
+    {"name": "SW_COLE_F2_lounge_3_table_stem_UNVERIFIED", "ring": [[-102.383, -73.559], [-102.403, -73.438], [-102.502, -73.367], [-102.623, -73.386], [-102.695, -73.486], [-102.675, -73.607], [-102.576, -73.678], [-102.455, -73.659]], "z0": 134.91, "z1": 135.39, "kind": "wood", "colour": "#a78762"},
+    {"name": "SW_COLE_F2_lounge_3_table_top_UNVERIFIED", "ring": [[-102.072, -73.633], [-102.131, -73.27], [-102.429, -73.055], [-102.791, -73.114], [-103.006, -73.412], [-102.947, -73.775], [-102.65, -73.99], [-102.287, -73.931]], "z0": 135.38, "z1": 135.44, "kind": "wood", "colour": "#b49875"}
+   ],
+   "rooms": [],
+   "evidence": "HMR Architects Cole Hall photographs (https://www.hmr-architects.com/architecture/institutional/cole-hall/), Montclair Red Hawk Central (https://inside.montclair.edu/resources/red-hawk-central), and the College Hall architectural drawings (https://digitalcommons.montclair.edu/college_hall/). The exported north addition, glass and threshold set the plan extent and floor datum.",
+   "unverified": "The public atrium is fitted to the published shell. Stair, balcony and counter positions are estimated from renovation photos. The historic corridor is a rough public connection."
+  },
+  {
+   "name": "COLE_F3",
+   "level": 3,
+   "floor": 138.15,
+   "ceiling": 142.61,
+   "outline": [[-121.128, -78.13], [-97.684, -83.672], [-93.412, -65.6], [-116.856, -60.058]],
+   "inside": [[-120.754, -77.941], [-97.952, -83.331], [-93.812, -65.814], [-116.613, -60.424]],
+   "keep_out": [],
+   "walls": [],
+   "slabs": [
+    {"name": "SW_COLE_F3_gallery_terrazzo_UNVERIFIED", "ring": [[-120.385, -77.987], [-98.284, -83.211], [-97.159, -78.452], [-119.26, -73.228]], "z0": 137.91, "z1": 138.15, "kind": "stone", "colour": "#c8c5bc"},
+    {"name": "SW_COLE_F3_stair_landing_UNVERIFIED", "ring": [[-100.906, -77.567], [-98.784, -78.068], [-98.733, -77.854], [-100.855, -77.353]], "z0": 137.92, "z1": 138.15, "kind": "stone", "colour": "#9c9c96"}
+   ],
+   "blocks": [],
+   "solids": [],
+   "items": [
+    {"name": "SW_COLE_F3_balcony_glass_UNVERIFIED", "ring": [[-119.23, -73.318], [-101.002, -77.626], [-100.993, -77.587], [-119.22, -73.279]], "z0": 138.15, "z1": 139.19, "kind": "glass", "colour": "#8ba3ac"},
+    {"name": "SW_COLE_F3_balcony_cap_UNVERIFIED", "ring": [[-119.265, -73.335], [-100.959, -77.662], [-100.938, -77.574], [-119.244, -73.247]], "z0": 139.16, "z1": 139.24, "kind": "metal", "colour": "#393b3e"},
+    {"name": "SW_COLE_F3_balcony_rail_posts_UNVERIFIED", "ring": [[-119.227, -73.349], [-119.163, -73.364], [-119.142, -73.272], [-119.205, -73.257]], "z0": 138.15, "z1": 139.22, "kind": "metal", "colour": "#393b3e", "repeat": {"count": 12, "step": [1.62521, -0.38417, 0]}},
+    {"name": "SW_COLE_F3_east_rail_glass_UNVERIFIED", "ring": [[-98.734, -78.162], [-97.148, -78.537], [-97.139, -78.498], [-98.725, -78.123]], "z0": 138.15, "z1": 139.19, "kind": "glass", "colour": "#8ba3ac"},
+    {"name": "SW_COLE_F3_east_rail_post_UNVERIFIED", "ring": [[-97.174, -78.562], [-97.111, -78.577], [-97.089, -78.484], [-97.153, -78.469]], "z0": 138.15, "z1": 139.22, "kind": "metal", "colour": "#393b3e"},
+    {"name": "SW_COLE_F3_east_rail_cap_UNVERIFIED", "ring": [[-98.75, -78.184], [-97.095, -78.575], [-97.075, -78.488], [-98.729, -78.097]], "z0": 139.16, "z1": 139.24, "kind": "metal", "colour": "#393b3e"}
+   ],
+   "rooms": [],
+   "evidence": "HMR Architects Cole Hall photographs (https://www.hmr-architects.com/architecture/institutional/cole-hall/), Montclair Red Hawk Central (https://inside.montclair.edu/resources/red-hawk-central), and the College Hall architectural drawings (https://digitalcommons.montclair.edu/college_hall/). The exported north addition, glass and threshold set the plan extent and floor datum.",
+   "unverified": "The public atrium is fitted to the published shell. Stair, balcony and counter positions are estimated from renovation photos. The historic corridor is a rough public connection."
+  }
+ ]
+}
