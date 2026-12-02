@@ -70,7 +70,7 @@ viewer/nav-math.js  Pure. Progress along a route, its turns and their words, the
 viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entrances, walking time
 viewer/indoor-math.js Pure. The indoor graphs, the walk inside a building, the route to a room
 viewer/ground-math.js Pure. What counts as walkable ground, and the scan down to it (world.groundAt)
-viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination
+viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271)
 viewer/camera.js    Eased camera moves (flyTo)
 viewer/view-owner.js Pure. Who drives the view: one owner at a time (tour, measure, film, follow me), take and release
 viewer/offline.js   Registers the offline cache (sw.js) after the first view, sends it the model budget; ?sw=0 removes it
