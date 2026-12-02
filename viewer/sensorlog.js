@@ -15,18 +15,21 @@ export function createSensorLog(box) {
   let lastOrient = -Infinity, started = 0;
   const save = document.createElement('button');
   save.type = 'button'; save.className = 'follow-btn follow-save';
+  // the second line is the full notice: a phone hides the follow button's note and title, never this button's text
+  save.innerHTML = '<span></span><span class="follow-save-note">Kept on this device until you close the page or follow again. The page sends nothing.</span>';
+  const main = save.firstChild;
   box.append(save);
   let full = false; // rows reached MAX: later readings are not kept, and the label and the file say so
-  // always shown with the flag, so a phone (where the follow button's note is hidden) still says the log is on
+  // always shown with the flag, so the notice is on screen whenever the log can keep readings
   const show = () => {
-    save.disabled = rows.length === 0;
-    save.textContent = rows.length ? `Sensor log on: save ${rows.length} rows${full ? ' (full)' : ''}` : 'Sensor log on';
+    main.textContent = rows.length ? `Sensor log on: save ${rows.length} rows${full ? ' (full)' : ''}` : 'Sensor log on';
   };
   const push = row => { if (rows.length < MAX) rows.push(row); else full = true; show(); };
   show();
   const now = () => Math.round(performance.now() - started);
 
   save.onclick = async () => {
+    if (!rows.length) return;
     const name = `sensors-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
     const file = new File([JSON.stringify({ ua: navigator.userAgent, truncated: full, rows })], name, { type: 'application/json' });
     // iOS: the share sheet saves to Files or AirDrops; elsewhere a download
