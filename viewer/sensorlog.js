@@ -16,7 +16,7 @@ export function createSensorLog(box) {
   const save = document.createElement('button');
   save.type = 'button'; save.className = 'follow-btn follow-save';
   // the second line is the full notice: a phone hides the follow button's note and title, never this button's text
-  save.innerHTML = '<span></span><span class="follow-save-note">Kept on this device until you close the page or follow again. The page sends nothing.</span>';
+  save.innerHTML = '<span></span><span class="follow-save-note">Records your position and compass readings, kept on this device until you close the page or follow again. Saving writes a file or opens the share sheet; the page sends nothing.</span>';
   const main = save.firstChild;
   box.append(save);
   let full = false; // rows reached MAX: later readings are not kept, and the label and the file say so
