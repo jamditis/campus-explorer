@@ -472,102 +472,26 @@
    "unverified": "floors from the heights; wall, trim and roof colours and window grid guessed; split into parts where the 2017 LiDAR roof level steps; it ends on Richardson Hall's wall, where the footprint runs 0.5 m under the wall"
   },
   {
-   "name": "WB_bldg_Red_Hawk_Diner_main",
+   "name": "WB_bldg_Red_Hawk_Diner",
    "ring": [
-    [
-     -42.2,
-     370.6
-    ],
-    [
-     -11.8,
-     370.6
-    ],
-    [
-     -11.8,
-     379.4
-    ],
-    [
-     -42.2,
-     379.4
-    ]
+    [-42.2, 370.6], [-28.6, 370.6], [-28.6, 368.3], [-22.0, 368.3],
+    [-22.0, 370.6], [-11.8, 370.6], [-11.8, 382.0], [-22.9, 382.0],
+    [-22.9, 379.4], [-42.2, 379.4]
    ],
-   "roof": "flat",
+   "style": "red_hawk_diner",
+   "base": 140.18,
    "top": 145.3,
-   "style": "hall",
-   "floors": 1,
-   "wall": "#e8e2d4",
-   "trim": "#9b4a3a",
-   "roof_colour": "#e9e9e6",
-   "windows": {
-    "width": 1.8,
-    "height": 1.6,
-    "spacing": 3.0
+   "deck": 144.6,
+   "annex": {
+    "ring": [[-22.9, 379.4], [-11.8, 379.4], [-11.8, 382.0], [-22.9, 382.0]],
+    "top": 143.85
    },
-   "parapet": 0.7,
-   "evidence": "lidar2017 (walls fitted to the roof-edge returns; main deck 144.6 m with a 145.2-145.4 m parapet, north strip 143.8 m, entrance 143.9 m; ground round it 140.3..140.7 m); ortho2020 0.075 m (white roof, red tile fascia band); osm 313028560",
-   "unverified": "wall colour, window grid and the red tile fascia (not modelled) from the ortho and guesses"
-  },
-  {
-   "name": "WB_bldg_Red_Hawk_Diner_north_strip",
-   "ring": [
-    [
-     -22.9,
-     379.4
-    ],
-    [
-     -11.8,
-     379.4
-    ],
-    [
-     -11.8,
-     382.0
-    ],
-    [
-     -22.9,
-     382.0
-    ]
-   ],
-   "roof": "flat",
-   "top": 143.85,
-   "style": "hall",
-   "floors": 1,
-   "wall": "#e8e2d4",
-   "trim": "#9b4a3a",
-   "roof_colour": "#d8d8d4",
-   "parapet": 0.2,
-   "evidence": "lidar2017 (walls fitted to the roof-edge returns; main deck 144.6 m with a 145.2-145.4 m parapet, north strip 143.8 m, entrance 143.9 m; ground round it 140.3..140.7 m); ortho2020 0.075 m (white roof, red tile fascia band); osm 313028560",
-   "unverified": "wall colour, window grid and the red tile fascia (not modelled) from the ortho and guesses; north wall under trees, taken at the last roof return (382.0)"
-  },
-  {
-   "name": "WB_bldg_Red_Hawk_Diner_entrance",
-   "ring": [
-    [
-     -28.6,
-     368.3
-    ],
-    [
-     -22.0,
-     368.3
-    ],
-    [
-     -22.0,
-     370.6
-    ],
-    [
-     -28.6,
-     370.6
-    ]
-   ],
-   "roof": "flat",
-   "top": 143.95,
-   "style": "hall",
-   "floors": 1,
-   "wall": "#e8e2d4",
-   "trim": "#9b4a3a",
-   "roof_colour": "#d8d8d4",
-   "parapet": 0.2,
-   "evidence": "lidar2017 (walls fitted to the roof-edge returns; main deck 144.6 m with a 145.2-145.4 m parapet, north strip 143.8 m, entrance 143.9 m; ground round it 140.3..140.7 m); ortho2020 0.075 m (white roof, red tile fascia band); osm 313028560",
-   "unverified": "wall colour, window grid and the red tile fascia (not modelled) from the ortho and guesses"
+   "entry": {
+    "ring": [[-28.6, 368.3], [-22.0, 368.3], [-22.0, 370.6], [-28.6, 370.6]],
+    "top": 143.95
+   },
+   "evidence": "2017 LiDAR for wall lines and surveyed roof heights; NJ 2020 ortho for white roof deck; https://rs.locationshub.com/Home/LocationDetail?rsLocationId=097-10150285 for the red curved fascia, chrome bands, grouped glazing, steps, west ramp and round nameboard",
+   "unverified": "facade profile, window and door dimensions, entry access levels, finish colours and lettering are fitted to the published photographs; north service wall is obscured by trees"
   }
  ],
  "surfaces": [
@@ -994,6 +918,14 @@
     ],
     [
      -30.6,
+     369.10
+    ],
+    [
+     -37.90,
+     369.10
+    ],
+    [
+     -37.90,
      369.9
     ],
     [
@@ -1002,8 +934,8 @@
     ]
    ],
    "layer": 5.5,
-   "evidence": "ortho2020 0.075 m (fetched into scratch): dark planter bed in front of the diner",
-   "unverified": "bed outline read at 0.075 m; plants not modelled"
+   "evidence": "NJ 2020 ortho 0.075 m for the outer edge of the dark planter bed; the New Jersey film-location photograph shows the ramp behind the shrubs along its north side",
+   "unverified": "the inset along the ramp follows the photograph; the exact planter edge beside the ramp is obscured"
   },
   {
    "name": "WB_bldg_Red_Hawk_Diner_S_bed_E",

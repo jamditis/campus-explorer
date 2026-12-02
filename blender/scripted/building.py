@@ -16,6 +16,7 @@ from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
 from streetcrossing import model as street_crossing
+from webster import diner
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
 PARAPET = massing.PARAPET
@@ -24,6 +25,7 @@ EXTERIOR_MODELS = {
     "blanton_exterior": blanton_exterior.build,
     "cole_cupola": cole_cupola.build,
     "kasser_access": kasser_access.build,
+    "red_hawk_diner": diner.build,
     "street_crossing": street_crossing.build,
 }
 
