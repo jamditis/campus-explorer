@@ -1443,20 +1443,15 @@
      478.41
     ]
    ],
-   "roof": "flat",
    "top": 138.7,
-   "style": "plant",
-   "floors": 2,
-   "wall": "#8a4b3b",
-   "trim": "#cfc6b4",
-   "roof_colour": "#e8ece2",
-   "windows": {
-    "width": 1.5,
-    "height": 2.0,
-    "spacing": 8.0
-   },
-   "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; osm (Montclair District Energy Plant); ortho2020 (white roof, red-brown walls)",
-   "unverified": "roof 134.65 m inside a 4 m parapet or screen wall to 138.7 m; west corner lies 2.7 m outside the footprint edge x = -56; floors, brick colour and windows guessed"
+   "style": "district_energy_plant",
+   "base": 124.8,
+   "wall_datum": 126.85,
+   "deck": 134.65,
+   "hood_eave": 135.78,
+   "hoods": [5, 3, 0, 1],
+   "evidence": "2017 LiDAR wall outline, ground 125.46–126.50 m, white deck 134.65 m, eave returns around 135.78 m and parapet top 138.7 m; NJ 2020 ortho shows the west canopy; DCO's street-side and reverse photographs show pale walls and five red hoods on the long elevation and three on the annex-facing end (https://www.dcoenergy.com/project/montclair-state-university/)",
+   "unverified": "hood pitch and projection, west hood subdivision, wall and roof finishes, the arch relief and the louvers' position and size are fitted to the photographs"
   },
   {
    "name": "NE_bldg_Energy_Plant_west_bay",
@@ -1479,14 +1474,15 @@
     ]
    ],
    "roof": "flat",
-   "top": 138.76,
+   "top": 135.94,
    "base": 134.65,
-   "style": "plant",
-   "floors": 1,
-   "wall": "#8a4b3b",
-   "trim": "#cfc6b4",
-   "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (strip along the west side)",
-   "unverified": "raised roof strip or screened plant area along the west wall; use guessed"
+   "style": "shed",
+   "wall": "#d5d3c9",
+   "trim": "#d5d3c9",
+   "roof_colour": "#e6e6dc",
+   "parapet": 0.16,
+   "evidence": "NJ 2020 ortho shows a line across the white deck separating the west strip; 2017 LiDAR west strip median 135.93 m; DCO's photographs show the pale deck behind the tall perimeter parapet",
+   "unverified": "fit of the deck transition and wall thickness"
   },
   {
    "name": "NE_bldg_Energy_Plant_roof_box",
