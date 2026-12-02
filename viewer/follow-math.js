@@ -214,3 +214,70 @@ export function pickLevel(levels, { altitude = null, accuracy = null, current = 
   }
   return own === null ? null : { y: own, by: 'current' };
 }
+
+/** Course check (#271) limits: a steady leg, and what counts as the compass agreeing with the course. */
+export const COURSE = { speed: 0.9, accuracy: 20, steady: 15, legSeconds: 8, legFixes: 6, turn: 45, match: 10, agree: 8, keep: 300, max: 90 };
+
+/**
+ * A guarded correction for a compass that is off, from the GPS course (#271). Each fix brings the GPS course
+ * (`coords.heading`, degrees from true north), the speed, the accuracy and the compass's own true heading at
+ * that moment. A leg is a run of fixes while walking (`speed`, `accuracy`) with the course and the gap from the
+ * compass to the course both steady (within `steady` of the leg's mean) for `legSeconds` and `legFixes`.
+ *
+ * On one straight leg, a compass that is off and a user looking aside give the same gap, so one leg never sets
+ * a correction. A compass that is off stays off after a turn and a look aside does not: the correction is set
+ * only when two legs within `keep` seconds, with courses at least `turn` apart, give gaps within `match` of each
+ * other (their mean). A leg whose gap is within `agree` of zero says the compass is right again: the
+ * correction goes back to zero. Any other leg changes nothing.
+ *
+ * Returns { fix(t, course, speed, accuracy, compass), target }: `target` is the degrees to take off the
+ * compass's heading.
+ */
+export function createCourseCheck(o = COURSE) {
+  const legs = []; // { t, course, gap } of steady legs, newest last
+  let leg = null;  // the open leg: { t0, t1, n, cx, cy, gx, gy, course, gap, logged }
+  let target = 0;
+  const mean = (x, y) => wrap360(Math.atan2(y, x) / DEG);
+  const signed = a => angleDiff(0, a);
+
+  function judge(l) {
+    if (Math.abs(l.gap) <= o.agree) { target = 0; legs.length = 0; legs.push(l); return; }
+    for (let i = legs.length - 1; i >= 0; i--) {
+      const e = legs[i];
+      if (e === l || l.t - e.t > o.keep) continue;
+      if (Math.abs(angleDiff(e.course, l.course)) >= o.turn && Math.abs(angleDiff(e.gap, l.gap)) <= o.match) {
+        const g = signed(e.gap + angleDiff(e.gap, l.gap) / 2);
+        if (Math.abs(g) <= o.max) target = g;
+        return;
+      }
+    }
+  }
+
+  return {
+    fix(t, course, speed, accuracy, compass) {
+      const ok = typeof course === 'number' && isFinite(course) && typeof compass === 'number' && isFinite(compass)
+        && speed >= o.speed && accuracy <= o.accuracy;
+      const gap = ok ? angleDiff(course, compass) : 0;
+      if (ok && leg && t - leg.t1 <= 5 && Math.abs(angleDiff(leg.course, course)) <= o.steady
+        && Math.abs(angleDiff(leg.gap, gap)) <= o.steady) {
+        leg.t1 = t; leg.n++;
+        leg.cx += Math.cos(course * DEG); leg.cy += Math.sin(course * DEG);
+        leg.gx += Math.cos(gap * DEG); leg.gy += Math.sin(gap * DEG);
+        leg.course = mean(leg.cx, leg.cy); leg.gap = signed(mean(leg.gx, leg.gy));
+      } else {
+        leg = ok ? { t0: t, t1: t, n: 1, cx: Math.cos(course * DEG), cy: Math.sin(course * DEG),
+          gx: Math.cos(gap * DEG), gy: Math.sin(gap * DEG), course: wrap360(course), gap, logged: null } : null;
+      }
+      if (leg && leg.n >= o.legFixes && leg.t1 - leg.t0 >= o.legSeconds) {
+        // the open leg is judged as it grows: its record carries its latest means
+        const rec = leg.logged ?? (leg.logged = { t: t, course: leg.course, gap: leg.gap });
+        if (!legs.includes(rec)) legs.push(rec);
+        Object.assign(rec, { t, course: leg.course, gap: leg.gap });
+        while (legs.length && t - legs[0].t > o.keep) legs.shift();
+        judge(rec);
+      }
+      return target;
+    },
+    get target() { return target; },
+  };
+}

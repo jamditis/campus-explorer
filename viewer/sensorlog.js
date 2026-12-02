@@ -42,7 +42,7 @@ export function createSensorLog(box) {
     /** A new follow session clears the last one's rows. */
     start() { rows.length = 0; full = false; started = performance.now(); lastOrient = -Infinity; show(); },
     stop: show,
-    /** e: the orientation event; o: orientHeading's result or null; view: the true heading the view eases toward. */
+    /** e: the orientation event; o: orientHeading's result or null; view: the compass's true heading, before the course check's correction. */
     orient(e, o, view, screenAngle) {
       const t = now();
       if (t - lastOrient < ORIENT_MS) return;
@@ -50,9 +50,9 @@ export function createSensorLog(box) {
       push({ k: 'o', t, a: r1(e.alpha), b: r1(e.beta), g: r1(e.gamma), abs: !!e.absolute, wch: r1(e.webkitCompassHeading),
         wca: r1(e.webkitCompassAccuracy), scr: screenAngle, mag: r1(o?.magnetic), off: r1(o?.offset), view: r1(view) });
     },
-    /** One geolocation fix in model metres; hd and sp are the GPS course (degrees from true north) and speed (m/s). */
-    fix(c, x, z, ageMs) {
-      push({ k: 'f', t: now(), x: r1(x), z: r1(z), acc: r1(c.accuracy), hd: r1(c.heading), sp: r1(c.speed),
+    /** One fix in model metres; hd and sp: the GPS course (degrees from true north) and speed (m/s); cor: the course check's correction (degrees off the compass). */
+    fix(c, x, z, ageMs, correction) {
+      push({ k: 'f', t: now(), x: r1(x), z: r1(z), acc: r1(c.accuracy), hd: r1(c.heading), sp: r1(c.speed), cor: r1(correction),
         alt: r1(c.altitude), altAcc: r1(c.altitudeAccuracy), age: Math.round(ageMs) });
     },
   };

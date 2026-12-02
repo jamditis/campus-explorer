@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
 import { standY } from './rooms-math.js';
 import { createSensorLog } from './sensorlog.js';
-import { DECLINATION, orientHeading, easeAngle, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
+import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const WEAK_M = 80;        // a fix less accurate than this is not used
@@ -36,11 +36,13 @@ export function createFollow(app) {
   ring.name = 'follow-accuracy'; ring.visible = false; ring.renderOrder = 2; scene.add(ring);
 
   const track = createTrack();
+  let course = createCourseCheck(), correction = 0; // #271: degrees taken off the compass, eased toward course.target
   let active = false, starting = false, shown = false, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
   let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
+  const corrected = () => (Math.abs(correction) >= 2 ? ` · compass ${correction > 0 ? '−' : '+'}${Math.round(Math.abs(correction))}°` : '');
 
   function onOrient(e) {
     const angle = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -58,7 +60,7 @@ export function createFollow(app) {
     if (!active) return;
     const { latitude, longitude, accuracy: acc } = p.coords;
     const { x, z } = latLonToLocal(latitude, longitude);
-    sensors?.fix(p.coords, x, z, Date.now() - p.timestamp);
+    sensors?.fix(p.coords, x, z, Date.now() - p.timestamp, correction);
     const b = app.bounds;
     const where = campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z });
     if (!where.on) {
@@ -70,7 +72,8 @@ export function createFollow(app) {
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
-    say(`±${Math.round(acc)} m`);
+    if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
+    say(`±${Math.round(acc)} m${corrected()}`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
@@ -129,7 +132,7 @@ export function createFollow(app) {
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; track.reset(); heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
+    active = true; placed = false; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
@@ -173,7 +176,9 @@ export function createFollow(app) {
     const s = track.state();
     if (s) { player.guide.x = s.x; player.guide.z = s.z; }
     if (wantHeading !== null) {
-      heading = easeAngle(heading, wantHeading, dt);
+      // the course check's correction comes in slowly (15 s), so a wrong one never jerks the view
+      correction += angleDiff(correction, course.target) * (1 - Math.exp(-dt / 15));
+      heading = easeAngle(heading, wantHeading - correction, dt);
       pitch = pitch === null ? wantPitch : pitch + (wantPitch - pitch) * (1 - Math.exp(-dt * 8));
       player.yaw = yawForBearing(heading, CONV);
       player.pitch = THREE.MathUtils.degToRad(pitch);
