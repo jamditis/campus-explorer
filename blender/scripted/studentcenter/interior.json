@@ -248,11 +248,11 @@
     },
     {
      "at": [
-      -7.9,
-      334.1
+      -7.67,
+      333.28
      ],
      "level": 2,
-     "evidence": "campus accessibility map 2026-08-26 (automatic door), north face towards Quad Road; ground 140.46 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m))"
+     "evidence": "campus accessibility map 2026-08-26 (automatic door), north face towards Quad Road; ground 140.46 (NJ LiDAR EPT (tools/evidence/fetch.py lidar, 0.5 m)); the main model's doorway (ws303, #348): 1.4 m wide at the back of the 1.4 m notch at the re-entrant corner of the north face (the listed point (-7.9, 334.1) was the notch's side wall), where the 2020 NJ ortho shows the walk from Quad Road arriving; threshold 140.55"
     }
    ],
    "cores": [

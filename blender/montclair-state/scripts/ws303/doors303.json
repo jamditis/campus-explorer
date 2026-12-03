@@ -1,0 +1,229 @@
+[
+ {
+  "id": "balancekitchen1",
+  "plan": "balancekitchen",
+  "x": -108.05,
+  "y": -235.64,
+  "sill": 125.4,
+  "facing": 284.0,
+  "lvl": 1,
+  "floor": 125.4,
+  "outline_depth": -0.0,
+  "wall": 0.4,
+  "din": 0.55
+ },
+ {
+  "id": "ccis1",
+  "plan": "ccis",
+  "x": 8.45,
+  "y": 198.4,
+  "sill": 138.6,
+  "facing": 293.4,
+  "lvl": 1,
+  "floor": 138.6,
+  "outline_depth": 0.0,
+  "wall": 0.4,
+  "din": 0.55,
+  "listed": [
+   9.05,
+   199.78
+  ],
+  "listed_facing": 203.0,
+  "moved": "off the 1.2 m jog at the outline corner (9.05, 199.78) to the long west face running south from it, 1.5 m from the corner"
+ },
+ {
+  "id": "ccis2",
+  "plan": "ccis",
+  "x": 30.17,
+  "y": 241.5,
+  "sill": 138.6,
+  "facing": 23.0,
+  "lvl": 1,
+  "floor": 138.6,
+  "outline_depth": 0.0,
+  "wall": 0.4,
+  "din": 0.55
+ },
+ {
+  "id": "cels1",
+  "plan": "cels",
+  "x": 77.35,
+  "y": 189.2,
+  "sill": 137.4,
+  "facing": 292.0,
+  "lvl": 1,
+  "floor": 137.4,
+  "outline_depth": -0.0,
+  "wall": 0.4,
+  "din": 0.55
+ },
+ {
+  "id": "cels2",
+  "plan": "cels",
+  "x": 106.12,
+  "y": 150.93,
+  "sill": 137.4,
+  "facing": 203.0,
+  "lvl": 1,
+  "floor": 137.4,
+  "outline_depth": 0.22,
+  "wall": 0.4,
+  "din": 0.77
+ },
+ {
+  "id": "cels3",
+  "plan": "cels",
+  "x": 78.27,
+  "y": 162.33,
+  "sill": 137.4,
+  "facing": 202.0,
+  "lvl": 1,
+  "floor": 137.4,
+  "outline_depth": 0.0,
+  "wall": 0.4,
+  "din": 0.55
+ },
+ {
+  "id": "feliciano1",
+  "plan": "feliciano",
+  "x": -193.22,
+  "y": 193.54,
+  "sill": 139.0,
+  "facing": 93.0,
+  "lvl": 2,
+  "floor": 139.0,
+  "outline_depth": -0.01,
+  "wall": 0.4,
+  "din": 0.54,
+  "listed": [
+   -193.28,
+   192.39
+  ],
+  "moved": "to the middle of the nearest window bay (glass u 0.05..2.25; 3.6 m pitch); the listed point is the pier edge, so a 2 m opening cut through half a window",
+  "plan_floor_before": 138.8,
+  "DOUT": 0.04,
+  "DIN": 0.55
+ },
+ {
+  "id": "feliciano2",
+  "plan": "feliciano",
+  "x": -215.72,
+  "y": 167.25,
+  "sill": 134.16,
+  "facing": 183.0,
+  "lvl": 1,
+  "floor": 134.16,
+  "outline_depth": 0.02,
+  "wall": 0.4,
+  "din": 0.57,
+  "listed": [
+   -213.2,
+   167.12
+  ],
+  "moved": "to the middle of the pavilion storefront glass (u -4.81..-0.22 from the listed point); the listed point is the 2015 date-stone pier",
+  "plan_floor_before": 134.0,
+  "DOUT": 0.14,
+  "DIN": 0.57
+ },
+ {
+  "id": "feliciano3",
+  "plan": "feliciano",
+  "x": -219.94,
+  "y": 218.59,
+  "sill": 134.16,
+  "facing": 3.0,
+  "lvl": 1,
+  "floor": 134.16,
+  "outline_depth": -0.01,
+  "wall": 0.4,
+  "din": 0.54,
+  "listed": [
+   -218.5,
+   218.51
+  ],
+  "moved": "to the middle of the nearest window bay (glass u 0.34..2.54; 3.6 m pitch); the listed point cut through half a window",
+  "plan_floor_before": 134.0,
+  "DOUT": 0.34,
+  "DIN": 0.54
+ },
+ {
+  "id": "nursing1",
+  "plan": "nursing",
+  "x": -96.32,
+  "y": 265.05,
+  "sill": 140.2,
+  "facing": 274.0,
+  "lvl": 1,
+  "floor": 140.2,
+  "outline_depth": 0.01,
+  "wall": 0.75,
+  "din": 0.91,
+  "listed": [
+   -96.21,
+   266.69
+  ],
+  "moved": "to the middle of the main model's entrance glass (u 0.34..2.94 from the listed point), under its canopy"
+ },
+ {
+  "id": "nursing2",
+  "plan": "nursing",
+  "x": -69.27,
+  "y": 262.7,
+  "sill": 140.2,
+  "facing": 94.0,
+  "lvl": 1,
+  "floor": 140.2,
+  "outline_depth": -0.0,
+  "wall": 0.75,
+  "din": 0.9,
+  "listed": [
+   -69.16,
+   264.29
+  ],
+  "moved": "to the middle of the main model's entrance glass (u -2.89..-0.29 from the listed point)"
+ },
+ {
+  "id": "studentcenter1",
+  "plan": "studentcenter",
+  "x": -7.25,
+  "y": 291.96,
+  "sill": 140.8,
+  "facing": 203.0,
+  "lvl": 2,
+  "floor": 140.8,
+  "outline_depth": -0.01,
+  "wall": 0.5,
+  "din": 0.64,
+  "listed": [
+   -5.92,
+   291.39
+  ],
+  "moved": "to the middle of the entry's east door unit in the glass curtain wall (1.45 m west of the listed point, read from the eye render: the listed point cut its frame)"
+ },
+ {
+  "id": "studentcenter2",
+  "plan": "studentcenter",
+  "x": -7.67,
+  "y": 333.28,
+  "sill": 140.55,
+  "facing": 23.0,
+  "lvl": 2,
+  "floor": 140.8,
+  "outline_depth": 0.0,
+  "wall": 0.5,
+  "din": 0.64,
+  "listed": [
+   -7.92,
+   334.11
+  ],
+  "listed_facing": 113.0,
+  "moved": "to the back of the 1.4 m notch at the re-entrant corner of L0_low's north face (faces 43/44, facing 23, towards Quad Road): the 2020 NJ ortho shows the OSM footway from Quad Road running straight into that slot between the two roof blocks (ws303, #348). Centre (-7.67, 333.28), 0.85 m from the listed point; 1.4 m wide (W2 0.7, f303a) so it stays inside the notch's 1.54 m back wall; the side walls (facing 113 and 293) stay. Sill 140.55 = 5 cm over the evaluated ground at the threshold (140.50 (RZ2_SC_LiDAR_ground_patch; probe303c), clear of the ground patch rising to 140.59 inside); the plan floor stays 140.8 (UNVERIFIED 0.25 m step/ramp inside)",
+  "ws303a_sill": 140.46,
+  "ws303b": {
+   "x": -9.2,
+   "y": 335.47,
+   "sill": 140.22
+  },
+  "w": 1.4
+ }
+]
