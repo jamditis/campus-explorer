@@ -26,5 +26,10 @@ for i, (x, y) in enumerate(P):
     s = R.uniform(1.1, 1.5); e.scale = (s * R.uniform(0.9, 1.1), s * R.uniform(0.9, 1.1), s * R.uniform(0.75, 0.95))
     e.rotation_euler = (0, 0, R.uniform(0, 6.283)); e.location = (x, y, h[0].z + 0.015)
     for c in bed.users_collection: c.objects.link(e)
+    # merge208's load handler switched every modifier's viewport bit off and records (object, modifier) in _OFF; the copy
+    # inherits the off bits, so register its modifiers too, or poke_restore() would save the yews with them off
+    if '_OFF' in globals():
+        for m in e.modifiers:
+            if (src.name, m.name) in _OFF: _OFF.append((e.name, m.name))
     n += 1
 print(TAG, 'yews', n)

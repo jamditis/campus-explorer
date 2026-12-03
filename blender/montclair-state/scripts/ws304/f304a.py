@@ -2,8 +2,7 @@
 # (1) SF_footway_313028552_UNVERIFIED (the diagonal walk past the W wing's NW corner) lies 0-5 cm under
 #     RZ2_SC_LiDAR_ground_patch_UNVERIFIED from y ~347 to ~353, so the lawn cuts it into a tapering wedge. Every top/bottom
 #     vertex pair in x -30..-12, y 336..358 is lifted so the top sits 3 cm over the ground patch (never lowered; 0.3 m slab kept).
-# (2) SF_footway_313028550_UNVERIFIED's end section inside the north door notch sits up to ~4 cm above the 140.55 threshold:
-#     pairs within 1.3 m of the door centre whose top is above 140.545 are lowered to 140.545 (bottom by the same amount).
+# (2) (dropped, see below) footway 550 at the door threshold is not touched.
 # (3) The 2020 NJ ortho shows dark mulch planting beds (with trees) between the walks north of the face, modelled as lawn.
 #     New object WS304_SC_N_planting_beds_mulch_ortho2020_UNVERIFIED: two beds bounded by the walk centrelines and the face,
 #     constrained-Delaunay on a 0.4 m grid, draped 1.5 cm over the ground patch (walks sit 3 cm+ over it and cover the edges),
@@ -36,18 +35,8 @@ for k, vs in g.items():
         w = mw @ v.co; w.z += d; v.co = inv @ w
     n += 1; mx = max(mx, d)
 fw.data.update(); print(TAG, '552 pairs lifted', n, 'of', len(g), 'max', round(mx, 3))
-# (2)
-D = Vector((-7.67, 333.28)); TH = 140.545
-fd = OB['SF_footway_313028550_UNVERIFIED']
-mw, inv, g = pairs(fd, lambda w: (Vector((w.x, w.y)) - D).length < 1.3)
-n = 0
-for k, vs in g.items():
-    top = max((mw @ v.co).z for v in vs); d = top - TH
-    if d <= 0: continue
-    for v in vs:
-        w = mw @ v.co; w.z -= d; v.co = inv @ w
-    n += 1; print(TAG, '550 lowered', k, round(d, 3))
-fd.data.update(); print(TAG, '550 pairs lowered', n, 'of', len(g))
+# (2) dropped after Codex review of #361 (AGENTS.md rule 6: raise paving, never lower it): footway 550's end section in the
+#     door notch stays as ws303 left it (up to 4.7 cm over the 140.55 threshold on its E side; UNVERIFIED).
 # (3)
 BEDS = {'S': [(-26.7, 341.6), (-15.6, 355.4), (-13.9, 355.15), (-8.6, 349.4), (-6.0, 349.6), (-5.0, 343.0), (-6.6, 338.5),
               (-7.4, 335.0), (-8.6, 334.6), (-25.0, 340.4)],
