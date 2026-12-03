@@ -216,7 +216,7 @@ Other manifest fields the viewer uses:
 | `tiles[].lite` | Light version of a tile for the lite profile (`lite/`, with `lite_bytes`); today only the skirt has one (`lite/skirt.glb`, see "Far field"). `world.load({ profile: 'lite' })` loads it in place of the tile. `world.loadAll` (Load everything) queues the full tile and drops the light one when the full one is in, then sends `scene:complete` again, so the steps that wait for the whole campus (trees set on the ground, far trees) run then. |
 | `landcover` | An image draped over the 4 km skirt, full or light (`scenery.js`). |
 | `far_trees` | Positions and sizes of far-field trees, drawn as simple crowns (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. |
-| `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers. |
+| `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers (8 published since #326). `tools/web-export/paint.py` makes one layer per paint-tile prefix the exported materials use (`export_web.py` `PAINT_RX`: `wsNNN_mask_tile_*`, `wsNNN_<place>_paint_tile_*`, `wsNNN_<place>_hatch_<colour>_tile*`); a tile list that replaces a file of another prefix (ws274 over ws269, Lot 33) joins that layer, and yellow tiles paint yellow. The material colour under a paint layer leaves the paint out. |
 | `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the newest date in `sources` as "Model updated" (`exported` is the site build's time, which every deploy moves); the rest stays in the manifest. |
 
 ### Shared images
