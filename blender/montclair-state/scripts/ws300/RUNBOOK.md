@@ -14,14 +14,18 @@ Main before and after: ws299d (sha256 be7b1949775bd0aeb1d3cd557a7f24508db1e4a374
 2. PR #354 (ws299 tiles): Codex's P1 (AGENTS.md rule 6, the terrain clamp under the plaza deck) was answered in ws299
    and the PR left open for the owner to decide. ws300 added the 👍 reaction on the Codex review (the rule citation is
    correct); no review threads exist. Not merged.
-3. #326 (Lot 33 paint missing from the viewer), diagnosis only, no change made:
-   - tools/web-export/export_web.py `category()` registers a paint layer only for images named `(ws\d+[a-z]?)_mask_tile_`.
-     The W72 asphalt's mask images are named `ws269_lot33_paint_tile_*` and `ws274_lot33_paint_tile_0_1` /
-     `ws274_lot33_hatch_yellow_tile`, so the raw sidecar `t_-3_-1.glb.paint.json` is `[]` and paint.json has no layer
-     for the lot.
-   - data/ws269_mask_tiles.json uses the list format paint.py reads; data/ws274_mask_tiles.json is a dict
-     (`white` / `yellow`, with a yellow hatch), which paint.py does not read and has no yellow colour for.
-   - Fix options: (a) export side: also match `_paint_tile_` / `_hatch_` names, teach paint.py the dict format and a
-     yellow colour, and check the viewer's paint layer limit (docs say up to 8; 7 are published), then re-export
-     t_-3_-1 and its neighbours; (b) main side: rename the image datablocks to `wsNNN_mask_tile_*` (no visual change)
-     and convert ws274's tile list. (a) fixes it for every future mask name. Tone vs the 2020 ortho still to check.
+3. #326 (Lot 33 paint missing from the viewer; tan asphalt): fixed on the export side in PR #356, main not changed.
+   - `probe300a.py`: the W72 asphalt mixes ws269/ws274 world-XY paint tiles (white, then the yellow hatch) over the CC0
+     Asphalt026B colour. export_web.py registered paint layers only for `wsNNN_mask_tile_*` names, so the lot had none,
+     and `sock_col` counts a linked Mix factor as 0.5, so the flat colour was half white then half yellow (0.535, 0.482, 0.31).
+   - PR #356: `PAINT_RX` (mask/paint/hatch tile names) registers the layer, and a Mix whose factor is fed by a paint tile
+     keeps its A input; paint.py reads ws274's object-form tile list, paints yellow tiles yellow and folds a list that
+     replaces another prefix's file into that prefix's layer (Lot 33 = one layer, paint_ws269.webp; 8 layers = PAINT_MAX).
+     The seven existing paint layers rebuild byte-identical. `build_web.sh` (from the PR worktree, SKIP_PLAN=1
+     ONLY=t_-3_-1, GATE=3000; export300.out without the colour fix, export300b.out with it) re-exported t_-3_-1 from
+     ws299d; colcmp: 18/19 same, the W72 asphalt 0.535,0.482,0.31 -> 0.259,0.257,0.24. skirt.glb restored.
+     The nj-scenes .lock was released during each export (build_web.sh waits on it) and retaken after.
+   - `probe300b.py`: the paving's second slot (North_ground_ortho2020.001, 276 faces) is the ws270 outline skirt, a
+     ~0.4 m flat band graded down to the ground with the next-door ground material on purpose. No change.
+   - Tone vs the 2020 ortho (UNVERIFIED, medians, linear): shaded lot ~0.11-0.16, sunlit road ~0.42; 0.26 neutral sits
+     between. The ortho's green cast was not copied.
