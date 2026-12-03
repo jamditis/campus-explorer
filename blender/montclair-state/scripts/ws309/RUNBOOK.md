@@ -1,7 +1,8 @@
 # ws309 — Kasser ADA ramp re-read: an east–west ramp beside the east stair (Joe's Dec 3 photos 01/02)
 
 Start: main ws308b (sha256 de01fbfa…, saved 12:45 PM ET). Backup montclair_state_pre_20261203ws309.blend = ws308b.
-Result ws309c = MAIN (saved 2:54:43 PM ET Dec 3, promoted 2:56 PM ET, sha256 dc14b1d3…). Intermediates ws309a/b kept.
+Result ws309d = MAIN (saved 3:17:17 PM ET Dec 3, promoted 3:17:25 PM ET, sha256 0da1ecb1…) = ws309c (2:54:43 PM ET, dc14b1d3…) with the
+rail, post and grate names marked UNVERIFIED (f309d.py, Codex P1 on #366). Intermediates ws309a/b/c kept.
 
 ## Evidence and decision
 - Photos 01 and 02 (refs/joe/0[12]_*_joe_20261203.jpg, never committed) both have the sunset glow at the left. On Dec 3 the sun
@@ -24,7 +25,7 @@ Result ws309c = MAIN (saved 2:54:43 PM ET Dec 3, promoted 2:56 PM ET, sha256 dc1
    mouth with hooked returns, grate at the mouth. Checks: 0 terrain/deck/Kasser hits inside the lane.
 4. Renders cams309.sh (subrend305.py, terrain GN on, CROPM 5, extra309.json).
 5. Tiles: WS309 objects replace the removed names in t_-2_-1 (web/build/main/chunks.json, backup /tmp/chunks_pre_ws309.json);
-   SITE=<worktree> SCENE=main SKIP_PLAN=1 ONLY="t_-2_-1" SOURCE_VERSION=ws309c tools/web-export/build_web.sh; skirt.glb restored.
+   SITE=<worktree> SCENE=main SKIP_PLAN=1 ONLY="t_-2_-1" SOURCE_VERSION=ws309d tools/web-export/build_web.sh; skirt.glb restored.
 
 UNVERIFIED: ramp run 2 (photo 01 shows a narrow run beyond the landing; LiDAR shows no slope there, not built); lane widths
 (+-0.3 m); wall heights; mouth position (+-0.5 m); a ~131.8 platform between the ramp and the east stair over s 1.5..9.3 where
