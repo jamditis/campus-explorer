@@ -53,3 +53,26 @@ UNVERIFIED: the door's width (1.4 m, the notch's width) and position across the 
 stays 140.8, so the interior is 0.25 m above the threshold: a step or ramp inside is not modelled); whether the walk's last
 11 m is a ramp with a side wall (the ortho shows a pale strip along its east side); the walk's slope follows the LiDAR ground
 patch. No door leaf or glass (an opening, as the other ws279 doors).
+
+# Part 2 — Student Center north lawn: hole in the ground patch at the west wing's foot (UNIFY W73)
+
+Start: main ws303d. Result ws303e = MAIN (saved 3:09:43 AM ET, sha256 7e626a0a…).
+
+## Evidence
+- ws303 self-review: from NW the lawn along the west wing's north face drops into a stair-stepped pit at the wall foot
+  (renders/test/20261203-0300_ws303_oblique_SC_N_west_wing_foot_from_NW_high_ws303d_main_sub.jpg).
+- `probe303f.py` (2 m grid, evaluated near the box): `RZ2_SC_LiDAR_ground_patch_UNVERIFIED` has a hole at x ≈ −24…−16,
+  y ≈ 332…346, partly under the wing; outside the wing `Context_skirt_3DEP_ortho_4km` shows there, 0.1–0.2 m below the patch.
+
+## Steps
+1. `f303c.py` (merge208 CHAIN) on ws303d → ws303e: on a 0.25 m grid over x −30…−8, y 328…350, every cell whose centre misses
+   the patch and is not under the Student Center's L0/L1 roofs gets a quad added to the patch mesh itself (582 quads, x −25…−8,
+   y 338…349), corners at the patch height (its ray hit, else inverse distance from the 8 nearest patch vertices) − 1 cm;
+   'ortho' UVs from an affine fit of the patch's own UVs (residual 0.0). Nothing else changes.
+2. Renders: eye from NW at the wing foot, before (ws303d) and after (ws303e), and the NW oblique (renders/test/20261203-0309_*).
+3. Tile: `SKIP_PLAN=1 ONLY=t_-1_1 SOURCE_VERSION=ws303e`; skirt.glb restored; colcmp276 114/114 same; the patch grows
+   14,019 → 14,543 triangles. Vertical ray at (−20, 341): 0 hits → the patch. The exported patch stops at y ≈ 343 (as before),
+   so the fill north of that is in the .blend only.
+
+UNVERIFIED: the filled ground's height (interpolated from the patch, no LiDAR used); the 2020 ortho shows a planting bed with
+trees north of the wing, which is still lawn.
