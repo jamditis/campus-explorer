@@ -91,7 +91,7 @@ for j,c in enumerate(CEN):
     prism(b,c,0.55,0.45,154.85,155.25,I_CU,n=8); sphere(b,c,0.22,155.40,I_CU,seg=8,rings=5)
     prism(b,c,0.20,0.10,155.55,155.75,I_CU,n=8); prism(b,c,0.07,0.02,155.75,156.70,I_CU,n=6)
     bmesh.ops.recalc_face_normals(b,faces=b.faces)
-    nm='WS307_Cole_wing_cupola_%s_octagonal_PHOTO04_JOE20261203_UNVERIFIED_dims'%('W' if j==0 else 'E')
+    nm='WS307_Cole_wing_cupola_%s_octagon_PH04_UNVERIFIED'%('W' if j==0 else 'E')
     m2=bpy.data.meshes.new(nm); b.to_mesh(m2); b.free()
     for m in M: m2.materials.append(m)
     o=bpy.data.objects.new(nm,m2); col.objects.link(o); o['source']='Joe photo 04 2026-12-03 (Cole Hall wing cupola); ws307 f307b'

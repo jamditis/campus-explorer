@@ -60,8 +60,8 @@ def guard(name,sc,d0,d1,zb,ht=1.0):
         za=zb+0.10; zz=za+(ht-0.10)*(db-da)/0.55
         addtube(b,[W(sc,da,za),W(sc,db,zz)],r=0.009,seg=6)
     return mkobj(name,b,[M_RAIL])
-guard('WS307_Kasser_ramp_landing_W_guard_diagonal_maroon_PHOTO01_JOE20261203_UNVERIFIED',(RW0+RC0)/2,-0.0,DL+0.05,WT)
-guard('WS307_Kasser_ramp_landing_E_guard_diagonal_maroon_PHOTO01_JOE20261203_UNVERIFIED',(RC1+RW1)/2,0.0,OP0-0.05,WT)
+guard('WS307_Kasser_landing_W_guard_diag_maroon_PH01_UNVERIFIED',(RW0+RC0)/2,-0.0,DL+0.05,WT)
+guard('WS307_Kasser_landing_E_guard_diag_maroon_PH01_UNVERIFIED',(RC1+RW1)/2,0.0,OP0-0.05,WT)
 # ---------- 3. cafe tables by the arcade
 Wl=[o for o in OB if o.name.startswith('Plaza long arched wall ARC_ws88')][0]
 B=[Wl.matrix_world@v.co for v in Wl.data.vertices]
@@ -97,7 +97,7 @@ for k,(f,off) in enumerate(((0.400,1.9),(0.375,2.7),(0.345,1.7),(0.315,2.5))):
     for j in range(3):
         t=a*1.7+k+j*2*math.pi/3; dv=Vector((math.cos(t),math.sin(t),0)); chair(b,cq+dv*0.68+Vector((0,0,0)),-dv,z)
     bmesh.ops.recalc_face_normals(b,faces=b.faces)
-    o=mkobj('WS307_Cole_arcade_cafe_table_%d_3chairs_black_PHOTO03_JOE20261203_UNVERIFIED_pos'%k,b,[M_BLK],c2); NT+=1
+    o=mkobj('WS307_Cole_arcade_cafe_table_%d_black_PH03_UNVERIFIED_pos'%k,b,[M_BLK],c2); NT+=1
     print(TAG,'table',k,'at',tuple(round(v,2) for v in (q.x,q.y,z)))
 for o in list(c2.objects)+[x for x in col.objects if x.name.startswith('WS307_')]:
     o['source']='Joe photos 01/03 2026-12-03; ws307 f307a'
