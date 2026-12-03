@@ -203,6 +203,22 @@ def ramp_mean(ramp):
     return acc
 
 
+# world-XY paint tiles (wsNNN_mask_tile_*, and the W72 lot's wsNNN_<place>_paint_tile_* / wsNNN_<place>_hatch_<colour>_tile*,
+# ws269 and ws274, #326): paint.py turns them into the viewer's paint layers (look.js), so the colour of the surface
+# under the paint is the material's colour without them
+PAINT_RX = re.compile(r"(ws\d+[a-z]?)_(?:mask|[a-z0-9]+_(?:paint|hatch_[a-z]+))_tile")
+
+
+def paint_mask(sock, dep=0):
+    # True when a paint tile feeds this socket (a Mix factor that lays the paint over the asphalt)
+    if dep > 12 or not sock.is_linked:
+        return False
+    n = sock.links[0].from_node
+    if n.type == "TEX_IMAGE" and n.image:
+        return bool(PAINT_RX.search(n.image.name + " " + os.path.basename(n.image.filepath)))
+    return any(paint_mask(i, dep + 1) for i in n.inputs if i.enabled)
+
+
 def sock_col(s, dep=0):
     if s is None:
         return [0.5, 0.5, 0.5, 1]
@@ -238,7 +254,9 @@ def sock_col(s, dep=0):
             A = n.inputs[1]
             B = n.inputs[2]
         f = (
-            0.5
+            0.0  # the paint is drawn by the viewer's paint layer: the surface keeps the colour under it
+            if fac.is_linked and paint_mask(fac)
+            else 0.5
             if fac.is_linked
             else float(
                 fac.default_value
@@ -598,7 +616,7 @@ def category(m, glass, leaf):
         return SW_CAT.get(sw_kind(m), "")
     imgs = mat_images(m.node_tree) if m.use_nodes and m.node_tree else []
     for i in imgs:
-        mm = re.search(r"(ws\d+[a-z]?)_mask_tile_", i)
+        mm = PAINT_RX.search(i)  # paint.py reads data/<prefix>_mask_tiles.json
         if mm:
             PAINT.add(mm.group(1))
     key = m.name + " " + " ".join(imgs)
