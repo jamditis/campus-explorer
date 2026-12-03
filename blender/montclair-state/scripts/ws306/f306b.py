@@ -9,6 +9,7 @@
 # d ~0..3.3 (no 132 m wall at d 2.7..3.8), and a ~130.8 plateau at s ~0..2, d ~1..2.5 (the ramp landing).
 # So over s 0.0..7.14: block, its coping, the guard rail and the floor beyond d = 0 are cut away; stair d 0 -> 3.33 (10 risers
 # 130.24 -> 131.87); ramp s 0.0..2.2 (1.7 m clear) from its mouth at d 9.3 (130.25) at 8.3 % to a landing at 130.82 (d 2.4..0).
+# The east wall opens beside tread 4 (d 1.95..2.45) so the landing steps ~7 cm onto the stair.
 # UNVERIFIED: stair width (4.9 m here; the photos read wider, but the narrow LiDAR-fitted flight and the terrace's east flight bound
 # it in the model), rail spacing, wall height (1.0-1.6 m), the ramp's second run from the landing up to the terrace (not modelled:
 # the model's terrace is only ~1.5 m deep there; needs a plan view), the landing opening onto tread 4.
@@ -87,7 +88,8 @@ nr=0
 for k,s in enumerate((3.75,3.95,5.45,5.65,S1-0.25)):
     n=nose(s); a=n[0]; b=n[-1]; up=0.90; dA=(NN*0.35); dB=(NN*-0.45)
     pts=[a+dA+Vector((0,0,0.0)),a+dA+Vector((0,0,up)),b+Vector((0,0,up)),b+dB+Vector((0,0,0.05+H)),b+dB+Vector((0,0,0.05+H-0.0))]
-    pts=[a+dA,a+dA+Vector((0,0,up)),b+Vector((0,0,up)),b+dB+Vector((0,0,up)),b+dB+Vector((0,0,H))]
+    foot=a+dA; foot=Vector((foot.x,foot.y,Z0-0.02))  # bottom extension post reaches the plaza (Codex P2 on #363)
+    pts=[foot,Vector((foot.x,foot.y,a.z+up)),b+Vector((0,0,up)),b+dB+Vector((0,0,up)),b+dB+Vector((0,0,H))]
     tube('WS306_Kasser_front_stair_handrail_%d_maroon_PHOTO_JOE20261203'%k,pts); nr+=1
     for q in (n[4],):
         tube('WS306_Kasser_front_stair_handrail_%d_midpost'%k,[q-Vector((0,0,0.05)),q+Vector((0,0,up))]); nr+=1
@@ -101,13 +103,15 @@ bmesh.ops.recalc_face_normals(b,faces=b.faces)
 me=bpy.data.meshes.new('WS306_ramp'); b.to_mesh(me); b.free(); me.materials.append(M_STEP)
 R=bpy.data.objects.new('WS306_Kasser_ADA_ramp_run1_landing_PHOTO_JOE20261203_UNVERIFIED',me); col.objects.link(R)
 WT=131.95
+# east-wall opening from the landing onto tread 4 (130.89, ~7 cm above the landing), d 1.95..2.45 (Codex P2 on #363)
+OP0,OP1=1.95,2.45
 boxes('WS306_Kasser_ADA_ramp_parapet_walls_PHOTO_JOE20261203_UNVERIFIED_ht',
-      [(RW0,RC0,-0.02,DM,129.85,WT,0),(RC1,RW1,1.0,DM,129.85,WT,0)],[M_WALL])
+      [(RW0,RC0,-0.02,DM,129.85,WT,0),(RC1,RW1,OP1,DM,129.85,WT,0),(RC1,RW1,-0.02,OP0,129.85,WT,0)],[M_WALL])
 boxes('WS306_Kasser_ADA_ramp_mouth_drain_grate_PHOTO_JOE20261203',[(RC0+0.03,RC1-0.03,DM-0.45,DM-0.05,ZM+0.01,ZM+0.045,0)],[M_DARK])
 for k,s in enumerate((RC0+0.07,RC1-0.07)):
     zr=lambda d: (ZM+(ZL-ZM)*(DM-d)/(DM-DL) if d>DL else ZL)+0.86
-    dEnd=0.3 if k==0 else 1.3
-    pts=[W(s,DM-0.15,ZM+0.10),W(s,DM-0.15,zr(DM-0.15)),W(s,DL,zr(DL)),W(s,dEnd,zr(dEnd)),W(s,dEnd,ZL+0.10)]
+    if k==0: pts=[W(s,DM-0.15,ZM+0.10),W(s,DM-0.15,zr(DM-0.15)),W(s,DL,zr(DL)),W(s,0.3,zr(0.3)),W(s,0.3,ZL+0.10)]
+    else:    pts=[W(s,DM-0.15,ZM+0.10),W(s,DM-0.15,zr(DM-0.15)),W(s,OP1+0.1,zr(OP1+0.1)),W(s,OP1+0.1,zr(OP1+0.1)-0.76)]  # ends at the opening
     tube('WS306_Kasser_ADA_ramp_wall_handrail_%d_maroon_PHOTO_JOE20261203'%k,pts); nr+=1
 for o in col.objects: o['source']='Joe photos 01/02 2026-12-03 (Kasser front stairs + ADA ramp); ws306 f306b'
 bpy.context.view_layer.update()
