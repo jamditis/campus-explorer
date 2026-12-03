@@ -41,6 +41,13 @@ hits `StudentCenter L0_low` three times (y 334.93, 334.71, 333.37), and the mode
    z 140.65/141.5/142.8) hit L0_low in the published t_-1_1 and nothing in the re-export; due south at x -7.5 1 → 0 hits; at
    x -7.9 (8 cm west of the notch's mouth) 3 → 2, the corner itself.
 6. interior.json: the north entrance moves to (-7.67, 333.28) (0.05 m from the OSM outline's notch back wall).
+7. Interior tile (Codex P2 on PR #359: the published interior still had its lining opening at the old point, so a wall stood
+   0.25 m behind the new doorway): `blender -b --factory-startup --python blender/scripted/build.py -- <empty dir>
+   /tmp/ws303/sc_in.blend --areas studentcenter`, then `SCENE=sw ONLY=sw_in_studentcenter_t_-1_1 build_web.sh
+   /tmp/ws303/sc_in.blend`; skirt.glb restored. Same build from origin/main's interior.json gives F2 walls 1234 tris, the new
+   one 1222 (the lobby moves). Rays along the door's normal (u -0.5/0/0.5, z 141.0/141.7/142.8, from 3 m out to 4 m in): 2-3
+   hits on SW_STCT_F1_walls in the published tile, 0 in the re-export. colcmp276: 4/4 same. The tile now ships with float
+   positions like the other sw_in tiles exported since #333 (54,648 → 68,920 B).
 
 UNVERIFIED: the door's width (1.4 m, the notch's width) and position across the notch; the threshold (the plan's level-2 floor
 stays 140.8, so the interior is 0.25 m above the threshold: a step or ramp inside is not modelled); whether the walk's last
