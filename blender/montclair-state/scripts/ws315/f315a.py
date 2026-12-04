@@ -50,7 +50,11 @@ ZT=139.25; T=0.34; S0=1.15
 ZFL=round(min(zc(s) for s in (8,9,10,11,12)),3)
 NR=12; H=(ZT-ZFL)/NR; SF=S0+(NR-1)*T
 print(TAG,'stair risers',NR,'h',round(H,3),'foot s',round(SF,2),'floor',ZFL)
-def zf(s,d): return max(ZFL, zc(s) if s>=19 else ZFL)-XF*(d-0.95)
+# level past the door (s 17.2..19.4), then one straight ramp up to the E end's old grade (Codex P2 on #369: the first version
+# jumped from ZFL to the old profile at s 19, a 14 cm ridge across the door); slope ~10 %, UNVERIFIED (photo 07 shows the walk rising at its E end)
+SR0=19.6; ZE=zc(27.1)
+def zf(s,d): return (ZFL if s<=SR0 else ZFL+(ZE-ZFL)*(min(s,27.1)-SR0)/(27.1-SR0))-XF*(d-0.95)
+print(TAG,'E ramp',SR0,'->27.1',ZFL,'->',round(ZE,3),'slope %',round(100*(ZE-ZFL)/(27.1-SR0),1))
 # cut the old draped surfaces inside the walk footprint (s S0..27.1, d 0.9..facade): they slope through the stair and floor
 def SDw(w): q=Vector((w.x,w.y,0))-P0; return q.dot(U),q.dot(NN)
 for n in ('QXP_pedestrian_area_313024781_paving_UNVERIFIED','SA_ground_lower_patch_UNVERIFIED','RZ2_SC_LiDAR_ground_patch_UNVERIFIED'):
@@ -80,7 +84,7 @@ for k in range(1,NR):
 print(TAG,'stair tread clearance over old surface min',round(lowest_gap,3))
 # ---- slab: 0.5 m strips from the stair foot to the E riser, d 0.9 .. facade
 sl=bmesh.new(); uv=sl.loops.layers.uv.new('UVMap')
-ss=[SF+0.5*i for i in range(int((27.1-SF)/0.5)+1)]+[27.1,19.0]; ss=sorted(set(round(x,3) for x in ss if x<=27.1))
+ss=[SF+0.5*i for i in range(int((27.1-SF)/0.5)+1)]+[27.1,SR0]; ss=sorted(set(round(x,3) for x in ss if x<=27.1))
 dd=[0.9+0.5*j for j in range(12)]
 grid={}
 for s in ss:

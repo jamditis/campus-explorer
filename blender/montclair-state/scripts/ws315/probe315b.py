@@ -19,7 +19,7 @@ def cull(*a):
 bpy.app.handlers.load_post.append(cull)
 bpy.ops.wm.open_mainfile(filepath=os.environ['F'])
 dg=bpy.context.evaluated_depsgraph_get()
-pts=[(s,d) for s in (1.6,2.5,3.5,4.5,5.5,6.5,8,12) for d in (1.0,1.5,2.5,4,6)]
+pts=[(s,d) for s in (float(x) for x in os.environ.get("PS","1.6,2.5,3.5,4.5,5.5,6.5,8,12").split(",")) for d in (1.0,1.5,2.5,4,6)]
 res={}
 for o in bpy.data.objects:
     if o.hide_viewport or o.type!='MESH': continue

@@ -1,7 +1,7 @@
 # ws315 — Student Center Annex sunken walk: west stair, flat concrete floor, cap-rail guards (Joe's Dec 3 photos 05–07)
 
-Start: main ws314c (fe1a7396…). Backup montclair_state_pre_20261204ws315.blend = ws314c. Result ws315c = MAIN (saved 2:57:34 AM ET
-Dec 4, promoted 2:57:41 AM ET, sha256 66d54861f2382349761e24cb860354bd882101bc4e670740a6677763f233a02f).
+Start: main ws314c (fe1a7396…). Backup montclair_state_pre_20261204ws315.blend = ws314c. Result ws315d = MAIN (saved 3:17:13 AM ET
+Dec 4, promoted 3:18:00 AM ET, sha256 255e989fa827627968f9a9aa066f9b4dd91befc6d5c42b6f8c647365fa0db6c0). ws315c (2:57 AM ET, 66d54861…) superseded.
 
 ## Steps (merge208 CHAIN via run315.sh; IDS=none)
 - probe315.py (libraries.load, base meshes): the old draped paving (QXP 313024781 / SA / RZ2) slopes 139.2 -> 137.5 over s 0..7
@@ -21,3 +21,9 @@ Dec 4, promoted 2:57:41 AM ET, sha256 66d54861f2382349761e24cb860354bd882101bc4e
 UNVERIFIED: riser count/height and floor level (model levels; no 2023 LiDAR north of y ~211), joint spacing, rail heights/post
 spacing, the S-wall guard's full length (photos 05/07 show cap rails at the stair and along the ramp), door kit height.
 Not built: photo 07's E-end ramp/second path along the S side, hex pavers at the stair top, the SC overhang soffit over the walk.
+
+## ws315d (Codex P2 on PR #369)
+The slab jumped from the level floor (137.43) to the old east profile at s 19: a 14 cm ridge across the walk, through the door
+opening (s 17.2..19.4). f315a now keeps the floor level to s 19.6 (past the door), then one straight ramp to the E end's old grade
+(138.22 at s 27.1, ~10.6 %, UNVERIFIED). Chain f315a+f315b+f315c re-run from the backup -> ws315d; probe315b (PS=17..26.8) shows only
+the slab under the walk. t_0_1 re-exported (SOURCE_VERSION=ws315d); t_-1_1 is unchanged from the ws315c export.
