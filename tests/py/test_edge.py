@@ -121,6 +121,25 @@ class EdgeFromTriangles(unittest.TestCase):
         self.assertTrue(south)
         self.assertTrue(all(s[2] == 120 for s in south), south)
 
+    def test_a_spike_in_the_neighbour_is_not_met(self):
+        # the neighbour's ground at 100 m south of the edge with a 4 m spike 2 m wide at x 9..11:
+        # its error, not a height to meet (a step, high on one side only, is kept: next test)
+        def quad(x0, x1, z):
+            return [[(x0, -5, z), (x1, -5, z), (x1, 0, z)], [(x0, -5, z), (x1, 0, z), (x0, 0, z)]]
+
+        tris = np.array(quad(-5, 9, 100) + quad(9, 11, 104) + quad(11, 25, 100), float)
+        south = [s for s in edge.sample(FOOT, tris) if abs(s[1]) < 0.01 and 0 < s[0] < 20]
+        self.assertTrue(south)
+        self.assertFalse([s for s in south if s[2] > 101], south)
+
+    def test_a_step_in_the_neighbour_is_kept(self):
+        def quad(x0, x1, z):
+            return [[(x0, -5, z), (x1, -5, z), (x1, 0, z)], [(x0, -5, z), (x1, 0, z), (x0, 0, z)]]
+
+        tris = np.array(quad(-5, 9.5, 100) + quad(9.5, 25, 102), float)
+        south = [s for s in edge.sample(FOOT, tris) if abs(s[1]) < 0.01 and 0 < s[0] < 20]
+        self.assertTrue([s for s in south if s[2] == 102 and s[0] > 10])
+
     def test_the_skirt_is_met_where_it_is_the_only_ground_for_a_long_run(self):
         # no other ground at all: the skirt sets every height
         skirt = np.array([[(-50, -50, 115), (50, -50, 115), (50, 50, 115)],

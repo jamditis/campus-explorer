@@ -49,6 +49,12 @@ HOLE = 3.0
 # "gap", 0.1 m): where nothing but the skirt lies GAP outside, the edge reads again REACH outside,
 # across that gap, so it meets the neighbour's ground and not the skirt under the gap
 REACH = 0.2
+# a sample more than SPIKE metres over the median of the samples within SPIKE_RUN metres before it
+# along the edge, and over the median of those after it, is a spike in the neighbour's ground (the
+# main model's east dorm patch stands 3 m over its own edge at (299.8, 416.5)), not a height to
+# meet; a step stands over one side only and stays
+SPIKE = 1.0
+SPIKE_RUN = 3.0
 
 
 def outside(ring, step=1.0, gap=GAP):
@@ -175,7 +181,36 @@ def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE, skirt=None):
     out = []
     for k in range(npts):
         out += rows.get(k, []) + extra.get(k, [])
-    return out
+    return drop_spikes(out)
+
+
+def drop_spikes(out, rise=SPIKE, run=SPIKE_RUN):
+    """`out` (samples in order round a closed edge) without the samples that stand more than `rise`
+    over the median of the samples within `run` metres before them and over that of those after (a spike up to about `run` metres wide);
+    again until none is dropped, since a spike's own samples raise the medians beside it."""
+    while True:
+        kept = _drop_spikes_once(out, rise, run)
+        if len(kept) == len(out):
+            return kept
+        out = kept
+
+
+def _drop_spikes_once(out, rise, run):
+    if len(out) < 3:
+        return out
+    xy = np.array([p[:2] for p in out], float)
+    z = np.array([p[2] for p in out], float)
+    seg = np.hypot(*(np.roll(xy, -1, 0) - xy).T)
+    arc = np.concatenate([[0.0], np.cumsum(seg[:-1])])
+    total = seg.sum()
+    keep = []
+    for i in range(len(out)):
+        d = (arc - arc[i]) % total  # distance after sample i along the edge
+        after, before = z[(d > 0) & (d <= run)], z[(d >= total - run) & (d > 0)]
+        level = max(np.median(after), np.median(before)) if len(after) and len(before) else None
+        if level is None or z[i] <= level + rise:
+            keep.append(out[i])
+    return keep
 
 
 def keep(entry, lay):
