@@ -16,7 +16,7 @@ Survey (published tiles at `9b75fd0`, top surface on the OpenStreetMap centre li
 
 Already graded by the scripted build: Valley Road in `normal` (south) and `descent` (Yogi Berra Drive mouth), Normal Avenue west of x -256, Clove Road through the Village, Carlisle, Webster, Yogi Berra Drive.
 
-Joe chose (2026-12-09, question dialog): Valley Road along the campus edge first; on the far side, model the walk, curb, verge and the first metres of each driveway and side-street mouth; houses stay far-field houses.
+Joe chose (2026-12-09, in the session that opened [#388](https://github.com/jamditis/campus-explorer/pull/388); his two answers are quoted in its description): Valley Road along the campus edge first; on the far side, model the walk, curb, verge and the first metres of each driveway and side-street mouth; houses stay far-field houses.
 
 ## Plan: one scripted area per stretch, stacked PRs
 
