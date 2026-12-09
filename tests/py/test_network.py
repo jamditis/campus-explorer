@@ -29,6 +29,18 @@ class FrameTest(unittest.TestCase):
         self.assertEqual(f.xy(-3, 0), (-3.0, 0.0))  # before the start: on along the first run
         self.assertAlmostEqual(f.heading(5), 0.0)
 
+    def test_a_corner_drawn_without_a_radius_starts_the_next_run_there(self):
+        # normal_e in streets/network.json is three plain points: a run starts where the last ended
+        f = network.Frame([[0, 0], [10, 0], [20, 0]])
+        self.assertAlmostEqual(f.length, 20.0)
+        self.assertEqual(f.xy(15, 0), (15.0, 0.0))
+        f = network.Frame([[0, 0], [10, 0], [10, 10]])
+        self.assertAlmostEqual(f.length, 20.0)
+        x, y = f.xy(15, 0)
+        self.assertAlmostEqual(x, 10.0)
+        self.assertAlmostEqual(y, 5.0)
+        self.assertAlmostEqual(f.st(10, 5)[0], 15.0, places=5)
+
     def test_an_arc_keeps_its_radius_and_its_offsets_are_concentric(self):
         f = network.Frame(self.L)
         self.assertAlmostEqual(f.length, 50 + math.pi * 25 + 50, places=9)

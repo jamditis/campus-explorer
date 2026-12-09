@@ -79,6 +79,8 @@ class Frame:
                 self.pieces.append((s, s + r * abs(turn), "arc", (end, u, r, turn)))
                 s += r * abs(turn)
                 start = (b[0] + w[0] * t_len, b[1] + w[1] * t_len)
+            else:
+                start = end  # a corner drawn without a radius: the next run starts at it
         self.length = s
 
     def pose(self, s):
