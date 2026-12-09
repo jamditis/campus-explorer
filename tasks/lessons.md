@@ -144,3 +144,8 @@ Rules learned from corrections. Read at the start of a session.
 - **What happened:** in #388 I built the `valley` area without running `blender/scripted/paint.py` first. The build found no `authored/` folder, made the painted asphalt with no image and gave no error. The tiles went out with no centre line, lane lines, stop bars or crosswalks. I saw it only in the after shots.
 - **Rule:** the run order is evidence, `paint.py`, `build.py`, export (README, run steps). `ground.sheet_material` now stops the build when a sheet is missing, so the skipped step fails loudly.
 - **Rule:** in the after shots, check each kind of thing the plan adds (surfaces, curbs, paint) is there before calling the shots good.
+
+## No artifact pages for shots (2026-12-09)
+
+- **Correction (Joe, in the session of #388):** "no artifacts they are a waste of tokens". I had published the before/after shots as a private claude.ai page and linked it from the PR.
+- **Rule:** put before/after shots in the PR as text: where the files are and what each pair shows, as earlier PRs did. Make no artifact pages unless Joe asks for one.
