@@ -149,3 +149,10 @@ Rules learned from corrections. Read at the start of a session.
 
 - **Correction (Joe, in the session of #388):** "no artifacts they are a waste of tokens". I had published the before/after shots as a private claude.ai page and linked it from the PR.
 - **Rule:** put before/after shots in the PR as text: where the files are and what each pair shows, as earlier PRs did. Make no artifact pages unless Joe asks for one.
+
+## Questions go through the question dialog; roads are one network (2026-12-09)
+
+- **Correction (Joe):** "I only answer questions via auq". I had ended a report with questions in plain text.
+- **Rule:** every question to Joe goes in the AskUserQuestion dialog, never as text at the end of a message.
+- **Correction (Joe, on the Valley Road and Normal Avenue junction after #388):** "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". The junction had no owner: four ground sources at four heights (skirt 114.9 m, valley asphalt 115.1 m, main WS110 115.5 m, WS134 lawn 116.2 m) in a 2,400 m2 gap between the `valley`, `normal` and `core` footprints.
+- **Rule:** plan streets as one network: one set of centre lines and cross sections, junctions designed whole, one owner. Do not add a street as a strip that stops short of its neighbours.
