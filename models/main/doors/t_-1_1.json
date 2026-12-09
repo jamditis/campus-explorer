@@ -1,0 +1,24 @@
+{
+ "doors": [
+  {
+   "id": "studentcenter_north",
+   "building": "studentcenter",
+   "kind": "swing",
+   "at": [
+    -7.675,
+    333.28,
+    140.55
+   ],
+   "facing": 22.5,
+   "width": 1.238,
+   "height": 1.95,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_studentcenter_north_L",
+    "DOOR_studentcenter_north_R"
+   ],
+   "entrance": null
+  }
+ ]
+}
