@@ -1964,7 +1964,7 @@
  ],
  "outline": {
   "gap": 0.1,
-  "rings_why": "holes beside the bands (tools/evidence/ground_check.py on the published tiles, 2026-12-09): the skirt showed where neither the bands nor the other sources' ground reached; each ring is the hole cells grown 0.25 m, so the streets' ground fills it",
+  "rings_why": "holes beside the bands (tools/evidence/ground_check.py on the published tiles, 2026-12-09): the skirt showed where neither the bands nor the other sources' ground reached; each ring is the hole cells grown 0.25 m, so the streets' ground fills it; two more rings cover spikes in WF_east_dorm's east edge (x 300, y 369-371 and 416-417)",
   "rings": [
    [
     [
@@ -2402,6 +2402,42 @@
     [
      -118.75,
      -311.75
+    ]
+   ],
+   [
+    [
+     297.8,
+     367.4
+    ],
+    [
+     301.4,
+     367.4
+    ],
+    [
+     301.4,
+     372.4
+    ],
+    [
+     297.8,
+     372.4
+    ]
+   ],
+   [
+    [
+     298.2,
+     414.8
+    ],
+    [
+     301.4,
+     414.8
+    ],
+    [
+     301.4,
+     418.4
+    ],
+    [
+     298.2,
+     418.4
     ]
    ]
   ],
