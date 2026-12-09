@@ -15,10 +15,10 @@ Constraint found: the scripted areas cannot be rebuilt here as they were. Terrai
 
 ## Steps (first PR)
 
-- [ ] 1. `network.py` with tests (union, closing fillets as true arcs, sections, lane lines stopped at junctions)
-- [ ] 2. `claim` in `supersede.py`, `supersede.mjs` and `edge.py`, with tests
-- [ ] 3. `streets/network.json`: Valley Road from the junction to the descent (replaces `valley`), the junction whole (Valley Road both legs, Normal Avenue west to the end of WS110 at x -61 and its east leg, the triangle island, crosswalks), from the 2020 ortho
-- [ ] 4. Build (paint.py first), export, the same poses before and after plus junction views, read every view for road-likeness
+- [x] 1. `network.py` with tests (union, closing fillets as true arcs, sections, lane lines stopped at junctions)
+- [x] 2. `claim` in `supersede.py`, `supersede.mjs` and `edge.py`, with tests
+- [x] 3. `streets/network.json`: Valley Road from the junction to the descent (replaces `valley`), the junction whole (Valley Road both legs, Normal Avenue west to the end of WS110 at x -61 and its east leg, the triangle island, crosswalks), from the 2020 ortho
+- [x] 4. Build (paint.py first), export, the same poses before and after plus junction views, read every view for road-likeness
 - [ ] 5. Tests, docs (README, CLAUDE.md index, ROADMAP), review, PR, merge
 
 ---
