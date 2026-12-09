@@ -274,6 +274,24 @@ class FreeEdges(unittest.TestCase):
         self.assertTrue(layout.meets_neighbour(dict(free_edges=[]), 2, 2))
 
 
+class PlanReach(unittest.TestCase):
+    def test_no_surface_or_curb_reaches_far_past_its_footprint(self):
+        # curbs are swept whole, unclipped: a stray vertex (a frame coordinate written as a model
+        # one, #388) made 150 m of curb off the road; the widest reach on purpose is 18 m
+        # (southwest's rail ballast)
+        for d in layout.areas():
+            lay = layout.load(d)
+            foot = lay["footprint"]
+            if not foot:
+                continue
+            for s in lay["surfaces"] + lay["curbs"]:
+                for x, y in (s.get("ring") or s.get("line"))[::5]:
+                    if geom.inside(foot, x, y):
+                        continue
+                    gap = geom.line_distance(foot, x, y, closed=True)
+                    self.assertLess(gap, 30.0, f"{d.name} {s['name']} at ({x:.1f}, {y:.1f})")
+
+
 class OwnTiles(unittest.TestCase):
     """An area with `own_tiles` files its objects in tiles of its own, one group per grid cell."""
 
