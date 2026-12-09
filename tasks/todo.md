@@ -22,7 +22,7 @@ Joe chose (2026-12-09, in the session that opened [#388](https://github.com/jamd
 
 Each area: list existing meshes in the footprint first (lesson 2026-11-19), evidence (ortho 2020, LiDAR, OSM), plan files with straight runs and true arcs, carriageway with curbs, walks, paint (centre lines, lane lines, stop bars, crosswalks), side-street mouths, the strip of ground between the road and the neighbours' edges; seams shared vertex for vertex with `normal` and `descent`; houses stay far-field houses (no invented buildings). Then build, export (`SW_AREAS=<area>`), before/after shots of the same views, tests, docs, an independent review, a PR.
 
-- [ ] 1. `valley` area: Valley Road from the `normal` area's north cut to the `descent` area's south cut, with both walks and the side-street mouths on the east side
+- [x] 1. `valley` area (#388): Valley Road from the `normal` area's north cut to the `descent` area's south cut, with the east walk and the side-street mouths on the east side (the west verge is an open roadmap item)
 - [ ] 2. Valley Road north of `descent` to US 46
 - [ ] 3. Clove Road from Upper Mountain Avenue to the TV Tower block
 - [ ] 4. Normal Avenue `WS110` stretch (x -256 to -61): supersede the main model's bumpy paving
