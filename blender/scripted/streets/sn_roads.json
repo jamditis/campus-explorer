@@ -1,0 +1,2246 @@
+{
+ "zone": "sn_roads",
+ "made_by": "blender/scripted/network.py",
+ "made_from": {
+  "network.json": "8baece8c8675164af8d9b4405409b69fac46230e03515b8d3f6ab7bb31e03e9f",
+  "network.py": "3b58678aee1352b0949e1503f41e04a5750e74e071d01269740ea5012c20070e"
+ },
+ "notes": "The public streets round the campus as one network (README: streets): Valley Road from 114 m south of the Normal Avenue junction to the foot of Yogi Berra Drive (the descent area), the junction with Normal Avenue west and east, the slip lane from Valley Road south-bound, the mouth of Skyline Way, and the first metres of each side street, driveway and lot entrance on Valley Road's east side. One carriageway outline (network.py), curb returns where two streets meet.",
+ "surfaces": [
+  {
+   "name": "SN_carriageway",
+   "kind": "asphalt",
+   "road": true,
+   "ring": [
+    [
+     -116.142734,
+     -299.612682
+    ],
+    [
+     -119.068633,
+     -311.250513
+    ],
+    [
+     -85.812911,
+     -319.611427,
+     54.994
+    ],
+    [
+     -68.34687,
+     -328.191433,
+     7.0
+    ],
+    [
+     -111.359,
+     -406.409,
+     300.0
+    ],
+    [
+     -120.472,
+     -425.979
+    ],
+    [
+     -105.806,
+     -433.564
+    ],
+    [
+     -38.671135,
+     -311.477317,
+     6.0
+    ],
+    [
+     -30.295377,
+     -314.935215
+    ],
+    [
+     -25.906947,
+     -304.30546
+    ],
+    [
+     -34.660444,
+     -300.69165,
+     4.0
+    ],
+    [
+     47.01783,
+     -142.768811,
+     2.5
+    ],
+    [
+     53.857242,
+     -146.306331
+    ],
+    [
+     60.28901,
+     -133.871206
+    ],
+    [
+     53.449381,
+     -130.333573,
+     2.5
+    ],
+    [
+     134.303132,
+     25.995073,
+     3.0
+    ],
+    [
+     141.142536,
+     22.457557
+    ],
+    [
+     148.033716,
+     35.780906
+    ],
+    [
+     141.19408,
+     39.318543,
+     3.0
+    ],
+    [
+     210.103242,
+     172.552634,
+     656.234
+    ],
+    [
+     312.570219,
+     407.541517,
+     2006.099
+    ],
+    [
+     398.513571,
+     616.906449
+    ],
+    [
+     398.48,
+     616.92
+    ],
+    [
+     386.52,
+     621.83
+    ],
+    [
+     300.873825,
+     412.491598,
+     1993.4
+    ],
+    [
+     198.629743,
+     178.013885,
+     643.535
+    ],
+    [
+     77.3125,
+     -56.549882
+    ],
+    [
+     74.747845,
+     -61.595647
+    ],
+    [
+     58.231643,
+     -94.247632
+    ],
+    [
+     52.045692,
+     -105.402604
+    ],
+    [
+     -9.513439,
+     -224.425599,
+     12.0
+    ],
+    [
+     -17.438272,
+     -231.585175,
+     12.0
+    ],
+    [
+     -47.607091,
+     -285.786275,
+     8.0
+    ],
+    [
+     -51.924387,
+     -290.103572,
+     21.497
+    ],
+    [
+     -58.222972,
+     -294.638553
+    ],
+    [
+     -59.135323,
+     -295.260503
+    ],
+    [
+     -60.078405,
+     -295.834785
+    ],
+    [
+     -61.049731,
+     -296.359885
+    ],
+    [
+     -62.046738,
+     -296.834417
+    ],
+    [
+     -62.940851,
+     -297.204938,
+     0.535
+    ],
+    [
+     -63.180938,
+     -296.813326
+    ],
+    [
+     -63.586408,
+     -296.027291
+    ],
+    [
+     -63.932873,
+     -295.213523
+    ],
+    [
+     -64.218448,
+     -294.376442
+    ],
+    [
+     -64.441583,
+     -293.520599
+    ],
+    [
+     -64.601065,
+     -292.650644
+    ],
+    [
+     -65.608666,
+     -285.723384,
+     56.994
+    ],
+    [
+     -66.402397,
+     -265.880096
+    ],
+    [
+     -72.597443,
+     -266.127898
+    ],
+    [
+     -71.790757,
+     -286.295057,
+     63.193
+    ],
+    [
+     -70.7365,
+     -293.543071
+    ],
+    [
+     -70.530155,
+     -294.698664
+    ],
+    [
+     -70.249735,
+     -295.83855
+    ],
+    [
+     -69.896409,
+     -296.957985
+    ],
+    [
+     -69.471645,
+     -298.052311
+    ],
+    [
+     -68.977212,
+     -299.116975
+    ],
+    [
+     -68.415166,
+     -300.147547
+    ],
+    [
+     -67.790415,
+     -301.135677,
+     2.401
+    ],
+    [
+     -69.080581,
+     -304.771269
+    ],
+    [
+     -70.576683,
+     -305.089589
+    ],
+    [
+     -82.049137,
+     -307.530536,
+     20.0
+    ],
+    [
+     -87.924279,
+     -306.71004
+    ],
+    [
+     -88.220124,
+     -306.632783,
+     66.993
+    ]
+   ],
+   "holes": [
+    [
+     [
+      -59.5,
+      -310.5,
+      0.6
+     ],
+     [
+      -64.0,
+      -316.5,
+      0.6
+     ],
+     [
+      -70.0,
+      -311.5,
+      0.6
+     ]
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "the junction (Normal Avenue west, the slip lane, Skyline Way, Normal Avenue east) read from a shaded 2020 ortho and OSM to about 0.5 m; curb-return radii read from the gutter lines"
+  },
+  {
+   "name": "SN_triangle_island",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [
+    [
+     -70.0,
+     -311.5,
+     0.6
+    ],
+    [
+     -64.0,
+     -316.5,
+     0.6
+    ],
+    [
+     -59.5,
+     -310.5,
+     0.6
+    ]
+   ],
+   "evidence": "ortho2020 (the bright raised triangle)",
+   "unverified": "corners read to about 0.5 m; nose radius 0.6 m assumed"
+  },
+  {
+   "name": "SN_valley_rd_E_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "ring": [
+    [
+     -35.162268,
+     -301.22656
+    ],
+    [
+     209.922557,
+     172.638638,
+     656.034
+    ],
+    [
+     312.386024,
+     407.619471,
+     2005.899
+    ],
+    [
+     399.088044,
+     618.83258
+    ],
+    [
+     400.845716,
+     618.111064
+    ],
+    [
+     314.135878,
+     406.878908,
+     2007.799
+    ],
+    [
+     211.639065,
+     171.821601,
+     657.934
+    ],
+    [
+     -33.474629,
+     -302.099413
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (the pale band t 6.3..7.9 from the curb)",
+   "unverified": "concrete; laid under the asphalt so the mouths and aprons cross it (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_normal_w_N_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "ring": [
+    [
+     -115.655084,
+     -297.673043
+    ],
+    [
+     -81.428118,
+     -306.27814,
+     68.993
+    ],
+    [
+     -75.278693,
+     -309.195408
+    ],
+    [
+     -76.22164,
+     -311.183083
+    ],
+    [
+     -82.174997,
+     -308.358829,
+     66.793
+    ],
+    [
+     -116.191499,
+     -299.806646
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (the pale band north of the curb)"
+  },
+  {
+   "name": "SN_skyline_W_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "ring": [
+    [
+     -61.288911,
+     -312.498938
+    ],
+    [
+     -71.757966,
+     -299.025719,
+     19.998
+    ],
+    [
+     -73.585557,
+     -286.461026,
+     64.993
+    ],
+    [
+     -74.396005,
+     -266.19984
+    ],
+    [
+     -72.397603,
+     -266.119904
+    ],
+    [
+     -71.591334,
+     -286.276616,
+     62.993
+    ],
+    [
+     -69.854779,
+     -298.215431,
+     17.998
+    ],
+    [
+     -59.709632,
+     -311.271795
+    ]
+   ],
+   "evidence": "osm (footway)",
+   "unverified": "width 1.8 m assumed"
+  },
+  {
+   "name": "SN_valley_rd_E_walk_S",
+   "ring": [
+    [
+     -105.982,
+     -433.468
+    ],
+    [
+     -38.378,
+     -310.53
+    ],
+    [
+     -36.801,
+     -311.397
+    ],
+    [
+     -104.404,
+     -434.335
+    ]
+   ],
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "evidence": "normal n_roads.json NR_valley_rd_E_walk (ortho2020)",
+   "unverified": "width 1.6 m from the curb, as normal drew it"
+  },
+  {
+   "name": "SN_valley_rd_W_walk_S",
+   "ring": [
+    [
+     -121.676,
+     -425.378
+    ],
+    [
+     -69.427,
+     -330.363
+    ],
+    [
+     -70.741,
+     -329.641
+    ],
+    [
+     -122.99,
+     -424.655
+    ]
+   ],
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "evidence": "normal n_roads.json NR_valley_rd_W_walk (ortho2020)",
+   "unverified": "straight, as normal drew it"
+  },
+  {
+   "name": "SN_apron_1",
+   "ring": [
+    [
+     3.877363,
+     -229.662622
+    ],
+    [
+     6.86344,
+     -223.889119
+    ],
+    [
+     11.39342,
+     -226.232041
+    ],
+    [
+     8.407343,
+     -232.005544
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (house driveway)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_2",
+   "ring": [
+    [
+     85.879639,
+     -71.113334
+    ],
+    [
+     89.554811,
+     -64.007484
+    ],
+    [
+     94.08479,
+     -66.350406
+    ],
+    [
+     90.409618,
+     -73.456256
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (house driveway)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_3",
+   "ring": [
+    [
+     110.457352,
+     -23.592959
+    ],
+    [
+     113.443429,
+     -17.819456
+    ],
+    [
+     117.973408,
+     -20.162378
+    ],
+    [
+     114.987331,
+     -25.935881
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (house driveway)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_4",
+   "ring": [
+    [
+     212.830934,
+     175.420399
+    ],
+    [
+     216.054395,
+     182.293538,
+     657.834
+    ],
+    [
+     219.1184,
+     189.239227
+    ],
+    [
+     223.784548,
+     187.180814
+    ],
+    [
+     220.69679,
+     180.181282,
+     662.933
+    ],
+    [
+     217.448342,
+     173.254863
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (lot entrance)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_5",
+   "ring": [
+    [
+     231.128453,
+     216.767061
+    ],
+    [
+     235.125485,
+     225.933508
+    ],
+    [
+     239.800373,
+     223.895021
+    ],
+    [
+     235.803341,
+     214.728575
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (lot entrance)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_6",
+   "ring": [
+    [
+     245.917471,
+     250.682912
+    ],
+    [
+     265.90263,
+     296.515144
+    ],
+    [
+     270.577518,
+     294.476657
+    ],
+    [
+     250.592359,
+     248.644426
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (lot frontage, open to the walk)",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_7",
+   "ring": [
+    [
+     277.893725,
+     324.014482
+    ],
+    [
+     280.092093,
+     329.056028
+    ],
+    [
+     284.766981,
+     327.017542
+    ],
+    [
+     282.568613,
+     321.975996
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (service entrance (OSM 737.6))",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "SN_apron_8",
+   "ring": [
+    [
+     341.890777,
+     474.755414
+    ],
+    [
+     344.169251,
+     480.30596
+    ],
+    [
+     348.887215,
+     478.369257
+    ],
+    [
+     346.608741,
+     472.818712
+    ]
+   ],
+   "kind": "asphalt",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm (service entrance (OSM 901.6))",
+   "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "SN_curb_0",
+   "path": [
+    [
+     -66.402397,
+     -265.880096
+    ],
+    [
+     -65.608666,
+     -285.723384,
+     56.994
+    ],
+    [
+     -64.601065,
+     -292.650644
+    ],
+    [
+     -64.441583,
+     -293.520599
+    ],
+    [
+     -64.218448,
+     -294.376442
+    ],
+    [
+     -63.932873,
+     -295.213523
+    ],
+    [
+     -63.586408,
+     -296.027291
+    ],
+    [
+     -63.180938,
+     -296.813326
+    ],
+    [
+     -62.940851,
+     -297.204938,
+     0.535
+    ],
+    [
+     -62.046738,
+     -296.834417
+    ],
+    [
+     -61.049731,
+     -296.359885
+    ],
+    [
+     -60.078405,
+     -295.834785
+    ],
+    [
+     -59.135323,
+     -295.260503
+    ],
+    [
+     -58.222972,
+     -294.638553
+    ],
+    [
+     -51.924387,
+     -290.103572,
+     21.497
+    ],
+    [
+     -47.607091,
+     -285.786275,
+     8.0
+    ],
+    [
+     -17.438272,
+     -231.585175,
+     12.0
+    ],
+    [
+     -9.513439,
+     -224.425599,
+     12.0
+    ],
+    [
+     52.045692,
+     -105.402604
+    ],
+    [
+     58.231643,
+     -94.247632
+    ],
+    [
+     74.747845,
+     -61.595647
+    ],
+    [
+     77.3125,
+     -56.549882
+    ],
+    [
+     198.629743,
+     178.013885,
+     643.535
+    ],
+    [
+     300.873825,
+     412.491598,
+     1993.4
+    ],
+    [
+     386.52,
+     621.83
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_1",
+   "path": [
+    [
+     398.48,
+     616.92
+    ],
+    [
+     398.513571,
+     616.906449
+    ],
+    [
+     312.570219,
+     407.541517,
+     2006.099
+    ],
+    [
+     210.103242,
+     172.552634,
+     656.234
+    ],
+    [
+     141.19408,
+     39.318543,
+     3.0
+    ],
+    [
+     148.033716,
+     35.780906
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_2",
+   "path": [
+    [
+     141.142536,
+     22.457557
+    ],
+    [
+     134.303132,
+     25.995073,
+     3.0
+    ],
+    [
+     53.449381,
+     -130.333573,
+     2.5
+    ],
+    [
+     60.28901,
+     -133.871206
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_3",
+   "path": [
+    [
+     53.857242,
+     -146.306331
+    ],
+    [
+     47.01783,
+     -142.768811,
+     2.5
+    ],
+    [
+     -34.660444,
+     -300.69165,
+     4.0
+    ],
+    [
+     -25.906947,
+     -304.30546
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_4",
+   "path": [
+    [
+     -30.295377,
+     -314.935215
+    ],
+    [
+     -38.671135,
+     -311.477317,
+     6.0
+    ],
+    [
+     -105.806,
+     -433.564
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_5",
+   "path": [
+    [
+     -120.472,
+     -425.979
+    ],
+    [
+     -111.359,
+     -406.409,
+     300.0
+    ],
+    [
+     -68.34687,
+     -328.191433,
+     7.0
+    ],
+    [
+     -85.812911,
+     -319.611427,
+     54.994
+    ],
+    [
+     -119.068633,
+     -311.250513
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_curb_6",
+   "path": [
+    [
+     -116.142734,
+     -299.612682
+    ],
+    [
+     -88.220124,
+     -306.632783,
+     66.993
+    ],
+    [
+     -87.924279,
+     -306.71004
+    ],
+    [
+     -82.049137,
+     -307.530536,
+     20.0
+    ],
+    [
+     -70.576683,
+     -305.089589
+    ],
+    [
+     -69.080581,
+     -304.771269
+    ],
+    [
+     -67.790415,
+     -301.135677,
+     2.401
+    ],
+    [
+     -68.415166,
+     -300.147547
+    ],
+    [
+     -68.977212,
+     -299.116975
+    ],
+    [
+     -69.471645,
+     -298.052311
+    ],
+    [
+     -69.896409,
+     -296.957985
+    ],
+    [
+     -70.249735,
+     -295.83855
+    ],
+    [
+     -70.530155,
+     -294.698664
+    ],
+    [
+     -70.7365,
+     -293.543071
+    ],
+    [
+     -71.790757,
+     -286.295057,
+     63.193
+    ],
+    [
+     -72.597443,
+     -266.127898
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "SN_island_curb_0",
+   "path": [
+    [
+     -70.0,
+     -311.5,
+     0.6
+    ],
+    [
+     -64.0,
+     -316.5,
+     0.6
+    ],
+    [
+     -59.5,
+     -310.5,
+     0.6
+    ]
+   ],
+   "closed": true,
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  }
+ ],
+ "markings": [
+  {
+   "name": "valley_CL_W_1",
+   "type": "line",
+   "path": [
+    [
+     -39.349374,
+     -293.431809
+    ],
+    [
+     -32.917823,
+     -280.996571
+    ],
+    [
+     -20.85556,
+     -259.089396
+    ],
+    [
+     -2.079996,
+     -223.766872
+    ],
+    [
+     41.103275,
+     -140.273129
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_CL_W_2",
+   "type": "line",
+   "path": [
+    [
+     47.07543,
+     -128.726122
+    ],
+    [
+     128.848007,
+     29.37905
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_CL_W_3",
+   "type": "line",
+   "path": [
+    [
+     135.738954,
+     42.70252
+    ],
+    [
+     204.321321,
+     175.30476,
+     649.835
+    ],
+    [
+     306.675973,
+     410.036046,
+     1999.7
+    ],
+    [
+     392.592988,
+     619.336821
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_CL_E_1",
+   "type": "line",
+   "path": [
+    [
+     -39.171728,
+     -293.523688
+    ],
+    [
+     -32.740177,
+     -281.08845
+    ],
+    [
+     -20.677914,
+     -259.181275
+    ],
+    [
+     -1.90235,
+     -223.858751
+    ],
+    [
+     41.280921,
+     -140.365008
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_CL_E_2",
+   "type": "line",
+   "path": [
+    [
+     47.253076,
+     -128.818001
+    ],
+    [
+     129.025653,
+     29.287171
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_CL_E_3",
+   "type": "line",
+   "path": [
+    [
+     135.916601,
+     42.610641
+    ],
+    [
+     204.502006,
+     175.218756,
+     650.034
+    ],
+    [
+     306.860168,
+     409.958092,
+     1999.899
+    ],
+    [
+     392.778007,
+     619.260872
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow; the drift south of s 120 read from the 0.15 m ortho"
+  },
+  {
+   "name": "valley_NB_edge_1",
+   "type": "line",
+   "path": [
+    [
+     1.20646,
+     -225.466639
+    ],
+    [
+     43.470938,
+     -143.749359
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "the parking lane line; ends at the side streets"
+  },
+  {
+   "name": "valley_NB_edge_2",
+   "type": "line",
+   "path": [
+    [
+     51.280678,
+     -128.649427
+    ],
+    [
+     130.296877,
+     24.126358
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "the parking lane line; ends at the side streets"
+  },
+  {
+   "name": "valley_NB_edge_3",
+   "type": "line",
+   "path": [
+    [
+     140.4036,
+     43.667447
+    ],
+    [
+     207.663994,
+     173.713688,
+     653.534
+    ],
+    [
+     310.083584,
+     408.593897,
+     2003.399
+    ],
+    [
+     396.015825,
+     617.931762
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "the parking lane line; ends at the side streets"
+  },
+  {
+   "name": "valley_SB_edge",
+   "type": "line",
+   "path": [
+    [
+     -48.58698,
+     -288.654085
+    ],
+    [
+     -18.22383,
+     -233.430547
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "valley_turn_lane_solid",
+   "type": "line",
+   "path": [
+    [
+     -45.47817,
+     -290.261973
+    ],
+    [
+     -38.587223,
+     -276.938503
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "valley_turn_lane_dash",
+   "type": "line",
+   "path": [
+    [
+     -38.587223,
+     -276.938503
+    ],
+    [
+     -20.670759,
+     -242.297483
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "dash": [
+    3.05,
+    9.15
+   ],
+   "unverified": "dash pattern from the MUTCD (10 ft on 30 ft)"
+  },
+  {
+   "name": "valley_lane_dash",
+   "type": "line",
+   "path": [
+    [
+     -40.11679,
+     -287.405734
+    ],
+    [
+     -10.448944,
+     -230.69675
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "dash": [
+    3.05,
+    9.15
+   ],
+   "unverified": "dash pattern from the MUTCD (10 ft on 30 ft)"
+  },
+  {
+   "name": "valley_stop_bar_SB",
+   "type": "line",
+   "path": [
+    [
+     -48.994324,
+     -289.006322
+    ],
+    [
+     -39.579073,
+     -293.875925
+    ]
+   ],
+   "width": 0.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "valley_turn_arrow_1",
+   "type": "arrow",
+   "at": [
+    -45.432328,
+    -286.908184
+   ],
+   "shape": "right",
+   "length": 6.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "angle": 242.65
+  },
+  {
+   "name": "valley_turn_arrow_2",
+   "type": "arrow",
+   "at": [
+    -39.91957,
+    -276.249409
+   ],
+   "shape": "right",
+   "length": 6.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "angle": 242.65
+  },
+  {
+   "name": "valley_turn_arrow_3",
+   "type": "arrow",
+   "at": [
+    -34.866208,
+    -266.478864
+   ],
+   "shape": "right",
+   "length": 6.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "angle": 242.65
+  },
+  {
+   "name": "valley_turn_arrow_4",
+   "type": "arrow",
+   "at": [
+    -29.812847,
+    -256.70832
+   ],
+   "shape": "right",
+   "length": 6.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "angle": 242.65
+  },
+  {
+   "name": "valley_turn_arrow_5",
+   "type": "arrow",
+   "at": [
+    -24.759485,
+    -246.937776
+   ],
+   "shape": "right",
+   "length": 6.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "angle": 242.65
+  },
+  {
+   "name": "normal_ave_E_crosswalk",
+   "type": "crosswalk",
+   "line": [
+    [
+     -36.727175,
+     -307.735098
+    ],
+    [
+     -30.984719,
+     -296.632207
+    ]
+   ],
+   "width": 2.6,
+   "style": "continental",
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "hibben_ave_crosswalk",
+   "type": "crosswalk",
+   "line": [
+    [
+     135.590924,
+     25.328672
+    ],
+    [
+     142.481872,
+     38.652142
+    ]
+   ],
+   "width": 2.3,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "woodlawn_ave_stop_bar",
+   "type": "line",
+   "path": [
+    [
+     52.904333,
+     -140.747515
+    ],
+    [
+     55.660712,
+     -135.418127
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+  },
+  {
+   "name": "nr_valley_rd_CL_S_W",
+   "type": "line",
+   "path": [
+    [
+     -170.283,
+     -537.783
+    ],
+    [
+     -141.517,
+     -485.471
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "a 0.3 to 0.6 m wide yellow band; drawn as a double line"
+  },
+  {
+   "name": "nr_valley_rd_CL_S_E",
+   "type": "line",
+   "path": [
+    [
+     -170.108,
+     -537.879
+    ],
+    [
+     -141.341,
+     -485.567
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "a 0.3 to 0.6 m wide yellow band; drawn as a double line"
+  },
+  {
+   "name": "nr_valley_rd_median_E",
+   "type": "line",
+   "path": [
+    [
+     -141.429,
+     -485.519
+    ],
+    [
+     -137.855,
+     -476.072
+    ],
+    [
+     -133.124,
+     -467.261
+    ],
+    [
+     -114.989,
+     -433.868
+    ],
+    [
+     -109.514,
+     -418.619
+    ]
+   ],
+   "width": 0.12,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_W",
+   "type": "line",
+   "path": [
+    [
+     -141.429,
+     -485.519
+    ],
+    [
+     -138.556,
+     -475.687
+    ],
+    [
+     -129.62,
+     -457.776
+    ],
+    [
+     -120.421,
+     -440.01
+    ],
+    [
+     -115.909,
+     -431.079
+    ],
+    [
+     -109.514,
+     -418.619
+    ]
+   ],
+   "width": 0.12,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_1",
+   "type": "area",
+   "ring": [
+    [
+     -138.166,
+     -474.844
+    ],
+    [
+     -137.925,
+     -474.406
+    ],
+    [
+     -136.773,
+     -474.072
+    ],
+    [
+     -137.014,
+     -474.51
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "bars at 5 m centres; the south ones are faint"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_2",
+   "type": "area",
+   "ring": [
+    [
+     -135.968,
+     -470.433
+    ],
+    [
+     -135.727,
+     -469.994
+    ],
+    [
+     -134.372,
+     -469.601
+    ],
+    [
+     -134.613,
+     -470.039
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_3",
+   "type": "area",
+   "ring": [
+    [
+     -133.772,
+     -466.024
+    ],
+    [
+     -133.531,
+     -465.586
+    ],
+    [
+     -131.962,
+     -465.13
+    ],
+    [
+     -132.202,
+     -465.568
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_4",
+   "type": "area",
+   "ring": [
+    [
+     -131.58,
+     -461.622
+    ],
+    [
+     -131.339,
+     -461.184
+    ],
+    [
+     -129.534,
+     -460.66
+    ],
+    [
+     -129.774,
+     -461.098
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_5",
+   "type": "area",
+   "ring": [
+    [
+     -129.361,
+     -457.222
+    ],
+    [
+     -129.12,
+     -456.784
+    ],
+    [
+     -127.111,
+     -456.201
+    ],
+    [
+     -127.352,
+     -456.639
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_6",
+   "type": "area",
+   "ring": [
+    [
+     -127.085,
+     -452.824
+    ],
+    [
+     -126.844,
+     -452.386
+    ],
+    [
+     -124.701,
+     -451.763
+    ],
+    [
+     -124.942,
+     -452.201
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_7",
+   "type": "area",
+   "ring": [
+    [
+     -124.809,
+     -448.425
+    ],
+    [
+     -124.568,
+     -447.987
+    ],
+    [
+     -122.291,
+     -447.326
+    ],
+    [
+     -122.532,
+     -447.764
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_8",
+   "type": "area",
+   "ring": [
+    [
+     -122.533,
+     -444.027
+    ],
+    [
+     -122.292,
+     -443.589
+    ],
+    [
+     -119.881,
+     -442.889
+    ],
+    [
+     -120.122,
+     -443.327
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_9",
+   "type": "area",
+   "ring": [
+    [
+     -120.275,
+     -439.628
+    ],
+    [
+     -120.034,
+     -439.19
+    ],
+    [
+     -117.468,
+     -438.445
+    ],
+    [
+     -117.708,
+     -438.883
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_10",
+   "type": "area",
+   "ring": [
+    [
+     -118.055,
+     -435.228
+    ],
+    [
+     -117.814,
+     -434.79
+    ],
+    [
+     -115.046,
+     -433.986
+    ],
+    [
+     -115.286,
+     -434.424
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_11",
+   "type": "area",
+   "ring": [
+    [
+     -115.69,
+     -430.585
+    ],
+    [
+     -115.449,
+     -430.147
+    ],
+    [
+     -113.246,
+     -429.507
+    ],
+    [
+     -113.487,
+     -429.945
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_median_bar_12",
+   "type": "area",
+   "ring": [
+    [
+     -113.248,
+     -425.848
+    ],
+    [
+     -113.007,
+     -425.41
+    ],
+    [
+     -111.692,
+     -425.028
+    ],
+    [
+     -111.933,
+     -425.466
+    ]
+   ],
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_CL_N_W",
+   "type": "line",
+   "path": [
+    [
+     -109.601,
+     -418.571
+    ],
+    [
+     -102.198,
+     -404.382
+    ],
+    [
+     -68.469,
+     -343.045
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "reads as one pale line; drawn as a double yellow; faint north of s 92"
+  },
+  {
+   "name": "nr_valley_rd_CL_N_E",
+   "type": "line",
+   "path": [
+    [
+     -109.426,
+     -418.667
+    ],
+    [
+     -102.023,
+     -404.478
+    ],
+    [
+     -68.294,
+     -343.141
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "reads as one pale line; drawn as a double yellow; faint north of s 92"
+  },
+  {
+   "name": "nr_valley_rd_lane_dash",
+   "type": "line",
+   "path": [
+    [
+     -115.93,
+     -443.05
+    ],
+    [
+     -74.009,
+     -366.817
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "dash": [
+    3.0,
+    9.0
+   ],
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_lane_solid",
+   "type": "line",
+   "path": [
+    [
+     -69.673,
+     -358.93
+    ],
+    [
+     -62.686,
+     -346.225
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_turn_dash",
+   "type": "line",
+   "path": [
+    [
+     -78.272,
+     -367.097
+    ],
+    [
+     -76.923,
+     -364.644
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_turn_solid",
+   "type": "line",
+   "path": [
+    [
+     -72.827,
+     -357.196
+    ],
+    [
+     -65.84,
+     -344.49
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_left_arrow_0",
+   "type": "arrow",
+   "at": [
+    -90.073,
+    -387.312
+   ],
+   "angle": 61.19,
+   "shape": "left",
+   "length": 2.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_left_arrow_1",
+   "type": "arrow",
+   "at": [
+    -84.387,
+    -376.973
+   ],
+   "angle": 61.19,
+   "shape": "left",
+   "length": 2.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_left_arrow_2",
+   "type": "arrow",
+   "at": [
+    -78.798,
+    -366.808
+   ],
+   "angle": 61.19,
+   "shape": "left",
+   "length": 2.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "arrow at s 84 partly hidden"
+  },
+  {
+   "name": "nr_valley_rd_left_arrow_3",
+   "type": "arrow",
+   "at": [
+    -73.305,
+    -356.819
+   ],
+   "angle": 61.19,
+   "shape": "left",
+   "length": 2.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_left_arrow_4",
+   "type": "arrow",
+   "at": [
+    -67.715,
+    -346.654
+   ],
+   "angle": 61.19,
+   "shape": "left",
+   "length": 2.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_stop_bar_N",
+   "type": "line",
+   "path": [
+    [
+     -59.036,
+     -347.889
+    ],
+    [
+     -68.324,
+     -342.782
+    ]
+   ],
+   "width": 0.6,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_crosswalk_S",
+   "type": "crosswalk",
+   "line": [
+    [
+     -56.684,
+     -343.819
+    ],
+    [
+     -72.062,
+     -335.363
+    ]
+   ],
+   "width": 3.5,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm"
+  },
+  {
+   "name": "nr_valley_rd_crosswalk_N",
+   "type": "crosswalk",
+   "line": [
+    [
+     -43.433,
+     -319.722
+    ],
+    [
+     -51.144,
+     -315.482
+    ]
+   ],
+   "width": 4.9,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "west of o 10.5 it runs under the main model's carriageway"
+  },
+  {
+   "name": "nr_valley_rd_edge_N",
+   "type": "line",
+   "path": [
+    [
+     -54.231,
+     -338.321
+    ],
+    [
+     -38.812,
+     -310.281
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m), lidar2017, osm",
+   "unverified": "reads as a white edge line or the gutter lip"
+  },
+  {
+   "name": "triangle_island_border",
+   "type": "line",
+   "path": [
+    [
+     -72.6,
+     -310.6
+    ],
+    [
+     -63.2,
+     -318.9
+    ],
+    [
+     -56.8,
+     -307.2
+    ]
+   ],
+   "closed": true,
+   "width": 0.2,
+   "colour": "white",
+   "evidence": "ortho2020 (the painted border round the raised island)",
+   "unverified": "corners read to about 0.5 m"
+  },
+  {
+   "name": "normal_ave_W_crosswalk",
+   "type": "crosswalk",
+   "line": [
+    [
+     -74.6,
+     -330.1
+    ],
+    [
+     -66.0,
+     -315.6
+    ]
+   ],
+   "width": 3.2,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (two lines from the corner bed to the island)",
+   "unverified": "ends read to about 0.5 m"
+  },
+  {
+   "name": "normal_w_CL_N",
+   "type": "line",
+   "path": [
+    [
+     -117.825126,
+     -306.304435
+    ],
+    [
+     -86.905676,
+     -314.07798,
+     60.093
+    ],
+    [
+     -83.726534,
+     -315.271697
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow assumed on the centre line"
+  },
+  {
+   "name": "normal_w_CL_S",
+   "type": "line",
+   "path": [
+    [
+     -117.873891,
+     -306.498399
+    ],
+    [
+     -86.965401,
+     -314.269188,
+     59.894
+    ],
+    [
+     -83.796838,
+     -315.458933
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "double yellow assumed on the centre line"
+  },
+  {
+   "name": "normal_w_stop_bar",
+   "type": "line",
+   "path": [
+    [
+     -83.366196,
+     -315.729668
+    ],
+    [
+     -85.019022,
+     -320.022472
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "unverified": "stop bar assumed at the end of the centre line"
+  }
+ ]
+}

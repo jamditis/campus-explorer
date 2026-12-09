@@ -345,8 +345,8 @@ class Claims(unittest.TestCase):
             foot = layout.load(next(d for d in dirs if d.name == by))["footprint"]
             # a claim of an area it does not reach would cut nothing and say something false
             self.assertTrue(
-                any(geom.inside(foot, x, y) for x, y in geom.resample(ring, 1.0, True))
-                or any(geom.inside(ring, x, y) for x, y in geom.resample(foot, 1.0, True)),
+                any(geom.inside(foot, x, y) for x, y, *_ in geom.resample(ring, 1.0, True))
+                or any(geom.inside(ring, x, y) for x, y, *_ in geom.resample(foot, 1.0, True)),
                 f"{by} claims {c} but does not reach it",
             )
 
