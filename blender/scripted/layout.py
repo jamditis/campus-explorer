@@ -75,6 +75,36 @@ def tile_group(area, x, y):
     return area + code(math.floor(x / TILE)) + code(math.floor(y / TILE))
 
 
+def claims(dirs):
+    """Claimed area -> its claimant, over the plan folders `dirs`. An area may claim (supersede
+    `claim`) the ground other scripted areas published first, inside its own footprint; the export
+    cuts that ground out of their tiles (tools/web-export/claim.mjs). A claimant has tiles of its
+    own, so the cut never reaches its own ground; it claims only areas with ground, never itself,
+    never a claimant; and no area is claimed twice."""
+    found = {d.name: load(d) for d in dirs if (d / "footprint.json").exists()}
+    out = {}
+    for name, lay in found.items():
+        for c in lay["claim"]:
+            if not lay["own_tiles"]:
+                raise SystemExit(f"{name}: a claim needs own_tiles")
+            if c == name or c not in found or not found[c]["footprint"] or found[c]["claim"]:
+                raise SystemExit(f"{name}: cannot claim {c}")
+            if c in out:
+                raise SystemExit(f"{c} is claimed by {out[c]} and {name}")
+            out[c] = name
+    return out
+
+
+def check_claims(built):
+    """Refuse a build of a claimant together with an area it claims: the claimed areas are not
+    built again (their LiDAR boxes were never recorded), and every seam and edge rule of one build
+    assumes that its areas meet at their edges, not that one lies over another."""
+    names = {d.name for d in built}
+    for c, by in claims(areas()).items():
+        if c in names and by in names:
+            raise SystemExit(f"{by} claims {c}: build {by} alone (--areas {by})")
+
+
 def build_order(names, after):
     """The order the areas `names` are built in: by name, except that an area comes after every
     area its footprint.json names in `build_after` (`after`: name -> names; a name not being built
@@ -115,6 +145,9 @@ def load(plan_dir):
         # footprint.json: the area's objects go in tiles of their own (tile_group), so its export
         # writes no tile another area's objects are in
         own_tiles=False,
+        # footprint.json supersede.claim: the scripted areas whose published ground this area takes
+        # over (claims)
+        claim=[],
     )
     out["area"] = Path(plan_dir).name
     for f in sorted(Path(plan_dir).glob("*.json")):
@@ -165,6 +198,7 @@ def load(plan_dir):
         if plan.get("adopt"):
             out["adopt"].append(dict(plan["adopt"], zone=zone))
         out["volumes"].extend((plan.get("supersede") or {}).get("volumes", []))
+        out["claim"].extend((plan.get("supersede") or {}).get("claim", []))
     for i, s in enumerate(out["surfaces"]):
         s["layer"] = (s.get("layer", LAYER[s["kind"]]), i)
         if geom.area(s["ring"]) < 0:

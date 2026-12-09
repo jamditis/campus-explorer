@@ -312,13 +312,16 @@ class OwnTiles(unittest.TestCase):
     def test_an_area_with_own_tiles_shares_no_edge(self):
         # its export writes only its own tiles, so a neighbour must not lose edge samples to it
         # (README: own tiles)
+        # (README: own tiles); an area it claims lies under it on purpose (claims). Neither
+        # outline may lie inside the other either: the distances alone pass an area wholly inside
+        # another
         dirs = [d for d in layout.areas() if layout.load(d)["footprint"]]
         for d in dirs:
             lay = layout.load(d)
             if not lay["own_tiles"]:
                 continue
             for other in dirs:
-                if other == d:
+                if other == d or other.name in lay["claim"]:
                     continue
                 ring = layout.load(other)["footprint"]
                 near = min(geom.line_distance(ring, x, y, closed=True) for x, y in lay["footprint"])
@@ -327,6 +330,57 @@ class OwnTiles(unittest.TestCase):
                     min(geom.line_distance(lay["footprint"], x, y, closed=True) for x, y in ring),
                 )
                 self.assertGreater(near, 0.05, f"{d.name} touches {other.name}")
+                self.assertFalse(geom.inside(ring, *lay["footprint"][0]), f"{d.name} in {other}")
+                self.assertFalse(geom.inside(lay["footprint"], *ring[0]), f"{other} in {d.name}")
+
+
+class Claims(unittest.TestCase):
+    """An area may claim the ground other scripted areas published first (layout.claims)."""
+
+    def test_the_published_claims_are_sound(self):
+        dirs = layout.areas()
+        claimed = layout.claims(dirs)  # refuses an unsound claim
+        for c, by in claimed.items():
+            ring = layout.load(next(d for d in dirs if d.name == c))["footprint"]
+            foot = layout.load(next(d for d in dirs if d.name == by))["footprint"]
+            # a claim of an area it does not reach would cut nothing and say something false
+            self.assertTrue(
+                any(geom.inside(foot, x, y) for x, y in geom.resample(ring, 1.0, True))
+                or any(geom.inside(ring, x, y) for x, y in geom.resample(foot, 1.0, True)),
+                f"{by} claims {c} but does not reach it",
+            )
+
+    def _plan(self, root, name, claim=(), own=True):
+        d = root / name
+        d.mkdir()
+        sup = {"clip": ["x"], **({"claim": list(claim)} if claim else {})}
+        foot = [[0, 0], [10, 0], [10, 10], [0, 10]]
+        (d / "footprint.json").write_text(
+            json.dumps({"zone": name, "footprint": foot, "own_tiles": own, "supersede": sup})
+        )
+        return d
+
+    def test_a_claim_needs_own_tiles_and_a_real_area(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            a, b = self._plan(root, "a"), self._plan(root, "b", ["a"])
+            self.assertEqual(layout.claims([a, b]), {"a": "b"})
+            self._plan(root, "c", ["a"])
+            with self.assertRaises(SystemExit):  # claimed twice
+                layout.claims(sorted(root.iterdir()))
+        for bad in (["b"], ["zz"]):  # itself, unknown
+            with tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                dirs = [self._plan(root, "a"), self._plan(root, "b", bad)]
+                with self.assertRaises(SystemExit):
+                    layout.claims(dirs)
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            dirs = [self._plan(root, "a"), self._plan(root, "b", ["a"], own=False)]
+            with self.assertRaises(SystemExit):
+                layout.claims(dirs)
 
 
 class BuildOrder(unittest.TestCase):

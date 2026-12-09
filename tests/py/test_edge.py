@@ -96,3 +96,33 @@ class EdgeFromTriangles(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(np is None, "numpy is not installed")
+class EdgeKeep(unittest.TestCase):
+    """Which dump entries are ground the area meets (edge.keep)."""
+
+    def e(self, tile, mesh, material="SW_asphalt_base", instanced=False):
+        return dict(tile=tile, mesh=mesh, material=material, instanced=instanced)
+
+    def test_a_claimant_reads_the_scripted_ground_it_claims(self):
+        lay = dict(area="streets", claim=["normal"])
+        for mesh in (
+            "SW_ground_normal_asphalt_-1_-3_UNVERIFIED",
+            "SW_ground_core_asphalt_-1_-2_UNVERIFIED",
+            "SW_ground_valley_lawn_0_-1.002",
+        ):
+            self.assertTrue(edge.keep(self.e("sw_t_-1_-3.glb", mesh), lay), mesh)
+        for mesh in ("SW_ground_streets_asphalt_0_-1", "SW_curbs_normal_concrete", "SW_N_trees_T"):
+            self.assertFalse(edge.keep(self.e("sw_t_-1_-3.glb", mesh), lay), mesh)
+
+    def test_an_area_that_claims_nothing_reads_no_scripted_tile(self):
+        lay = dict(area="valley", claim=[])
+        self.assertFalse(edge.keep(self.e("sw_t_-1_-3.glb", "SW_ground_normal_asphalt_-1_-3"), lay))
+
+    def test_the_other_sources_ground_is_read_as_before(self):
+        lay = dict(area="streets", claim=["normal"])
+        ground = self.e("t_-1_-2.glb", "Terrain_LiDAR_DTM_1m_pf", "Ground_ortho_grass")
+        self.assertTrue(edge.keep(ground, lay))
+        self.assertFalse(edge.keep(self.e("t_-1_-2.glb", "T_PinOak_tree", "bark"), lay))
+        self.assertFalse(edge.keep(dict(ground, instanced=True), lay))

@@ -144,20 +144,29 @@ def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE):
     return out
 
 
+def keep(entry, lay):
+    """Whether a dump entry is ground the area meets: the other sources' ground (no instanced
+    mesh); for an area that claims others (layout.claims) also the scripted ground in the sw_ tiles
+    that is not its own. That ground is read by its kind, not by the area in its name: the export
+    joins one material's primitives across meshes, so the normal area's asphalt sits in a mesh
+    named after core; a claimant keeps clear of every area it does not claim
+    (tests/py/test_scripted.py), so all scripted ground beside it is claimed ground."""
+    if entry["instanced"]:
+        return False
+    if entry["tile"].startswith("sw_"):
+        own = re.compile(rf"^SW_ground_(?!{re.escape(lay['area'])}_)")
+        return bool(lay["claim"]) and bool(own.match(entry["mesh"]))
+    label = entry["mesh"] + " " + entry["material"]
+    return bool(GROUND.search(label) and not NOT_GROUND.search(entry["mesh"]))
+
+
 def from_triangles(lay, dump):
-    """Edge samples from a triangle dump: the other sources' ground (no scripted-build tile, no
-    instanced mesh) GAP metres outside the footprint, at the footprint point."""
+    """Edge samples from a triangle dump: the ground the area meets (keep) GAP metres outside the
+    footprint, at the footprint point."""
     meta = json.loads((dump / "tiles.json").read_text())["entries"]
     raw = np.fromfile(dump / "tiles.bin", np.float32).reshape(-1, 3, 3)
-    keep = [
-        raw[e["offset"] : e["offset"] + e["tris"]]
-        for e in meta
-        if not e["tile"].startswith("sw_")
-        and not e["instanced"]
-        and GROUND.search(e["mesh"] + " " + e["material"])
-        and not NOT_GROUND.search(e["mesh"])
-    ]
-    tris = np.concatenate(keep).astype(float) if keep else np.zeros((0, 3, 3))
+    keep_ = [raw[e["offset"] : e["offset"] + e["tris"]] for e in meta if keep(e, lay)]
+    tris = np.concatenate(keep_).astype(float) if keep_ else np.zeros((0, 3, 3))
     return sample(lay["footprint"], tris)
 
 
