@@ -1,3 +1,28 @@
+# Streets as one network (2026-12-09)
+
+Joe's ask, after the Valley Road and Normal Avenue junction came out as a mess in #388: "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". In the question dialog he chose one `streets` area (every public street from centre lines and cross sections, junctions from one union, one owner; the other areas give up their street parts) and a junction-first rollout (first PR: the network code and the Valley Road and Normal Avenue corridor; later PRs add streets one by one).
+
+What the junction shows (tiles at f8fbc36): a 2,400 m2 gap between the `valley`, `normal` and `core` footprints that no area owns, with the skirt (114.9 m), valley asphalt (115.1 m), the main model's WS110 Normal Avenue (115.5 m) and a WS134 lawn patch (116.2 m) in it.
+
+Constraint found: the scripted areas cannot be rebuilt here as they were. Terrain heights come from LiDAR grids aligned to each area's fetch box, and the boxes were not recorded (only `southwest`'s is in the README). A full rebuild from new fetches would shift heights by small amounts in every `sw_` tile.
+
+## Design
+
+- `blender/scripted/network.py` (pure, system Python, tested): reads `streets/network.json` (streets as centre lines with true-arc corners, cross sections by stretch: lanes, curbs, walks, verges; junction curb-return radii) and writes the plan surfaces, curbs and markings in the existing plan format. Carriageway = union of the streets' carriageway ribbons, then a closing by each junction's curb-return radius (true arcs at the corners). Walks and verges the same way, outside the carriageway. Lane lines from the sections, stopped at junctions; crosswalks and stop bars per junction.
+- `streets/` is an `own_tiles` area. Its footprint is the corridor (carriageway, walks, verges).
+- Where the corridor crosses another scripted area, that area gives its ground up: a `claim` rule (areas named in `streets/footprint.json`) lets `supersede.mjs` cut the named areas' ground meshes (`SW_ground_<area>_`, `SW_curbs_<area>_`) inside the footprint in the `sw_` tiles, the same exact cut it makes in the main tiles. `edge.py` samples those `sw_` tiles too, so the streets ground meets theirs at the same height. Their plan files are left as they are (UNVERIFIED until moved: a later clean-up takes the claimed parts out of their plans).
+- `valley` is retired: `streets` replaces it. Its tiles go.
+
+## Steps (first PR)
+
+- [ ] 1. `network.py` with tests (union, closing fillets as true arcs, sections, lane lines stopped at junctions)
+- [ ] 2. `claim` in `supersede.py`, `supersede.mjs` and `edge.py`, with tests
+- [ ] 3. `streets/network.json`: Valley Road from the junction to the descent (replaces `valley`), the junction whole (Valley Road both legs, Normal Avenue west to the end of WS110 at x -61 and its east leg, the triangle island, crosswalks), from the 2020 ortho
+- [ ] 4. Build (paint.py first), export, the same poses before and after plus junction views, read every view for road-likeness
+- [ ] 5. Tests, docs (README, CLAUDE.md index, ROADMAP), review, PR, merge
+
+---
+
 # Edge streets: Valley Road, Normal Avenue, Clove Road (2026-12-09)
 
 Joe's ask: "let's work on the roads and surfaces surrounding the campus like valley road and normal ave etc". Scope note: `notes/BOUNDARY.md` already puts Normal Avenue, Clove Road and Valley Road in scope as edge streets (Joe, 2026-11-29).
