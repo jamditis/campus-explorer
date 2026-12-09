@@ -186,8 +186,9 @@ def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE, skirt=None):
 
 def drop_spikes(out, rise=SPIKE, run=SPIKE_RUN):
     """`out` (samples in order round a closed edge) without the samples that stand more than `rise`
-    over the median of the samples within `run` metres before them and over that of those after (a spike up to about `run` metres wide);
-    again until none is dropped, since a spike's own samples raise the medians beside it."""
+    over the median of the samples within `run` metres before them and over that of those after
+    (a spike up to about `run` metres wide); again until none is dropped, since a spike's own
+    samples raise the medians beside it."""
     while True:
         kept = _drop_spikes_once(out, rise, run)
         if len(kept) == len(out):
