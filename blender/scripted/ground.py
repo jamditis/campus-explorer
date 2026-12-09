@@ -10,6 +10,8 @@ the published tiles already have there, so the seam to the other source models i
 """
 
 import math
+import sys
+from pathlib import Path
 
 import bmesh
 import bpy
@@ -317,9 +319,14 @@ def sheet_material(kind, sheet, image_dir):
     shown = "turf" if kind == "lawn" else kind
     m = kit.mat(shown, sheet["name"].replace("authored_", "painted_"), COLOUR[kind], ROUGH[kind])
     nt = m.node_tree
-    if image_dir and not any(n.type == "TEX_IMAGE" for n in nt.nodes):
+    # a missing sheet would export the surface with no paint and no error (#388: the road went out
+    # without its lines), so stop the build and name the step that draws the sheets
+    png = f"{image_dir}/{sheet['name']}.png"
+    if not image_dir or not Path(png).exists():
+        sys.exit(f"paint sheet {png} is missing: run blender/scripted/paint.py DATA_DIR")
+    if not any(n.type == "TEX_IMAGE" for n in nt.nodes):
         tex = nt.nodes.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(f"{image_dir}/{sheet['name']}.png", check_existing=True)
+        tex.image = bpy.data.images.load(png, check_existing=True)
         nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
     return m
 
