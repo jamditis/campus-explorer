@@ -274,6 +274,43 @@ class FreeEdges(unittest.TestCase):
         self.assertTrue(layout.meets_neighbour(dict(free_edges=[]), 2, 2))
 
 
+class OwnTiles(unittest.TestCase):
+    """An area with `own_tiles` files its objects in tiles of its own, one group per grid cell."""
+
+    def test_a_group_name_is_letters_and_one_per_cell(self):
+        names = {}
+        for i in range(-40, 41):
+            for j in range(-40, 41):
+                g = layout.tile_group("valley", i * layout.TILE + 1, j * layout.TILE + 1)
+                self.assertRegex(g, r"^[a-z]+$")  # it sits in a tile name before _t_<x>_<y>
+                names.setdefault(g, (i, j))
+        self.assertEqual(len(names), 81 * 81)
+
+    def test_the_cell_follows_the_export_grid(self):
+        self.assertEqual(layout.tile_group("a", 0.0, -0.01), "apamb")
+        self.assertNotEqual(layout.tile_group("a", 159.99, 0), layout.tile_group("a", 160.0, 0))
+        self.assertEqual(layout.TILE, 160.0)
+
+    def test_an_area_with_own_tiles_shares_no_edge(self):
+        # its export writes only its own tiles, so a neighbour must not lose edge samples to it
+        # (README: own tiles)
+        dirs = [d for d in layout.areas() if layout.load(d)["footprint"]]
+        for d in dirs:
+            lay = layout.load(d)
+            if not lay["own_tiles"]:
+                continue
+            for other in dirs:
+                if other == d:
+                    continue
+                ring = layout.load(other)["footprint"]
+                near = min(geom.line_distance(ring, x, y, closed=True) for x, y in lay["footprint"])
+                near = min(
+                    near,
+                    min(geom.line_distance(lay["footprint"], x, y, closed=True) for x, y in ring),
+                )
+                self.assertGreater(near, 0.05, f"{d.name} touches {other.name}")
+
+
 class BuildOrder(unittest.TestCase):
     def test_areas_build_by_name(self):
         got = layout.build_order(["west", "core", "lot60"], {})
