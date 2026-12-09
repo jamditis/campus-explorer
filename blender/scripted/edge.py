@@ -39,6 +39,16 @@ NOT_GROUND = re.compile(_PATTERNS["not_ground"])
 GAP = 0.05
 REFINE_GAP = 0.05  # metres outside at which a step between two samples is looked for
 REFINE = 0.05  # metres: how closely a step in the neighbour's ground is found between samples
+# the far skirt (skirt.glb) lies under everything; where a neighbour's ground has a gap, a sample
+# reads the skirt, metres below it (Skyline Way, 2026-12: a 5 m pit). Such a sample is a hole in
+# the neighbour, not ground to meet, when the neighbour's ground lies within HOLE metres along the
+# edge on both sides of it; the skirt is met only where it is the ground for longer than that
+SKIRT = re.compile(r"^Context_skirt")
+HOLE = 3.0
+# an area with tiles of its own keeps a little clear of the areas it does not claim (network.json
+# "gap", 0.1 m): where nothing but the skirt lies GAP outside, the edge reads again REACH outside,
+# across that gap, so it meets the neighbour's ground and not the skirt under the gap
+REACH = 0.2
 
 
 def outside(ring, step=1.0, gap=GAP):
@@ -70,7 +80,7 @@ def top_z(tris, px, py):
     return out
 
 
-def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE):
+def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE, skirt=None):
     """[x, y, z] along a closed footprint every `step` metres: the top of `tris` `gap` metres
     outside. Where two neighbouring samples differ by more than terrain.RUN_DZ (two meshes meet,
     a skirt and another model's sidewalk), the step between them is found by halving the run to
@@ -78,15 +88,39 @@ def sample(ring, tris, step=1.0, gap=GAP, tol=REFINE):
     neighbour steps and not only that it does. A step found at a corner of the footprint takes,
     instead of the corner's own sample, one sample `tol` / 2 along each of its two edges: the
     ground then parts the two sides along the corner's bisector (terrain.Terrain.break_lines),
-    not across one of the edges. No sample where the tiles have no ground."""
+    not across one of the edges. `skirt`: the far skirt's triangles, met only where no other
+    ground lies within HOLE metres along the edge on both sides. Where only the skirt lies `gap`
+    outside, the other ground is read REACH outside. No sample where the tiles have no ground."""
     ring = [(p[0], p[1]) for p in ring]
     pts = outside(ring, step, gap)
-    z = top_z(tris, np.array([p[2] for p in pts]), np.array([p[3] for p in pts]))
+    px, py = np.array([p[2] for p in pts]), np.array([p[3] for p in pts])
+    ground = tris  # the ground without the skirt; `tris` takes the skirt below, if there is one
+    z = top_z(tris, px, py)
     npts = len(pts)
+    far = ~np.isfinite(z)
+    if far.any():
+        reach = outside(ring, step, REACH)
+        z[far] = top_z(tris, *(np.array([p[i] for p in reach])[far] for i in (2, 3)))
+    if skirt is not None and len(skirt):
+        own = np.isfinite(z)
+        r = max(1, round(HOLE / step))
+        idx = np.arange(npts)
+        before = [own[(idx - d) % npts] for d in range(1, r + 1)]
+        after = [own[(idx + d) % npts] for d in range(1, r + 1)]
+        hole = ~own & np.any(before, 0) & np.any(after, 0)
+        tris = np.concatenate([tris, skirt])
+        # read GAP outside, the skirt as well, unless the neighbour was read across the gap
+        z = np.where(hole, np.nan, np.where(own & far, z, top_z(tris, px, py)))
 
     def at(x, y):  # read just outside the outline: where the two meshes meet at the outline
         n = terrain._normals(ring, np.array([x]), np.array([y]))[0]
         g = REFINE_GAP
+        zz = float(top_z(ground, np.array([x + g * n[0]]), np.array([y + g * n[1]]))[0])
+        if np.isfinite(zz):
+            return float(top_z(tris, np.array([x + g * n[0]]), np.array([y + g * n[1]]))[0])
+        zz = float(top_z(ground, np.array([x + REACH * n[0]]), np.array([y + REACH * n[1]]))[0])
+        if np.isfinite(zz):
+            return zz
         return float(top_z(tris, np.array([x + g * n[0]]), np.array([y + g * n[1]]))[0])
 
     def unit(i, j):
@@ -165,9 +199,13 @@ def from_triangles(lay, dump):
     footprint, at the footprint point."""
     meta = json.loads((dump / "tiles.json").read_text())["entries"]
     raw = np.fromfile(dump / "tiles.bin", np.float32).reshape(-1, 3, 3)
-    keep_ = [raw[e["offset"] : e["offset"] + e["tris"]] for e in meta if keep(e, lay)]
+    skirt_ = [raw[e["offset"] : e["offset"] + e["tris"]] for e in meta
+              if keep(e, lay) and SKIRT.match(e["mesh"])]
+    keep_ = [raw[e["offset"] : e["offset"] + e["tris"]] for e in meta
+             if keep(e, lay) and not SKIRT.match(e["mesh"])]
     tris = np.concatenate(keep_).astype(float) if keep_ else np.zeros((0, 3, 3))
-    return sample(lay["footprint"], tris)
+    skirt = np.concatenate(skirt_).astype(float) if skirt_ else None
+    return sample(lay["footprint"], tris, skirt=skirt)
 
 
 def main():

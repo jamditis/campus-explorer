@@ -93,6 +93,42 @@ class EdgeFromTriangles(unittest.TestCase):
         np.testing.assert_allclose(z[:2], [100.0, 100.15])
         self.assertTrue(np.isnan(z[2]))
 
+    def test_a_gap_in_the_neighbour_over_the_skirt_is_no_height_to_meet(self):
+        # the neighbour's lawn at 120 m south of the edge with a 3 m gap (x 8 to 11) where only
+        # the far skirt lies, at 115 m: the gap is a hole in the neighbour, not ground; no sample
+        # in it, and none low
+        def quad(x0, x1, z):
+            return [[(x0, -5, z), (x1, -5, z), (x1, 0, z)], [(x0, -5, z), (x1, 0, z), (x0, 0, z)]]
+
+        lawn = np.array(quad(-5, 8, 120) + quad(11, 25, 120), float)
+        skirt = np.array(quad(-50, 50, 115) + [[(-50, 0, 115), (50, 0, 115), (50, 50, 115)]], float)
+        out = edge.sample(FOOT, lawn, skirt=skirt)
+        south = [s for s in out if abs(s[1]) < 0.01]
+        self.assertTrue(south)
+        self.assertTrue(all(s[2] == 120 for s in south), south)
+        self.assertFalse([s for s in south if 8 < s[0] < 11], south)
+
+    def test_a_neighbour_kept_a_little_clear_is_read_across_the_gap(self):
+        # a scripted neighbour's ground starts 0.1 m south of the edge (the clearance an area with
+        # tiles of its own keeps), the skirt under the gap: the edge meets the neighbour, not
+        # the skirt
+        near = np.array([[(-5, -5, 120), (25, -5, 120), (25, -0.1, 120)],
+                         [(-5, -5, 120), (25, -0.1, 120), (-5, -0.1, 120)]], float)
+        skirt = np.array([[(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
+                          [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)]], float)
+        out = edge.sample(FOOT, near, skirt=skirt)
+        south = [s for s in out if abs(s[1]) < 0.01 and 0 < s[0] < 20]
+        self.assertTrue(south)
+        self.assertTrue(all(s[2] == 120 for s in south), south)
+
+    def test_the_skirt_is_met_where_it_is_the_only_ground_for_a_long_run(self):
+        # no other ground at all: the skirt sets every height
+        skirt = np.array([[(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
+                          [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)]], float)
+        out = edge.sample(FOOT, np.zeros((0, 3, 3)), skirt=skirt)
+        self.assertEqual(len(out), 80)
+        self.assertTrue(all(s[2] == 115 for s in out))
+
 
 if __name__ == "__main__":
     unittest.main()
