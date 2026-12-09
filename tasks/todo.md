@@ -1,6 +1,6 @@
 # Streets as one network (2026-12-09)
 
-Joe's ask, after the Valley Road and Normal Avenue junction came out as a mess in #388: "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". In the question dialog he chose one `streets` area (every public street from centre lines and cross sections, junctions from one union, one owner; the other areas give up their street parts) and a junction-first rollout (first PR: the network code and the Valley Road and Normal Avenue corridor; later PRs add streets one by one).
+Joe's ask ([record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)), after the Valley Road and Normal Avenue junction came out as a mess in #388: "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". In the question dialog he chose one `streets` area (every public street from centre lines and cross sections, junctions from one union, one owner; the other areas give up their street parts) and a junction-first rollout (first PR: the network code and the Valley Road and Normal Avenue corridor; later PRs add streets one by one).
 
 What the junction shows (tiles at f8fbc36): a 2,400 m2 gap between the `valley`, `normal` and `core` footprints that no area owns, with the skirt (114.9 m), valley asphalt (115.1 m), the main model's WS110 Normal Avenue (115.5 m) and a WS134 lawn patch (116.2 m) in it.
 
