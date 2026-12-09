@@ -12,6 +12,7 @@ its folder), else in the folder of --assets.
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -174,6 +175,48 @@ def view_box(lay, terrain, objects):
     return [min(xs), min(ys), max(xs), max(ys)], min(zs)
 
 
+def split_cells(ob):
+    """One object per export grid cell (layout.TILE) of a mesh whose faces lie in several: each
+    takes the faces whose centre lies in its cell and the name `<name>_<x>_<y>` (before a
+    trailing `_UNVERIFIED`). Other objects come back as they are."""
+    import bmesh  # noqa: PLC0415
+
+    if ob.type != "MESH" or not ob.data.polygons:
+        return [ob]
+    mw = ob.matrix_world
+    cells = {}
+    for poly in ob.data.polygons:
+        c = mw @ poly.center
+        cell = (math.floor(c.x / layout.TILE), math.floor(c.y / layout.TILE))
+        cells.setdefault(cell, set()).add(poly.index)
+    if len(cells) < 2:
+        return [ob]
+    base, tag = (
+        (ob.name[: -len("_UNVERIFIED")], "_UNVERIFIED")
+        if ob.name.endswith("_UNVERIFIED")
+        else (ob.name, "")
+    )
+    out = []
+    for (i, j), keep in sorted(cells.items()):
+        part = ob.copy()
+        part.data = ob.data.copy()
+        part.name = f"{base}_{i}_{j}{tag}"
+        bm = bmesh.new()
+        bm.from_mesh(part.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context="FACES")
+        bm.to_mesh(part.data)
+        bm.free()
+        for col in ob.users_collection:
+            col.objects.link(part)
+        out.append(part)
+    mesh = ob.data
+    bpy.data.objects.remove(ob)
+    if not mesh.users:
+        bpy.data.meshes.remove(mesh)
+    return out
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :]
     data, out = Path(args[0]), Path(args[1]).resolve()
@@ -194,6 +237,20 @@ def main():
             # area's ground or another building is in
             for ob in obs:
                 ob["tile"] = "in_" + plan_dir.name
+        elif lay["own_tiles"]:
+            # an area beside published ones: one tile group per grid cell (layout.tile_group), so
+            # its export needs only this area (README: own tiles); a mesh that spans cells (the
+            # curbs of a road) is split first, so no tile carries what lies a kilometre away
+            from mathutils import Vector  # noqa: PLC0415
+
+            obs = [part for ob in obs for part in split_cells(ob)]
+            for ob in obs:
+                pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+                ob["tile"] = layout.tile_group(
+                    plan_dir.name,
+                    (min(p.x for p in pts) + max(p.x for p in pts)) / 2,
+                    (min(p.y for p in pts) + max(p.y for p in pts)) / 2,
+                )
         objects += obs
     tris = 0
     for ob in objects:

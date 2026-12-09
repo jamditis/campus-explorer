@@ -54,6 +54,27 @@ def areas(args=()):
     return sorted(found, key=lambda d: order.index(d.name))
 
 
+TILE = 160.0  # metres: the export's tile grid (tools/web-export/make_chunks.py TILE)
+
+
+def tile_group(area, x, y):
+    """Tile group of an object of an area with `own_tiles`, from the centre (x, y) of its box: the
+    area name and the grid cell, in letters only (cell -1, 2 is "mbpc"), since the group name sits
+    in a tile name before `_t_<x>_<y>`. One group per cell, so each is filed in a tile of its
+    own."""
+
+    def code(n):
+        k = abs(n)
+        letters = ""
+        while True:
+            letters = chr(97 + k % 26) + letters
+            k //= 26
+            if not k:
+                return ("m" if n < 0 else "p") + letters
+
+    return area + code(math.floor(x / TILE)) + code(math.floor(y / TILE))
+
+
 def build_order(names, after):
     """The order the areas `names` are built in: by name, except that an area comes after every
     area its footprint.json names in `build_after` (`after`: name -> names; a name not being built
@@ -91,6 +112,9 @@ def load(plan_dir):
         # footprint.json: an area added next to reviewed ones asks that their paving keep the edge
         # samples its arrival took away (seam.held_samples)
         hold_neighbour_paving=False,
+        # footprint.json: the area's objects go in tiles of their own (tile_group), so its export
+        # writes no tile another area's objects are in
+        own_tiles=False,
     )
     out["area"] = Path(plan_dir).name
     for f in sorted(Path(plan_dir).glob("*.json")):
@@ -102,6 +126,8 @@ def load(plan_dir):
             out["footprint"] = geom.expand(plan["footprint"], True)
         if plan.get("hold_neighbour_paving"):
             out["hold_neighbour_paving"] = True
+        if plan.get("own_tiles"):
+            out["own_tiles"] = True
         for e in plan.get("free_edges", []):
             out["free_edges"].append(geom.expand(e["ring"], True))
         if plan.get("field_frame"):
