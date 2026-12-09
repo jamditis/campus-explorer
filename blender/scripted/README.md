@@ -76,7 +76,7 @@ To build only the Street Crossing figures, pass `--areas streetcrossing` to `bui
 `SCENE=sw SW_AREAS=streetcrossing ONLY=sw_streetcrossing_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
 
 An area with `"own_tiles": true` in its `footprint.json` (with `own_tiles_why`) files its objects in tiles of its own, one group per 160 m grid cell (`layout.tile_group`: the area name and the cell in letters, `valleypbpa` for cell 1, 0), after a mesh that spans cells (a road's curbs) is split at the cell lines (`build.split_cells`). Its export then needs only that area, and no shared `sw_t_*` tile changes. Such an area must share no edge with another area (the tests check it): a shared edge drops the neighbour's edge samples there, so the neighbour's tiles would have to be exported again too. To build only Valley Road, pass `--areas valley` to `build.py`. Export with
-`SCENE=sw SW_AREAS=valley ONLY="sw_valleymbmd_t_-1_-3 sw_valleymbmc_t_-1_-2 sw_valleypamc_t_0_-2 sw_valleypamb_t_0_-1 sw_valleypapa_t_0_0 sw_valleypbmb_t_1_-1 sw_valleypbpa_t_1_0 sw_valleypbpb_t_1_1 sw_valleypbpc_t_1_2 sw_valleypcpc_t_2_2 sw_valleypcpd_t_2_3" bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
+`SCENE=sw SW_AREAS=valley ONLY="sw_valleymbmd_t_-1_-3 sw_valleymbmc_t_-1_-2 sw_valleypamc_t_0_-2 sw_valleypamb_t_0_-1 sw_valleypapa_t_0_0 sw_valleypbpa_t_1_0 sw_valleypbpb_t_1_1 sw_valleypbpc_t_1_2 sw_valleypcpc_t_2_2 sw_valleypcpd_t_2_3" bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
 
 To build only Blanton Hall's exterior, pass `--areas blantonexterior` to `build.py`. Export with
 `SCENE=sw SW_AREAS=blantonexterior ONLY=sw_blantonexterior_t_0_2 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
