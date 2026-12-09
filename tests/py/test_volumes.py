@@ -69,6 +69,30 @@ class Volumes(unittest.TestCase):
             self.assertEqual(r["volumes"][0]["name"], "in")
             self.assertFalse(r["skip"])
 
+    def test_a_claim_is_written_sorted_and_only_with_a_footprint(self):
+        with tempfile.TemporaryDirectory() as d:
+            area = Path(d) / "st"
+            area.mkdir()
+            sup = dict(clip=["x"], claim=["valley", "normal"])
+            foot = [[0, 0], [10, 0], [10, 10], [0, 10]]
+            plan = dict(zone="st", footprint=foot, supersede=sup)
+            (area / "footprint.json").write_text(json.dumps(plan))
+            self.assertEqual(supersede.area_rules(area, True)["claim"], ["normal", "valley"])
+            (area / "footprint.json").write_text(
+                json.dumps(dict(zone="st", supersede=dict(sup, volumes=[dict(name="in", ring=SQ)])))
+            )
+            with self.assertRaises(ValueError):
+                supersede.area_rules(area, True)
+
+    def test_no_area_grows_into_a_claimant(self):
+        # it lies over the areas it claims: growing into it would change their rules and so the
+        # marks in every tile they cut
+        claimants = [d for d in layout.areas() if layout.load(d)["claim"]]
+        for d in claimants:
+            for other in layout.areas():
+                if other != d and (other / "footprint.json").exists():
+                    self.assertNotIn(layout.load(d)["footprint"], supersede.grow_into(other.name))
+
     def test_an_area_with_ground_writes_what_it_wrote_before(self):
         r = supersede.area_rules(ROOT / "blender" / "scripted" / "southwest", False)
         self.assertEqual(sorted(r), ["clip", "drop", "footprint", "name", "skip", "tuck"])

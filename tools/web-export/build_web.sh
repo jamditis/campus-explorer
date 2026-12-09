@@ -144,7 +144,7 @@ fi
 # there (once per tile: a done tile is marked).
 if ls $S/sw_*.glb >/dev/null 2>&1; then
   python3 $W/../../blender/scripted/supersede.py $WORK/supersede.json ${SW_AREAS:+--areas $SW_AREAS} || fail "supersede rules"
-  cp $W/supersede.mjs $W/cut.mjs $W/volume.mjs $W/glbcut.mjs $W/pack.mjs $W/tex.mjs ./
+  cp $W/supersede.mjs $W/claim.mjs $W/cut.mjs $W/volume.mjs $W/glbcut.mjs $W/pack.mjs $W/tex.mjs ./
   node supersede.mjs $WORK/supersede.json $S > $WORK/supersede.out 2>&1; RC=$?; grep -E "^supersede|rror" $WORK/supersede.out
   [ $RC -eq 0 ] || fail "supersede (see $WORK/supersede.out)"
 fi

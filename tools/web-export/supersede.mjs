@@ -2,7 +2,7 @@
 // ground out of their tiles, so two grounds never lie on top of each other. Rules come from
 // blender/scripted/supersede.py (per area: footprint outline, and which meshes are ground there).
 //   node supersede.mjs RULES.json MODELS_DIR
-// For every area and every tile that is not a scripted-build tile:
+// For every area and every tile that is not a scripted-build tile (and for a claim, below, the scripted tiles):
 //   clip  meshes: triangles wholly inside the footprint are removed; a triangle that straddles its edge, holds one
 //         of its corners or is crossed by it is cut exactly where the outline crosses it (cut.mjs), split into four
 //         first only where the outline turns inside it or crosses it with every corner inside (a notch): the old ground
@@ -27,6 +27,7 @@ import { crossings, cornersIn, edgesCross, outsidePart, ringDistance, snapQuanti
 import { keepShared, sharedRefs } from './tex.mjs';
 import { pattern, region, cutVolume } from './volume.mjs';
 import { toModel, boxMeets, rewrite, dropInstances } from './glbcut.mjs';
+import { hashOf, claimRules, ownTile, tileRules } from './claim.mjs';
 
 const [rulesFile, dir] = process.argv.slice(2);
 if (!rulesFile || !dir) { console.error('usage: node supersede.mjs RULES.json MODELS_DIR'); process.exit(2); }
@@ -47,9 +48,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const stale = new Set(), changedTiles = new Set(), KNOWN = new Set();
 // Every area's hash first: a mark that is none of them is from rules that no longer exist.
 // (an area's volumes join the hash only when it has some, so the marks of the areas with ground stay what they were)
-const hashOf = rules => { let h = 2166136261; for (const c of JSON.stringify([rules.footprint, rules.clip, rules.drop ?? [], rules.tuck ?? 0.5, rules.cut ?? 0.6, ...(rules.volumes ? [rules.volumes] : [])])) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return 'r' + h.toString(16); };
 for (const rules of AREAS) KNOWN.add(hashOf(rules));
-const areas = AREAS.filter(rules => !rules.skip && rules.footprint).map(rules => { // a skipped area's marks stay known, its ground stays
+const prepare = rules => {
   // moved by a fraction of a millimetre, so that no corner of a ground mesh drawn on a round-metre grid lies exactly
   // on the outline (where the inside test and the edge crossings could disagree)
   const ring = rules.footprint.map(([x, y]) => [x + 1.37e-4, y + 2.71e-4]);
@@ -62,7 +62,16 @@ const areas = AREAS.filter(rules => !rules.skip && rules.footprint).map(rules =>
     RULES: hashOf(rules),
     within: (x, y) => x >= bx[0] && x <= bx[2] && y >= bx[1] && y <= bx[3] && inside(ring, x, y),
   };
-});
+};
+const areas = AREAS.filter(rules => !rules.skip && rules.footprint).map(prepare); // a skipped area's marks stay known, its ground stays
+// A claim cuts the claimed areas' ground out of the scripted tiles. Not skipped with its area: a fresh export of a
+// claimed tile must lose that ground again. Only once the claimant's own tiles are in the folder, so a claim never
+// opens a hole before the ground that fills it is published.
+const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map(rules => {
+  const c = claimRules(rules);
+  KNOWN.add(hashOf(c));
+  return { ...prepare(c), own: ownTile(rules.name) };
+}).filter(c => readdirSync(dir).some(f => c.own.test(f)));
 
 // ---------- volumes: an area that owns no ground (a building the scripted build rebuilds) ----------
 // Per volume, in order: a `ring` takes out the other sources' triangles inside it (at any height, or only above
@@ -205,10 +214,12 @@ function applyVolumes(doc, f, { name, RULES, vols }) {
 
 // Every tile, read once: an object is filed under the tile that holds its centre, and a far-field ground filed under
 // one tile reaches a kilometre and more past it, so no tile can be left out by its name.
-for (const f of readdirSync(dir).filter(f => f.endsWith('.glb') && !f.startsWith('sw_')).sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
+  const sw = f.startsWith('sw_'), cutBy = tileRules(f, areas, claims);
+  if (sw && !cutBy.length) continue;
   const doc = await io.read(`${dir}/${f}`);
   let dirty = false;
-  for (const { name, ring, bx, TUCK, CLIP, DROP, RULES, within } of areas) {
+  for (const { name, ring, bx, TUCK, CLIP, DROP, RULES, within } of cutBy) {
   let removed = 0, cutN = 0, mended = 0, removedAll = 0;
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
@@ -427,7 +438,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb') && !f.startsWith
   dirty = true;
   console.log(`supersede ${name} ${f}: removed ${removed} triangles (${removedAll} whole primitives), cut ${cutN} at the outline, mended ${mended} corners`);
   }
-  for (const va of volumeAreas) if (applyVolumes(doc, f, va)) dirty = true;
+  if (!sw) for (const va of volumeAreas) if (applyVolumes(doc, f, va)) dirty = true; // a volume is the scripted build's own work
   if (!dirty) continue;
   joinEdges(doc);
   for (const m of doc.getRoot().listMeshes()) if (!m.listPrimitives().length) m.dispose();
@@ -451,7 +462,8 @@ for (const { within } of [...areas, ...treeRings]) if (existsSync(ft)) {
 }
 if (stale.size) {
   console.error(`supersede: ${[...stale].join(' ')} were done with other rules (the footprint or the patterns changed). ` +
-    'Export those tiles again (or restore them from before the scripted build), then run this again.');
+    'Export those tiles again (or restore them from before the scripted build), then run this again. ' +
+    'A claimed scripted tile (sw_) cannot be exported again: restore it from git as it was before the claim.');
   process.exit(1);
 }
 // the caller rebuilds the far versions (lod/) of these tiles

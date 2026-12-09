@@ -229,6 +229,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objects = []
     built = layout.areas(args)
+    layout.check_claims(built)
     for plan_dir in built:
         lay, terrain, obs = build_area(plan_dir, data, assets, built, adopt_from)
         if not (plan_dir / "footprint.json").exists():

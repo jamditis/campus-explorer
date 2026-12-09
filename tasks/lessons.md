@@ -144,3 +144,21 @@ Rules learned from corrections. Read at the start of a session.
 - **What happened:** in #388 I built the `valley` area without running `blender/scripted/paint.py` first. The build found no `authored/` folder, made the painted asphalt with no image and gave no error. The tiles went out with no centre line, lane lines, stop bars or crosswalks. I saw it only in the after shots.
 - **Rule:** the run order is evidence, `paint.py`, `build.py`, export (README, run steps). `ground.sheet_material` now stops the build when a sheet is missing, so the skipped step fails loudly.
 - **Rule:** in the after shots, check each kind of thing the plan adds (surfaces, curbs, paint) is there before calling the shots good.
+
+## No artifact pages for shots (2026-12-09)
+
+- **Correction (Joe, in the session of #388, [record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)):** "no artifacts they are a waste of tokens". I had published the before/after shots as a private claude.ai page and linked it from the PR.
+- **Rule:** put before/after shots in the PR as text: where the files are and what each pair shows, as earlier PRs did. Make no artifact pages unless Joe asks for one.
+
+## Questions go through the question dialog; roads are one network (2026-12-09)
+
+- **Correction (Joe, [record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)):** "I only answer questions via auq". I had ended a report with questions in plain text.
+- **Rule:** every question to Joe goes in the AskUserQuestion dialog, never as text at the end of a message.
+- **Correction (Joe, on the Valley Road and Normal Avenue junction after #388, [record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)):** "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". The junction had no owner: four ground sources at four heights (skirt 114.9 m, valley asphalt 115.1 m, main WS110 115.5 m, WS134 lawn 116.2 m) in a 2,400 m2 gap between the `valley`, `normal` and `core` footprints.
+- **Rule:** plan streets as one network: one set of centre lines and cross sections, junctions designed whole, one owner. Do not add a street as a strip that stops short of its neighbours.
+
+## A visible defect is fixed, not listed (2026-12-09)
+
+- **Correction (Joe, on the trench beside Skyline Way north of the junction, #390, [record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)):** "when you see stuff like this it is obviously bad and needs to be fixed". I had found a 2 to 3 m trench in the main model's ground beside the road, showing the skirt, and put it in the PR as an open item because it was there before the change and outside the footprint.
+- **Rule:** a hole, trench, floating road, step or anything else in a render that the real place does not have is a defect of the work in hand when it is in or next to the area being built. Fix it in the same PR (extend the owner's footprint, claim or supersede the bad ground). "It was there before" and "it is outside the footprint" are not reasons to ship it.
+- **Rule:** before calling shots good, look at every edge where the new area meets other ground, from the air and at walking height, for holes, cliffs, steps and floating pieces.
