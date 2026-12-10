@@ -240,6 +240,20 @@ try {
       const lp = lite.page;
       await viewReady(lp);
       assert.equal(await lp.evaluate(() => window.__campus.app.world.profile), 'lite', 'software WebGL uses lite on desktop');
+      const initial = await lp.evaluate(() => window.__campus.camera.position.toArray());
+      const view = await lp.locator('#canvas').boundingBox();
+      assert.ok(view, 'the campus canvas has a visible area');
+      const x = view.x + view.width / 2, y = view.y + view.height / 2;
+      await lp.mouse.move(x, y);
+      await lp.mouse.down();
+      await lp.mouse.move(x + 72, y + 18, { steps: 3 });
+      await lp.mouse.up();
+      await lp.waitForFunction(position => {
+        const { app: a, camera } = window.__campus;
+        return !a.renderer.getContext().isContextLost()
+          && camera.position.toArray().some((value, i) => Math.abs(value - position[i]) > .05);
+      }, initial, { timeout: 30000 });
+      console.log('     plain desktop view selected lite and responded to an orbit drag');
       await lighten(lp, FAR.lite);
       await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
       await lp.evaluate(() => {
