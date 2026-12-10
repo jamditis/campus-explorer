@@ -403,18 +403,25 @@ stateDiagram-v2
 stateDiagram-v2
   direction LR
   branch --> pr_open: jawn-ops pr create (ready)
-  pr_open --> ci_green: lint, viewer, repo-guard pass
+  pr_open --> ci_green: lint, viewer, viewer-smoke, repo-guard pass
   ci_green --> reviewed: one independent review pass
   reviewed --> review_ready: real bugs fixed, the rest listed in the PR body
   review_ready --> merged: coordinator merges
-  merged --> live: Pages serves main
+  merged --> main_push: merge updates main
+  main_push --> main_checks: checks runs on the pushed revision
+  manual_checks --> main_checks: dispatch checks on main
+  main_checks --> pages_build: all four required jobs pass
+  main_checks --> deploy_blocked: a required job fails
+  pages_build --> live: Pages publishes the built artifact
+  site_dispatch --> standalone_build: dispatch site directly
   ci_green --> pr_open: a required check fails, push a fix
 ```
 
 - **Checks:** `.github/workflows/ci.yml` runs `lint`, `viewer`, `viewer-smoke` and `repo-guard` on every PR and push to `main` (`ci.yml:3`, `:19`, `:44`, `:116`, `:129`). `viewer` runs the unit tests and `tools/ci/check_viewer_refs.py` (`ci.yml:68`). `viewer-smoke` passes when three parallel `viewer-smoke part N` jobs do; each builds the site and runs one part of `tools/viewer-test/smoke.mjs` in headless Chrome. The `site` workflow builds the whole site on every PR and fails when a step of the build fails. `blender-smoke` and CodeQL run but do not gate.
 - **Review:** one independent review pass per PR, by a model from a different provider than the author. Real bugs found in that pass are fixed in the same PR; other findings are listed in the PR body. No second verify round. Codex connector threads are handled per AGENTS.md rule 12.
 - **Merge:** a PR is ready for merge when CI is green and the one review is done, at a named head SHA. The coordinator merges.
-- **Deploy:** the `site` workflow builds `_site/` from `main` after each push and publishes it with `actions/deploy-pages` (Pages source: GitHub Actions). Only `refs/heads/main` deploys; a newer push cancels a queued build. A merge goes live when its build ends.
+- **Deploy:** A push to `main` runs the `checks` workflow. Its `pages` job calls `site` with deployment enabled after `lint`, `viewer`, `viewer-smoke` and `repo-guard` pass on that revision. The called workflow builds `_site/`, uploads the artifact and publishes it with `actions/deploy-pages`. A revision goes live when Pages publishes the artifact. A failed prerequisite blocks deployment, and a newer push cancels an older run.
+- **Manual run:** Dispatch `checks` on `main` to run the same prerequisites and publish after they pass. Dispatch `site` directly to build the site without publishing.
 
 ### Daily model release
 
