@@ -82,4 +82,11 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 - `viewer-smoke`: green when the three `viewer-smoke part N` jobs are. Each builds the site and runs one part of `tools/viewer-test/smoke.mjs` in headless Chrome (sandbox on, software WebGL).
 - `repo-guard`: blocks `.blend` files, reference photos, imagery, rasters, secrets and files over 95 MB.
 
+PRs that change only the root README or Markdown under `docs/` and `notes/`
+run the reference and offline link checks and the repository guard. PRs
+that only change those docs, the Blender session archive, or generated
+tiles and tile labels skip the viewer's JavaScript and HTML code checks.
+The test workflow runs all four checks on pushes to main, workflow
+changes, and when path classification is unavailable.
+
 `blender-smoke` (installs Blender 4.5 and runs `blender/smoke_test.py`) and CodeQL `analyze` also run but are not required. Address review feedback, verify the fix, and resolve its conversation before merge. Inspect both ordinary bot comments and review threads. Don't add a path filter to `ci.yml` that could strand a required check.
