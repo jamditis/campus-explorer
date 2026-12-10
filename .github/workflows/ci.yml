@@ -134,3 +134,14 @@ jobs:
       - uses: actions/checkout@v7
       - name: Block .blend files, reference photos, imagery, rasters, oversize files
         run: python3 tools/ci/repo_guard.py
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [lint, viewer, viewer-smoke, repo-guard]
+    uses: ./.github/workflows/pages.yml
+    with:
+      deploy: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

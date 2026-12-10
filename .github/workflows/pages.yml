@@ -1,13 +1,16 @@
 name: site
 # Builds the site GitHub Pages serves from the committed files (tools/web-export/site.sh: far versions, shared
-# images and geometry, tree stand-ins, manifest) and deploys it from main. On a pull request it only builds, so a
-# tile PR proves the generated files still come out right without committing them (#136).
+# images and geometry, tree stand-ins, manifest). Only the CI workflow can ask for a deploy, after
+# its checks pass on main. Pull requests build the generated files without committing them (#136).
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      deploy:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,13 +52,12 @@ jobs:
             echo "| manifest total_bytes | $(python3 -c "import json;print(json.load(open('_site/models/main/manifest.json'))['total_bytes'])") |"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: inputs.deploy && github.ref == 'refs/heads/main'
         with:
           path: _site
 
   deploy:
-    # only main is published: a manual run on another branch builds without deploying
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: inputs.deploy && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
