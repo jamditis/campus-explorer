@@ -44,7 +44,8 @@ for j in range(ny):
     for i in range(nx):
         if not use[j,i]: continue
         edge=any(not(0<=j+dj<ny and 0<=i+di<nx and use[j+dj,i+di]) for dj in (-1,0,1) for di in (-1,0,1))
-        z=Sf[j,i]-0.006 if edge else Sf[j,i]+Rb[j,i]*w[j,i]+0.002
+        lift=Rb[j,i]*w[j,i]
+        z=Sf[j,i]-0.006 if (edge or lift<0.008) else Sf[j,i]+lift+0.002   # < 8 mm: tuck under (2 mm offsets z-fought with WS110 in the SW eye render)
         vid[(j,i)]=len(verts); verts.append((xs[i],ys[j],z))
 faces=[]
 for j in range(ny-1):
