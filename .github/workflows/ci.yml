@@ -1,7 +1,7 @@
 name: checks
 
 # Required checks on main: lint, viewer, viewer-smoke, repo-guard.
-# No path filters: every PR must emit all four, including docs-only PRs.
+# The workflow starts for every PR so all required checks can report.
 on:
   pull_request:
   push:
@@ -16,8 +16,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  affected:
+    runs-on: ubuntu-latest
+    outputs:
+      docs-only: ${{ steps.scope.outputs.docs-only }}
+      skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
+    steps:
+      - uses: actions/checkout@v7
+        id: checkout
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Count paths in the exact diff
+        id: paths
+        if: steps.checkout.outcome == 'success'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          if changed=$(git diff --name-only --no-renames -z "$BASE_SHA" "$GITHUB_SHA" -- | python3 -c '
+          import sys
+
+          # The path action logs matched filenames.
+          paths = sys.stdin.buffer.read()
+          if b"\r" in paths or b"\n" in paths:
+              raise SystemExit(1)
+          print(paths.count(b"\0"))
+          ') && [[ "$changed" -gt 0 ]]; then
+            printf 'count=%s\n' "$changed" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Select affected tests
+        id: changes
+        if: steps.paths.outputs.count != ''
+        continue-on-error: true
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          token: ''
+          filters: |
+            docs: &docs '{docs/**/*.md,notes/**/*.md,README.md}'
+            viewer_code_unaffected:
+              - *docs
+              - 'blender/montclair-state/scripts/**/*.{py,sh,json,md}'
+              - 'models/**/*.glb'
+              - 'models/**/labels/*.json'
+      - name: Confirm each skip against the complete diff
+        id: scope
+        if: steps.changes.outcome == 'success'
+        env:
+          CHANGED_COUNT: ${{ steps.paths.outputs.count }}
+          DOCS: ${{ steps.changes.outputs.docs_count }}
+          VIEWER_CODE_UNAFFECTED: ${{ steps.changes.outputs.viewer_code_unaffected_count }}
+        shell: bash
+        run: |
+          {
+            if [[ "$CHANGED_COUNT" -eq "$DOCS" ]]; then printf 'docs-only=true\n'; fi
+            if [[ "$CHANGED_COUNT" -eq "$VIEWER_CODE_UNAFFECTED" ]]; then printf 'skip-viewer-code=true\n'; fi
+          } >> "$GITHUB_OUTPUT"
+
   lint:
     name: lint
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,14 +103,18 @@ jobs:
 
   viewer:
     name: viewer
+    needs: affected
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
+        if: needs.affected.outputs.docs-only != 'true'
         with:
           node-version: 22
       - name: JavaScript syntax (viewer and export helpers)
+        if: needs.affected.outputs.skip-viewer-code != 'true'
         run: |
           set -e
           for f in $(git ls-files '*.js' '*.mjs' | grep -v '^vendor/'); do
@@ -59,8 +123,10 @@ jobs:
             node --check "$RUNNER_TEMP/check.mjs"
           done
       - name: Unit tests (pure viewer modules)
+        if: needs.affected.outputs.docs-only != 'true'
         run: node --test
       - name: HTML validation
+        if: needs.affected.outputs.skip-viewer-code != 'true'
         run: |
           files=$(git ls-files '*.html' | grep -v '^vendor/' || true)
           if [ -n "$files" ]; then npx --yes html-validate@9 $files; else echo "no HTML yet"; fi
@@ -80,6 +146,8 @@ jobs:
     # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Three parts at the
     # same time, each with its own page: software rendering makes the steps slow one after the other
     name: viewer-smoke part ${{ matrix.part }}
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -114,17 +182,22 @@ jobs:
           node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
 
   viewer-smoke:
-    # the required check: green only when every part is (a skipped or cancelled part counts as a failure)
+    # This required check reports even when a docs-only PR has no smoke parts.
     name: viewer-smoke
     if: always()
-    needs: viewer-smoke-part
+    needs: [affected, viewer-smoke-part]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Every part passed
-        run: test "$RESULT" = success
+        run: |
+          if [[ "$RESULT" == skipped && "$DOCS_ONLY" == true ]]; then
+            exit 0
+          fi
+          test "$RESULT" = success
         env:
           RESULT: ${{ needs.viewer-smoke-part.result }}
+          DOCS_ONLY: ${{ needs.affected.outputs.docs-only }}
 
   repo-guard:
     name: repo-guard
