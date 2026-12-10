@@ -110,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        if: needs.affected.outputs.skip-viewer-code != 'true'
+        if: needs.affected.outputs.docs-only != 'true'
         with:
           node-version: 22
       - name: JavaScript syntax (viewer and export helpers)
@@ -123,7 +123,7 @@ jobs:
             node --check "$RUNNER_TEMP/check.mjs"
           done
       - name: Unit tests (pure viewer modules)
-        if: needs.affected.outputs.skip-viewer-code != 'true'
+        if: needs.affected.outputs.docs-only != 'true'
         run: node --test
       - name: HTML validation
         if: needs.affected.outputs.skip-viewer-code != 'true'

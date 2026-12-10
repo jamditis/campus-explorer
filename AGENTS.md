@@ -75,7 +75,7 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 
 ## Code review and CI
 
-`.github/workflows/ci.yml` (`checks`) runs four required jobs on every PR, with no path filters so they always report:
+`.github/workflows/ci.yml` (`checks`) reports four required results on every PR and main push:
 
 - `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, and `bash -n` on shell scripts.
 - `viewer`: JavaScript syntax, unit tests (`node --test`), HTML validation, local reference and model manifest checks, and an offline link check.
@@ -85,7 +85,8 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 PRs that change only the root README or Markdown under `docs/` and `notes/`
 run the reference and offline link checks and the repository guard. PRs
 that only change those docs, the Blender session archive, or generated
-tiles and tile labels skip the viewer's JavaScript and HTML code checks.
+tiles and tile labels skip JavaScript syntax and HTML validation. Modeling
+and tile changes still run the viewer unit tests and browser smoke tests.
 The test workflow runs all four checks on pushes to main, workflow
 changes, and when path classification is unavailable.
 
