@@ -23,6 +23,7 @@ import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
+import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -228,7 +229,7 @@ app.load = async ({ view = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
-      profile: liteDevice ? 'lite' : 'full',
+      profile: startup.profile,
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
@@ -327,17 +328,18 @@ function loop(now) {
 // ---- start ----
 const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
-// Lite profile: a phone tab cannot hold the whole campus. Keep the tiles near the view and load the light versions
-// of the tiles that have one (the 4 km skirt).
-// ?lite=1 or ?lite=0 forces it either way.
-const liteDevice = params.has('lite') ? params.get('lite') !== '0' : phone || (navigator.deviceMemory ?? 8) <= 2;
+const startup = startupProfile({
+  lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
+  renderer: params.has('lite') ? '' : softwareRendererHint(renderer.getContext()),
+  quality: params.get('quality'), saved,
+});
 const ui = createUI(app);
 const offline = startOffline(app, params);
 app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
-app.setQuality(params.get('quality') || saved || (phone ? 'low' : 'medium'));
+app.setQuality(startup.quality);
 app.resetTime();
 resize();
 requestAnimationFrame(loop);

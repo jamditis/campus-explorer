@@ -14,7 +14,7 @@ const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
-const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&quality=low${START}`);
+const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&lite=0&quality=low${START}`);
 let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
 const step = async (name, fn) => {
   if (part && at && at !== part) return;
@@ -234,10 +234,13 @@ try {
     await app(() => window.__campus.tools.tour.stop());
     // input during a landing: a lite page (nine tiles in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
-    const lite = await open(`${base}?lite=1&quality=low`, { width: 800, height: 500 });
+    // The harness uses SwiftShader: a desktop visit without an override should start lite.
+    const lite = await open(base, { width: 800, height: 500 });
     try {
       const lp = lite.page;
-      await viewReady(lp); await lighten(lp, FAR.lite);
+      await viewReady(lp);
+      assert.equal(await lp.evaluate(() => window.__campus.app.world.profile), 'lite', 'software WebGL uses lite on desktop');
+      await lighten(lp, FAR.lite);
       await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
       await lp.evaluate(() => {
         const { app: a, controls } = window.__campus, t = controls.target, d = p => Math.hypot(p.x - t.x, p.z - t.z);
