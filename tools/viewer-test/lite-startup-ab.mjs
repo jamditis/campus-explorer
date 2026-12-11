@@ -68,6 +68,39 @@ tracedThree=patch(tracedThree,'\t\t\tconst program = setProgram( camera, scene, 
             const at=campusProgramTrace?performance.now():0;
             const program = setProgram( camera, scene, geometry, material, object );
             if (campusProgramTrace) { campusProgramTrace.programCalls++; campusProgramTrace.programMs+=performance.now()-at; }`);
+const bucketHelper = '\nfunction campusProgramBucket() {\n' +
+  '  const t = globalThis.__ceTiming;\n' +
+  '  if (t?.active) return t.programDetail.firstDraw;\n' +
+  '  if (t && !t.frame?.renderEnd) return t.programDetail.beforeFirstDraw;\n' +
+  '  return null;\n}\n' +
+  'function campusProgramRecord(bucket, name, start) {\n' +
+  '  if (bucket) { const row = bucket[name] ??= {count:0, ms:0}; row.count++; row.ms += performance.now() - start; }\n}\n';
+const timedStatement=(anchor,label,indent)=>{
+  const body=anchor.trim();
+  return indent+'{\n'+indent+'  const bucket=campusProgramBucket(), at=bucket?performance.now():0;\n'+indent+'  '+body+'\n'+indent+"  campusProgramRecord(bucket, '"+label+"', at);\n"+indent+'}';
+};
+let detailedThree = bucketHelper + tracedThree;
+detailedThree = patch(detailedThree,'\tfunction onFirstUse( self ) {',
+  '\tfunction onFirstUse( self ) {\n\t\tconst firstUseBucket=campusProgramBucket(), firstUseAt=firstUseBucket?performance.now():0;');
+detailedThree = patch(detailedThree,'\t\tcachedAttributes = fetchAttributeLocations( gl, program );',
+  "\t\tcachedAttributes = fetchAttributeLocations( gl, program );\n\t\tcampusProgramRecord(firstUseBucket, 'firstUseReflectionAndDiagnostics', firstUseAt);");
+for (const [statement,label,indent] of [
+  ['program = new WebGLProgram( renderer, cacheKey, parameters, bindingStates );','newProgram','\t\t\t'],
+  ['program = programCache.acquireProgram( parameters, programCacheKey );','cacheAcquire','\t\t\t\t'],
+]) {
+  const anchor=indent+statement;
+  detailedThree=patch(detailedThree,anchor,timedStatement(anchor,label,indent));
+}
+const useAnchor='\t\t\tif ( state.useProgram( program.program ) ) {';
+detailedThree=patch(detailedThree,useAnchor,
+  '\t\t\tconst useBucket=campusProgramBucket(), useAt=useBucket?performance.now():0;\n'+
+  '\t\t\tconst programChanged=state.useProgram( program.program );\n'+
+  "\t\t\tcampusProgramRecord(useBucket, programChanged ? 'useProgramChanged' : 'useProgramUnchanged', useAt);\n"+
+  '\t\t\tif ( programChanged ) {');
+const uploadAnchor='\t\t\t\tWebGLUniforms.upload( _gl, getUniformList( materialProperties ), m_uniforms, textures );';
+assert.equal(detailedThree.split(uploadAnchor).length,3,'Expected two upload sites');
+detailedThree=detailedThree.split(uploadAnchor).join(timedStatement(uploadAnchor,'uniformAndTextureUpload','\t\t\t\t'));
+// Cache acquisition includes newProgram when the cache misses; those two timings overlap.
 const world=withStartupTrace(await src('viewer/world.js'));
 const site=await serve(resolve(root));
 async function probe(profiled,trial){
@@ -81,12 +114,12 @@ async function probe(profiled,trial){
   page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')rec.http.push([r.url(),r.failure()?.errorText]);});
   page.on('response',r=>{if(r.status()>=400)rec.http.push([r.url(),r.status()]);});
   await page.addInitScript(()=>{
-   window.__ceTiming={frame:null,active:null,lost:[],restored:[]};
+   window.__ceTiming={frame:null,active:null,lost:[],restored:[],programDetail:{beforeFirstDraw:{},firstDraw:{}}};
    window.__ceStartupTrace=[];
    document.addEventListener('webglcontextlost',()=>window.__ceTiming.lost.push(performance.now()),true);
    document.addEventListener('webglcontextrestored',()=>window.__ceTiming.restored.push(performance.now()),true);
   });
-  for(const [pattern,key,body] of [['**/app.js*','app',app],['**/viewer/world.js*','world',world],['**/vendor/three.module.js*','three',profiled?tracedThree:stockThree]]){
+  for(const [pattern,key,body] of [['**/app.js*','app',app],['**/viewer/world.js*','world',world],['**/vendor/three.module.js*','three',profiled?detailedThree:stockThree]]){
    await page.route(pattern,async r=>{rec.hits[key]=(rec.hits[key]||0)+1;await r.fulfill({status:200,contentType:'application/javascript',body});});
   }
   await page.goto(site.url+suffix,{waitUntil:'domcontentloaded',timeout:50000});
@@ -96,11 +129,15 @@ async function probe(profiled,trial){
   rec.first=await page.evaluate(()=>{
     const {app:a,camera}=window.__campus,g=a.renderer.getContext(),p=new Uint8Array(4),readStart=performance.now();
     g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame};
+    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail};
   });
   assert.deepEqual(rec.hits,{app:1,world:1,three:1});
   assert.ok(rec.first.triangles&&rec.first.profile==='lite'&&!rec.first.lost);
-  if(profiled)assert.ok(rec.first.frame.submitEnd&&rec.first.frame.programCalls>0);
+  if(profiled){
+    assert.ok(rec.first.frame.submitEnd&&rec.first.frame.programCalls>0);
+    const {beforeFirstDraw,firstDraw}=rec.first.programDetail;
+    assert.ok(Object.keys(beforeFirstDraw).length>0&&Object.keys(firstDraw).length>0);
+  }
   rec.phase='orbit';
   const box=await page.locator('#canvas').boundingBox();
   assert.ok(box);
@@ -125,5 +162,5 @@ async function probe(profiled,trial){
 }
 try {
  const stat=await probe(false,1),t1=await probe(true,2),t2=await probe(true,3);
- if(!stat||(!t1&&!t2))process.exitCode=1;
+ if(!stat||!t1||!t2)process.exitCode=1;
 }finally{site.close();}
