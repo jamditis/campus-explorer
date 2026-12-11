@@ -7,11 +7,12 @@ function withStartupTrace(source) {
   replace("  async function loadTile(tile, my) {",
     `  function startupTrace(stage, tile) {
       if (!globalThis.__ceStartupTrace) return;
-      const counts = { queued: 0, loading: 0, ready: 0, nearRoots: 0, farRoots: 0 };
+      const counts = { queued: 0, loading: 0, ready: 0, nearRoots: 0, farRoots: 0, farLoading: 0 };
       for (const t of tiles) {
         if (t.state === 'queued' || t.state === 'loading' || t.state === 'ready') counts[t.state]++;
         if (t.root) counts.nearRoots++;
         if (t.far) counts.farRoots++;
+        if (t.farLoading && !t.far) counts.farLoading++;
       }
       if (globalThis.__ceStartupTrace.length < 500) globalThis.__ceStartupTrace.push({
         stage, file: tile?.file ?? null, ms: performance.now(), ...counts,
@@ -28,6 +29,8 @@ function withStartupTrace(source) {
   replace("      progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);",
     "      startupTrace('attached', tile);\n      progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);");
   replace("    app.emit('scene:ready');", "    startupTrace('scene-ready');\n    app.emit('scene:ready');");
+  replace("      tile.farLoading = true;", "      tile.farLoading = true; startupTrace('far-start', tile);");
+  replace("      group.add(root); tile.far = root;", "      group.add(root); tile.far = root; startupTrace('far-attached', tile);");
   return source;
 }
 import {readFile} from 'node:fs/promises';
@@ -92,7 +95,7 @@ async function run(variant, suffix, trial) {
       const rows=window.__ceStartupTrace.filter(row=>row.ms <= end);
       const max=key=>Math.max(0,...rows.map(row=>row[key]));
       return {
-        peaks:{loading:max('loading'),queued:max('queued'),nearRoots:max('nearRoots'),farRoots:max('farRoots'),geometries:max('geometries'),textures:max('textures')},
+        peaks:{loading:max('loading'),queued:max('queued'),nearRoots:max('nearRoots'),farRoots:max('farRoots'),farLoading:max('farLoading'),geometries:max('geometries'),textures:max('textures')},
         rows,
         resources: performance.getEntriesByType('resource').filter(e=>e.name.includes('/models/main/')&&e.startTime<=end).map(e=>({path:new URL(e.name).pathname,start:e.startTime,responseEnd:e.responseEnd,bytes:e.transferSize}))
       };
