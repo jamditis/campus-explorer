@@ -33,7 +33,7 @@ function withStartupTrace(source) {
   replace("      group.add(root); tile.far = root;", "      group.add(root); tile.far = root; startupTrace('far-attached', tile);");
   return source;
 }
-import {readFile} from 'node:fs/promises';
+import {mkdir, readFile} from 'node:fs/promises';
 import {launch, serve} from './lib.mjs';
 import {resolve} from 'node:path';
 const [root] = process.argv.slice(2);
@@ -54,6 +54,8 @@ function appVariant(antialias) {
 const source={baseline:appVariant(true),candidate:appVariant(false)};
 const focus = '#v=1&m=orbit&c=38.3,147.5,-192.0&t=26.8,151.3,-198.1&d=2026-09-22T10:20';
 const site = await serve(resolve(root));
+const shots = process.env.CAMPUS_AB_SHOTS;
+if (shots) await mkdir(shots,{recursive:true});
 async function run(variant, suffix, trial) {
   const started = Date.now();
   const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0, appRouteHits: 0 };
@@ -99,6 +101,30 @@ async function run(variant, suffix, trial) {
     });
     bucket.first = first;
     if(first.profile!=='lite'||first.lost||!first.triangles||(bucket.routeHits!==1||bucket.appRouteHits!==1||first.antialias!==(variant==='baseline'))) throw Error('Expected the selected Lite variant to draw geometry');
+    if (shots && trial===1) {
+      bucket.phase = 'visual capture';
+      // Capture at the original pose, after tile attachments and asset requests
+      // stabilize. The stopwatch above deliberately excludes this visual check.
+      await page.waitForLoadState('networkidle',{timeout:90000});
+      await page.waitForFunction(()=>{
+        const {app:a}=window.__campus;
+        const rows=window.__ceStartupTrace;
+        const last=rows.findLast(r=>r.stage==='attached'||r.stage==='far-attached');
+        return last && performance.now()-last.ms>2500 && !a.renderer.getContext().isContextLost();
+      },null,{timeout:90000,polling:300});
+      const describe=()=>page.evaluate(()=>{
+        const {app:a,camera}=window.__campus;
+        const last=window.__ceStartupTrace.findLast(r=>r.stage==='attached'||r.stage==='far-attached');
+        return {pos:camera.position.toArray(), quat:camera.quaternion.toArray(),
+          triangles:a.renderer.info.render.triangles, near:last?.nearRoots,far:last?.farRoots,
+          lost:a.renderer.getContext().isContextLost()};
+      });
+      const before=await describe();
+      await page.locator('#canvas').screenshot({path:resolve(shots,variant+'.png'),timeout:90000});
+      const after=await describe();
+      assert.deepEqual(after,before,'Tile counts or camera changed during visual capture');
+      bucket.visual=after;
+    }
     bucket.phase = 'orbit';
     const box=await page.locator('#canvas').boundingBox();
     if(!box) throw Error('Canvas not visible');
