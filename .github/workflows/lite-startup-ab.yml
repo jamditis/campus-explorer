@@ -1,0 +1,65 @@
+name: Lite startup A/B diagnostic
+on:
+  push:
+    branches: [syl/diagnostic-lite-startup]
+    paths: ['.github/workflows/lite-startup-ab.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: Cold Lite startup (${{ matrix.route }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [plain, focus]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install the pinned viewer build tools
+        run: npm ci --prefix tools/web-export
+      - name: Restore existing far-model cache if available
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
+          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+      - name: Build one shared site
+        run: tools/web-export/site.sh _site
+      - name: Install the project smoke runner's pinned Playwright version
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Compare one normal script and one capped script on identical assets
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+          CAMPUS_AB_ROUTE: ${{ matrix.route }}
+        run: |
+          /opt/google/chrome/chrome --version
+          cp _site/viewer/world.js "$RUNNER_TEMP/world-stock.js"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          root = Path(os.environ["RUNNER_TEMP"])
+          src = (root / "world-stock.js").read_text()
+          marker = "    await Promise.all(first.map(t => loadTile(t, my)));"
+          assert src.count(marker) == 1
+          replacement = """    if (lite) {
+                let next = 0;
+                const take = async () => {
+                  while (my === token && next < first.length) {
+                    const tile = first[next++];
+                    await loadTile(tile, my);
+                  }
+                };
+                await Promise.all([take(), take()]);
+              } else {
+                await Promise.all(first.map(t => loadTile(t, my)));
+              }"""
+          (root / "world-cap-two.js").write_text(src.replace(marker, replacement))
+          PY
+          sha256sum _site/models/main/manifest.json "$RUNNER_TEMP/world-stock.js" "$RUNNER_TEMP/world-cap-two.js"
+          node tools/viewer-test/lite-startup-ab.mjs _site "$RUNNER_TEMP/world-stock.js" "$RUNNER_TEMP/world-cap-two.js"
