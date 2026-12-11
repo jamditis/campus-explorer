@@ -40,36 +40,47 @@ const [root] = process.argv.slice(2);
 if (!root) throw Error('Usage: startup-ab.mjs SITE');
 const world = withStartupTrace(await readFile(resolve(root,'viewer/world.js'),'utf8'));
 const stockApp=await readFile(resolve(root,'app.js'),'utf8');
-function appVariant(antialias) {
+function tracedApp() {
   const replace=(s,before,after)=>{
     assert.equal(s.split(before).length,2,before);
     return s.replace(before,after);
   };
-  let s=replace(stockApp,'canvas, antialias: true,','canvas, antialias: '+antialias+',');
-  return replace(s,'    app.look.render(changed);',`    const traceFrame = globalThis.__ceAB.firstFrame==null;
+  return replace(stockApp,'    app.look.render(changed);',`    const traceFrame = globalThis.__ceAB.firstFrame==null;
     if (traceFrame) globalThis.__ceAB.firstFrame={start:performance.now()};
     app.look.render(changed);
     if (traceFrame) globalThis.__ceAB.firstFrame.returned=performance.now();`);
 }
-const source={baseline:appVariant(true),candidate:appVariant(false)};
+const source=tracedApp();
+const stockLook=await readFile(resolve(root,'look.js'),'utf8');
+const scaleAnchor='renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);';
+const governAnchor='    if (want !== applied) applyScale(want);';
+for (const anchor of [scaleAnchor,governAnchor]) assert.equal(stockLook.split(anchor).length,2,anchor);
+const paintLook=stockLook.replace(scaleAnchor,
+  'renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s * (globalThis.__ceAB?.startupScale ?? 1));')
+  .replace(governAnchor,
+  '    if (want !== applied || globalThis.__ceAB?.rescale) { if (globalThis.__ceAB) globalThis.__ceAB.rescale=false; applyScale(want); }');
 const focus = '#v=1&m=orbit&c=38.3,147.5,-192.0&t=26.8,151.3,-198.1&d=2026-09-22T10:20';
 const site = await serve(resolve(root));
 const shots = process.env.CAMPUS_AB_SHOTS;
 if (shots) await mkdir(shots,{recursive:true});
 async function run(variant, suffix, trial) {
   const started = Date.now();
-  const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0, appRouteHits: 0 };
+  const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0, appRouteHits: 0, lookRouteHits: 0 };
   let browser;
   try {
     browser = await launch();
     const context = await browser.newContext({ viewport: { width: 800, height: 500 } });
     const page = await context.newPage();
     page.setDefaultTimeout(150000);
-    await page.addInitScript(() => {
+    await page.addInitScript(startupScale => {
       window.__ceStartupTrace = [];
-      window.__ceAB = { lost: [], restored: [] };
+      window.__ceAB = { lost: [], restored: [], startupScale };
       document.addEventListener('webglcontextlost', () => window.__ceAB.lost.push(performance.now()), true);
       document.addEventListener('webglcontextrestored', () => window.__ceAB.restored.push(performance.now()), true);
+    },variant==='candidate'?0.8:1);
+    await page.route('**/look.js*', async route=>{
+      bucket.lookRouteHits++;
+      await route.fulfill({status:200,contentType:'application/javascript',body:paintLook});
     });
     await page.route('**/viewer/world.js*', async route => {
       bucket.routeHits++;
@@ -77,7 +88,7 @@ async function run(variant, suffix, trial) {
     });
     await page.route('**/app.js*', async route => {
       bucket.appRouteHits++;
-      await route.fulfill({status: 200, contentType: 'application/javascript', body: source[variant]});
+      await route.fulfill({status: 200, contentType: 'application/javascript', body: source});
     });
     page.on('pageerror', e => bucket.errors.push(e.message));
     page.on('crash', () => bucket.errors.push('renderer process crashed'));
@@ -97,10 +108,23 @@ async function run(variant, suffix, trial) {
       const readStart=performance.now();
       g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
       const sample=g.getContextAttributes()?.antialias ?? null;
-      return {ms: Math.round(performance.now()), readStart, antialias:sample, frame:window.__ceAB.firstFrame, profile: a.world.profile, triangles:r.info.render.triangles, lost:g.isContextLost(), pos: camera.position.toArray()};
+      return {ms: Math.round(performance.now()), readStart, antialias:sample, backing:[g.drawingBufferWidth,g.drawingBufferHeight], css:[r.domElement.clientWidth,r.domElement.clientHeight], frame:window.__ceAB.firstFrame, profile: a.world.profile, triangles:r.info.render.triangles, lost:g.isContextLost(), pos: camera.position.toArray()};
     });
     bucket.first = first;
-    if(first.profile!=='lite'||first.lost||!first.triangles||(bucket.routeHits!==1||bucket.appRouteHits!==1||first.antialias!==(variant==='baseline'))) throw Error('Expected the selected Lite variant to draw geometry');
+    const ratio=variant==='candidate'?0.8:1;
+    if(first.profile!=='lite'||first.lost||!first.triangles||bucket.routeHits!==1||bucket.appRouteHits!==1||bucket.lookRouteHits!==1||first.antialias!==true||
+       first.css.some((d,i)=>Math.floor(d*ratio)!==first.backing[i])) throw Error('Expected Lite geometry with AA and requested backing-buffer size');
+    const restoreSize=async()=>{
+      await page.evaluate(()=>{
+        window.__ceAB.startupScale=1;
+        window.__ceAB.rescale=true;
+        window.__campus.app.invalidate();
+      });
+      await page.waitForFunction(()=>{
+        const {app:a}=window.__campus, r=a.renderer, g=r.getContext(), c=r.domElement;
+        return !window.__ceAB.rescale&&!g.isContextLost()&&g.drawingBufferWidth===c.clientWidth&&g.drawingBufferHeight===c.clientHeight;
+      },null,{timeout:30000});
+    };
     if (shots && trial===1) {
       bucket.phase = 'visual capture';
       const describe = () => {
@@ -114,7 +138,8 @@ async function run(variant, suffix, trial) {
           pos:camera.position.toArray().map(quant),quat:camera.quaternion.toArray().map(quant),
           triangles:a.renderer.info.render.triangles, loading, have, expected,
           visible: tiles.map(t=>[t.file,t.root?.visible||false,t.far?.visible||false]).filter(t=>t[1]||t[2]),
-          lost:a.renderer.getContext().isContextLost()
+          lost:a.renderer.getContext().isContextLost(),
+          backing:[a.renderer.domElement.width,a.renderer.domElement.height]
         };
       };
       // All far roots must be installed, not simply outside the currently visible area.
@@ -122,6 +147,11 @@ async function run(variant, suffix, trial) {
         const a=window.__campus?.app;
         return a?.world.tiles.length>0 && a.world.tiles.every(t=>(!t.lod||t.far)&&!(t.farLoading&&!t.far)&&t.state!=='loading');
       },null,{timeout:120000,polling:400});
+      const beforeCap=await page.evaluate(describe);
+      await page.locator('#canvas').screenshot({path:resolve(shots,variant+'-initial-buffer.png'),timeout:90000});
+      const afterCap=await page.evaluate(describe);
+      bucket.initialBufferVisual={valid:JSON.stringify(beforeCap)===JSON.stringify(afterCap),before:beforeCap,after:afterCap};
+      await restoreSize();
       for(let attempt=1;attempt<=3;attempt++) {
         const before=await page.evaluate(describe);
         assert.equal(before.lost,false,'Context lost before capture');
@@ -141,11 +171,14 @@ async function run(variant, suffix, trial) {
     const box=await page.locator('#canvas').boundingBox();
     if(!box) throw Error('Canvas not visible');
     const x=box.x+box.width/2, y=box.y+box.height/2;
+    const orbitStart=Date.now();
     await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+72,y+18,{steps:3});await page.mouse.up();
     await page.waitForFunction(pos=>{
       const {app:a,camera}=window.__campus;
       return !a.renderer.getContext().isContextLost()&&camera.position.toArray().some((q,i)=>Math.abs(q-pos[i])>.05);
     }, first.pos, {timeout:30000});
+    bucket.orbitRespondedMs=Date.now()-orbitStart;
+    await restoreSize();
     bucket.events=await page.evaluate(()=>window.__ceAB);
     bucket.trace=await page.evaluate(end=>{
       const rows=window.__ceStartupTrace.filter(row=>row.ms <= end);
