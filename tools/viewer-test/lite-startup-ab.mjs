@@ -1,3 +1,35 @@
+import assert from 'node:assert/strict';
+function withStartupTrace(source) {
+  const replace = (before, after) => {
+    assert.equal(source.split(before).length, 2, 'Nonunique anchor: ' + before);
+    source = source.replace(before, after);
+  };
+  replace("  async function loadTile(tile, my) {",
+    `  function startupTrace(stage, tile) {
+      if (!globalThis.__ceStartupTrace) return;
+      const counts = { queued: 0, loading: 0, ready: 0, nearRoots: 0, farRoots: 0 };
+      for (const t of tiles) {
+        if (t.state === 'queued' || t.state === 'loading' || t.state === 'ready') counts[t.state]++;
+        if (t.root) counts.nearRoots++;
+        if (t.far) counts.farRoots++;
+      }
+      if (globalThis.__ceStartupTrace.length < 500) globalThis.__ceStartupTrace.push({
+        stage, file: tile?.file ?? null, ms: performance.now(), ...counts,
+        geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures
+      });
+    }
+    async function loadTile(tile, my) {`);
+  replace("    tile.state = 'loading'; tile.got = 0;", "    tile.state = 'loading'; tile.got = 0; startupTrace('fetch-start', tile);");
+  replace("      const gltf = await loader.parseAsync(buf, path);\n      if (my !== token) return;\n      const root = gltf.scene; root.name",
+    "      startupTrace('fetch-done', tile);\n      const gltf = await loader.parseAsync(buf, path);\n      startupTrace('parse-done', tile);\n      if (my !== token) return;\n      const root = gltf.scene; root.name");
+  replace("      await fitTextures(root, LITE_TEX.tile);", "      await fitTextures(root, LITE_TEX.tile);\n      startupTrace('fit-done', tile);");
+  replace("      await compileReady(renderer, root, camera, scene); // what it cannot compile is compiled on first draw",
+    "      startupTrace('prepare-done', tile);\n      await compileReady(renderer, root, camera, scene);\n      startupTrace('compile-done', tile);");
+  replace("      progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);",
+    "      startupTrace('attached', tile);\n      progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);");
+  replace("    app.emit('scene:ready');", "    startupTrace('scene-ready');\n    app.emit('scene:ready');");
+  return source;
+}
 import {readFile} from 'node:fs/promises';
 import {launch, serve} from './lib.mjs';
 import {resolve} from 'node:path';
@@ -17,13 +49,14 @@ async function run(variant, suffix, trial) {
     const page = await context.newPage();
     page.setDefaultTimeout(150000);
     await page.addInitScript(() => {
+      window.__ceStartupTrace = [];
       window.__ceAB = { lost: [], restored: [] };
       document.addEventListener('webglcontextlost', () => window.__ceAB.lost.push(performance.now()), true);
       document.addEventListener('webglcontextrestored', () => window.__ceAB.restored.push(performance.now()), true);
     });
     await page.route('**/viewer/world.js*', async route => {
       bucket.routeHits++;
-      await route.fulfill({status: 200, contentType: 'application/javascript', body: source[variant]});
+      await route.fulfill({status: 200, contentType: 'application/javascript', body: withStartupTrace(source[variant].toString('utf8'))});
     });
     page.on('pageerror', e => bucket.errors.push(e.message));
     page.on('crash', () => bucket.errors.push('renderer process crashed'));
@@ -55,6 +88,15 @@ async function run(variant, suffix, trial) {
       return !a.renderer.getContext().isContextLost()&&camera.position.toArray().some((q,i)=>Math.abs(q-pos[i])>.05);
     }, first.pos, {timeout:30000});
     bucket.events=await page.evaluate(()=>window.__ceAB);
+    bucket.trace=await page.evaluate(end=>{
+      const rows=window.__ceStartupTrace.filter(row=>row.ms <= end);
+      const max=key=>Math.max(0,...rows.map(row=>row[key]));
+      return {
+        peaks:{loading:max('loading'),queued:max('queued'),nearRoots:max('nearRoots'),farRoots:max('farRoots'),geometries:max('geometries'),textures:max('textures')},
+        rows,
+        resources: performance.getEntriesByType('resource').filter(e=>e.name.includes('/models/main/')&&e.startTime<=end).map(e=>({path:new URL(e.name).pathname,start:e.startTime,responseEnd:e.responseEnd,bytes:e.transferSize}))
+      };
+    },first.ms);
     bucket.phase = 'complete';
   } catch(e) { bucket.failure = String(e); }
   finally {
