@@ -1,0 +1,76 @@
+name: Red Hawk outdoor image comparison
+on:
+  push:
+    branches: [syl/diagnostic-rhd-outdoor]
+    paths: ['.github/workflows/rhd-outdoor.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --prefix tools/web-export
+      - name: Restore existing far-model cache if available
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
+          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+      - name: Build both versions from the same viewer and terrain inputs
+        run: |
+          base=eb8ef210aa7f25e33304d38d5ae9821bd0c379fe665634ea2b532d4cfc4b6cc6
+          test=cd5f7782232cea07222cc5e3c6dc02d7d00962462b7f62ff858b6bcf27982caf
+          ref=c091eeadfe6e0f91a324803912ad5421a3747245
+          target="models/main/t_-2_-1.glb"
+          label="models/main/labels/t_-2_-1.json"
+          printf '%s  %s\n' "$base" "$target" | sha256sum -c -
+          tools/web-export/site.sh "$RUNNER_TEMP/rhd-before"
+          curl -fsSL --max-time 60 "https://raw.githubusercontent.com/jamditis/campus-explorer/$ref/$target" -o "$target"
+          curl -fsSL --max-time 30 "https://raw.githubusercontent.com/jamditis/campus-explorer/$ref/$label" -o "$label"
+          printf '%s  %s\n' "$test" "$target" | sha256sum -c -
+          tools/web-export/site.sh "$RUNNER_TEMP/rhd-after"
+          sha256sum "$RUNNER_TEMP"/rhd-{before,after}/models/main/{manifest.json,t_-2_-1.glb}
+      - name: Install the project viewer's pinned Playwright version
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Capture the field and net with the official sandboxed viewer
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          cat > "$RUNNER_TEMP/rhd-poses.json" <<'JSON'
+          [
+            {"name":"rhd_field_to_deck","camera":[-370,151,141],"target":[-307,126,62],"mode":"orbit","time":"11:30","lite":false},
+            {"name":"rhd_north_net_from_deck","camera":[-279,151,68],"target":[-315,122,83],"mode":"orbit","time":"11:30","lite":false}
+          ]
+          JSON
+          node --input-type=module - <<'JS'
+          import {spawn} from 'node:child_process';
+          import {join} from 'node:path';
+          import {serve} from './tools/viewer-test/lib.mjs';
+          const root=process.env.RUNNER_TEMP;
+          const before=await serve(join(root,'rhd-before')), after=await serve(join(root,'rhd-after'));
+          try {
+            const args=['tools/viewer-test/shots.mjs',join(root,'rhd-poses.json'),join(root,'rhd-shots'),
+              '--before-url',before.url,'--url',after.url,'--software','--size','1280x800',
+              '--quality','low','--timeout','34','--stall','7'];
+            const code=await new Promise((resolve,reject)=>{
+              const p=spawn(process.execPath,args,{stdio:'inherit'});
+              p.once('error',reject); p.once('close',resolve);
+            });
+            process.exitCode=code===0?0:1;
+          } finally {before.close();after.close();}
+          JS
+      - name: Retain browser frames and progress for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-hawk-outdoor-browser-comparison
+          path: ${{ runner.temp }}/rhd-shots
+          if-no-files-found: warn
+          retention-days: 5
