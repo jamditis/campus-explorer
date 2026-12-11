@@ -1,4 +1,4 @@
-name: Lite startup with reduced backing buffer and edge smoothing
+name: Trace first Lite render and GPU readback
 on:
   push:
     branches: [syl/diagnostic-lite-startup]
@@ -33,7 +33,7 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: Install the project smoke runner's pinned Playwright version
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Compare software WebGL startup at native and reduced backing sizes
+      - name: Measure first frame traversal, program setup, draw submission and readback
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_AB_SHOTS: ${{ runner.temp }}/startup-shots
@@ -42,10 +42,10 @@ jobs:
           /opt/google/chrome/chrome --version
           sha256sum _site/models/main/manifest.json _site/app.js _site/viewer/world.js
           node tools/viewer-test/lite-startup-ab.mjs _site
-      - name: Save matched visual captures
+      - name: Save first-frame phase receipts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lite-aa-backing-buffer-${{ matrix.route }}
+          name: lite-first-frame-phases-${{ matrix.route }}
           path: ${{ runner.temp }}/startup-shots
           retention-days: 5

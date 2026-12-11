@@ -33,175 +33,97 @@ function withStartupTrace(source) {
   replace("      group.add(root); tile.far = root;", "      group.add(root); tile.far = root; startupTrace('far-attached', tile);");
   return source;
 }
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {launch, serve} from './lib.mjs';
-import {resolve} from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { launch, serve } from './lib.mjs';
 const [root] = process.argv.slice(2);
-if (!root) throw Error('Usage: startup-ab.mjs SITE');
-const world = withStartupTrace(await readFile(resolve(root,'viewer/world.js'),'utf8'));
-const stockApp=await readFile(resolve(root,'app.js'),'utf8');
-function tracedApp() {
-  const replace=(s,before,after)=>{
-    assert.equal(s.split(before).length,2,before);
-    return s.replace(before,after);
-  };
-  return replace(stockApp,'    app.look.render(changed);',`    const traceFrame = globalThis.__ceAB.firstFrame==null;
-    if (traceFrame) globalThis.__ceAB.firstFrame={start:performance.now()};
-    app.look.render(changed);
-    if (traceFrame) globalThis.__ceAB.firstFrame.returned=performance.now();`);
-}
-const source=tracedApp();
-const stockLook=await readFile(resolve(root,'look.js'),'utf8');
-const scaleAnchor='renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);';
-const governAnchor='    if (want !== applied) applyScale(want);';
-for (const anchor of [scaleAnchor,governAnchor]) assert.equal(stockLook.split(anchor).length,2,anchor);
-const paintLook=stockLook.replace(scaleAnchor,
-  'renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s * (globalThis.__ceAB?.startupScale ?? 1));')
-  .replace(governAnchor,
-  '    if (want !== applied || globalThis.__ceAB?.rescale) { if (globalThis.__ceAB) globalThis.__ceAB.rescale=false; applyScale(want); }');
-const focus = '#v=1&m=orbit&c=38.3,147.5,-192.0&t=26.8,151.3,-198.1&d=2026-09-22T10:20';
-const site = await serve(resolve(root));
-const shots = process.env.CAMPUS_AB_SHOTS;
-if (shots) await mkdir(shots,{recursive:true});
-async function run(variant, suffix, trial) {
-  const started = Date.now();
-  const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0, appRouteHits: 0, lookRouteHits: 0 };
-  let browser;
-  try {
-    browser = await launch();
-    const context = await browser.newContext({ viewport: { width: 800, height: 500 } });
-    const page = await context.newPage();
-    page.setDefaultTimeout(150000);
-    await page.addInitScript(startupScale => {
-      window.__ceStartupTrace = [];
-      window.__ceAB = { lost: [], restored: [], startupScale };
-      document.addEventListener('webglcontextlost', () => window.__ceAB.lost.push(performance.now()), true);
-      document.addEventListener('webglcontextrestored', () => window.__ceAB.restored.push(performance.now()), true);
-    },variant==='candidate'?0.8:1);
-    await page.route('**/look.js*', async route=>{
-      bucket.lookRouteHits++;
-      await route.fulfill({status:200,contentType:'application/javascript',body:paintLook});
-    });
-    await page.route('**/viewer/world.js*', async route => {
-      bucket.routeHits++;
-      await route.fulfill({status: 200, contentType: 'application/javascript', body: world});
-    });
-    await page.route('**/app.js*', async route => {
-      bucket.appRouteHits++;
-      await route.fulfill({status: 200, contentType: 'application/javascript', body: source});
-    });
-    page.on('pageerror', e => bucket.errors.push(e.message));
-    page.on('crash', () => bucket.errors.push('renderer process crashed'));
-    page.on('response', r => { if (r.status() >= 400) bucket.assets.push([r.status(),r.url()]); });
-    page.on('requestfailed', r => { const e=r.failure()?.errorText; if(e!=='net::ERR_ABORTED') bucket.assets.push([e,r.url()]); });
-    await page.goto(site.url+suffix, {waitUntil: 'domcontentloaded'});
-    bucket.phase = 'first view';
-    await page.waitForFunction(() => {
-      const a=window.__campus?.app;
-      return a?.world.viewState().ready || Boolean(window.__ceAB.lost.length);
-    }, null, { timeout: 150000, polling: 200 });
-    if (await page.evaluate(() => window.__ceAB.lost.length)) throw Error('WebGL context lost before the first view');
-    await page.waitForSelector('#load', { state: 'hidden', timeout: 150000 });
-    const first = await page.evaluate(() => {
-      const { app: a, camera }=window.__campus;
-      const r=a.renderer, g=r.getContext(), p=new Uint8Array(4);
-      const readStart=performance.now();
-      g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-      const sample=g.getContextAttributes()?.antialias ?? null;
-      return {ms: Math.round(performance.now()), readStart, antialias:sample, backing:[g.drawingBufferWidth,g.drawingBufferHeight], css:[r.domElement.clientWidth,r.domElement.clientHeight], frame:window.__ceAB.firstFrame, profile: a.world.profile, triangles:r.info.render.triangles, lost:g.isContextLost(), pos: camera.position.toArray()};
-    });
-    bucket.first = first;
-    const ratio=variant==='candidate'?0.8:1;
-    if(first.profile!=='lite'||first.lost||!first.triangles||bucket.routeHits!==1||bucket.appRouteHits!==1||bucket.lookRouteHits!==1||first.antialias!==true||
-       first.css.some((d,i)=>Math.floor(d*ratio)!==first.backing[i])) throw Error('Expected Lite geometry with AA and requested backing-buffer size');
-    const restoreSize=async()=>{
-      await page.evaluate(()=>{
-        window.__ceAB.startupScale=1;
-        window.__ceAB.rescale=true;
-        window.__campus.app.invalidate();
-      });
-      await page.waitForFunction(()=>{
-        const {app:a}=window.__campus, r=a.renderer, g=r.getContext(), c=r.domElement;
-        return !window.__ceAB.rescale&&!g.isContextLost()&&g.drawingBufferWidth===c.clientWidth&&g.drawingBufferHeight===c.clientHeight;
-      },null,{timeout:30000});
-    };
-    if (shots && trial===1) {
-      bucket.phase = 'visual capture';
-      const describe = () => {
-        const {app:a,camera}=window.__campus;
-        const quant=(n)=>Math.round(n*1e5)/1e5;
-        const tiles=a.world.tiles;
-        const loading=tiles.filter(t=>(t.farLoading&&!t.far)||t.state==='loading').length;
-        const have=tiles.filter(t=>t.lod&&t.far).length;
-        const expected=tiles.filter(t=>t.lod).length;
-        return {
-          pos:camera.position.toArray().map(quant),quat:camera.quaternion.toArray().map(quant),
-          triangles:a.renderer.info.render.triangles, loading, have, expected,
-          visible: tiles.map(t=>[t.file,t.root?.visible||false,t.far?.visible||false]).filter(t=>t[1]||t[2]),
-          lost:a.renderer.getContext().isContextLost(),
-          backing:[a.renderer.domElement.width,a.renderer.domElement.height]
-        };
-      };
-      // All far roots must be installed, not simply outside the currently visible area.
-      await page.waitForFunction(() => {
-        const a=window.__campus?.app;
-        return a?.world.tiles.length>0 && a.world.tiles.every(t=>(!t.lod||t.far)&&!(t.farLoading&&!t.far)&&t.state!=='loading');
-      },null,{timeout:120000,polling:400});
-      const beforeCap=await page.evaluate(describe);
-      await page.locator('#canvas').screenshot({path:resolve(shots,variant+'-initial-buffer.png'),timeout:90000});
-      const afterCap=await page.evaluate(describe);
-      bucket.initialBufferVisual={valid:JSON.stringify(beforeCap)===JSON.stringify(afterCap),before:beforeCap,after:afterCap};
-      await restoreSize();
-      for(let attempt=1;attempt<=3;attempt++) {
-        const before=await page.evaluate(describe);
-        assert.equal(before.lost,false,'Context lost before capture');
-        assert.equal(before.loading,0,'Asset still loading before capture');
-        assert.equal(before.have,before.expected,'Distance roots incomplete');
-        await page.locator('#canvas').screenshot({path:resolve(shots,variant+'.png'),timeout:90000});
-        const after=await page.evaluate(describe);
-        if (JSON.stringify(after)===JSON.stringify(before)) {
-          bucket.visual={...after,attempt};
-          break;
-        }
-        bucket.visualRejected={attempt,before:before.triangles,after:after.triangles};
-      }
-      assert.ok(bucket.visual,'No capture had matching coverage and pose');
-    }
-    bucket.phase = 'orbit';
-    const box=await page.locator('#canvas').boundingBox();
-    if(!box) throw Error('Canvas not visible');
-    const x=box.x+box.width/2, y=box.y+box.height/2;
-    const orbitStart=Date.now();
-    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+72,y+18,{steps:3});await page.mouse.up();
-    await page.waitForFunction(pos=>{
-      const {app:a,camera}=window.__campus;
-      return !a.renderer.getContext().isContextLost()&&camera.position.toArray().some((q,i)=>Math.abs(q-pos[i])>.05);
-    }, first.pos, {timeout:30000});
-    bucket.orbitRespondedMs=Date.now()-orbitStart;
-    await restoreSize();
-    bucket.events=await page.evaluate(()=>window.__ceAB);
-    bucket.trace=await page.evaluate(end=>{
-      const rows=window.__ceStartupTrace.filter(row=>row.ms <= end);
-      const max=key=>Math.max(0,...rows.map(row=>row[key]));
-      return {
-        peaks:{loading:max('loading'),queued:max('queued'),nearRoots:max('nearRoots'),farRoots:max('farRoots'),farLoading:max('farLoading'),geometries:max('geometries'),textures:max('textures')},
-        rows,
-        resources: performance.getEntriesByType('resource').filter(e=>e.name.includes('/models/main/')&&e.startTime<=end).map(e=>({path:new URL(e.name).pathname,start:e.startTime,responseEnd:e.responseEnd,bytes:e.transferSize}))
-      };
-    },first.ms);
-    bucket.phase = 'complete';
-  } catch(e) { bucket.failure = String(e); }
-  finally {
-    await browser?.close();
-    bucket.elapsedMs=Date.now()-started;
-    if (shots) await writeFile(resolve(shots,variant+'-'+trial+'.json'),JSON.stringify(bucket));
-    console.log(JSON.stringify(bucket));
+const routeName=process.env.CAMPUS_AB_ROUTE||'plain';
+assert.ok(['plain','focus'].includes(routeName));
+const suffix=routeName==='focus'?'#v=1&m=orbit&c=38.3,147.5,-192.0&t=26.8,151.3,-198.1&d=2026-09-22T10:20':'';
+const output=process.env.CAMPUS_AB_SHOTS;
+await mkdir(output,{recursive:true});
+const src=async path=>readFile(resolve(root,path),'utf8');
+const patch=(s,from,to)=>{
+  assert.equal(s.split(from).length,2,'Missing or ambiguous instrumentation anchor: '+from);
+  return s.replace(from,to);
+};
+let app=await src('app.js'),stockThree=await src('vendor/three.module.js');
+app=patch(app,"    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));",`    const trace=globalThis.__ceTiming.frame===null ? (globalThis.__ceTiming.frame={updateStart:performance.now(),programCalls:0,programMs:0}) : null;
+    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
+    if(trace)trace.renderStart=performance.now();`);
+app=patch(app,'    app.look.render(changed);',`    if(trace)globalThis.__ceTiming.active=trace;
+    try { app.look.render(changed); }
+    finally { if(trace){trace.renderEnd=performance.now();globalThis.__ceTiming.active=null;} }`);
+let tracedThree=patch(stockThree,'\t\t\tprojectObject( scene, camera, 0, _this.sortObjects );',`            const campusFrame=globalThis.__ceTiming?.active;
+            if(campusFrame)campusFrame.projectStart=performance.now();
+            projectObject( scene, camera, 0, _this.sortObjects );
+            if(campusFrame)campusFrame.projectEnd=performance.now();`);
+tracedThree=patch(tracedThree,'\t\t\tshadowMap.render( shadowsArray, scene, camera );',`            if(campusFrame)campusFrame.shadowStart=performance.now();
+            shadowMap.render( shadowsArray, scene, camera );
+            if(campusFrame)campusFrame.shadowEnd=performance.now();`);
+tracedThree=patch(tracedThree,'\t\t\t\trenderScene( currentRenderList, scene, camera );',`              if(campusFrame)campusFrame.submitStart=performance.now();
+              renderScene( currentRenderList, scene, camera );
+              if(campusFrame)campusFrame.submitEnd=performance.now();`);
+tracedThree=patch(tracedThree,'\t\t\tconst program = setProgram( camera, scene, geometry, material, object );',`            const campusProgramTrace=globalThis.__ceTiming?.active;
+            const at=campusProgramTrace?performance.now():0;
+            const program = setProgram( camera, scene, geometry, material, object );
+            if (campusProgramTrace) { campusProgramTrace.programCalls++; campusProgramTrace.programMs+=performance.now()-at; }`);
+const world=withStartupTrace(await src('viewer/world.js'));
+const site=await serve(resolve(root));
+async function probe(profiled,trial){
+ let browser,page;
+ const rec={profiled,trial,routeName,phase:'navigation',failures:[],http:[],hits:{}};
+ try {
+  browser=await launch();
+  page=await (await browser.newContext({viewport:{width:800,height:500}})).newPage();
+  page.on('crash',()=>rec.failures.push('renderer crash'));
+  page.on('pageerror',e=>rec.failures.push(e.message));
+  page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')rec.http.push([r.url(),r.failure()?.errorText]);});
+  page.on('response',r=>{if(r.status()>=400)rec.http.push([r.url(),r.status()]);});
+  await page.addInitScript(()=>{
+   window.__ceTiming={frame:null,active:null,lost:[],restored:[]};
+   window.__ceStartupTrace=[];
+   document.addEventListener('webglcontextlost',()=>window.__ceTiming.lost.push(performance.now()),true);
+   document.addEventListener('webglcontextrestored',()=>window.__ceTiming.restored.push(performance.now()),true);
+  });
+  for(const [pattern,key,body] of [['**/app.js*','app',app],['**/viewer/world.js*','world',world],['**/vendor/three.module.js*','three',profiled?tracedThree:stockThree]]){
+   await page.route(pattern,async r=>{rec.hits[key]=(rec.hits[key]||0)+1;await r.fulfill({status:200,contentType:'application/javascript',body});});
   }
+  await page.goto(site.url+suffix,{waitUntil:'domcontentloaded',timeout:50000});
+  rec.phase='first usable frame';
+  await page.waitForFunction(()=>Boolean(window.__ceTiming?.frame?.renderEnd||window.__ceTiming?.lost.length),null,{timeout:150000,polling:100});
+  await page.waitForSelector('#load',{state:'hidden',timeout:90000});
+  rec.first=await page.evaluate(()=>{
+    const {app:a,camera}=window.__campus,g=a.renderer.getContext(),p=new Uint8Array(4),readStart=performance.now();
+    g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
+    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame};
+  });
+  assert.deepEqual(rec.hits,{app:1,world:1,three:1});
+  assert.ok(rec.first.triangles&&rec.first.profile==='lite'&&!rec.first.lost);
+  if(profiled)assert.ok(rec.first.frame.submitEnd&&rec.first.frame.programCalls>0);
+  rec.phase='orbit';
+  const box=await page.locator('#canvas').boundingBox();
+  assert.ok(box);
+  const x=box.x+box.width/2,y=box.y+box.height/2,t=Date.now();
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+72,y+18,{steps:3});await page.mouse.up();
+  await page.waitForFunction(pos=>{const {app:a,camera}=window.__campus;return !a.renderer.getContext().isContextLost()&&camera.position.toArray().some((v,i)=>Math.abs(v-pos[i])>.05);},rec.first.pos,{timeout:45000});
+  rec.orbitMs=Date.now()-t;
+  rec.phase='complete';
+ }catch(e){rec.error=String(e);}
+ finally{
+  if(page&&!page.isClosed()){
+   let timer;
+   rec.witness=await Promise.race([page.evaluate(()=>{const a=window.__campus?.app;return {events:window.__ceTiming,contextLost:a?.renderer.getContext().isContextLost(),trace:window.__ceStartupTrace?.slice(0,200),programs:a?.renderer.info.programs?.length};}).catch(e=>String(e)),new Promise(res=>{timer=setTimeout(()=>res('final snapshot timed out'),5000);})]);
+   clearTimeout(timer);
+  }
+  await browser?.close();
+  const data=JSON.stringify(rec);
+  await writeFile(resolve(output,`trace-${trial}.json`),data);
+  console.log(data);
+ }
+ return rec.phase==='complete';
 }
 try {
-  for (const suffix of (process.env.CAMPUS_AB_ROUTE === 'focus' ? [focus] : process.env.CAMPUS_AB_ROUTE === 'plain' ? [''] : ['',focus])) {
-    await run('baseline',suffix,1); await run('candidate',suffix,1);
-    await run('candidate',suffix,2); await run('baseline',suffix,2);
-  }
-} finally { site.close(); }
-
+ const stat=await probe(false,1),t1=await probe(true,2),t2=await probe(true,3);
+ if(!stat||(!t1&&!t2))process.exitCode=1;
+}finally{site.close();}
