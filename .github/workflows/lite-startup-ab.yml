@@ -33,28 +33,11 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: Install the project smoke runner's pinned Playwright version
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Compare visible far tiles before and after the remaining near queue
+      - name: Compare one stock and one no-MSAA software WebGL startup
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_AB_ROUTE: ${{ matrix.route }}
         run: |
           /opt/google/chrome/chrome --version
-          cp _site/viewer/world.js "$RUNNER_TEMP/world-stock.js"
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-          root = Path(os.environ["RUNNER_TEMP"])
-          src = (root / "world-stock.js").read_text()
-          def replace(old, new):
-              global src
-              assert src.count(old) == 1, old
-              src = src.replace(old, new)
-          replace("  async function loadLods(my) {", "  async function loadLods(my, inViewOnly = false) {")
-          replace("const queue = [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))].values();",
-                  "const queue = (inViewOnly ? near.filter(t => seen.has(t) && t.state !== 'ready') : [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))]).values();")
-          replace("    await pump(my);\n    if (my !== token) return;\n    complete = true; app.emit('scene:complete');",
-                  "    if (lite) {\n      await loadLods(my, true);\n      if (my !== token) return;\n    }\n    await pump(my);\n    if (my !== token) return;\n    complete = true; app.emit('scene:complete');")
-          (root / "world-visible-fars.js").write_text(src)
-          PY
-          sha256sum _site/models/main/manifest.json "$RUNNER_TEMP/world-stock.js" "$RUNNER_TEMP/world-visible-fars.js"
-          node tools/viewer-test/lite-startup-ab.mjs _site "$RUNNER_TEMP/world-stock.js" "$RUNNER_TEMP/world-visible-fars.js"
+          sha256sum _site/models/main/manifest.json _site/app.js _site/viewer/world.js
+          node tools/viewer-test/lite-startup-ab.mjs _site
