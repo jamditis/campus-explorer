@@ -36,15 +36,27 @@ function withStartupTrace(source) {
 import {readFile} from 'node:fs/promises';
 import {launch, serve} from './lib.mjs';
 import {resolve} from 'node:path';
-const [root, baseline, candidate] = process.argv.slice(2);
-if (!root || !baseline || !candidate) throw Error('Usage: startup-ab.mjs SITE BASELINE_WORLD_JS CANDIDATE_WORLD_JS');
-const source = { baseline: await readFile(baseline), candidate: await readFile(candidate) };
-if (source.baseline.equals(source.candidate)) throw Error('Variants are identical');
+const [root] = process.argv.slice(2);
+if (!root) throw Error('Usage: startup-ab.mjs SITE');
+const world = withStartupTrace(await readFile(resolve(root,'viewer/world.js'),'utf8'));
+const stockApp=await readFile(resolve(root,'app.js'),'utf8');
+function appVariant(antialias) {
+  const replace=(s,before,after)=>{
+    assert.equal(s.split(before).length,2,before);
+    return s.replace(before,after);
+  };
+  let s=replace(stockApp,'canvas, antialias: true,','canvas, antialias: '+antialias+',');
+  return replace(s,'    app.look.render(changed);',`    const traceFrame = globalThis.__ceAB.firstFrame==null;
+    if (traceFrame) globalThis.__ceAB.firstFrame={start:performance.now()};
+    app.look.render(changed);
+    if (traceFrame) globalThis.__ceAB.firstFrame.returned=performance.now();`);
+}
+const source={baseline:appVariant(true),candidate:appVariant(false)};
 const focus = '#v=1&m=orbit&c=38.3,147.5,-192.0&t=26.8,151.3,-198.1&d=2026-09-22T10:20';
 const site = await serve(resolve(root));
 async function run(variant, suffix, trial) {
   const started = Date.now();
-  const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0 };
+  const bucket = { variant, suffix, trial, phase: 'navigation', assets: [], errors: [], routeHits: 0, appRouteHits: 0 };
   let browser;
   try {
     browser = await launch();
@@ -59,7 +71,11 @@ async function run(variant, suffix, trial) {
     });
     await page.route('**/viewer/world.js*', async route => {
       bucket.routeHits++;
-      await route.fulfill({status: 200, contentType: 'application/javascript', body: withStartupTrace(source[variant].toString('utf8'))});
+      await route.fulfill({status: 200, contentType: 'application/javascript', body: world});
+    });
+    await page.route('**/app.js*', async route => {
+      bucket.appRouteHits++;
+      await route.fulfill({status: 200, contentType: 'application/javascript', body: source[variant]});
     });
     page.on('pageerror', e => bucket.errors.push(e.message));
     page.on('crash', () => bucket.errors.push('renderer process crashed'));
@@ -76,11 +92,13 @@ async function run(variant, suffix, trial) {
     const first = await page.evaluate(() => {
       const { app: a, camera }=window.__campus;
       const r=a.renderer, g=r.getContext(), p=new Uint8Array(4);
+      const readStart=performance.now();
       g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-      return {ms: Math.round(performance.now()), profile: a.world.profile, triangles:r.info.render.triangles, lost:g.isContextLost(), pos: camera.position.toArray()};
+      const sample=g.getContextAttributes()?.antialias ?? null;
+      return {ms: Math.round(performance.now()), readStart, antialias:sample, frame:window.__ceAB.firstFrame, profile: a.world.profile, triangles:r.info.render.triangles, lost:g.isContextLost(), pos: camera.position.toArray()};
     });
     bucket.first = first;
-    if(first.profile!=='lite'||first.lost||!first.triangles||bucket.routeHits!==1) throw Error('Expected the selected Lite variant to draw geometry');
+    if(first.profile!=='lite'||first.lost||!first.triangles||(bucket.routeHits!==1||bucket.appRouteHits!==1||first.antialias!==(variant==='baseline'))) throw Error('Expected the selected Lite variant to draw geometry');
     bucket.phase = 'orbit';
     const box=await page.locator('#canvas').boundingBox();
     if(!box) throw Error('Canvas not visible');
