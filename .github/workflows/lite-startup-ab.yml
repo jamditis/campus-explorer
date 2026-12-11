@@ -33,7 +33,7 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: Install the project smoke runner's pinned Playwright version
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Compare one normal script and one capped script on identical assets
+      - name: Trace one normal script and one capped script on identical assets
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_AB_ROUTE: ${{ matrix.route }}
