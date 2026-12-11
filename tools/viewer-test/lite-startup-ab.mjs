@@ -33,7 +33,7 @@ function withStartupTrace(source) {
   replace("      group.add(root); tile.far = root;", "      group.add(root); tile.far = root; startupTrace('far-attached', tile);");
   return source;
 }
-import {mkdir, readFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {launch, serve} from './lib.mjs';
 import {resolve} from 'node:path';
 const [root] = process.argv.slice(2);
@@ -103,27 +103,39 @@ async function run(variant, suffix, trial) {
     if(first.profile!=='lite'||first.lost||!first.triangles||(bucket.routeHits!==1||bucket.appRouteHits!==1||first.antialias!==(variant==='baseline'))) throw Error('Expected the selected Lite variant to draw geometry');
     if (shots && trial===1) {
       bucket.phase = 'visual capture';
-      // Capture at the original pose, after tile attachments and asset requests
-      // stabilize. The stopwatch above deliberately excludes this visual check.
-      await page.waitForLoadState('networkidle',{timeout:90000});
-      await page.waitForFunction(()=>{
-        const {app:a}=window.__campus;
-        const rows=window.__ceStartupTrace;
-        const last=rows.findLast(r=>r.stage==='attached'||r.stage==='far-attached');
-        return last && performance.now()-last.ms>2500 && !a.renderer.getContext().isContextLost();
-      },null,{timeout:90000,polling:300});
-      const describe=()=>page.evaluate(()=>{
+      const describe = () => {
         const {app:a,camera}=window.__campus;
-        const last=window.__ceStartupTrace.findLast(r=>r.stage==='attached'||r.stage==='far-attached');
-        return {pos:camera.position.toArray(), quat:camera.quaternion.toArray(),
-          triangles:a.renderer.info.render.triangles, near:last?.nearRoots,far:last?.farRoots,
-          lost:a.renderer.getContext().isContextLost()};
-      });
-      const before=await describe();
-      await page.locator('#canvas').screenshot({path:resolve(shots,variant+'.png'),timeout:90000});
-      const after=await describe();
-      assert.deepEqual(after,before,'Tile counts or camera changed during visual capture');
-      bucket.visual=after;
+        const quant=(n)=>Math.round(n*1e5)/1e5;
+        const tiles=a.world.tiles;
+        const loading=tiles.filter(t=>(t.farLoading&&!t.far)||t.state==='loading').length;
+        const have=tiles.filter(t=>t.lod&&t.far).length;
+        const expected=tiles.filter(t=>t.lod).length;
+        return {
+          pos:camera.position.toArray().map(quant),quat:camera.quaternion.toArray().map(quant),
+          triangles:a.renderer.info.render.triangles, loading, have, expected,
+          visible: tiles.map(t=>[t.file,t.root?.visible||false,t.far?.visible||false]).filter(t=>t[1]||t[2]),
+          lost:a.renderer.getContext().isContextLost()
+        };
+      };
+      // All far roots must be installed, not simply outside the currently visible area.
+      await page.waitForFunction(() => {
+        const a=window.__campus?.app;
+        return a?.world.tiles.length>0 && a.world.tiles.every(t=>(!t.lod||t.far)&&!(t.farLoading&&!t.far)&&t.state!=='loading');
+      },null,{timeout:120000,polling:400});
+      for(let attempt=1;attempt<=3;attempt++) {
+        const before=await page.evaluate(describe);
+        assert.equal(before.lost,false,'Context lost before capture');
+        assert.equal(before.loading,0,'Asset still loading before capture');
+        assert.equal(before.have,before.expected,'Distance roots incomplete');
+        await page.locator('#canvas').screenshot({path:resolve(shots,variant+'.png'),timeout:90000});
+        const after=await page.evaluate(describe);
+        if (JSON.stringify(after)===JSON.stringify(before)) {
+          bucket.visual={...after,attempt};
+          break;
+        }
+        bucket.visualRejected={attempt,before:before.triangles,after:after.triangles};
+      }
+      assert.ok(bucket.visual,'No capture had matching coverage and pose');
     }
     bucket.phase = 'orbit';
     const box=await page.locator('#canvas').boundingBox();
@@ -149,6 +161,7 @@ async function run(variant, suffix, trial) {
   finally {
     await browser?.close();
     bucket.elapsedMs=Date.now()-started;
+    if (shots) await writeFile(resolve(shots,variant+'-'+trial+'.json'),JSON.stringify(bucket));
     console.log(JSON.stringify(bucket));
   }
 }

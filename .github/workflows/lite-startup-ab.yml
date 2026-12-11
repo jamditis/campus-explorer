@@ -1,4 +1,4 @@
-name: Lite startup A/B diagnostic
+name: Lite startup and settled visual A/B diagnostic
 on:
   push:
     branches: [syl/diagnostic-lite-startup]
