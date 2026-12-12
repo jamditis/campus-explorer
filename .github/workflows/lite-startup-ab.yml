@@ -1,4 +1,4 @@
-name: Compare early near-tile preview with stock Lite startup
+name: Compare camera-aware progressive Lite visibility with stock
 on:
   push:
     branches: [syl/diagnostic-lite-startup]
@@ -46,6 +46,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lite-early-preview-ab-${{ matrix.route }}
+          name: lite-progressive-ab-${{ matrix.route }}
           path: ${{ runner.temp }}/startup-shots
           retention-days: 5

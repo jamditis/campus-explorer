@@ -50,17 +50,26 @@ const probeCode = [
 "    const nowDraw=performance.now();",
 "    probe.uncoveredAt ??= nowDraw;",
 "    const ready=app.world.viewState().ready;",
-"    const preview=probe.enabled && !probe.full && app.world.profile==='lite' && (!probe.first || nowDraw-probe.uncoveredAt<25000 && (!ready || nowDraw-probe.first.ms<3800));",
-"    if(preview && probe.first && (probe.previewDraws>=3 || !changed)) return;",
+"    const staged=probe.enabled && !probe.full && app.world.profile==='lite';",
+"    const sinceInput=nowDraw-(probe.lastInput??-Infinity),step=probe.step??0;",
+"    const advance=staged&&probe.first&&ready&&sinceInput>1400&&nowDraw-(probe.stageAt??probe.first.ms)>950;",
+"    const next=advance?step+1:step;",
+"    const quotas=[3,8,18,36];",
+"    const preview=staged&&(!probe.first||next<quotas.length&&nowDraw-probe.uncoveredAt<35000);",
+"    if(preview&&probe.first&&!advance&&(!changed||nowDraw-(probe.lastPreviewDraw??0)<750)) return;",
 "    const states=[];",
 "    if(preview){",
 "      const focus=app.focus();",
-"      const near=app.world.tiles.filter(t=>t.center&&t.root).sort((a,b)=>Math.hypot(a.center[0]-focus.x,a.center[1]-focus.z)-Math.hypot(b.center[0]-focus.x,b.center[1]-focus.z));",
-"      const keep=new Set(near.slice(0,3));",
-"      for(const t of app.world.tiles) for(const root of [t.root,t.far]) if(root && t.center && (root===t.far || !keep.has(t))){states.push([root,root.visible]);root.visible=false;}",
+"      const pairs=app.world.tiles.filter(t=>t.center).sort((a,b)=>Math.hypot(a.center[0]-focus.x,a.center[1]-focus.z)-Math.hypot(b.center[0]-focus.x,b.center[1]-focus.z));",
+"      const roots=[...pairs.map(t=>t.root),...pairs.map(t=>t.far)].filter(r=>r?.visible);",
+"      const keep=new Set(roots.slice(0,quotas[next]));",
+"      for(const root of roots)if(!keep.has(root)){states.push([root,root.visible]);root.visible=false;}",
+"      if(probe.step!==next){probe.step=next;probe.stageAt=nowDraw;}",
+"      probe.lastPreviewDraw=nowDraw;",
 "      probe.previewDraws++;",
 "    }",
 "    try { app.look.render(changed); } finally { for(const [object,was] of states)object.visible=was; }",
+"    if(preview)probe.stages.push({at:nowDraw,end:performance.now(),step:next,triangles:renderer.info.render.triangles});",
 "    if((preview&&!probe.first)||(!preview&&!probe.full)){",
 "      const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);",
 "      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);",
@@ -89,7 +98,8 @@ async function trial(enabled,i){
   page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')out.http.push([r.url(),r.failure()?.errorText]);});
   page.on('response',r=>{if(r.status()>=400)out.http.push([r.url(),r.status()]);});
   await page.addInitScript(enabled=>{
-   window.__preview={enabled,first:null,full:null,previewDraws:0,longTasks:[],contextLoss:[]};
+   window.__preview={enabled,first:null,full:null,previewDraws:0,stages:[],longTasks:[],contextLoss:[]};
+   for(const type of ['pointerdown','pointerup','wheel'])addEventListener(type,()=>{window.__preview.lastInput=performance.now();},{capture:true,passive:true});
    window.__ceStartupTrace=[];
    try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(window.__preview.longTasks.length<500)window.__preview.longTasks.push([e.startTime,e.duration]);}).observe({type:'longtask',buffered:true});}catch{}
    document.addEventListener('webglcontextlost',()=>window.__preview.contextLoss.push(performance.now()),true);
