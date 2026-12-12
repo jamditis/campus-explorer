@@ -101,6 +101,35 @@ const uploadAnchor='\t\t\t\tWebGLUniforms.upload( _gl, getUniformList( materialP
 assert.equal(detailedThree.split(uploadAnchor).length,3,'Expected two upload sites');
 detailedThree=detailedThree.split(uploadAnchor).join(timedStatement(uploadAnchor,'uniformAndTextureUpload','\t\t\t\t'));
 // Cache acquisition includes newProgram when the cache misses; those two timings overlap.
+const linesBefore = [
+  ['const programLog = gl.getProgramInfoLog( program ).trim();', 'programInfoLog', '\t\t\t'],
+  ['const vertexLog = gl.getShaderInfoLog( glVertexShader ).trim();', 'vertexInfoLog', '\t\t\t'],
+  ['const fragmentLog = gl.getShaderInfoLog( glFragmentShader ).trim();', 'fragmentInfoLog', '\t\t\t'],
+  ['cachedUniforms = new WebGLUniforms( gl, program );', 'uniformReflection', '\t\t'],
+  ['cachedAttributes = fetchAttributeLocations( gl, program );', 'attributeReflection', '\t\t'],
+];
+for (const [line,label,indent] of linesBefore) {
+  const anchor = indent+line;
+  detailedThree=patch(detailedThree,anchor,
+    indent+'const '+label+'At=firstUseBucket?performance.now():0;\n'+anchor+'\n'+
+    indent+"campusProgramRecord(firstUseBucket, '"+label+"', "+label+"At);");
+}
+const linkStatusLine='\t\t\tif ( gl.getProgramParameter( program, gl.LINK_STATUS ) === false ) {';
+detailedThree=patch(detailedThree,linkStatusLine,
+  '\t\t\tconst linkAt=firstUseBucket?performance.now():0;\n'+
+  '\t\t\tconst linkSucceeded=gl.getProgramParameter( program, gl.LINK_STATUS );\n'+
+  "\t\t\tcampusProgramRecord(firstUseBucket, 'linkStatus', linkAt);\n"+
+  '\t\t\tif ( linkSucceeded === false ) {');
+const firstUseLine='\t\tconst firstUseBucket=campusProgramBucket(), firstUseAt=firstUseBucket?performance.now():0;';
+detailedThree=patch(detailedThree,firstUseLine,firstUseLine+'\n'+
+  '\t\tif (firstUseBucket) {\n'+
+  '\t\t\tconst ids=firstUseBucket.uniqueFirstUseProgramIds ??= [];\n'+
+  '\t\t\tif (!ids.includes(self.id)) ids.push(self.id);\n'+
+  '\t\t}\n');
+const readyLine='\t\t\tprogramReady = gl.getProgramParameter( program, COMPLETION_STATUS_KHR );';
+detailedThree=patch(detailedThree,readyLine,
+  '\t\t\tconst pollBucket=campusProgramBucket(), pollAt=pollBucket?performance.now():0;\n'+readyLine+'\n'+
+  "\t\t\tcampusProgramRecord(pollBucket, programReady?'parallelPollReady':'parallelPollNotReady', pollAt);");
 const world=withStartupTrace(await src('viewer/world.js'));
 const site=await serve(resolve(root));
 async function probe(profiled,trial){
@@ -129,7 +158,7 @@ async function probe(profiled,trial){
   rec.first=await page.evaluate(()=>{
     const {app:a,camera}=window.__campus,g=a.renderer.getContext(),p=new Uint8Array(4),readStart=performance.now();
     g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail};
+    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),parallelShaderCompile:a.renderer.extensions.has('KHR_parallel_shader_compile'),shaderDiagnostics:a.renderer.debug.checkShaderErrors,triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail};
   });
   assert.deepEqual(rec.hits,{app:1,world:1,three:1});
   assert.ok(rec.first.triangles&&rec.first.profile==='lite'&&!rec.first.lost);
