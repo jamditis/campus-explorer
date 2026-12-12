@@ -44,3 +44,5 @@ jobs:
           name: lite-startup-429
           path: ${{ runner.temp }}/startup-health
           retention-days: 5
+
+# Reverse the repeat trial order to check for warmed-browser timing bias.

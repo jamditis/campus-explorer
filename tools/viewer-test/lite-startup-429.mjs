@@ -27,7 +27,7 @@ const candidate=ui.replace(listen,"app.on('far', ({ tile }) => { if (tile.far) l
 const browser=await launch(), results=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try {
-  for (const [name,fault,variant] of [['control',false,false],['control-clock',false,true],['paced-429',true,false],['paced-429-clock',true,true]]) {
+  for (const [name,fault,variant] of [['paced-429-clock',true,true],['paced-429',true,false],['control-clock',false,true],['control',false,false]]) {
     const ctx=await browser.newContext({viewport:{width:800,height:500},serviceWorkers:'block'});
     const page=await ctx.newPage(), t=performance.now();
     const r={name,phase:'navigate',crash:false,closed:false,errors:[],responses:[],faults:[],farInflightMax:0};
