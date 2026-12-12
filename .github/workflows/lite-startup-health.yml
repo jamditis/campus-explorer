@@ -1,0 +1,46 @@
+name: Classify Campus Explorer startup failures
+on:
+  push:
+    branches: [syl/diagnostic-startup-health]
+    paths: ['.github/workflows/lite-startup-health.yml']
+permissions:
+  contents: read
+jobs:
+  software-recovery:
+    name: Cold desktop startup and distinct failure paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install pinned viewer build tools
+        run: npm ci --prefix tools/web-export
+      - name: Restore far-model cache if available
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
+          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+      - name: Build site for isolated browser tests
+        run: tools/web-export/site.sh _site
+      - name: Install the project smoke runner's pinned Playwright version
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Compare cold startup and separate failure signals
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+          CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
+        run: |
+          /opt/google/chrome/chrome --version
+          sha256sum _site/models/main/manifest.json _site/app.js
+          node tools/viewer-test/lite-startup-health.mjs _site
+      - name: Save diagnostic receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lite-startup-health
+          path: ${{ runner.temp }}/startup-health
+          retention-days: 5
