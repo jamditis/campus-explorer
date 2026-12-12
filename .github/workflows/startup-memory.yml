@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   software-recovery:
-    name: Matched cold starts at 1.625 GiB soft pressure
+    name: Count repeated model requests during two stock starts
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
@@ -37,11 +37,11 @@ jobs:
           /opt/google/chrome/chrome --version
           sha256sum _site/models/main/manifest.json _site/app.js
           node --test tools/viewer-test/startup-process-sampler.test.mjs
-      - name: Match unlimited and soft-pressure clean starts
+      - name: Measure origin and page requests independently
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-          PROBE_OUT: ${{ runner.temp }}/startup-health/pressure
-        run: bash tools/viewer-test/startup-memory-pressure.sh _site
+          CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
+        run: node tools/viewer-test/startup-memory.mjs _site
       - name: Save diagnostic receipts
         if: always()
         uses: actions/upload-artifact@v7

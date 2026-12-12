@@ -7,7 +7,8 @@ import {sampler} from './startup-process-sampler.mjs';
 const out=process.env.CAMPUS_HEALTH_OUT;
 assert(out,'set CAMPUS_HEALTH_OUT');
 await mkdir(out,{recursive:true});
-const site=await serve(resolve(process.argv[2]??'_site'));
+let onOrigin;
+const site=await serve(resolve(process.argv[2]??'_site'),{observe:x=>onOrigin?.(x)});
 const {chromium}=await playwright();
 const options=chromeOptions(), results=[];
 const trials=Number(process.env.CAMPUS_TRIAL_COUNT??2);
@@ -15,8 +16,10 @@ assert(Number.isInteger(trials)&&trials>=1&&trials<=2);
 assert.equal(options.chromiumSandbox,true);
 
 async function trial(number){
- const mark=performance.now(), r={number,events:[],responses:[],failedRequests:[],errors:[],phase:'launch'};
+ const mark=performance.now(), r={number,events:[],responses:[],origin:[],failedRequests:[],errors:[],phase:'launch'};
  const ms=()=>Math.round(performance.now()-mark);
+ const isModel=path=>/manifest\.json$|\.glb$|\/geo\/|\/tex\//.test(path);
+ onOrigin=q=>{if(isModel(q.path))r.origin.push({...q,ms:ms()});};
  const event=(name,detail)=>r.events.push({name,ms:ms(),detail});
  let browser, server, page, monitor, teardown=false;
  try{
@@ -66,9 +69,10 @@ async function trial(number){
       if(g.isContextLost()||renderer.info.render.triangles<=100)return;
       const w=Math.min(320,g.drawingBufferWidth),h=Math.min(200,g.drawingBufferHeight);
       const buf=new Uint8Array(w*h*4);
+      const readStart=performance.now();
       g.readPixels((g.drawingBufferWidth-w)>>1,(g.drawingBufferHeight-h)>>1,w,h,g.RGBA,g.UNSIGNED_BYTE,buf);
       let varied=0;for(let k=4;k<buf.length;k++)if(buf[k]!==buf[k-4])varied++;
-      if(varied>100)s.first={ms:performance.now(),varied,triangles:renderer.info.render.triangles};
+      if(varied>100)s.first={ms:performance.now(),readbackMs:performance.now()-readStart,varied,triangles:renderer.info.render.triangles};
      }catch(e){s.error=String(e);}
     };
     const off=a.on('drawn',()=>{check();if(s.first)off();});a.invalidate();
@@ -103,10 +107,11 @@ async function trial(number){
   if(monitor){monitor.sample();r.processes=monitor.stop();}
   teardown=true;
   await server?.close().catch(()=>{});
+  onOrigin=null;
   const seq=r.processes??[], use=(key,choose)=>seq.map(x=>x[key]).filter(Number.isFinite).reduce((a,b)=>a===null?b:choose(a,b),null);
   r.summary={sampleCount:seq.length,rssKiBPeak:use('rssKiB',Math.max),pssKiBPeak:use('pssKiB',Math.max),hostAvailableKiBMin:use('memAvailableKiB',Math.min),pssCompleteSamples:seq.filter(s=>s.pssKiB!==null).length};
   await writeFile(resolve(out,'trial-'+number+'.json'),JSON.stringify(r,null,2));
-  console.log(JSON.stringify({number,phase:r.phase,first:r.first,orbit:r.orbit?.ms,events:r.events,summary:r.summary,faults:r.responses.filter(q=>q.status>=400).length,failed:r.failedRequests.length,hasSW:r.renderer?.serviceWorker,failure:r.failure}));
+  console.log(JSON.stringify({number,phase:r.phase,first:r.first,orbit:r.orbit?.ms,events:r.events,summary:r.summary,origin:{requests:r.origin.length,paths:new Set(r.origin.map(q=>q.path)).size,bytes:r.origin.reduce((s,q)=>s+q.bytes,0)},faults:r.responses.filter(q=>q.status>=400).length,failed:r.failedRequests.length,hasSW:r.renderer?.serviceWorker,failure:r.failure}));
  }
  return r;
 }

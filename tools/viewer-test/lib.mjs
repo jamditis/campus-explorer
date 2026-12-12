@@ -17,10 +17,12 @@ const TYPES = {
 // the built site (tools/web-export/site.sh) when there is one: far versions, shared files and the manifest are not in git
 const SITE = join(ROOT, '_site');
 export const SITE_ROOT = existsSync(join(SITE, 'models/main/manifest.json')) ? SITE : ROOT;
-export function serve(root = SITE_ROOT) {
+export function serve(root = SITE_ROOT, { observe = null } = {}) {
   const server = createServer((req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(root, path);
+    if (observe) res.once('finish', () => observe({ path, status: res.statusCode,
+      bytes: Number(res.getHeader('content-length') ?? 0) }));
     try {
       if (statSync(file).isDirectory()) file = join(file, 'index.html');
       const { size } = statSync(file);
