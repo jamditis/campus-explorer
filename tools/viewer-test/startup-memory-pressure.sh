@@ -14,7 +14,7 @@ node=$(command -v node)
 overall=0
 for attempt in A1 B1 B2 A2; do
   bytes=max; prop=infinity
-  if [[ $attempt = B* ]]; then bytes=2147483648; prop=2G; fi
+  if [[ $attempt = B* ]]; then bytes=1744830464; prop=1664M; fi
   out="$PROBE_OUT/$attempt"; mkdir -p "$out"
   if ! systemd-run --user --scope --quiet --unit="campus-startup-${GITHUB_RUN_ID:-$$}-$attempt" \
     -p MemoryAccounting=yes -p "MemoryHigh=$prop" -p MemoryMax=infinity \
@@ -42,6 +42,7 @@ status="$CAMPUS_HEALTH_OUT/cgroup.txt"
   done
 } >"$status"
 [[ $(cat "$group/memory.high") = "$expected" && $(cat "$group/memory.max") = max ]] || { echo 'Scope limits not applied; no trial started.' | tee -a "$status"; exit 1; }
+before_high=$(awk '$1=="high"{print $2}' "$group/memory.events")
 rc=0
 "$node" tools/viewer-test/startup-memory.mjs "$site" || rc=$?
 {
@@ -49,6 +50,11 @@ rc=0
   for f in memory.current memory.peak memory.events memory.pressure; do printf 'final %s\n' "$f"; cat "$group/$f"; done
 } >>"$status"
 cat "$status"
+after_high=$(awk '$1=="high"{print $2}' "$group/memory.events")
+printf 'high_event_delta=%s\n' "$((after_high-before_high))" | tee -a "$status"
+if [[ $expected != max && $after_high -le $before_high ]]; then
+  echo "Treatment did not trigger reclaim pressure; do not infer a pressure effect." | tee -a "$status"; exit 1
+fi
 # Let other paired trials finish even if this one recorded a startup failure.
 test "$rc" -eq 0
 SCOPE

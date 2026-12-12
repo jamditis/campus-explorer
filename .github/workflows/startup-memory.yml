@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   software-recovery:
-    name: Matched cold starts under measured Linux memory pressure
+    name: Matched cold starts at 1.625 GiB soft pressure
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
