@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   software-recovery:
-    name: Two cold plain starts in sandboxed Chrome
+    name: Matched cold starts under measured Linux memory pressure
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
@@ -29,7 +29,7 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: Install the project smoke runner's pinned Playwright version
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Measure process memory and verify Orbit
+      - name: Validate instrumentation
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
@@ -37,7 +37,11 @@ jobs:
           /opt/google/chrome/chrome --version
           sha256sum _site/models/main/manifest.json _site/app.js
           node --test tools/viewer-test/startup-process-sampler.test.mjs
-          node tools/viewer-test/startup-memory.mjs _site
+      - name: Match unlimited and soft-pressure clean starts
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+          PROBE_OUT: ${{ runner.temp }}/startup-health/pressure
+        run: bash tools/viewer-test/startup-memory-pressure.sh _site
       - name: Save diagnostic receipts
         if: always()
         uses: actions/upload-artifact@v7

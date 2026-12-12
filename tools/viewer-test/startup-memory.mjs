@@ -10,6 +10,8 @@ await mkdir(out,{recursive:true});
 const site=await serve(resolve(process.argv[2]??'_site'));
 const {chromium}=await playwright();
 const options=chromeOptions(), results=[];
+const trials=Number(process.env.CAMPUS_TRIAL_COUNT??2);
+assert(Number.isInteger(trials)&&trials>=1&&trials<=2);
 assert.equal(options.chromiumSandbox,true);
 
 async function trial(number){
@@ -108,6 +110,6 @@ async function trial(number){
  }
  return r;
 }
-try {for(let i=1;i<=2;i++)results.push(await trial(i));}
+try {for(let i=1;i<=trials;i++)results.push(await trial(i));}
 finally{await site.close();}
 assert(results.every(r=>r.phase==='complete'),'see trial receipts; do not treat a timeout as a crash');
