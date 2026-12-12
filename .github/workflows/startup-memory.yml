@@ -1,0 +1,48 @@
+name: Measure Campus Explorer startup process memory
+on:
+  push:
+    branches: [syl/diagnostic-startup-memory]
+    paths: ['.github/workflows/startup-memory.yml']
+permissions:
+  contents: read
+jobs:
+  software-recovery:
+    name: Two cold plain starts in sandboxed Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install pinned viewer build tools
+        run: npm ci --prefix tools/web-export
+      - name: Restore far-model cache if available
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
+          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+      - name: Build site for isolated browser tests
+        run: tools/web-export/site.sh _site
+      - name: Install the project smoke runner's pinned Playwright version
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Measure process memory and verify Orbit
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
+          CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
+        run: |
+          /opt/google/chrome/chrome --version
+          sha256sum _site/models/main/manifest.json _site/app.js
+          node --test tools/viewer-test/startup-process-sampler.test.mjs
+          node tools/viewer-test/startup-memory.mjs _site
+      - name: Save diagnostic receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: startup-memory
+          path: ${{ runner.temp }}/startup-health
+          retention-days: 5
+
