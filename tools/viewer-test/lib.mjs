@@ -21,11 +21,13 @@ export function serve(root = SITE_ROOT, { observe = null } = {}) {
   const server = createServer((req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(root, path);
+    let representedBytes=0;
     if (observe) res.once('finish', () => observe({ path, status: res.statusCode,
-      bytes: Number(res.getHeader('content-length') ?? 0) }));
+      bytes: res.statusCode===200 && req.method==='GET' ? representedBytes : 0 }));
     try {
       if (statSync(file).isDirectory()) file = join(file, 'index.html');
       const { size } = statSync(file);
+      representedBytes=size;
       res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': size, 'cache-control': 'no-store' });
       createReadStream(file).pipe(res);
     } catch { res.writeHead(404).end('not found'); }
