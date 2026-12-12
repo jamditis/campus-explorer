@@ -74,8 +74,8 @@ export function createUI(app) {
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the view is in: then one draw, and it lifts on that
   app.on('frame', () => { if (waiting && app.covered && viewDone()) uncover(); });
-  // far versions are not in progress.loaded: each one that settles moves the bar and counts as data
-  app.on('far', () => { lastBytesAt = performance.now(); showView(); });
+  // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
+  app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
     if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
