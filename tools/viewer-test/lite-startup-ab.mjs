@@ -48,28 +48,6 @@ const patch=(s,from,to)=>{
   return s.replace(from,to);
 };
 let app=await src('app.js'),stockThree=await src('vendor/three.module.js');
-app=patch(app,
-  "  if (!app.covered && (changed || settle || dirty > 0)) {",
-  `  const warm = globalThis.__ceTiming.warm;
-  if (warm.enabled && !warm.finished && app.world.profile==='lite' && !app.covered && (changed || settle || dirty > 0)) {
-    warm.start ??= performance.now();
-    warm.pending ??= Array.from(renderer.info.programs ?? []);
-    warm.originalCount ??= warm.pending.length;
-    if (warm.pending.length && performance.now()-warm.start<25000) {
-      const p=warm.pending.shift();
-      const at=performance.now();
-      try { if(p.program) p.getUniforms(); }
-      catch(e) { warm.errors.push(String(e)); }
-      warm.durations.push(performance.now()-at);
-      dirty=Math.max(1,dirty);
-      return; // yield between programs, without changing the scene or diagnostics
-    }
-    warm.remaining=warm.pending.length;
-    warm.end=performance.now();
-    warm.finished=true;
-    dirty=Math.max(1,dirty);
-  }
-  if (!app.covered && (changed || settle || dirty > 0)) {`);
 app=patch(app,"    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));",`    const trace=globalThis.__ceTiming.frame===null ? (globalThis.__ceTiming.frame={updateStart:performance.now(),programCalls:0,programMs:0}) : null;
     app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
     if(trace)trace.renderStart=performance.now();`);
@@ -160,12 +138,29 @@ const readyLine='\t\t\tprogramReady = gl.getProgramParameter( program, COMPLETIO
 detailedThree=patch(detailedThree,readyLine,
   '\t\t\tconst pollBucket=campusProgramBucket(), pollAt=pollBucket?performance.now():0;\n'+readyLine+'\n'+
   "\t\t\tcampusProgramRecord(pollBucket, programReady?'parallelPollReady':'parallelPollNotReady', pollAt);");
+const vertexCreate='\tconst glVertexShader = WebGLShader( gl, gl.VERTEX_SHADER, vertexGlsl );';
+detailedThree=patch(detailedThree,vertexCreate,
+  '\tconst stats = globalThis.__ceVertexPool;\n'+
+  '\tif(stats) stats.gl ??= gl;\n'+
+  '\tconst pool = stats?.gl === gl ? stats : null;\n'+
+  '\tpool?.seen.add(vertexGlsl);\n'+
+  '\tif(pool) pool.requests++;\n'+
+  '\tlet glVertexShader=pool?.enabled ? pool.shaders.get(vertexGlsl) : undefined;\n'+
+  '\tif(glVertexShader) { pool.hits++; }\n'+
+  '\telse {\n'+
+  '\t  glVertexShader=WebGLShader( gl, gl.VERTEX_SHADER, vertexGlsl );\n'+
+  '\t  if(pool?.enabled && pool.shaders.size<32) { pool.shaders.set(vertexGlsl,glVertexShader); pool.kept.add(glVertexShader); }\n'+
+  '\t}\n');
+const vertexDelete='\t\tgl.deleteShader( glVertexShader );';
+detailedThree=patch(detailedThree,vertexDelete,
+  '\t\tif(!globalThis.__ceVertexPool?.kept.has(glVertexShader)) gl.deleteShader( glVertexShader );');
+// The retained pool lives only in one fresh test page; context teardown owns its cleanup.
 const world=withStartupTrace(await src('viewer/world.js'));
 const site=await serve(resolve(root));
-async function probe(warmed,trial){
+async function probe(pooled,trial){
  const profiled=true;
  let browser,page;
- const rec={warmed,profiled,trial,routeName,phase:'navigation',failures:[],http:[],hits:{}};
+ const rec={pooled,profiled,trial,routeName,phase:'navigation',failures:[],http:[],hits:{}};
  try {
   browser=await launch();
   page=await (await browser.newContext({viewport:{width:800,height:500}})).newPage();
@@ -173,13 +168,14 @@ async function probe(warmed,trial){
   page.on('pageerror',e=>rec.failures.push(e.message));
   page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')rec.http.push([r.url(),r.failure()?.errorText]);});
   page.on('response',r=>{if(r.status()>=400)rec.http.push([r.url(),r.status()]);});
-  await page.addInitScript(warmed=>{
-   window.__ceTiming={frame:null,active:null,lost:[],restored:[],programDetail:{beforeFirstDraw:{},firstDraw:{}},warm:{enabled:warmed,errors:[],durations:[]},longTasks:[]};
+  await page.addInitScript(pooled=>{
+   window.__ceTiming={frame:null,active:null,lost:[],restored:[],programDetail:{beforeFirstDraw:{},firstDraw:{}},warm:{enabled:pooled,errors:[],durations:[]},longTasks:[]};
    try { new PerformanceObserver(l=>{for(const e of l.getEntries())if(window.__ceTiming.longTasks.length<500)window.__ceTiming.longTasks.push({start:e.startTime,ms:e.duration});}).observe({type:'longtask',buffered:true}); } catch {}
    window.__ceStartupTrace=[];
+   window.__ceVertexPool={enabled:pooled,seen:new Set(),shaders:new Map(),kept:new WeakSet(),requests:0,hits:0};
    document.addEventListener('webglcontextlost',()=>window.__ceTiming.lost.push(performance.now()),true);
    document.addEventListener('webglcontextrestored',()=>window.__ceTiming.restored.push(performance.now()),true);
-  },warmed);
+  },pooled);
   for(const [pattern,key,body] of [['**/app.js*','app',app],['**/viewer/world.js*','world',world],['**/vendor/three.module.js*','three',profiled?detailedThree:stockThree]]){
    await page.route(pattern,async r=>{rec.hits[key]=(rec.hits[key]||0)+1;await r.fulfill({status:200,contentType:'application/javascript',body});});
   }
@@ -190,12 +186,12 @@ async function probe(warmed,trial){
   rec.first=await page.evaluate(()=>{
     const {app:a,camera}=window.__campus,g=a.renderer.getContext(),p=new Uint8Array(4),readStart=performance.now();
     g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),parallelShaderCompile:a.renderer.extensions.has('KHR_parallel_shader_compile'),shaderDiagnostics:a.renderer.debug.checkShaderErrors,triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail,warm:(({pending,...t})=>t)(window.__ceTiming.warm)};
+    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),parallelShaderCompile:a.renderer.extensions.has('KHR_parallel_shader_compile'),shaderDiagnostics:a.renderer.debug.checkShaderErrors,triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail,pool:{requests:window.__ceVertexPool.requests,unique:window.__ceVertexPool.seen.size,hits:window.__ceVertexPool.hits,retained:window.__ceVertexPool.shaders.size}};
   });
   assert.deepEqual(rec.hits,{app:1,world:1,three:1});
   assert.ok(rec.first.triangles&&rec.first.profile==='lite'&&!rec.first.lost);
   assert.ok(rec.first.frame.framebuffer.variation>0);
-  if(warmed)assert.ok(rec.first.warm.durations.length&&rec.first.warm.errors.length===0);
+  assert.ok(rec.first.pool.requests>=rec.first.pool.unique&&rec.first.pool.retained<=32);
   if(profiled){
     assert.ok(rec.first.frame.submitEnd&&rec.first.frame.programCalls>0);
     const {beforeFirstDraw,firstDraw}=rec.first.programDetail;

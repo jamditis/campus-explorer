@@ -1,4 +1,4 @@
-name: Compare bounded Lite shader warmup with stock scheduling
+name: Compare exact vertex shader reuse with stock Lite startup
 on:
   push:
     branches: [syl/diagnostic-lite-startup]
@@ -33,7 +33,7 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: Install the project smoke runner's pinned Playwright version
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Compare first-frame time and browser long tasks
+      - name: Compare vertex compilation reuse, frame timing, and long tasks
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_AB_SHOTS: ${{ runner.temp }}/startup-shots
@@ -46,6 +46,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lite-warmup-ab-${{ matrix.route }}
+          name: lite-vertex-reuse-ab-${{ matrix.route }}
           path: ${{ runner.temp }}/startup-shots
           retention-days: 5
