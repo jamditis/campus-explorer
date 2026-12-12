@@ -48,12 +48,42 @@ const patch=(s,from,to)=>{
   return s.replace(from,to);
 };
 let app=await src('app.js'),stockThree=await src('vendor/three.module.js');
+app=patch(app,
+  "  if (!app.covered && (changed || settle || dirty > 0)) {",
+  `  const warm = globalThis.__ceTiming.warm;
+  if (warm.enabled && !warm.finished && app.world.profile==='lite' && !app.covered && (changed || settle || dirty > 0)) {
+    warm.start ??= performance.now();
+    warm.pending ??= Array.from(renderer.info.programs ?? []);
+    warm.originalCount ??= warm.pending.length;
+    if (warm.pending.length && performance.now()-warm.start<25000) {
+      const p=warm.pending.shift();
+      const at=performance.now();
+      try { if(p.program) p.getUniforms(); }
+      catch(e) { warm.errors.push(String(e)); }
+      warm.durations.push(performance.now()-at);
+      dirty=Math.max(1,dirty);
+      return; // yield between programs, without changing the scene or diagnostics
+    }
+    warm.remaining=warm.pending.length;
+    warm.end=performance.now();
+    warm.finished=true;
+    dirty=Math.max(1,dirty);
+  }
+  if (!app.covered && (changed || settle || dirty > 0)) {`);
 app=patch(app,"    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));",`    const trace=globalThis.__ceTiming.frame===null ? (globalThis.__ceTiming.frame={updateStart:performance.now(),programCalls:0,programMs:0}) : null;
     app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
     if(trace)trace.renderStart=performance.now();`);
 app=patch(app,'    app.look.render(changed);',`    if(trace)globalThis.__ceTiming.active=trace;
     try { app.look.render(changed); }
-    finally { if(trace){trace.renderEnd=performance.now();globalThis.__ceTiming.active=null;} }`);
+    finally { if(trace){
+      trace.renderEnd=performance.now();globalThis.__ceTiming.active=null;
+      const gl=renderer.getContext(), w=gl.drawingBufferWidth,h=gl.drawingBufferHeight, pixels=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      trace.framebufferEnd=performance.now();
+      let hash=2166136261, variation=0;
+      for(let i=0;i<pixels.length;i++){hash=Math.imul(hash^pixels[i],16777619);if(i>=4&&pixels[i]!==pixels[i-4])variation++;}
+      trace.framebuffer={w,h,hash:hash>>>0,variation};
+    } }`);
 let tracedThree=patch(stockThree,'\t\t\tprojectObject( scene, camera, 0, _this.sortObjects );',`            const campusFrame=globalThis.__ceTiming?.active;
             if(campusFrame)campusFrame.projectStart=performance.now();
             projectObject( scene, camera, 0, _this.sortObjects );
@@ -132,9 +162,10 @@ detailedThree=patch(detailedThree,readyLine,
   "\t\t\tcampusProgramRecord(pollBucket, programReady?'parallelPollReady':'parallelPollNotReady', pollAt);");
 const world=withStartupTrace(await src('viewer/world.js'));
 const site=await serve(resolve(root));
-async function probe(profiled,trial){
+async function probe(warmed,trial){
+ const profiled=true;
  let browser,page;
- const rec={profiled,trial,routeName,phase:'navigation',failures:[],http:[],hits:{}};
+ const rec={warmed,profiled,trial,routeName,phase:'navigation',failures:[],http:[],hits:{}};
  try {
   browser=await launch();
   page=await (await browser.newContext({viewport:{width:800,height:500}})).newPage();
@@ -142,26 +173,29 @@ async function probe(profiled,trial){
   page.on('pageerror',e=>rec.failures.push(e.message));
   page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')rec.http.push([r.url(),r.failure()?.errorText]);});
   page.on('response',r=>{if(r.status()>=400)rec.http.push([r.url(),r.status()]);});
-  await page.addInitScript(()=>{
-   window.__ceTiming={frame:null,active:null,lost:[],restored:[],programDetail:{beforeFirstDraw:{},firstDraw:{}}};
+  await page.addInitScript(warmed=>{
+   window.__ceTiming={frame:null,active:null,lost:[],restored:[],programDetail:{beforeFirstDraw:{},firstDraw:{}},warm:{enabled:warmed,errors:[],durations:[]},longTasks:[]};
+   try { new PerformanceObserver(l=>{for(const e of l.getEntries())if(window.__ceTiming.longTasks.length<500)window.__ceTiming.longTasks.push({start:e.startTime,ms:e.duration});}).observe({type:'longtask',buffered:true}); } catch {}
    window.__ceStartupTrace=[];
    document.addEventListener('webglcontextlost',()=>window.__ceTiming.lost.push(performance.now()),true);
    document.addEventListener('webglcontextrestored',()=>window.__ceTiming.restored.push(performance.now()),true);
-  });
+  },warmed);
   for(const [pattern,key,body] of [['**/app.js*','app',app],['**/viewer/world.js*','world',world],['**/vendor/three.module.js*','three',profiled?detailedThree:stockThree]]){
    await page.route(pattern,async r=>{rec.hits[key]=(rec.hits[key]||0)+1;await r.fulfill({status:200,contentType:'application/javascript',body});});
   }
   await page.goto(site.url+suffix,{waitUntil:'domcontentloaded',timeout:50000});
   rec.phase='first usable frame';
-  await page.waitForFunction(()=>Boolean(window.__ceTiming?.frame?.renderEnd||window.__ceTiming?.lost.length),null,{timeout:150000,polling:100});
+  await page.waitForFunction(()=>Boolean(window.__ceTiming?.frame?.framebuffer||window.__ceTiming?.lost.length),null,{timeout:150000,polling:100});
   await page.waitForSelector('#load',{state:'hidden',timeout:90000});
   rec.first=await page.evaluate(()=>{
     const {app:a,camera}=window.__campus,g=a.renderer.getContext(),p=new Uint8Array(4),readStart=performance.now();
     g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
-    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),parallelShaderCompile:a.renderer.extensions.has('KHR_parallel_shader_compile'),shaderDiagnostics:a.renderer.debug.checkShaderErrors,triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail};
+    return {readStart,readEnd:performance.now(),pos:camera.position.toArray(),parallelShaderCompile:a.renderer.extensions.has('KHR_parallel_shader_compile'),shaderDiagnostics:a.renderer.debug.checkShaderErrors,triangles:a.renderer.info.render.triangles,drawCalls:a.renderer.info.render.calls,lost:g.isContextLost(),profile:a.world.profile,frame:window.__ceTiming.frame,programDetail:window.__ceTiming.programDetail,warm:(({pending,...t})=>t)(window.__ceTiming.warm)};
   });
   assert.deepEqual(rec.hits,{app:1,world:1,three:1});
   assert.ok(rec.first.triangles&&rec.first.profile==='lite'&&!rec.first.lost);
+  assert.ok(rec.first.frame.framebuffer.variation>0);
+  if(warmed)assert.ok(rec.first.warm.durations.length&&rec.first.warm.errors.length===0);
   if(profiled){
     assert.ok(rec.first.frame.submitEnd&&rec.first.frame.programCalls>0);
     const {beforeFirstDraw,firstDraw}=rec.first.programDetail;
@@ -179,7 +213,7 @@ async function probe(profiled,trial){
  finally{
   if(page&&!page.isClosed()){
    let timer;
-   rec.witness=await Promise.race([page.evaluate(()=>{const a=window.__campus?.app;return {events:window.__ceTiming,contextLost:a?.renderer.getContext().isContextLost(),trace:window.__ceStartupTrace?.slice(0,200),programs:a?.renderer.info.programs?.length};}).catch(e=>String(e)),new Promise(res=>{timer=setTimeout(()=>res('final snapshot timed out'),5000);})]);
+   rec.witness=await Promise.race([page.evaluate(()=>{const a=window.__campus?.app;return {events:(({warm,...t})=>t)(window.__ceTiming),contextLost:a?.renderer.getContext().isContextLost(),trace:window.__ceStartupTrace?.slice(0,200),programs:a?.renderer.info.programs?.length};}).catch(e=>String(e)),new Promise(res=>{timer=setTimeout(()=>res('final snapshot timed out'),5000);})]);
    clearTimeout(timer);
   }
   await browser?.close();
@@ -190,6 +224,6 @@ async function probe(profiled,trial){
  return rec.phase==='complete';
 }
 try {
- const stat=await probe(false,1),t1=await probe(true,2),t2=await probe(true,3);
- if(!stat||!t1||!t2)process.exitCode=1;
+ const results=[]; for(const [i,warm] of [false,true,true,false].entries())results.push(await probe(warm,1+i));
+ if(results.some(x=>!x))process.exitCode=1;
 }finally{site.close();}
