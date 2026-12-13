@@ -16,7 +16,7 @@ assert(Number.isInteger(trials)&&trials>=1&&trials<=2);
 assert.equal(options.chromiumSandbox,true);
 
 async function trial(number, arm){
- const site=await serve(control,{liveCache:arm==='B',observe:x=>onOrigin?.(x)});
+ const site=await serve(arm==='B'?candidate:control,{liveCache:true,observe:x=>onOrigin?.(x)});
  const mark=performance.now(), r={number,arm,events:[],responses:[],origin:[],failedRequests:[],errors:[],phase:'launch'};
  const ms=()=>Math.round(performance.now()-mark);
  const isModel=path=>/manifest\.json$|\.glb$|\/geo\/|\/tex\//.test(path);
