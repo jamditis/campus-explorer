@@ -52,17 +52,20 @@ try {
   await b.goto(base);
   await b.waitForFunction(()=>navigator.serviceWorker.controller);
   const cached=(p,path)=>p.evaluate(async path=>Boolean(await caches.match(new URL(path,location.href),{cacheName:'models'})),path);
-  const waitCached=(p,path)=>p.waitForFunction(async path=>Boolean(await caches.match(new URL(path,location.href),{cacheName:'models'})),path,{timeout:10000});
+  const until=async (check,label)=>{
+   for(let i=0;i<100;i++){if(await check())return;await wait(100);}
+   throw Error('Waiting for '+label+': '+JSON.stringify(seen));
+  };
+  const waitCached=(p,path)=>until(()=>cached(p,path),path+' cache entry');
   const request=(p,path)=>p.evaluate(async path=>await (await fetch(path)).text(),path);
   const signal=(p,paths)=>p.evaluate(paths=>navigator.serviceWorker.controller.postMessage({type:'seen',urls:paths.map(x=>new URL(x,location.href).href)}),paths);
   assert.equal(JSON.parse(await request(a,manifest)).version,1);
   await Promise.all([signal(a,[model,hashed]),signal(b,[model,hashed])]);
   await waitCached(a,model);await waitCached(b,hashed);
-  assert.equal(seen.filter(x=>x.path===model&&x.tag==='sw-seen-model').length,1);
-  assert.equal(seen.filter(x=>x.path===hashed&&x.tag==='sw-seen-model').length,1);
+  assert.equal(seen.filter(x=>x.path===model&&x.tag==='sw-seen-model').length,1,JSON.stringify(seen));
+  assert.equal(seen.filter(x=>x.path===hashed&&x.tag==='sw-seen-model').length,1,JSON.stringify(seen));
   assert.equal(await request(b,model),'model-1');
-  await wait(350);
-  assert(seen.some(x=>x.path===model&&x.tag==='sw-refresh'&&x.etag==='"v1"'));
+  await until(()=>seen.some(x=>x.path===model&&x.tag==='sw-refresh'&&x.etag==='"v1"'),'conditional warm refresh');
   await ctx.setOffline(true);
   await b.reload();
   assert.equal(await b.title(),'offline seed fixture');
@@ -83,5 +86,5 @@ try {
   const evidence={twoTabSingleFill:true,warmConditionalRefresh:true,offlineShellAndAssets:true,changedManifestEvictsMutableOnly:true,failedFillRetried:true,seen};
   const out=process.env.CAMPUS_HEALTH_OUT??tmp;
   await mkdir(out,{recursive:true});await writeFile(join(out,'seen-fill-browser.json'),JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence));
- } finally {await browser.close();server.close();}
+ } catch (error) { console.error(JSON.stringify({seen,error:String(error)})); throw error; } finally {await browser.close();server.close();}
 } finally {await rm(tmp,{recursive:true,force:true});}
