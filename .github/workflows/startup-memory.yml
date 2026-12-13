@@ -37,20 +37,11 @@ jobs:
           /opt/google/chrome/chrome --version
           sha256sum _site/models/main/manifest.json _site/app.js
           node --test tools/viewer-test/startup-process-sampler.test.mjs
-      - name: Measure origin and page requests independently
+      - name: Verify two-tab offline cache behavior
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
           CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
-        run: |
-          node tools/viewer-test/patch-sw-origin-probe.mjs _site/sw.js
-          cp -al _site _candidate
-          rm _candidate/sw.js
-          cp _site/sw.js _candidate/sw.js
-          node tools/viewer-test/patch-sw-seen-fill.mjs _candidate/sw.js
-          node --check _site/sw.js
-          node --check _candidate/sw.js
-          cmp _site/models/main/manifest.json _candidate/models/main/manifest.json
-          node tools/viewer-test/startup-memory.mjs _site _candidate
+        run: node tools/viewer-test/seen-fill-browser.mjs
       - name: Save diagnostic receipts
         if: always()
         uses: actions/upload-artifact@v7
