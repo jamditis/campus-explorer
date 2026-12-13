@@ -16,7 +16,7 @@ assert(Number.isInteger(trials)&&trials>=1&&trials<=2);
 assert.equal(options.chromiumSandbox,true);
 
 async function trial(number, arm){
- const site=await serve(arm==='B'?candidate:control,{observe:x=>onOrigin?.(x)});
+ const site=await serve(control,{liveCache:arm==='B',observe:x=>onOrigin?.(x)});
  const mark=performance.now(), r={number,arm,events:[],responses:[],origin:[],failedRequests:[],errors:[],phase:'launch'};
  const ms=()=>Math.round(performance.now()-mark);
  const isModel=path=>/manifest\.json$|\.glb$|\/geo\/|\/tex\//.test(path);
@@ -34,6 +34,12 @@ async function trial(number, arm){
   r.version=browser.version(); checkChrome(r.version);
   r.phase='new page';
   const context=await browser.newContext({viewport:{width:800,height:500}});
+  r.workerRequests=[];
+  context.on('request',q=>{
+   const url=new URL(q.url());
+   if(url.origin===new URL(site.url).origin && isModel(url.pathname) && q.serviceWorker())
+    r.workerRequests.push({ms:ms(),path:url.pathname});
+  });
   page=await context.newPage();
   page.on('crash',()=>event('page crashed'));
   page.on('close',()=>{if(!teardown)event('page closed');});
@@ -113,10 +119,10 @@ async function trial(number, arm){
   const seq=r.processes??[], use=(key,choose)=>seq.map(x=>x[key]).filter(Number.isFinite).reduce((a,b)=>a===null?b:choose(a,b),null);
   r.summary={sampleCount:seq.length,rssKiBPeak:use('rssKiB',Math.max),pssKiBPeak:use('pssKiB',Math.max),hostAvailableKiBMin:use('memAvailableKiB',Math.min),pssCompleteSamples:seq.filter(s=>s.pssKiB!==null).length};
   await writeFile(resolve(out,'trial-'+number+'.json'),JSON.stringify(r,null,2));
-  console.log(JSON.stringify({number,arm,phase:r.phase,first:r.first,orbit:r.orbit?.ms,events:r.events,summary:r.summary,origin:{requests:r.origin.length,paths:new Set(r.origin.map(q=>q.path)).size,bytes:r.origin.reduce((s,q)=>s+q.bytes,0)},faults:r.responses.filter(q=>q.status>=400).length,failed:r.failedRequests.length,hasSW:r.renderer?.serviceWorker,failure:r.failure}));
+  console.log(JSON.stringify({number,arm,phase:r.phase,first:r.first,orbit:r.orbit?.ms,events:r.events,summary:r.summary,origin:{requests:r.origin.length,paths:new Set(r.origin.map(q=>q.path)).size,context:r.origin.filter(q=>q.path.endsWith('/context.glb')),workerRequests:r.workerRequests.length,bytes:r.origin.reduce((s,q)=>s+q.bytes,0)},faults:r.responses.filter(q=>q.status>=400).length,failed:r.failedRequests.length,hasSW:r.renderer?.serviceWorker,failure:r.failure}));
  }
  return r;
 }
-const arms=candidate?['A','B','B','A']:Array(trials).fill('A');
+const arms=trials===2?['A','B','B','A']:['A'];
 for(let i=0;i<arms.length;i++)results.push(await trial(i+1,arms[i]));
 assert(results.every(r=>r.phase==='complete'),'see trial receipts; do not treat a timeout as a crash');

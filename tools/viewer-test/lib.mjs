@@ -17,18 +17,28 @@ const TYPES = {
 // the built site (tools/web-export/site.sh) when there is one: far versions, shared files and the manifest are not in git
 const SITE = join(ROOT, '_site');
 export const SITE_ROOT = existsSync(join(SITE, 'models/main/manifest.json')) ? SITE : ROOT;
-export function serve(root = SITE_ROOT, { observe = null } = {}) {
+export function serve(root = SITE_ROOT, { observe = null, liveCache = false } = {}) {
   const server = createServer((req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(root, path);
-    let representedBytes=0;
-    if (observe) res.once('finish', () => observe({ path, status: res.statusCode,
+    let representedBytes=0, began=performance.now();
+    const tagged=req.headers['x-campus-probe-source'] ?? null;
+    const requestCache=req.headers['cache-control'] ?? null;
+    const requestTag=req.headers['if-none-match'] ?? null;
+    if (observe) res.once('finish', () => observe({ path, tagged, requestCache, requestTag, elapsed: Math.round(performance.now()-began), status: res.statusCode,
       bytes: res.statusCode===200 && req.method==='GET' ? representedBytes : 0 }));
     try {
       if (statSync(file).isDirectory()) file = join(file, 'index.html');
-      const { size } = statSync(file);
+      const { size, mtimeMs } = statSync(file);
+      const model=path.startsWith('/models/');
+      const tag='"'+size.toString(16)+'-'+Math.floor(mtimeMs).toString(16)+'"';
+      const cache=liveCache && model ? 'max-age=600' : 'no-store';
+      if(liveCache && model && requestTag===tag) {
+        res.writeHead(304, { etag:tag, 'cache-control':cache });
+        res.end(); return;
+      }
       representedBytes=size;
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': size, 'cache-control': 'no-store' });
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': size, 'cache-control': cache, ...(liveCache && model ? { etag:tag } : {}) });
       createReadStream(file).pipe(res);
     } catch { res.writeHead(404).end('not found'); }
   });
