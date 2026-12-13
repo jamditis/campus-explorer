@@ -182,6 +182,21 @@ self.addEventListener('fetch', e => {
   }
 });
 
+// The ready and controllerchange reports can overlap while copying the same file.
+const seenFills = new Map();
+async function seedSeenModel(models, url) {
+  if (stopped()) return;
+  const pending = seenFills.get(url);
+  if (pending) return pending;
+  const work = (async () => {
+    if (await models.match(url) || stopped()) return;
+    await fetchAndStore(new Request(url));
+  })();
+  seenFills.set(url, work);
+  try { await work; }
+  finally { seenFills.delete(url); }
+}
+
 // the page sends its budget, and the model files it loaded before this worker controlled it (the first visit's
 // first tiles): those come from the browser's HTTP cache, in the order the page loaded them
 self.addEventListener('message', e => {
@@ -207,8 +222,8 @@ self.addEventListener('message', e => {
           if (res?.ok) await adopt(res).catch(() => {});
           continue;
         }
-        if (!path?.startsWith('models/') || await models.match(url)) continue;
-        await fetchAndStore(new Request(url)).catch(() => {});
+        if (!path?.startsWith('models/')) continue;
+        await seedSeenModel(models, url).catch(() => {});
       }
     })());
   }
