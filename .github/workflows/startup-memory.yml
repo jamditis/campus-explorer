@@ -6,29 +6,27 @@ on:
 permissions:
   contents: read
 jobs:
-  software-recovery:
-    name: Compare one offline-cache fill per model URL
+  offline-gate:
+    name: Validate the exact duplicate-download PR with the existing offline tour
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: 33df13950016f929f8c6629e809a90b0d6d46168
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Install the project smoke runner's pinned Playwright version
-        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
-      - name: Verify two-tab offline cache behavior
+      - name: Install pinned export and browser tools
+        run: |
+          npm ci --prefix tools/web-export
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
+      - name: Build and verify the exact production candidate
         env:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules
-          CAMPUS_HEALTH_OUT: ${{ runner.temp }}/startup-health
-        run: node tools/viewer-test/seen-fill-browser.mjs
-      - name: Save diagnostic receipts
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: startup-memory
-          path: ${{ runner.temp }}/startup-health
-          retention-days: 5
-
+        run: |
+          test "$(git rev-parse HEAD)" = 33df13950016f929f8c6629e809a90b0d6d46168
+          node --test tests/sw-seen.test.mjs
+          tools/web-export/site.sh _site
+          node tools/viewer-test/offline.mjs
