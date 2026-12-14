@@ -1,7 +1,8 @@
-# ws398 f398a: Memorial Auditorium clean massing (Joe Dec 14 4:21 PM ET: replace ragged scan shapes with believable forms).
+# ws398 f398a: Memorial Auditorium clean massing. Direction (Joe, Dec 14 4:21 PM ET; source: coordinator log PARENT_NOTES.md on Void's box (not in the repo), entry "(parent Dec 14 4:21 PM ET) TOP RULE FROM JOE", which quotes Joe):
+# replace ragged scan shapes with believable forms. The block outlines here are Void's inference (UNVERIFIED); heights are the scan's.
 # The roof mesh was a raster drape: three flat levels (wings 145.57, house 150.32, stage tower 156.07) joined by stair-stepped
 # outlines and ragged step walls, and it overhung outer walls that stopped at 137-141 (black voids under the roof edge).
-# Now: same three levels, straight outlines on the building axes (stage tower = clean box, house = straight block that keeps the
+# Now (outlines UNVERIFIED): same three levels, straight outlines on the building axes (stage tower = clean box, house = straight block that keeps the
 # bowed north wall), outer walls raised/lowered to meet the roof they carry, coping rebuilt on the new edges.
 # Geometry from scripts/ws398/geo398a.py (ma398a_geom.json). Objects keep their names (tile t_0_0 chunk plan unchanged).
 import bpy, bmesh, json, math
