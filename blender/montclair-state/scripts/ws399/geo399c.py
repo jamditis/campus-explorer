@@ -19,6 +19,18 @@ def level_ok(b):
     if H.buffer(-0.3).contains(b) and b.distance(T)>=0.3: return 'H'
     if b.distance(T)>=0.3 and b.distance(H)>=0.3 and FPin.contains(b): return 'W'
     return None
+# every box over Memorial (old footprints; a moved box replaces its own): a new spot may not touch another box (Codex P2 on
+# PR 456: hvac 40 had landed in the corner of pent 24). Boxes are checked in file order, so a moved box's new footprint counts.
+ALL={}
+for l in open('/workspace/nj-scenes/montclair-state/scripts/ws399/insp399c.out'):
+    m=re.match(r'INSP399C (Roof_hvac|Roof_pent) verts \d+ first (\d+) bb ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) z ([\d.]+) ([\d.]+)',l)
+    if m:
+        x0,x1,y0,y1,z0,z1=map(float,m.groups()[2:]); ALL[(m.group(1),int(m.group(2)))]=(box(x0,y0,x1,y1),z0,z1)
+def clear(key,bb,za,zb):
+    for k,(o,z0,z1) in ALL.items():
+        if k==key or z1<=za or z0>=zb: continue
+        if o.distance(bb)<0.3: return False
+    return True
 moves=[]
 for l in open('/workspace/nj-scenes/montclair-state/scripts/ws399/insp399c.out'):
     m=re.match(r'INSP399C (Roof_hvac|Roof_pent) verts \d+ first (\d+) bb ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) z ([\d.]+) ([\d.]+)',l)
@@ -33,11 +45,14 @@ for l in open('/workspace/nj-scenes/montclair-state/scripts/ws399/insp399c.out')
         for s in np.arange(0.1,(6.01 if want_same else 15.01),0.1):
             for d in (U,-U,V,-V,(U+V)/2**.5,(U-V)/2**.5,(-U+V)/2**.5,(-U-V)/2**.5):
                 bb=affinity.translate(b,*(d*s)); lv=level_ok(bb)
-                if lv and (not want_same or abs(LV[lv]-oldlv)<0.05): best=(s,d*s,lv); break
+                if lv and (not want_same or abs(LV[lv]-oldlv)<0.05):
+                    dz_=LV[lv]-off-z0
+                    if clear((n,first),bb,z0+dz_,z1+dz_): best=(s,d*s,lv); break
             if best: break
         if best: break
     if not best: print('GEO399C no spot',n,first); continue
     s,dxy,lv=best; dz=LV[lv]-off-z0
+    ALL[(n,first)]=(affinity.translate(b,*dxy),z0+dz,z1+dz)
     moves.append({'obj':n,'first':first,'bb':[x0,x1,y0,y1,z0,z1],'dx':round(float(dxy[0]),3),'dy':round(float(dxy[1]),3),'dz':round(dz,3),'level':lv})
     print('GEO399C move',n,first,'from z %.2f'%z0,'shift %.1f m'%s,'to level',lv,'dz %.2f'%dz,flush=True)
 json.dump(moves,open('/workspace/nj-scenes/montclair-state/scripts/ws399/ma399c_moves.json','w'),indent=1)

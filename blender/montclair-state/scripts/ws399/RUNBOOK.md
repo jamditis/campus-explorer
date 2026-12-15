@@ -32,6 +32,13 @@ Item 1 of the ws398 ranked list (UNIFY_SWEEP.md top): dark blotches on flat memb
    KEEP_RAW=1 SKIP_PLAN=1 ONLY="t_-1_0 context" SOURCE_VERSION=ws399d GATE=3000 bash tools/web-export/build_web.sh
    in /workspace/repos/ce-ws339 (.lock moved aside during the run). Log export399d.log (an earlier ws399b run was stopped
    before it wrote anything, export399b.log EXIT 143).
-Main = ws399d. Saves: ws399a 6:43 PM, ws399b 6:51 PM, ws399c 6:52 PM, ws399d 6:59 PM ET.
+8. Codex review on PR 456 (3a28753): P2 Roof_hvac 40 had landed in the corner of Roof_pent 24 (f399c checked roof outlines,
+   not other boxes). geo399c now refuses spots within 0.3 m of any other box (in file order, moved boxes at their new spots);
+   moves v2 (ma399c_moves.json) differ from v1 (ma399c_moves_v1.json, what f399c applied) for hvac 40 (now on the stage
+   tower roof, +5.75 m) and hvac 48. P1: the objects are renamed 'Roof_hvac (DSM boxes, positions UNVERIFIED)' and
+   'Roof_pent (DSM boxes, positions UNVERIFIED)' (AGENTS.md rule 2); chunks.json, objects.json and bbox205.json renamed to
+   match (plan copy chunks_ws399_used.json). f399g.py applies both: ws399e, promoted 7:26:48 PM ET. Tiles re-exported
+   with SOURCE_VERSION=ws399e (export399e.log).
+Main = ws399e. Saves: ws399a 6:43 PM, ws399b 6:51 PM, ws399c 6:52 PM, ws399d 6:59 PM, ws399e 7:26 PM ET.
 Build: CHAIN=ws399/f399X.py INF=... OUTN=montclair_state_ws399X.blend IDS=none bash scripts/ws399/run399.sh
 Revert: copy montclair_state_pre_20261214ws399.blend (= ws398e) back.
