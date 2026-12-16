@@ -244,7 +244,7 @@
      0,
      0.86
     ],
-    "colour": "#eaccc5",
+    "colour": "#b78e81",
     "caps": "#898a86",
     "eave_course": [
      3,
@@ -769,7 +769,7 @@
    "style": "civic",
    "wall": "#f3efe7",
    "trim": "#592d28",
-   "roof_colour": "#eaccc5",
+   "roof_colour": "#b78e81",
    "floors": 1,
    "no_windows": [
     0,
