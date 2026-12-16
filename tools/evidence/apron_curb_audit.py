@@ -67,7 +67,11 @@ def audit(spec, plan):
                 "walk_span_at_station": min(walk["s"]) <= s <= max(walk["s"]),
                 "walk_offsets_m": walk["t"],
                 "curb_hits": [
-                    {"curb": name, "offset_m": t, "model_xy_m": [round(v, 2) for v in road.xy(s, t)]}
+                    {
+                        "curb": name,
+                        "offset_m": t,
+                        "model_xy_m": [round(v, 2) for v in road.xy(s, t)],
+                    }
                     for t, name in hits
                 ],
                 "evidence": apron.get("evidence", spec["evidence"]),
