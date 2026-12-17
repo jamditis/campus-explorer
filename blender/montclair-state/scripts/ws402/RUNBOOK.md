@@ -1,5 +1,5 @@
 # ws402 runbook (Dec 16, 4:33-~4:55 PM ET)
-Goal: Life Hall's pale sloped roof band read as a rounded, lumpy strip whose line against the flat top stair-stepped (scan triangles straddling the crease). Joe's Dec 14 rule: clean believable forms.
+Goal: Life Hall's pale sloped roof band read as a rounded, lumpy strip whose line against the flat top stair-stepped (scan triangles straddling the crease). Rule from Joe, Dec 14 4:21 PM ET (source: coordinator log PARENT_NOTES.md on Void's box (not in the repo), entry "(parent Dec 14 4:21 PM ET) TOP RULE FROM JOE"): clean believable forms.
 1. geo402a.py (python + shapely): roof outline from material-0 faces (simplified 0.15 m, 3397 m2), slope fit with eave z fixed: Z0 145.37, K 0.705, flat top ZT 147.74, band width 3.36 m (resid p50 0.01 m). fit402.json, lh402a_z.json.
 2. f402a.py (heights + flat shading only): render almost identical to ws401h. Heights were already close to a straight slope; the sawtooth is topology.
 3. geo402b.py (SNAPF=0.85, SNAP 0.42 m): verts within SNAP of the crease line (outline offset in by W, mitred) moved onto it at ZT; band verts to the straight slope (only if within 0.4 m); verts up to 1.5 m inside the crease levelled to ZT. Pavilion tile boxes (N: v>87.3,u<13.8; W: u<-5.6, 61.5<v<75.3) and eave/soffit/barrel verts untouched. lh402b_xyz.json, 670 snapped, 3005 sloped/levelled.
