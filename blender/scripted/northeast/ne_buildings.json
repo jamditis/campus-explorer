@@ -874,8 +874,11 @@
      "why": "The other end of the public vestibule, aligned with the lobby passage. Width and head are UNVERIFIED."
     }
    ],
+   "arches": [
+    {"at": [190.126455, 593.020467], "to": [191.823545, 589.069533], "z0": 141.6, "z1": 146.8, "cols": 4, "rows": 3, "frame": "#663038", "reveal": 0.22, "glass_back": 0.12, "surround": {"width": 0.23, "depth": 0.08, "colour": "#e1d5bc"}, "why": "Southwest arrival-side arched glazing above the retained opening: University exterior photograph (041420_2451_Campus Spring) and RDG design submission, Recreation Management (May 2010), p.24. Width, crown height, mullion size and reveal are photo-scaled estimates, not measured. Door, threshold, and clerestory stay unchanged."}
+   ],
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (small red hip roof); photo https://inside.montclair.edu/sites/default/files/styles/920x920/public/2026-06/041420_2451_Campus%20Spring.jpg",
-   "unverified": "entrance or stair pavilion; plan angle from the LiDAR, colours guessed; cream stucco walls, a beige band and a red-brown clay tile roof follow the one public photograph (of the south-west pavilion) and are carried over unseen to the other parts; the red-framed clerestory band is from that photograph; its arched window and lettering are not modelled; eaves 1.5 m deep (photographs show wide eaves; depth estimated): the walls stand that far inside the LiDAR roof edge and the eave height is the wall top, raised so the roof planes stay the measured ones"
+   "unverified": "entrance or stair pavilion; plan angle from the LiDAR, colours guessed; cream stucco walls, a beige band and a red-brown clay tile roof follow the one public photograph (of the south-west pavilion) and are carried over unseen to the other parts; the red-framed clerestory band is from that photograph; the entrance arch is rendered from photograph proportions; its lettering is not modelled; eaves 1.5 m deep (photographs show wide eaves; depth estimated): the walls stand that far inside the LiDAR roof edge and the eave height is the wall top, raised so the roof planes stay the measured ones"
   },
   {
    "name": "NE_bldg_Rec_Center_east_lean_to",
