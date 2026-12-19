@@ -133,6 +133,14 @@ class Places(unittest.TestCase):
         self.assertLess(lx, ix)
         self.assertTrue(lx < hx < ix)
 
+    def test_carried_walk_meets_the_plaza_and_keeps_its_slab(self):
+        # an old walk 55 cm under the plaza (PR #573 review): its top rises to the plaza's
+        top, base, plaza = 133.655, 133.475, 134.208
+        self.assertAlmostEqual(g.far_z(top, top, plaza), plaza - g.WALK_UNDER)
+        self.assertAlmostEqual(g.far_z(top, top, plaza) - g.far_z(top, base, plaza), top - base)
+        # and one over the plaza comes down to it
+        self.assertAlmostEqual(g.far_z(135.0, 135.0, plaza), plaza - g.WALK_UNDER)
+
     def test_panel_lies_in_the_brick_edge_course(self):
         self.assertGreaterEqual(g.INLAY_R - g.INLAY_DEPTH / 2, g.R - g.RING - 1e-9)
         self.assertLessEqual(g.INLAY_R + g.INLAY_DEPTH / 2, g.R + 1e-9)

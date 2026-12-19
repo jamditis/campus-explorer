@@ -452,15 +452,23 @@ def carry_walks(walks, z):
             print(f"walk {name}: no cut edge (it does not reach the old plaza)")
             continue
         far = {}
-        for e in ends:
-            for v in e.verts:
-                if v in far:
-                    continue
-                t = reach((v.co.x, v.co.y), d)
-                if t is None:
-                    raise ValueError(f"walk {name}: its line misses the new plaza")
-                x, y = v.co.x + t * d[0], v.co.y + t * d[1]
-                far[v] = bm.verts.new(Vector((x, y, min(v.co.z, z(x, y) - 0.02)))) if t > 0 else v
+        cut_verts = {v for e in ends for v in e.verts}
+        rise = grade = 0.0
+        top = {}  # the walk's top at each point of the cut, so its slab keeps its thickness
+        for v in cut_verts:
+            k = (round(v.co.x, 3), round(v.co.y, 3))
+            top[k] = max(top.get(k, v.co.z), v.co.z)
+        for v in cut_verts:
+            t = reach((v.co.x, v.co.y), d)
+            if t is None:
+                raise ValueError(f"walk {name}: its line misses the new plaza")
+            x, y = v.co.x + t * d[0], v.co.y + t * d[1]
+            k = (round(v.co.x, 3), round(v.co.y, 3))
+            zf = far_z(top[k], v.co.z, z(x, y))
+            far[v] = bm.verts.new(Vector((x, y, zf))) if t > 0 else v
+            if t > 0:
+                rise = max(rise, abs(zf - v.co.z))
+                grade = max(grade, abs(zf - v.co.z) / t)
         for e in ends:
             a, b = e.verts
             quad = [a, b, far[b], far[a]]
@@ -469,7 +477,8 @@ def carry_walks(walks, z):
                 f = bm.faces.new(quad)
                 f.material_index = e.link_faces[0].material_index if e.link_faces else 0
                 new.add(f)
-        print(f"walk {name}: cut {extra:.0f} m past the cut circle, {len(ends)} edges carried on")
+        print(f"walk {name}: cut {extra:.0f} m past the cut circle, {len(ends)} edges carried on, "
+              f"graded {rise:.2f} m to the plaza (steepest {grade * 100:.0f} %)")
     # what is left of the old plaza's walks: under the new plaza or in the old plaza's lawn
     gone = []
     for f in bm.faces:
@@ -493,6 +502,16 @@ def carry_walks(walks, z):
     walks.data.update()
     print(f"walks: {len(gone)} leftover faces dropped, {len(new)} faces added")
     return len(new)
+
+
+WALK_UNDER = 0.02  # a carried-on walk ends this far under the plaza's top, at its edge
+
+
+def far_z(top_at_cut, z_at_cut, plaza_z):
+    """Height at the plaza edge of a walk point carried on from the cut: the walk's top meets the
+    plaza WALK_UNDER under its top (graded up or down to it, whatever the old walk's height), and
+    a point under the top keeps its depth under it, so the slab keeps its thickness."""
+    return plaza_z - WALK_UNDER - (top_at_cut - z_at_cut)
 
 
 def _mesh_object(bpy, coll, name, verts, faces, mats):
