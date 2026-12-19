@@ -17,6 +17,7 @@ import math
 import os
 import sys
 
+import bpy
 from mathutils import Matrix, Vector
 
 try:
@@ -580,6 +581,47 @@ def platform_bench(name, at, angle, length=1.8, *, unverified=True):
         b.beam(P(0.22, v, 0.43), P(-0.27, v, 0.43), 0.04, 0.03, blk)
         b.beam(P(0.24, v, 0.65), P(-0.31, v, 0.65), 0.05, 0.03, blk)
     return b.finish()
+
+
+CLUMPS = {"green": (0.06, 0.12, 0.04), "straw": (0.34, 0.27, 0.15)}
+
+
+def clump(name, at, angle, look="green", height=0.6, *, unverified=True):
+    """Low bed plant, 1 m high in the shared mesh of its `look`, scaled by `height`: `straw` is a
+    tuft of 14 thin blades seen from both sides, `green` a low round shrub. Species UNVERIFIED."""
+    mesh = f"SW_clump_{look}"
+    me = bpy.data.meshes.get(mesh)
+    if me is None:
+        b = kit.Builder(mesh)
+        leaf = kit.mat("foliage", f"clump_{look}", CLUMPS[look], rough=1.0)
+        if look == "straw":
+            for i in range(14):
+                P = kit.placer((0, 0, 0), i * 137.5)
+                out, top = 0.12 + 0.04 * i, 1.0 - 0.03 * i
+                blade = [P(0, -0.07, -0.1), P(0, 0.07, -0.1), P(out, 0, top)]
+                b.faces(blade + blade, [(0, 1, 2), (5, 4, 3)], leaf)
+        else:
+            rings = ((0.55, -0.1), (0.8, 0.4), (0.5, 0.85))
+            n, wob = 7, (1.0, 0.85, 1.1, 0.9, 1.05, 0.8, 1.0)
+            v = [
+                kit.placer((0, 0, 0), 360 / n * (i + 0.5 * k))(r * wob[(i + 2 * k) % n], 0, z)
+                for k, (r, z) in enumerate(rings)
+                for i in range(n)
+            ]
+            f = [
+                (k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i)
+                for k in range(2)
+                for i in range(n)
+            ]
+            f += [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)]
+            b.faces([*v, (0.05, 0, 1.0)], f, leaf, smooth=True)
+        first = b.finish(weld=0, recalc=False)
+        me = first.data
+        bpy.data.objects.remove(first)
+    ob = bpy.data.objects.new(_name(name, unverified), me)
+    ob.location, ob.rotation_euler, ob.scale = at, (0, 0, math.radians(angle)), (height,) * 3
+    kit.collection().objects.link(ob)
+    return ob
 
 
 def ticket_machine(name, at, angle, *, unverified=True):

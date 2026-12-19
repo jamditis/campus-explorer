@@ -1,6 +1,6 @@
 {
  "zone": "core_grounds",
- "notes": "Zone core_grounds: what stands in or on the lawns of the core area and no other model has. Written by /tmp/claude-0/p5/core/core_grounds/gen.py; the JSON is the source now and may be edited by hand. Frame: model metres, +X east, +Y grid north, Z NAVD88. Red Hawk Catholic (OSM 232850502, the Newman centre, 894 Valley Road; not in the published model): four parts fitted in a frame along its walls (-23.9 degrees, the east roof edge is straight to 0.3 m at that angle in the 2017 LiDAR), each edge at the outermost roof return, so the walls may stand up to 0.3 m inside the eaves. Ground round it 114.9 to 115.6 m. Main block hip, ridge 126.7, eaves 122.3 (the real roof is cross-gabled); a one-storey wing on the south (shed, 119.1 to 123.0), a one-storey wing on the north (dark roof, gable across it, 119.0 to 121.6) and a low bay on the west (119.8). The ground in the south-west corner of the house is a terrace at ground level (no returns over 1 m). Paving: the entrance apron east of the house (level with it, 115 m), a walk 1.3 m wide from the end of the steps (core_ways' cw_walk_232850506 ends in it) round the south and east walls to the apron, a lower court 2.3 m down east of the apron (111.5 to 112 m, white L-shaped walls in the ortho, drawn on the raw ground), and the walk from it towards Valley Road as far as the outline (OSM 232850574; core_ways does not draw this footway). East of the yard the LiDAR ground drops 2.1 to 2.3 m within a metre to the Valley Road verge (109.5 m), and the court has a 2.3 m wall on its west side: these retaining walls are not drawn, because a wall stands on the paved grade (terrain.at), which next to the apron reads the apron's 115 m, so they would float 3 to 5 m over the low side; the soft ground takes the drops as steep banks. No drive or parking of its own shows inside the outline: the dark paving south of the house belongs to the house next door, outside. Science Quad ponds: OSM's two intermittent ponds (2018) lie 4 to 10 m off what the ortho and LiDAR show; the ponds are the two grey-green lobed basins of the 2020 ortho (91.8 and 65.1 m2 traced; OSM 66 and 75 m2), 0.4 to 0.6 m under the lawn in the 2017 LiDAR (north basin ground 136.83, 136.91, 137.16 m at the 5th, 50th and 95th percentiles; south 136.98, 137.03, 137.16). Both are dry in both sources. Each is drawn as a gravel shore on the basin and water 0.6 m inside it (north 77.3 and 47.6 m2, south 39.6 and 19.2 m2 inside the outline: their east parts run under the main model's CELS eaves and stay out). Beds (mulch): the planting west of the north pond (OSM garden 552441195) and the planted triangle between three walks (OSM garden 552441013), traced by hand on a 1 m grid on the 7.5 cm ortho; the planting west of the south pond is not in OSM and stays lawn. Low walls (OSM, missing from the published model): the arc by the amphitheatre (287541788, a circle fitted to the white coping, rms 0.11 m), and two in the Student Center Quad (313024785, 313024786): their long runs moved onto the step fitted across them in the LiDAR ground (0.15 to 0.3 m off OSM, rms 0.11 m), short runs on OSM; brick by the reddish coping in the ortho. Along 313024785 core_ways' brick plaza (cw_brick_plaza_313024784) runs 1.2 to 1.8 m past this step onto the lower lawn, so the wall stands on its paving. OSM walls 313024771 and 313024772 (by University Promenade, x -101..-109, y 152..177) are not drawn: the 2017 LiDAR shows no step and no returns over 0.2 m on them. Bike racks: the five OSM bicycle_parking nodes (2026) inside the outline, rows set along the nearest walk; the published model has racks only at the College of Communication and Media. Benches: none drawn; the ortho cannot tell a bench from a planter at 0.15 m and OSM maps none here. The wooded slope east of Life Hall and the College of Communication and Media stays base lawn; its trees come from tools/evidence/trees.py. Fix-up pass (edited by hand): cg_red_hawk_walk follows the raw ground (grade false): its graded west end stood 1 m over the LiDAR at the foot of the steps.",
+ "notes": "Zone core_grounds: what stands in or on the lawns of the core area and no other model has. Written by /tmp/claude-0/p5/core/core_grounds/gen.py; the JSON is the source now and may be edited by hand. Frame: model metres, +X east, +Y grid north, Z NAVD88. Red Hawk Catholic (OSM 232850502, the Newman centre, 894 Valley Road; not in the published model): four parts fitted in a frame along its walls (-23.9 degrees, the east roof edge is straight to 0.3 m at that angle in the 2017 LiDAR), each edge at the outermost roof return, so the walls may stand up to 0.3 m inside the eaves. Ground round it 114.9 to 115.6 m. Main block hip, ridge 126.7, eaves 122.3 (the real roof is cross-gabled); a one-storey wing on the south (shed, 119.1 to 123.0), a one-storey wing on the north (dark roof, gable across it, 119.0 to 121.6) and a low bay on the west (119.8). The ground in the south-west corner of the house is a terrace at ground level (no returns over 1 m). Paving: the entrance apron east of the house (level with it, 115 m), a walk 1.3 m wide from the end of the steps (core_ways' cw_walk_232850506 ends in it) round the south and east walls to the apron, a lower court 2.3 m down east of the apron (111.5 to 112 m, white L-shaped walls in the ortho, drawn on the raw ground), and the walk from it towards Valley Road as far as the outline (OSM 232850574; core_ways does not draw this footway). East of the yard the LiDAR ground drops 2.1 to 2.3 m within a metre to the Valley Road verge (109.5 m), and the court has a 2.3 m wall on its west side: these retaining walls are not drawn, because a wall stands on the paved grade (terrain.at), which next to the apron reads the apron's 115 m, so they would float 3 to 5 m over the low side; the soft ground takes the drops as steep banks. No drive or parking of its own shows inside the outline: the dark paving south of the house belongs to the house next door, outside. Science Quad ponds: OSM's two intermittent ponds (2018) lie 4 to 10 m off what the ortho and LiDAR show; the ponds are the two grey-green lobed basins of the 2020 ortho (91.8 and 65.1 m2 traced; OSM 66 and 75 m2), 0.4 to 0.6 m under the lawn in the 2017 LiDAR (north basin ground 136.83, 136.91, 137.16 m at the 5th, 50th and 95th percentiles; south 136.98, 137.03, 137.16). Both are dry in both sources. Each is drawn as a dry gravel bed on the basin, inside the outline (their east parts run under the main model's CELS eaves and stay out); photos of December 1, 2026 show river stone and no water. Beds (mulch): the planting west of the north pond (OSM garden 552441195) and the planted triangle between three walks (OSM garden 552441013), traced by hand on a 1 m grid on the 7.5 cm ortho; the planting west of the south pond is not in OSM and stays lawn. Low walls (OSM, missing from the published model): the arc by the amphitheatre (287541788, a circle fitted to the white coping, rms 0.11 m), and two in the Student Center Quad (313024785, 313024786): their long runs moved onto the step fitted across them in the LiDAR ground (0.15 to 0.3 m off OSM, rms 0.11 m), short runs on OSM; brick by the reddish coping in the ortho. Along 313024785 core_ways' brick plaza (cw_brick_plaza_313024784) runs 1.2 to 1.8 m past this step onto the lower lawn, so the wall stands on its paving. OSM walls 313024771 and 313024772 (by University Promenade, x -101..-109, y 152..177) are not drawn: the 2017 LiDAR shows no step and no returns over 0.2 m on them. Bike racks: the five OSM bicycle_parking nodes (2026) inside the outline, rows set along the nearest walk; the published model has racks only at the College of Communication and Media. Benches: only the two dark curved ones on the Science Quad terrace; elsewhere the ortho cannot tell a bench from a planter at 0.15 m and OSM maps none here. The wooded slope east of Life Hall and the College of Communication and Media stays base lawn; its trees come from tools/evidence/trees.py. Fix-up pass (edited by hand): cg_red_hawk_walk follows the raw ground (grade false): its graded west end stood 1 m over the LiDAR at the foot of the steps.",
  "surfaces": [
   {
    "name": "cg_red_hawk_apron",
@@ -122,58 +122,7 @@
     ]
    ],
    "evidence": "ortho2020, lidar2017, osm 552440705",
-   "unverified": "the grey-green lobed basin in the 2020 ortho (traced by colour, 92 m2), 0.4 to 0.6 m under the lawn round it in the 2017 LiDAR; OSM 552440705 ('intermittent' pond, 2018) lies 4 to 5 m off it; dry in both the 2017 LiDAR and the 2020 ortho: the shore band drawn as gravel (stone or dry silt, not told apart at 0.15 m); its east part runs under the main model's CELS eave, outside the outline"
-  },
-  {
-   "name": "cg_pond_north",
-   "kind": "water",
-   "ring": [
-    [
-     83.95,
-     213.33,
-     0.58
-    ],
-    [
-     83.74,
-     213.85
-    ],
-    [
-     81.23,
-     213.15,
-     1.5
-    ],
-    [
-     78.59,
-     213.16,
-     1.5
-    ],
-    [
-     77.65,
-     212.39,
-     1.5
-    ],
-    [
-     76.48,
-     205.6,
-     1.5
-    ],
-    [
-     77.25,
-     200.45,
-     0.53
-    ],
-    [
-     77.63,
-     200.17
-    ],
-    [
-     81.19,
-     207.95,
-     1.5
-    ]
-   ],
-   "evidence": "osm 552440705 (pond, intermittent), lidar2017 (basin floor)",
-   "unverified": "an intermittent pond: no water shows in either source; the water is drawn 0.6 m inside the basin's edge, its level read from the LiDAR along it"
+   "unverified": "the grey-green lobed basin in the 2020 ortho (traced by colour, 92 m2), 0.4 to 0.6 m under the lawn round it in the 2017 LiDAR; OSM 552440705 ('intermittent' pond, 2018) lies 4 to 5 m off it; dry in both the 2017 LiDAR and the 2020 ortho: the shore band drawn as gravel (stone or dry silt, not told apart at 0.15 m); its east part runs under the main model's CELS eave, outside the outline; no water is drawn: photos of December 1, 2026 show both basins as dry beds of river stone"
   },
   {
    "name": "cg_pond_south_shore",
@@ -231,54 +180,7 @@
     ]
    ],
    "evidence": "ortho2020, lidar2017, osm 552440889",
-   "unverified": "the grey-green lobed basin in the 2020 ortho (traced by colour, 65 m2), 0.4 to 0.6 m under the lawn round it in the 2017 LiDAR; OSM 552440889 ('intermittent' pond, 2018) lies about 10 m off it; dry in both the 2017 LiDAR and the 2020 ortho: the shore band drawn as gravel (stone or dry silt, not told apart at 0.15 m); its east and south parts run under the main model's CELS eave, outside the outline"
-  },
-  {
-   "name": "cg_pond_south",
-   "kind": "water",
-   "ring": [
-    [
-     67.37,
-     176.06,
-     0.48
-    ],
-    [
-     67.91,
-     176.09,
-     0.41
-    ],
-    [
-     71.12,
-     184.27,
-     0.68
-    ],
-    [
-     70.96,
-     184.76
-    ],
-    [
-     70.48,
-     184.71,
-     0.64
-    ],
-    [
-     66.59,
-     180.81,
-     1.5
-    ],
-    [
-     66.0,
-     179.3,
-     1.5
-    ],
-    [
-     66.19,
-     177.64,
-     1.5
-    ]
-   ],
-   "evidence": "osm 552440889 (pond, intermittent), lidar2017 (basin floor)",
-   "unverified": "an intermittent pond: no water shows in either source; the water is drawn 0.6 m inside the basin's edge, its level read from the LiDAR along it"
+   "unverified": "the grey-green lobed basin in the 2020 ortho (traced by colour, 65 m2), 0.4 to 0.6 m under the lawn round it in the 2017 LiDAR; OSM 552440889 ('intermittent' pond, 2018) lies about 10 m off it; dry in both the 2017 LiDAR and the 2020 ortho: the shore band drawn as gravel (stone or dry silt, not told apart at 0.15 m); its east and south parts run under the main model's CELS eave, outside the outline; no water is drawn: photos of December 1, 2026 show both basins as dry beds of river stone"
   },
   {
    "name": "cg_bed_science_quad_north",
@@ -350,7 +252,7 @@
     ]
    ],
    "evidence": "ortho2020 7.5 cm (dark mottled planting, read on a 1 m grid), osm 552441195 (garden)",
-   "unverified": "OSM's garden lies along the west side of this bed (3 to 4 m west of where the ortho puts the pond); the bed drawn is the dark planting the ortho shows between the diagonal walk and the north pond, up to the walk on its north side; traced by hand to about 0.5 m, 0.2 m under the walks round it (concrete wins); shrubs not modelled"
+   "unverified": "OSM's garden lies along the west side of this bed (3 to 4 m west of where the ortho puts the pond); the bed drawn is the dark planting the ortho shows between the diagonal walk and the north pond, up to the walk on its north side; traced by hand to about 0.5 m, 0.2 m under the walks round it (concrete wins)"
   },
   {
    "name": "cg_bed_science_quad_triangle",
@@ -408,7 +310,604 @@
     ]
    ],
    "evidence": "ortho2020 7.5 cm (dark mottled planting, read on a 1 m grid), osm 552441013 (garden)",
-   "unverified": "the planted triangle between three walks, which OSM's garden overlaps (OSM 2 to 3 m east); its light south-east corner (dry planting or gravel) is part of the bed; traced by hand to about 0.5 m, 0.2 m under the walks round it (concrete wins); shrubs not modelled"
+   "unverified": "the planted triangle between three walks, which OSM's garden overlaps (OSM 2 to 3 m east); its light south-east corner (dry planting or gravel) is part of the bed; traced by hand to about 0.5 m, 0.2 m under the walks round it (concrete wins)"
+  },
+  {
+   "name": "cg_science_quad_terrace",
+   "kind": "concrete",
+   "ring": [
+    [
+     35.2,
+     175.4,
+     0.5
+    ],
+    [
+     38,
+     177.2,
+     0.5
+    ],
+    [
+     39,
+     179,
+     0.5
+    ],
+    [
+     38.7,
+     180.6,
+     0.5
+    ],
+    [
+     37,
+     181.4,
+     0.5
+    ],
+    [
+     34.8,
+     181.6,
+     0.5
+    ],
+    [
+     33.6,
+     181.4,
+     0.5
+    ],
+    [
+     32.6,
+     182.2,
+     0.5
+    ],
+    [
+     32.5,
+     183.6,
+     0.5
+    ],
+    [
+     32.1,
+     187,
+     0.5
+    ],
+    [
+     33.6,
+     187,
+     0.5
+    ],
+    [
+     34,
+     185,
+     0.5
+    ],
+    [
+     35.2,
+     184.6,
+     0.5
+    ],
+    [
+     36.6,
+     185.2,
+     0.5
+    ],
+    [
+     38,
+     185.8,
+     0.5
+    ],
+    [
+     39.4,
+     186,
+     0.5
+    ],
+    [
+     41,
+     185.5,
+     0.5
+    ],
+    [
+     42,
+     184.2,
+     0.5
+    ],
+    [
+     42.2,
+     182,
+     0.5
+    ],
+    [
+     41.9,
+     180,
+     0.5
+    ],
+    [
+     42.2,
+     178,
+     0.5
+    ],
+    [
+     42,
+     176.5,
+     0.5
+    ],
+    [
+     40.6,
+     175.2,
+     0.5
+    ],
+    [
+     38.6,
+     175.5,
+     0.5
+    ],
+    [
+     37.2,
+     174.4,
+     0.5
+    ],
+    [
+     36.4,
+     173.8,
+     0.5
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (light paving)",
+   "unverified": "traced by hand to about 0.3 m"
+  },
+  {
+   "name": "cg_science_quad_circle",
+   "kind": "mulch",
+   "layer": 5.5,
+   "ring": [
+    [
+     40.35,
+     183.2
+    ],
+    [
+     40.32,
+     183.42
+    ],
+    [
+     40.24,
+     183.62
+    ],
+    [
+     40.1,
+     183.8
+    ],
+    [
+     39.92,
+     183.94
+    ],
+    [
+     39.72,
+     184.02
+    ],
+    [
+     39.5,
+     184.05
+    ],
+    [
+     39.28,
+     184.02
+    ],
+    [
+     39.08,
+     183.94
+    ],
+    [
+     38.9,
+     183.8
+    ],
+    [
+     38.76,
+     183.62
+    ],
+    [
+     38.68,
+     183.42
+    ],
+    [
+     38.65,
+     183.2
+    ],
+    [
+     38.68,
+     182.98
+    ],
+    [
+     38.76,
+     182.77
+    ],
+    [
+     38.9,
+     182.6
+    ],
+    [
+     39.08,
+     182.46
+    ],
+    [
+     39.28,
+     182.38
+    ],
+    [
+     39.5,
+     182.35
+    ],
+    [
+     39.72,
+     182.38
+    ],
+    [
+     39.92,
+     182.46
+    ],
+    [
+     40.1,
+     182.6
+    ],
+    [
+     40.24,
+     182.77
+    ],
+    [
+     40.32,
+     182.98
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (dark round bed in the paving)",
+   "unverified": "traced by hand to about 0.3 m"
+  },
+  {
+   "name": "cg_science_quad_planter_west",
+   "kind": "mulch",
+   "layer": 5.5,
+   "ring": [
+    [
+     34.5,
+     183.0
+    ],
+    [
+     34.47,
+     183.17
+    ],
+    [
+     34.38,
+     183.32
+    ],
+    [
+     34.25,
+     183.43
+    ],
+    [
+     34.09,
+     183.49
+    ],
+    [
+     33.91,
+     183.49
+    ],
+    [
+     33.75,
+     183.43
+    ],
+    [
+     33.62,
+     183.32
+    ],
+    [
+     33.53,
+     183.17
+    ],
+    [
+     33.5,
+     183.0
+    ],
+    [
+     33.53,
+     182.83
+    ],
+    [
+     33.62,
+     182.68
+    ],
+    [
+     33.75,
+     182.57
+    ],
+    [
+     33.91,
+     182.51
+    ],
+    [
+     34.09,
+     182.51
+    ],
+    [
+     34.25,
+     182.57
+    ],
+    [
+     34.38,
+     182.68
+    ],
+    [
+     34.47,
+     182.83
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (dark round spot in the paving)",
+   "unverified": "traced by hand to about 0.3 m; a tree pit or planter, not told apart"
+  },
+  {
+   "name": "cg_science_quad_planter_south",
+   "kind": "mulch",
+   "layer": 5.5,
+   "ring": [
+    [
+     41.0,
+     177.4
+    ],
+    [
+     40.97,
+     177.57
+    ],
+    [
+     40.88,
+     177.72
+    ],
+    [
+     40.75,
+     177.83
+    ],
+    [
+     40.59,
+     177.89
+    ],
+    [
+     40.41,
+     177.89
+    ],
+    [
+     40.25,
+     177.83
+    ],
+    [
+     40.12,
+     177.72
+    ],
+    [
+     40.03,
+     177.57
+    ],
+    [
+     40.0,
+     177.4
+    ],
+    [
+     40.03,
+     177.23
+    ],
+    [
+     40.12,
+     177.08
+    ],
+    [
+     40.25,
+     176.97
+    ],
+    [
+     40.41,
+     176.91
+    ],
+    [
+     40.59,
+     176.91
+    ],
+    [
+     40.75,
+     176.97
+    ],
+    [
+     40.88,
+     177.08
+    ],
+    [
+     40.97,
+     177.23
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (dark round spot in the paving)",
+   "unverified": "traced by hand to about 0.3 m; a tree pit or planter, not told apart"
+  },
+  {
+   "name": "cg_bed_science_quad_terrace",
+   "kind": "mulch",
+   "ring": [
+    [
+     28.5,
+     185.5,
+     1.5
+    ],
+    [
+     45.5,
+     188.4,
+     1.5
+    ],
+    [
+     47.3,
+     186.4,
+     1.5
+    ],
+    [
+     42.3,
+     173.2,
+     1.5
+    ],
+    [
+     38.6,
+     172.5,
+     1.5
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (dark mottled ground: the planting round the terrace)",
+   "unverified": "traced by hand to about 0.5 m"
+  },
+  {
+   "name": "cg_bed_science_quad_south",
+   "kind": "mulch",
+   "ring": [
+    [
+     55.9,
+     188.2,
+     1.5
+    ],
+    [
+     72.7,
+     192.3,
+     1.5
+    ],
+    [
+     76,
+     190,
+     1.5
+    ],
+    [
+     67.5,
+     168,
+     1.5
+    ],
+    [
+     58.2,
+     167.3,
+     1.5
+    ],
+    [
+     52.7,
+     171.8,
+     1.5
+    ],
+    [
+     51.4,
+     178.2,
+     1.5
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (dark mottled ground: the planting between University Promenade and the south stone bed)",
+   "unverified": "traced by hand to about 0.5 m"
+  },
+  {
+   "name": "cg_science_quad_apron",
+   "kind": "concrete",
+   "ring": [
+    [
+     50.5,
+     176.4
+    ],
+    [
+     56.4,
+     167.3
+    ],
+    [
+     54.1,
+     162.3
+    ],
+    [
+     49.5,
+     161.8
+    ],
+    [
+     46.8,
+     158.6
+    ],
+    [
+     42.7,
+     157.3
+    ],
+    [
+     48.2,
+     173.6
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (light paving beside the promenade)",
+   "unverified": "traced by hand to about 0.3 m"
+  },
+  {
+   "name": "cg_science_quad_pad",
+   "kind": "concrete",
+   "ring": [
+    [
+     57.7,
+     203.6
+    ],
+    [
+     57.51,
+     204.69
+    ],
+    [
+     56.95,
+     205.66
+    ],
+    [
+     56.1,
+     206.37
+    ],
+    [
+     55.06,
+     206.75
+    ],
+    [
+     53.94,
+     206.75
+    ],
+    [
+     52.9,
+     206.37
+    ],
+    [
+     52.05,
+     205.66
+    ],
+    [
+     51.49,
+     204.69
+    ],
+    [
+     51.3,
+     203.6
+    ],
+    [
+     51.49,
+     202.51
+    ],
+    [
+     52.05,
+     201.54
+    ],
+    [
+     52.9,
+     200.83
+    ],
+    [
+     53.94,
+     200.45
+    ],
+    [
+     55.06,
+     200.45
+    ],
+    [
+     56.1,
+     200.83
+    ],
+    [
+     56.95,
+     201.54
+    ],
+    [
+     57.51,
+     202.51
+    ]
+   ],
+   "evidence": "ortho2020 7.5 cm (light paving beside the promenade)",
+   "unverified": "traced by hand to about 0.3 m"
   }
  ],
  "strips": [
@@ -631,6 +1130,949 @@
    "hoops": 4,
    "evidence": "osm 14140404758 (bicycle_parking, mapped 2026-09-01)",
    "unverified": "position from OSM (racks too small for the 2020 ortho); number of hoops and type estimated; row set along the nearest walk (cw_walk_313027431, 5.9 m away)"
+  },
+  {
+   "name": "cg_science_quad_bench_north_1",
+   "kind": "bench",
+   "at": [
+    41.8,
+    182.96
+   ],
+   "angle": 179,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_2",
+   "kind": "bench",
+   "at": [
+    41.13,
+    184.7
+   ],
+   "angle": 223,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_3",
+   "kind": "bench",
+   "at": [
+    39.43,
+    185.5
+   ],
+   "angle": 267,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_4",
+   "kind": "bench",
+   "at": [
+    37.66,
+    184.89
+   ],
+   "angle": 311,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_south_1",
+   "kind": "bench",
+   "at": [
+    41.88,
+    176.94
+   ],
+   "angle": 156,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_south_2",
+   "kind": "bench",
+   "at": [
+    41.96,
+    178.85
+   ],
+   "angle": 199,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_circle_plant_1",
+   "kind": "clump",
+   "at": [
+    39.3,
+    183.4
+   ],
+   "angle": 50,
+   "height": 0.5,
+   "look": "green",
+   "evidence": "photos of the quad (low plants in the round bed)",
+   "unverified": "places, sizes and species estimated"
+  },
+  {
+   "name": "cg_science_quad_circle_plant_2",
+   "kind": "clump",
+   "at": [
+    39.8,
+    183.3
+   ],
+   "angle": 100,
+   "height": 0.5,
+   "look": "straw",
+   "evidence": "photos of the quad (low plants in the round bed)",
+   "unverified": "places, sizes and species estimated"
+  },
+  {
+   "name": "cg_science_quad_circle_plant_3",
+   "kind": "clump",
+   "at": [
+    39.5,
+    182.8
+   ],
+   "angle": 150,
+   "height": 0.5,
+   "look": "green",
+   "evidence": "photos of the quad (low plants in the round bed)",
+   "unverified": "places, sizes and species estimated"
+  },
+  {
+   "name": "cg_science_quad_south_plant_1",
+   "kind": "clump",
+   "at": [
+    59.37,
+    171.07
+   ],
+   "angle": 174,
+   "height": 0.66,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_2",
+   "kind": "clump",
+   "at": [
+    64.58,
+    176.44
+   ],
+   "angle": 0,
+   "height": 0.65,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_3",
+   "kind": "clump",
+   "at": [
+    61.84,
+    187.97
+   ],
+   "angle": 51,
+   "height": 0.78,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_4",
+   "kind": "clump",
+   "at": [
+    54.45,
+    172.88
+   ],
+   "angle": 13,
+   "height": 0.47,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_5",
+   "kind": "clump",
+   "at": [
+    58.99,
+    187.7
+   ],
+   "angle": 314,
+   "height": 0.58,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_6",
+   "kind": "clump",
+   "at": [
+    55.85,
+    181.84
+   ],
+   "angle": 129,
+   "height": 0.78,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_7",
+   "kind": "clump",
+   "at": [
+    64.87,
+    168.87
+   ],
+   "angle": 186,
+   "height": 0.62,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_8",
+   "kind": "clump",
+   "at": [
+    59.13,
+    181.94
+   ],
+   "angle": 249,
+   "height": 0.8,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_9",
+   "kind": "clump",
+   "at": [
+    62.55,
+    174.79
+   ],
+   "angle": 245,
+   "height": 0.62,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_10",
+   "kind": "clump",
+   "at": [
+    57.4,
+    181.66
+   ],
+   "angle": 73,
+   "height": 0.49,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_11",
+   "kind": "clump",
+   "at": [
+    64.32,
+    189.18
+   ],
+   "angle": 135,
+   "height": 0.62,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_12",
+   "kind": "clump",
+   "at": [
+    61.69,
+    186.23
+   ],
+   "angle": 82,
+   "height": 0.63,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_13",
+   "kind": "clump",
+   "at": [
+    55.14,
+    179.52
+   ],
+   "angle": 270,
+   "height": 0.58,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_14",
+   "kind": "clump",
+   "at": [
+    72.06,
+    190.92
+   ],
+   "angle": 278,
+   "height": 0.77,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_15",
+   "kind": "clump",
+   "at": [
+    63.06,
+    183.9
+   ],
+   "angle": 152,
+   "height": 0.79,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_16",
+   "kind": "clump",
+   "at": [
+    60.89,
+    184.02
+   ],
+   "angle": 356,
+   "height": 0.75,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_17",
+   "kind": "clump",
+   "at": [
+    53.38,
+    178.53
+   ],
+   "angle": 187,
+   "height": 0.77,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_18",
+   "kind": "clump",
+   "at": [
+    71.55,
+    188.9
+   ],
+   "angle": 114,
+   "height": 0.64,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_19",
+   "kind": "clump",
+   "at": [
+    58.25,
+    177.68
+   ],
+   "angle": 168,
+   "height": 0.67,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_20",
+   "kind": "clump",
+   "at": [
+    57.14,
+    179.42
+   ],
+   "angle": 99,
+   "height": 0.73,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_21",
+   "kind": "clump",
+   "at": [
+    65.89,
+    173.87
+   ],
+   "angle": 116,
+   "height": 0.52,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_22",
+   "kind": "clump",
+   "at": [
+    60.48,
+    181.46
+   ],
+   "angle": 182,
+   "height": 0.71,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_23",
+   "kind": "clump",
+   "at": [
+    64.08,
+    182.74
+   ],
+   "angle": 143,
+   "height": 0.62,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_24",
+   "kind": "clump",
+   "at": [
+    73.53,
+    186.8
+   ],
+   "angle": 354,
+   "height": 0.66,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_25",
+   "kind": "clump",
+   "at": [
+    61.05,
+    177.27
+   ],
+   "angle": 228,
+   "height": 0.73,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_south_plant_26",
+   "kind": "clump",
+   "at": [
+    56.54,
+    171.36
+   ],
+   "angle": 178,
+   "height": 0.78,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_1",
+   "kind": "clump",
+   "at": [
+    81.46,
+    217.68
+   ],
+   "angle": 207,
+   "height": 0.5,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_2",
+   "kind": "clump",
+   "at": [
+    77.57,
+    215.54
+   ],
+   "angle": 292,
+   "height": 0.62,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_3",
+   "kind": "clump",
+   "at": [
+    74.61,
+    210.89
+   ],
+   "angle": 45,
+   "height": 0.55,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_4",
+   "kind": "clump",
+   "at": [
+    83.55,
+    219.16
+   ],
+   "angle": 93,
+   "height": 0.6,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_5",
+   "kind": "clump",
+   "at": [
+    78.73,
+    217.51
+   ],
+   "angle": 137,
+   "height": 0.78,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_6",
+   "kind": "clump",
+   "at": [
+    70.85,
+    210.1
+   ],
+   "angle": 45,
+   "height": 0.73,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_7",
+   "kind": "clump",
+   "at": [
+    80.71,
+    216.31
+   ],
+   "angle": 311,
+   "height": 0.75,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_8",
+   "kind": "clump",
+   "at": [
+    73.56,
+    210.04
+   ],
+   "angle": 135,
+   "height": 0.75,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_9",
+   "kind": "clump",
+   "at": [
+    86.49,
+    219.86
+   ],
+   "angle": 5,
+   "height": 0.57,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_10",
+   "kind": "clump",
+   "at": [
+    71.95,
+    208.62
+   ],
+   "angle": 213,
+   "height": 0.77,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_11",
+   "kind": "clump",
+   "at": [
+    74.4,
+    213.86
+   ],
+   "angle": 318,
+   "height": 0.5,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_12",
+   "kind": "clump",
+   "at": [
+    71.09,
+    213.78
+   ],
+   "angle": 122,
+   "height": 0.78,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_13",
+   "kind": "clump",
+   "at": [
+    72.4,
+    214.68
+   ],
+   "angle": 134,
+   "height": 0.47,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_14",
+   "kind": "clump",
+   "at": [
+    74.87,
+    208.88
+   ],
+   "angle": 159,
+   "height": 0.67,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_15",
+   "kind": "clump",
+   "at": [
+    71.49,
+    215.84
+   ],
+   "angle": 105,
+   "height": 0.55,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_16",
+   "kind": "clump",
+   "at": [
+    85.28,
+    218.03
+   ],
+   "angle": 344,
+   "height": 0.51,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_north_plant_17",
+   "kind": "clump",
+   "at": [
+    82.17,
+    220.29
+   ],
+   "angle": 9,
+   "height": 0.8,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_1",
+   "kind": "clump",
+   "at": [
+    67.07,
+    197.04
+   ],
+   "angle": 270,
+   "height": 0.75,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_2",
+   "kind": "clump",
+   "at": [
+    65.57,
+    200.34
+   ],
+   "angle": 336,
+   "height": 0.76,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_3",
+   "kind": "clump",
+   "at": [
+    66.51,
+    202.41
+   ],
+   "angle": 199,
+   "height": 0.72,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_4",
+   "kind": "clump",
+   "at": [
+    68.14,
+    199.36
+   ],
+   "angle": 253,
+   "height": 0.5,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_5",
+   "kind": "clump",
+   "at": [
+    69.46,
+    197.76
+   ],
+   "angle": 316,
+   "height": 0.68,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_6",
+   "kind": "clump",
+   "at": [
+    63.18,
+    198.16
+   ],
+   "angle": 262,
+   "height": 0.67,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_7",
+   "kind": "clump",
+   "at": [
+    65.74,
+    197.84
+   ],
+   "angle": 358,
+   "height": 0.73,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_triangle_plant_8",
+   "kind": "clump",
+   "at": [
+    63.06,
+    201.31
+   ],
+   "angle": 268,
+   "height": 0.71,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_1",
+   "kind": "clump",
+   "at": [
+    44.2,
+    185.29
+   ],
+   "angle": 243,
+   "height": 0.63,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_2",
+   "kind": "clump",
+   "at": [
+    44.04,
+    181.79
+   ],
+   "angle": 126,
+   "height": 0.46,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_3",
+   "kind": "clump",
+   "at": [
+    42.57,
+    180.5
+   ],
+   "angle": 332,
+   "height": 0.56,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_4",
+   "kind": "clump",
+   "at": [
+    35.69,
+    180.12
+   ],
+   "angle": 99,
+   "height": 0.62,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_5",
+   "kind": "clump",
+   "at": [
+    33.97,
+    180.71
+   ],
+   "angle": 331,
+   "height": 0.6,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_6",
+   "kind": "clump",
+   "at": [
+    37.24,
+    179.91
+   ],
+   "angle": 116,
+   "height": 0.68,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_7",
+   "kind": "clump",
+   "at": [
+    39.43,
+    174.75
+   ],
+   "angle": 116,
+   "height": 0.62,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_8",
+   "kind": "clump",
+   "at": [
+    42.61,
+    185.84
+   ],
+   "angle": 173,
+   "height": 0.7,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_9",
+   "kind": "clump",
+   "at": [
+    36.55,
+    176.87
+   ],
+   "angle": 349,
+   "height": 0.59,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_10",
+   "kind": "clump",
+   "at": [
+    45.18,
+    184.42
+   ],
+   "angle": 149,
+   "height": 0.71,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_11",
+   "kind": "clump",
+   "at": [
+    45.92,
+    185.63
+   ],
+   "angle": 34,
+   "height": 0.52,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_12",
+   "kind": "clump",
+   "at": [
+    41.63,
+    174.28
+   ],
+   "angle": 159,
+   "height": 0.72,
+   "look": "green",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
+  },
+  {
+   "name": "cg_science_quad_terrace_plant_13",
+   "kind": "clump",
+   "at": [
+    40.62,
+    186.55
+   ],
+   "angle": 118,
+   "height": 0.61,
+   "look": "straw",
+   "evidence": "photos of the quad (low shrubs and straw-coloured grasses in the beds)",
+   "unverified": "places, sizes and species made up to fill the bed; not surveyed"
   }
  ],
  "buildings": [

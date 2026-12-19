@@ -8,7 +8,7 @@
 //   node tools/viewer-test/routecheck.mjs [--url <site>] [--out viewer/paths-blocked.json]
 // It needs the whole model: the built site (tools/web-export/site.sh) or --url, the published site. Run it under the
 // shots lock (SHOTS_LOCK, as shots.mjs), on a GPU if there is one; on halo it takes about 4 minutes.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, launch, serve, waitFor } from './lib.mjs';
 
@@ -67,12 +67,15 @@ try {
     }
     return { count: j.edges.length, edges };
   });
+  // ways shut by hand, over planting the walker could cross: the model cannot tell, so they are carried over
+  const kept = JSON.parse(readFileSync(join(ROOT, 'viewer/paths-blocked.json'), 'utf8')).edges.filter(e => e[5] === 'planting');
+  const edges = [...res.edges, ...kept];
   const body = {
     source: 'tools/viewer-test/routecheck.mjs: edges of paths.json the walker cannot follow on the model',
     checked: new Date().toISOString().slice(0, 10), of: res.count,
     format: '[fx, fz, tx, tz, flags, why, x, z]: the edge (its ends and flags) walked from (fx, fz) to (tx, tz), why the walker stops, and where',
-    edges: res.edges,
+    edges,
   };
   writeFileSync(out, JSON.stringify(body) + '\n');
-  console.log(`${res.edges.length} ways blocked on ${res.count} edges: ${out}`);
+  console.log(`${edges.length} ways blocked on ${res.count} edges: ${out}`);
 } finally { await browser.close(); server?.close(); }
