@@ -47,6 +47,7 @@ export const HAZE = {
 // The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
 // by eye); the land shader (canopy 'terrain') then gives each its tone by position
 const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+const LAWN_SAT = 0.45; // extra saturation of the land tone near the camera (see canopy: UNVERIFIED, matched to the photos)
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -840,6 +841,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
                 lc = mix(lc, lc * bL / max(lL, 0.001), (1.0 - smoothstep(bL * 0.7, bL, lL)) * (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet)); }
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
               vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
+              // a mown September lawn is a fuller green than the lifted map tone: sunlit lawn read at saturation
+              // 0.40 against 0.52 to 0.59 in Joe's campus photos. Fuller within 600 m, as it was by 1500 m (the far
+              // ground's own tone), so no edge; water keeps its colour
+              lTone = max(mix(vec3(dot(lTone, vec3(0.2126, 0.7152, 0.0722))), lTone,
+                1.0 + ${LAWN_SAT.toFixed(2)} * (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet)), 0.0);
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
               ${roads ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.05, 0.052), smoothstep(0.45, 0.75, lGrey) * (1.0 - caWet));` : ''}
