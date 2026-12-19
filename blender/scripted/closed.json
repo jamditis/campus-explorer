@@ -18,8 +18,8 @@
   },
   "universityhall": {
    "building": "University Hall",
-   "door": [-115.5, 289.7, 140.25],
-   "why": "Dec. 19, 2026 eye-level survey: a maze of blank angled walls with a gap under the ceiling. The door is in front of the north entry, which the north model closes."
+   "door": [-113.5, 283.0, 140.25],
+   "why": "Dec. 19, 2026 eye-level survey: a maze of blank angled walls with a gap under the ceiling. The door is in front of the entrance glass on the east face (the north model's glass at x -116.1, y 280 to 286)."
   }
  }
 }

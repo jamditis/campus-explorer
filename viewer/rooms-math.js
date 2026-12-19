@@ -36,12 +36,20 @@ export function parseRooms(data) {
 }
 
 /** The door of the closed building whose outline holds (x, z), or null: a walk that would start inside one (an old share
- * link, a pick through its glass) starts at its door instead, facing the building (`face`: the middle of its outline). */
+ * link, a pick through its glass) starts at its door instead, facing the nearest point of its outline (the wall that holds
+ * the door: `face`). */
 export function closedDoor(rooms, x, z) {
   const c = (rooms?.closed ?? []).find(b => inRing(b.ring, x, z));
   if (!c) return null;
-  const n = c.ring.length;
-  return { ...c.door, face: { x: c.ring.reduce((s, p) => s + p[0], 0) / n, z: c.ring.reduce((s, p) => s + p[1], 0) / n } };
+  const { x: dx, z: dz } = c.door;
+  let face = null, best = Infinity;
+  c.ring.forEach(([ax, az], i) => {
+    const [bx, bz] = c.ring[(i + 1) % c.ring.length], ux = bx - ax, uz = bz - az;
+    const t = Math.max(0, Math.min(1, ((dx - ax) * ux + (dz - az) * uz) / (ux * ux + uz * uz || 1)));
+    const px = ax + ux * t, pz = az + uz * t, d = (px - dx) ** 2 + (pz - dz) ** 2;
+    if (d < best) { best = d; face = { x: px, z: pz }; }
+  });
+  return { ...c.door, face };
 }
 
 /** Is (x, z) inside the ring [[x, z], ...]? Even-odd rule. */

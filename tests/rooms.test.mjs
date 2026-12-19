@@ -31,7 +31,7 @@ test('parse keeps good volumes and rooms, sorts levels, drops broken entries', (
 test('a walk that would start inside a closed building starts at its door', () => {
   const R = parseRooms({ closed: [{ id: 'c', building: 'Shut Hall', ring: [[0, 0], [10, 0], [10, -10], [0, -10]], door: [12, 100, -5] }, { id: 'bad', ring: [[0, 0]], door: [1, 2, 3] }] });
   assert.equal(R.closed.length, 1);
-  assert.deepEqual(closedDoor(R, 5, -5), { x: 12, y: 100, z: -5, face: { x: 5, z: -5 } });
+  assert.deepEqual(closedDoor(R, 5, -5), { x: 12, y: 100, z: -5, face: { x: 10, z: -5 } }); // faces the wall that holds the door
   assert.equal(closedDoor(R, 15, -5), null);
   assert.equal(closedDoor(undefined, 5, -5), null);
 });
