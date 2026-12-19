@@ -2007,24 +2007,6 @@
    "osm": 313024778
   },
   {
-   "name": "cw_walk_313024780_0",
-   "kind": "concrete",
-   "centre": [
-    [
-     46.91,
-     177.81
-    ],
-    [
-     21.15,
-     188.63
-    ]
-   ],
-   "width": 2.4,
-   "evidence": "ortho2020, osm",
-   "unverified": "1 of 1 runs not readable in the ortho (trees, shade): there OSM; width not readable in the ortho; 2.4 m guessed",
-   "osm": 313024780
-  },
-  {
    "name": "cw_walk_313024780_1",
    "kind": "concrete",
    "centre": [
@@ -2304,18 +2286,19 @@
    "kind": "concrete",
    "centre": [
     [
-     28.97,
-     134.29
+     28.79,
+     134.37
     ],
     [
-     73.9,
-     240.16
+     74.59,
+     239.87
     ]
    ],
-   "width": 2.4,
-   "evidence": "ortho2020, osm",
-   "unverified": "2 of 4 runs not readable in the ortho (trees, shade): there OSM; width not readable in the ortho; 2.4 m guessed",
-   "osm": 313027431
+   "width": 4.7,
+   "evidence": "ortho2020 7.5 cm (both edges read along its whole length), osm 313027431",
+   "unverified": "edges read to about 0.2 m",
+   "osm": 313027431,
+   "layer": 6.5
   },
   {
    "name": "cw_walk_313028566",
@@ -3177,6 +3160,42 @@
    "width": 3.0,
    "evidence": "ortho2020 (both edges fitted on 14 transects, y 74..80.5, rms 0.09 m)",
    "unverified": "not in OSM; what lies past its south end is in shade"
+  },
+  {
+   "name": "cw_walk_313027431_border",
+   "kind": "brick",
+   "centre": [
+    [
+     28.79,
+     134.37
+    ],
+    [
+     74.59,
+     239.87
+    ]
+   ],
+   "width": 5.9,
+   "evidence": "ortho2020 7.5 cm (both edges read along its whole length), osm 313027431",
+   "unverified": "the brown band along both edges, about 0.6 m wide; brick by its colour",
+   "osm": 313027431,
+   "layer": 6
+  },
+  {
+   "name": "cw_walk_science_quad_south",
+   "kind": "concrete",
+   "centre": [
+    [
+     45,
+     160.6
+    ],
+    [
+     63.6,
+     142.4
+    ]
+   ],
+   "width": 2.6,
+   "evidence": "ortho2020 7.5 cm (both edges)",
+   "unverified": "width read to about 0.3 m"
   }
  ],
  "curbs": [

@@ -1,5 +1,7 @@
 """Interiors from a plan's `interiors` list (see rooms.py and <area>/interior.json): partitions,
 glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
+A shut door is a wood leaf in a maroon frame; a floor with `"skirting": true` gets a dark base
+where its walls meet the floor.
 
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
@@ -13,6 +15,14 @@ import rooms
 WALL = ("plaster", "interior_wall", "#d6d0c6", 0.9)
 GLASS = ("glass", "interior_partition", "#9fb3bd", 0.05)
 SLAB = ("concrete", "interior_floor", "#a4a4a0", 0.8)
+# a shut door's leaf in a partition: the oak tone of the CCOM stair doors, in a frame of the
+# maroon of the CCOM lobby's door frames (UNVERIFIED)
+DOOR = ("wood", "interior_door", "#8f5b45", 0.6)
+FRAME = ("paint", "interior_592d28", "#592d28", 0.6)
+FRAME_W = 0.06  # a door frame's jambs and head, metres
+# a floor's `skirting`: a dark base where its walls meet the floor (UNVERIFIED)
+SKIRT = ("paint", "interior_skirting", "#3a3633", 0.6)
+SKIRT_H, SKIRT_PROUD = 0.1, 0.015
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
 # white lay-in tile, as in Joe's CCOM photos (#255); every interior floor gets one (UNVERIFIED)
 CEILING = ("plaster", "interior_ceiling", "#eceae5", 0.9)
@@ -27,6 +37,29 @@ def _mat(spec):
 
 def _add(builder, verts, faces, material):
     builder.faces(verts, [tuple(f) for f in faces], material)
+
+
+def _frame(leaf):
+    """Jambs and head round a shut door's leaf, as wall pieces a little prouder than its wall."""
+    (px, py), (qx, qy) = leaf["p"], leaf["q"]
+    d = ((qx - px) ** 2 + (qy - py) ** 2) ** 0.5
+    if d <= 2 * FRAME_W:
+        return []
+    ux, uy = (qx - px) / d * FRAME_W, (qy - py) / d * FRAME_W
+    t, z0, z1 = leaf.get("wall", rooms.WALL) + 0.02, leaf["z0"], leaf["z1"]
+    return [
+        dict(p=(px, py), q=(px + ux, py + uy), t=t, z0=z0, z1=z1),
+        dict(p=(qx - ux, qy - uy), q=(qx, qy), t=t, z0=z0, z1=z1),
+        dict(p=(px + ux, py + uy), q=(qx - ux, qy - uy), t=t, z0=z1 - FRAME_W, z1=z1),
+    ]
+
+
+def _skirt(f, piece, kind):
+    """A floor with `skirting`: a dark base along a wall piece that stands on the floor."""
+    if not f.get("skirting") or kind != "walls" or piece["z0"] > f["floor"] + 0.01:
+        return []
+    top = min(piece["z0"] + SKIRT_H, piece["z1"])
+    return [dict(piece, t=piece["t"] + 2 * SKIRT_PROUD, z1=top)]
 
 
 def floor(f, ceiling=None):
@@ -46,7 +79,11 @@ def floor(f, ceiling=None):
         m = _mat(GLASS if kind == "glazing" else WALL)
         for run in runs:
             for piece in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"]):
-                _add(b, *rooms.box_mesh(rooms.box(piece)), m)
+                # a shut door's leaf: wood in a frame in a wall, glass in glazing
+                leaf = piece.get("door") and kind == "walls"
+                _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(DOOR) if leaf else m)
+                for part in _frame(piece) if leaf else _skirt(f, piece, kind):
+                    _add(b, *rooms.box_mesh(rooms.box(part)), _mat(FRAME if leaf else SKIRT))
         if b.mats:
             out.append(b.finish(recalc=False))
     for s in f["slabs"]:

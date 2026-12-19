@@ -18,7 +18,7 @@ import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
-import { BRICK, PAVER, paverPixels } from './viewer/pavers-math.js';
+import { BRICK, HERRING, PAVER, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 export { fixTone, fixCat };
 
@@ -92,8 +92,8 @@ for (const lib of Object.values(THREE.ShaderLib)) {
 }
 
 /** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
-function blockTexture(def) {
-  const t = new THREE.DataTexture(paverPixels(def), def.px, def.px);
+function blockTexture(def, pixels = paverPixels) {
+  const t = new THREE.DataTexture(pixels(def), def.px, def.px);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
@@ -121,6 +121,8 @@ const CATS = {
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   rooftile: { file: 'rooftile', size: 2, k: 0.9 },
   pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
+  // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
+  herringbone: { draw: () => blockTexture(HERRING, herringbonePixels), size: HERRING.size, k: 0.85 },
   ribbed: { draw: ribTexture, size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
@@ -945,7 +947,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
   function lawnGround(m, skirt = false) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, skirt ? 'skirt' : 'terrain'); return m; }
   function texturize(m, cat) {
-    const def = CATS[cat]; if (!def || m.userData.tp) return;
+    const pattern = cat === 'pavers' && /herringbone/i.test(m.name) ? 'herringbone' : cat;
+    const def = CATS[pattern]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
     const mixedRoof = cat === 'rooftile' && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
     if (cat === 'rooftile' && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
@@ -963,7 +966,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     const hasN = NRM[cat] !== undefined;
     const painted = /_painted_/.test(m.name); // a paint sheet of the southwest build (blender/southwest/paint.py)
     m.onBeforeCompile = sh => {
-      sh.uniforms.tpMap = { value: texFor(cat) };
+      sh.uniforms.tpMap = { value: texFor(pattern) };
       sh.uniforms.tpScale = { value: 1 / def.size };
       sh.uniforms.tpK = { value: def.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
