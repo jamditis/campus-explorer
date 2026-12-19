@@ -487,7 +487,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
   // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
   // leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside)
-  const LEAF_DEEP = '0.028, 0.06, 0.016', LEAF_MID = '0.1, 0.19, 0.04';
+  const LEAF_DEEP = '0.04, 0.08, 0.022', LEAF_MID = '0.13, 0.24, 0.055';
   const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
