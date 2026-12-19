@@ -57,7 +57,7 @@ export function createUI(app) {
   function lift() {
     waiting = false; clearInterval(stallTimer);
     if (greet) { const from = greet; greet = null; showWelcome(from); }
-    if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
+    if (load.contains(document.activeElement)) canvas.focus({ focusVisible: false }); // a credit link had focus
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -154,7 +154,7 @@ export function createUI(app) {
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true;
     try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
-    if (had) canvas.focus({ preventScroll: true });
+    if (had) canvas.focus({ preventScroll: true, focusVisible: false });
   }
   $('welcome-walk').onclick = () => { endWelcome(); app.walkIn(); };
   $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
