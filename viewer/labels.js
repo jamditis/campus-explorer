@@ -159,7 +159,9 @@ export function createLabels(app) {
   function behind(l) {
     const p = camera.position, now = performance.now();
     let s = placeSight.get(l);
-    if (s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE && (s.hidden || now < s.t + PLACE_RECHECK)) {
+    // the same eye (a jump changes only its height) and the same label point (it rises once its roof is found)
+    const same = s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE && Math.abs(s.y - p.y) < 0.5 && s.ay === l.anchor.y;
+    if (same && (s.hidden || now < s.t + PLACE_RECHECK)) {
       if (!s.hidden) recheckAt = Math.min(recheckAt, s.t + PLACE_RECHECK);
       return s.hidden;
     }
@@ -167,7 +169,7 @@ export function createLabels(app) {
     placeRays++;
     _sd.copy(l.anchor).sub(p);
     const d = _sd.length(), hit = app.world.raycast(p, _sd.divideScalar(d), d, { builtOnly: true });
-    s = { x: p.x, z: p.z, t: now, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
+    s = { x: p.x, y: p.y, z: p.z, ay: l.anchor.y, t: now, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
     placeSight.set(l, s);
     if (!s.hidden) recheckAt = Math.min(recheckAt, now + PLACE_RECHECK);
     return s.hidden;
