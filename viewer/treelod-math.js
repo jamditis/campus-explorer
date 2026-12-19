@@ -154,8 +154,8 @@ export function treeBand(d, mid, farMid, dist) {
 /**
  * The lite profile's near trees: full meshes up to LITE_CARD.at metres from the eye to the trunk base, baked cards
  * past it, both across a band LITE_CARD.half either side, where the shaders share the pixels out by a screen dither
- * (trees.js), so the swap does not pop. `pad` metres more on each side covers a tree whose mesh origin lies off its
- * trunk base. 40 m (UNVERIFIED, by eye at 390x844): from there a card is under 300 px tall for a 15 m tree.
+ * (trees.js), so the swap does not pop. All three measure to the trunk base; `pad` metres more on each side is
+ * slack for a tree's meshes that sit a little off the first one's transform. 40 m (UNVERIFIED, by eye at 390x844): from there a card is under 300 px tall for a 15 m tree.
  */
 export const LITE_CARD = { at: 40, half: 4, pad: 1 };
 /** Whether the mesh and the card of a near tree draw at `d` metres (lite profile). */

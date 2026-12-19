@@ -30,23 +30,24 @@ const FADE_GLSL = `uniform vec2 treeFade;
   float treeDither() { return fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))); }
   float treeFadeAt(float d) { return clamp((d - treeFade.x + treeFade.y) / (2.0 * treeFade.y), 0.0, 1.0); }`;
 /**
- * A near tree material's side of the swap. Only an instance with `treeOn` 1 (an instanced attribute trees.js puts on
+ * A near tree material's side of the swap. Only an instance with `treeBase` w 1 (an instanced attribute trees.js puts on
  * the meshes of its tree groups) takes part; anything else drawn with the material (a shrub batch, a plain tree) reads
- * the default 0 and is never cut. Its distance is to the instance's origin, the trunk base give or take LITE_CARD.pad.
+ * the default w 0 and is never cut. `treeBase` xyz is the trunk base in the mesh's own space, the point trees.js and the
+ * card measure from (a quantized mesh's origin can lie metres from it).
  */
 function fadeMesh(m) {
   if (m.userData.treeFade) return;
   m.userData.treeFade = true;
   const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
-  m.defaultAttributeValues = { ...m.defaultAttributeValues, treeOn: [0] };
+  m.defaultAttributeValues = { ...m.defaultAttributeValues, treeBase: [0, 0, 0, 0] };
   m.onBeforeCompile = (sh, r) => {
     base.call(m, sh, r);
     sh.uniforms.treeFade = FADE;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float treeOn;\nvarying float vTreeFd;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 treeBase;\nvarying float vTreeFd;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
-          vTreeFd = treeOn > 0.5 ? distance((modelMatrix * instanceMatrix)[3].xyz, cameraPosition) : -1.0;
+          vTreeFd = treeBase.w > 0.5 ? distance((modelMatrix * instanceMatrix * vec4(treeBase.xyz, 1.0)).xyz, cameraPosition) : -1.0;
         #else
           vTreeFd = -1.0;
         #endif`);
@@ -285,7 +286,9 @@ export function createTrees(scene, camera, onChange = () => {}) {
       }
       for (const o of list) {
         o.userData.treeLod = true; o.frustumCulled = false;
-        if (!(o.geometry.attributes.treeOn?.count >= n)) o.geometry.setAttribute('treeOn', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1));
+        // the trunk base (as t.base below) for every instance: the same point in the mesh's space
+        const tbA = new Float32Array(n * 4); for (let i = 0; i < n; i++) tbA.set([cc.x, tb.min.y, cc.z, 1], i * 4);
+        o.geometry.setAttribute('treeBase', new THREE.InstancedBufferAttribute(tbA, 4));
         for (const m of [].concat(o.material)) fadeMesh(m);
       }
       const g = { list, n, pos, rad, mats, imps, mids: null, sp: 0 };
