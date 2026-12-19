@@ -206,11 +206,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- fair-weather clouds on the visible sky (not the environment sky): sparse soft cumulus on a flat layer, four
   // octaves of value noise, thinning to nothing toward the horizon, brightest toward the sun, warm when the sun is
   // low, dimmed with the sky at night. Still: they do not drift. Off on Low (CLOUDS.cloudK). UNVERIFIED look, set by eye ---
-  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 } };
+  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, skyCap: { value: 0.6 } };
   Object.assign(u, CLOUDS);
   sky.material.fragmentShader = sky.material.fragmentShader
     .replace('uniform vec3 up;', `uniform vec3 up;
-      uniform float cloudK; uniform float cloudWarm;
+      uniform float cloudK; uniform float cloudWarm; uniform float skyCap;
       float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
       float clNoise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
@@ -219,7 +219,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure: pale haze only in the lowest
         // 4 to 6 degrees, then a clear blue that deepens upward (the horizon, which the haze takes its colour from,
         // stays as it is). UNVERIFIED, set by eye
-        retColor = mix( retColor, retColor * vec3( 0.2, 0.36, 0.75 ), smoothstep( 0.03, 0.12, direction.y ) * ( 1.0 - nightK ) );
+        // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
+        // is capped first (skyCap), then tinted
+        { float sF = smoothstep( 0.03, 0.1, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ); // not round the sun
+          float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
+          retColor *= mix( 1.0, min( 1.0, skyCap / max( sL, 1e-4 ) ), sF );
+          retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF ); }
         retColor = mix( retColor, retColor * vec3( 0.75, 0.86, 1.0 ), smoothstep( 0.12, 0.6, direction.y ) * ( 1.0 - nightK ) );
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
