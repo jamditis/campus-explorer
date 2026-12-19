@@ -74,17 +74,17 @@ export function snap(g, x, z, opts = {}) {
 }
 
 /**
- * Where a place's route may end: its mapped entrances the request can use, else its other usable entrances
- * ({ node, mapped }), else the nearest point on a path to it
+ * Where a place's route may end: its mapped entrances the request can use, else (or with `any`, as well) its other
+ * usable entrances ({ node, mapped }), else the nearest point on a path to it
  * ({ edge, t, x, z, mapped: false }).
  */
-export function goalsFor(g, place, { stepFree = false } = {}) {
+export function goalsFor(g, place, { stepFree = false, any = false } = {}) {
   const ent = g.entrances.get(place.osm);
   if (ent?.length) {
     // a mapped entrance (OSM's, or a door the model has: tools/places/known_doors.json) where the request can reach
     // one, else the building's other entrances (a step-free route when the door is up a steep stretch)
     const ok = ent.filter(e => g.adj[e.node].some(i => usable(g.edges[i], stepFree))), mapped = ok.filter(e => e.mapped);
-    return mapped.length ? mapped : ok;
+    return mapped.length && !any ? mapped : ok;
   }
   const s = snap(g, place.x, place.z, { stepFree, reach: (place.r ?? 0) + SNAP_M });
   return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : [];
@@ -128,11 +128,15 @@ function heap() {
  * from an entrance to a room).
  */
 export function route(g, from, place, { stepFree = false, goals: given = null } = {}) {
-  const goals = given ?? goalsFor(g, place, { stepFree });
-  if (!goals.length) return null;
-  for (const start of snaps(g, from.x, from.z, { stepFree })) {
-    const r = search(g, start, goals, stepFree);
-    if (r) return r;
+  // the place's mapped entrances first; when the request cannot reach one from here, any of its entrances
+  const first = given ?? goalsFor(g, place, { stepFree });
+  const all = given ? first : goalsFor(g, place, { stepFree, any: true });
+  for (const goals of all.length > first.length ? [first, all] : [first]) {
+    if (!goals.length) continue;
+    for (const start of snaps(g, from.x, from.z, { stepFree })) {
+      const r = search(g, start, goals, stepFree);
+      if (r) return r;
+    }
   }
   return null;
 }

@@ -143,3 +143,17 @@ test('the published paths reach every building in places.json but one, Student C
   const unrouted = places.filter(p => p.kind === 'building' && !route(g, { x: sc.x, z: sc.z + sc.r }, p));
   assert.ok(unrouted.length <= 1, unrouted.map(p => p.name).join(', '));
 });
+
+test('a step-free route falls back to the other entrances when the mapped door is cut off by a steep stretch', () => {
+  // level 0-1 and 2-3, steep 1-2; the mapped door at 3, a guessed entrance at 1
+  const g = parsePaths({
+    nodes: [0, 0, 100, 0, 200, 0, 300, 0],
+    edges: [[0, 1, 0, 0], [1, 2, STEEP, 10], [2, 3, 0, 0]],
+    entrances: [{ osm: 'way/9', node: 3, mapped: true }, { osm: 'way/9', node: 1, mapped: false }],
+  });
+  const place = { osm: 'way/9', x: 300, z: 0 };
+  assert.deepEqual(route(g, { x: 0, z: 0 }, place).points.at(-1), [300, 0]);
+  const r = route(g, { x: 0, z: 0 }, place, { stepFree: true });
+  assert.ok(r, 'a step-free route is found');
+  assert.deepEqual(r.points.at(-1), [100, 0]);
+});
