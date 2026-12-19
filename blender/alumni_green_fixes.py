@@ -12,8 +12,8 @@ The plaza (Joe, Dec. 19: "the little promenade in front of Cole Hall is not alig
   width, then two straight sides running on to a 9 m arc (Esri World Imagery 2025-05-11: the
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
   of the old plaza's; the old ws5 plaza stood 11.7 m out and 4.6 m west of the door).
-- Red-brown pavers, a 0.6 m brick edge course, and a light stone band about 9 m across drawn as a
-  quatrefoil with small points on the diagonals (usgbc-aerial-day: lobes on the door axis and
+- Red brick herringbone pavers (collegetour-1846-alumni-green-path.jpg), a 0.6 m brick edge
+  course, and a light stone band about 9 m across drawn as a quatrefoil with small points on the diagonals (usgbc-aerial-day: lobes on the door axis and
   along the wall, small points between them).
 - The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
   it, and an acorn lamp on the lawn just outside (Joe's photos of 2026-11-20).
@@ -200,11 +200,11 @@ def reach(p, d):
 
 def bend(x, y, r0, th0):
     """Text plane (x along the reading direction, y toward the top of the letters) onto the
-    circle r0 round C: x = 0 sits at angle th0 (radians); the reader stands on the lawn facing
-    the building, so reading runs anticlockwise and the letters' tops point toward C (no photo
-    of the inlay's reading direction was at hand: UNVERIFIED)."""
-    th = th0 + x / r0
-    r = r0 - y
+    circle r0 round C: x = 0 sits at angle th0 (radians); the reader stands on the plaza facing
+    the lawn, so reading runs clockwise, the letters' bottoms toward the door and their tops away
+    from C (photo joe-aerial-nw.jpg)."""
+    th = th0 - x / r0
+    r = r0 + y
     return (C[0] + r * math.cos(th), C[1] + r * math.sin(th))
 
 
@@ -265,7 +265,7 @@ PLAZA = "WS5_Cole_plaza_circle_quatrefoil_20261109"
 WALKS_OB = "WS3_Cole_plaza_paving_20261109"
 LAMP_SRC = "Lamp_acorn_017"
 COLL = "GRN_alumni_green_20261120"
-PAVERS = "GRN_Plaza_pavers_herringbone_redbrown_JOEphoto_20261120"
+PAVERS = "GRN_Plaza_pavers_herringbone_red_JOEphoto_20261120"
 LIFT = 0.02  # inlay and hatch stand this much proud of the plaza top
 EVIDENCE = (
     "Joe's photos 1000102881..83 (2026-11-20); Esri World Imagery 2025-05-11; "
@@ -376,7 +376,7 @@ def rebuild_plaza(bpy, plaza, z):
     """Replace the plaza's geometry with the new one; slots stay (pavers, brick, band)."""
     import bmesh
 
-    plaza.material_slots[0].material = _material(bpy, PAVERS, (0.29, 0.17, 0.12))
+    plaza.material_slots[0].material = _material(bpy, PAVERS, (0.38, 0.10, 0.06))  # red brick
     bm = bmesh.new()
     build_plaza(bm, z)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
@@ -524,7 +524,7 @@ def add_inlay(bpy, coll, z):
     for v in tm.vertices:
         x, y = bend(v.co.x * scale, v.co.y, INLAY_R, th0)
         v.co = (x, y, z(x, y) + LIFT + 0.004)
-    tm.name = "GRN_AlumniGreen_inlay_letters_UNVERIFIED"
+    tm.name = "GRN_AlumniGreen_inlay_letters"
     tm.materials.append(_material(bpy, "GRN_inlay_letters_black", (0.03, 0.03, 0.03), 0.6))
     ob = bpy.data.objects.new(tm.name, tm)
     ob["evidence"] = EVIDENCE
