@@ -89,7 +89,8 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
     `run`: {"path": [[x, y], ...], "thickness" (default WALL), "openings": [{"at": [x, y],
     "to": [x, y], "head": metres above z0 (default DOOR_HEAD; null for an opening to the
     ceiling), "sill": metres above z0 (default 0: a door), "shut": true for a door that stays
-    closed (a leaf LEAF metres thick fills it up to its head, as a piece with `door`),
+    closed (a leaf LEAF metres thick fills it up to its head, as a piece with `door` and the
+    wall's thickness `wall`),
     "s0"/"s1": its ends as distances along
     the path, which win over `at` and `to` (a closed path's start and end are the same point)}]}.
     Each piece of the path is carried on by half the thickness past an inner corner, so the corners
@@ -146,7 +147,7 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
                 q = (q[0] + ux * t / 2, q[1] + uy * t / 2)
             for a, b in clip((p, q), keep_out, inside):
                 if leaf:
-                    out.append(dict(p=a, q=b, t=LEAF, z0=za, z1=zb, door=True))
+                    out.append(dict(p=a, q=b, t=LEAF, z0=za, z1=zb, door=True, wall=t))
                 else:
                     out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
     return out
