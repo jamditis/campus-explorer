@@ -88,7 +88,7 @@ function isTypingTarget(el, code) {
   if (!el || typeof el !== 'object') return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  if (tag === 'BUTTON') return code === 'Space';
+  if (tag === 'BUTTON' || tag === 'SUMMARY') return code === 'Space'; // a summary opens its More on Space
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
 }
 
