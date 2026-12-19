@@ -1,14 +1,21 @@
 // Things a find's plaque points at that the campus tiles do not have yet (viewer/finds.js): Carol Brown Goldberg's
 // Secret Totem by Dickson Hall, and the painted rocks of the "Paint a Campus Rock" tradition by the Student Center and
-// the Red Hawk Diner. Light and stylised: one mesh each with vertex colours, two draw calls, about 4,400 triangles.
+// the Red Hawk Diner. Light and stylised: meshes with vertex colours, one for the totem and one per 160 m square of
+// rocks (six draw calls in all), about 3,600 triangles.
 // Data and sources: viewer/finds.json ("art"). Each piece stands on the ground once the tile under it has loaded.
 import { rockShape, totemParts } from './finds-math.js';
 
 export function createArt(app, art) {
   const { THREE } = app;
   const pieces = [];
-  if (art?.totem) pieces.push({ at: art.totem, build: () => totem(art.totem) });
-  if (art?.rocks?.length) pieces.push({ at: art.rocks[0], build: () => rocks(art.rocks) });
+  if (art?.totem) pieces.push({ build: () => totem(art.totem) });
+  // the rocks in one mesh per 160 m square, so each group appears once its own tile is in (the phone keeps only nearby tiles)
+  const cells = new Map();
+  for (const r of art?.rocks ?? []) {
+    const k = `${Math.floor(r.x / 160)},${Math.floor(r.z / 160)}`;
+    (cells.get(k) ?? cells.set(k, []).get(k)).push(r);
+  }
+  for (const list of cells.values()) pieces.push({ build: () => rocks(list) });
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 });
 
   /** The ground under (x, z): built collision if there is some, else the full lookup once its tile is in, else null. */
