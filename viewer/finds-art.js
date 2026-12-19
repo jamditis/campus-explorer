@@ -30,7 +30,7 @@ export function createArt(app, art) {
     const c = new THREE.Color();
     for (const { geo, colour } of parts) {
       const g = geo.index ? geo.toNonIndexed() : geo;
-      g.computeVertexNormals();
+      if (!g.attributes.normal) g.computeVertexNormals();
       pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
       c.set(colour);
       for (let i = 0; i < g.attributes.position.count; i++) col.set([c.r, c.g, c.b], (o + i) * 3);
@@ -78,8 +78,11 @@ export function createArt(app, art) {
     for (const r of list) {
       const y = ground(r.x, r.z); if (y == null) return null; // wait until every rock has its ground
       const s = rockShape(r.id, r.size);
-      const geo = new THREE.IcosahedronGeometry(0.5, 1), p = geo.attributes.position;
+      const geo = new THREE.IcosahedronGeometry(0.5, 1), p = geo.attributes.position, n = geo.attributes.normal;
       for (let i = 0; i < p.count; i++) {
+        // smooth normals of the stretched ball, so the rock reads round and weathered, not cut into facets
+        const nx = p.getX(i) / s.w ** 2, ny = p.getY(i) / s.h ** 2, nz = p.getZ(i) / s.d ** 2, len = Math.hypot(nx, ny, nz) || 1;
+        n.setXYZ(i, nx / len, ny / len, nz / len);
         // keyed by where the vertex points, so the copies of one corner move together and the rock stays closed
         const key = Math.abs(Math.round(p.getX(i) * 9) * 31 + Math.round(p.getY(i) * 9) * 17 + Math.round(p.getZ(i) * 9) * 7);
         const k = 1 + s.jitter[key % s.jitter.length];
