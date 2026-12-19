@@ -6,12 +6,17 @@
 // (skirt_lite.mjs) at each point, so the houses stand on both. Points with no skirt under them (the campus,
 // whose own tiles are the ground there) keep their height. A second run changes nothing (a house within
 // QUANT of its place is left alone).
+// Before the far trees are stood, yards and streets that the land-cover scatter left bare get trees of their own: in
+// each 60 m cell of the USFS canopy map (viewer/canopy.webp) inside the far trees' square, as many as the cell's
+// canopy share calls for, off every house and spaced from the trees already there, where a skirt lies under them.
+// A second run adds none (the cells are full).
 //   node ground_far.mjs DIR       (DIR: models/main of the site build, with skirt.glb and lite/skirt.glb)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { meshopt } from '@gltf-transform/functions';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
 
 const HOUSE_SINK = 0.3, TREE_SINK = 0.5, CELL = 20, WELD = 20; // metres; 1 / 5 cm
 const QUANT = 0.1; // a house within this of its place stays: 16-bit positions over 4 km step 6 cm, and a second run rounds again
@@ -77,6 +82,7 @@ function ground(x, z) {
 // ---- houses ----
 const HOUSES = `${DIR}/far_houses.glb`;
 let moved = 0, houses = 0, lift = 0, drop = 0;
+const houseBoxes = []; // [x0, z0, x1, z1] of each house, for the yard trees
 if (existsSync(HOUSES)) {
   const doc = await io.read(HOUSES);
   for (const { node, prim, P, idx } of [...worldPrims(doc)]) {
@@ -92,6 +98,9 @@ if (existsSync(HOUSES)) {
     for (let i = 0; i < n; i++) { const r = find(i); let l = parts.get(r); if (!l) parts.set(r, l = []); l.push(i); }
     for (const list of parts.values()) {
       houses++;
+      const hb = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const i of list) { hb[0] = Math.min(hb[0], P[i * 3]); hb[1] = Math.min(hb[1], P[i * 3 + 2]); hb[2] = Math.max(hb[2], P[i * 3]); hb[3] = Math.max(hb[3], P[i * 3 + 2]); }
+      houseBoxes.push(hb);
       let y0 = Infinity; for (const i of list) y0 = Math.min(y0, P[i * 3 + 1]);
       let g = null;
       for (const i of list) if (P[i * 3 + 1] < y0 + 0.05) { const y = ground(P[i * 3], P[i * 3 + 2]); if (y !== null && (g === null || y < g)) g = y; }
@@ -113,8 +122,57 @@ if (existsSync(HOUSES)) {
   }
 }
 
-// ---- trees: Float32 [x, y, z, crown radius, height] (landcover.py, far_thin.py) ----
+// ---- yard trees: the canopy map's share, where the far trees leave the ground bare ----
 const TREES = `${DIR}/far_trees.bin`;
+// metres: canopy cell, a yard tree's mean crown radius, the far trees' half square; share of the canopy a cell's
+// trees cover (the rest is the canopy the ground's own crown pattern draws), most trees added in one build (cells
+// are filled nearest the campus first, so the cap trims the far edge).
+// UNVERIFIED: set by eye against the suburb east of campus.
+const YARD = { cell: 60, crown: 4.5, half: 1950, fill: 0.35, cap: 15000 };
+let yard = 0;
+if (existsSync(TREES)) {
+  const canopyFile = new URL('../../viewer/canopy.webp', import.meta.url);
+  const meta = JSON.parse(readFileSync(new URL('../../viewer/canopy.json', import.meta.url)));
+  const { data, info } = await sharp(readFileSync(canopyFile)).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  // viewer frame: x east, z south; the map's rows run north to south from the box's north edge (Blender y1 = -z)
+  const X0 = meta.box[0], Z0 = -meta.box[3], C = meta.cell;
+  const b = readFileSync(TREES), old = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
+  const inCell = new Map(), key = (x, z) => `${Math.floor((x - X0) / C)},${Math.floor((z - Z0) / C)}`;
+  const put = t => { const k = key(t[0], t[2]); let l = inCell.get(k); if (!l) inCell.set(k, l = []); l.push(t); };
+  for (let i = 0; i < old.length; i += 5) put([old[i], old[i + 1], old[i + 2], old[i + 3]]);
+  const H = 20, homes = new Map(); // houses on a 20 m grid
+  for (const hb of houseBoxes) for (let x = Math.floor(hb[0] / H); x <= Math.floor(hb[2] / H); x++) for (let z = Math.floor(hb[1] / H); z <= Math.floor(hb[3] / H); z++) {
+    const k = `${x},${z}`; let l = homes.get(k); if (!l) homes.set(k, l = []); l.push(hb);
+  }
+  const onHouse = (x, z, r) => (homes.get(`${Math.floor(x / H)},${Math.floor(z / H)}`) ?? []).some(hb => x > hb[0] - r && x < hb[2] + r && z > hb[1] - r && z < hb[3] + r);
+  const hash = (i, j, n) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(n, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const add = [];
+  const c0 = Math.floor((-YARD.half - X0) / C), c1 = Math.floor((YARD.half - X0) / C), r0 = Math.floor((-YARD.half - Z0) / C), r1 = Math.floor((YARD.half - Z0) / C);
+  const order = [];
+  for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) order.push([col, row, Math.hypot(X0 + (col + 0.5) * C, Z0 + (row + 0.5) * C)]);
+  order.sort((p, q) => p[2] - q[2]);
+  for (const [col, row] of order) {
+    if (add.length >= YARD.cap) break;
+    const cover = data[row * info.width + col] / 255;
+    const want = Math.round(cover * C * C / (Math.PI * YARD.crown * YARD.crown) * YARD.fill);
+    const here = inCell.get(`${col},${row}`) ?? [];
+    for (let n = 0, tries = 0; here.length < want && tries < want * 4; n++, tries++) {
+      const x = X0 + (col + hash(col, row, 3 * n)) * C, z = Z0 + (row + hash(col, row, 3 * n + 1)) * C;
+      const r = YARD.crown * (0.7 + 0.6 * hash(col, row, 3 * n + 2)), h = r * (2.2 + 0.8 * hash(row, col, n));
+      if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6)) continue;
+      if (here.some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room among the others
+      if (ground(x, z) === null) continue; // no skirt: the campus, whose tiles bring their own trees
+      const t = [x, 0, z, r, h]; here.push(t); if (here.length === 1) inCell.set(`${col},${row}`, here); add.push(t);
+    }
+  }
+  if (add.length) {
+    const a = new Float32Array(old.length + add.length * 5); a.set(old);
+    add.forEach((t, i) => a.set(t, old.length + i * 5));
+    writeFileSync(TREES, a); yard = add.length;
+  }
+}
+
+// ---- trees: Float32 [x, y, z, crown radius, height] (landcover.py, far_thin.py, the yard trees above) ----
 let trees = 0, treesMoved = 0;
 if (existsSync(TREES)) {
   const b = readFileSync(TREES), a = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
@@ -127,4 +185,4 @@ if (existsSync(TREES)) {
   }
   if (treesMoved) writeFileSync(TREES, a);
 }
-console.log(`ground_far: ${moved} of ${houses} houses moved (up to +${lift.toFixed(2)} / ${drop.toFixed(2)} m), ${treesMoved} of ${trees} far trees`);
+console.log(`ground_far: ${moved} of ${houses} houses moved (up to +${lift.toFixed(2)} / ${drop.toFixed(2)} m), ${yard} yard trees added, ${treesMoved} of ${trees} far trees`);
