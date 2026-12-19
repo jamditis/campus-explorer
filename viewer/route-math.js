@@ -74,12 +74,18 @@ export function snap(g, x, z, opts = {}) {
 }
 
 /**
- * Where a place's route may end: its entrances ({ node, mapped }), else the nearest point on a path to it
+ * Where a place's route may end: its mapped entrances the request can use, else its other usable entrances
+ * ({ node, mapped }), else the nearest point on a path to it
  * ({ edge, t, x, z, mapped: false }).
  */
 export function goalsFor(g, place, { stepFree = false } = {}) {
   const ent = g.entrances.get(place.osm);
-  if (ent?.length) return ent.filter(e => g.adj[e.node].some(i => usable(g.edges[i], stepFree)));
+  if (ent?.length) {
+    // a mapped entrance (OSM's, or a door the model has: tools/places/known_doors.json) where the request can reach
+    // one, else the building's other entrances (a step-free route when the door is up a steep stretch)
+    const ok = ent.filter(e => g.adj[e.node].some(i => usable(g.edges[i], stepFree))), mapped = ok.filter(e => e.mapped);
+    return mapped.length ? mapped : ok;
+  }
   const s = snap(g, place.x, place.z, { stepFree, reach: (place.r ?? 0) + SNAP_M });
   return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : [];
 }

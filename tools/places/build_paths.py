@@ -560,16 +560,15 @@ def main(argv: list[str] | None = None) -> int:
     for d in json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]:
         known.setdefault(d["osm"], []).append((d["x"], d["z"]))
     for b in sorted(buildings, key=lambda p: p["osm"]):
-        # a door the model has (known_doors.json): its routes end at the path point nearest it,
+        # a door the model has (known_doors.json): routes end at the path point nearest it,
         # each door found and split in turn, so a later door sees the edges the earlier ones split
         doors = []
         for p in known.get(b["osm"], []):
             at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M), DOOR_REACH_M)
             if at:
                 doors.append(split_edge(nodes, out_edges, *at))
-        if doors:
-            entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
-            continue
+        # beside the usual entrances, where routes the door cannot take (step-free) still end
+        entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
         ring = outline(data, b["osm"])
         if ring is None:
             continue

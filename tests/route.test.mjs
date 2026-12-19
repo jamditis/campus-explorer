@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parsePaths, snap, route, goalsFor, walkMinutes, STEPS, STREET } from '../viewer/route-math.js';
+import { parsePaths, snap, route, goalsFor, walkMinutes, STEPS, STEEP, STREET } from '../viewer/route-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -24,6 +24,18 @@ test('stairs are the short cut unless step-free', () => {
   near(f.length, 200, 1e-9, 'round the block');
   assert.equal(f.steps, false);
   assert.deepEqual(f.points.at(-1), [100, 100]);
+});
+
+test('a mapped door ends a route; a step-free route goes to the other entrances when the door is up a steep stretch', () => {
+  // the block, with a door (mapped, node 4) off corner 1 up a steep stretch, and the guessed entrance at corner 2
+  const g = parsePaths({
+    nodes: [0, 0, 100, 0, 100, 100, 0, 100, 110, 0],
+    edges: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 0, 0, 0], [1, 4, STEEP, 10]],
+    entrances: [{ osm: 'way/1', node: 4, mapped: true }, { osm: 'way/1', node: 2, mapped: false }],
+  });
+  // from corner 3 the guess (100 m) is nearer than the door (210 m): the door still ends a route that can take it
+  assert.deepEqual(route(g, { x: 0, z: 105 }, target).points.at(-1), [110, 0]);
+  assert.deepEqual(route(g, { x: 0, z: 105 }, target, { stepFree: true }).points.at(-1), [100, 100]);
 });
 
 test('a blocked edge (a bank on the model) is not taken the way it is shut', () => {
