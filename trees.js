@@ -19,13 +19,47 @@ const CACHE = 64; // reordered bark indices kept for meshes that recur across ti
 /**
  * @param onChange called when work done in idle time changed what is drawn (middle versions became ready)
  */
+/**
+ * Make an instanced sphere material read as a tree crown from afar, with no more triangles: the light falls on
+ * leafy clumps (the normal is bent by smooth noise in the crown's own space, different for every tree), the outline
+ * is ragged (the clump noise cuts away the rim where the surface turns from the eye), the top and the sun side
+ * are lighter than the shaded side, and the green is lifted and varied tree to tree, so the crowns stop reading as
+ * dark balls. UNVERIFIED look, set by eye against the full trees.
+ */
+export function crownLook(m) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrP;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vCrP = position * 2.6;
+        #ifdef USE_INSTANCING
+          vCrP += instanceMatrix[3].xyz * 0.37; // a seed per tree
+        #endif`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vCrP;
+        vec3 crClump(vec3 p) { return sin(p.yzx * 1.7 + sin(p.zxy * 2.3)); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec3 crG = crClump(vCrP);
+        float crFace = abs(dot(normal, normalize(vViewPosition)));
+        if (crFace < 0.42 && 0.5 + 0.5 * crG.x * crG.y > crFace * 2.1 + 0.22) discard; // a ragged rim
+        // bent toward the eye at the rim, so the leaves there are lit as the crown's side and not as its edge
+        normal = normalize(normal + 0.5 * mat3(viewMatrix) * (crG * vec3(1.0, 0.6, 1.0)) + (1.0 - crFace) * 0.6 * normalize(vViewPosition));
+        float crUp = (vec4(normal, 0.0) * viewMatrix).y; // the bent normal in the world: up is the sky side
+        diffuseColor.rgb *= 1.25 * (0.92 + 0.16 * crG.z) * (0.82 + 0.3 * max(crUp, 0.0)) * (1.0 + 0.25 * (1.0 - crFace));`);
+  };
+  m.customProgramCacheKey = () => 'crownLook';
+  m.needsUpdate = true;
+  return m;
+}
+
 export function createTrees(scene, camera, onChange = () => {}) {
   let groups = [], plains = [], shrubs = [], last = 0;
   let dist = DIST.medium, mid = TREE_MID.medium, farMid = TREE_FAR_MID.medium, reach = SHRUB_REACH.medium;
   const cap = 30000;
   const geo = new THREE.IcosahedronGeometry(1, 1);
   geo.translate(0, 0.15, 0);
-  const imp = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: false, envMapIntensity: 0.25 }), cap);
+  const imp = new THREE.InstancedMesh(geo, crownLook(new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: false, envMapIntensity: 0.25 })), cap);
   imp.count = 0; imp.frustumCulled = false; imp.castShadow = true; imp.receiveShadow = true; imp.name = 'tree_impostors';
   imp.setColorAt(0, new THREE.Color()); scene.add(imp);
   const trunkGeo = new THREE.CylinderGeometry(0.5, 0.7, 1, 5, 1, true); trunkGeo.translate(0, 0.5, 0);
@@ -252,8 +286,10 @@ export function createTrees(scene, camera, onChange = () => {}) {
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always impostors.
   // One instanced mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the
   // frustum skips the cells out of view in the view and in the shadow map (one mesh for all drew them all).
-  const farGeo = new THREE.IcosahedronGeometry(1, 0); farGeo.translate(0, 0.1, 0);
-  const farMat = new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.2 });
+  const farGeo = new THREE.IcosahedronGeometry(1, 0);
+  farGeo.setAttribute('normal', farGeo.attributes.position.clone()); // a sphere's normals: soft shading, not 20 flat facets
+  farGeo.translate(0, 0.1, 0);
+  const farMat = crownLook(new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.2 }));
   let far = null;
   function addFar(a) {
     if (far) { scene.remove(far); for (const o of far.children) o.dispose(); }
