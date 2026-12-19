@@ -221,7 +221,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // stays as it is). UNVERIFIED, set by eye
         // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
         // is capped first (skyCap), then tinted
-        { float sF = smoothstep( 0.03, 0.1, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ); // not round the sun
+        { float sF = smoothstep( 0.004, 0.035, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ); // not round the sun
           float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
           retColor *= mix( 1.0, min( 1.0, skyCap / max( sL, 1e-4 ) ), sF );
           retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF ); }
@@ -229,7 +229,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
           float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
-          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.04, 0.14, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
+          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.02, 0.1, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
           float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
           float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
           vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
