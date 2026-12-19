@@ -293,7 +293,8 @@ export function createHud(app) {
     const wait = rush ? 0 : gap - (performance.now() - lastMap);
     if (wait > 0) return schedule(wait);
     rush = false;
-    if (!(due === 'moved' || !stale ? renderNear() : renderMap())) schedule(1000);
+    // the close picture first whenever the map shows it: a fresh whole-campus picture under a stale close one would not show
+    if (!(due ? renderNear() : renderMap())) schedule(1000);
     else if (stale || nearDue()) schedule(0); // the other picture, after its gap
   }
   function onTile() { stale = true; nearStale = true; schedule(250); }
