@@ -21,6 +21,8 @@ if (!inp || !out) { console.error('usage: node mid.mjs in.glb out.glb'); process
 const scripted = basename(inp).startsWith('sw_');
 const ERR_M = +(process.env.ERR_M || 0.03), MIN_TRIS = +(process.env.MIN_TRIS || 4000);
 const KEEP = +(process.env.KEEP || 4), MIN_INST = +(process.env.MIN_INST || 1000);
+// ONLY: a regex of mesh names; when set, only those meshes are simplified (the site build's heavy few)
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const GROUND = /ground|terrain|lawn|grass|asphalt|paving|_lot|walk|plaza|road|path|skirt/i;
 await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -59,6 +61,7 @@ for (const node of root.listNodes()) {
 }
 for (const mesh of root.listMeshes()) {
   if (!meshScale.has(mesh)) continue; // instanced meshes (cards, trees) stay as they are
+  if (ONLY && !ONLY.test(mesh.getName())) continue;
   for (const prim of mesh.listPrimitives()) {
     const idx = prim.getIndices(), pos = prim.getAttribute('POSITION');
     if (!idx || !pos || prim.getMode() !== 4 || idx.getCount() / 3 < MIN_TRIS) continue;
