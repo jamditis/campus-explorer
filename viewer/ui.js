@@ -75,11 +75,13 @@ export function createUI(app) {
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
   }
   function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
+  // the view is in: every square it shows is in, full or far version, or has settled after its retries
+  // (world.viewState), or data saver paused the stream. The squares round the start come in full (the first batch),
+  // the rest of the view as far versions first, so nothing else holds it: the full squares and the town come after
+  const viewDone = () => app.world.paused || app.world.viewState().ready;
   app.on('drawn', () => { if (waiting) lift(); });
-  // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
-  // (the first batch, scene:ready): then one draw, and it lifts on that. Nothing else holds it: the rest of the view,
-  // the far versions and the town come in behind it, a phone on a slow connection would wait a minute more for them
-  app.on('frame', () => { if (waiting && app.covered) uncover(); });
+  // the overlay is opaque, so no frame is drawn under it until the view is in: then one draw, and it lifts on that
+  app.on('frame', () => { if (waiting && app.covered && viewDone()) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {

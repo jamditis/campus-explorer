@@ -270,10 +270,10 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   let lods = [], lodLast = 0;
   /** The far versions still to load: the tiles in view first (the loading overlay waits for them), each part nearest first. */
-  async function loadLods(my) {
+  async function loadLods(my, { viewOnly = false } = {}) {
     app.focus(_focus);
     const seen = new Set(inView()), near = orderTiles(tiles.filter(t => t.lod), { x: _focus.x, z: _focus.z });
-    const queue = [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))].values();
+    const queue = [...near.filter(t => seen.has(t)), ...(viewOnly ? [] : near.filter(t => !seen.has(t)))].values();
     await Promise.all(Array.from({ length: PARALLEL }, () => loadFars(queue, my))); // the workers share the one iterator
   }
   async function loadFars(queue, my) {
@@ -427,6 +427,10 @@ export function createWorld(app, prepare, release = () => {}) {
     if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
     app.emit('scene:ready');
+    // the far versions of the squares in view next (a few MB in all), so the view opens with no hole where a square is
+    // not in yet; the full squares and the town come after
+    if (stream) await loadLods(my, { viewOnly: true }); // data saver: only the first batch
+    if (my !== token) return;
 
     if (!stream && tiles.some(t => t.state === 'queued')) {
       paused = true; app.emit('progress', progress);
