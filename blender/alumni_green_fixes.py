@@ -552,9 +552,8 @@ def add_inlay(bpy, coll, z):
     for v in tm.vertices:
         x, y = bend(v.co.x * scale, v.co.y, INLAY_R, th0)
         v.co = (x, y, z(x, y) + LIFT + 0.004)
-    # no UNVERIFIED in this name: the LOJ coordinator ruled it dropped (Dec. 19, 14:38 UTC); the
-    # panel's position stays UNVERIFIED (docstring)
-    tm.name = "GRN_AlumniGreen_inlay_letters"
+    # reading direction verified by photo campus-general/collegetour-1846; position not (about 1.5 m)
+    tm.name = "GRN_AlumniGreen_inlay_letters_UNVERIFIED"
     tm.materials.append(_material(bpy, "GRN_inlay_letters_black", (0.03, 0.03, 0.03), 0.6))
     ob = bpy.data.objects.new(tm.name, tm)
     ob["evidence"] = EVIDENCE
