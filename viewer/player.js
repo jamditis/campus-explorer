@@ -171,11 +171,13 @@ export function createPlayer(app) {
   /** Back to the start: the spawn facing its landmark (app.walkIn), else where loading began, else the middle. */
   async function respawn() {
     const spawn = app.spawn?.() ?? null;
-    const start = spawn ?? app.home ?? app.bounds.getCenter(new THREE.Vector3());
-    for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
-      const ok = await teleport(start.x + dx, start.z + dz);
-      if (ok && spawn) faceToward(spawn.face.x, spawn.face.z);
-      if (ok !== false) return ok; // arrived, or cancelled
+    for (const start of [spawn, app.home, app.bounds.getCenter(new THREE.Vector3())]) {
+      if (!start) continue;
+      for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
+        const ok = await teleport(start.x + dx, start.z + dz);
+        if (ok && start === spawn) faceToward(spawn.face.x, spawn.face.z);
+        if (ok !== false) return ok; // arrived, or cancelled
+      }
     }
     return false;
   }

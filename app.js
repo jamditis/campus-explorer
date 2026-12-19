@@ -190,6 +190,14 @@ async function goToRoom(room, opts) {
  */
 const SPAWN = { x: -41, z: -170, face: { x: -63, z: -226 } };
 app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
+/**
+ * The first view of a first visit (the welcome): from the south-west, over the stadium, at Kasser Theater and Susan
+ * A. Cole Hall with the afternoon sun on their faces, the rest of the campus behind. Chosen from renders. The
+ * overview where the campus has no tile there (?tiles=n).
+ */
+app.arrivalPose = () => (app.world.tileAt(-150, 50)
+  ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
+  : app.overviewPose());
 /** Glide down to eye level at the spawn, then walk from there facing its landmark. */
 app.walkIn = async () => {
   const s = app.spawn();
@@ -202,7 +210,8 @@ app.walkIn = async () => {
     if (!await app.flyTo({ position: eye, target: eye.clone().addScaledVector(ahead, 4).setY(eye.y - 0.3) }, { duration: 2.4, lift: 0.05 })) return;
   }
   await app.setMode('walk', { at: { x: s.x, y: g, z: s.z } }); // y null: the top surface there
-  app.player.faceToward(s.face.x, s.face.z);
+  // only a walker who stands there: a mode change or a newer teleport may have cancelled it
+  if (app.state.mode === 'walk' && app.player.placed) app.player.faceToward(s.face.x, s.face.z);
 };
 app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);

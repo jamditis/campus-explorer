@@ -103,7 +103,7 @@ export function createUI(app) {
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.walkIn(); }
-      else if (welcomeDue()) { jump(settleFrom(app.overviewPose())); greet = true; }
+      else if (welcomeDue()) { jump(settleFrom(app.arrivalPose())); greet = true; }
       else jump(app.overviewPose());
     }
     loadTools();
@@ -133,7 +133,7 @@ export function createUI(app) {
   // through flyTo, so a camera move in progress is cancelled and cannot overwrite the pose on the next frame
   function jump(pose) { app.flyTo(pose, { duration: 0 }); }
 
-  // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the overview
+  // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the arrival view
   // under one card with two ways in. Any choice, Esc or a touch on the view ends it, and it does not come back. ----
   const WELCOME = 'campus-welcome', welcome = $('welcome');
   let greet = false; // the card shows when the loading overlay lifts
@@ -144,10 +144,11 @@ export function createUI(app) {
   }
   function showWelcome() {
     welcome.hidden = false;
-    app.flyTo(app.overviewPose(), { duration: 9, lift: 0 }); // a slow settle; reduced motion goes there at once (camera.js)
+    app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 }); // a slow settle; reduced motion goes there at once (camera.js)
     $('welcome-walk').focus({ preventScroll: true });
   }
   function endWelcome() {
+    greet = false; // a choice made while the overlay was still up: the card never shows
     if (welcome.hidden) return;
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true;
@@ -155,7 +156,7 @@ export function createUI(app) {
     if (had) canvas.focus({ preventScroll: true });
   }
   $('welcome-walk').onclick = () => { endWelcome(); app.walkIn(); };
-  $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the overview
+  $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
