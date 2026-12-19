@@ -52,6 +52,18 @@ export function closedDoor(rooms, x, z) {
   return { ...c.door, face };
 }
 
+/**
+ * Whether a closed building stops the walker's step from (x0, z0) to (x1, z1): the step ends within `radius` of a closed
+ * outline and nearer to it than it began. Its doors and glass are shut, whatever the tile under them holds (a doorway
+ * that an older export left open, glass a capsule slips past). A walker already inside one may walk out.
+ */
+export function closedStops(closed, x0, z0, x1, z1, radius) {
+  return (closed ?? []).some(c => {
+    const after = ringGap(c.ring, x1, z1);
+    return after < radius && after < ringGap(c.ring, x0, z0);
+  });
+}
+
 /** Is (x, z) inside the ring [[x, z], ...]? Even-odd rule. */
 export function inRing(ring, x, z) {
   let hit = false;
