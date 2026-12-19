@@ -165,7 +165,7 @@ export function createNav(app) {
       } else {
         stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = 'Entrance nearby';
       }
-      app.toast(`${stepEl.textContent}.`);
+      app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
       return;
     }
     if (arrived) return;

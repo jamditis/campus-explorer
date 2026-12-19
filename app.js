@@ -72,6 +72,8 @@ const app = {
   covered: false, // the loading overlay hides the view (ui.js): nothing is drawn, the first draw waits for its tiles
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
+  /** Tell a screen reader what the screen already shows elsewhere (no toast). */
+  say(text) { app.emit('say', { text }); },
 };
 const _v = new THREE.Vector3();
 let dirty = 2, lastMove = 0;
@@ -218,10 +220,31 @@ app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);
 
 // ---- modes ----
+const WIDE_M = 200; // an orbit view this far from its centre is a wide one (the welcome's is about 350 m)
+const NOSE_M = 4; // a walker dropped with a wall this close ahead turns to the most open way
+/** A walker just dropped facing a wall close ahead: turn, level, toward the farthest clear way of 16. */
+function faceOpen() {
+  const p = app.player.position, eye = new THREE.Vector3(p.x, p.y + 1.5, p.z);
+  camera.getWorldDirection(_v).setY(0);
+  if (_v.lengthSq() < 1e-6) _v.set(0, 0, -1);
+  _v.normalize();
+  const clear = dir => app.world.raycast(eye, dir, 40, { builtOnly: true })?.distance ?? 40;
+  if (clear(_v) >= NOSE_M) return;
+  let best = -1, bx = 0, bz = 0;
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2, d = clear(_v.set(Math.sin(a), 0, Math.cos(a)));
+    if (d > best) { best = d; bx = _v.x; bz = _v.z; }
+  }
+  app.player.faceToward(p.x + bx, p.z + bz);
+}
 /** Switch between orbit, fly and walk. Walk drops you where the middle of the view points. */
 app.setMode = async (mode, { at = null } = {}) => {
   const from = app.state.mode;
   if (mode === from && !at) return;
+  // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
+  // off: walk in at the spawn instead, as the welcome's Walk around campus does
+  if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn()
+    && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
   if (mode === 'orbit') {
@@ -245,7 +268,9 @@ app.setMode = async (mode, { at = null } = {}) => {
     }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
-    if (await app.player.teleport(spot.x, spot.z, at ? spot.y : walkStartY(from, spot.y)) === false) await app.player.respawn();
+    const ok = await app.player.teleport(spot.x, spot.z, at ? spot.y : walkStartY(from, spot.y));
+    if (ok === false) await app.player.respawn();
+    else if (ok && !at) faceOpen();
   }
 };
 app.setView = view => {
