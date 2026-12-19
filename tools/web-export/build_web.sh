@@ -193,6 +193,13 @@ if [ -e $S/far_trees.bin ]; then python3 $W/far_thin.py $S/far_trees.bin || fail
 # Images and geometry stay inside each tile; site.sh shares them, builds the far versions and the manifest.
 # Here only the exported tiles' snapshot labels (labels/<tile>.json) and north's superseded ground (hide.json).
 LABEL_TILES="$EXPORTED" OUT=$S python3 $W/manifest.py || fail "labels"
+# no small piece in the air: a node or GPU instance under 15 m across needs other geometry within 3 m that reaches
+# to within 5 m of its bottom (check_floating.mjs; a pane linked into an instanced collection flew 34 copies ~130 m
+# up in Dec. 2026). It reads one tile at a time (about 2 GB, under a minute). FLOAT_CHECK=0 skips it.
+if [ "${FLOAT_CHECK:-1}" != 0 ]; then
+  cp $W/check_floating.mjs ./
+  node check_floating.mjs $S || fail "floating pieces (check_floating.mjs)"
+fi
 find $S -size +95M | grep . && fail "file over 95 MB"
 # every step passed: the stage becomes models/main (two renames on one filesystem)
 rm -rf $PUB.old; mv $PUB $PUB.old && mv $S $PUB && rm -rf $PUB.old || fail "swap $S into $PUB"
