@@ -9,12 +9,15 @@ export const MARGIN = 3;
 /** The error the pass for ZONES[z] may add to what the earlier passes left. */
 export const passErr = (z, zones = ZONES) => zones[z].err - (z ? zones[z - 1].err : 0);
 const CELL = 2; // metres per cell of the distance raster
+const CHAMFER = Math.sqrt(4 - 2 * Math.SQRT2); // the most the transform's steps (1 and sqrt 2 cells) overstate a distance
 
 /**
  * Per vertex of `P` (x, y, z flat): `of`, its zone (index into ZONES), and `lockedIn(i, pass)`, whether the pass for
  * ZONES[pass] must leave vertex i where it is (it lies in a stricter zone, or within MARGIN of one).
  * `pts`: path points, x and z flat, about a metre apart. Distance is to the nearest point, on a CELL m raster
- * (chamfer 3-4 distance transform), so it is within about CELL m of the true distance.
+ * (an eight-neighbour distance transform), taken down to a bound that is never more than the true distance, so a
+ * zone never ends before its reach: the transform reads up to CHAMFER times long (a direction between the axis and
+ * the diagonal), and snapping the vertex and the path point to their cells moves each by up to CELL / sqrt 2.
  */
 export function liteZones(P, pts, zones = ZONES, margin = MARGIN) {
   const n = P.length / 3;
@@ -49,7 +52,7 @@ export function liteZones(P, pts, zones = ZONES, margin = MARGIN) {
   }
   const dist = new Float32Array(n), of = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    dist[i] = D[Math.round((P[i * 3 + 2] - z0) / CELL) * W + Math.round((P[i * 3] - x0) / CELL)];
+    dist[i] = Math.max(0, D[Math.round((P[i * 3 + 2] - z0) / CELL) * W + Math.round((P[i * 3] - x0) / CELL)] / CHAMFER - CELL * Math.SQRT2);
     let k = 0; while (k < zones.length - 1 && !(dist[i] < zones[k].reach)) k++;
     of[i] = k;
   }
