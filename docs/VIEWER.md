@@ -270,7 +270,11 @@ and of the far houses:
   colour at every distance is `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`: one tone by
   position on both meshes. Near the camera the lawn texture's light and dark stays on it, fading out from 150 to 600 m (the ground's colour divided
   out). On the skirt, the map's grey (roads and car parks; rail and built land keep their map colour) is drawn sharp and dark. On the model's ground it
-  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there.
+  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there. Near the camera
+  (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
+  patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
+  `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
+  camouflage. From afar the map is as it was.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
