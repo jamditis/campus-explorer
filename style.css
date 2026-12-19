@@ -466,5 +466,7 @@ body.following .touch-jump{display:none}
   body.walking #search:not(:focus)::-webkit-search-cancel-button{display:none}
   body.walking #search:focus{position:absolute;left:6px;right:6px;top:6px;width:auto;z-index:3}
   body.walking #search-results{top:48px;left:6px;right:6px}
+  /* the hint sits under the round buttons, clear of the thumbs: the stick (left) and Jump (right) are at the bottom */
+  body.walking #toast{top:calc(124px + env(safe-area-inset-top));bottom:auto}
 }
 @media (max-width:360px){ body.walking #top{gap:4px} }
