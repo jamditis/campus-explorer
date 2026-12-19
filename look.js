@@ -221,7 +221,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // stays as it is). UNVERIFIED, set by eye
         // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
         // is capped first (skyCap), then tinted
-        { float sF = smoothstep( 0.002, 0.07, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ); // not round the sun
+        { float sF = smoothstep( 0.002, 0.07, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ) * smoothstep( 0.12, 0.4, vSunDirection.y ); // not round the sun, nor at golden hour
           float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
           retColor *= mix( 1.0, min( 1.0, skyCap / max( sL, 1e-4 ) ), sF );
           retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF ); }
