@@ -989,7 +989,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '') + (SKY_FILL[cat] ? '_sky' + SKY_FILL[cat] : '');
     m.needsUpdate = true;
   }
 
