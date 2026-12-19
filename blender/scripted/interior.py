@@ -12,8 +12,8 @@ import rooms
 # warm white in the range of the published CCOM interior's walls (0.66 to 0.74 linear)
 WALL = ("plaster", "interior_wall", "#d6d0c6", 0.9)
 GLASS = ("glass", "interior_partition", "#9fb3bd", 0.05)
-# a finished pale floor (the CCOM atrium terrazzo and corridors in Joe's photos, #255), not raw grey concrete,
-# which read as an unfinished shell beside the terrazzo (UNVERIFIED)
+# a finished pale floor (the CCOM atrium terrazzo and corridors in Joe's photos, #255), not raw
+# grey concrete, which read as an unfinished shell beside the terrazzo (UNVERIFIED)
 SLAB = ("paint", "interior_floor", "#d2cec6", 0.6)
 # a shut door's leaf in a partition: the oak tone of the CCOM stair doors (UNVERIFIED)
 DOOR = ("wood", "interior_door", "#8f5b45", 0.6)
