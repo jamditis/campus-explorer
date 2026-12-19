@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, plaqueShows, readNotes, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -176,4 +176,17 @@ test('finds.json: every find parses, has a source and sits on campus', () => {
   assert.ok(finds.some(f => Math.hypot(f.x - json.art.totem.x, f.z - json.art.totem.z) <= f.r));
   const station = finds.find(f => f.moment === 'train');
   assert.equal(station.timetable.east.length, 30); assert.equal(station.timetable.west.length, 34);
+});
+
+test('plaqueShows: a plaque shows unless closed during this visit or notes are off', () => {
+  assert.equal(plaqueShows('a'), true);
+  assert.equal(plaqueShows('a', { notes: true, closed: new Set(['b']) }), true);
+  assert.equal(plaqueShows('a', { notes: true, closed: new Set(['a']) }), false, 'closed: not again this visit');
+  assert.equal(plaqueShows('a', { notes: false, closed: new Set() }), false, 'notes off: no plaques at all');
+});
+
+test('readNotes: notes at places are on unless saved off', () => {
+  assert.equal(readNotes(null), true);
+  assert.equal(readNotes('on'), true);
+  assert.equal(readNotes('off'), false);
 });

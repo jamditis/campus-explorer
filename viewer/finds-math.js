@@ -77,6 +77,16 @@ export function writeFound(finds, found) {
   return JSON.stringify(finds.filter(f => found.has(f.id)).map(f => f.id));
 }
 
+/** Whether a find's plaque shows: notes at places on (the visitor's switch) and not closed during this visit. */
+export function plaqueShows(id, { notes = true, closed = new Set() } = {}) {
+  return notes && !closed.has(id);
+}
+
+/** The saved "Show notes at places" switch: on unless saved off. */
+export function readNotes(text) {
+  return text !== 'off';
+}
+
 /** The hint for what is still out there: the nearest find not yet found that has a hint, or null. */
 export function nextHint(finds, found, x, z) {
   let best = null, bestD = Infinity;
