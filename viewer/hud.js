@@ -213,12 +213,16 @@ export function createHud(app) {
     near = e; nearStale = false;
     return true;
   }
-  /** Whether the map's zoom wants the close picture and it is missing, old or off-centre. */
+  /**
+   * Whether the map's zoom wants the close picture: 'moved' when it is missing or off-centre (the map would show the
+   * blurry picture), 'stale' when tiles changed under it, else false.
+   */
   function nearDue() {
     if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_M * 0.7) return false; // up to 280 m: walking, and orbit close in
-    if (!near || nearStale) return true;
+    if (!near) return 'moved';
     app.focus(_f);
-    return Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE;
+    if (Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE) return 'moved';
+    return nearStale ? 'stale' : false;
   }
   function render(e, into) {
     const b = app.bounds, half = e.size / 2;
@@ -271,14 +275,17 @@ export function createHud(app) {
   }
   function tryMap() {
     timer = 0;
-    if (!mapOn || !(stale || nearDue())) return;
+    const due = mapOn && nearDue();
+    if (!mapOn || !(stale || due)) return;
     if (!app.isIdle()) return schedule(500); // never stall a moving camera
-    // a slow GPU spends at most about 5% of the loading time on map pictures
-    const wait = rush ? 0 : Math.max(MAP_GAP_MS, mapCost * 20) - (performance.now() - lastMap);
+    // a slow GPU spends at most about 5% of the loading time on map pictures; a walker who stopped where the map has
+    // no close picture gets one after a short gap (it draws only 400 m, and only once the view rests)
+    const gap = due === 'moved' ? Math.max(300, mapCost * 4) : Math.max(MAP_GAP_MS, mapCost * 20);
+    const wait = rush ? 0 : gap - (performance.now() - lastMap);
     if (wait > 0) return schedule(wait);
     rush = false;
-    if (!(stale ? renderMap() : renderNear())) schedule(1000);
-    else if (nearDue()) schedule(0); // the close picture after the whole one, after the gap
+    if (!(due === 'moved' || !stale ? renderNear() : renderMap())) schedule(1000);
+    else if (stale || nearDue()) schedule(0); // the other picture, after its gap
   }
   function onTile() { stale = true; nearStale = true; schedule(250); }
   function onComplete() { stale = true; nearStale = true; rush = true; schedule(0); }
@@ -297,7 +304,12 @@ export function createHud(app) {
       const m = ext.size / MAP_PX; // metres per picture pixel
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
-      if (near && span <= NEAR_M) sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, NEAR_M * k, NEAR_M * k);
+    }
+    if (near && span <= NEAR_M) {
+      sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, NEAR_M * k, NEAR_M * k);
+    }
+    if (ext || near) {
       sctx.fillStyle = 'rgba(244,242,236,.15)'; sctx.fillRect(0, 0, W, H); // a light veil so the paths and the arrow lead
     }
     if (walks) {
