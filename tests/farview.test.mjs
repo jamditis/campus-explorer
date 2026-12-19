@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -74,4 +74,15 @@ test('skyline towers: uneven widths, two faces toward the campus, gaps and facad
   });
   assert.ok(Math.abs(gapped.size / all.length - GAP.share) < 0.08, `gaps: ${gapped.size} of ${all.length}`);
   for (const c of FACADE_MEAN) assert.ok(c > 0.2 && c < 0.3, 'facade mean');
+});
+
+test('leaf green runs deep to mid with the texel\'s luminance, green ahead of red and blue', () => {
+  assert.deepEqual(leafGreen(0), LEAF_DEEP);
+  assert.deepEqual(leafGreen(1), LEAF_MID);
+  let last = -1;
+  for (let l = 0; l <= 0.5; l += 0.05) {
+    const [r, g, b] = leafGreen(l);
+    assert.ok(g > r && g > b, `green at ${l}`);
+    assert.ok(g >= last, `rising at ${l}`); last = g;
+  }
 });

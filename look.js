@@ -13,7 +13,7 @@ import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, CROWN_GREEN, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -486,8 +486,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // black at noon, solid black at dusk (#223). A real leaf passes light through and is lit by the sky in the gaps
   // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
   // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
-  // leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside)
-  const LEAF_DEEP = '0.04, 0.08, 0.022', LEAF_MID = '0.085, 0.2, 0.035';
   const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
@@ -513,7 +511,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
           {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
-            vec3 lfG = mix(vec3(${LEAF_DEEP}), vec3(${LEAF_MID}), smoothstep(0.02, 0.32, lfL));
+            vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
             lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
             lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
             diffuseColor.rgb = lfG;

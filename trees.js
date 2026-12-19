@@ -7,6 +7,7 @@
 // their draw range. Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH.
 import * as THREE from 'three';
 import { farCells, standIn, STAND_IN } from './viewer/trees-math.js';
+import { leafGreen } from './viewer/farview-math.js';
 import {
   barkOrder, reorderIndex, thinPick, scaleLinear, treeBand,
   TREE_MID, TREE_FAR_MID, BARK_MIN_DIAMETER, BARK_SHARE, SHRUB_REACH, SHRUB_THIN,
@@ -83,8 +84,10 @@ export function createTrees(scene, camera, onChange = () => {}) {
       } catch { /* unreadable image: fall back to material colour */ }
       avgCache.set(img, n ? new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace) : new THREE.Color(0.25, 0.35, 0.18));
     }
-    // a little darker: the impostor has no gaps between leaves for shadow to show through
-    return c.multiply(avgCache.get(img)).multiplyScalar(0.8);
+    // the leaf shader (look.js leafLight) draws the texture's light and dark in greens: the impostor takes the green
+    // of the texture's mean luminance, a little darker, as it has no gaps between leaves for shadow to show through
+    const a = c.multiply(avgCache.get(img));
+    return c.setRGB(...leafGreen(a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722)).multiplyScalar(0.8);
   }
 
   function add(root) {
