@@ -80,7 +80,7 @@ function cardMaterial(meta, maps, depth = false) {
         varying vec2 vCardUv; varying vec2 vCardF;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 cardM = modelMatrix * instanceMatrix;
-        vec3 cardX = cardM[0].xyz; float cardH = length(cardX);
+        vec3 cardX = cardM[0].xyz; float cardH = length(cardM[1].xyz), cardWf = length(cardX) / cardH; // across: the tree's own proportion
         vec2 cardS = cardSpecies[int(cardSp + 0.5)];
         vec3 cardC = cardM[3].xyz + vec3(0.0, 0.5 * cardH, 0.0);
         vec3 cardR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -94,7 +94,7 @@ function cardMaterial(meta, maps, depth = false) {
         float cardK = mod(floor((atan(cardTo.x, cardTo.z) - (atan(-cardX.z, cardX.x) - cardS.y)) / cardStep + 0.5), ${meta.az.toFixed(1)});
         vec2 cardF = position.xy * 0.5 + 0.5; vCardF = cardF;
         vCardUv = vec2((cardJ * ${meta.az.toFixed(1)} + cardK + cardF.x) / ${meta.grid[0].toFixed(1)}, 1.0 - (cardSp + 1.0 - cardF.y) / ${meta.grid[1].toFixed(1)});
-        vec3 cardW = cardC + (cardR * position.x + cardU * position.y) * cardS.x * cardH;`)
+        vec3 cardW = cardC + (cardR * position.x * cardWf + cardU * position.y) * cardS.x * cardH;`)
       .replace('#include <project_vertex>', `${depth ? `// in the shadow map the card stands a crown radius behind the tree, seen from the light: its shadow on the
         // ground falls where it did, but the card the eye sees (which crosses it at the tree's middle) is not shaded
         // by its own shadow card along the line where the two cross
@@ -127,7 +127,7 @@ function cardGeometry() {
   return g;
 }
 
-/** Atlas, normals and frame list, loaded once; null until in (the cards stay hidden until then). */
+/** Atlas, normals and frame list, loaded once; a failed load is forgotten, so the next call tries again. */
 let cardAssets = null;
 function loadCards() {
   if (cardAssets) return cardAssets;
@@ -137,7 +137,8 @@ function loadCards() {
       albedo.colorSpace = THREE.SRGBColorSpace; albedo.anisotropy = 4;
       normal.colorSpace = THREE.NoColorSpace;
       return { meta, maps: { albedo, normal } };
-    });
+    })
+    .catch(e => { cardAssets = null; throw e; });
   return cardAssets;
 }
 
@@ -152,15 +153,24 @@ export function createTrees(scene, camera, onChange = () => {}) {
   const imp = new THREE.InstancedMesh(impGeo, new THREE.MeshBasicMaterial({ visible: false }), cap);
   imp.count = 0; imp.frustumCulled = false; imp.castShadow = true; imp.receiveShadow = true; imp.name = 'tree_impostors';
   imp.setColorAt(0, new THREE.Color()); imp.visible = false; scene.add(imp);
-  let cards = null; // { meta, maps, mat, depth } once the atlas is in
-  loadCards().then(a => {
+  // { meta, maps, mat, depth } once the atlas is in. Until then a near tree past the swap draws its second middle
+  // version, and stand-ins and far trees wait; a failed load is tried again when a tile or a tree list arrives.
+  let cards = null, loading = false;
+  function ensureCards() {
+    if (cards || loading) return;
+    loading = true;
+    loadCards().then(ready, e => { loading = false; console.warn('tree cards:', e); });
+  }
+  ensureCards();
+  function ready(a) {
+    loading = false;
     cards = { ...a, mat: cardMaterial(a.meta, a.maps), depth: cardMaterial(a.meta, a.maps, true) };
     imp.material = cards.mat; imp.customDepthMaterial = cards.depth; imp.visible = true;
     for (const g of groups) g.sp = speciesOf(g);
     for (const gh of ghosts.values()) for (const t of gh.trees) t.sp = borrowed(t);
     if (farPending) addFar(farPending);
     update(true); onChange();
-  }, e => console.warn('tree cards:', e));
+  }
   // a group's species is in its mesh names (Tree_<Species>_LOD1...); one the atlas lacks borrows by shape
   function speciesOf(g) {
     const name = g.list.map(o => /^Tree_([A-Za-z]+?)_LOD/.exec(o.name)?.[1]).find(Boolean);
@@ -169,15 +179,19 @@ export function createTrees(scene, camera, onChange = () => {}) {
   }
   const borrowed = t => borrowSpecies(cards.meta.species, hash2(t.base.x, t.base.z));
   const cq = new THREE.Quaternion(), cs = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), tint = new THREE.Color();
-  // card i of `mesh` for tree `t` (base, h, yaw, sp), tinted by its position (cardTint)
+  // card i of `mesh` for tree `t` (base, h, yaw, sp; s, its crown's half-size, or w, its width against its species'
+  // picture), tinted by its position (cardTint). A tree drawn narrower or wider than its prototype (a non-uniform
+  // instance scale) gets a card as much narrower or wider, so it keeps its outline when it swaps.
   function setCard(mesh, i, t, spAttr) {
-    cq.setFromAxisAngle(up, t.yaw); cs.setScalar(t.h);
+    const w = t.w ?? Math.min(2.5, Math.max(0.4, 2 * Math.max(t.s.x, t.s.z) / 0.95 / t.h / cards.meta.species[t.sp].width));
+    cq.setFromAxisAngle(up, t.yaw); cs.set(t.h * w, t.h, t.h * w);
     im4.compose(t.base, cq, cs); mesh.setMatrixAt(i, im4);
     mesh.setColorAt(i, tint.setRGB(...cardTint(hash2(t.base.z, t.base.x), hash2(t.base.x + 1, t.base.z))));
     spAttr.array[i] = t.sp;
   }
 
   function add(root) {
+    ensureCards();
     root.updateMatrixWorld(true);
     const byKey = new Map();
     root.traverse(o => {
@@ -318,11 +332,12 @@ export function createTrees(scene, camera, onChange = () => {}) {
   }
 
   // a stand-in's card: its base, height and a turn from its position (the record keeps no turn)
-  const toImp = t => ({ c: new THREE.Vector3(...t.c), s: new THREE.Vector3(...t.s), base: new THREE.Vector3(...t.base), h: t.h, rad: t.rad, yaw: hash2(t.base[0], t.base[2]) * 6.283, sp: 0 });
+  const toImp = t => ({ c: new THREE.Vector3(...t.c), s: new THREE.Vector3(...t.s), base: new THREE.Vector3(...t.base), trunkH: t.trunkH, h: t.h, rad: t.rad, yaw: hash2(t.base[0], t.base[2]) * 6.283, sp: 0 });
   // Stand-ins for the instanced trees of a tile that is not in memory (lite profile), from its far version's
   // `trees` records (viewer/trees-math.js STAND_IN): drawn as impostors at any distance while `on`.
   const ghosts = new Map();
   function addPoints(key, a, on) {
+    ensureCards();
     const trees = []; for (let i = 0; i < Math.floor(a.length / STAND_IN); i++) { const t = toImp(standIn(a, i)); if (cards) t.sp = borrowed(t); trees.push(t); }
     ghosts.set(key, { trees, on }); update(true);
   }
@@ -339,7 +354,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
         sph.center.set(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]); sph.radius = g.rad[i] * 1.3;
         const d = sph.center.distanceTo(cp);
         if (d > FAR || !frustum.intersectsSphere(sph)) continue;
-        const band = treeBand(d, mid, farMid, dist);
+        const band = cards ? treeBand(d, mid, farMid, dist) : Math.min(2, treeBand(d, mid, farMid, dist));
         if (band < 3) {
           const b = g.mids ? band : 0, list = lists[b];
           for (let j = 0; j < list.length; j++) list[j].instanceMatrix.array.set(g.mats[j].subarray(i * 16, i * 16 + 16), k[b] * 16);
@@ -377,11 +392,11 @@ export function createTrees(scene, camera, onChange = () => {}) {
   // out of view in the view and in the shadow map. Built once the atlas is in.
   let far = null, farPending = null;
   function addFar(a) {
-    if (!cards) { farPending = a; return; }
+    if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null;
     if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
     far = new THREE.Group(); far.name = 'far_trees_cells';
-    const t = { base: new THREE.Vector3(), h: 0, yaw: 0, sp: 0 };
+    const t = { base: new THREE.Vector3(), h: 0, w: 1, yaw: 0, sp: 0 }; // sized to its LiDAR crown already
     for (const [key, ids] of farCells(a)) {
       const geo = cardGeo.clone(), sp = new THREE.InstancedBufferAttribute(new Float32Array(ids.length), 1);
       geo.setAttribute('cardSp', sp);
