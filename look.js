@@ -718,7 +718,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     const t = new THREE.Texture(standIn(rgba));
     t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
     const get = () => loader.load(`./textures/${CATS[c].file}${suffix}.webp`, l => {
-      t.source = l.source; t.needsUpdate = true; // a new source: a new GPU texture of the file's size
+      // the stand-in's GPU texture has fixed 1x1 storage: dispose frees it (looked up by the old source), and the
+      // next draw makes a new one of the file's size
+      t.dispose(); t.source = l.source; t.needsUpdate = true;
       onChange(); // the view may be still when the texture arrives
     });
     if (held && !FIRST_CATS.has(c)) held.push(get); else get();
