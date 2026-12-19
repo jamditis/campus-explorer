@@ -129,7 +129,7 @@ export function createMoments(app) {
       const stride = stepLength();
       // a runner covers about 1.75 m in a tick: every whole stride is a step, spread over the next tick
       const steps = Math.min(4, Math.floor(walked / stride));
-      walked -= steps * stride;
+      walked %= stride; // strides past the cap (after a pause in the sound) are dropped, not played later
       for (let i = 0; i < steps; i++) burst(a.ctx, bus, a.ctx.currentTime + 0.02 + i * 0.25 / steps, { level: 0.3, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
     }, () => retire(bus, echo));
   }
