@@ -26,7 +26,7 @@ CHAIN="$CHAIN ws438/f438f_richardson_brick_white_towers.py ws438/f438g_cels_west
 $B/bin/bw.sh $B/bin/replay.sh montclair_state_ws437b.blend "ws438a:$CHAIN"
 ```
 
-`merge208.py` now runs each chain script in its own copy of its globals: cm_dickson_stepwall's top-level `S` broke
+`merge208.py` now runs the chain scripts in one namespace separate from its own: cm_dickson_stepwall's top-level `S` broke
 the loop, as cm_finley_walk2's names did in ws434.
 
 Export: `ONLY="t_0_1 t_-1_0 t_-2_1 t_-2_-1 t_-2_0" SOURCE_VERSION=ws438a bash tools/web-export/build_web.sh <that

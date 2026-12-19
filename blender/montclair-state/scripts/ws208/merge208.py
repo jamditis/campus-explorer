@@ -27,10 +27,11 @@ def poke_restore():
     if bad: raise SystemExit('POKE208 restore failed')
 S='/workspace/nj-scenes/montclair-state/scripts/'
 bpy.ops.wm.open_mainfile(filepath=os.environ.get('INF','/workspace/nj-scenes/montclair-state/montclair_state.blend'))
-# each chain script runs in its own copy of these globals, so a top-level name in one (S, f, IN, OUT) cannot
-# break this loop or the scripts after it
+# the chain scripts share one namespace (later scripts read earlier ones' names, as ws344's f344b reads OB),
+# separate from this file's, so a top-level name in a script (S, f, IN, OUT) cannot break this loop
+_chain_ns = dict(globals())
 for f in os.environ['CHAIN'].split():
-    exec(compile(open(S+f).read(), S+f, 'exec'), dict(globals()))
+    exec(compile(open(S+f).read(), S+f, 'exec'), _chain_ns)
 bpy.context.view_layer.update(); hwm()
 poke_restore(); hwm()
 bpy.ops.wm.save_as_mainfile(filepath=os.environ['OUT'],copy=True,compress=True); hwm(); print('SAVED',flush=True)
