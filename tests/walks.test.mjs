@@ -180,3 +180,17 @@ test('a strip has a face down along its sides, turned outwards', () => {
     assert.ok(!r.within((a[0] + c[0]) / 2 + 0.01 * n[0] / l, (a[1] + c[1]) / 2 + 0.01 * n[1] / l));
   }
 });
+
+test('two walks that lean opposite ways are not joined by a strip with a steep side, though their middles agree', () => {
+  const p = new TopIndex(), lean = (x0, x1, k) => { const q = [[x0, -1.5], [x1, -1.5], [x1, 1.5], [x0, 1.5]].map(([x, y]) => [x, y, 10 + k * y]); p.add(q[0], q[1], q[2], k > 0 ? PLAZA : CORE); p.add(q[0], q[2], q[3], k > 0 ? PLAZA : CORE); };
+  lean(0, 14, 0.15); lean(15, 30, -0.15);
+  const S = stations([[0, 0.03], [30, 0.03]]), { strips: s, left } = strips(S, S.map(q => section(q, (x, y) => p.at(x, y))));
+  assert.equal(s.length, 0);
+  assert.ok(left.length > 0);
+});
+
+test('a strip that meets a road goes no further than its edge', () => {
+  const { strips: s } = run([[0, 12, -3.9, 3.9, 10, ROAD], [15, 30, -1.5, 1.5, 10, CORE]]);
+  assert.equal(s.length, 1);
+  assert.ok(Math.min(...s[0].lo.map(q => q[0])) > 11.7, JSON.stringify(s[0].lo[0]));
+});

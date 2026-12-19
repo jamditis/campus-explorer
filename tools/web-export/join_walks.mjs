@@ -213,10 +213,11 @@ const flickers = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old
 /** How much of triangle a, b, c other paving takes as `test` says: 0 none, 1 some, 2 all. */
 const share = (o, a, b, c, test) => {
   const n = Math.max(1, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / SPACING));
+  const hair = Math.min(0.02, 0.015 / (n * SPACING));
   let some = false, all = true;
   for (let u = 0; u <= n; u++) for (let v = 0; u + v <= n; v++) {
-    // a hair inside the triangle, so a point on its edge asks for the paving over it, not beside it
-    const w = [u, v, n - u - v].map(q => q / n * 0.98 + 0.02 / 3), [x, y, z] = [0, 1, 2].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k]);
+    // a centimetre at most inside the triangle, so a point on its edge asks for the paving over it, not beside it
+    const w = [u, v, n - u - v].map(q => q / n * (1 - hair) + hair / 3), [x, y, z] = [0, 1, 2].map(k => w[0] * a[k] + w[1] * b[k] + w[2] * c[k]);
     if (paving.all(x, y).some(test(o, z))) some = true; else all = false;
     if (some && !all) return 1;
   }

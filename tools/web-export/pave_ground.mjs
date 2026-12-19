@@ -27,6 +27,8 @@ if (!dir) { console.error('usage: node pave_ground.mjs MODELS_DIR'); process.exi
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const BESIDE = [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]]; // metres: inside the paving when it lies here too
+// soft ground at (x, y, z) nearly flush under paving `top` there, away from its edges: the two would flicker
+const flickers = (paving, x, y, z, top) => top !== null && z <= top + FLUSH && z > top - DEPTH && BESIDE.every(([u, v]) => paving.top(x + u, y + v) !== null);
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const kindOf = (mesh, prim) => kind(mesh.getName(), prim.getMaterial()?.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
 
@@ -115,7 +117,7 @@ async function sink(paving, want, subject, keepIslands) {
           islands.add(`${f} ${name}`);
           return null;
         }
-        return { prim, name, r, P0, n, tops, goes: P0.some(([, , z], i) => under(z, tops[i], r) !== z) };
+        return { prim, name, r, P0, n, tops, goes: P0.some(([x, y, z], i) => under(z, tops[i], r) !== z || flickers(paving, x, y, z, tops[i])) };
       });
       // terrain: the points of all its primitives that go DROP or more under, so the band beside them is split as well
       // (pave.inBand), across the seams of a mesh split by material too
@@ -210,8 +212,7 @@ async function sink(paving, want, subject, keepIslands) {
         const acc = prim.getAttribute('POSITION'), p = [0, 0, 0], m = acc.getCount();
         const Z2 = settle(X, Y, Z, tops, plan.r, plan.r === TERRAIN_REACH ? sunk : undefined);
         // ground nearly flush under the paving, away from its edges, goes down to DEPTH under it too, or the two flicker
-        for (let i = 0; i < m; i++) if (Z2[i] === Z[i] && tops[i] !== null && Z[i] <= tops[i] + FLUSH && Z[i] > tops[i] - DEPTH
-          && BESIDE.every(([u, v]) => paving.top(X[i] + u, Y[i] + v) !== null)) Z2[i] = tops[i] - DEPTH;
+        for (let i = 0; i < m; i++) if (Z2[i] === Z[i] && flickers(paving, X[i], Y[i], Z[i], tops[i])) Z2[i] = tops[i] - DEPTH;
         const moved = new Uint8Array(m);
         for (let i = 0; i < m; i++) {
           const d = Z2[i] - Z[i];

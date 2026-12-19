@@ -240,8 +240,8 @@ export function strips(S, C) {
     if (C.slice(i + 1, j).some(c => c?.owner.road)) { skip('a road between'); continue; }
     // into the good stretches: far enough for a step to ramp, never past their middles
     const rise = Math.abs(level(a0) - level(b0)), want = Math.max(2, Math.ceil((rise / SLOPE / STEP - (j - i)) / 2));
-    // but a plaza, or other paving (brick against concrete), is met at its edge
-    const other = a0.owner.cat !== b0.owner.cat, into = (c, n) => (!walk(c) || (other && c.owner.cat !== 'concrete') ? 1 : n);
+    // but a plaza, or other paving (brick against concrete), is met at its edge, and a road is left whole
+    const other = a0.owner.cat !== b0.owner.cat, into = (c, n) => (c.owner.road ? 0 : !walk(c) || (other && c.owner.cat !== 'concrete') ? 1 : n);
     let i1 = Math.max(Math.ceil((runs[r - 1][0] + i) / 2), i - into(a0, want)), j1 = Math.min(Math.floor((runs[r][1] + j) / 2), j + into(b0, want));
     if (why === 'jog') { // the wider side tapers along the narrower: nothing of it is left standing out beside the strip
       const wide = a0.hi - a0.lo > b0.hi - b0.lo;
@@ -255,7 +255,10 @@ export function strips(S, C) {
     };
     for (const lo of [true, false]) { side(a, b, lo); side(b, a, lo); }
     const A = heights(a, C[i1]), B = heights(b, C[j1]);
-    if (Math.abs(level(A) - level(B)) > SLOPE * 1.25 * (j1 - i1) * STEP) { skip('too steep'); continue; }
+    // both sides, not their mean: two walks that lean opposite ways can agree in the middle
+    const sides = Math.max(Math.abs(A.zlo - B.zlo), Math.abs(A.zhi - B.zhi));
+    if (sides > DROP) { skip('a drop'); continue; }
+    if (sides > SLOPE * 1.25 * (j1 - i1) * STEP) { skip('too steep'); continue; }
     // a brick edge is the walk's own when it runs on beside it, not when the route crosses another walk's
     for (const [c, k, d] of [[A, i1, -1], [B, j1, 1]]) for (const e of ['elo', 'ehi']) {
       if (c[e].brick && (c.owner.brick || !walk(C[k]) || Array.from({ length: 7 }, (_, q) => C[k + d * q]).some(x => !x?.[e].brick))) c[e] = { ...c[e], brick: false };
