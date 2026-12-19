@@ -26,7 +26,42 @@ export function parseRooms(data) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
     rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false });
   }
-  return { volumes, rooms };
+  // closed buildings (blender/scripted/closed.json): an outline to keep the walker out of, and its door
+  const closed = [];
+  for (const c of Array.isArray(data?.closed) ? data.closed : []) {
+    if (!c || !Array.isArray(c.ring) || c.ring.length < 3 || !c.ring.every(point) || !Array.isArray(c.door) || c.door.length !== 3 || !c.door.every(num)) continue;
+    closed.push({ id: String(c.id ?? ''), building: String(c.building ?? ''), ring: c.ring.map(p => [p[0], p[1]]), door: { x: c.door[0], y: c.door[1], z: c.door[2] } });
+  }
+  return { volumes, rooms, closed };
+}
+
+/** The door of the closed building whose outline holds (x, z), or null: a walk that would start inside one (an old share
+ * link, a pick through its glass) starts at its door instead, facing the nearest point of its outline (the wall that holds
+ * the door: `face`). */
+export function closedDoor(rooms, x, z) {
+  const c = (rooms?.closed ?? []).find(b => inRing(b.ring, x, z));
+  if (!c) return null;
+  const { x: dx, z: dz } = c.door;
+  let face = null, best = Infinity;
+  c.ring.forEach(([ax, az], i) => {
+    const [bx, bz] = c.ring[(i + 1) % c.ring.length], ux = bx - ax, uz = bz - az;
+    const t = Math.max(0, Math.min(1, ((dx - ax) * ux + (dz - az) * uz) / (ux * ux + uz * uz || 1)));
+    const px = ax + ux * t, pz = az + uz * t, d = (px - dx) ** 2 + (pz - dz) ** 2;
+    if (d < best) { best = d; face = { x: px, z: pz }; }
+  });
+  return { ...c.door, face };
+}
+
+/**
+ * Whether a closed building stops the walker's step from (x0, z0) to (x1, z1): the step ends within `radius` of a closed
+ * outline and nearer to it than it began. Its doors and glass are shut, whatever the tile under them holds (a doorway
+ * that an older export left open, glass a capsule slips past). A walker already inside one may walk out.
+ */
+export function closedStops(closed, x0, z0, x1, z1, radius) {
+  return (closed ?? []).some(c => {
+    const after = ringGap(c.ring, x1, z1);
+    return after < radius && after < ringGap(c.ring, x0, z0);
+  });
 }
 
 /** Is (x, z) inside the ring [[x, z], ...]? Even-odd rule. */

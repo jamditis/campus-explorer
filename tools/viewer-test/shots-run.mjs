@@ -68,8 +68,10 @@ async function poseAndSettle({ pose, time, quietMs }) {
  * frame is the viewer's own per-frame work (look.update, look.render at full resolution) followed by a one-pixel
  * readPixels, which waits until the GPU has finished it, so a sample is CPU and GPU time for one frame. Frames are
  * drawn back to back, not on the display's clock (headless Chrome paces requestAnimationFrame at 60 Hz).
+ * `blank`: everything in the scene but its lights hidden while timing (shown and drawn again after), so the result is what a frame
+ * costs with nothing to draw: the passes, the clears, the readPixels wait and this loop.
  */
-async function frameTimes({ frames, warmup, seconds }) {
+async function frameTimes({ frames, warmup, seconds, blank = false }) {
   const c = window.__campus, app = c.app, gl = app.renderer.getContext();
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
@@ -77,12 +79,16 @@ async function frameTimes({ frames, warmup, seconds }) {
   const end = performance.now() + seconds * 1000;
   let breath = performance.now(), triangles = 0;
   const stats = app.renderer.info, autoReset = stats.autoReset;
+  // blank: the scene's children (tile roots, sky, markers) hidden, not each mesh, so look.js's cull, which sets the
+  // meshes' own visibility, cannot bring one back; hidden again after every update in case something shows a child
+  const hidden = blank ? app.scene.children.filter(o => !o.isLight && o.visible) : [];
+  const hide = () => { for (const o of hidden) o.visible = false; };
   const one = async () => {
     // the frame's triangles over every render pass (the high profile's effect passes draw after the scene and
     // would otherwise reset the count to their own fullscreen triangle)
     stats.autoReset = false; stats.reset();
     const t0 = performance.now();
-    app.look.update(target, false); app.look.render(false);
+    app.look.update(target, false); hide(); app.look.render(false);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const ms = performance.now() - t0;
     triangles = stats.render.triangles; stats.autoReset = autoReset;
@@ -92,6 +98,8 @@ async function frameTimes({ frames, warmup, seconds }) {
   };
   for (let i = 0; i < warmup && performance.now() < end; i++) await one();
   while (t.length < frames && (t.length < 5 || performance.now() < end)) t.push(await one());
+  // the scene back, drawn once, so the pose's picture is not the last blank frame
+  if (blank) { for (const o of hidden) o.visible = true; app.look.update(target, false); app.look.render(false); }
   t.sort((a, b) => a - b);
   const at = q => t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)], r2 = v => Math.round(v * 100) / 100;
   return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles };
@@ -220,10 +228,10 @@ async function shootPose(page, job, build, pose, secs) {
   const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
   const at = p.map(n => +n.toFixed(1)).join(' ');
   if (pose.frametime) {
-    const { frames = 300, warmup = 30, seconds = 60 } = pose.frametime === true ? {} : pose.frametime;
+    const { frames = 300, warmup = 30, seconds = 60, blank = false } = pose.frametime === true ? {} : pose.frametime;
     await step(`${name}: timing frames`);
-    const ft = await page.evaluate(frameTimes, { frames, warmup, seconds });
-    await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, ...ft } });
+    const ft = await page.evaluate(frameTimes, { frames, warmup, seconds, blank });
+    await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, blank, ...ft } });
     await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`);
   }
   await step(`${name}: taking the picture`);

@@ -119,6 +119,13 @@ rm -rf "$S/lite"
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
 node ground_far.mjs "$S" | tail -1
 
+# 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
+# the rest of their square, so a phone can walk in before the hedges fill in
+node leaves.mjs "$S" | tail -1
+# 4c. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
+# write tiles through gltf-transform, which stores them as plain floats (leaf files included)
+node inst_filter.mjs "$S"/*.glb | tail -1
+
 # 5. what several tiles share, the tree stand-ins, the manifest
 node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1

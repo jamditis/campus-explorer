@@ -29,15 +29,25 @@ PAINTABLE = {"asphalt", "turf", "gravel"}  # gravel: chalk lines on a clay infie
 PPM = {"asphalt": 20.0, "turf": 24.0, "gravel": 24.0, "lawn": 20.0}
 
 
+def closed():
+    """The closed buildings (closed.json `closed`: area name -> {building, door, why}): their
+    interior plans stay in git but are not built (areas), listed (build_rooms.py, build_indoor.py)
+    or entered; a walker who would start inside one stands at its `door` (model metres)."""
+    f = Path(__file__).resolve().parent / "closed.json"
+    return json.loads(f.read_text())["closed"]
+
+
 def areas(args=()):
     """The plan folders to work on: every folder beside this file that holds a footprint.json (an
     area that owns ground) or an interior.json (interiors only: no ground, no supersede rules),
     or only those named after `--areas` (comma separated) in `args`."""
     here = Path(__file__).resolve().parent
+    shut = closed()
     found = sorted(
         d
         for d in here.iterdir()
-        if (d / "footprint.json").exists() or (d / "interior.json").exists()
+        if (d / "footprint.json").exists()
+        or ((d / "interior.json").exists() and d.name not in shut)
     )
     if "--areas" in args:
         want = args[args.index("--areas") + 1].split(",")

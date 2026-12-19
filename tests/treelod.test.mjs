@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withFullRange,
-  barkOrder, reorderIndex, thinPick, scaleLinear, pixels, treeBand,
+  barkOrder, reorderIndex, thinPick, scaleLinear, pixels, treeBand, liteDraw, liteFade, LITE_CARD,
   TREE_MID, TREE_FAR_MID, BARK_MIN_DIAMETER, BARK_SHARE, SHRUB_REACH, SHRUB_THIN,
 } from '../viewer/treelod-math.js';
 
@@ -101,6 +101,24 @@ test('treeBand: full near, the two middle versions, the impostor past its distan
   assert.equal(treeBand(420, 70, 170, 420), 3);
   assert.equal(treeBand(300, 70, 500, 420), 1); // a second middle distance past the impostor's: no second band
   assert.equal(treeBand(450, 70, 500, 420), 3);
+});
+
+test('liteDraw and liteFade: mesh near, card far, both where the dither shares the pixels', () => {
+  const { at, half, pad } = LITE_CARD;
+  assert.deepEqual(liteDraw(at - half - pad - 0.1), { mesh: true, card: false });
+  assert.deepEqual(liteDraw(at), { mesh: true, card: true });
+  assert.deepEqual(liteDraw(at + half + pad + 0.1), { mesh: false, card: true });
+  // wherever only one draws, the shaders give it every pixel
+  for (let d = 0; d < 100; d += 0.25) {
+    const w = liteDraw(d), f = liteFade(d);
+    if (!w.card) assert.equal(f, 0, `${d} m: mesh alone, all mesh`);
+    if (!w.mesh) assert.equal(f, 1, `${d} m: card alone, all card`);
+  }
+  assert.equal(liteFade(at), 0.5);
+  // the eye can go 15 m before the next pick: both draw 15 m farther each side, so the shaders still find their side
+  assert.deepEqual(liteDraw(at - half - pad - 10, LITE_CARD, 15), { mesh: true, card: true });
+  assert.deepEqual(liteDraw(at + half + pad + 10, LITE_CARD, 15), { mesh: true, card: true });
+  assert.deepEqual(liteDraw(at + half + pad + 15.1, LITE_CARD, 15), { mesh: false, card: true });
 });
 
 test('the distances grow with quality and come in order', () => {

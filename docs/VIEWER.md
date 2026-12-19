@@ -274,7 +274,9 @@ and of the far houses:
   (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
   patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
   `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
-  camouflage. From afar the map is as it was.
+  camouflage. From afar the map is as it was. Near the camera the tone also takes a gain on red and blue (`LAWN_NEAR` in `look.js`,
+  full under 600 m, gone by 1500 m, not on water), so a sunlit lawn reads a full green (saturation about 0.55, as in
+  Joe's campus photos) and not a grey olive (0.40). UNVERIFIED, matched to the photos.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -295,7 +297,10 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
-- It changes the albedo (and the water's roughness) only, so it is lit, shadowed and hazed like the ground. No extra
+- It changes the albedo (and the water's roughness) and the specular share only, so it is lit, shadowed and hazed like
+  the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`SPEC` in `look.js`: grass
+  and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn
+  and no cream glare on paving. The far 3DEP ground keeps the lawn's share, applied once; water keeps all of its. No extra
   draw: one texture lookup for the canopy, one for the land cover (`farcover.webp` on the far 3DEP ground,
   `landcover.webp` on the skirt and the model's ground) and, on the ground, one more noise read for the crowns' sun
   side and shade. The canopy map loads when the first far-ground or far-house material is prepared, `farcover.webp`
@@ -474,6 +479,14 @@ What `trees.js` draws, by distance from the camera (metres; for an instanced tre
 
 Tile far versions (`world.js`, 260 / 420 / 650 m) and the screen-size cull (`look.js`) apply as before. The numbers are
 `DIST` in `trees.js` and `TREE_MID`, `TREE_FAR_MID`, `SHRUB_REACH` in `viewer/treelod-math.js`.
+
+The lite profile (phones) swaps an instanced tree from its meshes to its card at 60 m from the eye to the trunk base,
+whatever the quality (`LITE_CARD` in `viewer/treelod-math.js`; `trees.setLite`, set from `world.profile` on
+`scene:start` and on `profile`). From 55 to 65 m both draw and share the tree's pixels by one screen dither (`FADE` in
+`trees.js`): the card takes a growing share, so the swap does not pop. The shaders fade every frame but the pick of
+what draws is redone only every 250 ms, so both sides draw as many metres wider as the eye can go in that time at
+its present speed (`liteDraw`), and a tree passed in fast flight does not vanish. Until the card atlas is in, the meshes draw whole
+at every distance. A plain (not instanced) tree keeps its middle versions and has no card.
 
 - **Middle versions.** Most bark triangles are twigs, and a twig costs as many triangles as a limb. Each bark mesh is
   split into pieces (triangles joined by a shared vertex position) and its index reordered once: pieces at least 6 cm
@@ -744,6 +757,7 @@ The camera can fly well beyond the campus but not out to the far stand-ins (the 
 Most buildings are shells: their windows show fake rooms (interior mapping in `look.js`): by day they are dark, so the windows read as calm dark glass that mirrors the sky, with a soft sky sheen that differs a little per window and is stronger where the camera looks up at a window (its mirror image there is the ground), and after dark (the city-lights factor) about half of them glow a soft warm white. Small meshes are hidden by the screen-size cull (a mesh is drawn while its radius is more than distance × 0.02 / 0.008 / 0.003 for Low / Medium / High). A building with a real interior (the scripted College of Communication and Media, floors 1 and 2) is listed in `viewer/rooms.json`, and inside it the viewer works differently:
 
 - **Volumes.** `volumes[]`: `{ id, building, short, ring: [[x, z], ...], y0, y1, ceiling, edge, levels: [{ floor, y }], blocks: [{ ring, y0, y1 }], unverified: [...] }` in viewer metres. The ring is the floor outline of the interior plan; `y0` is its lowest floor, `y1` the top of the shell that holds it; `levels` are the floor heights; `blocks` are the closed stair and lift cores of the plan (from the lowest floor to their top), where nobody can stand (`standY`). `edge` is the shell's wall in the plan (the least distance from its inner line to the outline: 0.75 m for Nursing, 0.4 m for a rough interior by default).
+- **Closed buildings.** `closed[]`: `{ id, building, ring: [[x, z], ...], door: [x, y, z] }` in viewer metres, from `blender/scripted/closed.json`: a building whose interior did not make sense at eye level, with no volume, rooms or indoor graph. A walk that would start inside its ring (an old share link, a pick through its glass) starts at its `door` instead (`closedDoor`, `app.setMode`).
 - **Culling.** While the camera is inside a volume or within 40 m of it (`INTERIOR_REACH`), meshes whose centre lies in the volume grown by 1 m are not screen-size culled, so partitions and furniture stay drawn. Everything else is culled as before. The rule is checked in the same cull pass as the size rule (at most five times a second while the camera moves, and once when it stops), so the view still draws on demand.
 - **Glass.** A glass mesh whose box reaches into a volume (grown by 1 m) gets a copy of its material. In another model's shell (not the `sw_` tiles), dark glazing (`isDarkGlass` in `cat.js`: glass that is not clear only because it is dark) is looked through there, darker than clear glazing (35 % opaque face on, against 16 %): a model's dark pane behind its windows stood in for rooms, and the real rooms now stand behind it. A rough volume (`rough`) is the exception: its shell lays its dark panes on its own wall, a few centimetres in front of precast, stucco or brick (the Student Center, Feliciano, Partridge and CCIS), so seen through they read as a flat pale band. There dark glazing is looked through only from inside the volume (grown by 1 m), where its wall is behind the lining; from outside it keeps its fake rooms, as on a building with no interior. Per pixel, vertical glass inside the grown volume has no fake rooms; clear glazing (`isClearGlass` in `cat.js`: not a screen, lens, frosted, dark or opal glass) is drawn see-through from both sides, with its slight tint and a sky reflection that grows at grazing angles (Schlick Fresnel), and such meshes cast no shadow, so sunlight comes in. The test is per pixel because the export joins meshes by material across buildings; the volumes reach the shader through a float texture (see "Volumes in the shaders" below).
 - **Volumes in the shaders.** The glass and interior-light shaders read every volume from one float texture (`packVolumes` in `rooms-math.js`: rows of 256 texels holding each volume's ring range and heights, its grown box, its ceiling, then all ring points), so up to 256 volumes with any number of ring points reach the shaders. Per pixel, each volume is tested by its box first, and only a volume whose box holds the pixel runs the ring test.

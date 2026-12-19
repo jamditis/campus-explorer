@@ -4,14 +4,14 @@
 // Its images are half size per side (pack.mjs farImageSize); normals are 8-bit octahedral, as in the full tile.
 // A far version that keeps 80 % or more of both the tile's plain triangles and its draw calls, or nothing at all, is
 // not written (and an old one is removed): the viewer then draws the full tile at every distance (pack.mjs farWorthIt).
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, MathUtils } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, prune, dedup, meshopt, getBounds, compactPrimitive, dequantize, compressTexture } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { basename } from 'node:path';
 import { meshoptFloatPositions } from './meshopt-float.mjs';
-import { farImageSize, farWorthIt, keepSkyline } from './pack.mjs';
+import { farImageSize, farWorthIt, keepSkyline, paneQuads } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
@@ -32,6 +32,57 @@ function plain() {
   return { tris, draws };
 }
 const full = plain();
+// The windows: on the lite profile a far version often stands in for a tile that is not in memory, and a building
+// without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From there a window reads as one dark
+// pane, so each instanced window becomes one dark quad, all of a tile's in one mesh: two triangles a window and one
+// draw call a tile. The quad is the window's glass, moved PANE_OUT out from its plane: the far version's simplified
+// wall has closed over the opening, and a pane left in it would be hidden. The full tile's windows, if it is in
+// memory, are drawn as well, behind the panes. Other instances (trees, leaf cards, lamp posts, catenary poles) are not
+// seen from there and go with the rest below.
+const PANE_OUT = 0.3; // metres
+const keptInst = new Set();
+{
+  const families = new Map(); // a window type -> its back and blind batches
+  for (const node of root.listNodes()) {
+    const mesh = node.getMesh(), m = mesh?.getName().match(/^(.*_Win_.*)_(glass|back)(\.\d+)?$/);
+    if (!m || !node.getExtension('EXT_mesh_gpu_instancing')) continue;
+    const f = families.get(m[1]) ?? {}; f[m[2]] = node; families.set(m[1], f);
+  }
+  const P = [], N = [], I = []; let mat = null, panes = 0;
+  const unit = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+  // each instance's matrix (column-major); a rotation is a unit quaternion: scaled back to length 1, it is right
+  // whether or not the stored integers (normalized int16, pack.mjs) came decoded
+  const instMats = nd => {
+    const e = nd.getExtension('EXT_mesh_gpu_instancing'), T = e.getAttribute('TRANSLATION'), R = e.getAttribute('ROTATION'), S = e.getAttribute('SCALE');
+    return Array.from({ length: (T ?? R ?? S).getCount() }, (_, i) => MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? unit(R.getElement(i, [])) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
+  };
+  const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+  const centre = n => { const a = n.getMesh().listPrimitives()[0]?.getAttribute('POSITION'), c = [0, 0, 0]; for (let k = 0; k < (a?.getCount() ?? 0); k++) { const v = a.getElement(k, []); for (let i = 0; i < 3; i++) c[i] += v[i] / a.getCount(); } return c; };
+  for (const { glass: node, back } of families.values()) {
+    if (!node || !back) continue; // out is from the room's back to the glass
+    const prim = node.getMesh().listPrimitives()[0];
+    const pos = prim?.getAttribute('POSITION'), idx = prim?.getIndices();
+    if (!pos || pos.getCount() !== 4 || !idx || idx.getCount() !== 6) continue; // a quad, or not a pane
+    const mats = instMats(node), backs = instMats(back), n = mats.length;
+    if (backs.length !== n) continue; // the room behind each pane: the back of the same index
+    const bw = back.getWorldMatrix(), bc = centre(back);
+    const froms = backs.map(m => { const w = mul(bw, m); return [0, 1, 2].map(i => w[i] * bc[0] + w[4 + i] * bc[1] + w[8 + i] * bc[2] + w[12 + i]); });
+    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
+    const q = paneQuads(node.getWorldMatrix(), mats, quad, order, PANE_OUT, froms), base = P.length / 3;
+    P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
+  }
+  if (panes) {
+    const mat = doc.createMaterial('far_window_pane').setBaseColorFactor([0.1, 0.11, 0.12, 1]).setRoughnessFactor(0.35).setMetallicFactor(0).setDoubleSided(true);
+    const buf = root.listBuffers()[0];
+    const prim = doc.createPrimitive().setMaterial(mat)
+      .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(P)).setBuffer(buf))
+      .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(N)).setBuffer(buf))
+      .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(I)).setBuffer(buf));
+    const mesh = doc.createMesh('far_windows').addPrimitive(prim); keptInst.add(mesh);
+    root.listScenes()[0].addChild(doc.createNode('far_windows').setMesh(mesh));
+    console.log('far windows', panes, 'panes', I.length / 3, 'triangles');
+  }
+}
 let dropped = 0;
 for (const node of root.listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
@@ -46,7 +97,7 @@ for (const node of root.listNodes()) {
 // stain or soil edge is below a pixel's worth of contrast at far-version distance, as the small parts dropped above.
 const INTERIOR = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
 for (const n of root.listNodes()) { const m = n.getMesh(); if (m && INTERIOR.test(m.getName())) { n.setMesh(null); dropped++; } }
-for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) {
+for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : mesh.listPrimitives()) { // not the panes
   const mat = p.getMaterial();
   if (mat && (mat.getAlphaMode() === 'BLEND' || INTERIOR.test(mat.getName()))) { mesh.removePrimitive(p); p.dispose(); }
 }
@@ -57,12 +108,12 @@ await doc.transform(prune(), dedup(), dequantize(), weld());
 let before = 0, after = 0, restored = 0;
 const meshScale = new Map(), meshWorld = new Map();
 for (const node of root.listNodes()) {
-  const m = node.getMesh(); if (!m) continue;
+  const m = node.getMesh(); if (!m || keptInst.has(m)) continue;
   if (!meshWorld.has(m)) meshWorld.set(m, node.getWorldMatrix());
   const w = node.getWorldMatrix(); const s = Math.cbrt(Math.abs(w[0] * (w[5] * w[10] - w[6] * w[9]) - w[4] * (w[1] * w[10] - w[2] * w[9]) + w[8] * (w[1] * w[6] - w[2] * w[5]))) || 1;
   meshScale.set(m, Math.max(meshScale.get(m) || 0, s));
 }
-for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
+for (const mesh of root.listMeshes()) for (const prim of keptInst.has(mesh) ? [] : mesh.listPrimitives()) {
   const idx = prim.getIndices(), pos = prim.getAttribute('POSITION'); if (!idx || !pos || prim.getMode() !== 4) continue;
   const P = new Float32Array(pos.getArray()), I = new Uint32Array(idx.getArray());
   const errLocal = ERR_M / (meshScale.get(mesh) || 1);
