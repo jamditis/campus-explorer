@@ -36,19 +36,25 @@ export function parseFinds(json) {
   return out;
 }
 
+/** A find whose radius holds the walker takes over from the current one when it is this much nearer, in radii. */
+export const SWITCH = 0.15;
+
 /**
- * The find the walker at (x, z) is at: `current` while within LEAVE times its radius (at most LEAVE_MAX past it), else
- * the nearest one whose
- * radius holds the walker, else null.
+ * The find the walker at (x, z) is at. Among the finds whose radius holds the walker, the nearest in radii (distance
+ * over radius, so a small find inside a wide one is met at its spot). The current find stays while within LEAVE times
+ * its radius (at most LEAVE_MAX past it), unless such a find is SWITCH radii nearer than it: at Chapin Hall's door,
+ * inside Chapin's radius and still near Cole Hall's, the walker meets Chapin. Null when nothing holds the walker.
  */
 export function findAt(finds, x, z, current = null) {
-  if (current && Math.hypot(x - current.x, z - current.z) <= Math.min(current.r * LEAVE, current.r + LEAVE_MAX)) return current;
-  let best = null, bestD = Infinity;
+  let best = null, bestK = Infinity;
   for (const f of finds) {
-    const d = Math.hypot(x - f.x, z - f.z);
-    if (d <= f.r && d < bestD) { best = f; bestD = d; }
+    const k = Math.hypot(x - f.x, z - f.z) / f.r;
+    if (k <= 1 && k < bestK) { best = f; bestK = k; }
   }
-  return best;
+  if (!current || best === current) return best ?? null;
+  const d = Math.hypot(x - current.x, z - current.z), k = d / current.r;
+  if (d > Math.min(current.r * LEAVE, current.r + LEAVE_MAX)) return best;
+  return best && bestK < k - SWITCH ? best : current;
 }
 
 /** Distance from (x, z) to the nearest find, metres (Infinity with none): how often to look again. */

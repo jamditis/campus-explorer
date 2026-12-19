@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE, LEAVE_MAX } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -13,6 +13,24 @@ test('parseFinds keeps only finds with an id, place, text and an https source', 
   assert.equal(out[1].moment, 'bell');
   assert.equal(out[2].moment, null);
   assert.deepEqual(parseFinds(null), []);
+});
+
+test('findAt hands over to a nearer find: Chapin from Cole Hall, the red hawk statue inside Cole Hall\'s circle', () => {
+  const src = ['https://example.org/'];
+  const mk = (id, x, z, r) => ({ id, place: id, x, z, r, title: id, text: id, hint: id, sources: src });
+  const finds = parseFinds({ finds: [mk('cole', -113, 95, 70), mk('chapin', -193, 189, 65), mk('statue', -175, 112, 22)] });
+  const [cole, chapin, statue] = finds;
+  // near Chapin's door
+  const door = [-162, 152]; // 75 m from Cole (inside its leave distance), 48 m from Chapin
+  assert.ok(Math.hypot(door[0] - cole.x, door[1] - cole.z) < cole.r + LEAVE_MAX);
+  assert.equal(findAt(finds, ...door, cole), chapin);
+  // the statue stands 64 m from Cole's centre, inside its circle: met at its spot while Cole is up
+  assert.equal(findAt(finds, -175, 112, cole), statue);
+  // inside both circles and about as near in radii: the current one stays (no flicker)
+  const mid = [-154, 144], kc = Math.hypot(mid[0] - cole.x, mid[1] - cole.z) / cole.r, kh = Math.hypot(mid[0] - chapin.x, mid[1] - chapin.z) / chapin.r;
+  assert.ok(Math.abs(kc - kh) < SWITCH, `${kc} ${kh}`);
+  assert.equal(findAt(finds, ...mid, cole), cole);
+  assert.equal(findAt(finds, ...mid, chapin), chapin);
 });
 
 test('findAt meets a find inside its radius and keeps it until LEAVE times as far', () => {
