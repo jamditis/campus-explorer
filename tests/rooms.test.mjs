@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
-  parseRooms, closedDoor, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
+  parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
   roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
@@ -120,6 +120,38 @@ test('a walker sent to a spot with no height keeps its floor inside the same bui
   assert.equal(standY(vols, 40, -5, { x: 5, y: 104.02, z: -5 }), null);   // out of the building: the top surface there
   assert.equal(standY([], 15, -5), null);
 });
+
+test('at every door of every closed building the walker is stopped at the wall, and one inside may walk out', () => {
+  const R = parseRooms(builtRooms());
+  assert.ok(R.closed.length >= 1, 'rooms.json lists the closed buildings');
+  for (const c of R.closed) {
+    // from the door, straight at the wall that holds it and on for 15 m, in walker substeps (viewer/player.js tryStep)
+    const { face } = closedDoor(R, ...centreIn(c.ring)) ?? {};
+    let x = c.door.x, z = c.door.z;
+    const L = Math.hypot(face.x - x, face.z - z) || 1, ux = (face.x - x) / L, uz = (face.z - z) / L;
+    for (let i = 0; i < 100; i++) {
+      const nx = x + ux * 0.2, nz = z + uz * 0.2;
+      if (closedStops(R.closed, x, z, nx, nz, 0.3)) break;
+      x = nx; z = nz;
+    }
+    assert.ok(ringGap(c.ring, x, z) >= 0.29, `${c.building}: the walker stops outside its door (gap ${ringGap(c.ring, x, z).toFixed(2)} m)`);
+    assert.ok(Math.hypot(x - c.door.x, z - c.door.z) < L + 0.5, `${c.building}: stopped at the wall, not elsewhere`);
+  }
+  const ring = [[0, 0], [10, 0], [10, -10], [0, -10]];
+  assert.equal(closedStops([{ ring }], 5, -5, 5, -5.2, 0.3), false); // inside: free to walk out
+  assert.equal(closedStops([{ ring }], 5, 2, 5, 0.2, 0.3), true);     // at the wall from outside: stopped
+  assert.equal(closedStops([{ ring }], 5, 0.2, 5, 0.4, 0.3), false);  // walking away: free
+  assert.equal(closedStops(undefined, 5, 2, 5, 0.2, 0.3), false);     // no rooms.json yet
+});
+
+// a point inside the ring: the middle of its first triangle that holds its own centre (rings are simple polygons)
+function centreIn(ring) {
+  for (let i = 1; i + 1 < ring.length; i++) {
+    const x = (ring[0][0] + ring[i][0] + ring[i + 1][0]) / 3, z = (ring[0][1] + ring[i][1] + ring[i + 1][1]) / 3;
+    if (inRing(ring, x, z)) return [x, z];
+  }
+  return ring[0];
+}
 
 test('a spot inside a closed block (a stair core) gets the top surface, not the inside of the block', () => {
   const core = { ring: [[2, -2], [5, -2], [5, -6], [2, -6]], y0: 100, y1: 110 };

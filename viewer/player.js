@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
 import { createUnstick } from './unstick-math.js';
+import { closedStops } from './rooms-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
@@ -68,6 +69,8 @@ export function createPlayer(app) {
     _a.set(_next.x, _next.y + STEP + RADIUS, _next.z); _b.set(_next.x, _next.y + HEIGHT - RADIUS, _next.z);
     _out.set(0, 0, 0);
     if (world.pushOut(_a, _b, RADIUS, _out)) { _next.x += _out.x; _next.z += _out.z; }
+    // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
+    if (closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
     if (!hit) return !grounded && (position.copy(_next), true); // never walk off the model; mid-air keeps drifting
     if (grounded) {
