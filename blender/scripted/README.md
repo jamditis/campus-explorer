@@ -35,9 +35,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `ccomrail/` | No ground and no buildings: one supersede volume that drops the main model's misplaced railed deck east of CCOM |
 | `ccomeast/` | No ground and no buildings: one supersede volume that takes the campus-wide roof pieces (rooftop units, parapets, coping, pent) off Life Hall's old roof over its low wing and the new hip north-east of CCOM (main session ws281), in the published tiles exported before it; goes when context.glb and t_-1_0 are exported from ws281 or later |
 | `green/` | Alumni Green: no ground of its own; the plaza adopted from the main model and corrected (`adopt.json`) replaces the main model's plaza mesh |
-| `samsplace/` | Interiors only (`interior.json`): the dining floor of Sam's Place |
 | `universityhall/` | Interiors only (`interior.json`): University Hall’s first-floor north lobby and passage inside the north model’s shell |
-| `recreationcenter/` | Interiors only (`interior.json`): the Student Recreation Center’s south vestibule and reception lobby. Its walk-in openings are in `northeast/ne_buildings.json`. |
 
 The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
 
