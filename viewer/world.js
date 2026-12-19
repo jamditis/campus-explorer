@@ -359,8 +359,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function wanted(slack = 0) {
     if (budget === Infinity) return null;
     app.focus(_focus);
-    // tiles asked for by name take the places of the farthest near ones, whose far versions stand in: the budget holds
-    const set = new Set(nearestTiles(tiles, { x: _focus.x, z: _focus.z }, budget + slack, urgent));
+    const set = new Set(nearestTiles(tiles, { x: _focus.x, z: _focus.z }, budget + slack));
     // a tile with no far version has nothing to stand in for it, so it stays. The export leaves a far version out
     // where it would be empty or keep 80 % or more of the tile's plain triangles and draw calls (farWorthIt in
     // pack.mjs); instanced trees are not counted there. The 8 such tiles today hold 1.4 MB. An interior tile needs no
