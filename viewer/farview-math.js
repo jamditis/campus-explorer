@@ -69,7 +69,7 @@ export function noiseQuantile(u) {
 export function crownShare(cover, n, detail) {
   if (cover <= 0) return 0;
   if (cover >= 1) return 1;
-  const s = 0.02, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s)));
+  const s = 0.05, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s))); // a soft rim
   return x * x * (3 - 2 * x) * detail + cover * (1 - detail);
 }
 

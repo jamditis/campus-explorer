@@ -273,6 +273,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
    */
   function setSun(dir, elevationDeg) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg;
+    // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
+    // before it sets it (no float read back)
+    const bl = Math.hypot(sunDir.x, sunDir.z);
+    if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
     const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation);
     night = 1 - smooth(-8, 0, elevation);

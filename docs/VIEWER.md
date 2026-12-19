@@ -279,9 +279,11 @@ and of the far houses:
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
 - It changes the albedo (and the water's roughness) only, so it is lit, shadowed and hazed like the ground. No extra
-  draw: one texture lookup for the canopy and, on the far 3DEP ground only, one for the land cover. The canopy map
-  loads when the first far-ground or far-house material is prepared and the land cover map with the far 3DEP
-  ground; until each has loaded the ground keeps its own look. A map that fails to load is tried again by the next
+  draw: one texture lookup for the canopy, one for the land cover (`farcover.webp` on the far 3DEP ground,
+  `landcover.webp` on the skirt and the model's ground) and, on the ground, one more noise read for the crowns' sun
+  side and shade. The canopy map loads when the first far-ground or far-house material is prepared, `farcover.webp`
+  with the far 3DEP ground, and `landcover.webp` with the first skirt or model-ground material once the manifest
+  named it (`setLand`); until each has loaded the ground keeps its own look. A map that fails to load is tried again by the next
   material that needs it and on a timer (15 s, doubling to 4 minutes), since the far ground's tile stays loaded.
 
 ### Haze
