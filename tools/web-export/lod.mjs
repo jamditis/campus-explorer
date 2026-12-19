@@ -34,33 +34,37 @@ function plain() {
 const full = plain();
 // The windows: on the lite profile a far version often stands in for a tile that is not in memory, and a building
 // without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From there a window reads as one dark
-// pane, so each instanced window becomes one quad (its room's back, or its blind), all of a tile's in one mesh: two
-// triangles a window and one draw call a tile. The viewer hides the full tile's window batches while the far version is
+// pane, so each instanced window becomes one dark quad, all of a tile's in one mesh: two triangles a window and one
+// draw call a tile. The quad is the window's glass, moved PANE_OUT out from its plane: the far version's simplified
+// wall has closed over the opening, and a pane left in it would be hidden. The viewer hides the full tile's window batches while the far version is
 // drawn (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary
 // poles) are not seen from there and go with the rest below.
-const FAR_KEEPS = /_Win_/;
+const FAR_KEEPS = /_Win_/, PANE_OUT = +(process.env.PANE_OUT || 0.3);
 const keptInst = new Set();
 {
   const families = new Map(); // a window type -> its back and blind batches
   for (const node of root.listNodes()) {
-    const mesh = node.getMesh(), m = mesh?.getName().match(/^(.*_Win_.*)_(back|blind)(\.\d+)?$/);
+    const mesh = node.getMesh(), m = mesh?.getName().match(/^(.*_Win_.*)_(glass|back)(\.\d+)?$/);
     if (!m || !node.getExtension('EXT_mesh_gpu_instancing')) continue;
     const f = families.get(m[1]) ?? {}; f[m[2]] = node; families.set(m[1], f);
   }
   const P = [], N = [], I = []; let mat = null, panes = 0;
-  for (const { back, blind } of families.values()) {
-    const node = back ?? blind, prim = node.getMesh().listPrimitives()[0];
+  const centre = n => { const a = n.getMesh().listPrimitives()[0]?.getAttribute('POSITION'), c = [0, 0, 0]; for (let k = 0; k < (a?.getCount() ?? 0); k++) { const v = a.getElement(k, []); for (let i = 0; i < 3; i++) c[i] += v[i] / a.getCount(); } return c; };
+  for (const { glass: node, back } of families.values()) {
+    if (!node || !back) continue; // out is from the room's back to the glass
+    const prim = node.getMesh().listPrimitives()[0];
     const pos = prim?.getAttribute('POSITION'), idx = prim?.getIndices();
     if (!pos || pos.getCount() !== 4 || !idx || idx.getCount() !== 6) continue; // a quad, or not a pane
-    mat ??= prim.getMaterial();
     const inst = node.getExtension('EXT_mesh_gpu_instancing'), T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE');
     const n = (T ?? R ?? S).getCount(), mats = [];
     for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? R.getElement(i, []) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
-    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
+    const g = centre(node), b = centre(back), d = [g[0] - b[0], g[1] - b[1], g[2] - b[2]], dl = Math.hypot(...d) || 1;
+    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, []).map((v, i) => v + d[i] / dl * PANE_OUT)), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
     const q = paneQuads(node.getWorldMatrix(), mats, quad, order), base = P.length / 3;
     P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
   }
   if (panes) {
+    const mat = doc.createMaterial('far_window_pane').setBaseColorFactor([0.1, 0.11, 0.12, 1]).setRoughnessFactor(0.35).setMetallicFactor(0).setDoubleSided(true);
     const buf = root.listBuffers()[0];
     const prim = doc.createPrimitive().setMaterial(mat)
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(P)).setBuffer(buf))
@@ -85,7 +89,7 @@ for (const node of root.listNodes()) {
 // stain or soil edge is below a pixel's worth of contrast at far-version distance, as the small parts dropped above.
 const INTERIOR = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
 for (const n of root.listNodes()) { const m = n.getMesh(); if (m && INTERIOR.test(m.getName())) { n.setMesh(null); dropped++; } }
-for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : mesh.listPrimitives()) { // the panes' material is a room's
+for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : mesh.listPrimitives()) { // not the panes
   const mat = p.getMaterial();
   if (mat && (mat.getAlphaMode() === 'BLEND' || INTERIOR.test(mat.getName()))) { mesh.removePrimitive(p); p.dispose(); }
 }

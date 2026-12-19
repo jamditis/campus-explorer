@@ -154,9 +154,9 @@ export function keepSkyline(P, I, J, m, tall = 4, drop = 1) {
  * A far version's window panes (lod.mjs): one quad's corners (`quad`, 4 points, local) placed by each instance's
  * matrix and then by the node's world matrix (both 4x4, column-major), as flat arrays: positions (4 points a pane),
  * one normal per point (the quad's face normal, so it is lit as the full tile's), indices (two triangles a pane, in
- * `order`, the quad's own winding).
+ * `order`, the quad's own winding), each moved `out` metres along its normal.
  */
-export function paneQuads(world, instances, quad, order) {
+export function paneQuads(world, instances, quad, order, out = 0) {
   const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
   const at = (m, [x, y, z]) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
   const positions = [], normals = [], indices = [];
@@ -167,7 +167,7 @@ export function paneQuads(world, instances, quad, order) {
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     const len = Math.hypot(...n) || 1; n = n.map(x => x / len);
     const base = positions.length / 3;
-    for (const q of p) { positions.push(...q); normals.push(...n); }
+    for (const q of p) { positions.push(q[0] + n[0] * out, q[1] + n[1] * out, q[2] + n[2] * out); normals.push(...n); }
     for (const k of order) indices.push(base + k);
   }
   return { positions, normals, indices };
