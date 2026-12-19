@@ -37,7 +37,8 @@ export function startTips(doc = document) {
   const end = () => { clearTimeout(timer); timer = 0; if (shown) { tip.hidden = true; shown = false; } };
   doc.addEventListener('mouseover', e => { const b = buttonOf(e); if (b && !b.title && iconOnly(b)) b.title = nameOf(b); });
   doc.addEventListener('pointerdown', e => {
-    if ((timer || shown) && e.pointerId !== id) return; // a second finger leaves the hold alone
+    // a second finger leaves the hold alone; a mouse or pen still ends it, so its own click goes through
+    if ((timer || shown) && e.pointerType === 'touch' && e.pointerId !== id) return;
     end(); swallow = null; // a hold that sent no click (cancelled, or a phone that sends none) never swallows a later tap
     const b = buttonOf(e);
     if (e.pointerType !== 'touch' || !b || !iconOnly(b) || !nameOf(b)) return;

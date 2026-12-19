@@ -15,8 +15,9 @@ function page({ svg = true, text = '' } = {}) {
     addEventListener: (type, f) => { on[type] = f; },
   };
   startTips(doc);
-  const send = (type, pointerId, x = 20, y = 20) => on[type]({ type, pointerId, pointerType: 'touch', clientX: x, clientY: y, target: button });
-  return { tip, send };
+  const send = (type, pointerId, x = 20, y = 20, pointerType = 'touch') => on[type]({ type, pointerId, pointerType, clientX: x, clientY: y, target: button });
+  const click = () => { let stopped = false; on.click({ target: button, preventDefault() {}, stopPropagation() { stopped = true; } }); return stopped; };
+  return { tip, send, click };
 }
 
 test('a second finger during a hold leaves the hold alone', () => {
@@ -45,5 +46,17 @@ test('a button with one or two symbols for text gets a bubble; a word does not',
       mock.timers.tick(450);
       assert.equal(tip.hidden, !shows, text);
     }
+  } finally { mock.timers.reset(); }
+});
+
+test('a mouse click on the held button during a hold still goes through', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const { tip, send, click } = page();
+    send('pointerdown', 1);
+    mock.timers.tick(450);
+    send('pointerdown', 7, 20, 20, 'mouse');
+    assert.equal(tip.hidden, true, 'the mouse ends the hold');
+    assert.equal(click(), false, "the mouse's click is not swallowed");
   } finally { mock.timers.reset(); }
 });
