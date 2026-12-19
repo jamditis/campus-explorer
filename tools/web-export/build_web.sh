@@ -18,7 +18,8 @@
 #   passed, so a failed run publishes nothing (#146).
 #   SOURCE_VERSION / SOURCE_SAVED = label shown in the viewer for main (default: file mtime); SOURCE_VERSION_NORTH /
 #   SOURCE_SAVED_NORTH label north. Plain SOURCE_* never relabel north
-# Read-only on the .blend. Waits for /workspace/nj-scenes/.lock and montclair-state/.lock to be free, for no other Blender, and for
+# A host with no /workspace (halo): run this through tools/web-export/workspace.sh, which maps a folder of yours there.
+# Read-only on the .blend. Waits for /workspace/nj-scenes/.lock and montclair-state/.lock to be free, for no other run of this Blender binary, and for
 # the memory gate, before every Blender process (the hourly modelling sessions use the same rules).
 set -u
 fail(){ echo "$(date +%T) FAILED: $*" >&2; exit 1; }
@@ -48,7 +49,7 @@ gate(){
   local why last=
   while :; do
     why=""; for l in $LOCKS; do [ -e $l ] && why="$why lock $l;"; done
-    pgrep -x blender >/dev/null && why="$why another Blender running;"
+    pgrep -f "^$BL( |$)" >/dev/null && why="$why another export Blender running;"  # only this Blender: other users of a shared host run their own
     m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo); [ $m -ge ${GATE:-6000} ] || why="$why MemAvailable ${m} MB < ${GATE:-6000};"
     [ -z "$why" ] && return 0
     [ "$why" != "$last" ] && echo "$(date +%T) waiting:$why"; last=$why; sleep 5
@@ -58,6 +59,7 @@ if [ "${SKIP_PLAN:-0}" != 1 ]; then
   gate; WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/plan_chunks.py 2>&1 | grep -E "^N |MEM|rror"
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail "chunk planning"
   python3 $W/make_chunks.py || fail "make_chunks"
+  python3 $W/plan_pins.py || fail "plan pins"  # hand moves between tiles, kept in git (plan_pins.json)
 fi
 [ $SCENE = main ] && echo "$FILE" > $WORK/source.txt  # the north run trims its terrain against this file
 CHUNKS=$(python3 -c "import json;print(' '.join(json.load(open('$WORK/chunks.json'))))") || fail "read chunks.json"
@@ -129,7 +131,13 @@ PY
   [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f $f.doors.json
   EXPORTED="$EXPORTED $C"
 done
-[ $SCENE = main ] && { OUT=$S python3 $W/paint.py || fail "paint"; }
+# paint layers need the lot mask tiles (montclair-state/data) and a raw export of every planned chunk (their sidecars
+# name the layers); a box without them (a fresh clone, or an ONLY run with no earlier full run) keeps the published layers
+# instead of writing empty ones
+all_raw(){ python3 -c "import json,os,sys;sys.exit(any(not os.path.exists(f'$B/raw/{c}.glb') for c in json.load(open('$WORK/chunks.json'))))"; }
+if [ $SCENE = main ] && [ -d ${DATA:-$R/montclair-state/data} ] && all_raw; then
+  OUT=$S python3 $W/paint.py || fail "paint"
+elif [ $SCENE = main ]; then echo "paint: published layers kept (mask tiles or full chunk run missing)"; fi
 # far-field land cover, trees and houses from OpenStreetMap (needs pyproj/shapely: GEO_PY) and the OSM
 # map tiles in $OSM (api.openstreetmap.org/api/0.6/map, ~1 km tiles over the 4 km skirt)
 GEO_PY=${GEO_PY:-/workspace/opt/geo/bin/python}; OSM=${OSM:-$R/web/build/landcover}

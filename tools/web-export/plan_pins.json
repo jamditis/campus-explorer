@@ -1,0 +1,9 @@
+{
+ "_about": "object -> tile moves that sessions made by hand on the export box (tools/web-export/plan_pins.py); null = in no tile",
+ "WS410_Speech_step_parapets_UNVERIFIED": "context",
+ "WS408_Dickson_wing_east_step_wall_UNVERIFIED": "t_-1_0",
+ "WS315_SC_Annex_W_stair_nosings_UNVERIFIED": "t_0_1",
+ "WS315_SC_Annex_W_stair_top_step_granite_PH07_UNVERIFIED": "t_0_1",
+ "WS315_SC_Annex_W_stair_treads_PH07_UNVERIFIED": "t_0_1",
+ "WS316_SC_Annex_stair_top_hex_pavers_PH07_UNVERIFIED_extent": "t_0_1"
+}
