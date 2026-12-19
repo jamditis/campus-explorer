@@ -128,12 +128,14 @@ function heap() {
  * from an entrance to a room).
  */
 export function route(g, from, place, { stepFree = false, goals: given = null } = {}) {
-  // the place's mapped entrances first; when the request cannot reach one from here, any of its entrances
+  // from each start, nearest first: the place's mapped entrances, and when the request cannot reach one from
+  // there, any of its entrances, so a farther start is not taken for the door when a nearer one reaches the others
   const first = given ?? goalsFor(g, place, { stepFree });
   const all = given ? first : goalsFor(g, place, { stepFree, any: true });
-  for (const goals of all.length > first.length ? [first, all] : [first]) {
-    if (!goals.length) continue;
-    for (const start of snaps(g, from.x, from.z, { stepFree })) {
+  const tiers = (all.length > first.length ? [first, all] : [first]).filter(t => t.length);
+  if (!tiers.length) return null;
+  for (const start of snaps(g, from.x, from.z, { stepFree })) {
+    for (const goals of tiers) {
       const r = search(g, start, goals, stepFree);
       if (r) return r;
     }

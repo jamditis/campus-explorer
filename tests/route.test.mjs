@@ -157,3 +157,13 @@ test('a step-free route falls back to the other entrances when the mapped door i
   assert.ok(r, 'a step-free route is found');
   assert.deepEqual(r.points.at(-1), [100, 0]);
 });
+
+test('a step-free route ends at the other entrance from the nearest start, not at the door from a farther one', () => {
+  const g = parsePaths({
+    nodes: [0, 0, 10, 0, 20, 0, 30, 0],
+    edges: [[0, 1, 0, 0], [1, 2, STEEP, 10], [2, 3, 0, 0]],
+    entrances: [{ osm: 'way/9', node: 3, mapped: true }, { osm: 'way/9', node: 1, mapped: false }],
+  });
+  const r = route(g, { x: 0, z: 0 }, { osm: 'way/9', x: 30, z: 0 }, { stepFree: true });
+  assert.deepEqual([r.points[0], r.points.at(-1)], [[0, 0], [10, 0]]);
+});
