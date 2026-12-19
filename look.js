@@ -234,7 +234,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // in shade takes a near-neutral grey from it, not cyan. Taking blue out instead (0.9) left cyan minus blue: the
   // shade read green (measured: stucco ~123,127,118). UNVERIFIED, set against Joe's photos (shade ~165,168,172).
   // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
-  const ENV_WARM = new THREE.Vector3(1.12, 1, 0.97), NO_WARM = new THREE.Vector3(1, 1, 1);
+  const ENV_WARM = new THREE.Vector3(1.15, 1, 0.95), NO_WARM = new THREE.Vector3(1, 1, 1);
   envSky.material.uniforms.envWarm = { value: ENV_WARM };
   envSky.material.fragmentShader = envSky.material.fragmentShader
     .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
@@ -306,11 +306,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // the sky light is a saturated cyan: at 0.3 with its blue taken out (ENV_WARM) shaded white stucco read teal, at
   // 0.22 green-grey and dark (~123,127,118). With red added instead it is near neutral, and there is room for more:
   // shaded white walls ~165 in Joe's photos (UNVERIFIED, set by measuring uh_gable, life_e, cole_front_eye)
-  scene.environmentIntensity = 0.38;
+  scene.environmentIntensity = 0.34;
 
   const SKY_DAY = new THREE.Color('#f4ede1'), SKY_NIGHT = new THREE.Color('#5a6d96');
   const SOIL_DAY = new THREE.Color('#7a705f'), SOIL_NIGHT = new THREE.Color('#262a33');
-  const SUN_HIGH = new THREE.Color('#ffe9c8'), SUN_LOW = new THREE.Color('#ff9a4d');
+  const SUN_HIGH = new THREE.Color('#ffe0b5'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
   const sun = new THREE.DirectionalLight(SUN_HIGH, 3.5);
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
@@ -1022,11 +1022,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             g *= clamp(1.0 - (length(fwidth(vWaPos.xz)) - 0.1) / 0.3, 0.0, 1.0);
             normal = normalize(mat3(viewMatrix) * normalize(vec3(-g.x, 1.0, -g.y)));
           }`)
-        // three.js r170 drives scene.environment by scene.environmentIntensity (0.38 here), not by the
+        // three.js r170 drives scene.environment by scene.environmentIntensity (0.34 here), not by the
         // material: give water its sky reflection back
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           #ifdef RE_IndirectSpecular
-            radiance *= 2.0; // 3.5 at an environmentIntensity of 0.22
+            radiance *= 2.25; // 3.5 at an environmentIntensity of 0.22
           #endif`);
     };
     m.customProgramCacheKey = () => 'water';
