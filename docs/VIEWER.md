@@ -248,7 +248,7 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km, and
 the skyline), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `far_trees.bin` and `landcover.webp`. Three
 facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a surface's own colour at 2 km, 59 %
-in red and 47 % in blue at 4 km, 30 % and 10 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
+in red and 43 % in blue at 4 km, 30 % and 6 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as blue-grey
 shapes, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
@@ -311,7 +311,7 @@ anything compiles. Pure parts and tests: `viewer/haze-math.js`.
 - **How much.** The share of a surface's colour that survives a distance `d` (along the line of sight, not view
   depth, so the sides of a wide view are not clearer than its middle) is the larger of the near haze
   `exp(-(0.00027 d)^2)` (the FogExp2 the viewer had before) and the far haze
-  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 16 km in green and 10 km in blue
+  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 14.9 km in green and 8.2 km in blue
   (`HAZE`, `HAZE_RGB`, `HAZE_END`); the far haze takes over at about 2.5 km, and from 21 km it thins the rest of a
   surface away, so the far hills melt into the horizon before the far ground (29 km) ends. Blue clears
   first, so the far ground, the Palisades and the skyline turn blue-grey with distance instead of fading to one flat
