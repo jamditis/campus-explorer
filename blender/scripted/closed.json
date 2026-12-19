@@ -1,0 +1,25 @@
+{
+ "about": "Buildings whose interior plan stays in git but is not built, exported or listed: at eye level the interior did not make sense, so the building is a closed shell behind its own glass and doors (layout.closed). A visitor who would start inside one stands at its door instead (`door`: model metres x east, y north, z NAVD88, just outside the entrance). To open one again, take its entry out and export its interior.",
+ "closed": {
+  "colehall": {
+   "building": "Susan A. Cole Hall",
+   "door": [-108.0, -56.0, 134.91],
+   "why": "Dec. 19, 2026 eye-level survey: big empty white rooms, a mezzanine slab with no visible way up, two loose chairs. The door is in front of the north addition's arched glass doors."
+  },
+  "recreationcenter": {
+   "building": "Student Recreation Center",
+   "door": [189.0, 590.0, 138.92],
+   "why": "Dec. 19, 2026 eye-level survey: a narrow maze of blank walls, a black hole in the ceiling with white posts. The door is in front of the doorway under the entrance tower (northeast/ne_buildings.json, now a shut pair of glass doors)."
+  },
+  "samsplace": {
+   "building": "Sam's Place (Mills Hall, Machuga Heights)",
+   "door": [173.4, 696.6, 131.5],
+   "why": "Dec. 19, 2026 eye-level survey: one empty grey box with a gap under the ceiling, in a residence hall. The door is in front of the west door (northeast/ne_buildings.json, now a shut pair of glass doors)."
+  },
+  "universityhall": {
+   "building": "University Hall",
+   "door": [-115.5, 289.7, 140.25],
+   "why": "Dec. 19, 2026 eye-level survey: a maze of blank angled walls with a gap under the ceiling. The door is in front of the north entry, which the north model closes."
+  }
+ }
+}

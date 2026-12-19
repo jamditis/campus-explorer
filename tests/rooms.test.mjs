@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
-  parseRooms, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
+  parseRooms, closedDoor, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
   roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
@@ -24,8 +24,16 @@ test('parse keeps good volumes and rooms, sorts levels, drops broken entries', (
   assert.deepEqual(V.levels.map(l => l.floor), [1, 2]);
   assert.equal(D.rooms.length, 3);
   const bad = parseRooms({ volumes: [{ ring: [[0, 0]], y0: 1, y1: 2 }, null], rooms: [{ name: 'x' }, 5] });
-  assert.deepEqual(bad, { volumes: [], rooms: [] });
-  assert.deepEqual(parseRooms(null), { volumes: [], rooms: [] });
+  assert.deepEqual(bad, { volumes: [], rooms: [], closed: [] });
+  assert.deepEqual(parseRooms(null), { volumes: [], rooms: [], closed: [] });
+});
+
+test('a walk that would start inside a closed building starts at its door', () => {
+  const R = parseRooms({ closed: [{ id: 'c', building: 'Shut Hall', ring: [[0, 0], [10, 0], [10, -10], [0, -10]], door: [12, 100, -5] }, { id: 'bad', ring: [[0, 0]], door: [1, 2, 3] }] });
+  assert.equal(R.closed.length, 1);
+  assert.deepEqual(closedDoor(R, 5, -5), { x: 12, y: 100, z: -5 });
+  assert.equal(closedDoor(R, 15, -5), null);
+  assert.equal(closedDoor(undefined, 5, -5), null);
 });
 
 test('ring tests: inside, outside, gap to the nearest edge', () => {

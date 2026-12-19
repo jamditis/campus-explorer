@@ -26,7 +26,20 @@ export function parseRooms(data) {
     if (!r || typeof r.name !== 'string' || !r.name || ![r.x, r.y, r.z, r.floor].every(num)) continue;
     rooms.push({ name: r.name, x: r.x, y: r.y, z: r.z, floor: r.floor, building: String(r.building ?? ''), unverified: r.unverified !== false });
   }
-  return { volumes, rooms };
+  // closed buildings (blender/scripted/closed.json): an outline to keep the walker out of, and its door
+  const closed = [];
+  for (const c of Array.isArray(data?.closed) ? data.closed : []) {
+    if (!c || !Array.isArray(c.ring) || c.ring.length < 3 || !c.ring.every(point) || !Array.isArray(c.door) || c.door.length !== 3 || !c.door.every(num)) continue;
+    closed.push({ id: String(c.id ?? ''), building: String(c.building ?? ''), ring: c.ring.map(p => [p[0], p[1]]), door: { x: c.door[0], y: c.door[1], z: c.door[2] } });
+  }
+  return { volumes, rooms, closed };
+}
+
+/** The door of the closed building whose outline holds (x, z), or null: a walk that would start inside one (an old share
+ * link, a pick through its glass) starts at its door instead. */
+export function closedDoor(rooms, x, z) {
+  const c = (rooms?.closed ?? []).find(b => inRing(b.ring, x, z));
+  return c ? { ...c.door } : null;
 }
 
 /** Is (x, z) inside the ring [[x, z], ...]? Even-odd rule. */

@@ -97,6 +97,18 @@ class Built(unittest.TestCase):
             self.assertTrue(v["y0"] <= r["y"] < v["y1"])
 
 
+    def test_a_closed_building_has_no_volume_or_rooms_and_its_door_is_outside(self):
+        data = build_rooms.build()
+        shut = {c["id"]: c for c in data["closed"]}
+        self.assertEqual(set(shut), set(build_rooms.layout.closed()))
+        names = {c["building"] for c in data["closed"]}
+        self.assertFalse(names & {v["building"] for v in data["volumes"]})
+        self.assertFalse(names & {r["building"] for r in data["rooms"]})
+        for c in data["closed"]:
+            x, _, z = c["door"]
+            self.assertFalse(build_rooms.inside(c["ring"], x, z), c["id"])
+
+
 class Exported(unittest.TestCase):
     """An interior plan reaches viewer/rooms.json only once its objects are in the tiles."""
 
