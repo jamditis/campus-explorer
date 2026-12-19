@@ -685,5 +685,10 @@ export function createWorld(app, prepare, release = () => {}) {
       if (paused && urgent.size) pump(token); // nothing else is pumping while the download is on hold
     },
     tileAt: (x, z) => tileAt(tiles, x, z),
+    /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
+    isReady(x, z) { return tilesAt(x, z).every(t => t.state === 'ready'); },
+    /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
+    addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },
+    removeSolid(mesh) { colliders = colliders.filter(c => c.mesh !== mesh); },
   };
 }

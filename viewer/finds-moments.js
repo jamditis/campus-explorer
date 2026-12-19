@@ -127,10 +127,10 @@ export function createMoments(app) {
       if (last && app.player.grounded) walked += Math.hypot(p.x - last.x, p.z - last.z);
       last = { x: p.x, z: p.z };
       const stride = stepLength();
-      if (walked >= stride) {
-        walked %= stride;
-        burst(a.ctx, bus, a.ctx.currentTime + 0.02, { level: 0.3, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
-      }
+      // a runner covers about 1.75 m in a tick: every whole stride is a step, spread over the next tick
+      const steps = Math.min(4, Math.floor(walked / stride));
+      walked %= stride; // strides past the cap (after a pause in the sound) are dropped, not played later
+      for (let i = 0; i < steps; i++) burst(a.ctx, bus, a.ctx.currentTime + 0.02 + i * 0.25 / steps, { level: 0.3, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
     }, () => retire(bus, echo));
   }
 
@@ -194,7 +194,7 @@ export function createMoments(app) {
 
   // ---- the TV Tower: a red-tailed hawk circles over the mast, and calls ----
   function hawk(f) {
-    let mesh = null, off = null, nextCry = 0;
+    let mesh = null, off = null, nextCry = 0, bus = null, calls = [];
     if (!calm && app.world.profile !== 'lite') {
       const y = app.world.groundAt(f.x, f.z, null, { builtOnly: true }) ?? app.camera.position.y;
       const shape = new THREE.Shape([[0, 0.25], [0.35, 0.05], [1.2, 0.12], [0.35, -0.12], [0.1, -0.45], [-0.1, -0.45], [-0.35, -0.12], [-1.2, 0.12], [-0.35, 0.05]].map(([u, v]) => new THREE.Vector2(u, v)));
@@ -223,12 +223,14 @@ export function createMoments(app) {
       nextCry = t + 14 + Math.random() * 12;
       // the red-tail's hoarse, falling kee-eeee-ar, far off: a rasped sawtooth sliding down
       const at = t + 0.8 + Math.random(), o = a.ctx.createOscillator(), rasp = a.ctx.createOscillator(), rg = a.ctx.createGain();
-      const g = chain(a.ctx, a.out, 0, [['bandpass', 2600, 2.5]]);
+      bus ??= chain(a.ctx, a.out, 1); // its own bus, so leaving fades out a call already scheduled
+      const g = chain(a.ctx, bus, 0, [['bandpass', 2600, 2.5]]);
       o.type = 'sawtooth'; o.frequency.setValueAtTime(3000, at); o.frequency.exponentialRampToValueAtTime(2100, at + 1.6);
       rasp.frequency.value = 70; rg.gain.value = 250; rasp.connect(rg).connect(o.frequency);
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.045, at + 0.12); g.gain.setTargetAtTime(0, at + 1.2, 0.2);
       o.connect(g); o.start(at); rasp.start(at); o.stop(at + 2.2); rasp.stop(at + 2.2);
-    });
+      calls = [o, rasp]; // the call before this one has ended (14 s or more apart)
+    }, () => retire(bus, [], calls));
     return () => { stop(); drop(); };
   }
 
