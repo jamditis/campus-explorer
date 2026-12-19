@@ -179,13 +179,13 @@ export function createNav(app) {
       if (Math.hypot(from.x - wx, from.z - wz) < ARRIVE_M) {
         arrived = true; hud.classList.add('arrived');
         stepEl.textContent = `You are at ${nav.place.name}`;
-        leftEl.textContent = `The path goes on about ${roundDistance(nav.line.length - nav.wall)} to an entrance, but the model has a wall here`;
+        leftEl.textContent = `The entrance is just past this wall, about ${roundDistance(nav.line.length - nav.wall)} ahead`;
         app.say(`${stepEl.textContent}.`);
         return;
       }
     }
     const end = nav.line.pts.at(-1);
-    const near =Math.hypot(from.x - end[0], from.z - end[1]) < (room ? ARRIVE_ROOM_M : ARRIVE_M) && (!Number.isFinite(end[2]) || Math.abs(fy - end[2]) < 2.5);
+    const near = Math.hypot(from.x - end[0], from.z - end[1]) < (room ? ARRIVE_ROOM_M : ARRIVE_M) && (!Number.isFinite(end[2]) || Math.abs(fy - end[2]) < 2.5);
     if (!arrived && near && !nav.events.some(e => !e.done && e.kind !== 'enter')) {
       arrived = true; hud.classList.add('arrived');
       if (room && nav.indoor.door) {
