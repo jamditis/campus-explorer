@@ -235,6 +235,14 @@ stateDiagram-v2
 
 - **Source:** `manifest.json` is built with the site (pipeline: site build), not committed; a local checkout has none until `tools/web-export/site.sh` has run, and the viewer-test tools serve `_site/`.
 
+### Far tree cards
+
+`trees.js` draws every tree past the second middle version as a card cut from the baked atlas (`viewer/treecards.json`, `treecards.webp`, `treecards-n.webp`; docs/VIEWER.md "Trees and shrubs").
+
+- **Loading:** `createTrees` starts the load (`loadCards`, one promise for the page). Until it resolves the card mesh is hidden: a near tree past the swap distance draws its second middle version (or its full mesh before that version is built), and the stand-ins of tiles not in memory and the land-cover trees are not drawn; `addFar` keeps its list (`farPending`).
+- **Ready:** the card materials are made, each tree group gets its species from its mesh names (others borrow one), the waiting far-tree list is built, and the trees update and redraw (`onChange`). Nothing leaves this state.
+- **Failed:** a failed download or parse is logged and forgotten (`cardAssets` back to null), and the state is Loading again without a request. The next tile (`add`), stand-in list (`addPoints`) or far-tree list (`addFar`) starts a new load. No timer retries it.
+
 ### Offline cache
 
 The service worker (`sw.js`) lets a second visit start from the device, offline or on weak campus wifi. The page registers it once, after the first `scene:ready`, so it never slows the first load (`viewer/offline.js`). `app.js` starts loading the campus when `startOffline` resolves (below).

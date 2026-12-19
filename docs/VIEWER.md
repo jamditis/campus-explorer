@@ -444,7 +444,7 @@ Hall: 498 draw calls, 2.8 M triangles), where before a still view drew nothing.
 
 What `trees.js` draws, by distance from the camera (metres; for an instanced tree, to its crown centre):
 
-| Quality | Full tree | First middle version | Second middle version | Crown impostor | Shrub cards thinned (to the card batch's box) |
+| Quality | Full tree | First middle version | Second middle version | Baked card | Shrub cards thinned (to the card batch's box) |
 |---|---|---|---|---|---|
 | Low | under 50 | 50 to 120 | 120 to 220 | 220 to 2,600 | past 35 |
 | Medium | under 70 | 70 to 170 | 170 to 420 | 420 to 2,600 | past 45 |
@@ -469,6 +469,22 @@ Tile far versions (`world.js`, 260 / 420 / 650 m) and the screen-size cull (`loo
   behind, 4 x 4 samples per pixel), the first middle version changes a tree's pixels by 0.1 to 1.4 / 255 on average
   (the honey locust, the sparsest crown, is the largest; under 1 % of its pixels change by more than 24 / 255), the
   second by 0.4 to 3.3 / 255 (honey locust: 2.7 / 255 after a 3 x 3 blur, no pixel over 24 / 255 after it).
+- **Far trees: baked cards.** Past the second middle version a tree is one camera-facing square card that shows a
+  picture of the same species' near tree. `tools/treebake/bake.mjs` renders, in the viewer itself and from the same
+  meshes and leaf textures, one prototype of each species found in the tiles (10 today), its leaves in the
+  September greens `look.js` draws them in (`leafGreen`) and its bark darkened toward the deepest green from 6 azimuths at each of
+  3 elevations (6, 36 and 70 degrees: across a lawn, the overview, from above; `TREE_AZ`, `TREE_EL` in
+  `viewer/treecards-math.js`): colour with coverage alpha in `viewer/treecards.webp` (128 px a picture), view-space
+  normals at half size in `viewer/treecards-n.webp`, and the frame list in `viewer/treecards.json` (about 0.5 MB in
+  all). The vertex shader stands the card at the tree's middle, sized from the tree's height, and picks the picture
+  whose view is nearest the eye, turned with the tree. The fragment shader alpha-tests it (no blending, no sorting)
+  and lights it with the baked normal mixed with a round crown's and bent up as `look.js` bends the near leaves, with
+  the leaves' specular cut, so the scene's sun and shade fall on it as on the near tree. The shadow pass runs the same shader from the light, and a card looks up its own shadow one crown radius toward
+  the sun, so it is not shaded along the line where it crosses its shadow card. The ambient occlusion pass (High)
+  leaves the cards out, as it draws every mesh with one material.
+  Trees of a tile not in memory (lite profile stand-ins) and the land-cover trees past the campus (`far_trees.bin`)
+  draw the same cards (a land-cover tree sized to 1.3 times its LiDAR crown width, at most its height) with a broadleaf species borrowed by a position hash (conifers only where the model has one),
+  a tint of 0.85 to 1.15, and about one in ten trees starting to turn, as the near leaves are tinted. Bake again when the near tree meshes change.
 - **Shrubs.** A shrub is a core and thousands of instanced leaf cards of about 2 x 5 cm (876,000 cards in 12 batches
   on the sw16 tiles), drawn whole at any distance before. Past the reach one card in 8 is drawn (`thinPick`, a hash of
   the index), grown by the square root of 8 about its own origin: the same covered area from an eighth of the cards.

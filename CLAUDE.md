@@ -24,7 +24,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, adaptive resolution, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, swaps far versions; collision (BVH on demand), ray casts |
-| `viewer/scenery.js`, `trees.js` | Tree level of detail, far trees, land cover, grass tufts near the camera |
+| `viewer/scenery.js`, `trees.js` | Tree level of detail, far trees as baked cards (`viewer/treecards.*`, baked by `tools/treebake/bake.mjs`), land cover, grass tufts near the camera |
 | `viewer/player.js` | Fly and walk movement and collision |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
