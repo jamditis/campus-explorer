@@ -184,7 +184,7 @@ if (existsSync(TREES)) {
   const LC = `${DIR}/landcover.webp`, LC_HALF = 2000;
   const lc = existsSync(LC) ? await sharp(readFileSync(LC)).removeAlpha().raw().toBuffer({ resolveWithObject: true }) : null;
   // landcover.py's pixel of viewer (x, z): x east, z south, rows from the north edge
-  const cover = (x, z) => {
+  const landCover = (x, z) => {
     if (!lc) return null;
     const i = Math.floor((x + LC_HALF) / (2 * LC_HALF) * lc.info.width), j = Math.floor((z + LC_HALF) / (2 * LC_HALF) * lc.info.height);
     if (i < 0 || j < 0 || i >= lc.info.width || j >= lc.info.height) return null;
@@ -211,7 +211,7 @@ if (existsSync(TREES)) {
       if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6) || onRoad(x, z, r * 0.5)) continue;
       if (near(inCell, col, row).some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room, across cell edges too
       if (ground(x, z) === null) continue; // no skirt: the campus, whose tiles bring their own trees
-      const why = refuse(mask, cover, x, z, r); // the skirt also runs under parts of the campus (#522's trees on a pitch)
+      const why = refuse(mask, landCover, x, z, r); // the skirt also runs under parts of the campus (#522's trees on a pitch)
       if (why) { refused[why] = (refused[why] ?? 0) + 1; continue; }
       const t = [x, 0, z, r, h]; here.push(t); if (here.length === 1) inCell.set(`${col},${row}`, here); add.push(t);
     }
@@ -219,7 +219,7 @@ if (existsSync(TREES)) {
   }
   console.log(`ground_far: yard places refused: ${Object.entries(refused).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
   // the list as written, checked again on its own: a yard tree that a later change lets through stops the build
-  const bad = add.filter(t => refuse(mask, cover, t[0], t[2], t[3]));
+  const bad = add.filter(t => refuse(mask, landCover, t[0], t[2], t[3]));
   if (bad.length) { console.error(`ground_far: ${bad.length} yard trees on campus ground, paving or water, first at ${bad[0][0].toFixed(1)}, ${bad[0][2].toFixed(1)}`); process.exit(1); }
   if (add.length) {
     const a = new Float32Array(old.length + add.length * 5); a.set(old);
