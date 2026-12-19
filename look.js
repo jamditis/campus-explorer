@@ -43,6 +43,10 @@ export const HAZE = {
 \t\tfloat sbW = 0.012 * sin(shadowCoord.x * 41.0 + shadowCoord.y * 13.0) * sin(shadowCoord.y * 33.0 - shadowCoord.x * 9.0);
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
 }
+// The one lawn colour of the open ground and the skirt (a September lawn, UNVERIFIED, set by eye), and the
+// materials that take it: aerial-draped ground and the lawn copies laid over it
+const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+const GROUND_LAWN = /(ground|skirt)_ortho|^(Lawn_|COLE_lawn)/i;
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -845,7 +849,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     m.needsUpdate = true;
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
-  function lawnGround(m) { texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
+  function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
   function texturize(m, cat) {
     const def = CATS[cat]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
@@ -1496,7 +1500,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           water(m);
         } else if (cat && CATS[cat]) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
-          if (cat === 'grass') { const hsl = {}; m.color.getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.45) m.color.setHSL(0.24, 0.42, Math.min(0.28, Math.max(0.18, hsl.l * 0.55))); /* a September lawn, green not khaki (UNVERIFIED, set by eye) */ }
+          // The open ground (aerial-draped ground, lawn copies) is one lawn: its sources' own tones ran from
+          // lightness 0.18 to 0.33, and each source's edge showed as a straight line where two meet (#227, #228)
+          if (cat === 'grass' && !m.map && GROUND_LAWN.test(m.name || '')) m.color.copy(LAWN);
+          else if (cat === 'grass') { const hsl = {}; m.color.getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.45) m.color.setHSL(0.24, 0.42, Math.min(0.28, Math.max(0.18, hsl.l * 0.55))); /* a September lawn, green not khaki (UNVERIFIED, set by eye) */ }
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }
