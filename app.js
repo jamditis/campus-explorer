@@ -274,6 +274,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const ok = await app.player.teleport(spot.x, spot.z, at ? spot.y : walkStartY(from, spot.y));
     if (ok === false) await app.player.respawn();
+    else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
     else if (ok && !at) faceOpen();
   }
 };

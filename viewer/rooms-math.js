@@ -36,10 +36,12 @@ export function parseRooms(data) {
 }
 
 /** The door of the closed building whose outline holds (x, z), or null: a walk that would start inside one (an old share
- * link, a pick through its glass) starts at its door instead. */
+ * link, a pick through its glass) starts at its door instead, facing the building (`face`: the middle of its outline). */
 export function closedDoor(rooms, x, z) {
   const c = (rooms?.closed ?? []).find(b => inRing(b.ring, x, z));
-  return c ? { ...c.door } : null;
+  if (!c) return null;
+  const n = c.ring.length;
+  return { ...c.door, face: { x: c.ring.reduce((s, p) => s + p[0], 0) / n, z: c.ring.reduce((s, p) => s + p[1], 0) / n } };
 }
 
 /** Is (x, z) inside the ring [[x, z], ...]? Even-odd rule. */
