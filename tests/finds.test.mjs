@@ -65,6 +65,11 @@ test('hawkPose circles at its radius and turns the nose along the path', () => {
   }
 });
 
+test('hawkPose starts at its phase angle', () => {
+  const h = hawkPose(0, { radius: 50, phase: Math.PI / 2 });
+  assert.ok(Math.abs(h.x) < 1e-9 && Math.abs(h.z - 50) < 1e-9);
+});
+
 test('finds.json: every find parses, has a source and sits on campus', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
   const finds = parseFinds(json);

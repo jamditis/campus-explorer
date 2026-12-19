@@ -120,10 +120,12 @@ export async function createFinds(app) {
     const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x2a2420, side: THREE.DoubleSide }));
     mesh.scale.setScalar(0.6); // a red-tail's wings span about 1.2 m
     app.scene.add(mesh);
+    // start on the far side of the place from the walker, where someone looking at it will see the bird
+    const w = app.player.focus, phase = Math.atan2(f.z - w.z, f.x - w.x);
     const t0 = performance.now(), ends = t0 + 60000;
     const off = app.on('frame', ({ time }) => {
       if (time > ends) { stopHawk(); return; }
-      const h = hawkPose((time - t0) / 1000);
+      const h = hawkPose((time - t0) / 1000, { phase });
       mesh.position.set(f.x + h.x, y + h.y, f.z + h.z);
       mesh.rotation.set(0, h.yaw, 0); mesh.rotateZ(h.bank);
       app.invalidate();
