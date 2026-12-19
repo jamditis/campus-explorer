@@ -413,7 +413,13 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   moved so its base is 0.3 m under the lowest ground below its corners, each far tree 0.5 m under the ground below
   it, the ground being the lower of the full and the light skirt, so both profiles stand them on the ground (1 house
   of 7,080 is more than 0.5 m above either: it hangs over the skirt's 2 km edge). Points with no skirt under them
-  keep their height.
+  keep their height. Before the trees are stood, the yards and streets that the land-cover scatter left bare get
+  trees: in each 60 m cell of the canopy map (`viewer/canopy.webp`) inside the far trees' 3.9 km square, enough trees
+  of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
+  there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
+  half of it), apart from the trees around it, and only where
+  a skirt lies under it. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
+  campus had none). They are far trees, so the lite profile does not draw them.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets
