@@ -32,17 +32,20 @@ function plain() {
   return { tris, draws };
 }
 const full = plain();
-// Instanced windows stay, as instances and not simplified: on the lite profile a far version often stands in for a
-// tile that is not in memory, and a building without its windows reads as a hole (University Hall, CELS, Memorial,
-// CCOM). The viewer hides the full tile's copies while the far version is drawn (viewer/world.js FAR_KEEPS, the same
-// rule). Other instances (trees, leaf cards, lamp posts, catenary poles) are not seen from there and go.
-const FAR_KEEPS = /_Win_/;
+// The windows' flat parts stay, as instances: on the lite profile a far version often stands in for a tile that is
+// not in memory, and a building without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From
+// there a window reads as its blind and the room behind (a few triangles each); its frame, reveal and sill (50 to 300
+// triangles) and the glass go. The viewer hides the full tile's window batches while the far version is drawn
+// (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary poles) are
+// not seen from there and go.
+const FAR_KEEPS = /_Win_/, FAR_PART = /_(blind|wall|back)(\.\d+)?$/, FAR_TRIS = 4;
+const tris = m => m.listPrimitives().reduce((s, p) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0);
 const keptInst = new Set();
 let dropped = 0;
 for (const node of root.listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
   const inst = node.getExtension('EXT_mesh_gpu_instancing');
-  if (inst && FAR_KEEPS.test(mesh.getName())) { keptInst.add(mesh); continue; }
+  if (inst && FAR_KEEPS.test(mesh.getName()) && FAR_PART.test(mesh.getName()) && tris(mesh) <= FAR_TRIS) { keptInst.add(mesh); continue; }
   if (inst) { node.setMesh(null); node.setExtension('EXT_mesh_gpu_instancing', null); for (const a of inst.listAttributes()) a.dispose(); inst.dispose(); dropped++; continue; }
   const b = getBounds(node); const d = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
   if (d < MIN) { node.setMesh(null); dropped++; }
