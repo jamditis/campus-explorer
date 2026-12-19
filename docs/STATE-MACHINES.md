@@ -87,7 +87,7 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events }` or null; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
 - **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
@@ -101,6 +101,7 @@ stateDiagram-v2
   rerouting --> guiding: route.go from here
   rerouting --> idle: no route from here
   guiding --> arrived: within 10 m of the entrance, or 3 m of the room on its floor with no ride left
+  guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
   arrived --> idle: route null
