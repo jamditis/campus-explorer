@@ -116,6 +116,31 @@ test('a thin band of old walk is boxed as a leftover, a whole old walk is not', 
   }
 });
 
+test('a small pad of old walk alone in the ground goes whole; one that other paving holds, or a band by a curb, stays', () => {
+  const box = (i0, i1, j0, j1) => { const s = new Set(); for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) s.add(`${i},${j}`); return s; };
+  const pad = box(0, 10, 0, 10);
+  assert.equal(leftovers(pad).length, 1);
+  assert.equal(leftovers(pad, pad, () => true).length, 0);
+  assert.equal(leftovers(pad, pad, undefined, undefined, (i, j) => j === 5).length, 0); // the way to a door
+  const band = box(0, 20, 0, 2);
+  assert.equal(leftovers(band).length, 1);
+  assert.equal(leftovers(band, band, () => true, () => true).length, 0);
+  // a nick at the end of old walk that stays
+  const walk = box(0, 60, 0, 10), nick = box(60, 62, 4, 6);
+  assert.equal(leftovers(nick, new Set([...walk, ...nick])).length, 0);
+});
+
+test('brick the route only crosses gives a strip no edge, and a crowned end gives it a raised middle', () => {
+  // a promenade's brick band across the route's end
+  const cross = run([[0, 12, -1.5, 1.5, 10, PLAZA], [17, 17.6, -1.5, 1.5, 10, BRICK], [17.6, 30, -1.5, 1.5, 10, CORE]]);
+  assert.ok(cross.strips.every(s => s.edge.every(e => e === null)));
+  const crown = run([[0, 12, -1.5, -0.3, 10, PLAZA], [0, 12, -0.3, 0.3, 10.05, PLAZA], [0, 12, 0.3, 1.5, 10, PLAZA], [17, 30, -1.5, 1.5, 10, CORE]]);
+  assert.equal(crown.strips.length, 1);
+  const { mid } = crown.strips[0];
+  assert.ok(Math.abs(mid[0] - 0.05) < 1e-6 && Math.abs(mid.at(-1)) < 1e-6, `${mid}`);
+  assert.equal([...faces(crown.strips[0]).values()].flat().every(([a, b, c]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0), true);
+});
+
 test('routes leave streets, stairs and crossings out and carry on past a junction', () => {
   const nodes = [0, 0, 10, 0, 20, 0, 10, -10, 30, 0], edges = [[0, 1, 0, 0], [1, 2, 0, 0], [1, 3, 0, 0], [2, 4, 4, 0]];
   const lines = routes({ nodes, edges });

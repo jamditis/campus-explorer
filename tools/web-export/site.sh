@@ -3,8 +3,9 @@
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
-# rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
-# (ground_edges.mjs), the shared images and
+# rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), soft
+# ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
+# (ground_edges.mjs), the ground that paving hides taken out (buried.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
 # viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
@@ -89,6 +90,8 @@ else
   node pave_ground.mjs "$S" | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
   node ground_edges.mjs "$S" | grep '^ground edges: '
+  # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
+  printf '%s\0' "$S"/*.glb | xargs -0 -n 1 -P "$(nproc)" node buried.mjs
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
   say "ground steps built"

@@ -10,7 +10,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
+import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { CELL, faces, HALF, leftovers, ring, routes, section, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
@@ -29,6 +29,7 @@ const STAIR = /stair|step|tread|riser/i;
 const BANK = 0.5; // metres more over a strip that a bank or a lawn cap on it is cut away
 const OVERLAP = 0.02; // metres a strip lies over what it meets: a tile stores a cut corner up to its grid's step off the line
 const WALK_CURB = /walk.*curb|curb.*walk/i; // the curb an old walk carries along its edge
+const FINE = 0.01; // metres: the widest step of a tile's grid a strip's corners are stored on (OVERLAP covers it)
 const BELOW = 0.6, ABOVE = LAID, CLEAR = 1.8; // metres: what a strip's outline cuts under and over it; headroom a strip needs
 
 const lines = routes(JSON.parse(readFileSync(pathsFile, 'utf8'))).map(stations);
@@ -149,16 +150,26 @@ if (report) writeFileSync(report, JSON.stringify({ strips: laidStrips.map(s => (
 const CLOSE = 0.15, CURB = 0.6, nearCurb = (x, y) => `${Math.round(x / CURB)},${Math.round(y / CURB)}`;
 const shown = new Set(), curbAt = new Set();
 for (const [x, y] of curbs) for (const dx of [-CURB, 0, CURB]) for (const dy of [-CURB, 0, CURB]) curbAt.add(nearCurb(x + dx, y + dy));
+const QUARTERS = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]], oldAt = new Set(), seen = new Set();
 paving.t.forEach(([a, b, c], i) => {
   if (!paving.label[i].osm) return;
   for (let x = Math.ceil(Math.min(a[0], b[0], c[0]) / CELL - 0.5); (x + 0.5) * CELL <= Math.max(a[0], b[0], c[0]); x++) for (let y = Math.ceil(Math.min(a[1], b[1], c[1]) / CELL - 0.5); (y + 0.5) * CELL <= Math.max(a[1], b[1], c[1]); y++) {
-    const X = (x + 0.5) * CELL, Y = (y + 0.5) * CELL, k = `${x},${y}`;
-    if (shown.has(k) || strip.top(X, Y) !== null) continue;
-    const [z, o] = paving.at(X, Y), under = o?.osm ? ground.top(X, Y) : null;
-    if (under !== null && under > z - CLOSE && !curbAt.has(nearCurb(X, Y))) shown.add(k);
+    const k = `${x},${y}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    for (const [u, v] of QUARTERS) { // four points a cell, so a band narrower than one is found too (old walk showing past a plaza's edge)
+      const X = (x + u) * CELL, Y = (y + v) * CELL;
+      if (strip.top(X, Y) !== null) continue;
+      const [z, o] = paving.at(X, Y), under = o?.osm ? ground.top(X, Y) : null;
+      if (under === null) continue;
+      oldAt.add(k);
+      if (under > z - CLOSE) { shown.add(k); break; }
+    }
   }
 });
-const clears = leftovers(shown).map(r => ({ reg: region(r), z: [null, null] }));
+const routeAt = new Set(lines.flatMap(S => S.map(({ x, y }) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)));
+const paved = (i, j) => { const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL; return strip.top(x, y) !== null || paving.at(x, y)[1]?.osm === false; };
+const clears = leftovers(shown, oldAt, paved, (x, y) => curbAt.has(nearCurb(x, y)), (i, j) => routeAt.has(`${i},${j}`)).map(r => ({ reg: region(r), z: [null, null] }));
 say(`${clears.length} pieces of leftover old walk`);
 
 // 3. the tiles: what lies in the strips goes, later strips cut earlier ones, and each strip joins its walk's primitive
@@ -174,13 +185,21 @@ laidStrips.forEach((s, i) => {
   }
 });
 // one owner for each place: a paving triangle goes when other sources' paving covers all of it, from a little over it, or
-// flush with it (they would flicker) and ranked before it: the scripted builds, then the main model, then old OSM walks
-const FLUSH_WITH = 0.01, UNDER = 0.5, SPACING = 0.3;
-const rank = o => (o.osm || /^Roads_OSM/.test(o.mesh) ? 2 : o.file.startsWith('sw_') ? 0 : 1), before = (p, o) => rank(p) - rank(o) || (p.key < o.key ? -1 : 1);
+// flush with it (they would flicker) and before it: any paving before an old OSM walk, a build's own paving before the
+// scripted ground's (pave_ground.mjs puts that under it), and of two others the one that lies
+// higher over most of the ground they share (a brick band or a scored pad laid on its slab), so one outline shows. A
+// built road stays as it is: its paint is in it
+const FLUSH_WITH = 0.01, LAYER = 0.002, NEARBY = 0.1, UNDER = 0.5, SPACING = 0.3;
+const sinks = o => TERRAIN_PAVING.test(o.mesh) && !o.road, old = o => o.osm || /^Roads_OSM/.test(o.mesh), pairs = new Map(), pairOf = (p, o) => (p.key < o.key ? `${p.key} ${o.key}` : `${o.key} ${p.key}`);
+paving.t.forEach(([a, b, c], i) => {
+  const o = paving.label[i], [x, y, z] = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3), size = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  if (!old(o)) for (const [h, p] of paving.all(x, y)) if (p.source !== o.source && !old(p) && Math.abs(h - z) < NEARBY) pairs.set(pairOf(p, o), (pairs.get(pairOf(p, o)) ?? 0) + Math.sign(h - z) * size * (p.key < o.key ? 1 : -1));
+});
+const before = (p, o) => (old(p) !== old(o) ? old(o) : sinks(p) !== sinks(o) ? sinks(o) : ((pairs.get(pairOf(p, o)) ?? 0) >= 0) === p.key < o.key);
 // (a deck is built of layers on purpose: slats over a frame, a wearing surface over a slab)
 const DECK = /deck/i;
-const hides = (o, z) => ([h, p]) => p.source !== o.source && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o) < 0));
-const flickers = (o, z) => ([h, p]) => p.source !== o.source && Math.abs(h - z) < FLUSH_WITH && before(p, o) < 0;
+const hides = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && !(sinks(p) && !sinks(o) && !old(o)) && h < z + UNDER && (h > z + FLUSH_WITH || (h > z - FLUSH_WITH && before(p, o)));
+const flickers = (o, z) => ([h, p]) => p.source !== o.source && !(o.road && !old(o)) && h > z - FLUSH_WITH && h < z + (old(o) ? FLUSH_WITH : LAYER) && before(p, o);
 /** How much of triangle a, b, c other paving takes as `test` says: 0 none, 1 some, 2 all. */
 const share = (o, a, b, c, test) => {
   const n = Math.max(1, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) / SPACING));
@@ -193,6 +212,11 @@ const share = (o, a, b, c, test) => {
   }
   return all ? 2 : 0;
 };
+// an old OSM walk's band under another paving's edge, TUCK or less past it and well under it: the ground there would be
+// drawn down to it, and a dark opening show along the edge (not where a route runs: there it is the way down)
+const TUCK = 0.3, TUCKED = 1.5, AROUND = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [TUCK * Math.cos(k * Math.PI / 4), TUCK * Math.sin(k * Math.PI / 4)])];
+const wayAt = new Set(lines.flatMap(S => S.flatMap(({ x, y }) => [-1, 0, 1].flatMap(u => [-1, 0, 1].map(v => `${Math.floor(x) + u},${Math.floor(y) + v}`)))));
+const tucked = (a, b, c) => ![...inside(a, b, c, true)].some(([x, y]) => wayAt.has(`${Math.floor(x)},${Math.floor(y)}`)) && [...inside(a, b, c, true)].every(([x, y, z]) => AROUND.some(([u, v], k) => paving.all(x + u, y + v).some(([h, p]) => !p.osm && h < z + TUCKED && h > z + (k ? TUCK : FLUSH_WITH))));
 let twice = 0, removed = 0, cut = 0, lost = 0, gone = 0;
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
@@ -231,7 +255,8 @@ for (const f of files) {
       const P3 = i => [pts.X[i], pts.Y[i], pts.Z[i]], keep = [];
       for (let t = 0; t < tris.length; t += 3) {
         const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
-        if (owner && meetsRoute(P3(a), P3(b), P3(c)) && upness(P3(a), P3(b), P3(c)) >= FLAT && share(owner, P3(a), P3(b), P3(c), hides) === 2) twice++;
+        const T = [P3(a), P3(b), P3(c)];
+        if (owner && meetsRoute(...T) && ((upness(...T) >= FLAT && share(owner, ...T, hides) === 2) || (owner.osm && tucked(...T)))) twice++;
         else keep.push(a, b, c);
       }
       if (keep.length < tris.length) { tris = keep; touched = true; }
@@ -273,7 +298,8 @@ function own(doc, q) {
   q.node.setMesh(copy);
 }
 
-/** Triangles of model-frame corners `P` (three in a row, facing up) at the end of `prim`, whose positions become floats. */
+/** Triangles of model-frame corners `P` (three in a row, facing up) at the end of `prim`. Its positions stay in their
+ * compact type when the new corners fit its range and its steps are FINE or less; they become floats otherwise. */
 function append(prim, w, P) {
   const pos = prim.getAttribute('POSITION'), n = pos.getCount(), inv = inverse(w), all = new Float32Array(3 * (n + P.length)), e = [0, 0, 0];
   for (let i = 0; i < n; i++) all.set(pos.getElement(i, e), 3 * i);
@@ -281,7 +307,16 @@ function append(prim, w, P) {
   const set = (sem, a) => { const old = prim.getAttribute(sem); prim.setAttribute(sem, a); if (!old.listParents().some(x => x.propertyType !== 'Root')) old.dispose(); };
   for (const sem of prim.listSemantics()) {
     const old = prim.getAttribute(sem), size = old.getElementSize();
-    if (sem === 'POSITION') { set(sem, old.clone().setNormalized(false).setArray(all)); continue; }
+    if (sem === 'POSITION') {
+      const T = old.getArray().constructor, max = 2 ** (8 * T.BYTES_PER_ELEMENT - 1) - 1, scale = Math.hypot(w[0], w[1], w[2]);
+      if (old.getNormalized() && T === Int16Array && scale / max <= FINE && all.every(v => v >= -1 && v <= 1)) {
+        const arr = new T(3 * (n + P.length)), a = old.clone();
+        arr.set(old.getArray()); a.setArray(arr);
+        for (let i = n; i < n + P.length; i++) a.setElement(i, [all[3 * i], all[3 * i + 1], all[3 * i + 2]]);
+        set(sem, a);
+      } else set(sem, old.clone().setNormalized(false).setArray(all));
+      continue;
+    }
     const arr = new (old.getArray().constructor)(size * (n + P.length)), a = old.clone();
     arr.set(old.getArray()); a.setArray(arr);
     for (let t = 0; t < P.length; t += 3) {

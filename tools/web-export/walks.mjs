@@ -102,7 +102,8 @@ export function section(s, at) {
   const kerb = i => Z[i] !== null && !O[i].osm;
   const make = (i, j, rims) => ({
     lo: (i - n - 0.5) * ACROSS, hi: (j - n + 0.5) * ACROSS, zlo: Z[i], zhi: Z[j], elo: O[i], ehi: O[j],
-    owner: O[rims ? i : (i + j) >> 1], rims, 
+    owner: O[rims ? i : (i + j) >> 1], rims,
+    top: o => Z[Math.max(i, Math.min(j, Math.round(o / ACROSS) + n))],
     // a side that runs on past the reach, or ends at other paving a curb higher or lower, is not the walk's own edge
     openLo: i === 0 || kerb(i - 1), openHi: j === Z.length - 1 || kerb(j + 1),
   });
@@ -114,6 +115,7 @@ export function section(s, at) {
   return null;
 }
 
+const BULGE = 0.015; // metres: a strip's middle follows the surface it meets when that is crowned or dished more than this
 const walk = c => !c.openLo && !c.openHi && c.hi - c.lo <= WIDE; // a walk, not a plaza
 const level = c => (c.zlo + c.zhi) / 2;
 const holds = (a, b) => a && b && a.rims === b.rims && a.owner.soft === b.owner.soft && a.owner.road === b.owner.road
@@ -156,21 +158,26 @@ export function strips(S, C) {
   const point = (k, o, z) => [S[k].x + S[k].nx * o, S[k].y + S[k].ny * o, z];
   const lay = (why, i, j, ends) => {
     const [a, b] = ends, ks = [];
-    let lo = [], hi = [];
+    let lo = [], hi = [], mid = [];
+    // how far the surface at each end stands over a straight line from side to side
+    const bulge = c => (why === 'rims' ? 0 : (c.top?.((c.lo + c.hi) / 2) ?? level(c)) - level(c)), [ba, bb] = [bulge(a), bulge(b)];
     for (let k = i; k < j; k += 4) ks.push(k);
     if (ks.length > 1 && j - ks.at(-1) < 2) ks.pop();
     for (const k of [...ks, j]) {
       const t = (k - i) / (j - i), m = (p, q) => p + (q - p) * t, c = why === 'rims' ? C[k] : null;
       lo.push(point(k, c?.lo ?? m(a.lo, b.lo), c?.zlo ?? m(a.zlo, b.zlo)));
       hi.push(point(k, c?.hi ?? m(a.hi, b.hi), c?.zhi ?? m(a.zhi, b.zhi)));
+      mid.push(m(ba, bb));
     }
     const worse = c => (c.owner.road ? 4 : 0) + (walk(c) ? 0 : 2) + (c.owner.osm ? 1 : 0), main = worse(a) > worse(b) ? b : a;
     const band = (p, q) => (p.brick && p !== main.owner ? p : q.brick && q !== main.owner ? q : null);
     if (!ring({ lo, hi })) { // the route turns sharply: straight from one end to the other
       const line = l => [0, 1, 2, 3, 4].map(q => l[0].map((v, k) => v + (l.at(-1)[k] - v) * q / 4));
       [lo, hi] = [line(lo), line(hi)];
+      mid = lo.map((_, q) => ba + (bb - ba) * q / 4);
     }
-    out.strips.push({ why, owner: main.owner, lo, hi, edge: [band(a.elo, b.elo), band(a.ehi, b.ehi)] });
+    const edge = [band(a.elo, b.elo), band(a.ehi, b.ehi)];
+    out.strips.push({ why, owner: main.owner, lo, hi, edge, ...(Math.max(Math.abs(ba), Math.abs(bb)) > BULGE ? { mid } : {}) });
   };
   for (let i = 0; i < C.length; i++) {
     if (!C[i]?.rims) continue;
@@ -225,6 +232,10 @@ export function strips(S, C) {
     for (const lo of [true, false]) { side(a, b, lo); side(b, a, lo); }
     const A = heights(a, C[i1]), B = heights(b, C[j1]);
     if (Math.abs(level(A) - level(B)) > SLOPE * 1.25 * (j1 - i1) * STEP) { skip('too steep'); continue; }
+    // a brick edge is the walk's own when it runs on beside it, not when the route crosses another walk's
+    for (const [c, k, d] of [[A, i1, -1], [B, j1, 1]]) for (const e of ['elo', 'ehi']) {
+      if (c[e].brick && (c.owner.brick || !walk(C[k]) || Array.from({ length: 7 }, (_, q) => C[k + d * q]).some(x => !x?.[e].brick))) c[e] = { ...c[e], brick: false };
+    }
     lay(why, i1, j1, [A, B]);
   }
   return out;
@@ -233,7 +244,7 @@ export function strips(S, C) {
 // a side moved in from the section's own takes the height between the section's two sides there
 function heights(c, from) {
   const f = o => from.zlo + (from.zhi - from.zlo) * (o - from.lo) / (from.hi - from.lo);
-  return { ...c, zlo: c.zlo ?? f(c.lo), zhi: c.zhi ?? f(c.hi) };
+  return { ...c, zlo: c.zlo ?? c.top?.(c.lo) ?? f(c.lo), zhi: c.zhi ?? c.top?.(c.hi) ?? f(c.hi) };
 }
 
 export const EDGE = 0.3; // metres: the brick band a walk carries along its side
@@ -247,7 +258,7 @@ export function ring({ lo, hi }) {
 }
 
 /** A strip's triangles by owner: Map owner -> [[a, b, c], ...] facing up; its sides' brick bands are their own. */
-export function faces({ owner, lo, hi, edge }) {
+export function faces({ owner, lo, hi, edge, mid }) {
   const out = new Map(), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
   const lane = (o, L, R) => {
     const l = out.get(o) ?? [];
@@ -257,7 +268,11 @@ export function faces({ owner, lo, hi, edge }) {
   const inner = (P, Q, on) => P.map((p, k) => (on ? mix(p, Q[k], Math.min(0.25, EDGE / Math.hypot(Q[k][0] - p[0], Q[k][1] - p[1]))) : p));
   const l1 = inner(lo, hi, edge[0]), h1 = inner(hi, lo, edge[1]);
   if (edge[0]) lane(edge[0], l1, lo);
-  lane(owner, h1, l1);
+  if (mid) {
+    const m = l1.map((p, k) => { const q = mix(p, h1[k], 0.5); q[2] += mid[k]; return q; });
+    lane(owner, h1, m);
+    lane(owner, m, l1);
+  } else lane(owner, h1, l1);
   if (edge[1]) lane(edge[1], hi, h1);
   return out;
 }
@@ -265,15 +280,36 @@ export function faces({ owner, lo, hi, edge }) {
 export const CELL = 0.2, WASTE = 1; // metres: the grid leftovers are found on; an old walk showing no wider than this is one
 const CHUNK = 6; // metres: a leftover is boxed in pieces this long, so a bent one keeps a close fit
 
+const PAD = 8, ALONE = 0.6, BESIDE = 0.3, JOINED = 0.1, NICK = 12, CROSSED = 3; // square metres; shares of a piece's outline with no paving beside it, of it by a curb, and of its outline where old walk goes on; cells; cells of route
+
 /** Boxes [[x, y] x4] round the leftovers among `cells` (Set of `i,j`, CELL wide: where the old OSM walks are the top
- * paving): the cells that no square of them WASTE wide covers. */
-export function leftovers(cells) {
+ * paving with ground close under them): the cells that no square of them WASTE wide covers. Whole pieces under PAD of all
+ * the cells `old` where an old walk shows go too, when mostly ground lies round them (`paved(i, j)`: other paving). What
+ * stays: a piece that a route runs on (`onRoute(i, j)`: the way to a door), a band along a curb (`curb(x, y)`), which is a
+ * designed edge, and a NICK at the end of old walk that stays. */
+export function leftovers(cells, old = cells, paved = () => false, curb = () => false, onRoute = () => false) {
   const n = Math.round(WASTE / CELL) + 1, wide = new Set(), groups = new Map();
+  cells = new Set(cells);
   for (const c of cells) {
     const [i, j] = c.split(',').map(Number);
     let full = true;
     for (let a = 0; full && a < n; a++) for (let b = 0; full && b < n; b++) full = cells.has(`${i + a},${j + b}`);
     if (full) for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) wide.add(`${i + a},${j + b}`);
+  }
+  const seen = new Set();
+  for (const first of old) { // the pieces, and which of them are pads left alone
+    if (seen.has(first)) continue;
+    const q = [first];
+    seen.add(first);
+    let out = 0, bare = 0, k = 0;
+    for (; k < q.length; k++) {
+      const [i, j] = q[k].split(',').map(Number);
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const c = `${i + a},${j + b}`;
+        if (old.has(c)) { if (!seen.has(c)) { seen.add(c); q.push(c); } } else { out++; if (!paved(i + a, j + b)) bare++; }
+      }
+    }
+    if (k * CELL * CELL < PAD && bare >= ALONE * out && q.filter(c => onRoute(...c.split(',').map(Number))).length < CROSSED) for (const c of q) { wide.delete(c); cells.add(c); }
   }
   for (const c of cells) if (!wide.has(c)) {
     const [i, j] = c.split(',').map(Number), k = `${Math.floor(i * CELL / CHUNK)},${Math.floor(j * CELL / CHUNK)}`;
@@ -287,6 +323,10 @@ export function leftovers(cells) {
       const [first] = left, part = [first];
       left.delete(first);
       for (let q = 0; q < part.length; q++) for (const p of left) if (Math.hypot(p[0] - part[q][0], p[1] - part[q][1]) < 1.5 * CELL) { part.push(p); left.delete(p); }
+      if (part.filter(p => curb(...p)).length > BESIDE * part.length) continue;
+      if (part.filter(([x, y]) => onRoute(Math.round(x / CELL - 0.5), Math.round(y / CELL - 0.5))).length >= CROSSED) continue;
+      const round = part.length > NICK ? [] : part.flatMap(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => `${Math.round(x / CELL - 0.5) + a},${Math.round(y / CELL - 0.5) + b}`)).filter(c => !cells.has(c));
+      if (round.filter(c => old.has(c)).length > JOINED * round.length) continue;
       const m = [0, 1].map(k => part.reduce((s, p) => s + p[k], 0) / part.length), c = (a, b) => part.reduce((s, p) => s + (p[a] - m[a]) * (p[b] - m[b]), 0);
       const t = 0.5 * Math.atan2(2 * c(0, 1), c(0, 0) - c(1, 1)), u = [Math.cos(t), Math.sin(t)], v = [-u[1], u[0]];
       const span = d => { const l = part.map(p => p[0] * d[0] + p[1] * d[1]); return [Math.min(...l) - 0.75 * CELL, Math.max(...l) + 0.75 * CELL]; };
