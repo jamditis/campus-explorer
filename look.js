@@ -891,6 +891,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
+      sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -905,7 +906,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
-          uniform float tpMixedRoof; uniform vec4 tpWarm;
+          uniform float tpMixedRoof; uniform vec4 tpWarm; uniform float tpSky;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
           float tpTile = 1.0;
@@ -955,7 +956,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-          ${SKY_FILL[cat] ? `iblIrradiance *= ${SKY_FILL[cat].toFixed(2)};` : ''}`)
+          iblIrradiance *= tpSky;`)
         .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
@@ -989,7 +990,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '') + (SKY_FILL[cat] ? '_sky' + SKY_FILL[cat] : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '');
     m.needsUpdate = true;
   }
 
