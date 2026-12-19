@@ -301,6 +301,12 @@ try {
       await viewReady(p); await lighten(p, FAR.lite);
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
+      // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
+      await p.waitForSelector('#welcome', { state: 'visible' });
+      assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
+      await p.tap('#welcome-above');
+      await p.waitForSelector('#top', { state: 'visible' });
+      assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');
       await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
