@@ -14,7 +14,7 @@ const DRAW_MS = 50;            // the minimap redraws at most 20 times a second 
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const MAP_GAP_MS = 2000;       // re-render the map picture at most every 2 s while tiles arrive
 const NEAR_M = 400;            // the close picture round the focus, in metres: a walk's 220 m map at 1.3 to 2.6 px a metre
-const NEAR_MOVE = 60;          // redraw the close picture once the focus is this far from its middle
+const NEAR_MOVE = 50;          // redraw the close picture once the focus is this far from its middle
 const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
 const PAPER_CSS = `rgb(${PAPER.join(',')})`;
@@ -215,7 +215,7 @@ export function createHud(app) {
   }
   /** Whether the map's zoom wants the close picture and it is missing, old or off-centre. */
   function nearDue() {
-    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_M * 0.6) return false;
+    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_M * 0.7) return false; // up to 280 m: walking, and orbit close in
     if (!near || nearStale) return true;
     app.focus(_f);
     return Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE;
