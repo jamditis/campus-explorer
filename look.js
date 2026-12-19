@@ -140,7 +140,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
   const sky = new Sky(); sky.scale.setScalar(18000); sky.material.fog = false;
   const u = sky.material.uniforms;
-  u.turbidity.value = 2.6; u.rayleigh.value = 1.7; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; // a clear blue zenith over a paler horizon (UNVERIFIED, set by eye)
+  u.turbidity.value = 2.2; u.rayleigh.value = 2.2; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; // a clear blue zenith over a paler horizon (UNVERIFIED, set by eye)
   const sunDir = new THREE.Vector3(0, 1, 0);
   scene.add(sky);
   const HORIZON = new THREE.Color('#c6d4e1');
@@ -198,12 +198,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( clHash( i ), clHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( clHash( i + vec2( 0.0, 1.0 ) ), clHash( i + 1.0 ), f.x ), f.y );
       }`)
-    .replace('if ( nightK > 0.0 ) {', `if ( cloudK > 0.0 && direction.y > 0.0 ) {
+    .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure (the horizon, which the haze
+        // takes its colour from, stays as it is)
+        retColor = mix( retColor, retColor * vec3( 0.72, 0.88, 1.12 ), smoothstep( 0.02, 0.45, direction.y ) * ( 1.0 - nightK ) );
+        if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
           float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
           float cov = smoothstep( 0.54, 0.74, cn ) * smoothstep( 0.03, 0.3, direction.y ) * cloudK;
           float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
-          float lum = max( retColor.r, max( retColor.g, retColor.b ) );
+          float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
           vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
           cCol *= 1.12 - 0.3 * smoothstep( 0.62, 0.85, cn ) + 0.3 * sunSide; // thicker cores shade grey, the sun side glows
           retColor = mix( retColor, cCol, cov * 0.92 );
@@ -212,7 +215,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // the environment sky lights the shade (and is what glass reflects): a little less blue than the sky seen, so a
   // wall in shade takes a warm grey from it and not a cold blue (UNVERIFIED, set by eye against Joe's photos of the
   // stucco in shade). The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
-  const ENV_WARM = new THREE.Vector3(1.06, 1, 0.86), NO_WARM = new THREE.Vector3(1, 1, 1);
+  const ENV_WARM = new THREE.Vector3(1.1, 1, 0.8), NO_WARM = new THREE.Vector3(1, 1, 1);
   envSky.material.uniforms.envWarm = { value: ENV_WARM };
   envSky.material.fragmentShader = envSky.material.fragmentShader
     .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
