@@ -397,7 +397,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // As the view moves, drop the tiles that fell out of range and fetch the new ones. A tile asked for by name
   // (prioritize: a walk teleport, a flight, a shot's ground) is wanted until it is in and the view has moved on, or
   // until the asked tiles that are in hold twice the budget (asks no one waits on any more, such as cancelled
-  // teleports, cannot pile up). One dropped as soon as it lands, away from the focus, was waited on forever.
+  // teleports, cannot pile up).
   function rebalance(my) {
     if (my !== token || budget === Infinity || pumping) return;
     app.focus(_focus);
