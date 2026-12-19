@@ -109,12 +109,16 @@ const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, roofti
 // relief strength from each texture's displacement (alpha channel); fades out by 80 m
 const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
+// the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
+// that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
+// shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
+const SKY_FILL = { plaster: 1.3 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1.05, 1.0, 0.92, 0] };
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
@@ -226,10 +230,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           retColor = mix( retColor, cCol, cov * 0.8 );
         }
         if ( nightK > 0.0 ) {`);
-  // the environment sky lights the shade (and is what glass reflects): a little less blue than the sky seen, so a
-  // wall in shade takes a warm grey from it and not a cold blue (UNVERIFIED, set by eye against Joe's photos of the
-  // stucco in shade). The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
-  const ENV_WARM = new THREE.Vector3(1.05, 1, 0.9), NO_WARM = new THREE.Vector3(1, 1, 1);
+  // the environment sky lights the shade (and is what glass reflects): a little redder than the sky seen, so a wall
+  // in shade takes a near-neutral grey from it, not cyan. Taking blue out instead (0.9) left cyan minus blue: the
+  // shade read green (measured: stucco ~123,127,118). UNVERIFIED, set against Joe's photos (shade ~165,168,172).
+  // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
+  const ENV_WARM = new THREE.Vector3(1.15, 1, 0.95), NO_WARM = new THREE.Vector3(1, 1, 1);
   envSky.material.uniforms.envWarm = { value: ENV_WARM };
   envSky.material.fragmentShader = envSky.material.fragmentShader
     .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
@@ -298,13 +303,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     HAZE.shape.value.z = h.power;
     HAZE.sun.value.y = linear ? renderer.toneMappingExposure : 0; // the fog chunk's output transform on High
   }
-  // the sky light is a saturated cyan; with it at 0.3 shaded white stucco read teal (rgb ~102,112,117 on screen).
-  // Less of it and a neutral hemisphere fill keep shade cool but closer to grey
-  scene.environmentIntensity = 0.22;
+  // the sky light is a saturated cyan: at 0.3 with its blue taken out (ENV_WARM) shaded white stucco read teal, at
+  // 0.22 green-grey and dark (~123,127,118). With red added instead it is near neutral, and there is room for more:
+  // shaded white walls ~165 in Joe's photos (UNVERIFIED, set by measuring uh_gable, life_e, cole_front_eye)
+  scene.environmentIntensity = 0.34;
 
   const SKY_DAY = new THREE.Color('#f4ede1'), SKY_NIGHT = new THREE.Color('#5a6d96');
   const SOIL_DAY = new THREE.Color('#7a705f'), SOIL_NIGHT = new THREE.Color('#262a33');
-  const SUN_HIGH = new THREE.Color('#ffe9c8'), SUN_LOW = new THREE.Color('#ff9a4d');
+  const SUN_HIGH = new THREE.Color('#ffe0b5'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
   const sun = new THREE.DirectionalLight(SUN_HIGH, 3.5);
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
@@ -885,6 +891,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
+      sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -899,7 +906,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
-          uniform float tpMixedRoof; uniform vec4 tpWarm;
+          uniform float tpMixedRoof; uniform vec4 tpWarm; uniform float tpSky;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
           float tpTile = 1.0;
@@ -948,6 +955,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          iblIrradiance *= tpSky;`)
         .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
@@ -1014,11 +1023,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             g *= clamp(1.0 - (length(fwidth(vWaPos.xz)) - 0.1) / 0.3, 0.0, 1.0);
             normal = normalize(mat3(viewMatrix) * normalize(vec3(-g.x, 1.0, -g.y)));
           }`)
-        // three.js r170 drives scene.environment by scene.environmentIntensity (0.22 here), not by the
+        // three.js r170 drives scene.environment by scene.environmentIntensity (0.34 here), not by the
         // material: give water its sky reflection back
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           #ifdef RE_IndirectSpecular
-            radiance *= 3.5;
+            radiance *= 2.25; // 3.5 at an environmentIntensity of 0.22
           #endif`);
     };
     m.customProgramCacheKey = () => 'water';
