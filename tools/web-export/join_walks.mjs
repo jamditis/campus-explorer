@@ -65,7 +65,7 @@ for (const f of files) {
     if (q.what === 'line') continue;
     const over = q.what === 'soft' && (q.cat === 'mulch' || LAID_ON.test(`${q.mesh} ${q.mat}`));
     const P = points(q.node.getWorldMatrix(), q.prim.getAttribute('POSITION')), ix = q.prim.getIndices().getArray(), key = `${f}|${q.mesh}|${q.mat}`;
-    if (!owners.has(key)) owners.set(key, { key, file: f, mesh: q.mesh, mat: q.mat, source: `${/^(sw_|n_)?/.exec(f)[0]}${q.mesh.replace(/(_-?\d+_-?\d+)?(_UNVERIFIED)?(\.\d+)?$/, '').replace(/_(concrete|brick|asphalt)$/, '')}`, road: q.cat === 'asphalt', osm: /^Footpaths_OSM/.test(q.mesh), brick: q.cat === 'brick' });
+    if (!owners.has(key)) owners.set(key, { key, file: f, mesh: q.mesh, mat: q.mat, source: `${/^(sw_|n_)?/.exec(f)[0]}${q.mesh.replace(/(_-?\d+_-?\d+)?(_UNVERIFIED)?(\.\d+)?$/, '').replace(/_(concrete|brick|asphalt)$/, '')}`, cat: q.cat, road: q.cat === 'asphalt', osm: /^Footpaths_OSM/.test(q.mesh), brick: q.cat === 'brick' });
     for (let t = 0; t < ix.length; t += 3) {
       const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
       if (!meetsRoute(a, b, c)) continue;
