@@ -6,7 +6,7 @@
    "place": "Susan A. Cole Hall",
    "x": -113,
    "z": 95,
-   "r": 66,
+   "r": 80,
    "title": "Where it began",
    "text": "When the school opened in 1908, this Mission Revival building held all of it. Its tower keeps an antique mission bell, about 200 years old, restored in the recent renovation.",
    "sources": [
@@ -20,7 +20,7 @@
    "place": "Chapin Hall",
    "x": -193,
    "z": 189,
-   "r": 54,
+   "r": 65,
    "title": "Music at the gate",
    "text": "Chapin Hall is a 1928 Spanish Mission style building at the campus's main entrance. It is home to the John J. Cali School of Music.",
    "sources": [
@@ -33,7 +33,7 @@
    "place": "Gilbreth House",
    "x": -45,
    "z": 223,
-   "r": 24,
+   "r": 28,
    "title": "A management house",
    "text": "A 1967 campus photo shows the Dr. Lillian Gilbreth Management House. Lillian Gilbreth, of Montclair, was a pioneer of engineering and scientific management.",
    "sources": [
@@ -47,7 +47,7 @@
    "place": "Sprague Field",
    "x": -336,
    "z": 157,
-   "r": 64,
+   "r": 70,
    "title": "First night game",
    "text": "Sprague Field dates from the 1930s. On October 3, 1941, it held the first college football game played at night in New Jersey: Montclair State against Hofstra.",
    "sources": [
@@ -60,7 +60,7 @@
    "place": "Panzer Athletic Center",
    "x": -267,
    "z": 183,
-   "r": 70,
+   "r": 75,
    "title": "The bronze red hawk",
    "text": "Between here and Cole Hall stands a bronze red hawk, 12 feet tall. Since it was put up in 2015 it has become one of the most photographed spots on campus.",
    "sources": [
@@ -73,7 +73,7 @@
    "place": "Alexander Kasser Theater",
    "x": -216,
    "z": 30,
-   "r": 48,
+   "r": 55,
    "title": "Street Crossing",
    "text": "The seven white figures by the theater are George Segal's Street Crossing, from 1992. They look as if they are waiting for a light to change. The Segal Foundation gave them in 2006.",
    "sources": [
@@ -87,7 +87,7 @@
    "place": "Amphitheater",
    "x": -173,
    "z": -15,
-   "r": 30,
+   "r": 32,
    "title": "Built by the WPA",
    "text": "The federal Works Progress Administration started building this amphitheater in 1935, during the Depression. Today it seats about 2,000 people.",
    "sources": [
@@ -101,7 +101,7 @@
    "place": "Sprague Library",
    "x": -77,
    "z": -32,
-   "r": 60,
+   "r": 66,
    "title": "A library's new home",
    "text": "The first campus library was inside College Hall, where its atrium is now. This library opened in fall 1963 and was dedicated to President Harry A. Sprague in 1964.",
    "sources": [
@@ -115,7 +115,7 @@
    "place": "College of Communication and Media",
    "x": 3,
    "z": -5,
-   "r": 48,
+   "r": 52,
    "title": "Television, 1952",
    "text": "On April 30, 1952, the college turned its gym into a TV studio and sent a full day of lessons to 13 schools, likely the first such broadcast on a non-commercial UHF channel.",
    "sources": [
@@ -128,7 +128,7 @@
    "place": "Dickson Hall",
    "x": -159,
    "z": -121,
-   "r": 58,
+   "r": 62,
    "title": "Secret Totem",
    "text": "The fire-engine red sculpture on the Dickson Hall grounds is Secret Totem, by the artist Carol Brown Goldberg. It was installed in August 2015, a gift from the artist.",
    "sources": [
@@ -141,7 +141,7 @@
    "place": "Student Center",
    "x": -4,
    "z": -305,
-   "r": 58,
+   "r": 64,
    "title": "Fireplace in the round",
    "text": "The Student Center opened in September 1972. It first had a fireplace in the round on the third floor, and a gas station out back sold students cheaper gas.",
    "sources": [
@@ -154,7 +154,7 @@
    "place": "University Hall",
    "x": -158,
    "z": -267,
-   "r": 64,
+   "r": 70,
    "title": "The city from here",
    "text": "The campus sits on a hillside about 12 miles from Manhattan. From the seventh floor of University Hall, the conference rooms look out on the New York City skyline.",
    "sources": [
@@ -182,7 +182,7 @@
    "place": "Red Hawk Diner",
    "x": -26,
    "z": -376,
-   "r": 30,
+   "r": 32,
    "title": "Built on rock",
    "text": "The university says Montclair State was built on a rock quarry. Archive photos from 1968 show a quarry at the north end of campus. Painted boulders carry that history now.",
    "sources": [
@@ -196,7 +196,7 @@
    "place": "Montclair State University Ice Arena",
    "x": -83,
    "z": -646,
-   "r": 64,
+   "r": 70,
    "title": "Two rinks",
    "text": "This was Floyd Hall Arena until the university took it over in April 2020. It has two NHL-sized rinks and drew more than 750,000 visitors a year.",
    "sources": [
@@ -209,7 +209,7 @@
    "place": "Montclair State University station",
    "x": -28,
    "z": -1063,
-   "r": 45,
+   "r": 50,
    "title": "A station of its own",
    "text": "NJ Transit opened this station and its 1,500-space deck on the Montclair-Boonton Line in October 2004. Across the tracks is Yogi Berra Stadium, home of Red Hawks baseball since 1999.",
    "sources": [
