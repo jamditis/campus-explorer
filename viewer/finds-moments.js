@@ -136,7 +136,7 @@ export function createMoments(app) {
 
   // ---- Sprague Field at dusk: the field lights come on and a crowd murmurs ----
   function fieldNight(f) {
-    let crowd = null, glow = null, lit = 0;
+    let crowd = null, glow = null, pool = null, lit = 0;
     const voices = [];
     const lamps = calm ? [] : lampHeads(/sprague|field.?light.?pole/i, f, 150);
     return loop(a => {
@@ -144,7 +144,10 @@ export function createMoments(app) {
       lit += (want - lit) * 0.15; // the lamps warm up over a few seconds
       if (lamps.length) {
         glow ??= glowPoints(lamps);
-        glow.material.opacity = lit; glow.visible = lit > 0.01; app.invalidate();
+        pool ??= lightPool(f);
+        glow.material.opacity = lit; glow.visible = lit > 0.01;
+        if (pool) { pool.material.opacity = lit * 0.32; pool.visible = lit > 0.01; }
+        app.invalidate();
       }
       if (!a) return;
       if (!crowd) {
@@ -158,7 +161,8 @@ export function createMoments(app) {
       crowd.gain.setTargetAtTime(want * swell * (0.8 + Math.random() * 0.4), t, swell > 1 ? 0.6 : 1.5);
     }, () => {
       retire(crowd, [], voices);
-      if (glow) { app.scene.remove(glow); glow.geometry.dispose(); glow.material.dispose(); app.invalidate(); }
+      for (const m of [glow, pool]) if (m) { app.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+      app.invalidate();
     });
   }
 
@@ -254,6 +258,22 @@ export function createMoments(app) {
     const dispose = mat.dispose.bind(mat); mat.dispose = () => { tex.dispose(); dispose(); };
     app.scene.add(pts);
     return pts;
+  }
+
+  /** The lit field under the lamps: a soft warm disc laid on the turf, one draw call, added over what is there. */
+  function lightPool(f) {
+    const y = app.world.groundAt(f.x, f.z); if (y == null) return null;
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,246,225,1)'); grad.addColorStop(0.6, 'rgba(255,240,210,.7)'); grad.addColorStop(1, 'rgba(255,240,210,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const dispose = mat.dispose.bind(mat); mat.dispose = () => { tex.dispose(); dispose(); };
+    const geo = new THREE.PlaneGeometry(130, 90); geo.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(geo, mat); mesh.position.set(f.x, y + 0.08, f.z); mesh.visible = false;
+    app.scene.add(mesh);
+    return mesh;
   }
 
   const MOMENTS = { bell, piano, footsteps, 'field-night': fieldNight, rink, hawk };
