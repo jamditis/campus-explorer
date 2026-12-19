@@ -133,6 +133,22 @@ class Places(unittest.TestCase):
         self.assertLess(lx, ix)
         self.assertTrue(lx < hx < ix)
 
+    def test_panel_lies_in_the_brick_edge_course(self):
+        self.assertGreaterEqual(g.INLAY_R - g.INLAY_DEPTH / 2, g.R - g.RING - 1e-9)
+        self.assertLessEqual(g.INLAY_R + g.INLAY_DEPTH / 2, g.R + 1e-9)
+
+    def test_panel_strip_has_two_rows_of_points_on_the_arc(self):
+        pts = g.arc_strip(g.INLAY_R, g.INLAY_DEPTH, math.radians(g.ANG + 90), g.INLAY_LEN, 0.1)
+        n = len(pts) // 2
+        self.assertGreaterEqual(n, int(g.INLAY_LEN / 0.1))
+        for p in pts[:n]:
+            self.assertAlmostEqual(dist(p, g.C), g.INLAY_R - g.INLAY_DEPTH / 2, places=6)
+        for p in pts[n:]:
+            self.assertAlmostEqual(dist(p, g.C), g.INLAY_R + g.INLAY_DEPTH / 2, places=6)
+        inner = g.INLAY_R - g.INLAY_DEPTH / 2
+        chord = 2 * inner * math.sin(g.INLAY_LEN / (2 * g.INLAY_R))
+        self.assertAlmostEqual(dist(pts[0], pts[n - 1]), chord, places=6)
+
     def test_bent_text_follows_the_arc_and_reads_from_the_plaza(self):
         th = math.radians(g.ANG + 90)
         p0, p1 = g.bend(0, 0, g.INLAY_R, th), g.bend(1.0, 0, g.INLAY_R, th)

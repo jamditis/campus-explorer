@@ -7,15 +7,16 @@ The scripted build runs the same rebuild on the adopted plaza and walks through 
 of blender/scripted/green/adopt.json), so it reaches the viewer in sw_ tiles; green/footprint.json
 takes the main model's plaza and walk meshes out of its tiles.
 
-The plaza (Joe, Dec. 19: "the little promenade in front of Cole Hall is not aligned properly"):
+The plaza (Joe, Dec. 19, relayed by the LOJ coordinator to sbx-cecole: "the little promenade in
+front of Cole Hall is not aligned properly"):
 - Centred on the middle door of the gable, its paving square to the wall over the gable's full
   width, then two straight sides running on to a 9 m arc (Esri World Imagery 2025-05-11: the
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
   of the old plaza's; the old ws5 plaza stood 11.7 m out and 4.6 m west of the door).
 - Red brick herringbone pavers (collegetour-1846-alumni-green-path.jpg), a 0.6 m brick edge
-  course, and a light stone band about 9 m across drawn as a quatrefoil with small points on
-  the diagonals (usgbc-aerial-day: lobes on the door axis and along the wall, small points
-  between them).
+  course, and a light stone band about 9 m across whose outline swells in four soft, wide
+  scallops (usgbc-aerial-day: lobes on the door axis and along the wall; no sharp points, as the
+  coordinator ruled at 15:17 UTC on Dec. 19).
 - The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
   it, and an acorn lamp on the lawn just outside (Joe's photos of 2026-11-20).
 - The walks that ran into the old plaza are cut where they still run straight and carried on
@@ -532,6 +533,8 @@ def add_inlay(bpy, coll, z):
     for v in tm.vertices:
         x, y = bend(v.co.x * scale, v.co.y, INLAY_R, th0)
         v.co = (x, y, z(x, y) + LIFT + 0.004)
+    # no UNVERIFIED in this name: the LOJ coordinator ruled it dropped (Dec. 19, 14:38 UTC); the
+    # panel's position stays UNVERIFIED (docstring)
     tm.name = "GRN_AlumniGreen_inlay_letters"
     tm.materials.append(_material(bpy, "GRN_inlay_letters_black", (0.03, 0.03, 0.03), 0.6))
     ob = bpy.data.objects.new(tm.name, tm)
