@@ -19,7 +19,7 @@
 #   SOURCE_VERSION / SOURCE_SAVED = label shown in the viewer for main (default: file mtime); SOURCE_VERSION_NORTH /
 #   SOURCE_SAVED_NORTH label north. Plain SOURCE_* never relabel north
 # A host with no /workspace (halo): run this through tools/web-export/workspace.sh, which maps a folder of yours there.
-# Read-only on the .blend. Waits for /workspace/nj-scenes/.lock and montclair-state/.lock to be free, and for the
+# Read-only on the .blend. One run at a time per work folder and per checkout. Waits for /workspace/nj-scenes/.lock and montclair-state/.lock to be free, and for the
 # memory gate, before every Blender process (the hourly modelling sessions use the same rules).
 set -u
 fail(){ echo "$(date +%T) FAILED: $*" >&2; exit 1; }
@@ -37,9 +37,13 @@ FILE=${1:-$DEF}; BL=/workspace/opt/blender/blender; LOCKS="$R/.lock $R/montclair
 # objects the main file links from other .blends (plans written before objects.json had "lib")
 LIBS=${LIBS:-$R/montclair-state/north/sprague_cafe_src.blend}
 export WORK FILE PREFIX SCENE LIBS
+mkdir -p $B/raw $SITE/models
+# one run at a time per work folder (raw tiles) and per checkout (stage, models/main); the kernel frees both when the run ends
+exec 8<$B 9<$SITE/models
+for fd in 8 9; do flock -n $fd || { echo "$(date +%T) waiting: another export in $(readlink /proc/self/fd/$fd)"; flock $fd; }; done
 # a run stopped between the two renames of the swap (end of this script) left the last good export in models/main.old
 [ ! -d $PUB ] && [ -d $PUB.old ] && { echo "restore $PUB from $PUB.old"; mv $PUB.old $PUB; }
-mkdir -p $B/raw $PUB
+mkdir -p $PUB
 rm -rf $S; cp -a $PUB $S || fail "stage copy of $PUB"  # same filesystem as models/main, so the swap is a rename
 [ -f $WORK/img_avg.json ] || cp $R/scripts/web/img_avg.json $WORK/ 2>/dev/null
 locked(){ for l in $LOCKS; do [ -e $l ] && return 0; done; return 1; }
