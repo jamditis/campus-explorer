@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, LEAVE } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -108,6 +108,24 @@ test('totemParts: the figure stands 120 inches over its plinth', () => {
   assert.ok(Math.abs(figure - top(plinth) - 3.048) < 0.03, `${figure - top(plinth)}`);
 });
 
+test('nextTrain: the next weekday train, late trains after midnight, nothing on weekends', () => {
+  const tt = { east: [280, 400], west: [1146, 1524] }; // 4:40 AM, 6:40 AM; 7:06 PM, 1:24 AM after midnight
+  assert.deepEqual(nextTrain(tt, { day: 1, minute: 390 }), { dir: 'east', wait: 10, clock: 400, days: 0 });
+  // Saturday 1:00 AM: Friday night's last train still runs
+  assert.deepEqual(nextTrain(tt, { day: 6, minute: 60 }), { dir: 'west', wait: 24, clock: 84, days: 0 });
+  // Saturday noon: nothing until Monday's first train
+  const n = nextTrain(tt, { day: 6, minute: 720 });
+  assert.equal(n.days, 2); assert.equal(n.clock, 280);
+  assert.equal(trainLine(n, 6), 'Next train: leaves for New York Monday at 4:40 AM. NJ Transit weekday timetable; holidays differ.');
+  assert.equal(nextTrain({ east: [], west: [] }, { day: 1, minute: 0 }), null);
+});
+
+test('clockText and montclairClock read Montclair time', () => {
+  assert.deepEqual([0, 59, 720, 1439].map(clockText), ['12:00 AM', '12:59 AM', '12:00 PM', '11:59 PM']);
+  // 18 December 2026, 23:30 UTC is 6:30 PM on a Friday in Montclair (EST)
+  assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30 });
+});
+
 test('finds.json: every find parses, has a source and sits on campus', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
   const finds = parseFinds(json);
@@ -117,4 +135,6 @@ test('finds.json: every find parses, has a source and sits on campus', () => {
   // the totem stands inside a find, so a plaque tells what it is
   for (const r of json.art.rocks) assert.ok(Math.abs(r.x) < 1500 && Math.abs(r.z) < 1500 && /^#[0-9a-f]{6}$|^$/.test(r.colour ?? ''), `rock ${r.id}`);
   assert.ok(finds.some(f => Math.hypot(f.x - json.art.totem.x, f.z - json.art.totem.z) <= f.r));
+  const station = finds.find(f => f.moment === 'train');
+  assert.equal(station.timetable.east.length, 30); assert.equal(station.timetable.west.length, 34);
 });

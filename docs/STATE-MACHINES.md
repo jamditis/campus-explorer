@@ -292,7 +292,7 @@ stateDiagram-v2
   at --> at: walker inside another find's r and past 1.4 r of this one
 ```
 
-Found ids (`found`) only grow. They are kept in localStorage `campus-finds` as a JSON array; a failed read is an empty set, and ids no longer in the data are dropped on the next save. The notebook icon is hidden until `found` holds one id, then stays. The bell sounds only while `app.sound.state` is `playing`, through its master gain. The hawk lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile.
+Found ids (`found`) only grow. They are kept in localStorage `campus-finds` as a JSON array; a failed read is an empty set, and ids no longer in the data are dropped on the next save. The notebook icon is hidden until `found` holds one id, then stays. Entering a find starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its master gain. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile. The station's moment shows the next train on the plaque, refreshed every 5 s, and plays one arrival per train that is due within a minute. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays.
 
 ### Ambient sound
 

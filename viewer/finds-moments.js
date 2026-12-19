@@ -2,7 +2,7 @@
 // in the browser, played through the ambient sound's master gain (viewer/sound.js), so it is silent until the sound
 // is on and follows its fades and pauses. A moment runs only while the walker stands at its find; `start` returns
 // the function that ends it. Motion is left out with reduced motion; the hawk shape is left out on the lite profile.
-import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, stepLength, clusterTops } from './finds-math.js';
+import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, stepLength, clusterTops, montclairClock, nextTrain, trainLine } from './finds-math.js';
 
 const TICK_MS = 250;
 
@@ -146,7 +146,7 @@ export function createMoments(app) {
         glow ??= glowPoints(lamps);
         pool ??= lightPool(f);
         glow.material.opacity = lit; glow.visible = lit > 0.01;
-        if (pool) { pool.material.opacity = lit * 0.32; pool.visible = lit > 0.01; }
+        if (pool) { pool.material.opacity = lit * 0.55; pool.visible = lit > 0.01; }
         app.invalidate();
       }
       if (!a) return;
@@ -224,6 +224,37 @@ export function createMoments(app) {
     return () => { stop(); drop(); };
   }
 
+  // ---- the station: the next train by the real timetable, and a train that pulls in when one is due ----
+  function train(f, ui) {
+    let lineAt = 0, heard = null;
+    return loop((a, now) => {
+      if (now < lineAt) return;
+      lineAt = now + 5000;
+      const clock = montclairClock(new Date()), next = nextTrain(f.timetable, clock);
+      ui.line(trainLine(next, clock.day));
+      // a train due within the minute: hear it come in, stand and go (once per train)
+      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; trainSound(a); }
+    });
+  }
+  function trainSound(a) {
+    const { ctx, out } = a, t = ctx.currentTime;
+    const rumble = chain(ctx, out, 0, [['lowpass', 160]]), clatter = chain(ctx, out, 0, [['bandpass', 420, 1.2]]);
+    const r = noiseSource(ctx), c = noiseSource(ctx);
+    r.connect(rumble); c.connect(clatter); r.start(t); c.start(t);
+    // in over 25 s, brakes, a stand of 30 s at the platform, out over 25 s
+    rumble.gain.setValueAtTime(0, t); rumble.gain.linearRampToValueAtTime(0.5, t + 25); rumble.gain.linearRampToValueAtTime(0.12, t + 30);
+    rumble.gain.linearRampToValueAtTime(0.12, t + 58); rumble.gain.linearRampToValueAtTime(0.45, t + 66); rumble.gain.linearRampToValueAtTime(0, t + 85);
+    clatter.gain.setValueAtTime(0, t); clatter.gain.linearRampToValueAtTime(0.06, t + 24); clatter.gain.linearRampToValueAtTime(0, t + 30);
+    clatter.gain.setValueAtTime(0, t + 60); clatter.gain.linearRampToValueAtTime(0.05, t + 68); clatter.gain.linearRampToValueAtTime(0, t + 85);
+    for (const fq of [2950, 3610]) { // the brakes' squeal as it stops
+      const o = ctx.createOscillator(), g = chain(ctx, out, 0);
+      o.frequency.value = fq; o.connect(g);
+      g.gain.setValueAtTime(0, t + 25); g.gain.linearRampToValueAtTime(0.012, t + 26.5); g.gain.linearRampToValueAtTime(0, t + 29.5);
+      o.start(t + 25); o.stop(t + 30);
+    }
+    r.stop(t + 86); c.stop(t + 86);
+  }
+
   // ---- helpers ----
   /** The hour on the device's clock in Montclair: the piano keeps real hours. */
   function localHour() {
@@ -276,6 +307,6 @@ export function createMoments(app) {
     return mesh;
   }
 
-  const MOMENTS = { bell, piano, footsteps, 'field-night': fieldNight, rink, hawk };
-  return { start: f => MOMENTS[f.moment]?.(f) ?? (() => {}) };
+  const MOMENTS = { bell, piano, footsteps, 'field-night': fieldNight, rink, hawk, train };
+  return { start: (f, ui) => MOMENTS[f.moment]?.(f, ui) ?? (() => {}) };
 }

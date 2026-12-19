@@ -5,7 +5,7 @@
 /** A walker this many times a find's radius away has left it. */
 export const LEAVE = 1.4;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink'];
+export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink', 'train'];
 
 const isUrl = s => typeof s === 'string' && /^https:\/\/[^\s]+$/.test(s);
 const isText = s => typeof s === 'string' && s.trim().length > 0;
@@ -26,6 +26,8 @@ export function parseFinds(json) {
       id: f.id, title: f.title.trim(), text: f.text.trim(), x: f.x, z: f.z, r: f.r, sources,
       hint: isText(f.hint) ? f.hint.trim() : null,
       moment: MOMENTS.includes(f.moment) ? f.moment : null,
+      timetable: ['east', 'west'].every(k => Array.isArray(f.timetable?.[k]) && f.timetable[k].every(Number.isFinite))
+        ? { east: f.timetable.east, west: f.timetable.west } : null,
     });
   }
   return out;
@@ -203,4 +205,46 @@ export function totemParts() {
   for (const dy of [0.3, 0.1]) { box([0.025, 0.07, 0.01], [-0.12, head + dy, 0.082], SOCKET); box([0.025, 0.07, 0.01], [-0.04, head + dy, 0.082], SOCKET); }
   box([0.07, 0.04, 0.012], [-0.08, head + 0.2, 0.082], SOCKET); // the reset button
   return parts;
+}
+
+/** Weekday (0 Sunday to 6 Saturday) and minutes after midnight on the wall clock in Montclair at `date`. */
+export function montclairClock(date) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+  const get = t => parts.find(p => p.type === t)?.value;
+  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), minute: Number(get('hour')) * 60 + Number(get('minute')) };
+}
+
+/**
+ * The next train at a station with a weekday timetable ({ east, west }: minutes after midnight of the service day,
+ * past 1440 after midnight), from a Montclair clock { day, minute }: its direction, the minutes to wait, its time of
+ * day and how many days ahead it is. Weekend days have no service. Null with an empty timetable.
+ */
+export function nextTrain(tt, { day, minute }) {
+  let best = null;
+  for (let k = -1; k <= 4; k++) {
+    const service = (((day + k) % 7) + 7) % 7;
+    if (service === 0 || service === 6) continue;
+    for (const dir of ['east', 'west']) for (const t of tt?.[dir] ?? []) {
+      const at = k * 1440 + t, wait = at - minute;
+      if (wait >= 0 && (!best || wait < best.wait)) best = { dir, wait, clock: ((at % 1440) + 1440) % 1440, days: Math.floor(at / 1440) };
+    }
+  }
+  return best;
+}
+
+/** "7:42 PM" for minutes after midnight. */
+export function clockText(minutes) {
+  const h = Math.floor(minutes / 60) % 24, m = minutes % 60;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** The plaque's line for the next train, from nextTrain's answer and today's weekday. */
+export function trainLine(next, day) {
+  if (!next) return '';
+  const what = next.dir === 'east' ? 'leaves for New York' : 'arrives from New York';
+  const when = next.wait < 60 ? `at ${clockText(next.clock)}, ${next.wait ? `in ${next.wait} min` : 'due now'}`
+    : next.days <= 0 ? `at ${clockText(next.clock)}`
+      : next.days === 1 ? `tomorrow at ${clockText(next.clock)}`
+        : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next.days) % 7]} at ${clockText(next.clock)}`;
+  return `Next train: ${what} ${when}. NJ Transit weekday timetable; holidays differ.`;
 }

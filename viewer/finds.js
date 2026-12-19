@@ -23,13 +23,14 @@ export async function createFinds(app) {
 
   // ---- the plaque: a quiet card while you stand at a find ----
   const plaque = el('aside', { id: 'finds-plaque', className: 'finds-plaque', hidden: true, 'aria-live': 'polite' });
-  const pTitle = el('h2'), pText = el('p'), pSource = el('a', { className: 'finds-source', target: '_blank', rel: 'noopener' });
+  const pTitle = el('h2'), pText = el('p'), pLine = el('p', { className: 'finds-line', hidden: true }), pSource = el('a', { className: 'finds-source', target: '_blank', rel: 'noopener' });
   pSource.textContent = 'Source';
-  plaque.append(pTitle, pText, pSource);
+  plaque.append(pTitle, pText, pLine, pSource);
   document.body.append(plaque);
 
   function show(f) {
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
+    pLine.textContent = ''; pLine.hidden = true;
     plaque.hidden = false;
     requestAnimationFrame(() => { if (here === f) plaque.classList.add('shown'); }); // not if the walker left meanwhile
   }
@@ -84,7 +85,8 @@ export async function createFinds(app) {
     here = f;
     if (!found.has(f.id)) { found.add(f.id); btn.hidden = false; try { localStorage.setItem(KEY, writeFound(finds, found)); } catch { /* private mode */ } }
     show(f);
-    endMoment = moments.start(f);
+    // a moment may add a live line under the text (the next train)
+    endMoment = moments.start(f, { line: t => { if (here === f) { pLine.textContent = t; pLine.hidden = !t; } } });
   }
   function leave() {
     here = null; hide();

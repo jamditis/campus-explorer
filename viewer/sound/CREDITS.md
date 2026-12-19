@@ -38,4 +38,4 @@ wind) and AAC in MP4 (`.m4a`, same rates) for browsers without Opus (Safari on i
 
 A browser loads one format: 280 kB (Opus) or 273 kB (AAC), and only after the sound is turned on.
 
-The bell of the Cole Hall find (`viewer/finds.js`) is synthesised in the browser from a few sine partials; it uses no recording.
+The sounds of the finds (`viewer/finds-moments.js`: the bell, the piano, footsteps, the crowd, the rink, the hawk's call and the train) are synthesised in the browser from oscillators and noise; they use no recording.
