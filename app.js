@@ -18,7 +18,7 @@ import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
 import { sunPosition, zonedDate } from './viewer/sun.js';
-import { parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
+import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
@@ -240,6 +240,13 @@ function faceOpen() {
 }
 /** Switch between orbit, fly and walk. Walk drops you where the middle of the view points. */
 app.setMode = async (mode, { at = null } = {}) => {
+  // a walk to a given spot (a share link on scene:ready) waits for rooms.json, asked on scene:start, before anything
+  // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
+  const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
+  if (mode === 'walk' && at && app.roomsReady) {
+    at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady;
+    if (ask !== app.modeAsk) return;
+  }
   const from = app.state.mode;
   if (mode === from && !at) return;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
@@ -267,10 +274,14 @@ app.setMode = async (mode, { at = null } = {}) => {
       const hit = from === 'orbit' ? app.world.pick(r.left + r.width / 2, r.top + r.height / 2) : null;
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
+    // inside a closed building (an old share link, a pick through its glass): start at its door
+    const door = closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
+    if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const ok = await app.player.teleport(spot.x, spot.z, at ? spot.y : walkStartY(from, spot.y));
     if (ok === false) await app.player.respawn();
+    else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
     else if (ok && !at) faceOpen();
   }
 };
@@ -302,9 +313,13 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
   setLimit();
   app.look.setPaint(manifest.paint || [], base);
+  // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
+  // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
+  app.roomsReady = (async () => {
+    try { return params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { return parseRooms(null); }
+  })().then(r => (app.roomsLoaded = r)); // for closedDoor before places.json lets app.rooms be set
   try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
-  // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison)
-  try { app.rooms = params.get('interiors') === '0' ? parseRooms(null) : parseRooms(await (await fetch('./viewer/rooms.json')).json()); } catch { app.rooms = parseRooms(null); }
+  app.rooms = await app.roomsReady;
   app.roomPlaces = roomPlaces(app.rooms);
   app.look.setInteriors(app.rooms.volumes);
   app.emit('places');

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTED = ROOT / "blender" / "scripted"
 sys.path.insert(0, str(SCRIPTED))
 
+import layout  # noqa: E402
 import rooms  # noqa: E402
 import rough  # noqa: E402
 
@@ -150,10 +151,25 @@ def build(
         frame="three.js viewer metres: x east, y up, z = -model y (grid north is -z)",
         volumes=[],
         rooms=[],
+        closed=[],
     )
+    shut = layout.closed()
     for plan in sorted(Path(scripted).glob("*/interior.json")):
         data = json.loads(plan.read_text())
         floors = rough.expand(data)
+        if plan.parent.name in shut:  # a closed building: no volume, no rooms; its outline and door
+            entry = shut[plan.parent.name]
+            outline = [p[:2] for p in sorted(floors, key=lambda f: f["level"])[0]["outline"]]
+            dx, dy, dz = entry["door"]
+            out["closed"].append(
+                dict(
+                    id=plan.parent.name,
+                    building=entry["building"],
+                    ring=_view(outline),
+                    door=[dx, dz, round(-dy, 2) + 0.0],
+                )
+            )
+            continue
         if not floors or not exported(floors, names):
             continue
         buildings = []

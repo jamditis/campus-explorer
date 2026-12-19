@@ -538,7 +538,10 @@ def build(
         kinds=dict(walk=WALK, stair=STAIR, lift=LIFT),
         buildings=[],
     )
+    shut = build_rooms.layout.closed()
     for plan_file in sorted(Path(scripted).glob("*/interior.json")):
+        if plan_file.parent.name in shut:  # a closed building has no way in
+            continue
         plan = json.loads(plan_file.read_text())
         floors = rough.expand(plan)
         if not floors or not build_rooms.exported(floors, names):
