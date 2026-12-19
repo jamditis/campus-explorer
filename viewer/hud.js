@@ -138,7 +138,7 @@ export function createHud(app) {
     compass.setAttribute('aria-label', label); compass.title = label;
     if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
   }
-  compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); } else faceNorth(); });
+  compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); fitScreen(); drawDue = true; } else faceNorth(); });
   phone.addEventListener('change', syncCompass);
   app.on('mode', syncCompass);
   syncCompass();
@@ -304,7 +304,7 @@ export function createHud(app) {
   function drawMap() {
     drawDue = false; lastDraw = performance.now();
     const W = screen.width, H = screen.height;
-    if (!W || !H) return;
+    if (!W || !H || !view.clientWidth) return; // folded behind the compass on a phone: nothing to draw until it opens
     app.focus(_f);
     const span = mapSpan(app.state.mode, camera.position.distanceTo(controls.target));
     const e = shownExt = centredExtent(_f.x, _f.z, span), k = W / span;
