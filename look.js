@@ -492,6 +492,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
+    // a leaf is matt: the sheen the exporter gave the leaf cards read as cream glints on the sunlit side
+    m.roughness = Math.max(m.roughness, 0.9); m.envMapIntensity = Math.min(m.envMapIntensity, 0.35);
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
