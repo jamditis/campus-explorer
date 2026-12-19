@@ -105,9 +105,10 @@ export function orderTiles(tiles, focus, dir = null) {
 
 /**
  * The `count` nearest centred base tiles to focus = { x, z } (viewer metres), in load order,
- * each followed by any interior and exterior detail tiles that reach its square.
+ * each followed by any interior and exterior detail tiles that reach its square. Base tiles in `first` (tiles asked
+ * for by name) come before the nearest and take their places within `count`.
  */
-export function nearestTiles(tiles, focus, count) {
+export function nearestTiles(tiles, focus, count, first = []) {
   if (!Array.isArray(tiles)) return [];
   const n = count === Infinity ? Infinity : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
   const key = ([x, z]) => `${x},${z}`;
@@ -120,8 +121,9 @@ export function nearestTiles(tiles, focus, count) {
       riders.get(k).push(t);
     }
   }
-  const out = [], taken = new Set();
-  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && !followsGround(t)), focus).slice(0, n)) {
+  const out = [], taken = new Set(), bases = tiles.filter((t) => hasCentre(t) && !followsGround(t)), asked = new Set(first);
+  const order = [...bases.filter((t) => asked.has(t)), ...orderTiles(bases.filter((t) => !asked.has(t)), focus)];
+  for (const t of order.slice(0, n)) {
     out.push(t);
     for (const r of riders.get(key(t.center)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
   }

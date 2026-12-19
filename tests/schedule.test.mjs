@@ -107,6 +107,13 @@ test('firstBatch: skirt plus the nearest tiles, focus tile first, no context', (
   assert.deepEqual(names(firstBatch([context, { file: 'lite/skirt.glb', bytes: 1 }], { x: 0, z: 0 }, 0)), ['lite/skirt.glb']);
 });
 
+test('nearestTiles: a tile asked for takes the place of the farthest near one, within the count', () => {
+  const tiles = [...grid(2)], far = tiles.find((t) => t.file === 't_2_2.glb');
+  const inner = { ...tile(2, 2), file: 'sw_in_a2_t_2_2.glb', interior: true };
+  const kept = nearestTiles([inner, ...tiles], { x: 0, z: 0 }, 3, [far, inner]);
+  assert.deepEqual(names(kept), ['t_2_2.glb', 'sw_in_a2_t_2_2.glb', 't_0_0.glb', names(nearestTiles(tiles, { x: 0, z: 0 }, 2))[1]]);
+});
+
 test('nearestTiles: interior tiles ride with their square and never count', () => {
   const inner = (i, j) => ({ ...tile(i, j), file: `sw_in_a${i}_t_${i}_${j}.glb`, interior: true });
   const tiles = [inner(0, 0), inner(2, 0), ...grid(2)];
