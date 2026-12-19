@@ -312,6 +312,7 @@ app.load = async ({ view = null } = {}) => {
 };
 app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
+  if (lite()) app.look.holdTextures(); // the textures a first view does without wait for scene:ready (look.js FIRST_CATS)
   setLimit();
   app.look.setPaint(manifest.paint || [], base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
@@ -326,7 +327,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.emit('places');
 });
 app.on('scene:ready', () => {
-  app.state.ready = true; setLimit();
+  app.state.ready = true; setLimit(); app.look.releaseTextures();
 });
 app.on('scene:complete', () => { app.state.complete = true; setLimit(); });
 // lite to full (Load everything): not complete again until every tile is in
