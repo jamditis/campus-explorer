@@ -228,18 +228,14 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   // ---- far versions of tiles (LOD) ----
-  // A tile can ship a far version (lod/<tile>.glb from tools/web-export/lod.mjs: no instanced batches, small
-  // parts or interiors, about 0.5 m error; the windows, an instanced batch in the full tile, come as one plain mesh of
-  // dark panes, and the full tile's window batches hide with its plain meshes, FAR_KEEPS). Past a distance set by the quality level, the full tile's plain meshes move
+  // A tile can ship a far version (lod/<tile>.glb from tools/web-export/lod.mjs: no instances, small parts or
+  // interiors, about 0.5 m error; the windows come as one plain mesh of dark panes, 0.3 m in front of the full tile's). Past a distance set by the quality level, the full tile's plain meshes move
   // to layer 2 (not drawn, no shadows) and the far version takes layer 0. A far version also stands in for its
   // tile while the tile is not in memory: under a memory budget (phones) the evicted tiles stay in view that way.
   // Instanced trees stay with the full tile: trees.js culls and swaps those per instance. Collision and picks
   // always use the full tiles. Far versions load once the first round of tiles is in (those in view first), and stay.
   // A far version has no instanced trees; it carries stand-ins for them instead (scene extras `trees`, scenery.js).
   const LOD_DIST = { low: 260, medium: 420, high: 650 };
-  // instanced batches a far version carries too (tools/web-export/lod.mjs, the same rule): the windows. The full
-  // tile's copies hide with its plain meshes while the far version is drawn, so they are not drawn twice
-  const FAR_KEEPS = /_Win_/;
   // ---- retries: one timer and one rule (fetching.js) for failed full tiles and far versions ----
   // A failed full tile waits in 'error' until its retryAt, then goes back to 'queued' and the pump takes it again.
   // A failed far version waits until its farWait, then the next far-version pass tries it again. A dropped
@@ -323,7 +319,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const root = l.tile.state === 'ready' ? l.tile.root : null;
       if (root !== l.root) { // the full tile came into memory or left it
         l.root = root; l.hi = []; l.far = null;
-        root?.traverse(o => { if (o.isMesh && (!o.isInstancedMesh || FAR_KEEPS.test(o.name)) && !o.userData.treeLod) l.hi.push(o); });
+        root?.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.treeLod) l.hi.push(o); });
       }
       const far = !root || l.box.distanceToPoint(camera.position) > reach;
       if (far === l.far) continue;

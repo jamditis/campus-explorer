@@ -127,10 +127,10 @@ test('paneQuads places each instance\'s quad in the world, two triangles a pane,
   assert.deepEqual(indices, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
 });
 
-test('paneQuads moves each pane out from the room behind it, in world metres, whatever the node scale', () => {
+test('paneQuads moves each pane out from its own room, in world metres, whatever the node scale', () => {
   const S = [10, 0, 0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 0, 0, 0, 1]; // a quantized node: positions scaled 10x
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const quad = [[0, 0, 0], [0.1, 0, 0], [0.1, 0.1, 0], [0, 0.1, 0]];
-  const { positions } = paneQuads(S, [I], quad, [0, 1, 2, 0, 2, 3], 0.3, [0.05, 0.05, -0.02]);
+  const { positions } = paneQuads(S, [I], quad, [0, 1, 2, 0, 2, 3], 0.3, [[0.5, 0.5, -2]]); // the room 2 m behind, in the world
   assert.ok(Math.abs(positions[2] - 0.3) < 1e-9, `z ${positions[2]}`); // 0.3 m out along +z, not 3 m
 });

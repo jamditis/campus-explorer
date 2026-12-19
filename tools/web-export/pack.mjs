@@ -154,17 +154,17 @@ export function keepSkyline(P, I, J, m, tall = 4, drop = 1) {
  * A far version's window panes (lod.mjs): one quad's corners (`quad`, 4 points, local) placed by each instance's
  * matrix and then by the node's world matrix (both 4x4, column-major), as flat arrays: positions (4 points a pane),
  * one normal per point (the quad's face normal, so it is lit as the full tile's), indices (two triangles a pane, in
- * `order`, the quad's own winding), each moved `out` metres (in the world) away from `from`, a local point (the
- * room behind the pane).
+ * `order`, the quad's own winding), each moved `out` metres away from its own point of `froms` (world points, one
+ * an instance: the room behind the pane).
  */
-export function paneQuads(world, instances, quad, order, out = 0, from = null) {
+export function paneQuads(world, instances, quad, order, out = 0, froms = null) {
   const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
   const at = (m, [x, y, z]) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
   const positions = [], normals = [], indices = [];
-  for (const inst of instances) {
+  for (const [j, inst] of instances.entries()) {
     const m = mul(world, inst); let p = quad.map(q => at(m, q));
-    if (out && from) {
-      const c = [0, 1, 2].map(i => p.reduce((s, q) => s + q[i], 0) / p.length), f = at(m, from);
+    if (out && froms) {
+      const c = [0, 1, 2].map(i => p.reduce((s, q) => s + q[i], 0) / p.length), f = froms[j];
       const d = [c[0] - f[0], c[1] - f[1], c[2] - f[2]], l = Math.hypot(...d) || 1;
       p = p.map(q => q.map((v, i) => v + d[i] / l * out));
     }

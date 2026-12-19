@@ -36,10 +36,10 @@ const full = plain();
 // without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From there a window reads as one dark
 // pane, so each instanced window becomes one dark quad, all of a tile's in one mesh: two triangles a window and one
 // draw call a tile. The quad is the window's glass, moved PANE_OUT out from its plane: the far version's simplified
-// wall has closed over the opening, and a pane left in it would be hidden. The viewer hides the full tile's window batches while the far version is
-// drawn (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary
-// poles) are not seen from there and go with the rest below.
-const FAR_KEEPS = /_Win_/, PANE_OUT = 0.3; // metres
+// wall has closed over the opening, and a pane left in it would be hidden. The full tile's windows, if it is in
+// memory, are drawn as well, behind the panes. Other instances (trees, leaf cards, lamp posts, catenary poles) are not
+// seen from there and go with the rest below.
+const PANE_OUT = 0.3; // metres
 const keptInst = new Set();
 {
   const families = new Map(); // a window type -> its back and blind batches
@@ -49,20 +49,26 @@ const keptInst = new Set();
     const f = families.get(m[1]) ?? {}; f[m[2]] = node; families.set(m[1], f);
   }
   const P = [], N = [], I = []; let mat = null, panes = 0;
+  const unit = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+  // each instance's matrix (column-major); a rotation is a unit quaternion: scaled back to length 1, it is right
+  // whether or not the stored integers (normalized int16, pack.mjs) came decoded
+  const instMats = nd => {
+    const e = nd.getExtension('EXT_mesh_gpu_instancing'), T = e.getAttribute('TRANSLATION'), R = e.getAttribute('ROTATION'), S = e.getAttribute('SCALE');
+    return Array.from({ length: (T ?? R ?? S).getCount() }, (_, i) => MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? unit(R.getElement(i, [])) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
+  };
+  const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
   const centre = n => { const a = n.getMesh().listPrimitives()[0]?.getAttribute('POSITION'), c = [0, 0, 0]; for (let k = 0; k < (a?.getCount() ?? 0); k++) { const v = a.getElement(k, []); for (let i = 0; i < 3; i++) c[i] += v[i] / a.getCount(); } return c; };
   for (const { glass: node, back } of families.values()) {
     if (!node || !back) continue; // out is from the room's back to the glass
     const prim = node.getMesh().listPrimitives()[0];
     const pos = prim?.getAttribute('POSITION'), idx = prim?.getIndices();
     if (!pos || pos.getCount() !== 4 || !idx || idx.getCount() !== 6) continue; // a quad, or not a pane
-    const inst = node.getExtension('EXT_mesh_gpu_instancing'), T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE');
-    const n = (T ?? R ?? S).getCount(), mats = [];
-    // a rotation is a unit quaternion: scaled back to length 1, it is right whether or not the stored integers
-    // (normalized int16, pack.mjs) came decoded
-    const unit = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
-    for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? unit(R.getElement(i, [])) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
+    const mats = instMats(node), backs = instMats(back), n = mats.length;
+    if (backs.length !== n) continue; // the room behind each pane: the back of the same index
+    const bw = back.getWorldMatrix(), bc = centre(back);
+    const froms = backs.map(m => { const w = mul(bw, m); return [0, 1, 2].map(i => w[i] * bc[0] + w[4 + i] * bc[1] + w[8 + i] * bc[2] + w[12 + i]); });
     const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
-    const q = paneQuads(node.getWorldMatrix(), mats, quad, order, PANE_OUT, centre(back)), base = P.length / 3;
+    const q = paneQuads(node.getWorldMatrix(), mats, quad, order, PANE_OUT, froms), base = P.length / 3;
     P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
   }
   if (panes) {
