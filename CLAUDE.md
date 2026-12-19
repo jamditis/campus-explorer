@@ -43,6 +43,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/indoor.json` | The walking graph inside each building with rooms (doors, corridors, stairs, lifts), built in the site build by `tools/places/build_indoor.py` from the same plans; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
+| `tools/viewer-test/poster.mjs`, `tools/web-export/poster_fetch.py`, `poster.json` | The opening poster: a still of the settled opening view rendered from a built site (not committed), fetched by `site.sh` from its own Release and checked by the sha256 in `poster.json`; renew with a new render, a new `poster-YYYYMMDD` Release and new hashes |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
 
 ## Scripted builds index
