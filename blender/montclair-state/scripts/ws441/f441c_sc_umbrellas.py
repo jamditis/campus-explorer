@@ -1,7 +1,8 @@
-# n24 (sbx-cenorth): four red umbrellas over black tables on the Student Center's two side terraces.
-# Coordinator item 6 (Dec. 19, 2026). One shared mesh (umbrella + table, ~150 triangles), four objects that
-# use it, all in Buildings_context. Positions: two per side of the front stair, picked from a grid by
-# downward ray casts. A spot counts only if the first hit is a paving face at court level (140.6-141.0 m) (so not under a
+# n24 (sbx-cenorth): up to four red umbrellas over black tables on the Student Center's two side terraces.
+# Coordinator item 6 (Dec. 19, 2026). One shared mesh (umbrella + table, ~150 triangles), one object per umbrella,
+# all in Buildings_context. Positions: up to two per side of the front stair, picked from a grid by downward ray
+# casts, so they are UNVERIFIED (no photo places them); a side with fewer clear spots 3.2 m apart gets fewer (the
+# east side has room for one, so three in all). A spot counts only if the first hit is a paving face at court level (140.6-141.0 m) (so not under a
 # roof or on a wall top) and level rays at 1.2 m and 2.2 m find nothing within 1.4 m (walls, rails, pylons).
 # Materials: WS_n24_umbrella_red, WS_n24_table_black (plain colours, no images).
 # Run: blender -b <blend> --python n24_sc_umbrellas.py [-- --save OUT.blend]
@@ -95,7 +96,7 @@ for side, (xs, ys) in {'W': ((-35.0, -21.5), (283.0, 297.0)), 'E': ((1.0, 18.0),
     picked += got
 col = bpy.data.collections['Buildings_context']
 for n, (x, y, z) in enumerate(picked):
-    ob = bpy.data.objects.new(f'{NAME}_{n + 1}', me); ob.location = (x, y, z); col.objects.link(ob)
+    ob = bpy.data.objects.new(f'{NAME}_{n + 1}_UNVERIFIED', me); ob.location = (x, y, z); col.objects.link(ob)
 print(f'FNORTH24 {len(picked)} umbrellas, shared mesh {tris} triangles')
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if '--save' in argv:

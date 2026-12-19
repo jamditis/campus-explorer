@@ -440,7 +440,7 @@ MOULD, BELT = (141.65, 141.85), (134.55, 134.75)
 FLOORS = ((132.5, 134.5, None), (135.8, 138.0, None), (139.0, 140.6, 0.4))  # bottom, top or spring, arch
 PAIR = (0.4, 0.55)  # recess windows: half width, centre offset in the pair
 OLD_WIN = ["TZ_Cole_windows_EN_UNVERIFIED", "TZ_Cole_sill_drips_EN_UNVERIFIED", "TW_Cole_windows_SW_UNVERIFIED"]
-STREAKS = "Eave drip / moss streaks"  # the greenish band under the eaves (Joe, 7:50): off Cole Hall
+STREAKS = "Eave drip / moss streaks"  # the greenish band under the eaves: off Cole Hall (UNVERIFIED choice)
 
 
 def face_frame(a, b):
