@@ -331,11 +331,17 @@ try {
       const base = () => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length;
       await p.waitForFunction(`(${base})() <= 11 && !window.__campus.app.world.tiles.some(t => t.state === 'loading')`, null, { timeout: 30000 }).catch(() => {});
       const ready = await p.evaluate(base);
-      // riders stay bounded too: no more of them than base tiles in memory
-      const riders = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && (t.interior || t.overlay) && t.state === 'ready').length);
-      console.log(`phone tiles: ${ready} base, ${riders} riding along`);
+      // riders stay bounded too: each one in memory rides with a base square the budget keeps (nearestTiles over
+      // budget plus slack), or has no far version and stays as such a base tile would (world.js wanted)
+      const riders = await p.evaluate(async () => {
+        const { nearestTiles } = await import('./viewer/schedule.js');
+        const w = window.__campus.app, f = w.focus(), keep = new Set(nearestTiles(w.world.tiles, { x: f.x, z: f.z }, w.world.budget + 2));
+        const r = w.world.tiles.filter(t => t.center && (t.interior || t.overlay) && t.state === 'ready');
+        return { n: r.length, loose: r.filter(t => !keep.has(t) && t.lod).map(t => t.file) };
+      });
+      console.log(`phone tiles: ${ready} base, ${riders.n} riding along`);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
-      assert.ok(riders <= ready, `${riders} riding tiles for ${ready} base tiles`);
+      assert.deepEqual(riders.loose, [], 'riding tiles in memory with no kept base square under them');
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
