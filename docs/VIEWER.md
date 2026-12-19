@@ -261,8 +261,14 @@ texture lookup in the shaders of the far ground (the 4 km skirt or its light ver
 and of the far houses:
 
 - **Ground.** One landscape: the skirt and the main model's aerial-draped ground (`*ground_ortho*`, `*skirt_ortho*`)
-  run the same shader, so the model's ground has no edge where it ends. The colour is `landcover.webp` (OpenStreetMap)
-  read by position, times `LAND_LIFT`: the skirt everywhere, the model's ground from 150 m out (its own lawn nearer).
+  have the same material (`look.lawnGround`: one lawn colour `LAWN`, the lawn texture and the land shader), so
+  the model's ground has no edge where it ends, near or far. Every other untextured lawn (lawn copies laid over
+  that ground, scripted lawns) takes `LAWN` and the land shader too: each source's own tone met the next in a straight line. Shadows fade out over the
+  outer 5 % of the sun's shadow box on a wavy line (`shadowmap_pars_fragment`), so the box's end draws no line. The
+  colour at every distance is `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`: one tone by
+  position on both meshes. Near the camera the lawn texture's light and dark stays on it, fading out from 150 to 600 m (the ground's colour divided
+  out). On the skirt, the map's grey (roads and car parks; rail and built land keep their map colour) is drawn sharp and dark. On the model's ground it
+  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
