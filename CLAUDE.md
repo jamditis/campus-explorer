@@ -25,7 +25,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `look.js` | Sky, sun, shadows, textures, paint, culling, adaptive resolution, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, swaps far versions; collision (BVH on demand), ray casts |
 | `viewer/scenery.js`, `trees.js` | Tree level of detail, far trees as baked cards (`viewer/treecards.*`, baked by `tools/treebake/bake.mjs`), land cover, grass tufts near the camera |
-| `viewer/player.js` | Fly and walk movement and collision |
+| `viewer/player.js` | Fly and walk movement and collision; a walker wedged 2 s goes back to its last open spot (`unstick-math.js`) |
 | `viewer/doors.js` | Entrance doors (`DOOR_*` leaves from the build) that open for the walker in walk mode |
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |

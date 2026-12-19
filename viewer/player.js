@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
+import { createUnstick } from './unstick-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
@@ -18,6 +19,7 @@ export function createPlayer(app) {
   let placed = false; // true once a teleport has put the walker on the ground; until then `position` is stale
   const going = new THREE.Vector3(); // where a teleport in progress is heading
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const unstick = createUnstick(); let clock = 0; // a walker wedged for 2 s goes back to its last open spot (unstick-math.js)
 
   const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false;
   {
@@ -105,6 +107,9 @@ export function createPlayer(app) {
       if (hit) { position.y = hit.point.y; vel.y = 0; grounded = true; }
       if (position.y < app.bounds.min.y - 60) respawn();
     }
+    clock += dt;
+    const back = unstick.update(clock, position.x, position.y, position.z, { pushing: Math.hypot(intent.moveX, intent.moveZ) > 0.3, grounded });
+    if (back) { position.set(back.x, back.y, back.z); vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; app.emit('player:unstuck', back); }
     place(dt);
   }
 
@@ -164,7 +169,7 @@ export function createPlayer(app) {
       if (cancelled()) return null;
       const g = world.groundAt(x, z, y === null ? null : y + 1.2);
       if (g === null) { status('Nothing to stand on there. Try a spot on the campus.'); return false; }
-      position.set(x, g + 0.02, z); vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true;
+      position.set(x, g + 0.02, z); vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset();
       basis(); place(0); app.invalidate();
       status('');
       return true;
