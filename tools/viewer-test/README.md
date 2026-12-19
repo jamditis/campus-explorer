@@ -52,7 +52,7 @@ A JSON array. Each pose:
 | `name` | File name stem: letters, digits, `.`, `_`, `-` |
 | `camera`, `target` | `[x, y, z]` in viewer metres |
 | `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`). The height is read once the tile there is in (the lite profile asks for it first); a pose with no ground there fails |
-| `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly` |
+| `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly`. Use `walk` at eye level: `orbit` cannot look up and raises the camera instead |
 | `lite` | `true` or `false` forces the lite profile (`?lite=1` or `?lite=0`); absent, the viewer decides (desktop: off) |
 | `quality` | Overrides `--quality` for this pose |
 | `time` | `"HH:MM"` on the viewer's default day (22 September 2026, Montclair daylight time), or a full ISO time with its offset. Absent: the default light |

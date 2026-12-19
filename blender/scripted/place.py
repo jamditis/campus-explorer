@@ -257,6 +257,8 @@ def points(lay, terrain):
                 out.append(fixtures.team_bench(name, at, facing, p["length"]))
             else:
                 out.append(fixtures.platform_bench(name, at, angle, p.get("length", 1.8)))
+        elif kind == "clump":
+            out.append(fixtures.clump(name, at, angle, p.get("look", "green"), **opt))
         elif kind in ("gate", "flasher"):
             out.append(
                 fixtures.crossing_gate(
