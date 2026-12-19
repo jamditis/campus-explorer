@@ -703,7 +703,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // (LAND_LIFT, UNVERIFIED, set by eye against the campus lawns); the model's own ground blends into it
             // from 150 m out, the skirt is it everywhere
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
-            if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
+            if (landOn > 0.0 && ${kind === 'terrain' ? 'caDist > 150.0 && ' : ''}luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               vec3 lc = texture2D(landMap, luv).rgb;
               lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.7); // the map's greens are livelier than a lawn seen from afar
               caWet = smoothstep(0.0, 0.012, lc.b - max(lc.r, lc.g)); // water is the map's only blue
@@ -739,11 +739,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               float share = crowns * detail + cover * (1.0 - detail);
               // the sun side of a crown is lit and the far side shaded (the noise falls toward the sun on the lit
               // side), and a crown shades the ground on its far side: one more noise read, 7 m toward the sun
-              vec2 sq = q + caSun.xz * 0.8;
-              float ns = 0.65 * caNoise(sq) + 0.35 * caNoise(sq * 2.7 + 13.1);
-              float lit = 1.0 + detail * clamp((n - ns) * 2.5, -0.35, 0.35);
-              float shade = detail * (1.0 - crowns) * smoothstep(th - 0.03, th + 0.08, ns) * step(0.001, cover);
-              diffuseColor.rgb *= 1.0 - 0.3 * shade * caNear * (1.0 - caWet);
+              float lit = 1.0;
+              if (detail > 0.0 && cover > 0.0) { // only where a pixel still sees single crowns
+                vec2 sq = q + caSun.xz * 0.8;
+                float ns = 0.65 * caNoise(sq) + 0.35 * caNoise(sq * 2.7 + 13.1);
+                lit += detail * clamp((n - ns) * 2.5, -0.35, 0.35);
+                float shade = detail * (1.0 - crowns) * smoothstep(th - 0.03, th + 0.08, ns);
+                diffuseColor.rgb *= 1.0 - 0.3 * shade * caNear * (1.0 - caWet);
+              }
               ${far ? '' : `// the open ground between the trees of a suburb is roofs, drives and lawn, not all lawn: from afar a
               // little toward a warm grey (UNVERIFIED mean, set by eye), more where there are fewer trees
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.155, 0.13), 0.2 * (1.0 - cover) * caNear * (1.0 - caWet));`}`}
