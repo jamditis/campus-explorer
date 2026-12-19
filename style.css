@@ -437,6 +437,7 @@ body.following .touch-jump{display:none}
 .finds-close:hover{color:#f7e6c4}
 .finds-close:focus-visible{outline:2px solid #f7e6c4;outline-offset:-6px}
 .finds-notes{margin:10px 0 0}
+.tools .finds-notes{grid-column:span 3;margin:0}
 @media (prefers-reduced-motion:no-preference){.finds-plaque{transition:opacity .6s ease}}
 /* phones: above the touch Jump button (52 to 124 px up), and after 20 s only the title and the live line */
 @media (max-width:700px),(max-height:520px){
