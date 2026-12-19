@@ -1117,7 +1117,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               // Looking up at a window its mirror image is the ground, so upper rows read as black holes: they get
               // more of the sheen.
               float sheen = (0.7 + 0.6 * giHash(cell + 3.1)) * (0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0));
-              totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.09 * sheen * (1.0 - giCity);
+              totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
             }
           }`);
       // real glass: mostly see-through face on, mostly reflection at grazing angles
