@@ -195,10 +195,10 @@ if [ -e $S/far_trees.bin ]; then python3 $W/far_thin.py $S/far_trees.bin || fail
 LABEL_TILES="$EXPORTED" OUT=$S python3 $W/manifest.py || fail "labels"
 # no small piece in the air: a node or GPU instance under 15 m across needs other geometry within 3 m that reaches
 # to within 5 m of its bottom (check_floating.mjs; a pane linked into an instanced collection flew 34 copies ~130 m
-# up in Dec. 2026). It holds every tile at once: about 24 GB of heap. FLOAT_CHECK=0 skips it.
+# up in Dec. 2026). It reads one tile at a time (about 2 GB, under a minute). FLOAT_CHECK=0 skips it.
 if [ "${FLOAT_CHECK:-1}" != 0 ]; then
   cp $W/check_floating.mjs ./
-  NODE_OPTIONS=--max-old-space-size=28000 node check_floating.mjs $S | tail -40; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "floating pieces (check_floating.mjs)"
+  node check_floating.mjs $S | tail -40; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "floating pieces (check_floating.mjs)"
 fi
 find $S -size +95M | grep . && fail "file over 95 MB"
 # every step passed: the stage becomes models/main (two renames on one filesystem)
