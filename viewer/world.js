@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -37,17 +37,31 @@ export function createWorld(app, prepare, release = () => {}) {
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-  // land-coloured ground just under the lowest ground of the campus squares, so a square not in yet (the view opens
-  // on the first batch) shows land, never the sky; not a collider, not in the campus group
-  let floor = null;
+  // land-coloured ground just under the lowest ground of the campus, one quad per campus square (one instanced draw),
+  // so a square not in yet (the view opens on the first batch) shows land, never the sky; each quad goes once its
+  // square is in, full or far version. Not a collider, not in the campus group
+  let floor = null, floorSquares = [];
   const FLOOR_COLOUR = 0x8c9a70, FLOOR_DROP = 2; // m under the lowest ground: a far version's ground may sit up to 0.5 m low (lod.mjs ERR_M)
+  const _fm = new THREE.Matrix4(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
-    const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: FLOOR_COLOUR }));
-    floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
-    floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
+    const at = new Map();
+    for (const t of tiles) if (t.center && !t.interior) { const k = t.center.join(); if (!at.has(k)) at.set(k, { center: t.center, tiles: [] }); at.get(k).tiles.push(t); }
+    floorSquares = [...at.values()];
+    floor = new THREE.InstancedMesh(new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE).rotateX(-Math.PI / 2),
+      new THREE.MeshLambertMaterial({ color: FLOOR_COLOUR }), floorSquares.length);
+    floor.name = 'floor'; floor.frustumCulled = false;
     scene.add(floor);
+    updateFloor();
+  }
+  function updateFloor() {
+    if (!floor) return;
+    const y = app.bounds.min.y - FLOOR_DROP;
+    floorSquares.forEach((q, i) => {
+      const done = q.tiles.every(t => t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS);
+      floor.setMatrixAt(i, done ? _zero : _fm.makeTranslation(q.center[0], y, q.center[1]));
+    });
+    floor.instanceMatrix.needsUpdate = true;
   }
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
@@ -158,7 +172,7 @@ export function createWorld(app, prepare, release = () => {}) {
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
-      if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
+      updateFloor(); // its square's land goes, and the rest goes lower if this ground is lower
       addColliders(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
@@ -319,6 +333,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my !== token) { free(root); release(root); return; }
       root.traverse(o => { if (o.isMesh) { o.userData.hidden = o.userData.lod = true; o.layers.set(2); } });
       group.add(root); tile.far = root;
+      updateFloor();
       lods.push({ tile, lo: root, box: new THREE.Box3().setFromObject(root), root: null, hi: [], far: null });
       // lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
       if (updateLods(true)) app.invalidate(true);
