@@ -1070,130 +1070,22 @@
    "unverified": "long run on the LiDAR step, short east run on OSM; top about 138.75 m, drawn 0.65 m over the ground on the line; brick read from the reddish coping in the ortho; colour and thickness estimated"
   },
   {
-   "name": "cg_science_quad_bench_north",
-   "kind": "wall_concrete",
-   "colour": "#26272a",
+   "name": "cg_science_quad_circle_plants",
+   "kind": "hedge",
    "path": [
     [
-     37.13,
-     184.25
+     39.1,
+     183.2
     ],
     [
-     37.51,
-     184.74
-    ],
-    [
-     37.99,
-     185.13
-    ],
-    [
-     38.55,
-     185.38
-    ],
-    [
-     39.15,
-     185.5
-    ],
-    [
-     39.77,
-     185.46
-    ],
-    [
-     40.36,
-     185.27
-    ],
-    [
-     40.88,
-     184.94
-    ],
-    [
-     41.31,
-     184.49
-    ],
-    [
-     41.61,
-     183.96
-    ],
-    [
-     41.77,
-     183.36
-    ],
-    [
-     41.79,
-     182.75
-    ],
-    [
-     41.65,
-     182.14
+     39.9,
+     183.2
     ]
    ],
-   "height": 0.45,
-   "thickness": 0.5,
-   "evidence": "ortho2020 7.5 cm (dark curved line on the paving)",
-   "unverified": "traced by hand to about 0.3 m; drawn as a plain curved seat block; seat height and depth estimated"
-  },
-  {
-   "name": "cg_science_quad_bench_south",
-   "kind": "wall_concrete",
-   "colour": "#26272a",
-   "path": [
-    [
-     41.49,
-     179.67
-    ],
-    [
-     41.68,
-     179.41
-    ],
-    [
-     41.84,
-     179.13
-    ],
-    [
-     41.96,
-     178.84
-    ],
-    [
-     42.05,
-     178.53
-    ],
-    [
-     42.09,
-     178.21
-    ],
-    [
-     42.1,
-     177.89
-    ],
-    [
-     42.06,
-     177.57
-    ],
-    [
-     41.99,
-     177.25
-    ],
-    [
-     41.88,
-     176.95
-    ],
-    [
-     41.73,
-     176.67
-    ],
-    [
-     41.55,
-     176.4
-    ],
-    [
-     41.34,
-     176.16
-    ]
-   ],
-   "height": 0.45,
-   "thickness": 0.5,
-   "evidence": "ortho2020 7.5 cm (dark curved line on the paving)",
-   "unverified": "traced by hand to about 0.3 m; drawn as a plain curved seat block; seat height and depth estimated"
+   "height": 0.4,
+   "width": 0.9,
+   "evidence": "photos of the quad (low plants in the round bed)",
+   "unverified": "size estimated"
   }
  ],
  "points": [
@@ -1256,6 +1148,78 @@
    "hoops": 4,
    "evidence": "osm 14140404758 (bicycle_parking, mapped 2026-09-01)",
    "unverified": "position from OSM (racks too small for the 2020 ortho); number of hoops and type estimated; row set along the nearest walk (cw_walk_313027431, 5.9 m away)"
+  },
+  {
+   "name": "cg_science_quad_bench_north_1",
+   "kind": "bench",
+   "at": [
+    41.8,
+    182.96
+   ],
+   "angle": 179,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_2",
+   "kind": "bench",
+   "at": [
+    41.13,
+    184.7
+   ],
+   "angle": 223,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_3",
+   "kind": "bench",
+   "at": [
+    39.43,
+    185.5
+   ],
+   "angle": 267,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_north_4",
+   "kind": "bench",
+   "at": [
+    37.66,
+    184.89
+   ],
+   "angle": 311,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_south_1",
+   "kind": "bench",
+   "at": [
+    41.88,
+    176.94
+   ],
+   "angle": 156,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
+  },
+  {
+   "name": "cg_science_quad_bench_south_2",
+   "kind": "bench",
+   "at": [
+    41.96,
+    178.85
+   ],
+   "angle": 199,
+   "length": 1.85,
+   "evidence": "ortho2020 7.5 cm (dark curved line on the paving); photos of the quad show a curved black metal bench with a back",
+   "unverified": "traced by hand to about 0.3 m; one curved bench drawn as short straight ones; sizes estimated"
   }
  ],
  "buildings": [
