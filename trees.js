@@ -119,7 +119,7 @@ function cardMaterial(meta, maps, sun, depth = false, fade = false) {
         attribute float cardSp;
         uniform vec2 cardSpecies[${n}];
         uniform vec3 cardSun;
-        varying vec2 vCardUv; varying vec2 vCardF;${fade ? '\nattribute float cardFade; varying float vCardFd;' : ''}`)
+        varying vec2 vCardUv;${fade ? '\nattribute float cardFade; varying float vCardFd;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 cardM = modelMatrix * instanceMatrix;${fade ? '\nvCardFd = cardFade > 0.5 ? distance(cardM[3].xyz, cameraPosition) : -1.0;' : ''}
         vec3 cardX = cardM[0].xyz; float cardH = length(cardM[1].xyz), cardWf = length(cardX) / cardH; // across: the tree's own proportion
@@ -134,7 +134,7 @@ function cardMaterial(meta, maps, sun, depth = false, fade = false) {
         float cardJ = ${el.map((e, i) => i ? `step(${((e + el[i - 1]) / 2).toFixed(1)}, cardEl)` : '0.0').join(' + ')};
         float cardStep = 6.2831853 / ${meta.az.toFixed(1)};
         float cardK = mod(floor((atan(cardTo.x, cardTo.z) - (atan(-cardX.z, cardX.x) - cardS.y)) / cardStep + 0.5), ${meta.az.toFixed(1)});
-        vec2 cardF = position.xy * 0.5 + 0.5; vCardF = cardF;
+        vec2 cardF = position.xy * 0.5 + 0.5;
         vCardUv = vec2((cardJ * ${meta.az.toFixed(1)} + cardK + cardF.x) / ${meta.grid[0].toFixed(1)}, 1.0 - (cardSp + 1.0 - cardF.y) / ${meta.grid[1].toFixed(1)});
         vec3 cardW = cardC + (cardR * position.x * cardWf + cardU * position.y) * cardS.x * cardH;`)
       .replace('#include <project_vertex>', `vec4 mvPosition = viewMatrix * vec4(cardW, 1.0);
@@ -146,19 +146,17 @@ function cardMaterial(meta, maps, sun, depth = false, fade = false) {
         : 'vec4 worldPosition = vec4(cardW + cardSun * cardS.x * cardH, 1.0);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec2 vCardUv; varying vec2 vCardF;
+        varying vec2 vCardUv;
         uniform sampler2D cardN;${fade ? `\nvarying float vCardFd;\n${FADE_GLSL}` : ''}`)
       .replace('#include <map_fragment>', (fade ? 'if (vCardFd >= 0.0 && treeFade.y > 0.0 && treeDither() >= treeFadeAt(vCardFd)) discard;\n' : '')
         + 'diffuseColor *= texture2D(map, vCardUv);');
     // no sheen: look.js leafLight cuts the near leaves' specular the same way
     if (!depth) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.3;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        // the baked normal lies in the card's axes, which are the view's. Mixed with a round crown's normal, so a card
-        // is lit as one crown and not as a flat sheet, then bent up as look.js bends the near trees' leaves
-        vec2 cardF = vCardF * 2.0 - 1.0;
-        vec3 cardRound = vec3(cardF, sqrt(max(0.0, 1.0 - dot(cardF, cardF))));
-        normal = normalize(mix(texture2D(cardN, vCardUv).xyz * 2.0 - 1.0, cardRound, 0.55));
-        normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.5));`);
+        // the baked normal (the leaves' own, turned to the eye as a double-sided leaf is) lies in the card's axes,
+        // which are the view's; bent up as far as look.js bends the near leaves (LEAF_UP), so a card in back light
+        // takes the sun as its mesh does
+        normal = normalize(mix(texture2D(cardN, vCardUv).xyz * 2.0 - 1.0, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.65));`);
   };
   m.customProgramCacheKey = () => `treeCard${depth ? 'D' : ''}${fade ? 'F' : ''}${n}`;
   return m;
