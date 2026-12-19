@@ -289,6 +289,7 @@ app.load = async ({ view = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
+      begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
       profile: startup.profile,
     });
   } catch (e) {

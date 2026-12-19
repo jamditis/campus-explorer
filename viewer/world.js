@@ -399,7 +399,7 @@ export function createWorld(app, prepare, release = () => {}) {
    * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs);
    * `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, profile: start = 'full' } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full' } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
@@ -419,7 +419,8 @@ export function createWorld(app, prepare, release = () => {}) {
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
     app.emit('scene:start', { manifest: man, focus: at, base });
 
-    const first = firstBatch(tiles, at, FIRST_TILES);
+    // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
+    const first = firstBatch(tiles, begin ?? at, FIRST_TILES);
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;
