@@ -269,7 +269,7 @@ export function createHud(app) {
       const m = ext.size / MAP_PX; // metres per picture pixel
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
-      sctx.fillStyle = 'rgba(244,242,236,.38)'; sctx.fillRect(0, 0, W, H); // soften the picture so the paths and the arrow lead
+      sctx.fillStyle = 'rgba(244,242,236,.15)'; sctx.fillRect(0, 0, W, H); // a light veil so the paths and the arrow lead
     }
     if (walks) {
       const px = W / view.clientWidth; // device pixels per CSS pixel
