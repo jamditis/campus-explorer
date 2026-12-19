@@ -4,14 +4,14 @@
 // Its images are half size per side (pack.mjs farImageSize); normals are 8-bit octahedral, as in the full tile.
 // A far version that keeps 80 % or more of both the tile's plain triangles and its draw calls, or nothing at all, is
 // not written (and an old one is removed): the viewer then draws the full tile at every distance (pack.mjs farWorthIt).
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, MathUtils } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, prune, dedup, meshopt, getBounds, compactPrimitive, dequantize, compressTexture } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { basename } from 'node:path';
 import { meshoptFloatPositions } from './meshopt-float.mjs';
-import { farImageSize, farWorthIt, keepSkyline } from './pack.mjs';
+import { farImageSize, farWorthIt, keepSkyline, paneQuads } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
@@ -32,20 +32,49 @@ function plain() {
   return { tris, draws };
 }
 const full = plain();
-// The windows' flat parts stay, as instances: on the lite profile a far version often stands in for a tile that is
-// not in memory, and a building without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From
-// there a window reads as its blind and the room behind (a few triangles each); its frame, reveal and sill (50 to 300
-// triangles) and the glass go. The viewer hides the full tile's window batches while the far version is drawn
-// (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary poles) are
-// not seen from there and go.
-const FAR_KEEPS = /_Win_/, FAR_PART = /_(blind|wall|back)(\.\d+)?$/, FAR_TRIS = 4;
-const tris = m => m.listPrimitives().reduce((s, p) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0);
+// The windows: on the lite profile a far version often stands in for a tile that is not in memory, and a building
+// without its windows reads as a hole (University Hall, CELS, Memorial, CCOM). From there a window reads as one dark
+// pane, so each instanced window becomes one quad (its room's back, or its blind), all of a tile's in one mesh: two
+// triangles a window and one draw call a tile. The viewer hides the full tile's window batches while the far version is
+// drawn (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary
+// poles) are not seen from there and go with the rest below.
+const FAR_KEEPS = /_Win_/;
 const keptInst = new Set();
+{
+  const families = new Map(); // a window type -> its back and blind batches
+  for (const node of root.listNodes()) {
+    const mesh = node.getMesh(), m = mesh?.getName().match(/^(.*_Win_.*)_(back|blind)(\.\d+)?$/);
+    if (!m || !node.getExtension('EXT_mesh_gpu_instancing')) continue;
+    const f = families.get(m[1]) ?? {}; f[m[2]] = node; families.set(m[1], f);
+  }
+  const P = [], N = [], I = []; let mat = null, panes = 0;
+  for (const { back, blind } of families.values()) {
+    const node = back ?? blind, prim = node.getMesh().listPrimitives()[0];
+    const pos = prim?.getAttribute('POSITION'), idx = prim?.getIndices();
+    if (!pos || pos.getCount() !== 4 || !idx || idx.getCount() !== 6) continue; // a quad, or not a pane
+    mat ??= prim.getMaterial();
+    const inst = node.getExtension('EXT_mesh_gpu_instancing'), T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE');
+    const n = (T ?? R ?? S).getCount(), mats = [];
+    for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? R.getElement(i, []) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
+    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
+    const q = paneQuads(node.getWorldMatrix(), mats, quad, order), base = P.length / 3;
+    P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
+  }
+  if (panes) {
+    const buf = root.listBuffers()[0];
+    const prim = doc.createPrimitive().setMaterial(mat)
+      .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(P)).setBuffer(buf))
+      .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(N)).setBuffer(buf))
+      .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(I)).setBuffer(buf));
+    const mesh = doc.createMesh('far_windows').addPrimitive(prim); keptInst.add(mesh);
+    root.listScenes()[0].addChild(doc.createNode('far_windows').setMesh(mesh));
+    console.log('far windows', panes, 'panes', I.length / 3, 'triangles');
+  }
+}
 let dropped = 0;
 for (const node of root.listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
   const inst = node.getExtension('EXT_mesh_gpu_instancing');
-  if (inst && FAR_KEEPS.test(mesh.getName()) && FAR_PART.test(mesh.getName()) && tris(mesh) <= FAR_TRIS) { keptInst.add(mesh); continue; }
   if (inst) { node.setMesh(null); node.setExtension('EXT_mesh_gpu_instancing', null); for (const a of inst.listAttributes()) a.dispose(); inst.dispose(); dropped++; continue; }
   const b = getBounds(node); const d = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
   if (d < MIN) { node.setMesh(null); dropped++; }
@@ -56,7 +85,7 @@ for (const node of root.listNodes()) {
 // stain or soil edge is below a pixel's worth of contrast at far-version distance, as the small parts dropped above.
 const INTERIOR = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
 for (const n of root.listNodes()) { const m = n.getMesh(); if (m && INTERIOR.test(m.getName())) { n.setMesh(null); dropped++; } }
-for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) {
+for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : mesh.listPrimitives()) { // the panes' material is a room's
   const mat = p.getMaterial();
   if (mat && (mat.getAlphaMode() === 'BLEND' || INTERIOR.test(mat.getName()))) { mesh.removePrimitive(p); p.dispose(); }
 }
