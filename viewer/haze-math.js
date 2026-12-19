@@ -5,8 +5,8 @@
 /**
  * Share of a surface's colour that survives `d` metres of haze, 0 to 1. Two terms: the near haze the
  * viewer had before (exp(-(density * d)^2), FogExp2), and a slower
- * far haze (amount * exp(-d / far)) that keeps the far ground, the ridges and the skyline faintly in view.
- * The larger of the two wins. Mirrors the fog chunk in look.js.
+ * far haze (amount * exp(-d / far)) that keeps the far ground, the ridges and the skyline faintly in view, and
+ * thins to nothing between HAZE_END's two distances. The larger of the two wins. Mirrors the fog chunk in look.js.
  */
 export function transmittance(d, { density, amount, far }) {
   return Math.max(Math.exp(-((density * d) ** 2)), amount * Math.exp(-d / Math.max(far, 1)) * (1 - smooth(HAZE_END[0], HAZE_END[1], d)));
