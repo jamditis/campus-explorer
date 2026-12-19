@@ -1,0 +1,223 @@
+{
+ "about": "Things worth finding on a walk (viewer/finds.js). Each line is stated by its sources; x and z are viewer metres at the place's centre (viewer/places.json), r the radius in metres where a walker meets it.",
+ "finds": [
+  {
+   "id": "cole-bell",
+   "place": "Susan A. Cole Hall",
+   "x": -113,
+   "z": 95,
+   "r": 70,
+   "title": "Where it began",
+   "text": "When the school opened in 1908, this Mission Revival building held all of it. Its tower keeps an antique mission bell, about 200 years old, restored in the recent renovation.",
+   "sources": [
+    "https://web.archive.org/web/20241227130205/https://www.montclair.edu/magazine-archive/fall-winter-2020/college-hall-redux/"
+   ],
+   "hint": "The oldest building on campus keeps something old in its tower.",
+   "moment": "bell"
+  },
+  {
+   "id": "chapin",
+   "place": "Chapin Hall",
+   "x": -193,
+   "z": 189,
+   "r": 65,
+   "title": "Music at the gate",
+   "text": "Chapin Hall is a 1928 Spanish Mission style building at the campus's main entrance. It is home to the John J. Cali School of Music.",
+   "sources": [
+    "https://web.archive.org/web/20260710072110/https://www.montclair.edu/john-j-cali-school-of-music/about-the-cali-school/"
+   ],
+   "hint": "Music is taught in a building by the main gate."
+  },
+  {
+   "id": "gilbreth",
+   "place": "Gilbreth House",
+   "x": -45,
+   "z": 223,
+   "r": 28,
+   "title": "A management house",
+   "text": "A 1967 campus photo shows the Dr. Lillian Gilbreth Management House. Lillian Gilbreth, of Montclair, was a pioneer of engineering and scientific management.",
+   "sources": [
+    "https://digitalcommons.montclair.edu/digitizedslides/471",
+    "https://njwomenshistory.org/Period_4/lgilbreth.htm"
+   ],
+   "hint": "A small house at the south end carries an engineer's name."
+  },
+  {
+   "id": "sprague-field",
+   "place": "Sprague Field",
+   "x": -336,
+   "z": 157,
+   "r": 70,
+   "title": "First night game",
+   "text": "Sprague Field dates from the 1930s. On October 3, 1941, it held the first college football game played at night in New Jersey: Montclair State against Hofstra.",
+   "sources": [
+    "https://montclairathletics.com/facilities/sprague-field/2"
+   ],
+   "hint": "A field on the south-west side made history one autumn night."
+  },
+  {
+   "id": "red-hawk-statue",
+   "place": "Red hawk statue (between Cole Hall and Panzer Athletic Center)",
+   "x": -175,
+   "z": 112,
+   "r": 22,
+   "title": "The bronze red hawk",
+   "text": "This bronze red hawk stands 12 feet tall. Since it was put up in 2015 it has become one of the most photographed spots on campus.",
+   "sources": [
+    "https://www.montclair.edu/campus-life/you-belong/pride-and-traditions"
+   ],
+   "hint": "Something tall and bronze stands between Cole Hall and the athletic center."
+  },
+  {
+   "id": "street-crossing",
+   "place": "Street Crossing figures (as modelled, west of Cole Hall)",
+   "x": -180.5,
+   "z": 82.5,
+   "r": 20,
+   "title": "Street Crossing",
+   "text": "These seven white figures are George Segal's Street Crossing, from 1992. They look as if they are waiting for a light to change. The Segal Foundation gave them in 2006.",
+   "sources": [
+    "https://www.njarts.net/5176",
+    "https://njhalloffame.org/?p=5936"
+   ],
+   "hint": "Seven white figures wait to cross."
+  },
+  {
+   "id": "amphitheater",
+   "place": "Amphitheater",
+   "x": -173,
+   "z": -15,
+   "r": 32,
+   "title": "Built by the WPA",
+   "text": "The federal Works Progress Administration started building this amphitheater in 1935, during the Depression. Today it seats about 2,000 people.",
+   "sources": [
+    "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/",
+    "https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-and-venue-rentals/college-arts-venue-listing"
+   ],
+   "hint": "Stone seats in a bowl, built in hard times."
+  },
+  {
+   "id": "library",
+   "place": "Sprague Library",
+   "x": -77,
+   "z": -32,
+   "r": 66,
+   "title": "A library's new home",
+   "text": "The first campus library was inside College Hall, where its atrium is now. This library opened in fall 1963 and was dedicated to President Harry A. Sprague in 1964.",
+   "sources": [
+    "https://inside.montclair.edu/colleges-schools-research/university-libraries",
+    "https://www.montclair.edu/library/?p=4196"
+   ],
+   "hint": "The library was not always where it is now."
+  },
+  {
+   "id": "television",
+   "place": "College of Communication and Media",
+   "x": 3,
+   "z": -5,
+   "r": 52,
+   "title": "Television, 1952",
+   "text": "On April 30, 1952, the college turned its gym into a TV studio and sent a full day of lessons to 13 schools, likely the first such broadcast on a non-commercial UHF channel.",
+   "sources": [
+    "https://web.archive.org/web/20240710000329/https://www.montclair.edu/school-of-communication-and-media/2012/04/30/9765_montclair-state-celebrates-60th-anniversary-of-historic-educational-telecasts/"
+   ],
+   "hint": "Television here goes back further than you would think."
+  },
+  {
+   "id": "secret-totem",
+   "place": "Dickson Hall",
+   "x": -159,
+   "z": -121,
+   "r": 62,
+   "title": "Secret Totem",
+   "text": "The fire-engine red sculpture on the Dickson Hall grounds is Secret Totem, by the artist Carol Brown Goldberg. It was installed in August 2015, a gift from the artist.",
+   "sources": [
+    "https://web.archive.org/web/20240729233050/https://www.montclair.edu/arts/2015/10/09/15260_artist-carol-brown-goldberg-comes-to-montclair-state-to-dedicate-her-sculpture-secret-totem/"
+   ],
+   "hint": "Something bright red stands by Dickson Hall."
+  },
+  {
+   "id": "fireplace",
+   "place": "Student Center",
+   "x": -4,
+   "z": -305,
+   "r": 64,
+   "title": "Fireplace in the round",
+   "text": "The Student Center opened in September 1972. It first had a fireplace in the round on the third floor, and a gas station out back sold students cheaper gas.",
+   "sources": [
+    "https://inside.montclair.edu/campus-life-and-recreation/student-center/history-student-center"
+   ],
+   "hint": "The Student Center once had a fire burning on its third floor."
+  },
+  {
+   "id": "skyline",
+   "place": "University Hall",
+   "x": -158,
+   "z": -267,
+   "r": 70,
+   "title": "The city from here",
+   "text": "The campus sits on a hillside about 12 miles from Manhattan. From the seventh floor of University Hall, the conference rooms look out on the New York City skyline.",
+   "sources": [
+    "https://www.montclair.edu/campus-life/our-campuses",
+    "https://inside.montclair.edu/departments/conference-center"
+   ],
+   "hint": "One building's upper floors look toward New York."
+  },
+  {
+   "id": "hawks",
+   "place": "TV Tower",
+   "x": -270,
+   "z": -549,
+   "r": 40,
+   "title": "Watch the sky",
+   "text": "The school became the Red Hawks in 1989. Students later kept a brown mascot because it looks more like the real red-tailed hawk that flies over campus.",
+   "sources": [
+    "https://inside.montclair.edu/campus-life-and-recreation/mascots"
+   ],
+   "hint": "Near the tall mast, look up.",
+   "moment": "hawk"
+  },
+  {
+   "id": "quarry",
+   "place": "Red Hawk Diner",
+   "x": -26,
+   "z": -376,
+   "r": 32,
+   "title": "Built on rock",
+   "text": "The university says Montclair State was built on a rock quarry. Archive photos from 1968 show a quarry at the north end of campus. Painted boulders carry that history now.",
+   "sources": [
+    "https://www.montclair.edu/campus-life/you-belong/pride-and-traditions",
+    "https://digitalcommons.montclair.edu/digitizedslides/587"
+   ],
+   "hint": "The ground at the north end used to be something else."
+  },
+  {
+   "id": "ice-arena",
+   "place": "Montclair State University Ice Arena",
+   "x": -83,
+   "z": -646,
+   "r": 70,
+   "title": "Two rinks",
+   "text": "This was Floyd Hall Arena until the university took it over in April 2020. It has two NHL-sized rinks and drew more than 750,000 visitors a year.",
+   "sources": [
+    "https://web.archive.org/web/20260715161346/https://www.montclair.edu/magazine-archive/spring-summer-2020/university-acquires-popular-campus-ice-arena/"
+   ],
+   "hint": "Two rinks hide in one big building to the north."
+  },
+  {
+   "id": "station",
+   "place": "Montclair State University station",
+   "x": -28,
+   "z": -1063,
+   "r": 50,
+   "title": "A station of its own",
+   "text": "NJ Transit opened this station and its 1,500-space deck on the Montclair-Boonton Line in October 2004. Across the tracks is Yogi Berra Stadium, home of Red Hawks baseball since 1999.",
+   "sources": [
+    "https://progressiverailroading.com/rail_industry_trends/news/NJ-Transit-opens-MSU-station--12162",
+    "https://www.nj.gov/transportation/about/press/2002/061002a.shtm",
+    "https://montclairathletics.com/facilities/yogi-berra-stadium/4"
+   ],
+   "hint": "Campus has a railway station of its own."
+  }
+ ]
+}

@@ -343,6 +343,8 @@ app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
+// things worth finding on a walk (viewer/finds.js): loaded once, after the campus
+const offFinds = app.on('scene:ready', () => { offFinds(); import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e)); });
 app.setQuality(startup.quality);
 app.resetTime();
 resize();

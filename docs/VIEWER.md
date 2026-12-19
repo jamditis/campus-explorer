@@ -130,7 +130,8 @@ app = {
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
-  sound,             // viewer/sound.js: { state, on, toggle(), readout() }
+  sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
+  finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, found, here }
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
 }
 ```
@@ -610,6 +611,10 @@ no dialog, the phone sheet closed, and no low battery. `?idle=N` sets the wait i
 browsers (`navigator.webdriver`: the screenshot and smoke scripts) get 0 unless the URL says. After 20 minutes the
 film stops and the idle start waits for real input before it fires again, so an unattended tab does not draw
 forever. A hidden tab stops it.
+
+## Finds
+
+`viewer/finds.js` loads once, after `scene:ready` (`app.js`), with its data `viewer/finds.json`: 12 to 16 real places, each with a short line of text stated by the source links beside it (`finds-math.js` drops a find without an https source) and a one-line hint. In walk mode a find is met within its radius `r` and left at 1.4 times it; a quiet plaque shows its line and first source while you stand there. The check runs on `camera` and `mode` events only, and while every find is far it waits as long as a fast walker (8 m/s) needs to reach the nearest one, so nothing runs far from them. Found ids are kept in `localStorage` (`campus-finds`) on the device; the notebook icon beside the sound button, shown from the first find on, lists them with their sources and gives the hint of the nearest one not yet found. Two finds have a moment of their own: `bell`, one soft strike synthesised in the browser through the ambient sound's master gain (only while the ambient sound plays, so it follows its fades and pauses), and `hawk`, a dark shape circling high over the place for a minute (one draw call, a 9-point shape; not with reduced motion and not on the lite profile). No moment uses a recording.
 
 ## Ambient sound
 

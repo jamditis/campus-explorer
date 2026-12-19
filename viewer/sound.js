@@ -174,6 +174,8 @@ export function createSound(app) {
     get state() { return state; },
     get on() { return on; },
     toggle,
+    /** The audio context and the master gain, once started: other modules' sounds (finds.js) follow its fades. */
+    get context() { return ctx; }, get output() { return master; },
     /** The numbers behind the mix, for tests and the headless proof. */
     readout() {
       return {
