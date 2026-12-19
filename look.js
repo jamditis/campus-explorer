@@ -904,10 +904,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
         // open land keeps the lawn's share of specular light (SPEC.grass), the same on every ground so no edge shows
-        // where the skirt meets the far ground; water keeps all of its reflection
-        .replace('/*caWet*/', ' + (1.0 - tpSpec) * caWet')
-        .replace('#include <aomap_fragment>', far ? `#include <aomap_fragment>
-          { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>');
+        // where the skirt meets the far ground; water keeps all of its reflection. A ground texturize() already
+        // shares out (its /*caWet*/ mark) is not cut again
+        .replace('#include <aomap_fragment>', far && !sh.fragmentShader.includes('/*caWet*/') ? `#include <aomap_fragment>
+          { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
+        .replace('/*caWet*/', ' + (1.0 - tpSpec) * caWet');
     };
     m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT', skirt: '_canopyS' }[kind];
     m.needsUpdate = true;
