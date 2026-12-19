@@ -1,7 +1,7 @@
 # partridge_exterior.py (hlo-cepar): Partridge Hall (School of Nursing / The Graduate School),
 # exterior rebuilt whole. Plan: the published OpenStreetMap outline. Ground, eave, ridge and flat
 # roof heights: 3DEP LiDAR (NJ_NW6Co_2017, after the renovation). East and north sides: the
-# architect's photos and Joe's of Dec. 1, 2026. No photo shows the south and west sides: they
+# architect's photos and photos of Dec. 1, 2026. No photo shows the south and west sides: they
 # repeat the north side's rhythm (UNVERIFIED). Every older wall, roof and window object goes.
 # Needs fronts.py beside it. Tag FPAR1.
 import math
