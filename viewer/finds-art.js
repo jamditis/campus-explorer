@@ -88,7 +88,15 @@ export function createArt(app, art) {
         const k = 1 + s.jitter[key % s.jitter.length];
         p.setXYZ(i, p.getX(i) * s.w * k, p.getY(i) * s.h * k, p.getZ(i) * s.d * k);
       }
-      geo.rotateY(s.turn); geo.translate(r.x, y + s.h * 0.32, r.z); // a third of the rock below the grass
+      // on a slope the ground under the rock's uphill side is higher than at its centre: stand it on the highest of
+      // four points under it, sunk a tenth of its height, so it sits on the slope and reads from the path instead of
+      // being swallowed by it (the downhill side's gap is under the rock's curve)
+      let top = y;
+      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const g = ground(r.x + u * s.w * 0.35, r.z + v * s.d * 0.35);
+        if (g != null && g > top) top = g;
+      }
+      geo.rotateY(s.turn); geo.translate(r.x, top + s.h * 0.4, r.z);
       parts.push({ geo, colour: r.colour ?? '#8d8a84' });
     }
     const mesh = new THREE.Mesh(merge(parts), material);
