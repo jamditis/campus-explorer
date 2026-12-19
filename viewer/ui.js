@@ -166,6 +166,7 @@ export function createUI(app) {
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
+  app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
   $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----

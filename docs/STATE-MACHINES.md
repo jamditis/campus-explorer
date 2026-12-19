@@ -13,14 +13,14 @@ Contents: [viewer](#viewer) (camera modes, view owner, frame loop, tile loading,
 Three navigation modes exclude each other: orbit, fly, walk. Walk has two views: first and third person.
 
 - **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:188-215`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, avatar visibility, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
-- **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:216-219`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:174-182`, flies and then enters walk); `app.load` forces orbit (`app.js:225`); a share link (below).
+- **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:216-219`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:174-182`, flies and then enters walk); the welcome's Walk around campus and opening from the home screen (`app.walkIn`, `app.js`: glides to the spawn, then enters walk); `app.load` forces orbit (`app.js:225`); a share link (below).
 - **Event out:** `mode { mode, view }` (`app.js:203`).
 
 ```mermaid
 stateDiagram-v2
   [*] --> orbit
   orbit --> fly: key 2 / button
-  orbit --> walk: key 3 / button / room result
+  orbit --> walk: key 3 / button / room result / walk-in
   fly --> walk: key 3
   walk --> fly: key 2
   fly --> orbit: key 1 / any eased move / load
