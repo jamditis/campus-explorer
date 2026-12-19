@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -273,4 +273,59 @@ test('a rough interior keeps its flag from rooms.json into the volume texture', 
   const { data } = packVolumes(volumes);
   assert.equal(data[(2 * VOL_TEX_W) * 4 + 2], 1);
   assert.equal(data[(2 * VOL_TEX_W + 1) * 4 + 2], 0);
+});
+
+// a 20 x 20 m roofed block round the origin: roof at 110, ground at 100 under it and round it; a 1 m bench at (0, 13)
+const block = (x, z) => (Math.abs(x) <= 10 && Math.abs(z) <= 10 ? [110, 100] : Math.hypot(x, z - 13) < 0.6 ? [100.5, 100] : [100]);
+
+test('roofed: a surface well over the lowest one; a bench or a step is not a roof', () => {
+  assert.equal(roofed([110, 100]), true);
+  assert.equal(roofed([100.5, 100]), false);
+  assert.equal(roofed([100]), false);
+  assert.equal(roofed([]), false);
+});
+
+test('openGroundNear: the nearest point outside the roof, a little clear of the wall', () => {
+  const p = openGroundNear(0, 8, block);
+  assert.ok(p, 'found');
+  assert.equal(roofed(block(p.x, p.z)), false);
+  assert.ok(Math.abs(p.z) > 10 || Math.abs(p.x) > 10, 'outside');
+  assert.ok(Math.hypot(p.x, p.z - 8) <= 4 + 3 + 1e-9, 'the near side, not across the building');
+  assert.equal(openGroundNear(0, 0, block, { max: 6 }), null, 'none within max');
+  assert.equal(openGroundNear(0, 0, () => [], { max: 6 }), null, 'no ground loaded');
+});
+
+test('outsideRoof: only for a spot under a roof with no floor to stand on', () => {
+  assert.equal(outsideRoof([], 0, 0, 100, block), null, 'standY gave a floor: stay');
+  assert.equal(outsideRoof([], 0, 20, null, block), null, 'open ground: stay');
+  const core = [{ ring: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }];
+  assert.equal(outsideRoof(core, 0, 0, null, block), null, 'a stair core inside an interior: its top, not outside');
+  const p = outsideRoof([], 0, 0, null, block);
+  assert.ok(p && roofed(block(p.x, p.z)) === false);
+});
+
+test('keepAim and openGroundNear toward: the side stays through jitter and moves along with the fix', () => {
+  const south = { x: 0, z: -33 }, north = { x: 0, z: 33 };
+  assert.equal(keepAim(south, north, 0, 0.1), south, 'a 0.2 m jitter');
+  assert.equal(keepAim(south, north, 0, 6), north, 'the north side 12 m nearer');
+  assert.equal(keepAim(null, north, 0, 0), north);
+  assert.equal(keepAim(south, null, 0, 0), null);
+  // a long roof x -50..50, z -10..10: from (0, 8) the nearest side is +z; moving along it keeps that side, beside the fix
+  const long = (x, z) => (Math.abs(x) <= 50 && Math.abs(z) <= 10 ? [110, 100] : [100]);
+  const first = openGroundNear(0, 8, long);
+  assert.ok(Math.abs(first.side - Math.PI) < 1e-9 && first.z > 10 && Math.abs(first.x) < 1e-9, 'straight out the near side');
+  const later = keepAim(openGroundNear(20, 8, long, { toward: first.side }), openGroundNear(20, 8, long), 20, 8);
+  assert.ok(Math.abs(later.x - 20) < 1e-9 && later.z > 10, 'beside the fix, same side');
+  const kept = keepAim(openGroundNear(0, -1, long, { toward: first.side }), openGroundNear(0, -1, long), 0, -1);
+  assert.ok(kept.z > 10, 'past the middle: still the +z side within the slack');
+  const swapped = keepAim(openGroundNear(0, -9, long, { toward: first.side }), openGroundNear(0, -9, long), 0, -9);
+  assert.ok(swapped.z < -10, 'at the far edge the other side is more than the slack nearer');
+});
+
+test('isDeck: a parking deck level or ramp, not a roof', () => {
+  assert.equal(isDeck({ name: 'Red_Hawk_Deck_3', mat: 'by_rhd_concrete_deck_weathered' }), true);
+  assert.equal(isDeck({ name: 'JQ_Deck_ramp_E', mat: 'JZ_NJT_deck_top_wearing_surface' }), true);
+  assert.equal(isDeck({ name: 'TZ_Cole_north_addition_UNVERIFIED_1', mat: 'S03_Cole_addition_roof_tile_clay_UNVERIFIED' }), false);
+  assert.equal(isDeck(null), false);
+  assert.equal(outsideRoof([], 0, 0, null, block, { deck: true }), null, 'a deck top stands');
 });

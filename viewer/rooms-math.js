@@ -281,3 +281,66 @@ export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
   });
   return { data, width: W, height, n: vs.length };
 }
+
+/** A covered spot: a surface more than this (metres) over the lowest one there is a roof or a deck over the ground. */
+export const ROOFED_M = 2.5;
+/** True when `surfaces` (walkable heights at a spot, highest first: world.groundsAt) has a roof over the ground. */
+export function roofed(surfaces) {
+  return surfaces.length > 1 && surfaces[0] - surfaces.at(-1) > ROOFED_M;
+}
+
+/**
+ * The nearest open ground round (x, z) for a walker sent into a building with no inside to stand in (minimap,
+ * follow me): rings `step`..`max` metres out, `bearings` points each, the first point with ground and no roof over
+ * it (`surfacesAt(x, z)`: walkable heights, highest first), on the bearing whose edge is nearest. A further `clear` metres out on the same bearing when that
+ * is open too, so the walker sees the building, not only its wall. With `toward` (a bearing, radians: 0 north, -z),
+ * only bearings within `spread` of it, nearest it first: the same side of the building as before.
+ * Returns { x, z, side } (side: the bearing taken) or null (none within `max`).
+ */
+export function openGroundNear(x, z, surfacesAt, { max = 40, step = 2, bearings = 16, clear = 3, toward = null, spread = Math.PI / 3 } = {}) {
+  const open = (px, pz) => { const s = surfacesAt(px, pz); return s.length > 0 && !roofed(s); };
+  const turn = a => Math.abs(Math.atan2(Math.sin(a - toward), Math.cos(a - toward)));
+  let dirs = Array.from({ length: bearings }, (_, i) => (i / bearings) * 2 * Math.PI);
+  if (toward !== null) dirs = dirs.filter(a => turn(a) <= spread + 1e-9).sort((a, b) => turn(a) - turn(b));
+  // per bearing the first open ring, then the edge to 1/32 of a step: the nearest edge wins, not the first bearing
+  let best = null;
+  for (const a of dirs) {
+    const dx = Math.sin(a), dz = -Math.cos(a);
+    for (let r = step; r <= Math.min(max, best ? best.r + step : max) + 1e-9; r += step) {
+      if (!open(x + dx * r, z + dz * r)) continue;
+      let lo = r - step, hi = r;
+      for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (m > 0 && open(x + dx * m, z + dz * m)) hi = m; else lo = m; }
+      if (!best || hi < best.r - 1e-9) best = { r: hi, a, dx, dz };
+      break;
+    }
+  }
+  if (!best) return null;
+  const { r, a, dx, dz } = best, fx = x + dx * (r + clear), fz = z + dz * (r + clear);
+  return open(fx, fz) ? { x: fx, z: fz, side: a } : { x: x + dx * r, z: z + dz * r, side: a };
+}
+
+/** A top surface that is a parking deck's level or ramp, which a walker may stand on (world.topAt: names). */
+export const isDeck = hit => !!hit && /deck|ramp|parking|garage/i.test(`${hit.name ?? ''} ${hit.mat ?? ''}`);
+
+/**
+ * Where to put a walker sent to (x, z) with no height of its own: null (stay at (x, z)), unless the spot is under a
+ * roof, outside every interior (inside one, standY's floor or a stair core's top stands), standY has no floor there
+ * (`y` null) and the top surface is no parking deck (`deck`); then the nearest open ground outside (null too when
+ * none is found).
+ */
+export function outsideRoof(volumes, x, z, y, surfacesAt, { deck = false, ...opts } = {}) {
+  if (y !== null || deck || volumes.some(v => inRing(v.ring, x, z)) || !roofed(surfacesAt(x, z))) return null;
+  return openGroundNear(x, z, surfacesAt, opts);
+}
+
+/** Metres the other side of a building must be nearer before a redirected follow me target moves to it (`keepAim`). */
+export const AIM_SLACK = 10;
+/**
+ * The outside point for a fix at (x, z): `kept`, the nearest on the side taken before, while it is no more than
+ * `slack` metres further than the nearest anywhere, `next`; so GPS jitter in the middle of a roof never swaps the
+ * target to the far side, and the target still moves along its side with the fix.
+ */
+export function keepAim(kept, next, x, z, slack = AIM_SLACK) {
+  if (!kept || !next) return next;
+  return Math.hypot(kept.x - x, kept.z - z) <= Math.hypot(next.x - x, next.z - z) + slack ? kept : next;
+}

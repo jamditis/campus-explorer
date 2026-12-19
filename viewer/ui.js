@@ -7,7 +7,6 @@ import { searchPool } from './rooms-math.js';
 import { decodeView, encodeView } from './permalink.js';
 import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
-import { SETTLE_FAILS } from './fetching.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -84,10 +83,9 @@ export function createUI(app) {
   // shows the land-coloured floor under the campus (world.js) until its far version, then its full tile, lands
   // Under the poster it waits for the settled first view instead (every square in view in, full or far version, or
   // settled after its retries, or data saver paused), then cross-fades: the still and the live view are the same
-  // picture. Walking lifts it as soon as the walker stands (walkNow).
-  // The town round the campus (the tiles with no square) counts too: it is in the poster, so the fade waits for it.
-  const townIn = () => app.world.tiles.every(t => t.center || t.state === 'ready' || (t.fails ?? 0) >= SETTLE_FAILS);
-  const settled = () => app.world.paused || app.world.viewState().ready && townIn();
+  // picture. Walking lifts it as soon as the walker stands (walkNow). The town round the campus (the tiles with no
+  // square) does not hold it: far and small in the view, it loads after the squares and pops in a few seconds later.
+  const settled = () => app.world.paused || app.world.viewState().ready;
   app.on('frame', () => { if (waiting && app.covered && (!poster || settled())) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
@@ -101,7 +99,7 @@ export function createUI(app) {
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
   });
   app.on('scene:start', ({ manifest }) => {
-    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed', 'walkable'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
@@ -125,6 +123,8 @@ export function createUI(app) {
     }
     loadTools();
     waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
+    // under the poster the visitor can walk from here (the welcome's Walk): no bar or percentage left to wait on
+    if (poster) load.classList.add('walkable');
     if (walkAsked) walkNow(); // Walk was tapped while the start squares loaded
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
