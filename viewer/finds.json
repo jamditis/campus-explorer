@@ -26,7 +26,8 @@
    "sources": [
     "https://web.archive.org/web/20260710072110/https://www.montclair.edu/john-j-cali-school-of-music/about-the-cali-school/"
    ],
-   "hint": "Music is taught in a building by the main gate."
+   "hint": "Music is taught in a building by the main gate.",
+   "moment": "piano"
   },
   {
    "id": "gilbreth",
@@ -53,7 +54,8 @@
    "sources": [
     "https://montclairathletics.com/facilities/sprague-field/2"
    ],
-   "hint": "A field on the south-west side made history one autumn night."
+   "hint": "A field on the south-west side made history one autumn night.",
+   "moment": "field-night"
   },
   {
    "id": "red-hawk-statue",
@@ -94,7 +96,8 @@
     "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/",
     "https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-and-venue-rentals/college-arts-venue-listing"
    ],
-   "hint": "Stone seats in a bowl, built in hard times."
+   "hint": "Stone seats in a bowl, built in hard times.",
+   "moment": "footsteps"
   },
   {
    "id": "library",
@@ -202,7 +205,8 @@
    "sources": [
     "https://web.archive.org/web/20260715161346/https://www.montclair.edu/magazine-archive/spring-summer-2020/university-acquires-popular-campus-ice-arena/"
    ],
-   "hint": "Two rinks hide in one big building to the north."
+   "hint": "Two rinks hide in one big building to the north.",
+   "moment": "rink"
   },
   {
    "id": "station",

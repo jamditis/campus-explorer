@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, LEAVE } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -68,6 +68,33 @@ test('hawkPose circles at its radius and turns the nose along the path', () => {
 test('hawkPose starts at its phase angle', () => {
   const h = hawkPose(0, { radius: 50, phase: Math.PI / 2 });
   assert.ok(Math.abs(h.x) < 1e-9 && Math.abs(h.z - 50) < 1e-9);
+});
+
+test('duskLevel: off by day, on at night, eased through dusk', () => {
+  assert.equal(duskLevel(30), 0); assert.equal(duskLevel(4), 0);
+  assert.equal(duskLevel(-2), 1); assert.equal(duskLevel(-20), 1);
+  assert.ok(Math.abs(duskLevel(1) - 0.5) < 1e-9);
+});
+
+test('midiHz: A4 is 440 Hz and an octave doubles', () => {
+  assert.equal(midiHz(69), 440); assert.ok(Math.abs(midiHz(81) - 880) < 1e-9);
+});
+
+test('practiceNotes: every run is playable notes in a piano middle range', () => {
+  for (let i = 0; i < 18; i++) {
+    const n = practiceNotes(i);
+    assert.ok(n.length >= 8, `run ${i}`);
+    for (const [m, d, v] of n) assert.ok(m >= 48 && m <= 84 && d > 0 && v >= 0 && v <= 1, `run ${i}`);
+  }
+  assert.notDeepEqual(practiceNotes(0), practiceNotes(3)); // the key moves on
+});
+
+test('clusterTops: one head per pole, at the top band only', () => {
+  const pole = (x, z, top) => [[x, 0, z], [x, top - 5, z], [x - 0.5, top, z], [x + 0.5, top - 0.4, z]];
+  const heads = clusterTops([...pole(0, 0, 20), ...pole(30, 0, 22)], { band: 1, radius: 3 });
+  assert.equal(heads.length, 2);
+  const h = heads.find(p => p[0] > 10);
+  assert.ok(Math.abs(h[1] - 21.8) < 1e-9 && Math.abs(h[0] - 30) < 1e-9);
 });
 
 test('finds.json: every find parses, has a source and sits on campus', () => {

@@ -5,7 +5,7 @@
 /** A walker this many times a find's radius away has left it. */
 export const LEAVE = 1.4;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk'];
+export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink'];
 
 const isUrl = s => typeof s === 'string' && /^https:\/\/[^\s]+$/.test(s);
 const isText = s => typeof s === 'string' && s.trim().length > 0;
@@ -102,4 +102,55 @@ export function hawkPose(t, { radius = 50, height = 50, period = 26, phase = 0 }
     x: Math.cos(a) * radius, z: Math.sin(a) * radius, y: height + Math.sin(a * 0.37) * 6,
     yaw: Math.PI - a, bank: 0.35, // yaw turns the shape's nose (-z) along the circle
   };
+}
+
+/** How far the lights are on for a sun at `elevation` degrees: 0 above 4°, 1 below -2°, eased between (dusk). */
+export function duskLevel(elevation) {
+  const t = Math.min(1, Math.max(0, (4 - elevation) / 6));
+  return t * t * (3 - 2 * t);
+}
+
+/** Frequency of a MIDI note, A4 = 69 = 440 Hz. */
+export function midiHz(n) {
+  return 440 * 2 ** ((n - 69) / 12);
+}
+
+/** Metres of one walking step: footsteps sound once per step walked. */
+export function stepLength() {
+  return 0.75;
+}
+
+const SCALES = [[0, 2, 4, 5, 7, 9, 11, 12], [0, 2, 3, 5, 7, 8, 11, 12]]; // major, harmonic minor
+const ROOTS = [60, 62, 57, 64, 55, 59]; // C4, D4, A3, E4, G3, B3
+
+/**
+ * The notes of practice run `i`: [midi, seconds, velocity] triples. Runs go round a small cycle: a scale up and down
+ * in one key, the same with a stumble and a restart, then a broken chord, each in the next key of ROOTS.
+ */
+export function practiceNotes(i) {
+  const root = ROOTS[Math.floor(i / 3) % ROOTS.length], scale = SCALES[Math.floor(i / 3) % 2];
+  const kind = i % 3;
+  const up = scale.map(d => root + d), run = [...up, ...up.slice(0, -1).reverse()];
+  if (kind === 0) return run.map((m, k) => [m, 0.26, 0.55 + 0.1 * Math.sin(k)]);
+  if (kind === 1) {
+    // a slip on the fifth note, a breath, and the run again from the top, a little slower
+    const slip = [...up.slice(0, 4), up[4] + 1].map(m => [m, 0.26, 0.55]);
+    return [...slip, [up[4] + 1, 0.5, 0], ...run.map(m => [m, 0.3, 0.5])];
+  }
+  const chord = [0, 2, 4, 7].map(k => up[k]);
+  return [...chord, ...chord.slice(0, -1).reverse(), ...chord].map(m => [m, 0.22, 0.5]);
+}
+
+/**
+ * Heads of lamp posts from the points of their meshes: points within `band` metres of the highest point of
+ * their own column (`radius` metres across) are grouped, and each group's centre is one head. Pure: [x, y, z] arrays.
+ */
+export function clusterTops(points, { band = 1, radius = 3 } = {}) {
+  const sorted = [...points].sort((a, b) => b[1] - a[1]), heads = [];
+  for (const p of sorted) {
+    const h = heads.find(g => Math.hypot(g.x - p[0], g.z - p[2]) <= radius);
+    if (!h) heads.push({ x: p[0], z: p[2], top: p[1], sum: [p[0], p[1], p[2]], n: 1 });
+    else if (h.top - p[1] <= band) { h.sum[0] += p[0]; h.sum[1] += p[1]; h.sum[2] += p[2]; h.n++; }
+  }
+  return heads.map(h => h.sum.map(v => v / h.n));
 }
