@@ -20,7 +20,7 @@ export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
 
 /** The skirt's land cover map (landcover.webp, linear) times this is its ground albedo. UNVERIFIED: set by eye. */
-export const LAND_LIFT = [1.5, 1.32, 1.45];
+export const LAND_LIFT = [2.45, 2.2, 2.45];
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
 export const CROWN_GREEN = [[0.055, 0.08, 0.03], [0.045, 0.072, 0.04], [0.085, 0.09, 0.035]];
 
