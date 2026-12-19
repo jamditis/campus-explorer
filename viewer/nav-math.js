@@ -113,21 +113,17 @@ export function roundDistance(m) {
 
 /**
  * Arriving at a building outdoors (within the arrival reach of the route's end at (ex, ez)): the point to turn and face
- * (null for no turn) and the line under "You have arrived". `building`: the place's centre [x, z].
- * - a mapped entrance (OSM's, or a door the model has): face it, "The entrance is ahead, about N m" (within 3 m, at it:
- *   no turn, "Entrance nearby");
+ * once (null for no turn) and the line under "You have arrived", which names the entrance but no direction or distance,
+ * so it stays true as the visitor turns and walks on. `building`: the place's centre [x, z].
+ * - a mapped entrance (OSM's, or a door the model has): face it (not within 3 m: already at it), "Entrance nearby";
  * - a guessed one (a path point near the building, build_paths.py; it may lie well off the door): face the building,
- *   "Entrance nearby (approximate)", no direction or distance;
+ *   "Entrance nearby (approximate)";
  * - no entrance (the nearest path point): face the building, "No entrance is mapped here".
- * `turn` false (Follow me's compass holds the view): no turn, and nothing said to be "ahead".
+ * `turn` false (Follow me's compass holds the view): no turn.
  */
 export function arrival(x, z, ex, ez, { building = null, entrance = true, mapped = true, turn = true } = {}) {
-  const d = Math.hypot(ex - x, ez - z), look = p => (turn && p ? p : null);
-  if (!entrance) return { face: look(building), note: 'No entrance is mapped here' };
-  if (!mapped) return { face: look(building), note: 'Entrance nearby (approximate)' };
-  if (d < 3) return { face: null, note: 'Entrance nearby' };
-  const far = roundDistance(d);
-  return turn ? { face: [ex, ez], note: `The entrance is ahead, about ${far}` } : { face: null, note: `The entrance is about ${far} away` };
+  const face = !turn ? null : !entrance || !mapped ? building : Math.hypot(ex - x, ez - z) < 3 ? null : [ex, ez];
+  return { face, note: !entrance ? 'No entrance is mapped here' : mapped ? 'Entrance nearby' : 'Entrance nearby (approximate)' };
 }
 
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */

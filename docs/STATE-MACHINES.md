@@ -102,7 +102,7 @@ stateDiagram-v2
   guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s, not while a teleport places the walker
   rerouting --> guiding: route.go from here
   rerouting --> idle: no route from here
-  guiding --> arrived: within 10 m of the entrance (outdoors, `arrival` in `nav-math.js`: a mapped entrance is faced, "The entrance is ahead, about N m"; a guessed one, or none, turns the walker to the building, "Entrance nearby (approximate)" or "No entrance is mapped here"; with Follow me on, no turn), or 3 m of the room on its floor with no ride left
+  guiding --> arrived: within 10 m of the entrance (outdoors, `arrival` in `nav-math.js`, once: a mapped entrance is faced, "Entrance nearby"; a guessed one, or none, turns the walker to the building, "Entrance nearby (approximate)" or "No entrance is mapped here"; with Follow me on, no turn; the note gives no direction or distance, so it stays true as the visitor moves), or 3 m of the room on its floor with no ride left
   guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
