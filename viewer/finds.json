@@ -128,14 +128,15 @@
   },
   {
    "id": "secret-totem",
-   "place": "Dickson Hall",
-   "x": -159,
-   "z": -121,
-   "r": 62,
+   "place": "Secret Totem (modelled by finds-art.js; spot UNVERIFIED)",
+   "x": -189,
+   "z": -92,
+   "r": 20,
    "title": "Secret Totem",
-   "text": "The fire-engine red sculpture on the Dickson Hall grounds is Secret Totem, by the artist Carol Brown Goldberg. It was installed in August 2015, a gift from the artist.",
+   "text": "This fire-engine red figure is Secret Totem, ten feet of painted bronze by the artist Carol Brown Goldberg. It was installed on the Dickson Hall grounds in August 2015, a gift from the artist.",
    "sources": [
-    "https://web.archive.org/web/20240729233050/https://www.montclair.edu/arts/2015/10/09/15260_artist-carol-brown-goldberg-comes-to-montclair-state-to-dedicate-her-sculpture-secret-totem/"
+    "https://web.archive.org/web/20240729233050/https://www.montclair.edu/arts/2015/10/09/15260_artist-carol-brown-goldberg-comes-to-montclair-state-to-dedicate-her-sculpture-secret-totem/",
+    "https://carolbrowngoldberg.com/work/sculpture-installations/"
    ],
    "hint": "Something bright red stands by Dickson Hall."
   },
@@ -182,15 +183,16 @@
   },
   {
    "id": "quarry",
-   "place": "Red Hawk Diner",
-   "x": -26,
-   "z": -376,
-   "r": 32,
+   "place": "Painted rocks by the Red Hawk Diner",
+   "x": -62,
+   "z": -400,
+   "r": 24,
    "title": "Built on rock",
    "text": "The university says Montclair State was built on a rock quarry. Archive photos from 1968 show a quarry at the north end of campus. Painted boulders carry that history now.",
    "sources": [
     "https://www.montclair.edu/campus-life/you-belong/pride-and-traditions",
-    "https://digitalcommons.montclair.edu/digitizedslides/587"
+    "https://digitalcommons.montclair.edu/digitizedslides/587",
+    "https://montclair.maps.arcgis.com/apps/webappviewer/index.html?id=f29cd4acd3494b8d99a595a74e7b28ab"
    ],
    "hint": "The ground at the north end used to be something else."
   },
@@ -223,5 +225,265 @@
    ],
    "hint": "Campus has a railway station of its own."
   }
- ]
+ ],
+ "art": {
+  "about": "Pieces finds-art.js adds for plaques that point at them. The totem's size is the artist's (120 x 34 x 12.5 in); its spot on the lawn west of Dickson Hall is UNVERIFIED, read from published photos (Dickson's brick behind it, Pittser Field's stands to the left). The rocks are the university's Campus Rocks map (Center for Student Involvement) near the Student Center, the Red Hawk Diner, University Hall, Calcia Hall, Science Hall and the Drop In Center; a colour named in a rock's description is used, otherwise the colour is UNVERIFIED (grey when the map lists the rock as unpainted).",
+  "sources": [
+   "https://carolbrowngoldberg.com/work/sculpture-installations/",
+   "https://newjerseyisthebest.com/secret-totem-at-montclair-university/",
+   "https://services9.arcgis.com/QHXEWAb0pE2rvfbb/arcgis/rest/services/CSI_Rocks_Admin/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=json"
+  ],
+  "totem": {
+   "x": -189,
+   "z": -92,
+   "facing": -1.5708
+  },
+  "rocks": [
+   {
+    "id": 2,
+    "x": -61.73,
+    "z": -357.75,
+    "size": "medium",
+    "colour": "#e88db4"
+   },
+   {
+    "id": 4,
+    "x": -113.71,
+    "z": -347.91,
+    "size": "medium",
+    "colour": "#262626"
+   },
+   {
+    "id": 5,
+    "x": -119.27,
+    "z": -344.01,
+    "size": "medium",
+    "colour": "#3f8f4f"
+   },
+   {
+    "id": 6,
+    "x": -123.05,
+    "z": -342.77,
+    "size": "medium",
+    "colour": null
+   },
+   {
+    "id": 7,
+    "x": -70.79,
+    "z": -392.92,
+    "size": "medium",
+    "colour": "#8fc3e6"
+   },
+   {
+    "id": 8,
+    "x": -65.92,
+    "z": -397.16,
+    "size": "small",
+    "colour": "#262626"
+   },
+   {
+    "id": 9,
+    "x": -64.66,
+    "z": -398.72,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 10,
+    "x": -63.4,
+    "z": -399.5,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 11,
+    "x": -61.71,
+    "z": -400.28,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 12,
+    "x": -60.03,
+    "z": -401.84,
+    "size": "small",
+    "colour": "#e8c840"
+   },
+   {
+    "id": 13,
+    "x": -58.52,
+    "z": -403.07,
+    "size": "small",
+    "colour": "#3f8f4f"
+   },
+   {
+    "id": 14,
+    "x": -52.29,
+    "z": -406.98,
+    "size": "medium",
+    "colour": "#7d4fa8"
+   },
+   {
+    "id": 24,
+    "x": -92.67,
+    "z": -284.58,
+    "size": "large",
+    "colour": "#e8c840"
+   },
+   {
+    "id": 64,
+    "x": 43.41,
+    "z": -353.23,
+    "size": "small",
+    "colour": "#e88db4"
+   },
+   {
+    "id": 65,
+    "x": 55.05,
+    "z": -349.39,
+    "size": "small",
+    "colour": "#2f62b8"
+   },
+   {
+    "id": 66,
+    "x": 56.83,
+    "z": -348.72,
+    "size": "small",
+    "colour": "#ecebe6"
+   },
+   {
+    "id": 67,
+    "x": 53.98,
+    "z": -342.16,
+    "size": "small",
+    "colour": "#c23a30"
+   },
+   {
+    "id": 68,
+    "x": 53.65,
+    "z": -340.83,
+    "size": "large",
+    "colour": "#262626"
+   },
+   {
+    "id": 69,
+    "x": 50.81,
+    "z": -334.16,
+    "size": "large",
+    "colour": "#3f8f4f"
+   },
+   {
+    "id": 70,
+    "x": 50.14,
+    "z": -332.05,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 71,
+    "x": 49.3,
+    "z": -330.93,
+    "size": "small",
+    "colour": "#8fc3e6"
+   },
+   {
+    "id": 72,
+    "x": 46.28,
+    "z": -326.04,
+    "size": "large",
+    "colour": "#e88db4"
+   },
+   {
+    "id": 73,
+    "x": 42.92,
+    "z": -323.58,
+    "size": "small",
+    "colour": "#2f62b8"
+   },
+   {
+    "id": 74,
+    "x": 41.83,
+    "z": -321.25,
+    "size": "medium",
+    "colour": "#7d4fa8"
+   },
+   {
+    "id": 75,
+    "x": 40.74,
+    "z": -318.24,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 126,
+    "x": -114.33,
+    "z": -136.16,
+    "size": "small",
+    "colour": "#262626"
+   },
+   {
+    "id": 127,
+    "x": -114.61,
+    "z": -142.15,
+    "size": "small",
+    "colour": "#ecebe6"
+   },
+   {
+    "id": 239,
+    "x": 75.23,
+    "z": -341.9,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 240,
+    "x": 69.06,
+    "z": -345.55,
+    "size": "small",
+    "colour": "#262626"
+   },
+   {
+    "id": 241,
+    "x": 67.29,
+    "z": -345.99,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 242,
+    "x": 65.51,
+    "z": -346.98,
+    "size": "small",
+    "colour": null
+   },
+   {
+    "id": 243,
+    "x": 37.33,
+    "z": -282.37,
+    "size": "large",
+    "colour": null
+   },
+   {
+    "id": 244,
+    "x": 35.91,
+    "z": -277.36,
+    "size": "medium",
+    "colour": null
+   },
+   {
+    "id": 245,
+    "x": 33.82,
+    "z": -272.47,
+    "size": "medium",
+    "colour": null
+   },
+   {
+    "id": 247,
+    "x": 25.62,
+    "z": -255.23,
+    "size": "large",
+    "colour": "#ecebe6"
+   }
+  ]
+ }
 }

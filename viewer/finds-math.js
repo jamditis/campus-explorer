@@ -154,3 +154,53 @@ export function clusterTops(points, { band = 1, radius = 3 } = {}) {
   }
   return heads.map(h => h.sum.map(v => v / h.n));
 }
+
+/** A small seeded random generator (mulberry32): the same rock gets the same shape on every visit. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ROCK_SIZE = { small: 0.75, medium: 1.05, large: 1.5 }; // metres across; UNVERIFIED (the map says only small, medium, large)
+
+/** A painted rock's proportions from its id and size word: width, height and depth in metres, a turn, a lumpiness. */
+export function rockShape(id, size) {
+  const r = seeded(id * 7919 + 13), dia = ROCK_SIZE[size] ?? ROCK_SIZE.medium;
+  return {
+    w: dia * (0.9 + r() * 0.25), h: dia * (0.55 + r() * 0.2), d: dia * (0.8 + r() * 0.25), turn: r() * Math.PI * 2,
+    jitter: Array.from({ length: 12 }, () => (r() - 0.5) * 0.24),
+  };
+}
+
+const RED = '#b8402d', GRANITE = '#18181a', CONCRETE = '#b5b1a8', SOCKET = '#3a1a14';
+
+/**
+ * Secret Totem as simple parts, in metres from the middle of its pad on the ground, its front to +z, from the
+ * artist's dimensions (120 x 34 x 12.5 in) and the published photos: square feet, a tall lower body with a pipe loop
+ * on its left, a chest block with a half-round bite out of its left side and a loop on its right, a bent ribbed neck,
+ * and an electrical outlet for a head. The plinth and pad sizes are read from photos (UNVERIFIED).
+ */
+export function totemParts() {
+  const parts = [], box = (size, at, colour = RED) => parts.push({ kind: 'box', size, at, colour });
+  box([1.5, 0.1, 1.5], [0, 0, 0], CONCRETE);
+  box([0.62, 0.5, 0.46], [0, 0.3, 0], GRANITE);
+  const feet = 0.55, lower = feet + 0.22, chest = lower + 1.1, neck = chest + 0.98, head = neck + 0.3;
+  box([0.13, 0.22, 0.3], [-0.085, feet + 0.11, 0]); box([0.13, 0.22, 0.3], [0.085, feet + 0.11, 0]);
+  box([0.3, 1.1, 0.32], [0, lower + 0.55, 0]);
+  parts.push({ kind: 'loop', radius: 0.17, tube: 0.045, side: -1, at: [-0.15, lower + 0.8, 0], colour: RED });
+  parts.push({ kind: 'bite', size: [0.42, 0.98, 0.32], bite: [0.22, 0.34], at: [0.05, chest + 0.49, 0], colour: RED });
+  parts.push({ kind: 'loop', radius: 0.16, tube: 0.045, side: 1, at: [0.26, chest + 0.45, 0], colour: RED });
+  parts.push({ kind: 'tube', radius: 0.065, length: 0.34, tilt: 0.35, at: [-0.02, neck + 0.15, 0], colour: RED });
+  parts.push({ kind: 'ring', radius: 0.08, tube: 0.022, tilt: 0.35, at: [0.03, neck + 0.04, 0], colour: RED });
+  parts.push({ kind: 'ring', radius: 0.08, tube: 0.022, tilt: 0.35, at: [-0.07, neck + 0.27, 0], colour: RED });
+  box([0.27, 0.4, 0.16], [-0.08, head + 0.2, 0]);
+  box([0.1, 0.06, 0.03], [-0.08, head + 0.43, 0]); box([0.1, 0.06, 0.03], [-0.08, head - 0.03, 0]); // mounting tabs
+  for (const dy of [0.3, 0.1]) { box([0.025, 0.07, 0.01], [-0.12, head + dy, 0.082], SOCKET); box([0.025, 0.07, 0.01], [-0.04, head + dy, 0.082], SOCKET); }
+  box([0.07, 0.04, 0.012], [-0.08, head + 0.2, 0.082], SOCKET); // the reset button
+  return parts;
+}

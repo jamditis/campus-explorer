@@ -5,17 +5,20 @@
 // camera to move, and less often the farther the nearest find is. Data and sources: viewer/finds.json.
 import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint } from './finds-math.js';
 import { createMoments } from './finds-moments.js';
+import { createArt } from './finds-art.js';
 
 const KEY = 'campus-finds';
 const FAST_WALK = 8; // m/s, faster than a run: a find this far away cannot be reached sooner
 
 export async function createFinds(app) {
   let finds = [];
-  try { finds = parseFinds(await (await fetch('./viewer/finds.json')).json()); } catch { return null; }
+  let json = null;
+  try { json = await (await fetch('./viewer/finds.json')).json(); finds = parseFinds(json); } catch { return null; }
   if (!finds.length) return null;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const found = readFound((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());
   const moments = createMoments(app);
+  createArt(app, json.art); // what some plaques point at that the tiles do not have
   let here = null, nextAt = 0, endMoment = () => {};
 
   // ---- the plaque: a quiet card while you stand at a find ----
@@ -28,7 +31,7 @@ export async function createFinds(app) {
   function show(f) {
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
     plaque.hidden = false;
-    requestAnimationFrame(() => plaque.classList.add('shown'));
+    requestAnimationFrame(() => { if (here === f) plaque.classList.add('shown'); }); // not if the walker left meanwhile
   }
   function hide() {
     plaque.classList.remove('shown');
@@ -66,7 +69,8 @@ export async function createFinds(app) {
 
   // ---- meeting a find ----
   function check() {
-    if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { if (here) leave(); return; }
+    // not walking, or between places: look again as soon as the walker stands somewhere (a teleport skips the wait)
+    if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { nextAt = 0; if (here) leave(); return; }
     const now = performance.now();
     if (now < nextAt && !here) return;
     const p = app.player.focus, f = findAt(finds, p.x, p.z, here);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, LEAVE } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -97,10 +97,24 @@ test('clusterTops: one head per pole, at the top band only', () => {
   assert.ok(Math.abs(h[1] - 21.8) < 1e-9 && Math.abs(h[0] - 30) < 1e-9);
 });
 
+test('rockShape: the same rock every time, and larger words make larger rocks', () => {
+  assert.deepEqual(rockShape(7, 'small'), rockShape(7, 'small'));
+  assert.ok(rockShape(3, 'large').w > rockShape(3, 'small').w);
+});
+
+test('totemParts: the figure stands 120 inches over its plinth', () => {
+  const parts = totemParts(), top = p => p.at[1] + (p.size ? p.size[1] / 2 : 0);
+  const plinth = parts.find(p => p.colour === '#18181a'), figure = Math.max(...parts.filter(p => p.kind === 'box' && p.colour === '#b8402d').map(top));
+  assert.ok(Math.abs(figure - top(plinth) - 3.048) < 0.03, `${figure - top(plinth)}`);
+});
+
 test('finds.json: every find parses, has a source and sits on campus', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
   const finds = parseFinds(json);
   assert.equal(finds.length, json.finds.length);
   assert.ok(finds.length >= 12 && finds.length <= 16);
   for (const f of finds) assert.ok(Math.abs(f.x) < 1500 && Math.abs(f.z) < 1500, f.id);
+  // the totem stands inside a find, so a plaque tells what it is
+  for (const r of json.art.rocks) assert.ok(Math.abs(r.x) < 1500 && Math.abs(r.z) < 1500 && /^#[0-9a-f]{6}$|^$/.test(r.colour ?? ''), `rock ${r.id}`);
+  assert.ok(finds.some(f => Math.hypot(f.x - json.art.totem.x, f.z - json.art.totem.z) <= f.r));
 });
