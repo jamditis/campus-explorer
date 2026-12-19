@@ -12,7 +12,7 @@ import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
-import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
+import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, CROWN_GREEN, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
@@ -59,7 +59,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
     float fogDist = length( vFogPos );
     // the far haze clears red light more slowly than blue, so far ridges and towers turn blue-grey (HAZE_RGB)
     vec3 fogLen = max( hazeShape.y, 1.0 ) * ( 1.0 - hazeShape.w * vec3( 0.0, ${HAZE_RGB[1]}, ${HAZE_RGB[2]} ) );
-    vec3 fogT = max( vec3( exp( - fogDensity * fogDensity * fogDist * fogDist ) ), hazeShape.x * exp( - fogDist / fogLen ) );
+    vec3 fogT = max( vec3( exp( - fogDensity * fogDensity * fogDist * fogDist ) ), hazeShape.x * exp( - fogDist / fogLen ) * ( 1.0 - smoothstep( ${HAZE_END[0].toFixed(1)}, ${HAZE_END[1].toFixed(1)}, fogDist ) ) );
 
     vec3 fogW = ( vec4( vFogPos, 0.0 ) * viewMatrix ).xyz; // view to world direction
     float fogH = length( fogW.xz );
@@ -135,13 +135,13 @@ const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', rough
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 0.9; // a bright September afternoon, not dusk (UNVERIFIED, set by eye)
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
   const sky = new Sky(); sky.scale.setScalar(18000); sky.material.fog = false;
   const u = sky.material.uniforms;
-  u.turbidity.value = 3.2; u.rayleigh.value = 1.1; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82;
+  u.turbidity.value = 2.2; u.rayleigh.value = 2.2; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; // a clear blue zenith over a paler horizon (UNVERIFIED, set by eye)
   const sunDir = new THREE.Vector3(0, 1, 0);
   scene.add(sky);
   const HORIZON = new THREE.Color('#c6d4e1');
@@ -186,7 +186,42 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         }
         gl_FragColor = vec4( retColor, 1.0 );`);
   }
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6b6456' }));
+  // --- fair-weather clouds on the visible sky (not the environment sky): sparse soft cumulus on a flat layer, four
+  // octaves of value noise, thinning to nothing toward the horizon, brightest toward the sun, warm when the sun is
+  // low, dimmed with the sky at night. Still: they do not drift. Off on Low (CLOUDS.cloudK). UNVERIFIED look, set by eye ---
+  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 } };
+  Object.assign(u, CLOUDS);
+  sky.material.fragmentShader = sky.material.fragmentShader
+    .replace('uniform vec3 up;', `uniform vec3 up;
+      uniform float cloudK; uniform float cloudWarm;
+      float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+      float clNoise( vec2 p ) {
+        vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+        return mix( mix( clHash( i ), clHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( clHash( i + vec2( 0.0, 1.0 ) ), clHash( i + 1.0 ), f.x ), f.y );
+      }`)
+    .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure (the horizon, which the haze
+        // takes its colour from, stays as it is)
+        retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK ) );
+        if ( cloudK > 0.0 && direction.y > 0.0 ) {
+          vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
+          float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
+          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.05, 0.3, direction.y ) * cloudK; // few, with soft edges
+          float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
+          float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
+          vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
+          cCol *= 1.12 - 0.15 * smoothstep( 0.7, 0.9, cn ) + 0.3 * sunSide; // thicker cores shade grey, the sun side glows
+          retColor = mix( retColor, cCol, cov * 0.8 );
+        }
+        if ( nightK > 0.0 ) {`);
+  // the environment sky lights the shade (and is what glass reflects): a little less blue than the sky seen, so a
+  // wall in shade takes a warm grey from it and not a cold blue (UNVERIFIED, set by eye against Joe's photos of the
+  // stucco in shade). The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
+  const ENV_WARM = new THREE.Vector3(1.05, 1, 0.9), NO_WARM = new THREE.Vector3(1, 1, 1);
+  envSky.material.uniforms.envWarm = { value: ENV_WARM };
+  envSky.material.fragmentShader = envSky.material.fragmentShader
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * envWarm, 1.0 );');
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8f7f63' }));
   // bounce from the ground: lawn, asphalt and stucco average out to a warm grey, not olive (olive plus blue sky
   // left every shaded wall cyan)
   ground.position.y = -5; envScene.add(ground);
@@ -210,7 +245,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   const half = THREE.DataUtils.fromHalfFloat, LIFT = Math.tan(THREE.MathUtils.degToRad(1));
   function skyAt(x, z) {
     probeCam.lookAt(x, LIFT, z);
+    envSky.material.uniforms.envWarm.value = NO_WARM;
     renderer.setRenderTarget(probe); renderer.render(envScene, probeCam);
+    envSky.material.uniforms.envWarm.value = ENV_WARM;
     renderer.readRenderTargetPixels(probe, 0, 0, 1, 1, probePx);
     return [half(probePx[0]), half(probePx[1]), half(probePx[2])];
   }
@@ -252,11 +289,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // Less of it and a neutral hemisphere fill keep shade cool but closer to grey
   scene.environmentIntensity = 0.22;
 
-  const SKY_DAY = new THREE.Color('#e9e9e7'), SKY_NIGHT = new THREE.Color('#5a6d96');
-  const SOIL_DAY = new THREE.Color('#4f4a3a'), SOIL_NIGHT = new THREE.Color('#262a33');
-  const SUN_HIGH = new THREE.Color('#fff0dc'), SUN_LOW = new THREE.Color('#ff9a4d');
+  const SKY_DAY = new THREE.Color('#f4ede1'), SKY_NIGHT = new THREE.Color('#5a6d96');
+  const SOIL_DAY = new THREE.Color('#7a705f'), SOIL_NIGHT = new THREE.Color('#262a33');
+  const SUN_HIGH = new THREE.Color('#ffe9c8'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(SUN_HIGH, 2.7);
+  const sun = new THREE.DirectionalLight(SUN_HIGH, 3.5);
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
@@ -282,13 +319,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation);
     night = 1 - smooth(-8, 0, elevation);
     NIGHT_SKY.nightK.value = 1 - smooth(-10, -1, elevation);
+    CLOUDS.cloudWarm.value = 1 - smooth(1, 14, elevation);
     CITY.value = 1 - smooth(-6, 2, elevation);
-    sun.intensity = 2.7 * smooth(-1.5, 10, elevation);
+    sun.intensity = 3.5 * smooth(-1.5, 10, elevation);
     sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
     // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
     GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x));
     hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); hemi.groundColor.copy(SOIL_NIGHT).lerp(SOIL_DAY, day);
-    hemi.intensity = 0.3 + 0.4 * (1 - day) + 0.4 * night;
+    // by day a warm fill from the sky and the sunlit ground, so walls in shade stay warm cream, not blue-grey
+    hemi.intensity = 0.32 + 0.38 * (1 - day) + 0.4 * night;
     nightKey.intensity = 0.3 * night; nightKey.visible = lampsOn();
     if (!envTarget || envDir.angleTo(sunDir) > 0.03) bakeEnvironment();
     glow.visible = night > 0.02; glowMat.opacity = night; placePools(null);
@@ -567,12 +606,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     // is otherwise missing there, and the occlusion of what stands outside it (trees) shows on the wall
     gtao.normalMaterial.side = THREE.DoubleSide;
     // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
-    // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane
+    // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane; and leave
+    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476)
     gtao.overrideVisibility = function () {
       const cache = this._visibilityCache;
       this.scene.traverse(o => {
         cache.set(o, o.visible);
-        if (o.isPoints || o.isLine || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
+        if (o === sky || o.isPoints || o.isLine || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
       });
     };
     composer.addPass(gtao); composer.addPass(new OutputPass());
@@ -704,9 +744,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // (LAND_LIFT, UNVERIFIED, set by eye against the campus lawns); the model's own ground blends into it
             // from 150 m out, the skirt is it everywhere
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
-            if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
+            if (landOn > 0.0 && ${kind === 'terrain' ? 'caDist > 150.0 && ' : ''}luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               vec3 lc = texture2D(landMap, luv).rgb;
-              lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.7); // the map's greens are livelier than a lawn seen from afar
+              lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn seen from afar
               caWet = smoothstep(0.0, 0.012, lc.b - max(lc.r, lc.g)); // water is the map's only blue
               diffuseColor.rgb = mix(diffuseColor.rgb, lc * vec3(${LAND_LIFT.join(', ')}), ${kind === 'terrain' ? 'smoothstep(150.0, 600.0, caDist)' : '1.0'});
             }
@@ -740,11 +780,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               float share = crowns * detail + cover * (1.0 - detail);
               // the sun side of a crown is lit and the far side shaded (the noise falls toward the sun on the lit
               // side), and a crown shades the ground on its far side: one more noise read, 7 m toward the sun
-              vec2 sq = q + caSun.xz * 0.8;
-              float ns = 0.65 * caNoise(sq) + 0.35 * caNoise(sq * 2.7 + 13.1);
-              float lit = 1.0 + detail * clamp((n - ns) * 2.5, -0.35, 0.35);
-              float shade = detail * (1.0 - crowns) * smoothstep(th - 0.03, th + 0.08, ns) * step(0.001, cover);
-              diffuseColor.rgb *= 1.0 - 0.3 * shade * caNear * (1.0 - caWet);
+              float lit = 1.0;
+              if (detail > 0.0 && cover > 0.0) { // only where a pixel still sees single crowns
+                vec2 sq = q + caSun.xz * 0.8;
+                float ns = 0.65 * caNoise(sq) + 0.35 * caNoise(sq * 2.7 + 13.1);
+                lit += detail * clamp((n - ns) * 2.5, -0.35, 0.35);
+                float shade = detail * (1.0 - crowns) * smoothstep(th - 0.03, th + 0.08, ns);
+                diffuseColor.rgb *= 1.0 - 0.3 * shade * caNear * (1.0 - caWet);
+              }
               ${far ? '' : `// the open ground between the trees of a suburb is roofs, drives and lawn, not all lawn: from afar a
               // little toward a warm grey (UNVERIFIED mean, set by eye), more where there are fewer trees
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.155, 0.13), 0.2 * (1.0 - cover) * caNear * (1.0 - caWet));`}`}
@@ -979,6 +1022,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     if (q.shadows) { sun.shadow.mapSize.set(q.shadows, q.shadows); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     applyShadows(); shadowDirty = true;
     cullK = q.cull; macroUniform.value = q.macro ? 1 : 0; placePools(null);
+    CLOUDS.cloudK.value = name === 'low' ? 0 : 1;
     if (q.ao && !composer) buildComposer();
     else if (!q.ao && composer) { gtao.dispose?.(); composer.dispose?.(); composer = gtao = null; }
     applyHaze(); // High draws through a linear target: its haze colours are linear
@@ -1414,7 +1458,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           water(m);
         } else if (cat && CATS[cat]) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
-          if (cat === 'grass') { const hsl = {}; m.color.getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.45) m.color.setHSL(0.21, 0.32, Math.min(0.32, Math.max(0.2, hsl.l * 0.6))); }
+          if (cat === 'grass') { const hsl = {}; m.color.getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.45) m.color.setHSL(0.24, 0.42, Math.min(0.28, Math.max(0.18, hsl.l * 0.55))); /* a September lawn, green not khaki (UNVERIFIED, set by eye) */ }
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }

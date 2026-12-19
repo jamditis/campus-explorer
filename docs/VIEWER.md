@@ -297,8 +297,9 @@ anything compiles. Pure parts and tests: `viewer/haze-math.js`.
 - **How much.** The share of a surface's colour that survives a distance `d` (along the line of sight, not view
   depth, so the sides of a wide view are not clearer than its middle) is the larger of the near haze
   `exp(-(0.00027 d)^2)` (the FogExp2 the viewer had before) and the far haze
-  `0.7 exp(-d / L)`, with `L` 24 km in red, 16 km in green and 10 km in blue (`HAZE`, `HAZE_RGB`); the far haze
-  takes over at about 2.5 km. Blue clears
+  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 16 km in green and 10 km in blue
+  (`HAZE`, `HAZE_RGB`, `HAZE_END`); the far haze takes over at about 2.5 km, and from 21 km it thins the rest of a
+  surface away, so the far hills melt into the horizon before the far ground (29 km) ends. Blue clears
   first, so the far ground, the Palisades and the skyline turn blue-grey with distance instead of fading to one flat
   colour. UNVERIFIED: the lengths are set by eye against the standard views, for a clear day.
 - **What colour.** The sky's own colour 1 degree above the horizon, toward the sun, square to it and away from it:

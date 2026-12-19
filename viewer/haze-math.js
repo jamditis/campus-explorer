@@ -5,12 +5,19 @@
 /**
  * Share of a surface's colour that survives `d` metres of haze, 0 to 1. Two terms: the near haze the
  * viewer had before (exp(-(density * d)^2), FogExp2), and a slower
- * far haze (amount * exp(-d / far)) that keeps the far ground, the ridges and the skyline faintly in view.
- * The larger of the two wins. Mirrors the fog chunk in look.js.
+ * far haze (amount * exp(-d / far)) that keeps the far ground, the ridges and the skyline faintly in view, and
+ * thins to nothing between HAZE_END's two distances. The larger of the two wins. Mirrors the fog chunk in look.js.
  */
 export function transmittance(d, { density, amount, far }) {
-  return Math.max(Math.exp(-((density * d) ** 2)), amount * Math.exp(-d / Math.max(far, 1)));
+  return Math.max(Math.exp(-((density * d) ** 2)), amount * Math.exp(-d / Math.max(far, 1)) * (1 - smooth(HAZE_END[0], HAZE_END[1], d)));
 }
+
+/**
+ * The far haze ends here (m): from the first distance to the second it thins the rest of a surface's colour away,
+ * so the far hills melt into the horizon before the far ground (29 km) ends, and its outline never cuts the sky.
+ */
+export const HAZE_END = [21000, 29000];
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** transmittance for red, green and blue: the far haze's length is shorter by `rgb` shares in each (look.js HAZE_RGB). */
 export const transmittanceRgb = (d, h, rgb) => rgb.map(k => transmittance(d, { ...h, far: h.far * (1 - k) }));
