@@ -37,8 +37,9 @@ export function createWorld(app, prepare, release = () => {}) {
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
-  // land-coloured ground just under the lowest ground of the campus squares, so a square not in yet (the view opens
-  // on the first batch) shows land, never the sky; not a collider, not in the campus group
+  // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
+  // first batch) and the town round it (it loads last, with its own ground) show land, never the sky; not a collider,
+  // not in the campus group; removed once every far version is in, after the town
   let floor = null;
   const FLOOR_COLOUR = 0x8c9a70, FLOOR_DROP = 2; // m under the lowest ground: a far version's ground may sit up to 0.5 m low (lod.mjs ERR_M)
   function addFloor() {
