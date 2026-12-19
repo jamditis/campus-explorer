@@ -61,8 +61,13 @@ export async function createFinds(app) {
     if (!here || plaque.hidden) return;
     closed.add(here.id); clearTimeout(briefTimer); hide();
   }
-  // Escape closes it too; nothing else here takes the key, so the viewer's own Escape still runs
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && plaque.classList.contains('shown')) close(); });
+  // Escape closes it too, unless the key is someone else's: a text field (the search's Escape clears it) or an open
+  // dialog (its Escape closes the dialog); the viewer's own Escape still runs
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !plaque.classList.contains('shown')) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || document.querySelector('dialog[open]')) return;
+    close();
+  });
 
   // ---- the switch: "Show notes at places", in the notebook and in the menu's More part, the same state in both ----
   const switches = [];
