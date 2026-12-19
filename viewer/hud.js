@@ -302,9 +302,10 @@ export function createHud(app) {
 
   // ---- the minimap: centred on the focus, north up, zoomed by mode (mapSpan) ----
   function drawMap() {
-    drawDue = false; lastDraw = performance.now();
     const W = screen.width, H = screen.height;
-    if (!W || !H || !view.clientWidth) return; // folded behind the compass on a phone: nothing to draw until it opens
+    // hidden (folded behind the compass on a phone, or under the welcome card): keep the request for when it shows
+    if (!W || !H || !view.clientWidth) return;
+    drawDue = false; lastDraw = performance.now();
     app.focus(_f);
     const span = mapSpan(app.state.mode, camera.position.distanceTo(controls.target));
     const e = shownExt = centredExtent(_f.x, _f.z, span), k = W / span;
