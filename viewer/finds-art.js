@@ -18,8 +18,8 @@ export function createArt(app, art) {
   for (const list of cells.values()) pieces.push({ build: () => rocks(list) });
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 });
 
-  /** The ground under (x, z): built collision if there is some, else the full lookup once its tile is in, else null. */
-  const ground = (x, z) => app.world.groundAt(x, z, null, { builtOnly: true }) ?? (app.world.isLoaded(x, z) ? app.world.groundAt(x, z) : null);
+  /** The ground under (x, z) once every tile there is in (several sources can cover one square), else null. */
+  const ground = (x, z) => (app.world.isLoaded(x, z) ? app.world.groundAt(x, z) : null);
 
   /** Geometry parts in one mesh: each part a BufferGeometry, coloured in one sRGB colour, then merged. */
   function merge(parts) {

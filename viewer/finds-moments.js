@@ -136,12 +136,20 @@ export function createMoments(app) {
 
   // ---- Sprague Field at dusk: the field lights come on and a crowd murmurs ----
   function fieldNight(f) {
-    let crowd = null, glow = null, pool = null, lit = 0;
+    let crowd = null, glow = null, pool = null, lit = 0, lamps = [], scanAt = 0;
     const voices = [];
-    const lamps = calm ? [] : lampHeads(/field_?light_?pole|light_Sprague_E_(head|luminaires)/i, f, 150); // the pole meshes only
-    return loop(a => {
+    return loop((a, now) => {
+      // the pole meshes only; looked for again while poles in tiles still loading may be missing
+      if (lamps.length < 4 && now >= scanAt) {
+        scanAt = now + 3000;
+        const found = lampHeads(/field_?light_?pole|light_Sprague_E_(head|luminaires)/i, f, 150);
+        if (found.length > lamps.length) {
+          lamps = found;
+          if (glow) { app.scene.remove(glow); glow.geometry.dispose(); glow.material.dispose(); glow = null; }
+        }
+      }
       const want = duskLevel(app.sun?.elevation ?? 30);
-      lit += (want - lit) * 0.15; // the lamps warm up over a few seconds
+      lit = calm ? want : lit + (want - lit) * 0.15; // the lamps warm up over a few seconds (at once with reduced motion)
       if (lamps.length) {
         glow ??= glowPoints(lamps);
         pool ??= lightPool(f);
@@ -226,15 +234,16 @@ export function createMoments(app) {
 
   // ---- the station: the next train by the real timetable, and a train that pulls in when one is due ----
   function train(f, ui) {
-    let lineAt = 0, heard = null, sound = null;
+    let lineAt = 0, heard = null;
+    const sounds = []; // two trains can be due a minute apart (4:17 and 4:18 PM)
     return loop((a, now) => {
       if (now < lineAt) return;
       lineAt = now + 5000;
       const clock = montclairClock(new Date()), next = nextTrain(f.timetable, clock);
       ui.line(trainLine(next, clock.day));
       // a train due within the minute: hear it come in, stand and go (once per train)
-      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sound = trainSound(a); }
-    }, () => { if (sound) retire(sound.bus, [], sound.sources); }); // walking off fades the train out
+      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sounds.push(trainSound(a)); }
+    }, () => { for (const t of sounds) retire(t.bus, [], t.sources); }); // walking off fades every train out
   }
   /** A train coming in, standing and leaving, on its own bus: returns the bus and its sources so leaving can end it. */
   function trainSound(a) {
