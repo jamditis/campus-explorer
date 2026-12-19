@@ -113,10 +113,13 @@ done
 say "far versions: $built built, $cached from the cache"
 ls "$S"/lod/*.glb >/dev/null 2>&1 && node drop_zero.mjs "$S"/lod/*.glb | tail -1
 
-# 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb), then the far houses
+# 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb) and campus ground
+# (terrain_lite.mjs, lite/context.glb), then the far houses
 # and far trees stood on the lower of the two skirts (ground_far.mjs), so they stand on the ground in both profiles
 rm -rf "$S/lite"
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
+# the lite profile's campus ground: context.glb with its LiDAR terrain thinned by distance from the paths (terrain_lite.mjs)
+node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.json"
 node ground_far.mjs "$S" | tail -1
 
 # 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
