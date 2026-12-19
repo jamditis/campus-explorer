@@ -107,7 +107,9 @@ function cardMaterial(meta, maps, depth = false) {
         varying vec2 vCardUv; varying vec2 vCardF;
         uniform sampler2D cardN;`)
       .replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vCardUv);');
-    if (!depth) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    // no sheen: look.js leafLight cuts the near leaves' specular the same way
+    if (!depth) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.3;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         // the baked normal lies in the card's axes, which are the view's. Mixed with a round crown's normal, so a card
         // is lit as one crown and not as a flat sheet, then bent up as look.js bends the near trees' leaves
         vec2 cardF = vCardF * 2.0 - 1.0;

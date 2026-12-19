@@ -41,10 +41,10 @@ export function borrowSpecies(species, h) {
 }
 
 /**
- * A tree's tint, linear RGB multipliers, from its position hash `h`: late September, so most trees a little
- * brighter and greener than the baked picture, a few lighter or darker, and about one in ten starting to turn.
+ * A tree's tint, linear RGB multipliers, from its position hashes `h` and `h2`, as look.js leafLight varies the near
+ * leaves: 0.85 to 1.15 tree to tree, and about one tree in ten starting to turn (x [1.9, 1.15, 0.55], 80 % of the way).
  */
 export function cardTint(h, h2) {
-  const v = 0.95 + 0.2 * h2;
-  return h < 0.1 ? [1.06 * v, 0.98 * v, 0.8 * v] : [0.94 * v, 1.1 * v, 0.88 * v];
+  const v = 0.85 + 0.3 * h2;
+  return h < 0.1 ? [1.72 * v, 1.12 * v, 0.64 * v] : [v, v, v];
 }
