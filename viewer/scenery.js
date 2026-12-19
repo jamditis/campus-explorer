@@ -23,13 +23,13 @@ export function createScenery(app) {
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
-  // position, the same on the skirt and the model's own ground (look.canopy 'ground' and 'terrain') ----
+  // position, the same on the skirt and the model's own ground (look.lawnGround) ----
   function applyLandcover(root) {
     root.traverse(o => {
       if (!o.isMesh || !/skirt/i.test(o.name + (o.parent?.name || ''))) return;
-      // the lawn tone is what shows until the map is in
-      o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.15, 0.2, 0.075), roughness: 0.95, envMapIntensity: 0.3 });
-      app.look.canopy(o.material);
+      // the same material as the main model's ground (Ground_ortho_grass's colour, lawn texture, land shader), so
+      // where that ground ends and the skirt takes over the two are one surface at any distance
+      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ color: new THREE.Color(0.39, 0.45, 0.21), roughness: 0.95, envMapIntensity: 0.3 }));
     });
   }
 

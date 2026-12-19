@@ -259,8 +259,9 @@ texture lookup in the shaders of the far ground (the 4 km skirt or its light ver
 and of the far houses:
 
 - **Ground.** One landscape: the skirt and the main model's aerial-draped ground (`*ground_ortho*`, `*skirt_ortho*`)
-  run the same shader, so the model's ground has no edge where it ends. The colour is `landcover.webp` (OpenStreetMap)
-  read by position, times `LAND_LIFT`: the skirt everywhere, the model's ground from 150 m out (its own lawn nearer).
+  have the same material (`look.lawnGround`: `Ground_ortho_grass`'s colour, the lawn texture and the land shader), so
+  the model's ground has no edge where it ends, near or far. The colour is the lawn within 150 m of the camera and
+  `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`, from 600 m, blended between.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
