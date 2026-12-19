@@ -139,6 +139,8 @@ html.poster #welcome{z-index:60}
 body:has(#welcome:not([hidden])) :is(#top,#panel,.hud){display:none}
 /* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
 body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
+/* the map credit sits where the loading overlay's stood, below the card, so the cross-fade does not move it under it */
+body:has(#welcome:not([hidden])) #credit{position:fixed;left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;z-index:16}
 
 /* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
 #info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
