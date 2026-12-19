@@ -529,6 +529,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
           {
+            // a leaf card closer than about 1.5 m would fill the view: thin it out in a fixed screen pattern, gone
+            // at 0.6 m, so a walker passes through a low crown without the picture going green and without a pop
+            float lfNear = smoothstep(0.6, 1.5, length(vViewPosition));
+            if (lfNear < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > lfNear) discard;
+          }
+          {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
             lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
@@ -793,11 +799,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // road drawn sharp from the map; on the model's ground, which has its own roads, it stays lawn.
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
             if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
-              vec3 lc = texture2D(landMap, luv).rgb;
+              // near the camera the map is read softer (a coarser mip: its 2 m patches have hard edges) and pulled
+              // 60 % toward the lawn base, so open land reads as rough grass, not camouflage; from afar as it is
+              float lNear = 1.0 - smoothstep(600.0, 1500.0, caDist);
+              vec3 lc = texture2D(landMap, luv, 1.5 * lNear).rgb;
               caWet = smoothstep(0.008, 0.02, lc.b - max(lc.r, lc.g)); // water is the map's only blue (road grey is a trace blue)
               float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads and car parks (rail and built land keep their map colour)
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
               lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn
+              // the map's dark woods green, blurred over 2 m texels, painted a dark smudge on open lawn near the camera,
+              // where the model has its own trees and the canopy pass adds crowns: near, no darker than the lawn base.
+              // Model ground and skirt alike (no edge where one ends); far woods keep their dark (gone by 1500 m)
+              { float lL = dot(lc, vec3(0.2126, 0.7152, 0.0722)), bL = dot(vec3(${LAND_BASE.join(', ')}), vec3(0.2126, 0.7152, 0.0722));
+                lc = mix(lc, lc * bL / max(lL, 0.001), (1.0 - smoothstep(bL * 0.7, bL, lL)) * (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet)); }
+              lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
               vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));

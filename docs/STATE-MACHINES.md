@@ -87,7 +87,7 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events }` or null; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
 - **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
@@ -101,9 +101,19 @@ stateDiagram-v2
   rerouting --> guiding: route.go from here
   rerouting --> idle: no route from here
   guiding --> arrived: within 10 m of the entrance, or 3 m of the room on its floor with no ride left
+  guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
   arrived --> idle: route null
+```
+**Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
+```mermaid
+stateDiagram-v2
+  [*] --> free
+  free --> pushing: grounded, the move stick or keys held
+  pushing --> free: moved more than 0.25 m from where the push began (the push starts again from there), or let go, or in the air
+  pushing --> back: 2 s pushing within 0.25 m
+  back --> free: set on the newest kept spot 1.5 m or more away and within 1 m of its height (never another storey), and emits player:unstuck; none kept that far: stays
 ```
 **In flight (#119 and PR #140, a4k-ceopt; door leaves from the export, a4k-cebldg):** entrance doors that open for the walker in walk mode.
 
@@ -364,8 +374,9 @@ On a host with no `/workspace`, run it through `tools/web-export/workspace.sh`, 
    **Paint** (main, only when the mask tiles in `montclair-state/data` exist; otherwise the published layers stay): `paint.py` reads the sidecars of the chunks in the plan and makes one RGBA layer per prefix from `data/<prefix>_mask_tiles.json` (2.5 cm/px; red = white, green = accessible blue; an object-form list adds yellow tiles, painted on last). A list whose white tile names a file of another prefix's list as replaced joins that prefix's layer, without the replaced file. It writes `paint_<prefix>.webp` and `paint.json` (`look.js` draws the first 8; more logs a warning).
 7. **Land cover** (main, when its inputs exist), **supersede** (when any `sw_*.glb` exists, `:125`): cut other sources' ground under the scripted footprints, and apply each area's supersede volumes: a ring volume takes the other sources' triangles inside it out at any height, only above `above`, only at or below `below`, or only in the band between the two (a door through another model's wall), and far-field trees inside a ring go only when the volume has no `keep`, no `above` and no `below`; tiles cut under older rules stop the run (`supersede.mjs:463-468`). A claim is active once the claimant's own tiles are in the folder: then the claimed areas' ground and curbs (`SW_ground_`, `SW_curbs_` of any area but the claimant) are cut out of the `sw_` tiles inside the claimant's footprint too (`claim.mjs`, `supersede.mjs:67-71`), whether or not those areas are in this export. Each cut records its rule hash in the tile, so a second run changes nothing; a claimed `sw_` tile cut under another hash stops the run, and the only way back is to restore it from git as it was before the claim, then run again.
 8. **Far field and filters** on the staged tiles: far cut, skirt (simplified, then re-heighted from the 1 m LiDAR where it is the only ground in the campus box: `skirt_ground.mjs`, once per exported skirt; `skirt_dem.py` makes the grid once, only when a skirt still needs it), zero-area triangles, instance filters, far trees.
-9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:175`); then the 95 MB check.
-10. **Swap:** the stage becomes `models/main` (`:178`).
+9. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:175`).
+10. **Floating pieces** (unless `FLOAT_CHECK=0`): `check_floating.mjs` reads the staged tiles and the skirt one file at a time. A node or GPU instance under 15 m across needs geometry of another node, in any tile, within 3 m around it that reaches to within 5 m of its bottom; support is the triangle surface sampled per 2 m cell, not only vertices. Any floating piece fails the run (one line each), so nothing is published. About 2 GB of memory. Then the 95 MB check.
+11. **Swap:** the stage becomes `models/main` (`:178`).
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 
@@ -384,7 +395,7 @@ Each committed tile is final and carries its own images and geometry, and its la
 5. **Ground edges:** `ground_edges.mjs` finds every open edge of soft ground (`edges.mjs`: an edge one triangle uses, a mesh's soft primitives taken together so a material seam is not one). It skips triangles steeper than about 70° and primitives whose triangles mostly stand up (plant cards). It reads the ground beside each edge 5 cm out, from every tile's soft ground, paving and water. Where that ground is more than 2 cm lower, or there is none, the edge gets a face down from it: 10 cm past the lower ground, or 1 m. The face is in the mesh's own material, faces away from it, and its normals point out. A step where one source's cut ground stands over another's then reads as a bank, not a dark line (#244). Tile seams and flush neighbours get none, and no committed tile changes. An accessor keeps its quantised type unless a lowered point falls outside its range.
    - Steps 3 to 5 read every tile, so any tile change runs them all again. Their result is kept as `.lodcache/ground-<key>.tar`, keyed by the tiles, the rooms, the ground patterns, the tools and the pinned packages. A viewer-only change takes it from there. One is kept.
 6. **Far versions** run through `lod.mjs` for each `t_` tile, one process per CPU, and are cached in `.lodcache/` by tile hash, settings, scripts and pinned packages (`actions/cache` keeps it between runs). Scripted tiles keep the borders of ground primitives during simplification and use `meshopt-float.mjs` for compression. The cache key includes that script. Then drop zero-area triangles.
-7. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then stands the far houses and far trees on the lower of the two skirts.
+7. **Far ground:** `skirt_lite.mjs` writes the lite profile's skirt (`lite/skirt.glb`); `ground_far.mjs` then adds yard trees where the canopy map has canopy and the far trees leave the ground bare (a second run adds none), and stands the far houses and far trees on the lower of the two skirts.
 8. **Share** images (`share_tex`) and geometry (`share_geo`), add tree stand-ins (`tree_points`), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/` and `hide.json` from `_site/`.
 9. **Check** no file is over 95 MB.
 

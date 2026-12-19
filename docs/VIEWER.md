@@ -158,6 +158,7 @@ app = {
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
+| `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`). |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
 | `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |
@@ -269,7 +270,11 @@ and of the far houses:
   colour at every distance is `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`: one tone by
   position on both meshes. Near the camera the lawn texture's light and dark stays on it, fading out from 150 to 600 m (the ground's colour divided
   out). On the skirt, the map's grey (roads and car parks; rail and built land keep their map colour) is drawn sharp and dark. On the model's ground it
-  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there.
+  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there. Near the camera
+  (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
+  patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
+  `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
+  camouflage. From afar the map is as it was.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -412,7 +417,13 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   moved so its base is 0.3 m under the lowest ground below its corners, each far tree 0.5 m under the ground below
   it, the ground being the lower of the full and the light skirt, so both profiles stand them on the ground (1 house
   of 7,080 is more than 0.5 m above either: it hangs over the skirt's 2 km edge). Points with no skirt under them
-  keep their height.
+  keep their height. Before the trees are stood, the yards and streets that the land-cover scatter left bare get
+  trees: in each 60 m cell of the canopy map (`viewer/canopy.webp`) inside the far trees' 3.9 km square, enough trees
+  of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
+  there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
+  half of it), apart from the trees around it, and only where
+  a skirt lies under it. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
+  campus had none). They are far trees, so the lite profile does not draw them.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets
