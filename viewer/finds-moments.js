@@ -130,7 +130,7 @@ export function createMoments(app) {
       // a runner covers about 1.75 m in a tick: every whole stride is a step, spread over the next tick
       const steps = Math.min(4, Math.floor(walked / stride));
       walked %= stride; // strides past the cap (after a pause in the sound) are dropped, not played later
-      for (let i = 0; i < steps; i++) burst(a.ctx, bus, a.ctx.currentTime + 0.02 + i * 0.25 / steps, { level: 0.3, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
+      for (let i = 0; i < steps; i++) burst(a.ctx, bus, a.ctx.currentTime + 0.02 + i * 0.25 / steps, { level: 0.45, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
     }, () => retire(bus, echo));
   }
 
@@ -161,7 +161,7 @@ export function createMoments(app) {
       if (!crowd) {
         crowd = chain(a.ctx, a.out, 0);
         for (const [fq, q] of [[350, 0.8], [900, 1.2]]) {
-          const src = noiseSource(a.ctx), g = chain(a.ctx, crowd, fq < 500 ? 0.12 : 0.05, [['bandpass', fq, q]]);
+          const src = noiseSource(a.ctx), g = chain(a.ctx, crowd, fq < 500 ? 0.18 : 0.08, [['bandpass', fq, q]]);
           src.connect(g); src.start(); voices.push(src);
         }
       }
@@ -179,10 +179,10 @@ export function createMoments(app) {
     let bus = null, nextCut = 0, nextPuck = 0;
     return loop(a => {
       if (!a) return;
-      bus ??= chain(a.ctx, a.out, 0.6, [['lowpass', 1400]]); // heard through the building
+      bus ??= chain(a.ctx, a.out, 0.8, [['lowpass', 3200]]); // heard through the building (a 1,400 Hz wall took the skates' hiss out whole)
       const t = a.ctx.currentTime;
       if (t >= nextCut) {
-        burst(a.ctx, bus, t + 0.05, { level: 0.08, dur: 0.35 + Math.random() * 0.4, filters: [['bandpass', 2600 + Math.random() * 1500, 1.5]] });
+        burst(a.ctx, bus, t + 0.05, { level: 0.14, dur: 0.35 + Math.random() * 0.4, filters: [['bandpass', 1800 + Math.random() * 1200, 1.5]] });
         nextCut = t + 0.6 + Math.random() * 1.8;
       }
       if (t >= nextPuck) {
@@ -227,7 +227,7 @@ export function createMoments(app) {
       const g = chain(a.ctx, bus, 0, [['bandpass', 2600, 2.5]]);
       o.type = 'sawtooth'; o.frequency.setValueAtTime(3000, at); o.frequency.exponentialRampToValueAtTime(2100, at + 1.6);
       rasp.frequency.value = 70; rg.gain.value = 250; rasp.connect(rg).connect(o.frequency);
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.045, at + 0.12); g.gain.setTargetAtTime(0, at + 1.2, 0.2);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.07, at + 0.12); g.gain.setTargetAtTime(0, at + 1.2, 0.2);
       o.connect(g); o.start(at); rasp.start(at); o.stop(at + 2.2); rasp.stop(at + 2.2);
       calls = [o, rasp]; // the call before this one has ended (14 s or more apart)
     }, () => retire(bus, [], calls));
