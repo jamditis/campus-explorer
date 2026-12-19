@@ -20,7 +20,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shot
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shots --compare       # origin/main against this working tree
 node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --compare --base my-branch~1 --only overview,top
 node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://jamditis.github.io/campus-explorer/
-node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft --gpu                # frame times on the GPU (Legion, a4000 WSL)
+node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft --gpu                # frame times on the GPU (Legion, a4000 WSL; halo)
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft --gpu --compare      # before and after
 ```
 
@@ -39,7 +39,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft 
 | `--user NAME` | The user Chrome runs as when the tool is started as root |
 | `--resume` | Carry on a stopped run into the same output folder: poses (and compare sheets) that `progress.json` records as finished are not shot again. Refused when the poses, the options, the working tree (its commit, changes and new files, when the after build comes from it) or the `--base` commit differ from the stopped run |
 | `--software` | Render in software (SwiftShader) on a machine where the GPU is the default |
-| `--gpu` | The default on WSL with Windows interop, where a GPU browser that cannot start falls back to software; named, it must work or the run fails. Run the browser on the machine's GPU: from WSL on Legion (RTX 4080 SUPER) or a4000 (RTX A4000), the Windows Chrome, else Edge (`GPU_BROWSER` names another), through Direct3D 11. See "Frame time on a GPU" |
+| `--gpu` | The default on WSL with Windows interop, where a GPU browser that cannot start falls back to software; named, it must work or the run fails. Run the browser on the machine's GPU: from WSL on Legion (RTX 4080 SUPER) or a4000 (RTX A4000), the Windows Chrome, else Edge (`GPU_BROWSER` names another), through Direct3D 11; on Linux with a GPU render node (`/dev/dri/renderD*`, halo's Radeon 8060S), the local Chrome through ANGLE on Vulkan. See "Frame time on a GPU" |
 
 Exit codes: 0 done; 1 a console error, page error or failed request in the working tree's build (listed under `problems:`; the before build's are listed but do not fail the run), the browser failed, or a pose ended without its picture (`no picture written:` names them); 2 bad arguments; 124 the time limit or a stall; 129, 130, 143 SIGHUP, SIGINT, SIGTERM.
 
@@ -73,6 +73,8 @@ A JSON array. Each pose:
 ## Frame time on a GPU
 
 WSL has no GPU for Chrome, and SwiftShader times say nothing about a phone or a desktop GPU. On the GPU path, `shots.mjs` still takes the lock, builds and serves the site in WSL, and then starts `shots-run.mjs` under Windows `node.exe`, which drives the Windows Chrome or Edge headless on the GPU (ANGLE on Direct3D 11, sandbox on). Windows reaches the WSL server through WSL's localhost forwarding; WSL cannot reach a Windows port under its NAT network, so the job and every message travel on `node.exe`'s stdin and stdout. The first run installs `playwright-core` (the version CI uses) in `%LOCALAPPDATA%\campus-shots\pw`; each run copies the two scripts to a `run-` folder beside it and deletes that folder at the end. Windows programs start through the WSL session socket in `WSL_INTEROP`. A detached job (`jawn-ops fleet run --detach --wsl-held`) inherits the socket of the session that started it, which closes when that session ends, so the tool then uses the first open socket under `/run/WSL`; with none open it stops and says to run from a WSL shell or a foreground `fleet run`. On the time limit or a signal, `taskkill /T` stops `node.exe` and its browser, then the lock is released. The memory scope does not apply: the browser runs in Windows memory, not in WSL's.
+
+On Linux with a GPU render node and no Windows interop (halo), `--gpu` starts `shots-run.mjs` as on the software path (over IPC, as `--user` when root) and launches the local Chrome with `--use-angle=vulkan --ignore-gpu-blocklist`, sandbox on. The user Chrome runs as needs read and write access to the render node (the `render` group on Ubuntu); without it Chrome falls back to a software renderer and the run fails. On halo the renderer reads `ANGLE (AMD, Vulkan 1.4.354 (AMD Radeon 8060S Graphics (RADV STRIX_HALO) (0x00001586)), radv)`. `--gpu` is not the default there: name it.
 
 A pose with `frametime` is timed in the page after its view is settled (every tile under it in): each frame is the viewer's own work for one frame (`look.update`, then `look.render` at full resolution, as a still frame), followed by a one-pixel `readPixels` that waits until the GPU has drawn it. The frames are drawn back to back, since headless Chrome paces `requestAnimationFrame` at 60 Hz. A sample is the render cost of one still frame, CPU and GPU, waited for. It is not a frame rate: the viewer's own loop also runs input, controls and the camera checks, and lets the CPU and the GPU overlap. Compare samples between builds, profiles and poses on the same GPU.
 

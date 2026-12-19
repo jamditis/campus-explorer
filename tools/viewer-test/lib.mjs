@@ -48,7 +48,8 @@ const older = (v, min) => { for (let i = 0; i < min.length; i++) if ((v[i] ?? 0)
  * Uses CHROME_PATH, else the system Chrome, else Playwright's own browser. Refuses a build older than MIN_CHROME,
  * and refuses to start as root, where Chrome only runs without its sandbox.
  * `gpu` ({ browser, playwright }: Windows paths, from shots.mjs --gpu): that Chrome or Edge on the machine's GPU
- * through Direct3D 11 instead.
+ * through Direct3D 11 instead. `gpu` { angle: 'vulkan' } (shots.mjs --gpu on Linux with a render node): this
+ * Chrome on the machine's GPU through Vulkan.
  */
 export async function launch(gpu = null) {
   const { chromium } = await playwright(gpu?.playwright);
@@ -62,8 +63,14 @@ export function chromeOptions() {
   const executablePath = process.env.CHROME_PATH || (existsSync(SYSTEM_CHROME) ? SYSTEM_CHROME : undefined);
   return { executablePath, chromiumSandbox: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] };
 }
-/** Launch options for a Windows Chrome or Edge on the GPU (Direct3D 11 through ANGLE), sandbox on. */
-export function gpuOptions({ browser }) {
+/**
+ * Launch options for a Windows Chrome or Edge on the GPU (Direct3D 11 through ANGLE), or with `angle: 'vulkan'` the
+ * local Linux Chrome on the GPU (Vulkan through ANGLE), sandbox on. Chrome 159 on halo's Radeon 8060S reports
+ * `ANGLE (AMD, Vulkan ... (RADV STRIX_HALO) ...)` with these flags; adding the VulkanFromANGLE feature leaves pages
+ * with no WebGL context.
+ */
+export function gpuOptions({ browser, angle }) {
+  if (angle === 'vulkan') return { ...chromeOptions(), args: ['--use-angle=vulkan', '--ignore-gpu-blocklist'] };
   return { executablePath: browser, chromiumSandbox: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] };
 }
 /** Throws for a Chrome build older than MIN_CHROME. */

@@ -292,8 +292,14 @@ async function tryLaunch({ cmd, argv, gpu }) {
   groups.delete(child.pid); winPid = null;
   if (code !== 0) throw new Error(`the GPU browser does not start (${code}): ${why}`);
 }
+// ---- --gpu on Linux: the local Chrome on the machine's GPU through Vulkan (halo) ----
+const renderNode = () => { try { return readdirSync('/dev/dri').some(f => /^renderD\d+$/.test(f)); } catch { return false; } };
 async function gpuRunner() {
-  if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) throw new Error('--gpu runs from WSL on a Windows machine with a GPU (Legion, a4000): no Windows interop here');
+  if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) {
+    if (!renderNode()) throw new Error('--gpu needs WSL on a Windows machine with a GPU (Legion, a4000) or a Linux GPU render node (/dev/dri/renderD*): neither here');
+    console.log('--gpu: the local Chrome through ANGLE on Vulkan');
+    return { ...asUser(), gpu: { angle: 'vulkan' } };
+  }
   const out = (cmd, argv) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30000 }).replace(/\r/g, '').trim();
   const local = windowsSession(() => out('cmd.exe', ['/c', 'echo %LOCALAPPDATA%'])), toWsl = w => out('wslpath', ['-u', w]), toWin = u => out('wslpath', ['-w', u]);
   const home = toWsl(`${local}\\campus-shots`), pw = join(home, 'pw');
@@ -310,7 +316,7 @@ async function gpuRunner() {
   checkChrome(out('powershell.exe', ['-NoProfile', '-Command', `(Get-Item '${browser}').VersionInfo.ProductVersion`]));
   gpuDir = mkdtempSync(join(home, 'run-'));
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
-  const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
+  const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, pipe: true, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
   await tryLaunch(runner);
   console.log(`--gpu: ${browser} through Windows node.exe`);
   return runner;
@@ -343,7 +349,7 @@ try {
   loadProgress();
 
   browserStep('starting the browser');
-  const child = spawn(runner.cmd, runner.argv, { stdio: gpu ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
+  const child = spawn(runner.cmd, runner.argv, { stdio: runner.pipe ? ['pipe', 'pipe', 'inherit'] : ['ignore', 'inherit', 'inherit', 'ipc'], detached: true, ...runner.opts });
   groups.add(child.pid);
   const onMessage = msg => {
     // `key` moves when the step does (bytes of a download), `wait` is time the step spends waiting on purpose
@@ -374,7 +380,7 @@ try {
   const have = {};
   if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
   const job = { builds, compare, width, height, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
-  if (gpu) {
+  if (runner.pipe) {
     // one JSON message a line; anything else on node.exe's stdout is passed through
     createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
     child.stdin.write(`${JSON.stringify(job)}\n`);

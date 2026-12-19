@@ -1,8 +1,8 @@
 // The browser half of tools/viewer-test/shots.mjs. Do not run it by hand: shots.mjs starts it in its own process
 // group, sends it the job over IPC, writes the pictures it sends back and kills the group on a timeout or a signal.
 // It starts one Chrome, shoots every build and pose in turn with that one browser, and closes it in `finally`.
-// With --gpu it runs under Windows node.exe (started from WSL), where there is no IPC channel: the job comes as one
-// JSON line on stdin and every message goes back as one JSON line on stdout.
+// With --gpu from WSL it runs under Windows node.exe, where there is no IPC channel: the job comes as one JSON line on
+// stdin and every message goes back as one JSON line on stdout. With --gpu on Linux it runs here over IPC as usual.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
