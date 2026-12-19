@@ -96,7 +96,7 @@ export function bellPartials(prime) {
  * A hawk's circle over a find: the position after `t` seconds on a circle of `radius` metres, `height` metres up,
  * one turn in `period` seconds, with a slow rise and fall so the soaring reads as a thermal. Banked into the turn.
  */
-export function hawkPose(t, { radius = 40, height = 70, period = 26 } = {}) {
+export function hawkPose(t, { radius = 50, height = 50, period = 26 } = {}) {
   const a = (t / period) * Math.PI * 2;
   return {
     x: Math.cos(a) * radius, z: Math.sin(a) * radius, y: height + Math.sin(a * 0.37) * 6,
