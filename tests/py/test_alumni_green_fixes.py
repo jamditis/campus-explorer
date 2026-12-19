@@ -129,7 +129,7 @@ class Places(unittest.TestCase):
         ix, iy, _ = p["inlay"]
         self.assertAlmostEqual(dist((ix, iy), g.C), g.R - g.RING / 2)
         self.assertAlmostEqual(g.to_uv(ix, iy)[0], 0.0, places=9)
-        # the lamp stands west of the inlay, the hatch between them (Joe's photos 1 and 2)
+        # the lamp stands west of the inlay, the hatch between them (photos ...881 and ...882)
         self.assertLess(lx, ix)
         self.assertTrue(lx < hx < ix)
 

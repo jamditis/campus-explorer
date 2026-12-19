@@ -2,7 +2,7 @@
 # Plan and heights: 3DEP LiDAR (NJ_NW6Co_2017) and the OpenStreetMap outline. Bays, windows,
 # gables, columns and
 # roof tiers: public photos of 2007 to 2026 (USGBC, flickr, Commons, The College Tour) and
-# Joe's of Dec. 1, 2026.
+# photos of Dec. 1, 2026.
 # Opening sizes and every part no photo shows (north-west wing, courtyard, low west block) are
 # UNVERIFIED.
 # The north tiles' old University Hall goes out with uh_strip_old.mjs.
