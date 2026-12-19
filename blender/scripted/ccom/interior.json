@@ -1,6 +1,6 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built.",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo, the walk-off mat and the lettered mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: the room doors on floor 1 are shut (`shut`), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
  "interiors": [
   {
    "name": "CCOM_F1",
@@ -377,7 +377,8 @@
        "to": [
         -8.153,
         2.445
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -387,7 +388,8 @@
        "to": [
         -9.452,
         -2.9
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -397,7 +399,8 @@
        "to": [
         -10.68,
         -7.953
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -407,7 +410,8 @@
        "to": [
         -11.578,
         -11.645
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -503,7 +507,8 @@
        "to": [
         -8.445,
         -8.496
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -544,7 +549,8 @@
        "to": [
         -2.254,
         -8.302
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -580,7 +586,8 @@
        "to": [
         6.11,
         -10.006
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -620,7 +627,8 @@
        "to": [
         -0.926,
         -12.279
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -630,7 +638,8 @@
        "to": [
         5.39,
         -13.814
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -640,7 +649,8 @@
        "to": [
         8.305,
         -14.522
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -650,7 +660,8 @@
        "to": [
         18.12,
         -16.907
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -676,7 +687,8 @@
        "to": [
         0.685,
         -14.543
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -728,7 +740,8 @@
        "to": [
         9.429,
         -1.005
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -797,7 +810,8 @@
        "to": [
         12.378,
         -3.06
-       ]
+       ],
+       "shut": true
       },
       {
        "at": [
@@ -807,7 +821,8 @@
        "to": [
         11.48,
         -6.752
-       ]
+       ],
+       "shut": true
       }
      ]
     },
@@ -1335,84 +1350,6 @@
      "kind": "rubber",
      "colour": "#3a3b3e",
      "unverified": "walk-off mat, by eye, Joe's ledge photo"
-    },
-    {
-     "name": "SW_CCOM_lobby_logo_mat_UNVERIFIED",
-     "ring": [
-      [
-       -16.187,
-       8.771
-      ],
-      [
-       -11.911,
-       7.732
-      ],
-      [
-       -10.919,
-       11.813
-      ],
-      [
-       -15.195,
-       12.852
-      ]
-     ],
-     "z0": 137.56,
-     "z1": 137.57,
-     "kind": "rubber",
-     "colour": "#2b2b2e",
-     "unverified": "the lettered mat, by eye, Joe's ledge photo"
-    },
-    {
-     "name": "SW_CCOM_lobby_logo_mat_lettering_1_UNVERIFIED",
-     "ring": [
-      [
-       -14.271,
-       8.82
-      ],
-      [
-       -13.882,
-       8.725
-      ],
-      [
-       -13.126,
-       11.835
-      ],
-      [
-       -13.515,
-       11.929
-      ]
-     ],
-     "z0": 137.57,
-     "z1": 137.573,
-     "kind": "paint",
-     "colour": "#a8242b",
-     "unverified": "its red lettering as two bands"
-    },
-    {
-     "name": "SW_CCOM_lobby_logo_mat_lettering_2_UNVERIFIED",
-     "ring": [
-      [
-       -13.424,
-       9.128
-      ],
-      [
-       -13.21,
-       9.076
-      ],
-      [
-       -12.691,
-       11.214
-      ],
-      [
-       -12.904,
-       11.266
-      ]
-     ],
-     "z0": 137.57,
-     "z1": 137.573,
-     "kind": "paint",
-     "colour": "#a8242b",
-     "unverified": "its red lettering as two bands"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_UNVERIFIED",
@@ -1975,32 +1912,6 @@
      "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the LED banner, 'College of Communication and Media' part, on the red wall"
     },
     {
-     "name": "SW_CCOM_lobby_banner_red_wall_text_UNVERIFIED",
-     "ring": [
-      [
-       -6.793,
-       5.716
-      ],
-      [
-       -3.78,
-       4.984
-      ],
-      [
-       -3.779,
-       4.989
-      ],
-      [
-       -6.791,
-       5.721
-      ]
-     ],
-     "z0": 141.62,
-     "z1": 141.8,
-     "kind": "paint",
-     "colour": "#e6ebf5",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: its white lettering as one band"
-    },
-    {
      "name": "SW_CCOM_lobby_banner_bridge_UNVERIFIED",
      "ring": [
       [
@@ -2025,32 +1936,6 @@
      "kind": "paint",
      "colour": "#121a36",
      "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the LED banner on the bridge's west fascia, from the red wall corner"
-    },
-    {
-     "name": "SW_CCOM_lobby_banner_bridge_text_UNVERIFIED",
-     "ring": [
-      [
-       -3.134,
-       6.055
-      ],
-      [
-       -3.139,
-       6.056
-      ],
-      [
-       -2.419,
-       8.968
-      ],
-      [
-       -2.414,
-       8.967
-      ]
-     ],
-     "z0": 141.17,
-     "z1": 141.48,
-     "kind": "paint",
-     "colour": "#e6ebf5",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: 'WELCOME' as one band"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_0_UNVERIFIED",
@@ -3988,74 +3873,6 @@
        0.564,
        -0.136,
        0.3308
-      ]
-     }
-    },
-    {
-     "name": "SW_CCOM_lobby_stair_0_mid_rail_UNVERIFIED",
-     "ring": [
-      [
-       -11.933,
-       15.657
-      ],
-      [
-       -11.633,
-       15.584
-      ],
-      [
-       -11.593,
-       15.634
-      ],
-      [
-       -11.893,
-       15.707
-      ]
-     ],
-     "z0": 138.565,
-     "z1": 138.605,
-     "kind": "metal",
-     "colour": "#c9ccce",
-     "unverified": "handrail between the seating and the walking stair, photo 01 (#255)",
-     "repeat": {
-      "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
-     }
-    },
-    {
-     "name": "SW_CCOM_lobby_stair_0_mid_posts_UNVERIFIED",
-     "ring": [
-      [
-       -11.943,
-       15.652
-      ],
-      [
-       -11.883,
-       15.652
-      ],
-      [
-       -11.883,
-       15.712
-      ],
-      [
-       -11.943,
-       15.712
-      ]
-     ],
-     "z0": 137.715,
-     "z1": 138.605,
-     "kind": "metal",
-     "colour": "#c9ccce",
-     "unverified": "its posts, photo 01 (#255)",
-     "repeat": {
-      "count": 3,
-      "step": [
-       1.128,
-       -0.272,
-       0.6616
       ]
      }
     },

@@ -50,6 +50,16 @@ class Runs(unittest.TestCase):
         self.assertAlmostEqual(full[0]["q"][0], 2.0)
         self.assertAlmostEqual(full[1]["p"][0], 3.0)
 
+    def test_a_shut_door_fills_its_opening_with_a_thin_leaf_up_to_its_head(self):
+        run = dict(path=[[0, 0], [6, 0]], openings=[dict(at=[2, 0], to=[3, 0], shut=True)])
+        parts = rooms.run_pieces(run, 100.0, 103.0)
+        (leaf,) = [p for p in parts if p.get("door")]
+        self.assertEqual(len(parts), 4)  # two full pieces, the lintel and the leaf
+        self.assertAlmostEqual(leaf["t"], rooms.LEAF)
+        self.assertEqual((leaf["z0"], leaf["z1"]), (100.0, 100.0 + rooms.DOOR_HEAD))
+        self.assertAlmostEqual(leaf["p"][0], 2.0)
+        self.assertAlmostEqual(leaf["q"][0], 3.0)
+
     def test_an_opening_to_the_ceiling_has_no_lintel(self):
         run = dict(path=[[0, 0], [6, 0]], openings=[dict(at=[2, 0], to=[3, 0], head=None)])
         parts = rooms.run_pieces(run, 100.0, 103.0)

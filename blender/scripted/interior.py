@@ -15,6 +15,8 @@ GLASS = ("glass", "interior_partition", "#9fb3bd", 0.05)
 # a finished pale floor (the CCOM atrium terrazzo and corridors in Joe's photos, #255), not raw grey concrete,
 # which read as an unfinished shell beside the terrazzo (UNVERIFIED)
 SLAB = ("paint", "interior_floor", "#d2cec6", 0.6)
+# a shut door's leaf in a partition: the oak tone of the CCOM stair doors (UNVERIFIED)
+DOOR = ("wood", "interior_door", "#8f5b45", 0.6)
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
 # white lay-in tile, as in Joe's CCOM photos (#255); every interior floor gets one (UNVERIFIED)
 CEILING = ("plaster", "interior_ceiling", "#eceae5", 0.9)
@@ -48,7 +50,9 @@ def floor(f, ceiling=None):
         m = _mat(GLASS if kind == "glazing" else WALL)
         for run in runs:
             for piece in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"]):
-                _add(b, *rooms.box_mesh(rooms.box(piece)), m)
+                # a shut door's leaf: wood in a wall, glass in glazing
+                leaf = piece.get("door") and kind == "walls"
+                _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(DOOR) if leaf else m)
         if b.mats:
             out.append(b.finish(recalc=False))
     for s in f["slabs"]:
