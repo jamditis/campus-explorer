@@ -11,6 +11,7 @@ import geom
 
 DOOR_HEAD = 2.1  # metres above the floor: a door's head when the plan gives none (UNVERIFIED)
 WALL = 0.15  # partition thickness when the plan gives none
+LEAF = 0.05  # a shut door's leaf (UNVERIFIED)
 # a wall end that stops this short (clear gap, metres) of a wall, the shell, a pier or a keep-out
 # it points at is carried on to meet it: narrower than any door, so the gap is a drawing error
 MEET = 0.8
@@ -87,7 +88,9 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
 
     `run`: {"path": [[x, y], ...], "thickness" (default WALL), "openings": [{"at": [x, y],
     "to": [x, y], "head": metres above z0 (default DOOR_HEAD; null for an opening to the
-    ceiling), "sill": metres above z0 (default 0: a door), "s0"/"s1": its ends as distances along
+    ceiling), "sill": metres above z0 (default 0: a door), "shut": true for a door that stays
+    closed (a leaf LEAF metres thick fills it up to its head, as a piece with `door`),
+    "s0"/"s1": its ends as distances along
     the path, which win over `at` and `to` (a closed path's start and end are the same point)}]}.
     Each piece of the path is carried on by half the thickness past an inner corner, so the corners
     close. An opening leaves a lintel
@@ -103,27 +106,32 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
             sorted((o.get("s0", _along(path, o["at"])), o.get("s1", _along(path, o["to"])))),
             o.get("head", DOOR_HEAD),
             o.get("sill", 0.0),
+            bool(o.get("shut")),
         )
         for o in run.get("openings", [])
     )
     s = 0.0
-    for (g0, g1), head, sill in gaps:
+    shut = []  # (s0, s1, z0, z1) of the closed door leaves
+    for (g0, g1), head, sill, closed in gaps:
         if g0 > s:
             spans.append((s, g0, z0, z1))
         if head is not None and z0 + head < z1:
             spans.append((g0, g1, z0 + head, z1))
         if sill > 0:
             spans.append((g0, g1, z0, min(z0 + sill, z1)))
+        elif closed:  # a shut door: a leaf in the opening, up to its head
+            shut.append((g0, g1, z0, z1 if head is None else min(z0 + head, z1)))
         s = max(s, g1)
     if s < total:
         spans.append((s, total, z0, z1))
+    spans = [(*sp, False) for sp in spans] + [(*sp, True) for sp in shut]
     corners = []  # distances along the path of the inner corners
     run_len = 0.0
     for a, b in zip(path[:-1], path[1:-1], strict=False):
         run_len += math.dist(a, b)
         corners.append(run_len)
     out = []
-    for s0, s1, za, zb in spans:
+    for s0, s1, za, zb, leaf in spans:
         # split the span at the corners, so every piece is straight
         cuts = [s0] + [c for c in corners if s0 < c < s1] + [s1]
         for c0, c1 in zip(cuts, cuts[1:], strict=False):
@@ -137,7 +145,10 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
             if any(abs(c1 - c) < 1e-9 for c in corners):
                 q = (q[0] + ux * t / 2, q[1] + uy * t / 2)
             for a, b in clip((p, q), keep_out, inside):
-                out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
+                if leaf:
+                    out.append(dict(p=a, q=b, t=LEAF, z0=za, z1=zb, door=True))
+                else:
+                    out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
     return out
 
 
