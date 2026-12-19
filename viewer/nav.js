@@ -201,12 +201,14 @@ export function createNav(app) {
         stepEl.textContent = `You are at the entrance of ${nav.indoor.building}`;
         leftEl.textContent = `${nav.place.name} is on floor ${nav.indoor.floor}; the model has no door cut here yet`;
       } else {
-        // up to 10 m short of the door: turned to face it, so the visitor sees the building, and told where it is (not
-        // while Follow me's compass holds the view)
-        // a route that ends at the nearest path point (no entrance known) does not name a door there
-        const at = arrival(from.x, from.z, end[0], end[1], { entrance: nav.goal?.node !== undefined, mapped: !!nav.goal?.mapped, turn: !app.follow?.active && !player.busy });
+        // up to 10 m short of the end: turned to face the door when it is mapped, else the building, so the visitor sees
+        // it; a guessed or missing entrance is not given a direction or distance (arrival, nav-math.js)
+        const at = arrival(from.x, from.z, end[0], end[1], {
+          building: [nav.place.x, nav.place.z], entrance: nav.goal?.node !== undefined, mapped: !!nav.goal?.mapped,
+          turn: !app.follow?.active && !player.busy,
+        });
         stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = at.note;
-        if (at.yaw !== null) player.faceToward(end[0], end[1]);
+        if (at.face) player.faceToward(at.face[0], at.face[1]);
       }
       app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
       return;

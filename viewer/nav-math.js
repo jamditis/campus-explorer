@@ -112,22 +112,22 @@ export function roundDistance(m) {
 }
 
 /**
- * Arriving at a building outdoors (within the arrival reach of the route's end): the yaw that faces the end from
- * (x, z) (the player's convention: 0 looks to -z), or null for no turn, and the line under "You have arrived".
- * `entrance`: the end is an entrance (mapped, or guessed beside the building), not just the nearest path point.
- * `mapped`: a mapped entrance; a guessed one (a path point beside the building, build_paths.py) is said to be approximate.
- * `turn`: the walker will be turned (false while Follow me's compass holds the view), so "ahead" is true.
- * Within 3 m of an entrance the walker is at it: no turn, "Entrance nearby".
+ * Arriving at a building outdoors (within the arrival reach of the route's end at (ex, ez)): the point to turn and face
+ * (null for no turn) and the line under "You have arrived". `building`: the place's centre [x, z].
+ * - a mapped entrance (OSM's, or a door the model has): face it, "The entrance is ahead, about N m" (within 3 m, at it:
+ *   no turn, "Entrance nearby");
+ * - a guessed one (a path point near the building, build_paths.py; it may lie well off the door): face the building,
+ *   "Entrance nearby (approximate)", no direction or distance;
+ * - no entrance (the nearest path point): face the building, "No entrance is mapped here".
+ * `turn` false (Follow me's compass holds the view): no turn, and nothing said to be "ahead".
  */
-export function arrival(x, z, ex, ez, { entrance = true, mapped = true, turn = true } = {}) {
-  const d = Math.hypot(ex - x, ez - z);
-  if (!entrance) return { yaw: null, note: 'No entrance is mapped here' };
-  const guess = mapped ? '' : ' (approximate)';
-  if (d < 3) return { yaw: null, note: `Entrance nearby${guess}` };
+export function arrival(x, z, ex, ez, { building = null, entrance = true, mapped = true, turn = true } = {}) {
+  const d = Math.hypot(ex - x, ez - z), look = p => (turn && p ? p : null);
+  if (!entrance) return { face: look(building), note: 'No entrance is mapped here' };
+  if (!mapped) return { face: look(building), note: 'Entrance nearby (approximate)' };
+  if (d < 3) return { face: null, note: 'Entrance nearby' };
   const far = roundDistance(d);
-  return turn
-    ? { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${far}${guess}` }
-    : { yaw: null, note: `The entrance is about ${far} away${guess}` };
+  return turn ? { face: [ex, ez], note: `The entrance is ahead, about ${far}` } : { face: null, note: `The entrance is about ${far} away` };
 }
 
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */

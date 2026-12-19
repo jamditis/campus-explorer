@@ -103,13 +103,13 @@ test('an event ahead wins over a turn at the same place, and is passed once done
   assert.equal(nextStep(line, list, 60, 'TH 201', events).text, 'Arrive at TH 201');
 });
 
-test('arrival: short of the door the walker turns to face it and is told how far; at the door, no turn', () => {
-  const a = arrival(0, 0, 0, -8); // the door 8 m ahead along -z
-  assert.ok(Math.abs(a.yaw) < 1e-9, 'straight ahead');
-  assert.equal(a.note, 'The entrance is ahead, about 10 m');
-  assert.ok(Math.abs(arrival(0, 0, 8, 0).yaw + Math.PI / 2) < 1e-9, 'a door to the east: a quarter turn right');
-  assert.deepEqual(arrival(0, 0, 1, 1), { yaw: null, note: 'Entrance nearby' });
-  assert.deepEqual(arrival(0, 0, 0, -8, { turn: false }), { yaw: null, note: 'The entrance is about 10 m away' }, 'Follow me: no turn, no "ahead"');
-  assert.equal(arrival(0, 0, 0, -8, { mapped: false }).note, 'The entrance is ahead, about 10 m (approximate)', 'a guessed entrance');
-  assert.deepEqual(arrival(0, 0, 0, -8, { entrance: false }), { yaw: null, note: 'No entrance is mapped here' }, 'a path point is not called an entrance');
+test('arrival: a mapped door is faced and its distance given; a guessed or missing one only faces the building', () => {
+  const B = [50, 0];
+  const a = arrival(0, 0, 0, -8, { building: B }); // a mapped door 8 m ahead along -z
+  assert.deepEqual(a, { face: [0, -8], note: 'The entrance is ahead, about 10 m' });
+  assert.deepEqual(arrival(0, 0, 1, 1, { building: B }), { face: null, note: 'Entrance nearby' }, 'at the door');
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, turn: false }), { face: null, note: 'The entrance is about 10 m away' }, 'Follow me: no turn, no "ahead"');
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, mapped: false }), { face: B, note: 'Entrance nearby (approximate)' }, 'a guessed entrance: face the building, no distance');
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false }), { face: B, note: 'No entrance is mapped here' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false, turn: false }), { face: null, note: 'No entrance is mapped here' });
 });
