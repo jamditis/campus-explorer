@@ -99,6 +99,10 @@ function blockTexture(def) {
   return t;
 }
 
+// the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
+// others load after the walk can start (createLook holdTextures), so a slow phone's wire carries the start square first
+const FIRST_CATS = new Set(['pavers', 'stone', 'mulch', 'plaster', 'concrete', 'brick']);
+
 // metres per texture repeat, and how strongly the texture modulates the model's own colour
 const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
@@ -702,14 +706,28 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- textures per category ---
   const loader = new THREE.TextureLoader();
   const texCache = {};
-  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : loader.load(`./textures/${CATS[c].file}.webp`, t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    onChange(); // the view may be still when the texture arrives
-  });
-  const nrmFor = c => texCache[c + '_n'] ??= loader.load(`./textures/${CATS[c].file}_n.webp`, t => {
-    t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    onChange();
-  });
+  // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
+  // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While `held` (the lite profile until the
+  // walk can start), only FIRST_CATS load; the rest wait for releaseTextures(), off the wire the start square needs.
+  let held = null;
+  const standIn = rgba => {
+    const c = document.createElement('canvas'); c.width = c.height = 1;
+    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba})`; g.fillRect(0, 0, 1, 1); return c;
+  };
+  const catTex = (c, suffix, rgba, colorSpace) => {
+    const t = new THREE.Texture(standIn(rgba));
+    t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
+    const get = () => loader.load(`./textures/${CATS[c].file}${suffix}.webp`, l => {
+      // the stand-in's GPU texture has fixed 1x1 storage: dispose frees it (looked up by the old source), and the
+      // next draw makes a new one of the file's size
+      t.dispose(); t.source = l.source; t.needsUpdate = true;
+      onChange(); // the view may be still when the texture arrives
+    });
+    if (held && !FIRST_CATS.has(c)) held.push(get); else get();
+    return t;
+  };
+  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
+  const nrmFor = c => texCache[c + '_n'] ??= catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -1604,6 +1622,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
     invalidateShadows() { shadowDirty = true; },
+    holdTextures() { held ??= []; }, // see FIRST_CATS
+    releaseTextures() { const h = held; held = null; for (const get of h ?? []) get(); },
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }
