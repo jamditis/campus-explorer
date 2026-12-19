@@ -19,6 +19,7 @@ import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { BRICK, HERRING, PAVER, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
+import { RIB, ribPixels } from './viewer/ribs-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -98,6 +99,18 @@ function blockTexture(def, pixels = paverPixels) {
   t.needsUpdate = true;
   return t;
 }
+/** The ribbed precast tile (viewer/ribs-math.js) as a repeating, mipmapped sRGB texture. */
+function ribTexture() {
+  const t = new THREE.DataTexture(ribPixels(), RIB.px, RIB.px);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+// the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
+// others load after the walk can start (createLook holdTextures), so a slow phone's wire carries the start square first
+const FIRST_CATS = new Set(['pavers', 'stone', 'mulch', 'plaster', 'concrete', 'brick']);
 
 // metres per texture repeat, and how strongly the texture modulates the model's own colour
 const CATS = {
@@ -110,6 +123,7 @@ const CATS = {
   pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
   herringbone: { draw: () => blockTexture(HERRING, herringbonePixels), size: HERRING.size, k: 0.85 },
+  ribbed: { draw: ribTexture, size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -119,25 +133,25 @@ const CATS = {
   wood: { file: 'wood', size: 1.2, k: 0.7 },
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
+const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
 // relief strength from each texture's displacement (alpha channel); fades out by 80 m
-const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
+const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, ribbed: 1.4, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
 // shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
-const SKY_FILL = { plaster: 1.3 };
+const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
 // shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
 // at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
 // cream toward the sun (#227). UNVERIFIED shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
+const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
@@ -704,14 +718,28 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- textures per category ---
   const loader = new THREE.TextureLoader();
   const texCache = {};
-  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : loader.load(`./textures/${CATS[c].file}.webp`, t => {
-    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    onChange(); // the view may be still when the texture arrives
-  });
-  const nrmFor = c => texCache[c + '_n'] ??= loader.load(`./textures/${CATS[c].file}_n.webp`, t => {
-    t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    onChange();
-  });
+  // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
+  // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While `held` (the lite profile until the
+  // walk can start), only FIRST_CATS load; the rest wait for releaseTextures(), off the wire the start square needs.
+  let held = null;
+  const standIn = rgba => {
+    const c = document.createElement('canvas'); c.width = c.height = 1;
+    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba})`; g.fillRect(0, 0, 1, 1); return c;
+  };
+  const catTex = (c, suffix, rgba, colorSpace) => {
+    const t = new THREE.Texture(standIn(rgba));
+    t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
+    const get = () => loader.load(`./textures/${CATS[c].file}${suffix}.webp`, l => {
+      // the stand-in's GPU texture has fixed 1x1 storage: dispose frees it (looked up by the old source), and the
+      // next draw makes a new one of the file's size
+      t.dispose(); t.source = l.source; t.needsUpdate = true;
+      onChange(); // the view may be still when the texture arrives
+    });
+    if (held && !FIRST_CATS.has(c)) held.push(get); else get();
+    return t;
+  };
+  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
+  const nrmFor = c => texCache[c + '_n'] ??= catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -1607,6 +1635,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
     invalidateShadows() { shadowDirty = true; },
+    holdTextures() { held ??= []; }, // see FIRST_CATS
+    releaseTextures() { const h = held; held = null; for (const get of h ?? []) get(); },
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

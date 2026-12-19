@@ -1,0 +1,12 @@
+{
+  "about": "Entrances the model has and OpenStreetMap does not: build_paths.py ends a building's routes at the path point nearest each door listed here, in place of its OSM entrances or guessed ones. Viewer metres (x east, z south), the door's centre on its wall face.",
+  "doors": [
+    {
+      "osm": "way/312932811",
+      "name": "Susan A. Cole Hall: the north gable's double doors on the brick plaza",
+      "x": -105.2,
+      "z": 62.85,
+      "source": "the model (Cole Hall north gable, sbx-cecole, Dec. 19, 2026); position UNVERIFIED, about 0.1 m"
+    }
+  ]
+}

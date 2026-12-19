@@ -1,5 +1,9 @@
 // fix-ups for materials the export categorised by name only
 export function fixCat(name, cat) {
+  // the Student Center's ribbed white precast (walls and piers): the Blender material's groove bump does not
+  // export, so the viewer draws the ribs (viewer/ribs-math.js). Its plain precast (the sign band and the fascia
+  // above the entrance glass) stays smooth, as in Joe's photo.
+  if (/^SC_precast_white_stucco_(finish|piers)/.test(name)) return 'ribbed';
   // water of the scripted build (blender/scripted, kind "water"), whatever an older export filed it as
   if (/^SW_water_/.test(name)) return 'water';
   if (cat === 'glass' && /lawn|grass|turf/i.test(name)) return 'grass';

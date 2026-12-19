@@ -67,6 +67,9 @@ MIN_PIECE_M = 60.0  # disconnected pieces shorter than this in total are dropped
 ENTRANCE_REACH_M = 25.0  # how far from a building outline a path may be to count as its way in
 DOOR_M = 6.0  # a path dead end this close to a building outline is taken as a door (UNVERIFIED)
 WALL_M = 3.0  # any path point this close to the outline is taken as a way in too (UNVERIFIED)
+DOOR_REACH_M = (
+    15.0  # how far a known door (known_doors.json) may be from the path point its routes end at
+)
 SAMPLE_BATCH = 400
 # Fenced sites no route may cross, read from the scripted plans (file, fence name): a construction
 # site's fence stands across paths OpenStreetMap still maps, and the viewer collides with it.
@@ -443,11 +446,11 @@ def point_segment(p, a, b) -> float:
     return math.hypot(p[0] - ax - t * dx, p[1] - az - t * dz)
 
 
-def nearest_on_edges(nodes, edges, ring, segs, near):
-    """(edge index, t) of the point on an edge nearest the outline within ENTRANCE_REACH_M, or None.
+def nearest_on_edges(nodes, edges, ring, segs, near, limit=ENTRANCE_REACH_M):
+    """(edge index, t) of the point on an edge nearest the outline within `limit` m, or None.
     Candidates per edge: its ends and the feet of the outline's corners on it."""
     cx, cz, reach = near
-    best, dist = None, ENTRANCE_REACH_M
+    best, dist = None, limit
     for k, (a, b, _f, _g) in enumerate(edges):
         (ax, az), (bx, bz) = nodes[a], nodes[b]
         if min(ax, bx) > cx + reach or max(ax, bx) < cx - reach:
@@ -553,7 +556,19 @@ def main(argv: list[str] | None = None) -> int:
     entrance_nodes = {
         n for n, t in data.node_tags.items() if ("entrance" in t or "door" in t) and n in index
     }
+    known: dict[str, list] = {}
+    for d in json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]:
+        known.setdefault(d["osm"], []).append((d["x"], d["z"]))
     for b in sorted(buildings, key=lambda p: p["osm"]):
+        # a door the model has (known_doors.json): routes end at the path point nearest it,
+        # each door found and split in turn, so a later door sees the edges the earlier ones split
+        doors = []
+        for p in known.get(b["osm"], []):
+            at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M), DOOR_REACH_M)
+            if at:
+                doors.append(split_edge(nodes, out_edges, *at))
+        # beside the usual entrances, where routes the door cannot take (step-free) still end
+        entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
         ring = outline(data, b["osm"])
         if ring is None:
             continue
