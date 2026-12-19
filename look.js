@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/tone.js';
+import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
@@ -129,7 +130,7 @@ const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (sh
 const GLINT = { value: new THREE.Color(0, 0, 0) };
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
-const CROWN = new THREE.MeshStandardMaterial({ color: '#6b6a3c', roughness: .95 });
+const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', roughness: .95 })); // the context model's sphere crowns
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}) {
