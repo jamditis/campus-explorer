@@ -789,7 +789,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               vec3 lc = texture2D(landMap, luv).rgb;
               caWet = smoothstep(0.008, 0.02, lc.b - max(lc.r, lc.g)); // water is the map's only blue (road grey is a trace blue)
-              float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads, rail, car parks, built land
+              float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads and car parks (rail and built land keep their map colour)
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
               lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn
               vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
@@ -1519,7 +1519,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // after texturize, which sets the shader hook that this one chains
         if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
-        else if (/(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // the model's ground: one landscape with the skirt
+        else if (GROUND_LAWN.test(m.name || '')) canopy(m, 'terrain'); // the model's ground and its lawn copies: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
