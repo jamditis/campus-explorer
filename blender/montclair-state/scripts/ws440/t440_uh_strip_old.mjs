@@ -38,7 +38,8 @@ for (const file of files) {
     nodes++;
     n.dispose();
   }
-  if (!nodes) die(`no University Hall part in ${file}; nothing written`);
+  // a fresh export after the main scene's new University Hall has none of the old one left: nothing to do
+  if (!nodes) { console.log(`FUH2 ${file}: no old University Hall part; unchanged`); continue; }
   await doc.transform(prune());
   const left = doc.getRoot().listNodes().filter((n) => n.getMesh());
   await io.write(file, doc);
