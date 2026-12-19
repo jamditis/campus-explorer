@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TopIndex } from '../tools/web-export/pave.mjs';
+import { cutVolume, region } from '../tools/web-export/volume.mjs';
+import { CELL, DROP, faces, leftovers, ring, routes, section, stations, strips } from '../tools/web-export/walks.mjs';
+
+const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
+const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
+
+// paving from boxes [x0, x1, y0, y1, z, owner], z a number or a function of x
+const paved = boxes => {
+  const p = new TopIndex();
+  for (const [x0, x1, y0, y1, z, o] of boxes) {
+    const h = typeof z === 'number' ? () => z : z, q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [x, y, h(x)]);
+    p.add(q[0], q[1], q[2], o);
+    p.add(q[0], q[2], q[3], o);
+  }
+  return p;
+};
+// the strips along a route from (0, 0) to (30, 0)
+const run = (boxes, line = [[0, 0.03], [30, 0.03]]) => {
+  const p = paved(boxes), S = stations(line);
+  return { p, ...strips(S, S.map(s => section(s, (x, y) => p.at(x, y)))) };
+};
+const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + (x * v - u * y) / 2; }, 0));
+
+test('two walks that stop short of each other, half a metre apart sideways, are joined edge to edge', () => {
+  const { strips: s, p } = run([[0, 12, -1.5, 1.5, 10, PLAZA], [17, 30, -1, 2, 10.1, CORE]]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].why, 'gap');
+  const r = region(ring(s[0]));
+  for (let x = 12.1; x < 17; x += 0.2) assert.ok(r.within(x, 0.2), `open at ${x}`);
+  // it starts and ends on the two walks, at their heights and sides
+  for (const side of [s[0].lo, s[0].hi]) for (const [x, y, z] of [side[0], side.at(-1)]) {
+    assert.ok(Math.abs(p.top(x, y < 0 ? y + 0.1 : y - 0.1) - z) < 0.01);
+  }
+});
+
+test('an old walk left in the gap between two better ones, narrower than both, is rebuilt', () => {
+  const { strips: s } = run([[0, 12, -1.5, 1.5, 10, PLAZA], [12, 17, -1.5, 0, 10, OSM], [17, 30, -1.5, 1.5, 10, CORE]]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].owner.osm, false);
+});
+
+test('walks that meet cleanly, and a walk whose own width changes, are left alone', () => {
+  assert.equal(run([[0, 15, -1.5, 1.5, 10, PLAZA], [15, 30, -1.5, 1.5, 10, CORE]]).strips.length, 0);
+  assert.equal(run([[0, 15, -1.5, 1.5, 10, CORE], [15, 30, -1.5, 2.5, 10, CORE]]).strips.length, 0);
+});
+
+test('a step between two sources becomes a ramp no steeper than a ramp may be', () => {
+  const { strips: s } = run([[0, 15, -1.5, 1.5, 10, PLAZA], [15, 30, -1.5, 1.5, 10.2, CORE]]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].why, 'step');
+  const [a, b] = [s[0].lo[0], s[0].lo.at(-1)];
+  assert.ok(Math.abs(b[2] - a[2]) / Math.hypot(b[0] - a[0], b[1] - a[1]) <= 0.125);
+});
+
+test('a road between two walks is not bridged; each walk is carried to its edge', () => {
+  const { strips: s } = run([[0, 10, -1.5, 1.5, 10, PLAZA], [11, 17, -4, 4, 9.85, ROAD], [18, 30, -1.5, 1.5, 10, CORE]]);
+  assert.equal(s.length, 2);
+  assert.ok(!s.some(({ lo }) => lo[0][0] < 14 && lo.at(-1)[0] > 14));
+});
+
+test("a drop, and a gap past a strip's reach, are listed, not bridged", () => {
+  for (const [boxes, why] of [
+    [[[0, 12, -1.5, 1.5, 10, PLAZA], [15, 30, -1.5, 1.5, 10 + DROP + 0.1, CORE]], /drop/],
+    [[[0, 5, -1.5, 1.5, 10, PLAZA], [25, 30, -1.5, 1.5, 10, CORE]], /longer/],
+  ]) {
+    const { strips: s, left } = run(boxes);
+    assert.equal(s.length, 0);
+    assert.ok(left.some(l => why.test(l.why)), `${why}: ${left.map(l => l.why)}`);
+  }
+});
+
+test('two rims with the route between them are one walk', () => {
+  const { strips: s } = run([[0, 30, -2, -1.6, 10, OSM], [0, 30, 1.6, 2, 10, OSM]]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].why, 'rims');
+  assert.ok(area(ring(s[0])) > 29 * 3.8);
+});
+
+test('the gap between a walk and the brick band along it closes; a walk at a plaza stops at its edge', () => {
+  assert.equal(run([[0, 30, -1.5, 1, 10, CORE], [0, 30, 1.5, 1.8, 10, BRICK]]).strips[0].why, 'slit');
+  const { strips: s } = run([[0, 12, -1.5, 1.5, 10, CORE], [14, 30, -6, 6, 10, { ...PLAZA, cat: 'pavers' }]]);
+  assert.equal(s.length, 1);
+  assert.ok(Math.max(...s[0].lo.map(p => p[0])) < 15.1);
+});
+
+test('a strip covers exactly what it takes out, faces up, and carries the brick edge of the walk it goes on from', () => {
+  const { strips: s } = run([[0, 12, -1.5, 1.5, 10, PLAZA], [0, 12, 1.5, 1.8, 10, BRICK], [16, 30, -1.5, 1.8, 10, CORE]]);
+  const f = faces(s[0]), outline = ring(s[0]);
+  assert.ok(f.has(BRICK));
+  let sum = 0;
+  for (const tris of f.values()) for (const [a, b, c] of tris) {
+    const n = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    assert.ok(n > 0);
+    sum += n / 2;
+  }
+  assert.ok(Math.abs(sum - area(outline)) < 1e-6);
+  // paving under it is cut away to its outline
+  const pts = { X: [0, 30, 30, 0], Y: [-5, -5, 5, 5], Z: [10, 10, 10, 10] };
+  const { keep } = cutVolume(pts, [], [0, 1, 2, 0, 2, 3], region(outline));
+  let left = 0;
+  for (let t = 0; t < keep.length; t += 3) { const [a, b, c] = keep.slice(t, t + 3); left += Math.abs((pts.X[b] - pts.X[a]) * (pts.Y[c] - pts.Y[a]) - (pts.Y[b] - pts.Y[a]) * (pts.X[c] - pts.X[a])) / 2; }
+  assert.ok(Math.abs(left + sum - 300) < 0.1, `${left} + ${sum}`);
+});
+
+test('a thin band of old walk is boxed as a leftover, a whole old walk is not', () => {
+  const cells = new Set();
+  for (let i = 0; i < 50; i++) for (let j = 0; j < 12; j++) cells.add(`${i},${j}`); // 10 x 2.4 m
+  for (let i = 0; i < 50; i++) for (let j = 20; j < 22; j++) cells.add(`${i},${j}`); // 10 x 0.4 m
+  const boxes = leftovers(cells).map(b => region(b));
+  for (let i = 0; i < 50; i++) {
+    assert.ok(boxes.some(b => b.within((i + 0.5) * CELL, 20.5 * CELL)));
+    assert.ok(!boxes.some(b => b.within((i + 0.5) * CELL, 5.5 * CELL)));
+  }
+});
+
+test('routes leave streets, stairs and crossings out and carry on past a junction', () => {
+  const nodes = [0, 0, 10, 0, 20, 0, 10, -10, 30, 0], edges = [[0, 1, 0, 0], [1, 2, 0, 0], [1, 3, 0, 0], [2, 4, 4, 0]];
+  const lines = routes({ nodes, edges });
+  assert.equal(lines.length, 3);
+  assert.ok(lines.some(l => l[0][0] === 0 && l.at(-1)[0] === 20), JSON.stringify(lines));
+  assert.ok(lines.some(l => l.at(-1)[0] === 30)); // a walk that ends at a street looks on to it
+});

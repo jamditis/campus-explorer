@@ -3,7 +3,7 @@
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
-# rough interiors' rooms (rooms_cut.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
+# rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
 # (ground_edges.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
@@ -73,9 +73,9 @@ node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 mkdir -p "$S/lod"
 
-# 2b to 2d change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
-# key of everything they read: the tiles, the rooms, the ground patterns, the tools and the pinned packages
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+# 2b to 2e change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the tools and the pinned packages
+ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
@@ -83,9 +83,11 @@ if [ -e "$ground" ]; then
 else
   # 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
   node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
-  # 2c. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
+  # 2c. one walking surface: where two sources' walks stop short of each other, stand apart or lie on one another
+  node join_walks.mjs "$S" "$OUT/viewer/paths.json" | grep '^walks: '
+  # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
-  # 2d. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
+  # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
   node ground_edges.mjs "$S" | grep '^ground edges: '
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"

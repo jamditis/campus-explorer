@@ -120,6 +120,17 @@ export class TopIndex {
     return this.at(x, y)[0];
   }
 
+  /** Every [height, label] at plan point (x, y), in no order. */
+  all(x, y) {
+    const out = [], f = this.f;
+    for (const i of this.cells.get(cellKey(x, y)) ?? []) {
+      const o = 12 * i, d = f[o + 4], px = x - f[o + 5], py = y - f[o + 6];
+      const wa = (f[o] * px + f[o + 1] * py) / d, wb = (f[o + 2] * px + f[o + 3] * py) / d, wc = 1 - wa - wb;
+      if (wa >= 0 && wb >= 0 && wc >= 0) out.push([wa * f[o + 7] + wb * f[o + 8] + wc * f[o + 9], this.label[i]]);
+    }
+    return out;
+  }
+
   /** [height, label] of the top triangle at plan point (x, y); [null, null] where there is none. */
   at(x, y) {
     const l = this.cells.get(cellKey(x, y));
