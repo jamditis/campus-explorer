@@ -208,6 +208,8 @@ if [ "${FLOAT_CHECK:-1}" != 0 ]; then
   cp $W/check_floating.mjs ./
   node check_floating.mjs $S || fail "floating pieces (check_floating.mjs)"
 fi
+cp $W/check_rooftile.mjs ./
+node check_rooftile.mjs $S | tail -20; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "grey roof tile (check_rooftile.mjs)"
 find $S -size +95M | grep . && fail "file over 95 MB"
 # every step passed: the stage becomes models/main (two renames on one filesystem)
 rm -rf $PUB.old; mv $PUB $PUB.old && mv $S $PUB && rm -rf $PUB.old || fail "swap $S into $PUB"

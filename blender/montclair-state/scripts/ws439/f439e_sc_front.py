@@ -7,7 +7,7 @@
 #     colour is set flat.
 #  3. "STUDENT CENTER" letters: bronze-gold, and 60 % of their height (scaled about their own centre along world up only,
 #     so the letters get thinner and the spacing reads wider).
-#  4. Stair rails: white (were black).
+#  4. Stair rails: unchanged, black (Joe's photo; coordinator ruling on #545).
 # Colours are by eye against the photos in the web render. No geometry added; no new object, material or texture.
 # Run: blender -b <blend> --python n22_sc_front.py [-- --save OUT.blend]
 import bpy, sys
@@ -17,7 +17,6 @@ COLOURS = {  # material -> linear base colour
     'WS317_SC_front_stair_riser_concrete_grey_PH08': (0.27, 0.28, 0.29),
     'WS316_SC_plaza_hex_pavers_tan_PH05_07_08_UNVERIFIED_size': (0.44, 0.39, 0.38),
     'North_SC_letters_dark': (0.36, 0.23, 0.08),
-    'WS317_SC_front_stair_handrail_black_steel_PH08': (0.80, 0.80, 0.78),
 }
 for name, rgb in COLOURS.items():
     m = bpy.data.materials.get(name)

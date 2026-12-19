@@ -378,7 +378,8 @@ On a host with no `/workspace`, run it through `tools/web-export/workspace.sh`, 
 9. **Far field and filters** on the staged tiles: far cut, skirt (simplified, then re-heighted from the 1 m LiDAR where it is the only ground in the campus box: `skirt_ground.mjs`, once per exported skirt; `skirt_dem.py` makes the grid once, only when a skirt still needs it), zero-area triangles, instance filters, far trees.
 10. **Labels:** `manifest.py` with `LABEL_TILES` writes `labels/<tile>.json` (`version`, `saved`) for each tile this run exported, and on a north run `hide.json` (the superseded-ground list) (`:175`).
 11. **Floating pieces** (unless `FLOAT_CHECK=0`): `check_floating.mjs` reads the staged tiles and the skirt one file at a time. A node or GPU instance under 15 m across needs geometry of another node, in any tile, within 3 m around it that reaches to within 5 m of its bottom; support is the triangle surface sampled per 2 m cell, not only vertices. Any floating piece fails the run (one line each), so nothing is published. About 2 GB of memory. Then the 95 MB check.
-12. **Swap:** the stage becomes `models/main` (`:178`).
+12. **Grey roof tile:** `check_rooftile.mjs` reads the staged tiles and fails the export when a `rooftile` material has an untextured base colour with no hue (a noise-built colour flattens to 0.45 grey), except the courses the viewer draws grey on purpose.
+13. **Swap:** the stage becomes `models/main` (`:178`).
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Far versions, shared images and geometry, tree stand-ins, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 

@@ -31,7 +31,17 @@ SOFF = bpy.data.materials["Stucco_plain_white"]
 FASC = bpy.data.materials["Eave_fascia_dark_wood"]
 # PI_Feliciano_roof_tile_forced fades out of its tile on steep faces (a normal-z range in its nodes): Schmitt's
 # mansard rendered white with it. Steep tile slopes (normal z < STEEP) get the plain clay colour instead.
-CLAY = bpy.data.materials["MSU_Clay_Tile_Red"]; STEEP = 0.7
+# MSU_Clay_Tile_Red exports grey (its colour is a noise chain): steep tile faces take a plain red of the clay tile.
+CLAY = bpy.data.materials.get("CM_roof_tile_plain_red")
+if CLAY is None:
+    CLAY = bpy.data.materials.new("CM_roof_tile_plain_red"); CLAY.use_nodes = True
+    _b = next(n for n in CLAY.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    _b.inputs['Base Color'].default_value = (0.40, 0.11, 0.06, 1.0); _b.inputs['Roughness'].default_value = 0.8
+    CLAY.diffuse_color = (0.40, 0.11, 0.06, 1.0)
+STEEP = 0.7
+# Coordinator ruling on #545: only Schmitt and Calcia change now; every other roof keeps its exported look, and
+# Life Hall comes later with its two tiled pavilions.
+ONLY = {"Schmitt Hall roof (LiDAR)", "Calcia Hall roof (LiDAR)"}
 
 # sloped faces, per building. tile: the photo or the viewer sheet shows a clay tile slope; membrane: a flat roof
 # whose sloped faces are LiDAR edges (they showed as loose orange patches).
@@ -63,7 +73,7 @@ def open_sky(c):
     return not SC.ray_cast(DG, c + Vector((0, 0, 0.05)), Vector((0, 0, 1)), distance=60)[0]
 report = Counter(); left = []
 for ob in bpy.data.objects:
-    if ob.type != 'MESH' or ob.hide_render: continue      # hidden objects never reach the export
+    if ob.type != 'MESH' or ob.hide_render or ob.name not in ONLY: continue
     me = ob.data
     cls = {i for i, m in enumerate(me.materials) if m and m.name in CLASS}
     if not cls: continue
