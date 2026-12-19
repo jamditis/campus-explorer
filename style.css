@@ -256,11 +256,11 @@ body.shoot>:not(#viewer){display:none!important}
   visibility:hidden;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
 .lbl.lbl-shown{visibility:visible;pointer-events:auto}
 .lbl-text{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;border-radius:6px;
-  background:var(--card);border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  background:rgba(255,255,255,.86);border:1px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 /* thin stem with a small dot at its foot ties the name to the building under it */
-.lbl-stem{position:relative;display:block;width:1px;height:10px;background:rgba(28,29,31,.55)}
+.lbl-stem{position:relative;display:block;width:1px;height:12px;background:rgba(28,29,31,.4)}
 .lbl-stem::after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(28,29,31,.7)}
-.lbl-parking .lbl-text,.lbl-sports .lbl-text{font-weight:500;color:#33363a}
+.lbl-parking .lbl-text,.lbl-sports .lbl-text{font-weight:500;font-size:11px;color:#3d4146;background:rgba(255,255,255,.7)}
 /* room numbers: a small dark plate, like a door sign; no stem (the anchor is the plate's foot) */
 .lbl-room .lbl-text{padding:1px 5px;border-radius:3px;background:#2b2f33;border-color:#2b2f33;color:#fff;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace}
 .lbl-room .lbl-stem{height:4px}

@@ -8,7 +8,7 @@ import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './roo
 
 const STORE = 'campus-labels';
 const ABOVE = 6;            // metres above the top of the model
-const PARKING = 350;        // lots only show within this
+const PARKING = 200;        // lots only show within this
 const NEAR_MOVING = 12;     // in walk and fly, hide labels nearer than this
 const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missing
 const RETRY_MS = 1500;      // wait before asking again for a place that missed
@@ -153,11 +153,12 @@ export function createLabels(app) {
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
     const { far, fadeFrom } = labelReach(app.state.mode); // walk (eye level) reaches less far than the air
-    const max = width < 700 ? 12 : 28;
     const items = [], owners = [];
     const rooms = app.rooms?.rooms.length ? roomsInSight() : null;
     // inside a building with rooms, place names (seen through its walls and roof) give way to room numbers
     const indoors = !!app.rooms?.volumes.length && volumeAt(app.rooms.volumes, camera.position) >= 0;
+    // outside, few place names, well apart: the ones a visitor needs, not every footprint; inside, the room numbers
+    const max = indoors ? (width < 700 ? 12 : 28) : width < 700 ? 6 : 14;
     for (const l of labels) {
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
@@ -178,7 +179,7 @@ export function createLabels(app) {
       items.push({ x, y, w: l.w, h: l.h, priority, forced: isOn && l.room < 0, dist });
       owners.push(l);
     }
-    const keep = new Set(declutter(items, { max, pad: 3, blocked }));
+    const keep = new Set(declutter(items, { max, pad: width < 700 ? 8 : 14, blocked }));
     for (let i = 0; i < items.length; i++) {
       const l = owners[i], it = items[i];
       if (!keep.has(i)) { hide(l); continue; }
