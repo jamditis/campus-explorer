@@ -200,10 +200,11 @@ def reach(p, d):
 
 def bend(x, y, r0, th0):
     """Text plane (x along the reading direction, y toward the top of the letters) onto the
-    circle r0 round C: x = 0 sits at angle th0 (radians); the reader stands inside facing out,
-    so reading runs clockwise and the letters' tops point away from C."""
-    th = th0 - x / r0
-    r = r0 + y
+    circle r0 round C: x = 0 sits at angle th0 (radians); the reader stands on the lawn facing
+    the building, so reading runs anticlockwise and the letters' tops point toward C (no photo
+    of the inlay's reading direction was at hand: UNVERIFIED)."""
+    th = th0 + x / r0
+    r = r0 - y
     return (C[0] + r * math.cos(th), C[1] + r * math.sin(th))
 
 
@@ -302,10 +303,22 @@ def _sampler(obs):
     return z
 
 
+CLEAR = 0.03  # the plaza top stands at least this far over any soft ground under it
+SOFT = ("terrain", "lawn", "ground")
+
+
 def plaza_plane(plaza, walks):
-    """The plaza top: a plane fitted to the old plaza and walks under the new outline.
-    Returns z(x, y)."""
+    """The plaza top: a plane fitted to the old plaza and walks under the new outline, lifted so
+    it stands CLEAR over every soft ground mesh of the file under it. Returns z(x, y)."""
+    import bpy
+
     old = _sampler([plaza] + ([walks] if walks is not None else []))
+    soft = [
+        o for o in bpy.data.objects
+        if o.type == "MESH" and o not in (plaza, walks) and not o.hide_render
+        and any(k in o.name.lower() for k in SOFT)
+    ]
+    under = _sampler(soft) if soft else None
     poly = outline_uv()
     us = [p[0] for p in poly]
     vs = [p[1] for p in poly]
@@ -320,8 +333,15 @@ def plaza_plane(plaza, walks):
                 if z is not None:
                     samples.append((x, y, z))
     a, b, c = fit_plane(samples)
-    print(f"plaza plane from {len(samples)} samples, slope {b:.4f} {c:.4f}")
-    return lambda x, y: a + b * x + c * y
+    lift = 0.0
+    if under is not None:
+        for x, y, _ in samples:
+            g = under(x, y)
+            if g is not None:
+                lift = max(lift, g + CLEAR - (a + b * x + c * y))
+    print(f"plaza plane from {len(samples)} samples, slope {b:.4f} {c:.4f}, "
+          f"lifted {lift:.3f} m over {len(soft)} soft ground meshes")
+    return lambda x, y: a + b * x + c * y + lift
 
 
 def build_plaza(bm, z):
