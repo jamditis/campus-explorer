@@ -29,7 +29,7 @@ export function createScenery(app) {
       if (!o.isMesh || !/skirt/i.test(o.name + (o.parent?.name || ''))) return;
       // the same material as the main model's ground (look.js LAWN, lawn texture, land shader), so
       // where that ground ends and the skirt takes over the two are one surface at any distance
-      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }));
+      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true);
     });
   }
 
