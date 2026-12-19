@@ -18,7 +18,7 @@ import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
-import { PAVER, paverPixels } from './viewer/pavers-math.js';
+import { BRICK, PAVER, paverPixels } from './viewer/pavers-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -90,9 +90,9 @@ for (const lib of Object.values(THREE.ShaderLib)) {
   if (lib.uniforms?.fogColor) Object.assign(lib.uniforms, { hazeTint: HAZE.tint, hazeSun: HAZE.sun, hazeShape: HAZE.shape });
 }
 
-/** The pavers tile (viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
-function paverTexture() {
-  const t = new THREE.DataTexture(paverPixels(), PAVER.px, PAVER.px);
+/** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
+function blockTexture(def) {
+  const t = new THREE.DataTexture(paverPixels(def), def.px, def.px);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
@@ -103,10 +103,11 @@ function paverTexture() {
 const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
   concrete: { file: 'concrete', size: 2.5, k: 0.7 },
-  brick: { file: 'brick', size: 0.85, k: 0.9 }, // courses of about 9 cm (a US modular brick and its joint is 6.8 cm; 2.2 m gave 24 cm)
+  // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
+  brick: { draw: () => blockTexture(BRICK), size: BRICK.size, k: 0.9 },
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   rooftile: { file: 'rooftile', size: 2, k: 0.9 },
-  pavers: { draw: paverTexture, size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
+  pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -131,7 +132,7 @@ const SKY_FILL = { plaster: 1.3 };
 export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
+const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
