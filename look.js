@@ -799,7 +799,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             // road drawn sharp from the map; on the model's ground, which has its own roads, it stays lawn.
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
             if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
-              vec3 lc = texture2D(landMap, luv).rgb;
+              // near the camera the map is read softer (a coarser mip: its 2 m patches have hard edges) and pulled
+              // 60 % toward the lawn base, so open land reads as rough grass, not camouflage; from afar as it is
+              float lNear = 1.0 - smoothstep(600.0, 1500.0, caDist);
+              vec3 lc = texture2D(landMap, luv, 1.5 * lNear).rgb;
               caWet = smoothstep(0.008, 0.02, lc.b - max(lc.r, lc.g)); // water is the map's only blue (road grey is a trace blue)
               float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads and car parks (rail and built land keep their map colour)
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
@@ -809,6 +812,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               // Model ground and skirt alike (no edge where one ends); far woods keep their dark (gone by 1500 m)
               { float lL = dot(lc, vec3(0.2126, 0.7152, 0.0722)), bL = dot(vec3(${LAND_BASE.join(', ')}), vec3(0.2126, 0.7152, 0.0722));
                 lc = mix(lc, lc * bL / max(lL, 0.001), (1.0 - smoothstep(bL * 0.7, bL, lL)) * (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet)); }
+              lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
               vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
