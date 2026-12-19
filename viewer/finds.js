@@ -36,9 +36,10 @@ export async function createFinds(app) {
   }
 
   // ---- the notebook ----
-  const btn = el('button', { type: 'button', id: 'tool-finds', title: 'Field notebook: what you found on your walks' });
-  btn.textContent = 'Notebook';
-  document.querySelector('#panel .tools')?.append(btn);
+  // an icon beside the sound button, shown from the first find on: the notebook appears once there is something in it
+  const btn = el('button', { type: 'button', id: 'finds', className: 'icon', hidden: !found.size, 'aria-label': 'Field notebook', title: 'Field notebook: what you found on your walks' });
+  btn.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3h9.5A1.5 1.5 0 0 1 16 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 3v14M8.5 7h4.5M8.5 10h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  document.getElementById('sound')?.after(btn);
   const dlg = el('dialog', { id: 'finds-notebook', className: 'finds-notebook', 'aria-labelledby': 'finds-title' });
   dlg.innerHTML = '<h2 id="finds-title">Field notebook</h2><p class="finds-intro"></p><ol class="finds-list"></ol>'
     + '<p class="finds-hint"></p><form method="dialog"><button type="submit">Close</button></form>';
@@ -74,7 +75,7 @@ export async function createFinds(app) {
   }
   function enter(f) {
     here = f;
-    if (!found.has(f.id)) { found.add(f.id); try { localStorage.setItem(KEY, writeFound(finds, found)); } catch { /* private mode */ } }
+    if (!found.has(f.id)) { found.add(f.id); btn.hidden = false; try { localStorage.setItem(KEY, writeFound(finds, found)); } catch { /* private mode */ } }
     show(f);
     if (f.moment === 'bell') bell();
     if (f.moment === 'hawk') startHawk(f);
