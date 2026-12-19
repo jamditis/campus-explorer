@@ -79,7 +79,7 @@ for (const lib of Object.values(THREE.ShaderLib)) {
 const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
   concrete: { file: 'concrete', size: 2.5, k: 0.7 },
-  brick: { file: 'brick', size: 2.2, k: 0.9 },
+  brick: { file: 'brick', size: 0.85, k: 0.9 }, // courses of about 9 cm (a US modular brick and its joint is 6.8 cm; 2.2 m gave 24 cm)
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   rooftile: { file: 'rooftile', size: 2, k: 0.9 },
   pavers: { file: 'pavers', size: 2, k: 0.85 },
@@ -101,7 +101,7 @@ const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1.05, 1.0, 0.92, 0] };
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1.05, 1.0, 0.92, 0] };
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
