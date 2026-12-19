@@ -7,7 +7,7 @@ import { createTrees } from '../trees.js';
 import { isSkirt } from './schedule.js';
 
 const REFRESH_MS = 250;            // tree and far-version updates while the camera moves
-const GRASS_N = 6000, GRASS_R = 18; // tufts, and the radius they cover around the camera (m)
+const GRASS_N = 6000, GRASS_R = 15; // tufts, and the radius they cover around the camera (m); they shrink away from 9 m
 const GRASS_MAX_HEIGHT = 14;       // no tufts when the camera is higher than this above the ground
 const GRASS_RETRIES = 30, GRASS_RETRY_MS = 1000; // asking again while the ground under the camera has no collision yet
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -76,16 +76,19 @@ export function createScenery(app) {
     const pos = [], col = [], nrm = [];
     for (let i = 0; i < 7; i++) {
       const a = Math.random() * Math.PI * 2, r = Math.random() * 0.12, x = Math.cos(a) * r, z = Math.sin(a) * r;
-      const w = 0.012 + Math.random() * 0.01, h = 0.1 + Math.random() * 0.16, lean = (Math.random() - 0.5) * 0.1, d = Math.random() * Math.PI;
+      // mown lawn: blades 3 to 7 cm high and 5 to 9 mm wide (UNVERIFIED, set by eye)
+      const w = 0.0025 + Math.random() * 0.002, h = 0.03 + Math.random() * 0.04, lean = (Math.random() - 0.5) * 0.03, d = Math.random() * Math.PI;
       const dx = Math.cos(d) * w, dz = Math.sin(d) * w;
       // each blade twice, once per winding, both lit as the lawn under it (normal up): a double-sided material
       // turns the normal down on the back face, which drew half the blades black (#295)
       pos.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + lean, h, z + lean * 0.5, x + dx, 0, z + dz, x - dx, 0, z - dz, x + lean, h, z + lean * 0.5);
-      for (let k = 0; k < 2; k++) { col.push(0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 1.1, 1.1, 0.9); nrm.push(0, 1, 0, 0, 1, 0, 0, 1, 0); }
+      // the lawn's own tone (the land shader below) a little darker at the root and lighter at the tip
+      for (let k = 0; k < 2; k++) { col.push(0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 1.15, 1.15, 1.05); nrm.push(0, 1, 0, 0, 1, 0, 0, 1, 0); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-    const mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 }), GRASS_N);
+    // drawn by the same land shader as the lawn under it, so a blade has the ground's tone wherever it stands
+    const mesh = new THREE.InstancedMesh(g, app.look.lawnGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 })), GRASS_N);
     mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; scene.add(mesh); return mesh;
   })();
   let grassAt = null, grassJob = null, grassRetry = 0, grassTries = 0;
@@ -123,9 +126,11 @@ export function createScenery(app) {
       // the ray passes meshes whose collision is not built yet, so the lawn it found may lie under a plaza's paving
       // (the site build lowers lawn there, #295): no tuft until that collision is built
       if (app.world.unbuiltOver(hit.point)) { j.unbuilt = true; continue; }
-      _q.setFromAxisAngle(DOWN, Math.random() * Math.PI * 2); const k = 0.7 + Math.random() * 0.8; _s.set(k, k * (0.8 + Math.random() * 0.5), k);
+      // full size to 9 m, none by GRASS_R: the tufts thin out into the lawn texture, no ring where they stop
+      const fade = 1 - THREE.MathUtils.smoothstep(r, 9, GRASS_R);
+      _q.setFromAxisAngle(DOWN, Math.random() * Math.PI * 2); const k = (0.8 + Math.random() * 0.4) * fade; _s.set(k, k * (0.8 + Math.random() * 0.5), k);
       _m4.compose(hit.point, _q, _s); grass.setMatrixAt(j.n, _m4);
-      _col.copy(m.color).multiplyScalar(1.5 + Math.random() * 0.6); grass.setColorAt(j.n, _col); j.n++;
+      _col.setScalar(0.9 + Math.random() * 0.2); grass.setColorAt(j.n, _col); j.n++;
     }
     grass.count = Math.max(grass.count, j.n); grass.instanceMatrix.needsUpdate = true; if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
     if (j.i >= GRASS_N * 1.6 || j.n >= GRASS_N) {
