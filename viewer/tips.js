@@ -48,9 +48,10 @@ export function startTips(doc = document) {
   doc.addEventListener('pointermove', e => { if (e.pointerId === id && timer && !shown && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_PX) end(); });
   doc.addEventListener('pointerup', e => { if (e.pointerId === id) end(); });
   doc.addEventListener('pointercancel', e => { if (e.pointerId === id) { end(); swallow = null; } }); // no click follows a cancelled touch
+  // the held button's next click is the hold's; another finger's click, on it or elsewhere, leaves that one waiting
   doc.addEventListener('click', e => {
-    const held = swallow; swallow = null;
-    if (held && buttonOf(e) === held) { e.preventDefault(); e.stopPropagation(); }
+    if (!swallow || buttonOf(e) !== swallow || (e.pointerId > 0 && e.pointerId !== id)) return;
+    swallow = null; e.preventDefault(); e.stopPropagation();
   }, true);
   doc.addEventListener('keydown', () => { swallow = null; }); // a key press is not the end of a hold
   doc.addEventListener('contextmenu', e => { if (timer || shown) e.preventDefault(); }); // no browser menu over the bubble

@@ -16,7 +16,7 @@ function page({ svg = true, text = '' } = {}) {
   };
   startTips(doc);
   const send = (type, pointerId, x = 20, y = 20, pointerType = 'touch') => on[type]({ type, pointerId, pointerType, clientX: x, clientY: y, target: button });
-  const click = () => { let stopped = false; on.click({ target: button, preventDefault() {}, stopPropagation() { stopped = true; } }); return stopped; };
+  const click = (pointerId, target = button) => { let stopped = false; on.click({ pointerId, target, preventDefault() {}, stopPropagation() { stopped = true; } }); return stopped; };
   return { tip, send, click };
 }
 
@@ -58,5 +58,21 @@ test('a mouse click on the held button during a hold still goes through', () => 
     send('pointerdown', 7, 20, 20, 'mouse');
     assert.equal(tip.hidden, true, 'the mouse ends the hold');
     assert.equal(click(), false, "the mouse's click is not swallowed");
+  } finally { mock.timers.reset(); }
+});
+
+test("another finger's click during a hold does not use up the held button's swallow", () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const { tip, send, click } = page();
+    send('pointerdown', 1);
+    mock.timers.tick(450);
+    send('pointerdown', 2, 300, 600);
+    send('pointerup', 2, 300, 600);
+    assert.equal(click(2, { closest() { return this; } }), false, 'the other button is pressed');
+    assert.equal(click(2), false, "another finger's tap on the held button presses it");
+    send('pointerup', 1);
+    assert.equal(tip.hidden, true);
+    assert.equal(click(1), true, "the holding finger's click is still swallowed");
   } finally { mock.timers.reset(); }
 });
