@@ -5,15 +5,36 @@ export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8;
 const STREET_COST = 1.25; // walking along a street counts a quarter longer than a footway
 const SNAP_M = 120;       // farther than this from any path, there is no route
 
-/** Graph from paths.json: { x, z (Float64Array), edges [{ a, b, flags, grade, length }], adj [[edge index]], entrances }. */
-export function parsePaths(json) {
+/** An edge's key by its two ends to 0.1 m, either way round: paths-blocked.json names edges so. */
+export const edgeKey = (ax, az, bx, bz) => {
+  const p = `${ax.toFixed(1)},${az.toFixed(1)}`, q = `${bx.toFixed(1)},${bz.toFixed(1)}`;
+  return p < q ? `${p} ${q}` : `${q} ${p}`;
+};
+
+/**
+ * Graph from paths.json: { x, z (Float64Array), edges [{ a, b, flags, grade, length }], adj [[edge index]], entrances }.
+ * `blocked` (viewer/paths-blocked.json): edges the walker cannot follow on the model one way, from (fx, fz) to
+ * (tx, tz): a rise higher than a step, ground too steep, or no ground ([[fx, fz, tx, tz, ...], ...]). Going down the
+ * same edge is fine (`oneWay`: the end no route leaves by it); an edge blocked both ways (`blocked`) takes no route.
+ */
+export function parsePaths(json, blocked = null) {
   const n = (json?.nodes?.length ?? 0) >> 1;
   const x = new Float64Array(n), z = new Float64Array(n);
   for (let i = 0; i < n; i++) { x[i] = json.nodes[2 * i]; z[i] = json.nodes[2 * i + 1]; }
   const adj = Array.from({ length: n }, () => []);
+  const end = (px, pz) => `${px.toFixed(1)},${pz.toFixed(1)}`, shut = new Map(); // edge -> the ends it is shut from
+  for (const [fx, fz, tx, tz] of blocked?.edges ?? []) {
+    const k = edgeKey(fx, fz, tx, tz);
+    if (!shut.has(k)) shut.set(k, new Set());
+    shut.get(k).add(end(fx, fz));
+  }
   const edges = (json?.edges ?? []).map(([a, b, flags, grade], i) => {
-    adj[a].push(i); adj[b].push(i);
-    return { a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]) };
+    const from = shut.get(edgeKey(x[a], z[a], x[b], z[b])), offA = !!from?.has(end(x[a], z[a])), offB = !!from?.has(end(x[b], z[b]));
+    if (!(offA && offB)) { adj[a].push(i); adj[b].push(i); }
+    return {
+      a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]),
+      ...(offA && offB ? { blocked: true } : offA || offB ? { oneWay: offA ? a : b } : {}),
+    };
   });
   const entrances = new Map();
   for (const e of json?.entrances ?? []) {
@@ -23,7 +44,7 @@ export function parsePaths(json) {
   return { x, z, edges, adj, entrances, steepPct: json?.steep_pct ?? 8.33 };
 }
 
-const usable = (edge, stepFree) => !stepFree || !(edge.flags & (STEPS | STEEP));
+const usable = (edge, stepFree) => !edge.blocked && (!stepFree || !(edge.flags & (STEPS | STEEP)));
 const cost = edge => edge.length * (edge.flags & STREET ? STREET_COST : 1);
 
 /**
@@ -145,7 +166,7 @@ function search(g, start, goals, stepFree) {
     }
     for (const ei of g.adj[i]) {
       const e = g.edges[ei];
-      if (!usable(e, stepFree)) continue;
+      if (!usable(e, stepFree) || e.oneWay === i) continue; // oneWay: the walker cannot climb it from this end
       const j = e.a === i ? e.b : e.a, d = dist[i] + cost(e);
       if (d < dist[j]) { dist[j] = d; via[j] = ei; q.push(d + h(j), j); }
     }

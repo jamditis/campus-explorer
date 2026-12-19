@@ -26,6 +26,26 @@ test('stairs are the short cut unless step-free', () => {
   assert.deepEqual(f.points.at(-1), [100, 100]);
 });
 
+test('a blocked edge (a bank on the model) is not taken the way it is shut', () => {
+  const json = {
+    nodes: [0, 0, 100, 0, 100, 100, 0, 100],
+    edges: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 0, 0, 0], [0, 2, STEPS, 0]],
+    entrances: [{ osm: 'way/1', node: 2, mapped: false }],
+  };
+  const g = parsePaths(json, { edges: [[100, 100, 0, 0], [0, 0, 100, 100]] }); // shut from both ends
+  const r = route(g, { x: 0, z: -5 }, target);
+  near(r.length, 200, 1e-9, 'round the block');
+  assert.equal(r.steps, false);
+  assert.equal(snap(g, 50, 50).edge === 4, false, 'a route starts on a blocked edge');
+  // named one way only (from (0, 0), the climb): the stairs still serve the way down
+  const one = parsePaths(json, { edges: [[0, 0, 100, 100]] });
+  near(route(one, { x: 0, z: -5 }, target).length, 200, 1e-9, 'up: round the block');
+  const g2 = parsePaths({ ...json, entrances: [{ osm: 'way/2', node: 0, mapped: false }] }, { edges: [[0, 0, 100, 100]] });
+  const down = route(g2, { x: 105, z: 100 }, { osm: 'way/2', x: -10, z: -10, r: 5 });
+  assert.ok(down.length < 150, `down: the stairs, not round the block (${down.length} m)`);
+  assert.equal(down.steps, true);
+});
+
 test('the start snaps onto the nearest edge part way along', () => {
   const s = snap(block, 50, -3);
   assert.equal(s.edge, 0); near(s.t, 0.5, 1e-9, 't'); near(s.distance, 3, 1e-9, 'distance');
