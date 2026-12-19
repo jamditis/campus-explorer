@@ -662,6 +662,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The centred tiles in the camera frustum, interiors left out. */
   function inView() {
     const cam = camera, b = app.bounds;
+    cam.updateMatrixWorld(); // a pose set since the last draw (the first view, at scene:ready) counts
     _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const y0 = isFinite(b.min.y) ? b.min.y : -1000, y1 = isFinite(b.max.y) ? b.max.y : 1000;
     return tilesInView(tiles, (x0, z0, x1, z1) => _frustum.intersectsBox(_viewBox.set(_lo.set(x0, y0, z0), _hi.set(x1, y1, z1))));
