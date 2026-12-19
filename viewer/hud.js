@@ -227,7 +227,9 @@ export function createHud(app) {
       const from = (MAP_PX - 1 - y) * MAP_PX * 4, to = y * MAP_PX * 4; // GL rows run bottom up
       for (let x = 0; x < MAP_PX * 4; x += 4) {
         const i = from + x, o = to + x;
-        if (src[i + 3] * k < 0.5) { dst[o] = PAPER[0]; dst[o + 1] = PAPER[1]; dst[o + 2] = PAPER[2]; }
+        // nothing drawn: the cleared colour exactly. Alpha alone is no test: the ground's shaders write low alpha, which
+        // turned the whole campus ground into blank paper
+        if (src[i + 3] === 0 && src[i] === 0 && src[i + 1] === 0 && src[i + 2] === 0) { dst[o] = PAPER[0]; dst[o + 1] = PAPER[1]; dst[o + 2] = PAPER[2]; }
         else {
           toneMapToSrgb(src[i] * k, src[i + 1] * k, src[i + 2] * k, exposure, rgb);
           dst[o] = rgb[0]; dst[o + 1] = rgb[1]; dst[o + 2] = rgb[2];
