@@ -46,8 +46,11 @@ export function createWorld(app, prepare, release = () => {}) {
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
-    // the lawn's green (look.js LAWN), under the normal haze (the material takes fog), so it reads as far grass
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) }));
+    // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
+    // the land round the campus, never as a flat colour
+    const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true)
+      : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
     floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
     scene.add(floor);

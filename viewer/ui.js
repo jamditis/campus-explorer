@@ -7,6 +7,7 @@ import { searchPool } from './rooms-math.js';
 import { decodeView, encodeView } from './permalink.js';
 import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
+import { SETTLE_FAILS } from './fetching.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -84,7 +85,9 @@ export function createUI(app) {
   // Under the poster it waits for the settled first view instead (every square in view in, full or far version, or
   // settled after its retries, or data saver paused), then cross-fades: the still and the live view are the same
   // picture. Walking lifts it as soon as the walker stands (walkNow).
-  const settled = () => app.world.paused || app.world.viewState().ready;
+  // The town round the campus (the tiles with no square) counts too: it is in the poster, so the fade waits for it.
+  const townIn = () => app.world.tiles.every(t => t.center || t.state === 'ready' || (t.fails ?? 0) >= SETTLE_FAILS);
+  const settled = () => app.world.paused || app.world.viewState().ready && townIn();
   app.on('frame', () => { if (waiting && app.covered && (!poster || settled())) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
