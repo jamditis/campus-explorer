@@ -515,10 +515,10 @@ def part(lay_part, name, ground, image_dir=None):
     style = p.get("style", "shed")
     hexes = dict(wall=p.get("wall", "#b9b6ad"), trim=p.get("trim", "#d9d6cc"))
     hexes["roof"] = p.get("roof_colour", "#8f9194")
-    # `wall_kind` (plaster, brick, concrete) overrides the style's wall texture: a dorm faced in precast, say
-    wall = kit.mat(
-        p.get("wall_kind", WALL_KIND.get(style, "plaster")), "wall_" + hexes["wall"][1:], kit.srgb(hexes["wall"]), 0.9
-    )
+    # `wall_kind` (plaster, brick, concrete) overrides the style's wall texture:
+    # a dorm faced in precast, say
+    wall_kind = p.get("wall_kind", WALL_KIND.get(style, "plaster"))
+    wall = kit.mat(wall_kind, "wall_" + hexes["wall"][1:], kit.srgb(hexes["wall"]), 0.9)
     trim = kit.mat("concrete", "trim_" + hexes["trim"][1:], kit.srgb(hexes["trim"]), 0.8)
     kind = p.get("roof", "flat")
     tops, slopes, gables = massing.roof(ring, kind, p["top"], p.get("eave"), p.get("ridge_angle"))
