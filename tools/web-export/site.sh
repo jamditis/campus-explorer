@@ -119,6 +119,10 @@ rm -rf "$S/lite"
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
 node ground_far.mjs "$S" | tail -1
 
+# 4b. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
+# write tiles through gltf-transform, which stores them as plain floats (the start square's leaf cards: 42 % of it)
+node inst_filter.mjs "$S"/*.glb | tail -1
+
 # 5. what several tiles share, the tree stand-ins, the manifest
 node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1
