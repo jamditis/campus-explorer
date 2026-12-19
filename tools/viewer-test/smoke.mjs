@@ -346,6 +346,15 @@ try {
       console.log(`phone tiles: ${ready} base, ${riders.n} riding along`);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(riders.loose, [], 'riding tiles in memory with no kept base square under them');
+      // a tile asked for away from the view (a walk teleport, a flight, a shot's ground) comes in and stays until the
+      // view moves on; dropped by the trim the moment it landed, it was waited on forever
+      await p.evaluate(viewTools);
+      const asked = await p.evaluate(ms => {
+        const a = window.__campus.app, f = a.focus(), d = q => Math.hypot(q.x - f.x, q.z - f.z);
+        const q = a.places.reduce((b, c) => (d(c) > d(b) ? c : b));
+        return Promise.race([window.__view.groundAt(q.x, q.z).then(() => true), new Promise(r => setTimeout(() => r(false), ms))]);
+      }, PHONE_MS);
+      assert.ok(asked, 'phone profile: a tile asked for away from the view did not stay in memory');
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
