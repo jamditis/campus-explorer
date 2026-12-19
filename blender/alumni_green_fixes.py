@@ -7,8 +7,8 @@ The scripted build runs the same rebuild on the adopted plaza and walks through 
 of blender/scripted/green/adopt.json), so it reaches the viewer in sw_ tiles; green/footprint.json
 takes the main model's plaza and walk meshes out of its tiles.
 
-The plaza (Joe, Dec. 19, relayed by the LOJ coordinator to sbx-cecole: "the little promenade in
-front of Cole Hall is not aligned properly"):
+Plaza realigned to the door axis and letters reading from the plaza, from photos
+susan-cole-hall/joe-aerial-nw and campus-general/collegetour-1846; exact position UNVERIFIED.
 - Centred on the middle door of the gable, its paving square to the wall over the gable's full
   width, then two straight sides running on to a 9 m arc (Esri World Imagery 2025-05-11: the
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
@@ -18,7 +18,7 @@ front of Cole Hall is not aligned properly"):
   scallops (usgbc-aerial-day: lobes on the door axis and along the wall; no sharp points, as the
   coordinator ruled at 15:17 UTC on Dec. 19).
 - The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
-  it, and an acorn lamp on the lawn just outside (Joe's photos of 2026-11-20).
+  it, and an acorn lamp on the lawn just outside (photos 1000102881..83, 2026-11-20).
 - The walks that ran into the old plaza are cut where they still run straight and carried on
   along their own line to the new edge, so no paving of the old plaza is left in the lawn.
 Positions of the inlay, hatch and lamp are relations read from photos: UNVERIFIED, about 1.5 m.
@@ -277,7 +277,7 @@ COLL = "GRN_alumni_green_20261120"
 PAVERS = "GRN_Plaza_pavers_herringbone_red_JOEphoto_20261120"
 LIFT = 0.02  # inlay and hatch stand this much proud of the plaza top
 EVIDENCE = (
-    "Joe's photos 1000102881..83 (2026-11-20); Esri World Imagery 2025-05-11; "
+    "photos 1000102881..83 (2026-11-20); Esri World Imagery 2025-05-11; "
     "usgbc-aerial-day; the gable wall in the published tiles"
 )
 
@@ -552,9 +552,8 @@ def add_inlay(bpy, coll, z):
     for v in tm.vertices:
         x, y = bend(v.co.x * scale, v.co.y, INLAY_R, th0)
         v.co = (x, y, z(x, y) + LIFT + 0.004)
-    # no UNVERIFIED in this name: the LOJ coordinator ruled it dropped (Dec. 19, 14:38 UTC); the
-    # panel's position stays UNVERIFIED (docstring)
-    tm.name = "GRN_AlumniGreen_inlay_letters"
+    # reading direction verified by photo campus-general/collegetour-1846; position not (~1.5 m)
+    tm.name = "GRN_AlumniGreen_inlay_letters_UNVERIFIED"
     tm.materials.append(_material(bpy, "GRN_inlay_letters_black", (0.03, 0.03, 0.03), 0.6))
     ob = bpy.data.objects.new(tm.name, tm)
     ob["evidence"] = EVIDENCE

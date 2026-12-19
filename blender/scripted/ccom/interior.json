@@ -1,14 +1,14 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo and the walk-off mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: floor 1 is the lobby's terrazzo throughout (its slabs take the lobby's stone, so the hall, the corridor and the east bay read as one floor), floor 1 has a dark skirting (`skirting`), and the room doors on floor 1 are shut (`shut`: a wood leaf in a maroon frame), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from two floor-sign photos (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo and the walk-off mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: floor 1 is the lobby's terrazzo throughout (its slabs take the lobby's stone, so the hall, the corridor and the east bay read as one floor), floor 1 has a dark skirting (`skirting`), and the room doors on floor 1 are shut (`shut`: a wood leaf in a maroon frame), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
  "interiors": [
   {
    "name": "CCOM_F1", "skirting": true,
    "level": 1,
    "floor": 137.53,
    "ceiling": 141.45,
-   "evidence": "ccom_floor1_plan_joe_20261128.jpg (Joe's floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
-   "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
+   "evidence": "ccom_floor1_plan_joe_20261128.jpg (floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
+   "unverified": "floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from photos",
    "outline": [
     [
      -10.76,
@@ -1219,7 +1219,7 @@
      "z1": 143.1,
      "kind": "paint",
      "colour": "#111316",
-     "unverified": "about 5 x 2.5 m by eye from Joe's photo 1000102886; centre a -12 +- 2 m along the wood wall"
+     "unverified": "about 5 x 2.5 m by eye from photo 1000102886; centre a -12 +- 2 m along the wood wall"
     },
     {
      "name": "SW_CCOM_lobby_light_shelf_UNVERIFIED",
@@ -1323,7 +1323,7 @@
      "z1": 137.56,
      "kind": "stone",
      "colour": "#dad7d0",
-     "unverified": "terrazzo, by eye, Joe's ledge photo"
+     "unverified": "terrazzo, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_entry_mat_UNVERIFIED",
@@ -1349,7 +1349,7 @@
      "z1": 137.57,
      "kind": "rubber",
      "colour": "#3a3b3e",
-     "unverified": "walk-off mat, by eye, Joe's ledge photo"
+     "unverified": "walk-off mat, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_UNVERIFIED",
@@ -1375,7 +1375,7 @@
      "z1": 145.9,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "glass wall into the newsroom, by eye, Joe's ledge photo"
+     "unverified": "glass wall into the newsroom, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_mullions_UNVERIFIED",
@@ -1401,7 +1401,7 @@
      "z1": 145.9,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red mullions, spacing by eye, Joe's ledge photo",
+     "unverified": "red mullions, spacing by eye, ledge photo",
      "repeat": {
       "count": 10,
       "step": [
@@ -1435,7 +1435,7 @@
      "z1": 143.0,
      "kind": "paint",
      "colour": "#f1efe9",
-     "unverified": "Joe's photo 04 (#255), by eye: six white banners (Montclair News Lab, WMSC, Hawk Communications, The Montclarion, Hawk+, Red Hawk Sports Network) over the doors, bays 1 to 6; the band under the floor 2 transom is clear glass",
+     "unverified": "photo 04 (#255), by eye: six white banners (Montclair News Lab, WMSC, Hawk Communications, The Montclarion, Hawk+, Red Hawk Sports Network) over the doors, bays 1 to 6; the band under the floor 2 transom is clear glass",
      "repeat": {
       "count": 6,
       "step": [
@@ -1469,7 +1469,7 @@
      "z1": 142.12,
      "kind": "paint",
      "colour": "#c8232c",
-     "unverified": "Joe's photo 04 (#255), by eye: the red college strip along the foot of each banner",
+     "unverified": "photo 04 (#255), by eye: the red college strip along the foot of each banner",
      "repeat": {
       "count": 6,
       "step": [
@@ -1503,7 +1503,7 @@
      "z1": 138.75,
      "kind": "paint",
      "colour": "#dde1e1",
-     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
+     "unverified": "photo 04 (#255), by eye: frosted lower panes, east end",
      "repeat": {
       "count": 2,
       "step": [
@@ -1537,7 +1537,7 @@
      "z1": 139.95,
      "kind": "paint",
      "colour": "#dde1e1",
-     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
+     "unverified": "photo 04 (#255), by eye: frosted lower panes, east end",
      "repeat": {
       "count": 2,
       "step": [
@@ -1571,7 +1571,7 @@
      "z1": 138.75,
      "kind": "paint",
      "colour": "#dde1e1",
-     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, west end"
+     "unverified": "photo 04 (#255), by eye: frosted lower panes, west end"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_west_high_UNVERIFIED",
@@ -1597,7 +1597,7 @@
      "z1": 139.95,
      "kind": "paint",
      "colour": "#dde1e1",
-     "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, west end"
+     "unverified": "photo 04 (#255), by eye: frosted lower panes, west end"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_0_UNVERIFIED",
@@ -1623,7 +1623,7 @@
      "z1": 137.67,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_1_UNVERIFIED",
@@ -1649,7 +1649,7 @@
      "z1": 138.83,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_2_UNVERIFIED",
@@ -1675,7 +1675,7 @@
      "z1": 140.03,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_3_UNVERIFIED",
@@ -1701,7 +1701,7 @@
      "z1": 141.9,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_4_UNVERIFIED",
@@ -1727,7 +1727,7 @@
      "z1": 143.13,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_5_UNVERIFIED",
@@ -1753,7 +1753,7 @@
      "z1": 144.38,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_6_UNVERIFIED",
@@ -1779,7 +1779,7 @@
      "z1": 145.9,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
+     "unverified": "red transoms, the heavy one on the floor 2 line, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_feature_wall_UNVERIFIED",
@@ -1805,7 +1805,7 @@
      "z1": 141.45,
      "kind": "plaster",
      "colour": "#b0262c",
-     "unverified": "red wall under the bridge level, by eye, Joe's ledge photo and photos 05, 06 (#255)"
+     "unverified": "red wall under the bridge level, by eye, ledge photo and photos 05, 06 (#255)"
     },
     {
      "name": "SW_CCOM_lobby_feature_wall_upper_UNVERIFIED",
@@ -1831,7 +1831,7 @@
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#b0262c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the red wall goes on up to the atrium ceiling west of the bridge, whose end meets it"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: the red wall goes on up to the atrium ceiling west of the bridge, whose end meets it"
     },
     {
      "name": "SW_CCOM_lobby_feature_wall_lettering_1_UNVERIFIED",
@@ -1857,7 +1857,7 @@
      "z1": 145.45,
      "kind": "paint",
      "colour": "#cf4a52",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: 'MONTCLAIR' as one band"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: 'MONTCLAIR' as one band"
     },
     {
      "name": "SW_CCOM_lobby_feature_wall_lettering_2_UNVERIFIED",
@@ -1883,7 +1883,7 @@
      "z1": 144.6,
      "kind": "paint",
      "colour": "#cf4a52",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: 'STATE UNIVERSITY' as one band"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: 'STATE UNIVERSITY' as one band"
     },
     {
      "name": "SW_CCOM_lobby_banner_red_wall_UNVERIFIED",
@@ -1909,7 +1909,7 @@
      "z1": 141.95,
      "kind": "paint",
      "colour": "#121a36",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the LED banner, 'College of Communication and Media' part, on the red wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: the LED banner, 'College of Communication and Media' part, on the red wall"
     },
     {
      "name": "SW_CCOM_lobby_banner_bridge_UNVERIFIED",
@@ -1935,7 +1935,7 @@
      "z1": 141.6,
      "kind": "paint",
      "colour": "#121a36",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the LED banner on the bridge's west fascia, from the red wall corner"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: the LED banner on the bridge's west fascia, from the red wall corner"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_0_UNVERIFIED",
@@ -1961,7 +1961,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_1_UNVERIFIED",
@@ -1987,7 +1987,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_2_UNVERIFIED",
@@ -2013,7 +2013,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_3_UNVERIFIED",
@@ -2039,7 +2039,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_4_UNVERIFIED",
@@ -2065,7 +2065,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_5_UNVERIFIED",
@@ -2091,7 +2091,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_6_UNVERIFIED",
@@ -2117,7 +2117,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_7_UNVERIFIED",
@@ -2143,7 +2143,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_8_UNVERIFIED",
@@ -2169,7 +2169,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_9_UNVERIFIED",
@@ -2195,7 +2195,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_10_UNVERIFIED",
@@ -2221,7 +2221,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_11_UNVERIFIED",
@@ -2247,7 +2247,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_12_UNVERIFIED",
@@ -2273,7 +2273,7 @@
      "z1": 138.98,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_13_UNVERIFIED",
@@ -2299,7 +2299,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_14_UNVERIFIED",
@@ -2325,7 +2325,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_15_UNVERIFIED",
@@ -2351,7 +2351,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_16_UNVERIFIED",
@@ -2377,7 +2377,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_17_UNVERIFIED",
@@ -2403,7 +2403,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_18_UNVERIFIED",
@@ -2429,7 +2429,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_19_UNVERIFIED",
@@ -2455,7 +2455,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_20_UNVERIFIED",
@@ -2481,7 +2481,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_21_UNVERIFIED",
@@ -2507,7 +2507,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_22_UNVERIFIED",
@@ -2533,7 +2533,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_23_UNVERIFIED",
@@ -2559,7 +2559,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_24_UNVERIFIED",
@@ -2585,7 +2585,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_25_UNVERIFIED",
@@ -2611,7 +2611,7 @@
      "z1": 139.26,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_26_UNVERIFIED",
@@ -2637,7 +2637,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_27_UNVERIFIED",
@@ -2663,7 +2663,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_28_UNVERIFIED",
@@ -2689,7 +2689,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_29_UNVERIFIED",
@@ -2715,7 +2715,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_30_UNVERIFIED",
@@ -2741,7 +2741,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_31_UNVERIFIED",
@@ -2767,7 +2767,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_32_UNVERIFIED",
@@ -2793,7 +2793,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_33_UNVERIFIED",
@@ -2819,7 +2819,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_34_UNVERIFIED",
@@ -2845,7 +2845,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_35_UNVERIFIED",
@@ -2871,7 +2871,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_36_UNVERIFIED",
@@ -2897,7 +2897,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_37_UNVERIFIED",
@@ -2923,7 +2923,7 @@
      "z1": 139.54,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_38_UNVERIFIED",
@@ -2949,7 +2949,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_39_UNVERIFIED",
@@ -2975,7 +2975,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
       "step": [
@@ -3009,7 +3009,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_41_UNVERIFIED",
@@ -3035,7 +3035,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_42_UNVERIFIED",
@@ -3061,7 +3061,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_43_UNVERIFIED",
@@ -3087,7 +3087,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_44_UNVERIFIED",
@@ -3113,7 +3113,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_45_UNVERIFIED",
@@ -3139,7 +3139,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_46_UNVERIFIED",
@@ -3165,7 +3165,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_47_UNVERIFIED",
@@ -3191,7 +3191,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_48_UNVERIFIED",
@@ -3217,7 +3217,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_49_UNVERIFIED",
@@ -3243,7 +3243,7 @@
      "z1": 139.82,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_50_UNVERIFIED",
@@ -3269,7 +3269,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_51_UNVERIFIED",
@@ -3295,7 +3295,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_52_UNVERIFIED",
@@ -3321,7 +3321,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_53_UNVERIFIED",
@@ -3347,7 +3347,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_54_UNVERIFIED",
@@ -3373,7 +3373,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_55_UNVERIFIED",
@@ -3399,7 +3399,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_56_UNVERIFIED",
@@ -3425,7 +3425,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_57_UNVERIFIED",
@@ -3451,7 +3451,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
       "step": [
@@ -3485,7 +3485,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_59_UNVERIFIED",
@@ -3511,7 +3511,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
       "step": [
@@ -3545,7 +3545,7 @@
      "z1": 140.1,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_61_UNVERIFIED",
@@ -3571,7 +3571,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_62_UNVERIFIED",
@@ -3597,7 +3597,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_63_UNVERIFIED",
@@ -3623,7 +3623,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_64_UNVERIFIED",
@@ -3649,7 +3649,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_65_UNVERIFIED",
@@ -3675,7 +3675,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#d24a50",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_66_UNVERIFIED",
@@ -3701,7 +3701,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#9e1f27",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_67_UNVERIFIED",
@@ -3727,7 +3727,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#7a1c24",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_68_UNVERIFIED",
@@ -3753,7 +3753,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#b8323a",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye"
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_69_UNVERIFIED",
@@ -3779,7 +3779,7 @@
      "z1": 140.38,
      "kind": "paint",
      "colour": "#ff3e4c",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: a lit cube of the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_donor_screen_UNVERIFIED",
@@ -3805,7 +3805,7 @@
      "z1": 139.62,
      "kind": "paint",
      "colour": "#e9eef2",
-     "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: the small white screen in the donor wall"
+     "unverified": "lobby photos 05 and 06 (#255), by eye: the small white screen in the donor wall"
     },
     {
      "name": "SW_CCOM_lobby_seating_body_UNVERIFIED",
@@ -3900,7 +3900,7 @@
      "z1": 137.675,
      "kind": "stone",
      "colour": "#b4b2ad",
-     "unverified": "stair, by eye, Joe's ledge photo (wood-clad body); light grey granite risers (photo 01, #255); its south half, the walking stair beside the seating (photo 01)",
+     "unverified": "stair, by eye, ledge photo (wood-clad body); light grey granite risers (photo 01, #255); its south half, the walking stair beside the seating (photo 01)",
      "repeat": {
       "count": 12,
       "step": [
@@ -3935,7 +3935,7 @@
      "z1": 137.715,
      "kind": "wood",
      "colour": "#c69a5c",
-     "unverified": "stair, by eye, Joe's ledge photo (oak treads); its south half, the walking stair beside the seating (photo 01)",
+     "unverified": "stair, by eye, ledge photo (oak treads); its south half, the walking stair beside the seating (photo 01)",
      "repeat": {
       "count": 12,
       "step": [
@@ -3969,7 +3969,7 @@
      "z1": 138.715,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
+     "unverified": "stair, by eye, ledge photo (glass balustrade)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4003,7 +4003,7 @@
      "z1": 138.765,
      "kind": "metal",
      "colour": "#c9ccce",
-     "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
+     "unverified": "stair, by eye, ledge photo (steel top rail)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4037,7 +4037,7 @@
      "z1": 138.765,
      "kind": "metal",
      "colour": "#c9ccce",
-     "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
+     "unverified": "stair, by eye, ledge photo (steel posts)",
      "repeat": {
       "count": 3,
       "step": [
@@ -4071,7 +4071,7 @@
      "z1": 139.825,
      "kind": "stone",
      "colour": "#b4b2ad",
-     "unverified": "stair, by eye, Joe's ledge photo (wood-clad body); light grey granite risers (photo 01, #255)",
+     "unverified": "stair, by eye, ledge photo (wood-clad body); light grey granite risers (photo 01, #255)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4106,7 +4106,7 @@
      "z1": 139.865,
      "kind": "wood",
      "colour": "#c69a5c",
-     "unverified": "stair, by eye, Joe's ledge photo (oak treads)",
+     "unverified": "stair, by eye, ledge photo (oak treads)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4140,7 +4140,7 @@
      "z1": 140.865,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
+     "unverified": "stair, by eye, ledge photo (glass balustrade)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4174,7 +4174,7 @@
      "z1": 140.915,
      "kind": "metal",
      "colour": "#c9ccce",
-     "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
+     "unverified": "stair, by eye, ledge photo (steel top rail)",
      "repeat": {
       "count": 12,
       "step": [
@@ -4208,7 +4208,7 @@
      "z1": 140.915,
      "kind": "metal",
      "colour": "#c9ccce",
-     "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
+     "unverified": "stair, by eye, ledge photo (steel posts)",
      "repeat": {
       "count": 3,
       "step": [
@@ -4242,7 +4242,7 @@
      "z1": 139.66,
      "kind": "stone",
      "colour": "#b4b2ad",
-     "unverified": "stair, by eye, Joe's ledge photo (landing); light grey granite risers (photo 01, #255)"
+     "unverified": "stair, by eye, ledge photo (landing); light grey granite risers (photo 01, #255)"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_top_UNVERIFIED",
@@ -4268,7 +4268,7 @@
      "z1": 139.7,
      "kind": "wood",
      "colour": "#c69a5c",
-     "unverified": "stair, by eye, Joe's ledge photo (landing)"
+     "unverified": "stair, by eye, ledge photo (landing)"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_glass_UNVERIFIED",
@@ -4294,7 +4294,7 @@
      "z1": 140.7,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "stair, by eye, Joe's ledge photo"
+     "unverified": "stair, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_rail_UNVERIFIED",
@@ -4320,7 +4320,7 @@
      "z1": 140.75,
      "kind": "metal",
      "colour": "#c9ccce",
-     "unverified": "stair, by eye, Joe's ledge photo"
+     "unverified": "stair, by eye, ledge photo"
     },
     {
      "name": "SW_CCOM_newsroom_office_fascia_UNVERIFIED",
@@ -4346,7 +4346,7 @@
      "z1": 141.85,
      "kind": "plaster",
      "colour": "#ecebe6",
-     "unverified": "white band between the office fronts and the floor 2 windows, by eye, Joe's newsroom photos"
+     "unverified": "white band between the office fronts and the floor 2 windows, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_tvs_UNVERIFIED",
@@ -4372,7 +4372,7 @@
      "z1": 141.55,
      "kind": "paint",
      "colour": "#1a2333",
-     "unverified": "a row of about 12 TVs between the storeys, by eye, Joe's newsroom photos",
+     "unverified": "a row of about 12 TVs between the storeys, by eye, newsroom photos",
      "repeat": {
       "count": 12,
       "step": [
@@ -4406,7 +4406,7 @@
      "z1": 140.6,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red office fronts, by eye, Joe's newsroom photos",
+     "unverified": "dark red office fronts, by eye, newsroom photos",
      "repeat": {
       "count": 15,
       "step": [
@@ -4440,7 +4440,7 @@
      "z1": 144.3,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red floor 2 window frames, by eye, Joe's newsroom photos",
+     "unverified": "dark red floor 2 window frames, by eye, newsroom photos",
      "repeat": {
       "count": 15,
       "step": [
@@ -4474,7 +4474,7 @@
      "z1": 137.65,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+     "unverified": "dark red frames, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_front_transom_1_UNVERIFIED",
@@ -4500,7 +4500,7 @@
      "z1": 139.83,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+     "unverified": "dark red frames, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_front_transom_2_UNVERIFIED",
@@ -4526,7 +4526,7 @@
      "z1": 140.6,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+     "unverified": "dark red frames, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_front_transom_3_UNVERIFIED",
@@ -4552,7 +4552,7 @@
      "z1": 141.95,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+     "unverified": "dark red frames, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_front_transom_4_UNVERIFIED",
@@ -4578,7 +4578,7 @@
      "z1": 144.3,
      "kind": "metal",
      "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+     "unverified": "dark red frames, by eye, newsroom photos"
     },
     {
      "name": "SW_CCOM_newsroom_led_strips_UNVERIFIED",
@@ -4604,7 +4604,7 @@
      "z1": 145.86,
      "kind": "paint",
      "colour": "#f6f7fb",
-     "unverified": "LED strips under the dark ceiling, by eye, Joe's newsroom photos",
+     "unverified": "LED strips under the dark ceiling, by eye, newsroom photos",
      "repeat": {
       "count": 5,
       "step": [
@@ -5123,7 +5123,7 @@
      "z1": 141.4,
      "kind": "wood",
      "colour": "#a5683c",
-     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+     "unverified": "photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
     },
     {
      "name": "SW_CCOM_hall_E_wood_S_UNVERIFIED",
@@ -5149,7 +5149,7 @@
      "z1": 141.4,
      "kind": "wood",
      "colour": "#a5683c",
-     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+     "unverified": "photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
     },
     {
      "name": "SW_CCOM_hall_E_door_frame_UNVERIFIED",
@@ -5175,7 +5175,7 @@
      "z1": 139.7,
      "kind": "metal",
      "colour": "#9a9c9e",
-     "unverified": "Joe's photo 02 (#255), by eye: the Presentation Hall door's head trim; the door is drawn open (walkers pass)"
+     "unverified": "photo 02 (#255), by eye: the Presentation Hall door's head trim; the door is drawn open (walkers pass)"
     },
     {
      "name": "SW_CCOM_hall_sign_UNVERIFIED",
@@ -5201,7 +5201,7 @@
      "z1": 139.35,
      "kind": "metal",
      "colour": "#e4e5e6",
-     "unverified": "Joe's photo 02 (#255), by eye: the 'PRESENTATION HALL' plate, brushed aluminium"
+     "unverified": "photo 02 (#255), by eye: the 'PRESENTATION HALL' plate, brushed aluminium"
     },
     {
      "name": "SW_CCOM_hall_sign_text_UNVERIFIED",
@@ -5227,7 +5227,7 @@
      "z1": 139.24,
      "kind": "paint",
      "colour": "#c8232c",
-     "unverified": "Joe's photo 02 (#255), by eye: its red lettering as one band"
+     "unverified": "photo 02 (#255), by eye: its red lettering as one band"
     },
     {
      "name": "SW_CCOM_stair_E_door_UNVERIFIED",
@@ -5253,7 +5253,7 @@
      "z1": 139.7,
      "kind": "wood",
      "colour": "#8f5b45",
-     "unverified": "Joe's photo 02 (#255), by eye: Stair E's door, closed, south of the Presentation Hall door; the stair behind it is not drawn"
+     "unverified": "photo 02 (#255), by eye: Stair E's door, closed, south of the Presentation Hall door; the stair behind it is not drawn"
     },
     {
      "name": "SW_CCOM_stair_E_door_stripe_UNVERIFIED",
@@ -5279,7 +5279,7 @@
      "z1": 139.67999999999998,
      "kind": "wood",
      "colour": "#c98f62",
-     "unverified": "Joe's photo 02 (#255), by eye: the door's light veneer stripe"
+     "unverified": "photo 02 (#255), by eye: the door's light veneer stripe"
     },
     {
      "name": "SW_CCOM_stair_E_pier_UNVERIFIED",
@@ -5305,7 +5305,7 @@
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#ebe9e4",
-     "unverified": "Joe's photo 02 (#255), by eye: the narrow wall between the two doors"
+     "unverified": "photo 02 (#255), by eye: the narrow wall between the two doors"
     },
     {
      "name": "SW_CCOM_stair_E_pier_wood_UNVERIFIED",
@@ -5331,7 +5331,7 @@
      "z1": 141.4,
      "kind": "wood",
      "colour": "#a5683c",
-     "unverified": "Joe's photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
+     "unverified": "photo 02 (#255), by eye: wood panelling round the Presentation Hall and Stair E doors"
     },
     {
      "name": "SW_CCOM_stair_E_sign_UNVERIFIED",
@@ -5357,7 +5357,7 @@
      "z1": 139.02,
      "kind": "metal",
      "colour": "#e4e5e6",
-     "unverified": "Joe's photo 02 (#255), by eye: the small 'Stair E' plate"
+     "unverified": "photo 02 (#255), by eye: the small 'Stair E' plate"
     },
     {
      "name": "SW_CCOM_hall_E_transom_UNVERIFIED",
@@ -5383,7 +5383,7 @@
      "z1": 140.0,
      "kind": "wood",
      "colour": "#a5683c",
-     "unverified": "Joe's photo 02 (#255), by eye: wood panel over both doors, down to the door heads"
+     "unverified": "photo 02 (#255), by eye: wood panel over both doors, down to the door heads"
     },
     {
      "name": "SW_CCOM_hall_E_wood_over_UNVERIFIED",
@@ -5409,7 +5409,7 @@
      "z1": 141.4,
      "kind": "wood",
      "colour": "#a5683c",
-     "unverified": "Joe's photo 02 (#255), by eye: the wood panelling goes on over both doors"
+     "unverified": "photo 02 (#255), by eye: the wood panelling goes on over both doors"
     },
     {
      "name": "SW_CCOM_hall_E_base_S_UNVERIFIED",
@@ -5435,7 +5435,7 @@
      "z1": 137.65,
      "kind": "metal",
      "colour": "#a7a9ab",
-     "unverified": "Joe's photo 02 (#255), by eye: brushed steel base trim"
+     "unverified": "photo 02 (#255), by eye: brushed steel base trim"
     },
     {
      "name": "SW_CCOM_hall_E_base_N_UNVERIFIED",
@@ -5461,7 +5461,7 @@
      "z1": 137.65,
      "kind": "metal",
      "colour": "#a7a9ab",
-     "unverified": "Joe's photo 02 (#255), by eye: brushed steel base trim"
+     "unverified": "photo 02 (#255), by eye: brushed steel base trim"
     },
     {
      "name": "SW_CCOM_hall_1040_plate_UNVERIFIED",
@@ -5487,7 +5487,7 @@
      "z1": 139.0,
      "kind": "metal",
      "colour": "#e4e5e6",
-     "unverified": "Joe's photo 02 (#255), by eye: the room number plate, 1040, beside the Presentation Hall door"
+     "unverified": "photo 02 (#255), by eye: the room number plate, 1040, beside the Presentation Hall door"
     },
     {
      "name": "SW_CCOM_hall_fire_alarm_UNVERIFIED",
@@ -5513,7 +5513,7 @@
      "z1": 140.15,
      "kind": "plastic",
      "colour": "#c8232c",
-     "unverified": "Joe's photo 02 (#255), by eye: the fire alarm pull station"
+     "unverified": "photo 02 (#255), by eye: the fire alarm pull station"
     }
    ],
    "rooms": [
@@ -5650,8 +5650,8 @@
    "level": 2,
    "floor": 141.8,
    "ceiling": 144.86,
-   "evidence": "ccom_floor2_plan_joe_20261128.jpg (Joe's floor 2 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg (Joe)",
-   "unverified": "Joe's floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn",
+   "evidence": "ccom_floor2_plan_joe_20261128.jpg (floor 2 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg",
+   "unverified": "floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn",
    "outline": [
     [
      -10.76,

@@ -1,5 +1,5 @@
-# n25 (sbx-cenorth): one clean Student Center main entrance (Joe, Dec. 19: "a rectangular hole where a door
-# should be ... the doors look like they're just inserted halfway into the wall").
+# n25 (sbx-cenorth): one clean Student Center main entrance, in place of an empty opening with the
+# doors set halfway into the wall.
 # Faults in "SC entry: piers + recessed glass + band": (1) a 2.0 x 2.4 m opening, 0.7 m deep, with no glass
 # (stucco reveals and a concrete floor), and inside it a single skewed pane, SC_S_entry_door_pane, 4 degrees
 # off the wall; (2) the grid's vertical mullions run down through both door pairs, and the old door frames
