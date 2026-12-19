@@ -124,12 +124,12 @@ export function createNav(app) {
 
   // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
   // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
-  // the walker is within WALL_M of the end and the tiles there are in. A wall is a near-upright surface 1 m up that
+  // the walker is within WALL_M of the end and the tiles on the way are in. A wall is a near-upright surface 1 m up that
   // a ray 0.6 m to each side also meets, so a post, a bench or a tree on the path is not one.
   const _o = new THREE.Vector3(), _d = new THREE.Vector3();
   function wallOn(line, s, y) {
-    const end = line.pts.at(-1);
-    if (!world.isLoaded(end[0], end[1])) return undefined; // not yet: look again on the next update
+    // every tile on the way must be in, or a missing wall reads as an open way: not yet, look again on the next update
+    for (let k = s; k < line.length + 1; k += 10) { const [x, z] = pointAt(line, Math.min(k, line.length)); if (!world.isLoaded(x, z)) return undefined; }
     let [x0, z0] = pointAt(line, s), h0 = y;
     for (let k = s; k < line.length - 0.5; k += 1) {
       const [x1, z1] = pointAt(line, Math.min(k + 1, line.length));
