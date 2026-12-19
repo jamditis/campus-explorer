@@ -47,6 +47,9 @@ test('a blocked edge (a bank on the model) is not taken the way it is shut', () 
   // a start part way up the shut edge goes back down it, not on up (and round the block)
   const mid = route(one, { x: 25, z: 25 }, target);
   near(mid.length, Math.hypot(25, 25) + 200, 1e-9, 'back down and round');
+  // a goal at the shut end itself is no step up the edge: reached there, not from the far end and down
+  const atEnd = route(one, { x: 0, z: -5 }, null, { goals: [{ edge: 4, t: 0, x: 0, z: 0, mapped: false }] });
+  assert.ok(atEnd.length < 1, `a goal at the bottom of the stairs (${atEnd.length} m)`);
   // the same ends with other flags (a ramp beside the stairs) stay open
   const twin = parsePaths({ ...json, edges: [...json.edges, [0, 2, 0, 0]] }, { edges: [[0, 0, 100, 100, STEPS]] });
   near(route(twin, { x: 0, z: -5 }, target).length, Math.hypot(100, 100), 1e-9, 'the ramp');

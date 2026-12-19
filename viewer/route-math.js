@@ -145,10 +145,11 @@ function search(g, start, goals, stepFree) {
     const x = o.extra ?? 0;
     if (o.node !== undefined) link(o.node, x, o);
     else {
-      // onto a goal part way along an edge from either end, but not up the edge the way it is shut (oneWay)
+      // onto a goal part way along an edge from either end, but not up the edge the way it is shut (oneWay); a goal
+      // at the end itself is no step along it
       const e = g.edges[o.edge];
-      if (e.oneWay !== e.a) link(e.a, cost(e) * o.t + x, o);
-      if (e.oneWay !== e.b) link(e.b, cost(e) * (1 - o.t) + x, o);
+      if (e.oneWay !== e.a || o.t <= 1e-9) link(e.a, cost(e) * o.t + x, o);
+      if (e.oneWay !== e.b || o.t >= 1 - 1e-9) link(e.b, cost(e) * (1 - o.t) + x, o);
     }
   }
   const dist = new Float64Array(n + 1).fill(Infinity), via = new Int32Array(n + 1).fill(-1);
@@ -156,7 +157,8 @@ function search(g, start, goals, stepFree) {
   const se = g.edges[start.edge], q = heap();
   // the start lies on an edge: both its ends are reachable for part of its cost
   for (const [node, part] of [[se.a, start.t], [se.b, 1 - start.t]]) {
-    if (se.oneWay !== undefined && se.oneWay !== node) continue; // toward the far end of a shut edge is the climb
+    // toward the far end of a shut edge is the climb; a start at that end itself is no step along it
+    if (se.oneWay !== undefined && se.oneWay !== node && part > 1e-9) continue;
     const d = cost(se) * part;
     if (d < dist[node]) { dist[node] = d; via[node] = -2; q.push(d + h(node), node); }
   }
