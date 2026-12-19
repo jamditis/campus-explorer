@@ -215,7 +215,7 @@ Other manifest fields the viewer uses:
 | `tiles[].lod` | Far version of a tile (`lod/`). `world.js` loads them three at a time once the first round of tiles is in, the tiles in view first and then nearest first, keeps them, and swaps by distance (260 / 420 / 650 m for Low / Medium / High). A far version also stands in for its tile while the tile is not in memory, so the lite profile, which keeps the nine tiles nearest the view (two more of slack before it drops one) and every tile with no far version (8 tiles, 1.4 MB), still shows the whole campus (all far versions: 18.9 MB download, 1.5 M triangles). A far version that fails to load (or takes over 60 s) is tried again 20 s after the failure, the wait doubling with each failure up to 5 min. One timer, set for the earliest wait that is due, and one retry pass at a time serve all failed far versions, so a dropped connection does not start them all at once when it comes back (a pass started by Load everything can also take one once its wait is over). Known limit: the 60 s timeout covers a far version's own download, not the shared images and geometry the loader then fetches for it; a stalled one of those holds the retry pass until the browser gives the request up. Far versions carry no instanced trees; instead each carries stand-ins for them (scene extras `trees`, written by `tools/web-export/tree_points.mjs`: crown centre and size, trunk base, height and leaf colour per tree, `STAND_IN` in `viewer/trees-math.js`, the same record `trees.js` builds from a full tile). `scenery.js` hands them to `trees.js`, which draws them as impostors while the full tile is not in memory. Collision and picks always use the full tiles. A piece at least 4 m tall that simplifying would cut down by 1 m or more (a mast's antenna, goalposts) keeps all its triangles (`keepSkyline` in `pack.mjs`; pieces joined where their vertices meet), so the skyline stays the same at a distance. Their images are half size per side (`lod.mjs`): from 260 m a half-size paint texel is still under a screen pixel. A tile whose far version would keep 80 % or more of both its plain triangles and its draw calls, or nothing, has none (`farWorthIt` in `pack.mjs`): it would be downloaded and held in GPU memory beside the full tile for almost no saving, so the full tile draws at every distance. Trees used twice or more in a tile are instances (`tree_instance.mjs`), so they are not in the far versions; the tree stand-ins of `trees.js` show them at distance. |
 | `tiles[].tex`, `tex` | Shared files (see "Shared images" and "Shared geometry" below): `tiles[].tex` lists the files in `tex/` and `geo/` a full tile names; `tex` gives the size of each file a tile or its far version names. `world.js` adds each file's bytes once to the download total and to the progress when the first tile naming it is in. |
 | `tiles[].lite` | Light version of a tile for the lite profile (`lite/`, with `lite_bytes`); today only the skirt has one (`lite/skirt.glb`, see "Far field"). `world.load({ profile: 'lite' })` loads it in place of the tile. `world.loadAll` (Load everything) queues the full tile and drops the light one when the full one is in, then sends `scene:complete` again, so the steps that wait for the whole campus (trees set on the ground, far trees) run then. |
-| `landcover` | An image draped over the 4 km skirt, full or light (`scenery.js`). |
+| `landcover` | The land cover image of the 4 km skirt (`look.setLand`), read by position on the skirt and on the model's own ground (`look.js` `canopy`). |
 | `far_trees` | Positions and sizes of far-field trees, drawn as simple crowns (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. |
 | `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers (8 published since #326). `tools/web-export/paint.py` makes one layer per paint-tile prefix the exported materials use (`export_web.py` `PAINT_RX`: `wsNNN_mask_tile_*`, `wsNNN_<place>_paint_tile_*`, `wsNNN_<place>_hatch_<colour>_tile*`); a tile list that replaces a file of another prefix (ws274 over ws269, Lot 33) joins that layer, and yellow tiles paint yellow. The material colour under a paint layer leaves the paint out. |
 | `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the newest date in `sources` as "Model updated" (`exported` is the site build's time, which every deploy moves); the rest stays in the manifest. |
@@ -256,13 +256,18 @@ the campus, the ridges round it and east past Manhattan (`viewer/canopy.json` re
 texture lookup in the shaders of the far ground (the 4 km skirt or its light version, the far 3DEP ground out to 29 km)
 and of the far houses:
 
-- **Ground.** Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
+- **Ground.** One landscape: the skirt and the main model's aerial-draped ground (`*ground_ortho*`, `*skirt_ortho*`)
+  run the same shader, so the model's ground has no edge where it ends. The colour is `landcover.webp` (OpenStreetMap)
+  read by position, times `LAND_LIFT`: the skirt everywhere, the model's ground from 150 m out (its own lawn nearer).
+  Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
-  far, the pixel takes the cover share (`crownShare`). Crowns are a summer canopy green
-  with some yellower ones; the open ground between them goes toward a grey-brown suburb mean (roofs, roads and lawn),
-  more where there are fewer trees. Water (blue in the land cover map) keeps its colour: no crowns, no tint. UNVERIFIED colours, set by eye. Nothing within 150 m of the camera (the modelled
-  trees are there), full from 600 m.
+  far, the pixel takes the cover share (`crownShare`). A crown has a soft rim, is lit on the sun's side and shaded on
+  the other, and shades the ground beyond it (one more noise read 7 m toward the sun). Crowns are summer greens
+  (`CROWN_GREEN`) that vary crown to crown; the open ground between them goes a little toward a warm grey suburb mean
+  (roofs, drives and lawn), more where there are fewer trees. Water (blue in the land cover map) keeps its colour: no
+  crowns, no tint. UNVERIFIED colours, set by eye. Nothing within 150 m of the camera (the modelled trees are there),
+  full from 600 m.
 - **Far houses** take the canopy colour by the cover share where they stand, walls more than roofs, so they sink into
   the trees instead of standing on a lawn.
 - **Far 3DEP ground.** It has no land cover of its own (one grey, `BD_farfield_ortho_haze_bm`), so it takes it from
@@ -273,11 +278,13 @@ and of the far houses:
   the crowns go over that, and water is a dark blue-grey that mirrors the sky (roughness 0.12), so the Passaic, the
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
-  eye. The skirt keeps its own land cover (`landcover.webp`, OpenStreetMap) under the crowns.
+  eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
 - It changes the albedo (and the water's roughness) only, so it is lit, shadowed and hazed like the ground. No extra
-  draw: one texture lookup for the canopy and, on the far 3DEP ground only, one for the land cover. The canopy map
-  loads when the first far-ground or far-house material is prepared and the land cover map with the far 3DEP
-  ground; until each has loaded the ground keeps its own look. A map that fails to load is tried again by the next
+  draw: one texture lookup for the canopy, one for the land cover (`farcover.webp` on the far 3DEP ground,
+  `landcover.webp` on the skirt and the model's ground) and, on the ground, one more noise read for the crowns' sun
+  side and shade. The canopy map loads when the first far-ground or far-house material is prepared, `farcover.webp`
+  with the far 3DEP ground, and `landcover.webp` with the first skirt or model-ground material once the manifest
+  named it (`setLand`); until each has loaded the ground keeps its own look. A map that fails to load is tried again by the next
   material that needs it and on a timer (15 s, doubling to 4 minutes), since the far ground's tile stays loaded.
 
 ### Haze

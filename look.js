@@ -12,7 +12,7 @@ import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3 } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, CROWN_GREEN, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -273,6 +273,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
    */
   function setSun(dir, elevationDeg) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg;
+    // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
+    // before it sets it (no float read back)
+    const bl = Math.hypot(sunDir.x, sunDir.z);
+    if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
     const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation);
     night = 1 - smooth(-8, 0, elevation);
@@ -620,30 +624,48 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     farOn: { value: 0 }, // the same for the land cover map
     farMap: { value: EMPTY },
     farBox: { value: box4(FARCOVER.box) },
+    landOn: { value: 0 }, // the same for the skirt's land cover map (setLand)
+    landMap: { value: EMPTY },
+    landBox: { value: new THREE.Vector4(-2000, -2000, 4000, 4000) },
+    caSun: HAZE.sun, // the sun's bearing: crowns are lit on that side and shade the ground on the other
   };
+  const LAND = {};
+  /** The skirt's land cover map (manifest `landcover`): its file and half width (m), centred on the origin. */
+  function setLand(file, half) {
+    if (LAND.file === file) return;
+    LAND.file = file; CANOPY_U.landBox.value.set(-half, -half, 2 * half, 2 * half);
+    CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
+    if (LAND.used) loadLand();
+  }
+  function loadLand() { LAND.used = true; if (LAND.file) loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace); }
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
-  function loadMap(file, map, on, what) {
+  function loadMap(file, map, on, what, space = THREE.NoColorSpace) {
     if (CANOPY_U[map].value !== EMPTY) return;
     clearTimeout(retry[map]);
-    const t = loader.load(file, () => { CANOPY_U[on].value = 1; onChange(); }, undefined, e => {
+    const t = loader.load(file, () => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, undefined, e => {
+      if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
-      retry[map] = setTimeout(() => loadMap(file, map, on, what), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
+      retry[map] = setTimeout(() => loadMap(file, map, on, what, space), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
     });
-    t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+    t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
     CANOPY_U[map].value = t;
   }
   /**
-   * Draw canopy over a ground material (`kind` 'ground': the skirt, which has land cover of its own; 'far': the far
-   * 3DEP ground, which takes its land cover from farcover.webp), or ('houses') sink a far-house material into it.
+   * Draw canopy over a ground material, or ('houses') sink a far-house material into it. `kind`: 'ground', the 4 km
+   * skirt, whose colour is the land cover map (setLand); 'terrain', the main model's aerial-draped ground, which keeps
+   * its own lawn near the camera and takes the same land cover and crowns as the skirt from 150 m out, so the two
+   * meet as one landscape wherever the model's ground ends (no tone edge from any height); 'far', the far 3DEP
+   * ground, which takes its land cover from farcover.webp.
    */
   function canopy(m, kind = 'ground') {
     if (!m || m.userData.canopy) return;
-    const houses = kind === 'houses', far = kind === 'far';
+    const houses = kind === 'houses', far = kind === 'far', land = kind === 'ground' || kind === 'terrain';
     m.userData.canopy = true; loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
     if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
+    if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
@@ -660,6 +682,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
+          uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
           float caHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float caNoise(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -671,7 +694,22 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             return mix(caQ[i], caQ[i + 1], t - float(i));
           }
 `)
-        .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share (far ground)
+        .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
+          float caDist = length(vCaPos - cameraPosition);
+          float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
+          ${land ? `
+          {
+            // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), lifted to a muted lawn
+            // (LAND_LIFT, UNVERIFIED, set by eye against the campus lawns); the model's own ground blends into it
+            // from 150 m out, the skirt is it everywhere
+            vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
+            if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
+              vec3 lc = texture2D(landMap, luv).rgb;
+              lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.7); // the map's greens are livelier than a lawn seen from afar
+              caWet = smoothstep(0.0, 0.012, lc.b - max(lc.r, lc.g)); // water is the map's only blue
+              diffuseColor.rgb = mix(diffuseColor.rgb, lc * vec3(${LAND_LIFT.join(', ')}), ${kind === 'terrain' ? 'smoothstep(150.0, 600.0, caDist)' : '1.0'});
+            }
+          }` : ''}
           ${far ? `
           if (farOn > 0.0) {
             // open land (fields, lawns, marsh), built up (roofs, roads, car parks) and water by the land cover map;
@@ -683,30 +721,39 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           }` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
-            float caNear = canopyOn * smoothstep(150.0, 600.0, length(vCaPos - cameraPosition));
             if (caNear > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
               float cover = texture2D(canopyMap, cuv).r; // percent * 2.55 / 255: the cover share
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
               vec2 q = vCaPos.xz / 9.0;
               float n = 0.65 * caNoise(q) + 0.35 * caNoise(q * 2.7 + 13.1);
               float detail = 1.0 - smoothstep(0.6, 2.5, length(fwidth(q)));
-              // water (blue in the land cover map) keeps its colour: no crowns, no suburb tint (the 60 m canopy cells
-              // blur the shore, so a pond can sample some cover from the land round it)
-              float caWater = ${houses ? '0.0' : far ? 'caWet' : 'smoothstep(0.0, 0.03, diffuseColor.b - max(diffuseColor.r, diffuseColor.g))'};
               ${houses ? `
               vec3 Nw = normalize(vCaNrm);
-              float share = cover * (abs(Nw.y) < 0.5 ? 0.75 : 0.35); // walls sink into the trees more than roofs` : `
-              // above the noise's own (1 - cover) quantile, so the crowns cover the map's share (crownShare)
-              float x = clamp((n - caQuantile(1.0 - cover) + 0.02) / 0.04, 0.0, 1.0);
+              float share = cover * (abs(Nw.y) < 0.5 ? 0.75 : 0.35); // walls sink into the trees more than roofs
+              float lit = 1.0;` : `
+              // above the noise's own (1 - cover) quantile, so the crowns cover the map's share (crownShare); a
+              // soft rim, so a crown edge is a gradient and not a cut-out
+              float th = caQuantile(1.0 - cover);
+              float x = clamp((n - th + 0.05) / 0.1, 0.0, 1.0);
               float crowns = cover <= 0.0 ? 0.0 : cover >= 1.0 ? 1.0 : x * x * (3.0 - 2.0 * x);
               float share = crowns * detail + cover * (1.0 - detail);
-              ${far ? '' : `// the open ground between the trees of a suburb is roofs, roads and lawn, not all lawn: from afar a
-              // grey-brown (UNVERIFIED mean, set by eye), more of it where there are fewer trees (the far ground takes
-              // this from the land cover map instead)
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.080, 0.068), 0.5 * (1.0 - cover) * caNear * (1.0 - caWater));`}`}
-              vec3 green = vec3(0.030, 0.046, 0.020) * (0.75 + 0.5 * mix(0.5, n, detail));
-              green = mix(green, vec3(0.040, 0.044, 0.022), caHash(floor(vCaPos.xz / 23.0)) * 0.5); // some crowns yellower
-              diffuseColor.rgb = mix(diffuseColor.rgb, green, share * caNear * (1.0 - caWater));
+              // the sun side of a crown is lit and the far side shaded (the noise falls toward the sun on the lit
+              // side), and a crown shades the ground on its far side: one more noise read, 7 m toward the sun
+              vec2 sq = q + caSun.xz * 0.8;
+              float ns = 0.65 * caNoise(sq) + 0.35 * caNoise(sq * 2.7 + 13.1);
+              float lit = 1.0 + detail * clamp((n - ns) * 2.5, -0.35, 0.35);
+              float shade = detail * (1.0 - crowns) * smoothstep(th - 0.03, th + 0.08, ns) * step(0.001, cover);
+              diffuseColor.rgb *= 1.0 - 0.3 * shade * caNear * (1.0 - caWet);
+              ${far ? '' : `// the open ground between the trees of a suburb is roofs, drives and lawn, not all lawn: from afar a
+              // little toward a warm grey (UNVERIFIED mean, set by eye), more where there are fewer trees
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.155, 0.13), 0.2 * (1.0 - cover) * caNear * (1.0 - caWet));`}`}
+              // a summer canopy green, lighter and more varied than a flat dark mass: crown to crown some lean
+              // yellow, some blue-green (UNVERIFIED tones, set by eye against the modelled trees)
+              float hv = caHash(floor(vCaPos.xz / 11.0));
+              vec3 green = mix(vec3(${CROWN_GREEN[0].join(', ')}), vec3(${CROWN_GREEN[1].join(', ')}), hv);
+              green = mix(green, vec3(${CROWN_GREEN[2].join(', ')}), smoothstep(0.75, 1.0, caHash(floor(vCaPos.xz / 23.0) + 7.0)));
+              green *= (0.85 + 0.3 * mix(0.5, n, detail)) * lit;
+              diffuseColor.rgb = mix(diffuseColor.rgb, green, share * caNear * (1.0 - caWet));
             }
           }
           ${far ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_WATER.join(', ')}), caWet);` : ''}
@@ -714,12 +761,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`);
     };
-    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', ground: '_canopyG' }[kind];
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', ground: '_canopyG', terrain: '_canopyT' }[kind];
     m.needsUpdate = true;
   }
-
-
-
   function texturize(m, cat) {
     const def = CATS[cat]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
@@ -1373,6 +1417,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // after texturize, which sets the shader hook that this one chains
         if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
+        else if (/(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // the model's ground: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
@@ -1386,7 +1431,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
   function reset() { items = []; decorated.clear(); lamps.clear(); showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setMoon, setSway, resize, reset, sun, setInteriors, canopy,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setMoon, setSway, resize, reset, sun, setInteriors, canopy, setLand,
     get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
