@@ -39,7 +39,7 @@ const full = plain();
 // wall has closed over the opening, and a pane left in it would be hidden. The viewer hides the full tile's window batches while the far version is
 // drawn (viewer/world.js FAR_KEEPS, the same name rule). Other instances (trees, leaf cards, lamp posts, catenary
 // poles) are not seen from there and go with the rest below.
-const FAR_KEEPS = /_Win_/, PANE_OUT = +(process.env.PANE_OUT || 0.3);
+const FAR_KEEPS = /_Win_/, PANE_OUT = 0.3; // metres
 const keptInst = new Set();
 {
   const families = new Map(); // a window type -> its back and blind batches
@@ -58,9 +58,8 @@ const keptInst = new Set();
     const inst = node.getExtension('EXT_mesh_gpu_instancing'), T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE');
     const n = (T ?? R ?? S).getCount(), mats = [];
     for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? R.getElement(i, []) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
-    const g = centre(node), b = centre(back), d = [g[0] - b[0], g[1] - b[1], g[2] - b[2]], dl = Math.hypot(...d) || 1;
-    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, []).map((v, i) => v + d[i] / dl * PANE_OUT)), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
-    const q = paneQuads(node.getWorldMatrix(), mats, quad, order), base = P.length / 3;
+    const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
+    const q = paneQuads(node.getWorldMatrix(), mats, quad, order, PANE_OUT, centre(back)), base = P.length / 3;
     P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
   }
   if (panes) {
