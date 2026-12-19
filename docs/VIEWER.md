@@ -422,7 +422,11 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
   there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
   half of it), apart from the trees around it, and only where
-  a skirt lies under it. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
+  a skirt lies under it and no campus tile does: the skirt runs under parts of the campus, so every campus tile's
+  triangles are painted by kind into a 2 m grid (`yard_clear.mjs`), and a place is refused with a pitch or court,
+  water or a building or other structure under its crown, or a road, parking, a path or the campus's own ground under
+  its trunk; off the campus, the land-cover map's paved ground (grey) at the trunk and water under the crown. The
+  build prints the places refused per kind and stops if a yard tree in the written list stands on one. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
   campus had none). They are far trees, so the lite profile does not draw them.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for

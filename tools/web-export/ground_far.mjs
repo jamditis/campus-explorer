@@ -130,7 +130,7 @@ const TREES = `${DIR}/far_trees.bin`;
 // are filled nearest the campus first, so the cap trims the far edge).
 // UNVERIFIED: set by eye against the suburb east of campus.
 const YARD = { cell: 60, crown: 4.5, half: 1950, fill: 0.35, cap: 15000 };
-let yard = 0;
+let yard = 0, refusedText = 'none';
 if (existsSync(TREES)) {
   const canopyFile = new URL('../../viewer/canopy.webp', import.meta.url);
   const meta = JSON.parse(readFileSync(new URL('../../viewer/canopy.json', import.meta.url)));
@@ -217,7 +217,7 @@ if (existsSync(TREES)) {
     }
     filled += Math.min(here.length, want);
   }
-  console.log(`ground_far: yard places refused: ${Object.entries(refused).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+  refusedText = Object.entries(refused).map(([k, n]) => `${k} ${n}`).join(', ') || 'none';
   // the list as written, checked again on its own: a yard tree that a later change lets through stops the build
   const bad = add.filter(t => refuse(mask, landCover, t[0], t[2], t[3]));
   if (bad.length) { console.error(`ground_far: ${bad.length} yard trees on campus ground, paving or water, first at ${bad[0][0].toFixed(1)}, ${bad[0][2].toFixed(1)}`); process.exit(1); }
@@ -241,4 +241,4 @@ if (existsSync(TREES)) {
   }
   if (treesMoved) writeFileSync(TREES, a);
 }
-console.log(`ground_far: ${moved} of ${houses} houses moved (up to +${lift.toFixed(2)} / ${drop.toFixed(2)} m), ${yard} yard trees added, ${treesMoved} of ${trees} far trees`);
+console.log(`ground_far: ${moved} of ${houses} houses moved (up to +${lift.toFixed(2)} / ${drop.toFixed(2)} m), ${yard} yard trees added (places refused: ${refusedText}), ${treesMoved} of ${trees} far trees`);
