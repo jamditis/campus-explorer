@@ -20,7 +20,9 @@ export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
 
 /** The skirt's land cover map (landcover.webp, linear) times this is its ground albedo. UNVERIFIED: set by eye. */
-export const LAND_LIFT = [2.2, 2.3, 2.0];
+export const LAND_LIFT = [1.75, 1.95, 1.75];
+/** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
+export const LAND_BASE = [0.098, 0.141, 0.048];
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
 /** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
 export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];

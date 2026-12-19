@@ -13,7 +13,7 @@ import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -744,7 +744,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
    */
   function canopy(m, kind = 'terrain') {
     if (!m || m.userData.canopy) return;
-    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain';
+    const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
     m.userData.canopy = true; loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
     if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
     if (land) loadLand();
@@ -782,14 +782,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           ${land ? `
           {
             // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), lifted to a muted lawn
-            // (LAND_LIFT, UNVERIFIED, set by eye against the campus lawns); the model's own ground blends into it
-            // from 150 m out, the skirt is it everywhere
+            // (LAND_LIFT, UNVERIFIED, set by eye) at every distance, on the model's own ground and the skirt alike:
+            // one tone by position, so no edge where one mesh ends. Near the camera the lawn texture's light and dark
+            // stays on it (the ground's colour divided out). Grey in the map is a road or a car park: on the skirt a
+            // road drawn sharp from the map; on the model's ground, which has its own roads, it stays lawn.
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
-            if (landOn > 0.0 && caDist > 150.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
+            if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               vec3 lc = texture2D(landMap, luv).rgb;
-              lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn seen from afar
               caWet = smoothstep(0.0, 0.012, lc.b - max(lc.r, lc.g)); // water is the map's only blue
-              diffuseColor.rgb = mix(diffuseColor.rgb, lc * vec3(${LAND_LIFT.join(', ')}), smoothstep(150.0, 600.0, caDist));
+              float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads, rail, car parks, built land
+              lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
+              lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn
+              vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
+              vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
+              diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
+              ${roads ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.05, 0.052), smoothstep(0.45, 0.75, lGrey) * (1.0 - caWet));` : ''}
             }
           }` : ''}
           ${far ? `
@@ -846,11 +853,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`);
     };
-    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT' }[kind];
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT', skirt: '_canopyS' }[kind];
     m.needsUpdate = true;
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
-  function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
+  function lawnGround(m, skirt = false) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, skirt ? 'skirt' : 'terrain'); return m; }
   function texturize(m, cat) {
     const def = CATS[cat]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
