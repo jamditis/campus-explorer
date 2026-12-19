@@ -198,7 +198,7 @@ LABEL_TILES="$EXPORTED" OUT=$S python3 $W/manifest.py || fail "labels"
 # up in Dec. 2026). It reads one tile at a time (about 2 GB, under a minute). FLOAT_CHECK=0 skips it.
 if [ "${FLOAT_CHECK:-1}" != 0 ]; then
   cp $W/check_floating.mjs ./
-  node check_floating.mjs $S | tail -40; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "floating pieces (check_floating.mjs)"
+  node check_floating.mjs $S || fail "floating pieces (check_floating.mjs)"
 fi
 find $S -size +95M | grep . && fail "file over 95 MB"
 # every step passed: the stage becomes models/main (two renames on one filesystem)
