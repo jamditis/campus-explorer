@@ -126,6 +126,7 @@ try {
       set($('sun-time'), 12 * 60, 'input');
       return { noon, night };
     });
+    await app(() => { document.getElementById('more').open = true; }); // the sunlight controls sit under More
     await page.click('#sun-reset');
     assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
     assert.ok(night > 0.9, 'night');

@@ -71,29 +71,34 @@
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
     <p id="help">Drag to orbit · Scroll to zoom · Right-drag to pan</p>
-    <div class="row"><button type="button" id="reset">Overview</button><button type="button" id="topview">Top view</button></div>
-    <div class="tools" role="group" aria-label="Tools">
+    <div class="row"><button type="button" id="reset">Overview</button><button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)">Tour</button></div>
+    <div class="tools tools-main" role="group" aria-label="Tools">
       <button type="button" id="tool-labels" aria-pressed="false" title="Place names (L)">Labels</button>
       <button type="button" id="tool-map" aria-pressed="false" title="Map (M)">Map</button>
-      <button type="button" id="tool-measure" aria-pressed="false" title="Measure distances and heights (R)">Measure</button>
-      <button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)">Tour</button>
-      <button type="button" id="tool-cinema" aria-pressed="false" title="Film: a slow screensaver over the campus, golden hour into night (N). Starts by itself after 30 seconds with no input">Film</button>
-      <button type="button" id="tool-photo" title="Save a picture of this view (P)">Photo</button>
       <button type="button" id="tool-share" title="Copy a link to this view (K)">Share</button>
-      <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
     </div>
-    <fieldset class="sun">
-      <legend>Sunlight</legend>
-      <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
-      <div class="row">
-        <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
-        <button type="button" id="sun-now" title="Use the current date and time in Montclair">Now</button>
-        <button type="button" id="sun-reset" title="Back to the default afternoon light">Reset</button>
+    <details id="more">
+      <summary>More</summary>
+      <div class="tools" role="group" aria-label="More tools">
+        <button type="button" id="topview" title="Straight down (T)">Top view</button>
+        <button type="button" id="tool-measure" aria-pressed="false" title="Measure distances and heights (R)">Measure</button>
+        <button type="button" id="tool-cinema" aria-pressed="false" title="Film: a slow screensaver over the campus, golden hour into night (N). Starts by itself after 30 seconds with no input">Film</button>
+        <button type="button" id="tool-photo" title="Save a picture of this view (P)">Photo</button>
+        <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
       </div>
-      <p id="sun-readout" role="status" aria-live="off"></p>
-    </fieldset>
-    <label class="label" for="quality">Quality</label>
-    <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
+      <fieldset class="sun">
+        <legend>Sunlight</legend>
+        <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
+        <div class="row">
+          <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
+          <button type="button" id="sun-now" title="Use the current date and time in Montclair">Now</button>
+          <button type="button" id="sun-reset" title="Back to the default afternoon light">Reset</button>
+        </div>
+        <p id="sun-readout" role="status" aria-live="off"></p>
+      </fieldset>
+      <label class="label" for="quality">Quality</label>
+      <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
+    </details>
   </div>
 </section>
 <div id="load">

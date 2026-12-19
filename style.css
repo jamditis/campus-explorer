@@ -47,6 +47,15 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #walk-status:empty{display:none}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
 .tools button{padding:6px 2px;font-size:12px}
+.tools-main{grid-template-columns:repeat(3,1fr)}
+#panel-body>.row,.tools-main{margin-top:6px}
+#panel-body>.row button,.tools-main button{min-height:36px;font-size:13px}
+#more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+#more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
+#more>summary::-webkit-details-marker{display:none}
+#more>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+#more[open]>summary::before{transform:rotate(45deg)}
+#more>summary:hover{color:var(--ink)}
 .sun{border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
 .sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
 .sun .row>input{flex:2}
