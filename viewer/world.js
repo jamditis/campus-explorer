@@ -62,6 +62,8 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // a square's shrub leaves (late) are not ground to wait for: a walker stands in the square before they arrive
   const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && squareDistance(t, x, z) === 0);
+  // a late tile's square is in (or settled): until then the square's far version draws its shrubs
+  const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
   const urgent = new Set();
   const progress = { loaded: 0, total: 1, tiles: 0, count: 0 };
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
@@ -421,7 +423,6 @@ export function createWorld(app, prepare, release = () => {}) {
     // last; the skirt, the ground, came in the first batch
     // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
     // stands in it before its hedges fill in, and the leaves of a near square still come before a farther square
-    const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
     return order.find(t => t.center && (!t.late || squareIn(t))) ?? order.find(t => t.center) ?? order[0];
   }
 
@@ -729,7 +730,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const seen = inView();
       let loaded = 0, total = 0, ready = true;
       for (const t of seen) {
-        const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS;
+        // shrub leaves (late, no far version) count once their square is in; on lite a square out of the budget is not
+        const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS || (t.late && !squareIn(t));
         total += t.bytes; loaded += done ? t.bytes : Math.min(t.got, t.bytes);
         if (!done) ready = false;
       }
