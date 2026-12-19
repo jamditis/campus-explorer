@@ -12,6 +12,23 @@ export const TOUR_NAMES = [
   'Montclair State University Ice Arena', 'NJ Transit Deck',
 ];
 
+/**
+ * The university's own short names for buildings whose full names do not fit a label. The label shows the short
+ * name; the full name is its accessible name and tooltip, and a tap names it. Sources: montclair.edu (CCOM on the
+ * college's pages and signs, as tools/places/build_rooms.py; CCIS, the School of Computing's building pages; CELS,
+ * montclair.edu/csam/cels/).
+ */
+export const SHORT_NAMES = {
+  'College of Communication and Media': 'CCOM',
+  'Center for Computing and Information Science': 'CCIS',
+  'Center for Environmental and Life Sciences': 'CELS',
+};
+
+/** The text a place's label shows: its short name where the university has one, else its full name. */
+export function labelText(name) {
+  return SHORT_NAMES[name] ?? name;
+}
+
 const KIND_TEXT = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark' };
 
 /**

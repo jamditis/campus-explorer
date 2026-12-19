@@ -3,7 +3,7 @@
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
-import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle } from './labels-math.js';
+import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle, labelText } from './labels-math.js';
 import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './rooms-math.js';
 
 const STORE = 'campus-labels';
@@ -61,12 +61,13 @@ export function createLabels(app) {
       el.title = room ? ROOM_TITLE : sourceTitle(place);
       const text = document.createElement('span');
       text.className = 'lbl-text';
-      text.textContent = room ? place.name.split(' ').pop() : place.name; // the number alone: the building is around you
+      text.textContent = room ? place.name.split(' ').pop() : labelText(place.name); // the number alone: the building is around you
+      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', place.name); el.title = `${place.name}. ${el.title}`; }
       const stem = document.createElement('span');
       stem.className = 'lbl-stem';
       stem.setAttribute('aria-hidden', 'true');
       el.append(text, stem);
-      el.addEventListener('click', () => app.goToPlace(place));
+      el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.goToPlace(place); });
       layer.appendChild(el);
       // a room's anchor is given (its floor plus ROOM_ABOVE): no ground lookup
       const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : floorY() + ABOVE, place.z);
