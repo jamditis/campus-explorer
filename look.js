@@ -788,7 +788,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
             if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               vec3 lc = texture2D(landMap, luv).rgb;
-              caWet = smoothstep(0.0, 0.012, lc.b - max(lc.r, lc.g)); // water is the map's only blue
+              caWet = smoothstep(0.008, 0.02, lc.b - max(lc.r, lc.g)); // water is the map's only blue (road grey is a trace blue)
               float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads, rail, car parks, built land
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
               lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn
