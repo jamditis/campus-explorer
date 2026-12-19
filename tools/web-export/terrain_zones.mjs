@@ -1,10 +1,13 @@
 // Height error zones for the lite profile's terrain (terrain_lite.mjs), pure and tested (tests/terrain_zones.test.mjs).
 // ZONES, nearest the walking paths first: within `reach` metres of a path the terrain may move by at most `err`
-// metres. UNVERIFIED, by eye at eye level on a phone: 5 cm where the walker looks down at the ground beside a path,
+// metres from the full ground. Each pass simplifies the mesh the last one left, so its own allowance is `passErr`, the
+// step from the zone before; the steps add up to `err`. UNVERIFIED, by eye at eye level on a phone: 5 cm where the walker looks down at the ground beside a path,
 // 15 cm across the lawns and woods, 40 cm where no path comes within 60 m (the far woods and the land past campus).
 export const ZONES = [{ err: 0.05, reach: 8 }, { err: 0.15, reach: 60 }, { err: 0.4, reach: Infinity }];
 /** Metres past a zone's reach that a looser pass still locks, so the triangles beside the zone keep its vertices. */
 export const MARGIN = 3;
+/** The error the pass for ZONES[z] may add to what the earlier passes left. */
+export const passErr = (z, zones = ZONES) => zones[z].err - (z ? zones[z - 1].err : 0);
 const CELL = 2; // metres per cell of the distance raster
 
 /**

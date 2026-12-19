@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { liteZones, ZONES, MARGIN } from '../tools/web-export/terrain_zones.mjs';
+import { liteZones, passErr, ZONES, MARGIN } from '../tools/web-export/terrain_zones.mjs';
 
 // a path along x at z = 0, points a metre apart; vertices out along +z
 const path = []; for (let x = 0; x <= 400; x++) path.push(x, 0);
@@ -24,4 +24,9 @@ test('liteZones: a path just past the terrain\'s edge still counts', () => {
   const z = liteZones(Float32Array.from([50, 0, 2, 100, 0, 2, 0, 0, 300]), [50, -3]);
   assert.equal(z.of[0], 0);
   assert.ok(z.dist[0] < ZONES[0].reach);
+});
+
+test('passErr: the passes\' steps add up to each zone\'s error from the full ground', () => {
+  let sum = 0;
+  for (let z = 0; z < ZONES.length; z++) { sum += passErr(z); assert.ok(Math.abs(sum - ZONES[z].err) < 1e-9); assert.ok(passErr(z) > 0); }
 });

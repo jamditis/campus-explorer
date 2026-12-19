@@ -5,8 +5,8 @@
 // the walker, who stands on what is loaded, stands on the ground that is drawn. Each primitive (one per material) is
 // simplified with its open edges locked (LockBorder), so its edges with the next material and with the tiles around
 // it keep every vertex and no crack opens. The height error allowed grows with distance from the walking paths
-// (PATHS, viewer/paths.json, and the context's own roads and footpaths): ZONES, near the paths first. A pass for a
-// looser zone locks every vertex of the stricter zones (with a margin, so the triangles beside them keep theirs too).
+// (PATHS, viewer/paths.json, and the context's own roads and footpaths): ZONES, near the paths first, each pass adding
+// its step (passErr) to what the last left. A pass for a looser zone locks every vertex of the stricter zones (with a margin, so the triangles beside them keep theirs too).
 // Every other mesh, material and image is copied as it is; the file is meshopt compressed as the tile was.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -14,7 +14,7 @@ import { compactPrimitive } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { liteZones, ZONES } from './terrain_zones.mjs';
+import { liteZones, passErr, ZONES } from './terrain_zones.mjs';
 
 const TERRAIN = /^Terrain_LiDAR_DTM_1m/, PAVING = /^(Footpaths_OSM|Roads_OSM)$/;
 const [IN, OUT, PATHS] = process.argv.slice(2);
@@ -37,15 +37,25 @@ function world(node, prim) {
 // the paths: walk graph edges and the context's own paving, as points every metre or so (x, z)
 const pts = [];
 const g = JSON.parse(readFileSync(PATHS, 'utf8')); // nodes x, z flat; edges [a, b, ...] (tools/places/build_paths.py)
-for (const [ia, ib] of g.edges) {
-  const a = g.nodes.slice(ia * 2, ia * 2 + 2), b = g.nodes.slice(ib * 2, ib * 2 + 2); if (a.length < 2 || b.length < 2) continue;
+const line = (a, b) => {
   const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
   for (let s = 0; s <= steps; s++) pts.push(a[0] + (b[0] - a[0]) * s / steps, a[1] + (b[1] - a[1]) * s / steps);
+};
+for (const [ia, ib] of g.edges) {
+  const a = g.nodes.slice(ia * 2, ia * 2 + 2), b = g.nodes.slice(ib * 2, ib * 2 + 2);
+  if (a.length === 2 && b.length === 2) line(a, b);
 }
 const fromGraph = pts.length / 2;
 for (const node of nodes) {
   if (!PAVING.test(node.getName()) || !node.getMesh()) continue;
-  for (const prim of node.getMesh().listPrimitives()) { const w = world(node, prim); for (let i = 0; i < w.length; i += 3) pts.push(w[i], w[i + 2]); }
+  // every triangle edge, a point a metre or so apart (a long straight edge has no vertex in its middle)
+  for (const prim of node.getMesh().listPrimitives()) {
+    const w = world(node, prim), J = prim.getIndices()?.getArray(); if (!J) continue;
+    for (let t = 0; t < J.length; t += 3) for (let k = 0; k < 3; k++) {
+      const a = J[t + k] * 3, b = J[t + (k + 1) % 3] * 3;
+      line([w[a], w[a + 2]], [w[b], w[b + 2]]);
+    }
+  }
 }
 if (!fromGraph) { console.error(`terrain_lite: no path points read from ${PATHS}`); process.exit(1); }
 
@@ -64,7 +74,7 @@ for (const node of nodes) {
     before += I.length / 3;
     for (let z = 0; z < ZONES.length; z++) {
       const lock = new Uint8Array(n); for (let i = 0; i < n; i++) lock[i] = zone.lockedIn(i, z) ? 1 : 0;
-      [I] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, N, 3, [0.01, 0.01, 0.01], lock, 0, ZONES[z].err, ['LockBorder', 'ErrorAbsolute']);
+      [I] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, N, 3, [0.01, 0.01, 0.01], lock, 0, passErr(z), ['LockBorder', 'ErrorAbsolute']);
     }
     for (let t = 0; t < I.length; t += 3) { const z = Math.min(zone.of[I[t]], zone.of[I[t + 1]], zone.of[I[t + 2]]); byZone[z][1]++; }
     for (let t = 0, J = idx.getArray(); t < J.length; t += 3) { const z = Math.min(zone.of[J[t]], zone.of[J[t + 1]], zone.of[J[t + 2]]); byZone[z][0]++; }
