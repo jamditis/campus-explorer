@@ -1,0 +1,85 @@
+{
+ "az": 6,
+ "el": [
+  6,
+  36,
+  70
+ ],
+ "frame": 128,
+ "grid": [
+  18,
+  10
+ ],
+ "species": [
+  {
+   "name": "AmericanBeech",
+   "r": 0.6209,
+   "yaw0": 1.7453,
+   "crown": 0.771,
+   "width": 0.694
+  },
+  {
+   "name": "HoneyLocust",
+   "r": 0.7841,
+   "yaw0": 1.0272,
+   "crown": 0.787,
+   "width": 1.168
+  },
+  {
+   "name": "LondonPlane",
+   "r": 0.7401,
+   "yaw0": -1.6005,
+   "crown": 0.958,
+   "width": 1.052
+  },
+  {
+   "name": "NorwaySpruce",
+   "r": 0.7167,
+   "yaw0": 1.3845,
+   "crown": 1,
+   "width": 0.987
+  },
+  {
+   "name": "PinOak",
+   "r": 0.7097,
+   "yaw0": 2.3998,
+   "crown": 1,
+   "width": 0.943
+  },
+  {
+   "name": "RedMaple",
+   "r": 0.8491,
+   "yaw0": 0.7854,
+   "crown": 0.835,
+   "width": 1.331
+  },
+  {
+   "name": "SugarMaple",
+   "r": 0.8637,
+   "yaw0": 0.3491,
+   "crown": 0.758,
+   "width": 1.367
+  },
+  {
+   "name": "Sweetgum",
+   "r": 0.8433,
+   "yaw0": -2.138,
+   "crown": 0.736,
+   "width": 1.317
+  },
+  {
+   "name": "TulipPoplar",
+   "r": 0.8114,
+   "yaw0": -2.2253,
+   "crown": 0.958,
+   "width": 1.237
+  },
+  {
+   "name": "WhitePine",
+   "r": 0.7114,
+   "yaw0": 2.3998,
+   "crown": 1,
+   "width": 0.973
+  }
+ ]
+}

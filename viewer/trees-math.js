@@ -23,16 +23,15 @@ export function farCells(a, cell = FAR_CELL) {
  */
 export const STAND_IN = 13;
 
-/** The impostor of record `i` in `a`: crown centre and size, trunk base, height and width, culling radius, colour. */
+/** The far tree of record `i` in `a`: crown centre and size, trunk base and height (the film's clearance), the tree's height, culling radius. */
 export function standIn(a, i = 0) {
-  const o = i * STAND_IN, sx = a[o + 3], sy = a[o + 4], sz = a[o + 5], cy = a[o + 1], by = a[o + 7];
+  const o = i * STAND_IN, sx = a[o + 3], sy = a[o + 4], sz = a[o + 5];
   return {
-    c: [a[o], cy, a[o + 2]],
+    c: [a[o], a[o + 1], a[o + 2]],
     s: [sx * 0.95, sy * 0.95, sz * 0.95],
-    base: [a[o + 6], by, a[o + 8]],
-    trunkH: Math.max(0.5, cy - sy * 0.6 - by),
-    trunkW: Math.max(0.12, Math.min(sx, sz) * 0.08),
+    base: [a[o + 6], a[o + 7], a[o + 8]],
+    trunkH: Math.max(0.5, a[o + 1] - sy * 0.6 - a[o + 7]),
+    h: 2 * a[o + 9],
     rad: Math.max(sx, sy, sz, a[o + 9]),
-    col: [a[o + 10], a[o + 11], a[o + 12]],
   };
 }
