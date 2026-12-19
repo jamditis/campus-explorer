@@ -161,7 +161,7 @@ export function createWorld(app, prepare, release = () => {}) {
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
       await compileReady(renderer, root, camera, scene); // what it cannot compile is compiled on first draw
       if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
-      group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; urgent.delete(tile);
+      group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see rebalance
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
@@ -381,23 +381,29 @@ export function createWorld(app, prepare, release = () => {}) {
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     pumping = false;
     // tiles that arrived after the view stopped (the end of a long flight, which rebalance skips while loading) can
-    // leave more than the budget in memory with no camera move left to trim them: trim once now. The tiles pump loads
-    // are all wanted, so this ends.
-    if (my === token && budget !== Infinity) {
-      const keep = wanted(2);
-      if (tiles.some(t => t.center && t.state === 'ready' && !keep.has(t))) { _last.set(Infinity, 0, 0); rebalance(my); }
-    }
+    // leave more than the budget in memory with no camera move left to trim them: trim once now
+    if (my === token && budget !== Infinity) trim();
     retryLater(my); // a tile that came due while the last workers finished
   }
-  // As the view moves, drop the tiles that fell out of range (two tiles of slack stop flip-flopping) and fetch the new ones.
-  function rebalance(my) {
-    if (my !== token || budget === Infinity || pumping) return;
-    app.focus(_focus);
-    if (_focus.distanceTo(_last) < 30 && !urgent.size) return;
-    _last.copy(_focus);
+  /** Drop the tiles in memory that no one wants (two tiles of slack stop flip-flopping). */
+  function trim() {
     const keep = wanted(2); let gone = false;
     for (const t of tiles) if (t.center && t.state === 'ready' && !keep.has(t)) { evict(t); gone = true; }
     if (gone) { app.emit('progress', progress); app.invalidate(); }
+  }
+  // As the view moves, drop the tiles that fell out of range and fetch the new ones. A tile asked for by name
+  // (prioritize: a walk teleport, a flight, a shot's ground) is wanted until it is in and the view has moved on, or
+  // until the asked tiles that are in hold twice the budget (asks no one waits on any more, such as cancelled
+  // teleports, cannot pile up). One dropped as soon as it lands, away from the focus, was waited on forever.
+  function rebalance(my) {
+    if (my !== token || budget === Infinity || pumping) return;
+    app.focus(_focus);
+    const moved = _focus.distanceTo(_last) >= 30, held = [...urgent].filter(t => t.state === 'ready');
+    const release = moved || held.length > 2 * budget;
+    if (!release && held.length === urgent.size) return;
+    _last.copy(_focus);
+    if (release) for (const t of held) urgent.delete(t);
+    trim();
     pump(my);
   }
 
@@ -406,7 +412,7 @@ export function createWorld(app, prepare, release = () => {}) {
     // while paused (data saver) only tiles someone asked for by name load
     const pending = tiles.filter(t => t.state === 'queued' && (paused ? urgent.has(t) : !want || !t.center || want.has(t)));
     if (!pending.length) return null;
-    for (const t of pending) if (urgent.has(t)) return t; // it stays urgent until it is in, through failures and retries
+    for (const t of pending) if (urgent.has(t)) return t; // it stays urgent through failures and retries (see rebalance)
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
     const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
