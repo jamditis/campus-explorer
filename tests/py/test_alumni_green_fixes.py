@@ -130,14 +130,14 @@ class Places(unittest.TestCase):
         self.assertLess(lx, ix)
         self.assertTrue(lx < hx < ix)
 
-    def test_bent_text_follows_the_arc_and_reads_from_the_lawn(self):
+    def test_bent_text_follows_the_arc_and_reads_from_the_plaza(self):
         th = math.radians(g.ANG + 90)
         p0, p1 = g.bend(0, 0, g.INLAY_R, th), g.bend(1.0, 0, g.INLAY_R, th)
         self.assertAlmostEqual(dist(p0, g.C), g.INLAY_R, places=6)
         a0 = math.atan2(p0[1] - g.C[1], p0[0] - g.C[0])
         a1 = math.atan2(p1[1] - g.C[1], p1[0] - g.C[0])
-        self.assertGreater(a1, a0)  # anticlockwise for a reader outside facing the building
-        self.assertAlmostEqual(dist(g.bend(0, 0.2, g.INLAY_R, th), g.C), g.INLAY_R - 0.2)
+        self.assertLess(a1, a0)  # clockwise for a reader on the plaza facing the lawn
+        self.assertAlmostEqual(dist(g.bend(0, 0.2, g.INLAY_R, th), g.C), g.INLAY_R + 0.2)
 
 
 class Plane(unittest.TestCase):
