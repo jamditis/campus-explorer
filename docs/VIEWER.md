@@ -418,7 +418,7 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
   there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
   half of it), apart from the trees around it, and only where
-  a skirt lies under it. Cells nearest the campus fill first, up to 15,000 trees (the suburbs east and south of
+  a skirt lies under it. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
   campus had none). They are far trees, so the lite profile does not draw them.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for

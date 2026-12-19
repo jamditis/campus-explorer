@@ -165,15 +165,20 @@ if (existsSync(TREES)) {
   };
   const onRoad = (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dz]) =>
     (roads.get(`${Math.floor((x + dx) / R)},${Math.floor((z + dz) / R)}`) ?? []).some(T => inTri(x + dx, z + dz, T)));
-  const onHouse = (x, z, r) => (homes.get(`${Math.floor(x / H)},${Math.floor(z / H)}`) ?? []).some(hb => x > hb[0] - r && x < hb[2] + r && z > hb[1] - r && z < hb[3] + r);
+  // r stays under H, so a house that reaches within r of (x, z) is in its cell or one beside it
+  const near = (map, i, j) => [-1, 0, 1].flatMap(di => [-1, 0, 1].flatMap(dj => map.get(`${i + di},${j + dj}`) ?? []));
+  const onHouse = (x, z, r) => near(homes, Math.floor(x / H), Math.floor(z / H)).some(hb => x > hb[0] - r && x < hb[2] + r && z > hb[1] - r && z < hb[3] + r);
   const hash = (i, j, n) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(n, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const add = [];
   const c0 = Math.floor((-YARD.half - X0) / C), c1 = Math.floor((YARD.half - X0) / C), r0 = Math.floor((-YARD.half - Z0) / C), r1 = Math.floor((YARD.half - Z0) / C);
   const order = [];
   for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) order.push([col, row, Math.hypot(X0 + (col + 0.5) * C, Z0 + (row + 0.5) * C)]);
   order.sort((p, q) => p[2] - q[2]);
+  // the cap counts each cell's share as filled (trees there up to its want), so a second run, which finds the same
+  // cells full, stops at the same cell and adds none
+  let filled = 0;
   for (const [col, row] of order) {
-    if (add.length >= YARD.cap) break;
+    if (filled >= YARD.cap) break;
     const cover = data[row * info.width + col] / 255;
     const want = Math.round(cover * C * C / (Math.PI * YARD.crown * YARD.crown) * YARD.fill);
     const here = inCell.get(`${col},${row}`) ?? [];
@@ -181,10 +186,11 @@ if (existsSync(TREES)) {
       const x = X0 + (col + hash(col, row, 3 * n)) * C, z = Z0 + (row + hash(col, row, 3 * n + 1)) * C;
       const r = YARD.crown * (0.7 + 0.6 * hash(col, row, 3 * n + 2)), h = r * (2.2 + 0.8 * hash(row, col, n));
       if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6) || onRoad(x, z, r * 0.5)) continue;
-      if (here.some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room among the others
+      if (near(inCell, col, row).some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room, across cell edges too
       if (ground(x, z) === null) continue; // no skirt: the campus, whose tiles bring their own trees
       const t = [x, 0, z, r, h]; here.push(t); if (here.length === 1) inCell.set(`${col},${row}`, here); add.push(t);
     }
+    filled += Math.min(here.length, want);
   }
   if (add.length) {
     const a = new Float32Array(old.length + add.length * 5); a.set(old);
