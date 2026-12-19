@@ -39,11 +39,11 @@ export async function createFinds(app) {
   document.body.append(plaque);
 
   let briefTimer = 0;
-  // again: the same find shown again (notes turned back on), so its live line, kept up to date while hidden, stays
-  function show(f, again = false) {
+  // the live line is cleared on entering a find (enter), not here: shown again (notes turned back on), the plaque keeps
+  // the line its moment kept up to date while it was hidden
+  function show(f) {
     if (!plaqueShows(f.id, { notes, closed })) return;
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
-    if (!again) { pLine.textContent = ''; pLine.hidden = true; }
     plaque.hidden = false; plaque.classList.remove('brief');
     requestAnimationFrame(() => { if (here === f) plaque.classList.add('shown'); }); // not if the walker left meanwhile
     // on a phone the plaque then shrinks to its title (and live line), so the ground ahead is clear; the notebook keeps the text
@@ -82,7 +82,7 @@ export async function createFinds(app) {
     notes = on;
     try { if (on) localStorage.removeItem(NOTES_KEY); else localStorage.setItem(NOTES_KEY, 'off'); } catch { /* private mode */ }
     for (const b of switches) { b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Notes show when you stand at a place' : 'No notes at places; what you find still goes in the notebook'; }
-    if (here) { if (on) show(here, true); else { clearTimeout(briefTimer); hide(); } }
+    if (here) { if (on) show(here); else { clearTimeout(briefTimer); hide(); } }
   }
   document.querySelector('#more .tools')?.append(makeSwitch());
 
@@ -136,6 +136,7 @@ export async function createFinds(app) {
   function enter(f) {
     here = f;
     if (!found.has(f.id)) { found.add(f.id); btn.hidden = false; try { localStorage.setItem(KEY, writeFound(finds, found)); } catch { /* private mode */ } }
+    pLine.textContent = ''; pLine.hidden = true; // a new find: the last one's live line goes, plaque shown or not
     show(f);
     // a moment may add a live line under the text (the next train)
     endMoment = moments.start(f, { line: t => { if (here === f) { pLine.textContent = t; pLine.hidden = !t; } } });
