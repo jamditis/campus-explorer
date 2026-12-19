@@ -111,6 +111,8 @@ dialog form{margin-top:14px;text-align:right}
 @keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){#welcome{animation:none}}
 @media (max-width:420px){.welcome-actions{flex-direction:column}}
+/* while the card is up the view is a picture: the map, compass and scale come with the first move */
+body:has(#welcome:not([hidden])) .hud{display:none}
 
 /* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
 #info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
