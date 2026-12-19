@@ -236,6 +236,9 @@ export function createWorld(app, prepare, release = () => {}) {
   // always use the full tiles. Far versions load once the first round of tiles is in (those in view first), and stay.
   // A far version has no instanced trees; it carries stand-ins for them instead (scene extras `trees`, scenery.js).
   const LOD_DIST = { low: 260, medium: 420, high: 650 };
+  // instanced batches a far version carries too (tools/web-export/lod.mjs, the same rule): the windows. The full
+  // tile's copies hide with its plain meshes while the far version is drawn, so they are not drawn twice
+  const FAR_KEEPS = /_Win_/;
   // ---- retries: one timer and one rule (fetching.js) for failed full tiles and far versions ----
   // A failed full tile waits in 'error' until its retryAt, then goes back to 'queued' and the pump takes it again.
   // A failed far version waits until its farWait, then the next far-version pass tries it again. A dropped
@@ -319,7 +322,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const root = l.tile.state === 'ready' ? l.tile.root : null;
       if (root !== l.root) { // the full tile came into memory or left it
         l.root = root; l.hi = []; l.far = null;
-        root?.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.treeLod) l.hi.push(o); });
+        root?.traverse(o => { if (o.isMesh && (!o.isInstancedMesh || FAR_KEEPS.test(o.name)) && !o.userData.treeLod) l.hi.push(o); });
       }
       const far = !root || l.box.distanceToPoint(camera.position) > reach;
       if (far === l.far) continue;

@@ -32,10 +32,17 @@ function plain() {
   return { tris, draws };
 }
 const full = plain();
+// Instanced windows stay, as instances and not simplified: on the lite profile a far version often stands in for a
+// tile that is not in memory, and a building without its windows reads as a hole (University Hall, CELS, Memorial,
+// CCOM). The viewer hides the full tile's copies while the far version is drawn (viewer/world.js FAR_KEEPS, the same
+// rule). Other instances (trees, leaf cards, lamp posts, catenary poles) are not seen from there and go.
+const FAR_KEEPS = /_Win_/;
+const keptInst = new Set();
 let dropped = 0;
 for (const node of root.listNodes()) {
   const mesh = node.getMesh(); if (!mesh) continue;
   const inst = node.getExtension('EXT_mesh_gpu_instancing');
+  if (inst && FAR_KEEPS.test(mesh.getName())) { keptInst.add(mesh); continue; }
   if (inst) { node.setMesh(null); node.setExtension('EXT_mesh_gpu_instancing', null); for (const a of inst.listAttributes()) a.dispose(); inst.dispose(); dropped++; continue; }
   const b = getBounds(node); const d = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
   if (d < MIN) { node.setMesh(null); dropped++; }
@@ -57,12 +64,12 @@ await doc.transform(prune(), dedup(), dequantize(), weld());
 let before = 0, after = 0, restored = 0;
 const meshScale = new Map(), meshWorld = new Map();
 for (const node of root.listNodes()) {
-  const m = node.getMesh(); if (!m) continue;
+  const m = node.getMesh(); if (!m || keptInst.has(m)) continue;
   if (!meshWorld.has(m)) meshWorld.set(m, node.getWorldMatrix());
   const w = node.getWorldMatrix(); const s = Math.cbrt(Math.abs(w[0] * (w[5] * w[10] - w[6] * w[9]) - w[4] * (w[1] * w[10] - w[2] * w[9]) + w[8] * (w[1] * w[6] - w[2] * w[5]))) || 1;
   meshScale.set(m, Math.max(meshScale.get(m) || 0, s));
 }
-for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
+for (const mesh of root.listMeshes()) for (const prim of keptInst.has(mesh) ? [] : mesh.listPrimitives()) {
   const idx = prim.getIndices(), pos = prim.getAttribute('POSITION'); if (!idx || !pos || prim.getMode() !== 4) continue;
   const P = new Float32Array(pos.getArray()), I = new Uint32Array(idx.getArray());
   const errLocal = ERR_M / (meshScale.get(mesh) || 1);
