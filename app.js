@@ -12,6 +12,7 @@ import { createPlayer } from './viewer/player.js';
 import { createDoors } from './viewer/doors.js';
 import { createCamera } from './viewer/camera.js';
 import { createUI } from './viewer/ui.js';
+import { startTips } from './viewer/tips.js';
 import { createFollow } from './viewer/follow.js';
 import { createRoute } from './viewer/route.js';
 import { createNav } from './viewer/nav.js';
@@ -311,6 +312,7 @@ app.load = async ({ view = null } = {}) => {
 };
 app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
+  if (lite()) app.look.holdTextures(); // the textures a first view does without wait for scene:ready (look.js FIRST_CATS)
   setLimit();
   app.look.setPaint(manifest.paint || [], base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
@@ -325,7 +327,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.emit('places');
 });
 app.on('scene:ready', () => {
-  app.state.ready = true; setLimit();
+  app.state.ready = true; setLimit(); app.look.releaseTextures();
 });
 app.on('scene:complete', () => { app.state.complete = true; setLimit(); });
 // lite to full (Load everything): not complete again until every tile is in
@@ -411,6 +413,7 @@ const startup = startupProfile({
   quality: params.get('quality'), saved,
 });
 const ui = createUI(app);
+startTips();
 const offline = startOffline(app, params);
 app.follow = createFollow(app);
 app.route = createRoute(app);
