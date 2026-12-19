@@ -270,10 +270,10 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   let lods = [], lodLast = 0, holdPlain = false;
   /** The far versions still to load: the tiles in view first (the loading overlay waits for them), each part nearest first. */
-  async function loadLods(my) {
+  async function loadLods(my, { seenOnly = false } = {}) {
     app.focus(_focus);
     const seen = new Set(inView()), near = orderTiles(tiles.filter(t => t.lod), { x: _focus.x, z: _focus.z });
-    const queue = [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))].values();
+    const queue = [...near.filter(t => seen.has(t)), ...(seenOnly ? [] : near.filter(t => !seen.has(t)))].values();
     await Promise.all(Array.from({ length: PARALLEL }, () => loadFars(queue, my))); // the workers share the one iterator
   }
   async function loadFars(queue, my) {
@@ -435,6 +435,7 @@ export function createWorld(app, prepare, release = () => {}) {
     // lite: the campus's own tiles, then the far versions (the overlay waits for those in view), then the tiles round
     // the campus with no square (the town, the far houses: 10 MB with no light version), which nothing waits for
     holdPlain = lite;
+    if (lite) { await loadLods(my, { seenOnly: true }); if (my !== token) return; } // the overlay waits for these
     await pump(my);
     if (my !== token) return;
     if (holdPlain) {
