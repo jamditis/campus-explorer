@@ -15,7 +15,8 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { meshopt } from '@gltf-transform/functions';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { coverKind, kindOf, makeMask, refuse } from './yard_clear.mjs';
 import sharp from 'sharp';
 
 const HOUSE_SINK = 0.3, TREE_SINK = 0.5, CELL = 20, WELD = 20; // metres; 1 / 5 cm
@@ -168,6 +169,28 @@ if (existsSync(TREES)) {
   // r stays under H, so a house that reaches within r of (x, z) is in its cell or one beside it
   const near = (map, i, j) => [-1, 0, 1].flatMap(di => [-1, 0, 1].flatMap(dj => map.get(`${i + di},${j + dj}`) ?? []));
   const onHouse = (x, z, r) => near(homes, Math.floor(x / H), Math.floor(z / H)).some(hb => x > hb[0] - r && x < hb[2] + r && z > hb[1] - r && z < hb[3] + r);
+  // the campus tiles by kind and the land-cover map's paved ground and water (yard_clear.mjs): no yard tree on them
+  const mask = makeMask(YARD.half + 50);
+  for (const f of readdirSync(DIR).filter(f => f.endsWith('.glb') && !/^(skirt|far_houses)\.glb$/.test(f))) {
+    for (const { node, prim, P, idx } of worldPrims(await io.read(`${DIR}/${f}`))) {
+      const k = kindOf([node.getName(), node.getMesh().getName(), prim.getMaterial()?.getName()]);
+      if (k < 0) continue;
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+        mask.paint([P[a], P[a + 2], P[b], P[b + 2], P[c], P[c + 2]], k);
+      }
+    }
+  }
+  const LC = `${DIR}/landcover.webp`, LC_HALF = 2000;
+  const lc = existsSync(LC) ? await sharp(readFileSync(LC)).removeAlpha().raw().toBuffer({ resolveWithObject: true }) : null;
+  // landcover.py's pixel of viewer (x, z): x east, z south, rows from the north edge
+  const cover = (x, z) => {
+    if (!lc) return null;
+    const i = Math.floor((x + LC_HALF) / (2 * LC_HALF) * lc.info.width), j = Math.floor((z + LC_HALF) / (2 * LC_HALF) * lc.info.height);
+    if (i < 0 || j < 0 || i >= lc.info.width || j >= lc.info.height) return null;
+    const o = (j * lc.info.width + i) * 3; return coverKind(lc.data[o], lc.data[o + 1], lc.data[o + 2]);
+  };
+  const refused = {};
   const hash = (i, j, n) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(n, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const add = [];
   const c0 = Math.floor((-YARD.half - X0) / C), c1 = Math.floor((YARD.half - X0) / C), r0 = Math.floor((-YARD.half - Z0) / C), r1 = Math.floor((YARD.half - Z0) / C);
@@ -188,10 +211,16 @@ if (existsSync(TREES)) {
       if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6) || onRoad(x, z, r * 0.5)) continue;
       if (near(inCell, col, row).some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room, across cell edges too
       if (ground(x, z) === null) continue; // no skirt: the campus, whose tiles bring their own trees
+      const why = refuse(mask, cover, x, z, r); // the skirt also runs under parts of the campus (#522's trees on a pitch)
+      if (why) { refused[why] = (refused[why] ?? 0) + 1; continue; }
       const t = [x, 0, z, r, h]; here.push(t); if (here.length === 1) inCell.set(`${col},${row}`, here); add.push(t);
     }
     filled += Math.min(here.length, want);
   }
+  console.log(`ground_far: yard places refused: ${Object.entries(refused).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+  // the list as written, checked again on its own: a yard tree that a later change lets through stops the build
+  const bad = add.filter(t => refuse(mask, cover, t[0], t[2], t[3]));
+  if (bad.length) { console.error(`ground_far: ${bad.length} yard trees on campus ground, paving or water, first at ${bad[0][0].toFixed(1)}, ${bad[0][2].toFixed(1)}`); process.exit(1); }
   if (add.length) {
     const a = new Float32Array(old.length + add.length * 5); a.set(old);
     add.forEach((t, i) => a.set(t, old.length + i * 5));
