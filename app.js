@@ -268,7 +268,8 @@ app.setMode = async (mode, { at = null } = {}) => {
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
-    const door = closedDoor(app.rooms ?? await app.roomsReady, spot.x, spot.z);
+    // app.rooms starts empty: wait for rooms.json (asked on scene:start) so a share link applied on scene:ready is caught
+    const door = closedDoor(app.roomsReady ? await app.roomsReady : app.rooms, spot.x, spot.z);
     if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
