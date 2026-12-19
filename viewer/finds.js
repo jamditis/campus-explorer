@@ -3,11 +3,12 @@
 // on this device in a field notebook (localStorage, no account) with one hint for what is still out there.
 // Loaded after the campus (app.js). Nothing runs while you are far from every find: the check waits for the
 // camera to move, and less often the farther the nearest find is. Data and sources: viewer/finds.json.
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint } from './finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, plaqueShows, readNotes } from './finds-math.js';
 import { createMoments } from './finds-moments.js';
 import { createArt } from './finds-art.js';
 
 const KEY = 'campus-finds';
+const NOTES_KEY = 'campus-finds-notes'; // 'off': the visitor turned the plaques off
 const FAST_WALK = 8; // m/s, faster than a run: a find this far away cannot be reached sooner
 const BRIEF_MS = 20000; // a phone's plaque shrinks to its title after this
 
@@ -21,16 +22,25 @@ export async function createFinds(app) {
   const moments = createMoments(app);
   createArt(app, json.art); // what some plaques point at that the tiles do not have
   let here = null, nextAt = 0, endMoment = () => {};
+  // the visitor's say: "Show notes at places" (kept on the device), and the plaques closed during this visit; a
+  // find with no plaque still counts as found and goes in the notebook
+  let notes = readNotes((() => { try { return localStorage.getItem(NOTES_KEY); } catch { return null; } })());
+  const closed = new Set();
 
   // ---- the plaque: a quiet card while you stand at a find ----
   const plaque = el('aside', { id: 'finds-plaque', className: 'finds-plaque', hidden: true, 'aria-live': 'polite' });
   const pTitle = el('h2'), pText = el('p'), pLine = el('p', { className: 'finds-line', hidden: true }), pSource = el('a', { className: 'finds-source', target: '_blank', rel: 'noopener' });
   pSource.textContent = 'Source';
-  plaque.append(pTitle, pText, pLine, pSource);
+  // the plaque lets touches through to the view and the walk controls, all but this and Source
+  const pClose = el('button', { type: 'button', className: 'finds-close', 'aria-label': 'Close', title: 'Close' });
+  pClose.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  pClose.addEventListener('click', () => close());
+  plaque.append(pClose, pTitle, pText, pLine, pSource);
   document.body.append(plaque);
 
   let briefTimer = 0;
   function show(f) {
+    if (!plaqueShows(f.id, { notes, closed })) return;
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
     pLine.textContent = ''; pLine.hidden = true;
     plaque.hidden = false; plaque.classList.remove('brief');
@@ -42,8 +52,33 @@ export async function createFinds(app) {
   function hide() {
     plaque.classList.remove('shown');
     if (calm) plaque.hidden = true;
-    else setTimeout(() => { if (!here) plaque.hidden = true; }, 600);
+    // gone once faded, unless it is back meanwhile (the walker returned, or notes were turned on again)
+    else setTimeout(() => { if (!here || !plaqueShows(here.id, { notes, closed })) plaque.hidden = true; }, 600);
   }
+
+  // closed: that place's plaque does not come back during this visit
+  function close() {
+    if (!here || plaque.hidden) return;
+    closed.add(here.id); clearTimeout(briefTimer); hide();
+  }
+  // Escape closes it too; nothing else here takes the key, so the viewer's own Escape still runs
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && plaque.classList.contains('shown')) close(); });
+
+  // ---- the switch: "Show notes at places", in the notebook and in the menu's More part, the same state in both ----
+  const switches = [];
+  const makeSwitch = () => {
+    const b = el('button', { type: 'button', className: 'finds-notes' });
+    b.textContent = 'Show notes at places';
+    b.addEventListener('click', () => setNotes(!notes));
+    switches.push(b); return b;
+  };
+  function setNotes(on) {
+    notes = on;
+    try { if (on) localStorage.removeItem(NOTES_KEY); else localStorage.setItem(NOTES_KEY, 'off'); } catch { /* private mode */ }
+    for (const b of switches) { b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Notes show when you stand at a place' : 'No notes at places; what you find still goes in the notebook'; }
+    if (here) { if (on) show(here); else { clearTimeout(briefTimer); hide(); } }
+  }
+  document.querySelector('#more .tools')?.append(makeSwitch());
 
   // ---- the notebook ----
   // an icon beside the sound button, shown from the first find on: the notebook appears once there is something in it
@@ -53,6 +88,8 @@ export async function createFinds(app) {
   const dlg = el('dialog', { id: 'finds-notebook', className: 'finds-notebook', 'aria-labelledby': 'finds-title' });
   dlg.innerHTML = '<h2 id="finds-title">Field notebook</h2><p class="finds-intro"></p><ol class="finds-list"></ol>'
     + '<p class="finds-hint"></p><form method="dialog"><button type="submit">Close</button></form>';
+  dlg.querySelector('form').before(makeSwitch());
+  setNotes(notes);
   document.body.append(dlg);
   btn.addEventListener('click', () => { if (dlg.open) dlg.close(); else { fill(); dlg.showModal(); } });
   // keys typed in the notebook stay in it: the viewer's shortcuts (ui.js) must not change the view behind it
@@ -108,6 +145,7 @@ export async function createFinds(app) {
 
   return {
     get finds() { return finds; }, get found() { return new Set(found); }, get here() { return here?.id ?? null; },
+    get notes() { return notes; }, get closed() { return new Set(closed); },
   };
 }
 
