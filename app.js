@@ -190,7 +190,8 @@ async function goToRoom(room, opts) {
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
-const SPAWN = { x: -168, z: 78, face: { x: -182, z: 105 } };
+// facing the Street Crossing figures (about 38 degrees right of the plaza's axis), so they are in view at 390 x 844
+const SPAWN = { x: -168, z: 78, face: { x: -196, z: 91 } };
 app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
 /**
  * The first view of a first visit (the welcome): from the south-west, over the stadium, at Kasser Theater and Susan
@@ -200,13 +201,13 @@ app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
 app.arrivalPose = () => (app.world.tileAt(-150, 50)
   ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
   : app.overviewPose());
-/** Glide down to eye level at the spawn, then walk from there facing its landmark. */
-app.walkIn = async () => {
+/** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
+app.walkIn = async ({ glide = true } = {}) => {
   const s = app.spawn();
   if (!s) return app.setMode('walk');
   const w = app.world; w.prioritize(s.x, s.z);
   const g = w.groundAt(s.x, s.z, null, { builtOnly: true }) ?? (w.isLoaded(s.x, s.z) ? w.groundAt(s.x, s.z) : null);
-  if (g !== null) {
+  if (g !== null && glide) { // glide: false, straight to eye level (from under the opening poster, ui.js)
     const eye = new THREE.Vector3(s.x, g + 1.65, s.z), ahead = _v.set(s.face.x - s.x, 0, s.face.z - s.z).normalize();
     // the target sits a little low: orbit controls do not look up
     if (!await app.flyTo({ position: eye, target: eye.clone().addScaledVector(ahead, 4).setY(eye.y - 0.3) }, { duration: 2.4, lift: 0.05 })) return;
@@ -289,6 +290,7 @@ app.load = async ({ view = null } = {}) => {
   try {
     await app.world.load({
       limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
+      begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
       profile: startup.profile,
     });
   } catch (e) {

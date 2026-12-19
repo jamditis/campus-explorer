@@ -37,6 +37,24 @@ export function createWorld(app, prepare, release = () => {}) {
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+  // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
+  // first batch) and the town round it (it loads last, with its own ground) show land, never the sky; not a collider,
+  // not in the campus group; removed once every far version is in, after the town
+  let floor = null, floorWanted = false; // wanted from the first batch until every far version is in
+  // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (a far version's ground may sit up to 0.5 m low, lod.mjs ERR_M)
+  const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
+  function addFloor() {
+    const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
+    const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
+    // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
+    // the land round the campus, never as a flat colour
+    const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true)
+      : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
+    floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
+    floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
+    scene.add(floor);
+  }
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
@@ -63,6 +81,8 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+    if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
+    floorWanted = false;
     tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -145,6 +165,9 @@ export function createWorld(app, prepare, release = () => {}) {
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
+      // the first centred tile in makes the floor if the first batch had none (only the skirt came); a lower one lowers it
+      if (floorWanted && !floor) addFloor();
+      else if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
       addColliders(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
@@ -270,10 +293,10 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   let lods = [], lodLast = 0;
   /** The far versions still to load: the tiles in view first (the loading overlay waits for them), each part nearest first. */
-  async function loadLods(my) {
+  async function loadLods(my, { viewOnly = false } = {}) {
     app.focus(_focus);
     const seen = new Set(inView()), near = orderTiles(tiles.filter(t => t.lod), { x: _focus.x, z: _focus.z });
-    const queue = [...near.filter(t => seen.has(t)), ...near.filter(t => !seen.has(t))].values();
+    const queue = [...near.filter(t => seen.has(t)), ...(viewOnly ? [] : near.filter(t => !seen.has(t)))].values();
     await Promise.all(Array.from({ length: PARALLEL }, () => loadFars(queue, my))); // the workers share the one iterator
   }
   async function loadFars(queue, my) {
@@ -386,7 +409,10 @@ export function createWorld(app, prepare, release = () => {}) {
     for (const t of pending) if (urgent.has(t)) return t; // it stays urgent until it is in, through failures and retries
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
-    return orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z })[0];
+    const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
+    // the tiles round the campus with no square of their own (the town, the far houses: 10 MB, no light version) come
+    // last; the skirt, the ground, came in the first batch
+    return order.find(t => t.center) ?? order[0];
   }
 
   /**
@@ -396,7 +422,7 @@ export function createWorld(app, prepare, release = () => {}) {
    * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs);
    * `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, profile: start = 'full' } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full' } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
@@ -416,13 +442,20 @@ export function createWorld(app, prepare, release = () => {}) {
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
     app.emit('scene:start', { manifest: man, focus: at, base });
 
-    const first = firstBatch(tiles, at, FIRST_TILES);
+    // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
+    const first = firstBatch(tiles, begin ?? at, FIRST_TILES);
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;
     if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
+    floorWanted = true; addFloor();
     app.emit('scene:ready');
+    if (stream) {
+      // the far versions of the squares in view first, so the land under the missing ones is soon covered
+      await loadLods(my, { viewOnly: true }); // data saver: only the first batch
+    }
+    if (my !== token) return;
 
     if (!stream && tiles.some(t => t.state === 'queued')) {
       paused = true; app.emit('progress', progress);
@@ -436,7 +469,12 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
-    loadLods(my);
+    // every square has its far version or its full tile now: the floor under them has done its work
+    loadLods(my).then(() => {
+      if (my !== token) return;
+      floorWanted = false;
+      if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; app.invalidate(); }
+    });
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });
@@ -654,6 +692,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The centred tiles in the camera frustum, interiors left out. */
   function inView() {
     const cam = camera, b = app.bounds;
+    cam.updateMatrixWorld(); // a pose set since the last draw (the first view, at scene:ready) counts
     _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const y0 = isFinite(b.min.y) ? b.min.y : -1000, y1 = isFinite(b.max.y) ? b.max.y : 1000;
     return tilesInView(tiles, (x0, z0, x1, z1) => _frustum.intersectsBox(_viewBox.set(_lo.set(x0, y0, z0), _hi.set(x1, y1, z1))));

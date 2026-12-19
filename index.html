@@ -29,6 +29,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
 <link rel="stylesheet" href="./style.css">
+<script>
+// a first visit with no shared view opens on a still of the finished opening view (poster-wide.webp, poster-tall.webp,
+// placed by the site build, which then marks the page data-poster) with the welcome card over it, from the first
+// paint; viewer/ui.js takes over from there
+try { if (document.documentElement.hasAttribute('data-poster') && !location.hash.slice(1) && localStorage.getItem('campus-welcome') !== '1' && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster'); } catch { /* private mode: no welcome */ }
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
@@ -119,6 +125,13 @@
     <button type="button" id="welcome-above">Look from above</button>
   </div>
 </section>
+<script>
+if (document.documentElement.classList.contains('poster')) {
+  document.getElementById('welcome').hidden = false;
+  // a tap before the viewer's scripts are in: remembered, and the button says so (ui.js replaces this handler)
+  document.getElementById('welcome-walk').onclick = function () { window.campusWalkAsked = true; this.textContent = 'Getting ready…'; this.setAttribute('aria-busy', 'true'); };
+}
+</script>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
 <dialog id="help-dialog" aria-labelledby="help-title">
   <h2 id="help-title">Controls</h2>
