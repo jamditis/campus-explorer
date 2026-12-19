@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE, LEAVE_MAX } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -22,6 +22,10 @@ test('findAt meets a find inside its radius and keeps it until LEAVE times as fa
   assert.equal(at.id, 'a');
   assert.equal(findAt(finds, 10 * LEAVE - 0.1, 0, at), at);
   assert.equal(findAt(finds, 10 * LEAVE + 0.1, 0, at), null);
+  // a wide find is left LEAVE_MAX past its radius, not 40 % past it
+  const wide = parseFinds({ finds: [{ ...finds[0], id: 'wide', r: 70 }] });
+  assert.equal(findAt(wide, 70 + LEAVE_MAX - 0.1, 0, wide[0]), wide[0]);
+  assert.equal(findAt(wide, 70 + LEAVE_MAX + 0.1, 0, wide[0]), null);
   assert.equal(findAt(finds, 85, 0).id, 'b');
 });
 
