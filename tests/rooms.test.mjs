@@ -290,7 +290,7 @@ test('openGroundNear: the nearest point outside the roof, a little clear of the 
   assert.ok(p, 'found');
   assert.equal(roofed(block(p.x, p.z)), false);
   assert.ok(Math.abs(p.z) > 10 || Math.abs(p.x) > 10, 'outside');
-  assert.ok(Math.hypot(p.x, p.z - 8) <= 4 + 1.5 + 1e-9, 'the near side, not across the building');
+  assert.ok(Math.hypot(p.x, p.z - 8) <= 4 + 3 + 1e-9, 'the near side, not across the building');
   assert.equal(openGroundNear(0, 0, block, { max: 6 }), null, 'none within max');
   assert.equal(openGroundNear(0, 0, () => [], { max: 6 }), null, 'no ground loaded');
 });

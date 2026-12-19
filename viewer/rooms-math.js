@@ -295,7 +295,7 @@ export function roofed(surfaces) {
  * it (`surfacesAt(x, z)`: walkable heights, highest first). A further `clear` metres out on the same bearing when that
  * is open too, so the walker does not stand against the wall. Returns { x, z } or null (none within `max`).
  */
-export function openGroundNear(x, z, surfacesAt, { max = 40, step = 2, bearings = 16, clear = 1.5 } = {}) {
+export function openGroundNear(x, z, surfacesAt, { max = 40, step = 2, bearings = 16, clear = 3 } = {}) {
   const open = (px, pz) => { const s = surfacesAt(px, pz); return s.length > 0 && !roofed(s); };
   for (let r = step; r <= max + 1e-9; r += step) {
     for (let i = 0; i < bearings; i++) {
