@@ -2,7 +2,7 @@
 // The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
-import { standY } from './rooms-math.js';
+import { standY, outsideRoof } from './rooms-math.js';
 import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
@@ -73,6 +73,7 @@ export function createFollow(app) {
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
+    aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position)); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
     say(`±${Math.round(acc)} m${corrected()}`);
     if (!placed && !placing) place(s.x, s.z);
@@ -89,6 +90,9 @@ export function createFollow(app) {
     return low;
   }
 
+  // the point to stand at for a fix at (x, z): itself, or outside a building with no inside to stand in (y: standY)
+  const aimAt = (x, z, y) => outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz)) ?? { x, z };
+  let aim = null;
   const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   async function place(x, z) {
@@ -97,6 +101,8 @@ export function createFollow(app) {
     try {
       // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
       const y = standY(app.rooms.volumes, x, z);
+      // a building with no inside to stand in: the open ground nearest outside it, never its roof (#584)
+      const fx = x, fz = z, out = aimAt(x, z, y); x = out.x; z = out.z;
       let move = player.teleport(x, z, y); moveSeq = player.moveSeq;
       let ok = await move;
       if (my !== gen) return;
@@ -106,6 +112,8 @@ export function createFollow(app) {
       const to = level ? level.y : low !== null && low < player.position.y - 1 ? low : null;
       if (to !== null && Math.abs(to - player.position.y) > 0.3) { move = player.teleport(x, z, to); moveSeq = player.moveSeq; ok = await move; }
       if (my !== gen) return;
+      // outside: facing the building (with a compass the phone's own heading turns the view)
+      if (ok && wantHeading === null && (x !== fx || z !== fz)) player.faceToward(fx, fz);
       if (ok) { placed = true; player.guide = { x, z, look: wantHeading === null }; }
       else if (ok === false) say('No ground in the model here yet');
     } finally { if (my === gen) placing = false; }
@@ -133,7 +141,7 @@ export function createFollow(app) {
     } finally { starting = false; }
     // the user may have left walk mode or tapped stop while the prompt was open
     if (my !== gen || app.state.mode !== 'walk') { if (my === gen) app.view.release('follow'); return; }
-    active = true; placed = false; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
+    active = true; placed = false; aim = null; track.reset(); course = createCourseCheck(); correction = 0; heading = pitch = wantHeading = offset = altitude = altAccuracy = null;
     button.setAttribute('aria-pressed', 'true'); button.classList.add('on'); document.body.classList.add('following');
     label.textContent = 'Following you'; note.textContent = 'Tap to stop';
     say('Finding you…');
@@ -147,7 +155,7 @@ export function createFollow(app) {
     app.view.release('follow');
     if (placing) { player.cancelMove(moveSeq); placing = false; }
     if (watch !== null) navigator.geolocation.clearWatch(watch);
-    watch = null; active = false; placed = false; track.reset();
+    watch = null; active = false; placed = false; aim = null; track.reset();
     removeEventListener(orientEvent, onOrient);
     player.guide = null; ring.visible = false;
     sensors?.stop();
@@ -174,8 +182,7 @@ export function createFollow(app) {
 
   app.on('frame', ({ dt }) => {
     if (!active || !placed || !player.guide) return;
-    const s = track.state();
-    if (s) { player.guide.x = s.x; player.guide.z = s.z; }
+    if (aim) { player.guide.x = aim.x; player.guide.z = aim.z; }
     if (wantHeading !== null) {
       // the course check's correction comes in slowly (15 s), so a wrong one never jerks the view
       correction += angleDiff(correction, course.target) * (1 - Math.exp(-dt / 15));

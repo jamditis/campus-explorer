@@ -281,3 +281,39 @@ export function packVolumes(volumes, grow = GLASS_GROW, W = VOL_TEX_W) {
   });
   return { data, width: W, height, n: vs.length };
 }
+
+/** A covered spot: a surface more than this (metres) over the lowest one there is a roof or a deck over the ground. */
+export const ROOFED_M = 2.5;
+/** True when `surfaces` (walkable heights at a spot, highest first: world.groundsAt) has a roof over the ground. */
+export function roofed(surfaces) {
+  return surfaces.length > 1 && surfaces[0] - surfaces.at(-1) > ROOFED_M;
+}
+
+/**
+ * The nearest open ground round (x, z) for a walker sent into a building with no inside to stand in (minimap,
+ * follow me): rings `step`..`max` metres out, `bearings` points each, the first point with ground and no roof over
+ * it (`surfacesAt(x, z)`: walkable heights, highest first). A further `clear` metres out on the same bearing when that
+ * is open too, so the walker does not stand against the wall. Returns { x, z } or null (none within `max`).
+ */
+export function openGroundNear(x, z, surfacesAt, { max = 40, step = 2, bearings = 16, clear = 1.5 } = {}) {
+  const open = (px, pz) => { const s = surfacesAt(px, pz); return s.length > 0 && !roofed(s); };
+  for (let r = step; r <= max + 1e-9; r += step) {
+    for (let i = 0; i < bearings; i++) {
+      const a = (i / bearings) * 2 * Math.PI, dx = Math.sin(a), dz = -Math.cos(a);
+      if (!open(x + dx * r, z + dz * r)) continue;
+      const fx = x + dx * (r + clear), fz = z + dz * (r + clear);
+      return open(fx, fz) ? { x: fx, z: fz } : { x: x + dx * r, z: z + dz * r };
+    }
+  }
+  return null;
+}
+
+/**
+ * Where to put a walker sent to (x, z) with no height of its own: null (stay at (x, z)), unless the spot is under a
+ * roof, outside every interior (inside one, standY's floor or a stair core's top stands), and standY has no floor
+ * there (`y` null); then the nearest open ground outside (null too when none is found).
+ */
+export function outsideRoof(volumes, x, z, y, surfacesAt, opts) {
+  if (y !== null || volumes.some(v => inRing(v.ring, x, z)) || !roofed(surfacesAt(x, z))) return null;
+  return openGroundNear(x, z, surfacesAt, opts);
+}

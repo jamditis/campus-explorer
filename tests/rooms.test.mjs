@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -273,4 +273,33 @@ test('a rough interior keeps its flag from rooms.json into the volume texture', 
   const { data } = packVolumes(volumes);
   assert.equal(data[(2 * VOL_TEX_W) * 4 + 2], 1);
   assert.equal(data[(2 * VOL_TEX_W + 1) * 4 + 2], 0);
+});
+
+// a 20 x 20 m roofed block round the origin: roof at 110, ground at 100 under it and round it; a 1 m bench at (0, 13)
+const block = (x, z) => (Math.abs(x) <= 10 && Math.abs(z) <= 10 ? [110, 100] : Math.hypot(x, z - 13) < 0.6 ? [100.5, 100] : [100]);
+
+test('roofed: a surface well over the lowest one; a bench or a step is not a roof', () => {
+  assert.equal(roofed([110, 100]), true);
+  assert.equal(roofed([100.5, 100]), false);
+  assert.equal(roofed([100]), false);
+  assert.equal(roofed([]), false);
+});
+
+test('openGroundNear: the nearest point outside the roof, a little clear of the wall', () => {
+  const p = openGroundNear(0, 8, block);
+  assert.ok(p, 'found');
+  assert.equal(roofed(block(p.x, p.z)), false);
+  assert.ok(Math.abs(p.z) > 10 || Math.abs(p.x) > 10, 'outside');
+  assert.ok(Math.hypot(p.x, p.z - 8) <= 4 + 1.5 + 1e-9, 'the near side, not across the building');
+  assert.equal(openGroundNear(0, 0, block, { max: 6 }), null, 'none within max');
+  assert.equal(openGroundNear(0, 0, () => [], { max: 6 }), null, 'no ground loaded');
+});
+
+test('outsideRoof: only for a spot under a roof with no floor to stand on', () => {
+  assert.equal(outsideRoof([], 0, 0, 100, block), null, 'standY gave a floor: stay');
+  assert.equal(outsideRoof([], 0, 20, null, block), null, 'open ground: stay');
+  const core = [{ ring: [[-10, -10], [10, -10], [10, 10], [-10, 10]] }];
+  assert.equal(outsideRoof(core, 0, 0, null, block), null, 'a stair core inside an interior: its top, not outside');
+  const p = outsideRoof([], 0, 0, null, block);
+  assert.ok(p && roofed(block(p.x, p.z)) === false);
 });

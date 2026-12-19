@@ -8,7 +8,7 @@ import {
   metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, mapToWorld,
   northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb, mapSpan, centredExtent,
 } from './hud-math.js';
-import { standY } from './rooms-math.js';
+import { standY, outsideRoof } from './rooms-math.js';
 
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -358,7 +358,12 @@ export function createHud(app) {
       app.world.prioritize?.(x, z);
       app.flyTo({ position: next.clone().add(off), target: next }, { duration, land: true }); // land: keeps the camera above the ground there
     } else if (mode === 'walk') {
-      app.player.teleport(x, z, standY(app.rooms.volumes, x, z, app.player.position)); // the same floor inside a building, not its roof
+      // the same floor inside a building; a building with no inside to stand in: the open ground nearest outside it,
+      // facing it, never its roof (#584)
+      const y = standY(app.rooms.volumes, x, z, app.player.position);
+      const out = outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz));
+      if (!out) app.player.teleport(x, z, y);
+      else app.player.teleport(out.x, out.z).then(ok => { if (ok) app.player.faceToward(x, z); });
     } else {
       camera.position.x = x; camera.position.z = z; app.invalidate();
     }
