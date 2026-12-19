@@ -1,121 +1,201 @@
-"""Corrections to the main model's Alumni Green plaza in front of Susan A. Cole Hall, from Joe's
-three photographs of 2026-11-20 (1000102881 to 1000102883). Run on a copy of the main .blend,
-headless, and save under a new name (AGENTS.md):
+"""The Alumni Green plaza in front of the north gable of Susan A. Cole Hall, rebuilt on the
+gable's door axis. Run on a copy of the main .blend, headless, and save under a new name:
 
     blender -b MAIN.blend --python blender/alumni_green_fixes.py -- OUT.blend [--dry-run]
 
-What it changes, all inside the plaza that session ws5 built (WS5_Cole_plaza_circle_quatrefoil_
-20261109, centre C, radius R, gable axis ANG from ws5/shape.py), which keeps its outline:
+The scripted build runs the same rebuild on the adopted plaza and walks through `apply` (the `fix`
+of blender/scripted/green/adopt.json), so it reaches the viewer in sw_ tiles; green/footprint.json
+takes the main model's plaza and walk meshes out of its tiles.
 
-- The paver field is red-brown herringbone brick pavers (photos 1 and 2), not grey pavers.
-- The light concrete band is a ring with four pointed tips on the diagonals of the gable axis
-  (photo 2), not four round lobes. Sizes from photo 2 and the 2025 Esri image: UNVERIFIED, 0.5 m.
-- New: the "ALUMNI GREEN" stone inlay in the brick edge course on the north side, the steel
-  access hatch beside it, and a black fluted lamp post with an acorn globe on the lawn just
-  outside the edge (photos 1 and 2). Positions are relations read from the photos (inlay on the
-  gable axis, hatch and lamp west of it), not measurements: UNVERIFIED, about 1.5 m.
-
-The scripted build runs the same changes on the adopted plaza through `apply` (the `fix` of
-blender/scripted/green/adopt.json), so they reach the viewer in sw_ tiles; green/footprint.json
-then takes the main model's plaza mesh out of its tiles.
-
-Larger corrections that need the plaza and its walks laid out again are listed in LATER.
+The plaza (Joe, Dec. 19: "the little promenade in front of Cole Hall is not aligned properly"):
+- Centred on the middle door of the gable, its paving square to the wall over the gable's full
+  width, then two straight sides running on to a 9 m arc (Esri World Imagery 2025-05-11: the
+  ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
+  of the old plaza's; the old ws5 plaza stood 11.7 m out and 4.6 m west of the door).
+- Red-brown pavers, a 0.6 m brick edge course, and a light stone band about 9 m across drawn as a
+  quatrefoil with small points on the diagonals (usgbc-aerial-day: lobes on the door axis and
+  along the wall, small points between them).
+- The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
+  it, and an acorn lamp on the lawn just outside (Joe's photos of 2026-11-20).
+- The walks that ran into the old plaza are cut where they still run straight and carried on
+  along their own line to the new edge, so no paving of the old plaza is left in the lawn.
+Positions of the inlay, hatch and lamp are relations read from photos: UNVERIFIED, about 1.5 m.
 """
 
 import math
 import sys
 
-# The ws5 plaza (blender/montclair-state/scripts/ws5/shape.py).
-C = (-107.0, -50.5)
-R = 9.5  # plaza radius
+# The gable: middle of its front wall foot and the direction along it (degrees anticlockwise
+# from east), from the published tiles (mesh "Cole Hall south Mission gable", 23.7 m wide).
+F0 = (-105.2, -62.85)
+ANG = -13.5
+HALF_W = 11.84
+UNDER = 0.3  # the paving runs this far under the wall, so no gap shows at its foot
+
+D = 6.3  # ring centre out from the wall, on the door axis
+R = 9.0  # arc radius of the paving
 RING = 0.6  # brick edge course
-ANG = -13.5  # gable axis (degrees anticlockwise from east): u along the face, v out of it
+SKIRT = 0.15  # brick face down from the plaza edge, so a lower lawn never shows a gap
+ARC_STEP = 1.0  # degrees between points of every arc
 
-# Band (photo 2, ground mapped from a camera fitted to the Cole Hall gable; Esri 2025 band
-# about 9.2 m tip to tip). UNVERIFIED, 0.5 m.
-BAND_IN, BAND_OUT, BAND_TIP = 3.45, 4.0, 4.9
-TIP_HALF = 8.0  # degrees: where a tip's straight flanks meet the outer circle
-ARC_STEP = 360 / 256  # the arc resolution ws5 used (shapely resolution 64)
+# Band: a quatrefoil, four lobes of radius LOBE_R at LOBE_AT from the centre on the axes of the
+# gable (toward the door and along the wall), filled with a square whose corners make the small
+# points on the diagonals. 2 * (LOBE_AT + LOBE_R) = 9.0 m across. UNVERIFIED, 0.5 m.
+LOBE_AT, LOBE_R, BAND_W = 2.45, 2.05, 0.35
 
-# Inlay: four light stone tiles with black letters, about 3.6 x 0.45 m (photo 1: each tile is
-# about four and a half paver lengths). On the gable axis (photo 2: about 12 degrees east of
-# north from the band centre; the axis points 13.5).
+# Inlay: four light stone tiles with black letters, about 3.6 x 0.45 m, on the door axis.
 INLAY_LEN, INLAY_DEPTH = 3.6, 0.45
-INLAY_R = R - RING / 2 - 0.05
 INLAY_TEXT, INLAY_TEXT_H = "ALUMNI GREEN", 0.24
 
 HATCH = (1.25, 0.95)  # metres, long side along the edge
-HATCH_R, HATCH_DA = 8.0, 14.0  # 14 degrees west of the inlay (photo 2: az 358 vs 12)
-LAMP_R, LAMP_DA = R + 0.8, 20.0  # on the lawn, 20 degrees west of the inlay (photo 2: az 352)
+HATCH_R, HATCH_DA = 7.4, 14.0  # 14 degrees west of the inlay (photo 2)
+LAMP_R, LAMP_DA = R + 0.8, 20.0  # on the lawn, 20 degrees west of the inlay (photo 2)
 
-LATER = [
-    "Plaza position: photo 2 (camera fitted to the Cole Hall gable, the ws5 north addition) puts "
-    "the band centre about 6 m in front of the doors, its far tips 2 to 3 m from the face; the "
-    "2025 Esri image puts it at about (-105, -55.5); photo 1's camera, fitted to Sprague's raised "
-    "bay, stands at about (-106, -56.5). The model has the band 11 m out, at (-107, -50.5). Move "
-    "the plaza about 5 m toward the doors, to about (-104.4, -56.0) +-1.5 m, radius about 7.8 m "
-    "+-0.7, run the north-west and north-east walks (WS3_Cole_plaza_paving_20261109) on to the "
-    "new edge, lawn where the old north cap was. Joe: tape or pace the doors' centre to the "
-    "band's near edge and to the inlay's middle, and the band's tip-to-tip width.",
-    "Cole Hall north addition (TZ_Cole_north_addition_UNVERIFIED, WS6, WS7): photo 2 shows the "
-    "arched window over the doors about 6 m wide (model 3.5 m), the eave about 2 m higher than "
-    "142.9, a tall window either side, two black lanterns beside the doors and the name "
-    "'SUSAN A. COLE HALL' in black on a light band over them. Joe: a square-on photo of the "
-    "gable from the band's middle, and the door opening's width paced or taped.",
-    "Sprague Library south face (photo 1): the model's walls are dark red brick; the photo shows "
-    "buff brick on the arched bay and the east block, red brick only on the west end. Joe: a "
-    "square-on photo of the whole south face in daylight, ends included.",
-    "Boulder with a bronze plaque (about 1.5 to 2.5 m wide, 1 to 1.6 m high) and a row of "
-    "slender white string-light poles among small trees west of the plaza, toward the Kasser "
-    "steps (photo 3): no point kinds, and no source gives their position closer than about "
-    "5 m. Joe: a photo from the plaza's west edge toward them, and the pole count.",
-]
+# The old ws5 plaza (centre, radius) and the walks that ran into it: OpenStreetMap footways
+# (ways 1554282788, 312932826, 312932827, 312932821, 1554282789), each as a point far out and a
+# point toward the door. A walk is cut where its line crosses CUT_R from the old centre, past the
+# flare where it met the old circle, and carried on to the new edge.
+OLD_C, OLD_R = (-107.0, -50.5), 9.5
+CUT_R = OLD_R + 2.5
+WALK_HALF = 2.0  # half width of the corridor that belongs to one walk at its cut
+WALKS = {
+    "north_west": ((-141.4, -33.6), (-104.9, -57.8)),
+    "north": ((-122.3, -23.2), (-107.9, -49.1)),
+    "north_east": ((-66.1, -33.0), (-97.8, -51.6)),
+    "west": ((-151.4, -48.4), (-104.2, -59.9)),
+    "east": ((-46.0, -52.4), (-102.4, -57.5)),
+}
+REACH = 0.5  # a carried-on walk ends this far under the plaza edge
+
+
+def _frame():
+    a = math.radians(ANG)
+    return (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
 
 
 def L(pu, pv):
-    """Plaza frame (u along the gable face, v out of it) to model x, y."""
-    a = math.radians(ANG)
+    """Plaza frame (u along the wall, v out of it, origin at the wall's middle) to model x, y."""
+    u, v = _frame()
+    return (F0[0] + pu * u[0] + pv * v[0], F0[1] + pu * u[1] + pv * v[1])
+
+
+def to_uv(x, y):
+    u, v = _frame()
+    dx, dy = x - F0[0], y - F0[1]
+    return (dx * u[0] + dy * u[1], dx * v[0] + dy * v[1])
+
+
+C = L(0.0, D)
+
+
+def _arc_uv(r, a0, a1):
+    """Points (u, v) on the circle r round the ring centre from angle a0 to a1 (radians)."""
+    n = max(1, math.ceil(abs(a1 - a0) / math.radians(ARC_STEP)))
+    return [
+        (r * math.cos(a0 + (a1 - a0) * i / n), D + r * math.sin(a0 + (a1 - a0) * i / n))
+        for i in range(n + 1)
+    ]
+
+
+def tangent_angle():
+    """Angle (radians, plaza frame, round the ring centre) where the straight side from the
+    east wall corner touches the arc."""
+    dx, dy = HALF_W, -UNDER - D
+    return math.atan2(dy, dx) + math.acos(R / math.hypot(dx, dy))
+
+
+def outline_uv(inset=0.0):
+    """The plaza edge moved `inset` inward, from the east wall corner round the arc to the west
+    wall corner (anticlockwise; the wall closes it). Its sides stay parallel to the outer ones."""
+    al = tangent_angle()
+    t = (math.cos(al), math.sin(al))
+    side = (HALF_W - R * t[0], -UNDER - D - R * t[1])  # from the tangent point to the corner
+    k = math.hypot(*side)
+    side = (side[0] / k, side[1] / k)
+    r = R - inset
+    p = (r * t[0], D + r * t[1])
+    s = (-UNDER - p[1]) / side[1]
+    corner = (p[0] + s * side[0], -UNDER)
+    arc = _arc_uv(r, al, math.pi - al)
+    return [corner] + arc + [(-corner[0], corner[1])]
+
+
+def quatrefoil_uv(at, r, half):
+    """Star-shaped outline round the ring centre: four circles r at `at` on the frame axes and
+    the square of half side `half`, sampled every degree (the square's corners included)."""
+    angles = {float(i) for i in range(360)}
+    out = []
+    for deg in sorted(angles):
+        th = math.radians(deg)
+        d = (math.cos(th), math.sin(th))
+        best = half / max(abs(d[0]), abs(d[1]))
+        for c in ((at, 0.0), (0.0, at), (-at, 0.0), (0.0, -at)):
+            b = d[0] * c[0] + d[1] * c[1]
+            disc = b * b - (at * at - r * r)
+            if disc >= 0:
+                best = max(best, b + math.sqrt(disc))
+        out.append((best * d[0], D + best * d[1]))
+    return out
+
+
+def band_uv():
+    """(outer, inner) outlines of the light stone band."""
     return (
-        C[0] + pu * math.cos(a) - pv * math.sin(a),
-        C[1] + pu * math.sin(a) + pv * math.cos(a),
+        quatrefoil_uv(LOBE_AT, LOBE_R, LOBE_AT),
+        quatrefoil_uv(LOBE_AT, LOBE_R - BAND_W, LOBE_AT - BAND_W),
     )
 
 
-def polar(r, deg):
-    """Point at radius r from C, at model angle deg (anticlockwise from east)."""
-    a = math.radians(deg)
-    return (C[0] + r * math.cos(a), C[1] + r * math.sin(a))
+def inside_uv(poly, p):
+    """Point in polygon (even-odd), polygon closed implicitly."""
+    x, y = p
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
 
 
-def _arc(r, a0, a1):
-    """Points on the circle r from angle a0 to a1 (degrees, a1 > a0), ends included."""
-    n = max(1, math.ceil((a1 - a0) / ARC_STEP))
-    return [polar(r, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+def ray_exit(poly, p, d):
+    """Smallest t >= 0 where p + t d crosses the polygon's edge, or None."""
+    best = None
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True):
+        ex, ey = x1 - x0, y1 - y0
+        den = d[0] * ey - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        wx, wy = x0 - p[0], y0 - p[1]
+        t = (wx * ey - wy * ex) / den
+        s = (wx * d[1] - wy * d[0]) / den
+        if t >= 0 and 0 <= s <= 1 and (best is None or t < best):
+            best = t
+    return best
 
 
-def band_rings():
-    """(outer, inner) rings of the band: outer circle BAND_OUT with four pointed tips at
-    BAND_TIP on the diagonals of the gable axis, inner circle BAND_IN. Anticlockwise lists."""
-    tips = [ANG + a for a in (45, 135, 225, 315)]
-    outer = []
-    for i, t in enumerate(tips):
-        nxt = tips[(i + 1) % 4] + (360 if i == 3 else 0)
-        outer.append(polar(BAND_TIP, t))
-        outer += _arc(BAND_OUT, t + TIP_HALF, nxt - TIP_HALF)
-    inner = _arc(BAND_IN, 0, 360)[:-1]
-    return outer, inner
+def walk_cut(name, radius=CUT_R):
+    """(cut point x, y; unit direction toward the door) of one walk, where its line crosses
+    `radius` from the old centre."""
+    (ax, ay), (bx, by) = WALKS[name]
+    k = math.hypot(bx - ax, by - ay)
+    d = ((bx - ax) / k, (by - ay) / k)
+    fx, fy = ax - OLD_C[0], ay - OLD_C[1]
+    b = fx * d[0] + fy * d[1]
+    c = fx * fx + fy * fy - radius * radius
+    t = -b - math.sqrt(b * b - c)  # the first crossing coming in from the far end
+    return (ax + t * d[0], ay + t * d[1]), d
 
 
-def hole_square():
-    """Integer square (x0, y0, x1, y1) round the band: the ws5 field pieces are cut on the
-    whole-metre grid, so deleting the pieces inside it leaves exactly this hole."""
-    m = BAND_TIP + 0.6
-    return (
-        math.floor(C[0] - m),
-        math.floor(C[1] - m),
-        math.ceil(C[0] + m),
-        math.ceil(C[1] + m),
-    )
+def reach(p, d):
+    """Distance from model point p along model direction d to REACH under the plaza edge, or
+    None when the line misses the plaza."""
+    poly = outline_uv()
+    u, v = _frame()
+    puv = to_uv(*p)
+    duv = (d[0] * u[0] + d[1] * u[1], d[0] * v[0] + d[1] * v[1])
+    if inside_uv(poly, puv):
+        return 0.0
+    t = ray_exit(poly, puv, duv)
+    return None if t is None else t + REACH
 
 
 def bend(x, y, r0, th0):
@@ -125,6 +205,9 @@ def bend(x, y, r0, th0):
     th = th0 - x / r0
     r = r0 + y
     return (C[0] + r * math.cos(th), C[1] + r * math.sin(th))
+
+
+INLAY_R = R - RING / 2
 
 
 def arc_strip(r0, depth, th0, length, step):
@@ -139,22 +222,15 @@ def arc_strip(r0, depth, th0, length, step):
     return rows
 
 
-def bilinear(corner, x, y):
-    """Height at (x, y) from the heights corner(ix, iy) at the whole-metre grid corners round it:
-    every new vertex in a 1 m cell then lies on one smooth patch, so thin triangles shade evenly."""
-    ix, iy = math.floor(x), math.floor(y)
-    fx, fy = x - ix, y - iy
-    return (
-        corner(ix, iy) * (1 - fx) * (1 - fy)
-        + corner(ix + 1, iy) * fx * (1 - fy)
-        + corner(ix, iy + 1) * (1 - fx) * fy
-        + corner(ix + 1, iy + 1) * fx * fy
-    )
+def polar(r, deg):
+    """Point at radius r from C, at model angle deg (anticlockwise from east)."""
+    a = math.radians(deg)
+    return (C[0] + r * math.cos(a), C[1] + r * math.sin(a))
 
 
 def places():
     """name -> (x, y, heading in degrees): inlay centre, hatch centre, lamp foot."""
-    ax = ANG + 90  # the gable axis, out of the face
+    ax = ANG + 90  # the door axis, out of the wall
     ix, iy = polar(INLAY_R, ax)
     hx, hy = polar(HATCH_R, ax + HATCH_DA)
     lx, ly = polar(LAMP_R, ax + LAMP_DA)
@@ -165,16 +241,35 @@ def places():
     }
 
 
+def fit_plane(samples):
+    """Least-squares plane z = a + b x + c y through (x, y, z) samples: (a, b, c)."""
+    n = len(samples)
+    mx = sum(s[0] for s in samples) / n
+    my = sum(s[1] for s in samples) / n
+    mz = sum(s[2] for s in samples) / n
+    sxx = sum((s[0] - mx) ** 2 for s in samples)
+    syy = sum((s[1] - my) ** 2 for s in samples)
+    sxy = sum((s[0] - mx) * (s[1] - my) for s in samples)
+    sxz = sum((s[0] - mx) * (s[2] - mz) for s in samples)
+    syz = sum((s[1] - my) * (s[2] - mz) for s in samples)
+    det = sxx * syy - sxy * sxy
+    b = (sxz * syy - syz * sxy) / det
+    c = (syz * sxx - sxz * sxy) / det
+    return (mz - b * mx - c * my, b, c)
+
+
 # ---------------------------------------------------------------- Blender part
 
 PLAZA = "WS5_Cole_plaza_circle_quatrefoil_20261109"
+WALKS_OB = "WS3_Cole_plaza_paving_20261109"
 LAMP_SRC = "Lamp_acorn_017"
 COLL = "GRN_alumni_green_20261120"
 PAVERS = "GRN_Plaza_pavers_herringbone_redbrown_JOEphoto_20261120"
-# Inlay and hatch stand this much proud of the graded plaza top, so the brick course under them
-# (cut in 1 m pieces at their own heights) does not show through.
-LIFT = 0.02
-EVIDENCE = "Joe's photos 1000102881..83 (2026-11-20); Esri World Imagery 2025-05-11"
+LIFT = 0.02  # inlay and hatch stand this much proud of the plaza top
+EVIDENCE = (
+    "Joe's photos 1000102881..83 (2026-11-20); Esri World Imagery 2025-05-11; "
+    "usgbc-aerial-day; the gable wall in the published tiles"
+)
 
 
 def _material(bpy, name, rgb, rough=0.85, metal=0.0):
@@ -188,91 +283,187 @@ def _material(bpy, name, rgb, rough=0.85, metal=0.0):
     return m
 
 
-def _surface(plaza):
-    """z of the plaza top under (x, y): a vertical ray on the unchanged ws5 mesh."""
+def _sampler(obs):
+    """z of the highest of `obs` under (x, y), or None: vertical rays on their meshes."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
 
-    mw = plaza.matrix_world
-    vs = [mw @ v.co for v in plaza.data.vertices]
-    tree = BVHTree.FromPolygons(vs, [list(p.vertices) for p in plaza.data.polygons])
+    trees = []
+    for ob in obs:
+        mw = ob.matrix_world
+        vs = [mw @ v.co for v in ob.data.vertices]
+        trees.append(BVHTree.FromPolygons(vs, [list(p.vertices) for p in ob.data.polygons]))
 
     def z(x, y):
-        hit = tree.ray_cast(Vector((x, y, 400.0)), Vector((0, 0, -1)))
-        if hit[0] is not None:
-            return hit[0].z
-        near = tree.find_nearest(Vector((x, y, 134.0)))
-        return near[0].z
+        hits = [t.ray_cast(Vector((x, y, 400.0)), Vector((0, 0, -1)))[0] for t in trees]
+        hits = [h.z for h in hits if h is not None]
+        return max(hits) if hits else None
 
     return z
 
 
-def _fill(bm, rings, mat, verts_z):
-    """Triangles filling the rings (first outer, then holes) with material index mat."""
+def plaza_plane(plaza, walks):
+    """The plaza top: a plane fitted to the old plaza and walks under the new outline.
+    Returns z(x, y)."""
+    old = _sampler([plaza] + ([walks] if walks is not None else []))
+    poly = outline_uv()
+    us = [p[0] for p in poly]
+    vs = [p[1] for p in poly]
+    samples = []
+    for i in range(41):
+        for j in range(41):
+            pu = min(us) + (max(us) - min(us)) * i / 40
+            pv = min(vs) + (max(vs) - min(vs)) * j / 40
+            if inside_uv(poly, (pu, pv)):
+                x, y = L(pu, pv)
+                z = old(x, y)
+                if z is not None:
+                    samples.append((x, y, z))
+    a, b, c = fit_plane(samples)
+    print(f"plaza plane from {len(samples)} samples, slope {b:.4f} {c:.4f}")
+    return lambda x, y: a + b * x + c * y
+
+
+def build_plaza(bm, z):
+    """Fill bmesh `bm` with the plaza: pavers (0), brick edge course and skirt (1), band (2)."""
     from mathutils.geometry import tessellate_polygon
 
-    flat = [[(x, y, 0.0) for x, y in r] for r in rings]
-    pts = [p for r in flat for p in r]
-    vs = [bm.verts.new((x, y, verts_z(x, y))) for x, y, _ in pts]
-    faces = []
-    for tri in tessellate_polygon(flat):
-        try:
-            f = bm.faces.new([vs[i] for i in tri])
-        except ValueError:
-            continue
-        f.material_index = mat
-        faces.append(f)
-    return faces
+    def fill(rings, mat):
+        rings = [[L(*p) for p in r] for r in rings]
+        flat = [[(x, y, 0.0) for x, y in r] for r in rings]
+        pts = [p for r in flat for p in r]
+        vs = [bm.verts.new((x, y, z(x, y))) for x, y, _ in pts]
+        for tri in tessellate_polygon(flat):
+            try:
+                bm.faces.new([vs[i] for i in tri]).material_index = mat
+            except ValueError:
+                continue
+
+    outer, inner = outline_uv(), outline_uv(RING)
+    b_out, b_in = band_uv()
+    fill([outer + inner[::-1]], 1)
+    fill([inner, b_out], 0)
+    fill([b_out, b_in], 2)
+    fill([b_in], 0)
+    # skirt under the edge (not along the wall)
+    top = [bm.verts.new((x, y, z(x, y))) for x, y in (L(*p) for p in outer)]
+    low = [bm.verts.new((v.co.x, v.co.y, v.co.z - SKIRT)) for v in top]
+    for i in range(len(top) - 1):
+        bm.faces.new([top[i + 1], top[i], low[i], low[i + 1]]).material_index = 1
 
 
-def rebuild_plaza(bpy, plaza):
-    """Herringbone field material; band rebuilt inside the hole square, cut on the 1 m grid."""
+def rebuild_plaza(bpy, plaza, z):
+    """Replace the plaza's geometry with the new one; slots stay (pavers, brick, band)."""
+    import bmesh
+
+    plaza.material_slots[0].material = _material(bpy, PAVERS, (0.29, 0.17, 0.12))
+    bm = bmesh.new()
+    build_plaza(bm, z)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    inv = plaza.matrix_world.inverted()
+    for v in bm.verts:
+        v.co = inv @ v.co
+    bm.to_mesh(plaza.data)
+    bm.free()
+    plaza.data.update()
+    print(f"plaza: {len(plaza.data.polygons)} faces, centre {C[0]:.2f} {C[1]:.2f}, R {R}")
+
+
+def carry_walks(walks, z):
+    """Cut each walk of WALKS where it still runs straight, drop what lay between there and the old
+    plaza, and carry the cut edge on along the walk's line to just under the new edge. Walk
+    vertices left under the plaza go just below its top. Returns the number of faces added."""
     import bmesh
     from mathutils import Vector
 
-    z = _surface(plaza)
-    me = plaza.data
-    slots = [s.material.name if s.material else None for s in plaza.material_slots]
-    print("plaza slots", slots)
-    plaza.material_slots[0].material = _material(bpy, PAVERS, (0.29, 0.17, 0.12))
+    mw = walks.matrix_world
+    inv = mw.inverted()
     bm = bmesh.new()
-    bm.from_mesh(me)
-    inv = plaza.matrix_world.inverted()
-    x0, y0, x1, y1 = hole_square()
+    bm.from_mesh(walks.data)
+    bm.transform(mw)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-3)
+    poly = outline_uv()
+    new = set()
+    for name in WALKS:
+        ends = []
+        for extra in (0.0, 1.0, 2.0, 3.0):  # cut further out when the walk ends before the cut
+            (cx, cy), d = walk_cut(name, CUT_R + extra)
+            side = (-d[1], d[0])
+            span = (reach((cx, cy), d) or 0.0) + 1.0  # the corridor ends under the plaza
+
+            def coords(p, cx=cx, cy=cy, d=d, side=side):
+                dx, dy = p[0] - cx, p[1] - cy
+                return (dx * d[0] + dy * d[1], dx * side[0] + dy * side[1])
+
+            def mine(p, coords=coords, span=span, pad=1.5):
+                s, t = coords(p)
+                return abs(t) < WALK_HALF + pad and -3.0 < s < span
+
+            near = [f for f in bm.faces if f not in new and mine(f.calc_center_median())]
+            if not near:
+                continue
+            geom = near + list({e for f in near for e in f.edges})
+            geom += list({v for f in near for v in f.verts})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(cx, cy, 0), plane_no=(d[0], d[1], 0))
+            drop = [
+                f for f in bm.faces
+                if f not in new and mine(c := f.calc_center_median(), pad=1.0) and coords(c)[0] > 0
+            ]
+            bmesh.ops.delete(bm, geom=drop, context="FACES")
+            ends = [
+                e for e in bm.edges
+                if e.is_boundary and all(
+                    abs(coords(v.co)[0]) < 2e-3 and abs(coords(v.co)[1]) < WALK_HALF + 1.0
+                    for v in e.verts
+                )
+            ]
+            if ends:
+                break
+        if not ends:
+            print(f"walk {name}: no cut edge (it does not reach the old plaza)")
+            continue
+        far = {}
+        for e in ends:
+            for v in e.verts:
+                if v in far:
+                    continue
+                t = reach((v.co.x, v.co.y), d)
+                if t is None:
+                    raise ValueError(f"walk {name}: its line misses the new plaza")
+                x, y = v.co.x + t * d[0], v.co.y + t * d[1]
+                far[v] = bm.verts.new(Vector((x, y, min(v.co.z, z(x, y) - 0.02)))) if t > 0 else v
+        for e in ends:
+            a, b = e.verts
+            quad = [a, b, far[b], far[a]]
+            quad = [q for i, q in enumerate(quad) if q not in quad[:i]]
+            if len(quad) >= 3:
+                f = bm.faces.new(quad)
+                f.material_index = e.link_faces[0].material_index if e.link_faces else 0
+                new.add(f)
+        print(f"walk {name}: cut {extra:.0f} m past the cut circle, {len(ends)} edges carried on")
+    # what is left of the old plaza's walks: under the new plaza or in the old plaza's lawn
     gone = []
     for f in bm.faces:
-        c = plaza.matrix_world @ f.calc_center_median()
-        if f.material_index in (0, 2) and x0 < c.x < x1 and y0 < c.y < y1:
+        if f in new:
+            continue
+        p = f.calc_center_median()
+        if inside_uv(poly, to_uv(p.x, p.y)) or math.hypot(p.x - OLD_C[0], p.y - OLD_C[1]) < CUT_R:
             gone.append(f)
     bmesh.ops.delete(bm, geom=gone, context="FACES")
-    outer, inner = band_rings()
-    square = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    new = _fill(bm, [square, outer], 0, z)
-    new += _fill(bm, [outer, inner], 2, z)
-    new += _fill(bm, [inner], 0, z)
-    geom = list({v for f in new for v in f.verts}) + list({e for f in new for e in f.edges})
-    geom += new
-    for gx in range(x0 + 1, x1):
-        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(gx, 0, 0), plane_no=(1, 0, 0))
-        geom = list({*geom, *r["geom"]})
-    for gy in range(y0 + 1, y1):
-        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, gy, 0), plane_no=(0, 1, 0))
-        geom = list({*geom, *r["geom"]})
-    corners = {}
-
-    def corner(ix, iy):
-        if (ix, iy) not in corners:
-            corners[ix, iy] = z(ix, iy)
-        return corners[ix, iy]
-
-    for v in {g for g in geom if isinstance(g, bmesh.types.BMVert) and g.is_valid}:
-        w = v.co.copy()
-        v.co = inv @ Vector((w.x, w.y, bilinear(corner, w.x, w.y)))
-    bm.to_mesh(me)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    for v in bm.verts:
+        if inside_uv(poly, to_uv(v.co.x, v.co.y)):
+            v.co.z = min(v.co.z, z(v.co.x, v.co.y) - 0.02)
+    for f in bm.faces:
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    bm.transform(inv)
+    bm.to_mesh(walks.data)
     bm.free()
-    me.update()
-    print(f"plaza: {len(gone)} pieces removed in {(x0, y0, x1, y1)}, band rebuilt")
-    return z
+    walks.data.update()
+    print(f"walks: {len(gone)} leftover faces dropped, {len(new)} faces added")
+    return len(new)
 
 
 def _mesh_object(bpy, coll, name, verts, faces, mats):
@@ -297,7 +488,6 @@ def add_inlay(bpy, coll, z):
     tiles = _mesh_object(
         bpy, coll, "GRN_AlumniGreen_inlay_tiles_UNVERIFIED", verts, faces, [stone]
     )
-    # letters: Blender's own sans font, converted to a mesh and bent onto the arc
     cu = bpy.data.curves.new("GRN_inlay_text", "FONT")
     cu.body = INLAY_TEXT
     cu.size = INLAY_TEXT_H / 0.72  # cap height of Bfont is about 0.72 of its size
@@ -343,18 +533,22 @@ def add_hatch(bpy, coll, z):
 
 
 def place_lamp(lamp, z):
-    """Stand `lamp` (an acorn lamp object) on the lawn north of the plaza edge."""
+    """Stand `lamp` (an acorn lamp object) on the lawn just outside the plaza's north edge."""
     x, y, _ = places()["lamp"]
     lamp.location = (x, y, z(x, y) - 0.02)
     lamp["evidence"] = EVIDENCE
 
 
-def fix(bpy, plaza, lamp, coll):
-    """Every change, on the ws5 plaza object and an acorn lamp object to move: both ways of
-    running this file come here. Returns the new objects (linked into `coll`)."""
-    if plaza.data.users > 1:
-        plaza.data = plaza.data.copy()
-    z = rebuild_plaza(bpy, plaza)
+def fix(bpy, plaza, walks, lamp, coll):
+    """Every change, on the plaza, the walks and an acorn lamp: both ways of running this file
+    come here. Returns the new objects (linked into `coll`)."""
+    for ob in (plaza, walks):
+        if ob is not None and ob.data.users > 1:
+            ob.data = ob.data.copy()
+    z = plaza_plane(plaza, walks)
+    if walks is not None:
+        carry_walks(walks, z)
+    rebuild_plaza(bpy, plaza, z)
     new = add_inlay(bpy, coll, z)
     new.append(add_hatch(bpy, coll, z))
     if lamp is not None:
@@ -364,16 +558,16 @@ def fix(bpy, plaza, lamp, coll):
 
 def apply(objects, collection):
     """Hook for the scripted build (blender/scripted/green/adopt.json, group `fix`): `objects`
-    maps source names to the adopted objects. The adopted plaza is changed in place; the adopted
-    copy of the acorn lamp is moved to the plaza's north edge (the main tiles keep their own)."""
+    maps source names to the adopted objects, changed in place; the adopted copy of the acorn
+    lamp is moved to the plaza's north edge (the main tiles keep their own)."""
     import bpy
 
-    missing = [n for n in (PLAZA, LAMP_SRC) if n not in objects]
+    missing = [n for n in (PLAZA, WALKS_OB, LAMP_SRC) if n not in objects]
     if missing:
         raise ValueError(f"alumni_green_fixes: not adopted: {missing}")
     lamp = objects[LAMP_SRC]
     lamp.name = "SW_adopt_GRN_Lamp_acorn_fluted_N_UNVERIFIED"
-    return fix(bpy, objects[PLAZA], lamp, collection)
+    return fix(bpy, objects[PLAZA], objects[WALKS_OB], lamp, collection)
 
 
 def main():
@@ -387,8 +581,9 @@ def main():
         sys.exit(f"{PLAZA} not in this file")
     for k, v in places().items():
         print(f"{k}: x {v[0]:.2f} y {v[1]:.2f} heading {v[2]:.1f}")
-    for note in LATER:
-        print("later:", note)
+    for name in WALKS:
+        (x, y), d = walk_cut(name)
+        print(f"walk {name}: cut at {x:.2f} {y:.2f}, carried {reach((x, y), d)} m")
     if dry:
         print("dry run: nothing changed")
         return
@@ -403,7 +598,7 @@ def main():
         lamp = src.copy()  # shares the mesh, like the other acorn lamps
         lamp.name = "GRN_Lamp_acorn_fluted_N_UNVERIFIED"
         coll.objects.link(lamp)
-    fix(bpy, plaza, lamp, coll)
+    fix(bpy, plaza, bpy.data.objects.get(WALKS_OB), lamp, coll)
     out = [a for a in args if not a.startswith("--")]
     if out:
         bpy.ops.wm.save_as_mainfile(filepath=out[0], compress=True)
