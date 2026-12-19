@@ -327,7 +327,10 @@ try {
       // base tiles only: an interior or overlay tile rides along with the base tile whose square it reaches
       // (nearestTiles), so a place with some, such as the welcome's Cole Hall view (cupola, Kasser access, street
       // crossing), holds more tiles than home within the same budget
-      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length);
+      // tiles fetched for an earlier focus are released once loading ends (world.js pump): wait on that state
+      const base = () => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length;
+      await p.waitForFunction(`(${base})() <= 11 && !window.__campus.app.world.tiles.some(t => t.state === 'loading')`, null, { timeout: 30000 }).catch(() => {});
+      const ready = await p.evaluate(base);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
