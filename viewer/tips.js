@@ -12,8 +12,13 @@ function nameOf(b) {
   while (walk.nextNode()) parts.push(walk.currentNode.nodeValue);
   return parts.join(' ').replace(/\s+/g, ' ').trim();
 }
-// an icon button: a picture and no text beside it, so about as wide as it is tall
-const iconOnly = b => { const r = b.getBoundingClientRect(); return !!b.querySelector('svg') && r.width > 0 && r.width <= r.height * 1.5; };
+// an icon button: a picture, or one or two symbols for text (the map's ×, the route's ⋯), and no words, so about as
+// wide as it is tall
+const SYMBOLS = /^[^\p{L}\p{N}\s]{1,2}$/u;
+const iconOnly = b => {
+  const r = b.getBoundingClientRect();
+  return (!!b.querySelector('svg') || SYMBOLS.test(b.textContent.trim())) && r.width > 0 && r.width <= r.height * 1.5;
+};
 
 export function startTips(doc = document) {
   const tip = doc.createElement('div');

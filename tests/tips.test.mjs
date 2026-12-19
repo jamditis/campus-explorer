@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { startTips } from '../viewer/tips.js';
 
 // a page with one icon button and the listeners startTips adds
-function page() {
+function page({ svg = true, text = '' } = {}) {
   const on = {}, tip = { style: {}, hidden: true, offsetWidth: 40, offsetHeight: 20, setAttribute() {} };
   const button = {
-    getAttribute: k => (k === 'aria-label' ? 'Map' : null), querySelector: () => ({}),
+    getAttribute: k => (k === 'aria-label' ? 'Map' : null), querySelector: () => (svg ? {} : null), textContent: text,
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 40, bottom: 40, width: 40, height: 40 }),
   };
   button.closest = () => button;
@@ -33,5 +33,17 @@ test('a second finger during a hold leaves the hold alone', () => {
     assert.equal(tip.hidden, false, 'the other finger cancelling does not hide it');
     send('pointerup', 1);
     assert.equal(tip.hidden, true, 'lifting the holding finger hides it');
+  } finally { mock.timers.reset(); }
+});
+
+test('a button with one or two symbols for text gets a bubble; a word does not', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    for (const [text, shows] of [['×', true], ['⋯', true], ['Go', false]]) {
+      const { tip, send } = page({ svg: false, text });
+      send('pointerdown', 1);
+      mock.timers.tick(450);
+      assert.equal(tip.hidden, !shows, text);
+    }
   } finally { mock.timers.reset(); }
 });
