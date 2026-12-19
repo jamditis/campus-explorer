@@ -62,7 +62,7 @@ export function createLabels(app) {
       const text = document.createElement('span');
       text.className = 'lbl-text';
       text.textContent = room ? place.name.split(' ').pop() : labelText(place.name); // the number alone: the building is around you
-      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', place.name); el.title = `${place.name}. ${el.title}`; }
+      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', `${text.textContent}, ${place.name}`); el.title = `${place.name}. ${el.title}`; }
       const stem = document.createElement('span');
       stem.className = 'lbl-stem';
       stem.setAttribute('aria-hidden', 'true');
@@ -152,24 +152,29 @@ export function createLabels(app) {
 
   // On foot, a place name whose building stands behind something nearer (another building, a wall) is hidden: a ray from
   // the eye to its label point that stops short of the place's own footprint. At most PLACE_RAYS rays a pass, on
-  // collision already built; a label is checked again once the walker has moved PLACE_MOVE m.
-  const PLACE_RAYS = 8, PLACE_MOVE = 4, placeSight = new Map();
-  let placeRays = 0;
+  // collision already built; a label is checked again once the walker has moved PLACE_MOVE m, or after PLACE_RECHECK ms
+  // when nothing was in the way (collision near the walker may have been built since, or the label point moved).
+  const PLACE_RAYS = 8, PLACE_MOVE = 4, PLACE_RECHECK = 1500, placeSight = new Map();
+  let placeRays = 0, recheckAt = Infinity;
   function behind(l) {
-    const p = camera.position;
+    const p = camera.position, now = performance.now();
     let s = placeSight.get(l);
-    if (s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE) return s.hidden;
+    if (s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE && (s.hidden || now < s.t + PLACE_RECHECK)) {
+      if (!s.hidden) recheckAt = Math.min(recheckAt, s.t + PLACE_RECHECK);
+      return s.hidden;
+    }
     if (placeRays >= PLACE_RAYS) { dirty = true; return s ? s.hidden : true; } // not checked yet: hidden until it is
     placeRays++;
     _sd.copy(l.anchor).sub(p);
     const d = _sd.length(), hit = app.world.raycast(p, _sd.divideScalar(d), d, { builtOnly: true });
-    s = { x: p.x, z: p.z, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
+    s = { x: p.x, z: p.z, t: now, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
     placeSight.set(l, s);
+    if (!s.hidden) recheckAt = Math.min(recheckAt, now + PLACE_RECHECK);
     return s.hidden;
   }
 
   function layout() {
-    dirty = false; placeRays = 0;
+    dirty = false; placeRays = 0; recheckAt = Infinity;
     const onFoot = app.state.mode === 'walk';
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
@@ -250,7 +255,7 @@ export function createLabels(app) {
     }),
     app.on('frame', ({ time }) => {
       if (visible && labels.length) pump(time ?? performance.now());
-      if (dirty) layout();
+      if (dirty || performance.now() >= recheckAt) layout();
     }),
   ];
   if (app.places?.length) build();
