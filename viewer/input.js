@@ -338,8 +338,8 @@ export function createInput(canvas, overlay, options = {}) {
   on(canvas, 'pointermove', (e) => {
     if (stick && e.pointerId === stick.id) {
       const s = stickFromTouch(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS);
-      // on foot a slight thumb angle must not drift into a wall; in flight small sideways corrections stay
-      [stick.moveX, stick.moveZ] = mode === 'walk' ? stickMove(s.moveX, s.moveZ) : [s.moveX, s.moveZ];
+      stick.moveX = s.moveX; // raw: the walk filter is applied when the intent is read, in the mode of that moment
+      stick.moveZ = s.moveZ;
       stick.run = s.amount > STICK_RUN;
       stick.knobX = s.knobX;
       stick.knobY = s.knobY;
@@ -449,8 +449,10 @@ export function createInput(canvas, overlay, options = {}) {
     let ly = lookY;
 
     if (stick) {
-      moveX += stick.moveX;
-      moveZ += stick.moveZ;
+      // on foot a slight thumb angle must not drift into a wall; in flight small sideways corrections stay
+      const [sx, sz] = mode === 'walk' ? stickMove(stick.moveX, stick.moveZ) : [stick.moveX, stick.moveZ];
+      moveX += sx;
+      moveZ += sz;
       run = run || stick.run;
     }
 
