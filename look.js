@@ -220,10 +220,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // 4 to 6 degrees, then a clear blue that deepens upward (the horizon, which the haze takes its colour from,
         // stays as it is). UNVERIFIED, set by eye
         // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
-        // is capped first (skyCap), then tinted. From 1 degree up: the haze takes its colour at 1 degree (sampleHorizon)
-        { float sF = smoothstep( 0.0175, 0.08, direction.y ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ) * smoothstep( 0.12, 0.4, vSunDirection.y ); // not round the sun, nor at golden hour
+        // is capped first (skyCap), then tinted, on one ramp with no threshold: haze at 0.3 degrees, light blue a third of
+        // the way up a 0 to 5 degree view, full blue by about 6 degrees
+        { float sF = ( 1.0 - exp( - max( direction.y - 0.005, 0.0 ) / 0.028 ) ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ) * smoothstep( 0.12, 0.4, vSunDirection.y ); // not round the sun, nor at golden hour
           float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
-          retColor *= mix( 1.0, min( 1.0, skyCap / max( sL, 1e-4 ) ), sF );
+          retColor *= pow( min( 1.0, skyCap / max( sL, 1e-4 ) ), sF ); // in log steps: an even fall in brightness once tone mapped
           // with a low sun, the gentler tint the sky had before (golden hour keeps its glow and its blue overhead)
           float sLow = ( 1.0 - smoothstep( 0.12, 0.4, vSunDirection.y ) ) * smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK );
           retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF );
