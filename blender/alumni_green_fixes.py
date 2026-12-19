@@ -39,10 +39,12 @@ RING = 0.6  # brick edge course
 SKIRT = 0.15  # brick face down from the plaza edge, so a lower lawn never shows a gap
 ARC_STEP = 1.0  # degrees between points of every arc
 
-# Band: a quatrefoil, four lobes of radius LOBE_R at LOBE_AT from the centre on the axes of the
-# gable (toward the door and along the wall), filled with a square whose corners make the small
-# points on the diagonals. 2 * (LOBE_AT + LOBE_R) = 9.0 m across. UNVERIFIED, 0.5 m.
-LOBE_AT, LOBE_R, BAND_W = 2.45, 2.05, 0.35
+# Band: a pale scalloped line, four lobes of radius LOBE_R at LOBE_AT from the centre on the axes of
+# the gable (toward the door and along the wall), swelling into each other through soft wide notches
+# on the diagonals (joe-aerial-nw: no points). 2 * (LOBE_AT + LOBE_R) = 9.0 m across.
+# UNVERIFIED, 0.5 m.
+LOBE_AT, LOBE_R, BAND_W = 2.0, 2.5, 0.35
+SOFT_K = 4.0  # per metre: a notch stands about ln 2 / SOFT_K = 0.17 m proud of the lobes' crossing
 
 # Inlay: four light stone tiles with black letters, about 3.6 x 0.45 m, on the door axis.
 INLAY_LEN, INLAY_DEPTH = 3.6, 0.45
@@ -121,30 +123,35 @@ def outline_uv(inset=0.0):
     return [corner] + arc + [(-corner[0], corner[1])]
 
 
-def quatrefoil_uv(at, r, half):
-    """Star-shaped outline round the ring centre: four circles r at `at` on the frame axes and
-    the square of half side `half`, sampled every degree (the square's corners included)."""
-    angles = {float(i) for i in range(360)}
+def quatrefoil_uv(at, r, soft=SOFT_K):
+    """Scalloped outline round the ring centre: four circles r at `at` on the frame axes, sampled
+    every degree, joined by soft wide notches (a smooth maximum of the circles' reach, sharpness
+    `soft` per metre) instead of sharp points; where one circle alone reaches, it is that circle."""
     out = []
-    for deg in sorted(angles):
+    for deg in range(360):
         th = math.radians(deg)
         d = (math.cos(th), math.sin(th))
-        best = half / max(abs(d[0]), abs(d[1]))
+        reach = []
         for c in ((at, 0.0), (0.0, at), (-at, 0.0), (0.0, -at)):
             b = d[0] * c[0] + d[1] * c[1]
             disc = b * b - (at * at - r * r)
-            if disc >= 0:
-                best = max(best, b + math.sqrt(disc))
+            if disc >= 0 and b + math.sqrt(disc) > 0:
+                reach.append(b + math.sqrt(disc))
+        top = max(reach)
+        best = top + math.log(sum(math.exp(soft * (x - top)) for x in reach)) / soft
         out.append((best * d[0], D + best * d[1]))
     return out
 
 
 def band_uv():
-    """(outer, inner) outlines of the light stone band."""
-    return (
-        quatrefoil_uv(LOBE_AT, LOBE_R, LOBE_AT),
-        quatrefoil_uv(LOBE_AT, LOBE_R - BAND_W, LOBE_AT - BAND_W),
-    )
+    """(outer, inner) outlines of the light stone band: the inner one BAND_W in from the outer,
+    along each ray from the centre (the outline is smooth: its width to within a centimetre)."""
+    outer = quatrefoil_uv(LOBE_AT, LOBE_R)
+    inner = []
+    for u, v in outer:
+        r = math.hypot(u, v - D)
+        inner.append((u * (r - BAND_W) / r, D + (v - D) * (r - BAND_W) / r))
+    return outer, inner
 
 
 def inside_uv(poly, p):
