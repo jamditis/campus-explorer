@@ -274,7 +274,9 @@ and of the far houses:
   (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
   patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
   `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
-  camouflage. From afar the map is as it was.
+  camouflage. From afar the map is as it was. Near the camera the tone also takes a gain on red and blue (`LAWN_NEAR` in `look.js`,
+  full under 600 m, gone by 1500 m, not on water), so a sunlit lawn reads a full green (saturation about 0.55, as in
+  Joe's campus photos) and not a grey olive (0.40). UNVERIFIED, matched to the photos.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -295,7 +297,10 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
-- It changes the albedo (and the water's roughness) only, so it is lit, shadowed and hazed like the ground. No extra
+- It changes the albedo (and the water's roughness) and the specular share only, so it is lit, shadowed and hazed like
+  the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`SPEC` in `look.js`: grass
+  and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn
+  and no cream glare on paving. The far 3DEP ground keeps the lawn's share, applied once; water keeps all of its. No extra
   draw: one texture lookup for the canopy, one for the land cover (`farcover.webp` on the far 3DEP ground,
   `landcover.webp` on the skirt and the model's ground) and, on the ground, one more noise read for the crowns' sun
   side and shade. The canopy map loads when the first far-ground or far-house material is prepared, `farcover.webp`
