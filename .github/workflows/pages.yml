@@ -18,7 +18,7 @@ permissions:
 concurrency:
   # one deploy at a time; a newer push to main replaces a queued one (each build covers everything merged so far)
   group: site-${{ github.event_name == 'push' && 'main' || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

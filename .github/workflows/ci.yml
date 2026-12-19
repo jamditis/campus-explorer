@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # a merge waits for the publish in progress: cancelling it kept the site behind for over an hour on Dec. 19, 2026
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   affected:
