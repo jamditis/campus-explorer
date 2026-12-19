@@ -13,6 +13,8 @@ import { standY } from './rooms-math.js';
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const MAP_GAP_MS = 2000;       // re-render the map picture at most every 2 s while tiles arrive
+const NEAR_M = 400;            // the close picture round the focus, in metres: a walk's 220 m map at 1.3 to 2.6 px a metre
+const NEAR_MOVE = 60;          // redraw the close picture once the focus is this far from its middle
 const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
 const PAPER_CSS = `rgb(${PAPER.join(',')})`;
@@ -64,6 +66,9 @@ export function createHud(app) {
   const view = el('div', 'hud-map-view', { role: 'application', tabindex: '0', 'aria-label': 'Campus map. Click to move the view.' });
   // the whole campus from above (offscreen); the map shows the part around the focus, with the paths over it
   const pic = el('canvas', '', { width: MAP_PX, height: MAP_PX });
+  // the same at close range round the focus, so buildings and paths stay sharp on a walk (the whole-campus picture
+  // is about 2 m a pixel, blurry blocks at a walk's zoom)
+  const nearPic = el('canvas', '', { width: MAP_PX, height: MAP_PX });
   const screen = el('canvas', 'hud-map-pic', { 'aria-hidden': 'true' });
   // you are always in the middle: an arrow for your heading and a faint wedge for what the view shows
   const marks = svg('svg', { class: 'hud-map-marks', viewBox: '-50 -50 100 100', 'aria-hidden': 'true' });
@@ -171,7 +176,8 @@ export function createHud(app) {
   let ext = null, target = null, buffer = null, stale = true, timer = 0, lastMap = -Infinity, rush = false;
   let mapCost = 0; // milliseconds the last map picture took: it draws the whole campus and reads the pixels back
   const canFloat = renderer.extensions.has('EXT_color_buffer_float');
-  const ctx = pic.getContext('2d'), sctx = screen.getContext('2d');
+  const ctx = pic.getContext('2d'), nctx = nearPic.getContext('2d'), sctx = screen.getContext('2d');
+  let near = null, nearStale = true; // the close picture's extent; tiles changed since it was drawn
   let shownExt = null, drawDue = true, lastDraw = -Infinity, walks = null, streets = null;
   // the walking paths and streets from OpenStreetMap (viewer/paths.json), in world metres
   fetch('./viewer/paths.json').then(r => r.json()).then(j => {
@@ -193,7 +199,29 @@ export function createHud(app) {
   function renderMap() {
     const b = app.bounds;
     if (b.isEmpty() || !isFinite(b.min.x) || !isFinite(b.max.y)) return false;
-    const e = mapExtent(b.min.x, b.min.z, b.max.x, b.max.z), half = e.size / 2;
+    const e = mapExtent(b.min.x, b.min.z, b.max.x, b.max.z);
+    render(e, ctx);
+    ext = e; stale = false;
+    return true;
+  }
+  /** The close picture, centred on the focus. */
+  function renderNear() {
+    if (app.bounds.isEmpty() || !isFinite(app.bounds.max.y)) return false;
+    app.focus(_f);
+    const e = centredExtent(_f.x, _f.z, NEAR_M);
+    render(e, nctx);
+    near = e; nearStale = false;
+    return true;
+  }
+  /** Whether the map's zoom wants the close picture and it is missing, old or off-centre. */
+  function nearDue() {
+    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_M * 0.6) return false;
+    if (!near || nearStale) return true;
+    app.focus(_f);
+    return Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE;
+  }
+  function render(e, into) {
+    const b = app.bounds, half = e.size / 2;
     const cx = e.x0 + half, cz = e.z0 + half, top = b.max.y + 100;
     const began = performance.now();
     const cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, top - b.min.y + 200);
@@ -215,12 +243,11 @@ export function createHud(app) {
     } finally {
       app.scene.background = prevBg; renderer.setClearColor(prevColor, prevAlpha); renderer.setRenderTarget(prevTarget);
     }
-    paint(buffer, canFloat ? 1 : 1 / 255);
-    ext = e; lastMap = performance.now(); stale = false; mapCost = lastMap - began;
+    paint(buffer, canFloat ? 1 : 1 / 255, into);
+    lastMap = performance.now(); mapCost = lastMap - began;
     drawDue = true; // a new picture under the map
-    return true;
   }
-  function paint(src, k) {
+  function paint(src, k, into) {
     const img = ctx.createImageData(MAP_PX, MAP_PX), dst = img.data, rgb = [0, 0, 0];
     const exposure = renderer.toneMappingExposure;
     for (let y = 0; y < MAP_PX; y++) {
@@ -237,23 +264,24 @@ export function createHud(app) {
         dst[o + 3] = 255;
       }
     }
-    ctx.putImageData(img, 0, 0);
+    into.putImageData(img, 0, 0);
   }
   function schedule(delay) {
     if (!timer) timer = setTimeout(tryMap, delay);
   }
   function tryMap() {
     timer = 0;
-    if (!mapOn || !stale) return;
+    if (!mapOn || !(stale || nearDue())) return;
     if (!app.isIdle()) return schedule(500); // never stall a moving camera
     // a slow GPU spends at most about 5% of the loading time on map pictures
     const wait = rush ? 0 : Math.max(MAP_GAP_MS, mapCost * 20) - (performance.now() - lastMap);
     if (wait > 0) return schedule(wait);
     rush = false;
-    if (!renderMap()) schedule(1000);
+    if (!(stale ? renderMap() : renderNear())) schedule(1000);
+    else if (nearDue()) schedule(0); // the close picture after the whole one, after the gap
   }
-  function onTile() { stale = true; schedule(250); }
-  function onComplete() { stale = true; rush = true; schedule(0); }
+  function onTile() { stale = true; nearStale = true; schedule(250); }
+  function onComplete() { stale = true; nearStale = true; rush = true; schedule(0); }
 
   // ---- the minimap: centred on the focus, north up, zoomed by mode (mapSpan) ----
   function drawMap() {
@@ -269,6 +297,7 @@ export function createHud(app) {
       const m = ext.size / MAP_PX; // metres per picture pixel
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
+      if (near && span <= NEAR_M) sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, NEAR_M * k, NEAR_M * k);
       sctx.fillStyle = 'rgba(244,242,236,.15)'; sctx.fillRect(0, 0, W, H); // a light veil so the paths and the arrow lead
     }
     if (walks) {
@@ -280,6 +309,7 @@ export function createHud(app) {
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
     }
+    if (!timer && mapOn && nearDue()) schedule(500); // walked off the close picture: a new one once the view rests
   }
   function updateMarks(h = app.heading()) {
     if (!mapOn) return;
