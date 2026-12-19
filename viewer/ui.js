@@ -56,6 +56,7 @@ export function createUI(app) {
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     waiting = false; clearInterval(stallTimer);
+    if (greet) { const from = greet; greet = null; showWelcome(from); }
     if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
@@ -97,9 +98,14 @@ export function createUI(app) {
     // a user who picked a mode or a tool while the campus loaded (on a phone: Walk, then Use my location) keeps it;
     // the start view's pose and mode would switch modes and stop what they started; its time and labels still apply
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
-    // opened from the home screen with no shared view: straight into the walk view at the campus centre
+    // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
+    // in the browser gets the welcome
     if (chose) applyView(start0, { pose: false });
-    else if (!applyView(start0)) { jump(app.overviewPose()); if (installed()) app.setMode('walk'); }
+    else if (!applyView(start0)) {
+      if (installed()) { jump(app.overviewPose()); app.walkIn(); }
+      else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
+      else jump(app.overviewPose());
+    }
     loadTools();
     waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
   });
@@ -127,6 +133,36 @@ export function createUI(app) {
   // through flyTo, so a camera move in progress is cancelled and cannot overwrite the pose on the next frame
   function jump(pose) { app.flyTo(pose, { duration: 0 }); }
 
+  // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the arrival view
+  // under one card with two ways in. Any choice, Esc or a touch on the view ends it, and it does not come back. ----
+  const WELCOME = 'campus-welcome', welcome = $('welcome');
+  let greet = null; // the start of the settle while the card waits for the loading overlay to lift
+  function welcomeDue() { try { return localStorage.getItem(WELCOME) !== '1'; } catch { return false; } }
+  function settleFrom({ position, target }) {
+    const off = position.clone().sub(target).multiplyScalar(1.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.22);
+    return { position: target.clone().add(off), target: target.clone() };
+  }
+  function showWelcome(from) {
+    welcome.hidden = false;
+    // a slow settle (reduced motion: there at once, camera.js), unless something else has moved the view meanwhile
+    if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
+    $('welcome-walk').focus({ preventScroll: true });
+  }
+  function endWelcome() {
+    greet = null; // a choice made while the overlay was still up: the card never shows
+    if (welcome.hidden) return;
+    const had = welcome.contains(document.activeElement);
+    welcome.hidden = true;
+    try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
+    if (had) canvas.focus({ preventScroll: true });
+  }
+  $('welcome-walk').onclick = () => { endWelcome(); app.walkIn(); };
+  $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
+  canvas.addEventListener('pointerdown', endWelcome);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
+  app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
+  $('search').addEventListener('focus', endWelcome);
+
   // ---- modes ----
   const setHelp = () => { $('help').textContent = HELP[app.state.mode][app.input.kind] ?? HELP[app.state.mode].keyboard; };
   app.on('mode', ({ mode, view }) => {
@@ -137,6 +173,13 @@ export function createUI(app) {
     setHelp();
   });
   app.input.onChange(setHelp);
+  // the first walk on this device says how to move once, in the words of its own controls
+  app.on('mode', ({ mode }) => {
+    if (mode !== 'walk') return;
+    try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
+    const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
+    toast(HELP.walk[kind] ?? HELP.walk.keyboard);
+  });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
   $('jump').onclick = () => app.player.jump(); $('respawn').onclick = () => app.player.respawn();
@@ -322,7 +365,7 @@ export function createUI(app) {
     tools.cinema?.watchIdle(() => ({
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
-      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
   }
 

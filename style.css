@@ -100,6 +100,23 @@ dialog form{margin-top:14px;text-align:right}
   #load.lift .load-body{transform:none}
 }
 
+/* ---- welcome: the first visit's card over the settling overview (viewer/ui.js) ---- */
+#welcome{position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 2*var(--gap)));padding:18px 20px 16px;text-align:center;animation:welcome-in .9s ease-out .25s both}
+#welcome h2{margin:0;font-size:22px;font-weight:650;letter-spacing:.01em}
+#welcome p{margin:4px 0 14px;color:var(--muted);font-size:14px}
+.welcome-actions{display:flex;gap:8px}
+.welcome-actions button{flex:1;min-height:44px;font-size:15px;border-radius:9px}
+.welcome-actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.welcome-actions button.primary:hover{background:#9c2227;border-color:#9c2227}
+@keyframes welcome-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#welcome{animation:none}}
+@media (max-width:420px){.welcome-actions{flex-direction:column}}
+/* while the card is up the view is a picture with only the place and the two choices: the header, panel, map and
+   labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
+body:has(#welcome:not([hidden])) :is(#top,#panel,.hud){display:none}
+body:has(#welcome:not([hidden])) .lbl-layer{opacity:0}
+body:has(#welcome:not([hidden])) .lbl{pointer-events:none}
+
 /* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
 #info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
 #info-toggle{background:var(--card);box-shadow:var(--shadow);border-radius:50%;width:32px;height:32px;min-height:0}

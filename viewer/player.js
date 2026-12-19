@@ -164,13 +164,20 @@ export function createPlayer(app) {
     } finally { if (my === seq) busy = false; }
   }
 
-  /** Back to the middle of the campus. */
+  /** Turn to look level toward (x, z). */
+  function faceToward(x, z) {
+    yaw = Math.atan2(-(x - position.x), -(z - position.z)); pitch = 0; basis(); place(0); app.invalidate();
+  }
+  /** Back to the start: the spawn facing its landmark (app.walkIn), else where loading began, else the middle. */
   async function respawn() {
-    const c = app.bounds.getCenter(new THREE.Vector3());
-    const start = app.home ?? c;
-    for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
-      const ok = await teleport(start.x + dx, start.z + dz);
-      if (ok !== false) return ok; // arrived, or cancelled
+    const spawn = app.spawn?.() ?? null;
+    for (const start of [spawn, app.home, app.bounds.getCenter(new THREE.Vector3())]) {
+      if (!start) continue;
+      for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
+        const ok = await teleport(start.x + dx, start.z + dz);
+        if (ok && start === spawn) faceToward(spawn.face.x, spawn.face.z);
+        if (ok !== false) return ok; // arrived, or cancelled
+      }
     }
     return false;
   }
@@ -182,7 +189,7 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, respawn, lookFromCamera,
+    position, step, teleport, respawn, lookFromCamera, faceToward,
     jump() { if (grounded && !busy) { vel.y = JUMP; grounded = false; } },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },

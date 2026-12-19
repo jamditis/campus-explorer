@@ -301,6 +301,12 @@ try {
       await viewReady(p); await lighten(p, FAR.lite);
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
+      // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
+      await p.waitForSelector('#welcome', { state: 'visible' });
+      assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
+      await p.tap('#welcome-above');
+      await p.waitForSelector('#top', { state: 'visible' });
+      assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');
       await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
@@ -317,7 +323,10 @@ try {
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
       // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
       // always stays, because nothing would stand in for it (world.js wanted), so only tiles with one count
-      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && t.state === 'ready').length);
+      // base tiles only: an interior or overlay tile rides along with the base tile whose square it reaches
+      // (nearestTiles), so a place with some, such as the welcome's Cole Hall view (cupola, Kasser access, street
+      // crossing), holds more tiles than home within the same budget
+      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }

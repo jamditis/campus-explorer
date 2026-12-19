@@ -183,6 +183,37 @@ async function goToRoom(room, opts) {
   if (ok) await app.setMode('walk', { at });
   return ok;
 }
+/**
+ * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): the open lawn
+ * of the Student Center Quad, looking north up the quad toward the bell tower. Chosen from eye-level renders.
+ * Null where the campus has no tile there (?tiles=n).
+ */
+const SPAWN = { x: -41, z: -170, face: { x: -63, z: -226 } };
+app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
+/**
+ * The first view of a first visit (the welcome): from the south-west, over the stadium, at Kasser Theater and Susan
+ * A. Cole Hall with the afternoon sun on their faces, the rest of the campus behind. Chosen from renders. The
+ * overview where the campus has no tile there (?tiles=n).
+ */
+app.arrivalPose = () => (app.world.tileAt(-150, 50)
+  ? { position: new THREE.Vector3(-390, 250.7, 280), target: new THREE.Vector3(-150, 140.7, 50) }
+  : app.overviewPose());
+/** Glide down to eye level at the spawn, then walk from there facing its landmark. */
+app.walkIn = async () => {
+  const s = app.spawn();
+  if (!s) return app.setMode('walk');
+  const w = app.world; w.prioritize(s.x, s.z);
+  const g = w.groundAt(s.x, s.z, null, { builtOnly: true }) ?? (w.isLoaded(s.x, s.z) ? w.groundAt(s.x, s.z) : null);
+  if (g !== null) {
+    const eye = new THREE.Vector3(s.x, g + 1.65, s.z), ahead = _v.set(s.face.x - s.x, 0, s.face.z - s.z).normalize();
+    // the target sits a little low: orbit controls do not look up
+    if (!await app.flyTo({ position: eye, target: eye.clone().addScaledVector(ahead, 4).setY(eye.y - 0.3) }, { duration: 2.4, lift: 0.05 })) return;
+  }
+  await app.setMode('walk', { at: { x: s.x, y: g, z: s.z } }); // y null: the top surface there
+  // only a walker who stands at the spawn: a mode change or a newer move may have cancelled or replaced this one
+  const p = app.player.position;
+  if (app.state.mode === 'walk' && app.player.placed && !app.player.busy && Math.hypot(p.x - s.x, p.z - s.z) < 2) app.player.faceToward(s.face.x, s.face.z);
+};
 app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);
 
