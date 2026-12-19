@@ -115,17 +115,19 @@ export function roundDistance(m) {
  * Arriving at a building outdoors (within the arrival reach of the route's end): the yaw that faces the end from
  * (x, z) (the player's convention: 0 looks to -z), or null for no turn, and the line under "You have arrived".
  * `entrance`: the end is an entrance (mapped, or guessed beside the building), not just the nearest path point.
+ * `mapped`: a mapped entrance; a guessed one (a path point beside the building, build_paths.py) is said to be approximate.
  * `turn`: the walker will be turned (false while Follow me's compass holds the view), so "ahead" is true.
  * Within 3 m of an entrance the walker is at it: no turn, "Entrance nearby".
  */
-export function arrival(x, z, ex, ez, { entrance = true, turn = true } = {}) {
+export function arrival(x, z, ex, ez, { entrance = true, mapped = true, turn = true } = {}) {
   const d = Math.hypot(ex - x, ez - z);
   if (!entrance) return { yaw: null, note: 'No entrance is mapped here' };
-  if (d < 3) return { yaw: null, note: 'Entrance nearby' };
+  const guess = mapped ? '' : ' (approximate)';
+  if (d < 3) return { yaw: null, note: `Entrance nearby${guess}` };
   const far = roundDistance(d);
   return turn
-    ? { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${far}` }
-    : { yaw: null, note: `The entrance is about ${far} away` };
+    ? { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${far}${guess}` }
+    : { yaw: null, note: `The entrance is about ${far} away${guess}` };
 }
 
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */

@@ -204,7 +204,7 @@ export function createNav(app) {
         // up to 10 m short of the door: turned to face it, so the visitor sees the building, and told where it is (not
         // while Follow me's compass holds the view)
         // a route that ends at the nearest path point (no entrance known) does not name a door there
-        const at = arrival(from.x, from.z, end[0], end[1], { entrance: nav.goal?.node !== undefined, turn: !app.follow?.active && !player.busy });
+        const at = arrival(from.x, from.z, end[0], end[1], { entrance: nav.goal?.node !== undefined, mapped: !!nav.goal?.mapped, turn: !app.follow?.active && !player.busy });
         stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = at.note;
         if (at.yaw !== null) player.faceToward(end[0], end[1]);
       }

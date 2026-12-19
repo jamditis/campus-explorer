@@ -110,5 +110,6 @@ test('arrival: short of the door the walker turns to face it and is told how far
   assert.ok(Math.abs(arrival(0, 0, 8, 0).yaw + Math.PI / 2) < 1e-9, 'a door to the east: a quarter turn right');
   assert.deepEqual(arrival(0, 0, 1, 1), { yaw: null, note: 'Entrance nearby' });
   assert.deepEqual(arrival(0, 0, 0, -8, { turn: false }), { yaw: null, note: 'The entrance is about 10 m away' }, 'Follow me: no turn, no "ahead"');
+  assert.equal(arrival(0, 0, 0, -8, { mapped: false }).note, 'The entrance is ahead, about 10 m (approximate)', 'a guessed entrance');
   assert.deepEqual(arrival(0, 0, 0, -8, { entrance: false }), { yaw: null, note: 'No entrance is mapped here' }, 'a path point is not called an entrance');
 });
