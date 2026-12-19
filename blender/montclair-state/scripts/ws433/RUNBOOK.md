@@ -48,4 +48,7 @@ panes (+606 triangles, into a Reid-only primitive) and a 3.2 m framed glass entr
 geometry, so it is kept as written (the two tiles grow 68 KB and 30 KB). A second run refuses.
 `NM=tools/web-export/node_modules node blender/montclair-state/scripts/ws433/n13_reid_tile.mjs models/main`
 
-The webster, northeast and village plan patches for a future rebuild stay with sbx-cenorth (hand-offs n5, n9, n10).
+The same changes are in the plans, so a scripted rebuild keeps them: sbx-cenorth's commits on `blender/scripted/building.py`
+(optional `wall_kind`), `northeast/ne_buildings.json` (n5), `village/v_buildings.json` (n9, n10) and
+`webster/wb_buildings.json` (n6: Reid's recessed, framed windows and the canopy entrance; a rebuild draws the windows
+recessed, where n13 adds frames to the published tile).

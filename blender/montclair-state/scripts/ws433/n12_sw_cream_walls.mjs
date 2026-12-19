@@ -15,8 +15,9 @@
 //
 // usage: NM=tools/web-export/node_modules node n12_sw_cream_walls.mjs models/main
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
-const require = createRequire(process.env.NM + '/x.js');
+const require = createRequire(resolve(process.env.NM || 'tools/web-export/node_modules', 'x.js'));
 const { NodeIO } = require('@gltf-transform/core');
 const { ALL_EXTENSIONS } = require('@gltf-transform/extensions');
 const { MeshoptDecoder, MeshoptEncoder } = require('meshoptimizer');

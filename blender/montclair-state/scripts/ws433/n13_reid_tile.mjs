@@ -15,7 +15,8 @@
 //
 // usage: NM=tools/web-export/node_modules node n13_reid_tile.mjs models/main
 import { createRequire } from 'node:module';
-const require = createRequire(process.env.NM + '/x.js');
+import { resolve } from 'node:path';
+const require = createRequire(resolve(process.env.NM || 'tools/web-export/node_modules', 'x.js'));
 const { NodeIO } = require('@gltf-transform/core');
 const { ALL_EXTENSIONS } = require('@gltf-transform/extensions');
 const { MeshoptDecoder, MeshoptEncoder } = require('meshoptimizer');
