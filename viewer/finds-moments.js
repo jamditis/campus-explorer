@@ -154,7 +154,7 @@ export function createMoments(app) {
         glow ??= glowPoints(lamps);
         pool ??= lightPool(f);
         glow.material.opacity = lit; glow.visible = lit > 0.01;
-        if (pool) { pool.material.opacity = lit * 0.55; pool.visible = lit > 0.01; }
+        if (pool) { pool.material.opacity = lit * 0.95; pool.visible = lit > 0.01; }
         app.invalidate();
       }
       if (!a) return;
@@ -240,7 +240,7 @@ export function createMoments(app) {
       if (now < lineAt) return;
       lineAt = now + 5000;
       const clock = montclairClock(new Date()), next = nextTrain(f.timetable, clock);
-      ui.line(trainLine(next, clock.day));
+      ui.line(trainLine(next, clock.day, clock.date));
       // a train due within the minute: hear it come in, stand and go (once per train)
       if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sounds.push(trainSound(a)); }
     }, () => { for (const t of sounds) retire(t.bus, [], t.sources); }); // walking off fades every train out
@@ -311,7 +311,7 @@ export function createMoments(app) {
     const y = app.world.groundAt(f.x, f.z); if (y == null) return null;
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(255,246,225,1)'); grad.addColorStop(0.6, 'rgba(255,240,210,.7)'); grad.addColorStop(1, 'rgba(255,240,210,0)');
+    grad.addColorStop(0, 'rgba(255,248,232,1)'); grad.addColorStop(0.7, 'rgba(255,244,222,.9)'); grad.addColorStop(1, 'rgba(255,240,210,0)');
     g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
     const tex = new THREE.CanvasTexture(c);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });

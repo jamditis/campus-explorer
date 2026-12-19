@@ -207,23 +207,47 @@ export function totemParts() {
   return parts;
 }
 
-/** Weekday (0 Sunday to 6 Saturday) and minutes after midnight on the wall clock in Montclair at `date`. */
+/** Weekday (0 Sunday to 6 Saturday), minutes after midnight and the date ('2026-12-19') on the wall clock in Montclair at `date`. */
 export function montclairClock(date) {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
   const get = t => parts.find(p => p.type === t)?.value;
-  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), minute: Number(get('hour')) * 60 + Number(get('minute')) };
+  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), minute: Number(get('hour')) * 60 + Number(get('minute')), date: `${get('year')}-${get('month')}-${get('day')}` };
+}
+
+/**
+ * Whether a date ('2027-01-01') is one of the days NJ Transit names for its holiday schedule
+ * (njtransit.com/holidayservice): New Year's Day, Martin Luther King Jr. Day, Presidents' Day, Good Friday, Memorial
+ * Day, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving, the Friday after it and Christmas Day.
+ */
+export function railHoliday(date) {
+  const [y, m, d] = date.split('-').map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const nth = (n, want) => wd === want && d > (n - 1) * 7 && d <= n * 7;
+  // Easter Sunday (anonymous Gregorian computus), for Good Friday two days before
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((8 * b + 13) / 25) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = Date.UTC(y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, ((h + l - 7 * mm + 114) % 31) + 1);
+  return (m === 1 && (d === 1 || nth(3, 1))) || (m === 2 && nth(3, 1)) || Date.UTC(y, m - 1, d) === easter - 2 * 86400000
+    || (m === 5 && wd === 1 && d > 24) || (m === 7 && d === 4) || (m === 9 && nth(1, 1)) || (m === 10 && nth(2, 1))
+    || (m === 11 && (d === 11 || nth(4, 4) || (wd === 5 && d > 22 && d <= 29))) || (m === 12 && d === 25);
+}
+
+/** The date `k` days after a date, both as '2026-12-19'. */
+function addDays(date, k) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10);
 }
 
 /**
  * The next train at a station with a weekday timetable ({ east, west }: minutes after midnight of the service day,
  * past 1440 after midnight), from a Montclair clock { day, minute }: its direction, the minutes to wait, its time of
- * day and how many days ahead it is. Weekend days have no service. Null with an empty timetable.
+ * day and how many days ahead it is. Weekend days, and major holidays when the clock has a date, have no service.
+ * Null with an empty timetable.
  */
-export function nextTrain(tt, { day, minute }) {
+export function nextTrain(tt, { day, minute, date }) {
   let best = null;
   for (let k = -1; k <= 4; k++) {
     const service = (((day + k) % 7) + 7) % 7;
-    if (service === 0 || service === 6) continue;
+    if (service === 0 || service === 6 || (date && railHoliday(addDays(date, k)))) continue;
     for (const dir of ['east', 'west']) for (const t of tt?.[dir] ?? []) {
       const at = k * 1440 + t, wait = at - minute;
       if (wait >= 0 && (!best || wait < best.wait)) best = { dir, wait, clock: ((at % 1440) + 1440) % 1440, days: Math.floor(at / 1440) };
@@ -238,9 +262,14 @@ export function clockText(minutes) {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-/** The plaque's line for the next train, from nextTrain's answer and today's weekday. */
-export function trainLine(next, day) {
+/**
+ * The plaque's line for the next train, from nextTrain's answer, today's weekday and date. On a weekend day or a
+ * major holiday the weekday timetable does not run, so the line is left out unless a train of last night's service is
+ * still due.
+ */
+export function trainLine(next, day, date) {
   if (!next) return '';
+  if ((day === 0 || day === 6 || (date && railHoliday(date))) && next.days !== 0) return '';
   const what = next.dir === 'east' ? 'leaves for New York' : 'arrives from New York';
   const when = next.wait < 60 ? `at ${clockText(next.clock)}, ${next.wait ? `in ${next.wait} min` : 'due now'}`
     : next.days <= 0 ? `at ${clockText(next.clock)}`

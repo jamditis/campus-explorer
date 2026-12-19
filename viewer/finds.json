@@ -223,12 +223,13 @@
     "https://www.nj.gov/transportation/about/press/2002/061002a.shtm",
     "https://montclairathletics.com/facilities/yogi-berra-stadium/4",
     "https://content.njtransit.com/sites/default/files/MC-WKDY-120626.pdf",
-    "https://content.njtransit.com/sites/default/files/MC-WKND-120626.pdf"
+    "https://content.njtransit.com/sites/default/files/MC-WKND-120626.pdf",
+        "https://www.njtransit.com/holidayservice"
    ],
    "hint": "Campus has a railway station of its own.",
    "moment": "train",
    "timetable": {
-    "about": "NJ Transit Montclair-Boonton Line weekday timetable, effective December 6, 2026: minutes after midnight of the service day (past 1440 is after midnight). East: trains leaving this station toward Newark, Hoboken and New York; west: trains arriving from New York. No regular weekend service stops here.",
+    "about": "NJ Transit Montclair-Boonton Line weekday timetable, effective December 6, 2026: minutes after midnight of the service day (past 1440 is after midnight). East: trains leaving this station toward Newark, Hoboken and New York; west: trains arriving from New York. No regular weekend service stops here, and the weekday timetable does not run on the holidays NJ Transit names for its holiday schedule.",
     "effective": "2026-12-06",
     "sources": [
      "https://content.njtransit.com/sites/default/files/MC-WKDY-120626.pdf",

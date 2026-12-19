@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -116,14 +116,31 @@ test('nextTrain: the next weekday train, late trains after midnight, nothing on 
   // Saturday noon: nothing until Monday's first train
   const n = nextTrain(tt, { day: 6, minute: 720 });
   assert.equal(n.days, 2); assert.equal(n.clock, 280);
-  assert.equal(trainLine(n, 6), 'Next train: leaves for New York Monday at 4:40 AM. NJ Transit weekday timetable; holidays differ.');
+  // on a weekend day the weekday timetable is not shown, but Friday night's late train still is
+  assert.equal(trainLine(n, 6), '');
+  assert.match(trainLine(nextTrain(tt, { day: 6, minute: 60 }), 6), /arrives from New York at 1:24 AM, in 24 min/);
+  // Friday after the last train: Monday's first
+  assert.equal(trainLine(nextTrain(tt, { day: 5, minute: 1530 }), 5), 'Next train: leaves for New York Monday at 4:40 AM. NJ Transit weekday timetable; holidays differ.');
   assert.equal(nextTrain({ east: [], west: [] }, { day: 1, minute: 0 }), null);
+});
+
+test('railHoliday and the timetable on major holidays', () => {
+  for (const d of ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2026-04-03', '2027-05-31', '2027-07-04', '2027-09-06', '2027-10-11', '2027-11-11', '2027-11-25', '2027-11-26', '2026-11-27', '2026-12-25']) assert.ok(railHoliday(d), d);
+  for (const d of ['2026-12-24', '2027-01-11', '2027-03-25', '2027-03-29', '2027-05-24', '2027-09-13', '2027-10-04', '2027-11-18', '2027-11-19', '2027-12-03']) assert.ok(!railHoliday(d), d);
+  const tt = { east: [280, 400], west: [1146, 1524] };
+  // Thursday Dec 24 2026, 8 PM; Christmas is the Friday
+  const eve = nextTrain(tt, { day: 4, minute: 1200, date: '2026-12-24' });
+  assert.equal(eve.days, 1); assert.equal(eve.clock, 84); // Thursday's late train, after midnight, still runs
+  const later = nextTrain(tt, { day: 5, minute: 120, date: '2026-12-25' });
+  assert.equal(later.days, 3); assert.equal(later.clock, 280); // Monday Dec 28
+  assert.equal(trainLine(later, 5, '2026-12-25'), '');
+  assert.equal(trainLine(eve, 4, '2026-12-24').startsWith('Next train: arrives from New York'), true);
 });
 
 test('clockText and montclairClock read Montclair time', () => {
   assert.deepEqual([0, 59, 720, 1439].map(clockText), ['12:00 AM', '12:59 AM', '12:00 PM', '11:59 PM']);
   // 18 December 2026, 23:30 UTC is 6:30 PM on a Friday in Montclair (EST)
-  assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30 });
+  assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30, date: '2026-12-18' });
 });
 
 test('finds.json: every find parses, has a source and sits on campus', () => {
