@@ -2,20 +2,22 @@
 
 Run after cole_gable_front.py: blender -b <release>.blend --python cole_north_band.py
 
-North face: on the east block's north face the walls mesh "Susan A. Cole Hall walls" stops at about z 140.
-In the release the top row of old windows (TZ_Cole_windows_EN_UNVERIFIED, off-white frames) filled the band
-above it; cole_gable_front.py deletes those windows and draws new ones on the wall face, so the band was open
-and the lawn behind the building showed through under the eave (ws441 shots cole_joe and cole_nside_e).
-Every other north face of Cole Hall reaches the eave (z 142.93); this one is extruded to it.
+North face: on the east block's north face the walls mesh "Susan A. Cole Hall walls" stops at
+about z 140. In the release the top row of old windows (TZ_Cole_windows_EN_UNVERIFIED, off-white
+frames) filled the band above it; cole_gable_front.py deletes those windows and draws new ones
+on the wall face, so the band was open and the lawn behind the building showed through under the
+eave (ws441 shots cole_joe and cole_nside_e). Every other north face of Cole Hall reaches the
+eave (z 142.93); this one is extruded to it.
 
-East side: on the block's east side (x -58..-67, y -88..-129) the walls stop 0.1 to 2.3 m under the roof in
-the release already, with nothing in the wall's plane over them. Those open top edges are extruded up to the
-roof or eave found right over each end.
+East side: on the block's east side (x -58..-67, y -88..-129) the walls stop 0.1 to 2.3 m under
+the roof in the release already, with nothing in the wall's plane over them. Those open top
+edges are extruded up to the roof or eave found right over each end.
 
-All in the walls' own mesh and material, UVs carried on from the wall face under each edge. No new object,
-no new material. The west block's west side (x -152..-155, y -100..-109, wall top z 135.4, roof about 3 m
-over it) is left: it may be an open porch, to be checked against a photo.
+All in the walls' own mesh and material, UVs carried on from the wall face under each edge. No
+new object, no new material. The west block's west side (x -152..-155, y -100..-109, wall top z
+135.4, roof about 3 m over it) is left: it may be an open porch, to be checked against a photo.
 """
+
 import math
 
 import bmesh
@@ -29,7 +31,12 @@ WALLS = "Susan A. Cole Hall walls"
 EAST_BLOCK = ((-57.59, -87.38), (-84.42, -81.14))  # the face's ends, as in cole_gable_front.NORTH
 EAVE = 142.93  # the walls' top on the other north faces (20261219b)
 LOW_TOP = (139.3, 140.6)  # the open top edge on the east block lies in this band
-EAST_BOX = (-68.5, -56.0, -131.5, -85.5)  # x0, x1, y0, y1: the block's east side, its north-east corner included
+EAST_BOX = (
+    -68.5,
+    -56.0,
+    -131.5,
+    -85.5,
+)  # x0, x1, y0, y1: the block's east side, its north-east corner included
 EAST_LOW = 139.0  # open top edges on that side above this, under the roof
 ROOF_REACH = 4.0  # a roof or eave this far over an edge, or the edge is left
 GAP_MIN = 0.05  # gaps lower than this are left
@@ -40,7 +47,10 @@ def fit_uv(f0, f, uv):
     (horizontal position along the face, z) to UV that fits f0's corners, applied to f's corners."""
     n = f0.normal
     h = (-n.y, n.x) if abs(n.z) < 0.99 else (1.0, 0.0)
-    rows = [((lp.vert.co.x * h[0] + lp.vert.co.y * h[1]), lp.vert.co.z, lp[uv].uv.copy()) for lp in f0.loops]
+    rows = [
+        ((lp.vert.co.x * h[0] + lp.vert.co.y * h[1]), lp.vert.co.z, lp[uv].uv.copy())
+        for lp in f0.loops
+    ]
     # least squares for u = a*s + b*z + c (and the same for v)
     A = np.array([[s, z, 1.0] for s, z, _ in rows])
     U = np.array([[q.x, q.y] for _s, _z, q in rows])
@@ -52,7 +62,8 @@ def fit_uv(f0, f, uv):
 
 
 def roof_bvh(skip):
-    """All visible meshes near Cole Hall's east block but `skip`, in world space, for the rays up to the roof."""
+    """All visible meshes near Cole Hall's east block but `skip`, in world space,
+    for the rays up to the roof."""
     dg = bpy.context.evaluated_depsgraph_get()
     bm = bmesh.new()
     for o in bpy.data.objects:
@@ -61,7 +72,11 @@ def roof_bvh(skip):
         bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
         if max(c.x for c in bb) < EAST_BOX[0] or min(c.x for c in bb) > EAST_BOX[1]:
             continue
-        if max(c.y for c in bb) < EAST_BOX[2] or min(c.y for c in bb) > EAST_BOX[3] or max(c.z for c in bb) < 139:
+        if (
+            max(c.y for c in bb) < EAST_BOX[2]
+            or min(c.y for c in bb) > EAST_BOX[3]
+            or max(c.z for c in bb) < 139
+        ):
             continue
         m = o.evaluated_get(dg).to_mesh()
         m.transform(o.matrix_world)
@@ -73,8 +88,9 @@ def roof_bvh(skip):
 
 
 def roof_over(tree, co, n):
-    """The z of the roof's underside right over a wall-top point: a ray up in the wall's plane, or, if that one
-    slips through a seam, the higher of two rays 0.1 m either side of it (outside, the eave slopes lower).
+    """The z of the roof's underside right over a wall-top point: a ray up in the wall's plane,
+    or, if that one slips through a seam, the higher of two rays 0.1 m either side of it
+    (outside, the eave slopes lower).
     None when nothing is within ROOF_REACH."""
     up = Vector((0, 0, 1))
     lift = Vector((0, 0, 0.02))
@@ -85,7 +101,11 @@ def roof_over(tree, co, n):
     if h.length < 1e-6:
         return None
     h = h.normalized() * 0.1
-    zs = [r[0].z for r in (tree.ray_cast(co + off + lift, up, ROOF_REACH) for off in (h, -h)) if r[0] is not None]
+    zs = [
+        r[0].z
+        for r in (tree.ray_cast(co + off + lift, up, ROOF_REACH) for off in (h, -h))
+        if r[0] is not None
+    ]
     return max(zs) if zs else None
 
 
@@ -116,18 +136,27 @@ def main():
         if not e.is_boundary or abs(e.link_faces[0].normal.z) > 0.3:
             return False
         p, q = e.verts[0].co, e.verts[1].co
-        return abs(p.z - q.z) < 0.5 * (p - q).length and e.link_faces[0].calc_center_median().z < (p.z + q.z) / 2
+        return (
+            abs(p.z - q.z) < 0.5 * (p - q).length
+            and e.link_faces[0].calc_center_median().z < (p.z + q.z) / 2
+        )
 
     north = [e for e in bm.edges if e.is_boundary and all(on_north(v) for v in e.verts)]
     if not north:
-        raise SystemExit(f"{TAG}: no open top edge on the east block's north face (already closed?)")
+        raise SystemExit(
+            f"{TAG}: no open top edge on the east block's north face (already closed?)"
+        )
     target = {v: EAVE for e in north for v in e.verts}
     east = []
     for e in bm.edges:
         if e in north or not top_edge(e):
             continue
         mid = (e.verts[0].co + e.verts[1].co) / 2
-        if not (EAST_BOX[0] < mid.x < EAST_BOX[1] and EAST_BOX[2] < mid.y < EAST_BOX[3] and EAST_LOW < mid.z < EAVE):
+        if not (
+            EAST_BOX[0] < mid.x < EAST_BOX[1]
+            and EAST_BOX[2] < mid.y < EAST_BOX[3]
+            and EAST_LOW < mid.z < EAVE
+        ):
             continue
         tops = {v: target.get(v) or roof_over(tree, v.co, e.link_faces[0].normal) for v in e.verts}
         if any(z is None or z - v.co.z < GAP_MIN for v, z in tops.items()):
@@ -158,8 +187,12 @@ def main():
     bm.to_mesh(me)
     bm.free()
     me.update()
-    print(f"{TAG} north face: {len(north)} edges ({run_n:.1f} m) to the eave {EAVE}; east side: {len(east)} edges "
-          f"({run_e:.1f} m) to the roof over them; +{len(faces)} faces of {WALLS}", flush=True)
+    print(
+        f"{TAG} north face: {len(north)} edges ({run_n:.1f} m) to the eave {EAVE}; "
+        f"east side: {len(east)} edges "
+        f"({run_e:.1f} m) to the roof over them; +{len(faces)} faces of {WALLS}",
+        flush=True,
+    )
 
 
 main()
