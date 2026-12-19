@@ -1,0 +1,58 @@
+// The opening poster: a still of the welcome's settled opening view (app.arrivalPose), rendered by the viewer from a
+// built site, in two shapes: poster-wide.webp (1280 x 800) and poster-tall.webp (390 x 844 at 2x). A first visit
+// shows it from the first paint behind the welcome card (index.html, style.css html.poster) and cross-fades into the
+// live view once that view is in. It is a render, so it is not committed (AGENTS.md): the site build places it.
+//   node tools/viewer-test/poster.mjs [--url URL] [--out DIR] [--kb 90]
+// Without --url it serves the built site (tools/web-export/site.sh) as the other checks do. Each file is webp at the
+// highest quality that keeps it under --kb.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { launch, serve } from './lib.mjs';
+
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const out = arg('--out', '.'), KB = +arg('--kb', 90);
+const site = arg('--url') ? null : await serve();
+const url = arg('--url') ?? site.url;
+const browser = await launch({ angle: process.env.CAMPUS_GPU || 'vulkan' });
+mkdirSync(out, { recursive: true });
+const shapes = [
+  { name: 'poster-wide.webp', viewport: { width: 1280, height: 800 }, scale: 1 },
+  { name: 'poster-tall.webp', viewport: { width: 390, height: 844 }, scale: 2, mobile: true },
+];
+try {
+  for (const s of shapes) {
+    const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: s.scale, isMobile: !!s.mobile, hasTouch: !!s.mobile });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(10 * 60 * 1000);
+    // full quality (the desktop profile on both), so the still shows the finished campus
+    await page.goto(url + '?lite=0');
+    await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500 });
+    // the settled view: every square in view in, full or far version, and the far versions of the rest landed
+    await page.waitForFunction(() => { const w = window.__campus.app.world; return w.viewState().ready && !w.tiles.some(t => t.lod && !t.far && !t.farFails); }, null, { polling: 500 });
+    await page.evaluate(() => {
+      const { app } = window.__campus;
+      app.flyTo(app.arrivalPose(), { duration: 0 });
+      // the card stays in the page (it hides the chrome round the view) but not in the picture
+      const st = document.createElement('style'); st.textContent = '#welcome,#load,#toast,#info-dock{visibility:hidden!important}'; document.head.append(st);
+      app.invalidate(true);
+    });
+    await page.waitForTimeout(4000); // shadows, the last textures and labels settle
+    const png = await page.screenshot({ type: 'png' });
+    // webp in the page, at the highest quality under the size
+    const webp = await page.evaluate(async ({ b64, kb }) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      for (let q = 0.9; q >= 0.3; q -= 0.05) {
+        const d = c.toDataURL('image/webp', q), bytes = Math.round((d.length - 'data:image/webp;base64,'.length) * 3 / 4);
+        if (bytes <= kb * 1024) return { d, q, bytes };
+      }
+      const d = c.toDataURL('image/webp', 0.3); return { d, q: 0.3, bytes: Math.round(d.length * 3 / 4) };
+    }, { b64: png.toString('base64'), kb: KB });
+    writeFileSync(join(out, s.name), Buffer.from(webp.d.split(',')[1], 'base64'));
+    console.log(`${s.name}: ${s.viewport.width * s.scale} x ${s.viewport.height * s.scale}, quality ${webp.q.toFixed(2)}, ${Math.round(webp.bytes / 1024)} KB`);
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+  site?.close();
+}

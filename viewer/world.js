@@ -41,11 +41,13 @@ export function createWorld(app, prepare, release = () => {}) {
   // first batch) and the town round it (it loads last, with its own ground) show land, never the sky; not a collider,
   // not in the campus group; removed once every far version is in, after the town
   let floor = null;
-  const FLOOR_COLOUR = 0x8c9a70, FLOOR_DROP = 2; // m under the lowest ground: a far version's ground may sit up to 0.5 m low (lod.mjs ERR_M)
+  // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (a far version's ground may sit up to 0.5 m low, lod.mjs ERR_M)
+  const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: FLOOR_COLOUR }));
+    // the lawn's green (look.js LAWN), under the normal haze (the material takes fog), so it reads as far grass
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) }));
     floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
     scene.add(floor);

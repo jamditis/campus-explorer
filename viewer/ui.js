@@ -41,7 +41,9 @@ export function createUI(app) {
   let viaKeys = false;
   addEventListener('keydown', () => { viaKeys = true; }, true);
   addEventListener('pointerdown', () => { viaKeys = false; }, true);
-  const load = $('load'), STALL_MS = 15000, FADE_MS = 450; // FADE_MS: the #load opacity transition in style.css
+  // poster: a first visit opens on a still of the opening view with the welcome over it (index.html sets the class)
+  let poster = document.documentElement.classList.contains('poster');
+  const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
   function watchStall() {
@@ -57,7 +59,7 @@ export function createUI(app) {
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
     app.covered = on;
-    for (const el of document.body.children) if (!['load', 'error', 'toast'].includes(el.id)) el.inert = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast', poster ? 'welcome' : ''].includes(el.id)) el.inert = on;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
@@ -79,7 +81,11 @@ export function createUI(app) {
   // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
   // (the first batch, scene:ready): then one draw, and it lifts on that. Nothing else holds it: a square not in yet
   // shows the land-coloured floor under the campus (world.js) until its far version, then its full tile, lands
-  app.on('frame', () => { if (waiting && app.covered) uncover(); });
+  // Under the poster it waits for the settled first view instead (every square in view in, full or far version, or
+  // settled after its retries, or data saver paused), then cross-fades: the still and the live view are the same
+  // picture. Walking lifts it as soon as the walker stands (walkNow).
+  const settled = () => app.world.paused || app.world.viewState().ready;
+  app.on('frame', () => { if (waiting && app.covered && (!poster || settled())) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
@@ -105,14 +111,18 @@ export function createUI(app) {
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
     // in the browser gets the welcome
+    // the page guessed a first visit with no view; a link the page could not tell apart, or a choice made, ends it
+    if (poster && (chose || start0 || installed() || !welcomeDue())) dropPoster();
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.walkIn(); }
+      else if (poster) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
       else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
     loadTools();
     waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
+    if (walkAsked) walkNow(); // Walk was tapped while the start squares loaded
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -161,7 +171,25 @@ export function createUI(app) {
     try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
-  $('welcome-walk').onclick = () => { endWelcome(); app.walkIn(); };
+  // Walk works once the start squares are in (scene:ready); a tap before that says so and starts by itself
+  let walkAsked = !!window.campusWalkAsked;
+  const walkBtn = $('welcome-walk');
+  function walkNow() {
+    walkAsked = false; walkBtn.textContent = 'Walk around campus'; walkBtn.removeAttribute('aria-busy');
+    endWelcome();
+    if (!waiting || !poster) { app.walkIn(); return; }
+    // under the poster: straight to eye level at the plaza, then the overlay lifts on the first frame of the walker
+    app.walkIn({ glide: false }).then(() => { if (waiting && app.state.mode === 'walk') uncover(); });
+  }
+  walkBtn.onclick = () => {
+    if (app.state.ready) { walkNow(); return; }
+    walkAsked = true; walkBtn.textContent = 'Getting ready…'; walkBtn.setAttribute('aria-busy', 'true');
+  };
+  function dropPoster() {
+    poster = false; document.documentElement.classList.remove('poster');
+    welcome.hidden = true; walkAsked = false; // the page showed it early; this visit gets no welcome under the poster
+    cover(app.covered);
+  }
   $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
