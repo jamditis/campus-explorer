@@ -18,6 +18,7 @@ import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
+import { PAVER, paverPixels } from './viewer/pavers-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -88,6 +89,15 @@ for (const lib of Object.values(THREE.ShaderLib)) {
   if (lib.uniforms?.fogColor) Object.assign(lib.uniforms, { hazeTint: HAZE.tint, hazeSun: HAZE.sun, hazeShape: HAZE.shape });
 }
 
+/** The pavers tile (viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
+function paverTexture() {
+  const t = new THREE.DataTexture(paverPixels(), PAVER.px, PAVER.px);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
 // metres per texture repeat, and how strongly the texture modulates the model's own colour
 const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
@@ -95,7 +105,7 @@ const CATS = {
   brick: { file: 'brick', size: 0.85, k: 0.9 }, // courses of about 9 cm (a US modular brick and its joint is 6.8 cm; 2.2 m gave 24 cm)
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   rooftile: { file: 'rooftile', size: 2, k: 0.9 },
-  pavers: { file: 'pavers', size: 2, k: 0.85 },
+  pavers: { draw: paverTexture, size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -115,7 +125,7 @@ const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile
 const SKY_FILL = { plaster: 1.3 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
+const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
@@ -674,7 +684,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- textures per category ---
   const loader = new THREE.TextureLoader();
   const texCache = {};
-  const texFor = c => texCache[c] ??= loader.load(`./textures/${CATS[c].file}.webp`, t => {
+  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : loader.load(`./textures/${CATS[c].file}.webp`, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
     onChange(); // the view may be still when the texture arrives
   });
@@ -900,7 +910,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       sh.uniforms.tpMap = { value: texFor(cat) };
       sh.uniforms.tpScale = { value: 1 / def.size };
       sh.uniforms.tpK = { value: def.k };
-      sh.uniforms.tpMacro = macroUniform;
+      // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
+      sh.uniforms.tpMacro = def.draw ? { value: 0 } : macroUniform;
       sh.uniforms.tpBump = { value: BUMP[cat] ?? 1 };
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
