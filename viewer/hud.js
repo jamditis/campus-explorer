@@ -5,16 +5,17 @@
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
 import {
-  metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, worldToMap, mapToWorld,
-  northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb,
+  metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, mapToWorld,
+  northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb, mapSpan, centredExtent,
 } from './hud-math.js';
 import { standY } from './rooms-math.js';
 
-const MAP_PX = 512;            // render target and picture size; the SVG marks use the same units
+const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const MAP_GAP_MS = 2000;       // re-render the map picture at most every 2 s while tiles arrive
 const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
+const PAPER_CSS = `rgb(${PAPER.join(',')})`;
 const STORE = 'campus-map';
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -44,6 +45,8 @@ function save(on) {
 export function createHud(app) {
   const { camera, controls, renderer } = app;
   const overlay = document.getElementById('overlay');
+  // the whole campus from above: about 2 m a pixel, 4 on the lite profile, where graphics memory is short
+  const MAP_PX = app.world.profile === 'lite' ? 512 : 1024;
 
   // ---- DOM ----
   const root = el('div', 'hud');
@@ -59,12 +62,16 @@ export function createHud(app) {
 
   const map = el('div', 'hud-map');
   const view = el('div', 'hud-map-view', { role: 'application', tabindex: '0', 'aria-label': 'Campus map. Click to move the view.' });
-  const pic = el('canvas', 'hud-map-pic', { width: MAP_PX, height: MAP_PX, 'aria-hidden': 'true' });
-  const marks = svg('svg', { class: 'hud-map-marks', viewBox: `0 0 ${MAP_PX} ${MAP_PX}`, 'aria-hidden': 'true' });
+  // the whole campus from above (offscreen); the map shows the part around the focus, with the paths over it
+  const pic = el('canvas', '', { width: MAP_PX, height: MAP_PX });
+  const screen = el('canvas', 'hud-map-pic', { 'aria-hidden': 'true' });
+  // you are always in the middle: an arrow for your heading and a faint wedge for what the view shows
+  const marks = svg('svg', { class: 'hud-map-marks', viewBox: '-50 -50 100 100', 'aria-hidden': 'true' });
+  const turn = svg('g');
   const wedge = svg('path', { class: 'hud-wedge' });
-  const dot = svg('circle', { class: 'hud-dot', r: '11' });
-  marks.append(wedge, dot);
-  view.append(pic, marks);
+  const arrow = svg('path', { class: 'hud-arrow', d: 'M0 -7.5 L5.6 6 L0 3.2 L-5.6 6 Z' });
+  turn.append(wedge, arrow); marks.append(turn);
+  view.append(screen, marks);
   const close = el('button', 'hud-map-close', { type: 'button', 'aria-label': 'Hide map', title: 'Hide map' });
   close.textContent = '×';
   map.append(view, close);
@@ -164,7 +171,23 @@ export function createHud(app) {
   let ext = null, target = null, buffer = null, stale = true, timer = 0, lastMap = -Infinity, rush = false;
   let mapCost = 0; // milliseconds the last map picture took: it draws the whole campus and reads the pixels back
   const canFloat = renderer.extensions.has('EXT_color_buffer_float');
-  const ctx = pic.getContext('2d');
+  const ctx = pic.getContext('2d'), sctx = screen.getContext('2d');
+  let shownExt = null, drawDue = true, lastDraw = -Infinity, walks = null, streets = null;
+  // the walking paths and streets from OpenStreetMap (viewer/paths.json), in world metres
+  fetch('./viewer/paths.json').then(r => r.json()).then(j => {
+    const n = j.nodes, street = j.flags?.street ?? 4;
+    walks = new Path2D(); streets = new Path2D();
+    for (const [a, b, flags] of j.edges) {
+      const p = flags & street ? streets : walks;
+      p.moveTo(n[2 * a], n[2 * a + 1]); p.lineTo(n[2 * b], n[2 * b + 1]);
+    }
+    drawDue = true;
+  }).catch(() => { /* the map shows without its paths */ });
+  function fitScreen() {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(view.clientWidth * dpr), h = Math.round(view.clientHeight * dpr);
+    if (w && (screen.width !== w || screen.height !== h)) { screen.width = w; screen.height = h; drawDue = true; }
+  }
+  new ResizeObserver(fitScreen).observe(view);
 
   /** Draw the campus from straight above into the picture. Returns false if there is nothing to draw. */
   function renderMap() {
@@ -194,7 +217,7 @@ export function createHud(app) {
     }
     paint(buffer, canFloat ? 1 : 1 / 255);
     ext = e; lastMap = performance.now(); stale = false; mapCost = lastMap - began;
-    shown.u = NaN; updateMarks(); // the extent may have changed
+    drawDue = true; // a new picture under the map
     return true;
   }
   function paint(src, k) {
@@ -230,19 +253,43 @@ export function createHud(app) {
   function onTile() { stale = true; schedule(250); }
   function onComplete() { stale = true; rush = true; schedule(0); }
 
-  // ---- minimap marks: where you are and which way you look ----
-  function updateMarks(h = app.heading()) {
-    if (!mapOn || !ext) return;
+  // ---- the minimap: centred on the focus, north up, zoomed by mode (mapSpan) ----
+  function drawMap() {
+    drawDue = false; lastDraw = performance.now();
+    const W = screen.width, H = screen.height;
+    if (!W || !H) return;
     app.focus(_f);
-    const { u, v } = worldToMap(_f.x, _f.z, ext, MAP_PX);
+    const span = mapSpan(app.state.mode, camera.position.distanceTo(controls.target));
+    const e = shownExt = centredExtent(_f.x, _f.z, span), k = W / span;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.fillStyle = PAPER_CSS; sctx.fillRect(0, 0, W, H);
+    if (ext) {
+      const m = ext.size / MAP_PX; // metres per picture pixel
+      sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
+      sctx.fillStyle = 'rgba(244,242,236,.38)'; sctx.fillRect(0, 0, W, H); // soften the picture so the paths and the arrow lead
+    }
+    if (walks) {
+      const px = W / view.clientWidth; // device pixels per CSS pixel
+      sctx.setTransform(k, 0, 0, k, -e.x0 * k, -e.z0 * k);
+      sctx.lineCap = 'round'; sctx.lineJoin = 'round';
+      sctx.strokeStyle = 'rgba(60,62,66,.35)'; sctx.lineWidth = 4.2 * px / k; sctx.stroke(streets);
+      sctx.strokeStyle = 'rgba(60,62,66,.3)'; sctx.lineWidth = 2.6 * px / k; sctx.stroke(walks);
+      sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
+      sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
+    }
+  }
+  function updateMarks(h = app.heading()) {
+    if (!mapOn) return;
+    drawDue = true;
     const g = Math.round((h - CONV) * 2) / 2; // grid bearing; the map is drawn grid north up
     const fov = Math.min(150, Math.round(horizontalFov(camera.fov, aspect)));
-    if (Math.abs(u - shown.u) < 0.3 && Math.abs(v - shown.v) < 0.3 && g === shown.g && fov === shown.fov) return;
-    shown.u = u; shown.v = v; shown.g = g; shown.fov = fov;
-    dot.setAttribute('cx', u.toFixed(1)); dot.setAttribute('cy', v.toFixed(1));
-    const r = 70, a0 = (g - fov / 2) * Math.PI / 180, a1 = (g + fov / 2) * Math.PI / 180;
-    const p = (a) => `${(u + Math.sin(a) * r).toFixed(1)} ${(v - Math.cos(a) * r).toFixed(1)}`;
-    wedge.setAttribute('d', `M${u.toFixed(1)} ${v.toFixed(1)} L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z`);
+    if (g === shown.g && fov === shown.fov) return;
+    shown.g = g; shown.fov = fov;
+    turn.setAttribute('transform', `rotate(${g})`);
+    const r = 30, a0 = (-fov / 2) * Math.PI / 180, a1 = (fov / 2) * Math.PI / 180;
+    const p = (a) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
+    wedge.setAttribute('d', `M0 0 L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z`);
   }
 
   // ---- moving the view from the map ----
@@ -261,9 +308,9 @@ export function createHud(app) {
     }
   }
   function onMapClick(e) {
-    if (!ext) return;
+    if (!shownExt) return;
     const r = view.getBoundingClientRect(); // a click, not a frame: one layout read is fine
-    const { x, z } = mapToWorld(((e.clientX - r.left) / r.width) * MAP_PX, ((e.clientY - r.top) / r.height) * MAP_PX, ext, MAP_PX);
+    const { x, z } = mapToWorld((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, shownExt, 1);
     moveTo(x, z, 0.9);
   }
   const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
@@ -282,7 +329,7 @@ export function createHud(app) {
     on = !!on;
     if (on === mapOn) return;
     mapOn = on; map.hidden = !on; save(on);
-    if (on) { shown.u = NaN; updateMarks(); if (stale) schedule(0); }
+    if (on) { shown.g = NaN; updateMarks(); fitScreen(); if (stale) schedule(0); }
     syncCompass();
     app.emit('hud:map', { on });
   }
@@ -295,12 +342,13 @@ export function createHud(app) {
   // ---- events ----
   const offs = [
     app.on('camera', () => { pending = true; updateMarks(updateCompass()); }),
+    app.on('frame', ({ time }) => { if (drawDue && mapOn && time - lastDraw >= DRAW_MS) drawMap(); }),
     app.on('frame', ({ time }) => {
       if (!pending || time - lastReadout < READOUT_MS) return;
       pending = false; lastReadout = time;
       updateScale(); updateReadout();
     }),
-    app.on('mode', () => { pending = true; lastReadout = -Infinity; }),
+    app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
     app.on('tile', onTile),
     app.on('scene:complete', onComplete),
