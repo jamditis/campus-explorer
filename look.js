@@ -123,6 +123,11 @@ const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
 // shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
 const SKY_FILL = { plaster: 1.3 };
+// share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
+// shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
+// at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
+// cream toward the sun (#227). UNVERIFIED shares, set by eye against those photos; open water keeps its reflection
+export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
@@ -892,7 +897,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           ${far ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_WATER.join(', ')}), caWet);` : ''}
           #include <alphamap_fragment>`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`);
+          ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
+        // open land keeps the lawn's share of specular light (SPEC.grass), the same on every ground so no edge shows
+        // where the skirt meets the far ground; water keeps all of its reflection
+        .replace('/*caWet*/', ' + (1.0 - tpSpec) * caWet')
+        .replace('#include <aomap_fragment>', far ? `#include <aomap_fragment>
+          { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>');
     };
     m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT', skirt: '_canopyS' }[kind];
     m.needsUpdate = true;
@@ -929,6 +939,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
+      sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -943,7 +954,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
           uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
-          uniform float tpMixedRoof; uniform vec4 tpWarm; uniform float tpSky;
+          uniform float tpMixedRoof; uniform vec4 tpWarm; uniform float tpSky; uniform float tpSpec;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
           float tpTile = 1.0;
@@ -994,6 +1005,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           iblIrradiance *= tpSky;`)
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+          { float tpS = tpSpec/*caWet*/; reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
         .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
