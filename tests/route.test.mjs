@@ -26,6 +26,35 @@ test('stairs are the short cut unless step-free', () => {
   assert.deepEqual(f.points.at(-1), [100, 100]);
 });
 
+test('a blocked edge (a bank on the model) is not taken the way it is shut', () => {
+  const json = {
+    nodes: [0, 0, 100, 0, 100, 100, 0, 100],
+    edges: [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0], [3, 0, 0, 0], [0, 2, STEPS, 0]],
+    entrances: [{ osm: 'way/1', node: 2, mapped: false }],
+  };
+  const g = parsePaths(json, { edges: [[100, 100, 0, 0, STEPS], [0, 0, 100, 100, STEPS]] }); // shut from both ends
+  const r = route(g, { x: 0, z: -5 }, target);
+  near(r.length, 200, 1e-9, 'round the block');
+  assert.equal(r.steps, false);
+  assert.equal(snap(g, 50, 50).edge === 4, false, 'a route starts on a blocked edge');
+  // named one way only (from (0, 0), the climb): the stairs still serve the way down
+  const one = parsePaths(json, { edges: [[0, 0, 100, 100, STEPS]] });
+  near(route(one, { x: 0, z: -5 }, target).length, 200, 1e-9, 'up: round the block');
+  const g2 = parsePaths({ ...json, entrances: [{ osm: 'way/2', node: 0, mapped: false }] }, { edges: [[0, 0, 100, 100, STEPS]] });
+  const down = route(g2, { x: 105, z: 100 }, { osm: 'way/2', x: -10, z: -10, r: 5 });
+  assert.ok(down.length < 150, `down: the stairs, not round the block (${down.length} m)`);
+  assert.equal(down.steps, true);
+  // a start part way up the shut edge goes back down it, not on up (and round the block)
+  const mid = route(one, { x: 25, z: 25 }, target);
+  near(mid.length, Math.hypot(25, 25) + 200, 1e-9, 'back down and round');
+  // a goal at the shut end itself is no step up the edge: reached there, not from the far end and down
+  const atEnd = route(one, { x: 0, z: -5 }, null, { goals: [{ edge: 4, t: 0, x: 0, z: 0, mapped: false }] });
+  assert.ok(atEnd.length < 1, `a goal at the bottom of the stairs (${atEnd.length} m)`);
+  // the same ends with other flags (a ramp beside the stairs) stay open
+  const twin = parsePaths({ ...json, edges: [...json.edges, [0, 2, 0, 0]] }, { edges: [[0, 0, 100, 100, STEPS]] });
+  near(route(twin, { x: 0, z: -5 }, target).length, Math.hypot(100, 100), 1e-9, 'the ramp');
+});
+
 test('the start snaps onto the nearest edge part way along', () => {
   const s = snap(block, 50, -3);
   assert.equal(s.edge, 0); near(s.t, 0.5, 1e-9, 't'); near(s.distance, 3, 1e-9, 'distance');

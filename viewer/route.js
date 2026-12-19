@@ -24,10 +24,16 @@ export function createRoute(app) {
   box.append(open, pick, card);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
-  let graph = null, loading = null, indoor = null, indoorLoading = null, current = null, ask = 0;
+  let graph = null, unblocked = null, loading = null, indoor = null, indoorLoading = null, current = null, ask = 0;
   // a failed fetch is not kept, so the next try fetches again
-  const loadGraph = () => loading ??= fetch('./viewer/paths.json').then(r => r.json()).then(j => (graph = parsePaths(j)))
+  // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
+  // missing list blocks nothing
+  const blocked = () => fetch('./viewer/paths-blocked.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const loadGraph = () => loading ??= Promise.all([fetch('./viewer/paths.json').then(r => r.json()), blocked()])
+    .then(([j, b]) => { unblocked = b ? parsePaths(j) : null; return (graph = parsePaths(j, b)); })
     .catch(() => { loading = null; return (graph = null); });
+  // a place every way to which crosses a blocked edge still gets a route, over it: better than none
+  const outdoor = (from, place, opts) => findRoute(graph, from, place, opts) ?? (unblocked && findRoute(unblocked, from, place, opts));
   // the indoor graphs, the first time a room is chosen
   const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
@@ -93,15 +99,16 @@ export function createRoute(app) {
       const vols = app.rooms?.volumes ?? [], v = vols[volumeAt(vols, at)];
       const here = app.rooms?.rooms[roomHere(app.rooms, { ...at, y: at.y + 0.6 })];
       const inside = v && v.building === place.building ? { floor: floorAt(v.levels, at.y + 0.6), room: here?.building === v.building ? here.name : null } : null;
-      r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside }) : { missing: true };
+      r = indoor ? roomRoute(graph, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })
+        ?? (unblocked && roomRoute(unblocked, indoor, { x: from.x, z: from.z }, place, { stepFree, inside })) : { missing: true };
       if (r?.missing) {
         // no indoor map: to the building's entrance, as for any building
         const b = (app.places ?? []).find(p => p.kind === 'building' && p.name === place.building);
         app.toast(`No indoor map for ${place.building}: the route ends at the building.`);
-        r = b ? findRoute(graph, { x: from.x, z: from.z }, b, { stepFree }) : null;
+        r = b ? outdoor({ x: from.x, z: from.z }, b, { stepFree }) : null;
         if (r) r = { ...r, buildingOnly: true };
       }
-    } else r = findRoute(graph, { x: from.x, z: from.z }, place, { stepFree });
+    } else r = outdoor({ x: from.x, z: from.z }, place, { stepFree });
     if (!r) {
       current = null;
       const none = stepFree ? `No step-free route to ${place.name} on the path map.` : `No route to ${place.name}: you are away from the campus paths.`;
