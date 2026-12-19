@@ -316,10 +316,11 @@ try {
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
-      assert.equal(await p.isVisible('.hud-readout'), true, 'the info button does not show the position readout');
+      // a tap returns before the browser sends its click, so wait for what the click does
+      await p.waitForSelector('.hud-readout', { state: 'visible' }).catch(() => assert.fail('the info button does not show the position readout'));
       assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
       await p.tap('#info-close');
-      assert.equal(await p.isVisible('#info'), false, 'the close button does not close the info panel');
+      await p.waitForSelector('#info', { state: 'hidden' }).catch(() => assert.fail('the close button does not close the info panel'));
       await p.tap('#fullscreen');
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
       // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
