@@ -1,6 +1,11 @@
 {
   "n_t_-1_1": [
-    "blender/montclair-state/scripts/ws431/n7_universityhall_east_entrance.mjs",
-    "blender/montclair-state/scripts/ws438/t438_uh_gable_floating_caps.mjs"
+    "blender/montclair-state/scripts/ws440/t440_uh_strip_old.mjs"
+  ],
+  "n_t_-2_1": [
+    "blender/montclair-state/scripts/ws440/t440_uh_strip_old.mjs"
+  ],
+  "sw_t_-2_1": [
+    "blender/montclair-state/scripts/ws440/t440_feliciano_lawn.mjs"
   ]
 }
