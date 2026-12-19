@@ -392,15 +392,17 @@ export function createWorld(app, prepare, release = () => {}) {
     if (gone) { app.emit('progress', progress); app.invalidate(); }
   }
   // As the view moves, drop the tiles that fell out of range and fetch the new ones. A tile asked for by name
-  // (prioritize: a walk teleport, a flight, a shot's ground) is wanted until it is in and the view has moved on: one
-  // dropped as soon as it lands, away from the focus, would be asked for again and again, or waited on forever.
+  // (prioritize: a walk teleport, a flight, a shot's ground) is wanted until it is in and the view has moved on, or
+  // until the asked tiles that are in hold twice the budget (asks no one waits on any more, such as cancelled
+  // teleports, cannot pile up). One dropped as soon as it lands, away from the focus, was waited on forever.
   function rebalance(my) {
     if (my !== token || budget === Infinity || pumping) return;
     app.focus(_focus);
-    const moved = _focus.distanceTo(_last) >= 30;
-    if (!moved && ![...urgent].some(t => t.state !== 'ready')) return;
+    const moved = _focus.distanceTo(_last) >= 30, held = [...urgent].filter(t => t.state === 'ready');
+    const release = moved || held.length > 2 * budget;
+    if (!release && held.length === urgent.size) return;
     _last.copy(_focus);
-    if (moved) for (const t of urgent) if (t.state === 'ready') urgent.delete(t);
+    if (release) for (const t of held) urgent.delete(t);
     trim();
     pump(my);
   }
