@@ -131,14 +131,14 @@
    "place": "Secret Totem (modelled by finds-art.js; spot UNVERIFIED)",
    "x": -189,
    "z": -92,
-   "r": 20,
+   "r": 28,
    "title": "Secret Totem",
    "text": "This fire-engine red figure is Secret Totem, ten feet of painted bronze by Carol Brown Goldberg, installed on the Dickson Hall grounds in August 2015. Its spot here is approximate.",
    "sources": [
     "https://web.archive.org/web/20240729233050/https://www.montclair.edu/arts/2015/10/09/15260_artist-carol-brown-goldberg-comes-to-montclair-state-to-dedicate-her-sculpture-secret-totem/",
     "https://carolbrowngoldberg.com/work/sculpture-installations/"
    ],
-   "hint": "Something bright red stands by Dickson Hall."
+   "hint": "Something bright red stands on the lawn west of Dickson Hall."
   },
   {
    "id": "fireplace",
@@ -186,7 +186,7 @@
    "place": "Painted rocks by the Red Hawk Diner",
    "x": -62,
    "z": -400,
-   "r": 24,
+   "r": 14,
    "title": "Built on rock",
    "text": "The university says Montclair State was built on a rock quarry, and archive photos from 1968 show one at the north end of campus. Painted boulders carry that history now; their sizes here are approximate.",
    "sources": [
@@ -194,7 +194,7 @@
     "https://digitalcommons.montclair.edu/digitizedslides/587",
     "https://montclair.maps.arcgis.com/apps/webappviewer/index.html?id=f29cd4acd3494b8d99a595a74e7b28ab"
    ],
-   "hint": "The ground at the north end used to be something else."
+   "hint": "Painted boulders sit on the grass by the Red Hawk Diner."
   },
   {
    "id": "ice-arena",

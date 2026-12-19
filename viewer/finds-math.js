@@ -1,9 +1,12 @@
 // Things worth finding on a walk (viewer/finds.js). Pure: no imports, no DOM.
 // A find is a real place with a sourced line of text and, for some, a small moment of its own (a sound or a
-// sight). It is met in walk mode within `r` metres and stays met until the walker is LEAVE times as far away.
+// sight). It is met in walk mode within `r` metres and stays met until the walker is LEAVE times as far away, or at
+// most LEAVE_MAX metres past its radius.
 
 /** A walker this many times a find's radius away has left it. */
 export const LEAVE = 1.4;
+/** ...but no more than this many metres past its radius: a wide find's plaque does not follow the walker 30 m on. */
+export const LEAVE_MAX = 12;
 /** The moments finds.js knows how to make. */
 export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink', 'train'];
 
@@ -34,11 +37,12 @@ export function parseFinds(json) {
 }
 
 /**
- * The find the walker at (x, z) is at: `current` while within LEAVE times its radius, else the nearest one whose
+ * The find the walker at (x, z) is at: `current` while within LEAVE times its radius (at most LEAVE_MAX past it), else
+ * the nearest one whose
  * radius holds the walker, else null.
  */
 export function findAt(finds, x, z, current = null) {
-  if (current && Math.hypot(x - current.x, z - current.z) <= current.r * LEAVE) return current;
+  if (current && Math.hypot(x - current.x, z - current.z) <= Math.min(current.r * LEAVE, current.r + LEAVE_MAX)) return current;
   let best = null, bestD = Infinity;
   for (const f of finds) {
     const d = Math.hypot(x - f.x, z - f.z);
