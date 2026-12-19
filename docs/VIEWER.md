@@ -418,6 +418,8 @@ Scenery runs only when the camera moved: `scenery.js` refreshes the tree level o
 
 Leaf cards are double-sided, and three.js turns a back face's normal toward the camera, so a leaf seen from below faced the ground and took only the soil half of the sky light: overhead leaves were black blobs at eye level (#223). In the fragment shader of every leaf material (`look.js` `leafLight`) the normal is bent 65 % of the way to world up, whichever face is seen. Crowns read lit by the sky from above and below, and the sun's shadow map still darkens the leaves in a crown's own shade. The 65 % is UNVERIFIED, set by eye against the walk shots. Conifer crowns made of a few large cards still read as flat cards close up; that is the model's geometry, not the light.
 
+The leaf textures are khaki and go pale to near white where their alpha fades, so `leafLight` keeps only their light and dark and draws them in September greens (`LEAF_DEEP` to `LEAF_MID`, UNVERIFIED, set by eye). Each tree is a little lighter or darker, by a number from its instance's origin, and about one tree in ten is turning. A leaf card seen edge-on is at a grazing angle, where Fresnel made it mirror the sun as a warm grey sheen; the leaves keep a tenth of their direct and a third of their sky reflection.
+
 ### Tree sway
 
 Leaves move in the wind, in the vertex shader of every leaf material (`look.js` `sway`): no per-tree work in JS and

@@ -22,6 +22,14 @@ export const FAR_WATER = [0.02, 0.03, 0.035];
 /** The skirt's land cover map (landcover.webp, linear) times this is its ground albedo. UNVERIFIED: set by eye. */
 export const LAND_LIFT = [2.2, 2.3, 2.0];
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
+/** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
+export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** A leaf texel's green (look.js leafLight) from its linear luminance: its light and dark, drawn deep to mid. */
+export function leafGreen(lum) {
+  const t = sstep(0.02, 0.32, Math.min(0.45, Math.max(0, lum)));
+  return LEAF_DEEP.map((d, i) => d + (LEAF_MID[i] - d) * t);
+}
 export const CROWN_GREEN = [[0.055, 0.08, 0.03], [0.045, 0.072, 0.04], [0.085, 0.09, 0.035]];
 
 /** Map coordinates (0 to 1, row 0 north) of a viewer point, or null outside the map. */
