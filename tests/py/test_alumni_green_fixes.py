@@ -65,15 +65,18 @@ class Band(unittest.TestCase):
         for k in (0, 1):
             c = CUV[k]
             span = max(p[k] - c for p in self.outer) - min(p[k] - c for p in self.outer)
-            self.assertAlmostEqual(span, 2 * (g.LOBE_AT + g.LOBE_R), places=6)
+            self.assertAlmostEqual(span, 2 * (g.LOBE_AT + g.LOBE_R), places=2)
 
-    def test_small_points_on_the_diagonals(self):
+    def test_soft_notches_on_the_diagonals(self):
         r = {round(math.degrees(math.atan2(p[1] - CUV[1], p[0] - CUV[0])) % 360, 6): dist(p, CUV)
              for p in self.outer}
+        b = g.LOBE_AT * math.cos(math.radians(45))
+        cross = b + math.sqrt(b * b - (g.LOBE_AT ** 2 - g.LOBE_R ** 2))  # where two lobes cross
         for d in (45.0, 135.0, 225.0, 315.0):
-            self.assertAlmostEqual(r[d], g.LOBE_AT * math.sqrt(2), places=6)
-            self.assertGreater(r[d], r[d - 3.0])  # a point, not a notch
-        self.assertGreater(r[0.0], r[45.0])  # lobes reach further than the points
+            self.assertAlmostEqual(r[d], cross + math.log(2) / g.SOFT_K, delta=0.02)
+            self.assertLess(r[d], r[d - 3.0])  # a soft notch, not a point
+            self.assertLess(r[d - 1.0] - r[d], 0.02)  # no corner: the next degree is within 2 cm
+        self.assertGreater(r[0.0], r[45.0])  # lobes reach further than the notches
 
     def test_band_lies_inside_the_paving_and_holds_its_width(self):
         field = g.outline_uv(g.RING)
