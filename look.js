@@ -1046,13 +1046,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
+      sh.uniforms.giCity = CITY;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vGiPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(modelMatrix) * objectNormal);`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vGiPos; varying vec3 vGiNrm;
+          varying vec3 vGiPos; varying vec3 vGiNrm; uniform float giCity;
           float giHash(vec3 c) { return fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
@@ -1105,8 +1106,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               else if (t == tx) col = wall * (0.55 + 0.35 * (1.0 - h.z));       // side walls, darker deeper in
               else col = d.y > 0.0 ? vec3(0.8, 0.8, 0.78) * (0.6 + 0.4 * h.z)   // ceiling
                                    : vec3(0.32, 0.26, 0.2) * (0.6 + 0.4 * (1.0 - h.z)); // floor
-              float lit = step(0.45, fract(rnd * 7.13));                        // some rooms have lights on
-              col *= mix(0.16, 0.42, lit) * (1.0 - 0.5 * h.z);
+              // By day a closed building's windows read as calm, dark glass with only a hint of a room behind
+              // them (pale rooms read as holes in the wall). After dark (giCity) some rooms glow a soft warm white.
+              float lit = step(0.45, fract(rnd * 7.13));
+              vec3 k = mix(vec3(0.05), mix(vec3(0.03), vec3(0.6, 0.48, 0.34), lit), giCity);
+              col *= k * (1.0 - 0.5 * h.z);
               float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
               totalEmissiveRadiance += col * (1.0 - fres);
             }
