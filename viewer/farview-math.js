@@ -23,6 +23,8 @@ export const FAR_WATER = [0.02, 0.03, 0.035];
 export const LAND_LIFT = [1.75, 1.95, 1.75];
 /** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
 export const LAND_BASE = [0.098, 0.141, 0.048];
+/** The land cover map's size in texels (landcover.py RES), over 4 km: 2 m a texel. */
+export const LAND_RES = 2048;
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
 /** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
 export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];
