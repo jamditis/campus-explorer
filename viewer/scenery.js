@@ -22,20 +22,14 @@ export function createScenery(app) {
   const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); });
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
 
-  // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) draped over the 4 km skirt ----
-  function applyLandcover(root, url, half) {
-    const tex = new THREE.TextureLoader().load(url, () => app.invalidate());
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.flipY = false;
-    root.updateMatrixWorld(true);
-    const v = new THREE.Vector3();
+  // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
+  // position, the same on the skirt and the model's own ground (look.canopy 'ground' and 'terrain') ----
+  function applyLandcover(root) {
     root.traverse(o => {
       if (!o.isMesh || !/skirt/i.test(o.name + (o.parent?.name || ''))) return;
-      const p = o.geometry.attributes.position, uv = new Float32Array(p.count * 2);
-      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); uv[i * 2] = (v.x + half) / (2 * half); uv[i * 2 + 1] = (v.z + half) / (2 * half); }
-      o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      // lifted to the campus lawn's brightness so the modelled ground does not end in a hard tonal edge
-      o.material = new THREE.MeshStandardMaterial({ map: tex, color: new THREE.Color(1.35, 1.35, 1.28), roughness: 0.95, envMapIntensity: 0.3 });
-      app.look.canopy(o.material); // tree cover from the canopy map over the land cover
+      // the lawn tone is what shows until the map is in
+      o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.15, 0.2, 0.075), roughness: 0.95, envMapIntensity: 0.3 });
+      app.look.canopy(o.material);
     });
   }
 
@@ -46,7 +40,7 @@ export function createScenery(app) {
     // while the full tile is not in memory
     if (far) { if (root.userData.trees?.length) trees.addPoints(tile.file, root.userData.trees, tile.state !== 'ready'); return; }
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
-    if (isSkirt(tile) && manifest?.landcover) applyLandcover(root, base + manifest.landcover.file, manifest.landcover.half);
+    if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
   }
   function release(root) { trees.remove(root); }
 
@@ -145,6 +139,7 @@ export function createScenery(app) {
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++;
+    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half);
     trees.reset(); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
