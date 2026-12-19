@@ -252,7 +252,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // ---- far versions of tiles (LOD) ----
   // A tile can ship a far version (lod/<tile>.glb from tools/web-export/lod.mjs: no instances, small parts or
-  // interiors, about 0.5 m error). Past a distance set by the quality level, the full tile's plain meshes move
+  // interiors, about 0.5 m error; the windows come as one plain mesh of dark panes, 0.3 m in front of the full tile's). Past a distance set by the quality level, the full tile's plain meshes move
   // to layer 2 (not drawn, no shadows) and the far version takes layer 0. A far version also stands in for its
   // tile while the tile is not in memory: under a memory budget (phones) the evicted tiles stay in view that way.
   // Instanced trees stay with the full tile: trees.js culls and swaps those per instance. Collision and picks
