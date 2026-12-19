@@ -1026,7 +1026,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // material: give water its sky reflection back
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           #ifdef RE_IndirectSpecular
-            radiance *= 3.5;
+            radiance *= 2.0; // 3.5 at an environmentIntensity of 0.22
           #endif`);
     };
     m.customProgramCacheKey = () => 'water';
