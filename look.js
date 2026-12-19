@@ -43,10 +43,9 @@ export const HAZE = {
 \t\tfloat sbW = 0.012 * sin(shadowCoord.x * 41.0 + shadowCoord.y * 13.0) * sin(shadowCoord.y * 33.0 - shadowCoord.x * 9.0);
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
 }
-// The one lawn colour of the open ground and the skirt (a September lawn, UNVERIFIED, set by eye), and the
-// materials that take it: aerial-draped ground and the lawn copies laid over it
+// The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
+// by eye); the land shader (canopy 'terrain') then gives each its tone by position
 const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
-const GROUND_LAWN = /(ground|skirt)_ortho|^(Lawn_|COLE_lawn)/i;
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -1508,9 +1507,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           water(m);
         } else if (cat && CATS[cat]) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
-          // The open ground (aerial-draped ground, lawn copies) is one lawn: its sources' own tones ran from
-          // lightness 0.18 to 0.33, and each source's edge showed as a straight line where two meet (#227, #228)
-          if (cat === 'grass' && !m.map && GROUND_LAWN.test(m.name || '')) m.color.copy(LAWN);
+          // Every untextured lawn (aerial-draped ground, lawn copies, scripted lawns) is one lawn: the sources' own
+          // tones ran from lightness 0.18 to 0.33, and each one's edge showed as a straight line where two met (#227, #228)
+          if (cat === 'grass' && !m.map) m.color.copy(LAWN);
           else if (cat === 'grass') { const hsl = {}; m.color.getHSL(hsl); if (hsl.s < 0.18 || hsl.l > 0.45) m.color.setHSL(0.24, 0.42, Math.min(0.28, Math.max(0.18, hsl.l * 0.55))); /* a September lawn, green not khaki (UNVERIFIED, set by eye) */ }
           texturize(m, cat);
           finishMetal(m.name || '', m);
@@ -1520,7 +1519,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // after texturize, which sets the shader hook that this one chains
         if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
-        else if (GROUND_LAWN.test(m.name || '')) canopy(m, 'terrain'); // the model's ground and its lawn copies: one landscape with the skirt
+        else if ((cat === 'grass' && !m.map) || /(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // every untextured lawn: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
