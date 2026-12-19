@@ -296,6 +296,8 @@ try {
     await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: 30000 });
   });
   assert.deepEqual(problems, [], 'the page reported problems');
+  // each wait in this step fails within 2 minutes and says which (a hang here once ran to the job's 30-minute limit)
+  const PHONE_MS = 120000;
   await step('phone profile: lite mode, touch controls, full screen', async () => {
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
     const p = phone.page;
@@ -304,26 +306,26 @@ try {
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
-      await p.waitForSelector('#welcome', { state: 'visible' });
+      await p.waitForSelector('#welcome', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the welcome card did not show'));
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
       await p.tap('#welcome-above');
-      await p.waitForSelector('#top', { state: 'visible' });
+      await p.waitForSelector('#top', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the top bar did not show after the welcome tap'));
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');
-      await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
+      await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the Walk tap did not reach walk mode with the walker placed'));
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
-      await p.waitForSelector('.touch-jump', { state: 'visible' });
+      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the touch controls did not show after a touch on the view'));
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
       // a tap returns before the browser sends its click, so wait for what the click does
-      await p.waitForSelector('.hud-readout', { state: 'visible' }).catch(() => assert.fail('the info button does not show the position readout'));
+      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the info button does not show the position readout'));
       assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
       await p.tap('#info-close');
-      await p.waitForSelector('#info', { state: 'hidden' }).catch(() => assert.fail('the close button does not close the info panel'));
+      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the close button does not close the info panel'));
       await p.tap('#fullscreen');
-      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
+      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the full screen button did not turn on'));
       // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
       // always stays, because nothing would stand in for it (world.js wanted), so only tiles with one count
       // base tiles only: an interior or overlay tile rides along with the base tile whose square it reaches
