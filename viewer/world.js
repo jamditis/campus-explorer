@@ -37,6 +37,18 @@ export function createWorld(app, prepare, release = () => {}) {
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+  // land-coloured ground just under the lowest ground of the campus squares, so a square not in yet (the view opens
+  // on the first batch) shows land, never the sky; not a collider, not in the campus group
+  let floor = null;
+  const FLOOR_COLOUR = 0x8c9a70, FLOOR_DROP = 2; // m under the lowest ground: a far version's ground may sit up to 0.5 m low (lod.mjs ERR_M)
+  function addFloor() {
+    const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
+    const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: FLOOR_COLOUR }));
+    floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
+    floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
+    scene.add(floor);
+  }
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
@@ -63,6 +75,7 @@ export function createWorld(app, prepare, release = () => {}) {
     abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+    if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -145,6 +158,7 @@ export function createWorld(app, prepare, release = () => {}) {
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
+      if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
       addColliders(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
@@ -426,13 +440,10 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
+    addFloor();
     app.emit('scene:ready');
-    // the far versions of the squares in view next (a few MB in all), so the view opens with no hole where a square is
-    // not in yet; the full squares and the town come after
     if (stream) {
-      // a square in view with no far version (lod.mjs wrote none: small detail tiles) holds the view in full, so it
-      // comes first in the stream that follows
-      for (const t of inView()) if (!t.lod && t.state === 'queued') urgent.add(t);
+      // the far versions of the squares in view first, so the land under the missing ones is soon covered
       await loadLods(my, { viewOnly: true }); // data saver: only the first batch
     }
     if (my !== token) return;
@@ -449,7 +460,8 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
-    loadLods(my);
+    // every square has its far version or its full tile now: the floor under them has done its work
+    loadLods(my).then(() => { if (my === token && floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; app.invalidate(); } });
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });
