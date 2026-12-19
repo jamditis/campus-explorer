@@ -23,6 +23,9 @@ test('liteZones: the distance is never more than the true one, so no zone ends e
   }
   const k = P.length / 3 - 1; // 59.1 m from the path's end: in the 15 cm zone, locked in the loosest pass
   assert.equal(z.of[k], 1); assert.equal(z.lockedIn(k, 2), true);
+  // a path point outside the terrain: (18, 40) is 58.7 m from (-25, 0)
+  const o = liteZones(Float32Array.from([0, 0, 0, 18, 0, 40, 100, 0, 100]), [-25, 0]);
+  assert.ok(o.dist[1] <= Math.hypot(43, 40)); assert.equal(o.of[1], 1); assert.equal(o.lockedIn(1, 2), true);
 });
 
 test('liteZones: a looser pass locks the stricter zones and a margin past them, the first pass nothing', () => {

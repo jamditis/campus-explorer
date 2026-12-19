@@ -23,19 +23,15 @@ export function liteZones(P, pts, zones = ZONES, margin = MARGIN) {
   const n = P.length / 3;
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (let i = 0; i < n; i++) { const x = P[i * 3], z = P[i * 3 + 2]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  // the raster reaches as far past the terrain as any lock does, so every path point that can set a zone or a lock
+  // is in it at its own cell (a farther one leaves the vertex in the loosest zone either way)
+  const out = Math.max(...zones.map(z => z.reach).filter(Number.isFinite)) + margin + CELL * 2;
+  x0 -= out; z0 -= out; x1 += out; z1 += out;
   const W = Math.ceil((x1 - x0) / CELL) + 1, H = Math.ceil((z1 - z0) / CELL) + 1;
   const D = new Float32Array(W * H).fill(Infinity);
   for (let i = 0; i < pts.length; i += 2) {
     const cx = Math.round((pts[i] - x0) / CELL), cz = Math.round((pts[i + 1] - z0) / CELL);
     if (cx >= 0 && cz >= 0 && cx < W && cz < H) D[cz * W + cx] = 0;
-  }
-  // a path just outside the terrain still counts: seed the edge cells with their distance to the nearest outside point
-  for (let i = 0; i < pts.length; i += 2) {
-    const px = (pts[i] - x0) / CELL, pz = (pts[i + 1] - z0) / CELL;
-    if (px >= 0 && pz >= 0 && px <= W - 1 && pz <= H - 1) continue;
-    const cx = Math.min(W - 1, Math.max(0, Math.round(px))), cz = Math.min(H - 1, Math.max(0, Math.round(pz)));
-    const d = Math.hypot(px - cx, pz - cz) * CELL, k = cz * W + cx;
-    if (d < D[k]) D[k] = d;
   }
   const a = CELL, b = CELL * Math.SQRT2, at = (x, z) => D[z * W + x];
   for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
