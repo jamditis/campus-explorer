@@ -25,9 +25,9 @@ export function createUI(app) {
 
   // ---- toast ----
   let toastTimer = 0;
-  function toast(text) {
+  function toast(text, ms = 3200) {
     const el = $('toast'); el.textContent = text; el.hidden = !text;
-    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
   app.on('toast', ({ text }) => toast(text));
 
@@ -183,7 +183,7 @@ export function createUI(app) {
     if (mode !== 'walk') return;
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
-    toast(HELP.walk[kind] ?? HELP.walk.keyboard);
+    toast(HELP.walk[kind] ?? HELP.walk.keyboard, 7000); // long enough to read after the glide down
   });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
