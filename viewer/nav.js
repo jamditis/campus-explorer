@@ -5,7 +5,7 @@
 // (the plans model stair and lift cores as closed blocks). Cheap on the lite profile: one mesh with one small
 // texture, DOM updated 5 times a second.
 import * as THREE from 'three';
-import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop } from './nav-math.js';
+import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop, arrival } from './nav-math.js';
 import { walkMinutes } from './route-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { groundAhead } from './ground-math.js';
@@ -201,7 +201,11 @@ export function createNav(app) {
         stepEl.textContent = `You are at the entrance of ${nav.indoor.building}`;
         leftEl.textContent = `${nav.place.name} is on floor ${nav.indoor.floor}; the model has no door cut here yet`;
       } else {
-        stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = 'Entrance nearby';
+        // up to 10 m short of the door: turned to face it, so the visitor sees the building, and told where it is (not
+        // while Follow me's compass holds the view)
+        const at = arrival(from.x, from.z, end[0], end[1]);
+        stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = at.note;
+        if (at.yaw !== null && !app.follow?.active && !player.busy) player.faceToward(end[0], end[1]);
       }
       app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
       return;

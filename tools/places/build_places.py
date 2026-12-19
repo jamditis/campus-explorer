@@ -60,7 +60,22 @@ _RECT_A = _A / (1 + _N) * (1 + _N**2 / 4 + _N**4 / 64 + _N**6 / 256)
 
 # Names the university uses where OpenStreetMap has an older or other one. The owner works in the
 # first: it is the College of Communication and Media (2026-11-20), mapped as "School of ...".
-NAMES = {"way/1188721159": "College of Communication and Media"}
+NAMES = {
+    "way/1188721159": "College of Communication and Media",
+    # mapped by the schools it houses; the building is Partridge Hall (its own name over the door)
+    "way/313026395": "Partridge Hall",
+}
+# Other names a visitor types, put in the place's alt_name and short_name (as OSM would, several
+# values joined by ";") when OpenStreetMap has none: the schools in a building, and the short names
+# students use. Search ranks an exact one with an exact name (viewer/places.js).
+OTHER_NAMES = {
+    "way/313026395": {"alt_name": "School of Nursing;The Graduate School"},
+    "relation/4198963": {"short_name": "UH"},
+    "way/313026743": {"short_name": "SC"},
+    "way/313024779": {"short_name": "CCIS"},
+    "way/313026393": {"short_name": "CELS"},
+    "way/1188721159": {"short_name": "CCOM"},
+}
 # Buildings that are gone while OpenStreetMap still maps them: never offered as places.
 # Each with the date it came down and the source.
 DEMOLISHED = {
@@ -431,7 +446,8 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
                 "lon": round(lon, 7),
                 "r": round(r, 1),
                 "osm": f"{osm_type}/{oid}",
-                "tags": {k: tags[k] for k in KEEP_TAGS if k in tags},
+                "tags": {k: tags[k] for k in KEEP_TAGS if k in tags}
+                | OTHER_NAMES.get(f"{osm_type}/{oid}", {}),
             })
     return dedupe(candidates)
 

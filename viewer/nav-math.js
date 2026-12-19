@@ -111,6 +111,17 @@ export function roundDistance(m) {
   return `${(m / 1000).toFixed(1)} km`;
 }
 
+/**
+ * Arriving at a building outdoors (within the arrival reach of its entrance): the yaw that faces the entrance from
+ * (x, z) (the player's convention: 0 looks to -z), and the line under "You have arrived" naming where the door is.
+ * Within 3 m the walker is at the door: no turn (null), "Entrance nearby".
+ */
+export function arrival(x, z, ex, ez) {
+  const d = Math.hypot(ex - x, ez - z);
+  if (d < 3) return { yaw: null, note: 'Entrance nearby' };
+  return { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${roundDistance(d)}` };
+}
+
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */
 export function arrowAngle(x, z, tx, tz, viewBearing) {
   return turnOf(viewBearing, bearing(x, z, tx, tz));

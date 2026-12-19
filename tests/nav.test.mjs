@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle } from '../viewer/nav-math.js';
+import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle, arrival } from '../viewer/nav-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -101,4 +101,12 @@ test('an event ahead wins over a turn at the same place, and is passed once done
   events[0].done = true;
   assert.equal(nextStep(line, list, 0, 'TH 201', events).text, 'Turn right');
   assert.equal(nextStep(line, list, 60, 'TH 201', events).text, 'Arrive at TH 201');
+});
+
+test('arrival: short of the door the walker turns to face it and is told how far; at the door, no turn', () => {
+  const a = arrival(0, 0, 0, -8); // the door 8 m ahead along -z
+  assert.ok(Math.abs(a.yaw) < 1e-9, 'straight ahead');
+  assert.equal(a.note, 'The entrance is ahead, about 10 m');
+  assert.ok(Math.abs(arrival(0, 0, 8, 0).yaw + Math.PI / 2) < 1e-9, 'a door to the east: a quarter turn right');
+  assert.deepEqual(arrival(0, 0, 1, 1), { yaw: null, note: 'Entrance nearby' });
 });

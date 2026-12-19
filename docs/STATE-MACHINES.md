@@ -102,7 +102,7 @@ stateDiagram-v2
   guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s, not while a teleport places the walker
   rerouting --> guiding: route.go from here
   rerouting --> idle: no route from here
-  guiding --> arrived: within 10 m of the entrance, or 3 m of the room on its floor with no ride left
+  guiding --> arrived: within 10 m of the entrance (outdoors: turned to face it, unless Follow me holds the view; "The entrance is ahead, about N m"), or 3 m of the room on its floor with no ride left
   guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
