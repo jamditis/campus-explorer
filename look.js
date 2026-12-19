@@ -798,6 +798,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
               float lGrey = 1.0 - smoothstep(0.004, 0.02, lc.g - lc.b); // roads and car parks (rail and built land keep their map colour)
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), lGrey * (1.0 - caWet));
               lc = mix(vec3(dot(lc, vec3(0.2126, 0.7152, 0.0722))), lc, 0.85); // the map's greens are livelier than a lawn
+              ${roads ? '' : `// the model's ground has its own trees, and the canopy pass adds crowns from afar: the map's dark woods
+              // green, blurred over 2 m texels, painted a dark smudge on open lawn. No darker than the lawn base here.
+              { float lL = dot(lc, vec3(0.2126, 0.7152, 0.0722)), bL = dot(vec3(${LAND_BASE.join(', ')}), vec3(0.2126, 0.7152, 0.0722));
+                lc = mix(lc, lc * bL / max(lL, 0.001), smoothstep(bL, bL * 0.7, lL) * (1.0 - caWet)); }`}
               vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
