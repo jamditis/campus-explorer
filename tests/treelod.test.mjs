@@ -115,6 +115,10 @@ test('liteDraw and liteFade: mesh near, card far, both where the dither shares t
     if (!w.mesh) assert.equal(f, 1, `${d} m: card alone, all card`);
   }
   assert.equal(liteFade(at), 0.5);
+  // the eye went 15 m since the last pick: both draw 15 m farther each side, so the shaders still find their side
+  assert.deepEqual(liteDraw(at - half - pad - 10, LITE_CARD, 15), { mesh: true, card: true });
+  assert.deepEqual(liteDraw(at + half + pad + 10, LITE_CARD, 15), { mesh: true, card: true });
+  assert.deepEqual(liteDraw(at + half + pad + 15.1, LITE_CARD, 15), { mesh: false, card: true });
 });
 
 test('the distances grow with quality and come in order', () => {

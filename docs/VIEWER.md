@@ -483,7 +483,9 @@ Tile far versions (`world.js`, 260 / 420 / 650 m) and the screen-size cull (`loo
 The lite profile (phones) swaps an instanced tree from its meshes to its card at 60 m from the eye to the trunk base,
 whatever the quality (`LITE_CARD` in `viewer/treelod-math.js`; `trees.setLite`, set from `world.profile` on
 `scene:start` and on `profile`). From 55 to 65 m both draw and share the tree's pixels by one screen dither (`FADE` in
-`trees.js`): the card takes a growing share, so the swap does not pop. Until the card atlas is in, the meshes draw whole
+`trees.js`): the card takes a growing share, so the swap does not pop. The shaders fade every frame but the pick of
+what draws is redone only every 250 ms, so both sides draw as many metres wider as the eye went since the last pick
+(`liteDraw`), and a tree passed in fast flight does not vanish. Until the card atlas is in, the meshes draw whole
 at every distance. A plain (not instanced) tree keeps its middle versions and has no card.
 
 - **Middle versions.** Most bark triangles are twigs, and a twig costs as many triangles as a limb. Each bark mesh is

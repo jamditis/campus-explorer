@@ -186,7 +186,7 @@ function loadCards() {
 }
 
 export function createTrees(scene, camera, onChange = () => {}) {
-  let groups = [], plains = [], shrubs = [], last = 0;
+  let groups = [], plains = [], shrubs = [], last = 0, eye = null; // eye: where the camera was at the last update
   let dist = DIST.medium, mid = TREE_MID.medium, farMid = TREE_FAR_MID.medium, reach = SHRUB_REACH.medium;
   let lite = false; // the lite profile: near trees swap to cards at LITE_CARD.at
   const cap = 30000;
@@ -410,6 +410,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
     const now = performance.now(); if (!force && now - last < 250) return; last = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cp = camera.position; let ni = 0;
+    const moved = eye ? eye.distanceTo(cp) : 0; eye = (eye ?? new THREE.Vector3()).copy(cp); // since the last pick (liteDraw)
     FADE.value.y = lite && cards ? LITE_CARD.half : 0; // no cards yet: the meshes draw whole; showAll turns it off
     for (const g of groups) {
       const k = [0, 0, 0], lists = g.mids ? [g.list, ...g.mids] : [g.list];
@@ -424,7 +425,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
         };
         if (lite && cards) {
           // by the trunk base, as the shaders measure; both across the dithered band
-          const db = g.imps[i].base.distanceTo(cp), w = liteDraw(db);
+          const db = g.imps[i].base.distanceTo(cp), w = liteDraw(db, LITE_CARD, moved);
           if (w.mesh) put(treeBand(db, mid, farMid, Infinity));
           if (w.card && ni < cap) { const t = g.imps[i]; t.sp = g.sp; setCard(imp, ni++, t, impSp, 1); }
           continue;

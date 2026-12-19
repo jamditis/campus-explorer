@@ -160,9 +160,15 @@ export function treeBand(d, mid, farMid, dist) {
  * (plaza_walk); from 60 m that difference is small on a phone.
  */
 export const LITE_CARD = { at: 60, half: 5, pad: 1 };
-/** Whether the mesh and the card of a near tree draw at `d` metres (lite profile). */
-export function liteDraw(d, { at, half, pad } = LITE_CARD) {
-  return { mesh: d < at + half + pad, card: d > at - half - pad };
+/**
+ * Whether the mesh and the card of a near tree draw at `d` metres (lite profile). The shaders fade by the eye's
+ * distance every frame, but trees.js picks what draws only now and then: `moved`, the metres the eye went since the
+ * last pick, widens both sides by as much, so a tree the eye passes before the next pick still has the side its
+ * shader keeps (in fast flight a card-only tree could otherwise vanish until the next pick).
+ */
+export function liteDraw(d, { at, half, pad } = LITE_CARD, moved = 0) {
+  const p = pad + moved;
+  return { mesh: d < at + half + p, card: d > at - half - p };
 }
 /** The share of a tree's pixels its card takes at `d` metres (0: all mesh, 1: all card); the shaders run the same sum. */
 export function liteFade(d, { at, half } = LITE_CARD) {
