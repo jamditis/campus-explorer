@@ -486,6 +486,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // black at noon, solid black at dusk (#223). A real leaf passes light through and is lit by the sky in the gaps
   // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
   // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
+  // leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside)
+  const LEAF_DEEP = '0.028, 0.06, 0.016', LEAF_MID = '0.1, 0.19, 0.04';
   const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
@@ -493,7 +495,29 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      // one number per tree (its instance's or its mesh's origin), for the tree-to-tree spread of greens
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          #ifdef USE_INSTANCING
+            vec3 lfO = (modelMatrix * (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0))).xyz;
+          #else
+            vec3 lfO = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+          #endif
+          vLfSeed = fract(sin(dot(floor(lfO.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);`);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
+        // the leaf texture is khaki, and pale to near white where its alpha fades: keep its light and dark but draw
+        // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
+        .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+          {
+            float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
+            vec3 lfG = mix(vec3(${LEAF_DEEP}), vec3(${LEAF_MID}), smoothstep(0.02, 0.32, lfL));
+            lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
+            lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
+            diffuseColor.rgb = lfG;
+          }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), ${LEAF_UP.toFixed(2)}));`);
     };
     m.customProgramCacheKey = () => key + '_leaflight';
