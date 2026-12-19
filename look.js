@@ -529,6 +529,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
         // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
           {
+            // a leaf card closer than about 1.5 m would fill the view: thin it out in a fixed screen pattern, gone
+            // at 0.6 m, so a walker passes through a low crown without the picture going green and without a pop
+            float lfNear = smoothstep(0.6, 1.5, length(vViewPosition));
+            if (lfNear < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > lfNear) discard;
+          }
+          {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
             lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
