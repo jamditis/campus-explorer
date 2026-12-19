@@ -57,7 +57,10 @@ const keptInst = new Set();
     if (!pos || pos.getCount() !== 4 || !idx || idx.getCount() !== 6) continue; // a quad, or not a pane
     const inst = node.getExtension('EXT_mesh_gpu_instancing'), T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE');
     const n = (T ?? R ?? S).getCount(), mats = [];
-    for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? R.getElement(i, []) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
+    // a rotation is a unit quaternion: scaled back to length 1, it is right whether or not the stored integers
+    // (normalized int16, pack.mjs) came decoded
+    const unit = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+    for (let i = 0; i < n; i++) mats.push(MathUtils.compose(T ? T.getElement(i, []) : [0, 0, 0], R ? unit(R.getElement(i, [])) : [0, 0, 0, 1], S ? S.getElement(i, []) : [1, 1, 1], []));
     const quad = [0, 1, 2, 3].map(k => pos.getElement(k, [])), order = [0, 1, 2, 3, 4, 5].map(k => idx.getScalar(k));
     const q = paneQuads(node.getWorldMatrix(), mats, quad, order, PANE_OUT, centre(back)), base = P.length / 3;
     P.push(...q.positions); N.push(...q.normals); for (const k of q.indices) I.push(base + k); panes += n;
