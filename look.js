@@ -219,7 +219,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure: pale haze only in the lowest
         // 4 to 6 degrees, then a clear blue that deepens upward (the horizon, which the haze takes its colour from,
         // stays as it is). UNVERIFIED, set by eye
-        retColor = mix( retColor, retColor * vec3( 0.36, 0.56, 0.95 ), smoothstep( 0.03, 0.12, direction.y ) * ( 1.0 - nightK ) );
+        retColor = mix( retColor, retColor * vec3( 0.2, 0.36, 0.75 ), smoothstep( 0.03, 0.12, direction.y ) * ( 1.0 - nightK ) );
         retColor = mix( retColor, retColor * vec3( 0.75, 0.86, 1.0 ), smoothstep( 0.12, 0.6, direction.y ) * ( 1.0 - nightK ) );
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
