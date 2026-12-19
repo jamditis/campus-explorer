@@ -4,9 +4,6 @@
 // from a noise chain, which the export flattens to 0.45 grey (MSU_Clay_Tile_Red on the Kasser roofs, #545).
 //   node check_rooftile.mjs DIR      (DIR: models/main; reads DIR/*.glb)
 // Exit 1 and a line per grey tile material when any is found; prints one summary line.
-import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync } from 'node:fs';
 
 export const GREY = 0.04;
@@ -20,6 +17,10 @@ export function greyTile(name, cat, rgba, textured) {
 }
 
 async function main(dir) {
+  // the glTF packages load only for the CLI: tests import greyTile without the export dependencies
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { MeshoptDecoder } = await import('meshoptimizer');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   let n = 0; const bad = [];
