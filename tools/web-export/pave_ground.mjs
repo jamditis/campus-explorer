@@ -17,7 +17,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { DROP, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
+import { DEPTH, DROP, FLUSH, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
 import { cutOutline, Outline, stats } from './pave_cut.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -26,6 +26,9 @@ const dir = process.argv[2];
 if (!dir) { console.error('usage: node pave_ground.mjs MODELS_DIR'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const BESIDE = [[0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]]; // metres: inside the paving when it lies here too
+// soft ground at (x, y, z) nearly flush under paving `top` there, away from its edges: the two would flicker
+const flickers = (paving, x, y, z, top) => top !== null && z <= top + FLUSH && z > top - DEPTH && BESIDE.every(([u, v]) => paving.top(x + u, y + v) !== null);
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const kindOf = (mesh, prim) => kind(mesh.getName(), prim.getMaterial()?.getName(), prim.getMaterial()?.getExtras()?.cat ?? '');
 
@@ -114,7 +117,7 @@ async function sink(paving, want, subject, keepIslands) {
           islands.add(`${f} ${name}`);
           return null;
         }
-        return { prim, name, r, P0, n, tops, goes: P0.some(([, , z], i) => under(z, tops[i], r) !== z) };
+        return { prim, name, r, P0, n, tops, goes: P0.some(([x, y, z], i) => under(z, tops[i], r) !== z || flickers(paving, x, y, z, tops[i])) };
       });
       // terrain: the points of all its primitives that go DROP or more under, so the band beside them is split as well
       // (pave.inBand), across the seams of a mesh split by material too
@@ -183,6 +186,7 @@ async function sink(paving, want, subject, keepIslands) {
           [tops[i], labels[i]] = paving.at(X[i], Y[i]);
         }
         // a vertex the cut put on the outline takes the paving's height there when, stored, it lies a hair off the paving
+        // (and so finds no paving, or an old walk under that paving's edge, to which it would go down: a dark opening)
         // (glbcut.rewrite compacts the vertices in the order the triangles first use them)
         if (plan.onLine.size) {
           const remap = new Int32Array(plan.n + plan.added.length).fill(-1);
@@ -190,7 +194,7 @@ async function sink(paving, want, subject, keepIslands) {
           for (const v of plan.tris) if (remap[v] < 0) remap[v] = next++;
           for (const [v, [t, label]] of plan.onLine) {
             const i = remap[v];
-            if (i >= 0 && tops[i] === null) [tops[i], labels[i]] = [t, label];
+            if (i >= 0 && (tops[i] === null || tops[i] < t)) [tops[i], labels[i]] = [t, label];
           }
         }
         cutTris += plan.cut;
@@ -207,6 +211,8 @@ async function sink(paving, want, subject, keepIslands) {
         // the paving's outline where it goes under (the cut above), so none rises over the paving from a lowered corner
         const acc = prim.getAttribute('POSITION'), p = [0, 0, 0], m = acc.getCount();
         const Z2 = settle(X, Y, Z, tops, plan.r, plan.r === TERRAIN_REACH ? sunk : undefined);
+        // ground nearly flush under the paving, away from its edges, goes down to DEPTH under it too, or the two flicker
+        for (let i = 0; i < m; i++) if (Z2[i] === Z[i] && flickers(paving, X[i], Y[i], Z[i], tops[i])) Z2[i] = tops[i] - DEPTH;
         const moved = new Uint8Array(m);
         for (let i = 0; i < m; i++) {
           const d = Z2[i] - Z[i];
