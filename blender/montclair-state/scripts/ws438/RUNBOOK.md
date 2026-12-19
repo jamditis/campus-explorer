@@ -39,3 +39,19 @@ NM=$PWD/tools/web-export/node_modules node blender/montclair-state/scripts/ws438
 
 `t438_uh_gable_floating_caps.mjs` (sbx-cenorth n17) removes the two University Hall roof caps that floated beside the
 east gable and clips the hip band where it stuck out in front of the clock tower.
+
+## ws438b
+
+Then on `montclair_state_ws438a.blend`, saved as `montclair_state_ws438b.blend` (the file exported in #539 and
+released as model-20261219b):
+
+8. `f438h_feliciano_eastwall.py` (sbx-cemid): the Feliciano east wall's faces go onto one fitted plane, so its seams
+   no longer read as cracks (58 vertices, at most 0.39 m).
+9. `f438i_calcia_roof_patches.py` (sbx-cemid): Calcia's 218 sloped parapet faces take a plain grey deck membrane.
+
+```sh
+$B/bin/bw.sh $B/bin/replay.sh montclair_state_ws438a.blend \
+  "ws438b:ws438/f438h_feliciano_eastwall.py ws438/f438i_calcia_roof_patches.py"
+```
+
+Export as above with `SOURCE_VERSION=ws438b`.

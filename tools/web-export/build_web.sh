@@ -117,6 +117,14 @@ for f in $B/raw/*.glb; do
   fi
   # optimize leaves an unused second copy of every instance transform in the file: drop it
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./; node compact.mjs $S/$C.glb || fail "compact $C"
+  # fixes kept as scripts on the exported tile (tile_scripts.json, #542) run on every fresh export of that tile;
+  # a missing or failing script stops the export, so a fix cannot drop out of a published tile
+  TS=$(python3 -c "import json,sys;print(' '.join(json.load(open(sys.argv[1])).get(sys.argv[2],[])))" $W/tile_scripts.json $C) \
+    || fail "read tile_scripts.json"
+  for t in $TS; do
+    [ -f "$W/../../$t" ] || fail "tile script $t for $C missing"
+    NM=$R/web/tools/node_modules node "$W/../../$t" $S/$C.glb || fail "tile script $t on $C"
+  done
   # the doors this tile carries (export_web.py, doors_index.py), committed beside it; none, no file
   mkdir -p $S/doors
   python3 - $f.doors.json $S/doors/$C.json <<'PY' || fail "doors $C"
