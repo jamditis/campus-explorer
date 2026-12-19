@@ -29,5 +29,6 @@ $B/bin/bw.sh $B/bin/replay.sh montclair_state_ws434a.blend 'ws435b:ws435/f435a_r
 ```
 
 Export: all main tiles (the trees are in most of them):
-`ONLY=tiles SOURCE_VERSION=ws435b bash tools/web-export/build_web.sh <that file>`, then restore
-`models/main/n_t_-1_1.glb` if build_web rewrote it.
+`ONLY="$(ls models/main/t_*.glb | xargs -n1 basename | sed 's/\.glb$//' | tr '\n' ' ')" SOURCE_VERSION=ws435b bash
+tools/web-export/build_web.sh <that file>` (ONLY takes exact tile names; `ONLY=tiles` matches none and exports
+nothing), then restore the tiles whose triangle count did not change and `models/main/n_t_-1_1.glb`.
