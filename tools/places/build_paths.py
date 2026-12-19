@@ -446,11 +446,11 @@ def point_segment(p, a, b) -> float:
     return math.hypot(p[0] - ax - t * dx, p[1] - az - t * dz)
 
 
-def nearest_on_edges(nodes, edges, ring, segs, near):
-    """(edge index, t) of the point on an edge nearest the outline within ENTRANCE_REACH_M, or None.
+def nearest_on_edges(nodes, edges, ring, segs, near, limit=ENTRANCE_REACH_M):
+    """(edge index, t) of the point on an edge nearest the outline within `limit` m, or None.
     Candidates per edge: its ends and the feet of the outline's corners on it."""
     cx, cz, reach = near
-    best, dist = None, ENTRANCE_REACH_M
+    best, dist = None, limit
     for k, (a, b, _f, _g) in enumerate(edges):
         (ax, az), (bx, bz) = nodes[a], nodes[b]
         if min(ax, bx) > cx + reach or max(ax, bx) < cx - reach:
@@ -560,17 +560,15 @@ def main(argv: list[str] | None = None) -> int:
     for d in json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]:
         known.setdefault(d["osm"], []).append((d["x"], d["z"]))
     for b in sorted(buildings, key=lambda p: p["osm"]):
-        # a door the model has (known_doors.json): its routes end at the path point nearest it
-        doors = [
-            nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M))
-            for p in known.get(b["osm"], [])
-        ]
-        if any(doors):
-            entrances += [
-                {"osm": b["osm"], "node": split_edge(nodes, out_edges, *at), "mapped": True}
-                for at in doors
-                if at
-            ]
+        # a door the model has (known_doors.json): its routes end at the path point nearest it,
+        # each door found and split in turn, so a later door sees the edges the earlier ones split
+        doors = []
+        for p in known.get(b["osm"], []):
+            at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M), DOOR_REACH_M)
+            if at:
+                doors.append(split_edge(nodes, out_edges, *at))
+        if doors:
+            entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
             continue
         ring = outline(data, b["osm"])
         if ring is None:
