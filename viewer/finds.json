@@ -6,7 +6,7 @@
    "place": "Susan A. Cole Hall",
    "x": -113,
    "z": 95,
-   "r": 80,
+   "r": 70,
    "title": "Where it began",
    "text": "When the school opened in 1908, this Mission Revival building held all of it. Its tower keeps an antique mission bell, about 200 years old, restored in the recent renovation.",
    "sources": [
@@ -57,12 +57,12 @@
   },
   {
    "id": "red-hawk-statue",
-   "place": "Panzer Athletic Center",
-   "x": -267,
-   "z": 183,
-   "r": 75,
+   "place": "Red hawk statue (between Cole Hall and Panzer Athletic Center)",
+   "x": -175,
+   "z": 112,
+   "r": 22,
    "title": "The bronze red hawk",
-   "text": "Between here and Cole Hall stands a bronze red hawk, 12 feet tall. Since it was put up in 2015 it has become one of the most photographed spots on campus.",
+   "text": "This bronze red hawk stands 12 feet tall. Since it was put up in 2015 it has become one of the most photographed spots on campus.",
    "sources": [
     "https://www.montclair.edu/campus-life/you-belong/pride-and-traditions"
    ],
@@ -70,17 +70,17 @@
   },
   {
    "id": "street-crossing",
-   "place": "Alexander Kasser Theater",
-   "x": -216,
-   "z": 30,
-   "r": 55,
+   "place": "Street Crossing figures (as modelled, west of Cole Hall)",
+   "x": -180.5,
+   "z": 82.5,
+   "r": 20,
    "title": "Street Crossing",
-   "text": "The seven white figures by the theater are George Segal's Street Crossing, from 1992. They look as if they are waiting for a light to change. The Segal Foundation gave them in 2006.",
+   "text": "These seven white figures are George Segal's Street Crossing, from 1992. They look as if they are waiting for a light to change. The Segal Foundation gave them in 2006.",
    "sources": [
     "https://www.njarts.net/5176",
     "https://njhalloffame.org/?p=5936"
    ],
-   "hint": "Seven figures wait outside a theater."
+   "hint": "Seven white figures wait to cross."
   },
   {
    "id": "amphitheater",
