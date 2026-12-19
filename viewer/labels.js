@@ -153,7 +153,8 @@ export function createLabels(app) {
   // On foot, a place name whose building stands behind something nearer (another building, a wall) is hidden: a ray from
   // the eye to its label point that stops short of the place's own footprint. At most PLACE_RAYS rays a pass, on
   // collision already built; a label is checked again once the walker has moved PLACE_MOVE m, or after PLACE_RECHECK ms
-  // when nothing was in the way (collision near the walker may have been built since, or the label point moved).
+  // (collision near the walker may have been built since, the label point moved, or a small step cleared the edge of
+  // what was in the way).
   const PLACE_RAYS = 8, PLACE_MOVE = 4, PLACE_RECHECK = 1500, placeSight = new Map();
   let placeRays = 0, recheckAt = Infinity;
   function behind(l) {
@@ -161,8 +162,8 @@ export function createLabels(app) {
     let s = placeSight.get(l);
     // the same eye (a jump changes only its height) and the same label point (it rises once its roof is found)
     const same = s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE && Math.abs(s.y - p.y) < 0.5 && s.ay === l.anchor.y;
-    if (same && (s.hidden || now < s.t + PLACE_RECHECK)) {
-      if (!s.hidden) recheckAt = Math.min(recheckAt, s.t + PLACE_RECHECK);
+    if (same && now < s.t + PLACE_RECHECK) {
+      recheckAt = Math.min(recheckAt, s.t + PLACE_RECHECK);
       return s.hidden;
     }
     if (placeRays >= PLACE_RAYS) { dirty = true; return s ? s.hidden : true; } // not checked yet: hidden until it is
@@ -171,7 +172,7 @@ export function createLabels(app) {
     const d = _sd.length(), hit = app.world.raycast(p, _sd.divideScalar(d), d, { builtOnly: true });
     s = { x: p.x, y: p.y, z: p.z, ay: l.anchor.y, t: now, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
     placeSight.set(l, s);
-    if (!s.hidden) recheckAt = Math.min(recheckAt, now + PLACE_RECHECK);
+    recheckAt = Math.min(recheckAt, now + PLACE_RECHECK);
     return s.hidden;
   }
 
