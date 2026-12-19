@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle } from '../viewer/nav-math.js';
+import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle, arrival } from '../viewer/nav-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -101,4 +101,14 @@ test('an event ahead wins over a turn at the same place, and is passed once done
   events[0].done = true;
   assert.equal(nextStep(line, list, 0, 'TH 201', events).text, 'Turn right');
   assert.equal(nextStep(line, list, 60, 'TH 201', events).text, 'Arrive at TH 201');
+});
+
+test('arrival: a mapped door is faced, a guessed or missing one turns to the building; the note names no direction', () => {
+  const B = [50, 0];
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B }), { face: [0, -8], note: 'Entrance nearby' });
+  assert.deepEqual(arrival(0, 0, 1, 1, { building: B }), { face: null, note: 'Entrance nearby' }, 'at the door: no turn');
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, turn: false }), { face: null, note: 'Entrance nearby' }, 'Follow me: no turn');
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, mapped: false }), { face: B, note: 'Entrance nearby (approximate)' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false }), { face: B, note: 'No entrance is mapped here' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false, turn: false }), { face: null, note: 'No entrance is mapped here' });
 });

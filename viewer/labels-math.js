@@ -112,6 +112,8 @@ export function tourCaption(place, index, count) {
 
 /** The tooltip that says where a label's name comes from. */
 export function sourceTitle(place) {
+  // a name the university uses where OpenStreetMap has another (tools/places/build_places.py NAMES): only the position is OSM's
+  if (place?.name_from === 'university') return `Name from the university; position from OpenStreetMap (${place.osm})`;
   return place?.osm ? `Name and position from OpenStreetMap (${place.osm})` : 'Name and position from OpenStreetMap';
 }
 

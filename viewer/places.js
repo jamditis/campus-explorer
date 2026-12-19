@@ -1,8 +1,8 @@
 // Search and nearest-place lookups over places.json. Pure: no imports, no DOM.
 // Place x and z are three.js viewer metres (x east, -z grid north); r is the footprint radius in metres.
 
-// Lower level = better match. Alternate names sit just below every name level, and the
-// typo-tolerant subsequence match comes last.
+// Lower level = better match. An exact alternate name counts as an exact name; other alternate name matches sit
+// just below every name level, and the typo-tolerant subsequence match comes last.
 const NAME_LEVELS = 5;
 const SUBSEQUENCE_LEVEL = NAME_LEVELS * 2;
 const MAX_SCORE = SUBSEQUENCE_LEVEL + 1;
@@ -67,8 +67,11 @@ function placeLevel(place, query, queryWords) {
   const name = normalize(place.name);
   const alts = altNames(place);
   const nameLevel = matchLevel(name, query, queryWords);
-  if (nameLevel >= 0) return nameLevel;
+  if (nameLevel === 0) return 0;
   const altLevel = bestLevel(alts, query, queryWords);
+  // an exact other name ("CCIS", "UH") counts as an exact name: it beats a name that only starts with the query
+  if (altLevel === 0) return 0;
+  if (nameLevel >= 0) return nameLevel;
   if (altLevel >= 0) return NAME_LEVELS + altLevel;
   const compact = query.replace(/ /g, '');
   if (compact.length >= 3 && [name, ...alts].some((c) => isSubsequence(compact, c.replace(/ /g, '')))) {

@@ -132,7 +132,7 @@ test('walking minutes', () => {
   assert.equal(walkMinutes(780), 10);
 });
 
-test('the published paths reach every building in places.json but one, Student Center to CCOM', () => {
+test('the published paths reach every campus building in places.json, Student Center to CCOM', () => {
   const g = parsePaths(JSON.parse(readFileSync(new URL('../viewer/paths.json', import.meta.url))));
   const places = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url))).places;
   const sc = places.find(p => p.name === 'Student Center'), ccom = places.find(p => p.name === 'College of Communication and Media');
@@ -140,8 +140,10 @@ test('the published paths reach every building in places.json but one, Student C
   assert.ok(r, 'a route');
   // never shorter than the straight line between the two outlines
   assert.ok(r.length >= Math.hypot(sc.x - ccom.x, sc.z - ccom.z) - sc.r - ccom.r);
-  const unrouted = places.filter(p => p.kind === 'building' && !route(g, { x: sc.x, z: sc.z + sc.r }, p));
-  assert.ok(unrouted.length <= 1, unrouted.map(p => p.name).join(', '));
+  // off campus past the path graph's south end: the office park and the two businesses on Route 46
+  const OFF = new Set(['Overlook Corporate Center', 'Exxon', "McDonald's"]);
+  const unrouted = places.filter(p => p.kind === 'building' && !OFF.has(p.name) && !route(g, { x: sc.x, z: sc.z + sc.r }, p));
+  assert.deepEqual(unrouted.map(p => p.name), []);
 });
 
 test('a step-free route falls back to the other entrances when the mapped door is cut off by a steep stretch', () => {

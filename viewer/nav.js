@@ -5,7 +5,7 @@
 // (the plans model stair and lift cores as closed blocks). Cheap on the lite profile: one mesh with one small
 // texture, DOM updated 5 times a second.
 import * as THREE from 'three';
-import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop } from './nav-math.js';
+import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop, arrival } from './nav-math.js';
 import { walkMinutes } from './route-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { groundAhead } from './ground-math.js';
@@ -116,7 +116,7 @@ export function createNav(app) {
     if (!r) { nav = null; hud.hidden = true; build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
-    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined };
+    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
     arrived = false; offSince = 0; hud.hidden = false; hud.classList.remove('arrived');
     build(); update(performance.now(), true);
   });
@@ -201,7 +201,14 @@ export function createNav(app) {
         stepEl.textContent = `You are at the entrance of ${nav.indoor.building}`;
         leftEl.textContent = `${nav.place.name} is on floor ${nav.indoor.floor}; the model has no door cut here yet`;
       } else {
-        stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = 'Entrance nearby';
+        // up to 10 m short of the end: turned to face the door when it is mapped, else the building, so the visitor sees
+        // it; a guessed or missing entrance is not given a direction or distance (arrival, nav-math.js)
+        const at = arrival(from.x, from.z, end[0], end[1], {
+          building: [nav.place.x, nav.place.z], entrance: nav.goal?.node !== undefined, mapped: !!nav.goal?.mapped,
+          turn: !app.follow?.active && !player.busy,
+        });
+        stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = at.note;
+        if (at.face) player.faceToward(at.face[0], at.face[1]);
       }
       app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
       return;

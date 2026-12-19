@@ -1,7 +1,7 @@
 {
   "source": "OpenStreetMap contributors",
   "licence": "ODbL 1.0",
-  "fetched": "2026-11-18",
+  "fetched": "2026-12-19",
   "frame": "three.js metres; x east, -z grid north; origin EPSG:6527 E575880 N738340 ftUS",
   "places": [
     {
@@ -140,6 +140,19 @@
       }
     },
     {
+      "name": "Bond House",
+      "kind": "building",
+      "x": -189.16,
+      "z": 422.96,
+      "lat": 40.8562022,
+      "lon": -74.1994473,
+      "r": 12.2,
+      "osm": "way/232846668",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
       "name": "Calcia Hall",
       "kind": "building",
       "x": -91.24,
@@ -151,6 +164,21 @@
       "tags": {
         "building": "university",
         "building:levels": "2"
+      }
+    },
+    {
+      "name": "CarParc Diem",
+      "kind": "parking",
+      "x": 4.08,
+      "z": -590.47,
+      "lat": 40.8653227,
+      "lon": -74.1971138,
+      "r": 67.3,
+      "osm": "way/232853476",
+      "tags": {
+        "building": "yes",
+        "amenity": "parking",
+        "operator": "Montclair State University"
       }
     },
     {
@@ -167,6 +195,19 @@
       }
     },
     {
+      "name": "Center for Clinical Services",
+      "kind": "building",
+      "x": -113.79,
+      "z": -1437.6,
+      "lat": 40.8729553,
+      "lon": -74.1984774,
+      "r": 53.7,
+      "osm": "way/233913261",
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
       "name": "Center for Computing and Information Science",
       "kind": "building",
       "x": 22.02,
@@ -176,7 +217,8 @@
       "r": 30.4,
       "osm": "way/313024779",
       "tags": {
-        "building": "university"
+        "building": "university",
+        "short_name": "CCIS"
       }
     },
     {
@@ -189,7 +231,8 @@
       "r": 37.1,
       "osm": "way/313026393",
       "tags": {
-        "building": "university"
+        "building": "university",
+        "short_name": "CELS"
       }
     },
     {
@@ -219,6 +262,19 @@
       }
     },
     {
+      "name": "Coder House",
+      "kind": "building",
+      "x": -157.36,
+      "z": 325.31,
+      "lat": 40.8570805,
+      "lon": -74.1990661,
+      "r": 9.2,
+      "osm": "way/232846649",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
       "name": "Cogeneration Plant",
       "kind": "building",
       "x": -303.84,
@@ -240,9 +296,11 @@
       "lon": -74.1971561,
       "r": 38.5,
       "osm": "way/1188721159",
+      "name_from": "university",
       "tags": {
         "building": "university",
-        "building:levels": "2"
+        "building:levels": "2",
+        "short_name": "CCOM"
       }
     },
     {
@@ -259,6 +317,34 @@
       }
     },
     {
+      "name": "Dante's",
+      "kind": "building",
+      "x": 544.18,
+      "z": -933.72,
+      "lat": 40.8683969,
+      "lon": -74.1906924,
+      "r": 20.8,
+      "osm": "way/1133337008",
+      "tags": {
+        "building": "yes;roof",
+        "amenity": "restaurant"
+      }
+    },
+    {
+      "name": "Delta",
+      "kind": "building",
+      "x": 495.16,
+      "z": -937.75,
+      "lat": 40.8684347,
+      "lon": -74.1912738,
+      "r": 10.3,
+      "osm": "way/468614955",
+      "tags": {
+        "building": "yes",
+        "height": "4"
+      }
+    },
+    {
       "name": "Dickson Hall",
       "kind": "building",
       "x": -158.55,
@@ -272,6 +358,48 @@
       }
     },
     {
+      "name": "Dinallo Heights",
+      "kind": "building",
+      "x": 108.38,
+      "z": -596.33,
+      "lat": 40.8653722,
+      "lon": -74.1958762,
+      "r": 75.7,
+      "osm": "way/313030394",
+      "tags": {
+        "building": "dormitory"
+      }
+    },
+    {
+      "name": "Dioguardi Field",
+      "kind": "sports",
+      "x": 17.77,
+      "z": -935.09,
+      "lat": 40.8684258,
+      "lon": -74.1969373,
+      "r": 58.7,
+      "osm": "way/233324742",
+      "tags": {
+        "leisure": "pitch",
+        "sport": "soccer"
+      }
+    },
+    {
+      "name": "Exxon",
+      "kind": "building",
+      "x": 238.95,
+      "z": -1343.3,
+      "lat": 40.872095,
+      "lon": -74.1942965,
+      "r": 13.6,
+      "osm": "way/692422614",
+      "tags": {
+        "building": "yes",
+        "amenity": "fuel",
+        "operator": "Little Falls Corp"
+      }
+    },
+    {
       "name": "Feliciano School of Business",
       "kind": "building",
       "x": -223.53,
@@ -280,6 +408,46 @@
       "lon": -74.1998298,
       "r": 39.3,
       "osm": "way/375626230",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
+      "name": "Fenwick Hall",
+      "kind": "building",
+      "x": -210.1,
+      "z": -1124.37,
+      "lat": 40.8701375,
+      "lon": -74.1996328,
+      "r": 37.5,
+      "osm": "way/313032033",
+      "tags": {
+        "building": "dormitory"
+      }
+    },
+    {
+      "name": "Field #1",
+      "kind": "sports",
+      "x": 577.58,
+      "z": -832.92,
+      "lat": 40.867488,
+      "lon": -74.1903004,
+      "r": 51.2,
+      "osm": "way/468615120",
+      "tags": {
+        "leisure": "pitch",
+        "sport": "baseball"
+      }
+    },
+    {
+      "name": "Field House",
+      "kind": "building",
+      "x": 90.84,
+      "z": -774.93,
+      "lat": 40.8669812,
+      "lon": -74.196077,
+      "r": 15.3,
+      "osm": "way/233324745",
       "tags": {
         "building": "university"
       }
@@ -324,6 +492,34 @@
       }
     },
     {
+      "name": "Fuel Pumps",
+      "kind": "building",
+      "x": 502.88,
+      "z": -927.28,
+      "lat": 40.8683402,
+      "lon": -74.1911826,
+      "r": 2.1,
+      "osm": "way/1133016298",
+      "tags": {
+        "building": "yes",
+        "height": "3"
+      }
+    },
+    {
+      "name": "Garret Village Building C",
+      "kind": "building",
+      "x": 450.95,
+      "z": -1045.93,
+      "lat": 40.8694103,
+      "lon": -74.1917937,
+      "r": 20.2,
+      "osm": "way/1133060035",
+      "tags": {
+        "building": "apartments",
+        "building:levels": "2.5"
+      }
+    },
+    {
       "name": "Gilbreth House",
       "kind": "building",
       "x": -45.17,
@@ -337,6 +533,20 @@
       }
     },
     {
+      "name": "Great Notch Yard House",
+      "kind": "building",
+      "x": -86.35,
+      "z": -1494.28,
+      "lat": 40.8734649,
+      "lon": -74.1981495,
+      "r": 17.9,
+      "osm": "way/274639156",
+      "tags": {
+        "building": "yes",
+        "wikidata": "Q5599701"
+      }
+    },
+    {
       "name": "Greenhouse",
       "kind": "building",
       "x": -186.39,
@@ -347,6 +557,20 @@
       "osm": "way/233913252",
       "tags": {
         "building": "university"
+      }
+    },
+    {
+      "name": "Hamilton House Museum",
+      "kind": "building",
+      "x": 533.02,
+      "z": -870.16,
+      "lat": 40.8678248,
+      "lon": -74.1908274,
+      "r": 11.6,
+      "osm": "way/1098974142",
+      "tags": {
+        "building": "yes",
+        "tourism": "museum"
       }
     },
     {
@@ -429,6 +653,19 @@
       }
     },
     {
+      "name": "Legge House",
+      "kind": "building",
+      "x": -119.52,
+      "z": 330.8,
+      "lat": 40.85703,
+      "lon": -74.1986175,
+      "r": 10.3,
+      "osm": "way/232846635",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
       "name": "Life Hall",
       "kind": "building",
       "x": 28.65,
@@ -439,6 +676,19 @@
       "osm": "way/313021866",
       "tags": {
         "building": "university"
+      }
+    },
+    {
+      "name": "Lot 1",
+      "kind": "parking",
+      "x": -224.17,
+      "z": 466.12,
+      "lat": 40.8558145,
+      "lon": -74.1998644,
+      "r": 42.5,
+      "osm": "way/312839920",
+      "tags": {
+        "amenity": "parking"
       }
     },
     {
@@ -479,6 +729,97 @@
       "tags": {
         "amenity": "parking",
         "operator": "Montclair State University"
+      }
+    },
+    {
+      "name": "Lot 2",
+      "kind": "parking",
+      "x": -189.61,
+      "z": 324.52,
+      "lat": 40.8570886,
+      "lon": -74.1994487,
+      "r": 25.9,
+      "osm": "way/291713843",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 21",
+      "kind": "parking",
+      "x": 270.78,
+      "z": -829.57,
+      "lat": 40.8674676,
+      "lon": -74.1939402,
+      "r": 48.7,
+      "osm": "way/233913205",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 22",
+      "kind": "parking",
+      "x": 259.34,
+      "z": -886.8,
+      "lat": 40.8679834,
+      "lon": -74.1940735,
+      "r": 44.8,
+      "osm": "way/233913240",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 23",
+      "kind": "parking",
+      "x": 132.18,
+      "z": -723.99,
+      "lat": 40.8665211,
+      "lon": -74.1955887,
+      "r": 48.5,
+      "osm": "way/313032759",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 23N",
+      "kind": "parking",
+      "x": 176.79,
+      "z": -816.45,
+      "lat": 40.8673524,
+      "lon": -74.1950557,
+      "r": 50.5,
+      "osm": "way/313032760",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 24",
+      "kind": "parking",
+      "x": 45.05,
+      "z": -709.96,
+      "lat": 40.8663975,
+      "lon": -74.1966228,
+      "r": 74.0,
+      "osm": "way/313030642",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 25",
+      "kind": "parking",
+      "x": 43.63,
+      "z": -505.36,
+      "lat": 40.864555,
+      "lon": -74.1966481,
+      "r": 38.4,
+      "osm": "way/313030389",
+      "tags": {
+        "amenity": "parking"
       }
     },
     {
@@ -625,6 +966,19 @@
       }
     },
     {
+      "name": "Lot 41",
+      "kind": "parking",
+      "x": -325.05,
+      "z": -573.91,
+      "lat": 40.8651838,
+      "lon": -74.2010188,
+      "r": 34.4,
+      "osm": "way/233913130",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
       "name": "Lot 42",
       "kind": "parking",
       "x": -389.26,
@@ -638,6 +992,58 @@
       }
     },
     {
+      "name": "Lot 45",
+      "kind": "parking",
+      "x": -273.75,
+      "z": -1235.33,
+      "lat": 40.8711387,
+      "lon": -74.2003833,
+      "r": 124.8,
+      "osm": "way/233913161",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 46",
+      "kind": "parking",
+      "x": -93.43,
+      "z": -1294.12,
+      "lat": 40.8716626,
+      "lon": -74.1982417,
+      "r": 42.8,
+      "osm": "way/313032753",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 47",
+      "kind": "parking",
+      "x": -185.39,
+      "z": -1021.77,
+      "lat": 40.8692127,
+      "lon": -74.1993438,
+      "r": 35.0,
+      "osm": "way/313032023",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 48",
+      "kind": "parking",
+      "x": -259.72,
+      "z": -1131.53,
+      "lat": 40.8702035,
+      "lon": -74.2002211,
+      "r": 46.6,
+      "osm": "way/313032035",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
       "name": "Lot 5",
       "kind": "parking",
       "x": -127.93,
@@ -646,6 +1052,45 @@
       "lon": -74.1987149,
       "r": 36.3,
       "osm": "way/312841181",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 60",
+      "kind": "parking",
+      "x": -226.13,
+      "z": -1467.73,
+      "lat": 40.8732301,
+      "lon": -74.199809,
+      "r": 80.8,
+      "osm": "way/233913162",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 60N",
+      "kind": "parking",
+      "x": -78.19,
+      "z": -1441.51,
+      "lat": 40.8729894,
+      "lon": -74.1980549,
+      "r": 68.9,
+      "osm": "way/287527901",
+      "tags": {
+        "amenity": "parking"
+      }
+    },
+    {
+      "name": "Lot 61",
+      "kind": "parking",
+      "x": -116.13,
+      "z": -1342.75,
+      "lat": 40.8721012,
+      "lon": -74.198509,
+      "r": 51.9,
+      "osm": "way/313032754",
       "tags": {
         "amenity": "parking"
       }
@@ -703,6 +1148,59 @@
       }
     },
     {
+      "name": "MSU Vehicle Maintainence",
+      "kind": "building",
+      "x": -166.35,
+      "z": -1390.88,
+      "lat": 40.8725362,
+      "lon": -74.1991029,
+      "r": 23.0,
+      "osm": "way/233913117",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
+      "name": "Machuga Heights",
+      "kind": "building",
+      "x": 229.13,
+      "z": -727.8,
+      "lat": 40.8665524,
+      "lon": -74.1944384,
+      "r": 82.2,
+      "osm": "way/313032843",
+      "tags": {
+        "building": "dormitory",
+        "leisure": "park"
+      }
+    },
+    {
+      "name": "Machuga Lawn",
+      "kind": "landmark",
+      "x": 237.11,
+      "z": -709.38,
+      "lat": 40.8663863,
+      "lon": -74.1943445,
+      "r": 23.0,
+      "osm": "way/583143719",
+      "tags": {
+        "leisure": "park"
+      }
+    },
+    {
+      "name": "Machuga Lawn",
+      "kind": "landmark",
+      "x": 257.3,
+      "z": -778.37,
+      "lat": 40.867007,
+      "lon": -74.1941021,
+      "r": 27.3,
+      "osm": "way/583143720",
+      "tags": {
+        "leisure": "park"
+      }
+    },
+    {
       "name": "Maintenance Building",
       "kind": "building",
       "x": -357.9,
@@ -713,6 +1211,20 @@
       "osm": "way/232850495",
       "tags": {
         "building": "university"
+      }
+    },
+    {
+      "name": "McDonald's",
+      "kind": "building",
+      "x": 199.84,
+      "z": -1373.39,
+      "lat": 40.8723672,
+      "lon": -74.1947592,
+      "r": 16.3,
+      "osm": "way/277909140",
+      "tags": {
+        "building": "yes",
+        "amenity": "fast_food"
       }
     },
     {
@@ -857,6 +1369,21 @@
       }
     },
     {
+      "name": "Partridge Hall",
+      "kind": "building",
+      "x": -83.47,
+      "z": -256.97,
+      "lat": 40.862322,
+      "lon": -74.198166,
+      "r": 25.5,
+      "osm": "way/313026395",
+      "name_from": "university",
+      "tags": {
+        "building": "university",
+        "alt_name": "School of Nursing;The Graduate School"
+      }
+    },
+    {
       "name": "Paul Hall",
       "kind": "building",
       "x": -143.32,
@@ -881,6 +1408,19 @@
       "tags": {
         "leisure": "pitch",
         "sport": "soccer"
+      }
+    },
+    {
+      "name": "President's House",
+      "kind": "building",
+      "x": -141.76,
+      "z": 375.58,
+      "lat": 40.8566274,
+      "lon": -74.1988831,
+      "r": 11.3,
+      "osm": "way/232846644",
+      "tags": {
+        "building": "university"
       }
     },
     {
@@ -978,19 +1518,6 @@
       }
     },
     {
-      "name": "School of Nursing/The Graduate School",
-      "kind": "building",
-      "x": -83.47,
-      "z": -256.97,
-      "lat": 40.862322,
-      "lon": -74.198166,
-      "r": 25.5,
-      "osm": "way/313026395",
-      "tags": {
-        "building": "university"
-      }
-    },
-    {
       "name": "Science Quad",
       "kind": "landmark",
       "x": 59.53,
@@ -1068,7 +1595,8 @@
       "r": 49.0,
       "osm": "way/313026743",
       "tags": {
-        "building": "university"
+        "building": "university",
+        "short_name": "SC"
       }
     },
     {
@@ -1109,6 +1637,20 @@
       "tags": {
         "building": "yes",
         "leisure": "sports_centre"
+      }
+    },
+    {
+      "name": "Surgent Park",
+      "kind": "landmark",
+      "x": 588.91,
+      "z": -831.19,
+      "lat": 40.8674721,
+      "lon": -74.1901661,
+      "r": 119.9,
+      "osm": "way/277909110",
+      "tags": {
+        "leisure": "park",
+        "alt_name": "Nash-Surgent Park"
       }
     },
     {
@@ -1153,6 +1695,19 @@
       }
     },
     {
+      "name": "University Facilities",
+      "kind": "building",
+      "x": -180.92,
+      "z": -1515.6,
+      "lat": 40.8736598,
+      "lon": -74.1992706,
+      "r": 55.3,
+      "osm": "way/785130901",
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
       "name": "University Hall",
       "kind": "building",
       "x": -158.15,
@@ -1162,7 +1717,8 @@
       "r": 55.9,
       "osm": "relation/4198963",
       "tags": {
-        "building": "university"
+        "building": "university",
+        "short_name": "UH"
       }
     },
     {
@@ -1191,6 +1747,50 @@
       "tags": {
         "building": "yes",
         "amenity": "events_venue"
+      }
+    },
+    {
+      "name": "Williams Hall",
+      "kind": "building",
+      "x": -173.57,
+      "z": -1088.29,
+      "lat": 40.8698114,
+      "lon": -74.1992009,
+      "r": 36.9,
+      "osm": "way/313032032",
+      "tags": {
+        "building": "dormitory"
+      }
+    },
+    {
+      "name": "Yogi Berra Museum & Learning Center",
+      "kind": "building",
+      "x": 214.4,
+      "z": -936.72,
+      "lat": 40.8684343,
+      "lon": -74.1946044,
+      "r": 30.5,
+      "osm": "way/265888018",
+      "tags": {
+        "building": "yes",
+        "tourism": "museum",
+        "operator": "Yogi Berra Museum & Learning Center",
+        "wikidata": "Q18217431"
+      }
+    },
+    {
+      "name": "Yogi Berra Stadium",
+      "kind": "sports",
+      "x": 167.58,
+      "z": -992.2,
+      "lat": 40.8689355,
+      "lon": -74.1951577,
+      "r": 93.7,
+      "osm": "way/265888031",
+      "tags": {
+        "leisure": "stadium",
+        "sport": "baseball",
+        "operator": "Montclair State University"
       }
     }
   ]

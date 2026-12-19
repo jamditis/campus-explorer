@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { searchPlaces, nearestPlace, normalize } from '../viewer/places.js';
 
 const place = (name, extra = {}) => ({
@@ -35,13 +36,14 @@ test('empty query returns nothing', () => {
   assert.deepEqual(searchPlaces([], 'cole'), []);
 });
 
-test('ranking: exact > prefix > word prefix > alt name', () => {
-  // Cole: exact. Coleman House: starts with. Susan A. Cole Hall: word starts with.
-  // College Hall and Nicholas Center only match as subsequences (c-o-l-e).
-  assert.deepEqual(top('cole'), ['Cole', 'Coleman House', 'Susan A. Cole Hall', 'College Hall', 'Nicholas Center']);
+test('ranking: exact (name or other name) > prefix > word prefix > alt name', () => {
+  // Cole: exact. Susan A. Cole Hall: its short name is exactly Cole, so it ties, after the shorter name.
+  // Coleman House: starts with. College Hall and Nicholas Center only match as subsequences (c-o-l-e).
+  assert.deepEqual(top('cole'), ['Cole', 'Susan A. Cole Hall', 'Coleman House', 'College Hall', 'Nicholas Center']);
   const scores = searchPlaces(places, 'cole').map((h) => h.score);
   assert.deepEqual([...scores].sort((a, b) => b - a), scores);
-  assert.equal(new Set(scores.slice(0, 4)).size, 4);
+  assert.equal(scores[0], scores[1]);
+  assert.equal(new Set(scores.slice(1, 4)).size, 3);
 });
 
 test('every query word as a word prefix, any order', () => {
@@ -67,11 +69,12 @@ test('alt_name and short_name rank just below name matches', () => {
   const un = searchPlaces(altOnly, 'un hall');
   assert.equal(un[0].place.name, 'Main Building');
   const nameHit = searchPlaces([place('UN Hall Annex')], 'un hall')[0].score;
-  // A name prefix outranks an exact alt name.
-  assert.ok(nameHit > un[0].score);
-  // A substring name match still beats any alt match.
-  const sub = searchPlaces([place('Xun hallway')], 'un hall')[0].score;
-  assert.ok(sub > un[0].score);
+  // An exact alt name counts as an exact name: it outranks a name that only starts with the query.
+  assert.ok(un[0].score > nameHit);
+  // An alt name that only starts with the query ranks below any name match, a substring one too.
+  const part = searchPlaces(altOnly, 'un ha')[0].score;
+  const sub = searchPlaces([place('Xun hallway')], 'un ha')[0].score;
+  assert.ok(sub > part);
 });
 
 test('subsequence is typo tolerant only for 3+ characters', () => {
@@ -111,4 +114,20 @@ test('nearestPlace handles empty and bad input', () => {
   assert.equal(nearestPlace([place('A')], NaN, 0), null);
   const list = [place('Bad', { x: NaN }), place('NoR', { x: 5, z: 0, r: undefined })];
   assert.deepEqual(nearestPlace(list, 0, 0), { place: list[1], distance: 5 });
+});
+
+test('the published places: each short name and alt name finds its own building first', () => {
+  const published = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url))).places;
+  const named = published.filter((p) => p.tags?.short_name || p.tags?.alt_name);
+  assert.ok(named.length >= 6);
+  for (const p of named) {
+    for (const n of [p.tags.short_name, p.tags.alt_name].filter(Boolean).flatMap((v) => v.split(';'))) {
+      assert.equal(searchPlaces(published, n)[0].place.osm, p.osm, `${n} finds ${p.name}`);
+    }
+  }
+  for (const [q, name] of [['CCIS', 'Center for Computing and Information Science'], ['CELS', 'Center for Environmental and Life Sciences'],
+    ['UH', 'University Hall'], ['SC', 'Student Center'], ['CCOM', 'College of Communication and Media'], ['Partridge', 'Partridge Hall'],
+    ['Partridge Hall', 'Partridge Hall'], ['School of Nursing', 'Partridge Hall'], ['Graduate School', 'Partridge Hall']]) {
+    assert.equal(searchPlaces(published, q)[0].place.name, name, q);
+  }
 });
