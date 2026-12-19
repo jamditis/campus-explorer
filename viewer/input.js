@@ -5,6 +5,8 @@ const MOUSE_SENSITIVITY = 0.0022; // rad per pixel
 const TOUCH_LOOK = 0.004; // rad per pixel
 const STICK_RADIUS = 56; // px
 const STICK_RUN = 0.9;
+const STICK_DEAD = 0.12; // a resting thumb's wobble moves nothing
+const STICK_STRAIGHT = 0.2; // sideways under this share of forward is dropped: a push ahead walks straight
 const STICK_ZONE = 0.45; // left share of the canvas that spawns the move stick
 const PAD_DEAD = 0.15;
 const PAD_LOOK_RATE = 2.4; // rad/s at full deflection
@@ -76,6 +78,17 @@ export function stickFromTouch(dx, dy, radius) {
   };
 }
 
+/**
+ * Stick output -> walking direction: nothing inside the dead zone, and a push mostly ahead or back goes straight, so
+ * a thumb's slight angle does not drift the walker sideways into a wall.
+ * @returns {[number, number]} [moveX, moveZ]
+ */
+export function stickMove(moveX, moveZ, dead = STICK_DEAD, straight = STICK_STRAIGHT) {
+  const [x, z] = applyDeadZone(moveX, moveZ, dead);
+  if (Math.abs(x) >= straight * Math.abs(z)) return [x, z];
+  return [0, Math.sign(z) * Math.hypot(x, z)];
+}
+
 // Squared response keeps small stick movements precise while full deflection still turns fast.
 function lookCurve(x, y) {
   const mag = Math.hypot(x, y);
@@ -88,7 +101,7 @@ function isTypingTarget(el, code) {
   if (!el || typeof el !== 'object') return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  if (tag === 'BUTTON') return code === 'Space';
+  if (tag === 'BUTTON' || tag === 'SUMMARY') return code === 'Space'; // a summary opens its More on Space
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
 }
 
@@ -325,7 +338,7 @@ export function createInput(canvas, overlay, options = {}) {
   on(canvas, 'pointermove', (e) => {
     if (stick && e.pointerId === stick.id) {
       const s = stickFromTouch(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS);
-      stick.moveX = s.moveX;
+      stick.moveX = s.moveX; // raw: the walk filter is applied when the intent is read, in the mode of that moment
       stick.moveZ = s.moveZ;
       stick.run = s.amount > STICK_RUN;
       stick.knobX = s.knobX;
@@ -436,8 +449,10 @@ export function createInput(canvas, overlay, options = {}) {
     let ly = lookY;
 
     if (stick) {
-      moveX += stick.moveX;
-      moveZ += stick.moveZ;
+      // on foot a slight thumb angle must not drift into a wall; in flight small sideways corrections stay
+      const [sx, sz] = mode === 'walk' ? stickMove(stick.moveX, stick.moveZ) : [stick.moveX, stick.moveZ];
+      moveX += sx;
+      moveZ += sz;
       run = run || stick.run;
     }
 

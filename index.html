@@ -54,9 +54,9 @@
 <section id="panel" class="panel card" aria-label="Viewer controls">
   <div id="panel-body">
     <div class="mode" id="mode-group" role="group" aria-label="Navigation mode">
-      <button type="button" id="orbit" class="active" aria-pressed="true">Orbit</button>
-      <button type="button" id="fly" aria-pressed="false">Fly</button>
-      <button type="button" id="walk" aria-pressed="false">Walk</button>
+      <button type="button" id="orbit" class="active" aria-pressed="true"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 8.5A7 7 0 1 0 17 11M17 4.5v4h-4M10 7.5v5M7.5 10h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Orbit</span></button>
+      <button type="button" id="fly" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2.5 9.5 17.5 3l-5 14-3-6zM9.5 11l8-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fly</span></button>
+      <button type="button" id="walk" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10.5 4.2a.4.4 0 1 0 0-.01M9 8l-2 4h3l1 5M9 8l3 1 2 3M9 8l-1.5 3.5M11 12l-2.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Walk</span></button>
     </div>
     <div id="flight-controls" hidden>
       <label for="speed">Flight speed</label> <output id="speed-label" for="speed">40 m/s</output>
@@ -71,29 +71,34 @@
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
     <p id="help">Drag to orbit · Scroll to zoom · Right-drag to pan</p>
-    <div class="row"><button type="button" id="reset">Overview</button><button type="button" id="topview">Top view</button></div>
-    <div class="tools" role="group" aria-label="Tools">
-      <button type="button" id="tool-labels" aria-pressed="false" title="Place names (L)">Labels</button>
-      <button type="button" id="tool-map" aria-pressed="false" title="Map (M)">Map</button>
-      <button type="button" id="tool-measure" aria-pressed="false" title="Measure distances and heights (R)">Measure</button>
-      <button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)">Tour</button>
-      <button type="button" id="tool-cinema" aria-pressed="false" title="Film: a slow screensaver over the campus, golden hour into night (N). Starts by itself after 30 seconds with no input">Film</button>
-      <button type="button" id="tool-photo" title="Save a picture of this view (P)">Photo</button>
-      <button type="button" id="tool-share" title="Copy a link to this view (K)">Share</button>
-      <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
+    <div class="row"><button type="button" id="reset"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3 2.5 7.5 10 12l7.5-4.5zM2.5 12.5 10 17l7.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></button><button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 17V3m0 1h10l-2 3.5 2 3.5H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tour</span></button></div>
+    <div class="tools tools-main" role="group" aria-label="Tools">
+      <button type="button" id="tool-labels" aria-pressed="false" title="Place names (L)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 4h8l6 6-7 7-7-7zM7 8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Labels</span></button>
+      <button type="button" id="tool-map" aria-pressed="false" title="Map (M)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M2.5 5 7 3l6 2 4.5-2v12L13 17l-6-2-4.5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Map</span></button>
+      <button type="button" id="tool-share" title="Copy a link to this view (K)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 12a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.5 5.5M12 8a3.5 3.5 0 0 0-5 0l-2.5 2.5a3.5 3.5 0 0 0 5 5l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>
     </div>
-    <fieldset class="sun">
-      <legend>Sunlight</legend>
-      <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
-      <div class="row">
-        <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
-        <button type="button" id="sun-now" title="Use the current date and time in Montclair">Now</button>
-        <button type="button" id="sun-reset" title="Back to the default afternoon light">Reset</button>
+    <details id="more">
+      <summary>More</summary>
+      <div class="tools" role="group" aria-label="More tools">
+        <button type="button" id="topview" title="Straight down (T)">Top view</button>
+        <button type="button" id="tool-measure" aria-pressed="false" title="Measure distances and heights (R)">Measure</button>
+        <button type="button" id="tool-cinema" aria-pressed="false" title="Film: a slow screensaver over the campus, golden hour into night (N). Starts by itself after 30 seconds with no input">Film</button>
+        <button type="button" id="tool-photo" title="Save a picture of this view (P)">Photo</button>
+        <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
       </div>
-      <p id="sun-readout" role="status" aria-live="off"></p>
-    </fieldset>
-    <label class="label" for="quality">Quality</label>
-    <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
+      <fieldset class="sun">
+        <legend>Sunlight</legend>
+        <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
+        <div class="row">
+          <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
+          <button type="button" id="sun-now" title="Use the current date and time in Montclair">Now</button>
+          <button type="button" id="sun-reset" title="Back to the default afternoon light">Reset</button>
+        </div>
+        <p id="sun-readout" role="status" aria-live="off"></p>
+      </fieldset>
+      <label class="label" for="quality">Quality</label>
+      <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
+    </details>
   </div>
 </section>
 <div id="load">

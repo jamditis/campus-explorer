@@ -110,3 +110,10 @@ test('south-west offset sits west and south of the target', () => {
   assert.ok(o.dx < 0 && o.dz > 0 && o.dy > 0);
   assert.ok(Math.abs(Math.hypot(o.dx, o.dz) - 96 * 0.8) < 1e-9);
 });
+
+test('labels show the university\'s short name where it has one, else the whole name', async () => {
+  const { labelText } = await import('../viewer/labels-math.js');
+  assert.equal(labelText('Center for Computing and Information Science'), 'CCIS');
+  assert.equal(labelText('Center for Environmental and Life Sciences'), 'CELS');
+  assert.equal(labelText('School of Nursing/The Graduate School'), 'School of Nursing/The Graduate School');
+});

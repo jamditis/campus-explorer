@@ -41,12 +41,23 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 /* ---- panel ---- */
 .panel{position:fixed;top:var(--gap);right:var(--gap);width:256px;max-height:calc(100% - 60px);overflow:auto;padding:12px;font-size:13px;top:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right))}
 .mode{display:flex;gap:4px;margin:0 0 8px}.mode button{flex:1}
+.mode button svg{display:none}
 #flight-controls,#walk-controls{margin:0 0 8px}
 #flight-controls label{display:inline;margin:0}#speed-label{font-size:12px;font-variant-numeric:tabular-nums}
 #help,#walk-status,#sun-readout{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0}
 #walk-status:empty{display:none}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
 .tools button{padding:6px 2px;font-size:12px}
+.tools-main{grid-template-columns:repeat(3,1fr)}
+#panel-body>.row,.tools-main{margin-top:6px}
+#panel-body>.row button,.tools-main button{min-height:36px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
+#more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+#more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
+#more>summary::-webkit-details-marker{display:none}
+#more>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+#more[open]>summary::before{transform:rotate(45deg)}
+#more>summary:hover{color:var(--ink)}
 .sun{border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
 .sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
 .sun .row>input{flex:2}
@@ -114,8 +125,8 @@ dialog form{margin-top:14px;text-align:right}
 /* while the card is up the view is a picture with only the place and the two choices: the header, panel, map and
    labels come with the first move (the labels keep their layout, so their sizes stay measured). The credit stays. */
 body:has(#welcome:not([hidden])) :is(#top,#panel,.hud){display:none}
-body:has(#welcome:not([hidden])) .lbl-layer{opacity:0}
-body:has(#welcome:not([hidden])) .lbl{pointer-events:none}
+/* hidden, not just faded: no label takes a tab or a tap under the card (visibility keeps their layout measured) */
+body:has(#welcome:not([hidden])) :is(.lbl,.lbl.lbl-shown){visibility:hidden;pointer-events:none}
 
 /* ---- info: one button at the bottom right; the credit beside it shows on load and folds away (viewer/ui.js) ---- */
 #info-dock{position:fixed;right:max(var(--gap),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;z-index:5}
@@ -210,8 +221,8 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-map{pointer-events:auto;position:relative;width:200px;height:200px;border:1px solid var(--line);border-radius:var(--radius,10px);background:#e9ecef;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));overflow:hidden}
 .hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:manipulation;border-radius:inherit}
 .hud-map-pic,.hud-map-marks{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud-wedge{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-opacity:.6;stroke-width:2}
-.hud-dot{fill:var(--accent);stroke:#fff;stroke-width:5}
+.hud-wedge{fill:var(--accent);fill-opacity:.16;stroke:none}
+.hud-arrow{fill:var(--accent);stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 .6px 1px rgba(0,0,0,.35))}
 .hud-map-close{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .hud-scale{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud-scale{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 8px 4px;font-size:11px}
@@ -245,12 +256,12 @@ body.shoot>:not(#viewer){display:none!important}
   font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);cursor:pointer;
   visibility:hidden;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
 .lbl.lbl-shown{visibility:visible;pointer-events:auto}
-.lbl-text{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;border-radius:6px;
-  background:var(--card);border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.lbl-text{display:block;max-width:180px;white-space:normal;text-wrap:balance;text-align:center;padding:3px 7px;border-radius:6px;
+  background:rgba(255,255,255,.86);border:1px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 /* thin stem with a small dot at its foot ties the name to the building under it */
-.lbl-stem{position:relative;display:block;width:1px;height:10px;background:rgba(28,29,31,.55)}
+.lbl-stem{position:relative;display:block;width:1px;height:12px;background:rgba(28,29,31,.4)}
 .lbl-stem::after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(28,29,31,.7)}
-.lbl-parking .lbl-text,.lbl-sports .lbl-text{font-weight:500;color:#33363a}
+.lbl-parking .lbl-text,.lbl-sports .lbl-text{font-weight:500;font-size:11px;color:#3d4146;background:rgba(255,255,255,.7)}
 /* room numbers: a small dark plate, like a door sign; no stem (the anchor is the plate's foot) */
 .lbl-room .lbl-text{padding:1px 5px;border-radius:3px;background:#2b2f33;border-color:#2b2f33;color:#fff;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace}
 .lbl-room .lbl-stem{height:4px}
@@ -261,7 +272,7 @@ body.shoot>:not(#viewer){display:none!important}
 .lbl.lbl-on .lbl-text{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
 .lbl.lbl-on .lbl-stem{background:var(--accent)}
 .lbl.lbl-on .lbl-stem::after{box-shadow:0 0 0 1.5px var(--accent)}
-@media (max-width:700px){.lbl{font-size:11px}.lbl-text{max-width:140px;padding:2px 6px}}
+@media (max-width:700px){.lbl{font-size:11px}.lbl-text{max-width:150px;padding:2px 6px}}
 @media (prefers-reduced-motion:no-preference){.lbl{transition:opacity .25s linear}}
 
 /* ==== viewer/tour.js ==== */
@@ -435,3 +446,27 @@ body.following .touch-jump{display:none}
   #top:has(#finds:not([hidden])) #panel-toggle{grid-column:7}
 }
 .finds-plaque .finds-line{margin-top:6px;font-size:12.5px;color:#e9dcc4}
+
+/* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
+   three icons, the mark goes (viewer/follow.js sets body.walking) ---- */
+@media (max-width:700px){
+  body.walking #top{display:flex;align-items:center;gap:6px}
+  body.walking .brand-mark{display:none}
+  body.walking .search{order:1;flex:none;position:static}
+  body.walking #mode-slot{order:2;flex:1;min-width:0}
+  body.walking #mode-slot .mode{gap:4px;min-width:0}
+  /* the three modes share what the bar leaves, 40px each at most, 28px at least (320px screens with every action shown) */
+  body.walking #mode-slot .mode button{flex:1 1 0;min-width:28px;max-width:40px;padding:0;display:grid;place-items:center}
+  body.walking #mode-slot .mode button svg{display:block}
+  body.walking #mode-slot .mode button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.walking #sound{order:3}body.walking #finds{order:4}body.walking #fullscreen{order:5}body.walking #panel-toggle{order:6}
+  body.walking #search:not(:focus){width:36px;padding:0;color:transparent;cursor:pointer;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%231c1d1f' stroke-width='1.8'/%3E%3Cpath d='M12.5 12.5l4.5 4.5' stroke='%231c1d1f' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
+  body.walking #search:not(:focus)::placeholder{color:transparent}
+  body.walking #search:not(:focus)::-webkit-search-cancel-button{display:none}
+  body.walking #search:focus{position:absolute;left:6px;right:6px;top:6px;width:auto;z-index:3}
+  body.walking #search-results{top:48px;left:6px;right:6px}
+  /* the hint sits under the round buttons, clear of the thumbs: the stick (left) and Jump (right) are at the bottom */
+  body.walking #toast{top:calc(124px + env(safe-area-inset-top));bottom:auto}
+}
+@media (max-width:360px){ body.walking #top{gap:4px} }

@@ -25,9 +25,9 @@ export function createUI(app) {
 
   // ---- toast ----
   let toastTimer = 0;
-  function toast(text) {
+  function toast(text, ms = 3200) {
     const el = $('toast'); el.textContent = text; el.hidden = !text;
-    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    clearTimeout(toastTimer); if (text) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
   app.on('toast', ({ text }) => toast(text));
 
@@ -35,6 +35,11 @@ export function createUI(app) {
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
   // (to a quarter), then the bytes of the tiles in view. ----
   const mb = b => `${Math.round(b / 1e6)} MB`;
+  // whether the last input was a key (focus moved for the visitor shows its ring then) or a pointer (no red frame
+  // round the whole view after a tap or click)
+  let viaKeys = false;
+  addEventListener('keydown', () => { viaKeys = true; }, true);
+  addEventListener('pointerdown', () => { viaKeys = false; }, true);
   const load = $('load'), STALL_MS = 15000, FADE_MS = 450; // FADE_MS: the #load opacity transition in style.css
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
@@ -57,7 +62,7 @@ export function createUI(app) {
   function lift() {
     waiting = false; clearInterval(stallTimer);
     if (greet) { const from = greet; greet = null; showWelcome(from); }
-    if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
+    if (load.contains(document.activeElement)) canvas.focus({ focusVisible: viaKeys }); // a credit link had focus
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
@@ -154,13 +159,14 @@ export function createUI(app) {
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true;
     try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
-    if (had) canvas.focus({ preventScroll: true });
+    if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
   $('welcome-walk').onclick = () => { endWelcome(); app.walkIn(); };
   $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
+  app.on('view', ({ owner }) => { if (owner) endWelcome(); }); // a tool or the tour took the view (Measure in orbit too)
   $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----
@@ -178,7 +184,7 @@ export function createUI(app) {
     if (mode !== 'walk') return;
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
-    toast(HELP.walk[kind] ?? HELP.walk.keyboard);
+    toast(HELP.walk[kind] ?? HELP.walk.keyboard, 7000); // long enough to read after the glide down
   });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');

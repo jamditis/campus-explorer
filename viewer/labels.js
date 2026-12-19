@@ -3,12 +3,13 @@
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
-import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle } from './labels-math.js';
+import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle, labelText } from './labels-math.js';
 import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './rooms-math.js';
 
 const STORE = 'campus-labels';
 const ABOVE = 6;            // metres above the top of the model
-const PARKING = 350;        // lots only show within this
+const PARKING = 200;        // lots only show within this, half as far in flight, never on foot (a walker reads the signs)
+const SMALL_R = 15, SMALL = 250; // places (not stations) under SMALL_R m in footprint radius only show within SMALL m
 const NEAR_MOVING = 12;     // in walk and fly, hide labels nearer than this
 const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missing
 const RETRY_MS = 1500;      // wait before asking again for a place that missed
@@ -60,12 +61,13 @@ export function createLabels(app) {
       el.title = room ? ROOM_TITLE : sourceTitle(place);
       const text = document.createElement('span');
       text.className = 'lbl-text';
-      text.textContent = room ? place.name.split(' ').pop() : place.name; // the number alone: the building is around you
+      text.textContent = room ? place.name.split(' ').pop() : labelText(place.name); // the number alone: the building is around you
+      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', `${text.textContent}, ${place.name}`); el.title = `${place.name}. ${el.title}`; }
       const stem = document.createElement('span');
       stem.className = 'lbl-stem';
       stem.setAttribute('aria-hidden', 'true');
       el.append(text, stem);
-      el.addEventListener('click', () => app.goToPlace(place));
+      el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.goToPlace(place); });
       layer.appendChild(el);
       // a room's anchor is given (its floor plus ROOM_ABOVE): no ground lookup
       const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : floorY() + ABOVE, place.z);
@@ -148,21 +150,48 @@ export function createLabels(app) {
     return sightShown;
   }
 
+  // On foot, a place name whose building stands behind something nearer (another building, a wall) is hidden: a ray from
+  // the eye to its label point that stops short of the place's own footprint. At most PLACE_RAYS rays a pass, on
+  // collision already built; a label is checked again once the walker has moved PLACE_MOVE m, or after PLACE_RECHECK ms
+  // when nothing was in the way (collision near the walker may have been built since, or the label point moved).
+  const PLACE_RAYS = 8, PLACE_MOVE = 4, PLACE_RECHECK = 1500, placeSight = new Map();
+  let placeRays = 0, recheckAt = Infinity;
+  function behind(l) {
+    const p = camera.position, now = performance.now();
+    let s = placeSight.get(l);
+    // the same eye (a jump changes only its height) and the same label point (it rises once its roof is found)
+    const same = s && Math.abs(s.x - p.x) + Math.abs(s.z - p.z) < PLACE_MOVE && Math.abs(s.y - p.y) < 0.5 && s.ay === l.anchor.y;
+    if (same && (s.hidden || now < s.t + PLACE_RECHECK)) {
+      if (!s.hidden) recheckAt = Math.min(recheckAt, s.t + PLACE_RECHECK);
+      return s.hidden;
+    }
+    if (placeRays >= PLACE_RAYS) { dirty = true; return s ? s.hidden : true; } // not checked yet: hidden until it is
+    placeRays++;
+    _sd.copy(l.anchor).sub(p);
+    const d = _sd.length(), hit = app.world.raycast(p, _sd.divideScalar(d), d, { builtOnly: true });
+    s = { x: p.x, y: p.y, z: p.z, ay: l.anchor.y, t: now, hidden: !!hit && hit.distance < d - (l.place.r ?? 0) - 5 };
+    placeSight.set(l, s);
+    if (!s.hidden) recheckAt = Math.min(recheckAt, now + PLACE_RECHECK);
+    return s.hidden;
+  }
+
   function layout() {
-    dirty = false;
+    dirty = false; placeRays = 0; recheckAt = Infinity;
+    const onFoot = app.state.mode === 'walk';
     if (!visible || !labels.length) return;
     const moving = app.state.mode !== 'orbit';
     const { far, fadeFrom } = labelReach(app.state.mode); // walk (eye level) reaches less far than the air
-    const max = width < 700 ? 12 : 28;
     const items = [], owners = [];
     const rooms = app.rooms?.rooms.length ? roomsInSight() : null;
     // inside a building with rooms, place names (seen through its walls and roof) give way to room numbers
     const indoors = !!app.rooms?.volumes.length && volumeAt(app.rooms.volumes, camera.position) >= 0;
+    // outside, few place names, well apart: the ones a visitor needs, not every footprint; inside, the room numbers
+    const max = indoors ? (width < 700 ? 12 : 28) : width < 700 ? 6 : 14;
     for (const l of labels) {
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
       const ok = l.room >= 0 ? !!rooms?.has(l.room)
-        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far, parking: PARKING, minimum: moving ? NEAR_MOVING : 0 });
+        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: (l.place.r ?? 0) < SMALL_R && l.place.kind !== 'station' ? Math.min(far, SMALL) : far, parking: app.state.mode === 'walk' ? 0 : moving ? PARKING / 2 : PARKING, minimum: moving ? NEAR_MOVING : 0 });
       if (!ok) { hide(l); continue; }
       // camera space first: anything at or behind the camera plane has no sensible projection
       v.copy(l.anchor).applyMatrix4(camera.matrixWorldInverse);
@@ -173,12 +202,13 @@ export function createLabels(app) {
       const x = sx - l.w / 2, y = sy - l.h;
       // only whole labels: one cut by the screen edge reads as a different name
       if (x < 0 || x + l.w > width || y < 0 || sy > height) { hide(l); continue; }
+      if (onFoot && !isOn && l.room < 0 && behind(l)) { hide(l); continue; }
       // near room numbers come before place names: inside a building they are what you look for
       const priority = l.room >= 0 ? 1000 - dist : labelPriority(l.place.kind, l.place.r, dist);
       items.push({ x, y, w: l.w, h: l.h, priority, forced: isOn && l.room < 0, dist });
       owners.push(l);
     }
-    const keep = new Set(declutter(items, { max, pad: 3, blocked }));
+    const keep = new Set(declutter(items, { max, pad: width < 700 ? 8 : 14, blocked }));
     for (let i = 0; i < items.length; i++) {
       const l = owners[i], it = items[i];
       if (!keep.has(i)) { hide(l); continue; }
@@ -227,7 +257,7 @@ export function createLabels(app) {
     }),
     app.on('frame', ({ time }) => {
       if (visible && labels.length) pump(time ?? performance.now());
-      if (dirty) layout();
+      if (dirty || performance.now() >= recheckAt) layout();
     }),
   ];
   if (app.places?.length) build();

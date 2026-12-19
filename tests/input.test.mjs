@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDeadZone, clampUnit, keysToAxes, stickFromTouch } from '../viewer/input.js';
+import { applyDeadZone, clampUnit, keysToAxes, stickFromTouch, stickMove } from '../viewer/input.js';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
@@ -78,4 +78,18 @@ test('stick: up is forward, right is right, clamped to the ring', () => {
   const none = stickFromTouch(0, 0, 56);
   assert.equal(none.amount, 0);
   assert.equal(none.moveX, 0);
+});
+
+test('stick move: a resting thumb moves nothing, a push mostly ahead walks straight', () => {
+  assert.deepEqual(stickMove(0.05, 0.08), [0, 0]);
+  const [x, z] = stickMove(0.1, 0.9);
+  assert.equal(x, 0);
+  close(z, Math.min(1, (Math.hypot(0.1, 0.9) - 0.12) / 0.88));
+  const [bx, bz] = stickMove(-0.05, -0.6);
+  assert.equal(bx, 0);
+  assert.ok(bz < 0);
+  const [sx, sz] = stickMove(0.6, 0.6); // a diagonal keeps its angle
+  close(sx, sz);
+  const [px] = stickMove(1, 0);
+  close(px, 1);
 });

@@ -63,6 +63,21 @@ export function mapToWorld(u, v, ext, px) {
 }
 
 /**
+ * Metres across the minimap, which is centred on the view's focus: a street block on foot, the
+ * neighbourhood of the view in the air (in orbit, a little more than the camera's distance to its target).
+ */
+export function mapSpan(mode, distance = 0) {
+  if (mode === 'walk') return 220;
+  if (mode === 'fly') return 600;
+  return Math.min(1600, Math.max(260, (Number.isFinite(distance) ? distance : 0) * 1.1));
+}
+
+/** The square of world a `span`-wide map centred on (x, z) shows: the extent worldToMap and mapToWorld take. */
+export function centredExtent(x, z, span) {
+  return { x0: x - span / 2, z0: z - span / 2, size: span };
+}
+
+/**
  * Camera offset from the orbit target that looks due true north, keeping horizontal distance
  * `r`. Grid north (-Z) is `convDeg` east of true north, so true north is at grid bearing -convDeg.
  */

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, worldToMap, mapToWorld,
-  northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb,
+  northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb, mapSpan, centredExtent,
 } from '../viewer/hud-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b} (tol ${tol})`);
@@ -69,4 +69,15 @@ test('tone mapping matches three.js ACES filmic then sRGB', () => {
   // mid grey stays mid grey-ish and ordering is kept
   const [r, g, b] = toneMapToSrgb(0.18, 0.18, 0.18, 0.8, out);
   assert.ok(r > 90 && r < 150 && Math.abs(r - g) <= 2 && Math.abs(g - b) <= 2, `grey ${r} ${g} ${b}`);
+});
+
+test('the minimap is centred on the focus and zooms by mode', () => {
+  assert.equal(mapSpan('walk', 5000), 220);
+  assert.equal(mapSpan('fly'), 600);
+  assert.equal(mapSpan('orbit', 10), 260);
+  assert.equal(mapSpan('orbit', 500), 550);
+  assert.equal(mapSpan('orbit', 9000), 1600);
+  const e = centredExtent(100, -40, 200);
+  assert.deepEqual(worldToMap(100, -40, e, 400), { u: 200, v: 200 });
+  assert.deepEqual(mapToWorld(0, 400, e, 400), { x: 0, z: 60 });
 });

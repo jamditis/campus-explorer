@@ -86,7 +86,14 @@ export function createPlayer(app) {
     const dx = vel.x * dt, dz = vel.z * dt, d = Math.hypot(dx, dz);
     if (d > 1e-5) {
       const n = Math.ceil(d / SUBSTEP);
-      for (let i = 0; i < n; i++) if (!tryStep(dx / n, dz / n)) { vel.x = vel.z = 0; break; }
+      for (let i = 0; i < n; i++) {
+        if (tryStep(dx / n, dz / n)) continue;
+        // blocked head on (a corner, a kerb end, a gap in the ground): slide along whichever axis still goes, so a
+        // walker who brushes an obstacle keeps moving instead of stopping dead
+        if (tryStep(dx / n, 0)) { vel.z = 0; continue; }
+        if (tryStep(0, dz / n)) { vel.x = 0; continue; }
+        vel.x = vel.z = 0; break;
+      }
       if (grounded) stride += d;
     }
     if (!grounded) {
