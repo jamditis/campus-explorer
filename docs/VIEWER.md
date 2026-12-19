@@ -475,6 +475,12 @@ What `trees.js` draws, by distance from the camera (metres; for an instanced tre
 Tile far versions (`world.js`, 260 / 420 / 650 m) and the screen-size cull (`look.js`) apply as before. The numbers are
 `DIST` in `trees.js` and `TREE_MID`, `TREE_FAR_MID`, `SHRUB_REACH` in `viewer/treelod-math.js`.
 
+The lite profile (phones) swaps an instanced tree from its meshes to its card at 60 m from the eye to the trunk base,
+whatever the quality (`LITE_CARD` in `viewer/treelod-math.js`; `trees.setLite`, set from `world.profile` on
+`scene:start` and on `profile`). From 55 to 65 m both draw and share the tree's pixels by one screen dither (`FADE` in
+`trees.js`): the card takes a growing share, so the swap does not pop. Until the card atlas is in, the meshes draw whole
+at every distance. A plain (not instanced) tree keeps its middle versions and has no card.
+
 - **Middle versions.** Most bark triangles are twigs, and a twig costs as many triangles as a limb. Each bark mesh is
   split into pieces (triangles joined by a shared vertex position) and its index reordered once: pieces at least 6 cm
   thick (`BARK_MIN_DIAMETER`, estimated as area / (pi x length), at the largest scale the mesh is drawn at) first, then

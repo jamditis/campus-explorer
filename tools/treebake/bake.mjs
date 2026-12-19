@@ -60,17 +60,16 @@ async function bakeInPage({ az, el, frame, deep, mid }) {
   const rt = new THREE.WebGLRenderTarget(big, big, { samples: 0 });
   const buf = new Uint8Array(big * big * 4);
   const vert = `
-    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    varying vec2 vUv; varying vec3 vN;
     uniform mat3 uvT;
     void main() {
       vUv = (uvT * vec3(uv, 1.0)).xy;
       vN = normalize(normalMatrix * normal);
-      vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
-      gl_Position = projectionMatrix * viewMatrix * w;
+      gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
     }`;
   const frag = `
-    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
-    uniform sampler2D map; uniform bool hasMap; uniform vec3 color; uniform int mode; uniform vec3 cc; uniform vec3 cs; uniform bool leaf;
+    varying vec2 vUv; varying vec3 vN;
+    uniform sampler2D map; uniform bool hasMap; uniform vec3 color; uniform int mode; uniform bool leaf;
     vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
     void main() {
       vec4 t = hasMap ? texture2D(map, vUv) : vec4(1.0);
@@ -78,12 +77,12 @@ async function bakeInPage({ az, el, frame, deep, mid }) {
       if (mode == 1) { vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0); gl_FragColor = vec4(n * 0.5 + 0.5, 1.0); return; }
       // leaves in the September greens look.js leafLight draws them in (farview-math.js leafGreen; the per-tree
       // factor and the turning are the card's tint); bark darkened toward the deep green, as the crown shades it and
-      // no pale twig speckles the picture; leaves deep in the crown shaded by the ones outside them
+      // no pale twig speckles the picture. No shade inside the crown: the near leaves are drawn without it on the
+      // lite profile (no shadow map), and the card takes the scene's light as they do (trees.js cardMaterial)
       vec3 c = t.rgb * color;
       float lum = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
       c = leaf ? mix(vec3(${deep.join(', ')}), vec3(${mid.join(', ')}), smoothstep(0.02, 0.32, lum)) : mix(c * 0.5, vec3(${deep.join(', ')}), 0.5);
-      float d = length((vW - cc) / cs);
-      gl_FragColor = vec4(toSRGB(c * mix(0.74, 1.0, smoothstep(0.25, 1.0, d))), 1.0);
+      gl_FragColor = vec4(toSRGB(c), 1.0);
     }`;
   const meta = { az, el, frame, grid: [cols, rows], species: [] };
   const m4 = new THREE.Matrix4(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1000);
@@ -96,7 +95,7 @@ async function bakeInPage({ az, el, frame, deep, mid }) {
       for (const src of [].concat(o.material).slice(0, 1)) {
         const mat = new THREE.ShaderMaterial({
           vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide,
-          uniforms: { leaf: { value: !!src.userData.leaf }, map: { value: src.map ?? null }, hasMap: { value: !!src.map }, color: { value: src.color.clone() }, mode: { value: 0 }, cc: { value: new THREE.Vector3() }, cs: { value: new THREE.Vector3(1, 1, 1) }, uvT: { value: src.map ? (src.map.updateMatrix(), src.map.matrix.clone()) : new THREE.Matrix3() } },
+          uniforms: { leaf: { value: !!src.userData.leaf }, map: { value: src.map ?? null }, hasMap: { value: !!src.map }, color: { value: src.color.clone() }, mode: { value: 0 }, uvT: { value: src.map ? (src.map.updateMatrix(), src.map.matrix.clone()) : new THREE.Matrix3() } },
         });
         mats.push(mat);
         o.getMatrixAt(0, m4); m4.premultiply(o.matrixWorld);
@@ -108,7 +107,6 @@ async function bakeInPage({ az, el, frame, deep, mid }) {
       }
     }
     const ccv = cb.getCenter(new THREE.Vector3()), csv = cb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
-    for (const m of mats) { m.uniforms.cc.value.copy(ccv); m.uniforms.cs.value.copy(csv); }
     // the base as trees.js takes it: under the crown's centre, at the foot of the whole tree
     const base = new THREE.Vector3(ccv.x, tb.min.y, ccv.z), h = tb.max.y - tb.min.y;
     const centre = base.clone().setY(base.y + h / 2);
