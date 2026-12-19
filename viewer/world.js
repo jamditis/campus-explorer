@@ -419,8 +419,10 @@ export function createWorld(app, prepare, release = () => {}) {
     const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
     // the tiles round the campus with no square of their own (the town, the far houses: 10 MB, no light version) come
     // last; the skirt, the ground, came in the first batch
-    // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for every other centred tile wanted
-    return order.find(t => t.center && !t.late) ?? order.find(t => t.center) ?? order[0];
+    // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
+    // stands in it before its hedges fill in, and the leaves of a near square still come before a farther square
+    const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
+    return order.find(t => t.center && (!t.late || squareIn(t))) ?? order.find(t => t.center) ?? order[0];
   }
 
   /**
