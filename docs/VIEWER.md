@@ -479,7 +479,9 @@ Tile far versions (`world.js`, 260 / 420 / 650 m) and the screen-size cull (`loo
   all). The vertex shader stands the card at the tree's middle, sized from the tree's height, and picks the picture
   whose view is nearest the eye, turned with the tree. The fragment shader alpha-tests it (no blending, no sorting)
   and lights it with the baked normal mixed with a round crown's and bent up as `look.js` bends the near leaves, with
-  the leaves' specular cut, so the scene's sun and shade fall on it as on the near tree. The shadow pass runs the same shader from the light.
+  the leaves' specular cut, so the scene's sun and shade fall on it as on the near tree. The shadow pass runs the same shader from the light, and a card looks up its own shadow one crown radius toward
+  the sun, so it is not shaded along the line where it crosses its shadow card. The ambient occlusion pass (High)
+  leaves the cards out, as it draws every mesh with one material.
   Trees of a tile not in memory (lite profile stand-ins) and the land-cover trees past the campus (`far_trees.bin`)
   draw the same cards (a land-cover tree sized to 1.3 times its LiDAR crown width, at most its height) with a broadleaf species borrowed by a position hash (conifers only where the model has one),
   a tint of 0.85 to 1.15, and about one in ten trees starting to turn, as the near leaves are tinted. Bake again when the near tree meshes change.

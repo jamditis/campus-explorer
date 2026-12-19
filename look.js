@@ -634,12 +634,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     gtao.normalMaterial.side = THREE.DoubleSide;
     // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
     // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane; and leave
-    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476)
+    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476); and the far
+    // tree cards (trees.js), whose shader stands each card at its tree and cuts its outline, both lost in that pass
     gtao.overrideVisibility = function () {
       const cache = this._visibilityCache;
       this.scene.traverse(o => {
         cache.set(o, o.visible);
-        if (o === sky || o.isPoints || o.isLine || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
+        if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
       });
     };
     composer.addPass(gtao); composer.addPass(new OutputPass());

@@ -39,6 +39,7 @@ test('a stand-in record gives the far tree trees.js draws: crown, base, trunk, h
   assert.equal(+t.trunkH.toFixed(4), 7.6); // 10 - 4 * 0.6
   assert.equal(t.h, 14);
   assert.equal(t.rad, 7); // the half height is the largest
+  assert.equal(standIn(a, 0).trunkH, 0.5); // a low crown keeps a 0.5 m trunk (the film's clearance)
 });
 
 test('a far-tree card shows the baked view nearest the eye, turned with its tree', async () => {

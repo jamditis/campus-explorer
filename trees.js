@@ -65,7 +65,7 @@ export function crownLook(m) {
  * lights it with the baked normals, which lie in the card's own axes, so the sun and shade of the scene fall on it as
  * on the near tree. The shadow pass runs the same sums from the light: the card then shows the tree as the sun sees it.
  */
-function cardMaterial(meta, maps, depth = false) {
+function cardMaterial(meta, maps, sun, depth = false) {
   const n = meta.species.length, el = meta.el;
   const m = depth
     ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: maps.albedo, alphaTest: 0.3, side: THREE.DoubleSide })
@@ -73,10 +73,12 @@ function cardMaterial(meta, maps, depth = false) {
   m.onBeforeCompile = sh => {
     sh.uniforms.cardSpecies = { value: meta.species.map(s => new THREE.Vector2(s.r, s.yaw0)) };
     sh.uniforms.cardN = { value: maps.normal };
+    sh.uniforms.cardSun = sun;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float cardSp;
         uniform vec2 cardSpecies[${n}];
+        uniform vec3 cardSun;
         varying vec2 vCardUv; varying vec2 vCardF;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 cardM = modelMatrix * instanceMatrix;
@@ -95,13 +97,13 @@ function cardMaterial(meta, maps, depth = false) {
         vec2 cardF = position.xy * 0.5 + 0.5; vCardF = cardF;
         vCardUv = vec2((cardJ * ${meta.az.toFixed(1)} + cardK + cardF.x) / ${meta.grid[0].toFixed(1)}, 1.0 - (cardSp + 1.0 - cardF.y) / ${meta.grid[1].toFixed(1)});
         vec3 cardW = cardC + (cardR * position.x * cardWf + cardU * position.y) * cardS.x * cardH;`)
-      .replace('#include <project_vertex>', `${depth ? `// in the shadow map the card stands a crown radius behind the tree, seen from the light: its shadow on the
-        // ground falls where it did, but the card the eye sees (which crosses it at the tree's middle) is not shaded
-        // by its own shadow card along the line where the two cross
-        cardW -= cardTo * cardS.x * cardH;` : ''}
-        vec4 mvPosition = viewMatrix * vec4(cardW, 1.0);
+      .replace('#include <project_vertex>', `vec4 mvPosition = viewMatrix * vec4(cardW, 1.0);
         gl_Position = projectionMatrix * mvPosition;`)
-      .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(cardW, 1.0);');
+      .replace('#include <worldpos_vertex>', depth ? 'vec4 worldPosition = vec4(cardW, 1.0);'
+        // the shadow map holds each card facing the sun at its tree's middle, so the card the eye sees crosses it
+        // there: its shadow is looked up one crown radius toward the sun, in front of its own shadow card, so its
+        // lower half is not shaded along that line. Other shadows on it move as little.
+        : 'vec4 worldPosition = vec4(cardW + cardSun * cardS.x * cardH, 1.0);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec2 vCardUv; varying vec2 vCardF;
@@ -154,10 +156,17 @@ export function createTrees(scene, camera, onChange = () => {}) {
   const impGeo = cardGeo.clone(); impGeo.setAttribute('cardSp', impSp);
   const imp = new THREE.InstancedMesh(impGeo, new THREE.MeshBasicMaterial({ visible: false }), cap);
   imp.count = 0; imp.frustumCulled = false; imp.castShadow = true; imp.receiveShadow = true; imp.name = 'tree_impostors';
-  imp.setColorAt(0, new THREE.Color()); imp.visible = false; scene.add(imp);
+  imp.setColorAt(0, new THREE.Color()); imp.visible = false; imp.userData.treeCard = true; imp.onBeforeRender = readSun; scene.add(imp);
   // { meta, maps, mat, depth } once the atlas is in. Until then a near tree past the swap draws its second middle
   // version, and stand-ins and far trees wait; a failed load is tried again when a tile or a tree list arrives.
   let cards = null, loading = false;
+  // the direction toward the shadow-casting sun, world axes, read before each card mesh is drawn (look.js moves it)
+  const sun = { value: new THREE.Vector3(0, 1, 0) }, sp1 = new THREE.Vector3(), sp2 = new THREE.Vector3();
+  let sunLight = null;
+  function readSun() {
+    if (!sunLight?.parent) { sunLight = null; scene.traverse(o => { if (!sunLight && o.isDirectionalLight && o.castShadow) sunLight = o; }); }
+    if (sunLight) sun.value.subVectors(sunLight.getWorldPosition(sp1), sunLight.target.getWorldPosition(sp2)).normalize();
+  }
   function ensureCards() {
     if (cards || loading) return;
     loading = true;
@@ -166,7 +175,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
   ensureCards();
   function ready(a) {
     loading = false;
-    cards = { ...a, mat: cardMaterial(a.meta, a.maps), depth: cardMaterial(a.meta, a.maps, true) };
+    cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, true) };
     imp.material = cards.mat; imp.customDepthMaterial = cards.depth; imp.visible = true;
     for (const g of groups) g.sp = speciesOf(g);
     for (const gh of ghosts.values()) for (const t of gh.trees) t.sp = borrowed(t);
@@ -405,7 +414,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
       geo.setAttribute('cardSp', sp);
       const mesh = new THREE.InstancedMesh(geo, cards.mat, ids.length);
       mesh.customDepthMaterial = cards.depth;
-      mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.onBeforeRender = readSun; mesh.castShadow = true; mesh.receiveShadow = true;
       ids.forEach((i, k) => {
         const x = a[i * 5], y = a[i * 5 + 1], z = a[i * 5 + 2], r = a[i * 5 + 3], h = a[i * 5 + 4];
         t.sp = borrowSpecies(cards.meta.species, hash2(x, z));
