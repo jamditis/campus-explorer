@@ -184,11 +184,11 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): the open lawn
- * of the Student Center Quad, looking north up the quad toward the bell tower. Chosen from eye-level renders.
+ * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): on the paved
+ * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
-const SPAWN = { x: -41, z: -170, face: { x: -63, z: -226 } };
+const SPAWN = { x: -168, z: 78, face: { x: -182, z: 105 } };
 app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
 /**
  * The first view of a first visit (the welcome): from the south-west, over the stadium, at Kasser Theater and Susan
