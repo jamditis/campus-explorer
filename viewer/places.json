@@ -296,6 +296,7 @@
       "lon": -74.1971561,
       "r": 38.5,
       "osm": "way/1188721159",
+      "name_from": "university",
       "tags": {
         "building": "university",
         "building:levels": "2",
@@ -1376,6 +1377,7 @@
       "lon": -74.198166,
       "r": 25.5,
       "osm": "way/313026395",
+      "name_from": "university",
       "tags": {
         "building": "university",
         "alt_name": "School of Nursing;The Graduate School"

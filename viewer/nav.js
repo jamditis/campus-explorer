@@ -116,7 +116,7 @@ export function createNav(app) {
     if (!r) { nav = null; hud.hidden = true; build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
-    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined };
+    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
     arrived = false; offSince = 0; hud.hidden = false; hud.classList.remove('arrived');
     build(); update(performance.now(), true);
   });
@@ -203,9 +203,10 @@ export function createNav(app) {
       } else {
         // up to 10 m short of the door: turned to face it, so the visitor sees the building, and told where it is (not
         // while Follow me's compass holds the view)
-        const at = arrival(from.x, from.z, end[0], end[1]);
+        // a route that ends at the nearest path point (no entrance known) does not name a door there
+        const at = arrival(from.x, from.z, end[0], end[1], { entrance: nav.goal?.node !== undefined, turn: !app.follow?.active && !player.busy });
         stepEl.textContent = `You have arrived at ${nav.place.name}`; leftEl.textContent = at.note;
-        if (at.yaw !== null && !app.follow?.active && !player.busy) player.faceToward(end[0], end[1]);
+        if (at.yaw !== null) player.faceToward(end[0], end[1]);
       }
       app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
       return;

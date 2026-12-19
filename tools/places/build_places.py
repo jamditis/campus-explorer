@@ -446,6 +446,7 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
                 "lon": round(lon, 7),
                 "r": round(r, 1),
                 "osm": f"{osm_type}/{oid}",
+                **({"name_from": "university"} if f"{osm_type}/{oid}" in NAMES else {}),
                 "tags": {k: tags[k] for k in KEEP_TAGS if k in tags}
                 | OTHER_NAMES.get(f"{osm_type}/{oid}", {}),
             })

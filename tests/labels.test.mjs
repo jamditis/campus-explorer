@@ -103,6 +103,7 @@ test('tour caption uses only OpenStreetMap facts', () => {
 
 test('source title cites the OSM element', () => {
   assert.equal(sourceTitle({ osm: 'way/123' }), 'Name and position from OpenStreetMap (way/123)');
+  assert.equal(sourceTitle({ osm: 'way/9', name_from: 'university' }), 'Name from the university; position from OpenStreetMap (way/9)');
 });
 
 test('south-west offset sits west and south of the target', () => {

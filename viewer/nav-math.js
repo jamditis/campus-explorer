@@ -112,14 +112,20 @@ export function roundDistance(m) {
 }
 
 /**
- * Arriving at a building outdoors (within the arrival reach of its entrance): the yaw that faces the entrance from
- * (x, z) (the player's convention: 0 looks to -z), and the line under "You have arrived" naming where the door is.
- * Within 3 m the walker is at the door: no turn (null), "Entrance nearby".
+ * Arriving at a building outdoors (within the arrival reach of the route's end): the yaw that faces the end from
+ * (x, z) (the player's convention: 0 looks to -z), or null for no turn, and the line under "You have arrived".
+ * `entrance`: the end is an entrance (mapped, or guessed beside the building), not just the nearest path point.
+ * `turn`: the walker will be turned (false while Follow me's compass holds the view), so "ahead" is true.
+ * Within 3 m of an entrance the walker is at it: no turn, "Entrance nearby".
  */
-export function arrival(x, z, ex, ez) {
+export function arrival(x, z, ex, ez, { entrance = true, turn = true } = {}) {
   const d = Math.hypot(ex - x, ez - z);
+  if (!entrance) return { yaw: null, note: 'No entrance is mapped here' };
   if (d < 3) return { yaw: null, note: 'Entrance nearby' };
-  return { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${roundDistance(d)}` };
+  const far = roundDistance(d);
+  return turn
+    ? { yaw: Math.atan2(-(ex - x), -(ez - z)), note: `The entrance is ahead, about ${far}` }
+    : { yaw: null, note: `The entrance is about ${far} away` };
 }
 
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */
