@@ -419,13 +419,15 @@ export function createWorld(app, prepare, release = () => {}) {
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
     app.emit('scene:start', { manifest: man, focus: at, base });
 
-    // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
-    const first = firstBatch(tiles, begin ?? at, FIRST_TILES);
+    const first = firstBatch(tiles, at, FIRST_TILES);
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;
     if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
+    // the square where the walk begins (unless a shared view names a place) comes next, while the welcome is read: its
+    // tile is the heaviest near the plaza (11 MB) and would hold the reveal if it were in the first batch
+    if (begin) for (const t of tilesAt(begin.x, begin.z)) if (t.state !== 'ready') urgent.add(t);
     app.emit('scene:ready');
 
     if (!stream && tiles.some(t => t.state === 'queued')) {
