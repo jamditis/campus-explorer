@@ -151,6 +151,22 @@ export function treeBand(d, mid, farMid, dist) {
   return d >= dist ? 3 : d >= farMid ? 2 : d >= mid ? 1 : 0;
 }
 
+/**
+ * The lite profile's near trees: full meshes up to LITE_CARD.at metres from the eye to the trunk base, baked cards
+ * past it, both across a band LITE_CARD.half either side, where the shaders share the pixels out by a screen dither
+ * (trees.js), so the swap does not pop. `pad` metres more on each side covers a tree whose mesh origin lies off its
+ * trunk base. 40 m (UNVERIFIED, by eye at 390x844): from there a card is under 300 px tall for a 15 m tree.
+ */
+export const LITE_CARD = { at: 40, half: 4, pad: 1 };
+/** Whether the mesh and the card of a near tree draw at `d` metres (lite profile). */
+export function liteDraw(d, { at, half, pad } = LITE_CARD) {
+  return { mesh: d < at + half + pad, card: d > at - half - pad };
+}
+/** The share of a tree's pixels its card takes at `d` metres (0: all mesh, 1: all card); the shaders run the same sum. */
+export function liteFade(d, { at, half } = LITE_CARD) {
+  return Math.min(1, Math.max(0, (d - at + half) / (2 * half)));
+}
+
 /** Run `build(geo)` with the geometry's whole index range in place, then put the drawn range back.
  *  A collision structure is built from the range drawn now (three-mesh-bvh reads `drawRange`), and a
  *  tree at middle distance draws only its thick branches: built then, the twigs would be missing

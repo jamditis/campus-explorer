@@ -145,7 +145,7 @@ export function createScenery(app) {
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++;
     if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half);
-    trees.reset(); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
+    trees.reset(); trees.setLite(app.world.profile === 'lite'); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
@@ -169,6 +169,7 @@ export function createScenery(app) {
     }
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = true; grassAt = null; });
+  app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
   // Refresh in the same frame as the camera change (the `camera` event comes before the draw), at most every
   // REFRESH_MS; a change that came too soon after the last refresh is picked up on a later frame.
   function refresh(time) {
