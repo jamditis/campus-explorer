@@ -5,14 +5,28 @@
 //   node tools/viewer-test/poster.mjs [--url URL] [--out DIR] [--kb 90]
 // Without --url it serves the built site (tools/web-export/site.sh) as the other checks do. Each file is webp at the
 // highest quality that keeps it under --kb.
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { launch, serve } from './lib.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('--out', '.'), KB = +arg('--kb', 90);
 const site = arg('--url') ? null : await serve();
 const url = arg('--url') ?? site.url;
+// the site must be built from this tree's tiles: models/main/sources.json (site.sh) against models/main/*.glb here
+const tiles = join(dirname(fileURLToPath(import.meta.url)), '../../models/main');
+const here = Object.fromEntries(readdirSync(tiles).filter(f => f.endsWith('.glb'))
+  .map(f => [f, createHash('sha256').update(readFileSync(join(tiles, f))).digest('hex')]));
+const res = await fetch(new URL('models/main/sources.json', url));
+const served = res.ok ? await res.json() : {};
+const off = [...new Set([...Object.keys(here), ...Object.keys(served)])].filter(f => here[f] !== served[f]).sort();
+console.log(`tiles: ${Object.keys(here).length} here, ${Object.keys(served).length} served, ${off.length} differ`);
+if (!res.ok || off.length) {
+  console.error(res.ok ? `the site is not built from these tiles: ${off.join(', ')}` : 'the site has no models/main/sources.json');
+  site?.close(); process.exit(1);
+}
 const browser = await launch({ angle: process.env.CAMPUS_GPU || 'vulkan' });
 mkdirSync(out, { recursive: true });
 const shapes = [

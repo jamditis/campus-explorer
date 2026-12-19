@@ -29,6 +29,9 @@ git ls-files -z --cached --others --exclude-standard \
   | while IFS= read -r -d '' f; do if [ -e "$f" ]; then printf '%s\0' "$f"; fi; done \
   | xargs -0 cp --parents -t "$OUT"
 touch "$OUT/.nojekyll"
+# the committed tiles this site was built from (site.sh rewrites them below), so a render can tell a stale build
+(cd "$OUT/models/main" && sha256sum ./*.glb) | python3 -c 'import json, sys
+print(json.dumps({l.split()[1][2:]: l.split()[0] for l in sys.stdin}, indent=0, sort_keys=True))' > "$OUT/models/main/sources.json"
 say "copied $(find "$OUT" -type f | wc -l) files"
 # the rooms of every interior whose objects the committed tiles carry; before the shell step, which lists it
 python3 tools/places/build_rooms.py --out "$OUT/viewer/rooms.json"

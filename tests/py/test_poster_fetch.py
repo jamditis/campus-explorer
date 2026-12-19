@@ -28,10 +28,13 @@ def server(files):
     return get
 
 
+BOTH = {"poster-wide.webp": WIDE, "poster-tall.webp": TALL}
+
+
 class PosterFetch(unittest.TestCase):
     def test_both_files_written(self):
         with tempfile.TemporaryDirectory() as d:
-            written, warnings = poster_fetch.fetch(pin(), d, server({"poster-wide.webp": WIDE, "poster-tall.webp": TALL}))
+            written, warnings = poster_fetch.fetch(pin(), d, server(BOTH))
             self.assertEqual(written, ["poster-tall.webp", "poster-wide.webp"])
             self.assertEqual(warnings, [])
             self.assertEqual((Path(d) / "poster-wide.webp").read_bytes(), WIDE)
@@ -41,12 +44,14 @@ class PosterFetch(unittest.TestCase):
             (Path(d) / "index.html").write_text('<!DOCTYPE html>\n<html lang="en">\n')
             poster_fetch.fetch(pin(), d, server({"poster-wide.webp": WIDE}))
             self.assertNotIn("data-poster", (Path(d) / "index.html").read_text())
-            poster_fetch.fetch(pin(), d, server({"poster-wide.webp": WIDE, "poster-tall.webp": TALL}))
-            self.assertIn('<html lang="en" data-poster>', (Path(d) / "index.html").read_text())
+            poster_fetch.fetch(pin(), d, server(BOTH))
+            page = (Path(d) / "index.html").read_text()
+            self.assertIn('<html lang="en" data-poster>', page)
 
     def test_wrong_hash_leaves_both_out(self):
         with tempfile.TemporaryDirectory() as d:
-            written, warnings = poster_fetch.fetch(pin(), d, server({"poster-wide.webp": b"other", "poster-tall.webp": TALL}))
+            files = {**BOTH, "poster-wide.webp": b"other"}
+            written, warnings = poster_fetch.fetch(pin(), d, server(files))
             self.assertEqual(written, [])
             self.assertEqual(len(warnings), 1)
             self.assertEqual(list(Path(d).iterdir()), [])
