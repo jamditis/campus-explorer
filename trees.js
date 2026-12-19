@@ -409,7 +409,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
     const now = performance.now(); if (!force && now - last < 250) return; last = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cp = camera.position; let ni = 0;
-    FADE.value.y = lite ? LITE_CARD.half : 0; // showAll turns it off
+    FADE.value.y = lite && cards ? LITE_CARD.half : 0; // no cards yet: the meshes draw whole; showAll turns it off
     for (const g of groups) {
       const k = [0, 0, 0], lists = g.mids ? [g.list, ...g.mids] : [g.list];
       for (let i = 0; i < g.n; i++) {
