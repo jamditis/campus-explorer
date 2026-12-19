@@ -492,8 +492,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
-    // a leaf is matt: the sheen the exporter gave the leaf cards read as cream glints on the sunlit side
-    m.roughness = Math.max(m.roughness, 0.9); m.envMapIntensity = Math.min(m.envMapIntensity, 0.35);
+    m.roughness = Math.max(m.roughness, 0.9); // a leaf is matt
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
@@ -519,6 +518,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
             diffuseColor.rgb = lfG;
           }`)
+        // a leaf card seen edge-on is at a grazing angle, where Fresnel makes any surface a mirror: with its normal
+        // bent toward the sky (LEAF_UP) that mirrored the sun as a warm grey sheen over the green
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          reflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.3;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), ${LEAF_UP.toFixed(2)}));`);
     };
