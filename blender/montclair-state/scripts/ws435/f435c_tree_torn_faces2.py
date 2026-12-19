@@ -4,8 +4,9 @@
 # bark faces with an edge over 8 times the mesh's median edge. The faces left are stitches a little shorter than that,
 # that still span far more than a branch face: a bark face is deleted when it sits above a fifth of the tree's height,
 # its longest edge is over max(0.4 m, 5 x median edge) and its area over max(0.05 m2, 40 x the median bark face).
-# Thin twigs have long but narrow faces, so the area test leaves them; the trunk below a fifth of the height is left
-# alone. Loose vertices go too.
+# Thin twigs have long but narrow faces, so the area test leaves them. The trunk is left alone: below a fifth of the
+# height, any face that reaches into the bottom tenth (the honey locust's trunk is a few faces 13 m long), and any
+# face whose corners all lie within 2.5 trunk radii of the trunk's axis (read from the bottom 5%). Loose vertices go too.
 # DRY=1 only prints what it would delete.
 import os
 
@@ -38,10 +39,19 @@ for mn, ob in sorted(protos.items()):
     zs = [v.co.z for v in bm.verts]
     z0, z1 = min(zs), max(zs)
     low = z0 + 0.2 * (z1 - z0)
+    # the trunk: vertices in the bottom 5% give its axis and radius; faces near that axis are trunk, not stitches
+    foot = [v.co for v in bm.verts if v.co.z < z0 + 0.05 * (z1 - z0)] or [v.co for v in bm.verts]
+    ax = sum(c.x for c in foot) / len(foot)
+    ay = sum(c.y for c in foot) / len(foot)
+    rad = max(0.15, max(((c.x - ax) ** 2 + (c.y - ay) ** 2) ** 0.5 for c in foot))
     lim_e, lim_a = max(0.4, 5 * med_e), max(0.05, 40 * med_a)
     kill = []
     for fc in bf:
         if fc.calc_center_median().z <= low:
+            continue
+        if min(v.co.z for v in fc.verts) < z0 + 0.1 * (z1 - z0):
+            continue  # reaches the ground: part of a trunk built from a few long faces (honey locust)
+        if all(((v.co.x - ax) ** 2 + (v.co.y - ay) ** 2) ** 0.5 < 2.5 * rad for v in fc.verts):
             continue
         ln = max(e.calc_length() for e in fc.edges)
         if ln <= lim_e:
