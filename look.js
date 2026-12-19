@@ -109,12 +109,17 @@ const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, roofti
 // relief strength from each texture's displacement (alpha channel); fades out by 80 m
 const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
+// the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
+// that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
+// shade is lit almost only by the sky: at 1 it read sRGB ~120, against ~165 in Joe's photos (UNVERIFIED, set by
+// measuring the uh_gable, life_e and cole_front_eye shots)
+const SKY_FILL = { plaster: 2.2 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1.05, 1.0, 0.92, 0] };
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
@@ -226,10 +231,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           retColor = mix( retColor, cCol, cov * 0.8 );
         }
         if ( nightK > 0.0 ) {`);
-  // the environment sky lights the shade (and is what glass reflects): a little less blue than the sky seen, so a
-  // wall in shade takes a warm grey from it and not a cold blue (UNVERIFIED, set by eye against Joe's photos of the
-  // stucco in shade). The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
-  const ENV_WARM = new THREE.Vector3(1.05, 1, 0.9), NO_WARM = new THREE.Vector3(1, 1, 1);
+  // the environment sky lights the shade (and is what glass reflects): a little redder than the sky seen, so a wall
+  // in shade takes a near-neutral grey from it, not cyan. Taking blue out instead (0.9) left cyan minus blue: the
+  // shade read green (measured: stucco ~123,127,118). UNVERIFIED, set against Joe's photos (shade ~165,168,172).
+  // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
+  const ENV_WARM = new THREE.Vector3(1.12, 1, 0.97), NO_WARM = new THREE.Vector3(1, 1, 1);
   envSky.material.uniforms.envWarm = { value: ENV_WARM };
   envSky.material.fragmentShader = envSky.material.fragmentShader
     .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
@@ -948,6 +954,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          ${SKY_FILL[cat] ? `iblIrradiance *= ${SKY_FILL[cat].toFixed(2)};` : ''}`)
         .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
