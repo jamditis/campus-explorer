@@ -20,7 +20,6 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
 const PARALLEL = 3;          // tile downloads at once while streaming
 const LITE_TILES = 9;        // centred tiles kept in memory in the lite profile
-const LITE_VIEW_M = 600;     // lite: the loading overlay waits for the tiles in view within this of the focus
 const SPLIT_TRIS = 200000;   // bigger meshes are split into ground cells, so one BVH build never freezes the page
 const CELL = 96;             // metres per collision cell
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
@@ -433,13 +432,15 @@ export function createWorld(app, prepare, release = () => {}) {
       while (pumping) await new Promise(r => setTimeout(r, 100)); // a tile asked for during the pause is still arriving
       if (my !== token) return;
     }
-    // lite: the campus's own tiles, then the far versions (the overlay waits for those in view) beside the tiles round
+    // lite: the campus's own tiles, then the far versions (the overlay waits for those in view), then the tiles round
     // the campus with no square (the town, the far houses: 10 MB with no light version), which nothing waits for
     holdPlain = lite;
     await pump(my);
     if (my !== token) return;
     if (holdPlain) {
-      holdPlain = false; loadLods(my);
+      await loadLods(my); // in view first, nearest first: about 8 s on slow 4G for the welcome's 53
+      if (my !== token) return;
+      holdPlain = false;
       while (pumping) await new Promise(r => setTimeout(r, 100)); // a rebalance pump takes them: wait for it
       if (my !== token) return;
       await pump(my);
@@ -690,10 +691,7 @@ export function createWorld(app, prepare, release = () => {}) {
     viewState() {
       const seen = inView();
       let loaded = 0, total = 0, ready = true;
-      app.focus(_focus);
       for (const t of seen) {
-        // lite: the overlay waits for the part of the view round its focus; farther tiles stream in behind it
-        if (small && squareDistance(t, _focus.x, _focus.z) > LITE_VIEW_M) continue;
         const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS;
         total += t.bytes; loaded += done ? t.bytes : Math.min(t.got, t.bytes);
         if (!done) ready = false;
