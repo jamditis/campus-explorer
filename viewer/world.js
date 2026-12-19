@@ -357,6 +357,13 @@ export function createWorld(app, prepare, release = () => {}) {
     const worker = async () => { for (let t; my === token && (t = nextTile());) await loadTile(t, my); };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     pumping = false;
+    // tiles that arrived after the view stopped (the end of a long flight, which rebalance skips while loading) can
+    // leave more than the budget in memory with no camera move left to trim them: trim once now. The tiles pump loads
+    // are all wanted, so this ends.
+    if (my === token && budget !== Infinity) {
+      const keep = wanted(2);
+      if (tiles.some(t => t.center && t.state === 'ready' && !keep.has(t))) { _last.set(Infinity, 0, 0); rebalance(my); }
+    }
     retryLater(my); // a tile that came due while the last workers finished
   }
   // As the view moves, drop the tiles that fell out of range (two tiles of slack stop flip-flopping) and fetch the new ones.
