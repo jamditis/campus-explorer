@@ -111,9 +111,8 @@ const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
-// shade is lit almost only by the sky: at 1 it read sRGB ~120, against ~165 in Joe's photos (UNVERIFIED, set by
-// measuring the uh_gable, life_e and cole_front_eye shots)
-const SKY_FILL = { plaster: 2.2 };
+// shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
+const SKY_FILL = { plaster: 1.3 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
@@ -304,9 +303,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     HAZE.shape.value.z = h.power;
     HAZE.sun.value.y = linear ? renderer.toneMappingExposure : 0; // the fog chunk's output transform on High
   }
-  // the sky light is a saturated cyan; with it at 0.3 shaded white stucco read teal (rgb ~102,112,117 on screen).
-  // Less of it and a neutral hemisphere fill keep shade cool but closer to grey
-  scene.environmentIntensity = 0.22;
+  // the sky light is a saturated cyan: at 0.3 with its blue taken out (ENV_WARM) shaded white stucco read teal, at
+  // 0.22 green-grey and dark (~123,127,118). With red added instead it is near neutral, and there is room for more:
+  // shaded white walls ~165 in Joe's photos (UNVERIFIED, set by measuring uh_gable, life_e, cole_front_eye)
+  scene.environmentIntensity = 0.38;
 
   const SKY_DAY = new THREE.Color('#f4ede1'), SKY_NIGHT = new THREE.Color('#5a6d96');
   const SOIL_DAY = new THREE.Color('#7a705f'), SOIL_NIGHT = new THREE.Color('#262a33');
@@ -1022,7 +1022,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
             g *= clamp(1.0 - (length(fwidth(vWaPos.xz)) - 0.1) / 0.3, 0.0, 1.0);
             normal = normalize(mat3(viewMatrix) * normalize(vec3(-g.x, 1.0, -g.y)));
           }`)
-        // three.js r170 drives scene.environment by scene.environmentIntensity (0.22 here), not by the
+        // three.js r170 drives scene.environment by scene.environmentIntensity (0.38 here), not by the
         // material: give water its sky reflection back
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           #ifdef RE_IndirectSpecular
