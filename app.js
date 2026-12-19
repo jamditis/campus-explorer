@@ -12,6 +12,7 @@ import { createPlayer } from './viewer/player.js';
 import { createDoors } from './viewer/doors.js';
 import { createCamera } from './viewer/camera.js';
 import { createUI } from './viewer/ui.js';
+import { startTips } from './viewer/tips.js';
 import { createFollow } from './viewer/follow.js';
 import { createRoute } from './viewer/route.js';
 import { createNav } from './viewer/nav.js';
@@ -411,6 +412,7 @@ const startup = startupProfile({
   quality: params.get('quality'), saved,
 });
 const ui = createUI(app);
+startTips();
 const offline = startOffline(app, params);
 app.follow = createFollow(app);
 app.route = createRoute(app);
