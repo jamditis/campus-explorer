@@ -134,7 +134,7 @@ const CROWN = new THREE.MeshStandardMaterial({ color: '#6b6a3c', roughness: .95 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 0.95; // a bright September afternoon, not dusk (UNVERIFIED, set by eye)
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
@@ -209,7 +209,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
           retColor = mix( retColor, cCol, cov * 0.92 );
         }
         if ( nightK > 0.0 ) {`);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6b6456' }));
+  // the environment sky lights the shade (and is what glass reflects): a little less blue than the sky seen, so a
+  // wall in shade takes a warm grey from it and not a cold blue (UNVERIFIED, set by eye against Joe's photos of the
+  // stucco in shade). The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
+  const ENV_WARM = new THREE.Vector3(1.06, 1, 0.86), NO_WARM = new THREE.Vector3(1, 1, 1);
+  envSky.material.uniforms.envWarm = { value: ENV_WARM };
+  envSky.material.fragmentShader = envSky.material.fragmentShader
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * envWarm, 1.0 );');
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8f7f63' }));
   // bounce from the ground: lawn, asphalt and stucco average out to a warm grey, not olive (olive plus blue sky
   // left every shaded wall cyan)
   ground.position.y = -5; envScene.add(ground);
@@ -233,7 +241,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   const half = THREE.DataUtils.fromHalfFloat, LIFT = Math.tan(THREE.MathUtils.degToRad(1));
   function skyAt(x, z) {
     probeCam.lookAt(x, LIFT, z);
+    envSky.material.uniforms.envWarm.value = NO_WARM;
     renderer.setRenderTarget(probe); renderer.render(envScene, probeCam);
+    envSky.material.uniforms.envWarm.value = ENV_WARM;
     renderer.readRenderTargetPixels(probe, 0, 0, 1, 1, probePx);
     return [half(probePx[0]), half(probePx[1]), half(probePx[2])];
   }
@@ -275,11 +285,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // Less of it and a neutral hemisphere fill keep shade cool but closer to grey
   scene.environmentIntensity = 0.22;
 
-  const SKY_DAY = new THREE.Color('#e9e9e7'), SKY_NIGHT = new THREE.Color('#5a6d96');
-  const SOIL_DAY = new THREE.Color('#4f4a3a'), SOIL_NIGHT = new THREE.Color('#262a33');
-  const SUN_HIGH = new THREE.Color('#fff0dc'), SUN_LOW = new THREE.Color('#ff9a4d');
+  const SKY_DAY = new THREE.Color('#f4ede1'), SKY_NIGHT = new THREE.Color('#5a6d96');
+  const SOIL_DAY = new THREE.Color('#8a7658'), SOIL_NIGHT = new THREE.Color('#262a33');
+  const SUN_HIGH = new THREE.Color('#ffe9c8'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(SUN_HIGH, 2.7);
+  const sun = new THREE.DirectionalLight(SUN_HIGH, 3);
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
@@ -307,12 +317,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     NIGHT_SKY.nightK.value = 1 - smooth(-10, -1, elevation);
     CLOUDS.cloudWarm.value = 1 - smooth(1, 14, elevation);
     CITY.value = 1 - smooth(-6, 2, elevation);
-    sun.intensity = 2.7 * smooth(-1.5, 10, elevation);
+    sun.intensity = 3 * smooth(-1.5, 10, elevation);
     sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
     // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
     GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x));
     hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); hemi.groundColor.copy(SOIL_NIGHT).lerp(SOIL_DAY, day);
-    hemi.intensity = 0.3 + 0.4 * (1 - day) + 0.4 * night;
+    // by day a warm fill from the sky and the sunlit ground, so walls in shade stay warm cream, not blue-grey
+    hemi.intensity = 0.55 + 0.15 * (1 - day) + 0.4 * night;
     nightKey.intensity = 0.3 * night; nightKey.visible = lampsOn();
     if (!envTarget || envDir.angleTo(sunDir) > 0.03) bakeEnvironment();
     glow.visible = night > 0.02; glowMat.opacity = night; placePools(null);
