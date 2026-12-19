@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -302,4 +302,12 @@ test('outsideRoof: only for a spot under a roof with no floor to stand on', () =
   assert.equal(outsideRoof(core, 0, 0, null, block), null, 'a stair core inside an interior: its top, not outside');
   const p = outsideRoof([], 0, 0, null, block);
   assert.ok(p && roofed(block(p.x, p.z)) === false);
+});
+
+test('keepAim: jitter in the middle of a roof keeps the side; a real move across swaps it', () => {
+  const south = { x: 0, z: -33 }, north = { x: 0, z: 33 };
+  assert.equal(keepAim(south, north, 0, 0.1), south, 'a 0.2 m jitter');
+  assert.equal(keepAim(south, north, 0, 6), north, 'the north side 12 m nearer');
+  assert.equal(keepAim(null, north, 0, 0), north);
+  assert.equal(keepAim(south, null, 0, 0), null);
 });

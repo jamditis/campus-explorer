@@ -2,7 +2,7 @@
 // The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
-import { standY, outsideRoof } from './rooms-math.js';
+import { standY, outsideRoof, keepAim } from './rooms-math.js';
 import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
@@ -73,7 +73,7 @@ export function createFollow(app) {
     accuracy = acc;
     altitude = navd88(p.coords.altitude, ORTHOMETRIC); altAccuracy = p.coords.altitudeAccuracy;
     const s = track.add(p.timestamp / 1000, x, z, acc);
-    aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position)); // once per fix: the frames glide to it
+    aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim && (aim.x !== s.x || aim.z !== s.z) ? aim : null); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
     say(`±${Math.round(acc)} m${corrected()}`);
     if (!placed && !placing) place(s.x, s.z);
@@ -90,8 +90,15 @@ export function createFollow(app) {
     return low;
   }
 
-  // the point to stand at for a fix at (x, z): itself, or outside a building with no inside to stand in (y: standY)
-  const aimAt = (x, z, y) => outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz)) ?? { x, z };
+  // the point to stand at for a fix at (x, z): itself, or outside a building with no inside to stand in (y: standY).
+  // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
+  // level, not a roof. Once outside, the same side while the other is not AIM_SLACK nearer (`prev`, keepAim).
+  const aimAt = (x, z, y, current = null, prev = null) => {
+    const top = app.world.groundsAt(x, z)[0], lv = levelAt(x, z, current);
+    if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
+    const out = outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz));
+    return out ? keepAim(prev, out, x, z) : { x, z };
+  };
   let aim = null;
   const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
 

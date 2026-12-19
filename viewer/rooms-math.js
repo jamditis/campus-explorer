@@ -317,3 +317,14 @@ export function outsideRoof(volumes, x, z, y, surfacesAt, opts) {
   if (y !== null || volumes.some(v => inRing(v.ring, x, z)) || !roofed(surfacesAt(x, z))) return null;
   return openGroundNear(x, z, surfacesAt, opts);
 }
+
+/** Metres the other side of a building must be nearer before a redirected follow me target moves to it (`keepAim`). */
+export const AIM_SLACK = 10;
+/**
+ * The outside point to keep for a fix at (x, z): the previous one `prev` while it is no more than `slack` metres
+ * further than the new nearest `next`, so GPS jitter in the middle of a roof never swaps the target to the far side.
+ */
+export function keepAim(prev, next, x, z, slack = AIM_SLACK) {
+  if (!prev || !next) return next;
+  return Math.hypot(prev.x - x, prev.z - z) <= Math.hypot(next.x - x, next.z - z) + slack ? prev : next;
+}
