@@ -416,7 +416,8 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   keep their height. Before the trees are stood, the yards and streets that the land-cover scatter left bare get
   trees: in each 60 m cell of the canopy map (`viewer/canopy.webp`) inside the far trees' 3.9 km square, enough trees
   of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
-  there. Each one stands off every house (by 60 % of its crown radius), apart from the trees around it, and only where
+  there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
+  half of it), apart from the trees around it, and only where
   a skirt lies under it. Cells nearest the campus fill first, up to 15,000 trees (the suburbs east and south of
   campus had none). They are far trees, so the lite profile does not draw them.
 

@@ -8,7 +8,7 @@
 // QUANT of its place is left alone).
 // Before the far trees are stood, yards and streets that the land-cover scatter left bare get trees of their own: in
 // each 60 m cell of the USFS canopy map (viewer/canopy.webp) inside the far trees' square, as many as the cell's
-// canopy share calls for, off every house and spaced from the trees already there, where a skirt lies under them.
+// canopy share calls for, off every house and street and spaced from the trees already there, where a skirt lies under them.
 // A second run adds none (the cells are full).
 //   node ground_far.mjs DIR       (DIR: models/main of the site build, with skirt.glb and lite/skirt.glb)
 import { NodeIO } from '@gltf-transform/core';
@@ -144,6 +144,27 @@ if (existsSync(TREES)) {
   for (const hb of houseBoxes) for (let x = Math.floor(hb[0] / H); x <= Math.floor(hb[2] / H); x++) for (let z = Math.floor(hb[1] / H); z <= Math.floor(hb[3] / H); z++) {
     const k = `${x},${z}`; let l = homes.get(k); if (!l) homes.set(k, l = []); l.push(hb);
   }
+  // the streets of the context model (Roads_OSM, MID_streets_*): a tree stands with its crown's middle half off them
+  const R = 10, roads = new Map();
+  for (const f of ['context.glb', 'n_context.glb'].map(f => `${DIR}/${f}`).filter(existsSync)) {
+    for (const { node, P, idx } of worldPrims(await io.read(f))) {
+      if (!/road|street/i.test(node.getMesh().getName()) || /tree|trunk/i.test(node.getMesh().getName())) continue;
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3, T = [P[a], P[a + 2], P[b], P[b + 2], P[c], P[c + 2]];
+        for (let x = Math.floor(Math.min(T[0], T[2], T[4]) / R); x <= Math.floor(Math.max(T[0], T[2], T[4]) / R); x++)
+          for (let z = Math.floor(Math.min(T[1], T[3], T[5]) / R); z <= Math.floor(Math.max(T[1], T[3], T[5]) / R); z++) {
+            const k = `${x},${z}`; let l = roads.get(k); if (!l) roads.set(k, l = []); l.push(T);
+          }
+      }
+    }
+  }
+  const inTri = (x, z, T) => {
+    const d = (T[3] - T[5]) * (T[0] - T[4]) + (T[4] - T[2]) * (T[1] - T[5]); if (Math.abs(d) < 1e-9) return false;
+    const l1 = ((T[3] - T[5]) * (x - T[4]) + (T[4] - T[2]) * (z - T[5])) / d, l2 = ((T[5] - T[1]) * (x - T[4]) + (T[0] - T[4]) * (z - T[5])) / d;
+    return l1 >= 0 && l2 >= 0 && l1 + l2 <= 1;
+  };
+  const onRoad = (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dz]) =>
+    (roads.get(`${Math.floor((x + dx) / R)},${Math.floor((z + dz) / R)}`) ?? []).some(T => inTri(x + dx, z + dz, T)));
   const onHouse = (x, z, r) => (homes.get(`${Math.floor(x / H)},${Math.floor(z / H)}`) ?? []).some(hb => x > hb[0] - r && x < hb[2] + r && z > hb[1] - r && z < hb[3] + r);
   const hash = (i, j, n) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(n, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const add = [];
@@ -159,7 +180,7 @@ if (existsSync(TREES)) {
     for (let n = 0, tries = 0; here.length < want && tries < want * 4; n++, tries++) {
       const x = X0 + (col + hash(col, row, 3 * n)) * C, z = Z0 + (row + hash(col, row, 3 * n + 1)) * C;
       const r = YARD.crown * (0.7 + 0.6 * hash(col, row, 3 * n + 2)), h = r * (2.2 + 0.8 * hash(row, col, n));
-      if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6)) continue;
+      if (Math.abs(x) > YARD.half || Math.abs(z) > YARD.half || onHouse(x, z, r * 0.6) || onRoad(x, z, r * 0.5)) continue;
       if (here.some(t => Math.hypot(t[0] - x, t[2] - z) < 0.8 * (t[3] + r))) continue; // its own room among the others
       if (ground(x, z) === null) continue; // no skirt: the campus, whose tiles bring their own trees
       const t = [x, 0, z, r, h]; here.push(t); if (here.length === 1) inCell.set(`${col},${row}`, here); add.push(t);
