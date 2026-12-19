@@ -248,7 +248,7 @@ What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile load
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km, and
 the skyline), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `far_trees.bin` and `landcover.webp`. Three
 facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a surface's own colour at 2 km, 59 %
-in red and 47 % in blue at 4 km, 30 % and 10 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
+in red and 43 % in blue at 4 km, 30 % and 6 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as blue-grey
 shapes, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
@@ -311,7 +311,7 @@ anything compiles. Pure parts and tests: `viewer/haze-math.js`.
 - **How much.** The share of a surface's colour that survives a distance `d` (along the line of sight, not view
   depth, so the sides of a wide view are not clearer than its middle) is the larger of the near haze
   `exp(-(0.00027 d)^2)` (the FogExp2 the viewer had before) and the far haze
-  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 16 km in green and 10 km in blue
+  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 14.9 km in green and 8.2 km in blue
   (`HAZE`, `HAZE_RGB`, `HAZE_END`); the far haze takes over at about 2.5 km, and from 21 km it thins the rest of a
   surface away, so the far hills melt into the horizon before the far ground (29 km) ends. Blue clears
   first, so the far ground, the Palisades and the skyline turn blue-grey with distance instead of fading to one flat
@@ -422,7 +422,11 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
   there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
   half of it), apart from the trees around it, and only where
-  a skirt lies under it. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
+  a skirt lies under it and no campus tile does: the skirt runs under parts of the campus, so every campus tile's
+  triangles are painted by kind into a 2 m grid (`yard_clear.mjs`), and a place is refused with a pitch or court,
+  water or a building or other structure under its crown, or a road, parking, a path or the campus's own ground under
+  its trunk; off the campus, the land-cover map's paved ground (grey) at the trunk and water under the crown. The
+  build prints the places refused per kind and stops if a yard tree in the written list stands on one. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
   campus had none). They are far trees, so the lite profile does not draw them.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
@@ -740,6 +744,7 @@ The camera can fly well beyond the campus but not out to the far stand-ins (the 
 Most buildings are shells: their windows show fake rooms (interior mapping in `look.js`): by day they are dark, so the windows read as calm dark glass that mirrors the sky, with a soft sky sheen that differs a little per window and is stronger where the camera looks up at a window (its mirror image there is the ground), and after dark (the city-lights factor) about half of them glow a soft warm white. Small meshes are hidden by the screen-size cull (a mesh is drawn while its radius is more than distance × 0.02 / 0.008 / 0.003 for Low / Medium / High). A building with a real interior (the scripted College of Communication and Media, floors 1 and 2) is listed in `viewer/rooms.json`, and inside it the viewer works differently:
 
 - **Volumes.** `volumes[]`: `{ id, building, short, ring: [[x, z], ...], y0, y1, ceiling, edge, levels: [{ floor, y }], blocks: [{ ring, y0, y1 }], unverified: [...] }` in viewer metres. The ring is the floor outline of the interior plan; `y0` is its lowest floor, `y1` the top of the shell that holds it; `levels` are the floor heights; `blocks` are the closed stair and lift cores of the plan (from the lowest floor to their top), where nobody can stand (`standY`). `edge` is the shell's wall in the plan (the least distance from its inner line to the outline: 0.75 m for Nursing, 0.4 m for a rough interior by default).
+- **Closed buildings.** `closed[]`: `{ id, building, ring: [[x, z], ...], door: [x, y, z] }` in viewer metres, from `blender/scripted/closed.json`: a building whose interior did not make sense at eye level, with no volume, rooms or indoor graph. A walk that would start inside its ring (an old share link, a pick through its glass) starts at its `door` instead (`closedDoor`, `app.setMode`).
 - **Culling.** While the camera is inside a volume or within 40 m of it (`INTERIOR_REACH`), meshes whose centre lies in the volume grown by 1 m are not screen-size culled, so partitions and furniture stay drawn. Everything else is culled as before. The rule is checked in the same cull pass as the size rule (at most five times a second while the camera moves, and once when it stops), so the view still draws on demand.
 - **Glass.** A glass mesh whose box reaches into a volume (grown by 1 m) gets a copy of its material. In another model's shell (not the `sw_` tiles), dark glazing (`isDarkGlass` in `cat.js`: glass that is not clear only because it is dark) is looked through there, darker than clear glazing (35 % opaque face on, against 16 %): a model's dark pane behind its windows stood in for rooms, and the real rooms now stand behind it. A rough volume (`rough`) is the exception: its shell lays its dark panes on its own wall, a few centimetres in front of precast, stucco or brick (the Student Center, Feliciano, Partridge and CCIS), so seen through they read as a flat pale band. There dark glazing is looked through only from inside the volume (grown by 1 m), where its wall is behind the lining; from outside it keeps its fake rooms, as on a building with no interior. Per pixel, vertical glass inside the grown volume has no fake rooms; clear glazing (`isClearGlass` in `cat.js`: not a screen, lens, frosted, dark or opal glass) is drawn see-through from both sides, with its slight tint and a sky reflection that grows at grazing angles (Schlick Fresnel), and such meshes cast no shadow, so sunlight comes in. The test is per pixel because the export joins meshes by material across buildings; the volumes reach the shader through a float texture (see "Volumes in the shaders" below).
 - **Volumes in the shaders.** The glass and interior-light shaders read every volume from one float texture (`packVolumes` in `rooms-math.js`: rows of 256 texels holding each volume's ring range and heights, its grown box, its ceiling, then all ring points), so up to 256 volumes with any number of ring points reach the shaders. Per pixel, each volume is tested by its box first, and only a volume whose box holds the pixel runs the ring test.

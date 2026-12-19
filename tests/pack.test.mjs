@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferAttribute, Quaternion, Matrix4, Vector3 } from '../vendor/three.module.js';
-import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isWhite, farWorthIt } from '../tools/web-export/pack.mjs';
+import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isWhite, farWorthIt, paneQuads } from '../tools/web-export/pack.mjs';
 
 test('instance rotations stored as normalized int16 decode to the same turn in three.js', () => {
   const qs = [[0, 0, 0, 1], [0, 0.3826834, 0, 0.9238795], [0.1, -0.7, 0.2, 0.6782330], [0, -1, 0, 0]];
@@ -112,4 +112,25 @@ test('keepSkyline joins vertices that meet: a hard-edged piece is one piece', as
   const { indices, restored } = keepSkyline(P, I, I.slice(0, 6), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   assert.equal(restored, 1);
   assert.deepEqual([...indices], [...I]);
+});
+
+test('paneQuads places each instance\'s quad in the world, two triangles a pane, lit by its face', () => {
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const world = [...I]; world[12] = 100; // the node: 100 m along x
+  const a = [...I]; a[13] = 5; // an instance 5 m up
+  const b = [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1]; // one twice the size
+  const quad = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]];
+  const { positions, normals, indices } = paneQuads(world, [a, b], quad, [0, 1, 2, 0, 2, 3]);
+  assert.deepEqual(positions.slice(0, 6), [100, 5, 0, 101, 5, 0]);
+  assert.deepEqual(positions.slice(12 + 6, 12 + 9), [102, 2, 0]);
+  assert.deepEqual(normals.slice(0, 3), [0, 0, 1]);
+  assert.deepEqual(indices, [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+});
+
+test('paneQuads moves each pane out from its own room, in world metres, whatever the node scale', () => {
+  const S = [10, 0, 0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 0, 0, 0, 1]; // a quantized node: positions scaled 10x
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const quad = [[0, 0, 0], [0.1, 0, 0], [0.1, 0.1, 0], [0, 0.1, 0]];
+  const { positions } = paneQuads(S, [I], quad, [0, 1, 2, 0, 2, 3], 0.3, [[0.5, 0.5, -2]]); // the room 2 m behind, in the world
+  assert.ok(Math.abs(positions[2] - 0.3) < 1e-9, `z ${positions[2]}`); // 0.3 m out along +z, not 3 m
 });

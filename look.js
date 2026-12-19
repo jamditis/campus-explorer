@@ -28,7 +28,7 @@ export { fixTone, fixCat };
 // sun's bearing. The three values below are shared by reference with every built-in material (uniform
 // values that are plain objects survive three's per-material uniform copy), so changing them needs no
 // recompile; look.js sets them when the sun moves.
-export const HAZE_RGB = [0, 0.33, 0.58]; // the far haze's length in green and blue is shorter by these shares
+export const HAZE_RGB = [0, 0.38, 0.66]; // the far haze's length in green and blue is shorter by these shares
 export const HAZE = {
   tint: { value: { x: 0, y: 0, z: 0 } },     // toward-the-sun horizon colour minus the away colour (screen sRGB)
   sun: { value: { x: 0, y: 0, z: -1 } },     // the sun's bearing as a horizontal unit vector (world); y: see applyHaze
@@ -216,23 +216,34 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   // --- fair-weather clouds on the visible sky (not the environment sky): sparse soft cumulus on a flat layer, four
   // octaves of value noise, thinning to nothing toward the horizon, brightest toward the sun, warm when the sun is
   // low, dimmed with the sky at night. Still: they do not drift. Off on Low (CLOUDS.cloudK). UNVERIFIED look, set by eye ---
-  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 } };
+  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, skyCap: { value: 0.6 } };
   Object.assign(u, CLOUDS);
   sky.material.fragmentShader = sky.material.fragmentShader
     .replace('uniform vec3 up;', `uniform vec3 up;
-      uniform float cloudK; uniform float cloudWarm;
+      uniform float cloudK; uniform float cloudWarm; uniform float skyCap;
       float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
       float clNoise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( clHash( i ), clHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( clHash( i + vec2( 0.0, 1.0 ) ), clHash( i + 1.0 ), f.x ), f.y );
       }`)
-    .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure (the horizon, which the haze
-        // takes its colour from, stays as it is)
-        retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK ) );
+    .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure: pale haze only in the lowest
+        // 4 to 6 degrees, then a clear blue that deepens upward (the horizon, which the haze takes its colour from,
+        // stays as it is). UNVERIFIED, set by eye
+        // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
+        // is capped first (skyCap), then tinted, on one ramp with no threshold: haze at 0.3 degrees, light blue a third of
+        // the way up a 0 to 5 degree view, full blue by about 6 degrees
+        { float sF = ( 1.0 - exp( - max( direction.y - 0.005, 0.0 ) / 0.028 ) ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ) * smoothstep( 0.12, 0.4, vSunDirection.y ); // not round the sun, nor at golden hour
+          float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
+          retColor *= pow( min( 1.0, skyCap / max( sL, 1e-4 ) ), sF ); // in log steps: an even fall in brightness once tone mapped
+          // with a low sun, the gentler tint the sky had before (golden hour keeps its glow and its blue overhead)
+          float sLow = ( 1.0 - smoothstep( 0.12, 0.4, vSunDirection.y ) ) * smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK );
+          retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF );
+          retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), sLow ); }
+        retColor = mix( retColor, retColor * vec3( 0.75, 0.86, 1.0 ), smoothstep( 0.12, 0.6, direction.y ) * ( 1.0 - nightK ) );
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
           float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
-          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.05, 0.3, direction.y ) * cloudK; // few, with soft edges
+          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.02, 0.1, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
           float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
           float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
           vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
