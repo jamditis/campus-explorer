@@ -251,6 +251,7 @@ stateDiagram-v2
 `trees.js` draws every tree past the second middle version (in the lite profile, every instanced tree past 60 m, dithered from 55 to 65 m) as a card cut from the baked atlas (`viewer/treecards.json`, `treecards.webp`, `treecards-n.webp`; docs/VIEWER.md "Trees and shrubs").
 
 - **Loading:** `createTrees` starts the load (`loadCards`, one promise for the page). Until it resolves the card mesh is hidden: a near tree past the swap distance draws its second middle version (or its full mesh before that version is built), and the stand-ins of tiles not in memory and the land-cover trees are not drawn; `addFar` keeps its list (`farPending`).
+- **Lite swap:** each pick (`update`, at most every 250 ms) draws a near tree's mesh, its card or both by its distance (`liteDraw`), both over a band widened by how far the eye can go before the next pick at the speed it went since the last one (`eye`, `PICK_MS`); the shaders split the pixels every frame (`FADE`).
 - **Ready:** the card materials are made, each tree group gets its species from its mesh names (others borrow one), the waiting far-tree list is built, and the trees update and redraw (`onChange`). Nothing leaves this state.
 - **Failed:** a failed download or parse is logged and forgotten (`cardAssets` back to null), and the state is Loading again without a request. The next tile (`add`), stand-in list (`addPoints`) or far-tree list (`addFar`) starts a new load. No timer retries it.
 

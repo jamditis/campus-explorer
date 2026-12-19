@@ -26,6 +26,8 @@ const CACHE = 64; // reordered bark indices kept for meshes that recur across ti
 // across the band and share the pixels by one screen dither: the mesh keeps a pixel where the dither is at or over the
 // card's share at that distance, the card where it is under, so together they fill the tree's pixels once.
 const FADE = { value: new THREE.Vector2(LITE_CARD.at, 0) };
+/** The longest time between two picks of what draws (`update`; viewer/scenery.js calls it as often while the eye moves). */
+const PICK_MS = 250;
 const FADE_GLSL = `uniform vec2 treeFade;
   float treeDither() { return fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))); }
   float treeFadeAt(float d) { return clamp((d - treeFade.x + treeFade.y) / (2.0 * treeFade.y), 0.0, 1.0); }`;
@@ -407,10 +409,11 @@ export function createTrees(scene, camera, onChange = () => {}) {
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(), v = new THREE.Vector3();
   const im4 = new THREE.Matrix4();
   function update(force) {
-    const now = performance.now(); if (!force && now - last < 250) return; last = now;
+    const now = performance.now(); if (!force && now - last < PICK_MS) return; const dt = now - last; last = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cp = camera.position; let ni = 0;
-    const moved = eye ? eye.distanceTo(cp) : 0; eye = (eye ?? new THREE.Vector3()).copy(cp); // since the last pick (liteDraw)
+    // how far the eye can go before the next pick, at the speed it went since the last one (liteDraw)
+    const ahead = eye && dt > 0 ? eye.distanceTo(cp) / dt * PICK_MS : 0; eye = (eye ?? new THREE.Vector3()).copy(cp);
     FADE.value.y = lite && cards ? LITE_CARD.half : 0; // no cards yet: the meshes draw whole; showAll turns it off
     for (const g of groups) {
       const k = [0, 0, 0], lists = g.mids ? [g.list, ...g.mids] : [g.list];
@@ -425,7 +428,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
         };
         if (lite && cards) {
           // by the trunk base, as the shaders measure; both across the dithered band
-          const db = g.imps[i].base.distanceTo(cp), w = liteDraw(db, LITE_CARD, moved);
+          const db = g.imps[i].base.distanceTo(cp), w = liteDraw(db, LITE_CARD, ahead);
           if (w.mesh) put(treeBand(db, mid, farMid, Infinity));
           if (w.card && ni < cap) { const t = g.imps[i]; t.sp = g.sp; setCard(imp, ni++, t, impSp, 1); }
           continue;
