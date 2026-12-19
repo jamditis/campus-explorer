@@ -8,14 +8,14 @@ import { rockShape, totemParts } from './finds-math.js';
 export function createArt(app, art) {
   const { THREE } = app;
   const pieces = [];
-  if (art?.totem) pieces.push({ build: () => totem(art.totem) });
+  if (art?.totem) pieces.push({ build: () => totem(art.totem), at: [art.totem] });
   // the rocks in one mesh per 160 m square, so each group appears once its own tile is in (the phone keeps only nearby tiles)
   const cells = new Map();
   for (const r of art?.rocks ?? []) {
     const k = `${Math.floor(r.x / 160)},${Math.floor(r.z / 160)}`;
     (cells.get(k) ?? cells.set(k, []).get(k)).push(r);
   }
-  for (const list of cells.values()) pieces.push({ build: () => rocks(list) });
+  for (const list of cells.values()) pieces.push({ build: () => rocks(list), at: list });
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 });
 
   /** The ground under (x, z) once every tile there is in (several sources can cover one square), else null. */
@@ -96,14 +96,22 @@ export function createArt(app, art) {
     return mesh;
   }
 
+  // a piece stood on a tile that had failed its retries (the far ground, if any) is stood again once that tile is in
+  const ready = p => p.at.every(q => app.world.isReady(q.x, q.z));
   function place() {
     for (const p of pieces) {
-      if (p.mesh) continue;
-      const mesh = p.build(); if (!mesh) continue;
+      if (p.mesh && p.ready) continue;
+      const now = ready(p);
+      if (p.mesh && !now) continue;
+      if (p.mesh) app.world.removeSolid(p.mesh); // the ground under it, not its own top
+      const mesh = p.build();
+      if (!mesh) { if (p.mesh) app.world.addSolid(p.mesh); continue; }
+      if (p.mesh) { app.scene.remove(p.mesh); p.mesh.geometry.dispose(); }
       mesh.castShadow = mesh.receiveShadow = true;
-      app.scene.add(mesh); p.mesh = mesh; app.invalidate(true);
+      app.scene.add(mesh); app.world.addSolid(mesh); // the walker goes round the totem and the rocks
+      p.mesh = mesh; p.ready = now; app.invalidate(true);
     }
-    if (pieces.every(p => p.mesh)) off();
+    if (pieces.every(p => p.mesh && p.ready)) off();
   }
   const off = app.on('tile', place);
   place();

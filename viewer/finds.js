@@ -9,6 +9,7 @@ import { createArt } from './finds-art.js';
 
 const KEY = 'campus-finds';
 const FAST_WALK = 8; // m/s, faster than a run: a find this far away cannot be reached sooner
+const BRIEF_MS = 20000; // a phone's plaque shrinks to its title after this
 
 export async function createFinds(app) {
   let finds = [];
@@ -28,11 +29,15 @@ export async function createFinds(app) {
   plaque.append(pTitle, pText, pLine, pSource);
   document.body.append(plaque);
 
+  let briefTimer = 0;
   function show(f) {
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
     pLine.textContent = ''; pLine.hidden = true;
-    plaque.hidden = false;
+    plaque.hidden = false; plaque.classList.remove('brief');
     requestAnimationFrame(() => { if (here === f) plaque.classList.add('shown'); }); // not if the walker left meanwhile
+    // on a phone the plaque then shrinks to its title (and live line), so the ground ahead is clear; the notebook keeps the text
+    clearTimeout(briefTimer); // a find left and met again starts its own 20 s
+    briefTimer = setTimeout(() => { if (here === f) plaque.classList.add('brief'); }, BRIEF_MS);
   }
   function hide() {
     plaque.classList.remove('shown');
