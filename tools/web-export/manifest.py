@@ -27,6 +27,9 @@ for f in sorted(glob.glob(S + "/*.glb")):
             t["interior"] = True
         elif prefix.startswith("sw_") and prefix != "sw_":
             t["overlay"] = True
+        elif prefix == "leaves_":
+            # a tile's shrub leaves (leaves.mjs): they follow its square, after every other wanted tile
+            t["late"] = True
         if t.get("interior") or t.get("overlay"):
             # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):

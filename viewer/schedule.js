@@ -35,9 +35,9 @@ function squaresOf(tile) {
   return Array.isArray(tile.squares) && tile.squares.length ? tile.squares : [tile.center];
 }
 
-/** Interior and exterior detail tiles follow the base tiles of the squares they reach. */
+/** Interior and exterior detail tiles, and a square's shrub leaves (`late`), follow the base tiles of their squares. */
 function followsGround(tile) {
-  return tile.interior || tile.overlay;
+  return tile.interior || tile.overlay || tile.late;
 }
 
 /**
@@ -136,7 +136,8 @@ export function nearestTiles(tiles, focus, count) {
 export function firstBatch(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
-  return skirts.concat(nearestTiles(tiles, focus, count));
+  // a square's shrub leaves (`late`) come after the first batch: the walk can start without them
+  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late));
 }
 
 /**

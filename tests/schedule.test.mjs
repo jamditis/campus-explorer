@@ -161,3 +161,12 @@ test('tilesInView: centred tiles with a square in view, without interiors', () =
   assert.deepEqual(tilesInView(tiles, sees).map(t => t.file), ['a', 'c']);
   assert.deepEqual(seen[0], [-H, -H, H, H], 'a square is its centre plus and minus half a tile');
 });
+
+test('a square\'s shrub leaves (late) ride with it but stay out of the first batch', () => {
+  const leaves = { ...tile(0, 0), file: 'leaves_t_0_0.glb', late: true };
+  const tiles = [leaves, ...grid(2), skirt];
+  const near = nearestTiles(tiles, { x: 5, z: -5 }, 1);
+  assert.deepEqual(names(near), ['t_0_0.glb', 'leaves_t_0_0.glb']); // it follows its square and does not count
+  const first = firstBatch(tiles, { x: 5, z: -5 }, 1);
+  assert.deepEqual(names(first), ['skirt.glb', 't_0_0.glb']);
+});

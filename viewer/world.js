@@ -418,7 +418,8 @@ export function createWorld(app, prepare, release = () => {}) {
     const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
     // the tiles round the campus with no square of their own (the town, the far houses: 10 MB, no light version) come
     // last; the skirt, the ground, came in the first batch
-    return order.find(t => t.center) ?? order[0];
+    // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for every other centred tile wanted
+    return order.find(t => t.center && !t.late) ?? order.find(t => t.center) ?? order[0];
   }
 
   /**
