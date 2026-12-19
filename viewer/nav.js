@@ -16,6 +16,7 @@ const DRAPE_M = 2;      // a ribbon point at least this often, so it follows the
 const CHEVRON_M = 2.5;  // one chevron every this many metres
 const AHEAD_M = 12;     // the arrow points at the route this far ahead
 const ARRIVE_M = 10;    // this close to the entrance is arrival
+const WALL_M = 40;      // this close to the end, look for a wall across the rest of an outdoor route
 const ARRIVE_ROOM_M = 3; // this close to a room's point, on its floor, is arrival
 const LANDING_M = 2.5;  // this close to a stair or lift landing, on its floor, rides it
 const OFF_M = 25;       // farther than this from the route (and the GPS accuracy) for OFF_S seconds: route again
@@ -115,11 +116,36 @@ export function createNav(app) {
     if (!r) { nav = null; hud.hidden = true; build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
-    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events };
+    nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined };
     arrived = false; offSince = 0; hud.hidden = false; hud.classList.remove('arrived');
     build(); update(performance.now(), true);
   });
   app.on('tile', () => { if (nav) build(); });
+
+  // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
+  // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
+  // the walker is within WALL_M of the end and the tiles there are in. A wall is a near-upright surface 1 m up that
+  // a ray 0.6 m to each side also meets, so a post, a bench or a tree on the path is not one.
+  const _o = new THREE.Vector3(), _d = new THREE.Vector3();
+  function wallOn(line, s, y) {
+    const end = line.pts.at(-1);
+    if (!world.isLoaded(end[0], end[1])) return undefined; // not yet: look again on the next update
+    let [x0, z0] = pointAt(line, s), h0 = y;
+    for (let k = s; k < line.length - 0.5; k += 1) {
+      const [x1, z1] = pointAt(line, Math.min(k + 1, line.length));
+      const g = world.groundAt(x1, z1, h0 + 1.2), dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz) || 1;
+      _d.set(dx / len, 0, dz / len);
+      const blocked = [0, 0.6, -0.6].every(side => {
+        _o.set(x0 - _d.z * side, h0 + 1, z0 + _d.x * side);
+        const h = world.raycast(_o, _d, len + 0.5);
+        return h && Math.abs(h.normal.y) < 0.4;
+      });
+      // a wall within arrival reach of the end is the building itself: arrival there is as usual
+      if (blocked) return line.length - k > ARRIVE_M ? Math.max(s, k - 1) : null;
+      x0 = x1; z0 = z1; if (g !== null) h0 = g;
+    }
+    return null;
+  }
 
   const _dir = new THREE.Vector3();
   function update(now, force = false) {
@@ -146,8 +172,20 @@ export function createNav(app) {
       }
     }
     // arrival is the walker near the end itself (on its floor indoors), not a short route left from a point off to the side
-    const end = nav.line.pts.at(-1), room = nav.place.kind === 'room' && nav.indoor?.cut;
-    const near = Math.hypot(from.x - end[0], from.z - end[1]) < (room ? ARRIVE_ROOM_M : ARRIVE_M) && (!Number.isFinite(end[2]) || Math.abs(fy - end[2]) < 2.5);
+    const room = nav.place.kind === 'room' && nav.indoor?.cut;
+    if (nav.wall === undefined && !nav.indoor && nav.place.kind !== 'room' && left < WALL_M) nav.wall = wallOn(nav.line, nav.s, fy);
+    if (Number.isFinite(nav.wall) && !arrived) {
+      const [wx, wz] = pointAt(nav.line, nav.wall);
+      if (Math.hypot(from.x - wx, from.z - wz) < ARRIVE_M) {
+        arrived = true; hud.classList.add('arrived');
+        stepEl.textContent = `You are at ${nav.place.name}`;
+        leftEl.textContent = `The path goes on about ${roundDistance(nav.line.length - nav.wall)} to an entrance, but the model has a wall here`;
+        app.say(`${stepEl.textContent}.`);
+        return;
+      }
+    }
+    const end = nav.line.pts.at(-1);
+    const near =Math.hypot(from.x - end[0], from.z - end[1]) < (room ? ARRIVE_ROOM_M : ARRIVE_M) && (!Number.isFinite(end[2]) || Math.abs(fy - end[2]) < 2.5);
     if (!arrived && near && !nav.events.some(e => !e.done && e.kind !== 'enter')) {
       arrived = true; hud.classList.add('arrived');
       if (room && nav.indoor.door) {
