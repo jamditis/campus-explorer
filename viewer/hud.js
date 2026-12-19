@@ -175,6 +175,7 @@ export function createHud(app) {
   // ---- minimap picture ----
   let ext = null, target = null, buffer = null, stale = true, timer = 0, lastMap = -Infinity, rush = false;
   let mapCost = 0; // milliseconds the last map picture took: it draws the whole campus and reads the pixels back
+  let nearCost = 0; // the same for the close picture, which draws far less
   const canFloat = renderer.extensions.has('EXT_color_buffer_float');
   const ctx = pic.getContext('2d'), nctx = nearPic.getContext('2d'), sctx = screen.getContext('2d');
   let near = null, nearStale = true; // the close picture's extent; tiles changed since it was drawn
@@ -200,7 +201,7 @@ export function createHud(app) {
     const b = app.bounds;
     if (b.isEmpty() || !isFinite(b.min.x) || !isFinite(b.max.y)) return false;
     const e = mapExtent(b.min.x, b.min.z, b.max.x, b.max.z);
-    render(e, ctx);
+    mapCost = render(e, ctx);
     ext = e; stale = false;
     return true;
   }
@@ -209,7 +210,7 @@ export function createHud(app) {
     if (app.bounds.isEmpty() || !isFinite(app.bounds.max.y)) return false;
     app.focus(_f);
     const e = centredExtent(_f.x, _f.z, NEAR_M);
-    render(e, nctx);
+    nearCost = render(e, nctx);
     near = e; nearStale = false;
     return true;
   }
@@ -248,8 +249,9 @@ export function createHud(app) {
       app.scene.background = prevBg; renderer.setClearColor(prevColor, prevAlpha); renderer.setRenderTarget(prevTarget);
     }
     paint(buffer, canFloat ? 1 : 1 / 255, into);
-    lastMap = performance.now(); mapCost = lastMap - began;
+    lastMap = performance.now();
     drawDue = true; // a new picture under the map
+    return lastMap - began;
   }
   function paint(src, k, into) {
     const img = ctx.createImageData(MAP_PX, MAP_PX), dst = img.data, rgb = [0, 0, 0];
@@ -280,7 +282,7 @@ export function createHud(app) {
     if (!app.isIdle()) return schedule(500); // never stall a moving camera
     // a slow GPU spends at most about 5% of the loading time on map pictures; a walker who stopped where the map has
     // no close picture gets one after a short gap (it draws only 400 m, and only once the view rests)
-    const gap = due === 'moved' ? Math.max(300, mapCost * 4) : Math.max(MAP_GAP_MS, mapCost * 20);
+    const gap = due === 'moved' ? Math.max(300, nearCost * 4) : Math.max(MAP_GAP_MS, mapCost * 20);
     const wait = rush ? 0 : gap - (performance.now() - lastMap);
     if (wait > 0) return schedule(wait);
     rush = false;
