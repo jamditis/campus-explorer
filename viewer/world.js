@@ -588,12 +588,14 @@ export function createWorld(app, prepare, release = () => {}) {
   function groundsAt(x, z, opts) {
     return surfacesDown(top => castDown(x, z, top, opts), skyTop());
   }
+  /** The first surface from the sky down at (x, z): { y, ny, name (the object), mat (its material), cat } or null. */
+  function topAt(x, z, opts) { return castDown(x, z, skyTop(), opts); }
   const skyTop = () => (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
   function castDown(x, z, top, opts) {
     const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level
     if (!h) return null;
     const m = [].concat(h.object.material)[0];
-    return { y: h.point.y, ny: h.normal.y, name: h.object.name, cat: m?.userData.cat ?? '' };
+    return { y: h.point.y, ny: h.normal.y, name: h.object.name, mat: m?.name ?? '', cat: m?.userData.cat ?? '' };
   }
 
   const _mouse = new THREE.Vector2(), _pickRay = new THREE.Raycaster();
@@ -710,7 +712,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, dispose, raycast, groundAt, groundsAt, pick, pushOut, warm, unbuiltOver,
+    load, loadAll, dispose, raycast, groundAt, groundsAt, topAt, pick, pushOut, warm, unbuiltOver,
     get budget() { return budget; }, get profile() { return profile; },
     updateLods, refit, get lods() { return lods.length; },
     get tiles() { return tiles; },

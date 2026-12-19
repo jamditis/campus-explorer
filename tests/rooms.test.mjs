@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -304,10 +304,28 @@ test('outsideRoof: only for a spot under a roof with no floor to stand on', () =
   assert.ok(p && roofed(block(p.x, p.z)) === false);
 });
 
-test('keepAim: jitter in the middle of a roof keeps the side; a real move across swaps it', () => {
+test('keepAim and openGroundNear toward: the side stays through jitter and moves along with the fix', () => {
   const south = { x: 0, z: -33 }, north = { x: 0, z: 33 };
   assert.equal(keepAim(south, north, 0, 0.1), south, 'a 0.2 m jitter');
   assert.equal(keepAim(south, north, 0, 6), north, 'the north side 12 m nearer');
   assert.equal(keepAim(null, north, 0, 0), north);
   assert.equal(keepAim(south, null, 0, 0), null);
+  // a long roof x -50..50, z -10..10: from (0, 8) the nearest side is +z; moving along it keeps that side, beside the fix
+  const long = (x, z) => (Math.abs(x) <= 50 && Math.abs(z) <= 10 ? [110, 100] : [100]);
+  const first = openGroundNear(0, 8, long);
+  assert.ok(Math.abs(first.side - Math.PI) < 1e-9 && first.z > 10 && Math.abs(first.x) < 1e-9, 'straight out the near side');
+  const later = keepAim(openGroundNear(20, 8, long, { toward: first.side }), openGroundNear(20, 8, long), 20, 8);
+  assert.ok(Math.abs(later.x - 20) < 1e-9 && later.z > 10, 'beside the fix, same side');
+  const kept = keepAim(openGroundNear(0, -1, long, { toward: first.side }), openGroundNear(0, -1, long), 0, -1);
+  assert.ok(kept.z > 10, 'past the middle: still the +z side within the slack');
+  const swapped = keepAim(openGroundNear(0, -9, long, { toward: first.side }), openGroundNear(0, -9, long), 0, -9);
+  assert.ok(swapped.z < -10, 'at the far edge the other side is more than the slack nearer');
+});
+
+test('isDeck: a parking deck level or ramp, not a roof', () => {
+  assert.equal(isDeck({ name: 'Red_Hawk_Deck_3', mat: 'by_rhd_concrete_deck_weathered' }), true);
+  assert.equal(isDeck({ name: 'JQ_Deck_ramp_E', mat: 'JZ_NJT_deck_top_wearing_surface' }), true);
+  assert.equal(isDeck({ name: 'TZ_Cole_north_addition_UNVERIFIED_1', mat: 'S03_Cole_addition_roof_tile_clay_UNVERIFIED' }), false);
+  assert.equal(isDeck(null), false);
+  assert.equal(outsideRoof([], 0, 0, null, block, { deck: true }), null, 'a deck top stands');
 });
