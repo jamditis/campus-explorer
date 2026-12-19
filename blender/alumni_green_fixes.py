@@ -13,8 +13,9 @@ The plaza (Joe, Dec. 19: "the little promenade in front of Cole Hall is not alig
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
   of the old plaza's; the old ws5 plaza stood 11.7 m out and 4.6 m west of the door).
 - Red brick herringbone pavers (collegetour-1846-alumni-green-path.jpg), a 0.6 m brick edge
-  course, and a light stone band about 9 m across drawn as a quatrefoil with small points on the diagonals (usgbc-aerial-day: lobes on the door axis and
-  along the wall, small points between them).
+  course, and a light stone band about 9 m across drawn as a quatrefoil with small points on
+  the diagonals (usgbc-aerial-day: lobes on the door axis and along the wall, small points
+  between them).
 - The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
   it, and an acorn lamp on the lawn just outside (Joe's photos of 2026-11-20).
 - The walks that ran into the old plaza are cut where they still run straight and carried on
