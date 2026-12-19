@@ -122,5 +122,10 @@ node share_geo.mjs "$S" | tail -1
 node tree_points.mjs "$S"
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
 rm -rf "$S/labels" "$S/hide.json"  # read into manifest.json; the viewer never fetches them
+# 6. the opening poster, our own render of the opening view, from its own Release, checked by the sha256 in
+# poster.json; any failure leaves it out with a warning and the page shows the plain loading overlay. It marks
+# index.html (data-poster) after sw.js took the shell's hash: the poster is for a first visit, online, so it stays
+# out of the offline shell
+python3 "$W/poster_fetch.py" "$W/poster.json" "$OUT"
 find "$S" -size +95M | grep . && { echo "site: a file over 95 MB" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

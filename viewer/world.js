@@ -40,7 +40,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
   // first batch) and the town round it (it loads last, with its own ground) show land, never the sky; not a collider,
   // not in the campus group; removed once every far version is in, after the town
-  let floor = null;
+  let floor = null, floorWanted = false; // wanted from the first batch until every far version is in
   // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (a far version's ground may sit up to 0.5 m low, lod.mjs ERR_M)
   const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
   function addFloor() {
@@ -79,6 +79,7 @@ export function createWorld(app, prepare, release = () => {}) {
     free(group); textures.clear(); texSeen = new Set();
     scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
+    floorWanted = false;
     tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -161,7 +162,9 @@ export function createWorld(app, prepare, release = () => {}) {
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
       if (tile.center) expandBounds(root);
-      if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
+      // the first centred tile in makes the floor if the first batch had none (only the skirt came); a lower one lowers it
+      if (floorWanted && !floor) addFloor();
+      else if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
       addColliders(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
@@ -443,7 +446,7 @@ export function createWorld(app, prepare, release = () => {}) {
     if (my !== token) return;
     if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
     home(at);
-    addFloor();
+    floorWanted = true; addFloor();
     app.emit('scene:ready');
     if (stream) {
       // the far versions of the squares in view first, so the land under the missing ones is soon covered
@@ -464,7 +467,11 @@ export function createWorld(app, prepare, release = () => {}) {
     complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
     // every square has its far version or its full tile now: the floor under them has done its work
-    loadLods(my).then(() => { if (my === token && floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; app.invalidate(); } });
+    loadLods(my).then(() => {
+      if (my !== token) return;
+      floorWanted = false;
+      if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; app.invalidate(); }
+    });
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, full: t });

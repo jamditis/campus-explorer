@@ -31,8 +31,9 @@
 <link rel="stylesheet" href="./style.css">
 <script>
 // a first visit with no shared view opens on a still of the finished opening view (poster-wide.webp, poster-tall.webp,
-// placed by the site build) with the welcome card over it, from the first paint; viewer/ui.js takes over from there
-try { if (!location.hash.slice(1) && localStorage.getItem('campus-welcome') !== '1' && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster'); } catch { /* private mode: no welcome */ }
+// placed by the site build, which then marks the page data-poster) with the welcome card over it, from the first
+// paint; viewer/ui.js takes over from there
+try { if (document.documentElement.hasAttribute('data-poster') && !location.hash.slice(1) && localStorage.getItem('campus-welcome') !== '1' && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster'); } catch { /* private mode: no welcome */ }
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>

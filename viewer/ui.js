@@ -43,7 +43,7 @@ export function createUI(app) {
   addEventListener('pointerdown', () => { viaKeys = false; }, true);
   // poster: a first visit opens on a still of the opening view with the welcome over it (index.html sets the class)
   let poster = document.documentElement.classList.contains('poster');
-  const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css
+  const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
   function watchStall() {

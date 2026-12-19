@@ -90,6 +90,7 @@ html.poster :is(.load-floor,.load-mark,.load-title){display:none}
 html.poster .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.poster #load-text{font-size:12px}
 html.poster #welcome{z-index:60}
+@media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
 .load-floor{position:absolute;left:-60%;right:-60%;bottom:0;height:60%;transform:perspective(360px) rotateX(55deg);transform-origin:50% 100%;
   overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent 100%);mask-image:linear-gradient(to top,#000 20%,transparent 100%)}
 /* the grid moves by a transform, so the compositor runs it with no repaint while tiles load */
