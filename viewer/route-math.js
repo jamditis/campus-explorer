@@ -5,16 +5,20 @@ export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8;
 const STREET_COST = 1.25; // walking along a street counts a quarter longer than a footway
 const SNAP_M = 120;       // farther than this from any path, there is no route
 
-/** An edge's key by its two ends to 0.1 m, either way round: paths-blocked.json names edges so. */
-export const edgeKey = (ax, az, bx, bz) => {
+/**
+ * An edge's key by its two ends to 0.1 m, either way round, and its flags: paths-blocked.json names edges so. The
+ * flags tell apart two ways between the same junctions (stairs beside a ramp).
+ */
+export const edgeKey = (ax, az, bx, bz, flags) => {
   const p = `${ax.toFixed(1)},${az.toFixed(1)}`, q = `${bx.toFixed(1)},${bz.toFixed(1)}`;
-  return p < q ? `${p} ${q}` : `${q} ${p}`;
+  return `${p < q ? `${p} ${q}` : `${q} ${p}`} ${flags}`;
 };
 
 /**
  * Graph from paths.json: { x, z (Float64Array), edges [{ a, b, flags, grade, length }], adj [[edge index]], entrances }.
  * `blocked` (viewer/paths-blocked.json): edges the walker cannot follow on the model one way, from (fx, fz) to
- * (tx, tz): a rise higher than a step, ground too steep, or no ground ([[fx, fz, tx, tz, ...], ...]). Going down the
+ * (tx, tz), with the edge's flags: a rise higher than a step, ground too steep, or no ground ([[fx, fz, tx, tz, flags,
+ * ...], ...]). Going down the
  * same edge is fine (`oneWay`: the end no route leaves by it); an edge blocked both ways (`blocked`) takes no route.
  */
 export function parsePaths(json, blocked = null) {
@@ -23,13 +27,13 @@ export function parsePaths(json, blocked = null) {
   for (let i = 0; i < n; i++) { x[i] = json.nodes[2 * i]; z[i] = json.nodes[2 * i + 1]; }
   const adj = Array.from({ length: n }, () => []);
   const end = (px, pz) => `${px.toFixed(1)},${pz.toFixed(1)}`, shut = new Map(); // edge -> the ends it is shut from
-  for (const [fx, fz, tx, tz] of blocked?.edges ?? []) {
-    const k = edgeKey(fx, fz, tx, tz);
+  for (const [fx, fz, tx, tz, flags] of blocked?.edges ?? []) {
+    const k = edgeKey(fx, fz, tx, tz, flags);
     if (!shut.has(k)) shut.set(k, new Set());
     shut.get(k).add(end(fx, fz));
   }
   const edges = (json?.edges ?? []).map(([a, b, flags, grade], i) => {
-    const from = shut.get(edgeKey(x[a], z[a], x[b], z[b])), offA = !!from?.has(end(x[a], z[a])), offB = !!from?.has(end(x[b], z[b]));
+    const from = shut.get(edgeKey(x[a], z[a], x[b], z[b], flags)), offA = !!from?.has(end(x[a], z[a])), offB = !!from?.has(end(x[b], z[b]));
     if (!(offA && offB)) { adj[a].push(i); adj[b].push(i); }
     return {
       a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]),
@@ -140,19 +144,25 @@ function search(g, start, goals, stepFree) {
   for (const o of goals) {
     const x = o.extra ?? 0;
     if (o.node !== undefined) link(o.node, x, o);
-    else { const e = g.edges[o.edge]; link(e.a, cost(e) * o.t + x, o); link(e.b, cost(e) * (1 - o.t) + x, o); }
+    else {
+      // onto a goal part way along an edge from either end, but not up the edge the way it is shut (oneWay)
+      const e = g.edges[o.edge];
+      if (e.oneWay !== e.a) link(e.a, cost(e) * o.t + x, o);
+      if (e.oneWay !== e.b) link(e.b, cost(e) * (1 - o.t) + x, o);
+    }
   }
   const dist = new Float64Array(n + 1).fill(Infinity), via = new Int32Array(n + 1).fill(-1);
   let goalVia = null; // { node, goal } or { direct: goal }
   const se = g.edges[start.edge], q = heap();
   // the start lies on an edge: both its ends are reachable for part of its cost
   for (const [node, part] of [[se.a, start.t], [se.b, 1 - start.t]]) {
+    if (se.oneWay !== undefined && se.oneWay !== node) continue; // toward the far end of a shut edge is the climb
     const d = cost(se) * part;
     if (d < dist[node]) { dist[node] = d; via[node] = -2; q.push(d + h(node), node); }
   }
   // a goal on the start's own edge: walk straight along it
   for (const o of goals) {
-    if (o.edge === start.edge) {
+    if (o.edge === start.edge && !(se.oneWay === se.a && o.t > start.t) && !(se.oneWay === se.b && o.t < start.t)) {
       const d = cost(se) * Math.abs(o.t - start.t) + (o.extra ?? 0);
       if (d < dist[G]) { dist[G] = d; goalVia = { direct: o }; q.push(d, G); }
     }

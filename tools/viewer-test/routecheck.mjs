@@ -58,11 +58,11 @@ try {
     };
     const edges = [];
     for (let i = 0; i < j.edges.length; i++) {
-      const [a, b] = j.edges[i];
+      const [a, b, flags] = j.edges[i];
       // each way on its own: a rise the walker cannot climb going up is a drop it walks down the other way
       const up = walk(X(a), Z(a), X(b), Z(b)), down = walk(X(b), Z(b), X(a), Z(a));
-      if (up) edges.push([X(a), Z(a), X(b), Z(b), up.why, ...up.at]);
-      if (down) edges.push([X(b), Z(b), X(a), Z(a), down.why, ...down.at]);
+      if (up) edges.push([X(a), Z(a), X(b), Z(b), flags, up.why, ...up.at]);
+      if (down) edges.push([X(b), Z(b), X(a), Z(a), flags, down.why, ...down.at]);
       if (i % 200 === 0) await new Promise(r => setTimeout(r, 0));
     }
     return { count: j.edges.length, edges };
@@ -70,7 +70,7 @@ try {
   const body = {
     source: 'tools/viewer-test/routecheck.mjs: edges of paths.json the walker cannot follow on the model',
     checked: new Date().toISOString().slice(0, 10), of: res.count,
-    format: '[fx, fz, tx, tz, why, x, z]: the edge walked from (fx, fz) to (tx, tz), why the walker stops, and where',
+    format: '[fx, fz, tx, tz, flags, why, x, z]: the edge (its ends and flags) walked from (fx, fz) to (tx, tz), why the walker stops, and where',
     edges: res.edges,
   };
   writeFileSync(out, JSON.stringify(body) + '\n');
