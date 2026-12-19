@@ -272,8 +272,14 @@ export function createHud(app) {
     }
     into.putImageData(img, 0, 0);
   }
+  let timerAt = 0;
+  /** Try for a picture in `delay` ms, or sooner if one is already due later (a close picture must not wait out the
+   * long gap of the whole-campus one). */
   function schedule(delay) {
-    if (!timer) timer = setTimeout(tryMap, delay);
+    const at = performance.now() + delay;
+    if (timer && timerAt <= at) return;
+    clearTimeout(timer);
+    timer = setTimeout(tryMap, delay); timerAt = at;
   }
   function tryMap() {
     timer = 0;
@@ -323,7 +329,8 @@ export function createHud(app) {
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
     }
-    if (!timer && mapOn && nearDue()) schedule(500); // walked off the close picture: a new one once the view rests
+    const due = mapOn && nearDue();
+    if (due === 'moved' || (due && !timer)) schedule(500); // walked off the close picture: a new one once the view rests
   }
   function updateMarks(h = app.heading()) {
     if (!mapOn) return;
