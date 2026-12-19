@@ -162,10 +162,11 @@ export function createTrees(scene, camera, onChange = () => {}) {
   let cards = null, loading = false;
   // the direction toward the shadow-casting sun, world axes, read before each card mesh is drawn (look.js moves it)
   const sun = { value: new THREE.Vector3(0, 1, 0) }, sp1 = new THREE.Vector3(), sp2 = new THREE.Vector3();
-  let sunLight = null;
+  let suns = null; // the scene's directional lights, found once (again after a new tile, if none were found)
   function readSun() {
-    if (!sunLight?.parent) { sunLight = null; scene.traverse(o => { if (!sunLight && o.isDirectionalLight && o.castShadow) sunLight = o; }); }
-    if (sunLight) sun.value.subVectors(sunLight.getWorldPosition(sp1), sunLight.target.getWorldPosition(sp2)).normalize();
+    if (!suns) { suns = []; scene.traverse(o => { if (o.isDirectionalLight) suns.push(o); }); }
+    const l = suns.find(o => o.castShadow); // shadows off: nothing to look up
+    if (l) sun.value.subVectors(l.getWorldPosition(sp1), l.target.getWorldPosition(sp2)).normalize();
   }
   function ensureCards() {
     if (cards || loading) return;
@@ -203,6 +204,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
 
   function add(root) {
     ensureCards();
+    if (suns && !suns.length) suns = null;
     root.updateMatrixWorld(true);
     const byKey = new Map();
     root.traverse(o => {
