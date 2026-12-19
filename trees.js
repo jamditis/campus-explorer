@@ -368,7 +368,8 @@ export function createTrees(scene, camera, onChange = () => {}) {
       }
       lists.forEach((list, b) => { for (const o of list) { o.count = k[b]; o.instanceMatrix.needsUpdate = true; o.visible = k[b] > 0; } });
     }
-    for (const gh of ghosts.values()) {
+    // the stand-ins of tiles not in memory are cards only: none drawn until the atlas is in (their records wait)
+    if (cards) for (const gh of ghosts.values()) {
       if (!gh.on) continue;
       for (const t of gh.trees) {
         sph.center.copy(t.c); sph.radius = t.rad * 1.3;
@@ -424,7 +425,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
     }
     // the stand-ins of tiles not in memory, all of them (no culling for another camera)
     let ni = 0;
-    for (const gh of ghosts.values()) if (gh.on) for (const t of gh.trees) {
+    if (cards) for (const gh of ghosts.values()) if (gh.on) for (const t of gh.trees) {
       if (ni >= cap) break;
       setCard(imp, ni++, t, impSp);
     }
