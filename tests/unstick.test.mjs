@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createUnstick, HOLD, STILL, SPACING, GAP, KEEP } from '../viewer/unstick-math.js';
+import { createUnstick, HOLD, STILL, SPACING, GAP, KEEP, LEVEL } from '../viewer/unstick-math.js';
 
 const push = { pushing: true, grounded: true }, idle = { pushing: false, grounded: true };
 
@@ -42,4 +42,17 @@ test('unstick: a fresh walker against a wall stays; spots are capped at KEEP and
   assert.equal(u.spots, KEEP);
   u.reset();
   assert.equal(u.spots, 0);
+});
+
+test('unstick: a spot on another storey (a deck walked off) is never the way back', () => {
+  const u = createUnstick(), on = { pushing: true, grounded: true };
+  let t = 0;
+  for (let x = 5; x >= 0; x -= 0.5) u.update(t += 0.1, x, 6, 0, on); // along a deck 6 m up, to its end at x 0
+  u.update(t += 0.1, 0.5, 0, 0, on); // down off it, onto the ground under it
+  let back = null;
+  for (let k = 0; k < 40 && !back; k++) back = u.update(t += 0.1, 0, 0, 0, on); // wedged right there
+  assert.equal(back, null, 'the deck is no way back; the ground spot is too close: stay');
+  for (let x = 0.5; x <= 4; x += 0.5) u.update(t += 0.1, x, 0, 0, on); // on along the ground
+  for (let k = 0; k < 40 && !back; k++) back = u.update(t += 0.1, 4, 0, 0, on);
+  assert.ok(back && Math.abs(back.y) <= LEVEL, `${JSON.stringify(back)}`);
 });

@@ -10,6 +10,7 @@ export const HOLD = 2;       // s of pushing without moving
 export const STILL = 0.25;   // m: closer than this to where the push began counts as not moving
 export const SPACING = 1;    // m between kept spots
 export const GAP = 1.5;      // m: a spot this close to the stuck walker is part of the trap, not a way out
+export const LEVEL = 1;      // m: a spot higher or lower than this is another storey (a roof, a deck), never a way out
 export const KEEP = 12;      // spots kept, newest last
 
 /**
@@ -31,7 +32,7 @@ export function createUnstick() {
       since = null; from = null;
       for (let i = spots.length - 1; i >= 0; i--) {
         const s = spots[i];
-        if (Math.hypot(s.x - x, s.z - z) >= GAP) { spots = spots.slice(0, i + 1); return { ...s }; }
+        if (Math.abs(s.y - y) <= LEVEL && Math.hypot(s.x - x, s.z - z) >= GAP) { spots = spots.slice(0, i + 1); return { ...s }; }
       }
       return null; // nowhere kept far enough: stay (a fresh walker against a wall)
     },
