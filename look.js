@@ -19,6 +19,7 @@ import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { BRICK, PAVER, paverPixels } from './viewer/pavers-math.js';
+import { RIB, ribPixels } from './viewer/ribs-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -98,6 +99,14 @@ function blockTexture(def) {
   t.needsUpdate = true;
   return t;
 }
+/** The ribbed precast tile (viewer/ribs-math.js) as a repeating, mipmapped sRGB texture. */
+function ribTexture() {
+  const t = new THREE.DataTexture(ribPixels(), RIB.px, RIB.px);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
 
 // the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
 // others load after the walk can start (createLook holdTextures), so a slow phone's wire carries the start square first
@@ -112,6 +121,7 @@ const CATS = {
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   rooftile: { file: 'rooftile', size: 2, k: 0.9 },
   pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
+  ribbed: { draw: ribTexture, size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -121,25 +131,25 @@ const CATS = {
   wood: { file: 'wood', size: 1.2, k: 0.7 },
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
+const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
 // relief strength from each texture's displacement (alpha channel); fades out by 80 m
-const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
+const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, ribbed: 1.4, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
 // shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
-const SKY_FILL = { plaster: 1.3 };
+const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
 // shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
 // at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
 // cream toward the sun (#227). UNVERIFIED shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
+const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
 const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
