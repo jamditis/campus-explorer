@@ -171,6 +171,13 @@ export function createUI(app) {
     setHelp();
   });
   app.input.onChange(setHelp);
+  // the first walk on this device says how to move once, in the words of its own controls
+  app.on('mode', ({ mode }) => {
+    if (mode !== 'walk') return;
+    try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
+    const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
+    toast(HELP.walk[kind] ?? HELP.walk.keyboard);
+  });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
   $('jump').onclick = () => app.player.jump(); $('respawn').onclick = () => app.player.respawn();
