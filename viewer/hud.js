@@ -14,6 +14,7 @@ const DRAW_MS = 50;            // the minimap redraws at most 20 times a second 
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const MAP_GAP_MS = 2000;       // re-render the map picture at most every 2 s while tiles arrive
 const NEAR_M = 400;            // the close picture round the focus, in metres: a walk's 220 m map at 1.3 to 2.6 px a metre
+const NEAR_SPAN = 280;          // the map uses and refreshes the close picture when it shows this many metres or fewer
 const NEAR_MOVE = 50;          // redraw the close picture once the focus is this far from its middle
 const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
@@ -219,7 +220,7 @@ export function createHud(app) {
    * blurry picture), 'stale' when tiles changed under it, else false.
    */
   function nearDue() {
-    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_M * 0.7) return false; // up to 280 m: walking, and orbit close in
+    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_SPAN) return false; // walking, and orbit close in
     if (!near) return 'moved';
     app.focus(_f);
     if (Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE) return 'moved';
@@ -313,7 +314,7 @@ export function createHud(app) {
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
     }
-    if (near && span <= NEAR_M) {
+    if (near && span <= NEAR_SPAN) { // the same range that keeps it fresh: a stale one never covers newer tiles
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, NEAR_M * k, NEAR_M * k);
     }
