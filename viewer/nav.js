@@ -152,10 +152,10 @@ export function createNav(app) {
       arrived = true; hud.classList.add('arrived');
       if (room && nav.indoor.door) {
         stepEl.textContent = `You have arrived at ${nav.place.name}`;
-        leftEl.textContent = `Floor ${nav.indoor.floor} · room position UNVERIFIED (read off a plan)`;
+        leftEl.textContent = `Floor ${nav.indoor.floor} · room position read off a plan, may be a little off`;
       } else if (room) {
         stepEl.textContent = `You are beside ${nav.place.name}`;
-        leftEl.textContent = `Floor ${nav.indoor.floor} · the plan shows no door into this room (UNVERIFIED)`;
+        leftEl.textContent = `Floor ${nav.indoor.floor} · the plan shows no door into this room, and plans may be a little off`;
       } else if (nav.place.kind === 'room' && !nav.indoor) {
         stepEl.textContent = `You are at ${nav.place.building}`;
         leftEl.textContent = `${nav.place.name} is inside; there is no indoor map for this building`;

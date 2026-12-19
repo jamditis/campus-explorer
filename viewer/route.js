@@ -57,7 +57,7 @@ export function createRoute(app) {
       notes.push(...(rides.length ? rides : [`Floor ${inside.floor}`]));
       if (!inside.cut) notes.push(`No door is cut into the model at the entrance yet: the route ends there. ${place.name} is on floor ${inside.floor}, about ${Math.round(inside.length)} m inside`);
       if (!inside.door) notes.push('The plan shows no door into this room: the route ends beside it');
-      notes.push('Rooms, doors and stairs read off plans (UNVERIFIED)');
+      notes.push('Rooms, doors and stairs are read off plans and may be a little off');
     } else if (r.buildingOnly) notes.push(`No indoor map for ${place.building}: the route ends at the building`);
     else if (!r.goal.mapped) notes.push('Entrance approximate');
     if (r.steps) notes.push('Has stairs');

@@ -16,7 +16,7 @@ const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that 
 const CONFIRMS = 3;         // hits needed before a place stops being asked
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
-const ROOM_TITLE = 'Room number from the building\'s signs or plans. Position UNVERIFIED: read off a building plan.';
+const ROOM_TITLE = 'Room number from the building\'s signs or plans. Its position is read off a building plan and may be a little off.';
 const BLOCKERS = '#top, #panel, .follow'; // fixed interface cards that cover the view (.follow holds the route and navigation cards)
 
 /**
