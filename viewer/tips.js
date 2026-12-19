@@ -19,7 +19,7 @@ export function startTips(doc = document) {
   const tip = doc.createElement('div');
   tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); // the name is already the button's
   doc.body.append(tip);
-  let timer = 0, shown = false, swallow = null, x0 = 0, y0 = 0; // swallow: the held button, whose next click is the hold's
+  let timer = 0, shown = false, swallow = null, x0 = 0, y0 = 0, id = null; // swallow: the held button, whose next click is the hold's; id: the holding finger
   const buttonOf = e => e.target.closest?.('button');
   const show = b => {
     tip.textContent = nameOf(b); tip.hidden = false; shown = true; swallow = b;
@@ -32,15 +32,16 @@ export function startTips(doc = document) {
   const end = () => { clearTimeout(timer); timer = 0; if (shown) { tip.hidden = true; shown = false; } };
   doc.addEventListener('mouseover', e => { const b = buttonOf(e); if (b && !b.title && iconOnly(b)) b.title = nameOf(b); });
   doc.addEventListener('pointerdown', e => {
+    if ((timer || shown) && e.pointerId !== id) return; // a second finger leaves the hold alone
     end(); swallow = null; // a hold that sent no click (cancelled, or a phone that sends none) never swallows a later tap
     const b = buttonOf(e);
     if (e.pointerType !== 'touch' || !b || !iconOnly(b) || !nameOf(b)) return;
-    x0 = e.clientX; y0 = e.clientY;
+    x0 = e.clientX; y0 = e.clientY; id = e.pointerId;
     timer = setTimeout(() => show(b), HOLD_MS);
   });
-  doc.addEventListener('pointermove', e => { if (timer && !shown && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_PX) end(); });
-  doc.addEventListener('pointerup', end);
-  doc.addEventListener('pointercancel', () => { end(); swallow = null; }); // no click follows a cancelled touch
+  doc.addEventListener('pointermove', e => { if (e.pointerId === id && timer && !shown && Math.hypot(e.clientX - x0, e.clientY - y0) > MOVE_PX) end(); });
+  doc.addEventListener('pointerup', e => { if (e.pointerId === id) end(); });
+  doc.addEventListener('pointercancel', e => { if (e.pointerId === id) { end(); swallow = null; } }); // no click follows a cancelled touch
   doc.addEventListener('click', e => {
     const held = swallow; swallow = null;
     if (held && buttonOf(e) === held) { e.preventDefault(); e.stopPropagation(); }
