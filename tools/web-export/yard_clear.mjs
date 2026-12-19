@@ -16,7 +16,8 @@ export const KINDS = [
   { name: 'building', crown: true, re: null }, // anything else a tile carries: walls, roofs, stands, fences, lamps
 ];
 /** Meshes that are not the campus: the far field stand-ins some tiles carry, and trees (their own ground is beside them). */
-export const NOT_CAMPUS = /farfield|far_field|skirt|tree|leaf|leaves|shrub|bush/i;
+// `tree` only where no letter comes before it, so a street is still campus
+export const NOT_CAMPUS = /farfield|far_field|skirt|(^|[^a-z])tree|leaf|leaves|shrub|bush/i;
 
 /** The kind (index into KINDS) of a tile mesh by its node, mesh and material names, or -1 for one that is not campus. */
 export function kindOf(names) {
@@ -30,10 +31,15 @@ export function kindOf(names) {
 export function makeMask(half) {
   const n = Math.ceil(2 * half / CELL), bits = new Uint8Array(n * n);
   const cell = v => Math.floor((v + half) / CELL);
-  /** Paint triangle (x, z) x 3 as kind k: every cell whose centre lies in it, and the cells of its corners. */
+  /** Paint triangle (x, z) x 3 as kind k: every cell whose centre lies in it, and every cell its edges cross (a point
+   * every half cell along each), so a path narrower than a cell is painted all along. */
   function paint(T, k) {
     const b = 1 << k, set = (i, j) => { if (i >= 0 && j >= 0 && i < n && j < n) bits[j * n + i] |= b; };
-    for (let v = 0; v < 6; v += 2) set(cell(T[v]), cell(T[v + 1]));
+    for (let v = 0; v < 6; v += 2) {
+      const ax = T[v], az = T[v + 1], bx = T[(v + 2) % 6], bz = T[(v + 3) % 6];
+      const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / (CELL / 2)));
+      for (let s = 0; s <= steps; s++) set(cell(ax + (bx - ax) * s / steps), cell(az + (bz - az) * s / steps));
+    }
     const i0 = Math.max(0, cell(Math.min(T[0], T[2], T[4]))), i1 = Math.min(n - 1, cell(Math.max(T[0], T[2], T[4])));
     const j0 = Math.max(0, cell(Math.min(T[1], T[3], T[5]))), j1 = Math.min(n - 1, cell(Math.max(T[1], T[3], T[5])));
     const d = (T[3] - T[5]) * (T[0] - T[4]) + (T[4] - T[2]) * (T[1] - T[5]);

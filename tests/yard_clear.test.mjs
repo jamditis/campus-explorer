@@ -15,6 +15,7 @@ test('kindOf: tile meshes by name; far field and trees are not campus', () => {
   assert.equal(KINDS[kindOf(['Dickson Hall', 'dk_shell', 'Brick'])].name, 'building');
   assert.equal(kindOf(['BD_farfield_3DEP_ortho', 'TS_farfield_skirt_hole']), -1);
   assert.equal(kindOf(['', 'Tree_PinOak_LOD1', 'Leaf_PinOak']), -1);
+  assert.equal(KINDS[kindOf(['SW_ground_streets_asphalt_0_0_UNVERIFIED', '', 'SW_asphalt_base'])].name, 'road'); // a street is not a tree
 });
 
 test('refuse: every tree on or over a campus shape goes, one clear of them stays', () => {
@@ -50,4 +51,11 @@ test('coverKind: landcover.py palette colours, with noise', () => {
   assert.equal(coverKind(58, 78, 92), 'water');
   assert.equal(coverKind(61, 80, 97), 'water');
   for (const c of [[88, 104, 62], [44, 60, 34], [84, 98, 62], [92, 118, 60], [98, 122, 64]]) assert.equal(coverKind(...c), null, String(c));
+});
+
+test('refuse: a path narrower than a grid cell is painted all along', () => {
+  const mask = makeMask(200);
+  square(mask, 0, 0, 0.8, 100, k('path'));
+  assert.equal(refuse(mask, none, 0.4, 50, 4), 'path');
+  assert.equal(refuse(mask, none, 0.4, 97, 4), 'path');
 });
