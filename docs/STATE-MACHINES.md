@@ -105,6 +105,15 @@ stateDiagram-v2
   guiding --> idle: route null (Clear, walk mode left)
   arrived --> idle: route null
 ```
+**Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
+```mermaid
+stateDiagram-v2
+  [*] --> free
+  free --> pushing: grounded, the move stick or keys held
+  pushing --> free: moved more than 0.25 m from where the push began (the push starts again from there), or let go, or in the air
+  pushing --> back: 2 s pushing within 0.25 m
+  back --> free: set on the newest kept spot 1.5 m or more away, and emits player:unstuck; none kept that far: stays
+```
 **In flight (#119 and PR #140, a4k-ceopt; door leaves from the export, a4k-cebldg):** entrance doors that open for the walker in walk mode.
 
 ### View owner: tour, measure, film, follow me
