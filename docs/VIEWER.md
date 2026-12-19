@@ -261,8 +261,10 @@ texture lookup in the shaders of the far ground (the 4 km skirt or its light ver
 and of the far houses:
 
 - **Ground.** One landscape: the skirt and the main model's aerial-draped ground (`*ground_ortho*`, `*skirt_ortho*`)
-  have the same material (`look.lawnGround`: `Ground_ortho_grass`'s colour, the lawn texture and the land shader), so
-  the model's ground has no edge where it ends, near or far. The colour is the lawn within 150 m of the camera and
+  have the same material (`look.lawnGround`: one lawn colour `LAWN`, the lawn texture and the land shader), so
+  the model's ground has no edge where it ends, near or far. The lawn copies laid over that ground (`Lawn_*`,
+  `COLE_lawn*`) take `LAWN` too: each source's own tone met the next in a straight line. Shadows fade out over the
+  outer 5 % of the sun's shadow box on a wavy line (`shadowmap_pars_fragment`), so the box's end draws no line. The colour is the lawn within 150 m of the camera and
   `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`, from 600 m, blended between.
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
