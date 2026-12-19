@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
-import { CELL, DROP, faces, leftovers, ring, routes, section, stations, strips } from '../tools/web-export/walks.mjs';
+import { apron, CELL, corners, DROP, faces, leftovers, ring, routes, section, stations, strips } from '../tools/web-export/walks.mjs';
 
 const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
 const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
@@ -116,15 +116,14 @@ test('a thin band of old walk is boxed as a leftover, a whole old walk is not', 
   }
 });
 
-test('a small pad of old walk alone in the ground goes whole; one that other paving holds, or a band by a curb, stays', () => {
+test('a small pad of old walk alone in the ground goes whole; one that other paving holds stays', () => {
   const box = (i0, i1, j0, j1) => { const s = new Set(); for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) s.add(`${i},${j}`); return s; };
   const pad = box(0, 10, 0, 10);
   assert.equal(leftovers(pad).length, 1);
   assert.equal(leftovers(pad, pad, () => true).length, 0);
-  assert.equal(leftovers(pad, pad, undefined, undefined, (i, j) => j === 5).length, 0); // the way to a door
+  assert.equal(leftovers(pad, pad, undefined, (i, j) => j === 5).length, 0); // the way to a door
   const band = box(0, 20, 0, 2);
   assert.equal(leftovers(band).length, 1);
-  assert.equal(leftovers(band, band, () => true, () => true).length, 0);
   // a nick at the end of old walk that stays
   const walk = box(0, 60, 0, 10), nick = box(60, 62, 4, 6);
   assert.equal(leftovers(nick, new Set([...walk, ...nick])).length, 0);
@@ -137,7 +136,7 @@ test('brick the route only crosses gives a strip no edge, and a crowned end give
   const crown = run([[0, 12, -1.5, -0.3, 10, PLAZA], [0, 12, -0.3, 0.3, 10.05, PLAZA], [0, 12, 0.3, 1.5, 10, PLAZA], [17, 30, -1.5, 1.5, 10, CORE]]);
   assert.equal(crown.strips.length, 1);
   const { mid } = crown.strips[0];
-  assert.ok(Math.abs(mid[0] - 0.05) < 1e-6 && Math.abs(mid.at(-1)) < 1e-6, `${mid}`);
+  assert.ok(Math.abs(mid[0][1] - 0.05) < 1e-6 && mid[0][0] === 0 && Math.abs(mid.at(-1)[1]) < 1e-6, `${mid}`);
   assert.equal([...faces(crown.strips[0]).values()].flat().every(([a, b, c]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0), true);
 });
 
@@ -147,4 +146,37 @@ test('routes leave streets, stairs and crossings out and carry on past a junctio
   assert.equal(lines.length, 3);
   assert.ok(lines.some(l => l[0][0] === 0 && l.at(-1)[0] === 20), JSON.stringify(lines));
   assert.ok(lines.some(l => l.at(-1)[0] === 30)); // a walk that ends at a street looks on to it
+});
+
+test('a walk whose own side jumps tapers along its narrower part, over all of the wider', () => {
+  // two walks of one plan laid over each other: 2 m wide, then 1.5 m
+  const { strips: s } = run([[0, 15, -1, 1, 10, CORE], [15, 30, -1, 0.5, 10, CORE]]);
+  assert.deepEqual(s.map(x => x.why), ['jog']);
+  const x = s[0].hi.map(p => p[0]);
+  assert.ok(Math.min(...x) > 14.5 && Math.max(...x) > 16, `${x}`);
+});
+
+test('a walk that stops short of the side of another walk is joined to it', () => {
+  // the route ends on the middle of a walk across it
+  const { strips: s, p } = run([[0, 22, -1, 1, 10, CORE], [28.7, 31.3, -20, 20, 10, CORE]]);
+  assert.deepEqual(s.map(x => x.why), ['gap']);
+  for (const [x, y] of [s[0].lo.at(-1), s[0].hi.at(-1)]) assert.ok(p.top(x + 0.05, y) !== null);
+});
+
+test('corners gives the way round each corner of a junction, and none at a bend', () => {
+  const paths = { nodes: [0, 0, 5, 0, 10, 0, 5, 5], edges: [[0, 1, 0], [1, 2, 0], [1, 3, 0]] };
+  assert.equal(corners(paths).length, 3);
+  assert.deepEqual(corners(paths)[0][0], [5, -0]);
+  assert.equal(corners({ ...paths, edges: paths.edges.slice(0, 2) }).length, 0);
+  assert.equal(corners({ ...paths, edges: [...paths.edges.slice(0, 2), [1, 3, 1]] }).length, 0); // a stair
+});
+
+test('a strip has a face down along its sides, turned outwards', () => {
+  const s = run([[0, 12, -1.5, 1.5, 10, PLAZA], [17, 30, -1.5, 1.5, 10, CORE]]).strips[0], r = region(ring(s));
+  const walls = apron(s);
+  assert.equal(walls.length, 2 * (ring(s).length - 2));
+  for (const [, [a, b, c]] of walls) {
+    const u = b.map((v, k) => v - a[k]), v = c.map((w, k) => w - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2]], l = Math.hypot(...n);
+    assert.ok(!r.within((a[0] + c[0]) / 2 + 0.01 * n[0] / l, (a[1] + c[1]) / 2 + 0.01 * n[1] / l));
+  }
 });

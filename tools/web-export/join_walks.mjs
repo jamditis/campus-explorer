@@ -11,7 +11,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { CELL, faces, HALF, leftovers, ring, routes, section, stations, strips } from './walks.mjs';
+import { apron, CELL, corners, faces, leftovers, ring, routes, section, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -28,13 +28,14 @@ const PLANT = /^Tree_|shrub|hedge|weeds|grass|reed/i;
 const STAIR = /stair|step|tread|riser/i;
 const BANK = 0.5; // metres more over a strip that a bank or a lawn cap on it is cut away
 const OVERLAP = 0.02; // metres a strip lies over what it meets: a tile stores a cut corner up to its grid's step off the line
-const WALK_CURB = /walk.*curb|curb.*walk/i; // the curb an old walk carries along its edge
+const WALK_CURB = /walk.*curb|curb.*(walk|joint)/i; // the curb an old walk carries along its edge, and the joints drawn on it
 const FINE = 0.01; // metres: the widest step of a tile's grid a strip's corners are stored on (OVERLAP covers it)
 const BELOW = 0.6, ABOVE = LAID, CLEAR = 1.8; // metres: what a strip's outline cuts under and over it; headroom a strip needs
 
-const lines = routes(JSON.parse(readFileSync(pathsFile, 'utf8'))).map(stations);
+const paths = JSON.parse(readFileSync(pathsFile, 'utf8')), lines = routes(paths).map(stations);
+const SIGHT = 12; // metres each side of a route: the ground a walker looks at close by
 const NEAR = 4, nearKey = (x, y) => (Math.floor(x / NEAR) + 1e5) * 4e5 + Math.floor(y / NEAR) + 1e5, near = new Set();
-for (const S of lines) for (const { x, y } of S) for (const dx of [-HALF, 0, HALF]) for (const dy of [-HALF, 0, HALF]) near.add(nearKey(x + dx, y + dy));
+for (const S of lines) for (const { x, y } of S) for (let dx = -SIGHT; dx <= SIGHT; dx += NEAR) for (let dy = -SIGHT; dy <= SIGHT; dy += NEAR) near.add(nearKey(x + dx, y + dy));
 const meetsRoute = (a, b, c) => {
   const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / NEAR), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / NEAR);
   const y0 = Math.floor(Math.min(a[1], b[1], c[1]) / NEAR), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / NEAR);
@@ -49,14 +50,14 @@ function* prims(doc) {
     if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
     for (const prim of mesh.listPrimitives()) if (prim.getMode() === 4 && prim.getIndices()) {
       const m = prim.getMaterial(), cat = m?.getExtras()?.cat ?? '', o = { mesh: mesh.getName(), mat: m?.getName() ?? '', cat };
-      yield { node, mesh, prim, what: LINES(o) ? 'line' : kind(o.mesh, o.mat, cat), ...o };
+      yield { node, mesh, prim, what: LINES(o) && !WALK_CURB.test(o.mesh) ? 'line' : kind(o.mesh, o.mat, cat), ...o };
     }
   }
 }
 const points = (w, pos) => { const p = [0, 0, 0]; return Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))); };
 
 // 1. the paving near the routes, what is laid on it for good (beds, lawn caps), and everything else that stands there
-const paving = new TopIndex(), laid = new TopIndex(), ground = new TopIndex(), solid = [], curbs = [];
+const paving = new TopIndex(), laid = new TopIndex(), ground = new TopIndex(), solid = [];
 const owners = new Map();
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
@@ -68,7 +69,6 @@ for (const f of files) {
     for (let t = 0; t < ix.length; t += 3) {
       const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
       if (!meetsRoute(a, b, c)) continue;
-      if (WALK_CURB.test(q.mesh)) for (const [x, y] of inside(a, b, c, true)) curbs.push([x, y]);
       if (q.what === 'paving') paving.add(a, b, c, owners.get(key));
       else if (over) laid.add(a, b, c, key);
       else if (q.what === 'soft') { // the far field's ground, in triangles up to kilometres wide, is not looked under
@@ -117,6 +117,8 @@ function blocked(reg, z0, z1) {
 const lay = list => {
   let n = 0;
   for (const s of list) {
+    // a jog is the scripted ground's own (two of its plan's walks laid over each other); one strip sees to it
+    if (s.why === 'jog' && (!TERRAIN_PAVING.test(s.owner.mesh) || strip.top((s.lo[1][0] + s.hi[1][0]) / 2, (s.lo[1][1] + s.hi[1][1]) / 2) !== null)) continue;
     const r = ring(s), z = [...s.lo, ...s.hi].map(p => p[2]), z0 = Math.min(...z), z1 = Math.max(...z);
     if (!r) { left.push({ why: `${s.why}: the route turns back`, at: s.lo[0] }); continue; }
     const reg = region(r), by = blocked(region(insetEnds(s)), z0, z1);
@@ -128,7 +130,10 @@ const lay = list => {
   }
   return n;
 };
-for (const S of lines) {
+// the corners of junctions with no paving on them come last
+const round = corners(paths).filter(([[x, y]]) => at(x, y)[0] === null).map(([, l]) => stations(l));
+for (const S of [...lines, ...round]) {
+  if (S.length < 2) continue;
   const cut = () => strips(S, S.map(s => section(s, at)));
   let got = cut();
   if (lay(got.strips.filter(s => s.why === 'rims'))) got = cut();
@@ -146,10 +151,8 @@ say(`${laidStrips.length} strips: ${count(laidStrips)}`);
 if (report) writeFileSync(report, JSON.stringify({ strips: laidStrips.map(s => ({ why: s.why, owner: s.owner.key, lo: s.lo, hi: s.hi })), left }));
 
 // what still shows of the old OSM walks in a band too thin to walk on, beside the walk that replaced them, where
-// ground lies close under it; a rim with its own curb along it is a designed edge and stays
-const CLOSE = 0.15, CURB = 0.6, nearCurb = (x, y) => `${Math.round(x / CURB)},${Math.round(y / CURB)}`;
-const shown = new Set(), curbAt = new Set();
-for (const [x, y] of curbs) for (const dx of [-CURB, 0, CURB]) for (const dy of [-CURB, 0, CURB]) curbAt.add(nearCurb(x + dx, y + dy));
+// ground lies close under it
+const CLOSE = 0.25, shown = new Set();
 const QUARTERS = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]], oldAt = new Set(), seen = new Set();
 paving.t.forEach(([a, b, c], i) => {
   if (!paving.label[i].osm) return;
@@ -169,8 +172,11 @@ paving.t.forEach(([a, b, c], i) => {
 });
 const routeAt = new Set(lines.flatMap(S => S.map(({ x, y }) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)));
 const paved = (i, j) => { const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL; return strip.top(x, y) !== null || paving.at(x, y)[1]?.osm === false; };
-const clears = leftovers(shown, oldAt, paved, (x, y) => curbAt.has(nearCurb(x, y)), (i, j) => routeAt.has(`${i},${j}`)).map(r => ({ reg: region(r), z: [null, null] }));
+const clears = leftovers(shown, oldAt, paved, (i, j) => routeAt.has(`${i},${j}`)).map(r => ({ reg: region(r), z: [null, null] }));
 say(`${clears.length} pieces of leftover old walk`);
+// a walk's curb stays only along old walk that stays
+const CURB = 0.6, oldStays = (x, y) => paving.at(x, y)[1]?.osm && strip.top(x, y) === null && !clears.some(({ reg }) => reg.within(x, y));
+const curbStays = (x, y) => [0, 1, 2, 3, 4, 5, 6, 7].some(k => [CURB / 2, CURB].some(d => oldStays(x + d * Math.cos(k * Math.PI / 4), y + d * Math.sin(k * Math.PI / 4))));
 
 // 3. the tiles: what lies in the strips goes, later strips cut earlier ones, and each strip joins its walk's primitive
 const add = new Map();
@@ -182,6 +188,10 @@ laidStrips.forEach((s, i) => {
     let ix = pts.X.map((_, k) => k);
     for (const l of later) ix = cutVolume(pts, [], ix, l.reg, ...l.z).keep;
     if (ix.length) add.set(o.key, [...(add.get(o.key) ?? []), ...ix.map(k => [pts.X[k], pts.Y[k], pts.Z[k]])]);
+  }
+  if (s.why !== 'slit') for (const [o, t] of apron(s)) {
+    const [x, y] = [0, 1].map(k => (t[0][k] + t[2][k]) / 2);
+    if (!later.some(l => l.reg.within(x, y))) add.set(o.key, [...(add.get(o.key) ?? []), ...t]);
   }
 });
 // one owner for each place: a paving triangle goes when other sources' paving covers all of it, from a little over it, or
@@ -251,6 +261,14 @@ for (const f of files) {
       const r = cutVolume(pts, added, tris, s.reg, s.z[0], soft && s.z[1] !== null ? s.z[1] + BANK : s.z[1]);
       if (r.removed || r.cut) { tris = r.keep; removed += r.removed; cut += r.cut; touched = true; }
     }
+    if (curb) {
+      const keep = [];
+      for (let t = 0; t < tris.length; t += 3) {
+        const m = k => (pts[k][tris[t]] + pts[k][tris[t + 1]] + pts[k][tris[t + 2]]) / 3;
+        if (near.has(nearKey(m('X'), m('Y'))) && !curbStays(m('X'), m('Y'))) removed++; else keep.push(...tris.slice(t, t + 3));
+      }
+      if (keep.length < tris.length) { tris = keep; touched = true; }
+    }
     if (q.what === 'paving' && !DECK.test(q.mesh)) {
       const P3 = i => [pts.X[i], pts.Y[i], pts.Z[i]], keep = [];
       for (let t = 0; t < tris.length; t += 3) {
@@ -298,9 +316,22 @@ function own(doc, q) {
   q.node.setMesh(copy);
 }
 
-/** Triangles of model-frame corners `P` (three in a row, facing up) at the end of `prim`. Its positions stay in their
+/** Triangles of model-frame corners `T` (three in a row, facing up) at the end of `prim`. Its positions stay in their
  * compact type when the new corners fit its range and its steps are FINE or less; they become floats otherwise. */
-function append(prim, w, P) {
+function append(prim, w, T) {
+  // triangles that meet share a corner, with the mean of their normals; a face down keeps its own
+  const P = [], N = [], order = [], at = new Map();
+  for (let t = 0; t < T.length; t += 3) {
+    const [p, q, r] = [T[t], T[t + 1], T[t + 2]], u = q.map((v, k) => v - p[k]), v = r.map((x, k) => x - p[k]);
+    const nrm = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...nrm) || 1, up = nrm[2] / l > 0.5;
+    for (const c of [p, q, r]) {
+      const key = `${c.map(x => Math.round(x * 1000))},${up || nrm.map(x => Math.round(x / l * 20))}`;
+      if (!at.has(key)) { at.set(key, P.length); P.push(c); N.push([0, 0, 0]); }
+      const i = at.get(key);
+      order.push(i);
+      nrm.forEach((x, k) => { N[i][k] += x; });
+    }
+  }
   const pos = prim.getAttribute('POSITION'), n = pos.getCount(), inv = inverse(w), all = new Float32Array(3 * (n + P.length)), e = [0, 0, 0];
   for (let i = 0; i < n; i++) all.set(pos.getElement(i, e), 3 * i);
   P.forEach(([x, y, z], i) => all.set(inv([x, z, -y]), 3 * (n + i)));
@@ -319,18 +350,15 @@ function append(prim, w, P) {
     }
     const arr = new (old.getArray().constructor)(size * (n + P.length)), a = old.clone();
     arr.set(old.getArray()); a.setArray(arr);
-    for (let t = 0; t < P.length; t += 3) {
-      const [p, q, r] = [P[t], P[t + 1], P[t + 2]], u = q.map((v, k) => v - p[k]), v = r.map((x, k) => x - p[k]);
-      const nrm = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...nrm) || 1;
+    N.forEach((nrm, i) => {
       // a normal in the node's space: the transpose of its 3x3 (a node's scale here is the same on every axis)
-      const g = [nrm[0] / l, nrm[2] / l, -nrm[1] / l], d = [0, 1, 2].map(k => w[4 * k] * g[0] + w[4 * k + 1] * g[1] + w[4 * k + 2] * g[2]), dl = Math.hypot(...d);
-      const val = sem === 'NORMAL' ? d.map(x => x / dl) : new Array(size).fill(sem.startsWith('COLOR') ? 1 : 0);
-      for (let k = 0; k < 3; k++) a.setElement(n + t + k, val);
-    }
+      const l = Math.hypot(...nrm) || 1, g = [nrm[0] / l, nrm[2] / l, -nrm[1] / l], d = [0, 1, 2].map(k => w[4 * k] * g[0] + w[4 * k + 1] * g[1] + w[4 * k + 2] * g[2]), dl = Math.hypot(...d);
+      a.setElement(n + i, sem === 'NORMAL' ? d.map(x => x / dl) : new Array(size).fill(sem.startsWith('COLOR') ? 1 : 0));
+    });
     set(sem, a);
   }
-  const ix = prim.getIndices(), old = ix.getArray(), m = old.length, arr = n + P.length > 65535 ? new Uint32Array(m + P.length) : new Uint16Array(m + P.length);
-  arr.set(old); P.forEach((_, i) => { arr[m + i] = n + i; });
+  const ix = prim.getIndices(), old = ix.getArray(), m = old.length, arr = n + P.length > 65535 ? new Uint32Array(m + order.length) : new Uint16Array(m + order.length);
+  arr.set(old); order.forEach((i, k) => { arr[m + k] = n + i; });
   prim.setIndices(ix.clone().setArray(arr));
   if (!ix.listParents().some(x => x.propertyType !== 'Root')) ix.dispose();
 }
