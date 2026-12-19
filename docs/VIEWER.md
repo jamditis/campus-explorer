@@ -260,8 +260,8 @@ and of the far houses:
 
 - **Ground.** One landscape: the skirt and the main model's aerial-draped ground (`*ground_ortho*`, `*skirt_ortho*`)
   have the same material (`look.lawnGround`: one lawn colour `LAWN`, the lawn texture and the land shader), so
-  the model's ground has no edge where it ends, near or far. The lawn copies laid over that ground (`Lawn_*`,
-  `COLE_lawn*`) take `LAWN` and the land shader too: each source's own tone met the next in a straight line. Shadows fade out over the
+  the model's ground has no edge where it ends, near or far. Every other untextured lawn (lawn copies laid over
+  that ground, scripted lawns) takes `LAWN` and the land shader too: each source's own tone met the next in a straight line. Shadows fade out over the
   outer 5 % of the sun's shadow box on a wavy line (`shadowmap_pars_fragment`), so the box's end draws no line. The
   colour at every distance is `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`: one tone by
   position on both meshes. Near the camera the lawn texture's light and dark stays on it, fading out from 150 to 600 m (the ground's colour divided
