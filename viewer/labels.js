@@ -8,7 +8,7 @@ import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './roo
 
 const STORE = 'campus-labels';
 const ABOVE = 6;            // metres above the top of the model
-const PARKING = 200;        // lots only show within this
+const PARKING = 200;        // lots only show within this, half as far on foot or in flight
 const SMALL_R = 15, SMALL = 250; // places (not stations) under SMALL_R m in footprint radius only show within SMALL m
 const NEAR_MOVING = 12;     // in walk and fly, hide labels nearer than this
 const TRIES_PER_FRAME = 3;  // ground lookups per frame while anchors are missing
@@ -164,7 +164,7 @@ export function createLabels(app) {
       const isOn = l.place === highlighted;
       const dist = camera.position.distanceTo(l.anchor);
       const ok = l.room >= 0 ? !!rooms?.has(l.room)
-        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: (l.place.r ?? 0) < SMALL_R && l.place.kind !== 'station' ? Math.min(far, SMALL) : far, parking: PARKING, minimum: moving ? NEAR_MOVING : 0 });
+        : isOn ? !(moving && dist < NEAR_MOVING) : !indoors && inRange(l.place.kind, dist, { far: (l.place.r ?? 0) < SMALL_R && l.place.kind !== 'station' ? Math.min(far, SMALL) : far, parking: moving ? PARKING / 2 : PARKING, minimum: moving ? NEAR_MOVING : 0 });
       if (!ok) { hide(l); continue; }
       // camera space first: anything at or behind the camera plane has no sensible projection
       v.copy(l.anchor).applyMatrix4(camera.matrixWorldInverse);
