@@ -131,13 +131,11 @@ PY
   [ "${KEEP_RAW:-0}" = 1 ] || rm -f $f $f.doors.json
   EXPORTED="$EXPORTED $C"
 done
-# paint layers need the lot mask tiles (montclair-state/data) and a raw export of every planned chunk (their sidecars
-# name the layers); a box without them (a fresh clone, or an ONLY run with no earlier full run) keeps the published layers
+# paint layers are drawn from the lot mask tiles (montclair-state/data); a box without them keeps the published layers
 # instead of writing empty ones
-all_raw(){ python3 -c "import json,os,sys;sys.exit(any(not os.path.exists(f'$B/raw/{c}.glb') for c in json.load(open('$WORK/chunks.json'))))"; }
-if [ $SCENE = main ] && [ -d ${DATA:-$R/montclair-state/data} ] && all_raw; then
+if [ $SCENE = main ] && [ -d ${DATA:-$R/montclair-state/data} ]; then
   OUT=$S python3 $W/paint.py || fail "paint"
-elif [ $SCENE = main ]; then echo "paint: published layers kept (mask tiles or full chunk run missing)"; fi
+elif [ $SCENE = main ]; then echo "paint: no mask tiles, published layers kept"; fi
 # far-field land cover, trees and houses from OpenStreetMap (needs pyproj/shapely: GEO_PY) and the OSM
 # map tiles in $OSM (api.openstreetmap.org/api/0.6/map, ~1 km tiles over the 4 km skirt)
 GEO_PY=${GEO_PY:-/workspace/opt/geo/bin/python}; OSM=${OSM:-$R/web/build/landcover}

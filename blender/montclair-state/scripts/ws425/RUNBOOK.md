@@ -33,7 +33,8 @@ On a host with no `/workspace` (halo), prefix the command with
 Output `montclair_state_ws425a.blend` (338,474,871 B, sha256 `b5f74e8ec0052680f8dd30001e75a994fc4413ff155cae14447e30f32717cd9d`).
 
 ## Export
-`ONLY=t_0_0 SOURCE_VERSION=ws425a bash tools/web-export/build_web.sh` (through workspace.sh on halo). The plan comes from
+`ONLY=t_0_0 SOURCE_VERSION=ws425a bash tools/web-export/build_web.sh /workspace/nj-scenes/montclair-state/montclair_state_ws425a.blend`
+(through workspace.sh on halo). The plan comes from
 plan_chunks.py plus `tools/web-export/plan_pins.json` (the hand moves sessions made on the export box; without it the
 Speech step parapets landed in t_0_0 as well as context). t_0_0: 1,421,666 -> 1,423,918 triangles, 116 draw calls and
 3 textures before and after.
