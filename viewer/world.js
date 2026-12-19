@@ -386,7 +386,10 @@ export function createWorld(app, prepare, release = () => {}) {
     for (const t of pending) if (urgent.has(t)) return t; // it stays urgent until it is in, through failures and retries
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
-    return orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z })[0];
+    const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
+    // the tiles round the campus with no square of their own (the town, the far houses: 10 MB, no light version) come
+    // last; the skirt, the ground, came in the first batch
+    return order.find(t => t.center) ?? order[0];
   }
 
   /**
