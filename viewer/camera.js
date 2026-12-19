@@ -57,9 +57,12 @@ export function createCamera(app) {
     return true;
   }
 
-  app.on('frame', ({ dt }) => {
+  // timed by the clock, not by the frame time (capped at 0.1 s a frame): on a slow phone or in software rendering a
+  // move takes its duration in fewer, coarser steps instead of minutes (a Walk tap's walk-in glide, the welcome settle)
+  app.on('frame', ({ time }) => {
     if (!move) return;
-    move.t = Math.min(1, move.t + dt / move.duration);
+    move.start ??= time;
+    move.t = Math.min(1, (time - move.start) / 1000 / move.duration);
     const k = ease(move.t);
     p.lerpVectors(p0, move.pose.position, k); p.y += Math.sin(Math.PI * k) * move.arc;
     t.lerpVectors(t0, move.pose.target, k);
