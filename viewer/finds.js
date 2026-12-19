@@ -79,6 +79,8 @@ export async function createFinds(app) {
     if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { nextAt = 0; if (here) leave(); return; }
     const now = performance.now();
     if (now < nextAt && !here) return;
+    // a first walk's controls hint (the toast) goes first: two cards at once, and the plaque would hide the hint
+    if (!here && !document.getElementById('toast')?.hidden) { nextAt = now + 500; return; }
     const p = app.player.focus, f = findAt(finds, p.x, p.z, here);
     // look again when a fast walker could first reach the nearest find
     nextAt = now + Math.min(5000, 1000 * nearestDistance(finds, p.x, p.z) / FAST_WALK);

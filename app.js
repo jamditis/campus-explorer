@@ -190,7 +190,8 @@ async function goToRoom(room, opts) {
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
-const SPAWN = { x: -168, z: 78, face: { x: -182, z: 105 } };
+// facing the Street Crossing figures (about 38 degrees right of the plaza's axis), so they are in view at 390 x 844
+const SPAWN = { x: -168, z: 78, face: { x: -196, z: 91 } };
 app.spawn = () => (app.world.tileAt(SPAWN.x, SPAWN.z) ? SPAWN : null);
 /**
  * The first view of a first visit (the welcome): from the south-west, over the stadium, at Kasser Theater and Susan
