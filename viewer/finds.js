@@ -45,6 +45,8 @@ export async function createFinds(app) {
     + '<p class="finds-hint"></p><form method="dialog"><button type="submit">Close</button></form>';
   document.body.append(dlg);
   btn.addEventListener('click', () => { if (dlg.open) dlg.close(); else { fill(); dlg.showModal(); } });
+  // keys typed in the notebook stay in it: the viewer's shortcuts (ui.js) must not change the view behind it
+  dlg.addEventListener('keydown', e => e.stopPropagation());
 
   function fill() {
     const list = dlg.querySelector('.finds-list'), mine = finds.filter(f => found.has(f.id));
@@ -87,6 +89,7 @@ export async function createFinds(app) {
   app.on('camera', check);
   app.on('mode', check);
   app.on('cinema', ({ running }) => { if (running && here) leave(); });
+  check(); // a walk that began while this module loaded (a shared walk link) may already stand at a find
 
   // ---- sounds, only while the ambient sound plays; through its master gain, so its fades and pauses apply ----
   function audio() {
