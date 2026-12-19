@@ -138,7 +138,7 @@ export function createMoments(app) {
   function fieldNight(f) {
     let crowd = null, glow = null, pool = null, lit = 0;
     const voices = [];
-    const lamps = calm ? [] : lampHeads(/sprague|field.?light.?pole/i, f, 150);
+    const lamps = calm ? [] : lampHeads(/field_?light_?pole|light_Sprague_E_(head|luminaires)/i, f, 150); // the pole meshes only
     return loop(a => {
       const want = duskLevel(app.sun?.elevation ?? 30);
       lit += (want - lit) * 0.15; // the lamps warm up over a few seconds
@@ -226,21 +226,22 @@ export function createMoments(app) {
 
   // ---- the station: the next train by the real timetable, and a train that pulls in when one is due ----
   function train(f, ui) {
-    let lineAt = 0, heard = null;
+    let lineAt = 0, heard = null, sound = null;
     return loop((a, now) => {
       if (now < lineAt) return;
       lineAt = now + 5000;
       const clock = montclairClock(new Date()), next = nextTrain(f.timetable, clock);
       ui.line(trainLine(next, clock.day));
       // a train due within the minute: hear it come in, stand and go (once per train)
-      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; trainSound(a); }
-    });
+      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sound = trainSound(a); }
+    }, () => { if (sound) retire(sound.bus, [], sound.sources); }); // walking off fades the train out
   }
+  /** A train coming in, standing and leaving, on its own bus: returns the bus and its sources so leaving can end it. */
   function trainSound(a) {
-    const { ctx, out } = a, t = ctx.currentTime;
+    const { ctx } = a, t = ctx.currentTime, out = chain(ctx, a.out, 1), sources = [];
     const rumble = chain(ctx, out, 0, [['lowpass', 160]]), clatter = chain(ctx, out, 0, [['bandpass', 420, 1.2]]);
     const r = noiseSource(ctx), c = noiseSource(ctx);
-    r.connect(rumble); c.connect(clatter); r.start(t); c.start(t);
+    r.connect(rumble); c.connect(clatter); r.start(t); c.start(t); sources.push(r, c);
     // in over 25 s, brakes, a stand of 30 s at the platform, out over 25 s
     rumble.gain.setValueAtTime(0, t); rumble.gain.linearRampToValueAtTime(0.5, t + 25); rumble.gain.linearRampToValueAtTime(0.12, t + 30);
     rumble.gain.linearRampToValueAtTime(0.12, t + 58); rumble.gain.linearRampToValueAtTime(0.45, t + 66); rumble.gain.linearRampToValueAtTime(0, t + 85);
@@ -250,9 +251,10 @@ export function createMoments(app) {
       const o = ctx.createOscillator(), g = chain(ctx, out, 0);
       o.frequency.value = fq; o.connect(g);
       g.gain.setValueAtTime(0, t + 25); g.gain.linearRampToValueAtTime(0.012, t + 26.5); g.gain.linearRampToValueAtTime(0, t + 29.5);
-      o.start(t + 25); o.stop(t + 30);
+      o.start(t + 25); o.stop(t + 30); sources.push(o);
     }
     r.stop(t + 86); c.stop(t + 86);
+    return { bus: out, sources };
   }
 
   // ---- helpers ----

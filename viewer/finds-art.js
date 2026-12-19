@@ -67,7 +67,7 @@ export function createArt(app, art) {
       parts.push({ geo, colour: p.colour });
     }
     const mesh = new THREE.Mesh(merge(parts), material);
-    mesh.name = 'finds_secret_totem';
+    mesh.name = 'finds_secret_totem_spot_UNVERIFIED';
     mesh.position.set(t.x, y0, t.z); mesh.rotation.y = t.facing ?? 0;
     return mesh;
   }
@@ -92,7 +92,7 @@ export function createArt(app, art) {
       parts.push({ geo, colour: r.colour ?? '#8d8a84' });
     }
     const mesh = new THREE.Mesh(merge(parts), material);
-    mesh.name = 'finds_painted_rocks';
+    mesh.name = 'finds_painted_rocks_size_colour_UNVERIFIED';
     return mesh;
   }
 
