@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, LEAVE } from '../viewer/finds-math.js';
+
+const src = ['https://www.montclair.edu/'];
+const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
+const b = { id: 'b', title: 'B', text: 'Line b.', x: 100, z: 0, r: 20, sources: src, hint: 'near b', moment: 'bell' };
+
+test('parseFinds keeps only finds with an id, place, text and an https source', () => {
+  const out = parseFinds({ finds: [a, b, { ...a }, { ...a, id: 'c', sources: ['http://x'] }, { ...a, id: 'd', r: 0 }, { ...a, id: 'e', text: ' ' }, { ...a, id: 'f', moment: 'fireworks' }] });
+  assert.deepEqual(out.map(f => f.id), ['a', 'b', 'f']);
+  assert.equal(out[1].moment, 'bell');
+  assert.equal(out[2].moment, null);
+  assert.deepEqual(parseFinds(null), []);
+});
+
+test('findAt meets a find inside its radius and keeps it until LEAVE times as far', () => {
+  const finds = parseFinds({ finds: [a, b] });
+  assert.equal(findAt(finds, 50, 0), null);
+  const at = findAt(finds, 5, 0);
+  assert.equal(at.id, 'a');
+  assert.equal(findAt(finds, 10 * LEAVE - 0.1, 0, at), at);
+  assert.equal(findAt(finds, 10 * LEAVE + 0.1, 0, at), null);
+  assert.equal(findAt(finds, 85, 0).id, 'b');
+});
+
+test('nearestDistance is the gap to the nearest radius, never below zero', () => {
+  const finds = parseFinds({ finds: [a, b] });
+  assert.equal(nearestDistance(finds, 50, 0), 30);
+  assert.equal(nearestDistance(finds, 0, 0), 0);
+  assert.equal(nearestDistance([], 0, 0), Infinity);
+});
+
+test('found ids survive a save and a reload; bad saved text is none', () => {
+  const finds = parseFinds({ finds: [a, b] });
+  const text = writeFound(finds, new Set(['b', 'gone', 'a']));
+  assert.equal(text, '["a","b"]');
+  assert.deepEqual([...readFound(text)], ['a', 'b']);
+  assert.equal(readFound('{').size, 0);
+  assert.equal(readFound(null).size, 0);
+  assert.equal(readFound('{"a":1}').size, 0);
+});
+
+test('nextHint is the nearest unfound find, and none once all are found', () => {
+  const finds = parseFinds({ finds: [a, b] });
+  assert.equal(nextHint(finds, new Set(), 90, 0), 'near b');
+  assert.equal(nextHint(finds, new Set(['b']), 90, 0), 'near a');
+  assert.equal(nextHint(finds, new Set(['a', 'b']), 0, 0), null);
+});
+
+test('bellPartials are positive, with the hum an octave under the prime', () => {
+  const p = bellPartials(220);
+  assert.equal(p[0].f, 110);
+  assert.ok(p.every(x => x.f > 0 && x.gain > 0 && x.decay > 0));
+});
+
+test('hawkPose circles at its radius and turns the nose along the path', () => {
+  for (const t of [0, 3, 11]) {
+    const h = hawkPose(t, { radius: 40, period: 26 }), h2 = hawkPose(t + 0.01, { radius: 40, period: 26 });
+    assert.ok(Math.abs(Math.hypot(h.x, h.z) - 40) < 1e-9);
+    // the nose (-z turned by yaw about y) points where the bird goes next
+    const nx = -Math.sin(h.yaw), nz = -Math.cos(h.yaw), dx = h2.x - h.x, dz = h2.z - h.z;
+    assert.ok((nx * dx + nz * dz) / Math.hypot(dx, dz) > 0.999);
+  }
+});
+
+test('finds.json: every find parses, has a source and sits on campus', () => {
+  const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
+  const finds = parseFinds(json);
+  assert.equal(finds.length, json.finds.length);
+  assert.ok(finds.length >= 12 && finds.length <= 16);
+  for (const f of finds) assert.ok(Math.abs(f.x) < 1500 && Math.abs(f.z) < 1500, f.id);
+});

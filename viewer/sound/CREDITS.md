@@ -37,3 +37,5 @@ wind) and AAC in MP4 (`.m4a`, same rates) for browsers without Opus (Safari on i
 | all eight files | | | 553,553 B |
 
 A browser loads one format: 280 kB (Opus) or 273 kB (AAC), and only after the sound is turned on.
+
+The bell of the Cole Hall find (`viewer/finds.js`) is synthesised in the browser from a few sine partials; it uses no recording.
