@@ -13,6 +13,7 @@ import { keepShared, sharedRefs } from './tex.mjs';
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node leaves.mjs DIR'); process.exit(64); }
 const LEAF = /ShrubLeafCard/, MIN = 1000; // batches of fewer instances stay with their tile
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const isLeaf = n => LEAF.test(n.getMesh()?.getName() ?? '') && (n.getExtension('EXT_mesh_gpu_instancing')?.listAttributes()[0]?.getCount() ?? 0) >= MIN;
 

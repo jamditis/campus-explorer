@@ -60,7 +60,8 @@ export function createWorld(app, prepare, release = () => {}) {
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
 
-  const tilesAt = (x, z) => tiles.filter(t => t.center && squareDistance(t, x, z) === 0);
+  // a square's shrub leaves (late) are not ground to wait for: a walker stands in the square before they arrive
+  const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && squareDistance(t, x, z) === 0);
   const urgent = new Set();
   const progress = { loaded: 0, total: 1, tiles: 0, count: 0 };
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
@@ -363,8 +364,8 @@ export function createWorld(app, prepare, release = () => {}) {
     // a tile with no far version has nothing to stand in for it, so it stays. The export leaves a far version out
     // where it would be empty or keep 80 % or more of the tile's plain triangles and draw calls (farWorthIt in
     // pack.mjs); instanced trees are not counted there. The 8 such tiles today hold 1.4 MB. An interior tile needs no
-    // stand-in: its shell hides it from afar.
-    for (const t of tiles) if (t.center && !t.lod && !t.interior) set.add(t);
+    // stand-in: its shell hides it from afar, and shrub leaves (late) have their square's far version.
+    for (const t of tiles) if (t.center && !t.lod && !t.interior && !t.late) set.add(t);
     for (const t of urgent) set.add(t);
     return set;
   }
