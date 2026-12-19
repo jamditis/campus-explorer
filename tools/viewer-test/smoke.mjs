@@ -323,10 +323,10 @@ try {
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
       // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
       // always stays, because nothing would stand in for it (world.js wanted), so only tiles with one count
-      // the welcome's settle flight loads tiles on the way; the loader trims them once it is done, so wait for that
-      const count = () => p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && t.state === 'ready').length);
-      await p.waitForFunction(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && t.state === 'ready').length <= 11, null, { timeout: 30000 }).catch(() => {});
-      const ready = await count();
+      // base tiles only: an interior or overlay tile rides along with the base tile whose square it reaches
+      // (nearestTiles), so a place with some, such as the welcome's Cole Hall view (cupola, Kasser access, street
+      // crossing), holds more tiles than home within the same budget
+      const ready = await p.evaluate(() => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
