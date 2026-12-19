@@ -20,6 +20,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
 const PARALLEL = 3;          // tile downloads at once while streaming
 const LITE_TILES = 9;        // centred tiles kept in memory in the lite profile
+const LITE_VIEW_M = 600;     // lite: the loading overlay waits for the tiles in view within this of the focus
 const SPLIT_TRIS = 200000;   // bigger meshes are split into ground cells, so one BVH build never freezes the page
 const CELL = 96;             // metres per collision cell
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
@@ -268,7 +269,7 @@ export function createWorld(app, prepare, release = () => {}) {
       retryLater(my);
     }, Math.max(0, at - performance.now()));
   }
-  let lods = [], lodLast = 0;
+  let lods = [], lodLast = 0, holdPlain = false;
   /** The far versions still to load: the tiles in view first (the loading overlay waits for them), each part nearest first. */
   async function loadLods(my) {
     app.focus(_focus);
@@ -381,15 +382,12 @@ export function createWorld(app, prepare, release = () => {}) {
   function nextTile() {
     const want = wanted();
     // while paused (data saver) only tiles someone asked for by name load
-    const pending = tiles.filter(t => t.state === 'queued' && (paused ? urgent.has(t) : !want || !t.center || want.has(t)));
+    const pending = tiles.filter(t => t.state === 'queued' && (paused ? urgent.has(t) : !want || (t.center ? want.has(t) : !holdPlain)));
     if (!pending.length) return null;
     for (const t of pending) if (urgent.has(t)) return t; // it stays urgent until it is in, through failures and retries
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
-    const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
-    // lite: the tiles round the campus with no square (the town, the far houses: 10 MB, no light version) come after
-    // the campus's own, so a slow connection brings the ground under the visitor first
-    return small ? order.find(t => t.center) ?? order[0] : order[0];
+    return orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z })[0];
   }
 
   /**
@@ -435,8 +433,18 @@ export function createWorld(app, prepare, release = () => {}) {
       while (pumping) await new Promise(r => setTimeout(r, 100)); // a tile asked for during the pause is still arriving
       if (my !== token) return;
     }
+    // lite: the campus's own tiles, then the far versions (the overlay waits for those in view) beside the tiles round
+    // the campus with no square (the town, the far houses: 10 MB with no light version), which nothing waits for
+    holdPlain = lite;
     await pump(my);
     if (my !== token) return;
+    if (holdPlain) {
+      holdPlain = false; loadLods(my);
+      while (pumping) await new Promise(r => setTimeout(r, 100)); // a rebalance pump takes them: wait for it
+      if (my !== token) return;
+      await pump(my);
+      if (my !== token) return;
+    }
     complete = true; app.emit('scene:complete');
     if (budget !== Infinity) watch = setInterval(() => rebalance(my), 600);
     loadLods(my);
@@ -682,7 +690,10 @@ export function createWorld(app, prepare, release = () => {}) {
     viewState() {
       const seen = inView();
       let loaded = 0, total = 0, ready = true;
+      app.focus(_focus);
       for (const t of seen) {
+        // lite: the overlay waits for the part of the view round its focus; farther tiles stream in behind it
+        if (small && squareDistance(t, _focus.x, _focus.z) > LITE_VIEW_M) continue;
         const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS;
         total += t.bytes; loaded += done ? t.bytes : Math.min(t.got, t.bytes);
         if (!done) ready = false;
