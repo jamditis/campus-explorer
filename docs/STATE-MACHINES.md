@@ -65,7 +65,7 @@ stateDiagram-v2
 
 A late answer never starts anything: each await is followed by a `gen` check.
 
-**Walking directions** (`viewer/route.js`, `viewer/route-math.js`, `viewer/indoor-math.js`): in walk mode "Go to a place" picks a place or a room and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json`, never up an edge the way `viewer/paths-blocked.json` shuts it (the walker cannot follow it on the model; a missing list blocks nothing; a place with no other way keeps the route over it); to a room, on through `viewer/indoor.json` to the room.
+**Walking directions** (`viewer/route.js`, `viewer/route-math.js`, `viewer/indoor-math.js`): in walk mode "Go to a place" picks a place or a room and routes from the walker (`player.guide` when follow me is on, else `player.position`) along `viewer/paths.json`, never up an edge the way `viewer/paths-blocked.json` shuts it (the walker cannot follow it on the model, or it crosses planting, shut by hand as `planting`; a missing list blocks nothing; a place with no other way keeps the route over it); to a room, on through `viewer/indoor.json` to the room.
 
 - **State:** `graph` (the parsed path map, fetched on first use), `loading` (its promise, dropped on failure so the next try fetches again), `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
 - **Events in:** a picked place or room (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while a map loaded stops at its `ask` check.
