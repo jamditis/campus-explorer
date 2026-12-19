@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, LEAVE } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, LEAVE } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -70,10 +70,88 @@ test('hawkPose starts at its phase angle', () => {
   assert.ok(Math.abs(h.x) < 1e-9 && Math.abs(h.z - 50) < 1e-9);
 });
 
+test('duskLevel: off by day, on at night, eased through dusk', () => {
+  assert.equal(duskLevel(30), 0); assert.equal(duskLevel(4), 0);
+  assert.equal(duskLevel(-2), 1); assert.equal(duskLevel(-20), 1);
+  assert.ok(Math.abs(duskLevel(1) - 0.5) < 1e-9);
+});
+
+test('midiHz: A4 is 440 Hz and an octave doubles', () => {
+  assert.equal(midiHz(69), 440); assert.ok(Math.abs(midiHz(81) - 880) < 1e-9);
+});
+
+test('practiceNotes: every run is playable notes in a piano middle range', () => {
+  for (let i = 0; i < 18; i++) {
+    const n = practiceNotes(i);
+    assert.ok(n.length >= 8, `run ${i}`);
+    for (const [m, d, v] of n) assert.ok(m >= 48 && m <= 84 && d > 0 && v >= 0 && v <= 1, `run ${i}`);
+  }
+  assert.notDeepEqual(practiceNotes(0), practiceNotes(3)); // the key moves on
+});
+
+test('clusterTops: one head per pole, at the top band only', () => {
+  const pole = (x, z, top) => [[x, 0, z], [x, top - 5, z], [x - 0.5, top, z], [x + 0.5, top - 0.4, z]];
+  const heads = clusterTops([...pole(0, 0, 20), ...pole(30, 0, 22)], { band: 1, radius: 3 });
+  assert.equal(heads.length, 2);
+  const h = heads.find(p => p[0] > 10);
+  assert.ok(Math.abs(h[1] - 21.8) < 1e-9 && Math.abs(h[0] - 30) < 1e-9);
+});
+
+test('rockShape: the same rock every time, and larger words make larger rocks', () => {
+  assert.deepEqual(rockShape(7, 'small'), rockShape(7, 'small'));
+  assert.ok(rockShape(3, 'large').w > rockShape(3, 'small').w);
+});
+
+test('totemParts: the figure stands 120 inches over its plinth', () => {
+  const parts = totemParts(), top = p => p.at[1] + (p.size ? p.size[1] / 2 : 0);
+  const plinth = parts.find(p => p.colour === '#18181a'), figure = Math.max(...parts.filter(p => p.kind === 'box' && p.colour === '#b8402d').map(top));
+  assert.ok(Math.abs(figure - top(plinth) - 3.048) < 0.03, `${figure - top(plinth)}`);
+});
+
+test('nextTrain: the next weekday train, late trains after midnight, nothing on weekends', () => {
+  const tt = { east: [280, 400], west: [1146, 1524] }; // 4:40 AM, 6:40 AM; 7:06 PM, 1:24 AM after midnight
+  assert.deepEqual(nextTrain(tt, { day: 1, minute: 390 }), { dir: 'east', wait: 10, clock: 400, days: 0 });
+  // Saturday 1:00 AM: Friday night's last train still runs
+  assert.deepEqual(nextTrain(tt, { day: 6, minute: 60 }), { dir: 'west', wait: 24, clock: 84, days: 0 });
+  // Saturday noon: nothing until Monday's first train
+  const n = nextTrain(tt, { day: 6, minute: 720 });
+  assert.equal(n.days, 2); assert.equal(n.clock, 280);
+  // on a weekend day the weekday timetable is not shown, but Friday night's late train still is
+  assert.equal(trainLine(n, 6), '');
+  assert.match(trainLine(nextTrain(tt, { day: 6, minute: 60 }), 6), /arrives from New York at 1:24 AM, in 24 min/);
+  // Friday after the last train: Monday's first
+  assert.equal(trainLine(nextTrain(tt, { day: 5, minute: 1530 }), 5), 'Next train: leaves for New York Monday at 4:40 AM. NJ Transit weekday timetable; holidays differ.');
+  assert.equal(nextTrain({ east: [], west: [] }, { day: 1, minute: 0 }), null);
+});
+
+test('railHoliday and the timetable on major holidays', () => {
+  for (const d of ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2026-04-03', '2027-05-31', '2027-07-04', '2027-09-06', '2027-10-11', '2027-11-11', '2027-11-25', '2027-11-26', '2026-11-27', '2026-12-25']) assert.ok(railHoliday(d), d);
+  for (const d of ['2026-12-24', '2027-01-11', '2027-03-25', '2027-03-29', '2027-05-24', '2027-09-13', '2027-10-04', '2027-11-18', '2027-11-19', '2027-12-03']) assert.ok(!railHoliday(d), d);
+  const tt = { east: [280, 400], west: [1146, 1524] };
+  // Thursday Dec 24 2026, 8 PM; Christmas is the Friday
+  const eve = nextTrain(tt, { day: 4, minute: 1200, date: '2026-12-24' });
+  assert.equal(eve.days, 1); assert.equal(eve.clock, 84); // Thursday's late train, after midnight, still runs
+  const later = nextTrain(tt, { day: 5, minute: 120, date: '2026-12-25' });
+  assert.equal(later.days, 3); assert.equal(later.clock, 280); // Monday Dec 28
+  assert.equal(trainLine(later, 5, '2026-12-25'), '');
+  assert.equal(trainLine(eve, 4, '2026-12-24').startsWith('Next train: arrives from New York'), true);
+});
+
+test('clockText and montclairClock read Montclair time', () => {
+  assert.deepEqual([0, 59, 720, 1439].map(clockText), ['12:00 AM', '12:59 AM', '12:00 PM', '11:59 PM']);
+  // 18 December 2026, 23:30 UTC is 6:30 PM on a Friday in Montclair (EST)
+  assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30, date: '2026-12-18' });
+});
+
 test('finds.json: every find parses, has a source and sits on campus', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
   const finds = parseFinds(json);
   assert.equal(finds.length, json.finds.length);
   assert.ok(finds.length >= 12 && finds.length <= 16);
   for (const f of finds) assert.ok(Math.abs(f.x) < 1500 && Math.abs(f.z) < 1500, f.id);
+  // the totem stands inside a find, so a plaque tells what it is
+  for (const r of json.art.rocks) assert.ok(Math.abs(r.x) < 1500 && Math.abs(r.z) < 1500 && /^#[0-9a-f]{6}$|^$/.test(r.colour ?? ''), `rock ${r.id}`);
+  assert.ok(finds.some(f => Math.hypot(f.x - json.art.totem.x, f.z - json.art.totem.z) <= f.r));
+  const station = finds.find(f => f.moment === 'train');
+  assert.equal(station.timetable.east.length, 30); assert.equal(station.timetable.west.length, 34);
 });

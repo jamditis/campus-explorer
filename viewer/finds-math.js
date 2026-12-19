@@ -5,7 +5,7 @@
 /** A walker this many times a find's radius away has left it. */
 export const LEAVE = 1.4;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk'];
+export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink', 'train'];
 
 const isUrl = s => typeof s === 'string' && /^https:\/\/[^\s]+$/.test(s);
 const isText = s => typeof s === 'string' && s.trim().length > 0;
@@ -26,6 +26,8 @@ export function parseFinds(json) {
       id: f.id, title: f.title.trim(), text: f.text.trim(), x: f.x, z: f.z, r: f.r, sources,
       hint: isText(f.hint) ? f.hint.trim() : null,
       moment: MOMENTS.includes(f.moment) ? f.moment : null,
+      timetable: ['east', 'west'].every(k => Array.isArray(f.timetable?.[k]) && f.timetable[k].every(Number.isFinite))
+        ? { east: f.timetable.east, west: f.timetable.west } : null,
     });
   }
   return out;
@@ -102,4 +104,176 @@ export function hawkPose(t, { radius = 50, height = 50, period = 26, phase = 0 }
     x: Math.cos(a) * radius, z: Math.sin(a) * radius, y: height + Math.sin(a * 0.37) * 6,
     yaw: Math.PI - a, bank: 0.35, // yaw turns the shape's nose (-z) along the circle
   };
+}
+
+/** How far the lights are on for a sun at `elevation` degrees: 0 above 4°, 1 below -2°, eased between (dusk). */
+export function duskLevel(elevation) {
+  const t = Math.min(1, Math.max(0, (4 - elevation) / 6));
+  return t * t * (3 - 2 * t);
+}
+
+/** Frequency of a MIDI note, A4 = 69 = 440 Hz. */
+export function midiHz(n) {
+  return 440 * 2 ** ((n - 69) / 12);
+}
+
+/** Metres of one walking step: footsteps sound once per step walked. */
+export function stepLength() {
+  return 0.75;
+}
+
+const SCALES = [[0, 2, 4, 5, 7, 9, 11, 12], [0, 2, 3, 5, 7, 8, 11, 12]]; // major, harmonic minor
+const ROOTS = [60, 62, 57, 64, 55, 59]; // C4, D4, A3, E4, G3, B3
+
+/**
+ * The notes of practice run `i`: [midi, seconds, velocity] triples. Runs go round a small cycle: a scale up and down
+ * in one key, the same with a stumble and a restart, then a broken chord, each in the next key of ROOTS.
+ */
+export function practiceNotes(i) {
+  const root = ROOTS[Math.floor(i / 3) % ROOTS.length], scale = SCALES[Math.floor(i / 3) % 2];
+  const kind = i % 3;
+  const up = scale.map(d => root + d), run = [...up, ...up.slice(0, -1).reverse()];
+  if (kind === 0) return run.map((m, k) => [m, 0.26, 0.55 + 0.1 * Math.sin(k)]);
+  if (kind === 1) {
+    // a slip on the fifth note, a breath, and the run again from the top, a little slower
+    const slip = [...up.slice(0, 4), up[4] + 1].map(m => [m, 0.26, 0.55]);
+    return [...slip, [up[4] + 1, 0.5, 0], ...run.map(m => [m, 0.3, 0.5])];
+  }
+  const chord = [0, 2, 4, 7].map(k => up[k]);
+  return [...chord, ...chord.slice(0, -1).reverse(), ...chord].map(m => [m, 0.22, 0.5]);
+}
+
+/**
+ * Heads of lamp posts from the points of their meshes: points within `band` metres of the highest point of
+ * their own column (`radius` metres across) are grouped, and each group's centre is one head. Pure: [x, y, z] arrays.
+ */
+export function clusterTops(points, { band = 1, radius = 3 } = {}) {
+  const sorted = [...points].sort((a, b) => b[1] - a[1]), heads = [];
+  for (const p of sorted) {
+    const h = heads.find(g => Math.hypot(g.x - p[0], g.z - p[2]) <= radius);
+    if (!h) heads.push({ x: p[0], z: p[2], top: p[1], sum: [p[0], p[1], p[2]], n: 1 });
+    else if (h.top - p[1] <= band) { h.sum[0] += p[0]; h.sum[1] += p[1]; h.sum[2] += p[2]; h.n++; }
+  }
+  return heads.map(h => h.sum.map(v => v / h.n));
+}
+
+/** A small seeded random generator (mulberry32): the same rock gets the same shape on every visit. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ROCK_SIZE = { small: 0.75, medium: 1.05, large: 1.5 }; // metres across; UNVERIFIED (the map says only small, medium, large)
+
+/** A painted rock's proportions from its id and size word: width, height and depth in metres, a turn, a lumpiness. */
+export function rockShape(id, size) {
+  const r = seeded(id * 7919 + 13), dia = ROCK_SIZE[size] ?? ROCK_SIZE.medium;
+  return {
+    w: dia * (0.9 + r() * 0.25), h: dia * (0.55 + r() * 0.2), d: dia * (0.8 + r() * 0.25), turn: r() * Math.PI * 2,
+    jitter: Array.from({ length: 12 }, () => (r() - 0.5) * 0.24),
+  };
+}
+
+const RED = '#b8402d', GRANITE = '#18181a', CONCRETE = '#b5b1a8', SOCKET = '#3a1a14';
+
+/**
+ * Secret Totem as simple parts, in metres from the middle of its pad on the ground, its front to +z, from the
+ * artist's dimensions (120 x 34 x 12.5 in) and the published photos: square feet, a tall lower body with a pipe loop
+ * on its left, a chest block with a half-round bite out of its left side and a loop on its right, a bent ribbed neck,
+ * and an electrical outlet for a head. The plinth and pad sizes are read from photos (UNVERIFIED).
+ */
+export function totemParts() {
+  const parts = [], box = (size, at, colour = RED) => parts.push({ kind: 'box', size, at, colour });
+  box([1.5, 0.1, 1.5], [0, 0, 0], CONCRETE);
+  box([0.62, 0.5, 0.46], [0, 0.3, 0], GRANITE);
+  const feet = 0.55, lower = feet + 0.22, chest = lower + 1.1, neck = chest + 0.98, head = neck + 0.3;
+  box([0.13, 0.22, 0.3], [-0.085, feet + 0.11, 0]); box([0.13, 0.22, 0.3], [0.085, feet + 0.11, 0]);
+  box([0.3, 1.1, 0.32], [0, lower + 0.55, 0]);
+  parts.push({ kind: 'loop', radius: 0.17, tube: 0.045, side: -1, at: [-0.15, lower + 0.8, 0], colour: RED });
+  parts.push({ kind: 'bite', size: [0.42, 0.98, 0.32], bite: [0.22, 0.34], at: [0.05, chest + 0.49, 0], colour: RED });
+  parts.push({ kind: 'loop', radius: 0.16, tube: 0.045, side: 1, at: [0.26, chest + 0.45, 0], colour: RED });
+  parts.push({ kind: 'tube', radius: 0.065, length: 0.34, tilt: 0.35, at: [-0.02, neck + 0.15, 0], colour: RED });
+  parts.push({ kind: 'ring', radius: 0.08, tube: 0.022, tilt: 0.35, at: [0.03, neck + 0.04, 0], colour: RED });
+  parts.push({ kind: 'ring', radius: 0.08, tube: 0.022, tilt: 0.35, at: [-0.07, neck + 0.27, 0], colour: RED });
+  box([0.27, 0.4, 0.16], [-0.08, head + 0.2, 0]);
+  box([0.1, 0.06, 0.03], [-0.08, head + 0.43, 0]); box([0.1, 0.06, 0.03], [-0.08, head - 0.03, 0]); // mounting tabs
+  for (const dy of [0.3, 0.1]) { box([0.025, 0.07, 0.01], [-0.12, head + dy, 0.082], SOCKET); box([0.025, 0.07, 0.01], [-0.04, head + dy, 0.082], SOCKET); }
+  box([0.07, 0.04, 0.012], [-0.08, head + 0.2, 0.082], SOCKET); // the reset button
+  return parts;
+}
+
+/** Weekday (0 Sunday to 6 Saturday), minutes after midnight and the date ('2026-12-19') on the wall clock in Montclair at `date`. */
+export function montclairClock(date) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+  const get = t => parts.find(p => p.type === t)?.value;
+  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), minute: Number(get('hour')) * 60 + Number(get('minute')), date: `${get('year')}-${get('month')}-${get('day')}` };
+}
+
+/**
+ * Whether a date ('2027-01-01') is one of the days NJ Transit names for its holiday schedule
+ * (njtransit.com/holidayservice): New Year's Day, Martin Luther King Jr. Day, Presidents' Day, Good Friday, Memorial
+ * Day, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving, the Friday after it and Christmas Day.
+ */
+export function railHoliday(date) {
+  const [y, m, d] = date.split('-').map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const nth = (n, want) => wd === want && d > (n - 1) * 7 && d <= n * 7;
+  // Easter Sunday (anonymous Gregorian computus), for Good Friday two days before
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((8 * b + 13) / 25) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = Date.UTC(y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, ((h + l - 7 * mm + 114) % 31) + 1);
+  return (m === 1 && (d === 1 || nth(3, 1))) || (m === 2 && nth(3, 1)) || Date.UTC(y, m - 1, d) === easter - 2 * 86400000
+    || (m === 5 && wd === 1 && d > 24) || (m === 7 && d === 4) || (m === 9 && nth(1, 1)) || (m === 10 && nth(2, 1))
+    || (m === 11 && (d === 11 || nth(4, 4) || (wd === 5 && d > 22 && d <= 29))) || (m === 12 && d === 25);
+}
+
+/** The date `k` days after a date, both as '2026-12-19'. */
+function addDays(date, k) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10);
+}
+
+/**
+ * The next train at a station with a weekday timetable ({ east, west }: minutes after midnight of the service day,
+ * past 1440 after midnight), from a Montclair clock { day, minute }: its direction, the minutes to wait, its time of
+ * day and how many days ahead it is. Weekend days, and major holidays when the clock has a date, have no service.
+ * Null with an empty timetable.
+ */
+export function nextTrain(tt, { day, minute, date }) {
+  let best = null;
+  for (let k = -1; k <= 4; k++) {
+    const service = (((day + k) % 7) + 7) % 7;
+    if (service === 0 || service === 6 || (date && railHoliday(addDays(date, k)))) continue;
+    for (const dir of ['east', 'west']) for (const t of tt?.[dir] ?? []) {
+      const at = k * 1440 + t, wait = at - minute;
+      if (wait >= 0 && (!best || wait < best.wait)) best = { dir, wait, clock: ((at % 1440) + 1440) % 1440, days: Math.floor(at / 1440) };
+    }
+  }
+  return best;
+}
+
+/** "7:42 PM" for minutes after midnight. */
+export function clockText(minutes) {
+  const h = Math.floor(minutes / 60) % 24, m = minutes % 60;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/**
+ * The plaque's line for the next train, from nextTrain's answer, today's weekday and date. On a weekend day or a
+ * major holiday the weekday timetable does not run, so the line is left out unless a train of last night's service is
+ * still due.
+ */
+export function trainLine(next, day, date) {
+  if (!next) return '';
+  if ((day === 0 || day === 6 || (date && railHoliday(date))) && next.days !== 0) return '';
+  const what = next.dir === 'east' ? 'leaves for New York' : 'arrives from New York';
+  const when = next.wait < 60 ? `at ${clockText(next.clock)}, ${next.wait ? `in ${next.wait} min` : 'due now'}`
+    : next.days <= 0 ? `at ${clockText(next.clock)}`
+      : next.days === 1 ? `tomorrow at ${clockText(next.clock)}`
+        : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next.days) % 7]} at ${clockText(next.clock)}`;
+  return `Next train: ${what} ${when}. NJ Transit weekday timetable; holidays differ.`;
 }

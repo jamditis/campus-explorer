@@ -1,33 +1,38 @@
 // Things worth finding on a walk: a few real places with a sourced line of their own, and for some a small moment
-// (a bell, a hawk overhead). Met in walk mode only; a plaque fades in while you stand there. Found things are kept
+// made for the place (viewer/finds-moments.js). Met in walk mode only; a plaque fades in while you stand there. Found things are kept
 // on this device in a field notebook (localStorage, no account) with one hint for what is still out there.
 // Loaded after the campus (app.js). Nothing runs while you are far from every find: the check waits for the
 // camera to move, and less often the farther the nearest find is. Data and sources: viewer/finds.json.
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose } from './finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint } from './finds-math.js';
+import { createMoments } from './finds-moments.js';
+import { createArt } from './finds-art.js';
 
 const KEY = 'campus-finds';
 const FAST_WALK = 8; // m/s, faster than a run: a find this far away cannot be reached sooner
 
 export async function createFinds(app) {
   let finds = [];
-  try { finds = parseFinds(await (await fetch('./viewer/finds.json')).json()); } catch { return null; }
+  let json = null;
+  try { json = await (await fetch('./viewer/finds.json')).json(); finds = parseFinds(json); } catch { return null; }
   if (!finds.length) return null;
-  const { THREE } = app;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const found = readFound((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());
-  let here = null, nextAt = 0, hawk = null;
+  const moments = createMoments(app);
+  createArt(app, json.art); // what some plaques point at that the tiles do not have
+  let here = null, nextAt = 0, endMoment = () => {};
 
   // ---- the plaque: a quiet card while you stand at a find ----
   const plaque = el('aside', { id: 'finds-plaque', className: 'finds-plaque', hidden: true, 'aria-live': 'polite' });
-  const pTitle = el('h2'), pText = el('p'), pSource = el('a', { className: 'finds-source', target: '_blank', rel: 'noopener' });
+  const pTitle = el('h2'), pText = el('p'), pLine = el('p', { className: 'finds-line', hidden: true }), pSource = el('a', { className: 'finds-source', target: '_blank', rel: 'noopener' });
   pSource.textContent = 'Source';
-  plaque.append(pTitle, pText, pSource);
+  plaque.append(pTitle, pText, pLine, pSource);
   document.body.append(plaque);
 
   function show(f) {
     pTitle.textContent = f.title; pText.textContent = f.text; pSource.href = f.sources[0];
+    pLine.textContent = ''; pLine.hidden = true;
     plaque.hidden = false;
-    requestAnimationFrame(() => plaque.classList.add('shown'));
+    requestAnimationFrame(() => { if (here === f) plaque.classList.add('shown'); }); // not if the walker left meanwhile
   }
   function hide() {
     plaque.classList.remove('shown');
@@ -65,7 +70,8 @@ export async function createFinds(app) {
 
   // ---- meeting a find ----
   function check() {
-    if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { if (here) leave(); return; }
+    // not walking, or between places: look again as soon as the walker stands somewhere (a teleport skips the wait)
+    if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { nextAt = 0; if (here) leave(); return; }
     const now = performance.now();
     if (now < nextAt && !here) return;
     const p = app.player.focus, f = findAt(finds, p.x, p.z, here);
@@ -79,64 +85,17 @@ export async function createFinds(app) {
     here = f;
     if (!found.has(f.id)) { found.add(f.id); btn.hidden = false; try { localStorage.setItem(KEY, writeFound(finds, found)); } catch { /* private mode */ } }
     show(f);
-    if (f.moment === 'bell') bell();
-    if (f.moment === 'hawk') startHawk(f);
+    // a moment may add a live line under the text (the next train)
+    endMoment = moments.start(f, { line: t => { if (here === f) { pLine.textContent = t; pLine.hidden = !t; } } });
   }
   function leave() {
     here = null; hide();
-    stopHawk();
+    endMoment(); endMoment = () => {};
   }
   app.on('camera', check);
   app.on('mode', check);
   app.on('cinema', ({ running }) => { if (running && here) leave(); });
   check(); // a walk that began while this module loaded (a shared walk link) may already stand at a find
-
-  // ---- sounds, only while the ambient sound plays; through its master gain, so its fades and pauses apply ----
-  function audio() {
-    const s = app.sound;
-    return s?.state === 'playing' && s.context && s.output ? { ctx: s.context, out: s.output } : null;
-  }
-  function strike(ctx, out, at, prime, level) {
-    for (const p of bellPartials(prime)) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = p.f;
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(p.gain * level, at + 0.004);
-      g.gain.setTargetAtTime(0, at + 0.004, p.decay / 4);
-      o.connect(g).connect(out); o.start(at); o.stop(at + p.decay * 1.5);
-    }
-  }
-  /** The tower's bell, our own synthesis: one soft strike as you arrive. */
-  function bell() {
-    const a = audio(); if (a) strike(a.ctx, a.out, a.ctx.currentTime + 0.3, 220, 0.12);
-  }
-
-  // ---- the hawk: a dark shape circling high over the find, for a minute; not with reduced motion or on a phone ----
-  function startHawk(f) {
-    if (calm || app.world.profile === 'lite') return;
-    const y = app.world.groundAt(f.x, f.z, null, { builtOnly: true }) ?? app.camera.position.y;
-    const shape = new THREE.Shape([[0, 0.25], [0.35, 0.05], [1.2, 0.12], [0.35, -0.12], [0.1, -0.45], [-0.1, -0.45], [-0.35, -0.12], [-1.2, 0.12], [-0.35, 0.05]].map(([u, v]) => new THREE.Vector2(u, v)));
-    const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x2a2420, side: THREE.DoubleSide }));
-    mesh.scale.setScalar(0.6); // a red-tail's wings span about 1.2 m
-    app.scene.add(mesh);
-    // start on the far side of the place from the walker, where someone looking at it will see the bird
-    const w = app.player.focus, phase = Math.atan2(f.z - w.z, f.x - w.x);
-    const t0 = performance.now(), ends = t0 + 60000;
-    const off = app.on('frame', ({ time }) => {
-      if (time > ends) { stopHawk(); return; }
-      const h = hawkPose((time - t0) / 1000, { phase });
-      mesh.position.set(f.x + h.x, y + h.y, f.z + h.z);
-      mesh.rotation.set(0, h.yaw, 0); mesh.rotateZ(h.bank);
-      app.invalidate();
-    });
-    hawk = { mesh, off };
-  }
-  function stopHawk() {
-    if (!hawk) return;
-    hawk.off(); app.scene.remove(hawk.mesh); hawk.mesh.geometry.dispose(); hawk.mesh.material.dispose();
-    hawk = null; app.invalidate();
-  }
 
   return {
     get finds() { return finds; }, get found() { return new Set(found); }, get here() { return here?.id ?? null; },

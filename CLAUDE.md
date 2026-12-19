@@ -34,7 +34,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
 | `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js` | Film: the idle screensaver's shots (plan in `cinema-math.js`) |
-| `viewer/finds.js`, `finds.json` | Things worth finding on a walk: sourced plaques at real places in walk mode, two small moments (a bell, a hawk), a field notebook kept on the device; loaded after the campus |
+| `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Things worth finding on a walk: sourced plaques at real places in walk mode, a moment made for seven of them (bell, piano, footsteps, field lights and crowd, rink, hawk, the next train by the real timetable), Secret Totem and the painted rocks, a field notebook kept on the device; loaded after the campus |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change, arrival) |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view |
