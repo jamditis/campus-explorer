@@ -429,7 +429,12 @@ export function createWorld(app, prepare, release = () => {}) {
     app.emit('scene:ready');
     // the far versions of the squares in view next (a few MB in all), so the view opens with no hole where a square is
     // not in yet; the full squares and the town come after
-    if (stream) await loadLods(my, { viewOnly: true }); // data saver: only the first batch
+    if (stream) {
+      // a square in view with no far version (lod.mjs wrote none: small detail tiles) holds the view in full, so it
+      // comes first in the stream that follows
+      for (const t of inView()) if (!t.lod && t.state === 'queued') urgent.add(t);
+      await loadLods(my, { viewOnly: true }); // data saver: only the first batch
+    }
     if (my !== token) return;
 
     if (!stream && tiles.some(t => t.state === 'queued')) {
