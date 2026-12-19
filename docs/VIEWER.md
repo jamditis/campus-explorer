@@ -129,6 +129,7 @@ app = {
   focus(out),        // point of interest: orbit target, or the camera position in fly and walk
   heading(),         // camera bearing, degrees clockwise from true north
   toast(text),       // short status message
+  say(text),         // tell a screen reader only (a hidden status line): what the screen already shows elsewhere
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, found, here }
@@ -158,6 +159,7 @@ app = {
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
 | `toast` | `{ text }` | A short message for the user. |
+| `say` | `{ text }` | Read out by a screen reader through a hidden status line (`#say`); nothing shows. Used where a card already shows the words (nav arrival). |
 | `cinema` | `{ running }` | The film started or stopped. |
 | `view` | `{ owner, previous, reason }` | The view changed hands (`app.view`): reason `take`, `release`, `move`, `mode` or `input`. |
 | `route` | `{ route, place, stepFree }` or null | Walking directions were set or cleared (viewer/route.js). |
