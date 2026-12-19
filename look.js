@@ -33,6 +33,16 @@ export const HAZE = {
   sun: { value: { x: 0, y: 0, z: -1 } },     // the sun's bearing as a horizontal unit vector (world); y: see applyHaze
   shape: { value: { x: 0.7, y: 24000, z: 4, w: 1 } }, // far amount, far length in red (m), tint power, HAZE_RGB share
 };
+// The sun's shadow box is a square turned toward the sun: where it ends, every shadow past it stopped on one
+// straight line across the ground (a dead-straight diagonal seen from above). Shadows fade out over the box's
+// outer 5 % instead, on a wavy line, so nothing marks where the box ends. Same lookups, no extra cost.
+{
+  const tail = '\t\treturn mix( 1.0, shadow, shadowIntensity );\n\t}\n\tvec2 cubeToUV';
+  const c = THREE.ShaderChunk.shadowmap_pars_fragment;
+  if (c.includes(tail)) THREE.ShaderChunk.shadowmap_pars_fragment = c.replace(tail, `\t\tvec2 sbE = min(shadowCoord.xy, 1.0 - shadowCoord.xy);
+\t\tfloat sbW = 0.012 * sin(shadowCoord.x * 41.0 + shadowCoord.y * 13.0) * sin(shadowCoord.y * 33.0 - shadowCoord.x * 9.0);
+\t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
+}
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
