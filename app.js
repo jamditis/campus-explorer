@@ -210,8 +210,9 @@ app.walkIn = async () => {
     if (!await app.flyTo({ position: eye, target: eye.clone().addScaledVector(ahead, 4).setY(eye.y - 0.3) }, { duration: 2.4, lift: 0.05 })) return;
   }
   await app.setMode('walk', { at: { x: s.x, y: g, z: s.z } }); // y null: the top surface there
-  // only a walker who stands there: a mode change or a newer teleport may have cancelled it
-  if (app.state.mode === 'walk' && app.player.placed) app.player.faceToward(s.face.x, s.face.z);
+  // only a walker who stands at the spawn: a mode change or a newer move may have cancelled or replaced this one
+  const p = app.player.position;
+  if (app.state.mode === 'walk' && app.player.placed && !app.player.busy && Math.hypot(p.x - s.x, p.z - s.z) < 2) app.player.faceToward(s.face.x, s.face.z);
 };
 app.overview = opts => app.flyTo(app.overviewPose(), opts);
 app.topView = opts => app.flyTo(app.topPose(), opts);

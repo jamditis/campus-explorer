@@ -136,7 +136,7 @@ export function createUI(app) {
   // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the arrival view
   // under one card with two ways in. Any choice, Esc or a touch on the view ends it, and it does not come back. ----
   const WELCOME = 'campus-welcome', welcome = $('welcome');
-  let greet = null;  // the start of the settle while the card waits for the loading overlay to lift
+  let greet = null; // the start of the settle while the card waits for the loading overlay to lift
   function welcomeDue() { try { return localStorage.getItem(WELCOME) !== '1'; } catch { return false; } }
   function settleFrom({ position, target }) {
     const off = position.clone().sub(target).multiplyScalar(1.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.22);
