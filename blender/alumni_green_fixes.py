@@ -7,8 +7,8 @@ The scripted build runs the same rebuild on the adopted plaza and walks through 
 of blender/scripted/green/adopt.json), so it reaches the viewer in sw_ tiles; green/footprint.json
 takes the main model's plaza and walk meshes out of its tiles.
 
-The plaza (Joe, Dec. 19, relayed by the LOJ coordinator to sbx-cecole: "the little promenade in
-front of Cole Hall is not aligned properly"):
+The plaza: re-aligned on the door axis, the agent's UNVERIFIED reading of a request relayed by
+the LOJ coordinator on Dec. 19 (no public source to link):
 - Centred on the middle door of the gable, its paving square to the wall over the gable's full
   width, then two straight sides running on to a 9 m arc (Esri World Imagery 2025-05-11: the
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
