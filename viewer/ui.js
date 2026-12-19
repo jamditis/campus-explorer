@@ -56,7 +56,7 @@ export function createUI(app) {
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     waiting = false; clearInterval(stallTimer);
-    if (greet) { greet = false; showWelcome(); }
+    if (greet) { const from = greet; greet = null; showWelcome(from); }
     if (load.contains(document.activeElement)) canvas.focus(); // a credit link had focus
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
@@ -103,7 +103,7 @@ export function createUI(app) {
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.walkIn(); }
-      else if (welcomeDue()) { jump(settleFrom(app.arrivalPose())); greet = true; }
+      else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
     loadTools();
@@ -136,19 +136,20 @@ export function createUI(app) {
   // ---- welcome: a first visit with no shared link opens a little high and wide, settles slowly into the arrival view
   // under one card with two ways in. Any choice, Esc or a touch on the view ends it, and it does not come back. ----
   const WELCOME = 'campus-welcome', welcome = $('welcome');
-  let greet = false; // the card shows when the loading overlay lifts
+  let greet = null;  // the start of the settle while the card waits for the loading overlay to lift
   function welcomeDue() { try { return localStorage.getItem(WELCOME) !== '1'; } catch { return false; } }
   function settleFrom({ position, target }) {
     const off = position.clone().sub(target).multiplyScalar(1.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.22);
     return { position: target.clone().add(off), target: target.clone() };
   }
-  function showWelcome() {
+  function showWelcome(from) {
     welcome.hidden = false;
-    app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 }); // a slow settle; reduced motion goes there at once (camera.js)
+    // a slow settle (reduced motion: there at once, camera.js), unless something else has moved the view meanwhile
+    if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
     $('welcome-walk').focus({ preventScroll: true });
   }
   function endWelcome() {
-    greet = false; // a choice made while the overlay was still up: the card never shows
+    greet = null; // a choice made while the overlay was still up: the card never shows
     if (welcome.hidden) return;
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true;
