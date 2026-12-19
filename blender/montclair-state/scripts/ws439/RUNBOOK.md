@@ -11,8 +11,7 @@ Chain on `montclair_state_ws438b.blend` (release model-20261219b), saved as `mon
 4. `f439d_unexported_glass.py` (sbx-cenorth n18b): pane materials that reach no tile (Dickson east, Calcia slots,
    the Cole addition, Feliciano) become `Dark_glass`, which exports.
 5. `f439e_sc_front.py` (sbx-cenorth n22, sha aa3150c2): Student Center steps neutral grey, plaza pavers, bronze
-   letters, white rails, letters 0.6 as tall. The letter object is in no main tile, so that part does not reach the
-   web from this file.
+   letters, white rails, letters 0.6 as tall (the letter object exports in `t_-1_1`: about 0.87 m to 0.53 m).
 6. `f439f_roof_plain_materials.py` (sbx-cemid, sha 03fb0316): every face of the roof materials that chose their
    look per face in Blender (tile or membrane by slope, tile or soffit by view) gets a plain material (35 objects,
    58,081 faces); replaces `cm_schmitt_mansard_tile.py`.
