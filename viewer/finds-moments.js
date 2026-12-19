@@ -96,7 +96,7 @@ export function createMoments(app) {
       }
     };
     return loop((a, now) => {
-      if (!a) { next = 0; return; }
+      if (!a) return; // a paused context keeps its clock, so the notes already queued and `next` stay in step
       const h = localHour();
       if (h < 9 || h >= 21) return; // practice rooms are quiet at night
       bus ??= chain(a.ctx, a.out, 0.11, [['lowpass', 1600], ['highpass', 160]]); // through the glass
@@ -284,7 +284,11 @@ export function createMoments(app) {
         if (Math.hypot(v.x - f.x, v.z - f.z) <= within) pts.push([v.x, v.y, v.z]);
       }
     });
-    return clusterTops(pts, { band: 1.2, radius: 4 });
+    // a pole's mesh can carry other joined parts (footings): keep only heads standing 15 m or more over the ground
+    return clusterTops(pts, { band: 1.2, radius: 4 }).filter(([x, y, z]) => {
+      const g = app.world.isLoaded(x, z) ? app.world.groundAt(x, z) : null;
+      return g != null && y - g >= 15;
+    });
   }
   /** One draw call: a soft warm point at each lamp head, drawn over the haze. */
   function glowPoints(heads) {
