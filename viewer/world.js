@@ -67,8 +67,8 @@ export function createWorld(app, prepare, release = () => {}) {
   function trimFloor() {
     if (!floor || !townIn()) return;
     const H = TILE_SIZE / 2, left = missingSquares(tiles, t => t.state === 'ready' || !!t.far);
-    if (floor.userData.left === left.length) return; // squares only come in while the floor is up
-    floor.userData.left = left.length; floor.geometry.dispose();
+    const key = left.join(';'); if (floor.userData.left === key) return;
+    floor.userData.left = key; floor.geometry.dispose();
     floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); floor.visible = left.length > 0;
   }
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
@@ -399,6 +399,7 @@ export function createWorld(app, prepare, release = () => {}) {
     colliders = colliders.filter(c => c.tile !== tile);
     tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
     if (tile.far) updateLods(true); // its far version stands in
+    else trimFloor(); // or the floor, until that is in
     app.emit('tile:gone', { tile });
   }
   async function pump(my) {

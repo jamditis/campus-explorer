@@ -21,7 +21,7 @@ export function createScenery(app) {
   // the middle versions of trees are built in idle time; when they are ready the view and its shadows redraw
   const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); });
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
-  let farRun = 0, farIn = false; // the run that asked for the town's trees; they are in, or their load failed
+  let farRun = 0, farIn = false; // the run that asked for the town's trees; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
   // position, the same on the skirt and the model's own ground (look.lawnGround) ----
@@ -194,5 +194,5 @@ export function createScenery(app) {
     if (moved && time - last >= REFRESH_MS) refresh(time);
   });
 
-  return { prepare, release, trees, get farTreesIn() { return farIn; }, get grass() { return grass.count; } };
+  return { prepare, release, trees, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
 }

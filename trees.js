@@ -215,7 +215,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
   function ensureCards() {
     if (cards || loading) return;
     loading = true;
-    loadCards().then(ready, e => { loading = false; console.warn('tree cards:', e); });
+    loadCards().then(ready, e => { loading = false; console.warn('tree cards:', e); onChange(); });
   }
   ensureCards();
   function ready(a) {
@@ -559,6 +559,8 @@ export function createTrees(scene, camera, onChange = () => {}) {
 
   return {
     add, remove, settle, showAll, addFar, addPoints, showPoints, update, setQuality, setLite, reset, crownsNear,
+    /** The card atlas is not on its way: in, so the far trees given to addFar are drawn, or its load failed. */
+    get cardsSettled() { return !loading; },
     /** Trees drawn per version, plain trees drawn as a middle version, shrub batches thinned, idle work left. */
     get stats() {
       const n = (g, b) => (b === 0 ? g.list : g.mids?.[b - 1])?.[0].count ?? 0;
