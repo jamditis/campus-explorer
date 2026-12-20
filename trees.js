@@ -8,6 +8,7 @@
 // their draw range. Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH.
 import * as THREE from 'three';
 import { farCells, standIn, STAND_IN } from './viewer/trees-math.js';
+import { createHold } from './viewer/hold.js';
 import { borrowSpecies, cardTint, hash2 } from './viewer/treecards-math.js';
 import {
   barkOrder, reorderIndex, thinPick, scaleLinear, treeBand,
@@ -187,7 +188,7 @@ function loadCards() {
   return cardAssets;
 }
 
-export function createTrees(scene, camera, onChange = () => {}) {
+export function createTrees(scene, camera, onChange = () => {}, hold = createHold()) {
   let groups = [], plains = [], shrubs = [], last = 0, eye = null; // eye: where the camera was at the last update
   let dist = DIST.medium, mid = TREE_MID.medium, farMid = TREE_FAR_MID.medium, reach = SHRUB_REACH.medium;
   let lite = false; // the lite profile: near trees swap to cards at LITE_CARD.at
@@ -215,7 +216,7 @@ export function createTrees(scene, camera, onChange = () => {}) {
   function ensureCards() {
     if (cards || loading) return;
     loading = true;
-    loadCards().then(ready, e => { loading = false; console.warn('tree cards:', e); onChange(); });
+    hold.run(() => loadCards().then(ready, e => { loading = false; console.warn('tree cards:', e); onChange(); }));
   }
   ensureCards();
   function ready(a) {
