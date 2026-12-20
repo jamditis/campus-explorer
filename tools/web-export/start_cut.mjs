@@ -1,9 +1,11 @@
 // What nobody sees from where the walk starts (SPAWN in app.js) moves out of the start square's tiles into files of
-// their own, models/main/rest_<tile>.glb (a tile with nothing to see there stays as it is), so a slow phone can stand there sooner: the inside of the parking deck behind
-// the theater was a third of the square's download. A mesh moves when nothing of it shows all round, at eye level, from
-// the start and from six points round it, or almost nothing of a big one: the tiles that make up the square are drawn there into a
-// depth buffer, and leaves and glass hide nothing. start.json names these files and the circle the walk can stand in without them; the
-// manifest marks each with it (`clear`, manifest.py), and the viewer takes them right after the first tiles.
+// their own, so a slow phone can stand there sooner: the inside of the parking deck behind the theater was a third of
+// the square's download. The files are models/main/rest_t_x_y.glb, and n_rest_ and sw_rest_ for the other sources: later
+// steps go by a file's prefix. A tile with nothing to see there stays as it is. A mesh moves when nothing of it shows all
+// round, at eye level, from the start and from six points round it, or almost nothing of a big one: the tiles that make
+// up the square are drawn there into a depth buffer, and leaves and glass hide nothing. start.json names these files and
+// the circle the walk can stand in without them; the manifest marks each with it (`clear`, manifest.py), and the viewer
+// takes them right after the first tiles.
 //   node start_cut.mjs DIR APP.js   (DIR: models/main, rewritten in place; APP.js: the viewer's app.js, for SPAWN)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -89,12 +91,12 @@ async function main(dir, app) {
     const n = nodes.filter((node, i) => node.getMesh() && hidden(i)).length;
     if (!n || !/^(n_|sw_)?t_/.test(f)) continue; // base tiles only: a small scripted area is not worth a second file
     if (n === nodes.filter(node => node.getMesh()).length) { late.push(f); console.log(`start cut ${f}: nothing seen from the start`); continue; }
-    const path = `${dir}/${f}`, rest = await io.read(path);
+    const path = `${dir}/${f}`, name = f.replace('t_', 'rest_t_'), rest = await io.read(path);
     without(rest, i => !hidden(i)); without(doc, hidden);
     for (const s of rest.getRoot().listScenes()) s.setExtras({}); // the tile's scene extras stay with the tile
-    const moved = await write(rest, path, `${dir}/rest_${f}`), left = await write(doc, path, path);
-    late.push(`rest_${f}`);
-    console.log(`start cut ${f}: ${n} meshes not seen from the start, ${(moved / 1e6).toFixed(2)} MB in rest_${f}, ${(left / 1e6).toFixed(2)} MB left`);
+    const moved = await write(rest, path, `${dir}/${name}`), left = await write(doc, path, path);
+    late.push(name);
+    console.log(`start cut ${f}: ${n} meshes not seen from the start, ${(moved / 1e6).toFixed(2)} MB in ${name}, ${(left / 1e6).toFixed(2)} MB left`);
   }
   writeFileSync(`${dir}/start.json`, JSON.stringify({ clear: [x, z, ROUND], files: late }));
 }

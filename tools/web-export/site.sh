@@ -103,7 +103,7 @@ else
   say "ground steps built"
 fi
 
-# 2g. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_<tile>.glb), so a
+# 2g. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
 # phone stands there sooner; before the far versions, so each file has its own
 node start_cut.mjs "$S" "$OUT/app.js" | grep '^start cut '
 

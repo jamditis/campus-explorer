@@ -485,7 +485,7 @@ export function createWorld(app, prepare, release = () => {}) {
     app.emit('scene:start', { manifest: man, focus: at, base });
 
     // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
-    const first = firstBatch(tiles, begin ?? at, FIRST_TILES);
+    const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream });
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;

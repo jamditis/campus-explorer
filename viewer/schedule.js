@@ -168,14 +168,15 @@ export function nearestTiles(tiles, focus, count) {
 /**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
- * with their detail tiles (nearestTiles).
+ * with their detail tiles (nearestTiles). `stay`: nothing loads after this batch until the visitor asks (data saver),
+ * so it holds what only the view from above shows too.
  */
-export function firstBatch(tiles, focus, count) {
+export function firstBatch(tiles, focus, count, { stay = false } = {}) {
   if (!Array.isArray(tiles)) return [];
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
   // a square's shrub leaves (`late`) and what is not seen from the start (clearOf) come after the first batch: the walk
   // can start without them
-  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && !clearOf(t, focus.x, focus.z)));
+  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && (stay || !clearOf(t, focus.x, focus.z))));
 }
 
 /**

@@ -209,6 +209,7 @@ test('what is not seen from the start (clear) is left out of the first batch the
   const rest = { ...tile(0, 0), file: 'rest_t_0_0.glb', overlay: true, clear: [5, -5, 10] };
   const tiles = [rest, ...grid(2), skirt];
   assert.deepEqual(names(firstBatch(tiles, { x: 5, z: -5 }, 1)), ['skirt.glb', 't_0_0.glb']);
+  assert.equal(firstBatch(tiles, { x: 5, z: -5 }, 1, { stay: true }).length, 3); // data saver: the view from above stays on it
   assert.deepEqual(names(firstBatch(tiles, { x: 30, z: -5 }, 1)), ['skirt.glb', 't_0_0.glb', 'rest_t_0_0.glb']);
   assert.equal(clearOf(rest, 15, -5), true);
   assert.equal(clearOf(rest, 16, -5), false);

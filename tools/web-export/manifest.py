@@ -27,7 +27,7 @@ for f in sorted(glob.glob(S + "/*.glb")):
         prefix = m[1]
         if "in" in prefix.split("_"):
             t["interior"] = True
-        elif prefix.startswith("rest_") or (prefix.startswith("sw_") and prefix != "sw_"):
+        elif prefix.endswith("rest_") or (prefix.startswith("sw_") and prefix != "sw_"):
             t["overlay"] = True
         elif prefix == "leaves_":
             # a tile's shrub leaves (leaves.mjs): they follow its square, after every other wanted tile
