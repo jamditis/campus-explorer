@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
-import { apron, CELL, corners, DROP, faces, leftovers, ring, routes, section, stations, strips } from '../tools/web-export/walks.mjs';
+import { apron, CELL, corners, DROP, faces, leftovers, ring, routes, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
 
 const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
 const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
@@ -193,4 +194,32 @@ test('a strip that meets a road goes no further than its edge', () => {
   const { strips: s } = run([[0, 12, -3.9, 3.9, 10, ROAD], [15, 30, -1.5, 1.5, 10, CORE]]);
   assert.equal(s.length, 1);
   assert.ok(Math.min(...s[0].lo.map(q => q[0])) > 11.7, JSON.stringify(s[0].lo[0]));
+});
+
+test('a hand-set strip follows its corners, at the height of the walk inside its edges', () => {
+  const height = (x, y) => (Math.abs(y) < 1 ? 10 + 0.02 * x : 10.4); // a raised rim along both sides
+  const s = setStrip({ name: 'bend', right: [[0, -1.5], [4, -1.5], [8, -1.5]], left: [[0, 1.5], [4, 1.5], [8, 1.5]] }, CORE, height);
+  assert.equal(s.lo.length, 9); // every metre
+  assert.deepEqual(s.lo[4], [4, -1.5, 10.08]);
+  assert.deepEqual(s.hi[8], [8, 1.5, 10.16]);
+  assert.equal(s.owner, CORE);
+  const f = { name: 'x', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] };
+  assert.throws(() => setStrip({ ...f, right: f.left, left: f.right }, CORE, height), /swapped/);
+  assert.throws(() => setStrip(f, CORE, () => null), /no walk/);
+  assert.throws(() => setStrip({ ...f, left: [[0, 1.5]] }, CORE, height), /same corners/);
+});
+
+test('every strip in walk_strips.json has a name, a reason and sides that face the right way', () => {
+  const { strips: list, clears } = JSON.parse(readFileSync(new URL('../tools/web-export/walk_strips.json', import.meta.url), 'utf8'));
+  assert.ok(list.length);
+  for (const f of list) { assert.ok(f.name && f.why); setStrip(f, CORE, () => 0); }
+  for (const { name, why, ring: r } of clears) {
+    assert.ok(name && why);
+    assert.ok(r.reduce((a, [x, y], i) => a + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * y, 0) > 0, `${name}: clockwise`);
+  }
+});
+
+test('the site build makes the ground steps again when a hand-set strip changes', () => {
+  const key = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8').split('\n').find(l => l.startsWith('ground=$CACHE/'));
+  assert.match(key, / walk_strips\.json /);
 });
