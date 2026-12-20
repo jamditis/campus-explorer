@@ -48,6 +48,14 @@ export function missingSquares(tiles, isIn) {
 }
 
 /**
+ * Whether a walker at (x, z) stands without `tile`: the site build found nothing of it to see from its `clear` circle
+ * [x, z, radius], round the walk's start (tools/web-export/start_cut.mjs).
+ */
+export function clearOf(tile, x, z) {
+  return !!tile.clear && Math.hypot(x - tile.clear[0], z - tile.clear[1]) <= tile.clear[2];
+}
+
+/**
  * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`
  * is true (world.js passes the camera frustum). What the first view needs before the loading overlay lifts.
  */
@@ -165,8 +173,9 @@ export function nearestTiles(tiles, focus, count) {
 export function firstBatch(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
-  // a square's shrub leaves (`late`) come after the first batch: the walk can start without them
-  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late));
+  // a square's shrub leaves (`late`) and what is not seen from the start (clearOf) come after the first batch: the walk
+  // can start without them
+  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && !clearOf(t, focus.x, focus.z)));
 }
 
 /**
