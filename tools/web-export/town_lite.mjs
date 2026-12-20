@@ -28,6 +28,10 @@ const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene('t
 doc.getRoot().setDefaultScene(scene);
 const attr = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
 
+// the viewer's own lawn (look.js), green from the first frame: the aerial ground's colour is pale until the land map is in
+const LAWN = doc.createMaterial('Lawn').setRoughnessFactor(1).setMetallicFactor(0).setExtras({ cat: 'grass' });
+mats.set(LAWN, LAWN);
+
 /** One primitive welded in world space: { P, I }. */
 function weld(prim, W) {
   const pos = prim.getAttribute('POSITION'), idx = prim.getIndices().getArray(), at = new Map(), P = [], I = [], el = [];
@@ -99,7 +103,7 @@ function primitive(P, I, m) {
 for (const name of TILES) {
   const light = `${DIR}/lite/${name}.glb`, file = existsSync(light) ? light : `${DIR}/${name}.glb`;
   if (!existsSync(file)) continue;
-  const part = doc.createNode(name), campus = []; let lawn = null; scene.addChild(part);
+  const part = doc.createNode(name), campus = []; scene.addChild(part);
   for (const node of (await io.read(file)).getRoot().listNodes()) {
     const mesh = node.getMesh(); if (!mesh || node.getExtension('EXT_mesh_gpu_instancing') || DROP.test(mesh.getName())) continue;
     const { min, max } = getBounds(node), size = Math.max(max[0] - min[0], max[2] - min[2]);
@@ -108,15 +112,15 @@ for (const name of TILES) {
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4) continue;
       let { P, I } = weld(prim, node.getWorldMatrix()); was += I.length / 3;
-      if (CAMPUS.test(mesh.getName())) { if (!lawn || I.length > lawn.n) lawn = { n: I.length, m: prim.getMaterial() }; for (const v of P) campus.push(v); continue; }
+      if (CAMPUS.test(mesh.getName())) { for (const v of P) campus.push(v); continue; }
       if (!/skyline/i.test(mesh.getName())) [I] = MeshoptSimplifier.simplify(I, P, 3, 0, PATHS.test(mesh.getName()) ? PATH_M : size > WIDE_M ? FAR_M : ERR_M, ['ErrorAbsolute', 'Prune']);
       if (I.length) out.addPrimitive(primitive(P, I, prim.getMaterial()));
     }
     if (out.listPrimitives().length) part.addChild(doc.createNode(mesh.getName()).setMesh(out)); else out.dispose();
   }
-  if (lawn) {
+  if (campus.length) {
     const { P, I } = campusGrid(campus), [J] = MeshoptSimplifier.simplify(I, P, 3, 0, 0.5, ['ErrorAbsolute']);
-    part.addChild(doc.createNode('Terrain').setMesh(doc.createMesh('Terrain').addPrimitive(primitive(P, J, lawn.m))));
+    part.addChild(doc.createNode('Terrain').setMesh(doc.createMesh('Terrain').addPrimitive(primitive(P, J, LAWN))));
   }
 }
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8 }));
