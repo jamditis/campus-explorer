@@ -1,18 +1,18 @@
 {
  "zone": "core_trees",
- "notes": "Written by tools/evidence/trees.py from the LiDAR canopy: positions and heights are measured, species are not (see that file). Do not edit by hand; run the tool again.",
+ "notes": "Written by tools/evidence/trees.py from the LiDAR canopy: positions and heights are measured, species are not (see that file). Do not edit by hand; run the tool again. One exception: Tree_001 was moved 6 m west, off Cole Hall's wall (#243), from (-174.2, -105.2).",
  "points": [
   {
    "name": "Tree_001",
    "kind": "tree",
    "at": [
-    -174.2,
-    -105.2
+    -179.4,
+    -102.2
    ],
    "height": 19.8,
    "species": "red_maple",
    "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
+   "unverified": "species; crown shape; place (moved out of Cole Hall's wall)"
   },
   {
    "name": "Tree_002",
