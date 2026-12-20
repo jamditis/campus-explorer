@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { farCells, standIn, STAND_IN } from './viewer/trees-math.js';
 import { createHold } from './viewer/hold.js';
+import { loadInto } from './viewer/bitmap.js';
 import { borrowSpecies, cardTint, hash2 } from './viewer/treecards-math.js';
 import {
   barkOrder, reorderIndex, thinPick, scaleLinear, treeBand,
@@ -177,8 +178,8 @@ function cardGeometry() {
 let cardAssets = null;
 function loadCards() {
   if (cardAssets) return cardAssets;
-  const url = f => new URL(`./viewer/${f}`, import.meta.url).href, tl = new THREE.TextureLoader();
-  cardAssets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tl.loadAsync(url('treecards.webp')), tl.loadAsync(url('treecards-n.webp'))])
+  const url = f => new URL(`./viewer/${f}`, import.meta.url).href, tex = f => loadInto(new THREE.Texture(), url(f));
+  cardAssets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tex('treecards.webp'), tex('treecards-n.webp')])
     .then(([meta, albedo, normal]) => {
       albedo.colorSpace = THREE.SRGBColorSpace; albedo.anisotropy = 4;
       normal.colorSpace = THREE.NoColorSpace;
