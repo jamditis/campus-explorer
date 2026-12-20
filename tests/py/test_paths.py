@@ -98,6 +98,16 @@ class Published(unittest.TestCase):
             self.assertIn(e["osm"], osm)
             self.assertTrue(0 <= e["node"] < n)
 
+    def test_a_step_free_way_reaches_every_known_door(self):
+        # the DEM under a building is filled in, so a level plaza before a door can read as steep
+        d = json.loads((ROOT / "viewer" / "paths.json").read_text())
+        known = json.loads((ROOT / "tools" / "places" / "known_doors.json").read_text())["doors"]
+        for door in known:
+            ends = {e["node"] for e in d["entrances"] if e["mapped"] and e["osm"] == door["osm"]}
+            self.assertTrue(ends, door["name"])
+            free = [e for e in d["edges"] if ends & set(e[:2]) and not e[2] & 3]
+            self.assertTrue(free, door["name"])
+
 
 if __name__ == "__main__":
     unittest.main()

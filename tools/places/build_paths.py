@@ -485,6 +485,23 @@ def split_edge(nodes, edges, k, t) -> int:
     return m
 
 
+def regrade(nodes, edges, n, heights: Heights) -> None:
+    """Measure each path piece at a known door's node on its own. The DEM is bare earth: past the
+    door it is filled in under the building, and a grade taken over the whole path calls the level
+    ground before the door steep. A steep flag from OpenStreetMap's incline tag stays."""
+    for e in edges:
+        a, b, flags, old = e
+        if n not in (a, b) or flags & 1:
+            continue
+        line = resample([nodes[a], nodes[b]], GRADE_STEP_M)
+        grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
+        if old > STEEP_PCT:
+            flags &= ~2
+        if grade is not None and grade > STEEP_PCT:
+            flags |= 2
+        e[2:] = [flags, -1 if grade is None else round(grade)]
+
+
 def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -586,6 +603,7 @@ def main(argv: list[str] | None = None) -> int:
             at = nearest_on_edges(nodes, out_edges, [p], [(p, p)], (*p, DOOR_REACH_M), DOOR_REACH_M)
             if at:
                 doors.append(split_edge(nodes, out_edges, *at))
+                regrade(nodes, out_edges, doors[-1], heights)
         # beside the usual entrances, where routes the door cannot take (step-free) still end
         entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
         ring = outline(data, b["osm"])
