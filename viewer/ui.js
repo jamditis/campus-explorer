@@ -122,11 +122,13 @@ export function createUI(app) {
       else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
-    loadTools();
+    app.hold.run(loadTools);
     waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
     // under the poster the visitor can walk from here (the welcome's Walk): no bar or percentage left to wait on
     if (poster) load.classList.add('walkable');
-    if (walkAsked) walkNow(); // Walk was tapped while the start squares loaded
+    // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
+    // walker stands; any other view needs it now
+    if (walkAsked) walkNow(); else app.hold.open();
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -181,9 +183,9 @@ export function createUI(app) {
   function walkNow() {
     walkAsked = false; walkBtn.textContent = 'Walk around campus'; walkBtn.removeAttribute('aria-busy');
     endWelcome();
-    if (!waiting || !poster) { app.walkIn(); return; }
+    if (!waiting || !poster) { app.walkIn().finally(app.hold.open); return; }
     // under the poster: straight to eye level at the plaza, then the overlay lifts on the first frame of the walker
-    app.walkIn({ glide: false }).then(() => { if (waiting && app.state.mode === 'walk') uncover(); });
+    app.walkIn({ glide: false }).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
   walkBtn.onclick = () => {
     if (app.state.ready) { walkNow(); return; }

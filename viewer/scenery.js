@@ -19,7 +19,7 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 export function createScenery(app) {
   const { scene, camera } = app;
   // the middle versions of trees are built in idle time; when they are ready the view and its shadows redraw
-  const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); });
+  const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); }, app.hold);
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
   let farRun = 0, farIn = false; // the run that asked for the town's trees; their list is in, or its load failed
 
