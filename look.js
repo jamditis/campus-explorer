@@ -18,6 +18,7 @@ import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
+import { createHold } from './viewer/hold.js';
 import { BRICK, HERRING, PAVER, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 export { fixTone, fixCat };
@@ -109,7 +110,7 @@ function ribTexture() {
 }
 
 // the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
-// others load after the walk can start (createLook holdTextures), so a slow phone's wire carries the start square first
+// others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
 const FIRST_CATS = new Set(['pavers', 'stone', 'mulch', 'plaster', 'concrete', 'brick']);
 
 // metres per texture repeat, and how strongly the texture modulates the model's own colour
@@ -183,7 +184,7 @@ const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 1
 const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', roughness: .95 })); // the context model's sphere crowns
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
-export function createLook(renderer, scene, camera, onChange = () => {}) {
+export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9; // a bright September afternoon, not dusk (UNVERIFIED, set by eye)
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -719,9 +720,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   const loader = new THREE.TextureLoader();
   const texCache = {};
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
-  // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While `held` (the lite profile until the
-  // walk can start), only FIRST_CATS load; the rest wait for releaseTextures(), off the wire the start square needs.
-  let held = null;
+  // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
+  // only FIRST_CATS load.
   const standIn = rgba => {
     const c = document.createElement('canvas'); c.width = c.height = 1;
     const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba})`; g.fillRect(0, 0, 1, 1); return c;
@@ -735,7 +735,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
       t.dispose(); t.source = l.source; t.needsUpdate = true;
       onChange(); // the view may be still when the texture arrives
     });
-    if (held && !FIRST_CATS.has(c)) held.push(get); else get();
+    if (FIRST_CATS.has(c)) get(); else hold.run(get);
     return t;
   };
   const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
@@ -746,7 +746,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   const PAINT_MAX = 8;
   const paintUniforms = { pMap: { value: [] }, pBox: { value: [] }, pN: { value: 0 } };
   const EMPTY = new THREE.DataTexture(new Uint8Array(4), 1, 1); EMPTY.needsUpdate = true;
-  const paintTex = url => { const t = loader.load(url, onChange); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const paintTex = url => { const t = new THREE.Texture(); hold.run(() => loader.load(url, l => { t.source = l.source; t.needsUpdate = true; onChange(); })); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   function setPaint(list, base) {
     if (list.length > PAINT_MAX) console.warn('paint layers beyond', PAINT_MAX, 'ignored:', list.slice(PAINT_MAX).map(p => p.file));
     paint = list.slice(0, PAINT_MAX).map(p => ({ ...p, tex: paintTex(base + p.file) }));
@@ -789,7 +789,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
     if (LAND.used) loadLand();
   }
-  function loadLand() { LAND.used = true; if (LAND.file) loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace); }
+  function loadLand() { LAND.used = true; hold.run(() => { if (LAND.file) loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace); }); }
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
@@ -814,8 +814,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
   function canopy(m, kind = 'terrain') {
     if (!m || m.userData.canopy) return;
     const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
-    m.userData.canopy = true; loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
-    if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
+    m.userData.canopy = true; hold.run(() => {
+      loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+      if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
+    });
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
@@ -1635,8 +1637,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}) {
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
     invalidateShadows() { shadowDirty = true; },
-    holdTextures() { held ??= []; }, // see FIRST_CATS
-    releaseTextures() { const h = held; held = null; for (const get of h ?? []) get(); },
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

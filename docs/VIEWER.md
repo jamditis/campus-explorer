@@ -67,6 +67,7 @@ viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, sav
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
 viewer/nav.js       Navigation HUD: glowing route ribbon on the ground, direction arrow, next turn, distance and time, arrival
 viewer/canvas-texture.js Small textures drawn once on a 2D canvas kept in main memory (route chevrons, lamp glow, tower dot)
+viewer/hold.js      Downloads the first view does without, held on lite until the walker stands or the view needs them
 viewer/fit.js       Texture size limits of the lite profile: a big image resized once before its first upload
 viewer/nav-math.js  Pure. Progress along a route, its turns and their words, the arrow's angle
 viewer/route-math.js Pure. The path graph, snapping to it, A* to a place's entrances, walking time
@@ -120,6 +121,7 @@ app = {
                      //   opts.land: on arrival, once the tiles there are in, re-set the height (see "Moving to a place");
                      //   it resolves after that step
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
+  hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap); undoes view culling for it
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLook } from './look.js';
+import { createHold } from './viewer/hold.js';
 import { createWorld } from './viewer/world.js';
 import { createScenery } from './viewer/scenery.js';
 import { createSky } from './viewer/sky.js';
@@ -42,6 +43,15 @@ controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarA
 controls.minDistance = 3; controls.maxDistance = 6000; controls.screenSpacePanning = false;
 controls.target.set(-80, 130, -160);
 
+// ---- the startup profile ----
+const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
+const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+const startup = startupProfile({
+  lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
+  renderer: params.has('lite') ? '' : softwareRendererHint(renderer.getContext()),
+  quality: params.get('quality'), saved,
+});
+
 // ---- the shared app object ----
 const listeners = new Map();
 const FOV = { orbit: 50, fly: 60, walk: 68 };
@@ -70,6 +80,7 @@ const app = {
   },
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
+  hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
   covered: false, // the loading overlay hides the view (ui.js): nothing is drawn, the first draw waits for its tiles
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
@@ -81,7 +92,7 @@ let dirty = 2, lastMove = 0;
 const SLOW_FRAME_MS = 80, LAZY_MAX_MS = 20000;
 let frameMs = 16, lazyAt = 0, drew = false; // smoothed time of a drawn frame; when a lazy redraw is due
 
-app.look = createLook(renderer, scene, camera, () => app.invalidate());
+app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); });
@@ -297,6 +308,7 @@ app.setView = view => {
 app.load = async ({ view = null } = {}) => {
   app.state.ready = app.state.complete = false;
   if (app.state.mode !== 'orbit') await app.setMode('orbit');
+  if (startup.profile === 'lite') app.hold.close();
   app.look.reset(); app.home = null;
   const limit = Number(params.get('tiles')) || Infinity;
   const saver = navigator.connection?.saveData === true && !params.has('all');
@@ -313,7 +325,6 @@ app.load = async ({ view = null } = {}) => {
 };
 app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
-  if (lite()) app.look.holdTextures(); // the textures a first view does without wait for scene:ready (look.js FIRST_CATS)
   setLimit();
   app.look.setPaint(manifest.paint || [], base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
@@ -328,7 +339,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   app.emit('places');
 });
 app.on('scene:ready', () => {
-  app.state.ready = true; setLimit(); app.look.releaseTextures();
+  app.state.ready = true; setLimit();
 });
 app.on('scene:complete', () => { app.state.complete = true; setLimit(); });
 // lite to full (Load everything): not complete again until every tile is in
@@ -406,13 +417,6 @@ function loop(now) {
 }
 
 // ---- start ----
-const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
-const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
-const startup = startupProfile({
-  lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
-  renderer: params.has('lite') ? '' : softwareRendererHint(renderer.getContext()),
-  quality: params.get('quality'), saved,
-});
 const ui = createUI(app);
 startTips();
 const offline = startOffline(app, params);
@@ -421,7 +425,7 @@ app.route = createRoute(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // things worth finding on a walk (viewer/finds.js): loaded once, after the campus
-const offFinds = app.on('scene:ready', () => { offFinds(); import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e)); });
+const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.resetTime();
 resize();
