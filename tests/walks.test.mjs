@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
-import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
+import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
 
 const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
 const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
@@ -244,4 +244,15 @@ test('every strip in walk_strips.json has a name, a reason and sides that face t
 test('the site build makes the ground steps again when a hand-set strip changes', () => {
   const key = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8').split('\n').find(l => l.startsWith('ground=$CACHE/'));
   assert.match(key, / walk_strips\.json /);
+});
+
+test('the seam round a lawn piece closes small steps, not where paving covers it or the ground is another level', () => {
+  const ring = [[0, 0], [2, 0], [2, 2], [0, 2]], fresh = () => 10, count = (old, covered = () => false) => seam(ring, fresh, old, covered).length;
+  const all = seam(ring, fresh, () => 10.02, () => false);
+  assert.equal(all.length, 4 * 10 * 4); // four sides, every 0.2 m, two triangles seen from both sides
+  assert.ok(all.flat().every(p => p[2] === 10 || p[2] === 10.02));
+  assert.equal(count(() => 10), 0);
+  assert.equal(count(() => 11), 0);
+  assert.equal(count(() => null), 0);
+  assert.equal(count(() => 10.02, () => true), 0);
 });

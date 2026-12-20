@@ -315,6 +315,33 @@ export function apron({ owner, lo, hi, edge, skirt = APRON }) {
 }
 
 const STEP_SEEN = 0.003, CLOSED_EVERY = 0.2; // metres
+/** Upright faces, seen from both sides, between two heights along a line of { at, old } points. */
+function between(line) {
+  const out = [];
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]];
+    if (Math.max(Math.abs(p.old[2] - p.at[2]), Math.abs(q.old[2] - q.at[2])) < STEP_SEEN) continue;
+    for (const t of [[p.at, q.at, q.old], [p.at, q.old, p.old]]) out.push(t, [t[0], t[2], t[1]]);
+  }
+  return out;
+}
+
+const SEAM = 0.3; // metres: a step wider than this along a lawn piece's outline is another level, not a seam
+/**
+ * The seam round a lawn piece: faces between its edge and the old ground's, so a centimetre between them is no crack.
+ * `fresh` and `old` give the two heights at a point, or null; where `covered` there is nothing to see.
+ */
+export function seam(ring, fresh, old, covered) {
+  return ring.flatMap((p, k) => {
+    const q = ring[(k + 1) % ring.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / CLOSED_EVERY), runs = [[]];
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = [0, 1].map(j => p[j] + (q[j] - p[j]) * i / n), z = fresh(x, y), w = old(x, y);
+      if (z === null || w === null || Math.abs(z - w) > SEAM || covered(x, y)) runs.push([]); else runs.at(-1).push({ at: [x, y, z], old: [x, y, w] });
+    }
+    return runs.flatMap(between);
+  });
+}
+
 /**
  * Upright faces at a hand-set strip's two ends, from its surface to the old walk's (`height`), seen from both sides, as
  * [owner, triangle]: the old slab bends where it likes, so even a close fit leaves slivers to look through.
@@ -328,11 +355,7 @@ export function closings({ owner, lo, hi, mid }, height) {
       const [x, y, z] = lo[k].map((v, j) => v + (hi[k][j] - v) * t), own = z + bump[q] + (bump[q + 1] - bump[q]) * u, old = height(x, y);
       return { at: [x, y, own], old: [x, y, old !== null && Math.abs(old - own) < BUMP ? old : own] };
     });
-    for (let i = 1; i <= n; i++) {
-      const [p, q] = [line[i - 1], line[i]];
-      if (Math.max(Math.abs(p.old[2] - p.at[2]), Math.abs(q.old[2] - q.at[2])) < STEP_SEEN) continue;
-      for (const t of [[p.at, q.at, q.old], [p.at, q.old, p.old]]) out.push([owner, t], [owner, [t[0], t[2], t[1]]]);
-    }
+    out.push(...between(line).map(t => [owner, t]));
   }
   return out;
 }

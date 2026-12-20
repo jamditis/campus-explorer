@@ -11,7 +11,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, section, setStrip, stations, strips } from './walks.mjs';
+import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -206,8 +206,14 @@ laidStrips.forEach((s, i) => {
   }
 });
 // the hand-set lawn pieces: each joins the lawn named in `into` and takes the place of all soft ground inside its outline
-const lawns = set.lawns.map(l => ({ into: l.into, tris: lawn(l), reg: region(l.ring), z: [null, null] }));
-for (const l of lawns) add.set(l.into, [...(add.get(l.into) ?? []), ...l.tris.flat()]);
+const lawns = set.lawns.map(l => ({ into: l.into, ring: l.ring, tris: lawn(l), reg: region(l.ring), z: [null, null] }));
+for (const l of lawns) {
+  const fresh = new TopIndex(), m = [0, 1].map(k => l.ring.reduce((s, p) => s + p[k], 0) / l.ring.length);
+  for (const t of l.tris) fresh.add(...t);
+  const near = (x, y) => { const d = 0.005 / Math.hypot(m[0] - x, m[1] - y); return fresh.top(x + (m[0] - x) * d, y + (m[1] - y) * d); }; // a hair in from the edge
+  const closed = seam(l.ring, near, (x, y) => ground.top(x, y), (x, y) => at(x, y)[0] !== null);
+  add.set(l.into, [...(add.get(l.into) ?? []), ...l.tris.flat(), ...closed.flat()]);
+}
 // one owner for each place: a paving triangle goes when other sources' paving covers all of it, from a little over it, or
 // flush with it (they would flicker) and before it: any paving before an old OSM walk, a build's own paving before the
 // scripted ground's (pave_ground.mjs puts that under it), and of two others the one that lies
