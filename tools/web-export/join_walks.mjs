@@ -11,7 +11,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { apron, CELL, corners, faces, leftovers, ring, routes, section, stations, strips } from './walks.mjs';
+import { apron, CELL, corners, faces, leftovers, ring, routes, section, setStrip, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -141,6 +141,15 @@ for (const S of [...lines, ...round]) {
   if (lay(got.strips.filter(s => s.why !== 'rims' && s.why !== 'slit'))) got = cut();
   lay(got.strips.filter(s => s.why === 'slit'));
 }
+// places the rules above do not reach: ragged edges, rims and curbs that stand along a good walk (walk_strips.json)
+const set = JSON.parse(readFileSync(new URL('walk_strips.json', import.meta.url), 'utf8'));
+for (const f of set.strips) {
+  // its material is the walk's own, not that of an old OSM walk over it
+  const owners = f.right.flatMap(([x, y], k) => [0.5, 0.3, 0.7].map(t => at(x + (f.left[k][0] - x) * t, y + (f.left[k][1] - y) * t)[1])).filter(Boolean);
+  const owner = owners.find(o => !o.osm);
+  if (!owner) throw new Error(`walk_strips.json, ${f.name}: no walk under it`);
+  if (!lay([setStrip(f, owner, (x, y) => at(x, y)[0])])) throw new Error(`walk_strips.json, ${f.name}: ${left.at(-1).why}`);
+}
 /** The strip's outline 0.3 m in from its sides, so a wall along a walk's edge is not in its way. */
 function insetEnds({ lo, hi }) {
   const m = (p, q) => { const t = Math.min(0.4, 0.3 / Math.hypot(q[0] - p[0], q[1] - p[1])); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
@@ -172,7 +181,7 @@ paving.t.forEach(([a, b, c], i) => {
 });
 const routeAt = new Set(lines.flatMap(S => S.map(({ x, y }) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)));
 const paved = (i, j) => { const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL; return strip.top(x, y) !== null || paving.at(x, y)[1]?.osm === false; };
-const clears = leftovers(shown, oldAt, paved, (i, j) => routeAt.has(`${i},${j}`)).map(r => ({ reg: region(r), z: [null, null] }));
+const clears = [...leftovers(shown, oldAt, paved, (i, j) => routeAt.has(`${i},${j}`)), ...set.clears.map(c => c.ring)].map(r => ({ reg: region(r), z: [null, null] }));
 say(`${clears.length} pieces of leftover old walk`);
 // a walk's curb stays only along old walk that stays
 const CURB = 0.6, oldStays = (x, y) => paving.at(x, y)[1]?.osm && strip.top(x, y) === null && !clears.some(({ reg }) => reg.within(x, y));

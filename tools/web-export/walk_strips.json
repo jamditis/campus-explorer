@@ -1,0 +1,118 @@
+{
+ "notes": "Walk strips set by hand, for places join_walks.mjs's rules do not reach. Each strip replaces everything paved inside its outline with one clean surface in the walk's own material, at the walk's own height. right and left are the sides walking forward, as [x, y] corners in the model frame (x east, y north, metres). clears are outlines (anticlockwise) in which what is left of an old walk and its curb goes. Read from plans of the built tiles (#590).",
+ "strips": [
+  {
+   "name": "Alumni Green, north-west walk",
+   "why": "a notch in its north edge",
+   "right": [
+    [-121.92, -48.32],
+    [-118.1, -50.75]
+   ],
+   "left": [
+    [-120.3, -45.8],
+    [-116.5, -48.26]
+   ]
+  },
+  {
+   "name": "Alumni Green, west walk",
+   "why": "teeth and a jog in its south edge; its full width now runs on to the plaza",
+   "right": [
+    [-130.5, -55.0],
+    [-127.5, -55.98],
+    [-115.72, -58.8]
+   ],
+   "left": [
+    [-129.8, -52.05],
+    [-126.8, -52.79],
+    [-113.9, -55.95]
+   ]
+  },
+  {
+   "name": "Alumni Green, east walk at the plaza",
+   "why": "a wedge of lawn in the slab",
+   "left": [
+    [-94.75, -55.55],
+    [-91.5, -55.28]
+   ],
+   "right": [
+    [-94.5, -58.02],
+    [-91.5, -57.82]
+   ]
+  },
+  {
+   "name": "Alumni Green, north-east walk",
+   "why": "a wedge of lawn in the walk at the plaza",
+   "right": [
+    [-95.38, -51.59],
+    [-91.38, -49.24]
+   ],
+   "left": [
+    [-96.6, -49.5],
+    [-92.6, -47.16]
+   ]
+  },
+  {
+   "name": "Alumni Green, south-east walk",
+   "why": "a gap of lawn between the walk and the plaza's rim, and teeth in its south edge",
+   "right": [
+    [-93.93, -64.0],
+    [-87.5, -65.55]
+   ],
+   "left": [
+    [-94.28, -60.73],
+    [-86.85, -62.54]
+   ]
+  },
+  {
+   "name": "Schmitt Hall, north-east arm",
+   "why": "old rims and curbs along both sides",
+   "right": [
+    [23.28, 126.2],
+    [29.35, 133.75],
+    [31.4, 138.6]
+   ],
+   "left": [
+    [21.0, 128.0],
+    [26.75, 135.45],
+    [28.85, 140.45]
+   ]
+  },
+  {
+   "name": "Schmitt Hall, north-west arm",
+   "why": "old rims and curbs along both sides",
+   "right": [
+    [21.4, 126.95],
+    [16.3, 135.1]
+   ],
+   "left": [
+    [18.8, 125.3],
+    [13.5, 133.5]
+   ]
+  },
+  {
+   "name": "Schmitt Hall, south-east arm",
+   "why": "old rims and curbs along both sides",
+   "right": [
+    [20.65, 122.9],
+    [26.4, 116.95]
+   ],
+   "left": [
+    [22.75, 125.2],
+    [28.6, 119.35]
+   ]
+  }
+ ],
+ "clears": [
+  {
+   "name": "Schmitt Hall, the crossing's west corner",
+   "why": "a curb of the old walk, 0.6 m out in the lawn",
+   "ring": [
+    [17.7, 124.1],
+    [18.0, 123.7],
+    [19.15, 124.75],
+    [19.0, 125.35],
+    [18.75, 125.45]
+   ]
+  }
+ ]
+}
