@@ -212,6 +212,10 @@ test('a hand-set strip follows its corners, at the height of the walk inside its
   const shut = closings(setStrip({ name: 'bent', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] }, CORE, bent), bent).map(([, t]) => t);
   assert.ok(shut.length && shut.flat().every(([x, y, z]) => x === 0 && y > -0.2 && y < 0.9 && z >= 10 && z <= 10.03));
   assert.ok(shut.flat().some(p => p[2] === 10.03));
+  // new paving where there is none: at its own height, its sides down to lower ground
+  const pad = setStrip({ name: 'pad', right: [[0, -1.5, 10], [4, -1.5, 9.8]], left: [[0, 1.5, 10], [4, 1.5, 9.8]], skirt: 0.4 }, CORE, () => null);
+  assert.deepEqual([pad.lo[2][2], pad.hi[4][2]], [9.9, 9.8]);
+  assert.ok(apron(pad).some(([, t]) => t.some(p => Math.abs(p[2] - 9.4) < 1e-9)));
   const f = { name: 'x', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] };
   assert.throws(() => setStrip({ ...f, right: f.left, left: f.right }, CORE, height), /swapped/);
   assert.throws(() => setStrip(f, CORE, () => null), /no walk/);

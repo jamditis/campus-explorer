@@ -1,5 +1,5 @@
 {
- "notes": "Walk strips set by hand, for places join_walks.mjs's rules do not reach. Each strip replaces everything paved inside its outline with one clean surface in the walk's own material, at the walk's own height. right and left are the sides walking forward, as [x, y] corners in the model frame (x east, y north, metres). clears are outlines (anticlockwise) in which what is left of an old walk and its curb goes. lawns are pieces of lawn where old grounds lie over each other or leave a pit: all soft ground inside ring goes, and a grid of heights (metres, null for none; rows from south to north, the first point at x, y) takes its place, in the tile, mesh and material of `into`. Read from plans of the built tiles (#590). What is a guess beyond them says UNVERIFIED.",
+ "notes": "Walk strips set by hand, for places join_walks.mjs's rules do not reach. Each strip replaces everything paved inside its outline with one clean surface in the walk's own material, at the walk's own height. right and left are the sides walking forward, as [x, y] corners in the model frame (x east, y north, metres); a third number is the height of new paving, and skirt how far its sides reach down. clears are outlines (anticlockwise) in which what is left of an old walk and its curb goes. lawns are pieces of lawn where old grounds lie over each other or leave a pit: all soft ground inside ring goes, and a grid of heights (metres, null for none; rows from south to north, the first point at x, y) takes its place, in the tile, mesh and material of `into`. Read from plans of the built tiles (#590). What is a guess beyond them says UNVERIFIED.",
  "strips": [
   {
    "name": "Alumni Green, north-west walk",
@@ -100,6 +100,19 @@
     [22.75, 125.2],
     [28.6, 119.35]
    ]
+  },
+  {
+   "name": "Stone Hall, landing at the main door UNVERIFIED",
+   "why": "lawn lay between the walk and the door; the photo shows concrete there, its size is a guess",
+   "right": [
+    [136.16, 272.44, 136.42],
+    [139.14, 271.15, 136.27]
+   ],
+   "left": [
+    [137.4, 275.28, 136.52],
+    [140.38, 273.99, 136.27]
+   ],
+   "skirt": 0.35
   }
  ],
  "clears": [

@@ -306,9 +306,9 @@ export function faces({ owner, lo, hi, edge, mid }) {
 
 const APRON = 0.05; // metres
 /** A short face down from a strip's two sides, as [owner, triangle], so they never show an opening under them. */
-export function apron({ owner, lo, hi, edge }) {
+export function apron({ owner, lo, hi, edge, skirt = APRON }) {
   const side = (o, l) => l.slice(1).flatMap((q, k) => {
-    const p = l[k], [p0, q0] = [p, q].map(([x, y, z]) => [x, y, z - APRON]);
+    const p = l[k], [p0, q0] = [p, q].map(([x, y, z]) => [x, y, z - skirt]);
     return [[o, [p, p0, q0]], [o, [p, q0, q]]];
   });
   return [...side(edge[0] ?? owner, lo), ...side(edge[1] ?? owner, [...hi].reverse())];
@@ -410,12 +410,14 @@ const BUMP = 0.1; // metres: more than this off the line between the sides is no
 /**
  * A hand-set strip of walk_strips.json ({ right, left }: the same number of [x, y] corners along each side, walking
  * forward) as a strip: cross-sections every metre at most, each at the height `height(x, y)` gives INSIDE metres in from
- * the side, so a raised rim or curb along the edge does not count. Throws where there is no walk to take a height from.
+ * the side, so a raised rim or curb along the edge does not count. Throws where there is no walk to take a height from. Corners given as
+ * [x, y, z] are new paving at that height; `skirt` is how far its sides reach down, where the ground lies lower.
  */
-export function setStrip({ name, right, left }, owner, height) {
+export function setStrip({ name, right, left, skirt }, owner, height) {
   if (right.length !== left.length || right.length < 2) throw new Error(`${name}: right and left need the same corners, two or more`);
-  const lo = [], hi = [], mid = [], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const lo = [], hi = [], mid = [], mix = (p, q, t) => p.map((v, k) => v + (q[k] - v) * t);
   const side = (p, q) => {
+    if (p.length > 2) return p; // new paving, at the height it is given
     const t = Math.min(0.5, INSIDE / Math.hypot(q[0] - p[0], q[1] - p[1])), at = mix(p, q, t);
     // the middle's, then the far side's, where a notch is cut in this deep
     const z = height(...at) ?? height(...mix(p, q, 0.5)) ?? height(...mix(p, q, 1 - t));
@@ -429,9 +431,9 @@ export function setStrip({ name, right, left }, owner, height) {
       const a = side(r, l), b = side(l, r);
       lo.push(a); hi.push(b);
       // the old walk is not flat from side to side: follow it, or a crack opens where the strip ends on it
-      mid.push(ACROSS_AT.map(t => { const z = height(...mix(r, l, t)), d = z === null ? 0 : z - a[2] - (b[2] - a[2]) * t; return Math.abs(d) < BUMP ? d : 0; }));
+      mid.push(ACROSS_AT.map(t => { const z = r.length > 2 ? null : height(...mix(r, l, t)), d = z === null ? 0 : z - a[2] - (b[2] - a[2]) * t; return Math.abs(d) < BUMP ? d : 0; }));
     }
   }
   if (!ring({ lo, hi })) throw new Error(`${name}: its sides cross or are swapped`);
-  return { why: 'set', owner, lo, hi, mid, edge: [null, null] };
+  return { why: 'set', owner, lo, hi, mid, skirt, edge: [null, null] };
 }
