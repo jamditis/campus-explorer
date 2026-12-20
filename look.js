@@ -9,6 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/tone.js';
+import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
@@ -717,8 +718,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
 
   // --- textures per category ---
-  const loader = new THREE.TextureLoader();
   const texCache = {};
+  // the view may be still when a texture arrives
+  const fill = (t, url) => { loadInto(t, url).then(onChange, e => console.warn('texture did not load', e)); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
   // only FIRST_CATS load.
@@ -729,12 +731,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const catTex = (c, suffix, rgba, colorSpace) => {
     const t = new THREE.Texture(standIn(rgba));
     t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    const get = () => loader.load(`./textures/${CATS[c].file}${suffix}.webp`, l => {
-      // the stand-in's GPU texture has fixed 1x1 storage: dispose frees it (looked up by the old source), and the
-      // next draw makes a new one of the file's size
-      t.dispose(); t.source = l.source; t.needsUpdate = true;
-      onChange(); // the view may be still when the texture arrives
-    });
+    const get = () => fill(t, `./textures/${CATS[c].file}${suffix}.webp`);
     if (FIRST_CATS.has(c)) get(); else hold.run(get);
     return t;
   };
@@ -746,7 +743,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const PAINT_MAX = 8;
   const paintUniforms = { pMap: { value: [] }, pBox: { value: [] }, pN: { value: 0 } };
   const EMPTY = new THREE.DataTexture(new Uint8Array(4), 1, 1); EMPTY.needsUpdate = true;
-  const paintTex = url => { const t = new THREE.Texture(); hold.run(() => loader.load(url, l => { t.source = l.source; t.needsUpdate = true; onChange(); })); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const paintTex = url => { const t = new THREE.Texture(); t.flipY = false; hold.run(() => fill(t, url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   function setPaint(list, base) {
     if (list.length > PAINT_MAX) console.warn('paint layers beyond', PAINT_MAX, 'ignored:', list.slice(PAINT_MAX).map(p => p.file));
     paint = list.slice(0, PAINT_MAX).map(p => ({ ...p, tex: paintTex(base + p.file) }));
@@ -796,14 +793,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function loadMap(file, map, on, what, space = THREE.NoColorSpace) {
     if (CANOPY_U[map].value !== EMPTY) return;
     clearTimeout(retry[map]);
-    const t = loader.load(file, () => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, undefined, e => {
+    const t = new THREE.Texture();
+    t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
+    CANOPY_U[map].value = t;
+    loadInto(t, file).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
       retry[map] = setTimeout(() => loadMap(file, map, on, what, space), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
     });
-    t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
-    CANOPY_U[map].value = t;
   }
   /**
    * Draw canopy over a ground material, or ('houses') sink a far-house material into it. `kind`: 'terrain', the
