@@ -426,6 +426,8 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   towers of `context.glb`, `n_context.glb` and `sw_context.glb`, simplified within 2 m (8 m for the ground past the town, 0.3 m
   for the campus paths), and the campus lawns as a 4 m height grid 0.6 m under the real ground: 791,023 to 15,486 triangles,
   122 kB. It stands in for those three tiles (about 5 MB) until each is in.
+- `paint_lite.mjs`: every lot-marking sheet at 5 cm a pixel for the lite profile, half the published size. 33.7 to 8.4
+  million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
 - `ground_far.mjs`: the far houses and far trees stood on the ground the viewer draws. `landcover.py` places them
   on the 10 m DEM, while the skirt is a finer mesh (1 m LiDAR next to the campus), so a house on a bank stood up to
   6.7 m above the skirt (418 of 7,081 more than 0.5 m). Each house (a connected piece of `far_houses.glb`) is

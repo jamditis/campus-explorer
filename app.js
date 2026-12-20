@@ -326,7 +326,7 @@ app.load = async ({ view = null } = {}) => {
 app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
   setLimit();
-  app.look.setPaint(manifest.paint || [], base);
+  app.look.setPaint((manifest.paint || []).map(p => ({ ...p, file: app.world.profile === 'lite' && p.lite || p.file })), base);
   // buildings with a real interior and their room numbers (?interiors=0 leaves the rule out, for comparison), and the
   // closed buildings; asked first, since a walk from the start view waits for it (setMode: closedDoor)
   app.roomsReady = (async () => {
