@@ -314,6 +314,40 @@ export function apron({ owner, lo, hi, edge }) {
   return [...side(edge[0] ?? owner, lo), ...side(edge[1] ?? owner, [...hi].reverse())];
 }
 
+const STEP_SEEN = 0.003, CLOSED_EVERY = 0.2; // metres
+/**
+ * Upright faces at a hand-set strip's two ends, from its surface to the old walk's (`height`), seen from both sides, as
+ * [owner, triangle]: the old slab bends where it likes, so even a close fit leaves slivers to look through.
+ */
+export function closings({ owner, lo, hi, mid }, height) {
+  const out = [], rows = [0, ...ACROSS_AT, 1];
+  for (const k of [0, lo.length - 1]) {
+    const bump = [0, ...mid[k], 0], n = Math.ceil(Math.hypot(hi[k][0] - lo[k][0], hi[k][1] - lo[k][1]) / CLOSED_EVERY);
+    const line = Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n, q = Math.min(rows.length - 2, rows.findLastIndex(r => r <= t)), u = (t - rows[q]) / (rows[q + 1] - rows[q]);
+      const [x, y, z] = lo[k].map((v, j) => v + (hi[k][j] - v) * t), own = z + bump[q] + (bump[q + 1] - bump[q]) * u, old = height(x, y);
+      return { at: [x, y, own], old: [x, y, old !== null && Math.abs(old - own) < BUMP ? old : own] };
+    });
+    for (let i = 1; i <= n; i++) {
+      const [p, q] = [line[i - 1], line[i]];
+      if (Math.max(Math.abs(p.old[2] - p.at[2]), Math.abs(q.old[2] - q.at[2])) < STEP_SEEN) continue;
+      for (const t of [[p.at, q.at, q.old], [p.at, q.old, p.old]]) out.push([owner, t], [owner, [t[0], t[2], t[1]]]);
+    }
+  }
+  return out;
+}
+
+/** A lawn piece of walk_strips.json as triangles facing up: each grid cell with a height at all four corners. */
+export function lawn({ name, x, y, step, heights }) {
+  const at = (i, j) => [x + step * i, y + step * j, heights[j]?.[i] ?? null], out = [];
+  heights.forEach((row, j) => row.forEach((_, i) => {
+    const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+    if ([a, b, c, d].every(p => p[2] !== null)) out.push([a, b, c], [a, c, d]);
+  }));
+  if (!out.length) throw new Error(`${name}: no lawn in its grid`);
+  return out;
+}
+
 export const CELL = 0.2, WASTE = 1.2; // metres: the grid leftovers are found on; an old walk showing no wider than this is one
 const CHUNK = 6; // metres: a leftover is boxed in pieces this long, so a bent one keeps a close fit
 
@@ -372,6 +406,7 @@ export function leftovers(cells, old = cells, paved = () => false, onRoute = () 
   return out;
 }
 
+const BUMP = 0.1; // metres: more than this off the line between the sides is not the walk's own shape
 /**
  * A hand-set strip of walk_strips.json ({ right, left }: the same number of [x, y] corners along each side, walking
  * forward) as a strip: cross-sections every metre at most, each at the height `height(x, y)` gives INSIDE metres in from
@@ -379,7 +414,7 @@ export function leftovers(cells, old = cells, paved = () => false, onRoute = () 
  */
 export function setStrip({ name, right, left }, owner, height) {
   if (right.length !== left.length || right.length < 2) throw new Error(`${name}: right and left need the same corners, two or more`);
-  const lo = [], hi = [], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const lo = [], hi = [], mid = [], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   const side = (p, q) => {
     const t = Math.min(0.5, INSIDE / Math.hypot(q[0] - p[0], q[1] - p[1])), at = mix(p, q, t);
     // the middle's, then the far side's, where a notch is cut in this deep
@@ -391,9 +426,12 @@ export function setStrip({ name, right, left }, owner, height) {
     const n = Math.ceil(Math.max(...[right, left].map(l => Math.hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1]))));
     for (let i = k > 1 ? 1 : 0; i <= n; i++) {
       const r = mix(right[k - 1], right[k], i / n), l = mix(left[k - 1], left[k], i / n);
-      lo.push(side(r, l)); hi.push(side(l, r));
+      const a = side(r, l), b = side(l, r);
+      lo.push(a); hi.push(b);
+      // the old walk is not flat from side to side: follow it, or a crack opens where the strip ends on it
+      mid.push(ACROSS_AT.map(t => { const z = height(...mix(r, l, t)), d = z === null ? 0 : z - a[2] - (b[2] - a[2]) * t; return Math.abs(d) < BUMP ? d : 0; }));
     }
   }
   if (!ring({ lo, hi })) throw new Error(`${name}: its sides cross or are swapped`);
-  return { why: 'set', owner, lo, hi, edge: [null, null] };
+  return { why: 'set', owner, lo, hi, mid, edge: [null, null] };
 }
