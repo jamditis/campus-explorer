@@ -67,6 +67,7 @@ MIN_PIECE_M = 60.0  # disconnected pieces shorter than this in total are dropped
 ENTRANCE_REACH_M = 25.0  # how far from a building outline a path may be to count as its way in
 DOOR_M = 6.0  # a path dead end this close to a building outline is taken as a door (UNVERIFIED)
 WALL_M = 3.0  # any path point this close to the outline is taken as a way in too (UNVERIFIED)
+WALK_JOIN_M = 2.0  # a known walk's end lies this close to a path point
 DOOR_REACH_M = (
     15.0  # how far a known door (known_doors.json) may be from the path point its routes end at
 )
@@ -544,6 +545,24 @@ def main(argv: list[str] | None = None) -> int:
             flags |= 2
         ids = [node(n) for n in keep]
         # the grade applies to the whole OSM edge; each simplified piece carries it
+        for a, b in zip(ids, ids[1:], strict=False):
+            out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
+
+    # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
+    # ends to the nearest path point
+    for w in json.loads((repo / "tools" / "places" / "known_walks.json").read_text())["walks"]:
+        pts = [tuple(p) for p in w["points"]]
+        ends = []
+        for p in (pts[0], pts[-1]):
+            n = min(range(len(nodes)), key=lambda i: math.dist(nodes[i], p))
+            if math.dist(nodes[n], p) > WALK_JOIN_M:
+                raise SystemExit(f"{w['name']}: no path point within {WALK_JOIN_M} m of {p}")
+            ends.append(n)
+        nodes += pts[1:-1]
+        line = resample(pts, GRADE_STEP_M)
+        grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
+        flags = 2 if grade is not None and grade > STEEP_PCT else 0
+        ids = [ends[0], *range(len(nodes) - len(pts) + 2, len(nodes)), ends[1]]
         for a, b in zip(ids, ids[1:], strict=False):
             out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
 
