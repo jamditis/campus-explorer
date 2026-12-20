@@ -1,6 +1,6 @@
 {
  "zone": "green_adopt",
- "notes": "Alumni Green plaza in front of Susan A. Cole Hall. The main model's ws5 plaza, its walks (ws3) and one acorn lamp are taken over and changed by blender/alumni_green_fixes.py (apply): the plaza rebuilt on the gable's door axis (9 m arc, square to the wall over the gable's width, quatrefoil band 9 m across, ALUMNI GREEN inlay, hatch), the walks cut where they still run straight and carried on to the new edge, and the lamp on the lawn outside it. Positions of the inlay, hatch and lamp are relations read from photos, UNVERIFIED to about 1.5 m.",
+ "notes": "Alumni Green plaza in front of Susan A. Cole Hall. The main model's ws5 plaza, its walks (ws3) and one acorn lamp are taken over and changed by blender/alumni_green_fixes.py (apply): the plaza rebuilt on the gable's door axis (9 m arc, square to the wall over the gable's width, barbed quatrefoil band 9 m across, ALUMNI GREEN inlay, hatch), the walks cut where they still run straight and carried on to the new edge, and the lamp on the lawn outside it. Positions of the inlay, hatch and lamp are relations read from photos, UNVERIFIED to about 1.5 m.",
  "adopt": {
   "file": "montclair_state_20261118i.blend",
   "sha256": "4e6abcb4df8507be13677fc653e7643827a1dceac2ed8ebb8513902837aef67b",
