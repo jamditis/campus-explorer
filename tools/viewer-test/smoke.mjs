@@ -4,6 +4,7 @@
 // --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the three at the same time. Without it
 // every step runs on one page.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
@@ -152,6 +153,36 @@ try {
     assert.ok(Math.abs(b[1] - a[1]) < 6, 'the player left the ground');
     await page.keyboard.press('KeyV');
     assert.equal(await app(() => window.__campus.app.state.view), 'third');
+  });
+  await step('a walker gets through every passage under a building, both ways', async () => {
+    const { passages } = JSON.parse(readFileSync(new URL('passages.json', import.meta.url), 'utf8'));
+    // a page of its own with the phone's loader, which brings in the tiles at each passage; this page has only the few of --tiles
+    const own = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
+    try {
+      await waitFor(own.page, 'ready'); await lighten(own.page, FAR.lite);
+      const closed = await own.page.evaluate(async passages => {
+        const { app } = window.__campus, p = app.player, out = [];
+        await app.setMode('walk');
+        const ahead = { lookX: 0, lookY: 0, moveX: 0, moveZ: 1, rise: 0, zoom: 0, run: false, jump: false };
+        for (const { name, points } of passages) for (const way of [points, [...points].reverse()]) {
+          let placed = true;
+          for (const at of [...way].reverse()) placed = await p.teleport(...at) && placed; // loads the tiles along the way, and ends at its start
+          if (!placed) { out.push(`${name}: no ground to stand on`); continue; }
+          for (const [x, z] of way.slice(1)) {
+            const left = () => Math.hypot(x - p.position.x, z - p.position.z);
+            let best = left(), idle = 0;
+            while (best > 0.8 && idle < 60) { // 3 seconds of walking that bring the walker no nearer: closed
+              p.faceToward(x, z); p.step(0.05, ahead);
+              if (left() < best - 0.02) { best = left(); idle = 0; } else idle++;
+            }
+            if (best > 0.8) { out.push(`${name}: stopped at ${p.position.x.toFixed(1)}, ${p.position.z.toFixed(1)} on the way to ${x}, ${z}`); break; }
+          }
+        }
+        return out;
+      }, passages);
+      assert.deepEqual(closed, []);
+      assert.deepEqual(own.problems, [], 'the page of the passage check reported problems');
+    } finally { await own.browser.close(); }
   });
   await step('fly mode moves the camera', async () => {
     await page.keyboard.press('Digit2');

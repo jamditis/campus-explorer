@@ -37,7 +37,8 @@ try {
         // the body: a bank of ground or seating (wide, low pieces: bigOnly) facing it at knee height stops it; a bench
         // or a post does not count, the walker goes round those
         const f = w.raycast(o.set(x - ahead.x * SUB, y + STEP + 0.1, z - ahead.z * SUB), ahead, SUB + 0.3, { bigOnly: true });
-        if (f && Math.abs(f.normal.y) < 0.45) {
+        // (a door where the edge ends is no bank: the route has arrived)
+        if (f && Math.abs(f.normal.y) < 0.45 && Math.hypot(f.point.x - x1, f.point.z - z1) > 0.1) {
           // and only a bank whose top, just past its face, stands more than a step over the feet (seating, a ledge)
           const top = w.groundAt(f.point.x + ahead.x * 0.3, f.point.z + ahead.z * 0.3, y + 3);
           if (top !== null && top > y + STEP) return { why: 'bank' };
