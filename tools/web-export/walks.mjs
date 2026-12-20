@@ -18,6 +18,7 @@ export const REACH = 12; // the longest stretch a strip covers
 const OFFSET = 0.35, RISE = 0.03, NECK = 0.75; // a join is bad with edges this far apart, a step this high, or this share of the width
 export const DROP = 0.6, SLOPE = 0.1; // a strip never climbs more than DROP, nor steeper than SLOPE
 const JOG = 2, TAPER = 8, JOGS = 1; // cross-sections within which a side that jumps is a jog, and its taper's; metres: a longer jump is a pad's side
+const INSIDE = 0.6; // metres in from a hand-set strip's side that its height is read
 const SLIT = 0.75; // a gap this narrow between a walk and the brick band along it is closed
 const RIMS = 3, RIM = 1.5; // two rims no wider than RIM along at least RIMS metres, with the route between them, are one walk
 
@@ -369,4 +370,30 @@ export function leftovers(cells, old = cells, paved = () => false, onRoute = () 
     }
   }
   return out;
+}
+
+/**
+ * A hand-set strip of walk_strips.json ({ right, left }: the same number of [x, y] corners along each side, walking
+ * forward) as a strip: cross-sections every metre at most, each at the height `height(x, y)` gives INSIDE metres in from
+ * the side, so a raised rim or curb along the edge does not count. Throws where there is no walk to take a height from.
+ */
+export function setStrip({ name, right, left }, owner, height) {
+  if (right.length !== left.length || right.length < 2) throw new Error(`${name}: right and left need the same corners, two or more`);
+  const lo = [], hi = [], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const side = (p, q) => {
+    const t = Math.min(0.5, INSIDE / Math.hypot(q[0] - p[0], q[1] - p[1])), at = mix(p, q, t);
+    // the middle's, then the far side's, where a notch is cut in this deep
+    const z = height(...at) ?? height(...mix(p, q, 0.5)) ?? height(...mix(p, q, 1 - t));
+    if (z === null) throw new Error(`${name}: no walk at ${at.map(v => v.toFixed(2))}`);
+    return [...p, z];
+  };
+  for (let k = 1; k < right.length; k++) {
+    const n = Math.ceil(Math.max(...[right, left].map(l => Math.hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1]))));
+    for (let i = k > 1 ? 1 : 0; i <= n; i++) {
+      const r = mix(right[k - 1], right[k], i / n), l = mix(left[k - 1], left[k], i / n);
+      lo.push(side(r, l)); hi.push(side(l, r));
+    }
+  }
+  if (!ring({ lo, hi })) throw new Error(`${name}: its sides cross or are swapped`);
+  return { why: 'set', owner, lo, hi, edge: [null, null] };
 }

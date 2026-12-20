@@ -79,8 +79,8 @@ node share_geo.mjs "$S" --embed | tail -1
 mkdir -p "$S/lod"
 
 # 2b to 2e change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
-# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the tools and the pinned packages
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the tools and the pinned packages
+ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs walk_strips.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
