@@ -1,5 +1,5 @@
 {
- "notes": "Walk strips set by hand, for places join_walks.mjs's rules do not reach. Each strip replaces everything paved inside its outline with one clean surface in the walk's own material, at the walk's own height. right and left are the sides walking forward, as [x, y] corners in the model frame (x east, y north, metres). clears are outlines (anticlockwise) in which what is left of an old walk and its curb goes. Read from plans of the built tiles (#590).",
+ "notes": "Walk strips set by hand, for places join_walks.mjs's rules do not reach. Each strip replaces everything paved inside its outline with one clean surface in the walk's own material, at the walk's own height. right and left are the sides walking forward, as [x, y] corners in the model frame (x east, y north, metres). clears are outlines (anticlockwise) in which what is left of an old walk and its curb goes. Read from plans of the built tiles (#590). What is a guess beyond them says UNVERIFIED.",
  "strips": [
   {
    "name": "Alumni Green, north-west walk",
@@ -14,8 +14,8 @@
    ]
   },
   {
-   "name": "Alumni Green, west walk",
-   "why": "teeth and a jog in its south edge; its full width now runs on to the plaza",
+   "name": "Alumni Green, west walk, east half UNVERIFIED",
+   "why": "teeth and a jog in its south edge. UNVERIFIED: east of x = -125 the old paving narrows to 2.3 m or less, and the full 3 m width on to the plaza is a guess",
    "right": [
     [-130.5, -55.0],
     [-127.5, -55.98],
