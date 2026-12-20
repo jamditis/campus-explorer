@@ -152,6 +152,7 @@ app = {
 | `scene:start` | `{ manifest, focus, base }` | The campus began loading. |
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
+| `bytes` | none | A chunk of a far version or of the light town came in (not counted in `progress`). |
 | `scene:ready` | none | The first tiles are in and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. |
 | `far` | `{ tile }` | A tile's far version was added, or its download failed. |
