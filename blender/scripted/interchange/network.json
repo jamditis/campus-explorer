@@ -1,0 +1,736 @@
+{
+ "zone": "vn_network",
+ "prefix": "vn",
+ "notes": "Valley Road from the descent area's cut (y 811) north toward US 46, with the mouths of Pino Court and Adams Terrace, the driveways and the filling station's open front. One carriageway outline (network.py).",
+ "footprint_notes": "The ground this area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
+ "own_tiles_why": "The area takes the last 2 m of Valley Road over from descent (a claim) and shares an edge with no other area, so its objects go in tiles of their own and the export needs only this area built.",
+ "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+ "unverified": "edges and curb returns read from the photos to about 0.3 m",
+ "frames": {
+  "valley_rd": {
+   "centre": [
+    [
+     470.5,
+     811.1
+    ],
+    [
+     545.6,
+     993.2
+    ]
+   ]
+  },
+  "pino_ct": {
+   "centre": [
+    [
+     484.444,
+     837.043
+    ],
+    [
+     492.441,
+     829.418
+    ]
+   ]
+  },
+  "adams_ter": {
+   "centre": [
+    [
+     500.896,
+     892.672
+    ],
+    [
+     492.975,
+     898.644
+    ]
+   ]
+  },
+  "drive_w_40": {
+   "centre": [
+    [
+     483.282,
+     849.962
+    ],
+    [
+     475.832,
+     853.143
+    ]
+   ]
+  },
+  "drive_e_45": {
+   "centre": [
+    [
+     490.468,
+     851.65
+    ],
+    [
+     497.402,
+     848.79
+    ]
+   ]
+  },
+  "lot_e_60": {
+   "centre": [
+    [
+     496.263,
+     865.702
+    ],
+    [
+     503.197,
+     862.842
+    ]
+   ]
+  },
+  "lot_e_100": {
+   "centre": [
+    [
+     511.476,
+     902.588
+    ],
+    [
+     518.409,
+     899.728
+    ]
+   ]
+  },
+  "station_w": {
+   "centre": [
+    [
+     514.545,
+     925.768
+    ],
+    [
+     507.057,
+     928.857
+    ]
+   ]
+  },
+  "drive_e_162": {
+   "centre": [
+    [
+     535.038,
+     959.72
+    ],
+    [
+     541.971,
+     956.861
+    ]
+   ]
+  }
+ },
+ "streets": [
+  {
+   "name": "valley_rd",
+   "frame": "valley_rd",
+   "right": [
+    [
+     "st",
+     -3.1,
+     6.38
+    ],
+    [
+     "st",
+     0.0,
+     6.38
+    ],
+    [
+     "st",
+     18.0,
+     5.9
+    ],
+    [
+     "st",
+     180.1,
+     5.9
+    ]
+   ],
+   "left": [
+    [
+     "st",
+     -3.1,
+     -5.87
+    ],
+    [
+     "st",
+     0.0,
+     -5.87
+    ],
+    [
+     "st",
+     30.0,
+     -6.2
+    ],
+    [
+     "st",
+     180.1,
+     -6.2
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "edges read to about 0.3 m; the west edge is under trees from s 5 to 50 and s 160 to 175"
+  },
+  {
+   "name": "pino_ct",
+   "frame": "pino_ct",
+   "right": [
+    [
+     "run",
+     0.0,
+     11.05,
+     4.2
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     11.05,
+     -4.2
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "centre from OpenStreetMap, width from the two crosswalk lines; curb returns from the gutter line"
+  },
+  {
+   "name": "adams_ter",
+   "frame": "adams_ter",
+   "right": [
+    [
+     "run",
+     0.0,
+     9.92,
+     3.6
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     9.92,
+     -3.6
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "width from the paving between the corner ramp and the hedge; curb returns from the gutter line"
+  },
+  {
+   "name": "drive_w_40",
+   "frame": "drive_w_40",
+   "right": [
+    [
+     "run",
+     0.0,
+     8.101,
+     1.7
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     8.101,
+     -1.7
+    ]
+   ],
+   "evidence": "osm (service way 1135056426), under trees in both photos",
+   "unverified": "width assumed; a flat driveway flare assumed"
+  },
+  {
+   "name": "drive_e_45",
+   "frame": "drive_e_45",
+   "right": [
+    [
+     "run",
+     0.0,
+     7.501,
+     2.2
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     7.501,
+     -2.2
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "sides read to about 0.5 m; a flat driveway flare assumed"
+  },
+  {
+   "name": "lot_e_60",
+   "frame": "lot_e_60",
+   "right": [
+    [
+     "run",
+     0.0,
+     7.501,
+     6.6
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     7.501,
+     -6.6
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "sides read to about 0.5 m; a flat driveway flare assumed"
+  },
+  {
+   "name": "lot_e_100",
+   "frame": "lot_e_100",
+   "right": [
+    [
+     "run",
+     0.0,
+     7.5,
+     6.8
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     7.5,
+     -6.8
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "sides read to about 0.5 m; a flat driveway flare assumed"
+  },
+  {
+   "name": "station_w",
+   "frame": "station_w",
+   "right": [
+    [
+     "run",
+     0.0,
+     8.1,
+     27.2
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     8.1,
+     -27.2
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "the filling station's open front, drawn as one mouth; sides read to about 0.5 m"
+  },
+  {
+   "name": "drive_e_162",
+   "frame": "drive_e_162",
+   "right": [
+    [
+     "run",
+     0.0,
+     7.499,
+     4.6
+    ]
+   ],
+   "left": [
+    [
+     "run",
+     0.0,
+     7.499,
+     -4.6
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "sides read to about 0.5 m; a flat driveway flare assumed"
+  }
+ ],
+ "islands": [],
+ "returns": {
+  "default": 3.0,
+  "at": [
+   {
+    "xy": [
+     485.172,
+     830.94
+    ],
+    "r": 4.0,
+    "why": "pino_ct: curb returns from the gutter line"
+   },
+   {
+    "xy": [
+     488.375,
+     838.705
+    ],
+    "r": 4.0,
+    "why": "pino_ct: curb returns from the gutter line"
+   },
+   {
+    "xy": [
+     496.883,
+     891.335
+    ],
+    "r": 4.0,
+    "why": "adams_ter: curb returns from the gutter line"
+   },
+   {
+    "xy": [
+     499.628,
+     897.991
+    ],
+    "r": 4.0,
+    "why": "adams_ter: curb returns from the gutter line"
+   },
+   {
+    "xy": [
+     479.691,
+     849.647
+    ],
+    "r": 0.8,
+    "why": "drive_w_40: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     480.987,
+     852.79
+    ],
+    "r": 0.8,
+    "why": "drive_w_40: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     492.403,
+     848.472
+    ],
+    "r": 0.8,
+    "why": "drive_e_45: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     494.08,
+     852.54
+    ],
+    "r": 0.8,
+    "why": "drive_e_45: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     496.52,
+     858.456
+    ],
+    "r": 0.8,
+    "why": "lot_e_60: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     501.553,
+     870.659
+    ],
+    "r": 0.8,
+    "why": "lot_e_60: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     511.657,
+     895.158
+    ],
+    "r": 0.8,
+    "why": "lot_e_100: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     516.842,
+     907.73
+    ],
+    "r": 0.8,
+    "why": "lot_e_100: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     501.217,
+     901.843
+    ],
+    "r": 0.8,
+    "why": "station_w: sides read to about 0.5 m"
+   },
+   {
+    "xy": [
+     521.957,
+     952.134
+    ],
+    "r": 0.8,
+    "why": "station_w: sides read to about 0.5 m"
+   },
+   {
+    "xy": [
+     536.057,
+     954.324
+    ],
+    "r": 0.8,
+    "why": "drive_e_162: a flat driveway flare assumed"
+   },
+   {
+    "xy": [
+     539.565,
+     962.829
+    ],
+    "r": 0.8,
+    "why": "drive_e_162: a flat driveway flare assumed"
+   }
+  ]
+ },
+ "walks": [
+  {
+   "name": "valley_rd_E_walk_0",
+   "frame": "valley_rd",
+   "s": [
+    -3.1,
+    114.0
+   ],
+   "t": [
+    5.7,
+    7.9
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "a worn grey strip behind the curb, concrete only at s 32 to 42 and s 50; drawn as one concrete walk"
+  },
+  {
+   "name": "valley_rd_E_walk_114",
+   "frame": "valley_rd",
+   "s": [
+    114.0,
+    180.1
+   ],
+   "t": [
+    5.7,
+    7.9
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "concrete; laid under the asphalt so the mouths cross it (dropped curbs not drawn)"
+  }
+ ],
+ "areas": [],
+ "paint": [
+  {
+   "name": "valley_CL_W_1",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     -3.1,
+     20.0,
+     -0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_1",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     -3.1,
+     20.0,
+     0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_W_2",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     33.0,
+     82.0,
+     -0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_2",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     33.0,
+     82.0,
+     0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_W_3",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     92.0,
+     180.1,
+     -0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_3",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     92.0,
+     180.1,
+     0.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "pino_ct_crosswalk",
+   "type": "crosswalk",
+   "frame": "valley_rd",
+   "line": [
+    [
+     "st",
+     20.4,
+     9.2
+    ],
+    [
+     "st",
+     31.8,
+     7.4
+    ]
+   ],
+   "width": 2.0,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road"
+  },
+  {
+   "name": "pino_ct_stop_bar",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "st",
+     26.0,
+     11.4
+    ],
+    [
+     "st",
+     30.0,
+     10.7
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road"
+  }
+ ],
+ "outline": {
+  "gap": 0.1,
+  "bands": [
+   {
+    "frame": "valley_rd",
+    "s": [
+     -3.0,
+     180.0
+    ],
+    "left": [
+     [
+      -3.0,
+      180.0,
+      -11.0
+     ]
+    ],
+    "right": [
+     [
+      -3.0,
+      180.0,
+      10.4
+     ]
+    ]
+   },
+   {
+    "frame": "pino_ct",
+    "s": [
+     0.0,
+     10.95
+    ],
+    "left": [
+     [
+      0.0,
+      10.95,
+      -8.0
+     ]
+    ],
+    "right": [
+     [
+      0.0,
+      10.95,
+      8.0
+     ]
+    ]
+   },
+   {
+    "frame": "adams_ter",
+    "s": [
+     0.0,
+     9.82
+    ],
+    "left": [
+     [
+      0.0,
+      9.82,
+      -7.0
+     ]
+    ],
+    "right": [
+     [
+      0.0,
+      9.82,
+      7.0
+     ]
+    ]
+   }
+  ]
+ },
+ "rules": {
+  "notes": "claim: the last 2 m of descent's Valley Road, so the two roads meet edge to edge. clip: the far ground (the 4 km skirt and the north model's far field) is the only other ground here. far_houses are not dropped: the band runs past their fronts.",
+  "clip": [
+   "Context_skirt",
+   "BD_farfield_3DEP"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "descent"
+  ]
+ }
+}
