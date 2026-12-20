@@ -1,0 +1,10 @@
+[
+{"name":"toward","camera":[590,1.65,-1085],"target":[640,3,-1230],"mode":"walk","ground":[590,-1085]},
+{"name":"near_s","camera":[622,1.65,-1165],"target":[645,3,-1250],"mode":"walk","ground":[622,-1165]},
+{"name":"under","camera":[634,1.65,-1205],"target":[650,2.2,-1290],"mode":"walk","ground":[634,-1205]},
+{"name":"out_n","camera":[648,1.65,-1268],"target":[632,3,-1200],"mode":"walk","ground":[648,-1268]},
+{"name":"above_s","camera":[560,90,-1060],"target":[660,0,-1225],"ground":[660,-1225]},
+{"name":"above_e","camera":[1000,110,-960],"target":[860,0,-1090],"ground":[860,-1090]},
+{"name":"above_w","camera":[330,110,-1250],"target":[560,0,-1280],"ground":[560,-1280]},
+{"name":"high","camera":[420,330,-760],"target":[650,0,-1180],"ground":[650,-1180]}
+]

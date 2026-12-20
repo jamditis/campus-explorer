@@ -1,0 +1,9 @@
+[
+{"name":"join_n","camera":[465.6,1.65,-795],"target":[500,2.2,-879],"mode":"walk","ground":[465.6,-795]},
+{"name":"join_s","camera":[482,1.65,-832],"target":[455,2.5,-762],"mode":"walk","ground":[482,-832]},
+{"name":"half_n","camera":[503.5,1.65,-886],"target":[531,2.0,-950],"mode":"walk","ground":[503.5,-886]},
+{"name":"walk_n","camera":[515.2,1.65,-898.5],"target":[542,1.6,-963],"mode":"walk","ground":[515.2,-898.5]},
+{"name":"end_n","camera":[528,1.65,-955],"target":[556,2.0,-1025],"mode":"walk","ground":[528,-955]},
+{"name":"top","camera":[440,70,-800],"target":[515,0,-905],"ground":[515,-905]},
+{"name":"high","camera":[300,220,-620],"target":[560,0,-1050],"ground":[560,-1050]}
+]
