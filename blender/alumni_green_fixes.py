@@ -14,9 +14,8 @@ susan-cole-hall/joe-aerial-nw and campus-general/collegetour-1846; exact positio
   ring centre about 7.6 m out and within 2 m of the door axis, the paving's north edge 7 m short
   of the old plaza's; the old ws5 plaza stood 11.7 m out and 4.6 m west of the door).
 - Red brick herringbone pavers (collegetour-1846-alumni-green-path.jpg), a 0.6 m brick edge
-  course, and a light stone band about 9 m across whose outline swells in four soft, wide
-  scallops (usgbc-aerial-day: lobes on the door axis and along the wall; no sharp points, as the
-  coordinator ruled at 15:17 UTC on Dec. 19).
+  course, and a light stone band 9 m across: a square with crisp corners and a shallow round lobe on
+  each side, the lobes on the door axis and along the wall (joe-aerial-nw and usgbc-aerial-day).
 - The "ALUMNI GREEN" stone inlay in the edge course on the axis, the steel access hatch west of
   it, and an acorn lamp on the lawn just outside (photos 1000102881..83, 2026-11-20).
 - The walks that ran into the old plaza are cut where they still run straight and carried on
@@ -40,12 +39,16 @@ RING = 0.6  # brick edge course
 SKIRT = 0.15  # brick face down from the plaza edge, so a lower lawn never shows a gap
 ARC_STEP = 1.0  # degrees between points of every arc
 
-# Band: a pale scalloped line, four lobes of radius LOBE_R at LOBE_AT from the centre on the axes of
-# the gable (toward the door and along the wall), swelling into each other through soft wide notches
-# on the diagonals (joe-aerial-nw: no points). 2 * (LOBE_AT + LOBE_R) = 9.0 m across.
-# UNVERIFIED, 0.5 m.
-LOBE_AT, LOBE_R, BAND_W = 2.0, 2.5, 0.35
-SOFT_K = 4.0  # per metre: a notch stands about ln 2 / SOFT_K = 0.17 m proud of the lobes' crossing
+# Band: a barbed quatrefoil, read from joe-aerial-nw and usgbc-aerial-day with the four corners
+# taken as a square. Both photos give a square parallel to the wall, lobes that start at 0.7 of its
+# half side and reach 1.3 of it, and a band 0.15 to 0.3 of it wide. Size and place: 9 m across, the
+# centre 7.6 m out (Esri World Imagery 2025-05-11); the photos' 2.0 half sides from the centre to
+# the paving's north edge agree. UNVERIFIED, 0.5 m.
+BAND_D = 7.6  # band centre out from the wall, on the door axis
+BAND_HALF = 4.5  # centre to the top of a lobe
+SQUARE = BAND_HALF / 1.3  # half side of the square
+LOBE_FROM = 0.7 * SQUARE  # a lobe leaves the square's side this far from its middle
+BAND_W = 0.6
 
 # Inlay: four light stone tiles with black letters, about 3.6 x 0.45 m, on the door axis.
 INLAY_LEN, INLAY_DEPTH = 3.6, 0.45
@@ -124,35 +127,28 @@ def outline_uv(inset=0.0):
     return [corner] + arc + [(-corner[0], corner[1])]
 
 
-def quatrefoil_uv(at, r, soft=SOFT_K):
-    """Scalloped outline round the ring centre: four circles r at `at` on the frame axes, sampled
-    every degree, joined by soft wide notches (a smooth maximum of the circles' reach, sharpness
-    `soft` per metre) instead of sharp points; where one circle alone reaches, it is that circle."""
+def quatrefoil_uv(inset=0.0):
+    """The band's outline moved `inset` inward (anticlockwise from the east lobe): four arcs, and
+    between them the square's corner."""
+    rise = BAND_HALF - SQUARE
+    r = (LOBE_FROM**2 + rise**2) / (2 * rise)  # the arc through both ends of the lobe and its top
+    at = BAND_HALF - r
+    r, side = r - inset, SQUARE - inset
+    half = math.acos((side - at) / r)  # where the arc meets the square's side
+    n = math.ceil(2 * half / math.radians(3))
+    angles = [half * (2 * i / n - 1) for i in range(n + 1)]
+    quarter = [(at + r * math.cos(a), r * math.sin(a)) for a in angles]
+    quarter.append((side, side))
     out = []
-    for deg in range(360):
-        th = math.radians(deg)
-        d = (math.cos(th), math.sin(th))
-        reach = []
-        for c in ((at, 0.0), (0.0, at), (-at, 0.0), (0.0, -at)):
-            b = d[0] * c[0] + d[1] * c[1]
-            disc = b * b - (at * at - r * r)
-            if disc >= 0 and b + math.sqrt(disc) > 0:
-                reach.append(b + math.sqrt(disc))
-        top = max(reach)
-        best = top + math.log(sum(math.exp(soft * (x - top)) for x in reach)) / soft
-        out.append((best * d[0], D + best * d[1]))
-    return out
+    for _ in range(4):
+        out += quarter
+        quarter = [(-y, x) for x, y in quarter]
+    return [(u, BAND_D + v) for u, v in out]
 
 
 def band_uv():
-    """(outer, inner) outlines of the light stone band: the inner one BAND_W in from the outer,
-    along each ray from the centre (the outline is smooth: its width to within a centimetre)."""
-    outer = quatrefoil_uv(LOBE_AT, LOBE_R)
-    inner = []
-    for u, v in outer:
-        r = math.hypot(u, v - D)
-        inner.append((u * (r - BAND_W) / r, D + (v - D) * (r - BAND_W) / r))
-    return outer, inner
+    """(outer, inner) outlines of the light stone band, BAND_W apart."""
+    return quatrefoil_uv(), quatrefoil_uv(BAND_W)
 
 
 def inside_uv(poly, p):
