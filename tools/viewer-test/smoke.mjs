@@ -159,7 +159,8 @@ try {
     // a page of its own with the phone's loader, which brings in the tiles at each passage; this page has only the few of --tiles
     const own = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
     try {
-      await waitFor(own.page, 'ready'); await lighten(own.page, FAR.lite);
+      // the context tile comes last, and it fills narrow gaps in the tiles' ground (#595) that stop a walker
+      await waitFor(own.page, 'loaded'); await lighten(own.page, FAR.lite);
       const closed = await own.page.evaluate(async passages => {
         const { app } = window.__campus, p = app.player, out = [];
         await app.setMode('walk');
