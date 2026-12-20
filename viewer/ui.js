@@ -80,14 +80,15 @@ export function createUI(app) {
   function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
-  // (the first batch, scene:ready): then one draw, and it lifts on that. Nothing else holds it: a square not in yet
-  // shows the land-coloured floor under the campus (world.js) until its far version, then its full tile, lands
-  // Under the poster it waits for the settled first view instead (every square in view in, full or far version, or
-  // settled after its retries, or data saver paused), then cross-fades: the still and the live view are the same
-  // picture. Walking lifts it as soon as the walker stands (walkNow). The poster shows the town round the campus (the
+  // (the first batch, scene:ready): then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
+  // square not in yet shows the land-coloured floor under the campus (world.js) until its far version, then its full
+  // tile, lands. A view from above shows the whole campus, so it waits until it is settled (every square in view in,
+  // full or far version, or settled after its retries, or data saver paused): the poster, a shared view, and a page the
+  // browser reloaded, whose address holds the last view. Under the poster it then cross-fades: the still and the live
+  // view are the same picture. Walking lifts it as soon as the walker stands (walkNow). The poster shows the town round the campus (the
   // tiles with no square), so the full profile waits for it too, in or settled after its retries; lite loads it too late to wait.
-  const settled = () => app.world.paused || app.world.viewState().ready && (app.world.profile === 'lite' || app.townIn());
-  app.on('frame', () => { if (waiting && app.covered && (!poster || settled())) uncover(); });
+  const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.world.profile === 'lite' || app.townIn());
+  app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
@@ -311,9 +312,12 @@ export function createUI(app) {
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
   // while the walker stands where follow me put them, the view is the user's real position: the address holds no view
   // nor while the film plays: its poses and clock are not the user's view (stopping it restores the view, which writes)
-  const writeHash = () => {
+  const writeHash = ({ shared = false } = {}) => {
     if (!app.state.ready || tools.cinema?.running) return;
-    history.replaceState(null, '', app.follow?.private ? location.pathname + location.search : `#${encodeView(currentView())}`);
+    const v = currentView(), home = app.arrivalPose();
+    // nor at the opening view in its own light, so a reload opens on the poster again; a shared link always holds it
+    const opening = !shared && v.mode === 'orbit' && !v.time && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
+    history.replaceState(null, '', app.follow?.private || opening ? location.pathname + location.search : `#${encodeView(v)}`);
   };
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
   app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash);
@@ -346,7 +350,7 @@ export function createUI(app) {
   }
   addEventListener('hashchange', () => applyView(decodeView(location.hash)));
   async function share() {
-    writeHash();
+    writeHash({ shared: true });
     try { await navigator.clipboard.writeText(location.href); toast(app.follow?.private ? 'Link copied. It leaves out your location.' : 'Link to this view copied.'); }
     catch { toast('Copy the address bar to share this view.'); }
   }
