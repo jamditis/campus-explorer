@@ -2,17 +2,23 @@
 // it is first drawn; the campus's first frame drew two dozen of them at once, which held a phone for over a second. An
 // ImageBitmap is decoded on another thread while it loads.
 import { Source } from 'three';
+import { fetchBytes } from './fetching.js';
+
+async function behindTiles(url) {
+  const res = await fetch(url, { priority: 'low' }); // what the browser gives an <img>
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.blob();
+}
 
 /**
  * Load the image at `url` into `texture` and mark it for upload; resolves to the texture. The texture's own `flipY`
  * says which way up the image goes. An ImageBitmap has to be flipped as it is decoded, so `flipY` is false after that.
  * A browser that cannot do it gets an <img>.
+ * `first`: a webp that other downloads wait for (viewer/hold.js). It shares the connection with the tiles, and fails
+ * after 30 s with no data, so the caller has to try again. Every other image goes behind the tiles.
  */
-export async function loadInto(texture, url) {
-  // 'low': what the browser gives an <img>, so the tiles keep the connection first
-  const res = await fetch(url, { priority: 'low' });
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  const blob = await res.blob();
+export async function loadInto(texture, url, first = false) {
+  const blob = first ? new Blob([await fetchBytes(url)], { type: 'image/webp' }) : await behindTiles(url);
   let image = null;
   try {
     image = await createImageBitmap(blob, { imageOrientation: texture.flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });

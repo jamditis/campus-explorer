@@ -795,7 +795,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    return loadInto(t, file).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
+    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
@@ -812,8 +812,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!m || m.userData.canopy) return;
     const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
     m.userData.canopy = true; hold.run(() => {
-      if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
-      return loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+      const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+      return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
     }, true);
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);

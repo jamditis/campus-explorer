@@ -20,3 +20,12 @@ test('what goes first is in before the rest starts, also when it fails', async (
   hold.open(); await new Promise(setImmediate); assert.deepEqual(done, ['land', 'canopy']);
   landIn(); await new Promise(setImmediate); assert.deepEqual(done, ['land', 'canopy', 'tools', 'paint']);
 });
+
+test('work asked for while the first part loads waits for it too, and a second close keeps the rest', async () => {
+  const done = [], hold = createHold(true), settle = () => new Promise(setImmediate);
+  let landIn; hold.run(() => new Promise(r => { landIn = r; }), true); hold.run(() => done.push('tools'));
+  hold.open(); hold.run(() => done.push('finds')); hold.run(() => done.push('farcover'), true); hold.open();
+  await settle(); assert.deepEqual(done, ['farcover']);
+  hold.close(); landIn(); await settle(); assert.deepEqual(done, ['farcover']);
+  hold.open(); assert.deepEqual(done, ['farcover', 'tools', 'finds']);
+});
