@@ -577,6 +577,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const old = tile.replaces; tile.replaces = null;
     if (!old) return;
     tiles = tiles.filter(t => t !== old); progress.count--; progress.total -= old.bytes; urgent.delete(old);
+    if (old.stand) dropStand(old);
     if (old.root) evict(old);
     else if (old.state === 'loading') old.state = 'dropped'; // loadTile frees it when it lands
     else if (old.state === 'error') progress.loaded -= old.bytes; // a failed tile counted as loaded
