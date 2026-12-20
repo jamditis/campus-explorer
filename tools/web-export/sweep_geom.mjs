@@ -235,3 +235,33 @@ export function passable({ mat, cat, node, alpha, tex, cutout }) {
   if (alpha === 'MASK' || (alpha === 'BLEND' && tex)) return !/bark|leaf|tree|shrub|hedge/i.test(`${cat} ${mat} ${node}`);
   return alpha === 'BLEND' && !isSeeThroughSolid(mat, cat);
 }
+
+// ---- roofs as cells of S metres: what stands under them (tree_walls.mjs) ----
+const S = 0.25, cell = (i, j) => (i + 40000) * 100000 + j + 40000;
+/** Adds the triangle a, b, c to the Map `top` (cell -> [highest z, name]) when it is flatter than about 66 degrees. */
+export function addTop(top, a, b, c, name) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const det = ux * vy - uy * vx, l = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, det);
+  if (l < 1e-6 || Math.abs(det) / l < 0.4) return; // either side up: imported roofs are not all wound up
+  const i1 = Math.max(a[0], b[0], c[0]), j0 = Math.ceil(Math.min(a[1], b[1], c[1]) / S), j1 = Math.max(a[1], b[1], c[1]);
+  for (let i = Math.ceil(Math.min(a[0], b[0], c[0]) / S); i * S <= i1; i++) for (let j = j0; j * S <= j1; j++) {
+    const X = i * S - a[0], Y = j * S - a[1], r = (X * vy - Y * vx) / det, q = (ux * Y - uy * X) / det;
+    if (r < 0 || q < 0 || r + q > 1) continue;
+    const z = a[2] + r * uz + q * vz, k = cell(i, j), o = top.get(k);
+    if (!o || z > o[0]) top.set(k, [z, name]);
+  }
+}
+/**
+ * The share of a tree's points that lie inside a building: under a roof 2.5 m or more over the tree's foot, and at least
+ * 1 m in from that roof's edge on all four sides (an eave over a branch is no fault). Returns { share, name }.
+ */
+export function shareUnderRoof(points, foot, top) {
+  const high = (i, j) => { const o = top.get(cell(i, j)); return o && o[0] > foot + 2.5 ? o : null; };
+  let n = 0; const names = {};
+  for (const [x, y, z] of points) {
+    const i = Math.round(x / S), j = Math.round(y / S), o = high(i, j);
+    if (!o || z > o[0] - 0.2 || ![[4, 0], [-4, 0], [0, 4], [0, -4]].every(([a, b]) => high(i + a, j + b))) continue;
+    n++; names[o[1]] = (names[o[1]] ?? 0) + 1;
+  }
+  return { share: n / (points.length || 1), name: Object.entries(names).sort((a, b) => b[1] - a[1])[0]?.[0] };
+}

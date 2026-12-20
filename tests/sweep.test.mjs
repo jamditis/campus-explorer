@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle } from '../tools/web-export/sweep_geom.mjs';
+import { addTop, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -76,4 +76,18 @@ test('an instanced tree foot is its lowest bark after the instance rotation and 
   assert.deepEqual(instanceLow(local, I, [10, 130, -20]), [10, 20, 129]);
   const lo = instanceLow(local, I, [10, 130, -20], [1, 0, 0, 0], [2, 2, 2]);
   assert.ok(Math.abs(lo[2] - 120) < 1e-9 && Math.abs(lo[0] - 10) < 1e-9 && Math.abs(lo[1] - 20) < 1e-9);
+});
+
+test('a tree inside a building is found; one beside it, over it or with a branch under the eave is not (#243)', () => {
+  const top = new Map(), z = 8; // a flat roof, 10 m square, 8 m over the ground
+  addTop(top, [0, 0, z], [10, 0, z], [10, 10, z], 'hall'); addTop(top, [0, 0, z], [10, 10, z], [0, 10, z], 'hall');
+  addTop(top, [20, 0, 0], [20, 10, 0], [20, 10, 8], 'wall'); // upright: no roof
+  const column = (x, y) => Array.from({ length: 12 }, (_, i) => [x, y, i]); // points 0 to 11 m up
+  const inside = shareUnderRoof(column(5, 5), 0, top);
+  assert.ok(Math.abs(inside.share - 8 / 12) < 1e-9); // those at 0 to 7 m
+  assert.equal(inside.name, 'hall');
+  assert.equal(shareUnderRoof(column(13, 5), 0, top).share, 0);
+  assert.equal(shareUnderRoof(column(9.6, 5), 0, top).share, 0); // within 1 m of the roof's edge
+  assert.equal(shareUnderRoof(column(20, 5), 0, top).share, 0);
+  assert.equal(shareUnderRoof(column(5, 5).map(([x, y, h]) => [x, y, h + 8]), 8, top).share, 0); // stands on the roof
 });
