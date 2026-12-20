@@ -56,6 +56,16 @@ class Slope(unittest.TestCase):
         self.assertEqual(edges, [[0, 2, 0, 3], [2, 1, 0, 3]])
         self.assertEqual(bpaths.split_edge(nodes, edges, 0, 0.001), 0)
 
+    def test_regrade_keeps_a_tagged_incline_and_drops_a_dem_one(self):
+        class Level:
+            def sample(self, points):
+                return [100.0] * len(points)
+
+        nodes = [(0.0, 0.0), (5.0, 0.0), (10.0, 0.0)]
+        edges = [[0, 1, 2, 8], [1, 2, 2 | bpaths.TAGGED_STEEP, 10]]
+        bpaths.regrade(nodes, edges, 1, Level())
+        self.assertEqual([e[2] & 2 for e in edges], [0, 2])
+
     def test_resample_keeps_ends(self):
         s = bpaths.resample([(0.0, 0.0), (25.0, 0.0)], 10.0)
         self.assertEqual(s, [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (25.0, 0.0)])
@@ -97,6 +107,16 @@ class Published(unittest.TestCase):
         for e in d["entrances"]:
             self.assertIn(e["osm"], osm)
             self.assertTrue(0 <= e["node"] < n)
+
+    def test_a_step_free_way_reaches_every_known_door(self):
+        # the DEM under a building is filled in, so a level plaza before a door can read as steep
+        d = json.loads((ROOT / "viewer" / "paths.json").read_text())
+        known = json.loads((ROOT / "tools" / "places" / "known_doors.json").read_text())["doors"]
+        for door in known:
+            ends = {e["node"] for e in d["entrances"] if e["mapped"] and e["osm"] == door["osm"]}
+            self.assertTrue(ends, door["name"])
+            free = [e for e in d["edges"] if ends & set(e[:2]) and not e[2] & 3]
+            self.assertTrue(free, door["name"])
 
 
 if __name__ == "__main__":
