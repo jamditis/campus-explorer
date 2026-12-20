@@ -27,12 +27,14 @@ for f in sorted(glob.glob(S + "/*.glb")):
         prefix = m[1]
         if "in" in prefix.split("_"):
             t["interior"] = True
-        elif prefix.endswith("rest_") or (prefix.startswith("sw_") and prefix != "sw_"):
+        elif prefix.endswith("rest_"):
+            t["overlay"] = True  # a part of its own square's tile (start_cut.mjs), so it goes with that square alone
+        elif prefix.startswith("sw_") and prefix != "sw_":
             t["overlay"] = True
         elif prefix == "leaves_":
             # a tile's shrub leaves (leaves.mjs): they follow its square, after every other wanted tile
             t["late"] = True
-        if t.get("interior") or t.get("overlay"):
+        if t.get("interior") or (t.get("overlay") and not prefix.endswith("rest_")):
             # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):
                 x0, z0, x1, z1 = box
