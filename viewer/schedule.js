@@ -40,6 +40,13 @@ function followsGround(tile) {
   return tile.interior || tile.overlay || tile.late;
 }
 
+/** The squares ([x, z] centres, each once) of the centred ground tiles for which `isIn(tile)` is false. */
+export function missingSquares(tiles, isIn) {
+  const out = new Map();
+  for (const t of tiles) if (hasCentre(t) && !followsGround(t) && !isIn(t)) for (const c of squaresOf(t)) out.set(`${c[0]},${c[1]}`, c);
+  return [...out.values()];
+}
+
 /**
  * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`
  * is true (world.js passes the camera frustum). What the first view needs before the loading overlay lifts.

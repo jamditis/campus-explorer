@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -38,22 +38,38 @@ export function createWorld(app, prepare, release = () => {}) {
 
   let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
   // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
-  // first batch) and the town round it (it loads last, with its own ground) show land, never the sky; not a collider,
-  // not in the campus group; removed once every far version is in, after the town
+  // first batch) and the town round it (it loads later, with its own ground) show land, never the sky; not a collider,
+  // not in the campus group. The town lies lower than the floor, so once the town is in the floor is cut to the squares
+  // still missing (trimFloor); removed once every far version is in
   let floor = null, floorWanted = false; // wanted from the first batch until every far version is in
   // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (a far version's ground may sit up to 0.5 m low, lod.mjs ERR_M)
   const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
-    const w = b.max.x - b.min.x, d = b.max.z - b.min.z;
     // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
     // the land round the campus, never as a flat colour
     const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true)
       : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
-    floor.position.set((b.min.x + b.max.x) / 2, b.min.y - FLOOR_DROP, (b.min.z + b.max.z) / 2);
+    floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
+    floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
-    scene.add(floor);
+    scene.add(floor); trimFloor();
+  }
+  /** Level quads, one per rectangle [x0, z0, x1, z1], facing up. */
+  function floorGeometry(rects) {
+    const g = new THREE.BufferGeometry(), flat = f => new THREE.Float32BufferAttribute(rects.flatMap(f), 3);
+    g.setAttribute('position', flat(([x0, z0, x1, z1]) => [x0, 0, z0, x0, 0, z1, x1, 0, z1, x1, 0, z0]));
+    g.setAttribute('normal', flat(() => [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(rects.flatMap(() => [0, 1, 0, 0, 1, 0, 1, 1]), 2));
+    g.setIndex(rects.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map(k => i * 4 + k)));
+    return g;
+  }
+  function trimFloor() {
+    if (!floor || !townIn()) return;
+    const H = TILE_SIZE / 2, left = missingSquares(tiles, t => t.state === 'ready' || !!t.far);
+    const key = left.join(';'); if (floor.userData.left === key) return;
+    floor.userData.left = key; floor.geometry.dispose();
+    floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); floor.visible = left.length > 0;
   }
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
@@ -64,6 +80,11 @@ export function createWorld(app, prepare, release = () => {}) {
   const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && squareDistance(t, x, z) === 0);
   // a late tile's square is in (or settled): until then the square's far version draws its shrubs
   const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
+  // a tile in view holds the first view no longer: it or its far version is in or settled after its retries. Shrub
+  // leaves (late, no far version) count once their square is in; on lite a square out of the budget is not
+  const shown = t => t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS || (t.late && !squareIn(t));
+  // the tiles round the campus with no square (the town, the far houses, the skirt) are in or settled after their retries
+  const townIn = () => tiles.every(t => t.center || t.state === 'ready' || t.fails >= SETTLE_FAILS);
   const urgent = new Set();
   const progress = { loaded: 0, total: 1, tiles: 0, count: 0 };
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
@@ -171,6 +192,7 @@ export function createWorld(app, prepare, release = () => {}) {
       // the first centred tile in makes the floor if the first batch had none (only the skirt came); a lower one lowers it
       if (floorWanted && !floor) addFloor();
       else if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
+      trimFloor();
       addColliders(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
@@ -334,6 +356,7 @@ export function createWorld(app, prepare, release = () => {}) {
       lods.push({ tile, lo: root, box: new THREE.Box3().setFromObject(root), root: null, hi: [], far: null });
       // lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
       if (updateLods(true)) app.invalidate(true);
+      trimFloor();
       app.emit('far', { tile });
     }
   }
@@ -376,6 +399,7 @@ export function createWorld(app, prepare, release = () => {}) {
     colliders = colliders.filter(c => c.tile !== tile);
     tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
     if (tile.far) updateLods(true); // its far version stands in
+    else trimFloor(); // or the floor, until that is in
     app.emit('tile:gone', { tile });
   }
   async function pump(my) {
@@ -419,8 +443,13 @@ export function createWorld(app, prepare, release = () => {}) {
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
     const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
-    // the tiles round the campus with no square of their own (the town, the far houses: 10 MB, no light version) come
-    // last; the skirt, the ground, came in the first batch
+    // from above on the full profile, what the view still misses comes first: the tiles round the campus with no square
+    // of their own (the town, the far houses: 10 MB; the skirt, the ground, came in the first batch) and the squares in
+    // view with nothing standing in for them. For a walker and on lite the town comes last
+    if (profile === 'full' && app.state.mode === 'orbit') {
+      const seen = new Set(inView()), missing = order.find(t => !t.center || seen.has(t) && !shown(t));
+      if (missing) return missing;
+    }
     // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
     // stands in it before its hedges fill in, and the leaves of a near square still come before a farther square
     return order.find(t => t.center && (!t.late || squareIn(t))) ?? order.find(t => t.center) ?? order[0];
@@ -713,7 +742,7 @@ export function createWorld(app, prepare, release = () => {}) {
 
   return {
     load, loadAll, dispose, raycast, groundAt, groundsAt, topAt, pick, pushOut, warm, unbuiltOver,
-    get budget() { return budget; }, get profile() { return profile; },
+    get budget() { return budget; }, get profile() { return profile; }, get townIn() { return townIn(); },
     updateLods, refit, get lods() { return lods.length; },
     get tiles() { return tiles; },
     get group() { return group; },
@@ -732,8 +761,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const seen = inView();
       let loaded = 0, total = 0, ready = true;
       for (const t of seen) {
-        // shrub leaves (late, no far version) count once their square is in; on lite a square out of the budget is not
-        const done = t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS || (t.late && !squareIn(t));
+        const done = shown(t);
         total += t.bytes; loaded += done ? t.bytes : Math.min(t.got, t.bytes);
         if (!done) ready = false;
       }

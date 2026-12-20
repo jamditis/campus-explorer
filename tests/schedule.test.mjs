@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -169,4 +169,13 @@ test('a square\'s shrub leaves (late) ride with it but stay out of the first bat
   assert.deepEqual(names(near), ['t_0_0.glb', 'leaves_t_0_0.glb']); // it follows its square and does not count
   const first = firstBatch(tiles, { x: 5, z: -5 }, 1);
   assert.deepEqual(names(first), ['skirt.glb', 't_0_0.glb']);
+});
+
+test('missingSquares: each missing ground square once, none for tiles without one, interiors or leaves', () => {
+  const tiles = [
+    { center: [80, 80], in: true }, { center: [240, 80] }, { center: [240, 80] }, { center: [400, 80], squares: [[400, 80], [560, 80]] },
+    { center: [720, 80], interior: true }, { center: [880, 80], late: true }, { file: 'town' },
+  ];
+  assert.deepEqual(missingSquares(tiles, t => t.in), [[240, 80], [400, 80], [560, 80]]);
+  assert.deepEqual(missingSquares(tiles, () => true), []);
 });

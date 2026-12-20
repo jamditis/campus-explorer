@@ -83,9 +83,9 @@ export function createUI(app) {
   // shows the land-coloured floor under the campus (world.js) until its far version, then its full tile, lands
   // Under the poster it waits for the settled first view instead (every square in view in, full or far version, or
   // settled after its retries, or data saver paused), then cross-fades: the still and the live view are the same
-  // picture. Walking lifts it as soon as the walker stands (walkNow). The town round the campus (the tiles with no
-  // square) does not hold it: far and small in the view, it loads after the squares and pops in a few seconds later.
-  const settled = () => app.world.paused || app.world.viewState().ready;
+  // picture. Walking lifts it as soon as the walker stands (walkNow). The poster shows the town round the campus (the
+  // tiles with no square), so the full profile waits for it too, in or settled after its retries; lite loads it too late to wait.
+  const settled = () => app.world.paused || app.world.viewState().ready && (app.world.profile === 'lite' || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster || settled())) uncover(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });

@@ -14,13 +14,14 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
- * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, readonly grass: number }}
+ * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, readonly farTreesIn: boolean, readonly grass: number }}
  */
 export function createScenery(app) {
   const { scene, camera } = app;
   // the middle versions of trees are built in idle time; when they are ready the view and its shadows redraw
   const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); });
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
+  let farRun = 0, farIn = false; // the run that asked for the town's trees; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
   // position, the same on the skirt and the model's own ground (look.lawnGround) ----
@@ -143,7 +144,7 @@ export function createScenery(app) {
 
   // ---- wiring ----
   app.on('scene:start', e => {
-    manifest = e.manifest; base = e.base; run++;
+    manifest = e.manifest; base = e.base; run++; farIn = false;
     if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half);
     trees.reset(); trees.setLite(app.world.profile === 'lite'); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
   });
@@ -151,22 +152,27 @@ export function createScenery(app) {
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
     trees.add(tile.root); trees.showPoints(tile.file, false);
+    if (app.world.townIn) loadFarTrees();
     if (settled === run) settleTrees(run); // a tile that came after the campus was in (a retry): its trees only
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw)
     grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
+  /** The town's trees (manifest `far_trees`), once a run, when the town is in. Not on lite. */
+  function loadFarTrees() {
+    if (farRun === run || app.world.profile === 'lite') return;
+    const my = farRun = run;
+    if (!manifest?.far_trees) { farIn = true; return; }
+    fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
+      .then(b => { if (my === run) { trees.addFar(new Float32Array(b)); farIn = true; app.invalidate(); } })
+      .catch(e => { if (my === run) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+  }
   app.on('tile:gone', ({ tile }) => { trees.showPoints(tile.file, true); app.look.invalidateShadows(); app.invalidate(); });
   app.on('scene:complete', () => {
     const my = run;
     // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
     // and sends scene:complete again
     if (app.world.profile === 'lite') return;
-    settled = my; settleTrees(my);
-    if (manifest?.far_trees) {
-      fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
-        .then(b => { if (my === run) { trees.addFar(new Float32Array(b)); app.invalidate(); } })
-        .catch(e => console.warn('far trees did not load', e));
-    }
+    settled = my; settleTrees(my); loadFarTrees();
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
@@ -188,5 +194,5 @@ export function createScenery(app) {
     if (moved && time - last >= REFRESH_MS) refresh(time);
   });
 
-  return { prepare, release, trees, get grass() { return grass.count; } };
+  return { prepare, release, trees, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
 }
