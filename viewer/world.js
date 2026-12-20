@@ -203,6 +203,7 @@ export function createWorld(app, prepare, release = () => {}) {
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
       tile.retryAt = performance.now() + retryWait(tile.fails);
       console.error(e);
+      trimFloor(); // the town counts as in once its last tile has settled
       app.emit('tile:error', { tile, error: e });
       retryLater(my);
     }

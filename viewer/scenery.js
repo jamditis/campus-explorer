@@ -166,6 +166,7 @@ export function createScenery(app) {
       .then(b => { if (my === run) { trees.addFar(new Float32Array(b)); farIn = true; app.invalidate(); } })
       .catch(e => { if (my === run) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
   }
+  app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', ({ tile }) => { trees.showPoints(tile.file, true); app.look.invalidateShadows(); app.invalidate(); });
   app.on('scene:complete', () => {
     const my = run;
