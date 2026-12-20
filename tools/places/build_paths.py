@@ -60,6 +60,7 @@ STREET = {
 NO = {"no", "private"}
 SIMPLIFY_M = 0.6  # shape points closer than this to the straight run are dropped
 STEEP_PCT = 8.33  # 1:12, the steepest ramp the ADA standards allow
+TAGGED_STEEP = 16  # while building: the steep flag is from an OSM incline tag, not from the DEM
 GRADE_STEP_M = 10.0  # heights are sampled this far apart along each path
 GRADE_RUN_M = 20.0  # slope is measured over stretches this long
 SHORT_RUN_M = 2.0  # shorter edges count as level
@@ -490,12 +491,12 @@ def regrade(nodes, edges, n, heights: Heights) -> None:
     door it is filled in under the building, and a grade taken over the whole path calls the level
     ground before the door steep. A steep flag from OpenStreetMap's incline tag stays."""
     for e in edges:
-        a, b, flags, old = e
+        a, b, flags, _grade = e
         if n not in (a, b) or flags & 1:
             continue
         line = resample([nodes[a], nodes[b]], GRADE_STEP_M)
         grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
-        if old > STEEP_PCT:
+        if not flags & TAGGED_STEEP:
             flags &= ~2
         if grade is not None and grade > STEEP_PCT:
             flags |= 2
@@ -558,6 +559,8 @@ def main(argv: list[str] | None = None) -> int:
         h = values[at : at + len(s)]
         at += len(s)
         grade = 0.0 if lifted else steepest(s, h)
+        if flags & 2:
+            flags |= TAGGED_STEEP
         if grade is not None and grade > STEEP_PCT and not flags & 1:
             flags |= 2
         ids = [node(n) for n in keep]
@@ -647,7 +650,7 @@ def main(argv: list[str] | None = None) -> int:
         "flags": {"steps": 1, "steep": 2, "street": 4, "crossing": 8},
         "steep_pct": STEEP_PCT,
         "nodes": [round(v, 1) for p in nodes for v in p],
-        "edges": out_edges,
+        "edges": [[a, b, f & ~TAGGED_STEEP, g] for a, b, f, g in out_edges],
         "entrances": entrances,
     }
     args.out.write_text(json.dumps(out, separators=(",", ":")) + "\n")
