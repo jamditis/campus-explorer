@@ -40,7 +40,8 @@ function addTree(file, name, w, inst, prim, pos, mat, cat) {
   }
 }
 
-for (const file of readdirSync(dir).filter(f => /^((sw_|n_)?t_.*|context)\.glb$/.test(f))) {
+// every tile with trees or buildings, the areas' own tiles (sw_diner_t_...) too; rooms (sw_in_...) stand inside a building
+for (const file of readdirSync(dir).filter(f => /^(?!sw_in_)(([a-z0-9]+_)*t_.*|context)\.glb$/.test(f))) {
   const doc = await io.read(`${dir}/${file}`);
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh(); if (!mesh) continue;
