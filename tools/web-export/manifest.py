@@ -62,6 +62,7 @@ for f in sorted(glob.glob(S + "/*.glb")):
 named = {f for t in tiles for f in t.get("tex", []) + (uri_files(S, t["lod"]) if "lod" in t else [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0, "context.glb": 1, "n_context.glb": 1, "sw_context.glb": 1, "far_houses.glb": 1}
+town = "lite/town.glb" if os.path.exists(S + "/lite/town.glb") else None  # town_lite.mjs
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
 scene = os.environ.get("SCENE", "main")
 PREFIX = {"main": "", "north": "n_", "sw": "sw_"}  # the source a published file comes from, by its name
@@ -138,6 +139,7 @@ json.dump(
         sources=sources,
         # far-field land cover and trees from tools/web-export/landcover.py (OpenStreetMap + 3DEP DEM)
         landcover=dict(file="landcover.webp", half=2000) if os.path.exists(S + "/landcover.webp") else None,
+        town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
         hide=hide,
         exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),

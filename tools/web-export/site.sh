@@ -135,6 +135,8 @@ rm -rf "$S/lite"
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
 # the lite profile's campus ground: context.glb with its LiDAR terrain thinned by distance from the paths (terrain_lite.mjs)
 node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.json"
+# the town's ground for a phone's opening view (town_lite.mjs, lite/town.glb), in before the opening picture fades
+node town_lite.mjs "$S" | tail -1
 node ground_far.mjs "$S" | tail -1
 
 # 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after

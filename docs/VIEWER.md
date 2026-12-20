@@ -422,6 +422,10 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   overlaps it), then within 0.5 m with its edges locked, so it meets the campus ground and the far 3DEP ground at
   2 km where the full skirt does. 606,266 to 53,229 triangles, 2.72 MB to 225 kB. The phone gets the same hills,
   roads and land cover as the desktop for one more draw.
+- `town_lite.mjs`: the town's ground for a phone's opening view, `lite/town.glb` (manifest `town`). The ground, roads and
+  towers of `context.glb`, `n_context.glb` and `sw_context.glb`, simplified within 2 m (8 m for the ground past the town, 0.3 m
+  for the campus paths), and the campus lawns as a 4 m height grid 0.6 m under the real ground: 791,023 to 15,486 triangles,
+  122 kB. It stands in for those three tiles (about 5 MB) until each is in.
 - `ground_far.mjs`: the far houses and far trees stood on the ground the viewer draws. `landcover.py` places them
   on the 10 m DEM, while the skirt is a finer mesh (1 m LiDAR next to the campus), so a house on a bank stood up to
   6.7 m above the skirt (418 of 7,081 more than 0.5 m). Each house (a connected piece of `far_houses.glb`) is

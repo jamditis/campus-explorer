@@ -121,7 +121,7 @@ for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListen
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
 app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
-app.townIn = () => app.world.townIn && scenery.farTreesIn; // the town round the campus, its houses and trees
+app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
 app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.look.renderPlain(camera2, target); nightSky.setVisible(true); scenery.trees.update(true); };
