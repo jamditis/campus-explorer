@@ -11,3 +11,12 @@ test('a closed hold keeps work in order until it opens; an open one runs it at o
   hold.close(); hold.run(() => done.push(4)); assert.deepEqual(done, [1, 2, 3]);
   hold.open(); assert.deepEqual(done, [1, 2, 3, 4]);
 });
+
+test('what goes first is in before the rest starts, also when it fails', async () => {
+  const done = [], hold = createHold(true);
+  let landIn; const land = new Promise(r => { landIn = r; });
+  hold.run(() => done.push('tools')); hold.run(() => { done.push('land'); return land; }, true); hold.run(() => done.push('paint'));
+  hold.run(() => { done.push('canopy'); return Promise.reject(new Error('lost')); }, true);
+  hold.open(); await new Promise(setImmediate); assert.deepEqual(done, ['land', 'canopy']);
+  landIn(); await new Promise(setImmediate); assert.deepEqual(done, ['land', 'canopy', 'tools', 'paint']);
+});
