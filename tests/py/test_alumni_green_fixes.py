@@ -62,29 +62,38 @@ class Band(unittest.TestCase):
         self.outer, self.inner = g.band_uv()
 
     def test_nine_metres_across_on_both_axes(self):
-        for k in (0, 1):
-            c = CUV[k]
-            span = max(p[k] - c for p in self.outer) - min(p[k] - c for p in self.outer)
-            self.assertAlmostEqual(span, 2 * (g.LOBE_AT + g.LOBE_R), places=2)
+        for k, c in ((0, 0.0), (1, g.BAND_D)):
+            self.assertAlmostEqual(max(p[k] for p in self.outer), c + g.BAND_HALF, places=2)
+            self.assertAlmostEqual(min(p[k] for p in self.outer), c - g.BAND_HALF, places=2)
 
-    def test_soft_notches_on_the_diagonals(self):
-        r = {round(math.degrees(math.atan2(p[1] - CUV[1], p[0] - CUV[0])) % 360, 6): dist(p, CUV)
-             for p in self.outer}
-        b = g.LOBE_AT * math.cos(math.radians(45))
-        cross = b + math.sqrt(b * b - (g.LOBE_AT ** 2 - g.LOBE_R ** 2))  # where two lobes cross
-        for d in (45.0, 135.0, 225.0, 315.0):
-            self.assertAlmostEqual(r[d], cross + math.log(2) / g.SOFT_K, delta=0.02)
-            self.assertLess(r[d], r[d - 3.0])  # a soft notch, not a point
-            self.assertLess(r[d - 1.0] - r[d], 0.02)  # no corner: the next degree is within 2 cm
-        self.assertGreater(r[0.0], r[45.0])  # lobes reach further than the notches
+    def test_four_crisp_square_corners_on_the_diagonals(self):
+        for ring, side in ((self.outer, g.SQUARE), (self.inner, g.SQUARE - g.BAND_W)):
+            for su in (-1, 1):
+                for sv in (-1, 1):
+                    c = (su * side, g.BAND_D + sv * side)
+                    i = min(range(len(ring)), key=lambda i: dist(ring[i], c))
+                    self.assertAlmostEqual(dist(ring[i], c), 0.0, places=9)
+                    # both neighbours lie on the square's sides
+                    a, b = ring[i - 1], ring[(i + 1) % len(ring)]
+                    dot = (a[0] - c[0]) * (b[0] - c[0]) + (a[1] - c[1]) * (b[1] - c[1])
+                    self.assertAlmostEqual(dot, 0.0, places=9)
+                    self.assertGreater(min(dist(a, c), dist(b, c)), 0.3)
+
+    def test_lobes_are_smooth_arcs(self):
+        n = len(self.outer) // 4
+        arc = self.outer[: n - 1]
+        self.assertAlmostEqual(arc[0][1] - g.BAND_D, -g.LOBE_FROM, places=9)
+        steps = [dist(p, q) for p, q in zip(arc, arc[1:], strict=False)]
+        self.assertLess(max(steps), 0.2)
 
     def test_band_lies_inside_the_paving_and_holds_its_width(self):
         field = g.outline_uv(g.RING)
         for p in self.outer:
             self.assertTrue(g.inside_uv(field, p))
         self.assertGreater(area(self.outer) - area(self.inner), 0)
-        for p, q in zip(self.outer, self.inner, strict=True):
-            self.assertGreater(dist(p, CUV) - dist(q, CUV), g.BAND_W * 0.99)
+        for q in self.inner:  # the stone is BAND_W wide all the way round
+            self.assertTrue(g.inside_uv(self.outer, q))
+            self.assertGreater(min(dist(p, q) for p in self.outer), g.BAND_W * 0.99)
 
 
 class Walks(unittest.TestCase):

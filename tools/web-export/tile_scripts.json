@@ -7,5 +7,11 @@
   ],
   "sw_t_-2_1": [
     "blender/montclair-state/scripts/ws440/t440_feliciano_lawn.mjs"
+  ],
+  "sw_t_-1_-1": [
+    "blender/montclair-state/scripts/ws445/t445_cole_plaza_band.mjs"
+  ],
+  "sw_t_-2_-1": [
+    "blender/montclair-state/scripts/ws444/t444_cole_maple.mjs"
   ]
 }
