@@ -41,7 +41,7 @@ export function createUI(app) {
   let viaKeys = false;
   addEventListener('keydown', () => { viaKeys = true; }, true);
   addEventListener('pointerdown', () => { viaKeys = false; }, true);
-  // poster: a first visit opens on a still of the opening view with the welcome over it (index.html sets the class)
+  // poster: a visit with no shared view opens on a still of the opening view with the welcome over it (index.html sets the class)
   let poster = document.documentElement.classList.contains('poster');
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
@@ -64,6 +64,7 @@ export function createUI(app) {
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     waiting = false; clearInterval(stallTimer);
+    if (poster && !welcomeDue()) endWelcome(); // a returning visitor: the card was the way to walk while the campus loaded
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     if (load.contains(document.activeElement)) canvas.focus({ focusVisible: viaKeys }); // a credit link had focus
     load.classList.add('lift');
@@ -112,8 +113,8 @@ export function createUI(app) {
     const chose = app.state.mode !== 'orbit' || app.view.owner !== null;
     // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
     // in the browser gets the welcome
-    // the page guessed a first visit with no view; a link the page could not tell apart, or a choice made, ends it
-    if (poster && (chose || start0 || installed() || !welcomeDue())) dropPoster();
+    // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
+    if (poster && (chose || start0 || installed())) dropPoster();
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.walkIn(); }
