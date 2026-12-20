@@ -380,7 +380,8 @@ export function createWorld(app, prepare, release = () => {}) {
         part.traverse(o => { if (o.isMesh) o.userData.hidden = true; }); // not picked, as a far version
         part.updateMatrixWorld(true);
         await compileReady(renderer, part, camera, scene);
-        if (my !== token || tile.state === 'ready') { free(part); release(part); continue; }
+        // in meanwhile, or replaced by its full version (loadAll)
+        if (my !== token || tile.state === 'ready' || !tiles.includes(tile)) { free(part); release(part); continue; }
         group.add(part); tile.stand = part;
       }
       trimFloor(); app.invalidate(true);
