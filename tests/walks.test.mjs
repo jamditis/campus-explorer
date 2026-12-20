@@ -228,11 +228,11 @@ test('every strip in walk_strips.json has a name, a reason and sides that face t
   for (const f of list) { assert.ok(f.name && f.why); setStrip(f, CORE, () => 0); }
   for (const l of lawns) {
     assert.ok(l.name && l.why && l.into.split('|').length === 3);
-    const tris = lawn(l), inside = (x, y) => tris.some(t => t.every((a, k) => { const b = t[(k + 1) % 3]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= -1e-6; }));
-    for (const [k, [x, y]] of l.ring.entries()) { // the new lawn covers the whole outline that is cut out
-      const [u, v] = l.ring[(k + 1) % l.ring.length];
-      for (let t = 0; t < 1; t += 0.05) assert.ok(inside(x + (u - x) * t, y + (v - y) * t), `${l.name}: a hole at ${x + (u - x) * t}, ${y + (v - y) * t}`);
-    }
+    // the new lawn covers the outline that is cut out, all of it and nothing past it
+    const flat = t => area(t.map(([x, y]) => [x, y])), tris = lawn(l);
+    assert.ok(Math.abs(tris.reduce((s, t) => s + flat(t), 0) - area(l.ring)) < 0.01, `${l.name}: not the area of its outline`);
+    const r = region(l.ring);
+    for (const t of tris) assert.ok(r.within(...[0, 1].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3)), `${l.name}: lawn past its outline`);
     assert.ok(l.heights.slice(1).every((row, j) => row.every((z, i) => z === null || l.heights[j][i] === null || Math.abs(z - l.heights[j][i]) < 0.5 * l.step)), `${l.name}: a step in the lawn`);
   }
   for (const { name, why, ring: r } of clears) {

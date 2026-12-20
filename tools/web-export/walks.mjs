@@ -337,12 +337,43 @@ export function closings({ owner, lo, hi, mid }, height) {
   return out;
 }
 
-/** A lawn piece of walk_strips.json as triangles facing up: each grid cell with a height at all four corners. */
-export function lawn({ name, x, y, step, heights }) {
-  const at = (i, j) => [x + step * i, y + step * j, heights[j]?.[i] ?? null], out = [];
+const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+/** A closed outline as anticlockwise triangles (ears cut off one by one). */
+function ears(ring) {
+  const r = ring.reduce((s, p, k) => s + turn([0, 0], p, ring[(k + 1) % ring.length]), 0) > 0 ? [...ring] : [...ring].reverse(), out = [];
+  while (r.length > 2) {
+    const k = r.findIndex((b, i) => {
+      const a = r.at(i - 1), c = r[(i + 1) % r.length];
+      return turn(a, b, c) > 0 && !r.some(p => p !== a && p !== b && p !== c && turn(a, b, p) >= 0 && turn(b, c, p) >= 0 && turn(c, a, p) >= 0);
+    });
+    if (k < 0) throw new Error('an outline crosses itself');
+    out.push([r.at(k - 1), r[k], r[(k + 1) % r.length]]);
+    r.splice(k, 1);
+  }
+  return out;
+}
+
+/**
+ * A lawn piece of walk_strips.json as triangles facing up: each grid cell with a height at all four corners, cut off at
+ * the outline `ring`, so it never lies over the lawn that stays round it.
+ */
+export function lawn({ name, x, y, step, heights, ring }) {
+  const at = (i, j) => [x + step * i, y + step * j, heights[j]?.[i] ?? null], out = [], parts = ears(ring);
+  const within = (poly, [a, b]) => poly.flatMap((p, k) => { // the part left of a to b
+    const q = poly[(k + 1) % poly.length], u = turn(a, b, p), v = turn(a, b, q), cross = p.map((c, i) => c + (q[i] - c) * u / (u - v));
+    return u >= 0 ? (v >= 0 ? [p] : [p, cross]) : v > 0 ? [cross] : [];
+  });
   heights.forEach((row, j) => row.forEach((_, i) => {
     const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-    if ([a, b, c, d].every(p => p[2] !== null)) out.push([a, b, c], [a, c, d]);
+    if (![a, b, c, d].every(p => p[2] !== null)) return;
+    for (const t of [[a, b, c], [a, c, d]]) {
+      const cut = parts.flatMap(e => {
+        const poly = e.reduce((s, p, k) => within(s, [p, e[(k + 1) % 3]]), t);
+        return poly.slice(2).map((p, k) => [poly[0], poly[k + 1], p]).filter(q => turn(...q) > 1e-6);
+      });
+      const whole = cut.reduce((s, q) => s + turn(...q), 0) > turn(...t) - 1e-6;
+      out.push(...(whole ? [t] : cut));
+    }
   }));
   if (!out.length) throw new Error(`${name}: no lawn in its grid`);
   return out;
