@@ -2,6 +2,7 @@
 // lobe on each side. Its source is blender/alumni_green_fixes.py (band_uv); this puts the same band in the published
 // scripted tile, so the other areas in that tile need no new export:
 //   node blender/montclair-state/scripts/ws445/t445_cole_plaza_band.mjs models/main/sw_t_-1_-1.glb
+// tile_scripts.json lists it, so build_web.sh runs it on every fresh export; a tile that has this band is left alone.
 // The pavers and the band are drawn again at the heights of the old ones; the brick edge course stays.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -26,6 +27,11 @@ const node = doc.getRoot().listNodes().find(n => n.getName().startsWith('SW_adop
 if (!node) die('no plaza in this tile');
 const prim = name => node.getMesh().listPrimitives().find(p => p.getMaterial()?.getName().startsWith(name)) ?? die(`no ${name}`);
 const pavers = prim('GRN_Plaza_pavers'), band = prim('WS5_Quatrefoil');
+{
+  const P = band.getAttribute('POSITION'), near = ([x, y]) => Array.from({ length: P.getCount() }, (_, i) => P.getElement(i, []))
+    .some(v => Math.hypot(v[0] - x, v[2] + y) < 0.02);
+  if (outer.every(near) && inner.every(near)) { console.log('FTBAND the tile has this band already'); process.exit(0); }
+}
 
 // heights: the old triangles; a point on their outer edge takes the nearest corner
 const tris = [pavers, band].flatMap(p => {
