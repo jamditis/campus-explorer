@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, shownInView } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -178,4 +178,15 @@ test('missingSquares: each missing ground square once, none for tiles without on
   ];
   assert.deepEqual(missingSquares(tiles, t => t.in), [[240, 80], [400, 80], [560, 80]]);
   assert.deepEqual(missingSquares(tiles, () => true), []);
+});
+
+test('shownInView: a square\'s shrub leaves (late) never hold the first view; other tiles hold it until in or settled', () => {
+  const t = (o) => ({ ...tile(0, 0), state: 'loading', ...o });
+  assert.equal(shownInView(t({ late: true }), 3), true); // #620: the leaves file loads last and can take 30 s on a slow page
+  assert.equal(shownInView(t({}), 3), false);
+  assert.equal(shownInView(t({ state: 'ready' }), 3), true);
+  assert.equal(shownInView(t({ far: {} }), 3), true); // its far version stands in
+  assert.equal(shownInView(t({ state: 'error', fails: 3 }), 3), true); // settled after its retries
+  assert.equal(shownInView(t({ state: 'error', fails: 2 }), 3), false);
+  assert.equal(shownInView(t({ farFails: 3 }), 3), true);
 });

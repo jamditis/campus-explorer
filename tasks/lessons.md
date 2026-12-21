@@ -162,3 +162,8 @@ Rules learned from corrections. Read at the start of a session.
 - **Correction (Joe, on the trench beside Skyline Way north of the junction, #390, [record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)):** "when you see stuff like this it is obviously bad and needs to be fixed". I had found a 2 to 3 m trench in the main model's ground beside the road, showing the skirt, and put it in the PR as an open item because it was there before the change and outside the footprint.
 - **Rule:** a hole, trench, floating road, step or anything else in a render that the real place does not have is a defect of the work in hand when it is in or next to the area being built. Fix it in the same PR (extend the owner's footprint, claim or supersede the bad ground). "It was there before" and "it is outside the footprint" are not reasons to ship it.
 - **Rule:** before calling shots good, look at every edge where the new area meets other ground, from the air and at walking height, for holes, cliffs, steps and floating pieces.
+
+## Read the lessons before the first step (2026-12-21)
+
+- **Correction (Joe, on PR #621):** "I only answer questions via auq". I had again ended a report with a question in plain text, a rule this file has held since 2026-12-09; I had not read this file at the start of the session.
+- **Rule:** read `tasks/lessons.md` whole at the start of every session, before the first report to Joe, and check each report against it.
