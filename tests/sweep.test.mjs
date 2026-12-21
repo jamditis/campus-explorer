@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTop, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof } from '../tools/web-export/sweep_geom.mjs';
+import { addTop, axisLow, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -76,6 +76,28 @@ test('an instanced tree foot is its lowest bark after the instance rotation and 
   assert.deepEqual(instanceLow(local, I, [10, 130, -20]), [10, 20, 129]);
   const lo = instanceLow(local, I, [10, 130, -20], [1, 0, 0, 0], [2, 2, 2]);
   assert.ok(Math.abs(lo[2] - 120) < 1e-9 && Math.abs(lo[0] - 10) < 1e-9 && Math.abs(lo[1] - 20) < 1e-9);
+});
+
+test('an instanced tree foot is the base of its trunk, not the tip of a drooping branch further down (#307)', () => {
+  // a pin oak as exported: origin part way up the trunk, trunk down to y -0.75, a low branch tip at y -0.98 out 0.6
+  // from the axis; at scale 12 the tip lands 7 m to the side and 2.8 m under the trunk's base
+  const local = [0, -0.75, 0, 0, 0.6, 0, 0.05, -0.5, 0, 0.6, -0.98, 0];
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const foot = instanceLow(local, I, [10, 121.7, -20], [0, 0, 0, 1], [12, 12, 12], 1);
+  assert.ok(Math.abs(foot[2] - (121.7 - 9)) < 1e-9, `trunk base at ${foot[2]}`);
+  assert.ok(Math.hypot(foot[0] - 10, foot[1] - 20) < 1, 'on the trunk axis');
+  // without a reach it is still the lowest bark anywhere (the branch tip)
+  assert.ok(Math.abs(instanceLow(local, I, [10, 121.7, -20], [0, 0, 0, 1], [12, 12, 12])[2] - (121.7 - 11.76)) < 1e-9);
+  // a mesh with no bark near its axis keeps its lowest bark
+  assert.ok(Math.abs(instanceLow([0.6, -0.98, 0], I, [10, 121.7, -20], [0, 0, 0, 1], [12, 12, 12], 1)[2] - (121.7 - 11.76)) < 1e-9);
+});
+
+test('a plain tree foot is its lowest point near the vertical through its origin, else its lowest point (#307)', () => {
+  const P = [10, 20, 112.7, 10, 20, 130, 16, 22, 109.9]; // trunk base, crown, a drooping branch tip 6.3 m across
+  assert.deepEqual(axisLow(P, 10, 20, 1), [10, 20, 112.7]);
+  assert.deepEqual(axisLow(P, 10, 20, Infinity), [16, 22, 109.9]);
+  assert.deepEqual(axisLow([16, 22, 109.9], 10, 20, 1), [16, 22, 109.9]);
+  assert.equal(axisLow([], 0, 0, 1), null);
 });
 
 test('a tree inside a building is found; one beside it, over it or with a branch under the eave is not (#243)', () => {
