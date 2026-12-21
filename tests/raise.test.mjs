@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { TopIndex } from '../tools/web-export/pave.mjs';
 import { EDGE, SIDE, sheet, triangulate } from '../tools/web-export/raise.mjs';
 
 const area = (P, t) => { let s = 0; for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [P[t[i]], P[t[i + 1]], P[t[i + 2]]]; const d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); assert.ok(d > 0, 'faces up'); s += d / 2; } return s; };
@@ -47,4 +48,33 @@ test('raise_ground.json: every place has a name, a reason, its source, an UNVERI
     assert.match(`${p.name} ${p.why}`, /UNVERIFIED/);
     triangulate(p.ring);
   }
+});
+
+test('a corner with a height of its own holds it, and the side between two such corners runs straight between them', () => {
+  // the side at y = 4 runs along a wall: the ground there is the pit, so the rim must not be read
+  const rim = (x, y) => { assert.ok(y < 4 || x === 0 || x === 10); return 100; };
+  const { P } = sheet([[0, 0], [10, 0], [10, 4, 101], [0, 4, 100]], rim);
+  for (const [x, y, z] of P) if (y === 4) assert.ok(Math.abs(z - (100 + x / 10)) < 1e-9);
+  assert.ok(P.filter(p => p[1] === 0).every(p => p[2] === 100));
+});
+
+test('every ring of raise_ground.json gives a sheet that covers it once', () => {
+  const { places } = JSON.parse(readFileSync(new URL('../tools/web-export/raise_ground.json', import.meta.url)));
+  for (const { name, ring } of places) {
+    const { P, tris } = sheet(ring, () => 100);
+    const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0)) / 2;
+    let sum = 0;
+    for (let t = 0; t < tris.length; t += 3) {
+      const [a, b, c] = [P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]], up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      assert.ok(up > -1e-9, `${name}: a triangle faces down`);
+      sum += up / 2;
+    }
+    assert.ok(Math.abs(sum - area(ring)) < 1e-6, name);
+  }
+});
+
+test('just inside a long side the sheet still has the height of the ground it meets there', () => {
+  const rim = x => 100 + Math.sin(x / 3), { P, tris } = sheet([[0, 0], [35, 0], [35, 6], [0, 6]], rim), top = new TopIndex();
+  for (let t = 0; t < tris.length; t += 3) top.add(P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]);
+  for (let x = 0.5; x < 35; x += 0.25) for (const y of [0.05, 5.95]) assert.ok(Math.abs(top.top(x, y) - rim(x)) < 0.05, `${x} ${y}: ${top.top(x, y) - rim(x)}`);
 });
