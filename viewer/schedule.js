@@ -57,6 +57,18 @@ export function tilesInView(tiles, sees) {
 }
 
 /**
+ * The tiles of `seen` for which `shown(tile)` is false, each as { file, state, fails, got, bytes, far, farFails, urgent }:
+ * `far` is 'in', 'loading' or 'none'; `urgent` is `isUrgent(tile)`. What still holds the first view, for a failure
+ * message (#620).
+ */
+export function waitingTiles(seen, shown, isUrgent = () => false) {
+  return seen.filter(t => !shown(t)).map(t => ({
+    file: t.file, state: t.state, fails: t.fails ?? 0, got: t.got ?? 0, bytes: t.bytes,
+    far: t.far ? 'in' : t.farLoading ? 'loading' : 'none', farFails: t.farFails ?? 0, urgent: isUrgent(t),
+  }));
+}
+
+/**
  * Distance in metres on the ground plane (x, z in viewer metres) from a point to the nearest of
  * a tile's squares; 0 when the point is inside or on the edge of one. Infinity for a tile with no centre.
  */

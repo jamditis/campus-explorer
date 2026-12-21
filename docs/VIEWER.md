@@ -193,6 +193,7 @@ world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are
 world.isReady(x, z)              // -> true when the tiles that cover (x, z) are in the scene (not only settled after failing)
 world.addSolid(mesh), removeSolid(mesh) // a mesh outside the tiles (the finds' art) that the walker and rays collide with
 world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (full or far version, or settled) and their bytes
+world.viewWaiting()              // -> { paused, pumping, urgent, tiles }: what holds viewState().ready, each tile with its state, fails, bytes and far version; the smoke test prints it when the first view is late (#620)
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next
 world.updateLods(force)          // -> swap full tiles and far versions for the camera position and the tiles in memory; true when something changed
 world.refit(obj)                 // -> collision boxes of the meshes under obj brought to where they are (doors.js after a leaf moves)

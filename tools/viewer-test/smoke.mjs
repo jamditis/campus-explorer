@@ -38,7 +38,9 @@ const viewReady = async pg => {
       const ms = Math.round(performance.now() - t), v = a.world.viewState();
       if (!v.ready && ms < limit) return;
       offs.forEach(off => off()); clearTimeout(timer);
-      if (v.ready && ms <= limit) done(ms); else fail(new Error(`the first view ${v.ready ? 'took' : 'was not in after'} ${ms} ms from ready, limit ${limit} ms: ${JSON.stringify(v)}`));
+      if (v.ready && ms <= limit) done(ms);
+      // the tiles that still hold it, so a failure names its cause (#620)
+      else fail(new Error(`the first view ${v.ready ? 'took' : 'was not in after'} ${ms} ms from ready, limit ${limit} ms: ${JSON.stringify(v)}; waiting: ${JSON.stringify(a.world.viewWaiting())}`));
     };
     const timer = setTimeout(check, limit + 1);
     for (const e of ['frame', 'tile', 'far']) offs.push(a.on(e, check));
