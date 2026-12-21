@@ -1,0 +1,13 @@
+{
+ "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. tile and material name the lawn the sheet belongs to. Find such places with tools/evidence/ground_check.py --lidar. What is a guess says UNVERIFIED.",
+ "places": [
+  {
+   "name": "Lawn west of Memorial Auditorium, by Schmitt Hall's walk",
+   "why": "the lawn lay up to 1.7 m under the walk beside it, with a sheet of old terrain over part of it and open sky under that sheet. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground there is level with the walk, 137.8 to 138.2 m. The bank that was there (ok_berm.py) was a guess with no photo, made to hide a walk that floated over low terrain",
+   "tile": "sw_t_0_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[31.2, 141.4], [31.2, 139.4], [29.2, 135.4], [26.8, 131.2], [24.4, 128.2], [22.9, 126.2], [22.6, 125.0], [23.2, 123.9], [24.6, 122.7], [26.9, 120.8], [28.3, 119.2], [31.5, 118.0], [34.4, 115.7], [36.2, 115.7], [38.5, 118.2], [44.5, 119.2], [45.5, 122], [46.5, 127.5], [45.0, 131.0], [45.0, 141.8], [37.0, 142.2], [35.6, 141.4]]
+  }
+ ]
+}
