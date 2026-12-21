@@ -127,7 +127,10 @@ test('the published places: each short name and alt name finds its own building 
   }
   for (const [q, name] of [['CCIS', 'Center for Computing and Information Science'], ['CELS', 'Center for Environmental and Life Sciences'],
     ['UH', 'University Hall'], ['SC', 'Student Center'], ['CCOM', 'College of Communication and Media'], ['Partridge', 'Partridge Hall'],
-    ['Partridge Hall', 'Partridge Hall'], ['School of Nursing', 'Partridge Hall'], ['Graduate School', 'Partridge Hall']]) {
+    ['Partridge Hall', 'Partridge Hall'], ['School of Nursing', 'Partridge Hall'], ['Graduate School', 'Partridge Hall'],
+    // the names the university gives the building now (#589)
+    ['Graduate Center', 'Partridge Hall'], ['The Graduate Center', 'Partridge Hall'], ['NURS', 'Partridge Hall'],
+    ['School of Nursing / Graduate School', 'Partridge Hall'], ['The School of Nursing / The Graduate School', 'Partridge Hall']]) {
     assert.equal(searchPlaces(published, q)[0].place.name, name, q);
   }
 });

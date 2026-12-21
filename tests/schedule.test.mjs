@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, shownInView } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -178,6 +178,20 @@ test('missingSquares: each missing ground square once, none for tiles without on
   ];
   assert.deepEqual(missingSquares(tiles, t => t.in), [[240, 80], [400, 80], [560, 80]]);
   assert.deepEqual(missingSquares(tiles, () => true), []);
+});
+
+test('waitingTiles names each tile in view that holds the first view, with its load state', () => {
+  const a = { ...tile(0, 0), state: 'ready', fails: 0, got: 1 };
+  const b = { ...tile(1, 0), bytes: 400, state: 'loading', fails: 2, got: 120, farLoading: true, farFails: 1, root: {} };
+  const c = { ...tile(2, 0), state: 'queued', got: 0, far: {} };
+  const shown = t => t.state === 'ready' || !!t.far;
+  assert.deepEqual(waitingTiles([a, b, c], shown, t => t === b), [
+    { file: 't_1_0.glb', state: 'loading', fails: 2, got: 120, bytes: 400, far: 'loading', farFails: 1, urgent: true },
+  ]);
+  assert.deepEqual(waitingTiles([a, c], shown), []);
+  // a tile never tried has no counters yet: they read as 0, and a far version never asked for as 'none'
+  assert.deepEqual(waitingTiles([{ ...tile(3, 0), state: 'queued' }], shown),
+    [{ file: 't_3_0.glb', state: 'queued', fails: 0, got: 0, bytes: 1, far: 'none', farFails: 0, urgent: false }]);
 });
 
 test('shownInView: a square\'s shrub leaves (late) never hold the first view; other tiles hold it until in or settled', () => {

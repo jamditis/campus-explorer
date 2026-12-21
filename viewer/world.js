@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, shownInView } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -767,6 +767,10 @@ export function createWorld(app, prepare, release = () => {}) {
         if (!done) ready = false;
       }
       return { ready, loaded, total };
+    },
+    /** What holds the first view (#620): the loader's flags and each tile in view not yet shown (waitingTiles). */
+    viewWaiting() {
+      return { paused, pumping, urgent: urgent.size, tiles: waitingTiles(inView(), shown, t => urgent.has(t)) };
     },
     prioritize(x, z) {
       // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused)

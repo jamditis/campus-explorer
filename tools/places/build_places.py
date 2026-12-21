@@ -69,7 +69,14 @@ NAMES = {
 # values joined by ";") when OpenStreetMap has none: the schools in a building, and the short names
 # students use. Search ranks an exact one with an exact name (viewer/places.js).
 OTHER_NAMES = {
-    "way/313026395": {"alt_name": "School of Nursing;The Graduate School"},
+    # the university's names for it now (#589): the Graduate Center, School of Nursing / Graduate
+    # School (Suite 487), and NURS (a course prefix, so an alt_name, not a short_name) in the
+    # student newsletter (montclair.edu/academics/schools-colleges/graduate-center;
+    # inside.montclair.edu/news/grad-news-you-april-2026)
+    "way/313026395": {
+        "alt_name": "School of Nursing;The Graduate School;Graduate Center;The Graduate Center"
+        ";School of Nursing / Graduate School;The School of Nursing / The Graduate School;NURS",
+    },
     "relation/4198963": {"short_name": "UH"},
     "way/313026743": {"short_name": "SC"},
     "way/313024779": {"short_name": "CCIS"},

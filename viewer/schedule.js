@@ -57,6 +57,18 @@ export function tilesInView(tiles, sees) {
 }
 
 /**
+ * The tiles of `seen` for which `shown(tile)` is false, each as { file, state, fails, got, bytes, far, farFails, urgent }:
+ * `far` is 'in', 'loading' or 'none'; `urgent` is `isUrgent(tile)`. What still holds the first view, for a failure
+ * message (#620).
+ */
+export function waitingTiles(seen, shown, isUrgent = () => false) {
+  return seen.filter(t => !shown(t)).map(t => ({
+    file: t.file, state: t.state, fails: t.fails ?? 0, got: t.got ?? 0, bytes: t.bytes,
+    far: t.far ? 'in' : t.farLoading ? 'loading' : 'none', farFails: t.farFails ?? 0, urgent: isUrgent(t),
+  }));
+}
+
+/**
  * Whether a tile in view no longer holds the first view (world.viewState): it is in, its far version stands in, or
  * it or its far version has failed `settle` times in a row (a waiter goes ahead over a hole then). A square's shrub
  * leaves (`late`, tools/web-export/leaves.mjs) never hold it: they load after everything else, and on a slow page

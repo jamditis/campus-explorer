@@ -1,7 +1,7 @@
 {
   "source": "OpenStreetMap contributors",
   "licence": "ODbL 1.0",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-21",
   "frame": "three.js metres; x east, -z grid north; origin EPSG:6527 E575880 N738340 ftUS",
   "places": [
     {
@@ -1380,7 +1380,7 @@
       "name_from": "university",
       "tags": {
         "building": "university",
-        "alt_name": "School of Nursing;The Graduate School"
+        "alt_name": "School of Nursing;The Graduate School;Graduate Center;The Graduate Center;School of Nursing / Graduate School;The School of Nursing / The Graduate School;NURS"
       }
     },
     {
