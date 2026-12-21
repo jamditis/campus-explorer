@@ -1,5 +1,5 @@
 {
- "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. tile and material name the lawn the sheet belongs to. Find such places with tools/evidence/ground_check.py --lidar. What is a guess says UNVERIFIED.",
+ "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. Find such places with tools/evidence/ground_check.py --lidar. What is a guess says UNVERIFIED.",
  "places": [
   {
    "name": "Lawn west of Memorial Auditorium, by Schmitt Hall's walk",
@@ -8,6 +8,54 @@
    "tile": "sw_t_0_0.glb",
    "material": "SW_lawn_bank_edge",
    "ring": [[31.2, 141.4], [31.2, 139.4], [29.2, 135.4], [26.8, 131.2], [24.4, 128.2], [22.9, 126.2], [22.6, 125.0], [23.2, 123.9], [24.6, 122.7], [26.9, 120.8], [28.3, 119.2], [31.5, 118.0], [34.4, 115.7], [36.2, 115.7], [38.5, 118.2], [44.5, 119.2], [45.5, 122], [46.5, 127.5], [45.0, 131.0], [45.0, 141.8], [37.0, 142.2], [35.6, 141.4]]
+  },
+  {
+   "name": "Lawn between the walk and Memorial Auditorium's west front, by the Speech Building",
+   "why": "the lawn beside the wall lay up to 2.5 m under the walk, a trench along the building. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground there is level with the walk, 137.5 to 137.7 m, up to the wall",
+   "tile": "sw_t_0_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[64.6, 139.8], [62.7, 134.7], [60.6, 129.4], [60.9, 127], [68.3, 126.9], [70.2, 128.9], [70.2, 129.5, 137.5], [65.8, 131.4, 137.6], [68.4, 138.2, 137.6], [66.3, 139.6, 137.5]]
+  },
+  {
+   "name": "Edge of the bank west of Pittser Field",
+   "why": "a trench up to 2 m deep ran between the field's edge and the top of the bank. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground runs on level from the field, 133.4 m, and falls into the bank with no trench",
+   "tile": "sw_t_-2_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-304.3, 163.6], [-303.0, 162], [-301.2, 157], [-302.3, 150], [-304.7, 140], [-306.6, 130], [-308.6, 120], [-311.3, 106], [-313.4, 106], [-313.2, 119], [-311.5, 130], [-309, 140], [-306.5, 145], [-305.4, 150], [-304.8, 157], [-305.2, 163.6]]
+  },
+  {
+   "name": "Slope at Bohn Hall's north-east wall",
+   "why": "a trench up to 3 m deep ran along the wall, down to the far terrain. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the slope runs on to the wall, 131.9 m at the west end and 124.2 m at the building's corner",
+   "tile": "sw_t_1_2.glb",
+   "material": "SW_lawn_base",
+   "ring": [[233.5, 420.4], [239.5, 419.4], [242.4, 418.4], [245.6, 416.8], [246.4, 414.5], [246.3, 411.4], [249, 410.4], [251.3, 409.2], [251.3, 406.6], [249, 407.2, 124.2], [245.2, 408.5, 126.8], [240.3, 410.2, 129.7], [238, 411, 130.9], [234.3, 412.4, 131.9]]
+  },
+  {
+   "name": "Seam between two terrains by the houses south-east of the campus",
+   "why": "a groove up to 2 m deep ran where one terrain model stops and the next starts. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the few points there agree with the ground on both sides of the groove",
+   "tile": "t_1_-2.glb",
+   "material": "OW2_Context_skirt_ortho_strip_tone_UNVERIFIED",
+   "ring": [[97, -242.8], [97, -249.4], [131.5, -249.4], [131.5, -242.8]]
+  },
+  {
+   "name": "Strip between the walk and the low wall south of the Student Center Annex",
+   "why": "the strip of lawn beside the wall lay up to 2 m under the walk. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the strip is level with the walk, 139.3 to 139.5 m, up to the wall",
+   "tile": "t_-1_1.glb",
+   "material": "MQ_bank_lawn_toned_UNVERIFIED",
+   "ring": [[-44.3, 277.6], [-38, 275.4], [-34.1, 273.7], [-28.1, 271.1], [-27.7, 272.4, 139.3], [-34.1, 275.2, 139.35], [-38, 277, 139.4], [-44.2, 279.4, 139.5]]
+  },
+  {
+   "name": "Bank on Normal Avenue north of Legge House",
+   "why": "the bank from the walk up to the lawn was a row of steps up to 4 m under the real ground, with an open slit at its east end. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground rises from the walk at 119 m to the lawn at 123.6 m. The model's walk lies about 1 m farther south than the foot of the real bank, so the bank here has an even slope and stays as far under the LiDAR as the old one was, 118 m2 by more than 0.5 m",
+   "tile": "sw_t_-1_-2.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-145, -306.38], [-145, -311.9], [-136, -312.9], [-135.6, -313.6], [-130.8, -314.0], [-130, -315.3], [-124, -315.7], [-123, -317.1], [-117, -317.8], [-110, -321], [-104.5, -322.3], [-104, -314.7], [-118.8, -311.0], [-120.6, -312.52]]
   }
  ]
 }

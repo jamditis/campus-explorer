@@ -52,9 +52,10 @@ export function kind(mesh, mat, cat) {
 }
 
 /** How far over the paving a soft primitive of `mesh` with category `cat` goes under it: TERRAIN_REACH for
- * terrain, REACH for a bed (mulch) or anything else. */
+ * terrain, REACH for a bed (mulch) or anything else, and for a raised lawn (raise_ground.mjs), whose heights are fitted to
+ * the paving round it. */
 export function reach(mesh, cat) {
-  return cat !== 'mulch' && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
+  return cat !== 'mulch' && !/^SW_ground_raised_/.test(mesh) && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
 }
 
 // the scripted builds' one ground mesh is terrain in its paving too: its walks are graded on the LiDAR, so another

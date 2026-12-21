@@ -37,6 +37,7 @@ test('terrain goes under paving it stands well over; a bed keeps its height', ()
   assert.equal(reach('SA_ground_lower_patch_UNVERIFIED', ''), TERRAIN_REACH);
   assert.equal(reach('WS159_PanzerE_bank_mulch_bed_LiDAR2023', 'mulch'), REACH);
   assert.equal(reach('SW_ground_core_lawn_-2_1', 'grass'), TERRAIN_REACH); // the scripted ground, LiDAR heights
+  assert.equal(reach('SW_ground_raised_Seam_between_two_terrains_UNVERIFIED', 'grass'), REACH); // laid to the paving it meets (raise_ground.mjs)
   assert.equal(reach('WS73_curb_back_lawn_verge_UNVERIFIED', 'grass'), REACH);
   const r = reach('Terrain_LiDAR_DTM_1m', 'grass');
   assert.equal(under(10.7, 10, r), 10 - DEPTH);

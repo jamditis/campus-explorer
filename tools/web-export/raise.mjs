@@ -34,19 +34,47 @@ export function triangulate(ring) {
   return out;
 }
 
+/** `tris` with every open side longer than EDGE halved until none is, the new points added to `pts`. */
+function splitSides(pts, tris) {
+  const count = new Map(), key = (i, j) => (i < j ? `${i},${j}` : `${j},${i}`), out = [];
+  for (let t = 0; t < tris.length; t++) { const k = key(tris[t], tris[t % 3 === 2 ? t - 2 : t + 1]); count.set(k, (count.get(k) ?? 0) + 1); }
+  const todo = [];
+  for (let t = 0; t < tris.length; t += 3) todo.push(tris.slice(t, t + 3));
+  while (todo.length) {
+    const T = todo.pop(), n = [0, 1, 2].find(n => count.get(key(T[n], T[(n + 1) % 3])) === 1 && Math.hypot(pts.X[T[n]] - pts.X[T[(n + 1) % 3]], pts.Y[T[n]] - pts.Y[T[(n + 1) % 3]]) > EDGE);
+    if (n === undefined) { out.push(...T); continue; }
+    const [a, b, c] = [T[n], T[(n + 1) % 3], T[(n + 2) % 3]], q = pts.X.push((pts.X[a] + pts.X[b]) / 2) - 1;
+    pts.Y.push((pts.Y[a] + pts.Y[b]) / 2); pts.Z.push(0);
+    count.set(key(a, q), 1); count.set(key(q, b), 1);
+    todo.push([a, q, c], [q, b, c]);
+  }
+  return out;
+}
+
+/** The height that the corners give at the ring's point (x, y), or undefined. */
+function given(corners, x, y) {
+  for (const [i, [a, b, z]] of corners.entries()) {
+    if (z === undefined) continue;
+    if (Math.hypot(x - a, y - b) < 1e-6) return z;
+    const [u, v, w] = corners[(i + 1) % corners.length], l = Math.hypot(u - a, v - b), f = Math.hypot(x - a, y - b) / l;
+    if (w !== undefined && f < 1 && Math.abs((u - a) * (y - b) - (v - b) * (x - a)) / l < 1e-6) {
+      if ((x - a) * (u - a) + (y - b) * (v - b) > 0) return z + (w - z) * f;
+    }
+  }
+}
+
 /**
  * The sheet over the ring `corners`: { P: [[x, y, z], ...], tris: flat corner indices, facing up }. `rim(x, y)` gives the height
  * at a point of the ring, or null where it meets nothing: that corner then takes its height from its neighbours, as
  * the inside does (each inner corner is the mean of the corners it shares an edge with, nearer ones counting more).
+ * A corner [x, y, z] has the height z, and a side between two such corners runs straight between their heights: for a
+ * side along a wall, where the ground to meet is the low ground itself.
  * Throws when the rim meets nothing at all.
  */
 export function sheet(corners, rim, side = SIDE) {
-  const ring = corners.flatMap(([x, y], i) => {
-    const [u, v] = corners[(i + 1) % corners.length], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / EDGE));
-    return Array.from({ length: n }, (_, k) => [x + (u - x) * k / n, y + (v - y) * k / n]);
-  });
-  const pts = { X: ring.map(p => p[0]), Y: ring.map(p => p[1]), Z: ring.map(() => 0) };
-  const { tris } = refine(pts, triangulate(ring), () => true, side, 24), n = pts.X.length;
+  const pts = { X: corners.map(p => p[0]), Y: corners.map(p => p[1]), Z: corners.map(() => 0) };
+  // the inside is split first and the sides after it: many points on a side before that make thin triangles along it
+  const tris = splitSides(pts, refine(pts, triangulate(corners), () => true, side, 24).tris), n = pts.X.length;
   const uses = new Map(), near = Array.from({ length: n }, () => new Map());
   for (let t = 0; t < tris.length; t += 3) for (const [i, j] of [[tris[t], tris[t + 1]], [tris[t + 1], tris[t + 2]], [tris[t + 2], tris[t]]]) {
     const k = i < j ? `${i},${j}` : `${j},${i}`, w = 1 / Math.max(0.01, Math.hypot(pts.X[i] - pts.X[j], pts.Y[i] - pts.Y[j]));
@@ -56,7 +84,7 @@ export function sheet(corners, rim, side = SIDE) {
   const fixed = new Uint8Array(n);
   for (const [k, c] of uses) if (c === 1) for (const i of k.split(',').map(Number)) {
     if (fixed[i]) continue;
-    const z = rim(pts.X[i], pts.Y[i]);
+    const z = given(corners, pts.X[i], pts.Y[i]) ?? rim(pts.X[i], pts.Y[i]);
     if (z !== null) { pts.Z[i] = z; fixed[i] = 1; }
   }
   const known = pts.Z.filter((_, i) => fixed[i]);
