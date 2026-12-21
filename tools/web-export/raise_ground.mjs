@@ -1,7 +1,8 @@
 // Raised ground: in the site build (site.sh), a lawn that was modelled lower than the real ground comes up to it. For
 // each place of raise_ground.json the soft ground inside its ring goes out of every tile, cut exactly at the ring
-// (volume.mjs), and one lawn sheet takes its place, stretched between the heights the ring meets (raise.mjs): a lawn's
-// height where it meets lawn, just under the paving where it runs under a walk. Paving, walls, plants and trees stay as
+// (volume.mjs) a little inside it, and one lawn sheet takes its place, stretched between the heights the ring meets
+// (raise.mjs), just under the lawn or paving there. The sheet runs on under what is left of the old ground, so no crack
+// can open between the two. Paving, walls, plants and trees stay as
 // they are. Old terrain drawn from the air counts as soft ground whatever its category, as it does in the viewer
 // (look.js decorate). Runs on the committed tiles' copies in _site, after join_walks.mjs and before pave_ground.mjs.
 //   node raise_ground.mjs MODELS_DIR [PLACES.json]
@@ -12,13 +13,15 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEPTH, FLAT, kind, TopIndex, upness } from './pave.mjs';
 import { sheet } from './raise.mjs';
-import { cutVolume, region } from './volume.mjs';
+import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, file = new URL('./raise_ground.json', import.meta.url)] = process.argv.slice(2);
 if (!dir) { console.error('usage: node raise_ground.mjs MODELS_DIR [PLACES.json]'); process.exit(2); }
-const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, reg: region(p.ring), removed: 0, cut: 0 }));
+const LAP = 0.2; // metres: how far the sheet runs on under the old ground round it
+const UNDER = 0.015; // metres: how far under that ground its edge lies (less than the 2 cm step that ground_edges.mjs banks)
+const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, reg: region(p.ring), hole: region(inset(p.ring, LAP)), removed: 0, cut: 0 }));
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
@@ -61,7 +64,10 @@ for (const f of files) for (const { what, P, ix, near } of grounds(await io.read
     if (boxes.some(x => boxMeets(lo, hi, [x[0] - M, x[1] - M, x[2] + M, x[3] + M]))) (what === 'paving' ? paving : soft).add(a, b, c);
   }
 }
-const rim = (x, y) => { const p = paving.top(x, y); return p === null ? soft.top(x, y) : p - DEPTH; };
+const rim = (x, y) => {
+  const p = paving.top(x, y), s = soft.top(x, y);
+  return p !== null ? p - DEPTH : s !== null ? s - UNDER : null;
+};
 for (const p of places) {
   p.sheet = sheet(p.ring, rim);
   p.top = Math.max(...p.sheet.P.map(q => q[2])) + OVER;
@@ -77,7 +83,7 @@ for (const f of files) {
     const pts = { X: P.map(q => q[0]), Y: P.map(q => q[1]), Z: P.map(q => q[2]) }, added = [];
     let keep = Array.from(ix), n = 0;
     for (const p of near) {
-      const r = cutVolume(pts, added, keep, p.reg, null, p.top);
+      const r = cutVolume(pts, added, keep, p.hole, null, p.top);
       if (!r.removed && !r.cut) continue;
       keep = r.keep; n += r.removed + r.cut; p.removed += r.removed; p.cut += r.cut;
     }
