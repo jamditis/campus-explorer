@@ -30,7 +30,7 @@ const TRENCH_AT = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3];
 const HOLE_RING = 4;
 const ALIAS = { terrain_through_paving: 'ground_over_paving' };
 const REGION = 160; // metres: the side of a region
-const M = 3; // metres of margin round a region for the surface indexes
+const M = HOLE_RING; // metres of margin round a region for the surface indexes: as far as ground_hole looks
 const WALLS = 300; // metres round a region that roof_past_walls loads walls from
 
 const raw = process.argv.slice(2), argv = [];
@@ -57,9 +57,9 @@ const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const owner = tile => (/^sw_/.test(tile) ? 'scripted' : /^n_/.test(tile) ? 'north .blend' : 'main .blend');
 
 // 1. every triangle-list primitive in the model frame; instanced ones (trees) by their local mesh and where it stands
-const prims = [], trees = [];
+const prims = [], trees = [], skirt = []; // skirt: the far ground, read by ground_hole only
 for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
-  if (f === 'skirt.glb' || f === 'far_houses.glb') continue;
+  if (f === 'far_houses.glb') continue;
   const doc = await io.read(`${dir}/${f}`);
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh();
@@ -105,6 +105,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
         bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]);
       }
       Object.assign(rec, { P, bb, kind: kind(mesh.getName(), rec.mat, rec.cat) });
+      if (f === 'skirt.glb') { skirt.push(rec); continue; }
       prims.push(rec);
       if (/^Tree_/i.test(mesh.getName())) trees.push({ ...rec, local: P, at: [toModel(w, [0, 0, 0])], up: 2 });
     }
@@ -570,7 +571,17 @@ function trenchBesidePaving({ local, paving, softTop, built }) {
 // a spot with no ground, paving or built top, ringed by ground within HOLE_RING metres on all four sides: the viewer
 // shows the clear colour through it (#307: the white floor of a pit by Schmitt Hall). Named after the ground found nearest
 function groundHole({ paving, softTop, built }) {
-  const tops = [paving, softTop, built];
+  // the skirt shows where no campus surface does (skirt_ground.mjs): ground there is no hole. Its triangles are large,
+  // so they are not held to triNear's size limit
+  const far = new TopIndex(0);
+  for (const r of skirt) {
+    if (r.bb[2] < box[0] - M || r.bb[0] > box[2] + M || r.bb[3] < box[1] - M || r.bb[1] > box[3] + M) continue;
+    for (let t = 0; t < r.ix.length; t += 3) {
+      const a = V(r, r.ix[t]), b = V(r, r.ix[t + 1]), c = V(r, r.ix[t + 2]);
+      if (Math.max(a[0], b[0], c[0]) > box[0] - M && Math.min(a[0], b[0], c[0]) < box[2] + M && Math.max(a[1], b[1], c[1]) > box[1] - M && Math.min(a[1], b[1], c[1]) < box[3] + M) far.add(a, b, c, label(r));
+    }
+  }
+  const tops = [paving, softTop, built, far];
   const top = (x, y) => { let z = null; for (const g of tops) { const h = g.top(x, y); if (h !== null && (z === null || h > z)) z = h; } return z; };
   const samples = holes(top, box, HOLE_RING);
   for (const c of clusters(samples, 0.5)) {
