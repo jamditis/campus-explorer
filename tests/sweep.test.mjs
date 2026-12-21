@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTop, axisLow, clusters, gapSamples, holes, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pits, pointTriangle, shareUnderRoof, trench } from '../tools/web-export/sweep_geom.mjs';
+import { addTop, axisLow, clusters, gapSamples, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof, trench } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -135,24 +135,4 @@ test('trench: ground beside a paving edge that drops steeper than 1 in 2 and ris
   assert.equal(trench(10, [[0.25, 9.95], [1, 9.85], [2, 9.6], [2.5, 10], [3, 10]]), null); // falls gently (1 in 5) to its low point
   assert.equal(trench(10, [[0.25, null], [0.5, 9.6], [1, 10]]).depth.toFixed(2), '0.40'); // a sample with no ground is skipped
   assert.equal(trench(10, [[0.25, -14], [0.5, -14], [1, -13.8], [2, -13.6]]), null); // a deck's edge over the ground far under it: it never comes back
-});
-
-test('holes: a spot with no ground but ground on all four sides close by is a hole; open land past the edge is not (#307)', () => {
-  const pit = (x, y) => (Math.abs(x - 5) <= 1 && Math.abs(y - 5) <= 1 ? null : x < 0 || x > 12 ? null : 100);
-  const h = holes(pit, [0, 0, 12, 12]);
-  assert.ok(h.length > 0 && h.every(p => Math.abs(p.x - 5) <= 1 && Math.abs(p.y - 5) <= 1 && p.z === 100));
-  const edge = (x, y) => (x <= 10 ? 100 : null); // the ground stops at x = 10: no ground east of it
-  assert.equal(holes(edge, [0, 0, 20, 10]).length, 0);
-  const wide = (x, y) => (Math.abs(x - 10) <= 5 ? null : 100); // a gap 10 m wide is no hole of 4 m reach
-  assert.equal(holes(wide, [0, 0, 20, 10]).length, 0);
-});
-
-test('pits: lawn 0.4 m or more under the open ground 3 m away in six of eight directions is a pit, a long gap too; a slope or a lawn under a floor is not (#307)', () => {
-  const soft = (x, y) => (Math.abs(x - 5) <= 0.5 ? 97 : 100), flat = (x, y) => soft(x, y); // a gap 1 m wide running north
-  const p = pits(soft, flat, flat, [0, 0, 10, 10]);
-  assert.ok(p.length > 0 && p.every(q => Math.abs(q.x - 5) <= 0.5 && q.z === 97));
-  const slope = (x, y) => x; // rises steadily west to east: lower on one side, no pit
-  assert.equal(pits(slope, slope, slope, [0, 0, 10, 10]).length, 0);
-  const floor = (x, y) => 100.5; // a floor over the low lawn: the lawn is not the top
-  assert.equal(pits(soft, floor, flat, [0, 0, 10, 10]).length, 0);
 });
