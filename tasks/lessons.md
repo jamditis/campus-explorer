@@ -165,5 +165,5 @@ Rules learned from corrections. Read at the start of a session.
 
 ## Read the lessons before the first step (2026-12-21)
 
-- **Correction (Joe, on PR #621):** "I only answer questions via auq". I had again ended a report with a question in plain text, a rule this file has held since 2026-12-09; I had not read this file at the start of the session.
+- **Correction (Joe, on PR #621, [record](https://github.com/jamditis/campus-explorer/pull/622#issuecomment-7919417772)):** "I only answer questions via auq". I had again ended a report with a question in plain text, a rule this file has held since 2026-12-09; I had not read this file at the start of the session.
 - **Rule:** read `tasks/lessons.md` whole at the start of every session, before the first report to Joe, and check each report against it.
