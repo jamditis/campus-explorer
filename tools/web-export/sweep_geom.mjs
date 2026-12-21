@@ -213,17 +213,34 @@ const trs = (t, q, s) => {
 const compose = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 
 /** The lowest point, in the model frame, of an instanced mesh (`local`, flat x, y, z in the viewer frame: y up) under
- * its node's world matrix `w` and one instance's translation t, rotation q and scale s; null for no points. */
-export function instanceLow(local, w, t, q = [0, 0, 0, 1], s = [1, 1, 1]) {
+ * its node's world matrix `w` and one instance's translation t, rotation q and scale s; null for no points. With a
+ * `reach` (metres), only points that far or less across from the mesh's own vertical axis count: a tree's trunk, not
+ * a drooping branch that hangs lower beside it (#307). A mesh with no point that near keeps its lowest point. */
+export function instanceLow(local, w, t, q = [0, 0, 0, 1], s = [1, 1, 1], reach = Infinity) {
   const m = compose(w, trs(t, q, s));
-  let lo = null;
+  let lo = null, near = null;
   for (let i = 0; i < local.length; i += 3) {
     const x = local[i], y = local[i + 1], z = local[i + 2];
     const up = m[1] * x + m[5] * y + m[9] * z + m[13];
-    if (lo && up >= lo[2]) continue;
-    lo = [m[0] * x + m[4] * y + m[8] * z + m[12], -(m[2] * x + m[6] * y + m[10] * z + m[14]), up];
+    const p = () => [m[0] * x + m[4] * y + m[8] * z + m[12], -(m[2] * x + m[6] * y + m[10] * z + m[14]), up];
+    if (!lo || up < lo[2]) lo = p();
+    // across from the axis: the point's offset from the axis, x and z in the mesh's frame, as the world sees it
+    if (reach !== Infinity && (!near || up < near[2]) && Math.hypot(m[0] * x + m[8] * z, m[2] * x + m[10] * z) <= reach) near = p();
   }
-  return lo;
+  return near ?? lo;
+}
+
+/** The lowest point of flat model-frame points P (x, y, z up) within `reach` metres across from the vertical through
+ * (ax, ay): a plain tree's trunk base, as instanceLow does for an instance (#307). No point that near: the lowest
+ * point; no points: null. */
+export function axisLow(P, ax, ay, reach) {
+  let lo = null, near = null;
+  for (let i = 0; i < P.length; i += 3) {
+    const p = [P[i], P[i + 1], P[i + 2]];
+    if (!lo || p[2] < lo[2]) lo = p;
+    if ((!near || p[2] < near[2]) && Math.hypot(p[0] - ax, p[1] - ay) <= reach) near = p;
+  }
+  return near ?? lo;
 }
 
 /** Whether the walker passes through a primitive, as the viewer's collision leaves it out (look.js tile materials,

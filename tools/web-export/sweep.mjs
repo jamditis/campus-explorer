@@ -14,8 +14,10 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { kind, LAID_ON, REACH, TopIndex, upness } from './pave.mjs';
 import { Ground, openEdges, outward } from './edges.mjs';
 import { toModel } from './glbcut.mjs';
-import { clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, summarize } from './sweep_geom.mjs';
+import { axisLow, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, summarize } from './sweep_geom.mjs';
 
+// a tree's foot is its lowest bark this far (metres) or less from its trunk's axis (#307)
+const FOOT_REACH = 1;
 const DETECTORS = ['ground_over_paving', 'edge_over_ground', 'bed_hump', 'dark_on_ground', 'bare_branches',
   'part_not_meeting', 'roof_past_walls', 'walk_into_shell', 'tree_in_building'];
 const ALIAS = { terrain_through_paving: 'ground_over_paving' };
@@ -77,12 +79,13 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
         const local = new Float64Array(pos.getCount() * 3);
         for (let i = 0; i < pos.getCount(); i++) local.set(pos.getElement(i, e), 3 * i);
         const T = inst.getAttribute('TRANSLATION'), R = inst.getAttribute('ROTATION'), S = inst.getAttribute('SCALE'), at = [], low = [];
-        // the bark's lowest point under each instance's full transform: a mesh reaches below its origin
+        // the trunk's base under each instance's full transform: the lowest bark within FOOT_REACH of the mesh's axis
+        // (a mesh reaches below its origin, and a drooping branch can hang lower than the trunk's base, #307)
         const bark = rec.cat === 'bark' || /bark|trunk/i.test(rec.mat);
         for (let i = 0; i < (T ? T.getCount() : 0); i++) {
           const t = T.getElement(i, []);
           at.push(toModel(w, t));
-          if (bark) low.push(instanceLow(local, w, t, R ? R.getElement(i, []) : undefined, S ? S.getElement(i, []) : undefined) ?? toModel(w, t));
+          if (bark) low.push(instanceLow(local, w, t, R ? R.getElement(i, []) : undefined, S ? S.getElement(i, []) : undefined, FOOT_REACH) ?? toModel(w, t));
         }
         trees.push({ ...rec, local, at, low, up: 1 }); // a local mesh is in the viewer frame: y up
         continue;
@@ -497,7 +500,8 @@ function region() {
 }
 
 // a tree whose foot stands under a built top 1 to 8 m over it: it grows out of a roof, a canopy or a deck (#247 row 7,
-// a tree through the Cafe Diem pavilion). The foot is the lowest bark of an instance or of a plain tree
+// a tree through the Cafe Diem pavilion). The foot is the base of the trunk: the lowest bark within FOOT_REACH of the
+// tree's axis (#307)
 function treeInBuilding({ local }) {
   const tops = new Ground();
   for (const r of local) {
@@ -512,7 +516,7 @@ function treeInBuilding({ local }) {
   for (const r of trees) {
     if (!(r.cat === 'bark' || /bark|trunk/i.test(r.mat))) continue;
     let feet = r.low ?? r.at;
-    if (r.up === 2) { let lo = null; for (let i = 0; i < r.local.length; i += 3) if (!lo || r.local[i + 2] < lo[2]) lo = [r.local[i], r.local[i + 1], r.local[i + 2]]; feet = lo ? [lo] : []; }
+    if (r.up === 2) { const lo = axisLow(r.local, r.at[0][0], r.at[0][1], FOOT_REACH); feet = lo ? [lo] : []; }
     for (const f of feet) {
       if (!inBox(f[0], f[1])) continue;
       const k = `${r.tile}:${f[0].toFixed(1)},${f[1].toFixed(1)}`; if (seen.has(k)) continue; seen.add(k);
