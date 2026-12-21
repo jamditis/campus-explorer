@@ -4,6 +4,7 @@
 import { refine } from './pave.mjs';
 
 export const SIDE = 1; // metres: the longest triangle side in a sheet
+export const EDGE = 0.5; // metres: the longest side along its ring, so its edge follows the ground it meets
 
 /** The triangles (corner indices, anticlockwise) of a closed ring [[x, y], ...] that does not cross itself, by cutting
  * off its ears. Throws where the ring crosses itself: no ear is left to cut, or the last triangle faces down. */
@@ -34,12 +35,16 @@ export function triangulate(ring) {
 }
 
 /**
- * The sheet over `ring`: { P: [[x, y, z], ...], tris: flat corner indices, facing up }. `rim(x, y)` gives the height
+ * The sheet over the ring `corners`: { P: [[x, y, z], ...], tris: flat corner indices, facing up }. `rim(x, y)` gives the height
  * at a point of the ring, or null where it meets nothing: that corner then takes its height from its neighbours, as
  * the inside does (each inner corner is the mean of the corners it shares an edge with, nearer ones counting more).
  * Throws when the rim meets nothing at all.
  */
-export function sheet(ring, rim, side = SIDE) {
+export function sheet(corners, rim, side = SIDE) {
+  const ring = corners.flatMap(([x, y], i) => {
+    const [u, v] = corners[(i + 1) % corners.length], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / EDGE));
+    return Array.from({ length: n }, (_, k) => [x + (u - x) * k / n, y + (v - y) * k / n]);
+  });
   const pts = { X: ring.map(p => p[0]), Y: ring.map(p => p[1]), Z: ring.map(() => 0) };
   const { tris } = refine(pts, triangulate(ring), () => true, side, 24), n = pts.X.length;
   const uses = new Map(), near = Array.from({ length: n }, () => new Map());
