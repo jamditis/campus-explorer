@@ -69,6 +69,16 @@ export function waitingTiles(seen, shown, isUrgent = () => false) {
 }
 
 /**
+ * Whether a tile in view no longer holds the first view (world.viewState): it is in, its far version stands in, or
+ * it or its far version has failed `settle` times in a row (a waiter goes ahead over a hole then). A square's shrub
+ * leaves (`late`, tools/web-export/leaves.mjs) never hold it: they load after everything else, and on a slow page
+ * that file alone took over 30 s (#620), so the opening picture lifts first and the hedges fill in after.
+ */
+export function shownInView(t, settle) {
+  return !!t.late || t.state === 'ready' || !!t.far || (t.fails ?? 0) >= settle || (t.farFails ?? 0) >= settle;
+}
+
+/**
  * Distance in metres on the ground plane (x, z in viewer metres) from a point to the nearest of
  * a tile's squares; 0 when the point is inside or on the edge of one. Infinity for a tile with no centre.
  */

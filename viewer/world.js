@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -80,9 +80,9 @@ export function createWorld(app, prepare, release = () => {}) {
   const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && squareDistance(t, x, z) === 0);
   // a late tile's square is in (or settled): until then the square's far version draws its shrubs
   const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
-  // a tile in view holds the first view no longer: it or its far version is in or settled after its retries. Shrub
-  // leaves (late, no far version) count once their square is in; on lite a square out of the budget is not
-  const shown = t => t.state === 'ready' || !!t.far || t.fails >= SETTLE_FAILS || (t.farFails ?? 0) >= SETTLE_FAILS || (t.late && !squareIn(t));
+  // a tile in view holds the first view no longer: it or its far version is in or settled after its retries; shrub
+  // leaves (late) never hold it (shownInView)
+  const shown = t => shownInView(t, SETTLE_FAILS);
   // the tiles round the campus with no square (the town, the far houses, the skirt) are in or settled after their retries
   const townIn = () => tiles.every(t => t.center || t.state === 'ready' || t.fails >= SETTLE_FAILS);
   const urgent = new Set();
