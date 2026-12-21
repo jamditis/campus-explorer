@@ -5,7 +5,8 @@
 // campus goes in REGION metre squares, so the indexes stay small; --box sweeps one box instead.
 //   node --max-old-space-size=12000 sweep.mjs MODELS_DIR OUT.json [--box x0,y0,x1,y1] [--only names]
 // names, comma-separated: ground_over_paving (also writes terrain_through_paving), edge_over_ground, bed_hump,
-// dark_on_ground, bare_branches, part_not_meeting, roof_past_walls, walk_into_shell, tree_in_building. The interiors are read from
+// dark_on_ground, bare_branches, part_not_meeting, roof_past_walls, walk_into_shell, tree_in_building, tuft_through_paving,
+// trench_beside_paving, ground_hole, ground_pit. The interiors are read from
 // MODELS_DIR/../../viewer/rooms.json.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -14,12 +15,19 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { kind, LAID_ON, REACH, TopIndex, upness } from './pave.mjs';
 import { Ground, openEdges, outward } from './edges.mjs';
 import { toModel } from './glbcut.mjs';
-import { axisLow, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, summarize } from './sweep_geom.mjs';
+import { fixCat } from '../../viewer/cat.js';
+import { axisLow, clusters, gapSamples, holes, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pits, summarize, trench } from './sweep_geom.mjs';
 
 // a tree's foot is its lowest bark this far (metres) or less from its trunk's axis (#307)
 const FOOT_REACH = 1;
 const DETECTORS = ['ground_over_paving', 'edge_over_ground', 'bed_hump', 'dark_on_ground', 'bare_branches',
-  'part_not_meeting', 'roof_past_walls', 'walk_into_shell', 'tree_in_building'];
+  'part_not_meeting', 'roof_past_walls', 'walk_into_shell', 'tree_in_building', 'tuft_through_paving', 'trench_beside_paving', 'ground_hole', 'ground_pit'];
+// the tallest grass tuft the viewer stands on a lawn (viewer/scenery.js: blades up to 7 cm, scaled up to 1.2 and 1.3)
+const TUFT_H = 0.11;
+// distances (metres) out from a paving edge at which the ground is read for a trench
+const TRENCH_AT = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3];
+// metres round a spot with no ground within which ground on all four sides makes it a hole
+const HOLE_RING = 4;
 const ALIAS = { terrain_through_paving: 'ground_over_paving' };
 const REGION = 160; // metres: the side of a region
 const M = 3; // metres of margin round a region for the surface indexes
@@ -486,8 +494,12 @@ function region() {
     if (r.kind === 'paving') for (const [a, b, c] of triangles(r)) paving.add(a, b, c, label(r));
     else if (r.kind === 'soft') for (const [a, b, c] of triangles(r)) softTop.add(a, b, c, label(r));
   }
+  // curbs, walls, steps and floors are neither paving nor soft ground: their tops count as ground, or the terrain under
+  // a curb between a road and its sidewalk reads as a trench
+  const built = new TopIndex(0.5);
+  for (const r of local) if (!r.kind && !/bark|leaf|tree|shrub|hedge|glass|lamp|sign|rail|fence|wire/i.test(`${r.cat} ${r.mat} ${r.node}`)) for (const [a, b, c] of triangles(r)) built.add(a, b, c, label(r));
   say(`[${box}] ${paving.t.length} paving, ${softTop.t.length} soft triangles`);
-  const ctx = { local, paving, softTop };
+  const ctx = { local, paving, softTop, built };
   if (run('ground_over_paving')) groundOverPaving(ctx);
   if (run('edge_over_ground')) edgeOverGround(ctx);
   if (run('bed_hump')) bedHump(ctx);
@@ -497,6 +509,97 @@ function region() {
   if (run('roof_past_walls')) roofPastWalls(ctx);
   if (run('walk_into_shell')) walkIntoShell(ctx);
   if (run('tree_in_building')) treeInBuilding(ctx);
+  if (run('tuft_through_paving')) tuftThroughPaving(ctx);
+  if (run('trench_beside_paving')) trenchBesidePaving(ctx);
+  if (run('ground_hole')) groundHole(ctx);
+  if (run('ground_pit')) groundPit(ctx);
+}
+
+// lawn a grass tuft's height or less under paving the walker passes through (see-through paving, passable), with no
+// solid surface over it: the viewer's tuft ray finds the lawn first, so tufts poke up through the paving (#307). The
+// site build puts lawn DEPTH (3 cm, pave.mjs) under paving on purpose; solid paving over it stops the tuft ray
+function tuftThroughPaving({ local }) {
+  const clear = new TopIndex(), solid = new TopIndex(), lawn = new TopIndex(0.3);
+  for (const r of local) {
+    if (r.kind === 'paving') for (const [a, b, c] of triangles(r)) (passable(r) ? clear : solid).add(a, b, c, label(r));
+    else if (r.kind === 'soft' && fixCat(r.mat, r.cat) === 'grass') for (const [a, b, c] of triangles(r)) lawn.add(a, b, c, label(r));
+  }
+  const samples = gapSamples(clear, lawn, -0.01, TUFT_H, inBox).filter(s => { const z = solid.top(s.x, s.y); return z === null || z <= s.z - s.gap; });
+  for (const c of clusters(samples, 0.5)) {
+    if (c.length < 2) continue;
+    const s = summarize(c, p => -p.gap), pl = split(clear.at(s.top.x, s.top.y)[1]); // a grid point over the paving
+    add('tuft_through_paving', split(s.label), [s.x, s.y, s.top.z], { area_m2: c.length * 0.25, min_gap_m: +s.top.gap.toFixed(3), paving: `${pl.tile}:${pl.object}` });
+  }
+  say(`tuft_through_paving: ${samples.length} samples`);
+}
+
+// soft ground beside a paving edge that drops steeper than 1 in 2 and rises again within 3 m: lowered terrain that
+// reads as a trench (#307; pave.mjs SLOPE feathers it to a 1 in 2 bank, which this checks). The ground is the visible
+// top out from the edge: paving, soft ground or a built top such as a curb
+function trenchBesidePaving({ local, paving, softTop, built }) {
+  const samples = [];
+  for (const r of local) {
+    if (r.kind !== 'paving') continue;
+    const P = points(r), flat = [];
+    for (let t = 0; t < r.ix.length; t += 3) if (upness(P[r.ix[t]], P[r.ix[t + 1]], P[r.ix[t + 2]]) >= 0.7) flat.push(r.ix[t], r.ix[t + 1], r.ix[t + 2]);
+    for (const [i, j, k] of openEdges(P, flat)) {
+      const o = outward(P, i, j, k);
+      if (!o) continue;
+      const m = Math.max(1, Math.round(Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) / 0.5));
+      for (let q = 0; q < m; q++) {
+        const u = (q + 0.5) / m, x = P[i][0] + u * (P[j][0] - P[i][0]), y = P[i][1] + u * (P[j][1] - P[i][1]), z = P[i][2] + u * (P[j][2] - P[i][2]);
+        if (!inBox(x, y)) continue;
+        const ground = TRENCH_AT.map(d => {
+          const ox = x + d * o[0], oy = y + d * o[1], h = softTop.top(ox, oy) ?? -Infinity, v = Math.max(paving.top(ox, oy) ?? -Infinity, h, built.top(ox, oy) ?? -Infinity);
+          return [d, v === -Infinity ? null : v, v === h];
+        });
+        const t = trench(z, ground);
+        if (t && !ground.find(([d]) => d === t.at)[2]) continue; // pave.mjs lowers soft ground only: a low point on paving or a built top is not its trench
+        if (t) samples.push({ x, y, z, h: t.depth, at: t.at, label: label(r) });
+      }
+    }
+  }
+  for (const c of clusters(samples, 0.5)) {
+    if (c.length < 3) continue;
+    const s = summarize(c, p => p.h);
+    add('trench_beside_paving', split(s.label), [s.x, s.y, s.top.z], { edge_m: c.length * 0.5, max_depth_m: +s.top.h.toFixed(2), low_at_m: s.top.at });
+  }
+  say(`trench_beside_paving: ${samples.length} samples`);
+}
+
+// a spot with no ground, paving or built top, ringed by ground within HOLE_RING metres on all four sides: the viewer
+// shows the clear colour through it (#307: the white floor of a pit by Schmitt Hall). Named after the ground found nearest
+function groundHole({ paving, softTop, built }) {
+  const tops = [paving, softTop, built];
+  const top = (x, y) => { let z = null; for (const g of tops) { const h = g.top(x, y); if (h !== null && (z === null || h > z)) z = h; } return z; };
+  const samples = holes(top, box, HOLE_RING);
+  for (const c of clusters(samples, 0.5)) {
+    const s = summarize(c, () => 0);
+    let near = null;
+    for (let d = 0.5; !near && d <= HOLE_RING; d += 0.5) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const l = tops.map(g => g.at(s.x + d * dx, s.y + d * dy)).find(([z]) => z !== null);
+      if (l) { near = l[1]; break; }
+    }
+    add('ground_hole', split(near ?? '?:no ground found|'), [s.x, s.y, s.top.z], { area_m2: c.length * 0.25 });
+  }
+  say(`ground_hole: ${samples.length} samples`);
+}
+
+// lawn that is the top surface with the open ground (lawn or paving, no floor or roof over it) 0.4 m or more higher
+// 3 m round it in six of eight directions: a seam gap between two sources' ground that shows the terrain far under
+// it (#307: a pit by Schmitt Hall with grass sides and a white floor)
+function groundPit({ paving, softTop, built }) {
+  const top = (x, y) => Math.max(paving.top(x, y) ?? -Infinity, softTop.top(x, y) ?? -Infinity, built.top(x, y) ?? -Infinity);
+  const open = (x, y) => {
+    const g = Math.max(paving.top(x, y) ?? -Infinity, softTop.top(x, y) ?? -Infinity), b = built.top(x, y);
+    return g === -Infinity || (b !== null && b > g + 0.05) ? null : g;
+  };
+  const samples = pits((x, y) => softTop.top(x, y), top, open, box).map(p => ({ ...p, label: softTop.at(p.x, p.y)[1] }));
+  for (const c of clusters(samples, 0.5)) {
+    const s = summarize(c, p => -p.z);
+    add('ground_pit', split(s.label), [s.x, s.y, s.top.z], { area_m2: c.length * 0.25 });
+  }
+  say(`ground_pit: ${samples.length} samples`);
 }
 
 // a tree whose foot stands under a built top 1 to 8 m over it: it grows out of a roof, a canopy or a deck (#247 row 7,

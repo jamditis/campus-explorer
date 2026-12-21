@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTop, axisLow, clusters, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof } from '../tools/web-export/sweep_geom.mjs';
+import { addTop, axisLow, clusters, gapSamples, holes, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pits, pointTriangle, shareUnderRoof, trench } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -112,4 +112,47 @@ test('a tree inside a building is found; one beside it, over it or with a branch
   assert.equal(shareUnderRoof(column(9.6, 5), 0, top).share, 0); // within 1 m of the roof's edge
   assert.equal(shareUnderRoof(column(20, 5), 0, top).share, 0);
   assert.equal(shareUnderRoof(column(5, 5).map(([x, y, h]) => [x, y, h + 8]), 8, top).share, 0); // stands on the roof
+});
+
+test('gapSamples: grid points over paving where a surface lies within a set depth under it (#307 tufts)', () => {
+  // paving: one triangle over x 0..2, y 0..2 at z 10; the lawn at 9.95 on the west half, 9.5 on the east half
+  const paving = { t: [[[0, 0, 10], [2, 0, 10], [0, 2, 10]]], top: (x, y) => (x + y <= 2 ? 10 : null) };
+  const lawn = { at: (x) => [x < 1 ? 9.95 : 9.5, 'lawn'] };
+  const s = gapSamples(paving, lawn, -0.01, 0.11, () => true, 0.5);
+  assert.ok(s.length > 0 && s.every(p => p.x < 1 && Math.abs(p.gap - 0.05) < 1e-9 && p.label === 'lawn'));
+  assert.equal(gapSamples(paving, { at: () => [null, ''] }, -0.01, 0.11, () => true, 0.5).length, 0);
+  assert.equal(gapSamples(paving, lawn, -0.01, 0.11, () => false, 0.5).length, 0); // out of the box
+});
+
+test('trench: ground beside a paving edge that drops steeper than 1 in 2 and rises again is a trench (#307)', () => {
+  // edge at z 10; ground out from it (distance, height)
+  const ditch = [[0.25, 9.7], [0.5, 9.6], [1, 9.65], [1.5, 9.9], [2, 10], [3, 10]];
+  const t = trench(10, ditch);
+  assert.ok(t && Math.abs(t.depth - 0.4) < 1e-9 && t.at === 0.5, JSON.stringify(t));
+  assert.equal(trench(10, [[0.25, 9.95], [0.5, 9.9], [1, 9.8], [2, 9.6], [3, 9.4]]), null); // a gentle fall away: no trench
+  assert.equal(trench(10, [[0.25, 9.7], [0.5, 9.5], [1, 9.3], [2, 9.0], [3, 8.7]]), null); // a bank down that never rises: edge_over_ground's
+  assert.equal(trench(10, [[0.25, 9.9], [0.5, 9.95], [1, 9.92], [2, 10]]), null); // under 15 cm deep
+  assert.equal(trench(10, [[0.25, 9.95], [1, 9.85], [2, 9.6], [2.5, 10], [3, 10]]), null); // falls gently (1 in 5) to its low point
+  assert.equal(trench(10, [[0.25, null], [0.5, 9.6], [1, 10]]).depth.toFixed(2), '0.40'); // a sample with no ground is skipped
+  assert.equal(trench(10, [[0.25, -14], [0.5, -14], [1, -13.8], [2, -13.6]]), null); // a deck's edge over the ground far under it: it never comes back
+});
+
+test('holes: a spot with no ground but ground on all four sides close by is a hole; open land past the edge is not (#307)', () => {
+  const pit = (x, y) => (Math.abs(x - 5) <= 1 && Math.abs(y - 5) <= 1 ? null : x < 0 || x > 12 ? null : 100);
+  const h = holes(pit, [0, 0, 12, 12]);
+  assert.ok(h.length > 0 && h.every(p => Math.abs(p.x - 5) <= 1 && Math.abs(p.y - 5) <= 1 && p.z === 100));
+  const edge = (x, y) => (x <= 10 ? 100 : null); // the ground stops at x = 10: no ground east of it
+  assert.equal(holes(edge, [0, 0, 20, 10]).length, 0);
+  const wide = (x, y) => (Math.abs(x - 10) <= 5 ? null : 100); // a gap 10 m wide is no hole of 4 m reach
+  assert.equal(holes(wide, [0, 0, 20, 10]).length, 0);
+});
+
+test('pits: lawn 0.4 m or more under the open ground 3 m away in six of eight directions is a pit, a long gap too; a slope or a lawn under a floor is not (#307)', () => {
+  const soft = (x, y) => (Math.abs(x - 5) <= 0.5 ? 97 : 100), flat = (x, y) => soft(x, y); // a gap 1 m wide running north
+  const p = pits(soft, flat, flat, [0, 0, 10, 10]);
+  assert.ok(p.length > 0 && p.every(q => Math.abs(q.x - 5) <= 0.5 && q.z === 97));
+  const slope = (x, y) => x; // rises steadily west to east: lower on one side, no pit
+  assert.equal(pits(slope, slope, slope, [0, 0, 10, 10]).length, 0);
+  const floor = (x, y) => 100.5; // a floor over the low lawn: the lawn is not the top
+  assert.equal(pits(soft, floor, flat, [0, 0, 10, 10]).length, 0);
 });

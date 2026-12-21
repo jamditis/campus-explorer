@@ -243,6 +243,49 @@ export function axisLow(P, ax, ay, reach) {
   return near ?? lo;
 }
 
+/**
+ * Grid points (every `step` metres) over the paving index's triangles where the other index's top lies `lo` to `hi`
+ * metres under the paving's top: { x, y, z (paving), gap, label (of the other surface) }. Each grid point once;
+ * `inBox(x, y)` keeps a sweep to its region. `paving`: { t: [[a, b, c]], top(x, y) }; `other`: { at(x, y) -> [z, label] }.
+ */
+export function gapSamples(paving, other, lo, hi, inBox, step = 0.5) {
+  const out = [], done = new Set();
+  for (const [a, b, c] of paving.t) {
+    const x0 = Math.ceil(Math.min(a[0], b[0], c[0]) / step), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / step);
+    const y0 = Math.ceil(Math.min(a[1], b[1], c[1]) / step), y1 = Math.floor(Math.max(a[1], b[1], c[1]) / step);
+    for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+      const k = `${gx},${gy}`, x = gx * step, y = gy * step;
+      if (done.has(k) || !inBox(x, y)) continue;
+      const pz = paving.top(x, y);
+      if (pz === null) continue;
+      done.add(k);
+      const [oz, label] = other.at(x, y);
+      if (oz === null) continue;
+      const gap = pz - oz;
+      if (gap >= lo && gap <= hi) out.push({ x, y, z: pz, gap, label });
+    }
+  }
+  return out;
+}
+
+/**
+ * A trench beside a paving edge at height z: `ground` is the soft ground's height at distances out from the edge,
+ * [[d, g]] nearest first (g null where there is none). A trench drops at least 0.15 m under the edge, steeper than
+ * 1 in 2 on the way down to its low point, and rises again further out by at least 0.15 m and at least half its depth:
+ * { depth, at (its low point's distance), rise }. A deck's edge over the ground far under it does not come back. A
+ * bank that only falls away is edge_over_ground's, not a trench. Null for none (#307).
+ */
+export function trench(z, ground) {
+  const g = ground.filter(([, h]) => h !== null && h !== undefined);
+  if (!g.length) return null;
+  let k = 0;
+  for (let i = 1; i < g.length; i++) if (g[i][1] < g[k][1]) k = i;
+  const [at, low] = g[k], depth = z - low;
+  if (depth < 0.15 || depth / at <= 0.5) return null;
+  const rise = Math.max(-Infinity, ...g.slice(k + 1).map(([, h]) => h)) - low;
+  return rise >= Math.max(0.15, depth / 2) ? { depth, at, rise } : null;
+}
+
 /** Whether the walker passes through a primitive, as the viewer's collision leaves it out (look.js tile materials,
  * world.js collect): glass, and see-through textured parts that are not drawn as leaves. Fence fabric and netting
  * (cat.isSeeThroughSolid), decals and baked cutouts stay solid. `alpha` is the glTF alpha mode, `tex` whether the
@@ -281,4 +324,47 @@ export function shareUnderRoof(points, foot, top) {
     n++; names[o[1]] = (names[o[1]] ?? 0) + 1;
   }
   return { share: n / (points.length || 1), name: Object.entries(names).sort((a, b) => b[1] - a[1])[0]?.[0] };
+}
+
+/**
+ * Holes in the ground: grid points (step metres) in the plan box [x0, y0, x1, y1] where `top(x, y)` (the highest
+ * ground, paving or built top there, or null) finds nothing, but finds ground within `ring` metres on each of the four
+ * sides. The viewer shows the clear colour through such a hole: a white floor in a pit, a gap along a seam (#307).
+ * Returns [{ x, y, z }], z the mean height of the ground found round it.
+ */
+export function holes(top, [x0, y0, x1, y1], ring = 4, step = 0.5) {
+  const out = [], dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let gx = Math.ceil(x0 / step); gx * step <= x1; gx++) for (let gy = Math.ceil(y0 / step); gy * step <= y1; gy++) {
+    const x = gx * step, y = gy * step;
+    if (top(x, y) !== null) continue;
+    let sum = 0;
+    const ringed = dirs.every(([dx, dy]) => {
+      for (let d = step; d <= ring; d += step) { const z = top(x + d * dx, y + d * dy); if (z !== null) { sum += z; return true; } }
+      return false;
+    });
+    if (ringed) out.push({ x, y, z: sum / 4 });
+  }
+  return out;
+}
+
+// the eight compass directions as unit vectors
+const DIRS8 = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]);
+
+/**
+ * Pits in the lawn: grid points (step metres) in the plan box [x0, y0, x1, y1] where the soft ground `soft(x, y)` is
+ * the top surface (`top(x, y)` no more than 5 cm over it) and the open ground `open(x, y)` (lawn or paving with no
+ * floor or roof over it) stands at least `depth` metres higher `ring` metres away in at least six of eight
+ * directions: a long gap blocks only the two along it. A seam gap between two sources' ground shows the terrain far
+ * under it this way (#307: a pit by Schmitt Hall, its sides the banks hung from the open edges). A slope is higher on
+ * one side only. Returns [{ x, y, z }].
+ */
+export function pits(soft, top, open, [x0, y0, x1, y1], ring = 3, depth = 0.4, step = 0.5) {
+  const out = [];
+  for (let gx = Math.ceil(x0 / step); gx * step <= x1; gx++) for (let gy = Math.ceil(y0 / step); gy * step <= y1; gy++) {
+    const x = gx * step, y = gy * step, z = soft(x, y);
+    if (z === null || top(x, y) > z + 0.05) continue;
+    const higher = DIRS8.filter(([dx, dy]) => { const h = open(x + ring * dx, y + ring * dy); return h !== null && h - z >= depth; });
+    if (higher.length >= 6) out.push({ x, y, z });
+  }
+  return out;
 }
