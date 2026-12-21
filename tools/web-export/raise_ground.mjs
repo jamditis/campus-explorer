@@ -12,6 +12,7 @@ import { getBounds } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEPTH, FLAT, kind, TopIndex, upness } from './pave.mjs';
+import { OUT, STEP } from './edges.mjs';
 import { sheet } from './raise.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
@@ -20,7 +21,7 @@ import { keepShared, sharedRefs } from './tex.mjs';
 const [dir, file = new URL('./raise_ground.json', import.meta.url)] = process.argv.slice(2);
 if (!dir) { console.error('usage: node raise_ground.mjs MODELS_DIR [PLACES.json]'); process.exit(2); }
 const LAP = 0.03; // metres: how far the sheet runs on under the old ground round it (0.2 m left steps up to 6 cm, as the two slope apart)
-const UNDER = 0.01; // metres: how far under that ground its edge lies (less than the 2 cm step that ground_edges.mjs banks)
+const UNDER = 0.002; // metres: how far under that ground its edge lies: nearly flush, as slope adds to the step that ground_edges.mjs reads
 const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, reg: region(p.ring), hole: region(inset(p.ring, LAP)), removed: 0, cut: 0 }));
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -70,14 +71,17 @@ const rim = (x, y) => {
 };
 for (const p of places) {
   p.sheet = sheet(p.ring, rim);
-  // the step from the old ground down to the sheet where the old ground is cut: ground_edges.mjs banks one over 2 cm
+  // the step from the old ground, where it is cut, down to the sheet beside it, read as ground_edges.mjs reads it:
+  // it hangs a dark face on a step over STEP
   const over = new TopIndex(0.3), { P, tris } = p.sheet, r = p.hole.ring;
   for (let t = 0; t < tris.length; t += 3) over.add(P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]);
+  const turn = Math.sign(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0));
   p.steps = r.flatMap(([x, y], i) => {
-    const [u, v] = r[(i + 1) % r.length], n = Math.ceil(Math.hypot(u - x, v - y) / 0.1), out = [];
+    const [u, v] = r[(i + 1) % r.length], l = Math.hypot(u - x, v - y), n = Math.ceil(l / 0.1), out = [];
+    const into = [-turn * (v - y) / l * OUT, turn * (u - x) / l * OUT];
     for (let k = 0; k < n; k++) {
-      const q = [x + (u - x) * k / n, y + (v - y) * k / n], old = soft.top(...q), z = over.top(...q);
-      if (old !== null && z !== null && paving.top(...q) === null && old - z > 0.02) out.push([...q, old - z]);
+      const q = [x + (u - x) * k / n, y + (v - y) * k / n], old = soft.top(...q), z = over.top(q[0] + into[0], q[1] + into[1]);
+      if (old !== null && z !== null && paving.top(...q) === null && old - z > STEP) out.push([...q, old - z]);
     }
     return out;
   });
