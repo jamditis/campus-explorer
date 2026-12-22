@@ -85,10 +85,13 @@ export function createUI(app) {
   // tile, lands. A view from above shows the whole campus, so it waits until it is settled (every square in view in,
   // full or far version, or settled after its retries, or data saver paused): the poster, a shared view, and a page the
   // browser reloaded, whose address holds the last view. Under the poster it then cross-fades: the still and the live
-  // view are the same picture. Walking lifts it as soon as the walker stands (walkNow). The poster shows the town round the campus (the
-  // tiles with no square), so the full profile waits for it too, in or settled after its retries; lite loads it too late to wait.
-  const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.world.profile === 'lite' || app.townIn());
+  // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
+  // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
+  // after its retries (on lite the ground's light stand-in and the houses).
+  const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
+  // a far version or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
+  app.on('bytes', () => { lastBytesAt = performance.now(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {

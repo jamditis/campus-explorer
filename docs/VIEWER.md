@@ -152,6 +152,7 @@ app = {
 | `scene:start` | `{ manifest, focus, base }` | The campus began loading. |
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
+| `bytes` | none | A chunk of a far version or of the light town came in (not counted in `progress`). |
 | `scene:ready` | none | The first tiles are in and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. |
 | `far` | `{ tile }` | A tile's far version was added, or its download failed. |
@@ -236,7 +237,7 @@ Other manifest fields the viewer uses:
 An image that two or more published files carry (the leaf textures are in almost every tile, a paint sheet is in its tile and its neighbours) is stored once as `models/main/tex/<hash>.webp`: the first 20 hex digits of the SHA-256 of its bytes. The tiles refer to it by a `uri` relative to their own folder (`tex/...` from a tile, `../tex/...` from a far version), as the glTF spec says; an image only one file carries stays inside it. The export does this as its last step, on the published tiles, so it needs no `.blend` (`tools/web-export/share_tex.mjs`, pure parts in `tex.mjs`; `SHARE_TEX=0` puts every image back inside its tile). It also deletes files in `tex/` that no tile names, and puts an image that is no longer shared back into its tile.
 
 - Loading: `world.js` parses a tile with its own folder as the base (`base + dirOf(file)`), so GLTFLoader fetches `tex/` files from the right place; EXT_texture_webp reads a URI image as it reads an embedded one. A missing image fails that texture only (GLTFLoader logs it and leaves the map empty), not the tile; `check_viewer_refs.py` fails CI when a listed tile names a file that is not there.
-- Images: the shared textures of `look.js` and `trees.js` load through `viewer/bitmap.js`, which decodes them to an ImageBitmap on another thread. An `<img>` is decoded on the main thread at its first draw, and the first frame draws two dozen at once.
+- Images: the shared textures of `look.js` and `trees.js` load through `viewer/bitmap.js`, which decodes them to an ImageBitmap on another thread. An `<img>` is decoded on the main thread at its first draw, and the first frame draws two dozen at once. The land cover and canopy maps share the connection with the tiles; every other image goes behind them.
 - Memory: GLTFLoader makes a new texture per tile. `world.js` swaps it for the texture an earlier tile already has for the same file, sampler, colour space and UV transform (`viewer/texshare.js`), so the GPU holds one copy. Materials stay per tile. `free()` does not dispose a shared texture; the share disposes it with the last tile that uses it (the lite profile evicts tiles one by one). `look.js` sets only `anisotropy` on a texture, the same for every tile. In a run that starts lite every tile texture is resized before its first upload to at most 1024 px on its longest side, 512 px in a far version (`viewer/fit.js`), also after Load everything; without `createImageBitmap`, or when a resize fails, the original stays. The scripted area's facade sheets run to 2950 px.
 - Network: each tile still asks for the file; the browser's HTTP cache answers after the first download (GitHub Pages sends `max-age=600`, then revalidates).
 - Tools that read published tiles (`supersede.mjs`, `compact.mjs`, `lod.mjs`, `tools/evidence/dump_tiles.mjs`) read the images through gltf-transform's NodeIO, which resolves the URI against the tile's folder. gltf-transform writes every image into a GLB, so `compact.mjs` and `lod.mjs` write through `keepShared` (tex.mjs), which points the unchanged shared images back at their files; the export's last step catches anything else.
@@ -422,6 +423,12 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   overlaps it), then within 0.5 m with its edges locked, so it meets the campus ground and the far 3DEP ground at
   2 km where the full skirt does. 606,266 to 53,229 triangles, 2.72 MB to 225 kB. The phone gets the same hills,
   roads and land cover as the desktop for one more draw.
+- `town_lite.mjs`: the town's ground for a phone's opening view, `lite/town.glb` (manifest `town`). The ground, roads and
+  towers of `context.glb`, `n_context.glb` and `sw_context.glb`, simplified within 2 m (8 m for the ground past the town, 0.3 m
+  for the campus paths), and the campus lawns as a 4 m height grid 0.6 m under the real ground: 791,023 to 15,486 triangles,
+  122 kB. It stands in for those three tiles (about 5 MB) until each is in.
+- `paint_lite.mjs`: every lot-marking sheet at 5 cm a pixel for the lite profile, half the published size. 33.7 to 8.4
+  million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
 - `ground_far.mjs`: the far houses and far trees stood on the ground the viewer draws. `landcover.py` places them
   on the 10 m DEM, while the skirt is a finer mesh (1 m LiDAR next to the campus), so a house on a bank stood up to
   6.7 m above the skirt (418 of 7,081 more than 0.5 m). Each house (a connected piece of `far_houses.glb`) is

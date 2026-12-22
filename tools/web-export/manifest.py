@@ -14,6 +14,8 @@ from glb_refs import ground_box, shared_bytes, uri_files
 S = os.environ.get("OUT", "/workspace/nj-scenes/web/campus/models/main")
 src = os.environ.get("FILE", "/workspace/nj-scenes/montclair-state/montclair_state.blend")
 TILE = float(os.environ.get("TILE", "160"))
+# what the walk's start does without (start_cut.mjs): its files, and the circle [x, z, radius] they are not needed in
+start = json.load(open(S + "/start.json")) if os.path.exists(S + "/start.json") else dict(clear=None, files=[])
 tiles = []
 for f in sorted(glob.glob(S + "/*.glb")):
     t = dict(file=os.path.basename(f), bytes=os.path.getsize(f))
@@ -25,12 +27,14 @@ for f in sorted(glob.glob(S + "/*.glb")):
         prefix = m[1]
         if "in" in prefix.split("_"):
             t["interior"] = True
+        elif prefix.endswith("rest_"):
+            t["overlay"] = True  # a part of its own square's tile (start_cut.mjs), so it goes with that square alone
         elif prefix.startswith("sw_") and prefix != "sw_":
             t["overlay"] = True
         elif prefix == "leaves_":
             # a tile's shrub leaves (leaves.mjs): they follow its square, after every other wanted tile
             t["late"] = True
-        if t.get("interior") or t.get("overlay"):
+        if t.get("interior") or (t.get("overlay") and not prefix.endswith("rest_")):
             # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):
                 x0, z0, x1, z1 = box
@@ -39,6 +43,8 @@ for f in sorted(glob.glob(S + "/*.glb")):
                     for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1)
                     for j in range(math.floor(-z1 / TILE), math.floor(-z0 / TILE) + 1)
                 ]
+        if t["file"] in start["files"]:
+            t["clear"] = start["clear"]
         lod = S + "/lod/" + t["file"]
         if os.path.exists(lod):
             t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)
@@ -56,6 +62,7 @@ for f in sorted(glob.glob(S + "/*.glb")):
 named = {f for t in tiles for f in t.get("tex", []) + (uri_files(S, t["lod"]) if "lod" in t else [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0, "context.glb": 1, "n_context.glb": 1, "sw_context.glb": 1, "far_houses.glb": 1}
+town = "lite/town.glb" if os.path.exists(S + "/lite/town.glb") else None  # town_lite.mjs
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
 scene = os.environ.get("SCENE", "main")
 PREFIX = {"main": "", "north": "n_", "sw": "sw_"}  # the source a published file comes from, by its name
@@ -115,6 +122,9 @@ if os.environ.get("LABEL_TILES") is not None:  # build_web.sh: label the files t
     raise SystemExit(0)
 
 paint = json.load(open(S + "/paint.json")) if os.path.exists(S + "/paint.json") else []
+for p in paint:
+    if os.path.exists(S + "/lite/" + p["file"]):
+        p["lite"] = "lite/" + p["file"]  # half size, for the lite profile (paint_lite.mjs)
 tile_labels = {}
 for t in tiles:
     name = t["file"][:-4]
@@ -132,6 +142,7 @@ json.dump(
         sources=sources,
         # far-field land cover and trees from tools/web-export/landcover.py (OpenStreetMap + 3DEP DEM)
         landcover=dict(file="landcover.webp", half=2000) if os.path.exists(S + "/landcover.webp") else None,
+        town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
         hide=hide,
         exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),

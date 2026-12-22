@@ -14,7 +14,7 @@
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
-import { meshopt } from '@gltf-transform/functions';
+import { meshopt, weld } from '@gltf-transform/functions';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { coverKind, kindOf, makeMask, refuse } from './yard_clear.mjs';
 import sharp from 'sharp';
@@ -82,7 +82,7 @@ function ground(x, z) {
 
 // ---- houses ----
 const HOUSES = `${DIR}/far_houses.glb`;
-let moved = 0, houses = 0, lift = 0, drop = 0;
+let moved = 0, bare = 0, houses = 0, lift = 0, drop = 0;
 const houseBoxes = []; // [x0, z0, x1, z1] of each house, for the yard trees
 if (existsSync(HOUSES)) {
   const doc = await io.read(HOUSES);
@@ -115,9 +115,12 @@ if (existsSync(HOUSES)) {
     node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     const pos = prim.getAttribute('POSITION');
     prim.setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(Float32Array.from(P)).setBuffer(pos.getBuffer()));
+    // the walls and roofs are flat, so the viewer works their normals out (viewer/scenery.js) and the corners that
+    // several faces share are stored once: half the download
+    if (prim.getAttribute('NORMAL')) { prim.setAttribute('NORMAL', null); bare++; }
   }
-  if (moved) {
-    await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16 }));
+  if (moved || bare) {
+    await doc.transform(weld(), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16 }));
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     await io.write(HOUSES, doc);
   }
