@@ -30,7 +30,7 @@ export function createScenery(app) {
       if (!o.isMesh || !/skirt/i.test(o.name + (o.parent?.name || ''))) return;
       // the same material as the main model's ground (look.js LAWN, lawn texture, land shader), so
       // where that ground ends and the skirt takes over the two are one surface at any distance
-      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true);
+      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }));
     });
   }
 
@@ -155,7 +155,7 @@ export function createScenery(app) {
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
-    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half);
+    if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
     trees.reset(); trees.setLite(app.world.profile === 'lite'); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,

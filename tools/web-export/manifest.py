@@ -141,7 +141,8 @@ json.dump(
         source_version=head["version"],
         sources=sources,
         # far-field land cover and trees from tools/web-export/landcover.py (OpenStreetMap + 3DEP DEM)
-        landcover=dict(file="landcover.webp", half=2000) if os.path.exists(S + "/landcover.webp") else None,
+        # and the streets past campus from streetmap.py, over the same box
+        landcover=dict(file="landcover.webp", half=2000, streets="streetmap.webp") if os.path.exists(S + "/landcover.webp") else None,
         town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
         hide=hide,
