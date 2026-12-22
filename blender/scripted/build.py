@@ -139,7 +139,9 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
         lidar, edge, lay["lifts"], lay["footprint"], paved, voids, caps=caps, roads=roads,
         paving_edge=held, shared=[o["footprint"] for o in others if o["footprint"]],
         claimed=[layout.load(HERE / name)["footprint"] for name in lay["claim"]],
-        grades=grades.Grades(lay["roadworks"]) if lay["roadworks"] else None,
+        grades=grades.Grades(lay["roadworks"], layout.road_paving(lay))
+        if lay["roadworks"]
+        else None,
     )
     authored = data / "authored"
     lay["image_dir"] = str(authored) if authored.exists() else None  # paint sheets, also on roofs
@@ -153,7 +155,8 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     # and the vertices the areas built before put on it, their surfaces' corners too (seam.Seam)
     lay["seam_new"] = SEAM.on_ring(lay["footprint"], lay["seam_points"])
     lay["seam_points"] += lay["seam_new"]
-    objects = ground.build(lay, terrain, lay["image_dir"], SEAM) + roadworks.build(lay, terrain)
+    objects = ground.build(lay, terrain, lay["image_dir"], SEAM)
+    objects += roadworks.build(lay, terrain)
     try:
         import place  # object builders; optional while the ground is being worked on
     except ImportError:
@@ -181,7 +184,8 @@ def view_box(lay, terrain, objects):
 
 def split_cells(ob):
     """One object per export grid cell (layout.TILE) of a mesh whose faces lie in several: each
-    takes the faces whose centre lies in its cell and the name `<name>_<x>_<y>` (before a
+    takes the faces whose centre lies in its cell (a handful go with the next cell,
+    layout.join_few) and the name `<name>_<x>_<y>` (before a
     trailing `_UNVERIFIED`). Other objects come back as they are."""
     import bmesh  # noqa: PLC0415
 
@@ -193,6 +197,7 @@ def split_cells(ob):
         c = mw @ poly.center
         cell = (math.floor(c.x / layout.TILE), math.floor(c.y / layout.TILE))
         cells.setdefault(cell, set()).add(poly.index)
+    cells = layout.join_few(cells)
     if len(cells) < 2:
         return [ob]
     base, tag = (

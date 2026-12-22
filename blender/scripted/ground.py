@@ -17,6 +17,7 @@ import bmesh
 import bpy
 import geom
 import kit
+import layout
 import numpy as np
 import seam as seam_mod
 from mathutils import Vector
@@ -241,6 +242,15 @@ def build(lay, terrain, image_dir=None, seam=None):
         cx, cy = xy[t].mean(0)
         key = (s["kind"], bool(s.get("unverified")), math.floor(cx / TILE), math.floor(cy / TILE))
         groups.setdefault(key, []).append((t, s, under))
+    if lay["own_tiles"]:  # a few triangles past a grid line stay with the tile beside them
+        for kind in {k[:2] for k in groups}:
+            cells = {
+                k[2:]: {(k, n) for n in range(len(v))} for k, v in groups.items() if k[:2] == kind
+            }
+            for cell, tri in layout.join_few(cells).items():
+                groups[kind + cell] = [groups[k][n] for k, n in sorted(tri)]
+                for k in {k for k, _ in tri} - {kind + cell}:
+                    del groups[k]
     # triangles on the footprint edge get a skirt: an edge used by one triangle only
     count = {}
     for t in tris:

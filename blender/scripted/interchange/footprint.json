@@ -2,8 +2,8 @@
  "zone": "vn_footprint",
  "made_by": "blender/scripted/network.py",
  "made_from": {
-  "network.json": "d2d20b6283993057b6a5e246c2c7ead122b75881e96c1915faeab171b3f6d9b5",
-  "network.py": "8298121032fae5149de739fc82d3f15fb827727d1b792062ea4e1a74b19a1da4"
+  "network.json": "37e2102f26ef4d04c20c21cb94dec54e4a40f472b2a39c5bd77fab002e3b2c2f",
+  "network.py": "c3519afc683e1f0bab28f7008f0ce6b3a49ec52b77642de3d50a3ac33f40d6a3"
  },
  "notes": "The ground this area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "footprint": [
