@@ -6,6 +6,7 @@ export const LEVEL = 0.15; // metres: the two surfaces' heights at a gap agree w
 const ALONG = 0.1, ACROSS = 0.05; // metres between two looks across a gap, and between two points of one look
 const HAIR = 0.004; // metres: the first point of a look, so a slit as thin as this counts
 const LAP = 0.05, UNDER = 0.008; // metres the fill runs on under each surface, and how far under it
+const FLUSH = 0.003; // metres: a straight fill that rises this little in its laps still lies under both (UNDER)
 const SPECK = 0.4; // metres: the shortest gap worth filling
 
 /** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place count as one. */
@@ -31,7 +32,7 @@ export function openEdges(P, ix) {
  * straight across to the next surface. `blocked(x, y, z)`: something else stands there (a curb, a bank).
  */
 export function gapQuads(edges, top, blocked = () => false) {
-  const out = [], done = new Map(), key = (x, y) => `${Math.floor(x / 0.1)} ${Math.floor(y / 0.1)}`;
+  const out = [], done = covers();
   const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   for (const [a, b] of edges) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -44,7 +45,10 @@ export function gapQuads(edges, top, blocked = () => false) {
         if (z !== null) {
           if (!pts.length || Math.abs(z - p[2]) > LEVEL) return null; // another surface joins here, or a step
           if (pts.some(q => blocked(...q, p[2]))) return null;
-          return { from: [p[0] - out2[0] * LAP, p[1] - out2[1] * LAP, p[2] - UNDER], to: [x + out2[0] * LAP, y + out2[1] * LAP, z - UNDER], pts };
+          let lo = pts.length > 1 ? d - ACROSS : HAIR, hi = d; // back to where the other surface starts
+          for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (top.top(p[0] + out2[0] * m, p[1] + out2[1] * m) === null) lo = m; else hi = m; }
+          const at = (s, h) => [p[0] + out2[0] * s, p[1] + out2[1] * s, h - UNDER];
+          return { line: [at(-LAP, p[2]), at(0, p[2]), at(hi, z), at(hi + LAP, z)], rise: Math.abs(z - p[2]) * LAP / (hi + 2 * LAP), mid: at(hi / 2, z) };
         }
         pts.push([x, y]);
       }
@@ -56,13 +60,32 @@ export function gapQuads(edges, top, blocked = () => false) {
       const next = look(i === n ? 1 - 1e-3 / l : i / n);
       if (last && next) {
         // the edge across the gap looks back at the same place: only the first of the two fills it
-        const mid = [0, 1].map(k => (last.from[k] + last.to[k] + next.from[k] + next.to[k]) / 4), k = key(...mid), seen = done.get(k) ?? [];
-        if (!seen.some(o => o[0] * out2[0] + o[1] * out2[1] < 0)) { done.set(k, [...seen, out2]); out.push([last.from, last.to, next.to, next.from]); }
+        if (!(done.has(last.mid, out2) && done.has(next.mid, out2))) {
+          const [p, q] = [last.line, next.line], cuts = Math.max(last.rise, next.rise) > FLUSH ? [0, 1, 2, 3] : [0, 3]; // level in the laps where the two differ
+          done.add([p[0], p[3], q[3], q[0]], out2);
+          for (let c = 1; c < cuts.length; c++) out.push([p[cuts[c - 1]], p[cuts[c]], q[cuts[c]], q[cuts[c - 1]]]);
+        }
       }
       last = next;
     }
   }
   return long(out);
+}
+
+/** The fills so far: whether one laid from the other side (its look the opposite way) covers a point. */
+function covers() {
+  const cell = 0.5, at = new Map(), k = (x, y) => `${Math.floor(x / cell)} ${Math.floor(y / cell)}`;
+  return {
+    add(q, look) {
+      const xs = q.map(p => p[0]), ys = q.map(p => p[1]), seen = new Set();
+      for (const x of [Math.min(...xs), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...xs)]) for (const y of [Math.min(...ys), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...ys)]) seen.add(k(x, y));
+      for (const s of seen) at.has(s) ? at.get(s).push([q, look]) : at.set(s, [[q, look]]);
+    },
+    has: ([x, y], look) => (at.get(k(x, y)) ?? []).some(([q, l]) => l[0] * look[0] + l[1] * look[1] < 0 && q.every((a, i) => {
+      const b = q[(i + 1) % 4], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= -2e-3 * d; // on its edge counts as in it
+    })),
+  };
 }
 
 /** The quads of gaps at least SPECK long: groups of quads whose middles lie within two steps of each other. */

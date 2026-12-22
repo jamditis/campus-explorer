@@ -69,11 +69,14 @@ const blocked = (x, y, z) => {
 };
 const quads = gapQuads(edges, roads, blocked);
 
+// the roads under a quad's corners; a quad between the laps has none, so its neighbours' a lap away
+const nearest = q => [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].map(d => { const [p, o] = [q[i], q[j]], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1; return roads.at(p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d)[1]; }));
+
 // 3. each fill in the tile and the material of the road it starts from; a painted sheet has no plain part, so there the
 // scripted ground's plain asphalt
 const into = new Map();
 for (const q of quads) {
-  const label = [q[0], q[3], q[1], q[2]].map(([x, y]) => roads.at(x, y)[1]).filter(Boolean);
+  const label = nearest(q).filter(Boolean);
   const [f, mat] = (label.find(l => !/_painted_/.test(l)) ?? label[0] ?? '').split('\n');
   if (!f) continue;
   const k = `${f}\n${mat}`; into.has(k) ? into.get(k).push(q) : into.set(k, [q]);
@@ -92,7 +95,7 @@ for (const [k, list] of into) {
   const acc = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buffer);
   const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc('VEC3', new Float32Array(P.flatMap(([x, y, z]) => [x, z, -y]))))
     .setAttribute('NORMAL', acc('VEC3', new Float32Array(P.flatMap(() => [0, 1, 0])))).setIndices(acc('SCALAR', P.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris)));
-  const node = `SW_ground_road_gap_${mat.getName()}`;
+  const node = `SW_ground_road_gap_${mat.getName()}_UNVERIFIED`;
   (root.getDefaultScene() ?? root.listScenes()[0]).addChild(doc.createNode(node).setMesh(doc.createMesh(node).addPrimitive(prim)));
   changed.add(f);
 }
@@ -103,4 +106,4 @@ for (const f of changed) {
 }
 const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
 console.log(`road gaps: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles; ${first.length - quads.length} pieces with something in the way stay open`);
-if (process.env.GAPS) for (const q of quads) console.log(q[0].map(v => v.toFixed(2)).join(' '), roads.at(...q[0])[1]?.replace('\n', ' '));
+if (process.env.GAPS) for (const q of quads) console.log(q[0].map(v => v.toFixed(2)).join(' '), roads.at(...q[0])[1]?.replaceAll('\n', ' '));

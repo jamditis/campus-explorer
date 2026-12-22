@@ -61,3 +61,19 @@ test('gapQuads: no speck stays open along a gap at any angle and length', () => 
   for (const [p, q, r, s] of run(slabs)) { fill.add(p, q, r); fill.add(p, r, s); }
   for (let x = 0.02; x < 9.95; x += 0.03) for (const y of [5.03, 5.15, 5.27]) assert.ok(fill.top(...turn([x, y, 0])) !== null, `open at ${x.toFixed(2)}, ${y}`);
 });
+
+test('gapQuads: the fill stays under both surfaces where their heights differ', () => {
+  for (const wide of [0.012, 0.3]) {
+    const quads = run([slab(0, 0, 10, 5, 100.1), slab(0, 5 + wide, 10, 10, 100)]), fill = new TopIndex();
+    for (const q of quads) for (let i = 2; i < q.length; i++) fill.add(q[0], q[i - 1], q[i]);
+    for (const y of [4.96, 4.99]) assert.ok((fill.top(3.03, y) ?? 0) < 100.1, `over the upper one at ${y}`);
+    for (const d of [0.01, 0.04]) assert.ok((fill.top(3.03, 5 + wide + d) ?? 0) < 100, `${wide}: over the lower one at ${d}`);
+  }
+});
+
+test('gapQuads: one layer wherever the gap lies on the grid', () => {
+  for (const y of [5, 5.04, 5.07]) {
+    const a = area(run([slab(0, 0, 10, y), slab(0, y + 0.3, 10, 12)]));
+    assert.ok(a > 3.9 && a < 4.2, `${a.toFixed(2)} m2 at ${y}`); // 0.3 m and a lap of 5 cm at each side, 10 m long
+  }
+});
