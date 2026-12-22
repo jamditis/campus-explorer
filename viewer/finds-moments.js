@@ -193,6 +193,9 @@ export function createMoments(app) {
   }
 
   // ---- the TV Tower: a red-tailed hawk circles over the mast, and calls ----
+  // low and wide enough for a level walk view (50 degrees tall, so 25 above the horizon): from the mast the hawk flies
+  // 14 to 23 degrees up; from the edge of the find (40 m out) it is under 25 for about three quarters of the circle
+  const HAWK = { radius: 70, height: 25 };
   function hawk(f) {
     let mesh = null, off = null, nextCry = 0, bus = null, calls = [];
     if (!calm && app.world.profile !== 'lite') {
@@ -206,7 +209,7 @@ export function createMoments(app) {
       const w = app.player.focus, phase = Math.atan2(f.z - w.z, f.x - w.x), t0 = performance.now(), ends = t0 + 60000;
       off = app.on('frame', ({ time }) => {
         if (time > ends) { drop(); return; }
-        const h = hawkPose((time - t0) / 1000, { phase });
+        const h = hawkPose((time - t0) / 1000, { phase, ...HAWK });
         mesh.position.set(f.x + h.x, y + h.y, f.z + h.z);
         mesh.rotation.set(0, h.yaw, 0); mesh.rotateZ(h.bank);
         app.invalidate();
