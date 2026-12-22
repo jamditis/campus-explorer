@@ -17,6 +17,7 @@ import layout  # noqa: E402
 try:
     import grades
     import numpy as np
+    import terrain
 except ImportError:  # no numpy on this machine
     np = None
 
@@ -142,6 +143,33 @@ class RoadworksOutput(unittest.TestCase):
             for a, b in zip(line, line[1:], strict=False):
                 grade = abs(b[2] - a[2]) / math.dist(a[:2], b[:2])
                 self.assertLess(grade, 0.10, f"{name} at {a}")
+
+    def test_roads_that_join_agree_on_their_height(self):
+        # the ground between two roads that overlap is a mix of both: a difference between them
+        # is a bank across the road (the ramp to the roundabout once had one of 1.9 m)
+        roads = [
+            ([p[:2] for p in geom.expand(r["ring"], True)], r["profile"])
+            for r in self.works["roads"]
+        ]
+        boxes = [geom.bounds(ring) for ring, _name in roads]
+        for i, (ring, name) in enumerate(roads):
+            for j in range(i):
+                a, b = boxes[i], boxes[j]
+                x, y = np.meshgrid(
+                    np.arange(max(a[0], b[0]), min(a[2], b[2]), 1.0),
+                    np.arange(max(a[1], b[1]), min(a[3], b[3]), 1.0),
+                )
+                x, y = x.ravel(), y.ravel()
+                if not len(x):
+                    continue
+                both = terrain._inside(ring, x, y) & terrain._inside(roads[j][0], x, y)
+                x, y = x[both], y[both]
+                own, other = (
+                    grades.along(self.works["profiles"][n], x, y) for n in (name, roads[j][1])
+                )
+                worst = np.abs(own - other).max(initial=0.0)
+                # grades.Even levels the rest (the next tests hold the ground it makes)
+                self.assertLess(worst, 0.6, f"{name} and {roads[j][1]}")
 
     def roads_at(self, br, p):
         """Heights of the roads that pass below a bridge at a point (its own level left out)."""

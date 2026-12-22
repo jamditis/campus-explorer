@@ -156,7 +156,7 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     lay["seam_new"] = SEAM.on_ring(lay["footprint"], lay["seam_points"])
     lay["seam_points"] += lay["seam_new"]
     objects = ground.build(lay, terrain, lay["image_dir"], SEAM)
-    objects += roadworks.build(lay, terrain.grades)
+    objects += roadworks.build(lay, terrain)
     try:
         import place  # object builders; optional while the ground is being worked on
     except ImportError:
