@@ -2,7 +2,7 @@
   "note": "Real walks under campus buildings that a visitor can take. smoke.mjs walks each one both ways. Points are viewer x, z along the walk, from open ground to open ground. Add a passage here when the model opens it.",
   "passages": [
     { "name": "under the link between Schmitt Hall and Finley Hall", "points": [[-38.2, -122.8], [-21.9, -116.3], [-17.3, -114.3], [-1.7, -107.2]] },
-    { "name": "under the link between Schmitt Hall and the Center for Computing and Information Science", "points": [[46.9, -177.8], [25.1, -186.9], [-4.7, -199.5]] },
+    { "name": "under the link between Schmitt Hall and the Center for Computing and Information Science", "points": [[48.0, -190.2], [27.6, -187.0], [25.1, -186.9], [-4.7, -199.5]] },
     { "name": "the arcade along the north-west side of Blanton Hall", "points": [[88.3, -414.6], [92.3, -424.1], [98.7, -439.3], [105.1, -454.5], [109.1, -464]] },
     { "name": "Valley Road under US 46", "points": [[620, -1148], [634, -1205], [645, -1245], [657, -1280]] }
   ]
