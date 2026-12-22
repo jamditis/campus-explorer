@@ -28,6 +28,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `colecupola/` | Cole Hall's west cupola (#314), modelled from the restoration and close-up photos. The survey sets its centre and spire height. Profile widths, stage heights and hardware locations are UNVERIFIED. The supersede volume takes the west cupola out of the shared tower mesh. The scripted file exports the replacement as `sw_colecupola_t_-1_-1`. |
 | `colehall/` | Interiors only (`interior.json`): the public Red Hawk Central atrium, gallery stair, reception and adjoining historic corridor. The fitted interior geometry and finishes are UNVERIFIED. | Closed (`closed.json`): not built or entered.
 | `kasseraccess/` | The Kasser Theater plaza ramp, concrete parapets and stair handrails (#314). The ramp meets the plaza and the retained upper stair landing. The ramp's intermediate level, wall profiles and rail dimensions are UNVERIFIED. Supersede volumes clear the ramp lanes and the two existing stair pipes. |
+| `railbridge/` | The bridge that carries Yogi Berra Drive over the railway (#590), between `tvtower`'s road and `webster`'s: deck, walks, low walls, parapets, shields over the wires, piers and abutments (`model.py`). It takes nothing out of other sources' tiles, so its `footprint.json` has no `supersede`. Sizes from the US DOT bridge inventory (0760153), the 2017 LiDAR and the 2020 orthophoto; the forms of piers, abutments and shields are UNVERIFIED |
 | `streetcrossing/` | George Segal's seven white bronze figures on the plaza by the curved arcade (#314). The figure models use the plaza's published elevations. Exact poses, sizes and placements are UNVERIFIED. The export drops the published combined proxy mesh from the main tile. |
 | `rhdground/` | No ground and no buildings: one supersede volume that takes the main model's DTM lawn (`WS68_RHD_ground_northDTM`) out of t_-2_-1 inside the Red Hawk Deck's outline, where it stood up to 1.5 m over the deck's ground floor and filled the open bays by the south-west driveway with grass (#257, main session ws294); goes when t_-2_-1 is exported from ws294 or later |
 | `rhdroof/` | Red Hawk Deck's parking surface (#232). Supersede volumes drop the aisle-wear mesh that ships as glass and cut the duplicate wearing surface above 137.5 m in `t_-2_-1`. |
@@ -39,7 +40,7 @@ Parts of the campus built whole by script from plan files: one folder per area, 
 | `universityhall/` | Interiors only (`interior.json`): University Hall’s first-floor north lobby and passage inside the north model’s shell | Closed (`closed.json`): not built or entered.
 | `recreationcenter/` | Interiors only (`interior.json`): the Student Recreation Center’s south vestibule and reception lobby. Its walk-in openings are in `northeast/ne_buildings.json`. | Closed (`closed.json`): not built or entered.
 
-The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
+The engine (`*.py` in this folder) is shared. An area is a folder with a `footprint.json` (an area that owns ground or supersede volumes, or building parts where nothing stood) or only an `interior.json` (interiors only: no ground, no supersede rules; `layout.areas`); object names carry the area or a zone name, and zone names are unique across areas.
 
 Evidence order here: public photographs, then the NJ 2020 ortho (plan), then 3DEP LiDAR (heights), then OpenStreetMap. Joe's photos beat all of these when they exist. Nothing in this folder may be presented as measured unless it was: inferred sizes and positions carry `UNVERIFIED` in the object name and a note in the plan file.
 
@@ -78,6 +79,9 @@ the published main tile during the export.
 
 To build only the Kasser entry approaches, pass `--areas kasseraccess` to `build.py`. Export with
 `SCENE=sw SW_AREAS=kasseraccess ONLY=sw_kasseraccess_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
+
+To build only the railway bridge, pass `--areas railbridge` to `build.py`. Export with
+`SCENE=sw SW_AREAS=railbridge ONLY=sw_railbridge_t_-2_2 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.
 
 To build only the Street Crossing figures, pass `--areas streetcrossing` to `build.py`. Export with
 `SCENE=sw SW_AREAS=streetcrossing ONLY=sw_streetcrossing_t_-2_-1 bash tools/web-export/build_web.sh OUT/montclair_southwest.blend`.

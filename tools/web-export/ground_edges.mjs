@@ -19,10 +19,13 @@ if (!dir) { console.error('usage: node ground_edges.mjs MODELS_DIR'); process.ex
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
-// water is ground beside an edge too (a pond's shore meets it), but has no edges of its own to close
+// water is ground beside an edge too (a pond's shore meets it), but has no edges of its own to close. So is terrain that
+// the exporter called asphalt for its aerial photo: its rim lies on other lawn, and faces there stood out as dark teeth
 const kindOf = (mesh, prim) => {
-  const cat = prim.getMaterial()?.getExtras()?.cat ?? '';
-  return cat === 'water' ? 'water' : kind(mesh.getName(), prim.getMaterial()?.getName(), cat);
+  const cat = prim.getMaterial()?.getExtras()?.cat ?? '', mat = prim.getMaterial()?.getName() ?? '';
+  if (cat === 'water') return 'water';
+  const what = kind(mesh.getName(), mat, cat);
+  return what === 'soft' && cat === 'asphalt' ? 'aerial' : what;
 };
 const FLAT_GROUND = 0.7;
 const SKIRTED = /^SW_ground_/;
@@ -83,8 +86,8 @@ const lawn = new Ground(), hard = new Ground();
 const top = (x, y) => { const a = lawn.top(x, y), b = hard.top(x, y); return a === null ? b : b === null ? a : Math.max(a, b); };
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, mesh, list } of grounds(doc, ['soft', 'paving', 'water'])) for (const prim of list) {
-    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray(), into = kindOf(mesh, prim) === 'soft' ? lawn : hard;
+  for (const { node, mesh, list } of grounds(doc, ['soft', 'aerial', 'paving', 'water'])) for (const prim of list) {
+    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray(), into = ['soft', 'aerial'].includes(kindOf(mesh, prim)) ? lawn : hard;
     for (let t = 0; t < ix.length; t += 3) if (near.meets(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]])) into.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]);
   }
 }
