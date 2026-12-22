@@ -1,5 +1,5 @@
 // Walks every edge of viewer/paths.json on the model, each way, as the walker moves along the line (viewer/player.js
-// tryStep): 0.2 m substeps from the top surface; a ray down from a step (0.5 m) over the feet, where rising ground
+// tryStep): 0.2 m substeps from the top surface (under a bridge also from the road below: standing.mjs); a ray down from a step (0.5 m) over the feet, where rising ground
 // steeper than normal.y 0.45 or no ground ahead stops it; and its body at knee height against a bank of wide, low
 // pieces (bigOnly: ground, paving, seating; not a bench or a post, which a walker goes round) whose top stands more than
 // a step over the feet. A stop blocks the edge that way. Writes viewer/paths-blocked.json; route-math.js parsePaths
@@ -10,6 +10,7 @@
 // shots lock (SHOTS_LOCK, as shots.mjs), on a GPU if there is one; on halo it takes about 4 minutes.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { standing } from './standing.mjs';
 import { ROOT, launch, serve, waitFor } from './lib.mjs';
 
 const flag = (name, d = null) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : d; };
@@ -22,15 +23,28 @@ try {
   page.setDefaultTimeout(30 * 60 * 1000);
   await page.goto(url + (url.includes('?') ? '&' : '?') + 'lite=0&quality=low&sw=0');
   await waitFor(page, 'loaded');
-  const res = await page.evaluate(async () => {
+  const res = await page.evaluate(async standingSource => {
+    const standing = (0, eval)(`(${standingSource})`);
     const { app, THREE } = window.__campus, w = app.world, STEP = 0.5, SUB = 0.2;
     const o = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
     const j = await (await fetch('./viewer/paths.json')).json();
     const X = i => j.nodes[2 * i], Z = i => j.nodes[2 * i + 1];
+    const surfaces = (x, z) => {
+      const out = [];
+      for (let top = app.bounds.max.y + 50, h; out.length < 16 && (h = w.raycast(o.set(x, top, z), DOWN, 1500)); top = h.point.y - 0.05) out.push({ y: h.point.y, name: h.object.name });
+      return out;
+    };
+    // null when the walker gets there from one of the heights it can start at (standing.mjs), else the first stop
     const walk = (x0, z0, x1, z1) => {
-      const all = w.groundsAt(x0, z0) ?? [];
-      if (!all.length) return null;
-      let y = all[0]; // the top surface: a lower one can be a layer buried under the paving (a roof over a path only drops)
+      const stops = [];
+      for (const y of standing(surfaces(x0, z0))) {
+        const stop = walkFrom(y, x0, z0, x1, z1);
+        if (!stop) return null;
+        stops.push(stop);
+      }
+      return stops[0] ?? null;
+    };
+    const walkFrom = (y, x0, z0, x1, z1) => {
       const len = Math.hypot(x1 - x0, z1 - z0) || 1;
       const ahead = new THREE.Vector3((x1 - x0) / len, 0, (z1 - z0) / len);
       const step = (x, z) => {
@@ -67,7 +81,7 @@ try {
       if (i % 200 === 0) await new Promise(r => setTimeout(r, 0));
     }
     return { count: j.edges.length, edges };
-  });
+  }, standing.toString());
   // ways shut by hand, over planting the walker could cross: the model cannot tell, so they are carried over
   const kept = JSON.parse(readFileSync(join(ROOT, 'viewer/paths-blocked.json'), 'utf8')).edges.filter(e => e[5] === 'planting');
   const edges = [...res.edges, ...kept];
