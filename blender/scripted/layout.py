@@ -336,6 +336,37 @@ def check_surface(s):
         raise ValueError(f"{name}: water takes no paint")
 
 
+FEW = 16  # faces: a tile's corner cut off by the grid; it stays with the tile beside it
+
+
+def join_few(cells):
+    """`cells` ({(i, j): set of faces}) with every cell of fewer than FEW faces added to the
+    largest cell beside it, so a strip a few metres past a grid line makes no tile of its own
+    (an export of a list of tiles would leave it out, and with it a hole in the ground)."""
+    out = {k: set(v) for k, v in cells.items()}
+    for key in sorted(cells, key=lambda k: (len(cells[k]), k)):
+        if len(out[key]) >= FEW:
+            continue
+        beside = [
+            (key[0] + a, key[1] + b)
+            for a in (-1, 0, 1)
+            for b in (-1, 0, 1)
+            if (a or b) and len(out.get((key[0] + a, key[1] + b), ())) >= FEW
+        ]
+        if beside:
+            out[max(beside, key=lambda k: (len(out[k]), k))] |= out.pop(key)
+    return out
+
+
+def road_paving(lay):
+    """The paving the roads of an area's `roadworks` make: network.py gives it no painted sheet."""
+    return [
+        s
+        for s in lay["surfaces"]
+        if s["kind"] == "asphalt" and s.get("road") and s.get("paint") is False
+    ]
+
+
 def paintable(surface):
     """Can this surface carry paint? Asphalt, turf and gravel always; natural grass only when the
     plan says so (`"paint": true`: a mown ball field with chalk lines), because painted grass is

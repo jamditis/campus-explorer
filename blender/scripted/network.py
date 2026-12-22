@@ -36,9 +36,10 @@ network.json, in model metres (x east, y north):
   outline  {"bands": [{frame, s: [a, b], left: [[s0, s1, t]], right: [[s0, s1, t]]}],
            "rings": [path], "gap": metres}: the footprint, the union of bands and rings, kept
            `gap` clear of every area the streets area does not claim.
-  roadworks  {profiles, bridges, barriers, lines, unders}: roads at heights of their own and what
-           stands on them (grades.py, roadworks.py). `profile` in a street or fill names its
-           height line in `profiles`; the plan gets a `roads` list of their rings.
+  roadworks  {profiles, walls, graded, unders, bridges, barriers, lines}: roads at heights of
+           their own and what stands on them (README, grades.py, roadworks.py). `profile` in a
+           street or fill names its height line in `profiles`; the plan gets a `roads` list of
+           their rings.
   rules    footprint.json's supersede rules (not "supersede": layout.load reads every file here);
   notes, footprint_notes, own_tiles_why: copied to the plan files.
 

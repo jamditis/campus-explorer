@@ -102,11 +102,14 @@ Streets and fills may carry a `group`: each group is joined into an outline of i
 
 **Roads over roads (`roadworks`).** The ground is one height field, so only one road of a crossing can be ground; the other is a bridge.
 
-- `profiles` are height lines, `[x, y, z]` points along a road. A street or fill names its own with `profile`. The ground is exactly at that height on the road and falls or rises from its edges at 1 in 2 until it meets the LiDAR (`grades.py`). Where two roads overlap, each counts by its depth inside its own outline, so a ramp joins without a step.
-- End a road at the joints of its bridge, and draw the bridge in `bridges`: `left` and `right` edges in the direction of travel, `thick`, and an `abutments` wall below each joint. `unders` is the ground below the deck: its ring ends on the abutments' centre lines, so the step in the ground stays inside the walls.
+- `profiles` are height lines, `[x, y, z]` points along a road. A street or fill names its own with `profile`. The ground is exactly at that height on the road and falls or rises from its edges at 1 in 2 until it meets the LiDAR (`grades.py`). Where two roads overlap, each counts by its depth inside its own outline. Where they still meet at different heights, or paving lies in no profile (a curb return), the paving is evened out over about 9 m (`grades.Even`), never across a gap in it; curbs, barriers and paint follow.
+- `walls` are retaining walls on a road's edge: the ground behind the line falls straight down instead of banking. Draw the wall itself in `barriers`. `graded` rings are ground the LiDAR shows as a bank that has since gone: it is laid nearly level (1 in 20) with the lowest road beside it.
+- End a road at the joints of its bridge, and draw the bridge in `bridges`: `left` and `right` edges in the direction of travel, `abutments` (a wall below each joint), `thick` (the whole depth: a `slab` on `girders` steel girders) and `piers` (a bent each: the `line` of its cap beam and the ground height its columns go down to, `foot`). `clear` is the clearance on record; the test holds the model to it. `unders` is the ground below the deck: its ring ends on the abutments' centre lines, so the step in the ground stays inside the walls.
 - `barriers` are walls along a line (parapets, the median, retaining walls: `up` and `down` metres from the road), `lines` are lane lines, strips 2.5 cm above the ground as built or a deck (`roadworks.py`). Crosswalks are not lines but `paint`.
 
-`tests/py/test_grades.py` holds every road under a 10 % grade and every bridge at 4.5 m or more over what runs below it. In `interchange` the 2017 LiDAR gives the heights where the road kept its line. Heights of the roads built since (the through roads, both flyovers, the ramps to them, the loop and every deck) are fitted between true ends and UNVERIFIED, and so are deck depths, abutments and barriers. The flyovers have no piers: no photo used shows them.
+`tests/py/test_grades.py` holds every road under a 10 % grade, the paving free of steps, every pier out of the roads, and every bridge within 0.15 m of its clearance on record. In `interchange` the 2017 LiDAR gives the heights where the road kept its line. Heights of the roads built since (the through roads, both flyovers, the ramps to them, the loop and every deck) are fitted between true ends and UNVERIFIED, and so are girder counts and depths, the shapes of abutments and piers, where the piers stand, the retaining walls (read from their shadows) and the graded ground. The bridges' lengths, spans, widths and clearances are from the National Bridge Inventory (FHWA, public domain): 1606172 (US 46 over Valley Road), 1607171 (eastbound flyover), 1607151 (westbound flyover) and 1607172 (the ramp beside the eastbound one). Their joints are read from the 2023 NAIP photo, in which the bridges stand. The 2023 LiDAR (NJ_NE6County_B23) that #608 asks for stops at the Essex County line south of the interchange, so no newer LiDAR of it was found.
+
+An area with `own_tiles` leaves a handful of faces past a grid line with the tile beside them (`layout.join_few`), so an export by a list of tiles leaves no gap.
 
 The `valley` area (#388) was replaced by `streets`: its tiles are deleted, and the main tiles it cut (`context`, `far_trees.bin`, `skirt`, `t_-1_-1`, `t_-1_-2`, `t_0_-1`, `t_0_0`, `t_1_0`, `t_1_1`, `t_1_2`) were restored to 9b75fd0, before its cut, so the streets export cuts them afresh.
 
@@ -209,7 +212,7 @@ Model metres, the same frame as every other source: +X east, +Y grid north, Z NA
 | `kit.py` | bpy helpers: materials by kind, a mesh `Builder`, placement, a check render |
 | `<area>/*.json` | The digitised plan, one file per zone (format below) |
 | `grades.py` | Roads at heights of their own: the ground on, beside and under them (numpy only) |
-| `roadworks.py` | Bridges, barriers and lane lines of an area's `roadworks` |
+| `roadworks.py` | Bridges (slab, girders, abutments, piers), barriers and lane lines of an area's `roadworks` |
 | `terrain.py` | Ground heights from the LiDAR (numpy only): soft ground follows it, paving is graded, lifts, the edge blend |
 | `ground.py` | One seamless ground mesh from the plan: terrain, paving, turf, curbs |
 | `paint.py` | Draws the marking textures (lines, stalls, field markings) from the plan. System Python with Pillow |
