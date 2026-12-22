@@ -5,7 +5,9 @@
       "name": "exterior",
       "style": "blanton_exterior",
       "outline": [[88.58, 420.67], [105.077, 413.679], [177.740, 442.560], [194.730, 480.310], [178.129, 487.211], [105.019, 458.686]],
-      "bays": [4, 20, 10, 4, 20, 10],
+      "bays": [4, 19, 10, 4, 19, 10],
+      "plaza_floor": [[0, -4, 136.62, 136.98], [6.5, 6.5, 136.62, 136.64], [18.4, 18.4, 136.6, 136.66], [24.3, 24.3, 136.63, 136.68], [30.2, 30.2, 136.79, 136.81], [45.27, 45.27, 136.84, 136.82]],
+      "entrance_floor": [[45.27, 45.27, 136.84, 136.95], [48.5, 48.5, 136.97, 136.95], [57, 57, 136.97, 136.95], [61.73, 61.73, 136.97, 136.95]],
       "arcade_back": [[91.941, 419.246], [109.803, 460.552]],
       "arcade_floor": [
         [0.0, 136.74, 136.74], [0.1, 136.75, 136.75], [0.2, 136.75, 136.77],
@@ -14,8 +16,8 @@
         [0.9, 136.69, 136.71], [1.0, 136.53, 136.60]
       ],
       "roof_vents": [[108.8, 437.9], [116.5, 441.0], [124.6, 444.3], [133.7, 447.7], [145.6, 452.6], [155.1, 456.1], [164.2, 459.9], [174.4, 463.7]],
-      "evidence": "Exterior elevations and glazing from Montclair Residence Life (https://inside.montclair.edu/campus-life-and-recreation/residence-life/residence-halls) and its published residence hall briefing (https://www.montclair.edu/procurement/wp-content/uploads/sites/159/2022/04/1522-Campus-Streaming-IPTV-Services-Residence-Hall-Slide-Deck.pdf#page=2). The ground-level arcade and colonnade are visible in the Montclarion move-in coverage (https://themontclarion.org/news/red-hawks-fill-the-nest-on-move-in-day/). The published model sets the footprint and roof levels. The west walk elevations and north platform grade come from the existing scripted paving. Vent centres come from NJOGIS Natural2020. Dock and arcade evidence is described in the Blanton survey in docs/ROADMAP.md.",
-      "unverified": "The regular facade bays, tint, arcade depth, lettering, vent profiles, dock edge and rail dimensions were fitted to photographs and the published ground. The exterior is an approximation."
+      "evidence": "Exterior elevations and glazing from Montclair Residence Life (https://inside.montclair.edu/campus-life-and-recreation/residence-life/residence-halls) and its published residence hall briefing (https://www.montclair.edu/procurement/wp-content/uploads/sites/159/2022/04/1522-Campus-Streaming-IPTV-Services-Residence-Hall-Slide-Deck.pdf#page=2). The ground-level arcade and colonnade are visible in the Montclarion move-in coverage (https://themontclarion.org/news/red-hawks-fill-the-nest-on-move-in-day/). The published model sets the footprint and roof levels. The west walk elevations and north platform grade come from the existing scripted paving. Vent centres come from NJOGIS Natural2020. Dock and arcade evidence is described in the Blanton survey in docs/ROADMAP.md. The plaza front follows two university photographs (the residence halls page above, and the elevated view on https://web.archive.org/web/2022/https://www.montclair.edu/residence-life/living-on-campus/residence-halls/blanton-hall/): 11, 4 and 4 bays, columns under every second line, a low panel, a ribbon window and a dark panel in each bay, and a two-storey entrance with a name beam over a balcony wall that folds between its columns.",
+      "unverified": "The depth of the plaza walk and of the entrance, the balcony's fold, the doors, the ground-floor windows, the recess on the east side, the regular facade bays, tint, arcade depth, lettering, vent profiles, dock edge and rail dimensions were fitted to photographs and the published ground. The exterior is an approximation."
     }
   ],
   "supersede": {
