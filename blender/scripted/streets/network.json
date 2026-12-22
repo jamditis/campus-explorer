@@ -1,5 +1,6 @@
 {
  "zone": "sn_network",
+ "prefix": "sn",
  "notes": "The public streets round the campus as one network (README: streets): Valley Road from 114 m south of the Normal Avenue junction to the foot of Yogi Berra Drive (the descent area), the junction with Normal Avenue west and east, the slip lane from Valley Road south-bound, the mouth of Skyline Way, and the first metres of each side street, driveway and lot entrance on Valley Road's east side. One carriageway outline (network.py), curb returns where two streets meet.",
  "footprint_notes": "The ground the streets area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "own_tiles_why": "The streets cross the normal area (which they claim) and run past core and descent without sharing an edge with them; their objects go in tiles of their own, one per grid cell (sw_streets<cell>_t_<x>_<y>), so the export writes none of the shared sw_t tiles and needs only this area built.",

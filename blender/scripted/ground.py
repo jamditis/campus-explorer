@@ -28,6 +28,9 @@ GRID = 2.0  # spacing of the points that make the ground follow the terrain, met
 TILE = 160.0
 LIP = 0.6  # depth of the skirt that closes any crack along the footprint edge
 CURB_H, CURB_W = 0.15, 0.15
+# the neighbour's ground this far over the footprint edge gets a face up to it, seen from this side;
+# at 5 cm the steps below it showed the sky through as white slits along a road's verge
+BANK = 0.02
 # base colours, linear RGB. Asphalt without a paint texture is retoned by the viewer (look.js); a
 # painted
 # sheet carries its own tone (paint.py), chosen to come out the same.
@@ -291,7 +294,7 @@ def build(lay, terrain, image_dir=None, seam=None):
                     # to
                     # it, seen from this side: without it you would look under the neighbour's edge
                     up = terrain.neighbour_z(xy[[a, b], 0], xy[[a, b], 1])
-                    if np.isfinite(up).all() and (up - z[[a, b]]).max() > 0.05:
+                    if np.isfinite(up).all() and (up - z[[a, b]]).max() > BANK:
                         hi = [
                             bm.verts.new((xy[i, 0], xy[i, 1], max(z[i], h) + 0.02))
                             for i, h in zip((a, b), up, strict=True)

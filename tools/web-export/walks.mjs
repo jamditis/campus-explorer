@@ -306,12 +306,100 @@ export function faces({ owner, lo, hi, edge, mid }) {
 
 const APRON = 0.05; // metres
 /** A short face down from a strip's two sides, as [owner, triangle], so they never show an opening under them. */
-export function apron({ owner, lo, hi, edge }) {
+export function apron({ owner, lo, hi, edge, skirt = APRON }) {
   const side = (o, l) => l.slice(1).flatMap((q, k) => {
-    const p = l[k], [p0, q0] = [p, q].map(([x, y, z]) => [x, y, z - APRON]);
+    const p = l[k], [p0, q0] = [p, q].map(([x, y, z]) => [x, y, z - skirt]);
     return [[o, [p, p0, q0]], [o, [p, q0, q]]];
   });
   return [...side(edge[0] ?? owner, lo), ...side(edge[1] ?? owner, [...hi].reverse())];
+}
+
+const STEP_SEEN = 0.003, CLOSED_EVERY = 0.2; // metres
+/** Upright faces, seen from both sides, between two heights along a line of { at, old } points. */
+function between(line) {
+  const out = [];
+  for (let i = 1; i < line.length; i++) {
+    const [p, q] = [line[i - 1], line[i]];
+    if (Math.max(Math.abs(p.old[2] - p.at[2]), Math.abs(q.old[2] - q.at[2])) < STEP_SEEN) continue;
+    for (const t of [[p.at, q.at, q.old], [p.at, q.old, p.old]]) out.push(t, [t[0], t[2], t[1]]);
+  }
+  return out;
+}
+
+const SEAM = 0.3; // metres: a step wider than this along a lawn piece's outline is another level, not a seam
+/**
+ * The seam round a lawn piece: faces between its edge and the old ground's, so a centimetre between them is no crack.
+ * `fresh` and `old` give the two heights at a point, or null; where `covered` there is nothing to see.
+ */
+export function seam(ring, fresh, old, covered) {
+  return ring.flatMap((p, k) => {
+    const q = ring[(k + 1) % ring.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / CLOSED_EVERY), runs = [[]];
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = [0, 1].map(j => p[j] + (q[j] - p[j]) * i / n), z = fresh(x, y), w = old(x, y);
+      if (z === null || w === null || Math.abs(z - w) > SEAM || covered(x, y)) runs.push([]); else runs.at(-1).push({ at: [x, y, z], old: [x, y, w] });
+    }
+    return runs.flatMap(between);
+  });
+}
+
+/**
+ * Upright faces at a hand-set strip's two ends, from its surface to the old walk's (`height`), seen from both sides, as
+ * [owner, triangle]: the old slab bends where it likes, so even a close fit leaves slivers to look through.
+ */
+export function closings({ owner, lo, hi, mid }, height) {
+  const out = [], rows = [0, ...ACROSS_AT, 1];
+  for (const k of [0, lo.length - 1]) {
+    const bump = [0, ...mid[k], 0], n = Math.ceil(Math.hypot(hi[k][0] - lo[k][0], hi[k][1] - lo[k][1]) / CLOSED_EVERY);
+    const line = Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n, q = Math.min(rows.length - 2, rows.findLastIndex(r => r <= t)), u = (t - rows[q]) / (rows[q + 1] - rows[q]);
+      const [x, y, z] = lo[k].map((v, j) => v + (hi[k][j] - v) * t), own = z + bump[q] + (bump[q + 1] - bump[q]) * u, old = height(x, y);
+      return { at: [x, y, own], old: [x, y, old !== null && Math.abs(old - own) < BUMP ? old : own] };
+    });
+    out.push(...between(line).map(t => [owner, t]));
+  }
+  return out;
+}
+
+const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+/** A closed outline as anticlockwise triangles (ears cut off one by one). */
+function ears(ring) {
+  const r = ring.reduce((s, p, k) => s + turn([0, 0], p, ring[(k + 1) % ring.length]), 0) > 0 ? [...ring] : [...ring].reverse(), out = [];
+  while (r.length > 2) {
+    const k = r.findIndex((b, i) => {
+      const a = r.at(i - 1), c = r[(i + 1) % r.length];
+      return turn(a, b, c) > 0 && !r.some(p => p !== a && p !== b && p !== c && turn(a, b, p) >= 0 && turn(b, c, p) >= 0 && turn(c, a, p) >= 0);
+    });
+    if (k < 0) throw new Error('an outline crosses itself');
+    out.push([r.at(k - 1), r[k], r[(k + 1) % r.length]]);
+    r.splice(k, 1);
+  }
+  return out;
+}
+
+/**
+ * A lawn piece of walk_strips.json as triangles facing up: each grid cell with a height at all four corners, cut off at
+ * the outline `ring`, so it never lies over the lawn that stays round it.
+ */
+export function lawn({ name, x, y, step, heights, ring }) {
+  const at = (i, j) => [x + step * i, y + step * j, heights[j]?.[i] ?? null], out = [], parts = ears(ring);
+  const within = (poly, [a, b]) => poly.flatMap((p, k) => { // the part left of a to b
+    const q = poly[(k + 1) % poly.length], u = turn(a, b, p), v = turn(a, b, q), cross = p.map((c, i) => c + (q[i] - c) * u / (u - v));
+    return u >= 0 ? (v >= 0 ? [p] : [p, cross]) : v > 0 ? [cross] : [];
+  });
+  heights.forEach((row, j) => row.forEach((_, i) => {
+    const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+    if (![a, b, c, d].every(p => p[2] !== null)) return;
+    for (const t of [[a, b, c], [a, c, d]]) {
+      const cut = parts.flatMap(e => {
+        const poly = e.reduce((s, p, k) => within(s, [p, e[(k + 1) % 3]]), t);
+        return poly.slice(2).map((p, k) => [poly[0], poly[k + 1], p]).filter(q => turn(...q) > 1e-6);
+      });
+      const whole = cut.reduce((s, q) => s + turn(...q), 0) > turn(...t) - 1e-6;
+      out.push(...(whole ? [t] : cut));
+    }
+  }));
+  if (!out.length) throw new Error(`${name}: no lawn in its grid`);
+  return out;
 }
 
 export const CELL = 0.2, WASTE = 1.2; // metres: the grid leftovers are found on; an old walk showing no wider than this is one
@@ -372,15 +460,18 @@ export function leftovers(cells, old = cells, paved = () => false, onRoute = () 
   return out;
 }
 
+const BUMP = 0.1; // metres: more than this off the line between the sides is not the walk's own shape
 /**
  * A hand-set strip of walk_strips.json ({ right, left }: the same number of [x, y] corners along each side, walking
  * forward) as a strip: cross-sections every metre at most, each at the height `height(x, y)` gives INSIDE metres in from
- * the side, so a raised rim or curb along the edge does not count. Throws where there is no walk to take a height from.
+ * the side, so a raised rim or curb along the edge does not count. Throws where there is no walk to take a height from. Corners given as
+ * [x, y, z] are new paving at that height; `skirt` is how far its sides reach down, where the ground lies lower.
  */
-export function setStrip({ name, right, left }, owner, height) {
+export function setStrip({ name, right, left, skirt }, owner, height) {
   if (right.length !== left.length || right.length < 2) throw new Error(`${name}: right and left need the same corners, two or more`);
-  const lo = [], hi = [], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const lo = [], hi = [], mid = [], mix = (p, q, t) => p.map((v, k) => v + (q[k] - v) * t);
   const side = (p, q) => {
+    if (p.length > 2) return p; // new paving, at the height it is given
     const t = Math.min(0.5, INSIDE / Math.hypot(q[0] - p[0], q[1] - p[1])), at = mix(p, q, t);
     // the middle's, then the far side's, where a notch is cut in this deep
     const z = height(...at) ?? height(...mix(p, q, 0.5)) ?? height(...mix(p, q, 1 - t));
@@ -391,9 +482,12 @@ export function setStrip({ name, right, left }, owner, height) {
     const n = Math.ceil(Math.max(...[right, left].map(l => Math.hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1]))));
     for (let i = k > 1 ? 1 : 0; i <= n; i++) {
       const r = mix(right[k - 1], right[k], i / n), l = mix(left[k - 1], left[k], i / n);
-      lo.push(side(r, l)); hi.push(side(l, r));
+      const a = side(r, l), b = side(l, r);
+      lo.push(a); hi.push(b);
+      // the old walk is not flat from side to side: follow it, or a crack opens where the strip ends on it
+      mid.push(ACROSS_AT.map(t => { const z = r.length > 2 ? null : height(...mix(r, l, t)), d = z === null ? 0 : z - a[2] - (b[2] - a[2]) * t; return Math.abs(d) < BUMP ? d : 0; }));
     }
   }
   if (!ring({ lo, hi })) throw new Error(`${name}: its sides cross or are swapped`);
-  return { why: 'set', owner, lo, hi, edge: [null, null] };
+  return { why: 'set', owner, lo, hi, mid, skirt, edge: [null, null] };
 }

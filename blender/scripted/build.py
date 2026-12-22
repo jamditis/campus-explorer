@@ -136,6 +136,7 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     terrain = ground.Terrain(
         lidar, edge, lay["lifts"], lay["footprint"], paved, voids, caps=caps, roads=roads,
         paving_edge=held, shared=[o["footprint"] for o in others if o["footprint"]],
+        claimed=[layout.load(HERE / name)["footprint"] for name in lay["claim"]],
     )
     authored = data / "authored"
     lay["image_dir"] = str(authored) if authored.exists() else None  # paint sheets, also on roofs

@@ -1,0 +1,642 @@
+{
+ "zone": "vn_roads",
+ "made_by": "blender/scripted/network.py",
+ "made_from": {
+  "network.json": "605f3ec3226dbd83c24452f70ad99b3c9e567def9cc4848e1da270de00664b0b",
+  "network.py": "fac133b0207b07b2a7b68f4367e7b9ab1f49585c1b57862ea38f6cadf31bda4f"
+ },
+ "notes": "Valley Road from the descent area's cut (y 811) north toward US 46, with the mouths of Pino Court and Adams Terrace, the driveways and the filling station's open front. One carriageway outline (network.py).",
+ "surfaces": [
+  {
+   "name": "VN_carriageway",
+   "kind": "asphalt",
+   "road": true,
+   "ring": [
+    [
+     489.543016,
+     826.377985
+    ],
+    [
+     495.33963,
+     832.457398
+    ],
+    [
+     488.413579,
+     839.061268,
+     4.0
+    ],
+    [
+     492.31045,
+     848.510273,
+     0.8
+    ],
+    [
+     496.563452,
+     846.756078
+    ],
+    [
+     498.24117,
+     850.823665
+    ],
+    [
+     493.987996,
+     852.57793,
+     0.8
+    ],
+    [
+     496.428072,
+     858.494546,
+     0.8
+    ],
+    [
+     500.680734,
+     856.740492
+    ],
+    [
+     505.713888,
+     868.943252
+    ],
+    [
+     501.460709,
+     870.697519,
+     0.8
+    ],
+    [
+     511.564066,
+     895.195804,
+     0.8
+    ],
+    [
+     515.816084,
+     893.441762
+    ],
+    [
+     521.002398,
+     906.014039
+    ],
+    [
+     516.749208,
+     907.768565,
+     0.8
+    ],
+    [
+     535.964848,
+     954.362016,
+     0.8
+    ],
+    [
+     540.216999,
+     952.608532
+    ],
+    [
+     543.724339,
+     961.113741
+    ],
+    [
+     539.472444,
+     962.867118,
+     0.8
+    ],
+    [
+     544.619361,
+     975.347193
+    ],
+    [
+     533.433302,
+     979.960444
+    ],
+    [
+     521.957284,
+     952.133775,
+     0.8
+    ],
+    [
+     517.429893,
+     954.001445
+    ],
+    [
+     496.684343,
+     903.712458
+    ],
+    [
+     501.216717,
+     901.842733,
+     0.541
+    ],
+    [
+     499.673954,
+     898.101891,
+     2.707
+    ],
+    [
+     495.142276,
+     901.518528
+    ],
+    [
+     490.807774,
+     895.769434
+    ],
+    [
+     496.837248,
+     891.223541,
+     4.0
+    ],
+    [
+     480.987006,
+     852.790397,
+     0.8
+    ],
+    [
+     476.49928,
+     854.706566
+    ],
+    [
+     475.16416,
+     851.579674
+    ],
+    [
+     479.690621,
+     849.646966,
+     0.8
+    ],
+    [
+     476.206113,
+     841.197845
+    ],
+    [
+     465.073375,
+     813.337999
+    ],
+    [
+     463.891467,
+     810.472149
+    ],
+    [
+     475.216196,
+     805.801709
+    ],
+    [
+     476.398104,
+     808.667559
+    ],
+    [
+     482.817047,
+     825.490982
+    ],
+    [
+     484.977958,
+     830.730688,
+     3.877
+    ]
+   ],
+   "holes": [],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "edges and curb returns read from the photos to about 0.3 m"
+  },
+  {
+   "name": "VN_valley_rd_E_walk_0",
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "ring": [
+    [
+     474.587558,
+     806.060966
+    ],
+    [
+     519.233154,
+     914.316131
+    ],
+    [
+     521.266983,
+     913.477358
+    ],
+    [
+     476.621387,
+     805.222193
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "a worn grey strip behind the curb, concrete only at s 32 to 42 and s 50; drawn as one concrete walk"
+  },
+  {
+   "name": "VN_valley_rd_E_walk_114",
+   "kind": "concrete",
+   "layer": 2.9,
+   "road": true,
+   "ring": [
+    [
+     519.233154,
+     914.316131
+    ],
+    [
+     544.434468,
+     975.423445
+    ],
+    [
+     546.468297,
+     974.584672
+    ],
+    [
+     521.266983,
+     913.477358
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "concrete; laid under the asphalt so the mouths cross it (dropped curbs not drawn)"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "VN_curb_0",
+   "path": [
+    [
+     463.891467,
+     810.472149
+    ],
+    [
+     465.073375,
+     813.337999
+    ],
+    [
+     476.206113,
+     841.197845
+    ],
+    [
+     479.690621,
+     849.646966,
+     0.8
+    ],
+    [
+     475.16416,
+     851.579674
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_1",
+   "path": [
+    [
+     476.49928,
+     854.706566
+    ],
+    [
+     480.987006,
+     852.790397,
+     0.8
+    ],
+    [
+     496.837248,
+     891.223541,
+     4.0
+    ],
+    [
+     490.807774,
+     895.769434
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_2",
+   "path": [
+    [
+     495.142276,
+     901.518528
+    ],
+    [
+     499.673954,
+     898.101891,
+     2.707
+    ],
+    [
+     501.216717,
+     901.842733,
+     0.541
+    ],
+    [
+     496.684343,
+     903.712458
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_3",
+   "path": [
+    [
+     517.429893,
+     954.001445
+    ],
+    [
+     521.957284,
+     952.133775,
+     0.8
+    ],
+    [
+     533.433302,
+     979.960444
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_4",
+   "path": [
+    [
+     544.619361,
+     975.347193
+    ],
+    [
+     539.472444,
+     962.867118,
+     0.8
+    ],
+    [
+     543.724339,
+     961.113741
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_5",
+   "path": [
+    [
+     540.216999,
+     952.608532
+    ],
+    [
+     535.964848,
+     954.362016,
+     0.8
+    ],
+    [
+     516.749208,
+     907.768565,
+     0.8
+    ],
+    [
+     521.002398,
+     906.014039
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_6",
+   "path": [
+    [
+     515.816084,
+     893.441762
+    ],
+    [
+     511.564066,
+     895.195804,
+     0.8
+    ],
+    [
+     501.460709,
+     870.697519,
+     0.8
+    ],
+    [
+     505.713888,
+     868.943252
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_7",
+   "path": [
+    [
+     500.680734,
+     856.740492
+    ],
+    [
+     496.428072,
+     858.494546,
+     0.8
+    ],
+    [
+     493.987996,
+     852.57793,
+     0.8
+    ],
+    [
+     498.24117,
+     850.823665
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_8",
+   "path": [
+    [
+     496.563452,
+     846.756078
+    ],
+    [
+     492.31045,
+     848.510273,
+     0.8
+    ],
+    [
+     488.413579,
+     839.061268,
+     4.0
+    ],
+    [
+     495.33963,
+     832.457398
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  },
+  {
+   "name": "VN_curb_9",
+   "path": [
+    [
+     489.543016,
+     826.377985
+    ],
+    [
+     484.977958,
+     830.730688,
+     3.877
+    ],
+    [
+     482.817047,
+     825.490982
+    ],
+    [
+     476.398104,
+     808.667559
+    ],
+    [
+     475.216196,
+     805.801709
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "curb assumed all round the carriageway (dropped curbs not drawn)"
+  }
+ ],
+ "markings": [
+  {
+   "name": "valley_CL_W_1",
+   "type": "line",
+   "path": [
+    [
+     469.225646,
+     808.272276
+    ],
+    [
+     478.032762,
+     829.62748
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_1",
+   "type": "line",
+   "path": [
+    [
+     469.410539,
+     808.196024
+    ],
+    [
+     478.217655,
+     829.551228
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_W_2",
+   "type": "line",
+   "path": [
+    [
+     482.989147,
+     841.645559
+    ],
+    [
+     501.670908,
+     886.944476
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_2",
+   "type": "line",
+   "path": [
+    [
+     483.174041,
+     841.569307
+    ],
+    [
+     501.855801,
+     886.868224
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_W_3",
+   "type": "line",
+   "path": [
+    [
+     505.483512,
+     896.189153
+    ],
+    [
+     539.072555,
+     977.634755
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "valley_CL_E_3",
+   "type": "line",
+   "path": [
+    [
+     505.668406,
+     896.1129
+    ],
+    [
+     539.257449,
+     977.558503
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road",
+   "unverified": "double yellow; open at the side streets"
+  },
+  {
+   "name": "pino_ct_crosswalk",
+   "type": "crosswalk",
+   "line": [
+    [
+     486.782815,
+     826.451545
+    ],
+    [
+     489.465142,
+     837.676745
+    ]
+   ],
+   "width": 2.0,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road"
+  },
+  {
+   "name": "pino_ct_stop_bar",
+   "type": "line",
+   "path": [
+    [
+     490.951703,
+     830.789791
+    ],
+    [
+     491.829617,
+     834.754544
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white",
+   "evidence": "ortho2020 (0.15 m), naip2023 (0.3 m), osm; read in a frame along the road"
+  }
+ ]
+}
