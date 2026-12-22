@@ -1,5 +1,5 @@
 {
-  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south).",
+  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them.",
   "walks": [
     {
       "name": "Schmitt Hall south passage: from the quad, under the bridge to Finley Hall, to the path by Life Hall",
@@ -8,7 +8,8 @@
     },
     {
       "name": "Yogi Berra Drive's bridge over the railway, north walk",
-      "points": [[-217.0, -450.4], [-222.8, -452.7], [-264.5, -470.9], [-295.5, -484.2]],
+      "bridge": true,
+      "points": [[-209.1, -452.0], [-217.0, -450.4], [-222.8, -452.7], [-264.5, -470.9], [-295.5, -484.2]],
       "source": "OpenStreetMap draws this walk about 1 m south of where it is, along the bridge's low wall. Moved to the middle of the walk of blender/scripted/railbridge/ (2017 LiDAR, NJ 2020 ortho)"
     }
   ]

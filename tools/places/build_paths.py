@@ -580,7 +580,9 @@ def main(argv: list[str] | None = None) -> int:
             ends.append(n)
         nodes += pts[1:-1]
         line = resample(pts, GRADE_STEP_M)
-        grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
+        # (level on a bridge, as for the bridges of the map above: the DEM is bare earth)
+        h = None if w.get("bridge") else heights.sample([bp.from_local(x, z) for x, z in line])
+        grade = 0.0 if h is None else steepest(line, h)
         flags = 2 if grade is not None and grade > STEEP_PCT else 0
         ids = [ends[0], *range(len(nodes) - len(pts) + 2, len(nodes)), ends[1]]
         for a, b in zip(ids, ids[1:], strict=False):

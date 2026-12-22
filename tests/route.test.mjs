@@ -169,3 +169,14 @@ test('a step-free route ends at the other entrance from the nearest start, not a
   const r = route(g, { x: 0, z: 0 }, { osm: 'way/9', x: 30, z: 0 }, { stepFree: true });
   assert.deepEqual([r.points[0], r.points.at(-1)], [[0, 0], [10, 0]]);
 });
+
+test('the published graph takes a step-free walker over the bridge to the other side of the railway', () => {
+  // the known walk on the bridge has bare-earth heights under it (the cut): it must not count as steep
+  const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url), 'utf8'));
+  const g = parsePaths(json('paths.json'), json('paths-blocked.json'));
+  const off = i => Math.hypot(g.x[i] + 295.5, g.z[i] + 484.2);
+  const node = g.x.reduce((best, _, i) => (off(i) < off(best) ? i : best), 0);
+  g.entrances.set('way/bridge-end', [{ node, mapped: false }]);
+  const r = route(g, { x: -209, z: -452 }, { osm: 'way/bridge-end', name: 'End', x: -295.5, z: -484.2, r: 5 }, { stepFree: true });
+  assert.ok(r && r.length < 110, `straight over the bridge, not round: ${r?.length}`);
+});
