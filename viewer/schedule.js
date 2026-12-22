@@ -168,8 +168,8 @@ export function nearestTiles(tiles, focus, count) {
 /**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
- * with their detail tiles (nearestTiles). `stay`: nothing loads after this batch until the visitor asks (data saver),
- * so it holds what only the view from above shows too.
+ * with their detail tiles (nearestTiles). `stay`: what a walker at the start cannot see is kept in the batch: nothing loads
+ * after it until the visitor asks (data saver), or the visit opens on a shared view, whose camera can stand anywhere.
  */
 export function firstBatch(tiles, focus, count, { stay = false } = {}) {
   if (!Array.isArray(tiles)) return [];

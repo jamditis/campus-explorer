@@ -105,7 +105,7 @@ fi
 
 # 2g. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
 # phone stands there sooner; before the far versions, so each file has its own
-node start_cut.mjs "$S" "$OUT/app.js" | grep '^start cut '
+node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
 
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
