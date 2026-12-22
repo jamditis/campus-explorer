@@ -122,6 +122,9 @@ if os.environ.get("LABEL_TILES") is not None:  # build_web.sh: label the files t
     raise SystemExit(0)
 
 paint = json.load(open(S + "/paint.json")) if os.path.exists(S + "/paint.json") else []
+for p in paint:
+    if os.path.exists(S + "/lite/" + p["file"]):
+        p["lite"] = "lite/" + p["file"]  # half size, for the lite profile (paint_lite.mjs)
 tile_labels = {}
 for t in tiles:
     name = t["file"][:-4]

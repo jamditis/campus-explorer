@@ -138,6 +138,7 @@ node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.
 # the town's ground for a phone's opening view (town_lite.mjs, lite/town.glb), in before the opening picture fades
 node town_lite.mjs "$S" | tail -1
 node ground_far.mjs "$S" | tail -1
+node paint_lite.mjs "$S" | tail -1  # the lot markings at half size (lite/paint_*.webp)
 
 # 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
