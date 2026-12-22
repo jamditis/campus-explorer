@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, unreachableOnLite, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -141,6 +141,13 @@ test('nearestTiles: an exterior overlay past the campus tiles is the ground of i
   assert.deepEqual(names(nearestTiles(tiles, { x: 3 * TILE_SIZE, z: 0 }, 1)), ['sw_road_t_3_0.glb']);
   assert.deepEqual(names(nearestTiles(tiles, { x: 3 * TILE_SIZE, z: 0 }, 2)), ['sw_road_t_3_0.glb', 'sw_road_t_2_0.glb']);
   assert.deepEqual(names(nearestTiles(tiles, { x: 0, z: 0 }, Infinity)), ['t_0_0.glb', 'sw_road_t_3_0.glb', 'sw_road_t_2_0.glb']); // each once
+});
+
+test('unreachableOnLite names a tile that a phone standing on it would not load', () => {
+  const town = tile(9, 0), rider = { ...tile(8, 0), file: 'sw_far_t_8_0.glb', overlay: true, squares: [[1e5, 1e5]] };
+  assert.deepEqual(unreachableOnLite([...grid(2), town]), []);
+  assert.deepEqual(unreachableOnLite([...grid(2), { ...tile(9, 0), file: 'n_in_t_9_0.glb', interior: true }]), ['n_in_t_9_0.glb']); // no ground there
+  assert.deepEqual(unreachableOnLite([...grid(2), tile(8, 0), rider]), ['sw_far_t_8_0.glb']); // it reaches no loaded square
 });
 
 test('tileAt finds the containing tile', () => {

@@ -5,6 +5,9 @@
 /** Edge length of a tile square, metres. */
 export const TILE_SIZE = 160;
 
+/** Centred tiles kept in memory in the lite profile (phones). */
+export const LITE_TILES = 9;
+
 const HALF = TILE_SIZE / 2;
 // Ahead-of-viewer weighting for the tie-break key: 0.7x straight ahead, 1.3x straight behind.
 const AHEAD_WEIGHT = 0.3;
@@ -166,6 +169,15 @@ export function nearestTiles(tiles, focus, count) {
     for (const r of riders.get(key(t.center)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
   }
   return out;
+}
+
+/**
+ * The files a phone never loads although the visitor stands on them: centred tiles that are not among the LITE_TILES
+ * nearest (nearestTiles) at the centre of one of their own squares. CI holds this at none (tools/ci/phone_tiles.mjs).
+ */
+export function unreachableOnLite(tiles) {
+  return tiles.filter((t) => hasCentre(t)
+    && squaresOf(t).some(([x, z]) => !nearestTiles(tiles, { x, z }, LITE_TILES).includes(t))).map((t) => t.file);
 }
 
 /**
