@@ -142,13 +142,16 @@ export function orderTiles(tiles, focus, dir = null) {
 
 /**
  * The `count` nearest centred base tiles to focus = { x, z } (viewer metres), in load order,
- * each followed by any interior and exterior detail tiles that reach its square.
+ * each followed by any interior and exterior detail tiles that reach its square. An exterior detail tile whose own
+ * square has no base tile is the ground there (the US 46 interchange, past the campus's tiles), so it counts as a
+ * base tile itself: as a rider only, a phone would never load it, and nobody could walk on it.
  */
 export function nearestTiles(tiles, focus, count) {
   if (!Array.isArray(tiles)) return [];
   const n = count === Infinity ? Infinity : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
   const key = ([x, z]) => `${x},${z}`;
-  const riders = new Map();
+  const riders = new Map(), based = new Set(tiles.filter((t) => hasCentre(t) && !followsGround(t)).map((t) => key(t.center)));
+  const ground = (t) => !followsGround(t) || (t.overlay && !based.has(key(t.center)));
   for (const t of tiles) {
     if (!hasCentre(t) || !followsGround(t)) continue;
     for (const c of squaresOf(t)) {
@@ -158,8 +161,8 @@ export function nearestTiles(tiles, focus, count) {
     }
   }
   const out = [], taken = new Set();
-  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && !followsGround(t)), focus).slice(0, n)) {
-    out.push(t);
+  for (const t of orderTiles(tiles.filter((t) => hasCentre(t) && ground(t)), focus).slice(0, n)) {
+    if (!taken.has(t)) { taken.add(t); out.push(t); }
     for (const r of riders.get(key(t.center)) ?? []) if (!taken.has(r)) { taken.add(r); out.push(r); }
   }
   return out;

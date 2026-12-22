@@ -133,6 +133,16 @@ test('nearestTiles keeps coincident base tiles when exterior overlays reach thei
   assert.deepEqual(nearestTiles([main, rail, figures, tile(1, 0)], { x: TILE_SIZE, z: 0 }, 1), [tile(1, 0), figures]);
 });
 
+test('nearestTiles: an exterior overlay past the campus tiles is the ground of its square', () => {
+  // the US 46 interchange: no base tile lies there, so nothing else would bring its tiles in on a phone
+  const main = tile(0, 0), out = (i) => ({ ...tile(i, 0), file: `sw_road_t_${i}_0.glb`, overlay: true });
+  const across = { ...out(3), squares: [tile(2, 0).center, tile(3, 0).center, main.center] };
+  const tiles = [main, out(2), across];
+  assert.deepEqual(names(nearestTiles(tiles, { x: 3 * TILE_SIZE, z: 0 }, 1)), ['sw_road_t_3_0.glb']);
+  assert.deepEqual(names(nearestTiles(tiles, { x: 3 * TILE_SIZE, z: 0 }, 2)), ['sw_road_t_3_0.glb', 'sw_road_t_2_0.glb']);
+  assert.deepEqual(names(nearestTiles(tiles, { x: 0, z: 0 }, Infinity)), ['t_0_0.glb', 'sw_road_t_3_0.glb', 'sw_road_t_2_0.glb']); // each once
+});
+
 test('tileAt finds the containing tile', () => {
   const tiles = [skirt, ...grid(1)];
   assert.equal(tileAt(tiles, 0, 0).file, 't_0_0.glb');
