@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
-import { apron, CELL, corners, DROP, faces, leftovers, ring, routes, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
+import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
 
 const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
 const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
@@ -203,6 +203,19 @@ test('a hand-set strip follows its corners, at the height of the walk inside its
   assert.deepEqual(s.lo[4], [4, -1.5, 10.08]);
   assert.deepEqual(s.hi[8], [8, 1.5, 10.16]);
   assert.equal(s.owner, CORE);
+  // a walk 3 cm higher along its middle keeps that shape; a curb in its middle does not count
+  const top = z => faces(setStrip({ name: 'crown', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] }, CORE, (x, y) => (Math.abs(y) < 0.1 ? z : 10))).get(CORE).flat().filter(p => p[1] === 0).map(p => p[2]);
+  assert.ok(top(10.03).length && top(10.03).every(z => Math.abs(z - 10.03) < 1e-9));
+  assert.ok(top(10.3).every(z => z === 10));
+  // an old slab 3 cm higher at the start, between the points the strip follows: a face closes the step there only
+  const bent = (x, y) => (x < 0.5 && y > 0.1 && y < 0.6 ? 10.03 : 10);
+  const shut = closings(setStrip({ name: 'bent', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] }, CORE, bent), bent).map(([, t]) => t);
+  assert.ok(shut.length && shut.flat().every(([x, y, z]) => x === 0 && y > -0.2 && y < 0.9 && z >= 10 && z <= 10.03));
+  assert.ok(shut.flat().some(p => p[2] === 10.03));
+  // new paving where there is none: at its own height, its sides down to lower ground
+  const pad = setStrip({ name: 'pad', right: [[0, -1.5, 10], [4, -1.5, 9.8]], left: [[0, 1.5, 10], [4, 1.5, 9.8]], skirt: 0.4 }, CORE, () => null);
+  assert.deepEqual([pad.lo[2][2], pad.hi[4][2]], [9.9, 9.8]);
+  assert.ok(apron(pad).some(([, t]) => t.some(p => Math.abs(p[2] - 9.4) < 1e-9)));
   const f = { name: 'x', right: [[0, -1.5], [4, -1.5]], left: [[0, 1.5], [4, 1.5]] };
   assert.throws(() => setStrip({ ...f, right: f.left, left: f.right }, CORE, height), /swapped/);
   assert.throws(() => setStrip(f, CORE, () => null), /no walk/);
@@ -210,9 +223,18 @@ test('a hand-set strip follows its corners, at the height of the walk inside its
 });
 
 test('every strip in walk_strips.json has a name, a reason and sides that face the right way', () => {
-  const { strips: list, clears } = JSON.parse(readFileSync(new URL('../tools/web-export/walk_strips.json', import.meta.url), 'utf8'));
+  const { strips: list, clears, lawns } = JSON.parse(readFileSync(new URL('../tools/web-export/walk_strips.json', import.meta.url), 'utf8'));
   assert.ok(list.length);
   for (const f of list) { assert.ok(f.name && f.why); setStrip(f, CORE, () => 0); }
+  for (const l of lawns) {
+    assert.ok(l.name && l.why && l.into.split('|').length === 3);
+    // the new lawn covers the outline that is cut out, all of it and nothing past it
+    const flat = t => area(t.map(([x, y]) => [x, y])), tris = lawn(l);
+    assert.ok(Math.abs(tris.reduce((s, t) => s + flat(t), 0) - area(l.ring)) < 0.01, `${l.name}: not the area of its outline`);
+    const r = region(l.ring);
+    for (const t of tris) assert.ok(r.within(...[0, 1].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3)), `${l.name}: lawn past its outline`);
+    assert.ok(l.heights.slice(1).every((row, j) => row.every((z, i) => z === null || l.heights[j][i] === null || Math.abs(z - l.heights[j][i]) < 0.5 * l.step)), `${l.name}: a step in the lawn`);
+  }
   for (const { name, why, ring: r } of clears) {
     assert.ok(name && why);
     assert.ok(r.reduce((a, [x, y], i) => a + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * y, 0) > 0, `${name}: clockwise`);
@@ -222,4 +244,15 @@ test('every strip in walk_strips.json has a name, a reason and sides that face t
 test('the site build makes the ground steps again when a hand-set strip changes', () => {
   const key = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8').split('\n').find(l => l.startsWith('ground=$CACHE/'));
   assert.match(key, / walk_strips\.json /);
+});
+
+test('the seam round a lawn piece closes small steps, not where paving covers it or the ground is another level', () => {
+  const ring = [[0, 0], [2, 0], [2, 2], [0, 2]], fresh = () => 10, count = (old, covered = () => false) => seam(ring, fresh, old, covered).length;
+  const all = seam(ring, fresh, () => 10.02, () => false);
+  assert.equal(all.length, 4 * 10 * 4); // four sides, every 0.2 m, two triangles seen from both sides
+  assert.ok(all.flat().every(p => p[2] === 10 || p[2] === 10.02));
+  assert.equal(count(() => 10), 0);
+  assert.equal(count(() => 11), 0);
+  assert.equal(count(() => null), 0);
+  assert.equal(count(() => 10.02, () => true), 0);
 });

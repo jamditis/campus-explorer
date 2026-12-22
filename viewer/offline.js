@@ -1,4 +1,5 @@
-// The offline cache (sw.js): registered once the first view is up, so it never slows the first load.
+// The offline cache (sw.js): registered once the first view is up, so it never slows the first load; on lite once the
+// campus round the visitor is in, since the worker's own download (7 MB) takes the slow wire from what is in view.
 // ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
 
 // bytes of model files kept on the device: the lite profile's tiles near the view fit well inside the smaller one
@@ -22,8 +23,12 @@ export async function startOffline(app, params) {
   // model files this page loaded before the worker controlled it (the first visit): the worker stores them too
   const seen = () => ({ type: 'seen', urls: performance.getEntriesByType('resource').map(r => r.name).filter(u => u.includes('/models/')) });
   performance.setResourceTimingBufferSize?.(2000); // the default 250 entries run out before the first tiles are in
-  const off = app.on('scene:ready', () => {
-    off();
+  const offReady = app.on('scene:ready', () => { offReady(); if (app.world.profile !== 'lite') register(); });
+  const offComplete = app.on('scene:complete', () => { offComplete(); register(); });
+  let registered = false;
+  function register() {
+    if (registered) return;
+    registered = true;
     sw.register('./sw.js').then(() => sw.ready).then(reg => {
       reg.active.postMessage(budget());
       reg.active.postMessage(seen());
@@ -31,7 +36,7 @@ export async function startOffline(app, params) {
       // tiles that arrived between this message and the worker taking control of the page
       sw.addEventListener('controllerchange', () => sw.controller?.postMessage(seen()), { once: true });
     }).catch(e => console.warn('offline cache not available', e));
-  });
+  }
   // A new version installed during an earlier visit takes over now, before the campus loads: the old worker must
   // have no requests in flight to hand over, and a loading page would keep it busy. Then one reload.
   // Chrome stops the old worker to switch once this page has loaded; a request that reaches it before the stop ends

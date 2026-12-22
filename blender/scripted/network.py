@@ -4,14 +4,16 @@ curb-return arcs. The carriageway is one outline (the union of every street's ri
 raised islands), so a junction has one owner and one triangulation, not strips that stop short of
 each other.
 
-usage: python3 blender/scripted/network.py      (system Python with shapely 2)
+usage: python3 blender/scripted/network.py [AREA ...]      (system Python with shapely 2)
 
-Reads blender/scripted/streets/network.json; writes footprint.json and sn_roads.json beside it,
-plan files in the format of README.md, each with the sha256 of this file and of network.json
-(tests/py/test_network.py fails when they are stale: run this again). CI has no shapely: Frame and
+Reads blender/scripted/AREA/network.json (every area that has one when none is named); writes
+footprint.json and <prefix>_roads.json beside it, plan files in the format of README.md, each with
+the sha256 of this file and of network.json (tests/py/test_network.py fails when they are stale:
+run this again). CI has no shapely: Frame and
 the path helpers are pure (geom.py only) and tested there; the union runs here only.
 
 network.json, in model metres (x east, y north):
+  prefix   the area's short name: its zones and object names start with it.
   frames   name -> {"centre": path}: a street's centre line, straight runs and true arcs. A frame
            measures s along the centre (0 at its first point; before 0 and past the end it goes
            on along the end runs) and t to its right (negative: left).
@@ -49,7 +51,6 @@ sys.path.insert(0, str(HERE))
 
 import geom  # noqa: E402
 
-AREA = HERE / "streets"
 # metres of straight run left between two tangent points, so rounding cannot break a fit
 SLACK = 0.002
 REACH = 15.0  # metres: a return radius given "at" a point applies to returns this near it
@@ -340,7 +341,7 @@ def return_radius(spec):
     return r
 
 
-def footprint(spec, frames, claim):
+def footprint(area, spec, frames, claim):
     """The footprint: bands along frames and rings, kept spec["gap"] clear of every area it does
     not claim, simplified to 2 cm."""
     import layout
@@ -362,7 +363,7 @@ def footprint(spec, frames, claim):
     shape = unary_union(parts)
     gap = spec["gap"]
     for d in layout.areas():
-        if d.name in ("streets", *claim) or not (d / "footprint.json").exists():
+        if d.name in (area, *claim) or not (d / "footprint.json").exists():
             continue
         ring = layout.load(d)["footprint"]
         if ring:
@@ -405,28 +406,30 @@ def plan(net):
     islands = [(x["name"], resolve(x["ring"])) for x in net.get("islands", [])]
     rings = outline(ribbons + fills, islands, return_radius(net["returns"]))
     (outer, _), holes = rings[0], [r for r, _ in rings[1:]]
+    up = net["prefix"].upper()
     ev = net["evidence"]
     unv = net["unverified"]
     surfaces = [
-        dict(name="SN_carriageway", kind="asphalt", road=True, ring=outer, holes=holes,
+        dict(name=f"{up}_carriageway", kind="asphalt", road=True, ring=outer, holes=holes,
              evidence=ev, unverified=unv)
     ]
     for x in net.get("islands", []):
         if x.get("kind"):
-            surfaces.append(dict(name=f"SN_{x['name']}", kind=x["kind"], layer=5,
+            surfaces.append(dict(name=f"{up}_{x['name']}", kind=x["kind"], layer=5,
                                  ring=resolve(x["ring"]), evidence=x.get("evidence", ev),
                                  unverified=x.get("unverified", unv)))
     for w in net.get("walks", []):
         f = frames[w["frame"]]
         (a, b), (t0, t1) = w["s"], w["t"]
         extra = {k: v for k, v in w.items() if k not in ("name", "frame", "s", "t")}
-        surfaces.append(dict(name=f"SN_{w['name']}", kind=extra.pop("kind", "concrete"), layer=2.9,
-                             road=True, ring=fit(f.run(a, b, t0) + f.run(a, b, t1)[::-1], True, ()),
+        surfaces.append(dict(name=f"{up}_{w['name']}", kind=extra.pop("kind", "concrete"),
+                             layer=2.9, road=True,
+                             ring=fit(f.run(a, b, t0) + f.run(a, b, t1)[::-1], True, ()),
                              **extra))
     for x in net.get("areas", []):
         f = frames[x["frame"]] if "frame" in x else None
         extra = {k: v for k, v in x.items() if k not in ("name", "frame", "ring")}
-        surfaces.append(dict(name=f"SN_{x['name']}", ring=fit(resolve(x["ring"], f), True, ()),
+        surfaces.append(dict(name=f"{up}_{x['name']}", ring=fit(resolve(x["ring"], f), True, ()),
                              **extra))
     curbs = _curbs(outer, holes, ends, net)
     markings = [paint_mark(m, frames) for m in net.get("paint", [])]
@@ -437,47 +440,54 @@ def _curbs(outer, holes, ends, net):
     """A curb along every edge of the carriageway but the ends of a street at the area's edge
     (`ends`: an edge between the two end points of one ribbon), with the carriageway on its right
     (the build's curb side: ground.py), so round an island it runs anticlockwise."""
+    up = net["prefix"].upper()
     ev, unv = net["evidence"], "curb assumed all round the carriageway (dropped curbs not drawn)"
     rev = outer[::-1]  # clockwise: the carriageway on the right
     n = len(rev)
     cuts = [i for i in range(n) if (tuple(_r6(rev[i])), tuple(_r6(rev[(i + 1) % n]))) in ends]
     curbs = []
     if not cuts:
-        curbs.append(dict(name="SN_curb_0", path=rev, closed=True, evidence=ev, unverified=unv))
+        curbs.append(dict(name=f"{up}_curb_0", path=rev, closed=True, evidence=ev, unverified=unv))
     for k, i in enumerate(cuts):
         j = cuts[(k + 1) % len(cuts)]
         idx = list(range(i + 1, (j if j > i else j + n) + 1))
         path = [list(rev[m % n]) for m in idx]
         if len(path) > 1:
             path[0], path[-1] = path[0][:2], path[-1][:2]
-            curbs.append(dict(name=f"SN_curb_{k}", path=path, evidence=ev, unverified=unv))
+            curbs.append(dict(name=f"{up}_curb_{k}", path=path, evidence=ev, unverified=unv))
     for k, h in enumerate(holes):
-        curbs.append(dict(name=f"SN_island_curb_{k}", path=h[::-1], closed=True, evidence=ev,
+        curbs.append(dict(name=f"{up}_island_curb_{k}", path=h[::-1], closed=True, evidence=ev,
                           unverified=unv))
     return curbs
 
 
-def main():
-    net = json.loads((AREA / "network.json").read_text())
+def write(area):
+    here = HERE / area
+    net = json.loads((here / "network.json").read_text())
     frames, roads = plan(net)
-    stamp = digest(AREA / "network.json", Path(__file__))
-    claim = net["rules"].get("claim", [])
+    stamp = digest(here / "network.json", Path(__file__))
+    prefix = net["prefix"]
     foot = dict(
-        zone="sn_footprint",
+        zone=f"{prefix}_footprint",
         made_by="blender/scripted/network.py",
         made_from=stamp,
         notes=net["footprint_notes"],
-        footprint=footprint(net["outline"], frames, claim),
+        footprint=footprint(area, net["outline"], frames, net["rules"].get("claim", [])),
         own_tiles=True,
         own_tiles_why=net["own_tiles_why"],
         supersede=net["rules"],
     )
-    roads = dict(zone="sn_roads", made_by="blender/scripted/network.py", made_from=stamp,
+    roads = dict(zone=f"{prefix}_roads", made_by="blender/scripted/network.py", made_from=stamp,
                  notes=net["notes"], **roads)
-    (AREA / "footprint.json").write_text(json.dumps(foot, indent=1) + "\n")
-    (AREA / "sn_roads.json").write_text(json.dumps(roads, indent=1) + "\n")
-    print(f"streets: {len(roads['surfaces'])} surfaces, {len(roads['curbs'])} curbs, "
+    (here / "footprint.json").write_text(json.dumps(foot, indent=1) + "\n")
+    (here / f"{prefix}_roads.json").write_text(json.dumps(roads, indent=1) + "\n")
+    print(f"{area}: {len(roads['surfaces'])} surfaces, {len(roads['curbs'])} curbs, "
           f"{len(roads['markings'])} markings, footprint {len(foot['footprint'])} points")
+
+
+def main():
+    for area in sys.argv[1:] or sorted(f.parent.name for f in HERE.glob("*/network.json")):
+        write(area)
 
 
 if __name__ == "__main__":

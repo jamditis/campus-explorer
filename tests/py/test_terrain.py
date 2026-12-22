@@ -229,6 +229,21 @@ class Grading(unittest.TestCase):
         z = t.neighbour_z(np.array([58.0, 142.0]), np.array([0.0, 0.0]))
         np.testing.assert_allclose(z, [99.0, 96.0], atol=0.01)
 
+    def test_the_cut_across_a_claimed_area_keeps_its_own_heights(self):
+        # a road 10 cm higher in its middle than the LiDAR, cut along y 0 (x 80 to 120)
+        crown = lambda x: 100 - 0.02 * x + np.where((x > 95) & (x < 105), 0.1, 0.0)  # noqa: E731
+        samples = [[x, -0.05, float(crown(x))] for x in range(80, 121)]
+        claim = [(70, -50), (130, -50), (130, 1), (70, 1)]
+        road = [(80, 0), (120, 0), (120, 50), (80, 50)]
+        x = np.array([85.0, 96.0, 100.0, 104.0, 110.0])
+        with tempfile.TemporaryDirectory() as d:
+            t = terrain.Terrain(
+                lidar_file(d), edge=samples, footprint=FOOT, paved=[road], claimed=[claim]
+            )
+        z = t.surface(x, np.zeros(5), np.ones(5, bool))
+        np.testing.assert_allclose(z, crown(x), atol=0.005)
+        self.assertIn([100.0, 0.0], t.break_points())
+
     def test_edge_samples_are_not_averaged_across_a_step_in_the_neighbour(self):
         # the neighbour's ground steps up 1 m at x 100 (a skirt, then another model's sidewalk):
         # two meshes, two runs, each met at its own height up to the step

@@ -415,8 +415,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   renderer.domElement.addEventListener('webglcontextrestored', () => { bakeEnvironment(); shadowDirty = true; onChange(); });
 
   // --- city lights after dark: lit windows on the far houses and the skyline stand-in, drawn from a hash of
-  // world position (UNVERIFIED pattern, not data: which windows are lit is chosen at random, as for the fake
-  // rooms behind campus windows). No extra draws: the materials' own shaders, only while CITY is above 0 ---
+  // world position (UNVERIFIED pattern, not data: which windows are lit is chosen at random). No extra draws: the materials' own shaders, only while CITY is above 0 ---
   function cityLights(m, skyline) {
     if (m.userData.city) return;
     m.userData.city = true;
@@ -786,7 +785,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
     if (LAND.used) loadLand();
   }
-  function loadLand() { LAND.used = true; hold.run(() => { if (LAND.file) loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace); }); }
+  function loadLand() { LAND.used = true; hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true); }
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
@@ -796,7 +795,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    loadInto(t, file).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
+    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
@@ -813,9 +812,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!m || m.userData.canopy) return;
     const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
     m.userData.canopy = true; hold.run(() => {
-      loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
-      if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
-    });
+      const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+      return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
+    }, true);
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
@@ -1270,13 +1269,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       }
     });
   }
-  // Interior mapping: fake rooms behind vertical window glass. World-space cells (3.6 m bays,
-  // 3.4 m storeys, 5 m deep) aligned to each facade; per-room tint and lights from a hash of the cell.
+  // Window glass of a building with no modelled interior: a solid, opaque pane, with nothing drawn behind it. A building
+  // stays solid until its interior is built (fake rooms in perspective stood here before: they slid as one walked past).
   // `vol` (glass near a building with a real interior, see setInteriors): vertical glass inside a volume
-  // grown by GLASS_GROW gets no fake rooms; 2 also draws it see-through (clear glazing), 1 keeps it opaque.
+  // grown by GLASS_GROW is real glass; 2 also draws it see-through (clear glazing), 1 keeps it opaque.
   // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
-  // outside the pane keeps its fake rooms as it does on a building with no interior.
+  // outside the pane stays solid as it does on a building with no interior.
   function glassInterior(m, vol = 0) {
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
@@ -1285,11 +1284,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vGiPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(modelMatrix) * objectNormal);`);
+          #ifdef USE_INSTANCING
+            mat4 giM = modelMatrix * instanceMatrix;
+          #else
+            mat4 giM = modelMatrix;
+          #endif
+          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vGiPos; varying vec3 vGiNrm; uniform float giCity;
-          float giHash(vec3 c) { return fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
@@ -1324,34 +1327,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
             ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
             if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
-              vec3 N = normalize(vec3(Nw.x, 0.0, Nw.z)), T = vec3(-N.z, 0.0, N.x);
-              const vec3 CELL = vec3(3.6, 3.4, 5.0);
-              vec3 p = vec3(dot(vGiPos, T), vGiPos.y, 0.0) / CELL;
-              vec3 d = vec3(dot(V, T), V.y, -dot(V, N)) / CELL;
-              vec3 cell = floor(p); vec3 f = vec3(fract(p.xy), 0.0);
-              float tx = ((d.x > 0.0 ? 1.0 : 0.0) - f.x) / d.x;
-              float ty = ((d.y > 0.0 ? 1.0 : 0.0) - f.y) / d.y;
-              float tz = 1.0 / max(d.z, 1e-4);
-              float t = min(min(tx, ty), tz);
-              vec3 h = f + d * t;
-              float rnd = giHash(cell + floor(dot(vGiPos, N) * 0.2));
-              vec3 wall = mix(vec3(0.62, 0.6, 0.56), vec3(0.55, 0.58, 0.62), rnd);
-              vec3 col;
-              if (t == tz) col = wall * (0.75 + 0.25 * h.y);                    // back wall
-              else if (t == tx) col = wall * (0.55 + 0.35 * (1.0 - h.z));       // side walls, darker deeper in
-              else col = d.y > 0.0 ? vec3(0.8, 0.8, 0.78) * (0.6 + 0.4 * h.z)   // ceiling
-                                   : vec3(0.32, 0.26, 0.2) * (0.6 + 0.4 * (1.0 - h.z)); // floor
-              // By day a closed building's windows read as calm, dark glass with only a hint of a room behind
-              // them (pale rooms read as holes in the wall). After dark (giCity) some rooms glow a soft warm white.
-              float lit = step(0.45, fract(rnd * 7.13));
-              vec3 k = mix(vec3(0.05), mix(vec3(0.03), vec3(0.6, 0.48, 0.34), lit), giCity);
-              col *= k * (1.0 - 0.5 * h.z);
+              // everything here lies in the pane itself, so nothing shifts behind the glass as the camera moves. By day
+              // calm, dark glass; after dark (giCity) a soft warm glow that swells and fades slowly along the facade, so
+              // no edge of a pattern cuts across a pane
+              float glow = 0.55 + 0.25 * sin(vGiPos.x * 0.31 + vGiPos.y * 0.9) + 0.2 * sin(vGiPos.z * 0.27 - vGiPos.y * 0.6);
+              vec3 col = mix(vec3(0.02), vec3(0.2, 0.158, 0.11) * glow, giCity);
               float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
               totalEmissiveRadiance += col * (1.0 - fres);
-              // By day a soft sky sheen, a little different per window so a facade does not read as one flat sheet.
-              // Looking up at a window its mirror image is the ground, so upper rows read as black holes: they get
-              // more of the sheen.
-              float sheen = (0.7 + 0.6 * giHash(cell + 3.1)) * (0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0));
+              // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
+              // black holes: they get more of the sheen.
+              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);
               totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
             }
           }`);
@@ -1518,7 +1503,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       o.material = Array.isArray(o.material) ? o.material.map(m => litFor(m, unit)) : litFor(o.material, unit);
     });
     // instanced window units (the carried-over north wing of the College of Communication and Media): their glass
-    // has no shader hook (decorate leaves instanced glass at 82 % opacity), so it read as dark panes. A unit set
+    // is solid like any other window's (decorate). A unit set
     // whose box centre lies in a volume (grown by GLASS_GROW) gets clear glass: 22 % opacity, both sides, no shadow.
     root.traverse(o => {
       if (!o.isInstancedMesh || o.userData.interiorGlass || o.userData.treeLod) return;
@@ -1595,10 +1580,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if ((m.userData?.glass || cat === 'glass') && !m.userData.glassDone) {
           m.userData.glassDone = true; // shared materials: tint once
           if (/lamp|globe|frost|opal|led/i.test(m.name)) { m.roughness = 0.4; m.envMapIntensity = 0.6; continue; }
-          // windows: dark, smooth glazing that mirrors the sky at grazing angles, with rooms behind it
+          // windows: dark, smooth glazing that mirrors the sky at grazing angles, solid (glassInterior)
           m.roughness = 0.03; m.metalness = 0.15; m.envMapIntensity = 1.4;
           m.color.lerp(new THREE.Color('#1c262e'), 0.8);
-          if (o.isInstancedMesh || m.side === THREE.BackSide) { m.opacity = Math.max(m.opacity, 0.82); continue; }
           m.transparent = false; m.opacity = 1; m.depthWrite = true; glassInterior(m);
         } else if (cat === 'water') {
           water(m);

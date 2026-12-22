@@ -34,8 +34,18 @@ export function createScenery(app) {
     });
   }
 
+  /** The far houses come without normals (tools/web-export/ground_far.mjs): each face gets its own. */
+  function flatNormals(root) {
+    root.traverse(o => {
+      if (!o.isMesh || o.geometry.attributes.normal) return;
+      const g = o.geometry.toNonIndexed(); g.computeVertexNormals(); o.geometry.dispose(); o.geometry = g;
+      o.material.flatShading = false; // the loader sets it for geometry without normals
+    });
+  }
+
   /** Called by the world for every tile, and for every far version, before it joins the scene. */
   function prepare(root, tile, { far = false } = {}) {
+    if (tile.file === 'far_houses.glb') flatNormals(root);
     app.look.decorate(root);
     // a far version carries stand-ins for its tile's instanced trees (tools/web-export/tree_points.mjs), drawn
     // while the full tile is not in memory

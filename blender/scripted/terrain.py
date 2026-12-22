@@ -351,10 +351,15 @@ class Terrain:
         roads=(),
         paving_edge=None,
         shared=(),
+        claimed=(),
     ):
         self.lifts, self.footprint, self.caps = list(lifts), footprint, list(caps)
         # the other scripted areas' outlines: no tuck on an edge shared with one (EDGE_TUCK)
         self.shared = [list(r) for r in shared]
+        # outlines of the areas this one claims: the edge across one is a cut through a finished
+        # mesh, so the ground there has a vertex at each sample, at the sample's own height
+        # (with averaged offsets a road's crossfall was up to 8 cm off at the cut)
+        self.claimed = [list(r) for r in claimed]
         z = np.load(lidar_npz)
         self.x0, self.y0, self.x1, self.y1 = (float(v) for v in z["box"][:4])
         self.cell = cell
@@ -414,7 +419,7 @@ class Terrain:
             self.graded = np.where(np.isfinite(only), only, self.graded)
         self.edge, self.relative, self.breaks = None, None, np.zeros((0, 2))
         self.break_pairs = []
-        self.ramp, self.free = np.zeros(0), np.zeros(0)
+        self.ramp, self.free, self.cut = np.zeros(0), np.zeros(0), np.zeros((0, 3))
         if edge:
             self.set_edge(edge)
         # paving held to older samples (seam.held_samples): a later neighbour took samples away
@@ -426,7 +431,7 @@ class Terrain:
             self._paving = self._state()
             self._restore(now)
 
-    _STATE = ("edge", "relative", "breaks", "break_pairs", "ramp", "free")
+    _STATE = ("edge", "relative", "breaks", "break_pairs", "ramp", "free", "cut")
 
     def _state(self):
         return tuple(getattr(self, k) for k in self._STATE)
@@ -466,14 +471,22 @@ class Terrain:
         self.breaks = (_project(footprint, e[k, 0], e[k, 1]) if footprint is not None
                        else e[k, :2].copy())
         e[:, 2] = _run_mean(e, v, rel) if EDGE_RUN > 0 else v
+        cut = np.zeros(len(e), bool)
+        for ring in self.claimed:
+            cut |= _inside(ring, e[:, 0], e[:, 1])
+        self.cut = np.array(edge, float).reshape(-1, 3)[cut]
+        if cut.any():
+            e[cut, 2] = v[cut]
+            self.cut[:, :2] = _project(footprint, self.cut[:, 0], self.cut[:, 1])
+            self.breaks = np.r_[self.breaks, self.cut[:, :2]]
         self.edge, self.relative = e, rel
         self.ramp, self.free = np.full(len(e), BLEND), np.zeros(len(e))
         if footprint is not None and self.roads:
             self._ramps(np.where(rel, ground + e[:, 2], e[:, 2]))
 
     def break_points(self):
-        """[x, y] of the edge samples either side of a step in the neighbour's ground, in edge
-        order: ground.triangulate makes them vertices of the footprint."""
+        """[x, y] of the edge samples either side of a step in the neighbour's ground, and of those
+        on a claimed area's ground: ground.triangulate makes them vertices of the footprint."""
         return [] if self.edge is None else self.breaks.tolist()
 
     def break_lines(self):
@@ -597,6 +610,12 @@ class Terrain:
             finally:
                 self._restore(now)
             z = np.where(paved, held, z)
+        if len(self.cut):
+            for k in np.nonzero(_edge_distance(self.footprint, x, y) < ON_ROAD)[0]:
+                d = np.hypot(self.cut[:, 0] - x[k], self.cut[:, 1] - y[k])
+                i, j = np.argsort(d)[:2] if len(d) > 1 else (0, 0)
+                if d[i] < 0.1 or d[i] + d[j] < RUN_STEP:  # at a sample, or between two
+                    z[k] = (self.cut[i, 2] * d[j] + self.cut[j, 2] * d[i]) / ((d[i] + d[j]) or 1.0)
         return self.cap(x, y, z) if capped else z
 
     def under_caps(self, x, y):

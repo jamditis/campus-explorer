@@ -11,7 +11,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { apron, CELL, corners, faces, leftovers, ring, routes, section, setStrip, stations, strips } from './walks.mjs';
+import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -148,7 +148,9 @@ for (const f of set.strips) {
   const owners = f.right.flatMap(([x, y], k) => [0.5, 0.3, 0.7].map(t => at(x + (f.left[k][0] - x) * t, y + (f.left[k][1] - y) * t)[1])).filter(Boolean);
   const owner = owners.find(o => !o.osm);
   if (!owner) throw new Error(`walk_strips.json, ${f.name}: no walk under it`);
-  if (!lay([setStrip(f, owner, (x, y) => at(x, y)[0])])) throw new Error(`walk_strips.json, ${f.name}: ${left.at(-1).why}`);
+  const height = (x, y) => at(x, y)[0], s = setStrip(f, owner, height);
+  s.ends = closings(s, height);
+  if (!lay([s])) throw new Error(`walk_strips.json, ${f.name}: ${left.at(-1).why}`);
 }
 /** The strip's outline 0.3 m in from its sides, so a wall along a walk's edge is not in its way. */
 function insetEnds({ lo, hi }) {
@@ -198,11 +200,20 @@ laidStrips.forEach((s, i) => {
     for (const l of later) ix = cutVolume(pts, [], ix, l.reg, ...l.z).keep;
     if (ix.length) add.set(o.key, [...(add.get(o.key) ?? []), ...ix.map(k => [pts.X[k], pts.Y[k], pts.Z[k]])]);
   }
-  if (s.why !== 'slit') for (const [o, t] of apron(s)) {
+  if (s.why !== 'slit') for (const [o, t] of [...apron(s), ...(s.ends ?? [])]) {
     const [x, y] = [0, 1].map(k => (t[0][k] + t[2][k]) / 2);
     if (!later.some(l => l.reg.within(x, y))) add.set(o.key, [...(add.get(o.key) ?? []), ...t]);
   }
 });
+// the hand-set lawn pieces: each joins the lawn named in `into` and takes the place of all soft ground inside its outline
+const lawns = set.lawns.map(l => ({ into: l.into, ring: l.ring, tris: lawn(l), reg: region(l.ring), z: [null, null] }));
+for (const l of lawns) {
+  const fresh = new TopIndex(), m = [0, 1].map(k => l.ring.reduce((s, p) => s + p[k], 0) / l.ring.length);
+  for (const t of l.tris) fresh.add(...t);
+  const near = (x, y) => { const d = 0.005 / Math.hypot(m[0] - x, m[1] - y); return fresh.top(x + (m[0] - x) * d, y + (m[1] - y) * d); }; // a hair in from the edge
+  const closed = seam(l.ring, near, (x, y) => ground.top(x, y), (x, y) => at(x, y)[0] !== null);
+  add.set(l.into, [...(add.get(l.into) ?? []), ...l.tris.flat(), ...closed.flat()]);
+}
 // one owner for each place: a paving triangle goes when other sources' paving covers all of it, from a little over it, or
 // flush with it (they would flicker) and before it: any paving before an old OSM walk, a build's own paving before the
 // scripted ground's (pave_ground.mjs puts that under it), and of two others the one that lies
@@ -245,7 +256,8 @@ for (const f of files) {
     const isLine = q.what === 'line', soft = q.what === 'soft' && reach(q.mesh, q.cat) !== TERRAIN_REACH;
     const key = `${f}|${q.mesh}|${q.mat}`, more = add.get(key);
     const curb = WALK_CURB.test(q.mesh), osm = isLine || curb || /^Footpaths_OSM/.test(q.mesh);
-    if (!isLine && !soft && !curb && q.what !== 'paving') continue;
+    const walked = isLine || soft || curb || q.what === 'paving', bare = curb || (q.what === 'soft' && !PLANT.test(q.mesh));
+    if (!walked && !(bare && lawns.length)) continue;
     const w = q.node.getWorldMatrix(), P = points(w, q.prim.getAttribute('POSITION')), n = P.length;
     const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
     for (const p of P) for (const k of [0, 1]) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
@@ -258,7 +270,7 @@ for (const f of files) {
       const r = refine(pts, tris, (a, b, c) => meetsRoute(a, b, c) && upness(a, b, c) >= FLAT && share(owner, a, b, c, flickers) === 1);
       if (r.added.length) { tris = r.tris; added = r.added; touched = true; }
     }
-    for (const s of osm && !curb ? [...laidStrips, ...clears] : laidStrips) if (boxMeets(lo, hi, s.reg.bx)) {
+    for (const s of [...(walked ? laidStrips : []), ...(osm && !curb ? clears : []), ...(bare ? lawns : [])]) if (boxMeets(lo, hi, s.reg.bx)) {
       if (curb || isLine) { // small parts go whole, by their middles
         const keep = [];
         for (let t = 0; t < tris.length; t += 3) {
