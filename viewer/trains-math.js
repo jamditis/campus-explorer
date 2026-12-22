@@ -1,0 +1,265 @@
+// The trains on the Montclair-Boonton Line (viewer/trains.js): where each one is at a second of the day. Pure: no
+// three, no DOM. The times are the station's weekday timetable in finds.json (NJ Transit), the tracks and their speed
+// limits viewer/tracks.json (OpenStreetMap). The timetable gives whole minutes at three stations; what a train does
+// between them and beyond is worked out here and UNVERIFIED: how hard it speeds up and brakes, how long it stands, that
+// a train which ends here turns back as the next one that begins here or goes to Great Notch Yard, which side of the
+// platform it uses, and how many coaches it has.
+import { nextTrain, clockText, weekdayService } from './finds-math.js';
+
+const ACCEL = 0.6, BRAKE = 0.7; // m/s², a loco-hauled suburban train's comfortable rates
+export const DWELL = 45; // seconds a through train stands
+const DOOR_WAIT = 1.5, DOOR_MOVE = 2.5, DOOR_SHUT = 4; // seconds: after the stop, to slide, shut before leaving
+const TURN_MIN = 5 * 60, TURN_MAX = 35 * 60; // a train turns back when the next departure is this long after it arrives
+const HAND_OVER = 90; // ...and becomes that departure this long before it leaves
+const CLEAR = 150; // seconds a platform face stays free between two trains
+const YARD_STAND = 240, YARD_EARLY = 300; // seconds at the platform before going to the yard, and after coming from it
+const YARD_END = 150; // the middle of a train stands this far from the end of the yard track
+const FADE_M = 60, FADE_S = 6; // a train appears and goes over this length at the line's ends, this time in the yard
+const NODE_M = 5; // step of the speed curve
+
+/** viewer/tracks.json as routes { points, d (metres along at each point), length, limits, stops, away }. `away` is +1 when the route leads away from New York. */
+export function parseTracks(json) {
+  const routes = {};
+  for (const [name, r] of Object.entries(json?.routes ?? {})) {
+    const p = Float64Array.from(r.points), d = new Float64Array(p.length / 3);
+    for (let i = 1; i < d.length; i++) d[i] = d[i - 1] + Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 2] - p[i * 3 - 1]);
+    routes[name] = { name, points: p, d, length: d[d.length - 1], limits: r.limits, stops: r.stops, rails: r.rails, away: name.startsWith('in') ? -1 : 1 };
+  }
+  return { routes };
+}
+
+/**
+ * The stretches of track the model has no rails for, each once however many routes share it: polylines [[x, y, z], ...]
+ * with a point about every `step` metres, y the top of the rails.
+ */
+export function bareTrack({ routes }, step = 12) {
+  const laid = [], out = [];
+  for (const r of Object.values(routes)) for (const [from, to] of [[0, r.rails[0]], [r.rails[1], r.length]]) {
+    const n = Math.round((to - from) / step), before = laid.length;
+    let line = [];
+    const end = () => { if (line.length > 1) out.push(line); line = []; };
+    for (let i = 0; i <= n && n > 0; i++) {
+      const p = pointAt(r, from + (to - from) * i / n, []);
+      line.push(p);
+      if (laid.slice(0, before).some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < step / 2 + 1 && beside(q, p, r, from + (to - from) * i / n) < 1.5)) end();
+      else laid.push(p);
+    }
+    end();
+  }
+  return out;
+}
+/** How far `q` lies to the side of route `r` at `s`, whose point there is `p`. */
+function beside(q, p, r, s) {
+  const a = pointAt(r, s - 1, []), b = pointAt(r, s + 1, []), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+  return Math.abs((q[0] - p[0]) * (b[2] - a[2]) - (q[2] - p[2]) * (b[0] - a[0])) / l;
+}
+
+/** The point `s` metres along a route, into `out` as [x, y, z]; before its start and past its end on along the end piece. */
+export function pointAt(route, s, out = []) {
+  const { d, points: p } = route;
+  let lo = 0, hi = d.length - 2;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (d[m] <= s) lo = m; else hi = m - 1; }
+  const t = (s - d[lo]) / (d[lo + 1] - d[lo]), i = lo * 3;
+  for (let k = 0; k < 3; k++) out[k] = p[i + k] + t * (p[i + 3 + k] - p[i + k]);
+  return out;
+}
+
+const limitAt = (limits, s) => { let v = limits[0][1]; for (const [from, l] of limits) if (from <= s) v = l; return v; };
+
+/**
+ * The fastest run from s0 to s1 metres along a route within its speed limits and ACCEL and BRAKE, coming in at speed
+ * `from` and ending at speed `to` (m/s): { s, v, t } at every node and the time it takes.
+ */
+export function travel(limits, s0, s1, { from = 0, to = 0 } = {}) {
+  const n = Math.max(1, Math.ceil((s1 - s0) / NODE_M)), h = (s1 - s0) / n, s = [], v = [], t = [0];
+  for (let i = 0; i <= n; i++) {
+    s.push(s0 + i * h);
+    v.push(Math.min(limitAt(limits, Math.max(s0, s[i] - h / 2)), limitAt(limits, Math.min(s1, s[i] + h / 2))));
+  }
+  v[0] = Math.min(v[0], from); v[n] = Math.min(v[n], to);
+  for (let i = 1; i <= n; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * ACCEL * h));
+  for (let i = n - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * BRAKE * h));
+  for (let i = 1; i <= n; i++) t.push(t[i - 1] + 2 * h / (v[i - 1] + v[i]));
+  return { s, v, t, time: t[n] };
+}
+
+/** Metres along the route `time` seconds into a run of `travel`. */
+export function distanceAt(leg, time) {
+  const { s, v, t } = leg;
+  if (time <= 0) return s[0];
+  if (time >= leg.time) return s[s.length - 1];
+  let lo = 0, hi = t.length - 2;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (t[m] <= time) lo = m; else hi = m - 1; }
+  const dt = t[lo + 1] - t[lo], k = time - t[lo];
+  return s[lo] + v[lo] * k + (v[lo + 1] - v[lo]) / dt * k * k / 2;
+}
+
+/**
+ * A service day's trains as runs in seconds after midnight, first to last. A run: { train, dir, route, through, turns,
+ * t0, t1, legs: [{ t0, t1, leg }], stops: [{ name, s, side, from, to, opens, shuts }], yard: 'to' | 'from' | null }.
+ * Westbound trains arrive at their listed minute and eastbound trains leave at theirs, as the plaque says.
+ */
+export function planDay(timetable, { routes }) {
+  const rows = dir => timetable.trains[dir].map(([train, heights, falls, arrives], i) => ({
+    train, time: timetable[dir][i] * 60, heights: heights === null ? null : heights * 60, through: falls !== null, arrives: arrives ? arrives * 60 : null,
+  }));
+  const west = rows('west'), east = rows('east'), busy = { Main: [], Yard: [] };
+  const free = (face, from, to) => busy[face].every(([a, b]) => to + CLEAR <= a || b + CLEAR <= from);
+  const take = (face, from, to) => { busy[face].push([from, to]); return face; };
+  for (const r of west) if (r.through) { r.leaves = r.time + DWELL; r.face = take('Main', r.time, r.leaves); }
+  for (const r of east) if (r.through) { r.comes = Math.min(r.arrives ?? r.time, r.time - DWELL); r.face = take('Main', r.comes, r.time); }
+  // a train that begins here is the last one to end here long enough before it, so no train waits over another's arrival
+  const back = new Map();
+  for (const e of east) {
+    if (e.through) continue;
+    const w = west.findLast(r => !r.through && !back.has(r) && e.time - r.time >= TURN_MIN && e.time - r.time <= TURN_MAX && (free('Yard', r.time, e.time) || free('Main', r.time, e.time)));
+    if (!w) continue;
+    back.set(w, e);
+    e.face = w.face = take(free('Yard', w.time, e.time) ? 'Yard' : 'Main', w.time, e.time);
+    w.turns = e.train; w.leaves = e.comes = e.time - HAND_OVER; e.from = w.train;
+  }
+  // the others come from Great Notch Yard or go there, by the yard's side of the platform
+  for (const r of west) if (!r.leaves) { r.leaves = r.time + YARD_STAND; r.yard = 'to'; r.face = take('Yard', r.time, r.leaves); }
+  for (const r of east) if (r.comes === undefined) { r.comes = r.time - YARD_EARLY; r.yard = 'from'; r.face = take('Yard', r.comes, r.time); }
+  return [...west.map(r => westRun(r, routes[`out${r.face}`])), ...east.map(r => eastRun(r, routes[`in${r.face}`]))].sort((a, b) => a.t0 - b.t0);
+}
+
+const run = (r, dir, route) => ({ train: r.train, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, yard: r.yard ?? null, legs: [], stops: [] });
+
+/** From New York: the end of the line, Montclair Heights, the station, and on to Little Falls or the yard. */
+function westRun(r, route) {
+  const out = run(r, 'west', route), { limits, stops: { heights, msu } } = route;
+  const go = (s0, s1, end, opts) => { const leg = travel(limits, s0, s1, opts); out.legs.unshift({ t0: end - leg.time, t1: end, leg }); return end - leg.time; };
+  if (r.heights === null) out.t0 = go(0, msu.at, r.time, { from: Infinity });
+  else {
+    // stands at Montclair Heights from its listed minute until it is time to run to the station: the published
+    // times of a train that ends here leave up to 10 minutes for the last 1.5 km
+    const leaves = go(heights.at, msu.at, r.time), comes = Math.min(r.heights - DWELL / 2, leaves - DWELL);
+    out.stops.push({ name: 'heights', s: heights.at, side: heights.side, from: comes, to: leaves, opens: true, shuts: true });
+    out.t0 = go(0, heights.at, comes, { from: Infinity });
+  }
+  out.stops.push({ name: 'msu', s: msu.at, side: msu.side, from: r.time, to: r.leaves, opens: true, shuts: !r.turns });
+  if (r.turns) { out.t1 = r.leaves; return out; }
+  const leg = r.yard ? travel(limits, msu.at, route.length - YARD_END) : travel(limits, msu.at, route.length, { to: Infinity });
+  out.legs.push({ t0: r.leaves, t1: r.leaves + leg.time, leg });
+  out.t1 = r.leaves + leg.time + (r.yard ? FADE_S : 0);
+  return out;
+}
+
+/** Toward New York: from Little Falls, the yard or a train that turned back, the station, Montclair Heights, the end of the line. */
+function eastRun(r, route) {
+  const out = run(r, 'east', route), { limits, stops: { heights, msu } } = route;
+  if (r.from) out.t0 = r.comes;
+  else {
+    const leg = r.yard ? travel(limits, YARD_END, msu.at) : travel(limits, 0, msu.at, { from: Infinity });
+    out.legs.push({ t0: r.comes - leg.time, t1: r.comes, leg });
+    out.t0 = r.comes - leg.time - (r.yard ? FADE_S : 0);
+  }
+  out.stops.push({ name: 'msu', s: msu.at, side: msu.side, from: r.comes, to: r.time, opens: !r.from, shuts: true });
+  const go = (s0, s1, start, opts) => { const leg = travel(limits, s0, s1, opts); out.legs.push({ t0: start, t1: start + leg.time, leg }); return start + leg.time; };
+  if (r.heights === null) out.t1 = go(msu.at, route.length, r.time, { to: Infinity });
+  else {
+    const comes = go(msu.at, heights.at, r.time), leaves = Math.max(r.heights, comes + DWELL);
+    out.stops.push({ name: 'heights', s: heights.at, side: heights.side, from: comes, to: leaves, opens: true, shuts: true });
+    out.t1 = go(heights.at, route.length, leaves, { to: Infinity });
+  }
+  return out;
+}
+
+/**
+ * The trains on the line at `t` seconds of the service day: { run, train, dir, route, s (the train's middle, metres
+ * along its route), speed (m/s), at ('msu', 'heights' or null), doors ({ side, open 0 to 1 } or null), fade (0 to 1) }.
+ */
+export function trainsOn(plan, t) {
+  const out = [];
+  for (const r of plan) {
+    if (t < r.t0) break; // sorted by t0
+    if (t >= r.t1) continue;
+    const stop = r.stops.find(p => t >= p.from && t < p.to);
+    const l = stop ? null : r.legs.find(g => t >= g.t0 && t < g.t1);
+    // in the yard: before the first leg or after the last one
+    const s = stop ? stop.s : l ? distanceAt(l.leg, t - l.t0) : t < r.legs[0].t0 ? r.legs[0].leg.s[0] : r.legs.at(-1).leg.s.at(-1);
+    const speed = l ? Math.max(0, (distanceAt(l.leg, t - l.t0 + 0.05) - distanceAt(l.leg, t - l.t0 - 0.05)) / 0.1) : 0;
+    let fade = Math.min(1, s / FADE_M, (r.length - s) / FADE_M);
+    if (r.yard === 'from') fade = Math.min(1, (t - r.t0) / FADE_S);
+    if (r.yard === 'to') fade = Math.min(fade, (r.t1 - t) / FADE_S);
+    out.push({ run: r, train: r.train, dir: r.dir, route: r.route, s, speed, at: stop?.name ?? null, doors: stop ? doorsAt(stop, t) : null, fade: Math.max(0, fade) });
+  }
+  return out;
+}
+
+/** The doors of a standing train: they slide open once it stands and shut before it leaves, on the platform's side. */
+function doorsAt(stop, t) {
+  const opening = stop.opens ? (t - stop.from - DOOR_WAIT) / DOOR_MOVE : 1, shutting = stop.shuts ? (stop.to - DOOR_SHUT + DOOR_MOVE - t) / DOOR_MOVE : 1;
+  return { side: stop.side, open: Math.min(1, Math.max(0, Math.min(opening, shutting))) };
+}
+
+/** Which train stands at which stop, as one string; null while it moves. The same run stands at several stops, one after the other. */
+export const stopKey = t => t.at ? `${t.train} ${t.route} ${t.at}` : null;
+
+/**
+ * Seconds after midnight of each service day a Montclair clock { day, minute, second, date } falls in: today's, and
+ * last night's (past 24 h) while its late trains run. Empty when the weekday timetable runs on neither.
+ */
+export function serviceSeconds({ day, minute, second = 0, date }) {
+  const now = minute * 60 + second, out = [];
+  if (weekdayService({ day, date })) out.push(now);
+  if (weekdayService({ day, date }, -1)) out.push(now + 86400);
+  return out;
+}
+
+/** Seconds until a train is on the line: 0 while one is, Infinity when none comes in this service day. */
+export function nextStart(plan, t) {
+  for (const r of plan) { if (r.t0 > t) return r.t0 - t; if (r.t1 > t) return 0; }
+  return Infinity;
+}
+
+// ---- the train ----
+export const CARS = 6; // coaches, UNVERIFIED: NJ Transit runs different lengths
+// lengths over the couplers and between the bogies, metres: a multilevel coach is 85 ft with its bogies 59 ft 6 in
+// apart; the locomotive is ALP-45DP size (71.7 ft, its bogie spacing UNVERIFIED)
+const COACH = { length: 25.91, bogies: 18.14 }, LOCO = { length: 21.87, bogies: 12.4 };
+
+/** The cars from the end away from New York: { kind: 'loco' | 'coach' | 'cab', at (middle, metres from the train's middle toward that end), length, bogies }. The locomotive stands at that end (UNVERIFIED), a cab car at the other. */
+export function consist() {
+  const cars = [{ kind: 'loco', ...LOCO }];
+  for (let i = 0; i < CARS; i++) cars.push({ kind: i === CARS - 1 ? 'cab' : 'coach', ...COACH });
+  const length = cars.reduce((n, c) => n + c.length, 0);
+  let end = length / 2;
+  for (const c of cars) { c.at = end - c.length / 2; end -= c.length; }
+  return { cars, length };
+}
+
+const _a = [], _b = [];
+/**
+ * Where a car of a train stands whose middle is `s` metres along a route: the point between its two bogies on the
+ * rails, and the turn (yaw from +z toward +x) and pitch of its end away from New York.
+ */
+export function carPose(route, s, car, out = {}) {
+  pointAt(route, s + route.away * (car.at + car.bogies / 2), _a);
+  pointAt(route, s + route.away * (car.at - car.bogies / 2), _b);
+  const dx = _a[0] - _b[0], dy = _a[1] - _b[1], dz = _a[2] - _b[2];
+  out.x = (_a[0] + _b[0]) / 2; out.y = (_a[1] + _b[1]) / 2; out.z = (_a[2] + _b[2]) / 2;
+  out.yaw = Math.atan2(dx, dz); out.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  return out;
+}
+
+// ---- the clock and the panel's line ----
+/** `?trainclock=2026-12-22T17:07` (or with :45 seconds) as a Montclair clock, for tests and pictures; null when it is not a time. */
+export function parseTrainClock(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(text ?? '');
+  if (!m) return null;
+  const [y, mo, d, h, mi, s = 0] = m.slice(1).map(v => Number(v ?? 0)), date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || h > 23 || mi > 59 || s > 59) return null;
+  return { day: date.getUTCDay(), minute: h * 60 + mi, second: s, date: text.slice(0, 10) };
+}
+
+/** The panel's line for the next train at the station, from the timetable and a Montclair clock; '' with an empty timetable. */
+export function trainRow(tt, clock) {
+  const n = nextTrain(tt, clock);
+  if (!n) return '';
+  const day = n.days <= 0 ? '' : n.days === 1 ? 'tomorrow ' : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(clock.day + n.days) % 7]} `;
+  if (!weekdayService(clock) && n.days > 0) return `No regular trains today. Next: ${day}${clockText(n.clock)}`;
+  const who = n.dir === 'east' ? 'to New York' : 'from New York';
+  return n.wait < 1 ? `Next train: ${who}, due now` : `Next train: ${who}, ${day}${clockText(n.clock)}${n.wait < 60 ? `, in ${n.wait} min` : ''}`;
+}

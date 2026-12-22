@@ -179,7 +179,7 @@ class Volumes(unittest.TestCase):
         feet = {d.name: layout.load(d)["footprint"] for d in layout.areas()}
         for d in layout.areas():
             f = d / "footprint.json"
-            if not f.exists() or not json.loads(f.read_text())["supersede"].get("overlap"):
+            if not f.exists() or not json.loads(f.read_text()).get("supersede", {}).get("overlap"):
                 continue
             others = supersede.grow_into(d.name)
             r = supersede.area_rules(d, True, others)
@@ -226,7 +226,9 @@ class Volumes(unittest.TestCase):
         # past the edges it shares with them (test_every_edge_two_areas_share_is_cut_past_...)
         areas = {d.name: d for d in layout.areas() if (d / "footprint.json").exists()}
         rules = {k: json.loads((d / "footprint.json").read_text()) for k, d in areas.items()}
-        new = [k for k, r in rules.items() if r["supersede"].get("neighbours_keep_cuts")]
+        # an area without rules (railbridge) cuts nothing
+        areas = {k: d for k, d in areas.items() if "supersede" in rules[k]}
+        new = [k for k in areas if rules[k]["supersede"].get("neighbours_keep_cuts")]
         for k in new:
             rest = {n: d for n, d in areas.items() if n != k}
             for n, d in rest.items():
@@ -238,7 +240,7 @@ class Volumes(unittest.TestCase):
         for d in layout.areas():
             f = d / "footprint.json"
             if f.exists():
-                vols = json.loads(f.read_text())["supersede"].get("volumes", [])
+                vols = json.loads(f.read_text()).get("supersede", {}).get("volumes", [])
                 supersede.check_volumes(vols)
 
 

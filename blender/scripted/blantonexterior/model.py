@@ -9,7 +9,9 @@ from mathutils import Matrix
 BASE = 135.79
 SOFFIT = 140.93
 COPING = 151.66
-FLOOR_HEIGHT = 2.57
+FLOOR_HEIGHT = 2.46
+BEAM = SOFFIT - 1.0  # underside of the concrete beam over the open ground floor
+ENTRANCE = (11, 13, 15)  # first, middle and last column line of the plaza entrance
 
 
 class Side:
@@ -38,35 +40,65 @@ class Side:
 def _panes(builder, side, span, z0, z1, depth, frame, glass):
     """Deep shadow line, inset opaque glass and a vertical mullion on the outside face."""
     left, right = span
-    split = left + (right - left) * 0.68
+    split = left + (right - left) * 0.79
     side.block(builder, span, (depth, depth + 0.085), (z0, z1), frame)
     for a, b in ((left + 0.055, split - 0.026), (split + 0.026, right - 0.055)):
         side.block(builder, (a, b), (depth - 0.016, depth), (z0 + 0.05, z1 - 0.05), glass)
 
 
-def _upper(builder, side, bays, cladding, concrete, frame, glass):
+def _upper(builder, side, bays, cladding, concrete, dark, frame, glass, opening=None):
+    """Four storeys of the concrete grid: a low panel, a ribbon window and a dark panel above it.
+
+    opening: the first and last column line of an entrance in place of the lowest storey."""
     length = side.length
     pitch = length / bays
-    side.block(builder, (0, length), (-0.19, 0.22), (SOFFIT, SOFFIT + 0.34), concrete)
+    a, b = (opening[0], opening[-1]) if opening else (bays, bays)
+    runs = [(0, a * pitch), (b * pitch, length)] if opening else [(0, length)]
+    for span in runs:
+        side.block(builder, span, (-0.17, 0.24), (BEAM, SOFFIT + 0.24), concrete)
     for row in range(4):
-        z0 = SOFFIT + 0.34 + row * FLOOR_HEIGHT
-        side.block(builder, (0, length), (0.13, 0.36), (z0, z0 + FLOOR_HEIGHT), cladding)
-        side.block(builder, (0, length), (-0.165, 0.17), (z0, z0 + 0.26), concrete)
+        z0 = SOFFIT + row * FLOOR_HEIGHT
+        for span in runs if row == 0 else [(0, length)]:
+            side.block(builder, span, (0.13, 0.36), (z0, z0 + FLOOR_HEIGHT), cladding)
+            if cladding is not dark:
+                side.block(builder, span, (0.09, 0.14), (z0 + 2.0, z0 + FLOOR_HEIGHT), dark)
+            if row:
+                side.block(builder, span, (-0.165, 0.17), (z0, z0 + 0.24), concrete)
         for bay in range(bays):
-            span = (bay * pitch + 0.24, (bay + 1) * pitch - 0.24)
-            tint = glass[(bay + 2 * row) % len(glass)]
-            _panes(builder, side, span, z0 + 1.06, z0 + 2.34, 0.05, frame, tint)
+            if row == 0 and a <= bay < b:
+                continue
+            span = (bay * pitch + 0.17, (bay + 1) * pitch - 0.17)
+            tint = glass[(bay * 3 + 2 * row + bay // 4) % len(glass)]
+            _panes(builder, side, span, z0 + 1.10, z0 + 2.02, 0.05, frame, tint)
     for bay in range(bays + 1):
         s = bay * pitch
         span = (max(0, s - 0.17), min(length, s + 0.17))
-        side.block(builder, span, (-0.24, 0.18), (SOFFIT, COPING), concrete)
-    side.block(
-        builder,
-        (0, length),
-        (-0.19, 0.32),
-        (SOFFIT + 0.34 + 4 * FLOOR_HEIGHT, COPING),
-        concrete,
-    )
+        base = SOFFIT + FLOOR_HEIGHT if a < bay < b else SOFFIT
+        side.block(builder, span, (-0.24, 0.18), (base, COPING), concrete)
+    side.block(builder, (0, length), (-0.19, 0.32), (SOFFIT + 4 * FLOOR_HEIGHT, COPING), concrete)
+
+
+def _columns(builder, side, bays, lines, concrete):
+    """Ground-floor columns under every second line of the grid."""
+    for line in lines:
+        s = min(max(line * side.length / bays, 0.36), side.length - 0.36)
+        side.block(builder, (s - 0.36, s + 0.36), (-0.23, 0.44), (BASE, BEAM), concrete)
+
+
+def _ribbon(builder, side, span, levels, depth, frame, glass):
+    """A row of upright panes in dark frames."""
+    count = max(1, round((span[1] - span[0]) / 1.3))
+    pitch = (span[1] - span[0]) / count
+    side.block(builder, span, (depth, depth + 0.085), levels, frame)
+    for i in range(count):
+        s = span[0] + i * pitch
+        side.block(
+            builder,
+            (s + 0.05, s + pitch - 0.05),
+            (depth - 0.016, depth),
+            (levels[0] + 0.06, levels[1] - 0.06),
+            glass,
+        )
 
 
 def _storefront(builder, side, span, floor, depth, materials):
@@ -92,8 +124,8 @@ def _storefront(builder, side, span, floor, depth, materials):
 
 def _arcade(builder, paving, outer, back, grades, concrete, walk, brick, frame, glass):
     """The roof above the open walk, free-standing piers and set-back exterior doors."""
-    outside = [outer.point(s, 0, SOFFIT) for s in (0, outer.length)]
-    inside = [back.point(s, 0, SOFFIT) for s in (0, back.length)]
+    outside = [outer.point(s, 0, BEAM) for s in (0, outer.length)]
+    inside = [back.point(s, 0, BEAM) for s in (0, back.length)]
     builder.faces(outside + inside, [(2, 3, 1, 0)], concrete)
     for a, b in zip(grades, grades[1:], strict=False):
         (t0, outer0, inner0), (t1, outer1, inner1) = a, b
@@ -123,7 +155,7 @@ def _sign(side, start, end, brass, name):
     curve = bpy.data.curves.new(name, "FONT")
     curve.body = "BLANTON HALL"
     curve.align_x = "CENTER"
-    curve.size = 0.36
+    curve.size = 0.62
     curve.space_character = 1.1
     curve.extrude = 0.008
     curve.resolution_u = 5
@@ -136,26 +168,85 @@ def _sign(side, start, end, brass, name):
     mesh.materials.append(brass)
     obj = bpy.data.objects.new(name, mesh)
     kit.collection().objects.link(obj)
-    obj.location = side.point((start + end) / 2, -0.27, SOFFIT - 0.31)
+    obj.location = side.point((start + end) / 2, -0.47, SOFFIT + FLOOR_HEIGHT + 0.27)
     obj.rotation_euler = Matrix(
         ((side.tx, 0, side.ty), (side.ty, 0, -side.tx), (0, 1, 0))
     ).to_euler()
     return obj
 
 
-def _plaza_entry(builder, side, concrete, walk, brick, frame, glass):
-    start, end, depth = 48.1, 59.7, 2.65
-    for span in ((0, start), (end, side.length)):
-        side.block(builder, span, (0, 0.25), (BASE, SOFFIT), brick)
-    for s in (start, (start + end) / 2, end):
-        side.block(builder, (s - 0.30, s + 0.30), (-0.21, 0.46), (BASE, SOFFIT), concrete)
-    for s in (start, end):
-        side.block(builder, (s - 0.09, s + 0.09), (0, depth), (BASE, SOFFIT), brick)
-    side.block(builder, (start, end), (0, depth), (SOFFIT, SOFFIT + 0.17), concrete)
-    side.block(builder, (start, end), (-0.19, 0.24), (SOFFIT - 0.50, SOFFIT), concrete)
-    side.block(builder, (start, end), (0.01, depth), (136.77, 136.98), walk)
-    _storefront(builder, side, (start, end), 136.98, depth, (brick, frame, glass))
-    return start, end
+def _floor(paving, side, rows, depth, walk):
+    """A walk inward from the face of a side.
+
+    rows: distance along it at the face and at the back wall, then the height at each."""
+    for (s0, b0, o0, i0), (s1, b1, o1, i1) in zip(rows, rows[1:], strict=False):
+        top = [
+            side.point(s0, -0.05, o0),
+            side.point(s1, -0.05, o1),
+            side.point(b1, depth, i1),
+            side.point(b0, depth, i0),
+        ]
+        low = [(x, y, z - 0.3) for x, y, z in top]
+        paving.faces(top + low, [(0, 1, 2, 3), (4, 5, 1, 0), (5, 6, 2, 1), (7, 4, 0, 3)], walk)
+
+
+def _colonnade(builder, paving, side, bays, floor, concrete, walk, brick, frame, glass):
+    """The open walk under the hall along the plaza: columns, a low ceiling and a set-back wall."""
+    depth, pitch = 4.0, side.length / bays
+    end = ENTRANCE[0] * pitch
+    _columns(builder, side, bays, range(0, ENTRANCE[0], 2), concrete)
+    ceiling = [side.point(s, d, BEAM) for s, d in ((0, 0), (end, 0), (end, depth), (-depth, depth))]
+    builder.faces(ceiling, [(3, 2, 1, 0)], concrete)
+    _floor(paving, side, floor, depth, walk)
+    side.block(builder, (-depth, end + 0.1), (depth, depth + 0.22), (BASE, SOFFIT), brick)
+    for a, b in ((2.15, 3.9), (4.2, 5.9), (8.1, 9.9)):
+        span = (a * pitch, b * pitch)
+        _ribbon(builder, side, span, (137.65, 139.6), depth - 0.09, frame, glass)
+
+
+def _plaza_entry(builder, paving, side, bays, floor, concrete, walk, brick, frame, dark, glass):
+    """Four bays, two storeys high: a name beam on three columns over a folded balcony wall."""
+    pitch, deep, fold = side.length / bays, 6.0, 3.2
+    first, middle, last = (line * pitch for line in ENTRANCE)
+    top = SOFFIT + FLOOR_HEIGHT
+    side.block(
+        builder, (first - 0.2, last + 0.2), (-0.45, 0.25), (top - 0.06, top + 1.04), concrete
+    )
+    for s in (first, middle, last):
+        side.block(builder, (s - 0.3, s + 0.3), (-0.45, 0.42), (BASE, top), concrete)
+    side.block(builder, (first - 0.72, first - 0.42), (-0.24, 0.18), (BASE, COPING), concrete)
+    for s in (first + pitch, last - pitch):
+        side.block(builder, (s - 0.25, s + 0.25), (fold - 0.1, fold + 0.4), (BASE, top), concrete)
+    _floor(paving, side, floor, deep, walk)
+    plates = [
+        side.point(s, d, top) for s, d in ((first, 0), (last, 0), (last, deep), (first, deep))
+    ]
+    builder.faces(plates, [(3, 2, 1, 0)], concrete)
+
+    # the balcony wall folds back and forth between the columns; the floor behind it meets the wall
+    line = [(first + i * pitch, 0.15 if i % 2 == 0 else fold) for i in range(5)]
+    for (s0, d0), (s1, d1) in zip(line, line[1:], strict=False):
+        fold_side = Side(side.point(s0, d0, 0)[:2], side.point(s1, d1, 0)[:2])
+        span = (0, fold_side.length)
+        fold_side.block(builder, span, (-0.1, 0.1), (BEAM, SOFFIT + 0.12), concrete)
+        for z, order in ((BEAM + 0.02, (3, 2, 1, 0)), (SOFFIT - 0.15, (0, 1, 2, 3))):
+            ring = [side.point(*p, z) for p in ((s0, d0), (s1, d1), (s1, deep), (s0, deep))]
+            builder.faces(ring, [order], concrete)
+    # upper floor: dark panels under tall panes between brick returns
+    side.block(builder, (first, last), (deep, deep + 0.2), (BASE, top), brick)
+    span = (first + 0.7 * pitch, last - 0.2 * pitch)
+    _ribbon(builder, side, span, (SOFFIT + 0.95, top - 0.1), deep - 0.09, frame, glass)
+    _ribbon(builder, side, span, (SOFFIT - 0.1, SOFFIT + 0.95), deep - 0.09, frame, dark)
+    for s in (first, last):
+        side.block(builder, (s - 0.1, s + 0.1), (0.4, deep), (BASE, top), brick)
+    # ground floor: glazed doors on the left half, brick along the fold on the right
+    left = (first + 0.12, middle + 0.4)
+    _storefront(builder, side, left, 136.95, deep - 0.35, (brick, frame, glass))
+    corner = [(middle + 0.4, deep), (last - pitch, fold + 0.35), (last, 0.45)]
+    for p, q in zip(corner, corner[1:], strict=False):
+        wall = Side(side.point(*p, 0)[:2], side.point(*q, 0)[:2])
+        wall.block(builder, (0, wall.length), (0, 0.2), (BASE, BEAM + 0.05), brick)
+    return first, last
 
 
 def _dock(builder, side, walk, brick, frame, steel):
@@ -181,18 +272,18 @@ def _dock(builder, side, walk, brick, frame, steel):
 
 
 def build(plan, name):
-    brick = kit.mat("brick", "blanton_facade_tan_brown", kit.srgb("#806456"), 0.90)
+    brick = kit.mat("concrete", "blanton_facade_brown_block", kit.srgb("#75645a"), 0.90)
     dark = kit.mat("paint", "blanton_charcoal_panels", kit.srgb("#393737"), 0.82)
-    precast = kit.srgb("#aaa69b")
+    precast = kit.srgb("#a9a69d")
     concrete = kit.mat("concrete", "blanton_facade_precast", precast, 0.90)
     # The paving pass excludes facades. Rougher walk surfaces stay distinct through export.
     walk = kit.mat("concrete", "blanton_walk_precast", precast, 0.96)
     frame = kit.mat("metal", "blanton_window_frames", kit.srgb("#292829"), 0.55, metal=0.18)
     steel = kit.mat("metal", "blanton_galvanized", kit.srgb("#8c8d87"), 0.71, metal=0.34)
-    brass = kit.mat("metal", "blanton_lettering_bronze", kit.srgb("#997444"), 0.55, metal=0.33)
+    brass = kit.mat("metal", "blanton_lettering_bronze", kit.srgb("#74491f"), 0.55, metal=0.33)
     glass = [
         kit.mat("glass", f"blanton_ribbon_{i}", kit.srgb(colour), 0.26, metal=0.12)
-        for i, colour in enumerate(("#354049", "#42515a", "#4e5b63", "#637076"))
+        for i, colour in enumerate(("#7c8482", "#4d585c", "#98a09b", "#626d6e"))
     ]
     shell = kit.Builder(name)
     paving = kit.Builder(name.removesuffix("_UNVERIFIED") + "_arcade_walk_UNVERIFIED")
@@ -201,11 +292,14 @@ def build(plan, name):
     for side, bays, cladding in zip(
         sides, plan["bays"], (dark, dark, dark, brick, brick, brick), strict=True
     ):
-        _upper(shell, side, bays, cladding, concrete, frame, glass)
+        opening = ENTRANCE if side is sides[1] else None
+        _upper(shell, side, bays, cladding, concrete, dark, frame, glass, opening)
 
     # The adjacent ground walls meet the ends of the west arcade's inset rear wall.
     west_south, west_north = plan["arcade_back"]
-    for a, b in ((west_south, ring[1]), (ring[2], ring[3]), (ring[3], ring[4])):
+    west = Side(west_south, ring[1])
+    corner = west.point(west.length - 5.66, 0, 0)[:2]  # the plaza colonnade is open at this end
+    for a, b in ((west_south, corner), (ring[3], ring[4])):
         wall = Side(a, b)
         wall.block(shell, (0, wall.length), (0, 0.23), (BASE, SOFFIT), brick)
     _arcade(
@@ -220,7 +314,33 @@ def build(plan, name):
         frame,
         glass[0],
     )
-    start, end = _plaza_entry(shell, sides[1], concrete, walk, brick, frame, glass[1])
+    east, deep = sides[2], 1.2
+    east.block(shell, (0, east.length), (deep, deep + 0.23), (BASE, SOFFIT), brick)
+    ends = ((0, 0), (east.length, 0), (east.length, deep), (0, deep))
+    shell.faces([east.point(s, d, BEAM) for s, d in ends], [(3, 2, 1, 0)], concrete)
+    for i in (2, 3):
+        _columns(shell, sides[i], plan["bays"][i], range(0, plan["bays"][i] + 1, 2), concrete)
+    plaza, bays = sides[1], plan["bays"][1]
+    _colonnade(
+        shell, paving, plaza, bays, plan["plaza_floor"], concrete, walk, brick, frame, glass[0]
+    )
+    start, end = _plaza_entry(
+        shell,
+        paving,
+        plaza,
+        bays,
+        plan["entrance_floor"],
+        concrete,
+        walk,
+        brick,
+        frame,
+        dark,
+        glass[1],
+    )
+    # the lawn side of the plaza front: brown panels between columns
+    shell_span = (end, plaza.length)
+    plaza.block(shell, shell_span, (0.1, 0.3), (BASE, SOFFIT), brick)
+    _columns(shell, plaza, bays, (17, 19), concrete)
     _dock(shell, Side(ring[4], west_north), walk, brick, frame, steel)
     for x, y in plan["roof_vents"]:
         shell.tube((x, y, 153.18), (x, y, 153.64), 0.29, steel, sides=12)

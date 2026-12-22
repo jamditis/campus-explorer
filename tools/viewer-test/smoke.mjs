@@ -15,7 +15,8 @@ const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
-const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&lite=0&quality=low${START}`);
+const NO_TRAINS = '2026-12-20T12:00'; // a Sunday on the trains' clock, so a train passing by does not draw while a step waits for a still view
+const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&lite=0&quality=low&trainclock=${NO_TRAINS}${START}`);
 let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
 const step = async (name, fn) => {
   if (part && at && at !== part) return;
@@ -261,6 +262,15 @@ try {
     assert.ok(w.ticks >= 30, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
     w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
+  });
+  await step('a train stops at the campus by the timetable, and Watch flies there', async () => {
+    await page.waitForFunction(() => window.__campus.app.trains, null, { timeout: 60000 });
+    await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // train 1003 from New York stands from 4:18 PM
+    await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
+    await page.click('#trains-watch');
+    await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 25, t.z + 1075) < 15; });
+    await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
+    await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
   });
   await beginPart(3);
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {

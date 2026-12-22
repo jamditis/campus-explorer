@@ -18,6 +18,9 @@ const SOFT = new Set(['grass', 'mulch', 'gravel', 'turf']);
 const SOFT_NAME = /terrain|ground|lawn|skirt|farfield|fill|patch|verge|dtm|soil/i;
 const SOFT_MAT = /grass|lawn|skirt|ground|soil|mulch|terrain|ortho/i;
 const NOT_SOFT = /ballast/i;
+// the aerial photo laid over terrain: its image's name can mention a road, so the exporter calls it asphalt; it is ground
+// (look.js corrects the look the same way)
+export const AERIAL = /(ground|skirt)_ortho/i;
 // a built part whose material has a soft category (a bed's concrete edge, a precast wall) is not ground
 const BUILT_MAT = /curb|kerb|concrete|precast|brick|stone|wall|step|stair|coping|parapet|roof|window|glass|metal|steel|asphalt|paving|pavers/i;
 // soft ground laid on paving on purpose, by what it is: a curbed island or median, a planter, a tree pit
@@ -46,7 +49,7 @@ const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CE
 /** 'paving', 'soft' or null for a primitive of `mesh` with material `mat` and category `cat`. */
 export function kind(mesh, mat, cat) {
   const label = `${mesh} ${mat ?? ''}`;
-  if (PAVING.has(cat)) return NOT_PAVING.test(label) ? null : 'paving';
+  if (PAVING.has(cat)) return !NOT_PAVING.test(label) ? 'paving' : AERIAL.test(mat ?? '') ? 'soft' : null;
   if (NOT_SOFT.test(label) || BUILT_MAT.test(mat ?? '')) return null;
   if (SOFT.has(cat)) return 'soft';
   return !cat && SOFT_NAME.test(mesh) && SOFT_MAT.test(mat ?? '') ? 'soft' : null;

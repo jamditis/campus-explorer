@@ -321,7 +321,7 @@ def grow_into(name, areas=None):
         if other == name or not foot:
             continue
         f = d / "footprint.json"
-        rules = json.loads(f.read_text())["supersede"] if f.exists() else {}
+        rules = json.loads(f.read_text()).get("supersede", {}) if f.exists() else {}
         # a claimant lies over the areas it claims: an area grown into it would change its rules
         if rules.get("neighbours_keep_cuts") or rules.get("claim"):
             continue
@@ -368,8 +368,9 @@ def main():
     areas = {d.name: d for d in layout.areas()}
     layout.claims(areas.values())  # refuses a claim the export could not apply safely
     for plan_dir in layout.areas():
-        if not (plan_dir / "footprint.json").exists():
-            continue  # interiors only: the area owns no ground and replaces nothing
+        f = plan_dir / "footprint.json"
+        if not f.exists() or "supersede" not in json.loads(f.read_text()):
+            continue  # interiors only, or a part where nothing stood: the area replaces nothing
         others = grow_into(plan_dir.name, areas)
         r = area_rules(plan_dir, plan_dir.name in chosen, others)
         out.append(r)

@@ -16,6 +16,7 @@ from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
 from northeast import energy_plant
+from railbridge import model as railway_bridge
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -27,6 +28,7 @@ EXTERIOR_MODELS = {
     "cole_cupola": cole_cupola.build,
     "district_energy_plant": energy_plant.build,
     "kasser_access": kasser_access.build,
+    "railway_bridge": railway_bridge.build,
     "red_hawk_diner": diner.build,
     "street_crossing": street_crossing.build,
 }

@@ -158,8 +158,9 @@ class PlanFiles(unittest.TestCase):
                 rules = json.loads(fp.read_text()).get("supersede", {}) if fp.exists() else {}
                 volumes = rules.get("volumes")
                 self.assertTrue(
-                    lay["interiors"] or lay["adopt"] or lay["points"] or volumes,
-                    "an area without ground holds interiors, adopted objects, points or volumes",
+                    any(lay[k] for k in ("interiors", "adopt", "points", "buildings")) or volumes,
+                    "an area without ground holds interiors, adopted objects, points, buildings "
+                    "or volumes",
                 )
                 continue
             # the smallest: Valley Road north of the descent (3,986 m2, interchange)
