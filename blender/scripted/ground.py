@@ -17,6 +17,7 @@ import bmesh
 import bpy
 import geom
 import kit
+import layout
 import numpy as np
 import seam as seam_mod
 from mathutils import Vector
@@ -68,6 +69,9 @@ def triangulate(lay):
     """Constrained triangulation of the footprint. Returns (xy array, triangles, surface index per
     triangle).
     """
+    # an area with roadworks is ten times the size of the others and its roads are even slopes: a
+    # coarser grid inside, the same points along its edge
+    grid = 2 * GRID if lay.get("roadworks") else GRID
     foot = _densify(lay["footprint"], GRID)
     # the edge samples either side of a step in the neighbour's ground (Terrain.break_points):
     # vertices there put this ground's step where the neighbour's is, not across a grid gap
@@ -84,9 +88,9 @@ def triangulate(lay):
 
     add_ring(foot)
     for s in lay["surfaces"]:
-        add_ring(_densify(s["ring"], GRID))
+        add_ring(_densify(s["ring"], grid))
         for h in s["holes"]:
-            add_ring(_densify(h, GRID))
+            add_ring(_densify(h, grid))
     # a seating bowl's outline: the ground held under the bowl (terrain caps) ends exactly on it,
     # so no triangle runs from the concourse over the rows
     for ring in lay.get("caps", ()):
@@ -109,9 +113,9 @@ def triangulate(lay):
     for x, y in cons:
         cells.setdefault((int(x // 1), int(y // 1)), []).append((x, y))
     row = 0
-    y = b[1] + GRID / 2
+    y = b[1] + grid / 2
     while y < b[3]:
-        x = b[0] + (GRID / 2 if row % 2 else GRID)
+        x = b[0] + (grid / 2 if row % 2 else grid)
         while x < b[2]:
             near = False
             for dx in (-1, 0, 1):
@@ -121,8 +125,8 @@ def triangulate(lay):
                             near = True
             if not near and geom.inside(foot, x, y):
                 pts.append((x, y))
-            x += GRID
-        y += GRID * 0.866
+            x += grid
+        y += grid * 0.866
         row += 1
     res = delaunay_2d_cdt([Vector(p) for p in pts], edges, [], 0, 1e-5)
     xy = np.array([(v.x, v.y) for v in res[0]])
@@ -238,6 +242,15 @@ def build(lay, terrain, image_dir=None, seam=None):
         cx, cy = xy[t].mean(0)
         key = (s["kind"], bool(s.get("unverified")), math.floor(cx / TILE), math.floor(cy / TILE))
         groups.setdefault(key, []).append((t, s, under))
+    if lay["own_tiles"]:  # a few triangles past a grid line stay with the tile beside them
+        for kind in {k[:2] for k in groups}:
+            cells = {
+                k[2:]: {(k, n) for n in range(len(v))} for k, v in groups.items() if k[:2] == kind
+            }
+            for cell, tri in layout.join_few(cells).items():
+                groups[kind + cell] = [groups[k][n] for k, n in sorted(tri)]
+                for k in {k for k, _ in tri} - {kind + cell}:
+                    del groups[k]
     # triangles on the footprint edge get a skirt: an edge used by one triangle only
     count = {}
     for t in tris:
@@ -345,7 +358,7 @@ def curbs(lay, terrain):
     for c in lay["curbs"]:
         line = c["line"]
         closed = c.get("closed", False)
-        pts = geom.resample(line, 1.5, closed)
+        pts = geom.resample(line, 4.0 if lay["roadworks"] else 1.5, closed)
         if closed:
             pts.append(pts[0])
         mid = pts[len(pts) // 2]

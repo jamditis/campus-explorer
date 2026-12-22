@@ -352,6 +352,7 @@ class Terrain:
         paving_edge=None,
         shared=(),
         claimed=(),
+        grades=None,
     ):
         self.lifts, self.footprint, self.caps = list(lifts), footprint, list(caps)
         # the other scripted areas' outlines: no tuck on an edge shared with one (EDGE_TUCK)
@@ -360,6 +361,7 @@ class Terrain:
         # mesh, so the ground there has a vertex at each sample, at the sample's own height
         # (with averaged offsets a road's crossfall was up to 8 cm off at the cut)
         self.claimed = [list(r) for r in claimed]
+        self.grades = grades  # roads at heights of their own (grades.Grades)
         z = np.load(lidar_npz)
         self.x0, self.y0, self.x1, self.y1 = (float(v) for v in z["box"][:4])
         self.cell = cell
@@ -610,6 +612,8 @@ class Terrain:
             finally:
                 self._restore(now)
             z = np.where(paved, held, z)
+        if self.grades is not None:
+            z = self.grades.apply(x, y, z, _edge_distance(self.footprint, x, y))
         if len(self.cut):
             for k in np.nonzero(_edge_distance(self.footprint, x, y) < ON_ROAD)[0]:
                 d = np.hypot(self.cut[:, 0] - x[k], self.cut[:, 1] - y[k])
