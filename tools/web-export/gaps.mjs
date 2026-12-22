@@ -4,6 +4,7 @@
 export const WIDE = 0.6;
 export const LEVEL = 0.15; // metres: the two surfaces' heights at a gap agree within this, or it is a step, not a gap
 const ALONG = 0.1, ACROSS = 0.05; // metres between two looks across a gap, and between two points of one look
+const HAIR = 0.004; // metres: the first point of a look, so a slit as thin as this counts
 const LAP = 0.05, UNDER = 0.008; // metres the fill runs on under each surface, and how far under it
 const SPECK = 0.4; // metres: the shortest gap worth filling
 
@@ -38,7 +39,7 @@ export function gapQuads(edges, top, blocked = () => false) {
     const out2 = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; // away from the surface
     const look = t => {
       const p = lerp(a, b, t), pts = [];
-      for (let d = ACROSS / 2; d <= WIDE + ACROSS; d += ACROSS) {
+      for (let d = HAIR; d <= WIDE + ACROSS; d = d === HAIR ? ACROSS / 2 : d + ACROSS) {
         const x = p[0] + out2[0] * d, y = p[1] + out2[1] * d, z = top.top(x, y);
         if (z !== null) {
           if (!pts.length || Math.abs(z - p[2]) > LEVEL) return null; // another surface joins here, or a step

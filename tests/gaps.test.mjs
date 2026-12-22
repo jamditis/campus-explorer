@@ -32,6 +32,11 @@ test('gapQuads: a narrow gap between two road surfaces is filled once, edge to e
   for (let x = 0.05; x < 10; x += 0.1) assert.ok(fill.top(x, 5.15) !== null, `open at ${x}`);
 });
 
+test('gapQuads: a hairline of a centimetre is a gap too', () => {
+  assert.ok(area(run([slab(0, 0, 10, 5), slab(0, 5.012, 10, 10)])) > 0.9);
+  assert.equal(run([slab(0, 0, 10, 5), slab(0, 5, 10, 10)]).length, 0);
+});
+
 test('gapQuads: faces up, and lies just under both surfaces it joins', () => {
   for (const [p, q, r] of run([slab(0, 0, 10, 5, 1), slab(0, 5.3, 10, 10, 1.1)])) {
     assert.ok((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0);
