@@ -785,7 +785,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
     if (LAND.used) loadLand();
   }
-  function loadLand() { LAND.used = true; hold.run(() => { if (LAND.file) loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace); }); }
+  function loadLand() { LAND.used = true; hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true); }
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
@@ -795,7 +795,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    loadInto(t, file).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
+    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
@@ -812,9 +812,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!m || m.userData.canopy) return;
     const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
     m.userData.canopy = true; hold.run(() => {
-      loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
-      if (far) loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover');
-    });
+      const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
+      return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
+    }, true);
     if (land) loadLand();
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
