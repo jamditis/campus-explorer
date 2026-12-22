@@ -1,0 +1,64 @@
+{
+ "zone": "vn_footprint",
+ "made_by": "blender/scripted/network.py",
+ "made_from": {
+  "network.json": "605f3ec3226dbd83c24452f70ad99b3c9e567def9cc4848e1da270de00664b0b",
+  "network.py": "fac133b0207b07b2a7b68f4367e7b9ab1f49585c1b57862ea38f6cadf31bda4f"
+ },
+ "notes": "The ground this area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
+ "footprint": [
+  [
+   497.89,
+   835.28
+  ],
+  [
+   493.46,
+   839.5
+  ],
+  [
+   548.74,
+   973.54
+  ],
+  [
+   528.96,
+   981.7
+  ],
+  [
+   496.64,
+   903.34
+  ],
+  [
+   488.84,
+   892.99
+  ],
+  [
+   491.54,
+   890.96
+  ],
+  [
+   459.19,
+   812.52
+  ],
+  [
+   478.97,
+   804.36
+  ],
+  [
+   487.02,
+   823.87
+  ]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "The area takes the last 2 m of Valley Road over from descent (a claim) and shares an edge with no other area, so its objects go in tiles of their own and the export needs only this area built.",
+ "supersede": {
+  "notes": "claim: the last 2 m of descent's Valley Road, so the two roads meet edge to edge. clip: the far ground (the 4 km skirt and the north model's far field) is the only other ground here. far_houses are not dropped: the band runs past their fronts.",
+  "clip": [
+   "Context_skirt",
+   "BD_farfield_3DEP"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "descent"
+  ]
+ }
+}

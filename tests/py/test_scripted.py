@@ -162,8 +162,8 @@ class PlanFiles(unittest.TestCase):
                     "an area without ground holds interiors, adopted objects, points or volumes",
                 )
                 continue
-            # the smallest: the ground round Blanton Hall (4,904 m2), closed in by two areas
-            self.assertGreater(abs(geom.area(lay["footprint"])), 4000)
+            # the smallest: Valley Road north of the descent (3,986 m2, interchange)
+            self.assertGreater(abs(geom.area(lay["footprint"])), 3500)
             names = set()
             for s in lay["surfaces"]:
                 self.assertIn(s["kind"], layout.LAYER, s["name"])

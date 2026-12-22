@@ -1,7 +1,7 @@
-"""The streets network (blender/scripted/network.py): frames, paths and the plan it wrote.
+"""The road networks (blender/scripted/network.py): frames, paths and the plan it wrote.
 
 The union needs shapely, which CI does not install: these tests check the pure parts and the
-committed output (streets/footprint.json and sn_roads.json), and that the output is not stale.
+committed output (each area's footprint.json and <prefix>_roads.json), and that it is not stale.
 """
 
 import json
@@ -17,7 +17,7 @@ import geom  # noqa: E402
 import layout  # noqa: E402
 import network  # noqa: E402
 
-AREA = ROOT / "blender" / "scripted" / "streets"
+SCRIPTED = ROOT / "blender" / "scripted"
 
 
 class FrameTest(unittest.TestCase):
@@ -89,15 +89,21 @@ class Paths(unittest.TestCase):
             network.fit(sq, True, set())
 
 
-class Output(unittest.TestCase):
+class StreetsOutput(unittest.TestCase):
     """What network.py wrote, as the build reads it."""
+
+    area = "streets"
 
     @classmethod
     def setUpClass(cls):
-        cls.roads = json.loads((AREA / "sn_roads.json").read_text())
-        cls.foot = json.loads((AREA / "footprint.json").read_text())
-        cls.lay = layout.load(AREA)
-        cw = next(s for s in cls.roads["surfaces"] if s["name"] == "SN_carriageway")
+        folder = SCRIPTED / cls.area
+        cls.net = folder / "network.json"
+        prefix = json.loads(cls.net.read_text())["prefix"]
+        cls.roads = json.loads((folder / f"{prefix}_roads.json").read_text())
+        cls.foot = json.loads((folder / "footprint.json").read_text())
+        cls.lay = layout.load(folder)
+        name = f"{prefix.upper()}_carriageway"
+        cw = next(s for s in cls.roads["surfaces"] if s["name"] == name)
         cls.outer = geom.expand(cw["ring"], True)
         cls.holes = [geom.expand(h, True) for h in cw["holes"]]
 
@@ -105,7 +111,7 @@ class Output(unittest.TestCase):
         return geom.inside(self.outer, x, y) and not any(geom.inside(h, x, y) for h in self.holes)
 
     def test_the_plan_is_what_network_py_makes_of_network_json(self):
-        now = network.digest(AREA / "network.json", ROOT / "blender" / "scripted" / "network.py")
+        now = network.digest(self.net, SCRIPTED / "network.py")
         for f in (self.roads, self.foot):
             self.assertEqual(f["made_from"], now, "stale: run python3 blender/scripted/network.py")
 
@@ -166,6 +172,10 @@ class Output(unittest.TestCase):
         holes = sorted(self.holes, key=geom.area)
         for h, i in zip(holes, sorted(isl, key=lambda r: -abs(geom.area(r))), strict=True):
             self.assertAlmostEqual(abs(geom.area(h)), abs(geom.area(i)), delta=0.05)
+
+
+class InterchangeOutput(StreetsOutput):
+    area = "interchange"
 
 
 if __name__ == "__main__":
