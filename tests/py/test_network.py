@@ -158,7 +158,8 @@ class StreetsOutput(unittest.TestCase):
     def test_paint_keeps_its_resolution(self):
         for s in self.lay["surfaces"]:
             for q in s["sheets"] or []:
-                self.assertGreaterEqual(q["w"] / (q["u1"] - q["u0"]), layout.PPM[s["kind"]] - 0.01)
+                # a sheet is a whole number of pixels wide, up to half a pixel under
+                self.assertGreaterEqual(q["w"], layout.PPM[s["kind"]] * (q["u1"] - q["u0"]) - 0.51)
 
     def test_the_footprint_holds_the_carriageway_and_the_curbs(self):
         foot = self.lay["footprint"]

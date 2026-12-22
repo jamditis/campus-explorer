@@ -3,7 +3,7 @@
  "made_by": "blender/scripted/network.py",
  "made_from": {
   "network.json": "b28268276db5ba5cbc5f765eb0be485caf08478c860d452f95a59c6ef2ec1a0e",
-  "network.py": "e26b1658fbacd29688501edc2d5b18c53229ad83affc36700b852978d7dc4ba8"
+  "network.py": "c3519afc683e1f0bab28f7008f0ce6b3a49ec52b77642de3d50a3ac33f40d6a3"
  },
  "notes": "The ground the streets area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "footprint": [

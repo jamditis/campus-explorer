@@ -359,11 +359,12 @@ def join_few(cells):
 
 
 def road_paving(lay):
-    """The paving the roads of an area's `roadworks` make: network.py gives it no painted sheet."""
+    """The paving the roads of an area's `roadworks` make: network.py gives it no painted sheet,
+    only the patches cut into it for its crosswalks."""
     return [
         s
         for s in lay["surfaces"]
-        if s["kind"] == "asphalt" and s.get("road") and s.get("paint") is False
+        if s["kind"] == "asphalt" and s.get("road") and (s.get("paint") is False or s.get("patch"))
     ]
 
 

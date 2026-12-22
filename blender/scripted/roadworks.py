@@ -5,7 +5,8 @@ deep as `thick` less the `slab`), an abutment wall below each joint, and a bent 
 its `piers`: round columns down to `foot` and a cap beam the girders lie on.
 Its edges and every other barrier are `barriers`: a wall along a line, from `down` metres below the
 road it stands on to `up` above it. `lines` are paint as thin strips just above the road: a highway
-is too long for painted sheets (ground.py), and the strips run on over the decks.
+is too long for painted sheets (ground.py), and the strips run on over the decks. Crosswalks are not
+among them: they are painted, on small patches with sheets of their own (network.py, `patch`).
 """
 
 import math
@@ -147,11 +148,6 @@ def build(lay, ground=None):
     for m in works["lines"]:
         material = kit.mat("paint", f"road_{m['colour']}", PAINT[m["colour"]], 0.7)
         profile = profiles[m["on"]]
-        if "ring" in m:
-            ring = [p[:2] for p in geom.expand(m["ring"], True)]
-            ring = ring if geom.area(ring) > 0 else ring[::-1]
-            paint.faces(_at(profile, ring, LIFT, ground), [tuple(range(len(ring)))], material)
-            continue
         line = _points(m["path"])
         for part in geom.dashes(line, *m["dash"]) if m.get("dash") else [line]:
             a, c = geom.offset(part, m["width"] / 2), geom.offset(part, -m["width"] / 2)

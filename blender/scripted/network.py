@@ -455,6 +455,13 @@ def plan(net):
                              **extra))
     curbs = _curbs(outers, holes, ends, net)
     markings = [paint_mark(m, frames) for m in net.get("paint", [])]
+    for m in markings:
+        if m.pop("patch", False):
+            # a marking on a road with no painted sheet: a small patch of asphalt that has one
+            surfaces.append(dict(name=f"{up}_{m['name']}", kind="asphalt", layer=3.1, road=True,
+                                 patch=True, ring=_patch(m), holes=[],
+                                 evidence=m.get("evidence", ev),
+                                 unverified=m.get("unverified", unv)))
     out = dict(surfaces=surfaces, curbs=curbs, markings=markings)
     if "roadworks" in net:
         # the ground follows every street with a profile (grades.py)
@@ -463,6 +470,16 @@ def plan(net):
                  for name, path in ribbons[st.get("group", "carriageway")] if name == st["name"]]
         out["roadworks"] = dict(net["roadworks"], roads=roads)
     return frames, out
+
+
+def _patch(m, margin=0.3):
+    """The box round a crosswalk's bars, `margin` metres clear of them."""
+    (ax, ay), (bx, by) = m["line"][0][:2], m["line"][1][:2]
+    size = math.dist((ax, ay), (bx, by))
+    ux, uy = (bx - ax) / size, (by - ay) / size
+    out = m["width"] / 2 + margin
+    return [_r6((x + s * ux * margin - t * uy * out, y + s * uy * margin + t * ux * out))
+            for x, y, s, t in ((ax, ay, -1, -1), (bx, by, 1, -1), (bx, by, 1, 1), (ax, ay, -1, 1))]
 
 
 def _curbs(outers, holes, ends, net):

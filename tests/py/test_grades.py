@@ -177,15 +177,45 @@ class RoadworksOutput(unittest.TestCase):
                     _deck, low = self.roads_at(br, a + (b - a) * t)
                     self.assertFalse(low, f"{br['name']} at {a + (b - a) * t}")
 
-    def test_the_paving_is_even(self):
-        # where roads meet, the ground the build makes has no step a car or a walker would feel
-        even = grades.Grades(self.works, layout.road_paving(self.lay)).even
-        steep = []
+    def test_no_paving_is_steeper_than_a_road(self):
+        # the ground the build makes, not the single profiles: where roads meet, their heights may
+        # disagree (#633: a ramp and Valley Road 1.97 m apart in the plan gave a 48 % slope)
+        paving = layout.road_paving(self.lay)
+        made = grades.Grades(self.works, paving)
+        rings = np.concatenate([np.asarray(s["ring"]) for s in paving])
+        (x0, y0), (x1, y1) = np.floor(rings.min(0)), np.ceil(rings.max(0))
+        gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        on = made._paved(gx.ravel(), gy.ravel())
+        x, y = gx.ravel()[on], gy.ravel()[on]
+        z = np.full(gx.size, np.nan)
+        z[on] = made.apply(x, y, np.zeros(len(x)), np.full(len(x), 100.0))
+        z = z.reshape(gx.shape)
         for axis in (0, 1):
-            a = np.moveaxis(even.z, axis, 0)
-            k = np.moveaxis(even.known, axis, 0)
-            steep.append((np.abs(a[1:] - a[:-1]) > 0.15)[k[1:] & k[:-1]])
-        self.assertLess(np.concatenate(steep).mean(), 0.001)
+            a = np.moveaxis(z, axis, 0)
+            step = np.abs(a[1:] - a[:-1])
+            k = np.unravel_index(np.nanargmax(step), step.shape)
+            where = [x0, y0] + np.array(k[::-1] if axis == 0 else k)
+            self.assertLess(step[k], 0.12, f"near {where.tolist()}")
+
+    def test_a_crosswalk_is_paint_on_a_sheet_of_its_own(self):
+        # AGENTS.md rule 7: painted into the asphalt, not modelled as strips
+        self.assertFalse([m for m in self.works["lines"] if "ring" in m])
+        sheets = [s for s in self.lay["surfaces"] if s.get("patch")]
+        self.assertEqual(len(sheets), 5)
+        for s in sheets:
+            self.assertTrue(s["sheets"])
+            self.assertIn(s, layout.road_paving(self.lay))  # evened with the road round it
+            px = sum(sh["w"] * sh["h"] for sh in s["sheets"])
+            self.assertLess(px, 512 * 512)
+            for p in s["ring"]:
+                self.assertTrue(
+                    any(
+                        geom.inside(r["ring"], *p[:2])
+                        for r in layout.road_paving(self.lay)
+                        if r is not s
+                    ),
+                    f"{s['name']} runs off the road at {p}",
+                )
 
 
 if __name__ == "__main__":
