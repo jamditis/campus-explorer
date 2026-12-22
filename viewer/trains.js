@@ -3,7 +3,7 @@
 // train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
-import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, parseTrainClock, trainRow } from './trains-math.js';
+import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, trainRow } from './trains-math.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
@@ -143,19 +143,21 @@ export async function createTrains(app, params) {
   }
 
   // ---- a standing train is solid: the walker meets its side, not the inside of an empty shell ----
+  // kept by stop, not by run: a page that slept can wake with the same run at its next stop
   const solids = new Map(), boxGeo = new Map();
   function setSolids(list) {
-    const standing = new Set(list.filter(t => t.at).map(t => t.run));
-    for (const [run, boxes] of solids) if (!standing.has(run)) { for (const b of boxes) app.world.removeSolid(b); solids.delete(run); }
+    const standing = new Set(list.map(stopKey));
+    for (const [key, boxes] of solids) if (!standing.has(key)) { for (const b of boxes) app.world.removeSolid(b); solids.delete(key); }
     for (const t of list) {
-      if (!t.at || solids.has(t.run)) continue;
+      const key = stopKey(t);
+      if (!key || solids.has(key)) continue;
       const boxes = cars.map(car => {
         if (!boxGeo.has(car.length)) boxGeo.set(car.length, new THREE.BoxGeometry(BODY.half * 2, 3.9, car.length).translate(0, 2.4, 0));
         const b = new THREE.Mesh(boxGeo.get(car.length)); b.name = 'train_solid'; b.userData.train = true;
         matrixOf(carPose(tracks.routes[t.route], t.s, car, pose), b.matrix); b.matrixAutoUpdate = false;
         app.world.addSolid(b); return b;
       });
-      solids.set(t.run, boxes);
+      solids.set(key, boxes);
     }
   }
 

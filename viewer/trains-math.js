@@ -194,6 +194,9 @@ function doorsAt(stop, t) {
   return { side: stop.side, open: Math.min(1, Math.max(0, Math.min(opening, shutting))) };
 }
 
+/** Which train stands at which stop, as one string; null while it moves. The same run stands at several stops, one after the other. */
+export const stopKey = t => t.at ? `${t.train} ${t.route} ${t.at}` : null;
+
 /**
  * Seconds after midnight of each service day a Montclair clock { day, minute, second, date } falls in: today's, and
  * last night's (past 24 h) while its late trains run. Empty when the weekday timetable runs on neither.

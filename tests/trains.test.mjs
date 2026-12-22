@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL, bareTrack } from '../viewer/trains-math.js';
+import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL, bareTrack, stopKey } from '../viewer/trains-math.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildTrainModel } from '../viewer/train-model.js';
 import { montclairClock } from '../viewer/finds-math.js';
@@ -218,6 +218,16 @@ test('trainRow: one short line for the panel', () => {
   assert.equal(trainRow(tt, { day: 6, minute: 600, date: '2026-12-19' }), 'No regular trains today. Next: Monday 6:40 AM');
   assert.equal(trainRow(tt, { day: 5, minute: 600, date: '2026-12-25' }), 'No regular trains today. Next: Monday 6:40 AM');
   assert.equal(trainRow({ east: [], west: [] }, { day: 1, minute: 0 }), '');
+});
+
+test('stopKey: a train that jumped to its next stop while the page slept gets new collision boxes', () => {
+  const here = (s, n) => trainsOn(plan, s).find(t => t.train === n);
+  let heights, msu, moving;
+  for (let s = 16 * 3600; s < 16.4 * 3600; s++) { const t = here(s, 1003); if (!t) continue; if (t.at === 'heights') heights ??= t; else if (t.at === 'msu') msu ??= t; else moving ??= t; }
+  assert.equal(heights.run, msu.run);
+  assert.notEqual(stopKey(heights), stopKey(msu));
+  assert.equal(stopKey(moving), null);
+  assert.equal(stopKey(msu), stopKey({ ...msu }));
 });
 
 test('bareTrack: plain track where the model has no rails, each stretch once', () => {
