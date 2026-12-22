@@ -78,6 +78,14 @@ const app = {
     if (lazy && frameMs > SLOW_FRAME_MS) lazyAt ||= performance.now() + Math.min(LAZY_MAX_MS, frameMs * 6);
     else dirty = Math.max(dirty, 2);
   },
+  /**
+   * Ask for one plain frame, like the idle sway's (no forced cull): for something that moves by itself, a train. On a
+   * GPU that needs more than SLOW_FRAME_MS per frame most of the time stays free for loading and input.
+   */
+  redraw() {
+    if (dirty > 0 || (frameMs > SLOW_FRAME_MS && performance.now() - drawnAt < frameMs * 4)) return;
+    dirty = 1; swayFrame = true;
+  },
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
   hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
@@ -90,7 +98,7 @@ const app = {
 const _v = new THREE.Vector3();
 let dirty = 2, lastMove = 0;
 const SLOW_FRAME_MS = 80, LAZY_MAX_MS = 20000;
-let frameMs = 16, lazyAt = 0, drew = false; // smoothed time of a drawn frame; when a lazy redraw is due
+let frameMs = 16, lazyAt = 0, drew = false, drawnAt = 0; // smoothed time of a drawn frame; when a lazy redraw is due
 
 app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold);
 const nightSky = createSky(app);
@@ -124,7 +132,7 @@ app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); ca
 app.townIn = () => app.world.townIn && scenery.farTreesIn; // the town round the campus, its houses and trees
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.look.renderPlain(camera2, target); nightSky.setVisible(true); scenery.trees.update(true); };
+app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.look.renderPlain(camera2, target); app.trains?.show(true); nightSky.setVisible(true); scenery.trees.update(true); };
 
 // ---- sun ----
 /** Move the sun to its real position for an instant (a Date). `preset` marks the default light. */
@@ -409,7 +417,7 @@ function loop(now) {
     swayFrame = false;
     app.look.render(changed);
     if (dirty > 0) dirty--;
-    drew = true; lazyAt = 0; // this draw shows whatever a lazy request was waiting for
+    drew = true; drawnAt = performance.now(); lazyAt = 0; // this draw shows whatever a lazy request was waiting for
     frames++; app.emit('drawn');
   }
   acc += dt;
@@ -426,6 +434,8 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // things worth finding on a walk (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+// NJ Transit trains by the real timetable (viewer/trains.js), in the same way
+const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => { app.trains = t; }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.resetTime();
 resize();

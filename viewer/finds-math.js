@@ -257,6 +257,12 @@ function addDays(date, k) {
   return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10);
 }
 
+/** Whether the weekday timetable runs on the service day `k` days from a Montclair clock's { day, date }: not on a weekend, nor (when the clock has a date) on a rail holiday. */
+export function weekdayService({ day, date }, k = 0) {
+  const service = (((day + k) % 7) + 7) % 7;
+  return service !== 0 && service !== 6 && !(date && railHoliday(addDays(date, k)));
+}
+
 /**
  * The next train at a station with a weekday timetable ({ east, west }: minutes after midnight of the service day,
  * past 1440 after midnight), from a Montclair clock { day, minute }: its direction, the minutes to wait, its time of
@@ -266,8 +272,7 @@ function addDays(date, k) {
 export function nextTrain(tt, { day, minute, date }) {
   let best = null;
   for (let k = -1; k <= 4; k++) {
-    const service = (((day + k) % 7) + 7) % 7;
-    if (service === 0 || service === 6 || (date && railHoliday(addDays(date, k)))) continue;
+    if (!weekdayService({ day, date }, k)) continue;
     for (const dir of ['east', 'west']) for (const t of tt?.[dir] ?? []) {
       const at = k * 1440 + t, wait = at - minute;
       if (wait >= 0 && (!best || wait < best.wait)) best = { dir, wait, clock: ((at % 1440) + 1440) % 1440, days: Math.floor(at / 1440) };
@@ -289,7 +294,7 @@ export function clockText(minutes) {
  */
 export function trainLine(next, day, date) {
   if (!next) return '';
-  if ((day === 0 || day === 6 || (date && railHoliday(date))) && next.days !== 0) return '';
+  if (!weekdayService({ day, date }) && next.days !== 0) return '';
   const what = next.dir === 'east' ? 'leaves for New York' : 'arrives from New York';
   const when = next.wait < 60 ? `at ${clockText(next.clock)}, ${next.wait ? `in ${next.wait} min` : 'due now'}`
     : next.days <= 0 ? `at ${clockText(next.clock)}`

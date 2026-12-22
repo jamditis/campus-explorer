@@ -241,7 +241,7 @@ export function createMoments(app) {
     return loop((a, now) => {
       if (now < lineAt) return;
       lineAt = now + 5000;
-      const clock = montclairClock(new Date()), next = nextTrain(f.timetable, clock);
+      const clock = app.trains?.clock() ?? montclairClock(new Date()), next = nextTrain(f.timetable, clock);
       ui.line(trainLine(next, clock.day, clock.date));
       // a train due within the minute: hear it come in, stand and go (once per train)
       if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sounds.push(trainSound(a)); }
