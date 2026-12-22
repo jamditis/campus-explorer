@@ -145,7 +145,7 @@ export function buildTrainModel(THREE) {
       endWall(s, profile, endYs, [-1, -0.92, -0.32, -0.24, 0.24, 0.32, 0.92, 1], () => -end, -1, (u, y) => {
         if (y > 3.34) return C.silver;
         const line = stripe(y, S); if (line) return line;
-        if (y > 2.42) return inBand(y, upper) && (Math.abs(u) < 0.24 || inBand(Math.abs(u), [0.32, 0.92])) ? [C.glass, [0.25, 1, 0]] : C.black;
+        if (y > 2.42) return inBand(y, upper) && (Math.abs(u) < 0.24 || inBand(Math.abs(u), [0.32, 0.92])) ? [C.glass, [0.1, 1, 0]] : C.black;
         return Math.abs(u) < 0.28 ? C.silver : C.pale;
       });
       s.box(-1.3, 1.3, 0.5, 1.02, -end - 0.12, -end + 0.5, C.dark); // pilot and coupler pocket
@@ -168,7 +168,7 @@ export function buildTrainModel(THREE) {
       if (y > 3.2) return y > 3.66 ? C.roof : C.black;
       const k = Math.abs(z) - (y - 2.2) * 0.75; // along the slanted cuts
       for (let i = 0; i < 3; i++) if (k > bands[i] && k < bands[i + 1]) return [C.blue, C.purple, C.orange][i];
-      if (Math.abs(z) > 8.2 && Math.abs(z) < 9.1 && y > glass[0] && y < 3.08) return [C.glass, [0.25, 1, 0]];
+      if (Math.abs(z) > 8.2 && Math.abs(z) < 9.1 && y > glass[0] && y < 3.08) return [C.glass, [0.1, 1, 0]];
       if (Math.abs(z) > 8.2 && y > glass[0]) return C.black;
       if (Math.abs(z) < 3.6 && !inBand(Math.abs(z), [1.2, 1.6]) && y > 2.6) return C.steel; // louvres
       const line = Math.abs(z) < 5.1 ? stripe(y, S) : null; if (line) return line;
@@ -177,7 +177,7 @@ export function buildTrainModel(THREE) {
     for (const m of [1, -1]) {
       endWall(s, profile, ys, [-1, -0.9, -0.05, 0.05, 0.9, 1], y => m * nose(y), m, (u, y) => {
         if (y > 3.66) return C.roof;
-        if (y > 2.2) return inBand(y, glass) && inBand(Math.abs(u), [0.05, 0.9]) ? [C.glass, [0.2, 1, 0]] : C.black;
+        if (y > 2.2) return inBand(y, glass) && inBand(Math.abs(u), [0.05, 0.9]) ? [C.glass, [0.08, 1, 0]] : C.black;
         const line = stripe(y, S); if (line) return line;
         return y < 1.05 ? C.dark : C.pale;
       });

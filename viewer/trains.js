@@ -160,7 +160,7 @@ export async function createTrains(app, params) {
   }
 
   // ---- which trains can be seen ----
-  const frustum = new THREE.Frustum(), sphere = new THREE.Sphere(new THREE.Vector3(), 95), _dir = new THREE.Vector3(), state = new Map(); // run -> { at, s, open, fade, hidden }
+  const frustum = new THREE.Frustum(), sphere = new THREE.Sphere(new THREE.Vector3(), 14), _dir = new THREE.Vector3(), state = new Map(); // run -> { at, s, open, fade, hidden }
   /** Whether buildings or the ground hide the whole train: a look at the roof line of every car, with the collision that is built. */
   function hidden(t) {
     const eye = app.camera.position;
@@ -174,9 +174,12 @@ export async function createTrains(app, params) {
   }
   /** Whether a train changed enough on screen since the last asked-for frame. */
   function wants(t, now) {
-    pointAt(tracks.routes[t.route], t.s, _a); sphere.center.set(_a[0], _a[1] + 2, _a[2]);
-    const lite = app.world.profile === 'lite', eye = app.camera.position, far = Math.max(8, eye.distanceTo(sphere.center) - 90);
-    if (far > REACH[lite ? 'lite' : 'full'] || !frustum.intersectsSphere(sphere)) return false;
+    let far = Infinity; // to the nearest car in the view
+    for (const car of cars) {
+      carPose(tracks.routes[t.route], t.s, car, pose); sphere.center.set(pose.x, pose.y + 2, pose.z);
+      if (frustum.intersectsSphere(sphere)) far = Math.min(far, Math.max(8, app.camera.position.distanceTo(sphere.center) - sphere.radius));
+    }
+    if (far > REACH[app.world.profile === 'lite' ? 'lite' : 'full']) return false;
     let st = state.get(t.run); if (!st) state.set(t.run, st = { s: NaN, open: 0, fade: 0, at: -Infinity, hidden: false });
     const open = t.doors?.open ?? 0, px = Math.abs(t.s - st.s) / far * innerHeight / (2 * Math.tan(app.camera.fov * Math.PI / 360));
     if (px < 0.5 && Math.abs(open - st.open) < 0.04 && Math.abs(t.fade - st.fade) < 0.04) return false;
