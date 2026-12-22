@@ -49,7 +49,8 @@ def build(plan, name):
         s, t, z = p
         return (ox + ux * s - uy * t, oy + uy * s + ux * t, z)
 
-    # no "rail" in object or material names: the site build takes such paving for a handrail (pave.mjs)
+    # no "rail" in object or material names: the site build takes such paving for a handrail
+    # (pave.mjs)
     base = name.removesuffix("_UNVERIFIED")
     # the viewer tones plain asphalt down (look.js); this comes out as the painted sheets beside it
     asphalt = kit.mat("asphalt", "drive_over_road", kit.srgb("#b4b3b1"), rough=0.95)
