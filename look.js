@@ -14,7 +14,7 @@ import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
@@ -775,31 +775,38 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     landOn: { value: 0 }, // the same for the skirt's land cover map (setLand)
     landMap: { value: EMPTY },
     landBox: { value: new THREE.Vector4(-2000, -2000, 4000, 4000) },
+    streetOn: { value: 0 }, // the streets past campus (setLand), over the land cover map's box
+    streetMap: { value: EMPTY },
     caSun: HAZE.sun, // the sun's bearing: crowns are lit on that side and shade the ground on the other
   };
   const LAND = {};
-  /** The skirt's land cover map (manifest `landcover`): its file and half width (m), centred on the origin. */
-  function setLand(file, half) {
+  /** The skirt's land cover map (manifest `landcover`): its file and half width (m), centred on the origin, and the street map of the same box. */
+  function setLand(file, half, streets) {
     if (LAND.file === file) return;
-    LAND.file = file; CANOPY_U.landBox.value.set(-half, -half, 2 * half, 2 * half);
+    LAND.file = file; LAND.streets = streets; CANOPY_U.landBox.value.set(-half, -half, 2 * half, 2 * half);
     CANOPY_U.landOn.value = 0; CANOPY_U.landMap.value = EMPTY; clearTimeout(retry.landMap);
+    CANOPY_U.streetOn.value = 0; CANOPY_U.streetMap.value = EMPTY; clearTimeout(retry.streetMap);
     if (LAND.used) loadLand();
   }
-  function loadLand() { LAND.used = true; hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true); }
+  function loadLand() {
+    LAND.used = true;
+    hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true);
+    hold.run(() => LAND.streets && loadMap(LAND.streets, 'streetMap', 'streetOn', 'street', THREE.NoColorSpace, THREE.RedFormat)); // after what the first view needs
+  }
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
-  function loadMap(file, map, on, what, space = THREE.NoColorSpace) {
+  function loadMap(file, map, on, what, space = THREE.NoColorSpace, format = THREE.RGBAFormat) {
     if (CANOPY_U[map].value !== EMPTY) return;
     clearTimeout(retry[map]);
     const t = new THREE.Texture();
-    t.flipY = false; t.colorSpace = space; t.anisotropy = 4;
+    t.flipY = false; t.colorSpace = space; t.format = format; t.anisotropy = 4;
     CANOPY_U[map].value = t;
     return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
-      retry[map] = setTimeout(() => loadMap(file, map, on, what, space), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
+      retry[map] = setTimeout(() => loadMap(file, map, on, what, space, format), Math.min(240000, 15000 * 2 ** (tries[map] - 1)));
     });
   }
   /**
@@ -810,7 +817,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function canopy(m, kind = 'terrain') {
     if (!m || m.userData.canopy) return;
-    const houses = kind === 'houses', far = kind === 'far', roads = kind === 'skirt', land = kind === 'terrain' || roads;
+    const houses = kind === 'houses', far = kind === 'far', land = kind === 'terrain';
     m.userData.canopy = true; hold.run(() => {
       const crowns = loadMap(CANOPY.file, 'canopyMap', 'canopyOn', 'canopy');
       return far ? Promise.allSettled([crowns, loadMap(FARCOVER.file, 'farMap', 'farOn', 'land cover')]) : crowns;
@@ -833,6 +840,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
           uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
+          uniform sampler2D streetMap; uniform float streetOn;
           float caHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float caNoise(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -852,8 +860,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), lifted to a muted lawn
             // (LAND_LIFT, UNVERIFIED, set by eye) at every distance, on the model's own ground and the skirt alike:
             // one tone by position, so no edge where one mesh ends. Near the camera the lawn texture's light and dark
-            // stays on it (the ground's colour divided out). Grey in the map is a road or a car park: on the skirt a
-            // road drawn sharp from the map; on the model's ground, which has its own roads, it stays lawn.
+            // stays on it (the ground's colour divided out). Grey in the map is a road or a car park, too coarse
+            // to draw from: it takes the lawn's colour, and the streets come from the street map, below.
             vec2 luv = (vCaPos.xz - landBox.xy) / landBox.zw;
             if (landOn > 0.0 && luv.x > 0.0 && luv.y > 0.0 && luv.x < 1.0 && luv.y < 1.0) {
               // near the camera the map is read softer (a coarser mip: its 2 m patches have hard edges) and pulled
@@ -877,7 +885,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               lTone *= mix(vec3(1.0), vec3(${LAWN_NEAR.join(', ')}), (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet));
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
-              ${roads ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.05, 0.052), smoothstep(0.45, 0.75, lGrey) * (1.0 - caWet));` : ''}
             }
           }` : ''}
           ${far ? `
@@ -930,6 +937,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             }
           }
           ${far ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_WATER.join(', ')}), caWet);` : ''}
+          ${land ? `
+          { // the streets past campus (tools/web-export/streetmap.py): each texel holds the metres to the nearest street
+            // edge, so 2 m texels give a straight, sharp edge at any distance. Over the crowns, so that a street
+            // reads as one line; the model's own streets are not in the map
+            vec2 suv = (vCaPos.xz - landBox.xy) / landBox.zw;
+            if (streetOn > 0.0 && suv.x > 0.0 && suv.y > 0.0 && suv.x < 1.0 && suv.y < 1.0) {
+              float sd = (texture2D(streetMap, suv).r * 255.0 - ${STREET.zero.toFixed(1)}) / ${STREET.scale.toFixed(2)};
+              float soft = max(0.06, 0.7 * length(vec2(dFdx(sd), dFdy(sd)))); // the edge a pixel wide, across it
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${STREET.tone.join(', ')}), smoothstep(-soft, soft, sd));
+            }
+          }` : ''}
           #include <alphamap_fragment>`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
@@ -940,11 +958,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
         .replace('/*caWet*/', ' + (1.0 - tpSpec) * caWet');
     };
-    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT', skirt: '_canopyS' }[kind];
+    m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT' }[kind];
     m.needsUpdate = true;
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
-  function lawnGround(m, skirt = false) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, skirt ? 'skirt' : 'terrain'); return m; }
+  function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
   function texturize(m, cat) {
     const pattern = cat === 'pavers' && /herringbone/i.test(m.name) ? 'herringbone' : cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;

@@ -48,7 +48,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
     // the land round the campus, never as a flat colour
-    const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }), true)
+    const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }))
       : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
