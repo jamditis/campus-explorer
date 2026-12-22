@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, upness } from './pave.mjs';
-import { Cells, Ground, OUT, drop, openEdges, outward } from './edges.mjs';
+import { Cells, Ground, OUT, RUN, UP, corners, drop, fan, flat, foot, openEdges, outward } from './edges.mjs';
 import { toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -24,7 +24,8 @@ const kindOf = (mesh, prim) => {
   const cat = prim.getMaterial()?.getExtras()?.cat ?? '';
   return cat === 'water' ? 'water' : kind(mesh.getName(), prim.getMaterial()?.getName(), cat);
 };
-const UP = 0.34, FLAT_GROUND = 0.7;
+const FLAT_GROUND = 0.7;
+const SKIRTED = /^SW_ground_/;
 const points = (w, pos) => {
   const p = [0, 0, 0];
   return Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p)));
@@ -38,9 +39,10 @@ function* grounds(doc, kinds) {
   }
 }
 
-// each soft mesh's open edges as [owner primitive, end, end, outward normal, midpoint], the mesh's soft primitives
+// each soft mesh's open edges as [owner primitive, end, end, outward normal, midpoint, both ends' points, hung], the mesh's soft primitives
 // taken as one surface, so a material seam is not an open edge
-function edgesOf(w, list) {
+// The scripted ground hangs a skirt of its own from its edges (`skirted`): there an edge is `hung`, open but for that
+function edgesOf(w, list, skirted) {
   const P = [], tris = [], owner = [];
   for (const [k, prim] of list.entries()) {
     const pts0 = points(w, prim.getAttribute('POSITION')), ix0 = prim.getIndices().getArray(), ups = [];
@@ -53,12 +55,14 @@ function edgesOf(w, list) {
     for (const i of prim.getIndices().getArray()) tris.push(off + i);
   }
   const out = [];
-  for (const [i, j, k] of openEdges(P, tris)) {
+  const id = (i, j) => [i, j].map(q => P[q].map(v => Math.round(v * 1000)).join()).sort().join('|');
+  const full = openEdges(P, tris), open = skirted && new Set(full.map(([i, j]) => id(i, j)));
+  for (const [i, j, k] of skirted ? openEdges(P, flat(P, tris)) : full) {
     // ground, not a plant's leaf or a bank's face: a triangle steeper than about 70 degrees is not an edge of ground
     if (upness(P[i], P[j], P[k]) < UP) continue;
     const n = outward(P, i, j, k);
     if (!n || owner[i][0] !== owner[j][0]) continue;
-    out.push([owner[i][0], owner[i][1], owner[j][1], n, [(P[i][0] + P[j][0]) / 2, (P[i][1] + P[j][1]) / 2, (P[i][2] + P[j][2]) / 2]]);
+    out.push([owner[i][0], owner[i][1], owner[j][1], n, [(P[i][0] + P[j][0]) / 2, (P[i][1] + P[j][1]) / 2, (P[i][2] + P[j][2]) / 2], P[i], P[j], skirted && !open.has(id(i, j))]);
   }
   return out;
 }
@@ -68,35 +72,59 @@ const near = new Cells();
 let open = 0;
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, list } of grounds(doc, ['soft'])) for (const [, , , n, m] of edgesOf(node.getWorldMatrix(), list)) {
-    near.add(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
+  for (const { node, mesh, list } of grounds(doc, ['soft'])) for (const [, , , n, m] of edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))) {
+    for (const d of [OUT, RUN / 2, RUN]) near.add(m[0] + n[0] * d, m[1] + n[1] * d);
     open++;
   }
 }
 // 2. the ground (soft and paving) of every tile near those points
-const ground = new Ground();
+const lawn = new Ground(), hard = new Ground();
+const top = (x, y) => { const a = lawn.top(x, y), b = hard.top(x, y); return a === null ? b : b === null ? a : Math.max(a, b); };
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, list } of grounds(doc, ['soft', 'paving', 'water'])) for (const prim of list) {
-    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
-    for (let t = 0; t < ix.length; t += 3) if (near.meets(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]])) ground.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]);
+  for (const { node, mesh, list } of grounds(doc, ['soft', 'paving', 'water'])) for (const prim of list) {
+    const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray(), into = kindOf(mesh, prim) === 'soft' ? lawn : hard;
+    for (let t = 0; t < ix.length; t += 3) if (near.meets(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]])) into.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]);
   }
 }
-console.log(`ground edges: ${open} open soft-ground edges, ${ground.n} ground triangles near them`);
+console.log(`ground edges: ${open} open soft-ground edges, ${lawn.n + hard.n} ground triangles near them`);
 
 // 3. faces down from the open edges of soft ground
-let total = 0, tilesChanged = 0;
+let total = 0, slopes = 0, tilesChanged = 0;
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
   const what = new Map();
   for (const { node, mesh, list } of grounds(doc, ['soft'])) {
     const w = node.getWorldMatrix();
-    const faces = list.map(() => []);
-    for (const [k, a, b, n, m] of edgesOf(w, list)) {
-      let beside = ground.top(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
+    const faces = list.map(() => []), edges = edgesOf(w, list, SKIRTED.test(mesh.getName())), way = corners(edges.map(([, , , n, , p, q]) => [p, q, n]));
+    // a face's four corners: the edge's end each comes from, its move from there and its normal (none: the end's own)
+    const behind = [], ends = new Map(), stands = new Set(), upright = (a, b, d, n) => [[a, [0, 0, 0], n], [b, [0, 0, 0], n], [b, [0, 0, -d], n], [a, [0, 0, -d], n]];
+    for (const [k, a, b, n, m, p, q, hung] of edges) {
+      let beside = top(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
       if (beside !== null && beside > m[2] + 0.3) beside = m[2];  // a slab or bridge over the edge, not ground beside it
       const d = drop(m[2], beside);
-      if (d) faces[k].push([a, b, d, n]);
+      if (!d) continue;
+      // a small step to lower lawn: a slope out from the edge, with the lawn's own normals, so no dark line shows
+      const [np, nq] = [way(p), way(q)], fp = np && foot(p, np, lawn, hard), fq = nq && foot(q, nq, lawn, hard);
+      if (fp && fq && foot(m, n, lawn, hard)) {
+        faces[k].push([[a, [0, 0, 0]], [b, [0, 0, 0]], [b, fq.map((v, i) => v - q[i])], [a, fp.map((v, i) => v - p[i])]]);
+        slopes++;
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        for (const [e, end, dir, s] of [[a, p, np, -1], [b, q, nq, 1]]) ends.set(end.join(), [...ends.get(end.join()) ?? [], [k, e, end, dir, [(q[0] - p[0]) / l * s, (q[1] - p[1]) / l * s], s]]);
+        if (!hung) behind.push([k, p, q, upright(a, b, d, n)]);
+      } else {
+        for (const e of [p, q]) stands.add(e.join());
+        if (!hung) faces[k].push(upright(a, b, d, n));
+      }
+    }
+    // behind a slope the upright face stays only where the slope ends beside an edge with none: its side is open there
+    for (const [k, p, q, face] of behind) if (stands.has(p.join()) || stands.has(q.join())) faces[k].push(face);
+    // an end that one slope only comes to: its side goes round, so no wedge stays open to a neighbour mesh's slope
+    for (const at of ends.values()) if (at.length === 1) {
+      const [[k, e, end, dir, along, s]] = at, feet = fan(end, dir, along, lawn, hard);
+      if (!feet) continue;
+      const [f0, f1, f2] = feet.map(f => [e, f.map((v, i) => v - end[i])]);
+      faces[k].push(s > 0 ? [[e, [0, 0, 0]], f2, f1, f0] : [[e, [0, 0, 0]], f0, f1, f2]);
     }
     if (!faces.some(x => x.length)) continue;
     // a model-frame vector (x, y, z) is (x, z, -y) in the viewer frame; in the node's space, through the inverse 3x3
@@ -108,7 +136,6 @@ for (const f of files) {
       (m[3] * m[7] - m[4] * m[6]) / det, (m[1] * m[6] - m[0] * m[7]) / det, (m[0] * m[4] - m[1] * m[3]) / det,
     ]; // column-major like m: local = inv * viewer
     const local = ([x, y, z]) => [inv[0] * x + inv[3] * y + inv[6] * z, inv[1] * x + inv[4] * y + inv[7] * z, inv[2] * x + inv[5] * y + inv[8] * z];
-    const down = local([0, 1, 0]);
     // a mesh that two nodes share gets a copy of its own first
     let own = list;
     if (mesh.listParents().filter(x => x.propertyType === 'Node').length > 1) {
@@ -121,15 +148,15 @@ for (const f of files) {
       const add = faces[k];
       if (!add.length) return;
       const n0 = prim.getAttribute('POSITION').getCount(), extra = add.length * 4;
-      // every attribute grows by four corners per face, copied from the edge's ends (positions lowered, normals
+      // every attribute grows by four corners per face, copied from the edge's ends (positions moved, normals
       // outward); an accessor keeps its quantised type unless a lowered point falls outside its range
       for (const sem of prim.listSemantics()) {
         const old = prim.getAttribute(sem), size = old.getElementSize(), e = [], vals = [];
-        add.forEach(([a, b, d, n]) => {
-          for (const [src, low] of [[a, 0], [b, 0], [b, d], [a, d]]) {
+        add.forEach(face => {
+          for (const [src, by, n] of face) {
             old.getElement(src, e);
-            if (sem === 'POSITION') e.splice(0, 3, e[0] - down[0] * low, e[1] - down[1] * low, e[2] - down[2] * low);
-            if (sem === 'NORMAL') { const l = local([n[0], 0, -n[1]]), s = Math.hypot(...l) || 1; e.splice(0, 3, l[0] / s, l[1] / s, l[2] / s); }
+            if (sem === 'POSITION') { const l = local([by[0], by[2], -by[1]]); e.splice(0, 3, e[0] + l[0], e[1] + l[1], e[2] + l[2]); }
+            if (sem === 'NORMAL' && n) { const l = local([n[0], 0, -n[1]]), s = Math.hypot(...l) || 1; e.splice(0, 3, l[0] / s, l[1] / s, l[2] / s); }
             vals.push(e.slice());
           }
         });
@@ -160,4 +187,4 @@ for (const f of files) {
   tilesChanged++;
   for (const [k, n] of what) { console.log(`ground edges ${f} ${k}: ${n} faces`); total += n; }
 }
-console.log(`ground edges: ${total} faces down from open soft-ground edges, in ${tilesChanged} tiles`);
+console.log(`ground edges: ${total} faces from open soft-ground edges, ${slopes} of them slopes to lower lawn, in ${tilesChanged} tiles`);
