@@ -1,0 +1,97 @@
+"""Broad steps between two levels of a plaza that wrap round corners (the Student Center Quad), and
+the height fields of the levels they join. Pure (numpy only), tested in tests/py/test_quadplaza.py.
+
+A plan's `fields` give each level's heights as measured points; a surface with `field` takes its
+heights from one instead of from the graded LiDAR, which would round the edge between two levels off
+over 5 m."""
+
+import geom
+import numpy as np
+
+
+class Field:
+    """A smooth height over measured points [x, y, z]: exact at each, a plane far from them
+    (a thin-plate spline, so a level court stays level between them)."""
+
+    def __init__(self, points):
+        p = np.asarray(points, float)
+        if len(p) < 3:
+            raise ValueError("a height field needs 3 points or more")
+        self.at0 = p[:, :2].mean(0)
+        self.xy = p[:, :2] - self.at0
+        n = len(p)
+        base = np.c_[np.ones(n), self.xy]
+        a = np.zeros((n + 3, n + 3))
+        a[:n, :n], a[:n, n:], a[n:, :n] = self._r(self.xy), base, base.T
+        self.w = np.linalg.solve(a, np.r_[p[:, 2], np.zeros(3)])
+
+    def _r(self, q):
+        d2 = ((q[:, None, :] - self.xy[None, :, :]) ** 2).sum(-1)
+        return 0.5 * d2 * np.log(np.maximum(d2, 1e-12))
+
+    def __call__(self, x, y):
+        q = np.c_[np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))]
+        q = q - self.at0
+        return self._r(q) @ self.w[:-3] + np.c_[np.ones(len(q)), q] @ self.w[-3:]
+
+
+def lines(part, gap=2.0):
+    """The flight's plan lines, from the top riser to the foot riser: one row of points per riser,
+    the same number in each, corner to corner. `line` runs along the middle of the flight with the
+    lower level on its right."""
+    pts = []
+    for a, b in zip(part["line"], part["line"][1:], strict=False):
+        n = max(1, round(float(np.hypot(b[0] - a[0], b[1] - a[1])) / gap))
+        k = np.arange(n)[:, None] / n
+        pts.append(np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k)
+    base = [tuple(p) for p in np.concatenate([*pts, [part["line"][-1]]])]
+    half, risers = part["run"] / 2, part["risers"]
+    off = [half - part["run"] * k / (risers - 1) for k in range(risers)]
+    return [np.asarray(geom.offset(base, o, False), float)[:, :2] for o in off]
+
+
+def outline(part):
+    """The closed ring round the flight."""
+    rows = lines(part)
+    return [tuple(p) for p in rows[0]] + [tuple(p) for p in rows[-1][::-1]]
+
+
+def levels(rows, upper, lower, rise=0.0):
+    """Tread heights: one row per tread (one fewer than the risers), one height per column. The
+    risers share the height between the two levels, but none is lower than `rise`: where the lower
+    ground climbs along the flight, the lowest steps end in it."""
+    top, foot = upper(*rows[0].T), lower(*rows[-1].T)
+    n = len(rows)
+    each = np.maximum(rise, (top - foot) / n)
+    return top, foot, [np.maximum(top - each * (k + 1), foot) for k in range(n - 1)]
+
+
+def faces(part, upper, lower, depth=0.6):
+    """(vertices, quads) of the flight: risers, treads, and its two closed ends. Every face looks
+    out; the risers' first and last edges lie on the two levels."""
+    rows = lines(part)
+    top, foot, tread = levels(rows, upper, lower, part.get("rise", 0.0))
+    verts, quads = [], []
+
+    def row(xy, z):
+        at = len(verts)
+        verts.extend((float(x), float(y), float(h)) for (x, y), h in zip(xy, z, strict=True))
+        return at
+
+    n = len(rows[0])
+    z = [top, *tread, foot]
+    profile = []  # row starts from the upper level's edge down to the lower one's
+    for k, xy in enumerate(rows):
+        profile += [row(xy, z[k]), row(xy, z[k + 1])]
+    for a, b in zip(profile, profile[1:], strict=False):
+        quads += [(a + i, b + i, b + i + 1, a + i + 1) for i in range(n - 1)]
+    ends = []
+    for i in (0, n - 1):
+        low = float(min(foot[i], top[i])) - depth
+        side = [verts[a + i] for a in profile]
+        side += [(*side[-1][:2], low), (*side[0][:2], low)]
+        at = len(verts)
+        verts.extend(side)
+        ring = tuple(range(at, at + len(side)))
+        ends.append(ring if i == 0 else ring[::-1])
+    return verts, quads, ends

@@ -1,0 +1,129 @@
+"""The Student Center Quad's plaza (blender/scripted/quadplaza): its levels and its steps."""
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTED = ROOT / "blender/scripted"
+sys.path.insert(0, str(SCRIPTED))
+
+import court_steps  # noqa: E402
+import geom  # noqa: E402
+import layout  # noqa: E402
+
+FLAT = {"line": [[0, 0], [10, 0], [10, 10]], "run": 1.5, "risers": 6}
+
+
+def normal(verts, face):
+    a, b, c = (np.array(verts[i]) for i in face[:3])
+    return np.cross(b - a, c - a)
+
+
+class Field(unittest.TestCase):
+    def test_exact_at_its_points_and_level_between(self):
+        pts = [[0, 0, 5], [10, 0, 5], [0, 10, 5], [10, 10, 5], [30, 5, 6]]
+        f = court_steps.Field(pts)
+        for x, y, z in pts:
+            self.assertAlmostEqual(float(f(x, y)[0]), z, places=6)
+        plane = court_steps.Field([[0, 0, 1], [4, 0, 2], [0, 4, 1], [4, 4, 2]])
+        self.assertAlmostEqual(float(plane(2, 2)[0]), 1.5, places=6)
+
+
+class Steps(unittest.TestCase):
+    def setUp(self):
+        self.upper = court_steps.Field([[0, 9, 1], [9, 0, 1], [-5, 0, 1], [5, 20, 1]])
+        self.lower = court_steps.Field([[0, 9, 0.1], [9, 0, 0.1], [-5, 0, 0.1], [5, 20, 0.1]])
+
+    def test_the_lower_level_lies_on_the_right(self):
+        rows = court_steps.lines(FLAT)
+        self.assertEqual(len(rows), 6)
+        self.assertAlmostEqual(rows[0][0][1], 0.75)
+        self.assertAlmostEqual(rows[-1][0][1], -0.75)
+
+    def test_even_risers_from_level_to_level(self):
+        rows = court_steps.lines(FLAT)
+        top, foot, tread = court_steps.levels(rows, self.upper, self.lower)
+        z = np.array([top, *tread, foot])
+        np.testing.assert_allclose(-np.diff(z, axis=0), 0.15, atol=1e-6)
+
+    def test_low_steps_end_in_ground_that_climbs(self):
+        # the lower level rises along the first run: at its far end only half the height is left
+        lower = court_steps.Field([[0, 9, 0.1], [9, 0, 0.55], [-5, 0, 0.1], [9, 9, 0.55]])
+        rows = court_steps.lines(FLAT)
+        top, foot, tread = court_steps.levels(rows, self.upper, lower, rise=0.15)
+        z = np.array([top, *tread, foot])
+        self.assertTrue((np.diff(z, axis=0) <= 1e-9).all(), "no step climbs again")
+        self.assertTrue((tread[0] <= top - 0.15 + 1e-9).all(), "no step lower than the rise")
+        self.assertTrue((np.array(tread) >= foot - 1e-9).all(), "no tread under the lower ground")
+
+    def test_treads_look_up_and_risers_down_the_flight(self):
+        verts, quads, _ = court_steps.faces(FLAT, self.upper, self.lower)
+        area = 0.0
+        for q in quads:
+            n = normal(verts, q)
+            if abs(n[2]) > 1e-6:
+                self.assertGreater(n[2], 0)
+                area += abs(n[2])
+            else:  # a riser on the first run faces south, the lower side
+                if max(verts[i][0] for i in q) < 8:
+                    self.assertLess(n[1], 0)
+        self.assertGreater(area, 1.5 * 18)
+
+
+class Kinds(unittest.TestCase):
+    def test_every_material_kind_has_a_texture_category(self):
+        # a kind the export does not know ships with no category, and the viewer draws it flat
+        kinds = re.search(r"^KINDS = \{(.*?)^\}", (SCRIPTED / "kit.py").read_text(), re.M | re.S)
+        words = {w.split("_")[0] for w in re.findall(r': "(\w+)"', kinds[1])}
+        src = (ROOT / "tools/web-export/export_web.py").read_text()
+        cats = re.search(r"^SW_CAT = \{(.*?)^\}", src, re.M | re.S)[1]
+        known = set(re.findall(r'"(\w+)": ', cats))
+        # these are drawn from their own colour, without a texture
+        plain = {"coat", "foliage", "plastic", "rubber", "sign"}
+        self.assertEqual(words - known - plain, set())
+
+
+class Quad(unittest.TestCase):
+    """The plan: two level courts and a flight that fills the opening between them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lay = layout.load(SCRIPTED / "quadplaza")
+        cls.steps = next(b for b in cls.lay["buildings"] if b["style"] == "court_steps")
+
+    def test_the_inferred_brick_says_so(self):
+        """Its bond and tone are not read from a photo, so its objects must end in _UNVERIFIED."""
+        brick = [s for s in self.lay["surfaces"] if s["kind"] == "brick_pavers"]
+        self.assertTrue(brick)
+        self.assertEqual([s["name"] for s in brick if not s.get("unverified")], [])
+
+    def test_the_opening_is_the_flights_outline(self):
+        opening = next(s for s in self.lay["surfaces"] if s.get("opening"))
+        ring = court_steps.outline(self.steps)
+        self.assertAlmostEqual(abs(geom.area(opening["ring"])), abs(geom.area(ring)), delta=0.3)
+        for x, y in opening["ring"]:
+            self.assertLess(min(np.hypot(x - a, y - b) for a, b in ring), 0.05)
+
+    def test_six_steps_of_fifteen_centimetres(self):
+        upper, lower = (court_steps.Field(self.steps[k]) for k in ("upper", "lower"))
+        rows = court_steps.lines(self.steps)
+        top, foot, tread = court_steps.levels(rows, upper, lower, self.steps["rise"])
+        z = np.array([top, *tread, foot])
+        north = (rows[0][:, 0] > -36) & (rows[0][:, 0] < -15)
+        rise = -np.diff(z[:, north], axis=0)
+        self.assertGreater(rise.min(), 0.13)
+        self.assertLess(rise.max(), 0.17)
+        self.assertGreater(-np.diff(z, axis=0).max(), -1e-9)
+
+    def test_the_courts_are_near_level(self):
+        for key in ("upper", "lower"):
+            for x, y, z in self.steps[key]:
+                self.assertTrue(138.2 < z < 139.45, (x, y, z))
+
+
+if __name__ == "__main__":
+    unittest.main()

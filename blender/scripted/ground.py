@@ -15,6 +15,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import court_steps
 import geom
 import kit
 import layout
@@ -46,6 +47,9 @@ COLOUR = {
     "turf": (0.03, 0.12, 0.04),
     "concrete": (0.44, 0.43, 0.40),
     "brick": (0.32, 0.11, 0.07),
+    # the main model's hexagonal pavers in front of the Student Center (from Joe's photos there)
+    "pavers": (0.44, 0.39, 0.38),
+    "brick_pavers": (0.28, 0.155, 0.115),  # red brick laid flat, weathered
     "water": (0.02, 0.045, 0.045),  # dark blue-green; the viewer sets its own (look.js, water)
 }
 ROUGH = {
@@ -56,9 +60,11 @@ ROUGH = {
     "turf": 0.9,
     "concrete": 0.85,
     "brick": 0.88,
+    "pavers": 0.88,
+    "brick_pavers": 0.88,
     "water": 0.06,
 }
-PAVED = {"asphalt", "turf", "concrete", "brick"}
+PAVED = {"asphalt", "turf", "concrete", "brick", "pavers", "brick_pavers"}
 
 
 def _densify(ring, step):
@@ -148,6 +154,28 @@ def triangulate(lay):
     return xy, tris, owner
 
 
+def without_openings(lay, xy, tris, owner):
+    """The triangles less those of a surface marked `opening` (a flight of steps stands there), and
+    the rims of the openings: edges with ground on one side only that get no skirt, since the
+    flight's risers close them."""
+    shut = np.array([o >= 0 and bool(lay["surfaces"][o].get("opening")) for o in owner])
+    rims = {
+        (min(a, b), max(a, b)) for t in tris[shut] for a, b in zip(t, np.roll(t, -1), strict=True)
+    }
+    return tris[~shut], owner[~shut], rims
+
+
+def level_fields(lay, terrain, xy, tris, owner, z):
+    """Paving on a level of its own (`field`, court_steps.Field) takes that level's heights, blended
+    at the footprint edge as other paving is."""
+    for i, s in enumerate(lay["surfaces"]):
+        if "field" in s and (owner == i).any():
+            v = np.unique(tris[owner == i])
+            x, y = xy[v].T
+            z[v] = terrain.blend(x, y, court_steps.Field(s["field"])(x, y))
+    return z
+
+
 def heights(lay, terrain, xy, tris, owner):
     """
     Vertex heights: smoothed ground on paving, lighter smoothing elsewhere, blended at the footprint
@@ -164,6 +192,7 @@ def heights(lay, terrain, xy, tris, owner):
     paving = np.zeros(len(xy), bool)
     paving[np.unique(tris[np.isin(kinds, list(PAVED))])] = True
     z = terrain.surface(xy[:, 0], xy[:, 1], paved, capped=False, soft=~paving)
+    z = level_fields(lay, terrain, xy, tris, owner, z)
     # under a seating bowl the ground is held below the rows (terrain caps); the ground outside
     # keeps its own height on the bowl's outline, so a vertex there has both
     zc = terrain.cap(xy[:, 0], xy[:, 1], z)
@@ -183,6 +212,7 @@ def build(lay, terrain, image_dir=None, seam=None):
     `seam` (seam.Seam) holds the heights of outline vertices of the areas built before this one."""
     lay["edge_points"], lay["edge_lines"] = terrain.break_points(), terrain.break_lines()
     xy, tris, owner = triangulate(lay)
+    tris, owner, rims = without_openings(lay, xy, tris, owner)
     zcap, zfree = heights(lay, terrain, xy, tris, owner)
     if seam is not None:  # vertices on an edge shared with an area built before take its heights
         # (only vertices the mesh uses: the triangulation also holds points of surface outlines
@@ -299,7 +329,8 @@ def build(lay, terrain, image_dir=None, seam=None):
                     )
             face.material_index = slot(sheet_material(kind, sheet, image_dir) if sheet else plain)
             for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
-                if count[(min(a, b), max(a, b))] == 1:  # outer edge: skirt down, facing outward
+                edge = (min(a, b), max(a, b))
+                if count[edge] == 1 and edge not in rims:  # outer edge: skirt down, facing outward
                     lo = [bm.verts.new((xy[i, 0], xy[i, 1], z[i] - LIP)) for i in (a, b)]
                     lip = bm.faces.new([vert(b), vert(a), lo[0], lo[1]])
                     lip.material_index = slot(plain)

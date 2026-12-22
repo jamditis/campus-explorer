@@ -163,8 +163,8 @@ class PlanFiles(unittest.TestCase):
                     "or volumes",
                 )
                 continue
-            # the smallest: Valley Road north of the descent (3,986 m2, interchange)
-            self.assertGreater(abs(geom.area(lay["footprint"])), 3500)
+            # the smallest: the Student Center Quad (2,997 m2, quadplaza)
+            self.assertGreater(abs(geom.area(lay["footprint"])), 2500)
             names = set()
             for s in lay["surfaces"]:
                 self.assertIn(s["kind"], layout.LAYER, s["name"])

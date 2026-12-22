@@ -689,6 +689,15 @@ class Terrain:
         free[np.nonzero(ask)[0][~road]] = 0.0
         return z + dz * np.where(paved, np.maximum(free, seam), 1.0)
 
+    def blend(self, x, y, z):
+        """Paving at heights of its own, `z`, met with the neighbours at the footprint edge."""
+        if self.edge is None or not len(self.edge):
+            return z
+        ez = self.neighbour_z(x, y)
+        u = np.clip(_edge_distance(self.footprint, x, y) / BLEND, 0, 1)
+        step = np.where(np.abs(np.nan_to_num(ez - z)) < SEAM, np.nan_to_num(ez - z), 0.0)
+        return z + step * (1 - u * u * (3 - 2 * u))
+
     def lift(self, x, y):
         """Height added by the plan's `lifts`: `dz` inside a ring, eased to zero over `feather`."""
         out = np.zeros(np.shape(x))
