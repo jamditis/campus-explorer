@@ -2,7 +2,8 @@
 
 The ground is one height field from the 2017 LiDAR. Where a road was built after it, or crosses
 over another, the plan gives the road's height along its centre (`profiles`: [x, y, z] points) and
-the ground follows that: exactly on the road, and sloping from its edges back to the LiDAR. A
+the ground follows that: exactly on the road, and sloping from its edges back to the LiDAR. In the
+last metres before the footprint's edge both give way to the neighbour's ground. A
 bridge's deck is not ground (roadworks.py builds it): the ground there is the `unders` ring, at the
 height of what runs below.
 
@@ -13,7 +14,7 @@ import geom
 import numpy as np
 
 SLOPE = 2.0  # metres out per metre of height: an earth bank beside a road
-EDGE = 4.0  # metres from the footprint's edge over which the banks give way to the neighbour
+EDGE = 4.0  # metres from the footprint's edge over which roads and banks give way to the neighbour
 ON = 0.02  # metres: a point this close to a ring's outline is on it
 
 
@@ -49,7 +50,7 @@ class Grades:
         # imported here: terrain.py needs no roads, and the build hands it this object
         from terrain import _edge_distance, _inside
 
-        x, y = np.asarray(x, float), np.asarray(y, float)
+        x, y, z = (np.asarray(v, float) for v in (x, y, z))
         total, weight = np.zeros(len(x)), np.zeros(len(x))
         low, high = np.full(len(x), -np.inf), np.full(len(x), np.inf)
         near, at = np.full(len(x), np.inf), np.zeros(len(x))
@@ -67,10 +68,12 @@ class Grades:
         both = low > high
         bank = np.where(both, np.clip(at, high, low), np.clip(z, low, high))
         u = np.clip(np.asarray(edge, float) / EDGE, 0.0, 1.0)
-        out = z + (bank - z) * u * u * (3 - 2 * u)
+        ease = u * u * (3 - 2 * u)
+        out = z + (bank - z) * ease
         for ring, profile in self.unders:
             on = _inside(ring, x, y) | (_edge_distance(ring, x, y) < ON)
             out = np.where(on, along(profile, x, y), out)
         road = weight > 0
-        out[road] = total[road] / weight[road]
+        height = total[road] / weight[road]
+        out[road] = z[road] + (height - z[road]) * ease[road]
         return out

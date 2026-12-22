@@ -1,17 +1,21 @@
-"""Bridges, barriers and raised paint of a road plan (`roadworks` in the layout, from network.py).
+"""Bridges, barriers and lane lines of a road plan (`roadworks` in the layout, from network.py).
 
 A bridge is a deck between two joints: top, underside, ends, and an abutment wall below each joint.
 Its edges and every other barrier are `barriers`: a wall along a line, from `down` metres below the
-road it stands on to `up` above it. `lines` are paint as thin strips just above the road: a highway
-is too long for painted sheets (ground.py), and the strips run on over the decks.
+road it stands on to `up` above it. `lines` are lane lines as thin strips just above the road: a
+highway is too long for painted sheets (ground.py), and the strips run on over the decks. Crosswalks
+are painted: the plan lays a small asphalt area under each, which gets a sheet.
 """
 
 import geom
 import grades
 import kit
+import numpy as np
 
 STEP = 8.0  # metres between the points of a strip or a wall along a road
+LINE_STEP = 2.0  # and of a lane line, as close as the ground's own points (ground.GRID)
 LIFT = 0.025  # metres: paint above the road
+DECK = 1.0  # metres: ground further than this below a line's road is what a bridge crosses
 PAINT = {"white": (0.80, 0.80, 0.78), "yellow": (0.75, 0.50, 0.08)}
 CONCRETE = (0.46, 0.45, 0.42)
 
@@ -19,6 +23,15 @@ CONCRETE = (0.46, 0.45, 0.42)
 def _at(profile, pts, dz=0.0):
     z = grades.along(profile, [p[0] for p in pts], [p[1] for p in pts])
     return [(p[0], p[1], float(h) + dz) for p, h in zip(pts, z, strict=True)]
+
+
+def _on_road(profile, pts, terrain):
+    """Points of a lane line, just above the ground as built (where two roads join, neither's own
+    height), or above the road's own height on a bridge."""
+    x, y = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+    own, z = grades.along(profile, x, y), terrain.surface(x, y, True)
+    z = np.where(np.abs(z - own) < DECK, z, own) + LIFT
+    return [(p[0], p[1], float(h)) for p, h in zip(pts, z, strict=True)]
 
 
 def _points(path, step=STEP):
@@ -74,8 +87,8 @@ def deck(b, br, profile, material):
     b.faces(verts, faces, material)
 
 
-def build(lay):
-    """The objects of the area's roadworks."""
+def build(lay, terrain):
+    """The objects of the area's roadworks; `terrain` is the ground they stand on."""
     works = lay["roadworks"]
     if not works:
         return []
@@ -93,15 +106,10 @@ def build(lay):
     for m in works["lines"]:
         material = kit.mat("paint", f"road_{m['colour']}", PAINT[m["colour"]], 0.7)
         profile = profiles[m["on"]]
-        if "ring" in m:
-            ring = [p[:2] for p in geom.expand(m["ring"], True)]
-            ring = ring if geom.area(ring) > 0 else ring[::-1]
-            paint.faces(_at(profile, ring, LIFT), [tuple(range(len(ring)))], material)
-            continue
-        line = _points(m["path"])
+        line = _points(m["path"], LINE_STEP)
         for part in geom.dashes(line, *m["dash"]) if m.get("dash") else [line]:
             a, c = geom.offset(part, m["width"] / 2), geom.offset(part, -m["width"] / 2)
-            verts = _at(profile, a, LIFT) + _at(profile, c, LIFT)
+            verts = _on_road(profile, a, terrain) + _on_road(profile, c, terrain)
             k = len(part)
             quads = [(i, k + i, k + i + 1, i + 1) for i in range(k - 1)]
             paint.faces(verts, quads, material)

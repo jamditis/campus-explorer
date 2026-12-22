@@ -158,7 +158,7 @@ def load(plan_dir):
         # footprint.json supersede.claim: the scripted areas whose published ground this area takes
         # over (claims)
         claim=[],
-        # bridges, road heights, barriers and raised paint (network.py writes it; roadworks.py)
+        # bridges, road heights, barriers and lane lines (network.py writes it; roadworks.py)
         roadworks=None,
     )
     out["area"] = Path(plan_dir).name
@@ -341,7 +341,7 @@ def paintable(surface):
     plan says so (`"paint": true`: a mown ball field with chalk lines), because painted grass is
     shown as an even, untinted turf and an ordinary lawn must not turn into that by accident.
     """
-    if surface.get("paint") is False:  # its paint is raised strips (roadworks.py)
+    if surface.get("paint") is False:  # its lane lines are strips (roadworks.py)
         return False
     return surface["kind"] in PAINTABLE or (
         surface["kind"] == "lawn" and bool(surface.get("paint"))

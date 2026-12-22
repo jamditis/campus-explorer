@@ -17,6 +17,7 @@ import layout  # noqa: E402
 try:
     import grades
     import numpy as np
+    import terrain
 except ImportError:  # no numpy on this machine
     np = None
 
@@ -53,6 +54,11 @@ class GradesTest(unittest.TestCase):
     def test_a_bank_gives_way_to_the_neighbour_at_the_footprint_edge(self):
         z = self.heights(self.works(), [(50, 9)], edge=0.0)
         np.testing.assert_allclose(z, [0], atol=1e-9)
+
+    def test_a_road_meets_the_neighbour_at_the_footprint_edge(self):
+        works, pts = self.works(), [(50, 0)]
+        z = [self.heights(works, pts, edge=e)[0] for e in (0.0, 2.0, 4.0)]
+        np.testing.assert_allclose(z, [0, 3, 6], atol=1e-9)
 
     def test_under_a_deck_the_ground_is_what_runs_below(self):
         # the plan ends the high road at the deck's joints and draws the deck as a bridge
@@ -91,6 +97,32 @@ class RoadworksOutput(unittest.TestCase):
             for a, b in zip(line, line[1:], strict=False):
                 grade = abs(b[2] - a[2]) / math.dist(a[:2], b[:2])
                 self.assertLess(grade, 0.10, f"{name} at {a}")
+
+    def test_roads_that_join_agree_on_their_height(self):
+        # the ground between two roads that overlap is a mix of both: a difference between them
+        # is a bank across the road (the ramp to the roundabout once had one of 1.9 m)
+        roads = [
+            ([p[:2] for p in geom.expand(r["ring"], True)], r["profile"])
+            for r in self.works["roads"]
+        ]
+        boxes = [geom.bounds(ring) for ring, _name in roads]
+        for i, (ring, name) in enumerate(roads):
+            for j in range(i):
+                a, b = boxes[i], boxes[j]
+                x, y = np.meshgrid(
+                    np.arange(max(a[0], b[0]), min(a[2], b[2]), 1.0),
+                    np.arange(max(a[1], b[1]), min(a[3], b[3]), 1.0),
+                )
+                x, y = x.ravel(), y.ravel()
+                if not len(x):
+                    continue
+                both = terrain._inside(ring, x, y) & terrain._inside(roads[j][0], x, y)
+                x, y = x[both], y[both]
+                own, other = (
+                    grades.along(self.works["profiles"][n], x, y) for n in (name, roads[j][1])
+                )
+                worst = np.abs(own - other).max(initial=0.0)
+                self.assertLess(worst, 0.25, f"{name} and {roads[j][1]}")
 
     def test_what_runs_under_a_bridge_has_clearance(self):
         profiles = self.works["profiles"]
