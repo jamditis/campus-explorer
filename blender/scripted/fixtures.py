@@ -66,6 +66,7 @@ def _m(key):
         "edge": lambda: k("paint", "edge_yellow", s("#f5c518"), rough=0.5),
         "pole": lambda: k("wood", "pole_creosote", s("#5a4632")),
         "insulator": lambda: k("plastic", "insulator", s("#7d847f"), rough=0.3),
+        "canvas": lambda: k("paint", "umbrella_maroon", s("#7a1f2b"), rough=0.9),
         "net": lambda: k("metal", "netting_black", s("#151617"), rough=0.8, alpha=0.22),
     }
     return table[key]()
@@ -562,6 +563,38 @@ def bike_rack(name, at, angle, hoops=4, *, unverified=True):
         ]
         pts = [(-0.225, -0.05), *arc, (0.225, -0.05)]
         _sweep(b, [P(u, v, w) for v, w in pts], 0.03, side, _m("black"), sides=6)
+    return b.finish()
+
+
+def cafe_table(name, at, angle, umbrella=False, *, unverified=True):
+    """Round metal terrace table, 1.2 m wide, with four curved seats on its frame, and an open
+    2.4 m umbrella over it. The ortho shows the tables' round outlines and the umbrellas' dark red
+    from above; heights and seats are the common pattern."""
+    b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
+    blk, n = _m("black"), 12
+
+    def ring(r, w):
+        return [
+            P(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), w) for i in range(n)
+        ]
+
+    around = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+    lid = tuple(range(n, 2 * n))
+    b.faces(ring(0.6, 0.7) + ring(0.6, 0.74), [*around, lid, tuple(range(n))[::-1]], blk)
+    b.beam(P(0, 0, -0.05), P(0, 0, 0.72), 0.1, 0.1, blk)
+    for k in range(4):
+        a = 90 * k + 45
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        b.beam(P(0, 0, 0.12), P(0.9 * c, 0.9 * s, 0.12), 0.05, 0.05, blk)
+        b.beam(P(0.9 * c, 0.9 * s, -0.02), P(0.9 * c, 0.9 * s, 0.44), 0.05, 0.05, blk)
+        b.box(P(0.9 * c, 0.9 * s, 0.45), (0.34, 0.5, 0.03), blk, angle=angle + a)
+    if umbrella:
+        red = _m("canvas")
+        b.beam(P(0, 0, 0.72), P(0, 0, 2.55), 0.05, 0.05, blk)
+        rim, top = ring(1.2, 2.05), P(0, 0, 2.55)
+        cone = [(i, (i + 1) % n, n) for i in range(n)]
+        b.faces([*rim, top], cone, red)
+        b.faces([(x, y, z - 0.01) for x, y, z in [*rim, top]], [f[::-1] for f in cone], red)
     return b.finish()
 
 

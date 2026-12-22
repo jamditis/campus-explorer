@@ -20,6 +20,7 @@ from mathutils import Matrix, Vector
 KINDS = {
     "asphalt": "asphalt",
     "concrete": "concrete",
+    "concrete_worn": "concrete_worn",
     "brick": "brick",
     "pavers": "pavers",
     "brick_pavers": "pavers_red",

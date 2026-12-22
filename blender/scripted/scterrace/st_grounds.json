@@ -1,0 +1,575 @@
+{
+ "zone": "st_grounds",
+ "fields": {
+  "terrace": [
+   [-70, 295, 140.49],
+   [-63, 294.5, 140.49],
+   [-56, 294, 140.5],
+   [-49, 293.5, 140.49],
+   [-70, 301, 140.52],
+   [-60, 300, 140.51],
+   [-50, 300, 140.5],
+   [-71, 308, 140.48],
+   [-62, 308, 140.51],
+   [-52, 308, 140.51],
+   [-47, 308, 140.48],
+   [-70, 319, 140.52],
+   [-62, 318.5, 140.51],
+   [-54, 318, 140.52],
+   [-45, 318, 140.5],
+   [-42, 321.5, 140.49],
+   [-50, 322, 140.51],
+   [-46, 326, 140.49]
+  ],
+  "ramp": [
+   [-2.9, 348.3, 139.84],
+   [-4.9, 349.0, 139.88],
+   [-5.2, 346.4, 139.88],
+   [-3.6, 346.6, 139.88],
+   [-6.0, 344.0, 140.09],
+   [-4.3, 344.0, 140.12],
+   [-6.6, 342.0, 140.31],
+   [-5.0, 342.0, 140.31],
+   [-7.6, 339.0, 140.52],
+   [-5.9, 339.0, 140.52],
+   [-8.4, 337.0, 140.6],
+   [-6.0, 337.0, 140.6],
+   [-8.6, 333.2, 140.6],
+   [-7.0, 332.9, 140.6]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "st ground",
+   "kind": "lawn",
+   "ring": [
+    [-78.35, 292.5],
+    [-45.7, 290.55],
+    [-40.5, 302.65],
+    [-39.3, 305.5],
+    [-44.05, 307.5],
+    [-37.1, 323.9],
+    [-32.5, 321.95],
+    [-30.55, 326.45],
+    [-24.15, 341.6],
+    [-8.0, 334.75],
+    [-8.75, 333.0],
+    [-7.0, 332.3],
+    [-4.5, 338.2],
+    [-3.9, 339.15],
+    [-2.75, 340.9],
+    [-1.5, 347.0],
+    [-0.4, 350.0],
+    [-0.75, 352.0],
+    [-2.75, 356.0],
+    [-4.5, 357.9],
+    [-6.2, 358.6],
+    [-15.5, 358.75],
+    [-41.75, 358.75],
+    [-41.75, 357.0],
+    [-46.5, 357.05],
+    [-46.5, 335.05],
+    [-42.05, 334.75],
+    [-42.35, 329.5],
+    [-48.8, 329.9],
+    [-78.05, 331.6],
+    [-79.5, 304.85],
+    [-73.7, 304.5],
+    [-73.95, 300.4],
+    [-78.15, 297.1]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st terrace",
+   "kind": "concrete_worn",
+   "ring": [
+    [-78.35, 292.5],
+    [-45.7, 290.55],
+    [-40.5, 302.65],
+    [-39.3, 305.5],
+    [-44.05, 307.5],
+    [-37.1, 323.9],
+    [-32.5, 321.95],
+    [-30.55, 326.45],
+    [-39.85, 326.75],
+    [-39.9, 329.3],
+    [-42.35, 329.4],
+    [-48.8, 329.9],
+    [-49.2, 328.6],
+    [-49.0, 326.6],
+    [-48.0, 326.5],
+    [-54.4, 320.75],
+    [-72.3, 321.75],
+    [-73.6, 304.45],
+    [-73.95, 300.4],
+    [-78.15, 297.1]
+   ],
+   "field": "terrace",
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR (level, 140.5 m)"
+  },
+  {
+   "name": "st pale slab",
+   "kind": "concrete",
+   "ring": [
+    [-72.2, 321.6],
+    [-55.0, 320.7],
+    [-56.2, 302.5],
+    [-71.0, 303.2],
+    [-71.4, 305.4],
+    [-73.3, 306.6]
+   ],
+   "field": "terrace",
+   "evidence": "NJ 2020 ortho (lighter concrete)"
+  },
+  {
+   "name": "st north brick",
+   "kind": "brick_pavers",
+   "ring": [
+    [-45.2, 316.2],
+    [-40.6, 314.9],
+    [-43.85, 307.6],
+    [-45.75, 307.9]
+   ],
+   "field": "terrace",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "material: the ortho shows a flat red-brown surface"
+  },
+  {
+   "name": "st south brick",
+   "kind": "brick_pavers",
+   "ring": [
+    [-45.9, 306.5],
+    [-39.6, 304.6],
+    [-40.45, 302.8],
+    [-45.95, 305.2]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "material: the ortho shows a flat red-brown surface"
+  },
+  {
+   "name": "st west brick",
+   "kind": "brick_pavers",
+   "ring": [
+    [-78.1, 294.2],
+    [-70.8, 294.0],
+    [-70.8, 292.65],
+    [-78.2, 292.9]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "material: the ortho shows a flat red-brown surface"
+  },
+  {
+   "name": "st lawn wedge",
+   "kind": "lawn",
+   "ring": [
+    [-45.95, 305.2],
+    [-40.45, 302.8],
+    [-45.6, 290.9],
+    [-47.1, 291.2]
+   ],
+   "layer": 7,
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR (0.2 m over the terrace)"
+  },
+  {
+   "name": "st annex walk",
+   "kind": "concrete",
+   "ring": [
+    [-78.05, 331.6],
+    [-48.8, 329.9],
+    [-49.2, 328.6],
+    [-57.0, 329.35],
+    [-70.2, 330.15],
+    [-70.2, 327.6],
+    [-78.0, 327.7]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st north walk",
+   "kind": "concrete",
+   "ring": [
+    [-40.6, 357.4],
+    [-38.6, 357.4],
+    [-39.85, 329.2],
+    [-42.0, 329.3]
+   ],
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"
+  },
+  {
+   "name": "st east pad",
+   "kind": "concrete",
+   "ring": [
+    [-39.2, 346.6],
+    [-35.0, 348.0],
+    [-34.5, 344.5],
+    [-39.3, 343.2]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st west pad",
+   "kind": "concrete",
+   "ring": [
+    [-45.5, 345.2],
+    [-43.5, 345.5],
+    [-43.5, 343.5],
+    [-45.5, 343.5]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st diagonal walk",
+   "kind": "concrete",
+   "ring": [
+    [-39.85, 326.7],
+    [-14.6, 356.95],
+    [-12.0, 356.95],
+    [-14.5, 354.2],
+    [-37.4, 326.7]
+   ],
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"
+  },
+  {
+   "name": "st corner walk",
+   "kind": "concrete",
+   "ring": [
+    [-15.6, 355.2],
+    [-14.5, 354.0],
+    [-8.0, 346.2],
+    [-6.0, 345.2],
+    [-4.9, 349.5],
+    [-6.75, 349.2],
+    [-10.7, 352.7],
+    [-13.7, 356.95],
+    [-15.0, 356.95]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st road walk",
+   "kind": "concrete",
+   "ring": [
+    [-41.75, 358.75],
+    [-15.5, 358.75],
+    [-6.2, 358.6],
+    [-4.5, 357.9],
+    [-2.75, 356.0],
+    [-0.75, 352.0],
+    [-0.4, 350.0],
+    [-1.5, 347.0],
+    [-2.75, 340.9],
+    [-3.9, 339.15],
+    [-4.5, 338.2],
+    [-5.3, 340.0],
+    [-3.1, 347.5],
+    [-4.9, 350.7],
+    [-3.5, 352.4],
+    [-4.9, 355.3],
+    [-6.5, 356.8],
+    [-41.75, 357.0]
+   ],
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "st door ramp",
+   "kind": "concrete",
+   "ring": [
+    [-3.0, 348.3],
+    [-5.1, 349.3],
+    [-6.3, 345.4],
+    [-8.8, 337.3],
+    [-8.0, 334.75],
+    [-8.75, 333.0],
+    [-7.0, 332.3],
+    [-4.5, 338.2],
+    [-5.3, 340.0]
+   ],
+   "field": "ramp",
+   "layer": 5.2,
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR (up 0.7 m from the walk to the door)",
+   "unverified": "the last 5 m by the door: trees and the roof hide them from the LiDAR. A stair to the basement beside the ramp, seen in the LiDAR, is not modelled"
+  },
+  {
+   "name": "st corner bed",
+   "kind": "mulch",
+   "ring": [
+    [-24.15, 341.6],
+    [-8.0, 334.75],
+    [-8.8, 337.3],
+    [-6.3, 345.4],
+    [-8.0, 346.2],
+    [-14.5, 354.0],
+    [-26.0, 340.6]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "planting: the ortho shows dark ground under trees in winter, not what grows there"
+  },
+  {
+   "name": "st island bed",
+   "kind": "mulch",
+   "ring": [
+    [-13.7, 356.9],
+    [-6.5, 356.8],
+    [-4.9, 355.3],
+    [-3.5, 352.4],
+    [-4.9, 350.7],
+    [-6.75, 349.2],
+    [-10.7, 352.7]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "planting: the ortho shows dark ground under trees in winter, not what grows there"
+  }
+ ],
+ "fences": [
+  {
+   "name": "st bed wall",
+   "kind": "wall_concrete",
+   "path": [
+    [-45.2, 316.3],
+    [-47.2, 291.2]
+   ],
+   "height": 0.3,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st bed spur",
+   "kind": "wall_concrete",
+   "path": [
+    [-45.9, 305.2],
+    [-40.6, 302.9]
+   ],
+   "height": 0.2,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st lawn wall diagonal",
+   "kind": "wall_concrete",
+   "path": [
+    [-48.1, 326.5],
+    [-54.4, 320.85]
+   ],
+   "height": 0.25,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st lawn wall south",
+   "kind": "wall_concrete",
+   "path": [
+    [-54.4, 320.85],
+    [-72.3, 321.85]
+   ],
+   "height": 0.2,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.2,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st lawn wall west",
+   "kind": "wall_concrete",
+   "path": [
+    [-72.3, 321.85],
+    [-73.6, 304.6]
+   ],
+   "height": 0.2,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.2,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st areaway wall south",
+   "kind": "wall_concrete",
+   "path": [
+    [-56.9, 329.35],
+    [-56.9, 327.2],
+    [-48.4, 326.6]
+   ],
+   "height": 0.35,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st areaway wall north",
+   "kind": "wall_concrete",
+   "path": [
+    [-56.7, 329.2],
+    [-49.2, 328.6]
+   ],
+   "height": 0.35,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st west planter wall",
+   "kind": "wall_concrete",
+   "path": [
+    [-78.05, 294.3],
+    [-70.7, 294.1],
+    [-70.7, 292.6]
+   ],
+   "height": 0.3,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.35,
+   "colour": "#c9c7bd"
+  },
+  {
+   "name": "st ramp wall",
+   "kind": "wall_concrete",
+   "path": [
+    [-3.1, 347.6],
+    [-5.3, 340.0],
+    [-4.6, 338.4]
+   ],
+   "height": 0.75,
+   "evidence": "NJ 2020 ortho (pale line); 3DEP 2017 LiDAR",
+   "thickness": 0.2,
+   "colour": "#c9c7bd"
+  }
+ ],
+ "points": [
+  {
+   "name": "st table 1",
+   "kind": "cafe_table",
+   "at": [-66, 309.8],
+   "angle": 37,
+   "umbrella": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 2",
+   "kind": "cafe_table",
+   "at": [-56.8, 294.8],
+   "angle": 74,
+   "umbrella": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 3",
+   "kind": "cafe_table",
+   "at": [-53.5, 293.8],
+   "angle": 21,
+   "umbrella": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 4",
+   "kind": "cafe_table",
+   "at": [-51.5, 297.3],
+   "angle": 58,
+   "umbrella": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 5",
+   "kind": "cafe_table",
+   "at": [-50.5, 294.3],
+   "angle": 5,
+   "umbrella": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 6",
+   "kind": "cafe_table",
+   "at": [-70.5, 318.2],
+   "angle": 42,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 7",
+   "kind": "cafe_table",
+   "at": [-68.2, 318.1],
+   "angle": 79,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 8",
+   "kind": "cafe_table",
+   "at": [-70.8, 315.3],
+   "angle": 26,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 9",
+   "kind": "cafe_table",
+   "at": [-68.7, 314.2],
+   "angle": 63,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 10",
+   "kind": "cafe_table",
+   "at": [-66.5, 314.8],
+   "angle": 10,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 11",
+   "kind": "cafe_table",
+   "at": [-69, 307.7],
+   "angle": 47,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 12",
+   "kind": "cafe_table",
+   "at": [-71.6, 304.0],
+   "angle": 84,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  },
+  {
+   "name": "st table 13",
+   "kind": "cafe_table",
+   "at": [-60.8, 293.6],
+   "angle": 31,
+   "umbrella": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "pattern; movable, as on the day of the 2020 flight"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "st road curb",
+   "path": [
+    [-41.75, 358.75],
+    [-15.5, 358.75],
+    [-6.2, 358.6],
+    [-4.5, 357.9],
+    [-2.75, 356.0],
+    [-0.75, 352.0],
+    [-0.4, 350.0],
+    [-1.5, 347.0],
+    [-2.75, 340.9],
+    [-3.9, 339.15]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "height"
+  }
+ ]
+}
