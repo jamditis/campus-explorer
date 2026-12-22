@@ -17,11 +17,15 @@ network.json, in model metres (x east, y north):
   frames   name -> {"centre": path}: a street's centre line, straight runs and true arcs. A frame
            measures s along the centre (0 at its first point; before 0 and past the end it goes
            on along the end runs) and t to its right (negative: left).
-  streets  [{name, frame, left, right, evidence, unverified}]: the carriageway of one street, the
-           strip between its left and right edge paths.
-  fills    [{name, ring}]: paving inside a junction that no ribbon covers; keep its outline inside
-           the ribbons, so it fills and never shows as an edge.
-  islands  [{name, ring, kind?}]: raised islands, cut out of the carriageway, curbed all round.
+  streets  [{name, frame?, left, right, group?, profile?, evidence, unverified}]: the carriageway
+           of one street, the strip between its left and right edge paths. Streets of one `group`
+           join into one outline. The default group, `carriageway`, must be one piece; any other
+           (a highway and its ramps) may be several, and gets no painted sheets.
+  fills    [{name, ring, group?, profile?, ends?}]: paving that no ribbon covers. Inside a
+           junction, keep its outline inside the ribbons, so it never shows as an edge; a traced
+           road may be a fill of its own, with the `ends` (two points each) that get no curb.
+  islands  [{name, ring, kind?, group?}]: raised islands, cut out of the group's carriageway,
+           curbed all round.
   returns  {"default": r, "at": [{"xy": [x, y], "r": r}]}: the curb-return radius where two
            streets' edges meet (the nearest "at" within 15 m, else the default); shrunk to fit.
   walks    [{name, frame, s: [a, b], t: [t0, t1], ...}]: concrete under the carriageway (layer
@@ -32,6 +36,9 @@ network.json, in model metres (x east, y north):
   outline  {"bands": [{frame, s: [a, b], left: [[s0, s1, t]], right: [[s0, s1, t]]}],
            "rings": [path], "gap": metres}: the footprint, the union of bands and rings, kept
            `gap` clear of every area the streets area does not claim.
+  roadworks  {profiles, bridges, barriers, lines, unders}: roads at heights of their own and what
+           stands on them (grades.py, roadworks.py). `profile` in a street or fill names its
+           height line in `profiles`; the plan gets a `roads` list of their rings.
   rules    footprint.json's supersede rules (not "supersede": layout.load reads every file here);
   notes, footprint_notes, own_tiles_why: copied to the plan files.
 
@@ -261,8 +268,8 @@ def _tagged(path, tag):
 def outline(paths, cut, returns):
     """The union of the closed `paths` less the `cut` ones, as rings of [x, y(, r)]: each stretch
     of a path's edge keeps its own points and corners, and where two edges meet (a point no path
-    has) the corner gets a curb-return radius. Returns (outer ring, hole rings, return indices per
-    ring) with the outer ring anticlockwise and the holes clockwise."""
+    has) the corner gets a curb-return radius. Returns one [outer ring, *hole rings] per piece,
+    the largest first, the outer ring anticlockwise and the holes clockwise."""
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
 
@@ -275,15 +282,15 @@ def outline(paths, cut, returns):
     keep = {n for n, _ in paths}
     union = unary_union([s for n, s in shapes if n in keep])
     union = union.difference(unary_union([s for n, s in shapes if n not in keep]))
-    if union.geom_type != "Polygon":
-        raise SystemExit(f"the streets do not make one carriageway: {union.geom_type}")
-    rings = [union.exterior.coords] + [h.coords for h in union.interiors]
     out = []
-    for k, coords in enumerate(rings):
-        pts = list(coords)[:-1]
-        if (geom.area(pts) > 0) != (k == 0):
-            pts = pts[::-1]
-        out.append(_rebuild(pts, tags, returns))
+    for piece in sorted(getattr(union, "geoms", [union]), key=lambda g: -g.area):
+        rings = []
+        for k, coords in enumerate([piece.exterior.coords, *(h.coords for h in piece.interiors)]):
+            pts = list(coords)[:-1]
+            if (geom.area(pts) > 0) != (k == 0):
+                pts = pts[::-1]
+            rings.append(_rebuild(pts, tags, returns))
+        out.append(rings)
     return out
 
 
@@ -329,7 +336,7 @@ def _rebuild(pts, tags, returns):
             continue
         clean.append(p)
     shrink = {k for k, p in enumerate(clean) if any(p is ring[m] for m in shrink)}
-    return fit(clean, True, shrink), sorted(shrink)
+    return fit(clean, True, shrink)
 
 
 def return_radius(spec):
@@ -393,26 +400,40 @@ def paint_mark(m, frames):
 
 def plan(net):
     frames = {k: Frame(v["centre"]) for k, v in net["frames"].items()}
-    ribbons, ends = [], set()
+    ribbons, ends = {}, set()
     for st in net["streets"]:
-        f = frames[st["frame"]]
+        f = frames.get(st.get("frame"))
         right, left = resolve(st["right"], f), resolve(st["left"], f)
         for edge in (right, left):  # an open path's end corner: the ribbon's end is square
             edge[0], edge[-1] = edge[0][:2], edge[-1][:2]
-        ribbons.append((st["name"], right + left[::-1]))
+        ribbons.setdefault(st.get("group", "carriageway"), []).append(
+            (st["name"], right + left[::-1])
+        )
         for a, b in ((right[-1], left[-1]), (left[0], right[0])):
             ends |= {(tuple(_r6(a)), tuple(_r6(b))), (tuple(_r6(b)), tuple(_r6(a)))}
-    fills = [(x["name"], resolve(x["ring"])) for x in net.get("fills", [])]
-    islands = [(x["name"], resolve(x["ring"])) for x in net.get("islands", [])]
-    rings = outline(ribbons + fills, islands, return_radius(net["returns"]))
-    (outer, _), holes = rings[0], [r for r, _ in rings[1:]]
+    for x in net.get("fills", []):
+        ribbons.setdefault(x.get("group", "carriageway"), []).append(
+            (x["name"], resolve(x["ring"]))
+        )
+        ends |= {tuple(tuple(_r6(p)) for p in e[::k]) for e in x.get("ends", []) for k in (1, -1)}
     up = net["prefix"].upper()
     ev = net["evidence"]
     unv = net["unverified"]
-    surfaces = [
-        dict(name=f"{up}_carriageway", kind="asphalt", road=True, ring=outer, holes=holes,
-             evidence=ev, unverified=unv)
-    ]
+    surfaces, outers, holes = [], [], []
+    for group, paths in ribbons.items():
+        cut = [(x["name"], resolve(x["ring"])) for x in net.get("islands", [])
+               if x.get("group", "carriageway") == group]
+        pieces = outline(paths, cut, return_radius(net["returns"]))
+        if group == "carriageway" and len(pieces) > 1:
+            raise SystemExit("the streets do not make one carriageway")
+        for k, (outer, *inner) in enumerate(pieces):
+            name = f"{up}_{group}" + (f"_{k + 1}" if k else "")
+            surfaces.append(dict(name=name, kind="asphalt", road=True, ring=outer, holes=inner,
+                                 evidence=ev, unverified=unv))
+            if group != "carriageway":
+                surfaces[-1]["paint"] = False
+            outers.append(outer)
+            holes += inner
     for x in net.get("islands", []):
         if x.get("kind"):
             surfaces.append(dict(name=f"{up}_{x['name']}", kind=x["kind"], layer=5,
@@ -431,30 +452,41 @@ def plan(net):
         extra = {k: v for k, v in x.items() if k not in ("name", "frame", "ring")}
         surfaces.append(dict(name=f"{up}_{x['name']}", ring=fit(resolve(x["ring"], f), True, ()),
                              **extra))
-    curbs = _curbs(outer, holes, ends, net)
+    curbs = _curbs(outers, holes, ends, net)
     markings = [paint_mark(m, frames) for m in net.get("paint", [])]
-    return frames, dict(surfaces=surfaces, curbs=curbs, markings=markings)
+    out = dict(surfaces=surfaces, curbs=curbs, markings=markings)
+    if "roadworks" in net:
+        # the ground follows every street with a profile (grades.py)
+        roads = [dict(ring=path, profile=st["profile"])
+                 for st in [*net["streets"], *net.get("fills", [])] if "profile" in st
+                 for name, path in ribbons[st.get("group", "carriageway")] if name == st["name"]]
+        out["roadworks"] = dict(net["roadworks"], roads=roads)
+    return frames, out
 
 
-def _curbs(outer, holes, ends, net):
+def _curbs(outers, holes, ends, net):
     """A curb along every edge of the carriageway but the ends of a street at the area's edge
     (`ends`: an edge between the two end points of one ribbon), with the carriageway on its right
     (the build's curb side: ground.py), so round an island it runs anticlockwise."""
     up = net["prefix"].upper()
     ev, unv = net["evidence"], "curb assumed all round the carriageway (dropped curbs not drawn)"
-    rev = outer[::-1]  # clockwise: the carriageway on the right
-    n = len(rev)
-    cuts = [i for i in range(n) if (tuple(_r6(rev[i])), tuple(_r6(rev[(i + 1) % n]))) in ends]
     curbs = []
-    if not cuts:
-        curbs.append(dict(name=f"{up}_curb_0", path=rev, closed=True, evidence=ev, unverified=unv))
-    for k, i in enumerate(cuts):
-        j = cuts[(k + 1) % len(cuts)]
-        idx = list(range(i + 1, (j if j > i else j + n) + 1))
-        path = [list(rev[m % n]) for m in idx]
-        if len(path) > 1:
-            path[0], path[-1] = path[0][:2], path[-1][:2]
-            curbs.append(dict(name=f"{up}_curb_{k}", path=path, evidence=ev, unverified=unv))
+    for outer in outers:
+        rev = outer[::-1]  # clockwise: the carriageway on the right
+        n = len(rev)
+        cuts = [i for i in range(n)
+                if (tuple(_r6(rev[i])), tuple(_r6(rev[(i + 1) % n]))) in ends]
+        if not cuts:
+            curbs.append(dict(name=f"{up}_curb_{len(curbs)}", path=rev, closed=True, evidence=ev,
+                              unverified=unv))
+        for k, i in enumerate(cuts):
+            j = cuts[(k + 1) % len(cuts)]
+            idx = list(range(i + 1, (j if j > i else j + n) + 1))
+            path = [list(rev[m % n]) for m in idx]
+            if len(path) > 1:
+                path[0], path[-1] = path[0][:2], path[-1][:2]
+                curbs.append(dict(name=f"{up}_curb_{len(curbs)}", path=path, evidence=ev,
+                                  unverified=unv))
     for k, h in enumerate(holes):
         curbs.append(dict(name=f"{up}_island_curb_{k}", path=h[::-1], closed=True, evidence=ev,
                           unverified=unv))
