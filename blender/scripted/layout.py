@@ -20,6 +20,7 @@ LAYER = {
     "water": 2.5,
     "asphalt": 3,
     "turf": 4,
+    "concrete_worn": 4.9,  # laid round the lighter slabs
     "concrete": 5,
     "brick": 6,
     "pavers": 6,
@@ -326,7 +327,7 @@ def primitives(m):
 POINT_KINDS = {
     "lamp", "light_pole", "sign", "gate", "flasher", "goalpost", "scoreboard", "bench",
     "bike_rack", "ticket_machine", "mini_high", "utility_pole", "pylon", "foul_pole",
-    "soccer_goal", "tree", "mast", "clump",
+    "soccer_goal", "tree", "mast", "clump", "cafe_table",
 }  # fmt: skip
 
 

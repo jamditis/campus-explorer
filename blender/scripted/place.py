@@ -280,6 +280,8 @@ def points(lay, terrain):
             )
         elif kind == "bike_rack":
             out.append(fixtures.bike_rack(name, at, angle, p.get("hoops", 4)))
+        elif kind == "cafe_table":
+            out.append(fixtures.cafe_table(name, at, angle, p.get("umbrella", False)))
         elif kind == "ticket_machine":
             out.append(fixtures.ticket_machine(name, at, angle))
         elif kind == "utility_pole":

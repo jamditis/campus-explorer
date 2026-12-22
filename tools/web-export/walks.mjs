@@ -495,4 +495,4 @@ export function setStrip({ name, right, left, skirt }, owner, height) {
 /** The source a paving mesh came from: its build (the tile's prefix) and the name less its cell and its material, so the
  * kinds of paving one scripted area lays (concrete, pavers) count as one walk and get no strip between them. */
 export const sourceOf = (file, mesh) => /^(sw_|n_)?/.exec(file)[0] + mesh
-  .replace(/(_-?\d+_-?\d+)?(_UNVERIFIED)?(\.\d+)?$/, '').replace(/_(concrete|brick_pavers|pavers|brick|asphalt)$/, '');
+  .replace(/(_-?\d+_-?\d+)?(_UNVERIFIED)?(\.\d+)?$/, '').replace(/_(concrete_worn|concrete|brick_pavers|pavers|brick|asphalt)$/, '');

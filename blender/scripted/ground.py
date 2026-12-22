@@ -46,6 +46,7 @@ COLOUR = {
     "asphalt": (0.5, 0.5, 0.49),
     "turf": (0.03, 0.12, 0.04),
     "concrete": (0.44, 0.43, 0.40),
+    "concrete_worn": (0.29, 0.285, 0.25),  # old concrete, two thirds as light in the 2020 ortho
     "brick": (0.32, 0.11, 0.07),
     # the main model's hexagonal pavers in front of the Student Center (from Joe's photos there)
     "pavers": (0.44, 0.39, 0.38),
@@ -59,12 +60,13 @@ ROUGH = {
     "asphalt": 0.92,
     "turf": 0.9,
     "concrete": 0.85,
+    "concrete_worn": 0.88,
     "brick": 0.88,
     "pavers": 0.88,
     "brick_pavers": 0.88,
     "water": 0.06,
 }
-PAVED = {"asphalt", "turf", "concrete", "brick", "pavers", "brick_pavers"}
+PAVED = {"asphalt", "turf", "concrete", "concrete_worn", "brick", "pavers", "brick_pavers"}
 
 
 def _densify(ring, step):
