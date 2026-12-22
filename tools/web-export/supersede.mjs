@@ -27,7 +27,7 @@ import { crossings, cornersIn, edgesCross, outsidePart, ringDistance, snapQuanti
 import { keepShared, sharedRefs } from './tex.mjs';
 import { pattern, region, cutVolume } from './volume.mjs';
 import { toModel, boxMeets, rewrite, dropInstances } from './glbcut.mjs';
-import { hashOf, claimRules, ownTile, tileRules } from './claim.mjs';
+import { hashOf, claimRules, ownTile, tileRules, tileVolumes } from './claim.mjs';
 
 const [rulesFile, dir] = process.argv.slice(2);
 if (!rulesFile || !dir) { console.error('usage: node supersede.mjs RULES.json MODELS_DIR'); process.exit(2); }
@@ -80,9 +80,9 @@ const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map
 // drops meshes of exactly those names, wherever they are. Done primitives and nodes carry the area's hash in their
 // extras `superseded`, and so does the tile's scene, so a changed volume stops the run like a changed footprint.
 const volumeAreas = AREAS.filter(rules => !rules.skip && rules.volumes).map(rules => ({
-  name: rules.name ?? '', RULES: hashOf(rules),
+  name: rules.name ?? '', RULES: hashOf(rules), own: ownTile(rules.name ?? ''),
   vols: rules.volumes.map(v => ({
-    name: v.name, meshes: new Set(v.meshes ?? []), reg: v.ring ? region(v.ring) : null,
+    name: v.name, scripted: v.scripted === true, meshes: new Set(v.meshes ?? []), reg: v.ring ? region(v.ring) : null,
     above: v.above ?? null, below: v.below ?? null, keep: (v.keep ?? []).map(pattern),
   })),
 }));
@@ -438,7 +438,11 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   dirty = true;
   console.log(`supersede ${name} ${f}: removed ${removed} triangles (${removedAll} whole primitives), cut ${cutN} at the outline, mended ${mended} corners`);
   }
-  if (!sw) for (const va of volumeAreas) if (applyVolumes(doc, f, va)) dirty = true; // a volume is the scripted build's own work
+  // a volume takes from the other sources' tiles; one marked `scripted` from the other scripted areas' tiles instead
+  for (const va of volumeAreas) {
+    const vols = tileVolumes(f, va);
+    if (vols.length && applyVolumes(doc, f, { ...va, vols })) dirty = true;
+  }
   if (!dirty) continue;
   joinEdges(doc);
   for (const m of doc.getRoot().listMeshes()) if (!m.listPrimitives().length) m.dispose();
@@ -453,7 +457,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
 // far-field trees: [x, y, z, crown radius, height] in viewer axes
 const ft = `${dir}/far_trees.bin`;
 // (and inside a volume's ring that keeps nothing and has no level)
-const treeRings = volumeAreas.flatMap(a => a.vols.filter(v => v.reg && v.above === null && v.below === null && !v.keep.length).map(v => v.reg));
+const treeRings = volumeAreas.flatMap(a => a.vols.filter(v => v.reg && v.above === null && v.below === null && !v.keep.length && !v.scripted).map(v => v.reg));
 for (const { within } of [...areas, ...treeRings]) if (existsSync(ft)) {
   const raw = readFileSync(ft); // a small file's Buffer is a view into a shared pool: copy exactly its bytes
   const a = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length - (raw.length % 4))), keep = [];

@@ -43,6 +43,7 @@ COLOUR = {
     "lawn": (0.312, 0.356, 0.184),
     "mulch": (0.09, 0.06, 0.04),
     "gravel": (0.23, 0.21, 0.19),
+    "river_stone": (0.27, 0.27, 0.27),  # rounded pale grey stones, 5 to 15 cm (Joe's photo)
     "asphalt": (0.5, 0.5, 0.49),
     "turf": (0.03, 0.12, 0.04),
     "concrete": (0.44, 0.43, 0.40),
@@ -57,6 +58,7 @@ ROUGH = {
     "lawn": 1.0,
     "mulch": 1.0,
     "gravel": 0.95,
+    "river_stone": 0.9,
     "asphalt": 0.92,
     "turf": 0.9,
     "concrete": 0.85,

@@ -17,6 +17,7 @@ LAYER = {
     "lawn": 0,
     "mulch": 1,
     "gravel": 2,
+    "river_stone": 2,
     "water": 2.5,
     "asphalt": 3,
     "turf": 4,
@@ -89,11 +90,12 @@ def tile_group(area, x, y):
 
 
 def claims(dirs):
-    """Claimed area -> its claimant, over the plan folders `dirs`. An area may claim (supersede
+    """Claimed area -> its claimants, over the plan folders `dirs`. An area may claim (supersede
     `claim`) the ground other scripted areas published first, inside its own footprint; the export
     cuts that ground out of their tiles (tools/web-export/claim.mjs). A claimant has tiles of its
     own, so the cut never reaches its own ground; it claims only areas with ground, never itself,
-    never a claimant; and no area is claimed twice."""
+    never a claimant. Several areas may claim parts of a large one (`core`), each its own part: two
+    claimants may not lie over each other."""
     found = {d.name: load(d) for d in dirs if (d / "footprint.json").exists()}
     out = {}
     for name, lay in found.items():
@@ -102,9 +104,13 @@ def claims(dirs):
                 raise SystemExit(f"{name}: a claim needs own_tiles")
             if c == name or c not in found or not found[c]["footprint"] or found[c]["claim"]:
                 raise SystemExit(f"{name}: cannot claim {c}")
-            if c in out:
-                raise SystemExit(f"{c} is claimed by {out[c]} and {name}")
-            out[c] = name
+            for by in out.get(c, []):
+                mine, theirs = lay["footprint"], found[by]["footprint"]
+                if any(geom.inside(theirs, x, y) for x, y, *_ in geom.resample(mine, 1.0, True)):
+                    raise SystemExit(f"{c}: the claims of {by} and {name} overlap")
+                if any(geom.inside(mine, x, y) for x, y, *_ in geom.resample(theirs, 1.0, True)):
+                    raise SystemExit(f"{c}: the claims of {by} and {name} overlap")
+            out.setdefault(c, []).append(name)
     return out
 
 
@@ -113,9 +119,10 @@ def check_claims(built):
     built again (their LiDAR boxes were never recorded), and every seam and edge rule of one build
     assumes that its areas meet at their edges, not that one lies over another."""
     names = {d.name for d in built}
-    for c, by in claims(areas()).items():
-        if c in names and by in names:
-            raise SystemExit(f"{by} claims {c}: build {by} alone (--areas {by})")
+    for c, claimants in claims(areas()).items():
+        for by in claimants:
+            if c in names and by in names:
+                raise SystemExit(f"{by} claims {c}: build {by} alone (--areas {by})")
 
 
 def build_order(names, after):
@@ -327,7 +334,7 @@ def primitives(m):
 POINT_KINDS = {
     "lamp", "light_pole", "sign", "gate", "flasher", "goalpost", "scoreboard", "bench",
     "bike_rack", "ticket_machine", "mini_high", "utility_pole", "pylon", "foul_pole",
-    "soccer_goal", "tree", "mast", "clump", "cafe_table",
+    "soccer_goal", "tree", "mast", "clump", "cafe_table", "litter_bin", "boulder",
 }  # fmt: skip
 
 

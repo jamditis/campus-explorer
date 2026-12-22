@@ -26,3 +26,8 @@ export const claimRules = rules => ({ name: `${rules.name} claim`, footprint: ru
 /** Which areas' rules a tile is cut with: a scripted tile (sw_) only by the claims that are not its own; any other
  * tile by the areas. */
 export const tileRules = (f, areas, claims) => (f.startsWith('sw_') ? claims.filter(c => !c.own.test(f)) : areas);
+
+/** Which of an area's volumes a tile is cut with: the plain ones on the other sources' tiles, those marked `scripted`
+ * on the scripted tiles (sw_) that are not the area's own. */
+export const tileVolumes = (f, { own, vols }) =>
+  vols.filter(v => (f.startsWith('sw_') ? v.scripted && !own.test(f) : !v.scripted));

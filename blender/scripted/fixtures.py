@@ -616,18 +616,92 @@ def platform_bench(name, at, angle, length=1.8, *, unverified=True):
     return b.finish()
 
 
-CLUMPS = {"green": (0.06, 0.12, 0.04), "straw": (0.34, 0.27, 0.15)}
+def curved_bench(name, path, terrain_at, *, slat=0.045, gap=0.03, unverified=True):
+    """Black steel strap bench that follows `path` [(x, y), ...]; people sit facing the left of the
+    path. Upright straps bend from the back over the seat's front lip, on a rail, with a leg frame
+    every 1.8 m, as in Joe's photo of the Science Quad garden. Strap width and gap UNVERIFIED."""
+    # the strap's side view: u forward from the back of the seat, w up
+    side = ((0.44, 0.40), (0.42, 0.45), (0.06, 0.43), (-0.02, 0.5), (-0.1, 0.8), (-0.17, 0.84))
+    b, blk = kit.Builder(_name(name, unverified)), _m("black")
+    length = sum(math.dist(p, q) for p, q in zip(path, path[1:], strict=False))
+    at = geom.stations(path, slat + gap)
+    for k, (x, y, a) in enumerate(at):
+        z = terrain_at(x, y)
+        P = kit.placer((x, y, z), a + 90)
+        v = [P(u, s * slat / 2, w) for u, w in side for s in (-1, 1)]
+        f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(side) - 1)]
+        b.faces([*v, *v], f + [tuple(j + len(v) for j in q[::-1]) for q in f], blk)
+        if k % 4 == 0 and k + 1 < len(at):  # the rails: under the seat and behind the back
+            x1, y1, a1 = at[min(k + 4, len(at) - 1)]
+            Q = kit.placer((x1, y1, terrain_at(x1, y1)), a1 + 90)
+            for u, w in ((0.38, 0.4), (0.08, 0.4), (-0.12, 0.76)):
+                b.beam(P(u, 0, w), Q(u, 0, w), 0.04, 0.03, blk)
+    n = max(2, round(length / 1.8) + 1)
+    for i in range(n):
+        x, y, a = at[round(i * (len(at) - 1) / (n - 1))]
+        P = kit.placer((x, y, terrain_at(x, y)), a + 90)
+        b.beam(P(0.36, 0, -0.05), P(0.36, 0, 0.4), 0.05, 0.05, blk)
+        b.beam(P(0.02, 0, -0.05), P(-0.14, 0, 0.78), 0.05, 0.05, blk)
+        b.beam(P(0.36, 0, 0.36), P(0.0, 0, 0.36), 0.05, 0.05, blk)
+    return b.finish(weld=0, recalc=False)
+
+
+def litter_bin(name, at, angle, *, unverified=True):
+    """Black round litter bin of upright straps with a flat ring lid, 0.6 m wide and 1 m high (Joe's
+    photo of the University Promenade shows a pair)."""
+    b, blk = kit.Builder(_name(name, unverified)), _m("black")
+    x, y, z = at
+    b.tube((x, y, z + 0.04), (x, y, z + 0.9), 0.24, blk, sides=12)
+    for i in range(20):
+        a = math.tau * i / 20 + math.radians(angle)
+        px, py = x + 0.29 * math.cos(a), y + 0.29 * math.sin(a)
+        b.beam((px, py, z), (px, py, z + 0.9), 0.05, 0.02, blk)
+    b.tube((x, y, z + 0.9), (x, y, z + 1.0), 0.32, blk, sides=14, radius1=0.24)
+    return b.finish(weld=0, recalc=False)
+
+
+def boulder(name, at, angle, length=1.2, *, unverified=True):
+    """Weathered boulder half in the ground: `length` long, two thirds as wide, 0.45 as high."""
+    b = kit.Builder(_name(name, unverified))
+    stone = kit.mat("stone", "boulder", kit.srgb("#a07a55"), rough=0.95)
+    P, n = kit.placer(at, angle), 9
+    wob = (1.0, 0.9, 1.06, 0.86, 0.97, 1.08, 0.92, 1.03, 0.88)
+    rings = ((1.0, -0.1), (0.98, 0.18), (0.78, 0.36), (0.36, 0.44))
+    v = [
+        P(
+            length / 2 * r * wob[(i + 2 * k) % n] * math.cos(math.tau * i / n),
+            length / 3 * r * wob[(i + 4 * k) % n] * math.sin(math.tau * i / n),
+            length * w,
+        )
+        for k, (r, w) in enumerate(rings)
+        for i in range(n)
+    ]
+    f = [
+        (k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i)
+        for k in range(len(rings) - 1)
+        for i in range(n)
+    ]
+    b.faces(v, [*f, tuple(range((len(rings) - 1) * n, len(rings) * n))], stone)
+    return b.finish(weld=0, recalc=False)
+
+
+CLUMPS = {
+    "green": (0.06, 0.12, 0.04),
+    "straw": (0.34, 0.27, 0.15),
+    "grass": (0.17, 0.21, 0.07),  # fountain grass: blades as straw, still green
+}
 
 
 def clump(name, at, angle, look="green", height=0.6, *, unverified=True):
-    """Low bed plant, 1 m high in the shared mesh of its `look`, scaled by `height`: `straw` is a
-    tuft of 14 thin blades seen from both sides, `green` a low round shrub. Species UNVERIFIED."""
+    """Low bed plant, 1 m high in the shared mesh of its `look`, scaled by `height`: `straw` and
+    `grass` are tufts of 14 thin blades seen from both sides, `green` a low round shrub.
+    Species UNVERIFIED."""
     mesh = f"SW_clump_{look}"
     me = bpy.data.meshes.get(mesh)
     if me is None:
         b = kit.Builder(mesh)
         leaf = kit.mat("foliage", f"clump_{look}", CLUMPS[look], rough=1.0)
-        if look == "straw":
+        if look != "green":
             for i in range(14):
                 P = kit.placer((0, 0, 0), i * 137.5)
                 out, top = 0.12 + 0.04 * i, 1.0 - 0.03 * i
