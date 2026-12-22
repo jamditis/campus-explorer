@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TopIndex } from '../tools/web-export/pave.mjs';
-import { EDGE, SIDE, sheet, triangulate } from '../tools/web-export/raise.mjs';
+import { kind, TopIndex } from '../tools/web-export/pave.mjs';
+import { EDGE, meshName, SIDE, sheet, triangulate } from '../tools/web-export/raise.mjs';
 
 const area = (P, t) => { let s = 0; for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [P[t[i]], P[t[i + 1]], P[t[i + 2]]]; const d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); assert.ok(d > 0, 'faces up'); s += d / 2; } return s; };
 const ELL = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]]; // an L: 64 m2
@@ -47,6 +47,8 @@ test('raise_ground.json: every place has a name, a reason, its source, an UNVERI
     assert.ok(p.name && p.why && p.source && p.tile && p.material, p.name);
     assert.match(`${p.name} ${p.why}`, /UNVERIFIED/);
     triangulate(p.ring);
+    // later steps read what a sheet is from its name: 'wall' in the name of a plaza would keep it from being paving
+    assert.equal(kind(meshName(p), p.material, p.paving ? 'concrete' : 'grass'), p.paving ? 'paving' : 'soft', p.name);
   }
 });
 

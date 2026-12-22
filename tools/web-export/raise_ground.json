@@ -1,5 +1,5 @@
 {
- "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. Find such places with tools/evidence/ground_check.py --lidar. What is a guess says UNVERIFIED.",
+ "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, and clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. What is a guess says UNVERIFIED.",
  "places": [
   {
    "name": "Lawn west of Memorial Auditorium, by Schmitt Hall's walk",
@@ -56,6 +56,82 @@
    "tile": "sw_t_-1_-2.glb",
    "material": "SW_lawn_bank_edge",
    "ring": [[-145, -306.38], [-145, -311.9], [-136, -312.9], [-135.6, -313.6], [-130.8, -314.0], [-130, -315.3], [-124, -315.7], [-123, -317.1], [-117, -317.8], [-110, -321], [-104.5, -322.3], [-104, -314.7], [-118.8, -311.0], [-120.6, -312.52]]
+  },
+  {
+   "name": "Court south of the Student Center Annex",
+   "why": "between the Annex and the wall with the railing the ground was missing: a grass pit 9 m deep, down to the far terrain. UNVERIFIED: that the court is plain concrete, and its slope up to the plaza at the east end",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the court is level at 136.9 m, 1 to 2 m under the walk beside it, and meets the foot of the stair at its west end. The 2020 aerial shows paving, no lawn",
+   "tile": "t_-1_1.glb",
+   "material": "OV_Paving_concrete_walk_tone_UNVERIFIED",
+   "paving": true,
+   "walled": true,
+   "ring": [[-6.2, 270.2, 136.9], [4.7, 265.9, 136.9], [14.8, 261.9, 137.1], [15.6, 261.2, 137.35], [14.5, 258.3, 137.0], [13.3, 255.5, 136.9], [-4.2, 263.22, 136.9], [-6.2, 264.1, 136.9]]
+  },
+  {
+   "name": "Plaza between Red Hawk Deck and the field",
+   "why": "the plaza was modelled as a lawn up to 2.3 m deep, with walks that sank with it. UNVERIFIED: its outline is read from the aerial to about 0.5 m, and its slope down to the field's edge is a smooth guess (there may be a low wall there)",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): level at 133.6 m by the field, 134.0 to 134.3 m in the rest. The 2020 aerial shows concrete, and a walk that goes down to the deck",
+   "tile": "context.glb",
+   "material": "Paving_concrete",
+   "paving": true,
+   "clears": ["Footpaths_OSM"],
+   "ring": [[-249, 25.2, 133.72], [-249, 32, 133.7], [-249.6, 34.5, 133.58], [-246.4, 50.6, 133.6], [-245.5, 50.9, 134.2], [-233.3, 49.6, 134.32], [-227.2, 48.2, 134.32], [-229.4, 36, 134.2], [-231.2, 26, 134.17], [-238.3, 28, 134.14], [-240.9, 16.5, 133.76], [-243.6, 17.0, 133.68], [-242.3, 23.3, 133.8]]
+  },
+  {
+   "name": "Lawn between the walk to Red Hawk Deck and the field",
+   "why": "the lawn lay up to 2.3 m under the ground round it. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): 133.6 m by the field to 134.0 m by the walk",
+   "tile": "sw_t_-2_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-248.8, 18.1, 133.6], [-249, 18.9], [-249, 24.6], [-248.8, 25.25, 133.69], [-242.25, 23.35, 133.77], [-243.55, 17.05, 133.65]]
+  },
+  {
+   "name": "Lawn east of the walk to Red Hawk Deck",
+   "why": "the lawn fell to a sunk walk up to 1.5 m under the ground round it. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): 133.8 to 134.1 m",
+   "tile": "sw_t_-2_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-240.95, 16.45, 133.73], [-240.1, 16.4, 133.76], [-240.1, 12.6, 133.65], [-239.9, 10.2], [-238, 10.2], [-237.6, 14], [-237.8, 22], [-237.5, 27.82, 134.1], [-238.35, 28.05, 134.1]]
+  },
+  {
+   "name": "Trough across the lawn east of the plaza by Red Hawk Deck",
+   "why": "where two terrain models meet the lawn had a trough up to 0.8 m deep. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): level, 134.2 to 134.4 m",
+   "tile": "sw_t_-2_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-227.25, 48.15, 134.29], [-229.45, 36, 134.17], [-226, 35.8], [-221, 36], [-220.2, 42], [-220.2, 47.8]]
+  },
+  {
+   "name": "Lawn north of the field stand and the slab behind it",
+   "why": "the lawn fell under the slab, up to 1.8 m under the real ground, with an open hole at the stand's corner. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground falls evenly from 118.7 m to the slab, 118.1 m",
+   "tile": "sw_t_-2_-1.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[-288.2, -126.9, 117.55], [-288.3, -132.1, 117.3], [-286.5, -132.7, 118.0], [-286.3, -133.4, 118.05], [-277.3, -133.4, 118.05], [-277.3, -136.6, 118.05], [-266.4, -138.7, 118.05], [-265.4, -138.2, 118.1], [-265.4, -133.5], [-266, -126.9], [-277, -126.4]]
+  },
+  {
+   "name": "Lawn at the entrance of the Center for Environmental and Life Sciences, by Life Hall",
+   "why": "a pit 4 m deep beside the entrance. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): level, 137.3 to 137.4 m, up to the wall",
+   "tile": "sw_t_0_1.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[72.2, 166.7, 137.4], [72.7, 165.3], [74, 164.1], [75.2, 163.45], [76.6, 162.85], [77.8, 162.15, 137.33], [79.4, 161.75, 137.35], [79.9, 162.3, 137.35], [78.35, 162.7, 137.35], [78.35, 164.9, 137.35], [75.6, 166, 137.35], [73, 167, 137.38]]
+  },
+  {
+   "name": "Corner of the lawn inside Memorial Auditorium's court",
+   "why": "a slot up to 2.8 m deep along the wall, with open sky in it. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "the model's own lawn beside it, 137.7 to 138.4 m, which agrees with the 2017 public LiDAR (NJ_NW6Co_2017) elsewhere in the court; the LiDAR has no ground points in the corner",
+   "tile": "sw_t_0_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[66.2, 114.4, 137.68], [68.6, 114.3], [69.4, 113.8], [70.2, 113.2], [71.3, 113.2, 138.35], [71.3, 112, 138.3], [69.3, 112.4, 138.35], [67.4, 112.9, 138.0], [66.1, 113.5, 137.7]]
+  },
+  {
+   "name": "Edge of the lawn along Memorial Auditorium's east side",
+   "why": "the lawn fell up to 1.5 m along the wall, a ragged trench 30 m long. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the lawn runs on level to the wall, 135.4 to 135.8 m",
+   "tile": "sw_t_0_0.glb",
+   "material": "SW_lawn_bank_edge",
+   "ring": [[91.96, 100.26, 135.5], [94.12, 109.3, 135.75], [96.27, 113.9, 135.75], [97.77, 117.2, 135.5], [98.87, 119.6, 135.35], [103.57, 130.05, 135.4], [105.16, 129.33, 135.4], [95.76, 108.72], [93.66, 99.86, 135.45]]
   }
  ]
 }

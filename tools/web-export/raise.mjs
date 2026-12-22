@@ -6,6 +6,9 @@ import { refine } from './pave.mjs';
 export const SIDE = 1; // metres: the longest triangle side in a sheet
 export const EDGE = 0.5; // metres: the longest side along its ring, so its edge follows the ground it meets
 
+/** The mesh name of a place's sheet. */
+export const meshName = place => `SW_ground_raised_${place.name.replace(/[^a-z0-9]+/gi, '_')}_UNVERIFIED`;
+
 /** The triangles (corner indices, anticlockwise) of a closed ring [[x, y], ...] that does not cross itself, by cutting
  * off its ears. Throws where the ring crosses itself: no ear is left to cut, or the last triangle faces down. */
 export function triangulate(ring) {
