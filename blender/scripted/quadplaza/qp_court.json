@@ -100,6 +100,7 @@
     [-65.3, 240.9]
    ],
    "field": "upper",
+   "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
    "evidence": "NJ 2020 ortho (outline); 3DEP 2014 LiDAR (level, 139.27 m)"
   },
   {
@@ -186,6 +187,7 @@
     [-13.0, 252.4]
    ],
    "field": "upper",
+   "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
    "evidence": "NJ 2020 ortho; 3DEP 2014 LiDAR"
   },
   {
@@ -290,6 +292,7 @@
     [-46.7, 238.2]
    ],
    "field": "lower",
+   "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
    "evidence": "NJ 2020 ortho (outline); 3DEP 2014 LiDAR (level, 138.32 m)"
   },
   {
@@ -302,6 +305,7 @@
     [-37.83, 261.87]
    ],
    "field": "upper",
+   "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
    "evidence": "NJ 2020 ortho (brown band beside the steps)",
    "layer": 6.2
   },
@@ -319,6 +323,7 @@
     [-64.07, 224.47]
    ],
    "field": "lower",
+   "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
    "evidence": "NJ 2020 ortho (brown band beside the steps)",
    "layer": 6.3
   },

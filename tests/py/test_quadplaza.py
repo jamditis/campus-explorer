@@ -95,6 +95,12 @@ class Quad(unittest.TestCase):
         cls.lay = layout.load(SCRIPTED / "quadplaza")
         cls.steps = next(b for b in cls.lay["buildings"] if b["style"] == "court_steps")
 
+    def test_the_inferred_brick_says_so(self):
+        """Its bond and tone are not read from a photo, so its objects must end in _UNVERIFIED."""
+        brick = [s for s in self.lay["surfaces"] if s["kind"] == "brick_pavers"]
+        self.assertTrue(brick)
+        self.assertEqual([s["name"] for s in brick if not s.get("unverified")], [])
+
     def test_the_opening_is_the_flights_outline(self):
         opening = next(s for s in self.lay["surfaces"] if s.get("opening"))
         ring = court_steps.outline(self.steps)
