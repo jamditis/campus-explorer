@@ -1,15 +1,17 @@
 // Pure geometry for ground_edges.mjs: an open edge of a ground mesh (an edge one triangle uses) with lower ground
 // beside it, or none, shows as a gap: the ground seems to float, a dark line where it meets lower ground (#244). Such
 // an edge gets a face down from it, facing away from the mesh, in the mesh's own material, so the step reads as a
-// bank. No dependencies; unit-tested from node --test.
+// bank. Unit-tested from node --test.
 
 import { meet, sumCells } from './cells.mjs';
+import { upness } from './pave.mjs';
 
 // metres: ground beside an edge less than STEP under it meets it (a tile seam, a material seam, a flush neighbour)
 // and gets no face; a face reaches PAST under the ground beside it, or DROP when there is none
 export const STEP = 0.02, PAST = 0.1, DROP = 1.0;
 // metres out from the edge at which the ground beside it is read
 export const OUT = 0.05;
+export const UP = 0.34; // a triangle less upright-facing than this stands (steeper than about 70 degrees)
 
 /** The open edges of triangles `tris` (indices into points P, [x, y, z] each, model frame), merged by position
  * (EPS metres), so two copies of a point on a material seam meet: [[i, j, k], ...] with i, j the edge's ends in
@@ -29,6 +31,13 @@ export function openEdges(P, tris, eps = 1e-3) {
   return [...count].filter(([, n]) => n === 1).map(([e]) => first.get(e));
 }
 
+/** The triangles that lie as ground does, not up as a bank's face or a skirt does (steeper than about 70 degrees). */
+export function flat(P, tris) {
+  const out = [];
+  for (let t = 0; t < tris.length; t += 3) if (upness(P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]) >= UP) out.push(tris[t], tris[t + 1], tris[t + 2]);
+  return out;
+}
+
 /** The unit plan normal of edge i-j pointing away from its triangle's third corner k. */
 export function outward(P, i, j, k) {
   const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], l = Math.hypot(dx, dy);
@@ -46,6 +55,42 @@ export function drop(z, beside) {
   return z - beside > STEP ? z - beside + PAST : 0;
 }
 
+// A step of LOW or less down to lower lawn also gets a slope of 1 in LEAN out from the edge: an upright face there, a few
+// centimetres high, showed as a dark dash across the lawn (#244). The slope is a design choice, UNVERIFIED: the real
+// lawn's shape between two sources' heights was not measured
+export const LOW = 0.3, LEAN = 4;
+export const RUN = LOW * LEAN; // metres: the farthest a slope runs
+
+/** Where the slope from the edge's point p, out along the plan direction n, meets the lower lawn: [x, y, z], 2 cm
+ * under it, LEAN times the step away. Null where the lawn lies more than LOW under p, or ends, or `hard` ground
+ * (paving, water) shows on the way. */
+export function foot(p, n, lawn, hard) {
+  const at = d => [p[0] + n[0] * d, p[1] + n[1] * d], g0 = lawn.top(...at(OUT));
+  if (g0 === null || p[2] - g0 > LOW) return null;
+  const run = Math.max(OUT, (p[2] - g0) * LEAN);
+  for (let d = OUT; ; d = Math.min(d + OUT, run)) {
+    const [x, y] = at(d), g = lawn.top(x, y), h = hard.top(x, y);
+    if (g === null || (h !== null && h > g - STEP)) return null;
+    if (d >= run) return [x, y, g - STEP];
+  }
+}
+
+/** Where the slope's side comes down at an edge's end p that no other slope goes on from: the feet along the slope's
+ * direction n, half way round and along the unit direction `along`, which leaves the edge. Null where one has none. */
+export function fan(p, n, along, lawn, hard) {
+  const l = Math.hypot(n[0] + along[0], n[1] + along[1]) || 1;
+  const feet = [n, [(n[0] + along[0]) / l, (n[1] + along[1]) / l], along].map(d => foot(p, d, lawn, hard));
+  return feet.every(Boolean) ? feet : null;
+}
+
+/** The plan direction at an edge's end: the mean of the outward directions of the open edges that meet there. `edges`
+ * are [end, end, outward]. */
+export function corners(edges) {
+  const key = p => p.map(v => Math.round(v * 1000)).join(), sum = new Map();
+  for (const [a, b, n] of edges) for (const p of [a, b]) { const s = sum.get(key(p)) ?? [0, 0]; sum.set(key(p), [s[0] + n[0], s[1] + n[1]]); }
+  return p => { const [x, y] = sum.get(key(p)), l = Math.hypot(x, y); return l < 0.2 ? null : [x / l, y / l]; };
+}
+
 const CELL = 2; // metres: the index's grid
 const cellOf = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CELL) + 1e5;
 
@@ -53,6 +98,11 @@ const cellOf = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CEL
 export class Cells {
   constructor() { this.s = new Set(); this.full = null; }
   add(x, y) { this.s.add(cellOf(x, y)); this.full = null; }
+  /** Every cell within r of (x, y), as a square: wherever a query up to r away can fall. */
+  around(x, y, r) {
+    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++)
+      for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j++) this.add(i * CELL, j * CELL);
+  }
   /** Whether the plan box of triangle a, b, c meets a cell that holds a point. */
   meets(a, b, c) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);
