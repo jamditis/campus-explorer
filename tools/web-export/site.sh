@@ -103,6 +103,10 @@ else
   say "ground steps built"
 fi
 
+# 2g. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
+# phone stands there sooner; before the far versions, so each file has its own
+node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
+
 # 3. far versions, from the cache when the tile and the tools are unchanged
 LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
 # the cache key covers everything a far version depends on: settings, scripts and the pinned packages
@@ -145,6 +149,6 @@ node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1
 node tree_points.mjs "$S"
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
-rm -rf "$S/labels" "$S/hide.json"  # read into manifest.json; the viewer never fetches them
+rm -rf "$S/labels" "$S/hide.json" "$S/start.json"  # read into manifest.json; the viewer never fetches them
 find "$S" -size +95M | grep . && { echo "site: a file over 95 MB" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

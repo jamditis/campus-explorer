@@ -14,6 +14,8 @@ from glb_refs import ground_box, shared_bytes, uri_files
 S = os.environ.get("OUT", "/workspace/nj-scenes/web/campus/models/main")
 src = os.environ.get("FILE", "/workspace/nj-scenes/montclair-state/montclair_state.blend")
 TILE = float(os.environ.get("TILE", "160"))
+# what the walk's start does without (start_cut.mjs): its files, and the circle [x, z, radius] they are not needed in
+start = json.load(open(S + "/start.json")) if os.path.exists(S + "/start.json") else dict(clear=None, files=[])
 tiles = []
 for f in sorted(glob.glob(S + "/*.glb")):
     t = dict(file=os.path.basename(f), bytes=os.path.getsize(f))
@@ -25,12 +27,14 @@ for f in sorted(glob.glob(S + "/*.glb")):
         prefix = m[1]
         if "in" in prefix.split("_"):
             t["interior"] = True
+        elif prefix.endswith("rest_"):
+            t["overlay"] = True  # a part of its own square's tile (start_cut.mjs), so it goes with that square alone
         elif prefix.startswith("sw_") and prefix != "sw_":
             t["overlay"] = True
         elif prefix == "leaves_":
             # a tile's shrub leaves (leaves.mjs): they follow its square, after every other wanted tile
             t["late"] = True
-        if t.get("interior") or t.get("overlay"):
+        if t.get("interior") or (t.get("overlay") and not prefix.endswith("rest_")):
             # These tiles follow the base tiles of every square their geometry reaches (viewer/schedule.js).
             if box := ground_box(f):
                 x0, z0, x1, z1 = box
@@ -39,6 +43,8 @@ for f in sorted(glob.glob(S + "/*.glb")):
                     for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1)
                     for j in range(math.floor(-z1 / TILE), math.floor(-z0 / TILE) + 1)
                 ]
+        if t["file"] in start["files"]:
+            t["clear"] = start["clear"]
         lod = S + "/lod/" + t["file"]
         if os.path.exists(lod):
             t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)

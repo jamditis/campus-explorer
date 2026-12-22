@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView } from './schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
 import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
@@ -76,8 +76,9 @@ export function createWorld(app, prepare, release = () => {}) {
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
 
-  // a square's shrub leaves (late) are not ground to wait for: a walker stands in the square before they arrive
-  const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && squareDistance(t, x, z) === 0);
+  // a square's shrub leaves (late), and what is not seen from the start (clearOf) for a walker there, are not ground to
+  // wait for: the walker stands in the square before they arrive
+  const tilesAt = (x, z) => tiles.filter(t => t.center && !t.late && !clearOf(t, x, z) && squareDistance(t, x, z) === 0);
   // a late tile's square is in (or settled): until then the square's far version draws its shrubs
   const squareIn = t => tilesAt(t.center[0], t.center[1]).every(o => o.state === 'ready' || o.fails >= SETTLE_FAILS);
   // a tile in view holds the first view no longer: it or its far version is in or settled after its retries; shrub
@@ -484,7 +485,8 @@ export function createWorld(app, prepare, release = () => {}) {
     app.emit('scene:start', { manifest: man, focus: at, base });
 
     // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
-    const first = firstBatch(tiles, begin ?? at, FIRST_TILES);
+    // (a shared view can look down on that square, so nothing is left out for one)
+    const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
     progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
     await Promise.all(first.map(t => loadTile(t, my)));
     if (my !== token) return;

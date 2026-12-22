@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -203,4 +203,15 @@ test('shownInView: a square\'s shrub leaves (late) never hold the first view; ot
   assert.equal(shownInView(t({ state: 'error', fails: 3 }), 3), true); // settled after its retries
   assert.equal(shownInView(t({ state: 'error', fails: 2 }), 3), false);
   assert.equal(shownInView(t({ farFails: 3 }), 3), true);
+});
+
+test('what is not seen from the start (clear) is left out of the first batch there, and only there', () => {
+  const rest = { ...tile(0, 0), file: 'rest_t_0_0.glb', overlay: true, clear: [5, -5, 10] };
+  const tiles = [rest, ...grid(2), skirt];
+  assert.deepEqual(names(firstBatch(tiles, { x: 5, z: -5 }, 1)), ['skirt.glb', 't_0_0.glb']);
+  assert.equal(firstBatch(tiles, { x: 5, z: -5 }, 1, { stay: true }).length, 3); // data saver: the view from above stays on it
+  assert.deepEqual(names(firstBatch(tiles, { x: 30, z: -5 }, 1)), ['skirt.glb', 't_0_0.glb', 'rest_t_0_0.glb']);
+  assert.equal(clearOf(rest, 15, -5), true);
+  assert.equal(clearOf(rest, 16, -5), false);
+  assert.equal(clearOf(tile(0, 0), 5, -5), false);
 });

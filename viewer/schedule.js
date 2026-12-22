@@ -48,6 +48,14 @@ export function missingSquares(tiles, isIn) {
 }
 
 /**
+ * Whether a walker at (x, z) stands without `tile`: the site build found nothing of it to see from its `clear` circle
+ * [x, z, radius], round the walk's start (tools/web-export/start_cut.mjs).
+ */
+export function clearOf(tile, x, z) {
+  return !!tile.clear && Math.hypot(x - tile.clear[0], z - tile.clear[1]) <= tile.clear[2];
+}
+
+/**
  * The centred tiles a view shows, interiors left out: those with a square for which `sees(minX, minZ, maxX, maxZ)`
  * is true (world.js passes the camera frustum). What the first view needs before the loading overlay lifts.
  */
@@ -160,13 +168,15 @@ export function nearestTiles(tiles, focus, count) {
 /**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
- * with their detail tiles (nearestTiles).
+ * with their detail tiles (nearestTiles). `stay`: what a walker at the start cannot see is kept in the batch: nothing loads
+ * after it until the visitor asks (data saver), or the visit opens on a shared view, whose camera can stand anywhere.
  */
-export function firstBatch(tiles, focus, count) {
+export function firstBatch(tiles, focus, count, { stay = false } = {}) {
   if (!Array.isArray(tiles)) return [];
   const skirts = tiles.filter((t) => !hasCentre(t) && isSkirt(t));
-  // a square's shrub leaves (`late`) come after the first batch: the walk can start without them
-  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late));
+  // a square's shrub leaves (`late`) and what is not seen from the start (clearOf) come after the first batch: the walk
+  // can start without them
+  return skirts.concat(nearestTiles(tiles, focus, count).filter((t) => !t.late && (stay || !clearOf(t, focus.x, focus.z))));
 }
 
 /**
