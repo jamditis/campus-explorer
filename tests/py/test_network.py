@@ -102,13 +102,19 @@ class StreetsOutput(unittest.TestCase):
         cls.roads = json.loads((folder / f"{prefix}_roads.json").read_text())
         cls.foot = json.loads((folder / "footprint.json").read_text())
         cls.lay = layout.load(folder)
-        name = f"{prefix.upper()}_carriageway"
-        cw = next(s for s in cls.roads["surfaces"] if s["name"] == name)
-        cls.outer = geom.expand(cw["ring"], True)
-        cls.holes = [geom.expand(h, True) for h in cw["holes"]]
+        # every piece of every group of streets (the carriageway, and a highway in its own pieces)
+        cls.pieces = [
+            (geom.expand(s["ring"], True), [geom.expand(h, True) for h in s["holes"]])
+            for s in cls.roads["surfaces"]
+            if s["kind"] == "asphalt" and s.get("road")
+        ]
+        cls.holes = [h for _, holes in cls.pieces for h in holes]
 
     def on_road(self, x, y):
-        return geom.inside(self.outer, x, y) and not any(geom.inside(h, x, y) for h in self.holes)
+        return any(
+            geom.inside(outer, x, y) and not any(geom.inside(h, x, y) for h in holes)
+            for outer, holes in self.pieces
+        )
 
     def test_the_plan_is_what_network_py_makes_of_network_json(self):
         now = network.digest(self.net, SCRIPTED / "network.py")
@@ -161,21 +167,26 @@ class StreetsOutput(unittest.TestCase):
                 if not geom.inside(foot, x, y):
                     self.assertLess(geom.line_distance(foot, x, y, closed=True), 0.2, c["name"])
 
-    def test_the_only_hole_is_the_island_drawn(self):
-        # a hole the islands do not explain is a gap between the streets' ribbons
+    INFIELDS = ()  # square metres of the grass between roads (holes that are not islands)
+
+    def test_every_hole_is_an_island_or_an_infield(self):
+        # a hole that neither explains is a gap between the streets' ribbons
         isl = [
-            geom.expand(s["ring"], True)
+            abs(geom.area(geom.expand(s["ring"], True)))
             for s in self.roads["surfaces"]
             if s["kind"] == "concrete" and s.get("layer") == 5
         ]
-        self.assertEqual(len(self.holes), len(isl))
-        holes = sorted(self.holes, key=geom.area)
-        for h, i in zip(holes, sorted(isl, key=lambda r: -abs(geom.area(r))), strict=True):
-            self.assertAlmostEqual(abs(geom.area(h)), abs(geom.area(i)), delta=0.05)
+        holes = sorted(abs(geom.area(h)) for h in self.holes)
+        want = sorted([*isl, *self.INFIELDS])
+        self.assertEqual(len(holes), len(want), holes)
+        for h, w in zip(holes, want, strict=True):
+            self.assertAlmostEqual(h, w, delta=0.05 if w in isl else 0.01 * w)
 
 
 class InterchangeOutput(StreetsOutput):
     area = "interchange"
+    # between the westbound exit and the service road, and either side of Valley Road's ramps
+    INFIELDS = (654, 14500, 9048)
 
 
 if __name__ == "__main__":
