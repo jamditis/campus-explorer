@@ -3,17 +3,17 @@
 // (volume.mjs) a little inside it, and one lawn sheet takes its place, stretched between the heights the ring meets
 // (raise.mjs), just under the lawn or paving there. The sheet runs on under what is left of the old ground, so no crack
 // can open between the two. Paving, walls, plants and trees stay as
-// they are. Old terrain drawn from the air counts as soft ground whatever its category, as it does in the viewer
-// (look.js decorate). Runs on the committed tiles' copies in _site, after join_walks.mjs and before pave_ground.mjs.
+// they are, but for the sunk walks that a place names in `clears`: a plaza (`paving`: true) is laid over those.
+// Old terrain drawn from the air counts as soft ground whatever its category, as it does in the viewer (look.js decorate). Runs on the committed tiles' copies in _site, after join_walks.mjs and before pave_ground.mjs.
 //   node raise_ground.mjs MODELS_DIR [PLACES.json]
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { getBounds } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { DEPTH, FLAT, kind, TopIndex, upness } from './pave.mjs';
+import { DEPTH, FLAT, kind, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { OUT, STEP } from './edges.mjs';
-import { sheet } from './raise.mjs';
+import { meshName, sheet } from './raise.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -22,13 +22,16 @@ const [dir, file = new URL('./raise_ground.json', import.meta.url)] = process.ar
 if (!dir) { console.error('usage: node raise_ground.mjs MODELS_DIR [PLACES.json]'); process.exit(2); }
 const LAP = 0.03; // metres: how far the sheet runs on under the old ground round it (0.2 m left steps up to 6 cm, as the two slope apart)
 const UNDER = 0.002; // metres: how far under that ground its edge lies: nearly flush, as slope adds to the step that ground_edges.mjs reads
-const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, reg: region(p.ring), hole: region(inset(p.ring, LAP)), removed: 0, cut: 0 }));
+const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, reg: region(p.ring), hole: region(inset(p.ring, p.walled ? -LAP : LAP)), removed: 0, cut: 0 }));
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const AERIAL = /(ground|skirt)_ortho/i; // terrain drawn from the air, exported as asphalt or as grass
-const OVER = 0.5; // metres over the rim's highest point up to which soft ground goes: what stands higher is a bank of its own
+const OVER = 0.5; // metres over the rim's highest point up to which soft ground goes: what stands higher is a bank of its own.
+// A `walled` place has its ring inside walls: there the higher lawn goes too, cut just past the ring. Any of it left
+// over the court would go under by pave_ground.mjs, which then banks the lawn behind the wall down to it
 
+const clears = (p, mesh) => p.clears?.includes(mesh.getName()) ?? false; // old paving that sank with the ground, by mesh name
 const points = (w, pos) => { const p = [0, 0, 0]; return Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))); };
 /** The primitives of `doc` that are paving or soft ground near a place, with their corners in the model frame. */
 function* grounds(doc) {
@@ -57,11 +60,13 @@ function* grounds(doc) {
 // 1. what each ring meets: the top paving, or the top soft ground where there is none
 const paving = new TopIndex(), soft = new TopIndex(0.3);
 const M = 2; // metres round a place's box that the ground is read in
-for (const f of files) for (const { what, P, ix, near } of grounds(await io.read(`${dir}/${f}`))) {
+for (const f of files) for (const { mesh, what, P, ix, near } of grounds(await io.read(`${dir}/${f}`))) {
   const boxes = near.map(p => p.reg.bx);
+  const gone = near.filter(p => clears(p, mesh)).map(p => p.reg.bx); // old paving that goes is no rim to meet
   for (let t = 0; t < ix.length; t += 3) {
     const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
     const lo = [Math.min(a[0], b[0], c[0]), Math.min(a[1], b[1], c[1])], hi = [Math.max(a[0], b[0], c[0]), Math.max(a[1], b[1], c[1])];
+    if (gone.some(x => boxMeets(lo, hi, x))) continue;
     if (boxes.some(x => boxMeets(lo, hi, [x[0] - M, x[1] - M, x[2] + M, x[3] + M]))) (what === 'paving' ? paving : soft).add(a, b, c);
   }
 }
@@ -85,7 +90,7 @@ for (const p of places) {
     }
     return out;
   });
-  p.top = Math.max(...p.sheet.P.map(q => q[2])) + OVER;
+  p.top = Math.max(...p.sheet.P.map(q => q[2])) + (p.walled ? TERRAIN_REACH : OVER);
 }
 
 // 2. the old soft ground out of each ring, and the sheet into its own tile
@@ -93,11 +98,12 @@ for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
   let changed = false;
   for (const { node, mesh, prim, what, P, ix, near } of [...grounds(doc)]) {
-    if (what !== 'soft') continue;
+    const go = near.filter(p => what === 'soft' || clears(p, mesh));
+    if (!go.length) continue;
     if (mesh.listParents().filter(x => x.propertyType === 'Node').length > 1) throw new Error(`${f} ${mesh.getName()}: two nodes share this ground mesh`);
     const pts = { X: P.map(q => q[0]), Y: P.map(q => q[1]), Z: P.map(q => q[2]) }, added = [];
     let keep = Array.from(ix), n = 0;
-    for (const p of near) {
+    for (const p of go) {
       const r = cutVolume(pts, added, keep, p.hole, null, p.top);
       if (!r.removed && !r.cut) continue;
       keep = r.keep; n += r.removed + r.cut; p.removed += r.removed; p.cut += r.cut;
@@ -118,7 +124,7 @@ for (const f of files) {
       for (let k = 0; k < 3; k++) for (let q = 0; q < 3; q++) nrm[tris[t + k]][q] += g[q];
     }
     const view = ([x, y, z]) => [x, z, -y], unit = q => { const l = Math.hypot(...q) || 1; return q.map(x => x / l); };
-    const buffer = root.listBuffers()[0], name = `SW_ground_raised_${p.name.replace(/[^a-z0-9]+/gi, '_')}_UNVERIFIED`;
+    const buffer = root.listBuffers()[0], name = meshName(p);
     const vec = a => doc.createAccessor().setType('VEC3').setArray(new Float32Array(a.flat())).setBuffer(buffer);
     const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', vec(P.map(view))).setAttribute('NORMAL', vec(nrm.map(q => view(unit(q)))))
       .setIndices(doc.createAccessor().setType('SCALAR').setArray(P.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris)).setBuffer(buffer));

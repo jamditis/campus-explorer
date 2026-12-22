@@ -39,6 +39,7 @@ export const FLUSH = 0.005;
 // a soft primitive named as laid on paving (LAID_ON), or with at least ISLAND of its vertices over paving, is laid on
 // it on purpose (a curbed median island, a tree pit, a planter) and stays whole
 export const ISLAND = 0.9;
+const RAISED = /^SW_ground_raised_/; // a sheet of raise_ground.mjs: its heights are set, so it is not terrain
 const CELL = 2; // metres: the paving index's grid
 const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CELL) + 1e5;
 
@@ -55,7 +56,7 @@ export function kind(mesh, mat, cat) {
  * terrain, REACH for a bed (mulch) or anything else, and for a raised lawn (raise_ground.mjs), whose heights are fitted to
  * the paving round it. */
 export function reach(mesh, cat) {
-  return cat !== 'mulch' && !/^SW_ground_raised_/.test(mesh) && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
+  return cat !== 'mulch' && !RAISED.test(mesh) && TERRAIN.test(mesh) ? TERRAIN_REACH : REACH;
 }
 
 // the scripted builds' one ground mesh is terrain in its paving too: its walks are graded on the LiDAR, so another
@@ -64,10 +65,10 @@ export function reach(mesh, cat) {
 export const TERRAIN_PAVING = /^SW_ground_/;
 
 /** Whether a paving primitive of `mesh` with category `cat` goes under the other sources' paving as terrain: the
- * scripted ground's, but not its asphalt, since lot paving is only raised (AGENTS.md rule 6). The west area's asphalt
+ * scripted ground's, but not a raised plaza (it lies over old walks that sank) and not its asphalt, since lot paving is only raised (AGENTS.md rule 6). The west area's asphalt
  * over main's Lot 33 needs that lot clipped from the west footprint (supersede), not lowered. */
 export function sinksAsTerrain(mesh, cat) {
-  return TERRAIN_PAVING.test(mesh) && cat !== 'asphalt';
+  return TERRAIN_PAVING.test(mesh) && !RAISED.test(mesh) && cat !== 'asphalt';
 }
 
 /** Up component of the unit normal of triangle a, b, c ([x, y, z], model frame), either winding. */

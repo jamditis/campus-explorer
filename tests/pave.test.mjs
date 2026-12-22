@@ -58,6 +58,7 @@ test("the scripted ground's walks go under other paving as terrain; its lots and
   assert.ok(sinksAsTerrain('SW_ground_blanton_concrete_0_2_UNVERIFIED', 'concrete'));
   assert.ok(!sinksAsTerrain('SW_ground_west_asphalt_-3_-1_UNVERIFIED', 'asphalt')); // lot paving is only raised
   assert.ok(!sinksAsTerrain('TU_Blanton_entrance_0_landing_UNVERIFIED', 'concrete'));
+  assert.ok(!sinksAsTerrain('SW_ground_raised_Plaza_UNVERIFIED', 'concrete')); // laid at its real height over the old, sunk walks (raise_ground.mjs)
 });
 
 test('the index gives the top paving under a point', () => {
