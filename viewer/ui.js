@@ -90,6 +90,8 @@ export function createUI(app) {
   // after its retries (on lite the ground's light stand-in and the houses).
   const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
+  // a far version or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
+  app.on('bytes', () => { lastBytesAt = performance.now(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
   app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {

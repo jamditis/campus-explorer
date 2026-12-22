@@ -168,6 +168,9 @@ export function createWorld(app, prepare, release = () => {}) {
     return out;
   }
 
+  /** Bytes of a far version or the light town: not in `progress`, but the line is alive (the overlay's stall rule, ui.js). */
+  const arrived = () => app.emit('bytes');
+
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
     try {
@@ -336,7 +339,7 @@ export function createWorld(app, prepare, release = () => {}) {
       tile.farLoading = true;
       let root;
       try {
-        const buf = await fetchBytes(base + tile.lod, { signal: abort.signal });
+        const buf = await fetchBytes(base + tile.lod, { signal: abort.signal, onBytes: arrived });
         const path = base + dirOf(tile.lod);
         const g = await loader.parseAsync(buf, path); dropUnmaterialled(g); root = g.scene;
         shareTextures(g, root, path);
@@ -371,7 +374,7 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   async function loadTown(file, my) {
     try {
-      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal }), base + dirOf(file));
+      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal, onBytes: arrived }), base + dirOf(file));
       if (my !== token) return;
       for (const part of [...g.scene.children]) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
