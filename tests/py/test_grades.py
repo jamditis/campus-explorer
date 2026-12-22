@@ -55,6 +55,11 @@ class GradesTest(unittest.TestCase):
         z = self.heights(self.works(), [(50, 9)], edge=0.0)
         np.testing.assert_allclose(z, [0], atol=1e-9)
 
+    def test_a_road_meets_the_neighbour_at_the_footprint_edge(self):
+        works, pts = self.works(), [(50, 0)]
+        z = [self.heights(works, pts, edge=e)[0] for e in (0.0, 2.0, 4.0)]
+        np.testing.assert_allclose(z, [0, 3, 6], atol=1e-9)
+
     def test_under_a_deck_the_ground_is_what_runs_below(self):
         # the plan ends the high road at the deck's joints and draws the deck as a bridge
         west, east = [[0, -5], [40, -5], [40, 5], [0, 5]], [[60, -5], [100, -5], [100, 5], [60, 5]]
@@ -224,6 +229,16 @@ class RoadworksOutput(unittest.TestCase):
             k = np.unravel_index(np.nanargmax(step), step.shape)
             where = [x0, y0] + np.array(k[::-1] if axis == 0 else k)
             self.assertLess(step[k], 0.12, f"near {where.tolist()}")
+
+    def test_no_road_ends_in_a_step(self):
+        # the levelled paving too: at the footprint's edge the ground keeps the neighbour's height
+        # (US 46's east end once stood 0.53 m over it)
+        made = grades.Grades(self.works, layout.road_paving(self.lay))
+        x, y = np.array(geom.resample(self.lay["footprint"], 1.0, True)).T[:2]
+        on = made._paved(x, y)
+        self.assertGreater(on.sum(), 100)
+        x, y, z = x[on], y[on], np.full(on.sum(), 50.0)
+        np.testing.assert_allclose(made.apply(x, y, z, np.zeros(len(x))), z, atol=1e-9)
 
     def test_a_crosswalk_is_paint_on_a_sheet_of_its_own(self):
         # AGENTS.md rule 7: painted into the asphalt, not modelled as strips

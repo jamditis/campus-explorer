@@ -22,7 +22,7 @@ import numpy as np
 SLOPE = 2.0  # metres out per metre of height: an earth bank beside a road
 GRADED = 20.0  # the same up from a road, inside a `graded` ring
 WALL = 0.04  # the same behind a retaining wall: the face is hidden inside the wall
-EDGE = 4.0  # metres from the footprint's edge over which the banks give way to the neighbour
+EDGE = 4.0  # metres from the footprint's edge over which roads and banks give way to the neighbour
 ON = 0.02  # metres: a point this close to a ring's outline is on it
 
 
@@ -217,7 +217,7 @@ class Grades:
         # imported here: terrain.py needs no roads, and the build hands it this object
         from terrain import _edge_distance, _inside
 
-        x, y = np.asarray(x, float), np.asarray(y, float)
+        x, y, z = (np.asarray(v, float) for v in (x, y, z))
         total, weight = self._roads(x, y)
         low, high = np.full(len(x), -np.inf), np.full(len(x), np.inf)
         near, at = np.full(len(x), np.inf), np.zeros(len(x))
@@ -240,7 +240,8 @@ class Grades:
         both = low > high
         bank = np.where(both, np.clip(at, high, low), np.clip(z, low, high))
         u = np.clip(np.asarray(edge, float) / EDGE, 0.0, 1.0)
-        out = z + (bank - z) * u * u * (3 - 2 * u)
+        ease = u * u * (3 - 2 * u)
+        out = z + (bank - z) * ease
         for ring, profile in self.unders:
             on = _inside(ring, x, y) | (_edge_distance(ring, x, y) < ON)
             out = np.where(on, along(profile, x, y), out)
@@ -255,4 +256,6 @@ class Grades:
             out = np.where(k, out + part * (np.nan_to_num(even) - out), out)
             beside = np.nan_to_num(self.even.at(self.even.beside, x, y))
             out = np.where(paved, out, out + beside * u)
-        return out
+            road |= paved
+        # a road ends at the height of the ground outside, or it would end in a step
+        return np.where(road, z + (out - z) * ease, out)
