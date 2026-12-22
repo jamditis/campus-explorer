@@ -28,6 +28,7 @@ KINDS = {
     "lawn": "lawn",
     "mulch": "mulch",
     "gravel": "gravel",
+    "river_stone": "gravel_river",  # look.js draws the gravel picture larger for this name
     "metal": "metal",
     "wood": "wood",
     "stone": "stone",

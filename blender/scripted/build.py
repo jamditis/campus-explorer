@@ -186,10 +186,12 @@ def split_cells(ob):
     """One object per export grid cell (layout.TILE) of a mesh whose faces lie in several: each
     takes the faces whose centre lies in its cell (a handful go with the next cell,
     layout.join_few) and the name `<name>_<x>_<y>` (before a
-    trailing `_UNVERIFIED`). Other objects come back as they are."""
+    trailing `_UNVERIFIED`). Other objects come back as they are, and so does one that stands at a
+    place of its own (a tree, a plant): it is small, and its mesh is shared by the others of its
+    kind, which the export draws as instances only while it stays whole."""
     import bmesh  # noqa: PLC0415
 
-    if ob.type != "MESH" or not ob.data.polygons:
+    if ob.type != "MESH" or not ob.data.polygons or any(ob.location):
         return [ob]
     mw = ob.matrix_world
     cells = {}
@@ -254,6 +256,7 @@ def main():
             from mathutils import Vector  # noqa: PLC0415
 
             obs = [part for ob in obs for part in split_cells(ob)]
+            bpy.context.view_layer.update()  # a tree's matrix_world is stale until then: (0, 0)
             for ob in obs:
                 pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
                 ob["tile"] = layout.tile_group(

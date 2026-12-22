@@ -984,7 +984,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const painted = /_painted_/.test(m.name); // a paint sheet of the southwest build (blender/southwest/paint.py)
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
-      sh.uniforms.tpScale = { value: 1 / def.size };
+      // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
+      sh.uniforms.tpScale = { value: 1 / (def.size * (cat === 'gravel' && /river/i.test(m.name) ? 3 : 1)) };
       sh.uniforms.tpK = { value: def.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
       sh.uniforms.tpMacro = def.draw ? { value: 0 } : macroUniform;

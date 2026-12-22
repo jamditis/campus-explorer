@@ -341,7 +341,7 @@ class Claims(unittest.TestCase):
     def test_the_published_claims_are_sound(self):
         dirs = layout.areas()
         claimed = layout.claims(dirs)  # refuses an unsound claim
-        for c, by in claimed.items():
+        for c, by in ((c, by) for c, claimants in claimed.items() for by in claimants):
             ring = layout.load(next(d for d in dirs if d.name == c))["footprint"]
             foot = layout.load(next(d for d in dirs if d.name == by))["footprint"]
             # a claim of an area it does not reach would cut nothing and say something false
@@ -351,11 +351,11 @@ class Claims(unittest.TestCase):
                 f"{by} claims {c} but does not reach it",
             )
 
-    def _plan(self, root, name, claim=(), own=True):
+    def _plan(self, root, name, claim=(), own=True, x=0):
         d = root / name
         d.mkdir()
         sup = {"clip": ["x"], **({"claim": list(claim)} if claim else {})}
-        foot = [[0, 0], [10, 0], [10, 10], [0, 10]]
+        foot = [[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]]
         (d / "footprint.json").write_text(
             json.dumps({"zone": name, "footprint": foot, "own_tiles": own, "supersede": sup})
         )
@@ -367,9 +367,11 @@ class Claims(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             a, b = self._plan(root, "a"), self._plan(root, "b", ["a"])
-            self.assertEqual(layout.claims([a, b]), {"a": "b"})
-            self._plan(root, "c", ["a"])
-            with self.assertRaises(SystemExit):  # claimed twice
+            self.assertEqual(layout.claims([a, b]), {"a": ["b"]})
+            c = self._plan(root, "c", ["a"], x=20)  # another part of the same area
+            self.assertEqual(layout.claims([a, b, c]), {"a": ["b", "c"]})
+            self._plan(root, "d", ["a"], x=25)
+            with self.assertRaises(SystemExit):  # over c's part
                 layout.claims(sorted(root.iterdir()))
         for bad in (["b"], ["zz"]):  # itself, unknown
             with tempfile.TemporaryDirectory() as t:
@@ -382,6 +384,14 @@ class Claims(unittest.TestCase):
             dirs = [self._plan(root, "a"), self._plan(root, "b", ["a"], own=False)]
             with self.assertRaises(SystemExit):
                 layout.claims(dirs)
+
+
+class Stations(unittest.TestCase):
+    def test_they_stand_evenly_and_follow_the_bends(self):
+        got = geom.stations([(0, 0), (1, 0), (1, 1)], 0.5)
+        self.assertEqual([(round(x, 3), round(y, 3)) for x, y, _ in got],
+                         [(0.25, 0), (0.75, 0), (1, 0.25), (1, 0.75)])  # fmt: skip
+        self.assertEqual([round(a) for *_, a in got], [0, 0, 90, 90])
 
 
 class BuildOrder(unittest.TestCase):

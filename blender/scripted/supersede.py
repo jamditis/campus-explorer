@@ -19,7 +19,7 @@ import geom  # noqa: E402
 import layout  # noqa: E402
 import numpy as np  # noqa: E402
 
-VOLUME_KEYS = {"name", "ring", "meshes", "drop", "above", "below", "keep", "why"}
+VOLUME_KEYS = {"name", "ring", "meshes", "drop", "above", "below", "keep", "scripted", "why"}
 SHARPEST = 10.0  # degrees: a sharper ring corner is an offset's miter spike, not a wall
 # metres: along an edge it shares with another area, a footprint's cut reaches this far into the
 # other area. Two areas that both cut the far field on the same line left a sliver of it standing
@@ -61,7 +61,9 @@ def check_volumes(volumes):
     volume is a `ring` (true-arc corners allowed; with `above`, only what lies above that level;
     with `below`, only what lies at or below it; with both, the band between, a door; NAVD88
     metres; `keep`, patterns on 'mesh name material name' that stay) or `meshes` (exact mesh
-    names, dropped whole). `drop` is "all". `why` is for people and is left out."""
+    names, dropped whole). With `scripted` true the volume works on the other scripted areas' tiles
+    (a claimed area's benches and plants, which a claim leaves) and not on the other sources'.
+    `drop` is "all". `why` is for people and is left out."""
     out, names = [], set()
     for v in volumes:
         name = v.get("name")
@@ -76,6 +78,10 @@ def check_volumes(volumes):
         if ("ring" in v) == ("meshes" in v):
             raise ValueError(f"volume {name!r}: give a ring or meshes, not both or neither")
         r = dict(name=name)
+        if "scripted" in v:
+            if v["scripted"] is not True:
+                raise ValueError(f"volume {name!r}: scripted is true or left out")
+            r["scripted"] = True
         if "meshes" in v:
             if not v["meshes"] or not all(isinstance(m, str) and m for m in v["meshes"]):
                 raise ValueError(f"volume {name!r}: meshes must be mesh names")

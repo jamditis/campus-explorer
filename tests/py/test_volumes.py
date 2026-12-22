@@ -64,6 +64,13 @@ class Volumes(unittest.TestCase):
         with self.assertRaises(ValueError):
             supersede.check_volumes([dict(name="a", ring=SQ), dict(name="a", ring=SQ)])
 
+    def test_a_volume_may_work_on_the_scripted_tiles(self):
+        v = supersede.check_volumes([dict(name="a", ring=SQ, scripted=True)])[0]
+        self.assertIs(v["scripted"], True)
+        self.assertNotIn("scripted", supersede.check_volumes([dict(name="a", ring=SQ)])[0])
+        with self.assertRaises(ValueError):
+            supersede.check_volumes([dict(name="a", ring=SQ, scripted="yes")])
+
     def test_an_area_with_volumes_only_writes_no_footprint(self):
         with tempfile.TemporaryDirectory() as d:
             area = Path(d) / "cc"

@@ -2,22 +2,6 @@
  "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, or a walk that was not modelled: its sheet is paving, flush with the lawn it runs through where the ring gives no height. clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. What is a guess says UNVERIFIED.",
  "places": [
   {
-   "name": "Lawn west of Memorial Auditorium, by Schmitt Hall's walk",
-   "why": "the lawn lay up to 1.7 m under the walk beside it, with a sheet of old terrain over part of it and open sky under that sheet. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground there is level with the walk, 137.8 to 138.2 m. The bank that was there (ok_berm.py) was a guess with no photo, made to hide a walk that floated over low terrain",
-   "tile": "sw_t_0_0.glb",
-   "material": "SW_lawn_bank_edge",
-   "ring": [[31.2, 141.4], [31.2, 139.4], [29.2, 135.4], [26.8, 131.2], [24.4, 128.2], [22.9, 126.2], [22.6, 125.0], [23.2, 123.9], [24.6, 122.7], [26.9, 120.8], [28.3, 119.2], [31.5, 118.0], [34.4, 115.7], [36.2, 115.7], [38.5, 118.2], [44.5, 119.2], [45.5, 122], [46.5, 127.5], [45.0, 131.0], [45.0, 141.8], [37.0, 142.2], [35.6, 141.4]]
-  },
-  {
-   "name": "Lawn between the walk and Memorial Auditorium's west front, by the Speech Building",
-   "why": "the lawn beside the wall lay up to 2.5 m under the walk, a trench along the building. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground there is level with the walk, 137.5 to 137.7 m, up to the wall",
-   "tile": "sw_t_0_0.glb",
-   "material": "SW_lawn_bank_edge",
-   "ring": [[64.6, 139.8], [62.7, 134.7], [60.6, 129.4], [60.9, 127], [68.3, 126.9], [70.2, 128.9], [70.2, 129.5, 137.5], [65.8, 131.4, 137.6], [68.4, 138.2, 137.6], [66.3, 139.6, 137.5]]
-  },
-  {
    "name": "Edge of the bank west of Pittser Field",
    "why": "a trench up to 2 m deep ran between the field's edge and the top of the bank. UNVERIFIED: the shape between the ring's heights is a smooth guess",
    "source": "2017 public LiDAR (NJ_NW6Co_2017): the ground runs on level from the field, 133.4 m, and falls into the bank with no trench",
@@ -108,14 +92,6 @@
    "tile": "sw_t_-2_-1.glb",
    "material": "SW_lawn_bank_edge",
    "ring": [[-288.2, -126.9, 117.55], [-288.3, -132.1, 117.3], [-286.5, -132.7, 118.0], [-286.3, -133.4, 118.05], [-277.3, -133.4, 118.05], [-277.3, -136.6, 118.05], [-266.4, -138.7, 118.05], [-265.4, -138.2, 118.1], [-265.4, -133.5], [-266, -126.9], [-277, -126.4]]
-  },
-  {
-   "name": "Lawn at the entrance of the Center for Environmental and Life Sciences, by Life Hall",
-   "why": "a pit 4 m deep beside the entrance. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "2017 public LiDAR (NJ_NW6Co_2017): level, 137.3 to 137.4 m, up to the wall",
-   "tile": "sw_t_0_1.glb",
-   "material": "SW_lawn_bank_edge",
-   "ring": [[72.2, 166.7, 137.4], [72.7, 165.3], [74, 164.1], [75.2, 163.45], [76.6, 162.85], [77.8, 162.15, 137.33], [79.4, 161.75, 137.35], [79.9, 162.3, 137.35], [78.35, 162.7, 137.35], [78.35, 164.9, 137.35], [75.6, 166, 137.35], [73, 167, 137.38]]
   },
   {
    "name": "Corner of the lawn inside Memorial Auditorium's court",

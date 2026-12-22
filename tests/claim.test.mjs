@@ -2,7 +2,7 @@
 // scripted tiles, and nothing else.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hashOf, claimPattern, ownTile, claimRules, tileRules } from '../tools/web-export/claim.mjs';
+import { hashOf, claimPattern, ownTile, claimRules, tileRules, tileVolumes, activeVolumes } from '../tools/web-export/claim.mjs';
 
 test('a claim takes every other scripted area\'s ground and curbs, by the published names', () => {
   const p = claimPattern('streets');
@@ -50,4 +50,19 @@ test('the claim\'s hash does not depend on which areas are claimed', () => {
   assert.equal(a, b);
   assert.notEqual(a, hashOf(rules)); // nor is it the area's own hash: its marks are told apart
   assert.match(a, /^r[0-9a-f]+$/);
+});
+
+test('a scripted volume cuts the other scripted areas\' tiles, a plain one the other sources\'', () => {
+  const own = ownTile('sciencequad'), plain = { name: 'a' }, scripted = { name: 'b', scripted: true }, area = { own, vols: [plain, scripted] };
+  assert.deepEqual(tileVolumes('t_0_0.glb', area), [plain]);
+  assert.deepEqual(tileVolumes('sw_t_0_0.glb', area), [scripted]);
+  assert.deepEqual(tileVolumes('sw_sciencequadpapb_t_0_1.glb', area), []);
+});
+
+test('an area that is not exported keeps its scripted volumes once its own tiles are published', () => {
+  const plain = { name: 'a' }, scripted = { name: 'b', scripted: true }, volumes = [plain, scripted];
+  assert.deepEqual(activeVolumes({ volumes }, false), volumes);
+  assert.deepEqual(activeVolumes({ volumes, skip: true }, true), [scripted]); // a fresh tile of the claimed area loses the pieces again
+  assert.deepEqual(activeVolumes({ volumes, skip: true }, false), []); // nothing stands in their place yet
+  assert.deepEqual(activeVolumes({ skip: true }, true), []);
 });

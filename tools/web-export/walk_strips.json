@@ -64,44 +64,6 @@
    ]
   },
   {
-   "name": "Schmitt Hall, north-east arm",
-   "why": "old rims and curbs along both sides",
-   "right": [
-    [23.28, 126.2],
-    [29.35, 133.75],
-    [31.4, 138.6]
-   ],
-   "left": [
-    [21.0, 128.0],
-    [26.75, 135.45],
-    [28.85, 140.45]
-   ]
-  },
-  {
-   "name": "Schmitt Hall, north-west arm",
-   "why": "old rims and curbs along both sides",
-   "right": [
-    [21.4, 126.95],
-    [16.3, 135.1]
-   ],
-   "left": [
-    [18.8, 125.3],
-    [13.5, 133.5]
-   ]
-  },
-  {
-   "name": "Schmitt Hall, south-east arm",
-   "why": "old rims and curbs along both sides",
-   "right": [
-    [20.65, 122.9],
-    [26.4, 116.95]
-   ],
-   "left": [
-    [22.75, 125.2],
-    [28.6, 119.35]
-   ]
-  },
-  {
    "name": "Stone Hall, landing at the main door UNVERIFIED",
    "why": "lawn lay between the walk and the door; the photo shows concrete there, its size is a guess",
    "right": [
@@ -116,124 +78,14 @@
   }
  ],
  "clears": [
-  {
-   "name": "Schmitt Hall, the crossing's west corner",
-   "why": "a curb of the old walk, 0.6 m out in the lawn",
-   "ring": [
-    [17.7, 124.1],
-    [18.0, 123.7],
-    [19.15, 124.75],
-    [19.0, 125.35],
-    [18.75, 125.45]
-   ]
-  }
  ],
  "lawns": [
-  {
-   "name": "Schmitt Hall, east lawn",
-   "why": "an old terrain left a pit up to 1.9 m deep with an open floor; heights from the LiDAR",
-   "into": "sw_t_0_0.glb|SW_ground_core_asphalt_0_0_UNVERIFIED|SW_lawn_bank_edge",
-   "ring": [
-    [22.2, 125.2],
-    [34.3, 113.6],
-    [36.6, 114.2],
-    [41, 120.5],
-    [41, 126.5],
-    [42, 128.2],
-    [43.4, 131.3],
-    [44.8, 135],
-    [44.4, 139.6],
-    [38, 140.4],
-    [31.3, 141.6],
-    [28.6, 135.2]
-   ],
-   "x": 21.0,
-   "y": 112.0,
-   "step": 1.0,
-   "heights": [
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, 137.49, 137.45, 137.28, 137.24, 137.23, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, 137.53, 137.52, 137.42, 137.27, 137.21, 137.15, 137.11, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, 137.57, 137.55, 137.53, 137.46, 137.36, 137.29, 137.14, 137.08, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, 137.6, 137.59, 137.57, 137.59, 137.55, 137.43, 137.35, 137.18, 137.02, 136.96, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, 137.63, 137.62, 137.6, 137.62, 137.66, 137.64, 137.55, 137.43, 137.32, 137.13, 137.02, 137.04, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, 137.65, 137.65, 137.65, 137.66, 137.71, 137.69, 137.68, 137.66, 137.53, 137.44, 137.33, 137.2, 137.2, 137.26, null, null, null, null, null, null],
-    [null, null, null, null, null, null, 137.69, 137.68, 137.69, 137.67, 137.72, 137.71, 137.7, 137.7, 137.69, 137.62, 137.51, 137.47, 137.41, 137.35, 137.4, null, null, null, null, null, null],
-    [null, null, null, null, null, 137.73, 137.72, 137.71, 137.69, 137.74, 137.71, 137.7, 137.7, 137.69, 137.67, 137.65, 137.56, 137.54, 137.54, 137.52, 137.5, 137.53, null, null, null, null, null],
-    [null, null, null, null, 137.76, 137.75, 137.74, 137.72, 137.8, 137.77, 137.73, 137.71, 137.71, 137.7, 137.66, 137.64, 137.58, 137.53, 137.53, 137.51, 137.45, 137.47, null, null, null, null, null],
-    [null, null, null, 137.81, 137.8, 137.79, 137.77, 137.86, 137.82, 137.82, 137.76, 137.73, 137.72, 137.72, 137.68, 137.65, 137.58, 137.53, 137.51, 137.47, 137.41, 137.42, null, null, null, null, null],
-    [null, null, 137.84, 137.84, 137.84, 137.82, 137.93, 137.92, 137.86, 137.84, 137.78, 137.75, 137.73, 137.74, 137.72, 137.66, 137.6, 137.54, 137.49, 137.44, 137.39, 137.37, null, null, null, null, null],
-    [null, 137.96, 137.86, 137.87, 137.86, 137.98, 137.98, 137.96, 137.92, 137.88, 137.82, 137.78, 137.74, 137.73, 137.72, 137.68, 137.62, 137.56, 137.49, 137.45, 137.39, 137.37, null, null, null, null, null],
-    [null, 138.03, 137.99, 137.94, 138.01, 138.02, 138.0, 137.98, 137.96, 137.92, 137.86, 137.81, 137.77, 137.74, 137.72, 137.7, 137.64, 137.58, 137.52, 137.47, 137.41, 137.38, null, null, null, null, null],
-    [null, 138.06, 138.1, 138.11, 138.08, 138.06, 138.04, 138.03, 138.0, 137.95, 137.92, 137.86, 137.81, 137.77, 137.74, 137.72, 137.66, 137.6, 137.56, 137.51, 137.45, 137.42, null, null, null, null, null],
-    [null, 138.09, 138.12, 138.11, 138.11, 138.1, 138.1, 138.1, 138.06, 138.01, 137.98, 137.92, 137.88, 137.82, 137.76, 137.74, 137.68, 137.64, 137.59, 137.54, 137.51, 137.47, null, null, null, null, null],
-    [null, null, 138.15, 138.15, 138.17, 138.14, 138.13, 138.14, 138.1, 138.04, 138.0, 137.96, 137.9, 137.84, 137.78, 137.76, 137.72, 137.67, 137.64, 137.6, 137.56, 137.52, 137.5, null, null, null, null],
-    [null, null, 138.15, 138.16, 138.18, 138.2, 138.17, 138.15, 138.15, 138.1, 138.04, 138.01, 137.93, 137.88, 137.82, 137.78, 137.76, 137.72, 137.69, 137.65, 137.61, 137.58, 137.55, null, null, null, null],
-    [null, null, null, 138.17, 138.19, 138.2, 138.22, 138.19, 138.17, 138.13, 138.08, 138.03, 137.96, 137.92, 137.86, 137.84, 137.8, 137.78, 137.74, 137.71, 137.67, 137.63, 137.59, 137.57, null, null, null],
-    [null, null, null, null, 138.2, 138.22, 138.23, 138.24, 138.19, 138.16, 138.11, 138.04, 137.98, 137.94, 137.92, 137.88, 137.86, 137.82, 137.8, 137.77, 137.72, 137.68, 137.64, 137.6, null, null, null],
-    [null, null, null, null, 138.22, 138.23, 138.24, 138.26, 138.27, 138.18, 138.14, 138.09, 138.02, 137.98, 137.94, 137.92, 137.9, 137.86, 137.84, 137.81, 137.76, 137.72, 137.68, 137.64, 137.62, null, null],
-    [null, null, null, null, null, 138.25, 138.26, 138.27, 138.27, 138.2, 138.18, 138.14, 138.08, 138.02, 137.98, 137.96, 137.92, 137.9, 137.87, 137.84, 137.79, 137.77, 137.73, 137.69, 137.65, null, null],
-    [null, null, null, null, null, null, 138.28, 138.25, 138.17, 138.14, 138.22, 138.19, 138.14, 138.08, 138.02, 137.98, 137.96, 137.92, 137.9, 137.88, 137.84, 137.8, 137.77, 137.73, 137.68, null, null],
-    [null, null, null, null, null, null, 138.24, 138.19, 138.17, 138.14, 138.18, 138.22, 138.17, 138.11, 138.05, 138.0, 137.98, 137.96, 137.94, 137.92, 137.9, 137.85, 137.81, 137.77, 137.71, 137.68, null],
-    [null, null, null, null, null, null, null, 138.21, 138.18, 138.15, 138.15, 138.24, 138.19, 138.13, 138.08, 138.04, 138.0, 137.98, 137.98, 137.96, 137.94, 137.88, 137.85, 137.8, 137.74, 137.71, null],
-    [null, null, null, null, null, null, null, 138.22, 138.2, 138.17, 138.14, 138.21, 138.2, 138.14, 138.1, 138.06, 138.03, 138.0, 137.98, 137.98, 137.96, 137.93, 137.87, 137.83, 137.78, null, null],
-    [null, null, null, null, null, null, null, null, 138.21, 138.19, 138.18, 138.17, 138.16, 138.14, 138.1, 138.07, 138.05, 138.02, 138.0, 138.0, 137.98, 137.94, 137.91, 137.87, 137.82, null, null],
-    [null, null, null, null, null, null, null, null, 138.23, 138.2, 138.16, 138.12, 138.06, 138.05, 138.06, 138.08, 138.05, 138.04, 138.02, 138.02, 138.02, 137.97, 137.94, 137.9, 137.85, null, null],
-    [null, null, null, null, null, null, null, null, null, 138.17, 138.12, 138.09, 138.06, 138.04, 138.02, 138.0, 137.98, 137.98, 137.99, 138.02, 137.99, 137.95, 137.94, 137.88, 137.86, null, null],
-    [null, null, null, null, null, null, null, null, null, 138.15, 138.11, 138.05, 138.04, 138.03, 138.02, 138.0, 137.98, 137.97, 137.98, 137.98, 137.96, 137.95, 137.94, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, 138.18, 138.13, 138.04, 138.03, 138.02, 138.01, 138.0, null, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-   ]
-  },
-  {
-   "name": "Schmitt Hall, west lawn",
-   "why": "four grounds lay over each other with steps between them; heights from the LiDAR",
-   "into": "sw_t_0_0.glb|SW_ground_core_asphalt_0_0_UNVERIFIED|SW_lawn_bank_edge",
-   "ring": [
-    [19.6, 125],
-    [13.3, 134.8],
-    [12.2, 136],
-    [9.2, 133],
-    [9.2, 120.4],
-    [12.8, 117.4],
-    [17.8, 121.4]
-   ],
-   "x": 8.0,
-   "y": 116.0,
-   "step": 1.0,
-   "heights": [
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, 137.9, 137.89, 137.88, null, null, null, null, null, null, null, null],
-    [null, null, 137.93, 137.91, 137.9, 137.89, 137.89, 137.88, null, null, null, null, null, null, null],
-    [null, 137.95, 137.93, 137.93, 137.93, 137.94, 137.89, 137.88, 137.86, 137.85, null, null, null, null, null],
-    [138.0, 137.97, 137.96, 137.96, 137.96, 137.97, 137.98, 137.87, 137.86, 137.85, 137.82, null, null, null, null],
-    [138.03, 138.0, 138.0, 137.99, 137.99, 137.99, 138.01, 137.97, 137.86, 137.85, 137.84, 137.84, null, null, null],
-    [138.06, 138.03, 138.03, 138.02, 138.02, 138.02, 138.01, 138.01, 137.99, 137.87, 137.88, 137.88, null, null, null],
-    [138.1, 138.08, 138.07, 138.05, 138.05, 138.05, 138.03, 138.01, 138.01, 137.96, 137.92, 137.92, 137.93, null, null],
-    [138.14, 138.12, 138.11, 138.1, 138.09, 138.08, 138.05, 138.03, 138.03, 138.03, 137.94, 137.96, 137.96, null, null],
-    [138.18, 138.17, 138.17, 138.15, 138.13, 138.11, 138.07, 138.05, 138.03, 138.03, 137.92, 137.86, 138.0, null, null],
-    [138.22, 138.21, 138.22, 138.2, 138.19, 138.16, 138.11, 138.07, 138.05, 138.01, 137.93, 137.92, 137.93, null, null],
-    [138.26, 138.25, 138.27, 138.26, 138.24, 138.21, 138.17, 138.13, 138.09, 137.95, 137.95, 137.95, 137.96, null, null],
-    [138.3, 138.3, 138.31, 138.3, 138.28, 138.25, 138.21, 138.17, 137.99, 137.98, 137.99, 138.0, null, null, null],
-    [138.34, 138.34, 138.35, 138.34, 138.31, 138.29, 138.25, 138.14, 138.02, 138.0, 138.03, null, null, null, null],
-    [138.38, 138.38, 138.39, 138.37, 138.33, 138.31, 138.28, 138.12, 138.07, 138.07, 138.07, null, null, null, null],
-    [138.44, 138.43, 138.44, 138.41, 138.38, 138.35, 138.29, 138.24, 138.17, 138.14, null, null, null, null, null],
-    [138.49, 138.48, 138.48, 138.46, 138.43, 138.39, 138.37, 138.32, 138.26, null, null, null, null, null, null],
-    [138.54, 138.53, 138.53, 138.51, 138.47, 138.43, 138.4, 138.37, 138.34, null, null, null, null, null, null],
-    [null, 138.58, 138.57, 138.55, 138.55, 138.46, 138.44, 138.41, null, null, null, null, null, null, null],
-    [null, null, 138.66, 138.58, 138.56, 138.52, 138.47, null, null, null, null, null, null, null, null],
-    [null, null, null, 138.61, 138.58, 138.54, 138.5, null, null, null, null, null, null, null, null],
-    [null, null, null, null, 138.6, 138.56, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-   ]
-  },
   {
    "name": "Schmitt Hall, south lawn",
    "why": "old lawns stood 15 cm over the walk's edge and cut teeth in it; heights from the LiDAR",
    "into": "sw_t_0_0.glb|SW_ground_core_asphalt_0_0_UNVERIFIED|SW_lawn_bank_edge",
    "ring": [
-    [20.9, 123.0],
+    [20.0, 120.9],
     [15.2, 116.2],
     [28.8, 114.2]
    ],

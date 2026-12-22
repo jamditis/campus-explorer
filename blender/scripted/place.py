@@ -228,6 +228,13 @@ def points(lay, terrain):
                     clear=p.get("clear", 3.0),
                 )
             )
+        elif kind == "bench" and p.get("path"):
+            line = geom.expand(p["path"], False)
+            out.append(fixtures.curved_bench(name, line, terrain.at))
+        elif kind == "litter_bin":
+            out.append(fixtures.litter_bin(name, at, angle))
+        elif kind == "boulder":
+            out.append(fixtures.boulder(name, at, angle, p.get("length", 1.2)))
         elif kind == "bench":
             if p["zone"] == "field" and ff:
                 # a team area: benches end to end along the sideline, players facing the field

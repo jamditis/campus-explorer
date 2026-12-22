@@ -141,6 +141,26 @@ def resample(line, step, closed=False):
     return out
 
 
+def stations(line, pitch):
+    """[(x, y, heading in degrees)] about `pitch` metres apart along a polyline, the first and the
+    last half a pitch in from its ends (the upright straps of a bench)."""
+    total = length(line)
+    n = max(1, round(total / pitch))
+    out, s, k = [], 0.0, 0
+    for i in range(n):
+        want = (i + 0.5) * total / n
+        while True:
+            (ax, ay), (bx, by) = line[k][:2], line[k + 1][:2]
+            d = math.hypot(bx - ax, by - ay)
+            if s + d >= want or k + 2 == len(line):
+                break
+            s, k = s + d, k + 1
+        t = (want - s) / d
+        heading = math.degrees(math.atan2(by - ay, bx - ax))
+        out.append((ax + (bx - ax) * t, ay + (by - ay) * t, heading))
+    return out
+
+
 def insert_on_ring(ring, points, tol=0.02):
     """The closed ring with each of `points` that lies within `tol` of it put in as a vertex, in
     order along its run (moved onto the run). Points off the ring, or on a vertex already, are
