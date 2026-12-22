@@ -4,7 +4,7 @@
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
 # rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
-# modelled too low raised (raise_ground.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
+# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
 # (ground_edges.mjs), the ground that paving hides taken out (buried.mjs), the shared images and
 # geometry (tex/, geo/: share_tex.mjs, share_geo.mjs), the tree stand-ins in the far versions (tree_points.mjs)
 # and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
@@ -92,6 +92,8 @@ else
   node join_walks.mjs "$S" "$OUT/viewer/paths.json" | grep '^walks: '
   # 2c2. lawns modelled lower than the real ground come up to it (raise_ground.json)
   node raise_ground.mjs "$S" | grep '^raise ground: '
+  # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
+  node road_gaps.mjs "$S" | grep '^road gaps: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
