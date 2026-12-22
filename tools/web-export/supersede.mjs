@@ -27,7 +27,7 @@ import { crossings, cornersIn, edgesCross, outsidePart, ringDistance, snapQuanti
 import { keepShared, sharedRefs } from './tex.mjs';
 import { pattern, region, cutVolume } from './volume.mjs';
 import { toModel, boxMeets, rewrite, dropInstances } from './glbcut.mjs';
-import { hashOf, claimRules, ownTile, tileRules, tileVolumes } from './claim.mjs';
+import { hashOf, claimRules, ownTile, tileRules, tileVolumes, activeVolumes } from './claim.mjs';
 
 const [rulesFile, dir] = process.argv.slice(2);
 if (!rulesFile || !dir) { console.error('usage: node supersede.mjs RULES.json MODELS_DIR'); process.exit(2); }
@@ -79,13 +79,13 @@ const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map
 // 'mesh name material name' matches `keep`; instanced nodes whose origin lies inside lose those instances. `meshes`
 // drops meshes of exactly those names, wherever they are. Done primitives and nodes carry the area's hash in their
 // extras `superseded`, and so does the tile's scene, so a changed volume stops the run like a changed footprint.
-const volumeAreas = AREAS.filter(rules => !rules.skip && rules.volumes).map(rules => ({
+const volumeAreas = AREAS.map(rules => ({
   name: rules.name ?? '', RULES: hashOf(rules), own: ownTile(rules.name ?? ''),
-  vols: rules.volumes.map(v => ({
+  vols: activeVolumes(rules, readdirSync(dir).some(f => ownTile(rules.name ?? '').test(f))).map(v => ({
     name: v.name, scripted: v.scripted === true, meshes: new Set(v.meshes ?? []), reg: v.ring ? region(v.ring) : null,
     above: v.above ?? null, below: v.below ?? null, keep: (v.keep ?? []).map(pattern),
   })),
-}));
+})).filter(a => a.vols.length);
 // metres: a corner the outline cut in a coarsely quantised mesh is stored at least this far inside the outline
 const MARGIN = 0.01;
 // metres outside the outline within which a corner the earlier version lowered can lie now (see `pit`)

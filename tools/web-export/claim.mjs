@@ -31,3 +31,8 @@ export const tileRules = (f, areas, claims) => (f.startsWith('sw_') ? claims.fil
  * on the scripted tiles (sw_) that are not the area's own. */
 export const tileVolumes = (f, { own, vols }) =>
   vols.filter(v => (f.startsWith('sw_') ? v.scripted && !own.test(f) : !v.scripted));
+
+/** The volumes of an area that work in this run. An area that is not exported (`skip`) keeps its `scripted` ones once
+ * its own tiles are published, as a claim does: a fresh export of a claimed area's tile must lose those pieces again. */
+export const activeVolumes = (rules, published) =>
+  (rules.volumes ?? []).filter(v => !rules.skip || (v.scripted && published));
