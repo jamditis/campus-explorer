@@ -23,6 +23,9 @@ export function frameFor(toCam, yaw, az = TREE_AZ, el = TREE_EL) {
   return j * az + k;
 }
 
+/** Whether a species sheds its leaves, and stands bare in snow; pines and spruces keep them. */
+export const sheds = name => !/Pine|Spruce|Fir|Hemlock|Cedar/i.test(name);
+
 /** A small stable hash of a position, 0..1: the same tree picks the same species and tint every load. */
 export function hash2(x, z) {
   const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
@@ -34,8 +37,7 @@ export function hash2(x, z) {
  * the position hash `h`. Conifers stand only where the model put one. `species` is treecards.json's list.
  */
 export function borrowSpecies(species, h) {
-  const conifer = s => /Pine|Spruce|Fir|Hemlock|Cedar/i.test(s.name);
-  const pool = species.map((s, i) => [s, i]).filter(([s]) => !conifer(s));
+  const pool = species.map((s, i) => [s, i]).filter(([s]) => sheds(s.name));
   const from = pool.length ? pool : species.map((s, i) => [s, i]);
   return from[Math.min(from.length - 1, Math.floor(h * from.length))][1];
 }

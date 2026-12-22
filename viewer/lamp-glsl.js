@@ -1,0 +1,42 @@
+// The light of the campus lamps in every Standard material: one more light, read from the map that lamp-math.js paints.
+// Strings only: no three import. look.js joins them into three's chunks once; by day the block is skipped.
+// UNVERIFIED looks, set by calculation and by eye.
+
+const PARS = `#ifdef STANDARD
+uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
+uniform vec3 lampRgb;
+uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground
+#endif
+`;
+const LIGHT = `
+#if defined( STANDARD ) && defined( RE_Direct )
+if ( lampBox.w > 0.0 ) {
+  vec3 lampP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+  vec2 lampUv = ( lampP.xz - lampBox.xy ) * lampBox.z;
+  float lampEdge = max( abs( lampUv.x ), abs( lampUv.y ) );
+  if ( lampEdge < 0.5 ) {
+    vec4 l = texture2D( lampMap[ 0 ], lampUv + 0.5 );
+    float e = l.w * lampBox.w * ( 1.0 - smoothstep( 0.44, 0.5, lampEdge ) ), up = l.z - lampP.y; // how far the lamp hangs over this point
+    if ( e > 0.002 && up < 18.0 ) {
+      vec3 to = normalize( vec3( l.x, up, l.y ) );
+      e /= max( abs( to.y ), 0.35 ); // the map holds what level ground gets: what faces the lamp gets more
+      e /= 1.0 + max( - up, 0.0 ) * max( - up, 0.0 ) / 25.0; // crowns and upper floors, over the lamp
+      e *= 1.0 - smoothstep( 9.0, 18.0, up ); // a road below the terrace that the lamp stands on
+      directLight.direction = normalize( ( viewMatrix * vec4( to, 0.0 ) ).xyz );
+      directLight.color = lampRgb * e;
+      directLight.visible = true;
+      RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    }
+  }
+}
+#endif
+`;
+const BEFORE = '#if defined( RE_IndirectDiffuse )'; // after the lights, before the sky's
+
+/** Join the chunks (look.js, once, before anything compiles). Returns the anchors that were not found. */
+export function joinLamps(chunk) {
+  if (!chunk.lights_fragment_begin.includes(BEFORE)) return [`lights_fragment_begin: ${BEFORE}`];
+  chunk.lights_physical_pars_fragment = PARS + chunk.lights_physical_pars_fragment;
+  chunk.lights_fragment_begin = chunk.lights_fragment_begin.replace(BEFORE, () => LIGHT + BEFORE);
+  return [];
+}

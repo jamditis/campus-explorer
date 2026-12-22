@@ -119,3 +119,15 @@ export function domeShape(bearing) {
   const c = d => Math.max(Math.cos((bearing - d) * Math.PI / 180), 0);
   return 0.5 * c(124) ** 1.5 + 0.5 * c(124) ** 20 + 0.45 * c(168) ** 20;
 }
+
+/**
+ * The sun's light from under the horizon. three's sky has none with the sun more than 2.3 degrees down, so dusk was darker
+ * than midnight. How strong the blue of the whole sky, the orange band where the sun went and the rose band opposite are
+ * at this sun height, and what share of the grey that three's sky leaves behind goes (`grey`); look.js draws them.
+ * UNVERIFIED, by eye beside a photograph of the campus 23 minutes after sunset.
+ */
+export function twilight(sunElevation) {
+  const s = (a, b) => { const t = Math.min(1, Math.max(0, (sunElevation - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const on = 1 - s(-3.5, 1);
+  return { blue: on * s(-12.5, -7) * Math.exp((sunElevation + 4) / 4), band: on * s(-13, -8) * Math.exp((sunElevation + 4) / 4.5), rose: (1 - s(-2, 1.5)) * s(-6.5, -3.5), grey: 0.7 * (1 - s(-3.5, -1)) * s(-11, -6) };
+}

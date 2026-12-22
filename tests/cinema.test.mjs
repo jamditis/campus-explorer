@@ -181,8 +181,8 @@ test('idle start: blocked while anything else is going on', () => {
 
 test('stop gives back the time and the view it found', () => {
   const walker = { x: 1, y: 2, z: 3 };
-  assert.deepEqual(restoreOf({ preset: true, mode: 'orbit' }), { time: 'preset', pose: 'orbit', walkAt: null });
-  assert.deepEqual(restoreOf({ preset: false, mode: 'walk', walker }), { time: 'date', pose: 'walk', walkAt: walker });
-  assert.deepEqual(restoreOf({ preset: false, mode: 'fly' }), { time: 'date', pose: 'fly', walkAt: null });
-  assert.deepEqual(restoreOf({ preset: true, mode: 'walk', walker }, true), { time: 'preset', pose: null, walkAt: null }, 'a mode key keeps the view');
+  assert.deepEqual(restoreOf({ mode: 'orbit' }), { pose: 'orbit', walkAt: null });
+  assert.deepEqual(restoreOf({ mode: 'walk', walker }), { pose: 'walk', walkAt: walker });
+  assert.deepEqual(restoreOf({ mode: 'fly' }), { pose: 'fly', walkAt: null });
+  assert.deepEqual(restoreOf({ mode: 'walk', walker }, true), { pose: null, walkAt: null }, 'a mode key keeps the view');
 });

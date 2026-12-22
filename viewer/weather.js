@@ -1,0 +1,150 @@
+// The weather over the campus: which one, how far a change has come, what the ground keeps of it, and when to draw.
+// The numbers are in weather-math.js, the look in look.js (setWeather), what falls in precip.js and its sound in
+// weather-sound.js, both loaded with the first weather that needs them. Clear until someone sets it, and clear costs
+// nothing: the visitor, a link, a film, or the actual weather in Montclair (weather-now.js).
+import { STATES, NAMES, GROUND, DOWNWIND, stateAt, between, stepGround, bareOf, coverOf, layerOf, bowOf, drawRate, storm, smooth } from './weather-math.js';
+
+const SLOW_S = 4, SLOW_FPS = 8; // most draws of 4 s later than an eighth of a second: the falling is left out, the rest stays
+const REST_MS = 500; // an eye that climbs through the fog rests after this long
+
+/**
+ * @param app the shared app object; `trees` (trees.js) and `sky` (viewer/sky.js) follow the snow and the cloud.
+ * `names`: the weathers the panel offers. `precip`, `sound`: loaders, so node --test can put stand-ins in; they get how
+ * often they failed, because a browser may remember a module that did not load for as long as the page lives.
+ */
+export function createWeather(app, { trees = null, sky = null, names = NAMES, precip = failed => import(failed ? `./precip.js?${failed}` : './precip.js'), sound = failed => import(failed ? `./weather-sound.js?${failed}` : './weather-sound.js') } = {}) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), lite = () => app.world.profile === 'lite';
+  const s = { ...STATES.clear }, g = { wet: 0, white: 0, lie: 0, air: 0 }; // the sky now; the ground now (weather-math.js stepGround)
+  let name = 'clear', amount = 1, by = null, from = STATES.clear, to = STATES.clear, k = 1, seconds = 6, rate = 1;
+  let front = 1, sheet = sheetOf(STATES.clear), strikes = null, since = 0, bare = false;
+  let held = null, own = null; // seconds: the clock of a still (hold), or of a film made frame by frame (step)
+  let drops = null, noise = null, dropsAsked = false, noiseAsked = false, failed = 0, mute = 0;
+  let drawAt = 0, lit = false, drawn = 0, late = 0, drawnAt = 0, fallAt = 0, frameAt = 0, tooSlow = false, storms = 0, restAt = 0;
+  const eye = { x: 0, y: 0, z: 0 }; // where the camera was when the numbers were last handed over
+  const run = { clock: 0, phase: 0, cloud: 0, rain: [0, 0, 0], snow: [0, 0, 0] }; // how far things have moved: seconds and metres
+  // what look.js, precip.js and sound.js read; one object for the page's life
+  const live = { s, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
+  function sheetOf({ zr, zg, zb, hr, hg, hb, tex }) { return { zr, zg, zb, hr, hg, hb, tex }; }
+  const leaving = () => (front < 0 ? g.air : 0); // rain's last clouds, going east
+
+  /**
+   * Change the weather over `seconds`; 0 cuts to it, ground and all (a link, a film's cut). `after`, with 0: as if that
+   * weather had stopped this moment, so set('clear', { seconds: 0, after: 'rain' }) is a wet campus under a bow.
+   * `amount`: light rain or snow under 1, heavy over it (stateAt). `by` names the module that asked. Emits 'weather'
+   * { name, by }. False for a name it does not know.
+   */
+  function set(next, { seconds: t = 6, by: who = null, after = null, amount: much = 1 } = {}) {
+    if (!Object.hasOwn(STATES, next)) return false;
+    const same = next === name && much === amount && !after; by = who; amount = much;
+    if (!same || !(t > 0)) {
+      const left = Math.max(s.cover, 0.45 * leaving()); // the cloud drawn now, so that nothing jumps
+      from = left > 0 ? { ...s, ...sheet, cover: left } : { ...s }; to = stateAt(next, much); name = next;
+      // it comes from the west and leaves to the east; a sheet that is half way over goes back the way it came
+      if (to.cover < from.cover) { if (live.cover > 0.98 || live.cover < 0.02) front = -1; } else if (to.cover > from.cover && left < 0.02) front = 1;
+      seconds = calm.matches ? 0 : Math.max(0, t || 0); rate = seconds ? 6 / Math.max(seconds, 2) : 1; k = seconds ? 0 : 1;
+      if (to.bolts && (!strikes || !seconds)) { strikes = storm(seconds ? ++storms : 1); since = 0; } // the first strike 5 s in, the same in every visit; a cut always starts the same storm
+      tooSlow = false; fallAt = 0; // a new weather is a new try for a slow GPU
+      if (!seconds) {
+        const was = STATES[after] ?? STATES.clear;
+        between(from, to, 1, s);
+        Object.assign(g, { wet: Math.max(to.wet, was.wet), white: Math.max(to.white, was.white), lie: GROUND.lie, air: Math.max(to.rain, was.rain) > 0 ? 1 : 0 });
+        if (was.cover) { front = -1; sheet = sheetOf(was); }
+        noise?.hush();
+      }
+      push(!seconds); app.invalidate();
+    }
+    if (to.rain || to.snow) loadDrops(); // out here, so that pressing it again tries again
+    if (to.rain) loadNoise();
+    app.emit('weather', { name, by }); return true;
+  }
+  function loadDrops() {
+    if (dropsAsked) return; dropsAsked = true;
+    precip(failed).then(m => m.createPrecip(app)).then(p => { drops = p; push(false); app.invalidate(); }, e => { dropsAsked = false; failed++; console.warn('weather:', e); app.toast?.('The falling rain and snow did not load. Choose the weather again.'); });
+  }
+  function loadNoise() {
+    if (noiseAsked) return; noiseAsked = true;
+    sound(mute).then(m => { noise = m.createWeatherSound(app); }, e => { noiseAsked = false; mute++; console.warn('weather:', e); });
+  }
+  /** Stop the weather's clock at `t` seconds, for stills: nothing asks to be drawn. null lets it run. */
+  function hold(t = null) { held = t; own = null; push(false); app.invalidate(); }
+  const stopped = () => held !== null || own !== null;
+
+  const falling = () => !calm.matches && !app.batteryLow && (stopped() || !tooSlow) && s.rain + s.snow > 0.01;
+  /** Work the state out and hand it over: numbers into uniforms, nothing is drawn. `settled`: a change has just ended. */
+  function push(settled) {
+    if (s.cover > 0) sheet = sheetOf(s); // once it has gone, its last clouds keep its colours
+    const { x, y, z } = app.camera.position; Object.assign(eye, { x, y, z });
+    const el = app.sun?.elevation ?? 40, warm = (1 - smooth(1, 14, el)) * s.sun; // a low sun lights the leaving clouds
+    const far = held === null ? run.cloud : held * s.drift, flash = strikes && s.bolts > 0.5 && !calm.matches ? strikes.at(held ?? since) : null;
+    Object.assign(live, {
+      cover: coverOf(s, leaving(), eye.y), front, wet: g.wet, white: g.white, bare: bareOf(g.white), layer: layerOf(s, g.air), bow: bowOf(s, g.air, el),
+      tint: [1 + 0.7 * warm, 1 + 0.2 * warm, 1 - 0.05 * warm], zen: [sheet.zr, sheet.zg, sheet.zb], hor: [sheet.hr, sheet.hg, sheet.hb], tex: sheet.tex,
+      drift: [DOWNWIND[0] * far, DOWNWIND[1] * far], flash: flash?.light ?? 0, bolt: flash?.strike ?? null,
+    });
+    if ((live.bare >= 1) !== bare) { bare = !bare; trees?.setBare(bare); }
+    app.look.setWeather(live, settled); sky?.setVeil(live.cover);
+    drops?.update(live, falling() ? 1 : 0, held === null ? run : { clock: held });
+  }
+
+  /** Everything on by `dt` seconds: the change, the ground, the clouds, what falls, the storm. What moved, or null on a clear, dry day. */
+  function advance(dt) {
+    run.phase += dt * (s.gust - 1);
+    const changing = k < 1, wet = g.wet, white = g.white, air = g.air, falls = falling(), clouds = s.drift > 0 && !calm.matches;
+    if (changing) { k = Math.min(1, k + dt / seconds); between(from, to, k, s); }
+    if (g.wet || g.white || g.air || s.wet || s.white) stepGround(g, s, dt, rate);
+    const ground = g.wet !== wet || g.white !== white || g.air !== air;
+    if (!changing && !falls && !clouds && !ground) return null;
+    run.clock += dt; run.cloud += s.drift * dt;
+    if (strikes) {
+      if (!s.bolts && !to.bolts) strikes = null;
+      else { if (!calm.matches) for (const b of strikes.between(since, since + dt)) noise?.thunder(b); since += dt; }
+    }
+    drops?.advance(run, s, dt);
+    return { changing, falls, clouds, ground };
+  }
+  /**
+   * Films made frame by frame (tools/teaser): the wall clock stops and everything moves on by `times` steps of `dt`
+   * seconds, the change from one weather to the next included. hold(null) gives the clock back.
+   */
+  function step(dt, times = 1) {
+    held = null; own ??= 0;
+    for (let i = 0; i < times; i++) { own += dt; advance(dt); }
+    push(true); app.invalidate();
+  }
+
+  app.on('frame', ({ dt, time }) => {
+    const at = app.camera.position;
+    if (stopped()) { if (held !== null && Math.abs(at.x - eye.x) + Math.abs(at.y - eye.y) + Math.abs(at.z - eye.z) > 0.01) push(true); return; } // a still's weather is that of its own pose
+    const m = advance(dt), climbs = s.fog > 0 && Math.abs(at.y - eye.y) > 0.5; // fog closes over an eye that sinks into it
+    // half a second after the ground has dried or the eye stands still in the fog, the sky light is baked for the last time
+    if (climbs || m?.changing || m?.ground) restAt = time + REST_MS;
+    const rests = restAt > 0 && time >= restAt; if (rests) restAt = 0;
+    noise?.update(s.rainS, time);
+    if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
+    const { changing, falls, clouds, ground } = m ?? {};
+    push((changing && k === 1) || rests); if (rests) app.invalidate();
+    const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, ground, still: app.sinceInput(), lite: lite(), reduced: calm.matches, battery: app.batteryLow, owner: app.view.owner });
+    // the frame a resting view is left with is never one lit by a flash
+    if ((fps ? time - drawAt >= 1000 / fps - 2 : lit && !live.flash) && app.redraw()) { drawAt = time; lit = live.flash > 0; }
+    // by the clock, since `dt` stops at a tenth of a second (app.js), and draw by draw: one long pause is one late draw
+    if (falls && fps >= 15 && app.state.complete && !app.covered && time - frameAt < 3000) {
+      if (!fallAt) { fallAt = time; drawn = late = 0; }
+      else if (time - fallAt >= SLOW_S * 1000) { if (late * 2 > drawn) tooSlow = true; fallAt = time; drawn = late = 0; }
+    } else fallAt = 0;
+    frameAt = time;
+  });
+  app.on('drawn', () => { drawn++; if (frameAt - drawnAt > 1000 / SLOW_FPS) late++; drawnAt = frameAt; });
+  for (const e of ['tile', 'far', 'tile:gone', 'scene:complete']) app.on(e, () => app.look.mapChanged()); // after it joined the scene
+  app.on('quality', () => { tooSlow = false; fallAt = 0; });
+  calm.addEventListener?.('change', () => { push(true); app.invalidate(); }); // the falling goes, or comes back, at once
+  app.on('sun', () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); });
+
+  return {
+    names, state: live, set, hold, step,
+    get name() { return name; }, get amount() { return amount; }, get by() { return by; }, get changing() { return k < 1; },
+    get stopped() { return stopped(); }, // hold or step: the wall clock moves nothing
+    sway: now => held ?? (own ?? now / 1000) + run.phase, // the trees' clock (s) at `now` (ms): gusts run it faster (app.js)
+    get ready() { return !(to.rain || to.snow) || !!drops; }, // false while what falls is still loading
+    show(on) { drops?.show(on); }, // the minimap's picture hides what falls (app.js renderPlain)
+  };
+}

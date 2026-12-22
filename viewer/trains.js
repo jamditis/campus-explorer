@@ -48,7 +48,7 @@ export async function createTrains(app, params) {
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
 
   // ---- the meshes ----
-  const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false;
+  const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false; group.userData.noShelter = true;
   const uniforms = { trainNight: { value: 0 } };
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15 });
   material.onBeforeCompile = sh => {
@@ -78,7 +78,7 @@ export async function createTrains(app, params) {
   discs.name = 'train_lamps'; discs.frustumCulled = false; discs.count = 0; discs.setColorAt(0, WHITE); group.add(discs);
   const glowGeo = new THREE.BufferGeometry();
   for (const k of ['position', 'color']) glowGeo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(LAMP_N * MAX_TRAINS * 3), 3).setUsage(THREE.DynamicDrawUsage));
-  const glow = new THREE.Points(glowGeo, new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+  const glow = new THREE.Points(glowGeo, app.look.throughWeather(new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })));
   glow.name = 'train_lamp_glow'; glow.frustumCulled = false; group.add(glow);
   app.scene.add(group);
 

@@ -22,7 +22,7 @@ export function createPlayer(app) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const unstick = createUnstick(); let clock = 0; // a walker wedged for 2 s goes back to its last open spot (unstick-math.js)
 
-  const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false;
+  const avatar = new THREE.Group(); avatar.name = 'avatar'; avatar.visible = false; avatar.userData.noShelter = true;
   {
     const coat = new THREE.MeshStandardMaterial({ color: '#b3282d', roughness: 0.6 });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.95, 4, 12), coat); body.position.y = 0.78;

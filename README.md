@@ -53,7 +53,9 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 
 - **Orbit, fly, walk.** Mouse and keyboard, touch sticks on a phone, or a gamepad. Walk follows the modelled ground, climbs steps and slides along walls. Press `?` for the full list of controls.
 - **Find a place.** Search any named building, lot or field and fly to it. Labels and a minimap drawn from the model keep you oriented. Names and positions come from OpenStreetMap.
-- **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark the lamps glow.
+- **The campus as it is now.** It opens at the time and in the weather it is in Montclair: after dark with the lamps and windows lit, in rain when it rains. The weather is the National Weather Service's newest report from the airport in Caldwell, 4 miles away.
+- **Real sunlight.** Pick a date and time: the sun sits where it really is over the campus. After dark every lamp lights its walk and the windows are lit room by room.
+- **Weather to choose.** Clear, cloudy, overcast, rain, storm, snow or fog, each easing into the next: puddles on the lots, snow on the roofs, fog in the valley, a rainbow when rain clears under a low sun.
 - **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.

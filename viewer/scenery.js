@@ -192,7 +192,7 @@ export function createScenery(app) {
   function refresh(time) {
     moved = false; last = time;
     trees.update(true);
-    app.world.updateLods(true);
+    if (app.world.updateLods(true)) app.look.mapChanged();
     grassTries = 0;
     if (!grassJob) checkGrass();
     // trees entering the view need their shadows; the shadow map is only redrawn on request

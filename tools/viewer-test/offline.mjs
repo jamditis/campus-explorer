@@ -15,7 +15,7 @@ import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
-import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright } from './lib.mjs';
+import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright, still } from './lib.mjs';
 
 // run again under the shots locks (flock on the working tree, whose site this serves, then the browser's folder) and a time limit that stops this run's whole process group
 const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
@@ -97,7 +97,7 @@ try {
   checkChrome((await cdp.send('Browser.getVersion')).product.split('/')[1]);
   const problems = [];
   page.on('pageerror', e => problems.push(e.message));
-  await page.goto(`${url}?lite=1&quality=low`);
+  await page.goto(still(`${url}?lite=1&quality=low`));
 
   // 1. install criteria
   await until(page, () => window.__campus?.ready);
@@ -216,10 +216,10 @@ try {
   assert.deepEqual(problems, [], 'page errors');
   // 7. ?sw=0 on a device: the worker that controls the page stops storing, then it and its caches go
   edit.sw = s => s;
-  await page.goto(`${url}?lite=1&quality=low`);
+  await page.goto(still(`${url}?lite=1&quality=low`));
   await until(page, () => window.__campus?.ready, null, 10);
   await until(page, () => navigator.serviceWorker.controller, null, 5);
-  await page.goto(`${url}?lite=1&quality=low&sw=0`);
+  await page.goto(still(`${url}?lite=1&quality=low&sw=0`));
   await until(page, () => window.__campus?.loaded, null, 10);
   await poll(gone, 60);
   assert.ok(await gone(), `?sw=0 leaves no worker and no caches: ${await page.evaluate(async () => JSON.stringify(await caches.keys()))}`);

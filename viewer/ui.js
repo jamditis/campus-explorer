@@ -4,12 +4,14 @@
 import * as THREE from 'three';
 import { searchPlaces } from './places.js';
 import { searchPool } from './rooms-math.js';
-import { decodeView, encodeView } from './permalink.js';
+import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
+import { noteOf } from './weather-now.js';
 import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
+const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
 const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room' };
 const HELP = {
   orbit: { keyboard: 'Drag to orbit · Scroll to zoom · Right-drag to pan', touch: 'Drag to orbit · Pinch to zoom · Two fingers to pan', gamepad: 'Drag to orbit · Scroll to zoom · Right-drag to pan' },
@@ -181,6 +183,15 @@ export function createUI(app) {
     try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
+  // the card says what light the view is in, and after dark offers the day
+  function welcomeNow() {
+    const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null;
+    const now = live ? ` Now in Montclair: ${fmtTime(p.hour, p.minute)}${r ? `, ${r.words}${r.temp === null ? '' : `, ${r.temp} °F`}` : ''}.` : '';
+    $('welcome-now').textContent = now.replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
+    $('welcome-day').hidden = !(live && app.sun.elevation < 0);
+  }
+  app.on('sun', welcomeNow); app.on('weather:now', welcomeNow);
+  $('welcome-day').onclick = () => { app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that says so and starts by itself
   let walkAsked = !!window.campusWalkAsked;
   const walkBtn = $('welcome-walk');
@@ -248,12 +259,12 @@ export function createUI(app) {
   });
 
   // ---- sunlight ----
-  const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
-  app.on('sun', ({ azimuth, elevation, date, preset }) => {
+  app.on('sun', ({ azimuth, elevation, date, preset, live }) => {
     const p = zonedParts(date);
     $('sun-time').value = p.hour * 60 + p.minute; $('sun-date').value = `${p.year}-${pad(p.month)}-${pad(p.day)}`;
     const where = elevation >= 0 ? `sun ${Math.round(elevation)}° up in the ${compassPoint(azimuth)}` : `sun ${Math.round(-elevation)}° below the horizon`;
-    $('sun-readout').textContent = `${fmtTime(p.hour, p.minute)} in Montclair · ${where}${preset ? ' · default light' : ''}`;
+    $('sun-readout').textContent = `${fmtTime(p.hour, p.minute)} in Montclair · ${where}`;
+    press('sun-now', live); press('sun-reset', preset);
     $('sun-time').setAttribute('aria-valuetext', `${fmtTime(p.hour, p.minute)}, ${where}`);
   });
   function sunFromInputs() {
@@ -262,9 +273,32 @@ export function createUI(app) {
     app.setTime(zonedDate({ year, month, day, hour: Math.floor(min / 60), minute: min % 60 }));
   }
   $('sun-time').oninput = sunFromInputs; $('sun-date').onchange = sunFromInputs;
-  $('sun-now').onclick = () => app.setTime(new Date());
+  $('sun-now').onclick = () => app.followTime();
   $('sun-reset').onclick = () => app.resetTime();
   const nudgeSun = minutes => app.setTime(new Date(app.time.date.getTime() + minutes * 60000));
+
+  // ---- weather, over the sunlight controls: as it is in Montclair now, or one made up for the view ----
+  const WEATHER = { now: 'Now', clear: 'Clear', cloudy: 'Cloudy', overcast: 'Overcast', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog' };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then rain ends in one step, and leaves no rainbow behind
+  const skyNow = () => {
+    const p = zonedParts(app.time.date), name = app.weather.name, now = app.weatherNow, chosen = now.on ? 'now' : name;
+    $('sky-now').textContent = `Sun and weather · ${fmtTime(p.hour, p.minute)}, ${WEATHER[name].toLowerCase()}`;
+    for (const b of $('weather').children) { const on = b.dataset.weather === chosen; b.setAttribute('aria-pressed', on); b.classList.toggle('active', on); }
+    const wet = name === 'rain' || name === 'storm', el = app.sun?.elevation ?? 0, r = now.report && zonedParts(new Date(now.report.at));
+    $('weather-note').textContent = !now.on && wet && !calm.matches && el > 1 && el < 36 ? 'Clear the rain while the sun is low for a rainbow.' : noteOf(now, r && fmtTime(r.hour, r.minute));
+  };
+  const setWeather = name => (name === 'now' ? app.weatherNow.follow() : app.weather.set(name)), weathers = ['now', ...app.weather.names];
+  for (const name of weathers) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.weather = name; b.textContent = WEATHER[name];
+    if (name === 'now') b.title = 'The weather in Montclair as it is now, from the National Weather Service';
+    if (name === 'storm') b.title = 'Thunderstorm, with lightning flashes';
+    b.onclick = () => setWeather(name); $('weather').append(b);
+  }
+  app.on('weather', skyNow); app.on('weather:now', skyNow); app.on('sun', skyNow);
+  function nextWeather(step) {
+    const name = weathers[(weathers.indexOf(app.weatherNow.on ? 'now' : app.weather.name) + step + weathers.length) % weathers.length];
+    setWeather(name); toast(`Weather: ${name === 'now' ? 'as it is now' : WEATHER[name].toLowerCase()}`);
+  }
 
   // ---- search ----
   const box = $('search'), list = $('search-results'); let results = [], cursor = -1;
@@ -302,14 +336,13 @@ export function createUI(app) {
 
   // ---- share link and permalink ----
   function currentView() {
-    const p = app.time.preset ? null : zonedParts(app.time.date);
+    const p = app.time.live ? null : zonedParts(app.time.date), time = p && `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
     const target = app.state.mode === 'orbit' ? controls.target : camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(20).add(camera.position);
     // in walk mode the link holds the walker's eye, not the third-person camera behind them
     const eye = app.state.mode === 'walk' && app.player.placed ? app.player.position.clone().setY(app.player.position.y + 1.65) : camera.position;
     return {
       mode: app.state.mode, position: eye.toArray(), target: target.toArray(),
-      time: p ? `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}` : null,
-      labels: !!tools.labels?.visible,
+      labels: !!tools.labels?.visible, ...lightFor(time, app.weather.name, app.weatherNow.on),
     };
   }
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
@@ -318,23 +351,23 @@ export function createUI(app) {
   const writeHash = ({ shared = false } = {}) => {
     if (!app.state.ready || tools.cinema?.running) return;
     const v = currentView(), home = app.arrivalPose();
-    // nor at the opening view in its own light, so a reload opens on the poster again; a shared link always holds it
-    const opening = !shared && v.mode === 'orbit' && !v.time && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
+    // nor at the opening view in the light it opens in, so a reload opens on the poster again; a shared link always holds it
+    const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
     history.replaceState(null, '', app.follow?.private || opening ? location.pathname + location.search : `#${encodeView(v)}`);
   };
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
-  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash);
-  /** Restore a decoded permalink. Returns false when it holds no camera pose. */
-  /** A view from a share link. `pose: false` applies only its time and labels, keeping the user's mode and camera. */
+  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash);
+  /** Apply a decoded share link. `pose: false` applies only its time, weather and labels, keeping the user's mode and camera. False when it set no pose. */
   function applyView(v, { pose = true } = {}) {
     if (!v) return false;
-    if (v.time) { const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v.time); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); }
+    // its time and its weather are there at once; a view without them opens as it is now (with ?live=0, in the default light)
+    const { time, weather } = lightIn(v), m = time && /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(time), whole = pose && v.position;
+    if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); else if (whole) app.openTime();
+    if (weather) app.weather.set(weather, { seconds: 0, by: 'link' }); else if (whole) app.openWeather({ seconds: 0 });
     if (!pose) { applyLabels(v); return false; }
     if (!v.position || !v.target) return false;
     const position = new THREE.Vector3(...v.position), target = new THREE.Vector3(...v.target);
     if (position.distanceTo(target) < 0.5) return false;
-    // a link with no time was saved under the default light: go back to it if the sun has been moved since
-    if (!v.time && !app.time.preset) app.resetTime();
     // go through orbit so the pose is not overwritten by the fly or walk controller on the next frame
     if (app.state.mode !== 'orbit') app.setMode('orbit');
     if (v.mode === 'fly' || v.mode === 'walk') {
@@ -483,7 +516,7 @@ export function createUI(app) {
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
     KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
-    BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15),
+    BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
   };
   addEventListener('keydown', e => {
@@ -500,6 +533,7 @@ export function createUI(app) {
     start() {
       setHelp();
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
+      if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       app.load({ view: start0 });
     },
   };

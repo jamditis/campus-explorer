@@ -10,7 +10,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { ROOT, SITE_ROOT, serve, launch, waitFor } from '../viewer-test/lib.mjs';
+import { ROOT, SITE_ROOT, serve, launch, still, waitFor } from '../viewer-test/lib.mjs';
 import { TREE_AZ, TREE_EL, TREE_FRAME } from '../../viewer/treecards-math.js';
 import { LEAF_DEEP, LEAF_MID } from '../../viewer/farview-math.js';
 
@@ -23,7 +23,7 @@ try {
   page.setDefaultTimeout(20 * 60 * 1000);
   page.on('console', m => { if (m.type() === 'error') console.error('page:', m.text()); });
   page.on('pageerror', e => console.error('page error:', e.message));
-  await page.goto(`${server.url}?lite=0&quality=high`);
+  await page.goto(still(`${server.url}?lite=0&quality=high`));
   await waitFor(page, 'loaded');
   const out = await page.evaluate(bakeInPage, { az: TREE_AZ, el: TREE_EL, frame: TREE_FRAME, deep: LEAF_DEEP, mid: LEAF_MID });
   const albedo = Buffer.from(out.albedo, 'base64'), normal = Buffer.from(out.normal, 'base64');

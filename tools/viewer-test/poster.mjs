@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launch, serve } from './lib.mjs';
+import { launch, serve, still } from './lib.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('--out', '.'), KB = +arg('--kb', 90);
@@ -39,7 +39,7 @@ try {
     const page = await ctx.newPage();
     page.setDefaultTimeout(10 * 60 * 1000);
     // full quality (the desktop profile on both), so the still shows the finished campus
-    await page.goto(url + '?lite=0');
+    await page.goto(still(url + '?lite=0'));
     await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500 });
     // the settled view: every square in view in, full or far version, the far versions of the rest landed, the town with
     // its trees, and the opening overlay lifted

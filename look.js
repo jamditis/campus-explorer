@@ -13,14 +13,20 @@ import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
-import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END } from './viewer/haze-math.js';
+import { twilight } from './viewer/sky-math.js';
+import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, exposureAt } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
-import { nearestLamps, onePerPost } from './viewer/lamp-math.js';
+import { lampKind, lampsOf, lampsUp, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
+import { roomLights, litShare } from './viewer/window-math.js';
+import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
+import { compileReady } from './viewer/compile.js';
 import { BRICK, HERRING, PAVER, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
+import * as WXG from './viewer/weather-glsl.js';
+import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 export { fixTone, fixCat };
 
@@ -82,7 +88,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
     vec3 fogW = ( vec4( vFogPos, 0.0 ) * viewMatrix ).xyz; // view to world direction
     float fogH = length( fogW.xz );
     float fogA = fogH > 1e-6 ? 0.5 + 0.5 * dot( fogW.xz / fogH, hazeSun.xz ) : 0.5;
-    vec3 fogTint = hazeTint * pow( fogA, hazeShape.z ); // toward the sun; in screen colours on every quality level
+    vec3 fogTint = hazeTint * pow( max( fogA, 0.0 ), hazeShape.z ); // toward the sun; in screen colours on every quality level
     // High draws to a linear target that the output pass tone maps and encodes afterwards (hazeSun.y is then the
     // exposure): mix as the screen does, after both, and undo them, so every quality level shows the same haze
     if ( hazeSun.y > 0.0 ) gl_FragColor.rgb = hzIn( mix( hzOut( fogColor ) + fogTint, hzOut( gl_FragColor.rgb ), fogT ) );
@@ -92,6 +98,21 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 for (const lib of Object.values(THREE.ShaderLib)) {
   if (lib.uniforms?.fogColor) Object.assign(lib.uniforms, { hazeTint: HAZE.tint, hazeSun: HAZE.sun, hazeShape: HAZE.shape });
 }
+
+// The weather's uniforms (viewer/weather-glsl.js), shared by reference with every material as HAZE is: change the inner
+// values, never the objects. applyLight writes them; at these values nothing differs from the clear day.
+const WX = {
+  ground: WXG.GROUND, shade: { value: { x: 0, y: 0, z: 0, w: 1 / 420 } }, box: { value: { x: 0, y: 0, z: 0, w: 0 } },
+  cover: { value: [new THREE.DepthTexture(1024, 1024, THREE.UnsignedShortType)] }, fog: { value: { x: 0, y: 95, z: 1 / 40, w: 0 } },
+  sky: { value: { x: 0, y: 1, z: 1, w: 0 } }, zen: { value: { x: 0, y: 0, z: 0 } }, hor: { value: { x: 0, y: 0, z: 0, w: 0 } }, drift: { value: { x: 0, y: 0 } },
+  bolt: { value: { x: 0, y: 0, z: 0, w: 0 } }, optics: { value: { x: 0, y: 0 } }, haze: { value: { x: 0, y: 0, z: 0, w: 4 } }, hazeT: { value: { x: 0, y: 0, z: 0 } }, cum: { value: { x: 0.6, y: 0.86, z: 0.15, w: 0.8 } }, cloudDrift: { value: { x: 0, y: 0 } },
+};
+// the light of the lamps after dark (lamp-glsl.js), shared the same way; the map is one texel until it is painted
+const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new THREE.Color('#ffe4c4') }, map: { value: [new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType)] } };
+LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
+for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk)]) console.warn('three.js changed, no place for', a);
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map });
+for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
 /** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
 function blockTexture(def, pixels = paverPixels) {
@@ -156,7 +177,7 @@ const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 },
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 }, // lamps: how many of them light the rain and the snow that fall
   medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6 },
   high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8 },
 };
@@ -175,7 +196,7 @@ const FILLER = /^(WS62_crown_|MID_street_trunk|Icosphere\.?001$)/; // far-field 
 const GLOW_DIR = [Math.sin(124 * Math.PI / 180), 0, -Math.cos(124 * Math.PI / 180)];
 // tree sway (leaf materials): the clock in seconds, and the strength (0 off, as under reduced motion)
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-const SWAY = { time: { value: 0 }, k: { value: CALM.matches ? 0 : 1 } };
+const SWAY = { time: { value: 0 }, k: { value: CALM.matches ? 0 : 1 }, wind: { value: 1 } }; // wind: the weather's strength (applyLight)
 CALM.addEventListener?.('change', () => { SWAY.k.value = CALM.matches ? 0 : 1; }); // followed live
 const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (shared by the materials that show them)
 // the sunset glint on the skyline's glass: the low sun's colour times how strongly it shows (0 unless the sun is low in the west)
@@ -187,7 +208,7 @@ const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', rough
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9; // a bright September afternoon, not dusk (UNVERIFIED, set by eye)
+  renderer.toneMappingExposure = exposureAt(90);
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
@@ -214,12 +235,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // the moon's light, added to the sky shader. Above Montclair the night sky is never black: the light dome of
   // the New York area lights it from below (UNVERIFIED colours and strengths, set by eye). The environment sky
   // gets it too, so night reflections and the haze colour (sampleHorizon) follow ---
-  const NIGHT_SKY = { nightK: { value: 0 }, glowDir: { value: new THREE.Vector3(...GLOW_DIR) }, moonK: { value: 0 } };
+  // `twi`: the twilight after the sun has gone (sky-math.js twilight): blue, the band where it went, the rose band opposite, the grey to take out
+  const NIGHT_SKY = { nightK: { value: 0 }, glowDir: { value: new THREE.Vector3(...GLOW_DIR) }, moonK: { value: 0 }, twi: { value: new THREE.Vector4() } };
   for (const m of [sky.material, envSky.material]) {
     Object.assign(m.uniforms, NIGHT_SKY);
     m.fragmentShader = m.fragmentShader
-      .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float nightK; uniform vec3 glowDir; uniform float moonK;')
+      .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float nightK; uniform vec3 glowDir; uniform float moonK; uniform vec4 twi;')
       .replace('gl_FragColor = vec4( retColor, 1.0 );', `
+        if ( twi.x + twi.y + twi.z > 0.0 ) {
+          float tY = max( direction.y, 0.0 );
+          float tT = max( 0.5 + 0.5 * dot( direction.xz / max( length( direction.xz ), 1e-4 ), vSunDirection.xz / max( length( vSunDirection.xz ), 1e-4 ) ), 0.0 ); // 1 over the place where the sun went, 0 opposite
+          float tLow = exp( - tY / 0.08 ) * pow( tT, 4.0 );
+          retColor = retColor * ( 1.0 - twi.w ) + twi.x * vec3( 0.024, 0.062, 0.172 ) * ( 1.0 + 0.9 * exp( - tY / 0.3 ) * ( 0.35 + 0.65 * tT ) ) * ( 1.0 - 0.75 * tLow )
+            + twi.y * ( vec3( 0.95, 0.25, 0.02 ) * exp( - tY / 0.04 ) * pow( tT, 5.0 ) + vec3( 0.42, 0.21, 0.045 ) * exp( - tY / 0.11 ) * pow( tT, 3.5 ) + vec3( 0.08, 0.088, 0.085 ) * exp( - tY / 0.33 ) * pow( tT, 2.5 ) )
+            + twi.z * vec3( 0.040, 0.016, 0.018 ) * exp( - ( tY - 0.17 ) * ( tY - 0.17 ) / 0.0081 ) * pow( 1.0 - min( tT, 1.0 ), 1.5 ); // over the earth's own shadow
+        }
         if ( nightK > 0.0 ) {
           float nEl = max( direction.y, 0.0 );
           vec2 nH = direction.xz; float nL = length( nH );
@@ -236,16 +266,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           // unit vector, as three's own example does): its grey-brown night is dimmed under the glow
           retColor = retColor * ( 1.0 - 0.88 * nightK ) + nightK * nCol;
         }
-        gl_FragColor = vec4( retColor, 1.0 );`);
+        gl_FragColor = vec4( retColor, 1.0 );`)
+      .replace('uniform vec3 up;', 'uniform vec3 up;\n' + WXG.SKY_PARS)
+      .replace(WXG.SKY_OUT, () => WXG.skySheet(GLOW_DIR, GLOW_DIR2) + WXG.SKY_OUT);
+    Object.assign(m.uniforms, { wxSky: WX.sky, wxZen: WX.zen, wxHor: WX.hor, wxDrift: WX.drift });
   }
   // --- fair-weather clouds on the visible sky (not the environment sky): sparse soft cumulus on a flat layer, four
   // octaves of value noise, thinning to nothing toward the horizon, brightest toward the sun, warm when the sun is
   // low, dimmed with the sky at night. Still: they do not drift. Off on Low (CLOUDS.cloudK). UNVERIFIED look, set by eye ---
-  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, skyCap: { value: 0.6 } };
-  Object.assign(u, CLOUDS);
+  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, cloudDim: { value: 1 }, skyCap: { value: 0.6 } };
+  Object.assign(u, CLOUDS, { wxBolt: WX.bolt, wxOptics: WX.optics, wxHaze: WX.haze, wxHazeT: WX.hazeT, wxFog: WX.fog, wxCum: WX.cum, wxCloudDrift: WX.cloudDrift });
+  sky.material.fragmentShader = sky.material.fragmentShader.replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec4 wxCum; uniform vec2 wxCloudDrift;' + WXG.VIEW_PARS).replace(WXG.SKY_OUT, () => WXG.SKY_VIEW + WXG.SKY_OUT);
   sky.material.fragmentShader = sky.material.fragmentShader
     .replace('uniform vec3 up;', `uniform vec3 up;
-      uniform float cloudK; uniform float cloudWarm; uniform float skyCap;
+      uniform float cloudK; uniform float cloudWarm; uniform float cloudDim; uniform float skyCap;
       float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
       float clNoise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
@@ -266,14 +300,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), sLow ); }
         retColor = mix( retColor, retColor * vec3( 0.75, 0.86, 1.0 ), smoothstep( 0.12, 0.6, direction.y ) * ( 1.0 - nightK ) );
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
-          vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 );
+          vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 ) + wxCloudDrift;
           float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
-          float cov = smoothstep( 0.6, 0.86, cn ) * smoothstep( 0.02, 0.1, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
+          float cov = smoothstep( wxCum.x, wxCum.y, cn ) * smoothstep( 0.02, 0.1, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
           float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
           float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
           vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
-          cCol *= 1.12 - 0.15 * smoothstep( 0.7, 0.9, cn ) + 0.3 * sunSide; // thicker cores shade grey, the sun side glows
-          retColor = mix( retColor, cCol, cov * 0.8 );
+          cCol *= ( 1.12 - wxCum.z * smoothstep( wxCum.x + 0.1, wxCum.y + 0.04, cn ) + 0.3 * sunSide ) * cloudDim; // thicker cores shade grey, the sun side glows
+          retColor = mix( retColor, cCol, cov * wxCum.w );
         }
         if ( nightK > 0.0 ) {`);
   // the environment sky lights the shade (and is what glass reflects): a little redder than the sky seen, so a wall
@@ -281,7 +315,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // shade read green (measured: stucco ~123,127,118). UNVERIFIED, set against Joe's photos (shade ~165,168,172).
   // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
   const ENV_WARM = new THREE.Vector3(1.15, 1, 0.95), NO_WARM = new THREE.Vector3(1, 1, 1);
-  envSky.material.uniforms.envWarm = { value: ENV_WARM };
+  const ENV_NOW = ENV_WARM.clone(); // neutral under a grey sky (applyLight)
+  envSky.material.uniforms.envWarm = { value: ENV_NOW };
   envSky.material.fragmentShader = envSky.material.fragmentShader
     .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * envWarm, 1.0 );');
@@ -290,11 +325,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // left every shaded wall cyan)
   ground.position.y = -5; envScene.add(ground);
   let envTarget = null; const envDir = new THREE.Vector3();
-  function bakeEnvironment() {
+  function bakeEnvironment(probe = true) { // probe: read the clear horizon back from the GPU (only the sun and the moon change it)
     envSky.material.uniforms.sunPosition.value.copy(sunDir);
     const next = pmrem.fromScene(envScene, 0.02);
     scene.environment = next.texture; envTarget?.dispose(); envTarget = next; envDir.copy(sunDir);
-    sampleHorizon();
+    bakedSky = skyOf(wx); bakedAt = performance.now();
+    if (probe) sampleHorizon();
   }
   // The haze takes the sky's own colour 1 degree above the horizon, toward the sun, square to it and away
   // from it: three 1-pixel renders of the environment sky and a read back, only when the sky is baked again.
@@ -311,7 +347,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     probeCam.lookAt(x, LIFT, z);
     envSky.material.uniforms.envWarm.value = NO_WARM;
     renderer.setRenderTarget(probe); renderer.render(envScene, probeCam);
-    envSky.material.uniforms.envWarm.value = ENV_WARM;
+    envSky.material.uniforms.envWarm.value = ENV_NOW;
     renderer.readRenderTargetPixels(probe, 0, 0, 1, 1, probePx);
     return [half(probePx[0]), half(probePx[1]), half(probePx[2])];
   }
@@ -329,13 +365,28 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const was = renderer.getRenderTarget();
     let sx = sunDir.x, sz = sunDir.z; const l = Math.hypot(sx, sz);
     if (l > 1e-6) { sx /= l; sz /= l; } else { sx = 0; sz = -1; }
-    const lin = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)];
+    const cover = WX.sky.value.x; WX.sky.value.x = 0; // the clear sky's colours: mixHorizon lays the cloud over them
+    const lin = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)]; WX.sky.value.x = cover;
     renderer.setRenderTarget(was);
     // the sky is never pure black: all zeros means the GPU could not read half float back
     if (lin.every(c => c[0] === 0 && c[1] === 0 && c[2] === 0)) { fixedHorizon(); applyHaze(); return; }
+    clearHor = lin; Object.assign(HAZE.sun.value, { x: sx, z: sz });
+    mixHorizon();
+  }
+  let clearHor = null; // the clear sky's three horizon colours (linear), from the last bake
+  /** The haze's colours under this weather: no GPU read-back, so it can follow a change in every frame. */
+  function mixHorizon() {
+    const c = front(wx.cover, 0.5), b = Math.atan2(sunDir.x, -sunDir.z) * 180 / Math.PI, h = WX.hor.value, at = { daylight: WX.sky.value.z, nightK: NIGHT_SKY.nightK.value, white: wx.white };
+    const sheets = c > 0 ? [b, b + 90, b + 180].map(a => sheetHorizon([h.x, h.y, h.z], at, a)) : null;
+    const screen = l => toSrgb(acesFilmic(l, renderer.toneMappingExposure)), over = (v, to) => v.map((x, i) => x + (to[i] - x) * c);
+    if (!clearHor) { // no half float probe: the fixed colours, with the cloud's own over them
+      fixedHorizon();
+      if (sheets) { hazeLinear.away = over(hazeLinear.away, sheets[1]); hazeShown.away = over(hazeShown.away, screen(sheets[1])); }
+      applyHaze(); return;
+    }
+    const lin = sheets ? hazeUnder(clearHor, sheets, wx.cover) : clearHor;
     hazeLinear = hazeColours(...lin);
-    hazeShown = hazeColours(...lin.map(c => toSrgb(acesFilmic(c, renderer.toneMappingExposure))));
-    Object.assign(HAZE.sun.value, { x: sx, z: sz });
+    hazeShown = hazeColours(...lin.map(screen));
     applyHaze();
   }
   function applyHaze() {
@@ -347,6 +398,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     FOG.color.copy(HORIZON); // FogExp2 keeps its own copy of the colour
     Object.assign(HAZE.tint.value, { x: h.tint[0], y: h.tint[1], z: h.tint[2] });
     HAZE.shape.value.z = h.power;
+    Object.assign(WX.haze.value, { x: hazeLinear.away[0], y: hazeLinear.away[1], z: hazeLinear.away[2], w: hazeLinear.power });
+    Object.assign(WX.hazeT.value, { x: hazeLinear.tint[0], y: hazeLinear.tint[1], z: hazeLinear.tint[2] });
     HAZE.sun.value.y = linear ? renderer.toneMappingExposure : 0; // the fog chunk's output transform on High
   }
   // the sky light is a saturated cyan: at 0.3 with its blue taken out (ENV_WARM) shaded white stucco read teal, at
@@ -362,42 +415,87 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
-  // night key: a cool light from high toward the light dome over New York (bearing 124 degrees), so after dark
-  // paths, lawns, walls and trees keep their shape from eye level and from the air. No shadow map. UNVERIFIED
-  // colour and strength, set by eye: the scene must still read as night
-  const nightKey = new THREE.DirectionalLight('#bcc8e2', 0);
-  nightKey.position.set(Math.sin(124 * Math.PI / 180), 1.2, -Math.cos(124 * Math.PI / 180)); nightKey.visible = false;
-  scene.add(nightKey);
+  const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
   let shadowDirty = true, elevation = 38, night = 0;
+  // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
+  // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
+  // which would compile every material again while the visitor watches ---
+  const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
+  let wx = CLEAR_WX, keyTop = false, leafless = false, bakedSky = [0, 0, 0], bakedAt = 0;
+  const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3();
+  const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
+  const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
+  const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
+  function applyLight() {
+    const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation), L = light(wx.s, elevation), grey = front(wx.cover, 0.5);
+    // one light casts the shadows: the sun, or under a grey sky the sky overhead. It turns while it is dark (weather-math between)
+    const top = wx.s.top > 0 || (keyTop && wx.s.sun === 0);
+    if (top !== keyTop) {
+      keyTop = top; shadowDirty = true;
+      if (q.shadows) { sun.shadow.mapSize.set(shadowPx(), shadowPx()); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    }
+    keyWas.copy(keyDir); keyDir.fromArray(keyDirection(sunDir.toArray(), elevation, keyTop)); if (keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
+    sun.intensity = L.key; sun.shadow.intensity = wx.s.shadow;
+    sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
+    // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
+    GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x) * wx.s.sun);
+    if (keyTop) sun.color.copy(GREY).lerp(NIGHT, L.dark); else if (L.dark) sun.color.copy(NIGHT); // the sun's light is 0 before the night's begins
+    hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day).lerp(GREY, grey * day);
+    hemi.groundColor.copy(SOIL_DAY).lerp(SOIL_GREY, grey).lerp(SOIL_SNOW, 0.9 * wx.white);
+    hemi.groundColor.lerp(SOIL_NIGHT, 1 - day);
+    // by day a warm fill from the sky and the sunlit ground, so walls in shade stay warm cream, not blue-grey
+    hemi.intensity = L.hemi + 0.6 * wx.flash; scene.environmentIntensity = L.env;
+    ENV_NOW.copy(ENV_WARM).lerp(NO_WARM, grey);
+    ground.material.color.copy(DISC).lerp(DISC_GREY, grey).lerp(DISC_SNOW, 0.9 * wx.white * Math.min(1, L.daylight)).multiplyScalar(0.22 + 0.78 * smooth(-7, 1, elevation)); // the ground throws less light up in the night
+    Object.assign(WX.ground.value, { x: wx.wet, y: wx.white, z: 1 / L.env, w: wx.bare });
+    Object.assign(WX.shade.value, { x: wx.s.shade * smooth(0, 10, elevation), y: wx.drift[0], z: wx.drift[1] });
+    Object.assign(WX.sky.value, { x: wx.cover, y: wx.front, z: L.daylight, w: wx.white });
+    const t = wx.tint;
+    Object.assign(WX.zen.value, { x: wx.zen[0] * t[0], y: wx.zen[1] * t[1], z: wx.zen[2] * t[2] });
+    Object.assign(WX.hor.value, { x: wx.hor[0] * t[0], y: wx.hor[1] * t[1], z: wx.hor[2] * t[2], w: wx.tex });
+    Object.assign(WX.drift.value, { x: -wx.drift[0] / 900, y: -wx.drift[1] / 900 });
+    Object.assign(WX.cum.value, { x: wx.s.cu0, y: wx.s.cu1, z: wx.s.cug, w: wx.s.cua });
+    Object.assign(WX.cloudDrift.value, WX.drift.value); SWAY.wind.value = wx.s.sway;
+    Object.assign(WX.optics.value, { x: 0.14 * wx.bow * L.daylight, y: wx.s.disc * L.daylight });
+    Object.assign(WX.bolt.value, wx.bolt ? { x: wx.flash, y: wx.bolt.bearing * Math.PI / 180, z: wx.bolt.top, w: wx.bolt.shape } : { x: 0, w: 0 });
+    // w: what the weather's haze adds to a clear day's, for lights that skip the haze (fog: false)
+    Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
+    const far = s => s.far * Math.exp(-20000 / s.len); // Manhattan is 20 km off
+    topK = Math.min(1, far(wx.s) / far(STATES.clear)) * (wx.layer ? Math.exp(-layerDepth(camera.position.y, 300, 20000, wx.layer)) : 1);
+    if (tops) tops.material.opacity = CITY.value * topK;
+    FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
+    CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
+  }
+  /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
+  function setWeather(w, settled = false) {
+    wx = w ?? CLEAR_WX; applyLight(); mixHorizon();
+    if ((wx.bare >= 1) !== leafless) { leafless = !leafless; cull(true); shadowDirty = true; } // the shader has thinned them out by now
+    // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
+    const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
+    if (moved > 0.01 && (settled || (moved >= 0.33 && now - bakedAt > 900))) bakeEnvironment(false);
+  }
 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
    * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable.
    */
-  function setSun(dir, elevationDeg) {
-    sunDir.copy(dir).normalize(); elevation = elevationDeg;
+  function setSun(dir, elevationDeg, hour) {
+    sunDir.copy(dir).normalize(); elevation = elevationDeg; LIT.value = litShare(hour);
     // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
     // before it sets it (no float read back)
     const bl = Math.hypot(sunDir.x, sunDir.z);
     if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
-    const day = smooth(-5, 8, elevation), low = 1 - smooth(2, 25, elevation);
-    night = 1 - smooth(-8, 0, elevation);
+    night = 1 - smooth(-8, 0, elevation); renderer.toneMappingExposure = exposureAt(elevation);
     NIGHT_SKY.nightK.value = 1 - smooth(-10, -1, elevation);
-    CLOUDS.cloudWarm.value = 1 - smooth(1, 14, elevation);
+    // the last sun colours the clouds; without it they stand dark before the blue
+    CLOUDS.cloudWarm.value = (1 - smooth(1, 14, elevation)) * smooth(-4.5, -1.5, elevation); CLOUDS.cloudDim.value = 0.5 + 0.5 * smooth(-5, -1.5, elevation);
+    const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
     CITY.value = 1 - smooth(-6, 2, elevation);
-    sun.intensity = 3.5 * smooth(-1.5, 10, elevation);
-    sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
-    // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
-    GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x));
-    hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day); hemi.groundColor.copy(SOIL_NIGHT).lerp(SOIL_DAY, day);
-    // by day a warm fill from the sky and the sunlit ground, so walls in shade stay warm cream, not blue-grey
-    hemi.intensity = 0.32 + 0.38 * (1 - day) + 0.4 * night;
-    nightKey.intensity = 0.3 * night; nightKey.visible = lampsOn();
-    if (!envTarget || envDir.angleTo(sunDir) > 0.03) bakeEnvironment();
-    glow.visible = night > 0.02; glowMat.opacity = night; placePools(null);
-    if (tops) { tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value; }
-    applyShadows(); shadowDirty = true;
+    applyLight();
+    if (!envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03)) bakeEnvironment(); else mixHorizon(); // the sky changes fast at dusk
+    lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
+    if (tops) { tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value * topK; }
   }
 
   /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky. */
@@ -412,7 +510,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // Chrome on a Windows GPU loses the first page's context about a second after it starts (seen Nov. 30, 2026 on
   // a4000 through tools/viewer-test/shots.mjs --gpu); without this, shade had no sky light until the sun moved.
   // three.js listens first (its renderer was made before this), so its state is back when this runs.
-  renderer.domElement.addEventListener('webglcontextrestored', () => { bakeEnvironment(); shadowDirty = true; onChange(); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { bakeEnvironment(); shadowDirty = mapDirty = true; onChange(); });
 
   // --- city lights after dark: lit windows on the far houses and the skyline stand-in, drawn from a hash of
   // world position (UNVERIFIED pattern, not data: which windows are lit is chosen at random). No extra draws: the materials' own shaders, only while CITY is above 0 ---
@@ -517,7 +615,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- aviation lights on the tallest towers of the skyline after dark (farview-math.js LANDMARKS): a small red
   // point each, at the highest point of the skyline stand-in along the landmark's bearing, pulsing slowly with the
   // sway clock (steady when the view is not redrawn). One draw, shown with the city lights ---
-  let tops = null;
+  let tops = null, topK = 1; // topK: how much of them the weather lets through (applyLight)
   const dotTex = canvasTexture(16, g => {
     const r = g.createRadialGradient(8, 8, 0, 8, 8, 8);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
@@ -537,7 +635,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
     tops?.removeFromParent();
     tops = new THREE.Points(g, new THREE.PointsMaterial({ map: dotTex, color: '#ff2a14', size: 3.5, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
-    tops.name = 'tower_tops'; tops.frustumCulled = false; tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value;
+    tops.name = 'tower_tops'; tops.frustumCulled = false; tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value * topK;
     scene.add(tops);
   }
 
@@ -555,9 +653,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
     m.roughness = Math.max(m.roughness, 0.9); // a leaf is matt
+    m.userData.falls = /AmericanBeech|HoneyLocust|LondonPlane|PinOak|RedMaple|SugarMaple|Sweetgum|TulipPoplar/i.test(m.name); // sheds its leaves in snow; never a pine or a shrub
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 };
       // one number per tree (its instance's or its mesh's origin), for the tree-to-tree spread of greens
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
@@ -569,7 +669,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           #endif
           vLfSeed = fract(sin(dot(floor(lfO.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
+        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; varying float vLfSeed;')
         // the leaf texture is khaki, and pale to near white where its alpha fades: keep its light and dark but draw
         // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
@@ -577,6 +677,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             // a leaf card closer than about 1.5 m would fill the view: thin it out in a fixed screen pattern, gone
             // at 0.6 m, so a walker passes through a low crown without the picture going green and without a pop
             float lfNear = smoothstep(0.6, 1.5, length(vViewPosition));
+            // autumn done in one snowfall: leaves go in clumps (cells of the card's picture), never an evergreen's
+            #ifdef USE_MAP
+              if (wxGround.w > 0.0 && lfFalls > 0.5 && fract(sin(dot(floor(vMapUv * 6.0), vec2(12.9898, 78.233)) + vLfSeed * 40.0) * 43758.5453) < wxGround.w) discard;
+            #endif
             if (lfNear < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > lfNear) discard;
           }
           {
@@ -604,9 +708,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.swayT = SWAY.time; sh.uniforms.swayK = SWAY.k; sh.uniforms.swayFloor = { value: floor };
+      sh.uniforms.swayT = SWAY.time; sh.uniforms.swayK = SWAY.k; sh.uniforms.swayW = SWAY.wind; sh.uniforms.swayFloor = { value: floor };
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float swayT; uniform float swayK; uniform float swayFloor;')
+        .replace('#include <common>', '#include <common>\nuniform float swayT; uniform float swayK; uniform float swayW; uniform float swayFloor;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           if (swayK > 0.0) {
             // tile positions are quantized: the node (and instance) transform decodes them, so heights and offsets are
@@ -624,7 +728,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             // the crown bends: 1.2 cm per metre of height at most, in two slow beats; leaves flutter 1 cm, faster
             vec2 swBend = vec2(sin(swayT * 0.9 + swPh), sin(swayT * 0.67 + swPh * 1.3)) * 0.012 * swH;
             float swF = sin(swayT * 3.1 + dot(transformed, vec3(1.7, 2.3, 1.1)) + swPh) * 0.01;
-            vec3 swW = vec3(swBend.x + swF, 0.4 * swF, swBend.y - swF) * swayK; // world metres
+            vec3 swW = vec3(swBend.x + swF, 0.4 * swF, swBend.y - swF) * swayK * swayW; // world metres
             transformed += transpose(swM) * swW / max(dot(swM[0], swM[0]), 1e-12);
           }`);
     };
@@ -634,62 +738,125 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Advance the sway clock (seconds). */
   function setSway(t) {
     SWAY.time.value = t % 3600;
-    if (tops?.visible) tops.material.opacity = CITY.value * (0.35 + 0.65 * Math.cos(t * Math.PI / 2.5) ** 2); // one pulse in 2.5 s
+    if (tops?.visible) tops.material.opacity = CITY.value * topK * (0.35 + 0.65 * Math.cos(t * Math.PI / 2.5) ** 2); // one pulse in 2.5 s
   }
 
-  // --- lamps after dark: one additive sprite per lamp instance, and real lights (QUALITY lamps: 4 to 8, no
-  // shadow maps) on the lamps nearest the view, so the path and the lawn under them are lit ---
+  // --- lamps after dark: one additive sprite per lamp head or bulb, and the light they throw, in one map for all of them
+  // that every Standard material reads (lamp-math.js paintLamps, lamp-glsl.js): no lamp costs a light of its own, and the
+  // walks are lit as far as the eye goes. The map follows the view; it is painted after dark only ---
   const glowTex = canvasTexture(64, g => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,236,190,1)'); r.addColorStop(0.25, 'rgba(255,214,140,.55)'); r.addColorStop(1, 'rgba(255,190,90,0)');
+    r.addColorStop(0, 'rgba(255,244,226,1)'); r.addColorStop(0.25, 'rgba(255,226,184,.55)'); r.addColorStop(1, 'rgba(255,208,150,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   });
   glowTex.colorSpace = THREE.SRGBColorSpace;
-  const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 2.5, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+  const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 1, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
   // a lamp close by would fill half the view: no sprite larger than 6% of the view's height (scale is half of it)
-  glowMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min( gl_PointSize, scale * 0.12 );\n#include <logdepthbuf_vertex>'); };
+  /** A light drawn without haze still dims in weather, and swells into a ball in fog (campus lamps; trains.js). `cap`: its largest size, as a share of half the view's height; `sized`: each point has a size of its own in metres (attribute glowSize). */
+  function throughWeather(m, cap = 8, sized = false) {
+    m.onBeforeCompile = sh => {
+      sh.uniforms.wxFog = WX.fog;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', () => `#include <common>\nvarying float vThrough;${sized ? '\nattribute float glowSize;' : ''}${WXG.LAYER}`)
+        .replace('gl_PointSize = size;', sized ? 'mvPosition.xyz *= 1.0 - 0.2 * glowSize / max( 1.0, length( mvPosition.xyz ) ); gl_Position = projectionMatrix * mvPosition; // before the globe, which else hides the bright middle of its own glow\n\tgl_PointSize = size * glowSize;' : 'gl_PointSize = size;')
+        .replace('#include <logdepthbuf_vertex>', `float wxD = length( mvPosition.xyz );
+        vThrough = exp( - wxLayer( cameraPosition.y, ( modelMatrix * vec4( transformed, 1.0 ) ).y, wxD ) - wxFog.w * wxD * wxD );
+        // drops and fog round the lamp shine too: a halo that grows with the haze at the lamp and on the way to it
+        float wxHalo = 1.0 + min( 2.5, 260.0 * wxFog.x * exp( - max( 0.0, ( ( modelMatrix * vec4( transformed, 1.0 ) ).y - wxFog.y ) * wxFog.z ) ) + 700.0 * sqrt( wxFog.w ) );
+        gl_PointSize = min( gl_PointSize * ( wxHalo + 1.5 - 1.5 * vThrough ), scale * ${cap.toFixed(2)} * wxHalo * wxHalo );\n#include <logdepthbuf_vertex>`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vThrough;')
+        .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.rgb *= vThrough;');
+    };
+    m.customProgramCacheKey = () => `through_weather${cap}${sized}`;
+    return m;
+  }
+  throughWeather(glowMat, 0.12, true);
   const glow = new THREE.Points(new THREE.BufferGeometry(), glowMat); glow.frustumCulled = false; glow.visible = false; glow.name = 'lamp_glow'; scene.add(glow);
-  const lamps = new Map(); // tile root -> [x, y, z, ...]
-  let lampXyz = [];
+  // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
+  const lamps = new Map(); let lampList = null;
+  let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
   function showLamps() {
-    lampXyz = [].concat(...lamps.values());
-    if (lampXyz.length) glow.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lampXyz, 3)); else glow.geometry.deleteAttribute('position');
+    const all = [...lamps.values()], glows = all.flatMap(l => l.glows), g = glow.geometry;
+    lights = all.flatMap(l => l.lights); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
+    if (glows.length) {
+      g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(glows.flatMap(l => l.kind.rgb), 3));
+      g.setAttribute('glowSize', new THREE.Float32BufferAttribute(glows.map(l => l.kind.size), 1));
+    } else for (const k of ['position', 'color', 'glowSize']) g.deleteAttribute(k);
     placePools(null);
   }
-  // warm white (UNVERIFIED colour); candela with three's inverse-square falloff, cut off at
-  // 18 m. A light moving to another lamp fades out first (lamp-math.js)
-  const POOL_CD = 40;
-  const pools = Array.from({ length: Math.max(...Object.values(QUALITY).map(v => v.lamps)) }, () => {
-    const l = new THREE.PointLight('#ffd49a', 0, 18, 2); l.visible = false; scene.add(l); return l;
-  });
-  const lampsOn = () => night > 0.02;
+  const LAMP_LUX = 4.5, lampPx = COARSE ? 512 : 1024; // at a lamp's foot (UNVERIFIED, by eye); texels across
+  let lampM = 1024, lampAt = null, lampDirty = true, lampMs = 0, lampTimer = 0;
+  function paintLampMap() {
+    // near the ground a kilometre with a texel for each metre (two on a phone), from the air twice as far, over the whole campus
+    const wide = mapSize(eyeUp(poolsAt), lampM, 1024, 2048); if (wide !== lampM) { lampM = wide; lampAt = null; }
+    const [x, z] = mapFocus(camera.position, poolsAt, lampM), c = mapCentre(x, z, lampAt, lampM, lampPx), now = performance.now();
+    if (c === lampAt && !lampDirty) return;
+    if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(); } }, 500); return; } // tiles come in one after the other
+    const t = LAMPS.map.value[0];
+    if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(4 * lampPx * lampPx), width: lampPx, height: lampPx }; }
+    paintLamps(lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })), { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat); // the map holds one colour: a blue phone keeps its glow alone
+    t.needsUpdate = true; Object.assign(LAMPS.box.value, { x: c[0], y: c[1], z: 1 / lampM }); lampAt = c; lampDirty = false; lampMs = now;
+  }
+  // what falls shines in the light of the lamps nearest the view (precip.js): a place, a colour and candela each, no lights
+  // of the scene. One that moves to another lamp fades out first (lamp-math.js nearestLamps)
+  const POOL_CD = 75, POOL_RGB = LAMPS.rgb.value;
+  const pools = Array.from({ length: Math.max(...Object.values(QUALITY).map(v => v.lamps)) }, () => ({ position: new THREE.Vector3(), color: new THREE.Color(), intensity: 0 }));
+  let lampK = 0; // how far the lamps are on (lampsUp)
+  const lampsOn = () => lampK > 0.02;
   const poolsAt = new THREE.Vector3(Infinity, 0, 0);
-  /** Put the lamp lights on the lamps nearest `at` (null: again at the last point, after the lamps or the light changed). */
+  /** The light of the lamps for a view on `at` (null: again at the last point, after the lamps or the light changed). */
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
-    for (let i = 0; i < pools.length; i++) pools[i].visible = i < k;
-    if (!k) return;
+    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + GLASS_LIT * lampK;
+    LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
+    if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
+    paintLampMap();
     const near = nearestLamps(lampXyz, poolsAt.x, poolsAt.y, poolsAt.z, k);
-    for (let i = 0; i < k; i++) {
-      const l = pools[i], n = near[i];
-      l.intensity = n ? POOL_CD * night * n.w : 0;
-      if (n) l.position.fromArray(lampXyz, n.i * 3);
+    for (let i = 0; i < pools.length; i++) {
+      const l = pools[i], n = near[i], to = n && lights[n.i];
+      l.intensity = n ? POOL_CD * lampK * n.w * to.k : 0;
+      if (n) { l.position.fromArray(to.at); l.color.setRGB(...to.kind.rgb).multiply(POOL_RGB); }
     }
   }
-  function addLamps(root) {
-    const m = new THREE.Matrix4(), p = new THREE.Vector3(), lampPoints = []; let n = 0;
-    root.traverse(o => {
-      if (!o.isInstancedMesh || !/^Lamp_/i.test(o.name)) return;
-      const bb = o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox);
-      for (let i = 0; i < o.count; i++) {
-        o.getMatrixAt(i, m); m.premultiply(o.matrixWorld);
-        p.set((bb.min.x + bb.max.x) / 2, bb.max.y - (bb.max.y - bb.min.y) * 0.08, (bb.min.z + bb.max.z) / 2).applyMatrix4(m);
-        lampPoints.push(p.x, p.y, p.z); n++;
-      }
-    });
-    if (n) { lamps.set(root, onePerPost(lampPoints)); showLamps(); }
+  const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
+  /** A mesh's vertices in the viewer's metres. */
+  function worldXyz(o) {
+    const a = o.geometry.attributes.position, p = new THREE.Vector3(), out = new Float32Array(a.count * 3);
+    for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).toArray(out, 3 * i);
+    return out;
   }
+  function addLamps(root) {
+    const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
+    root.traverse(o => {
+      if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {
+        if (lampList) return;
+        const bb = o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox), posts = [];
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, m); m.premultiply(o.matrixWorld);
+          p.fromArray(postHead(bb.min.toArray(), bb.max.toArray())).applyMatrix4(m); posts.push(p.x, p.y, p.z);
+        }
+        found.push({ name: o.name, posts });
+        return;
+      }
+      const mat = o.isMesh && !Array.isArray(o.material) ? o.material : null;
+      if (!lampKind(mat?.name, o.name)) return;
+      if (mat.emissive) {
+        if (mat.userData.lampDay === undefined) {
+          const dark = !mat.emissive.getHex();
+          mat.userData.lampDay = dark ? 0 : mat.emissiveIntensity;
+          if (dark) mat.emissive.copy(mat.color);
+        }
+        glass.add(mat);
+      }
+      // an instanced post's glass: its place comes from the post above
+      if (!lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+    });
+    const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
+    lamps.set(root, { ...l, glass }); showLamps();
+  }
+  /** The site's list of all lamps (manifest `lamps`, tools/web-export/lamps.mjs), so that the lamps of tiles not in memory shine too; null: the lamps of each tile as it comes in. */
+  function setLamps(packed) { lampList = packed ? { ...unpackLamps(packed), glass: new Set() } : null; if (lampList) lamps.set('list', lampList); showLamps(); }
 
   // --- post: AO (high quality only) ---
   let composer = null, gtao = null;
@@ -697,6 +864,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+    // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
+    const ao = gtao.gtaoMaterial; ao.uniforms.wxFog = WX.fog;
+    ao.fragmentShader = ao.fragmentShader.replace('void main() {', () => WXG.LAYER + '\nvoid main() {');
+    ao.defines.FRAGMENT_OUTPUT = 'vec4( vec3( mix( 1.0, ao, exp( - wxLayer( cameraWorldMatrix[ 3 ].y, ( cameraWorldMatrix * vec4( viewPos, 1.0 ) ).y, length( viewPos ) ) ) ) ), 1.0 )';
     gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 12 });
     gtao.blendIntensity = 0.85;
     // both sides in its depth and normal pass: a wall drawn as one face (the scripted shells) seen from inside
@@ -933,7 +1104,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 green = mix(vec3(${CROWN_GREEN[0].join(', ')}), vec3(${CROWN_GREEN[1].join(', ')}), hv);
               green = mix(green, vec3(${CROWN_GREEN[2].join(', ')}), smoothstep(0.75, 1.0, caHash(floor(vCaPos.xz / 23.0) + 7.0)));
               green *= (0.85 + 0.3 * mix(0.5, n, detail)) * lit;
+              green = mix(green, vec3(0.15, 0.135, 0.12) * (0.7 + 0.6 * n), wxGround.w); // bare crowns
               diffuseColor.rgb = mix(diffuseColor.rgb, green, share * caNear * (1.0 - caWet));
+              wxHold *= 1.0 - 0.75 * share * caNear;
             }
           }
           ${far ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${FAR_WATER.join(', ')}), caWet);` : ''}
@@ -946,8 +1119,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               float sd = (texture2D(streetMap, suv).r * 255.0 - ${STREET.zero.toFixed(1)}) / ${STREET.scale.toFixed(2)};
               float soft = max(0.06, 0.7 * length(vec2(dFdx(sd), dFdy(sd)))); // the edge a pixel wide, across it
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${STREET.tone.join(', ')}), smoothstep(-soft, soft, sd));
+              wxHold = mix(wxHold, 0.30, smoothstep(-soft, soft, sd));
             }
           }` : ''}
+          wxHold *= 1.0 - caWet;
           #include <alphamap_fragment>`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
@@ -996,6 +1171,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
+      if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1062,7 +1238,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-          { float tpS = tpSpec/*caWet*/; reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
+          { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
         .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
@@ -1109,6 +1285,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     m.userData.tp = 'water';
     m.map = null; m.color.copy(WATER); m.roughness = 0.06; m.metalness = 0;
     m.onBeforeCompile = sh => {
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.water) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWaPos; varying vec3 vWaNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1129,11 +1306,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             g *= clamp(1.0 - (length(fwidth(vWaPos.xz)) - 0.1) / 0.3, 0.0, 1.0);
             normal = normalize(mat3(viewMatrix) * normalize(vec3(-g.x, 1.0, -g.y)));
           }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n          roughnessFactor = mix(roughnessFactor, 0.2, smoothstep(0.9, 1.0, wxGround.x)); // rain roughens it; calm again 9 s after')
         // three.js r170 drives scene.environment by scene.environmentIntensity (0.34 here), not by the
         // material: give water its sky reflection back
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           #ifdef RE_IndirectSpecular
-            radiance *= 2.25; // 3.5 at an environmentIntensity of 0.22
+            radiance *= 0.765 * wxGround.z; // 0.765 of the sky in every weather: 2.25 at an environmentIntensity of 0.34
           #endif`);
     };
     m.customProgramCacheKey = () => 'water';
@@ -1143,6 +1321,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- per-mesh screen-size culling ---
   let items = [];
   const tmpS = new THREE.Sphere();
+  const m0 = o => [].concat(o.material)[0];
   function register(root) {
     root.updateMatrixWorld(true);
     root.traverse(o => {
@@ -1152,7 +1331,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (o.isInstancedMesh) o.computeBoundingSphere();
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
-      if (bs.radius < 120) items.push({ o, c: bs.center, r: bs.radius, root, vol: -1 });
+      if (bs.radius < 120) items.push({ o, c: bs.center, r: bs.radius, root, vol: -1, falls: !!m0(o)?.userData.falls });
       else o.visible = true;
       if (bs.radius > 400) o.castShadow = false; // far-field ground: receives only
     });
@@ -1166,14 +1345,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const v = it.r > d * cullK || (it.vol >= 0 && near.includes(it.vol));
+      const v = (it.r > d * cullK || (it.vol >= 0 && near.includes(it.vol))) && !(leafless && it.falls);
       if (v !== it.o.visible) { it.o.visible = v; if (it.r > 1.5) shadowDirty = true; } // tiny things do not move the shadow map
     }
   }
 
   let q = QUALITY.medium, qName = 'medium';
   function applyShadows() {
-    const on = q.shadows > 0 && sun.intensity > 0.02;
+    const on = q.shadows > 0; // at every hour and in every weather: to switch them compiles every material again
     if (renderer.shadowMap.enabled !== on || sun.castShadow !== on) {
       renderer.shadowMap.enabled = on; sun.castShadow = on;
       if (!on) { sun.shadow.map?.dispose(); sun.shadow.map = null; } // up to 4096² of GPU memory
@@ -1183,10 +1362,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function applyQuality(name) {
     qName = name; q = QUALITY[name];
     scale = 1; applyScale(1);
-    if (q.shadows) { sun.shadow.mapSize.set(q.shadows, q.shadows); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    if (q.shadows) { sun.shadow.mapSize.set(shadowPx(), shadowPx()); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     applyShadows(); shadowDirty = true;
     cullK = q.cull; macroUniform.value = q.macro ? 1 : 0; placePools(null);
-    CLOUDS.cloudK.value = name === 'low' ? 0 : 1;
+    applyLight(); // the clouds on the visible sky (Low: weather's only)
     if (q.ao && !composer) buildComposer();
     else if (!q.ao && composer) { gtao.dispose?.(); composer.dispose?.(); composer = gtao = null; }
     applyHaze(); // High draws through a linear target: its haze colours are linear
@@ -1229,28 +1408,81 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const half = shadowHalf(camera.position.distanceTo(focus)), reach = shadowReach(half);
     const sc = sun.shadow.camera;
     if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
-    const texel = (2 * reach) / (q.shadows || 2048);
+    const texel = (2 * reach) / (shadowPx() || 2048);
+    sun.shadow.bias = keyTop ? -(0.4 + 0.7 * texel) / 3990 : -0.0002; // the overhead light grazes nothing but slopes: 0.4 m and most of a texel
     focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     focus.y = Math.round(focus.y / 4) * 4;
     if (shadowMoves(focus, isFinite(lastFocus.x) ? lastFocus : null, half, lastHalf, shadowDirty)) {
       if (half !== lastHalf || !focus.equals(lastFocus)) shadowDirty = true;
       lastHalf = half; lastFocus.copy(focus);
     }
-    sun.target.position.copy(lastFocus); sun.position.copy(lastFocus).addScaledVector(sunDir.y > 0.02 ? sunDir : _up, 1500);
+    sun.target.position.copy(lastFocus); sun.position.copy(lastFocus).addScaledVector(keyDir, 1500);
     sky.position.copy(camera.position);
     cull(settle);
     if (shadowDirty && sun.castShadow) { sun.shadow.needsUpdate = true; shadowDirty = false; }
+    drawMap();
   }
-  const _up = new THREE.Vector3(0, 1, 0);
+  // --- the height map: what stands highest over each spot round the view, seen straight down, so rain and snow stay
+  // out of arcades, porches and rooms. One depth texture for the page's life; drawn only while something falls or lies,
+  // when the view has moved an eighth of it, or a tile came or went, at most twice a second ---
+  const mapNear = COARSE ? MAP.liteSize : MAP.size, mapPx = COARSE ? MAP.litePx : MAP.px;
+  const mapTarget = new THREE.WebGLRenderTarget(mapPx, mapPx, { format: THREE.RedFormat, depthTexture: WX.cover.value[0] });
+  const mapCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, MAP.deep); mapCam.up.set(0, 0, -1);
+  const mapMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, fog: false });
+  let mapM = mapNear, mapAt = null, mapDirty = true, mapMs = 0, mapTimer = 0;
+  /** How high over the campus the eye is, or how far from what it looks at. */
+  const eyeUp = at => Math.max(camera.position.distanceTo(at), camera.position.y - 125);
+  // a crown lets rain and snow through, and a branch is thinner than a texel; a train and the walker move on
+  const noShelter = o => o === sky || o.isPoints || o.isLine || o.isSprite || o.userData.treeCard || o.userData.treeLod || o.userData.noShelter || /^(Tree_|T_|Icosphere)/.test(o.name)
+    || (o.isMesh && [].concat(o.material).every(m => m?.transparent || m?.userData.leaf || m?.userData.cat === 'decal'));
+  function drawMap() {
+    if (!(wx.wet || wx.white || wx.s.rain || wx.s.snow)) return;
+    const wide = mapSize(eyeUp(focus), mapM, mapNear, MAP.wide * mapNear); if (wide !== mapM) { mapM = wide; mapAt = null; }
+    const [fx, fz] = mapFocus(camera.position, focus, mapM), c = mapCentre(fx, fz, mapAt, mapM, mapPx), top = Math.round(focus.y / 10) * 10 + MAP.top, now = performance.now();
+    if (mapAt && c === mapAt && !mapDirty && Math.abs(top - WX.box.value.w) < 25) return;
+    const jumped = !mapAt || Math.max(Math.abs(c[0] - mapAt[0]), Math.abs(c[1] - mapAt[1])) > mapM / 2; // a cut: the old map is of another place
+    if (!jumped && now - mapMs < 500) { mapTimer ||= setTimeout(() => { mapTimer = 0; onChange(); }, 500); return; } // later, but surely: a still view asks for no frame
+    const was = renderer.getRenderTarget(), shadow = sun.shadow.needsUpdate, hid = [], shown = [];
+    for (const it of items) if (!it.o.visible && it.r > 1) { it.o.visible = true; shown.push(it.o); } // a porch too small for this view is a roof all the same
+    scene.traverseVisible(o => { if (noShelter(o)) { hid.push(o); o.visible = false; } });
+    mapCam.left = mapCam.bottom = -mapM / 2; mapCam.right = mapCam.top = mapM / 2; mapCam.updateProjectionMatrix();
+    mapCam.position.set(c[0], top, c[1]); mapCam.lookAt(c[0], top - 1, c[1]); mapCam.updateMatrixWorld();
+    sun.shadow.needsUpdate = false; scene.overrideMaterial = mapMat; // the shadow map waits for the frame it belongs to
+    try { renderer.setRenderTarget(mapTarget); renderer.render(scene, mapCam); } finally {
+      renderer.setRenderTarget(was); scene.overrideMaterial = null; sun.shadow.needsUpdate = shadow;
+      for (const o of hid) o.visible = true;
+      for (const o of shown) o.visible = false;
+    }
+    Object.assign(WX.box.value, { x: c[0], y: c[1], z: 1 / mapM, w: top }); mapAt = c; mapDirty = false; mapMs = now;
+  }
   /** Draw one frame. `moving` tells the governor whether this is part of continuous motion. */
   function render(moving = false) {
     govern(moving, performance.now());
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
-  /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails). */
+  // A map is read at every hour and in every weather, and its picture is kept for a long time. So it is always drawn in the
+  // light of a clear afternoon: strengths, colours and the sun's place are lent for one draw (never a light on or off, so
+  // nothing compiles). Returns what gives the light back
+  // MAP_SKY: the light of a clear afternoon's sky on level ground (linear), for what the sky of now does not give (UNVERIFIED, measured on pictures of the core)
+  const MAP_SUN = new THREE.Vector3(-0.483, 0.663, 0.572), MAP_SKY = new THREE.Color().setRGB(1.20, 1.67, 2.33);
+  function lendDaylight() {
+    if (elevation > 20 && wx.cover < 0.02) return () => {};
+    const L = light(STATES.clear, 45), glows = [CITY.value, LAMPS.box.value.w], key = [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity];
+    const tints = [sun.color, hemi.color, hemi.groundColor], colours = tints.map(c => c.clone()), at = sun.position.clone();
+    [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = [L.key, 0, 1, L.env];
+    sun.color.copy(SUN_HIGH); hemi.groundColor.copy(SOIL_DAY).multiplyScalar(L.hemi); CITY.value = LAMPS.box.value.w = 0;
+    hemi.color.copy(MAP_SKY).multiplyScalar(skyMissing(wx.s, elevation)).add(SKY_DAY.clone().multiplyScalar(L.hemi));
+    sun.position.copy(sun.target.position).addScaledVector(MAP_SUN, 1500);
+    return () => {
+      [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = key; [CITY.value, LAMPS.box.value.w] = glows;
+      tints.forEach((c, i) => c.copy(colours[i])); sun.position.copy(at);
+    };
+  }
+  /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day. */
   function renderPlain(cam, target) {
-    const auto = sun.shadow.needsUpdate;
+    const auto = sun.shadow.needsUpdate, giveBack = lendDaylight();
     const topsOn = tops?.visible ?? false; if (tops) tops.visible = false;
+    const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x; G.x = G.y = G.w = WX.shade.value.x = 0; // the minimap keeps its lawns, roads and leaves
     scene.fog = null; sky.visible = false; glow.visible = false;
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
     for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
@@ -1262,6 +1494,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       renderer.setRenderTarget(null);
       scene.fog = FOG; sky.visible = true; glow.visible = night > 0.02; sun.shadow.needsUpdate = auto;
       if (tops) tops.visible = topsOn;
+      Object.assign(G, was); WX.shade.value.x = shade; giveBack();
       cull(true);
     }
   }
@@ -1295,23 +1528,26 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
   // outside the pane stays solid as it does on a building with no interior.
+  const LIT = { value: 0.6 }, WINDOW_LIT = 0.95; // the share of rooms with their light on (setSun); how bright a full one is (UNVERIFIED, by eye)
   function glassInterior(m, vol = 0) {
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
-      sh.uniforms.giCity = CITY;
+      sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm; attribute vec4 room; varying vec3 vRoom;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             mat4 giM = modelMatrix * instanceMatrix;
           #else
             mat4 giM = modelMatrix;
           #endif
-          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);`);
+          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);
+          vRoom = room.xyz; // window-math.js roomLights; an instanced pane has none: the dice of its place
+          if (room.w > 0.5) { vec3 at = floor(giM[3].xyz + 0.5); vRoom = vec3(fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453), fract(sin(dot(at, vec3(39.346, 11.135, 83.155))) * 24634.6345), 0.7); }`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vGiPos; varying vec3 vGiNrm; uniform float giCity;
+          varying vec3 vGiPos; varying vec3 vGiNrm; varying vec3 vRoom; uniform float giCity; uniform float giLit;
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
@@ -1347,10 +1583,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
             if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
               // everything here lies in the pane itself, so nothing shifts behind the glass as the camera moves. By day
-              // calm, dark glass; after dark (giCity) a soft warm glow that swells and fades slowly along the facade, so
-              // no edge of a pattern cuts across a pane
-              float glow = 0.55 + 0.25 * sin(vGiPos.x * 0.31 + vGiPos.y * 0.9) + 0.2 * sin(vGiPos.z * 0.27 - vGiPos.y * 0.6);
-              vec3 col = mix(vec3(0.02), vec3(0.2, 0.158, 0.11) * glow, giCity);
+              // calm, dark glass; after dark (giCity) each room's light is on or off (giLit: the share that is on), from
+              // warm to white and weak to strong by the room, brighter toward the ceiling
+              vec3 lamp = mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.92, 0.78), fract(vRoom.y * 5.0)) * (0.3 + 0.7 * vRoom.y) * (0.5 + 0.5 * vRoom.z);
+              vec3 col = mix(vec3(0.02), vRoom.x < giLit ? ${WINDOW_LIT.toFixed(2)} * lamp : vec3(0.012, 0.013, 0.016), giCity);
               float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
               totalEmissiveRadiance += col * (1.0 - fres);
               // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
@@ -1437,6 +1673,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vInPos = (modelMatrix * inW).xyz; vInNrm = normalize(mat3(modelMatrix) * inN);`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
+          #define WX_IN
+          float wxDepth = -2.0; // inDepthAt of this pixel once known (weather-glsl.js asks for it first)
           varying vec3 vInPos; varying vec3 vInNrm;
           ${GI_GLSL} uniform vec3 inLight;
           float inRough = 0.0; // set by inDepthAt: 1 inside a rough interior
@@ -1478,7 +1716,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           {
             vec3 Nw = normalize(vInNrm); if (!gl_FrontFacing) Nw = -Nw;
-            float inD = inDepthAt(vInPos, Nw.y);
+            float inD = wxDepth > -1.5 ? wxDepth : inDepthAt(vInPos, Nw.y);
             bool inLit = inD >= 0.0;
             // a single-sided shell seen from inside: no sun on it (it would show the outside's light and leaf
             // shadows through the wall), the interior light instead
@@ -1557,6 +1795,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead
   const LAMP_RE = /lamp|acorn|lantern|bollard_light|light_pole|streetlight/i;
+  const OWN_GLASS = /lamp_(globe|slot|bulb|blue)/i; // glass made for its lamp (furniture.py): it keeps its colour
   const opals = new Map();
   function opalFor(m) {
     if (!opals.has(m)) {
@@ -1589,7 +1828,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       const lamp = LAMP_RE.test(o.name) || LAMP_RE.test(o.parent?.name || '');
       for (const m of [].concat(o.material)) {
         if (!m) continue;
-        if (lamp && (m.userData?.glass || m.userData?.cat === 'glass')) { swapMat(o, m, opalFor(m)); continue; }
+        if (lamp && !OWN_GLASS.test(m.name) && (m.userData?.glass || m.userData?.cat === 'glass')) { swapMat(o, m, opalFor(m)); continue; }
         // Aerial-draped terrain can come out as asphalt (its image names mention roads); it is plain ground.
         // The exporter does not know this yet, so the viewer corrects it by material name.
         const raw = /(ground|skirt)_ortho/i.test(m.name) ? 'grass' : m.userData?.cat || '';
@@ -1614,6 +1853,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           texturize(m, cat);
           finishMetal(m.name || '', m);
         }
+        // a line of paint that is a mesh of its own holds as little snow as the road under it
+        if (!cat && /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '')) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.asphalt) }; };
         if (m.userData.leaf) leafLight(m);
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
@@ -1623,21 +1864,41 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
-    root.traverse(o => { if (o.isMesh && /skyline_silhouette/i.test([].concat(o.material)[0]?.name || '')) addTowerTops(o); });
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      if (/skyline_silhouette/i.test([].concat(o.material)[0]?.name || '')) addTowerTops(o);
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && [].concat(o.material).some(m => m?.userData.gi)) o.geometry.setAttribute('room', new THREE.BufferAttribute(roomLights(worldXyz(o), o.geometry.index?.array ?? null), 4, true));
+    });
     register(root);
     decorated.add(root); claim(root);
-    addLamps(root);
+    if (!/^lod_/.test(root.name)) addLamps(root); // a far version repeats the lamps of its tile
     shadowDirty = true;
   }
   /** Forget a tile that was dropped from memory. */
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
-  function reset() { items = []; decorated.clear(); lamps.clear(); showLamps(); shadowDirty = true; }
+  function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setMoon, setSway, resize, reset, sun, setInteriors, canopy, setLand, lawnGround,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setWeather, setMoon, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround,
     get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
+    lampLights: pools, // the lamps nearest the view: place, colour, candela (precip.js: what falls shines in them)
+    weatherMap: { texture: WX.cover.value[0], box: WX.box }, // precip.js: where a roof keeps the rain off
+    /** The light a white drop sends on, linear: the sky's fill and a share of the key light. */
+    skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
+    /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
+    warm(meshes) {
+      const g = new THREE.Group(); g.children = meshes; const was = renderer.getRenderTarget(); // borrowed, not re-parented
+      const q = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(q, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
+      try {
+        renderer.setRenderTarget(mapTarget); const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(q, mapMat), new THREE.InstancedMesh(q, mapMat, 1), tinted), mapCam, scene);
+        renderer.setRenderTarget(composer ? composer.renderTarget1 : was); return Promise.all([map, compileReady(renderer, g, camera, scene)]);
+      } finally { renderer.setRenderTarget(was); }
+    },
     invalidateShadows() { shadowDirty = true; },
+    /** What stands on the campus has changed: a tile or a far version came, went or was swapped (viewer/weather.js, viewer/scenery.js). */
+    mapChanged() { mapDirty = true; },
+    throughWeather,
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

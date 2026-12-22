@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestLamps, onePerPost } from '../viewer/lamp-math.js';
+import { bodies, clusters, lampKind, LAMP_POST, lampsOf, lampsUp, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -27,4 +27,105 @@ test('onePerPost: the parts of one post become one point at the highest', () => 
   // post and glass of one lamp, and a second lamp 15 m away
   assert.deepEqual(onePerPost([0, 3.6, 0, 0.1, 4.1, 0, 15, 3.6, 0]), [0, 4.1, 0, 15, 3.6, 0]);
   assert.deepEqual(onePerPost([]), []);
+});
+
+/** Two triangles that share an edge, as a square of 0.2 m round (x, y, z), with its corners not shared (creased). */
+const pane = (x, y, z) => [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [x + a * 0.1, y + b * 0.1, z]);
+
+test('bodies: the glass of several lamps joined in one mesh gives one place per lamp', () => {
+  const got = bodies([...pane(0, 4, 0), ...pane(15, 4.2, 3)], null);
+  assert.deepEqual(got.map(b => b.at.map(v => +v.toFixed(3))), [[0, 4, 0], [15, 4.2, 3]]);
+  assert.deepEqual(got.map(b => +b.size.toFixed(3)), [0.2, 0.2]); // the longest side of its box
+});
+
+test('bodies: triangles that share vertices by index, or stand on the same place, are one body', () => {
+  const xyz = [0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, /* the same place as vertex 3, another normal */ 1, 1, 0, 2, 1, 0, 1, 2, 0];
+  assert.equal(bodies(xyz, [0, 1, 2, 2, 1, 3, 4, 5, 6]).length, 1);
+  assert.equal(bodies(xyz, [0, 1, 2]).length, 1, 'vertices that no triangle uses are no body');
+  assert.deepEqual(bodies([], null), []);
+});
+
+test('lampKind: which glass lights up after dark, by its material', () => {
+  const size = n => lampKind(n)?.size ?? 0;
+  assert.ok(size('SW_glass_lamp_globe') > 2 && size('SW_glass_lamp_lens') > 2);
+  assert.ok(size('SW_glass_lamp_bulb') < 1 && size('SW_glass_lamp_bulb') > 0, 'a festoon bulb glows small');
+  assert.ok(lampKind('SW_glass_lamp_blue').rgb[2] > lampKind('SW_glass_lamp_blue').rgb[0], 'the emergency phone is blue');
+  for (const n of ['SW_glass_flood_lens', 'Glass_window', 'SW_metal_lamp_dark', 'NJT_headlight', undefined]) assert.equal(lampKind(n), null, `${n}`);
+});
+
+test('clusters: a string of bulbs lights the walk as a few lights, not as one light per bulb', () => {
+  const string = Array.from({ length: 20 }, (_, i) => [i * 0.6, 3, 0]).flat();
+  const got = clusters(string, 2);
+  assert.ok(got.length >= 3 && got.length <= 7, `${got.length}`);
+  assert.equal(got.reduce((s, c) => s + c.n, 0), 20);
+  for (const c of got) assert.ok(Math.abs(c.at[1] - 3) < 1e-9 && c.at[0] >= 0 && c.at[0] <= 11.4);
+});
+
+test('frosted glass is a lamp only in an object named as one: the same glass is in windows and stains', () => {
+  assert.equal(lampKind('Glass_Lamp_Frosted', 'Partridge Hall exterior'), null);
+  assert.equal(lampKind('Glass_Lamp_Frosted'), null);
+  const canopy = lampKind('Glass_Lamp_Frosted', 'JM Platform canopy pendant lamp lenses');
+  assert.ok(canopy.strung && canopy.size < LAMP_POST.size && canopy.light < 0.5);
+  assert.equal(lampKind('WS339_Lamp_globe_opal_UNVERIFIED', 'LIFEF_beds_UNVERIFIED'), LAMP_POST);
+});
+
+const lamp = (x, z, more = {}) => ({ at: [x, 104, z], k: 1, h: 4, ...more }), BOX = { x: 0, z: 0, size: 64, px: 64 };
+/** The texel over (x, z) of a painted map: [to the lamp x, z, the lamp's height, light on level ground]. */
+const texel = (map, x, z, { size, px } = BOX) => { const i = Math.floor((x + size / 2) / size * px), j = Math.floor((z + size / 2) / size * px); return [...map.slice(4 * (j * px + i), 4 * (j * px + i) + 4)]; };
+
+test('poolAt: brightest at the foot, wider under a taller lamp, and gone at its reach without an edge', () => {
+  assert.equal(poolAt(0, 4), 1); assert.ok(poolAt(6, 7.3) > poolAt(6, 4)); assert.equal(poolAt(reachOf(4), 4), 0); assert.ok(poolAt(reachOf(4) - 1.5, 4) < 0.01);
+  for (let r = 0, was = 2; r <= 20; r += 0.5) { const e = poolAt(r, 4); assert.ok(e <= was); was = e; }
+});
+test('paintLamps: each texel knows the way to its lamp, the lamp\'s height and the light on the ground', () => {
+  const map = paintLamps([lamp(10.5, -3.5)], BOX, new Float32Array(4 * 64 * 64));
+  assert.deepEqual(texel(map, 10.5, -3.5), [0, 0, 104, 1]);
+  const [dx, dz, y, e] = texel(map, 5.5, -1.5); assert.deepEqual([dx, dz, y], [5, -2, 104]); assert.ok(Math.abs(e - poolAt(Math.hypot(5, 2), 4)) < 1e-6);
+  assert.deepEqual(texel(map, -20.5, 20.5), [0, 0, 0, 0], 'no lamp reaches it');
+});
+test('paintLamps: where two lamps meet their light adds up and the way turns over from one to the other without a jump', () => {
+  const map = paintLamps([lamp(-6.5, 0.5), lamp(7.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)), row = Array.from({ length: 14 }, (_, i) => texel(map, -6.5 + i, 0.5));
+  row.forEach(([dx, , , e], i) => { const alone = poolAt(i, 4) + poolAt(14 - i, 4); assert.ok(Math.abs(e - alone) < 1e-6); if (i) assert.ok(Math.abs(dx - row[i - 1][0]) < 6, `${row[i - 1][0]} to ${dx}`); });
+  assert.ok(Math.abs(texel(map, 0.5, 0.5)[0]) < 1e-6, 'half way it comes from straight above');
+  const other = paintLamps([lamp(7.5, 0.5), lamp(-6.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)); map.forEach((v, i) => assert.ok(Math.abs(v - other[i]) < 1e-5, 'in whatever order they came'));
+});
+test('paintLamps: an old map is wiped, lamps outside it cost nothing, and one past its edge still reaches in', () => {
+  const out = new Float32Array(4 * 64 * 64).fill(9); paintLamps([lamp(500, 0)], BOX, out); assert.ok(out.every(v => v === 0));
+  paintLamps([lamp(35, 0.5)], BOX, out); assert.ok(texel(out, 30.5, 0.5)[3] > 0.2);
+  assert.ok(texel(paintLamps([lamp(0.5, 0.5, { k: 0.25 })], BOX, out, v => v * 2), 0.5, 0.5)[3] === 0.5, 'through `half` into the texture\'s own numbers');
+});
+test('every kind of lamp says how high it hangs', () => {
+  for (const [name, object] of [['lamp_globe'], ['lamp_lens'], ['lamp_slot'], ['lamp_bulb'], ['lamp_blue'], ['GlobeGlass_opal'], ['lamp_frosted', 'canopy lamp']]) assert.ok(lampKind(name, object).h > 0.5, name);
+  assert.ok(lampKind('lamp_lens').h > lampKind('lamp_globe').h, 'the lights of a car park hang higher');
+});
+test('the lamps\' shader text finds its place in the vendored three.js', async () => {
+  const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'); assert.deepEqual(joinLamps({ ...ShaderChunk }), []);
+});
+
+test('lampsOf: the lamps among a model\'s meshes, and the same again from the manifest\'s numbers', () => {
+  const cube = (x, y, z, r = 0.15) => { const c = [-r, r].flatMap(a => [-r, r].flatMap(b => [-r, r].map(d => [x + a, y + b, z + d]))); return [0, 1, 2, 1, 3, 2, 4, 6, 5, 5, 6, 7, 0, 2, 4, 2, 6, 4, 1, 5, 3, 3, 5, 7, 0, 4, 1, 1, 4, 5, 2, 3, 6, 3, 7, 6].flatMap(i => c[i]); };
+  const found = lampsOf([
+    { name: 'SW_up_lamp', glass: 'SW_glass_lamp_globe', xyz: [...cube(0, 4, 0), ...cube(20, 4, 0)], index: null },
+    { name: 'SW_festoon', glass: 'SW_glass_lamp_bulb', xyz: [0, 0.5, 1].flatMap(x => cube(40 + x, 3.6, 0, 0.03)), index: null },
+    { name: 'SW_hall_window', glass: 'Glass_Pane', xyz: cube(5, 5, 5), index: null },
+    { name: 'Lamp_Acorn', posts: [60, 4.1, 0, 60.1, 3.6, 0] },
+  ]);
+  assert.deepEqual(found.glows.map(g => g.at.map(v => Math.round(v * 10) / 10)), [[0, 4, 0], [20, 4, 0], [40, 3.6, 0], [40.5, 3.6, 0], [41, 3.6, 0], [60, 4.1, 0]], 'every globe, bulb and post, no pane');
+  assert.equal(found.lights.length, 4, 'the string lights the ground as one'); assert.ok(found.lights.every(l => l.k > 0 && l.kind.h > 0));
+  const packed = JSON.parse(JSON.stringify(packLamps(found))), back = unpackLamps(packed), by = l => `${l.at.map(v => v.toFixed(1))} ${l.kind.h} ${l.k?.toFixed(2)}`;
+  assert.deepEqual(Object.keys(packed).sort(), ['bulb', 'post']);
+  for (const k of ['glows', 'lights']) assert.deepEqual(back[k].map(by).sort(), found[k].map(by).sort(), k);
+  assert.deepEqual(unpackLamps({ ...packed, lantern_of_a_newer_build: { glows: [1, 2, 3], lights: [] } }).glows.length, back.glows.length, 'a kind this viewer does not know is left out');
+});
+
+test('lampsOf: the letters of a lit sign in the lamps\' glass are no lamps', () => {
+  const head = (x, z) => [-0.1, 0.1].flatMap(a => [x + a, 3, z, x, 3.2, z + a, x, 3, z - a]); // a small body about its place
+  const row = Array.from({ length: 6 }, (_, i) => head(30, -105 - 0.7 * i)).flat();
+  const { glows, lights } = lampsOf([{ name: 'LIFEF_beds', glass: 'WS339_Lamp_globe_opal', xyz: row, index: null }, { name: 'SW_walk_lamp', glass: 'SW_glass_lamp_globe', xyz: [...head(0, 0), ...head(1.2, 0)], index: null }]);
+  assert.equal(glows.length, 2); assert.equal(lights.length, 2, 'two lamps on one post, 1.2 m apart, stay');
+});
+
+test('lampsUp: the lamps are on at sunset at full strength, and off by day', () => {
+  assert.equal(lampsUp(10), 0); assert.equal(lampsUp(2), 0);
+  assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
 });
