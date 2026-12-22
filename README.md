@@ -57,6 +57,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
 - **Film.** A slow screensaver (N, or by itself after 30 seconds with no input): flyovers of the buildings, eye-level walks along the paths, glides through the interiors and the big views, while the light goes from golden hour into night at the real sunset of the date shown. Any input stops it and gives the view back.
+- **Trains.** NJ Transit's weekday trains run past the campus at their timetable times, by the clock in Montclair. The panel shows the next one; Watch takes you to the platform.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
 - **About this map.** The `i` button at the bottom right (or `I`) opens the credits, the latitude, longitude and NAVD88 elevation of the view, the frame rate and triangle count, the lite mode switch on a phone, the date the model was updated, and notes on how it was made.
 

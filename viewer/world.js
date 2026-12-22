@@ -232,10 +232,12 @@ export function createWorld(app, prepare, release = () => {}) {
   // Ground of one source model that the other model's merge superseded (the manifest's `hide` list, written by
   // tools/web-export/make_chunks.py), e.g. a terrain feather lying across a north sports field.
   let hide = new Set();
+  // The source model parks two trains at the campus station (an ALP-46 and Comet V cars, all in `NJT_` materials that
+  // nothing else uses); the viewer runs its own by the timetable (viewer/trains.js), and both would stand in one place.
+  const PARKED = /^NJT_/;
   function strip(root) {
-    if (!hide.size) return;
     const drop = [];
-    root.traverse(o => { if (o.isMesh && hide.has(o.name)) drop.push(o); });
+    root.traverse(o => { if (o.isMesh && (hide.has(o.name) || PARKED.test(o.material?.name))) drop.push(o); });
     for (const o of drop) { o.removeFromParent(); o.geometry.dispose(); }
   }
 

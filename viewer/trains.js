@@ -1,0 +1,254 @@
+// NJ Transit trains on the campus's own railway, by the real weekday timetable and the clock in Montclair. Loaded once,
+// after the campus (app.js). Where each train is comes from trains-math.js (pure, tested), its shape from
+// train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
+// The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
+// for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
+import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, trainRow } from './trains-math.js';
+import { montclairClock, duskLevel } from './finds-math.js';
+import { canvasTexture } from './canvas-texture.js';
+import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
+
+const MAX_TRAINS = 6;
+const REACH = { full: 3500, lite: 1200 }; // metres: a train farther off is a few pixels and asks for no frames
+const FPS = { full: 60, lite: 30, low: 12 }; // low: a phone with a low battery
+const SLEEP_MAX = 30000; // ms: look at the clock again at least this often (the device may have slept)
+const HIDDEN_MS = 500; // how often to check whether buildings hide a train
+const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus redraws the shadow map, this often
+const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
+const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
+const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
+// Watch looks from over the platform's south end along both tracks (chosen from pictures: trees hide the sides)
+const STATION = { x: -25, y: 107.5, z: -1075 }, WATCH = { x: -33, y: 120, z: -960 };
+
+export async function createTrains(app, params) {
+  const { THREE } = app;
+  let tracks, timetable;
+  try {
+    const [a, b] = await Promise.all(['tracks', 'finds'].map(async f => (await fetch(`./viewer/${f}.json`)).json()));
+    tracks = parseTracks(a); timetable = b.finds.find(f => f.timetable?.trains).timetable;
+  } catch { return null; }
+  const plan = planDay(timetable, tracks), { cars } = consist();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
+  // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
+  let testMs = null, askedAt = 0;
+  function setClock(text) {
+    const t = parseTrainClock(text);
+    testMs = t && Date.parse(`${t.date}T00:00:00Z`) + (t.minute * 60 + t.second) * 1000; askedAt = Date.now(); sleepUntil = 0;
+  }
+  function clock() {
+    const now = Date.now();
+    if (testMs === null) return { ...montclairClock(new Date(now)), second: new Date(now).getUTCSeconds() + (now % 1000) / 1000 };
+    const d = new Date(testMs + now - askedAt);
+    return { day: d.getUTCDay(), minute: d.getUTCHours() * 60 + d.getUTCMinutes(), second: d.getUTCSeconds() + d.getUTCMilliseconds() / 1000, date: d.toISOString().slice(0, 10) };
+  }
+
+  let sleepUntil = 0;
+  setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
+
+  // ---- the meshes ----
+  const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false;
+  const uniforms = { trainNight: { value: 0 } };
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15 });
+  material.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fin; attribute float fade; varying vec3 vFin; varying float vFade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin; vFade = fade;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float trainNight; varying vec3 vFin; varying float vFade;')
+      // a train coming or going at the end of the line: a fixed scatter of its pixels, so it needs no blending
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( fract( dot( gl_FragCoord.xy, vec2( 0.75487767, 0.56984029 ) ) ) >= vFade ) discard;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.12, vFin.y );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * max( vFin.x * trainNight * 0.8, vFin.z );');
+  };
+  material.customProgramCacheKey = () => 'train';
+  const model = buildTrainModel(THREE), meshes = {};
+  const coaches = cars.filter(c => c.kind === 'coach').length;
+  const perTrain = { loco: 1, coach: coaches, cab: 1, bogie: cars.length * 2, leaf: (coaches + 1) * LEAVES.length * 2, pantograph: 1 };
+  for (const [kind, n] of Object.entries(perTrain)) {
+    const g = model[kind], fade = new THREE.InstancedBufferAttribute(new Float32Array(n * MAX_TRAINS), 1);
+    fade.setUsage(THREE.DynamicDrawUsage); g.setAttribute('fade', fade);
+    const m = meshes[kind] = new THREE.InstancedMesh(g, material, n * MAX_TRAINS);
+    m.name = `train_${kind}`; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0;
+    m.castShadow = m.receiveShadow = true; group.add(m);
+  }
+  // the lamps: white ahead, red behind; a small disc each, and a soft glow that grows after dark
+  const LAMP_N = 5, WHITE = new THREE.Color('#fff4d8'), RED = new THREE.Color('#ff2412');
+  const discs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.12, 12), new THREE.MeshBasicMaterial({ toneMapped: false }), LAMP_N * MAX_TRAINS);
+  discs.name = 'train_lamps'; discs.frustumCulled = false; discs.count = 0; discs.setColorAt(0, WHITE); group.add(discs);
+  const glowGeo = new THREE.BufferGeometry();
+  for (const k of ['position', 'color']) glowGeo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(LAMP_N * MAX_TRAINS * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  const glow = new THREE.Points(glowGeo, new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+  glow.name = 'train_lamp_glow'; glow.frustumCulled = false; group.add(glow);
+  app.scene.add(group);
+
+  // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
+  const beyond = new THREE.Mesh(model.track(bareTrack(tracks)), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  beyond.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; beyond.receiveShadow = true; beyond.matrixAutoUpdate = false;
+  app.scene.add(beyond); app.invalidate(true);
+
+  // ---- one train's parts ----
+  const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
+  const pose = {}, _a = [], _b = [];
+  const count = {};
+  function put(kind, matrix, fade) {
+    const m = meshes[kind], i = count[kind]++;
+    m.setMatrixAt(i, matrix); m.geometry.attributes.fade.array[i] = fade;
+  }
+  /** The matrix of a pose { x, y, z, yaw, pitch }. */
+  const matrixOf = (p, out) => out.compose(_p.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(-p.pitch, p.yaw, 0)), _s.set(1, 1, 1));
+  function place(t) {
+    const route = tracks.routes[t.route];
+    // the platform's side in the car's frame: +x is on the left of a train that goes the way its +z end points
+    const open = t.doors ? { side: (t.doors.side === 'left' ? 1 : -1) * route.away, by: t.doors.open * BODY.doorSlide } : null;
+    for (const car of cars) {
+      matrixOf(carPose(route, t.s, car, pose), _m);
+      put(car.kind, _m, t.fade);
+      for (const e of [-1, 1]) { // each bogie turns with the rails under it
+        const s = t.s + route.away * (car.at + e * car.bogies / 2);
+        pointAt(route, s + 1.3, _a); pointAt(route, s - 1.3, _b);
+        const dx = _a[0] - _b[0], dz = _a[2] - _b[2];
+        pose.x = (_a[0] + _b[0]) / 2; pose.y = (_a[1] + _b[1]) / 2; pose.z = (_a[2] + _b[2]) / 2; pose.yaw = Math.atan2(dx, dz); pose.pitch = Math.atan2(_a[1] - _b[1], Math.hypot(dx, dz));
+        put('bogie', matrixOf(pose, _o), t.fade);
+      }
+      if (car.kind === 'loco') {
+        // the wire ends past Great Notch (OpenStreetMap), so a train to or from Little Falls runs with it down
+        _o.makeScale(1, t.run.through ? 0.12 : WIRE - ROOF, 1).setPosition(0, ROOF, 0);
+        put('pantograph', _o.premultiply(_m), t.fade);
+      } else for (const side of [1, -1]) for (const l of LEAVES) {
+        const z = l.z + (open?.side === side ? l.way * open.by : 0);
+        if (side > 0) _o.makeTranslation(0, 0, z); else _o.makeRotationY(Math.PI).setPosition(0, 0, z);
+        put('leaf', _o.premultiply(_m), t.fade);
+      }
+      if (car.kind !== 'loco' && car.kind !== 'cab') continue;
+      const lead = (car.kind === 'loco') === (route.away > 0); // the locomotive leads away from New York
+      LAMPS[car.kind].forEach((at, i) => {
+        if (!lead && i === 2) return; // no lamp at the top of the tail
+        const k = discs.count++, colour = lead ? WHITE : RED;
+        _o.identity(); if (car.kind === 'cab') _o.makeRotationY(Math.PI);
+        discs.setMatrixAt(k, _o.setPosition(...at).premultiply(_m)); discs.setColorAt(k, colour);
+        _v.set(at[0], at[1], at[2] + Math.sign(at[2]) * 0.1).applyMatrix4(_m).toArray(glowGeo.attributes.position.array, k * 3);
+        _c.copy(colour).multiplyScalar((lead ? 0.25 + 0.75 * uniforms.trainNight.value : 0.1 + 0.4 * uniforms.trainNight.value) * t.fade).toArray(glowGeo.attributes.color.array, k * 3);
+      });
+    }
+  }
+  function draw(list) {
+    for (const k in meshes) count[k] = 0;
+    discs.count = 0;
+    for (const t of list.slice(0, MAX_TRAINS)) place(t);
+    for (const k in meshes) { const m = meshes[k]; m.count = count[k]; m.instanceMatrix.needsUpdate = m.geometry.attributes.fade.needsUpdate = true; }
+    discs.instanceMatrix.needsUpdate = discs.instanceColor.needsUpdate = true;
+    glowGeo.setDrawRange(0, discs.count); glowGeo.attributes.position.needsUpdate = glowGeo.attributes.color.needsUpdate = true;
+    group.visible = list.length > 0;
+  }
+
+  // ---- a standing train is solid: the walker meets its side, not the inside of an empty shell ----
+  // kept by stop, not by run: a page that slept can wake with the same run at its next stop
+  const solids = new Map(), boxGeo = new Map();
+  function setSolids(list) {
+    const standing = new Set(list.map(stopKey));
+    for (const [key, boxes] of solids) if (!standing.has(key)) { for (const b of boxes) app.world.removeSolid(b); solids.delete(key); }
+    for (const t of list) {
+      const key = stopKey(t);
+      if (!key || solids.has(key)) continue;
+      const boxes = cars.map(car => {
+        if (!boxGeo.has(car.length)) boxGeo.set(car.length, new THREE.BoxGeometry(BODY.half * 2, 3.9, car.length).translate(0, 2.4, 0));
+        const b = new THREE.Mesh(boxGeo.get(car.length)); b.name = 'train_solid'; b.userData.train = true;
+        matrixOf(carPose(tracks.routes[t.route], t.s, car, pose), b.matrix); b.matrixAutoUpdate = false;
+        app.world.addSolid(b); return b;
+      });
+      solids.set(key, boxes);
+    }
+  }
+
+  // ---- which trains can be seen ----
+  const frustum = new THREE.Frustum(), sphere = new THREE.Sphere(new THREE.Vector3(), 14), _dir = new THREE.Vector3(), state = new Map(); // run -> { at, s, open, fade, hidden }
+  /** Whether buildings or the ground hide the whole train: a look at the roof line of every car, with the collision that is built. */
+  function hidden(t) {
+    const eye = app.camera.position;
+    return cars.every(car => {
+      carPose(tracks.routes[t.route], t.s, car, pose); _dir.set(pose.x, pose.y + 3.4, pose.z).sub(eye);
+      const far = _dir.length();
+      if (far < 40) return false;
+      const hit = app.world.raycast(eye, _dir.divideScalar(far), far - 3, { builtOnly: true });
+      return hit && !hit.object.userData.train;
+    });
+  }
+  /** Whether a train changed enough on screen since the last asked-for frame. */
+  function wants(t, now) {
+    let far = Infinity; // to the nearest car in the view
+    for (const car of cars) {
+      carPose(tracks.routes[t.route], t.s, car, pose); sphere.center.set(pose.x, pose.y + 2, pose.z);
+      if (frustum.intersectsSphere(sphere)) far = Math.min(far, Math.max(8, app.camera.position.distanceTo(sphere.center) - sphere.radius));
+    }
+    if (far > REACH[app.world.profile === 'lite' ? 'lite' : 'full']) return false;
+    let st = state.get(t.run); if (!st) state.set(t.run, st = { s: NaN, open: 0, fade: 0, at: -Infinity, hidden: false });
+    const open = t.doors?.open ?? 0, px = Math.abs(t.s - st.s) / far * innerHeight / (2 * Math.tan(app.camera.fov * Math.PI / 360));
+    if (px < 0.5 && Math.abs(open - st.open) < 0.04 && Math.abs(t.fade - st.fade) < 0.04) return false;
+    if (now - st.at > HIDDEN_MS) { st.at = now; st.hidden = hidden(t); }
+    if (st.hidden) return false;
+    st.s = t.s; st.open = open; st.fade = t.fade;
+    return true;
+  }
+
+  // ---- every frame, and nothing at all while the line is empty ----
+  let last = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
+  function step(now) {
+    if (now < sleepUntil || app.covered) return;
+    const lite = app.world.profile === 'lite';
+    if (now - last < 1000 / FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'] - 2) return;
+    last = now;
+    const days = serviceSeconds(clock()), before = list.length;
+    list = days.flatMap(t => trainsOn(plan, t));
+    // reduced motion: a train shows only while it stands at a platform
+    if (calm) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
+    setSolids(list);
+    if (!list.length) {
+      if (before) { draw(list); state.clear(); app.look.invalidateShadows(); app.invalidate(); }
+      sleepUntil = now + (calm ? 1000 : Math.min(SLEEP_MAX, ...days.map(t => nextStart(plan, t) * 1000)));
+      return;
+    }
+    draw(list); group.visible = shown;
+    frustum.setFromProjectionMatrix(_m.multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse));
+    if (list.length !== before) owed = true; // one came or went
+    for (const t of list) if (wants(t, now)) owed = true;
+    if (!owed) return;
+    if (!lite && app.renderer.shadowMap.enabled && now - shadowAt > SHADOW_MS) {
+      app.focus(_v);
+      for (const t of list) { pointAt(tracks.routes[t.route], t.s, _a); if (Math.hypot(_a[0] - _v.x, _a[2] - _v.z) < SHADOW_M) { shadowAt = now; app.look.invalidateShadows(); break; } }
+    }
+    if (app.redraw()) owed = false;
+  }
+  const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; glow.material.size = 1.2 + 2.6 * uniforms.trainNight.value; };
+  app.on('sun', light); light();
+  app.on('frame', ({ time }) => step(time));
+
+  // ---- the panel: when the next train comes, and a place to watch it from ----
+  const row = document.getElementById('trains-row'), text = document.getElementById('trains-next'), button = document.getElementById('trains-watch');
+  function tell() { const t = trainRow(timetable, clock()); if (t !== text.textContent) { text.textContent = t; row.hidden = !t; } }
+  tell(); setInterval(tell, 5000);
+  function watch() {
+    app.world.prioritize(STATION.x, STATION.z);
+    return app.flyTo({ position: new THREE.Vector3(WATCH.x, WATCH.y, WATCH.z), target: new THREE.Vector3(STATION.x, STATION.y, STATION.z) }, { by: 'trains' });
+  }
+  button.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(); });
+
+  return {
+    clock, watch, plan, tracks,
+    /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
+    setClock,
+    /** The trains on the line now, as trains-math.js trainsOn gives them. */
+    get now() { return list; },
+    /** The minimap's picture from above leaves the trains out (app.renderPlain). */
+    show(on) { shown = on; group.visible = on && list.length > 0; },
+  };
+}
+
+function glowTexture() {
+  const t = canvasTexture(64, g => {
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.15, 'rgba(255,255,255,.55)'); r.addColorStop(0.45, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  });
+  t.colorSpace = 'srgb'; return t;
+}
