@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { TopIndex } from '../tools/web-export/pave.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { kind, TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
-import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from '../tools/web-export/walks.mjs';
+import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, seam, section, setStrip, sourceOf, stations, strips } from '../tools/web-export/walks.mjs';
 
 const owner = (source, more = {}) => ({ key: source, source, cat: 'concrete', road: false, osm: false, brick: false, ...more });
 const CORE = owner('core'), PLAZA = owner('plaza'), OSM = owner('osm', { osm: true }), ROAD = owner('road', { road: true, cat: 'asphalt' }), BRICK = owner('brick', { brick: true, cat: 'brick' });
@@ -255,4 +255,29 @@ test('the seam round a lawn piece closes small steps, not where paving covers it
   assert.equal(count(() => 11), 0);
   assert.equal(count(() => null), 0);
   assert.equal(count(() => 10.02, () => true), 0);
+});
+
+test('one scripted area is one source, whatever its paving is made of', () => {
+  const quad = ['concrete', 'brick', 'asphalt', 'pavers', 'brick_pavers'].map(k => sourceOf('sw_quadplazambpb_t_-1_1.glb', `SW_ground_quadplaza_${k}_-1_1`));
+  assert.deepEqual([...new Set(quad)], ['sw_SW_ground_quadplaza']);
+  assert.equal(sourceOf('sw_t_0_1.glb', 'SW_ground_core_concrete_0_1_UNVERIFIED'), 'sw_SW_ground_core');
+  assert.equal(sourceOf('t_-1_1.glb', 'QXP_footway_313026396_UNVERIFIED'), 'QXP_footway_313026396');
+});
+
+// the exporter gives equal materials one name: steps in the concrete of the court beside them once turned that court
+// into "tread", so the walk pass saw no walk there and laid a strip over it
+test('the paving of every scripted ground mesh counts as paving', () => {
+  const dir = new URL('../models/main/', import.meta.url), bad = [];
+  for (const f of readdirSync(dir).filter(n => /^sw_.*\.glb$/.test(n))) {
+    const b = readFileSync(new URL(f, dir)), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString());
+    for (const m of g.meshes ?? []) {
+      if (!/^SW_ground_\w+?_(concrete|brick_pavers|pavers|brick|asphalt)_/.test(m.name)) continue;
+      for (const p of m.primitives) {
+        const mat = g.materials[p.material];
+        if (mat.name === 'SW_lawn_bank_edge') continue; // the grass bank down from a paving's edge
+        if (kind(m.name, mat.name, mat.extras?.cat ?? '') !== 'paving') bad.push(`${f} ${m.name} ${mat.name}`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
 });

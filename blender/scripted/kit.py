@@ -21,6 +21,8 @@ KINDS = {
     "asphalt": "asphalt",
     "concrete": "concrete",
     "brick": "brick",
+    "pavers": "pavers",
+    "brick_pavers": "pavers_red",
     "turf": "turf",
     "lawn": "lawn",
     "mulch": "mulch",

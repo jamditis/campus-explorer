@@ -11,7 +11,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FLAT, FLUSH, inside, kind, LAID_ON, reach, REACH as LAID, refine, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, seam, section, setStrip, stations, strips } from './walks.mjs';
+import { apron, closings, CELL, corners, faces, lawn, leftovers, ring, routes, seam, section, setStrip, sourceOf, stations, strips } from './walks.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -65,7 +65,7 @@ for (const f of files) {
     if (q.what === 'line') continue;
     const over = q.what === 'soft' && (q.cat === 'mulch' || LAID_ON.test(`${q.mesh} ${q.mat}`));
     const P = points(q.node.getWorldMatrix(), q.prim.getAttribute('POSITION')), ix = q.prim.getIndices().getArray(), key = `${f}|${q.mesh}|${q.mat}`;
-    if (!owners.has(key)) owners.set(key, { key, file: f, mesh: q.mesh, mat: q.mat, source: `${/^(sw_|n_)?/.exec(f)[0]}${q.mesh.replace(/(_-?\d+_-?\d+)?(_UNVERIFIED)?(\.\d+)?$/, '').replace(/_(concrete|brick|asphalt)$/, '')}`, cat: q.cat, road: q.cat === 'asphalt', osm: /^Footpaths_OSM/.test(q.mesh), brick: q.cat === 'brick' });
+    if (!owners.has(key)) owners.set(key, { key, file: f, mesh: q.mesh, mat: q.mat, source: sourceOf(f, q.mesh), cat: q.cat, road: q.cat === 'asphalt', osm: /^Footpaths_OSM/.test(q.mesh), brick: q.cat === 'brick' });
     for (let t = 0; t < ix.length; t += 3) {
       const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
       if (!meetsRoute(a, b, c)) continue;

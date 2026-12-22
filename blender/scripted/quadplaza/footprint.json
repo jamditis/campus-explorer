@@ -1,0 +1,94 @@
+{
+ "zone": "qp_quad",
+ "notes": "The Student Center Quad between Partridge Hall and the Student Center: an upper level (139.27 m) and a lower court (138.32 m) with six broad steps between them on three sides. Outlines from the NJ 2020 ortho, heights from the 3DEP LiDAR ground returns (medians within 1 m of each listed point). Red brick: issue #565, from Joe's December 1, 2026 photo, which was not at hand; its tone is between that and the ortho's, and the bond is UNVERIFIED.",
+ "footprint": [
+  [-65.4, 224.9],
+  [-74.8, 224.4],
+  [-74.8, 219.3],
+  [-71.7, 219.2],
+  [-71.7, 215.3],
+  [-64.1, 215.3],
+  [-58.9, 220.9],
+  [-46.75, 236.35],
+  [-46.0, 236.95],
+  [-20.12, 225.5],
+  [-13.0, 228.9],
+  [-12.55, 227.6],
+  [-7.0, 226.3],
+  [-1.7, 229.8],
+  [4.4, 243.4],
+  [7.5, 251.2],
+  [11.2, 250.9],
+  [13.25, 255.25],
+  [-10.95, 266.05],
+  [-12.3, 265.4],
+  [-8.9, 273.6],
+  [-9.6, 276.3],
+  [-13.6, 281.0],
+  [-20.1, 283.2],
+  [-24.8, 283.9],
+  [-24.8, 277.3],
+  [-26.0, 275.2],
+  [-27.0, 271.9],
+  [-38.6, 266.8],
+  [-40.0, 268.9],
+  [-54.8, 274.7],
+  [-60.2, 273.7],
+  [-60.2, 276.6],
+  [-65.2, 276.6]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "The quad takes over the north edge of core's ground (claim), so its objects go in tiles of their own.",
+ "supersede": {
+  "notes": "clip: the main model's plaza (paving, rims, LiDAR patches, seam fills) inside the footprint. claim: core's narrow walks round the lower court. volumes: the wall that closed the torn edge at y 248.",
+  "clip": [
+   "CM_Partridge_E_arcade_floor_and_walk",
+   "Context_skirt",
+   "Curb_edges_OSM",
+   "Footpath control",
+   "Footpaths_OSM",
+   "Lawn_worn_edge_along_walks",
+   "MN lawn bank south of the Annex lower walk",
+   "North_ground_ortho2020",
+   "OK_Schmitt_entrance_walk_lawn_embankment",
+   "OX_CELS_walk_scoring_joints",
+   "OY_walk_panel_tone_CELS_Calcia",
+   "PB2_walk_lawn_fillet",
+   "QW_DTM_north_edge_ramp",
+   "QXP_footway_313026396",
+   "QXP_footway_313026397",
+   "QXP_pedestrian_area_313024781",
+   "QY_rim_313024781",
+   "QY_wear_junctions",
+   "RZ2_SC_LiDAR_ground_patch",
+   "Roads_OSM",
+   "SA_ground_lower_patch",
+   "SW_ground_raised_Strip_between",
+   "Terrain_LiDAR_DTM_1m_pf",
+   "UG_Partridge_E_seam_fill_lawn",
+   "WS10_Morehead_walk_brick_edging",
+   "WS113_terrain_fan_fill_DTM1m",
+   "WS316_SC_Annex_stair_top",
+   "WS317_SC_front_stair_E_ext_foot_hex",
+   "WS60_terrain_edge_apron",
+   "fallen_leaves",
+   "walk_edge_weeds"
+  ],
+  "drop": [
+   "far_houses"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "core"
+  ],
+  "volumes": [
+   {
+    "name": "quad_torn_edge_wall",
+    "meshes": [
+     "Plaza lawn edge wall (over the walk's torn edge; form UNVERIFIE"
+    ],
+    "why": "an invented wall over the torn edge of the old walk; the lower court is level there"
+   }
+  ]
+ }
+}

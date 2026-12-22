@@ -22,6 +22,8 @@ LAYER = {
     "turf": 4,
     "concrete": 5,
     "brick": 6,
+    "pavers": 6,
+    "brick_pavers": 6,
 }
 YD = 0.9144
 PAINTABLE = {"asphalt", "turf", "gravel"}  # gravel: chalk lines on a clay infield
@@ -132,6 +134,17 @@ def build_order(names, after):
     return out
 
 
+def take_fields(lay):
+    """Put the height fields a plan names (`fields`: name -> points [x, y, z], court_steps.Field)
+    in place of their names on the surfaces and buildings that use them."""
+    for s in lay["surfaces"]:
+        if "field" in s:
+            s["field"] = lay["fields"][s["field"]]
+    for b in lay["buildings"]:
+        if b.get("style") == "court_steps":
+            b["upper"], b["lower"] = lay["fields"][b["upper"]], lay["fields"][b["lower"]]
+
+
 def load(plan_dir):
     """Merge every *.json of one area folder (sorted by name) into one layout dict."""
     out = dict(
@@ -160,6 +173,7 @@ def load(plan_dir):
         claim=[],
         # bridges, road heights, barriers and raised paint (network.py writes it; roadworks.py)
         roadworks=None,
+        fields={},  # heights of paving on two levels (court_steps.py), by name
     )
     out["area"] = Path(plan_dir).name
     for f in sorted(Path(plan_dir).glob("*.json")):
@@ -207,12 +221,14 @@ def load(plan_dir):
             out[key].extend(dict(p, zone=zone) for p in plan.get(key, []))
         # floors from plans and rough floors from footprints and levels (rough.py)
         out["interiors"].extend(dict(p, zone=zone) for p in rough.expand(plan))
+        out["fields"].update(plan.get("fields", {}))
         if plan.get("roadworks"):
             out["roadworks"] = plan["roadworks"]
         if plan.get("adopt"):
             out["adopt"].append(dict(plan["adopt"], zone=zone))
         out["volumes"].extend((plan.get("supersede") or {}).get("volumes", []))
         out["claim"].extend((plan.get("supersede") or {}).get("claim", []))
+    take_fields(out)
     for i, s in enumerate(out["surfaces"]):
         s["layer"] = (s.get("layer", LAYER[s["kind"]]), i)
         if geom.area(s["ring"]) < 0:
