@@ -23,9 +23,11 @@ sys.path.insert(0, str(HERE))
 
 import building  # noqa: E402
 import geom  # noqa: E402
+import grades  # noqa: E402
 import ground  # noqa: E402
 import kit  # noqa: E402
 import layout  # noqa: E402
+import roadworks  # noqa: E402
 import seam  # noqa: E402
 
 SEAM = seam.Seam()  # heights on the edges the areas of this build share
@@ -137,6 +139,7 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
         lidar, edge, lay["lifts"], lay["footprint"], paved, voids, caps=caps, roads=roads,
         paving_edge=held, shared=[o["footprint"] for o in others if o["footprint"]],
         claimed=[layout.load(HERE / name)["footprint"] for name in lay["claim"]],
+        grades=grades.Grades(lay["roadworks"]) if lay["roadworks"] else None,
     )
     authored = data / "authored"
     lay["image_dir"] = str(authored) if authored.exists() else None  # paint sheets, also on roofs
@@ -150,7 +153,7 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     # and the vertices the areas built before put on it, their surfaces' corners too (seam.Seam)
     lay["seam_new"] = SEAM.on_ring(lay["footprint"], lay["seam_points"])
     lay["seam_points"] += lay["seam_new"]
-    objects = ground.build(lay, terrain, lay["image_dir"], SEAM)
+    objects = ground.build(lay, terrain, lay["image_dir"], SEAM) + roadworks.build(lay)
     try:
         import place  # object builders; optional while the ground is being worked on
     except ImportError:
