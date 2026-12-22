@@ -1,8 +1,8 @@
 {
-  "zone": "Railway Bridge",
+  "zone": "Yogi Berra",
   "buildings": [
     {
-      "name": "yogi_berra_drive",
+      "name": "drive_over_tracks",
       "style": "railway_bridge",
       "origin": [-245.34, 457.35],
       "axis": [0.9165, -0.4],

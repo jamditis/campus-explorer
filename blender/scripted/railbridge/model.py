@@ -49,13 +49,14 @@ def build(plan, name):
         s, t, z = p
         return (ox + ux * s - uy * t, oy + uy * s + ux * t, z)
 
+    # no "rail" in object or material names: the site build takes such paving for a handrail (pave.mjs)
     base = name.removesuffix("_UNVERIFIED")
     # the viewer tones plain asphalt down (look.js); this comes out as the painted sheets beside it
-    asphalt = kit.mat("asphalt", "railbridge_road", kit.srgb("#b4b3b1"), rough=0.95)
-    yellow = kit.mat("paint", "railbridge_line_yellow", kit.srgb("#e8ba28"), rough=0.8)
-    paving = kit.mat("concrete", "railbridge_walk", kit.srgb("#c9c3b8"), rough=0.9)
-    concrete = kit.mat("concrete", "railbridge_concrete", kit.srgb("#b9b4a9"), rough=0.9)
-    steel = kit.mat("metal", "railbridge_steel", kit.srgb("#8d9296"), rough=0.6, metal=0.4)
+    asphalt = kit.mat("asphalt", "drive_over_road", kit.srgb("#b4b3b1"), rough=0.95)
+    yellow = kit.mat("paint", "drive_over_line_yellow", kit.srgb("#e8ba28"), rough=0.8)
+    paving = kit.mat("concrete", "drive_over_walk", kit.srgb("#c9c3b8"), rough=0.9)
+    concrete = kit.mat("concrete", "drive_over_concrete", kit.srgb("#b9b4a9"), rough=0.9)
+    steel = kit.mat("metal", "drive_over_steel", kit.srgb("#8d9296"), rough=0.6, metal=0.4)
     objects = []
 
     def done(b, recalc=True):
