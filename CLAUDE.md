@@ -57,7 +57,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `geom.py`, `layout.py` | Pure plan geometry (true-arc corners) and the layout shared by paint and ground |
 | `terrain.py`, `ground.py`, `paint.py` | Heights (paving graded, soft ground from LiDAR, level water); one seamless ground mesh; paint sheets for road lines, stalls and the football field |
 | `network.py` | The road areas' plans (`streets`, `interchange`) from their `network.json`: one carriageway from the streets' ribbons, curb returns where they meet, curbs, walks, paint (pure, tested) |
-| `grades.py`, `roadworks.py` | Roads over roads (`interchange`): the ground at each road's own height, and bridges, barriers and raised paint |
+| `grades.py`, `roadworks.py` | Roads over roads (`interchange`): the ground at each road's own height, retaining walls, and bridges (girders, abutments, piers), barriers and raised paint |
 | `seam.py`, `supersede.py` | Edges two areas share: the same vertices and heights in both meshes; the rules that cut other sources' ground out of each footprint (`OVERLAP` reaches 0.6 m into a neighbour) |
 | `stand.py`, `fixtures.py`, `place.py` | Grandstands (aluminium kit, solid concrete bowl) and fixtures, and where the plan puts them |
 | `marks.py` | Shapes of lane arrows, crosswalks and pavement words as paint outlines (pure, tested) |
