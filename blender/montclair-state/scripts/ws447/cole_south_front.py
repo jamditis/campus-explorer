@@ -19,9 +19,10 @@ import sys
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-HERE = globals().get("FRONTS_DIR") or os.path.dirname(os.path.abspath(sys._getframe().f_code.co_filename))
-if HERE not in sys.path:
-    sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.realpath(sys._getframe().f_code.co_filename))
+BLENDER = os.path.normpath(os.path.join(HERE, "..", "..", ".."))  # the shared fronts.py
+if BLENDER not in sys.path:
+    sys.path.insert(0, BLENDER)
 import fronts as fr  # noqa: E402
 
 TAG = "FCOLES"

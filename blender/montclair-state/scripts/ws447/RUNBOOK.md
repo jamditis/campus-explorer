@@ -1,7 +1,7 @@
 # ws447: six building fronts
 
 Run on `montclair_state_ws446.blend`
-in this order. `fronts.py` is a module and must stay beside the scripts.
+in this order. They import the shared parts from `blender/fronts.py`.
 
 | Batch | Building | Issue | Script | Tiles |
 |---|---|---|---|---|
