@@ -56,7 +56,8 @@ export function drop(z, beside) {
 }
 
 // A step of LOW or less down to lower lawn also gets a slope of 1 in LEAN out from the edge: an upright face there, a few
-// centimetres high, showed as a dark dash across the lawn (#244)
+// centimetres high, showed as a dark dash across the lawn (#244). The slope is a design choice, UNVERIFIED: the real
+// lawn's shape between two sources' heights was not measured
 export const LOW = 0.3, LEAN = 4;
 export const RUN = LOW * LEAN; // metres: the farthest a slope runs
 
@@ -97,6 +98,11 @@ const cellOf = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CEL
 export class Cells {
   constructor() { this.s = new Set(); this.full = null; }
   add(x, y) { this.s.add(cellOf(x, y)); this.full = null; }
+  /** Every cell within r of (x, y), as a square: wherever a query up to r away can fall. */
+  around(x, y, r) {
+    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++)
+      for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j++) this.add(i * CELL, j * CELL);
+  }
   /** Whether the plan box of triangle a, b, c meets a cell that holds a point. */
   meets(a, b, c) {
     const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0], c[0]) / CELL);

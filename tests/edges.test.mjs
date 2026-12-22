@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DROP, Ground, LEAN, LOW, PAST, STEP, corners, drop, fan, flat, foot, openEdges, outward } from '../tools/web-export/edges.mjs';
+import { Cells, DROP, Ground, LEAN, LOW, PAST, RUN, STEP, corners, drop, fan, flat, foot, openEdges, outward } from '../tools/web-export/edges.mjs';
 
 test('the open edges of two triangles are the four outline edges, not the shared one, even split by material', () => {
   // a 1 m square in two triangles; the second triangle's copy of the shared corners (a material seam)
@@ -59,4 +59,13 @@ test('a slope that ends has a quarter-round side down to the lower lawn', () => 
   assert.ok(Math.hypot(a[0], a[1] + 0.8) < 1e-9 && Math.hypot(c[0] + 0.8, c[1]) < 1e-9); // 4 times the 20 cm step
   assert.ok(Math.abs(Math.hypot(b[0], b[1]) - 0.8) < 1e-9 && b[0] < 0 && b[1] < 0);
   assert.equal(fan([0, 0, 10], [0, -1], [-1, 0], new Ground(), new Ground()), null);
+});
+
+test('ground a corner\'s slope can reach is all in the index, so it never runs over paving (#631)', () => {
+  // lawn 0 to 1.9 m, paving 2 to 2.4 m both ways: from the corner the slope heads across the diagonal onto the paving
+  const near = new Cells(); near.around(1.9, 1.9, RUN);
+  const paving = [[[2, 2, 0], [2.4, 2, 0], [2.4, 2.4, 0]], [[2, 2, 0], [2.4, 2.4, 0], [2, 2.4, 0]]];
+  assert.ok(paving.every(t => near.meets(...t)));
+  assert.ok(near.meets([0.8, 0.8, 0], [0.9, 0.8, 0], [0.9, 0.9, 0]));
+  assert.ok(!near.meets([20, 20, 0], [21, 20, 0], [20, 21, 0]));
 });

@@ -72,8 +72,9 @@ const near = new Cells();
 let open = 0;
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`);
-  for (const { node, mesh, list } of grounds(doc, ['soft'])) for (const [, , , n, m] of edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))) {
-    for (const d of [OUT, RUN / 2, RUN]) near.add(m[0] + n[0] * d, m[1] + n[1] * d);
+  for (const { node, mesh, list } of grounds(doc, ['soft'])) for (const [, , , n, m, p, q] of edgesOf(node.getWorldMatrix(), list, SKIRTED.test(mesh.getName()))) {
+    near.add(m[0] + n[0] * OUT, m[1] + n[1] * OUT);
+    for (const e of [m, p, q]) near.around(e[0], e[1], RUN); // a slope runs any way out of a corner, and round an end
     open++;
   }
 }
@@ -117,15 +118,16 @@ for (const f of files) {
         if (!hung) faces[k].push(upright(a, b, d, n));
       }
     }
-    // behind a slope the upright face stays only where the slope ends beside an edge with none: its side is open there
-    for (const [k, p, q, face] of behind) if (stands.has(p.join()) || stands.has(q.join())) faces[k].push(face);
     // an end that one slope only comes to: its side goes round, so no wedge stays open to a neighbour mesh's slope
     for (const at of ends.values()) if (at.length === 1) {
       const [[k, e, end, dir, along, s]] = at, feet = fan(end, dir, along, lawn, hard);
-      if (!feet) continue;
+      if (!feet) { stands.add(end.join()); continue; } // no room for it (paving beside the slope): the face behind closes it
       const [f0, f1, f2] = feet.map(f => [e, f.map((v, i) => v - end[i])]);
       faces[k].push(s > 0 ? [[e, [0, 0, 0]], f2, f1, f0] : [[e, [0, 0, 0]], f0, f1, f2]);
     }
+    // behind a slope the upright face stays only where the slope ends beside an edge with none, or with
+    // no way round: its side is open there
+    for (const [k, p, q, face] of behind) if (stands.has(p.join()) || stands.has(q.join())) faces[k].push(face);
     if (!faces.some(x => x.length)) continue;
     // a model-frame vector (x, y, z) is (x, z, -y) in the viewer frame; in the node's space, through the inverse 3x3
     const m = [w[0], w[1], w[2], w[4], w[5], w[6], w[8], w[9], w[10]];
