@@ -71,6 +71,7 @@ export function createWorld(app, prepare, release = () => {}) {
     floor.userData.left = key; floor.geometry.dispose();
     floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); floor.visible = left.length > 0;
   }
+  const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
@@ -85,7 +86,8 @@ export function createWorld(app, prepare, release = () => {}) {
   // leaves (late) never hold it (shownInView)
   const shown = t => shownInView(t, SETTLE_FAILS);
   // the tiles round the campus with no square (the town, the far houses, the skirt) are in or settled after their retries
-  const townIn = () => tiles.every(t => t.center || t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  // (on lite the light stand-in of the town's ground counts for the tiles it stands for: loadTown)
+  const townIn = () => tiles.every(t => t.center || t.stand || t.state === 'ready' || t.fails >= SETTLE_FAILS);
   const urgent = new Set();
   const progress = { loaded: 0, total: 1, tiles: 0, count: 0 };
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
@@ -176,7 +178,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const path = base + dirOf(tile.file); // image URIs are relative to the tile's own folder
       const gltf = await loader.parseAsync(buf, path);
       if (my !== token) return;
-      const root = gltf.scene; root.name = tile.file.replace('.glb', '').split('/').pop();
+      const root = gltf.scene; root.name = nameOf(tile.file);
       shareTextures(gltf, root, path);
       strip(root); dropUnmaterialled(gltf);
       await fitTextures(root, LITE_TEX.tile);
@@ -189,6 +191,7 @@ export function createWorld(app, prepare, release = () => {}) {
       group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see rebalance
       replaced(tile);
       if (tile.far) updateLods(true); // hide the far version that stood in for it
+      if (tile.stand) dropStand(tile);
       if (tile.center) expandBounds(root);
       // the first centred tile in makes the floor if the first batch had none (only the skirt came); a lower one lowers it
       if (floorWanted && !floor) addFloor();
@@ -347,7 +350,7 @@ export function createWorld(app, prepare, release = () => {}) {
         continue;
       }
       if (my !== token) { free(root); return; }
-      root.name = `lod_${tile.file.replace('.glb', '').split('/').pop()}`;
+      root.name = `lod_${nameOf(tile.file)}`;
       strip(root); // the far version carries the same objects as the full tile
       prepare(root, tile, { far: true });
       root.updateMatrixWorld(true);
@@ -362,6 +365,31 @@ export function createWorld(app, prepare, release = () => {}) {
       app.emit('far', { tile });
     }
   }
+  /**
+   * On lite, the town's ground as one light file (tools/web-export/town_lite.mjs: a node per tile it stands for), so
+   * the town lies round the campus long before those tiles come. Each part goes when its tile is in.
+   */
+  async function loadTown(file, my) {
+    try {
+      const g = await loader.parseAsync(await fetchBytes(base + file, { signal: abort.signal }), base + dirOf(file));
+      if (my !== token) return;
+      for (const part of [...g.scene.children]) {
+        const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
+        if (!tile || tile.state === 'ready') { free(part); continue; }
+        strip(part); prepare(part, tile, { far: true });
+        part.traverse(o => { if (o.isMesh) o.userData.hidden = true; }); // not picked, as a far version
+        part.updateMatrixWorld(true);
+        await compileReady(renderer, part, camera, scene);
+        // in meanwhile, or replaced by its full version (loadAll)
+        if (my !== token || tile.state === 'ready' || !tiles.includes(tile)) { free(part); release(part); continue; }
+        group.add(part); tile.stand = part;
+      }
+      trimFloor(); app.invalidate(true);
+    } catch (e) {
+      if (e.name !== 'AbortError') console.warn('the light town did not load', e); // its tiles come first then (nextTile)
+    }
+  }
+  function dropStand(tile) { group.remove(tile.stand); free(tile.stand); release(tile.stand); tile.stand = null; }
   /** Swap full tiles and far versions for the camera position and what is in memory. Returns true when something changed. */
   function updateLods(force = false) {
     const now = performance.now(); if (!force && now - lodLast < 250) return false; lodLast = now;
@@ -445,11 +473,11 @@ export function createWorld(app, prepare, release = () => {}) {
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
     const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null;
     const order = orderTiles(pending, { x: _focus.x, z: _focus.z }, dir && { x: dir.x, z: dir.z });
-    // from above on the full profile, what the view still misses comes first: the tiles round the campus with no square
-    // of their own (the town, the far houses: 10 MB; the skirt, the ground, came in the first batch) and the squares in
-    // view with nothing standing in for them. For a walker and on lite the town comes last
-    if (profile === 'full' && app.state.mode === 'orbit') {
-      const seen = new Set(inView()), missing = order.find(t => !t.center || seen.has(t) && !shown(t));
+    // from above, what the view still misses comes first: the tiles round the campus with no square of their own (the
+    // town, the far houses: 9 MB; the skirt, the ground, came in the first batch) and the squares in view, with nothing
+    // standing in for them. For a walker the town comes last
+    if (app.state.mode === 'orbit') {
+      const seen = new Set(inView()), missing = order.find(t => t.center ? seen.has(t) && !shown(t) : !t.stand);
       if (missing) return missing;
     }
     // a square's shrub leaves (`late`, tools/web-export/leaves.mjs) wait for the rest of their square, so a walker
@@ -496,7 +524,7 @@ export function createWorld(app, prepare, release = () => {}) {
     app.emit('scene:ready');
     if (stream) {
       // the far versions of the squares in view first, so the land under the missing ones is soon covered
-      await loadLods(my, { viewOnly: true }); // data saver: only the first batch
+      await Promise.all([lite && man.town && loadTown(man.town, my), loadLods(my, { viewOnly: true })]); // data saver: only the first batch
     }
     if (my !== token) return;
 
@@ -550,6 +578,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const old = tile.replaces; tile.replaces = null;
     if (!old) return;
     tiles = tiles.filter(t => t !== old); progress.count--; progress.total -= old.bytes; urgent.delete(old);
+    if (old.stand) dropStand(old);
     if (old.root) evict(old);
     else if (old.state === 'loading') old.state = 'dropped'; // loadTile frees it when it lands
     else if (old.state === 'error') progress.loaded -= old.bytes; // a failed tile counted as loaded
