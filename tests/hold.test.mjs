@@ -29,3 +29,11 @@ test('work asked for while the first part loads waits for it too, and a second c
   hold.close(); landIn(); await settle(); assert.deepEqual(done, ['farcover']);
   hold.open(); assert.deepEqual(done, ['farcover', 'tools', 'finds']);
 });
+
+test('a first part asked for while others load holds the rest back too', async () => {
+  const done = [], hold = createHold(true), settle = () => new Promise(setImmediate);
+  let landIn, farIn; hold.run(() => new Promise(r => { landIn = r; }), true); hold.run(() => done.push('tools'));
+  hold.open(); hold.run(() => new Promise(r => { farIn = r; }), true);
+  landIn(); await settle(); assert.deepEqual(done, []);
+  farIn(); await settle(); assert.deepEqual(done, ['tools']);
+});
