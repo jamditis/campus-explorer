@@ -79,34 +79,5 @@
  ],
  "clears": [
  ],
- "lawns": [
-  {
-   "name": "Schmitt Hall, south lawn",
-   "why": "old lawns stood 15 cm over the walk's edge and cut teeth in it; heights from the LiDAR",
-   "into": "sw_t_0_0.glb|SW_ground_core_asphalt_0_0_UNVERIFIED|SW_lawn_bank_edge",
-   "ring": [
-    [20.0, 120.9],
-    [15.2, 116.2],
-    [28.8, 114.2]
-   ],
-   "x": 14.0,
-   "y": 113.0,
-   "step": 1.0,
-   "heights": [
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 137.57, 137.55, null, null],
-    [null, null, null, null, null, null, null, null, 137.67, 137.66, 137.64, 137.62, 137.61, 137.59, 137.58, 137.57, null, null],
-    [null, 137.83, 137.81, 137.79, 137.77, 137.75, 137.73, 137.71, 137.69, 137.67, 137.65, 137.63, 137.61, 137.59, 137.6, 137.59, null, null],
-    [null, 137.85, 137.83, 137.81, 137.79, 137.77, 137.74, 137.72, 137.69, 137.72, 137.72, 137.73, 137.67, 137.62, 137.61, 137.6, null, null],
-    [null, 137.86, 137.84, 137.84, 137.84, 137.86, 137.88, 137.88, 137.85, 137.81, 137.79, 137.72, 137.65, 137.64, 137.63, null, null, null],
-    [null, 137.88, 137.86, 137.84, 137.83, 137.89, 137.92, 137.91, 137.87, 137.83, 137.81, 137.69, 137.67, 137.67, null, null, null, null],
-    [null, null, 137.86, 137.85, 137.83, 137.81, 137.87, 137.95, 137.91, 137.83, 137.71, 137.7, 137.7, null, null, null, null, null],
-    [null, null, null, 137.85, 137.82, 137.8, 137.79, 137.87, 137.85, 137.77, 137.73, 137.73, null, null, null, null, null, null],
-    [null, null, null, null, 137.84, 137.84, 137.85, 137.89, 137.79, 137.79, 137.78, null, null, null, null, null, null, null],
-    [null, null, null, null, null, 137.88, 137.88, 137.91, 137.8, 137.81, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, 137.93, 137.93, 137.82, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, 137.96, 137.97, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
-   ]
-  }
- ]
+ "lawns": []
 }
