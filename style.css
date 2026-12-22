@@ -53,7 +53,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #panel-body>.row button,.tools-main button{min-height:36px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
 #trains-row{display:flex;align-items:center;gap:8px;margin-top:8px}#trains-row[hidden]{display:none}
-#trains-next{flex:1;min-width:0;margin:0;color:var(--muted);font-size:12px;line-height:1.35}#trains-watch{flex:none}
+#trains-next{flex:1;min-width:0;margin:0;color:var(--muted);font-size:12px;line-height:1.35}#trains-watch{flex:none;min-height:36px;font-size:13px}
 #more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
 #more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
 #more>summary::-webkit-details-marker{display:none}

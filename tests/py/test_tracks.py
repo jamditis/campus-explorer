@@ -43,6 +43,14 @@ class Shape(unittest.TestCase):
         self.assertEqual(bt.thin(pts, 0.01), [0, 50, 100])
 
 
+class RailSpan(unittest.TestCase):
+    def test_where_the_modelled_rails_begin_and_end(self):
+        found, s = [None, None, 5.0, None, 5.1, None], [0, 10, 20, 30, 40, 60]
+        self.assertEqual(bt.rail_span(found, s, False), [20, 40])
+        self.assertEqual(bt.rail_span(found, s, True), [20, 40])
+        self.assertEqual(bt.rail_span([1.0, 1.0, None], [0, 10, 50], True), [40, 50])
+
+
 class Limits(unittest.TestCase):
     def test_limits_follow_the_direction_of_travel(self):
         spans = [(100, 26.8), (50, 26.8), (30, 15.6)]

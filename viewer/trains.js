@@ -3,7 +3,7 @@
 // train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
-import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, parseTrainClock, trainRow } from './trains-math.js';
+import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, parseTrainClock, trainRow } from './trains-math.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
@@ -16,8 +16,9 @@ const HIDDEN_MS = 500; // how often to check whether buildings hide a train
 const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus redraws the shadow map, this often
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
-// the middle of the station platform, and where Watch looks at it from
-const STATION = { x: -22, y: 109.5, z: -1112 }, WATCH = { x: 26, y: 124, z: -1035 };
+const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
+// Watch looks from over the platform's south end along both tracks (chosen from pictures: trees hide the sides)
+const STATION = { x: -25, y: 107.5, z: -1075 }, WATCH = { x: -33, y: 120, z: -960 };
 
 export async function createTrains(app, params) {
   const { THREE } = app;
@@ -44,7 +45,7 @@ export async function createTrains(app, params) {
   }
 
   let sleepUntil = 0;
-  setClock(params.get('train') === 'now' ? NOW : params.get('trainclock'));
+  setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
 
   // ---- the meshes ----
   const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false;
@@ -58,7 +59,7 @@ export async function createTrains(app, params) {
       // a train coming or going at the end of the line: a fixed scatter of its pixels, so it needs no blending
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( fract( dot( gl_FragCoord.xy, vec2( 0.75487767, 0.56984029 ) ) ) >= vFade ) discard;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.12, vFin.y );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.8, 0.52 ) * max( vFin.x * trainNight * 0.85, vFin.z );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * max( vFin.x * trainNight * 0.8, vFin.z );');
   };
   material.customProgramCacheKey = () => 'train';
   const model = buildTrainModel(THREE), meshes = {};
@@ -80,6 +81,11 @@ export async function createTrains(app, params) {
   const glow = new THREE.Points(glowGeo, new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
   glow.name = 'train_lamp_glow'; glow.frustumCulled = false; group.add(glow);
   app.scene.add(group);
+
+  // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
+  const beyond = new THREE.Mesh(model.track(bareTrack(tracks)), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  beyond.name = 'track_beyond_the_modelled_rails_UNVERIFIED'; beyond.receiveShadow = true; beyond.matrixAutoUpdate = false;
+  app.scene.add(beyond); app.invalidate(true);
 
   // ---- one train's parts ----
   const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
@@ -181,7 +187,7 @@ export async function createTrains(app, params) {
   }
 
   // ---- every frame, and nothing at all while the line is empty ----
-  let last = 0, shadowAt = 0, list = [], shown = true;
+  let last = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
     if (now < sleepUntil || app.covered) return;
     const lite = app.world.profile === 'lite';
@@ -199,14 +205,14 @@ export async function createTrains(app, params) {
     }
     draw(list); group.visible = shown;
     frustum.setFromProjectionMatrix(_m.multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse));
-    let ask = list.length !== before; // one came or went
-    for (const t of list) ask = wants(t, now) || ask;
-    if (!ask) return;
+    if (list.length !== before) owed = true; // one came or went
+    for (const t of list) if (wants(t, now)) owed = true;
+    if (!owed) return;
     if (!lite && app.renderer.shadowMap.enabled && now - shadowAt > SHADOW_MS) {
       app.focus(_v);
       for (const t of list) { pointAt(tracks.routes[t.route], t.s, _a); if (Math.hypot(_a[0] - _v.x, _a[2] - _v.z) < SHADOW_M) { shadowAt = now; app.look.invalidateShadows(); break; } }
     }
-    app.redraw();
+    if (app.redraw()) owed = false;
   }
   const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; glow.material.size = 1.2 + 2.6 * uniforms.trainNight.value; };
   app.on('sun', light); light();

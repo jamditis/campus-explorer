@@ -17,7 +17,8 @@ Usage (evidence stays outside the repository):
 
 Output (three.js metres, the frame of places.json): routes.<name> = {points: flat [x, y, z, ...] in
 the direction of travel, y the top of the rails; limits: [[metres from the start, m/s], ...], the
-speed limits in OpenStreetMap from there on; stops: {heights, msu: {at: metres from the start,
+speed limits in OpenStreetMap from there on; rails: [from, to] metres, where the model has rails
+(the viewer lays a plain track beyond them); stops: {heights, msu: {at: metres from the start,
 side: the platform's side of a train running that way}}}. Data (c) OpenStreetMap contributors, ODbL
 1.0. Heights: USGS 3DEP, public domain.
 """
@@ -210,6 +211,13 @@ def rail_heights(line: list, rails: list) -> list[float | None]:
     return out
 
 
+def rail_span(found: list[float | None], s: list[float], back: bool) -> list[float]:
+    """Where the modelled rails begin and end, in metres of a line run forward or `back`."""
+    at = [m for m, h in zip(s, found, strict=True) if h is not None]
+    first, last = (s[-1] - at[-1], s[-1] - at[0]) if back else (at[0], at[-1])
+    return [round(first, 1), round(last, 1)]
+
+
 def stop(line: list, platform: list) -> dict:
     """Where a train stops: the middle of the platform beside the line, and on which side it is."""
     ring = platform[0] == platform[-1]
@@ -266,7 +274,8 @@ def main(argv: list[str] | None = None) -> int:
             ]
         s = lengths(line)
         ground = [v[0] for v in ease([(g,) for g in fill(ground)], STEP_M, SMOOTH_M)]
-        top = rail_top(rail_heights(line, rails), ground, s, BLEND_M)
+        found = rail_heights(line, rails)
+        top = rail_top(found, ground, s, BLEND_M)
         top = [v[0] for v in ease([(t,) for t in top], STEP_M, 8)]
         pts = [(x, y, h) for (x, y), h in zip(line, top, strict=True)]
         if name.startswith("in"):
@@ -279,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
         routes[name] = {
             "limits": speed_limits(spans, name.startswith("in")),
             "points": [v for x, y, h in pts for v in (round(x, 2), round(h, 2), round(-y, 2))],
+            "rails": rail_span(found, s, name.startswith("in")),
             "stops": {
                 "heights": stop(
                     steps(pts, 1), shape(HEIGHTS_EAST if name.startswith("out") else HEIGHTS_WEST)

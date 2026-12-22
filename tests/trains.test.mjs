@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL } from '../viewer/trains-math.js';
+import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL, bareTrack } from '../viewer/trains-math.js';
+import * as THREE from '../vendor/three.module.js';
+import { buildTrainModel } from '../viewer/train-model.js';
 import { montclairClock } from '../viewer/finds-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
@@ -213,7 +215,35 @@ test('trainRow: one short line for the panel', () => {
   assert.equal(trainRow(tt, { day: 2, minute: 1040, date: '2026-12-22' }), 'Next train: from New York, due now');
   assert.equal(trainRow(tt, { day: 2, minute: 500, date: '2026-12-22' }), 'Next train: from New York, 5:20 PM');
   assert.equal(trainRow(tt, { day: 2, minute: 1300, date: '2026-12-22' }), 'Next train: to New York, tomorrow 6:40 AM');
-  assert.equal(trainRow(tt, { day: 6, minute: 600, date: '2026-12-19' }), 'No trains here today. Next: Monday 6:40 AM');
-  assert.equal(trainRow(tt, { day: 5, minute: 600, date: '2026-12-25' }), 'No trains here today. Next: Monday 6:40 AM');
+  assert.equal(trainRow(tt, { day: 6, minute: 600, date: '2026-12-19' }), 'No regular trains today. Next: Monday 6:40 AM');
+  assert.equal(trainRow(tt, { day: 5, minute: 600, date: '2026-12-25' }), 'No regular trains today. Next: Monday 6:40 AM');
   assert.equal(trainRow({ east: [], west: [] }, { day: 1, minute: 0 }), '');
+});
+
+test('bareTrack: plain track where the model has no rails, each stretch once', () => {
+  const tracks = parseTracks(read('tracks.json')), lines = bareTrack(tracks);
+  assert.ok(lines.length >= 3, `${lines.length} stretches`);
+  const total = lines.reduce((m, l) => m + l.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - l[i][0], p[2] - l[i][2]), 0), 0);
+  assert.ok(total > 3000 && total < 9000, `${total.toFixed(0)} m`);
+  for (const r of Object.values(tracks.routes)) assert.ok(r.rails[0] < r.stops.heights.at && r.rails[1] > r.stops.msu.at || r.away < 0, `${r.name}: both stations have rails`);
+  // no two stretches on the same track: points of one never lie on another, but where one takes over
+  lines.forEach((a, i) => lines.slice(i + 1).forEach(b => {
+    const on = b.slice(1, -1).filter(p => a.some(q => Math.hypot(p[0] - q[0], p[2] - q[2]) < 1)).length;
+    assert.ok(on <= 1, `${on} points shared`);
+  }));
+});
+
+test('the train model: every part inside the loading gauge, walls and ballast facing outward', () => {
+  const model = buildTrainModel(THREE), box = g => { g.computeBoundingBox(); return g.boundingBox; };
+  for (const kind of ['loco', 'coach', 'cab', 'leaf']) {
+    const g = model[kind], b = box(g), p = g.attributes.position, n = g.attributes.normal;
+    assert.ok(b.max.x <= 1.535 && b.min.x >= -1.535, `${kind}: ${b.min.x} to ${b.max.x} m wide`);
+    assert.ok(b.min.y >= 0.25 && b.max.y <= 4.45, `${kind}: ${b.min.y} to ${b.max.y} m high`);
+    for (let i = 0; i < p.count; i++) {
+      assert.ok([p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i)].every(Number.isFinite), `${kind}: vertex ${i}`);
+      if (kind !== 'leaf' && Math.abs(p.getX(i)) > 1.46 && Math.abs(n.getX(i)) > 0.7) assert.ok(n.getX(i) * p.getX(i) > 0, `${kind}: a wall faces inward at vertex ${i}`);
+    }
+  }
+  const bed = model.track([[[0, 0, 0], [0, 0, 10], [2, 0, 20]]]), n = bed.attributes.normal;
+  for (let i = 0; i < n.count; i++) assert.ok(n.getY(i) > -1e-3, 'the ballast and the rail tops face up');
 });

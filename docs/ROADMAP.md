@@ -86,6 +86,8 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] Georeferenced readout (latitude, longitude, NAVD88 elevation), compass, scale bar and measuring tool
 - [x] Film mode: eased camera shots at golden hour and after dark between letterbox bars, at the real sunset of the date shown; it also runs as an idle screensaver of generated flyovers, walks, interiors and views that keep clear of tree crowns and trunks
 - [x] Wayfinding: follow me (phone GPS and compass drive walk mode, the position never leaves the device), a walkable path network from OpenStreetMap with slopes and entrances, walking directions to a place's entrance, and a navigation HUD (route ribbon, arrow, next turn, arrival)
+- [x] Moving trains: NJ Transit's weekday trains on the modelled railway by the timetable and Montclair's clock (`viewer/trains.js`)
+- [ ] Moving trains, open: check the UNVERIFIED choices against what runs there (which track and platform face, train length, locomotive end, where a train that ends here goes; docs/VIEWER.md "Trains"), and take the two parked trains out of the source model so the tiles no longer carry them
 - [ ] Entrance doors that open for the walker (#119): the viewer side is in (`viewer/doors.js`); the building side needs `DOOR_*` leaves in the exported entrances, so far only the College of Communication and Media's
 - [ ] Home-screen web app (#135): offline start and a full-screen walk view
 - [ ] Tour, measure and film: one named owner of the view instead of pairwise stops (#145)

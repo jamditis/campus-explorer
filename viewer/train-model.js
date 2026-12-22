@@ -7,7 +7,7 @@
 
 const C = {
   silver: '#cfd3d6', pale: '#e4e6e7', roof: '#8d9296', black: '#17191c', glass: '#222c35', dark: '#26282a', inside: '#cdbf9f',
-  orange: '#ee7f1d', purple: '#7b2d83', blue: '#1b4c9c', yellow: '#e3b61f', steel: '#6f7376', door: '#b4b9bd',
+  orange: '#ee7f1d', purple: '#7b2d83', blue: '#1b4c9c', yellow: '#e3b61f', steel: '#6f7376', ballast: '#8a8178', rust: '#5a4b40', door: '#b4b9bd',
 };
 export const BODY = { half: 1.49, coachEnd: 12.8, locoEnd: 10.75, doorSlide: 0.66 };
 /** Where the leading and trailing lamps are: [x, y, z] in the car's own frame. */
@@ -22,13 +22,16 @@ export const LEAVES = DOORS.flatMap(z => [-1, 1].map(way => ({ z: z + way * DOOR
 export function buildTrainModel(THREE) {
   const _c = new THREE.Color(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _n = new THREE.Vector3();
 
+  /** How bright a window is at a height, 0.45 to 1: lamps in the ceiling of each deck, seats below. */
+  const lamplight = y => 0.45 + 0.55 * Math.min(1, Math.max(0, y < 1.8 ? (y - 0.86) / 0.66 : (y - 2.1) / 1.1));
+
   /** A mesh in the making: flat quads with a colour, and `fin` = [glow after dark, gloss (glass), always lit]. */
   function sheet() {
     const pos = [], nor = [], col = [], fin = [];
     const quad = (a, b, c, d, colour, f = [0, 0, 0]) => { // counter-clockwise seen from outside
       _u.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]); _w.set(d[0] - b[0], d[1] - b[1], d[2] - b[2]);
       _n.crossVectors(_u, _w).normalize(); _c.set(colour);
-      for (const p of [a, b, c, a, c, d]) { pos.push(...p); nor.push(_n.x, _n.y, _n.z); col.push(_c.r, _c.g, _c.b); fin.push(...f); }
+      for (const p of [a, b, c, a, c, d]) { pos.push(...p); nor.push(_n.x, _n.y, _n.z); col.push(_c.r, _c.g, _c.b); fin.push(f[0] * lamplight(p[1]), f[1], f[2]); }
     };
     const box = (x0, x1, y0, y1, z0, z1, colour, f) => {
       quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], colour, f); quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], colour, f);
@@ -219,5 +222,20 @@ export function buildTrainModel(THREE) {
     return s.geometry();
   }
 
-  return { loco: loco(), coach: coach(false), cab: coach(true), bogie: bogie(), leaf: leaf(), pantograph: pantograph() };
+  /** Plain track along polylines of rail-top points: a ballast bed with sloped shoulders and two rails. */
+  function track(lines) {
+    const s = sheet(), G = 0.7535;
+    for (const line of lines) {
+      const at = (i, x, y) => { // a point `x` to the side and `y` over the rail top
+        const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        return [line[i][0] + (b[2] - a[2]) / l * x, line[i][1] + y, line[i][2] - (b[0] - a[0]) / l * x];
+      };
+      const strip = (x0, y0, x1, y1, colour) => { for (let i = 1; i < line.length; i++) s.quad(at(i, x0, y0), at(i, x1, y1), at(i - 1, x1, y1), at(i - 1, x0, y0), colour); };
+      strip(-3.2, -1.4, -1.6, -0.2, C.ballast); strip(-1.6, -0.2, 1.6, -0.2, C.ballast); strip(1.6, -0.2, 3.2, -1.4, C.ballast);
+      for (const m of [-G, G]) { strip(m - 0.037, -0.2, m - 0.036, 0, C.rust); strip(m - 0.036, 0, m + 0.036, 0, C.steel); strip(m + 0.036, 0, m + 0.037, -0.2, C.rust); }
+    }
+    return s.geometry();
+  }
+
+  return { track, loco: loco(), coach: coach(false), cab: coach(true), bogie: bogie(), leaf: leaf(), pantograph: pantograph() };
 }

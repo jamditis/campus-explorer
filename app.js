@@ -80,11 +80,14 @@ const app = {
   },
   /**
    * Ask for one plain frame, like the idle sway's (no forced cull): for something that moves by itself, a train. On a
-   * GPU that needs more than SLOW_FRAME_MS per frame most of the time stays free for loading and input.
+   * GPU that needs more than SLOW_FRAME_MS per frame most of the time stays free for loading and input: then it
+   * answers false, and the caller asks again.
    */
   redraw() {
-    if (dirty > 0 || (frameMs > SLOW_FRAME_MS && performance.now() - drawnAt < frameMs * 4)) return;
+    if (dirty > 0) return true;
+    if (frameMs > SLOW_FRAME_MS && performance.now() - drawnAt < frameMs * 4) return false;
     dirty = 1; swayFrame = true;
+    return true;
   },
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },

@@ -23,9 +23,35 @@ export function parseTracks(json) {
   for (const [name, r] of Object.entries(json?.routes ?? {})) {
     const p = Float64Array.from(r.points), d = new Float64Array(p.length / 3);
     for (let i = 1; i < d.length; i++) d[i] = d[i - 1] + Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 2] - p[i * 3 - 1]);
-    routes[name] = { name, points: p, d, length: d[d.length - 1], limits: r.limits, stops: r.stops, away: name.startsWith('in') ? -1 : 1 };
+    routes[name] = { name, points: p, d, length: d[d.length - 1], limits: r.limits, stops: r.stops, rails: r.rails, away: name.startsWith('in') ? -1 : 1 };
   }
   return { routes };
+}
+
+/**
+ * The stretches of track the model has no rails for, each once however many routes share it: polylines [[x, y, z], ...]
+ * with a point about every `step` metres, y the top of the rails.
+ */
+export function bareTrack({ routes }, step = 12) {
+  const laid = [], out = [];
+  for (const r of Object.values(routes)) for (const [from, to] of [[0, r.rails[0]], [r.rails[1], r.length]]) {
+    const n = Math.round((to - from) / step), before = laid.length;
+    let line = [];
+    const end = () => { if (line.length > 1) out.push(line); line = []; };
+    for (let i = 0; i <= n && n > 0; i++) {
+      const p = pointAt(r, from + (to - from) * i / n, []);
+      line.push(p);
+      if (laid.slice(0, before).some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < step / 2 + 1 && beside(q, p, r, from + (to - from) * i / n) < 1.5)) end();
+      else laid.push(p);
+    }
+    end();
+  }
+  return out;
+}
+/** How far `q` lies to the side of route `r` at `s`, whose point there is `p`. */
+function beside(q, p, r, s) {
+  const a = pointAt(r, s - 1, []), b = pointAt(r, s + 1, []), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+  return Math.abs((q[0] - p[0]) * (b[2] - a[2]) - (q[2] - p[2]) * (b[0] - a[0])) / l;
 }
 
 /** The point `s` metres along a route, into `out` as [x, y, z]; before its start and past its end on along the end piece. */
@@ -230,7 +256,7 @@ export function trainRow(tt, clock) {
   const n = nextTrain(tt, clock);
   if (!n) return '';
   const day = n.days <= 0 ? '' : n.days === 1 ? 'tomorrow ' : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(clock.day + n.days) % 7]} `;
-  if (!weekdayService(clock) && n.days > 0) return `No trains here today. Next: ${day}${clockText(n.clock)}`;
+  if (!weekdayService(clock) && n.days > 0) return `No regular trains today. Next: ${day}${clockText(n.clock)}`;
   const who = n.dir === 'east' ? 'to New York' : 'from New York';
   return n.wait < 1 ? `Next train: ${who}, due now` : `Next train: ${who}, ${day}${clockText(n.clock)}${n.wait < 60 ? `, in ${n.wait} min` : ''}`;
 }
