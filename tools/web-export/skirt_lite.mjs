@@ -5,9 +5,9 @@
 // Every primitive is joined into one mesh (the viewer drapes the land cover over the whole skirt with one material),
 // its vertices welded at 2 cm, then simplified twice: first within BORDER_M (0.1 m) with its edges free, which thins
 // the 0.34 m ring along the campus edge and the 2 km edge without moving them by more than the 0.25 m the campus
-// ground overlaps; then within ERR_M (0.3 m) with its edges locked. The far houses are sunk 0.3 m into the 3DEP
-// ground (landcover.py), so that error does not lift one off the ground. Positions and normals are quantized and
-// the file is meshopt compressed.
+// ground overlaps; then within ERR_M (0.55 m) with its edges locked. The far houses and trees are
+// stood on this ground afterwards (ground_far.mjs), so that error lifts none off it. Positions and normals are
+// quantized and the file is meshopt compressed.
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -15,7 +15,7 @@ import { meshopt } from '@gltf-transform/functions';
 import { mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const BORDER_M = +(process.env.BORDER_M || 0.1), ERR_M = +(process.env.ERR_M || 0.5), WELD = 50; // 1 / 2 cm
+const BORDER_M = +(process.env.BORDER_M || 0.1), ERR_M = +(process.env.ERR_M || 0.55), WELD = 50; // 1 / 2 cm
 const [IN, OUT] = process.argv.slice(2);
 if (!IN || !OUT) { console.error('usage: node skirt_lite.mjs IN.glb OUT.glb'); process.exit(64); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
