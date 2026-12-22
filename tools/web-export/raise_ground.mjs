@@ -26,7 +26,6 @@ const places = JSON.parse(readFileSync(file, 'utf8')).places.map(p => ({ ...p, r
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
-const AERIAL = /(ground|skirt)_ortho/i; // terrain drawn from the air, exported as asphalt or as grass
 const OVER = 0.5; // metres over the rim's highest point up to which soft ground goes: what stands higher is a bank of its own.
 // A `walled` place has its ring inside walls: there the higher lawn goes too, cut just past the ring. Any of it left
 // over the court would go under by pave_ground.mjs, which then banks the lawn behind the wall down to it
@@ -43,7 +42,7 @@ function* grounds(doc) {
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4 || !prim.getIndices()) continue;
       const m = prim.getMaterial(), mat = m?.getName() ?? '';
-      const what = AERIAL.test(mat) ? 'soft' : kind(mesh.getName(), mat, m?.getExtras()?.cat ?? '');
+      const what = kind(mesh.getName(), mat, m?.getExtras()?.cat ?? '');
       if (!what) continue;
       const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray();
       if (what === 'soft') { // a soft primitive whose triangles mostly stand up is a plant, not ground

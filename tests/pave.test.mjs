@@ -14,6 +14,9 @@ test('paving and soft ground are told by category and name', () => {
   assert.equal(kind('QXP_footway_313026396_UNVERIFIED', 'OV_Paving_concrete_walk_tone', 'concrete'), 'paving');
   assert.equal(kind('SW_curbs_northeast_concrete', 'SW_curb', 'concrete'), null);
   assert.equal(kind('North_terrain_LiDAR_1m.001', 'North_road_tone', 'asphalt'), null); // ground with a road's colour
+  // terrain under the aerial photo is ground, though its image's name made the exporter call it asphalt (#590)
+  assert.equal(kind('M3b_north_LiDAR_DTM_1m_west_rail_corridor_UNVERIFIED_seam_mesh', 'North_ground_ortho2020.001', 'asphalt'), 'soft');
+  assert.equal(kind('WS268_W72_CollegeAve_Lot33_paving', 'North_ground_ortho2020.001', 'asphalt'), 'paving');
   assert.equal(kind('MID_streets_far_20261015ag_me', 'MID_street_asphalt', 'asphalt'), null);
   assert.equal(kind('Terrain_LiDAR_DTM_1m_pf', 'Ground_ortho_grass', 'grass'), 'soft');
   assert.equal(kind('SA_ground_lower_patch_UNVERIFIED', 'OW2_Context_skirt_ortho_strip_tone', ''), 'soft');
