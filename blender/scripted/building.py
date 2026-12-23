@@ -12,10 +12,12 @@ import kit
 import massing
 from blantonexterior import model as blanton_exterior
 from calciahall import model as calcia_hall
+from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
 from dicksonhall import model as dickson_hall
+from facade import doorleaf
 from finleyhall import model as finley_hall
 from ground import sheet_material, sheet_uvs
 from kasseraccess import model as kasser_access
@@ -23,6 +25,7 @@ from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from moreheadhall import model as morehead_exterior
 from northeast import energy_plant
+from panzercenter import model as panzer_center
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
@@ -41,6 +44,7 @@ EXTERIOR_MODELS = {
     "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
     "calcia_hall": calcia_hall.build,
+    "ccom_exterior": ccom_exterior.build,
     "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
@@ -55,6 +59,7 @@ EXTERIOR_MODELS = {
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
     "morehead_exterior": morehead_exterior.build,
+    "panzer_center": panzer_center.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_deck": red_hawk_deck.build,
@@ -395,11 +400,12 @@ def _storefront(b, ring, dr, hexes):
 def door_leaves(lay_part, building_id):
     """The swinging leaves of a part's entrance (`doors.leaves`: `name` (starting DOOR_), `at`,
     `to`, `hinge` "at" or "to", `pair`) as objects of their own, each a glass leaf in a frame with
-    a pull and, where `doors.rail` gives two heights over the sill, a rail in the middle, carrying
-    a `door` custom property for the viewer (#119): id (one per pair; the leaves of a pair open
-    together), building, kind swing, hinge [x, y, z] and axis in Blender world coordinates, and
-    `open` (degrees about the axis that turn the leaf out of the building); and for the export's
-    door index, `span` (the leaf's ends on the wall line), `facing` (the outward normal, compass
+    a pull and, where `doors.rail` gives two heights over the sill, a rail in the middle (or, with
+    `doors.leaf`, the body of facade/doorleaf.py by those numbers), carrying a `door` custom
+    property for the viewer (#119): id (one per pair; the leaves of a pair open together),
+    building, kind swing, hinge [x, y, z] and axis in Blender world coordinates, and `open`
+    (degrees about the axis that turn the leaf out of the building); and for the export's door
+    index, `span` (the leaf's ends on the wall line), `facing` (the outward normal, compass
     degrees), `sill` and `head` (the opening's), and `plan`, the interior plan the door enters
     (`doors.plan`, a folder of blender/scripted/), when the part names one. Each leaf has
     materials of its own (told apart by a `door_leaf` extra, since the export's dedup ignores
@@ -426,27 +432,35 @@ def door_leaves(lay_part, building_id):
             return (a[0] + u[0] * s + n[0] * off, a[1] + u[1] * s + n[1] * off, z)
 
         b = kit.Builder("SW_" + lf["name"])  # renamed to its DOOR_ name below (viewer #119)
-        pane = [pt(s0, z0, -back), pt(s1, z0, -back), pt(s1, z1, -back), pt(s0, z1, -back)]
-        b.faces(pane, [(0, 1, 2, 3)], glass)
-        f = 0.1
         # which end of the leaf (s0 < s1 along the wall) is the hinge: the end its `hinge` names
         named = lf[lf.get("hinge", "at")]
         s_named = (named[0] - a[0]) * u[0] + (named[1] - a[1]) * u[1]
         hinge_s = s0 if abs(s_named - s0) < abs(s_named - s1) else s1
         free = s1 if hinge_s == s0 else s0  # the meeting stile carries the pull
-        for off in (-back + 0.02, -back - 0.02):
-            bars = [(s0, s0 + f, z0, z1), (s1 - f, s1, z0, z1), (s0, s1, z1 - f, z1),
-                    (s0, s1, z0, z0 + 0.25)]  # fmt: skip
-            if "rail" in dr:
-                bars.append((s0, s1, *(z0 + v for v in dr["rail"])))
-            for ra, rb, rz0, rz1 in bars:
-                q = [pt(ra, rz0, off), pt(rb, rz0, off), pt(rb, rz1, off), pt(ra, rz1, off)]
-                b.faces(q if off > -back else q[::-1], [(0, 1, 2, 3)], frame)
-            ps = free - 0.18 if free == s1 else free + 0.18
-            po = off * 1.6  # the pull stands off the leaf
-            q = [pt(ps - 0.02, z0 + 0.9, po), pt(ps + 0.02, z0 + 0.9, po),
-                 pt(ps + 0.02, z0 + 1.6, po), pt(ps - 0.02, z0 + 1.6, po)]  # fmt: skip
-            b.faces(q if off > -back else q[::-1], [(0, 1, 2, 3)], steel)
+        if dr.get("leaf"):  # a leaf with two faces, seen from both sides (facade/doorleaf.py)
+            way = 1.0 if free > hinge_s else -1.0
+            made = doorleaf.leaf(abs(free - hinge_s), z0, z1, back, dr["leaf"])
+            for key, m in (("frame", frame), ("glass", glass), ("steel", steel)):
+                for face in made[key]:
+                    q = [pt(hinge_s + way * a, z, -d) for a, d, z in face]
+                    b.faces(q if way > 0 else q[::-1], [range(len(q))], m)
+        else:
+            pane = [pt(s0, z0, -back), pt(s1, z0, -back), pt(s1, z1, -back), pt(s0, z1, -back)]
+            b.faces(pane, [(0, 1, 2, 3)], glass)
+            f = 0.1
+            for off in (-back + 0.02, -back - 0.02):
+                bars = [(s0, s0 + f, z0, z1), (s1 - f, s1, z0, z1), (s0, s1, z1 - f, z1),
+                        (s0, s1, z0, z0 + 0.25)]  # fmt: skip
+                if "rail" in dr:
+                    bars.append((s0, s1, *(z0 + v for v in dr["rail"])))
+                for ra, rb, rz0, rz1 in bars:
+                    q = [pt(ra, rz0, off), pt(rb, rz0, off), pt(rb, rz1, off), pt(ra, rz1, off)]
+                    b.faces(q if off > -back else q[::-1], [(0, 1, 2, 3)], frame)
+                ps = free - 0.18 if free == s1 else free + 0.18
+                po = off * 1.6  # the pull stands off the leaf
+                q = [pt(ps - 0.02, z0 + 0.9, po), pt(ps + 0.02, z0 + 0.9, po),
+                     pt(ps + 0.02, z0 + 1.6, po), pt(ps - 0.02, z0 + 1.6, po)]  # fmt: skip
+                b.faces(q if off > -back else q[::-1], [(0, 1, 2, 3)], steel)
         ob = b.finish(recalc=False)
         ob.name = lf["name"]
         hinge, angle = massing.door_swing(

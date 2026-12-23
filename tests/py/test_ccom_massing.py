@@ -184,7 +184,9 @@ class PlanRings(unittest.TestCase):
 
 
 class CcomShellPlan(unittest.TestCase):
-    """The shell part of blender/scripted/ccom: openings on edges, a ring roof that nests."""
+    """The shell part of blender/scripted/ccom: the walls to the south and the east with their
+    openings. The west front, the tower, the entrance and the roofs have builders of their own
+    since 23 Dec 2026 (front.json, roofs.json: test_ccom_exterior.py)."""
 
     @classmethod
     def setUpClass(cls):
@@ -200,24 +202,26 @@ class CcomShellPlan(unittest.TestCase):
         ring = [tuple(p) for p in self.part["ring"]]
         self.assertGreater(geom.area(ring), 2000)
         ops = massing.edge_openings(ring, self.part["openings"])
-        # the loading dock's two doors on the south wall, and the tower's line (its own part)
-        self.assertEqual(sorted(ops), [2, 15])
-        arches = massing.edge_openings(ring, self.part["arches"])
-        self.assertEqual(sorted(arches), [14, 17, 19])  # west facade windows and the main entry
+        # the loading dock's two doors on the south wall, and the edges behind the measured
+        # west and north walls, which are open from end to end
+        n = len(ring)
+        self.assertEqual(sorted(ops), [2, *range(12, n)])
+        for k in range(12, n):
+            long = math.dist(ring[k], ring[(k + 1) % n])
+            self.assertAlmostEqual(ops[k][0][0], 0.0, 2)
+            self.assertAlmostEqual(ops[k][0][1], long, 2)
         self.assertEqual(sorted(massing.edge_openings(ring, self.part["curtains"])), [7])
+        for key in ("arches", "doors", "ring_roof"):
+            self.assertNotIn(key, self.part)
 
-    def test_the_ring_roof_stays_inside_the_walls_and_below_the_crest(self):
-        ring = [tuple(p) for p in self.part["ring"]]
-        r = self.part["ring_roof"]
-        faces = massing.ring_roof(
-            ring, self.part["top"], r["crest"], r["crest_in"], r["inner_in"],
-            self.part["top"] - self.part["parapet"], r["flat_edges"], overhang=r.get("overhang"),
-        )  # fmt: skip
-        grown = geom.offset(ring, -max(r.get("overhang") or [0]) - 0.01, True)
-        for f in faces:
-            for x, y, z in f:
-                self.assertTrue(geom.inside(grown, x, y), (x, y))
-                self.assertTrue(147.0 <= z <= r["crest"] + 1e-9)
+    def test_the_shell_ends_under_the_measured_roofs(self):
+        roof = next(
+            b
+            for b in json.loads((PLAN / "ccom" / "roofs.json").read_text())["buildings"]
+            if b["name"] == "roof"
+        )
+        self.assertLess(self.part["top"], roof["foot"])
+        self.assertGreater(self.part["top"], roof["eaves"]["wall"][1])
 
 
 if __name__ == "__main__":
@@ -310,45 +314,3 @@ class Doors(unittest.TestCase):
         self.assertEqual((hinge, angle), ((0, 0), -90))
         hinge, angle = massing.door_swing((0, 0), (1, 0), "to", (0, -1))
         self.assertEqual((hinge, angle), ((1, 0), 90))
-
-    def test_every_ccom_leaf_lies_inside_its_entrance_and_pairs_open_together(self):
-        shell = json.loads((PLAN / "ccom" / "ccom_shell.json").read_text())["buildings"][0]
-        dr = shell["doors"]
-        span = massing.edge_openings(shell["ring"], [dr])
-        ((edge, (s0, s1, _z0, _z1)),) = [(e, h[0]) for e, h in span.items()]
-        pairs = {}
-        for lf in dr["leaves"]:
-            self.assertTrue(lf["name"].startswith("DOOR_"))
-            found = massing.edge_openings(shell["ring"], [dict(lf, z0=0, z1=1)])
-            ((e, (a, b, _za, _zb)),) = [(k, h[0]) for k, h in found.items()]
-            self.assertEqual(e, edge)
-            self.assertTrue(s0 - 1e-6 <= a < b <= s1 + 1e-6)
-            pairs.setdefault(lf["pair"], []).append(lf)
-        self.assertTrue(all(len(v) == 2 for v in pairs.values()))
-
-
-class EaveTrimOnTheShell(unittest.TestCase):
-    def test_every_rafter_tail_ends_under_the_soffit(self):
-        shell = json.loads((PLAN / "ccom" / "ccom_shell.json").read_text())["buildings"][0]
-        r = shell["ring_roof"]
-        ring = [tuple(p) for p in shell["ring"]]
-        ov = [0.0 if k in r["flat_edges"] else v for k, v in enumerate(r["overhang"])]
-        outer = massing.inset(ring, [-v for v in ov])
-        n = len(ring)
-        quads = [
-            [ring[k], outer[k], outer[(k + 1) % n], ring[(k + 1) % n]]
-            for k in range(n)
-            if ov[k] > 0
-        ]
-        rafters, _course = massing.ring_eave_trim(
-            ring, shell["top"], r["crest"], r["crest_in"], r["flat_edges"], overhang=r["overhang"]
-        )
-        self.assertTrue(rafters)
-        for verts, _faces in rafters:
-            # the tail's far end: its two corners furthest from the outline's centre
-            cx = sum(p[0] for p in ring) / n
-            cy = sum(p[1] for p in ring) / n
-            far = sorted(verts, key=lambda p: -math.hypot(p[0] - cx, p[1] - cy))[:1]
-            for x, y, _z in far:
-                mid_ok = any(geom.inside(q, x, y) for q in quads)
-                self.assertTrue(mid_ok, (x, y))

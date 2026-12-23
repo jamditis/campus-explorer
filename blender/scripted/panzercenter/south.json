@@ -1,0 +1,18 @@
+{
+  "zone": "Panzer center south building",
+  "buildings": [
+    {
+      "name": "south",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "roof": {"u": [15.45, 40.2], "s": [-69.0, -37.8], "z": 123.6, "slope": 0.2526, "thick": 0.24},
+      "monitor": {"u": [26.45, 28.85], "s": [-68.8, -37.8], "eave": 128.12, "ridge": 128.32, "foot": 126.0, "cover": {"out": 0.09, "thick": 0.12}},
+      "walls": {"u": [16.35, 39.45], "s": [-68.75, -37.7], "z": [118.1, 123.62]},
+      "seams": {"pitch": 0.45, "wide": 0.035, "high": 0.045, "short": 0.05},
+      "windows": {"s": [-67.3, -62.83, -58.35, -53.88, -49.4, -44.93, -40.45], "wide": 1.4, "z": [120.3, 121.9], "sill": {"high": 0.1, "out": 0.05, "wider": 0.05}},
+      "g": {"back": 0.1, "bar": 0.07, "deep": 0.045, "frame": "white", "pane": "frosted"},
+      "evidence": "Roof planes, eaves, ridge monitor and the walls' feet from the 2023 laser scan (3 cm); the plain white south gable, the red sheet metal with its seams from the drone photograph of 2016 (15 cm). Seven bright patches 4.47 m apart along the east wall in the overhead photograph of 2023.",
+      "unverified": "The east wall's windows: the overhead photograph shows only bright patches of that size there. The west wall, which no photograph shows, is left plain."
+    }
+  ]
+}
