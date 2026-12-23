@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
@@ -1166,6 +1166,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;
+    const layered = isAsphalt && takesPaintLayers(m.name);
     const painted = /_painted_/.test(m.name); // a paint sheet of the southwest build (blender/southwest/paint.py)
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
@@ -1176,7 +1177,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpMacro = def.draw ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(pattern) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
-      if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
+      if (layered) Object.assign(sh.uniforms, paintUniforms);
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
@@ -1199,7 +1200,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
           float tpTile = 1.0;
-          ${isAsphalt ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
+          ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
           ${roof ? ROOF_GLSL : ''}
           vec4 tpSample(vec3 p, vec3 w) {
             return texture2D(tpMap, p.zy) * w.x + texture2D(tpMap, p.xz) * w.y + texture2D(tpMap, p.xy) * w.z;
@@ -1237,7 +1238,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }
-            ${isAsphalt ? `
+            ${layered ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
               if (i >= pN) break;
               vec2 uv = (vTpPos.xz - pBox[i].xy) / pBox[i].zw;
@@ -1281,7 +1282,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '');
     m.needsUpdate = true;
   }
 

@@ -1,0 +1,16 @@
+{
+  "zone": "Red hawk",
+  "notes": "The Red Hawk, the bronze by Brian Hanlon (installed 2 October 2015) on its granite block, in the middle of the round pad south-west of Cole Hall. No ground: the pad with its joints, brick edge and floor lights belongs to quads (cole_west.json). measured.json holds what the photographs measure.",
+  "buildings": [
+    {
+      "name": "red_hawk",
+      "style": "red_hawk_statue",
+      "at": [-186.1, -112.2, 129.21],
+      "angle": 223,
+      "slope": [0.009, 0.0103],
+      "inferred": ["rock"],
+      "evidence": "Eight photographs, their cameras solved together with the pad's twelve joints and five floor lights: five of October 2015 (three of them the university's press pictures), one of May 2025, one of August 2026 and one of February 2026 in snow. The 2023 LiDAR gives the pad's middle and height; its 23 returns on the bird were kept aside as a check: half of them lie within 3 cm of the model, the farthest 15 cm off. Over the paving the right wing ends at 3.60 m (the twelve feet the studio gives) and the left one at 3.46 m; the ends of the longest feathers are 3.33 m apart; the block is 1.39 m wide on top and 0.34 m high; the hawk faces 223 degrees anticlockwise from east (south-west).",
+      "unverified": "The back, the rump and the tail's upper side lie under snow or out of sight in every picture: their feathers carry on the rows beside them. The wings' backs are seen only in snow, from below and from afar, so the number and width of their coverts are UNVERIFIED, and so are the hand's two feathers there. The last two feathers at the right flank are read in one photograph. The mane's 50 big locks are traced in one photograph from either side; the smaller locks between them, the size of those in the photographs, are laid by chance and not copied. The rock's outline at the foot and its front are read off five photographs, its rear (north-east) is inferred. Quills, splits, strokes and strands are drawn in the manner of the photographs, not copied one by one, and so are the breaks in the granite. The colours, and how much the patina shines, are matched to the tones of photographs of 2015 to 2026; the beak and the talons were pale gold when new; in 2025 and 2026 the beak is golden brown and the talons are nearly as dark as the toes: here both stand between the two states."
+    }
+  ]
+}

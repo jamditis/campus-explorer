@@ -270,6 +270,39 @@ def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1
     return b.finish(weld=0, recalc=False)
 
 
+def hall_sign(name, at, angle, width=0.85, board=0.85, clear=0.65, *, words=None, band="#7d2f36",
+              colour="#cfd2d0", unverified=True):  # fmt: skip
+    """The sign of a hall: a panel between two blue-grey posts, its lower edge `clear` above the
+    ground, with a maroon band over its upper third; the face looks toward `angle`. White `words`
+    stand on the band where a photo shows them, else one bar; grey bars stand for the lines under
+    them."""
+    b, P, top = kit.Builder(_name(name, unverified)), kit.placer(at, angle), clear + board
+    post = kit.mat("metal", "sign_post", kit.srgb("#5d6b73"), rough=0.5, metal=0.3)
+    panel = kit.mat("sign", f"plate_{colour[1:]}", kit.srgb(colour), rough=0.45)
+    red = kit.mat("sign", f"plate_{band[1:]}", kit.srgb(band), rough=0.45)
+    half, split = width / 2 - 0.06, top - 0.3 * board
+    for s in (-1, 1):
+        across = sorted((s * half, s * width / 2))
+        _box(b, at, angle, (-0.03, 0.03), across, (-0.05, top + 0.03), post)
+    _box(b, at, angle, (-0.018, 0.018), (-half, half), (clear, split), panel)
+    _box(b, at, angle, (-0.021, 0.021), (-half, half), (split, top), red)
+    mid, white = (split + top) / 2, _m("xbuck")
+    if words:
+        high = min(0.09, 0.26 * board)
+        wide = max(x for piece in letters.pieces(words, high) for x, _ in piece)
+        fit = min(1.0, (half - 0.03) / wide)
+        for piece in letters.pieces(words, high):  # the reader in front has the word's start left
+            v = [P(0.0225, x * fit, mid - high / 2 + y) for x, y in piece]
+            b.faces(v, [(0, 1, 2, 3)], white)
+    else:
+        bar = (-half * 0.8, half * 0.5), (mid - 0.03, mid + 0.03)
+        _box(b, at, angle, (0.02, 0.023), *bar, white)
+    for k, end in enumerate((0.7, 0.45, 0.6)):
+        z, dark = split - (0.2 + 0.25 * k) * (split - clear), _m("station")
+        _box(b, at, angle, (0.017, 0.0195), (-half * 0.8, half * end), (z - 0.02, z + 0.02), dark)
+    return b.finish(weld=0, recalc=False)
+
+
 def planter(name, at, angle, width=0.9, height=0.7, *, colour="#8d8a84", square=False,
             unverified=True):  # fmt: skip
     """A pot with earth in it: round, `width` across its rim, or `square`. `make` sets a plant of
@@ -400,6 +433,7 @@ KINDS = {
     "equipment_box": (equipment_box, ("length", "width", "height", "colour")),
     "cover": (cover, ("length", "width", "colour")),
     "post_sign": (post_sign, ("width", "board", "height", "colour", "word")),
+    "hall_sign": (hall_sign, ("width", "board", "clear", "words", "band", "colour")),
     "planter": (planter, ("width", "height", "colour", "square")),
     "hydrant": (hydrant, ("height", "colour")),
     "vent_pipe": (vent_pipe, ("height", "thick", "bend", "colour")),

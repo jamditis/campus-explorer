@@ -142,6 +142,7 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
         grades=grades.Grades(lay["roadworks"], layout.road_paving(lay))
         if lay["roadworks"]
         else None,
+        beside=lay["beside"],
     )
     authored = data / "authored"
     lay["image_dir"] = str(authored) if authored.exists() else None  # paint sheets, also on roofs

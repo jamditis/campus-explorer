@@ -20,8 +20,10 @@ from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from northeast import energy_plant
 from quadplaza import model as court_flight
+from quads import filmtower, lowhouse, shelters
 from quads import model as quads
 from railbridge import model as railway_bridge
+from redhawk import model as red_hawk
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -30,20 +32,26 @@ PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
 EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
+    "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
     "cole_cupola": cole_cupola.build,
     "court_steps": court_flight.build,
     "district_energy_plant": energy_plant.build,
+    "filming_tower": filmtower.build,
     "kasser_access": kasser_access.build,
     "kasser_arcades": kasser_arcades.build,
     "kasser_house": kasser_house.build,
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
+    "low_house": lowhouse.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_diner": diner.build,
+    "red_hawk_statue": red_hawk.build,
+    "round_shelter": shelters.build_round,
     "street_crossing": street_crossing.build,
     "tower_clock": tower_clock.build,
+    "trellis": shelters.build_trellis,
 }
 
 

@@ -244,6 +244,51 @@ class Grading(unittest.TestCase):
         np.testing.assert_allclose(z, crown(x), atol=0.005)
         self.assertIn([100.0, 0.0], t.break_points())
 
+    def test_a_neighbour_across_a_gap_is_met_flush_by_paving_too(self):
+        # a lot along y 0, 0.1 m from an area with tiles of its own (x 70 to 130) that stands
+        # 0.2 m over the LiDAR: the lot kept its own grade, a step of 0.2 m at the seam
+        plane = lambda x: 100 - 0.02 * x  # noqa: E731
+        samples = [[x, -0.05, float(plane(x)) + 0.2] for x in range(20, 181)]
+        beside = [(70, -50), (130, -50), (130, -0.1), (70, -0.1)]
+        lot = [(20, 0), (180, 0), (180, 30), (20, 30)]
+        x, on = np.arange(80.0, 121.0, 4.0), np.ones(11, bool)
+        with tempfile.TemporaryDirectory() as d:
+            f = lidar_file(d)
+            t = terrain.Terrain(f, edge=samples, footprint=FOOT, paved=[lot], beside=[beside])
+        np.testing.assert_allclose(t.surface(x, 0 * x, on), plane(x) + 0.2, atol=0.005)
+        # it leaves the seam at a walker's slope and is back on its own grade 4 m in
+        rise = t.surface(x, 0 * x + 1.0, on) - plane(x)
+        self.assertGreater(rise.min(), 0.12)
+        np.testing.assert_allclose(t.surface(x, 0 * x + 4.5, on), plane(x), atol=0.03)
+        # past the neighbour's end the lot's edge keeps its grade, as at any other source's ground
+        far = np.array([40.0, 50.0, 150.0])
+        off = t.surface(far, 0 * far, np.ones(3, bool)) - plane(far)
+        np.testing.assert_allclose(off, 0, atol=0.03)
+
+    def test_two_samples_that_meet_on_one_corner_give_its_height(self):
+        # 5 cm outside a corner of the footprint, two samples have the corner itself as their
+        # nearest point: the vertex there takes their height (it once got height 0, a shaft)
+        ring = [[-0.05, y, 100.0] for y in range(6, 0, -1)]
+        ring += [[-0.05, -0.02, 100.0], [-0.02, -0.05, 100.02]]
+        ring += [[x, -0.05, 100.0 - 0.02 * x] for x in range(1, 7)]
+        claim = [(-10, -10), (20, -10), (20, 20), (-10, 20)]
+        with tempfile.TemporaryDirectory() as d:
+            f = lidar_file(d)
+            t = terrain.Terrain(f, edge=ring, footprint=FOOT, paved=[ROAD], claimed=[claim])
+            one = terrain.Terrain(f, edge=ring[6:7], footprint=FOOT, claimed=[claim])
+        x, y, on = np.zeros(1), np.zeros(1), np.ones(1, bool)
+        np.testing.assert_allclose(t.surface(x, y, on), 100.01, atol=0.005)
+        np.testing.assert_allclose(one.surface(x, y, on), 100.0, atol=0.005)
+
+    def test_a_height_far_from_the_measured_ground_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = terrain.Terrain(lidar_file(d), footprint=FOOT)
+        x, y = np.array([50.0, 60.0]), np.array([20.0, 20.0])
+        t.check(x, y, np.array([99.0, 103.0]))
+        for wrong in (0.0, np.nan):
+            with self.assertRaisesRegex(ValueError, r"60\.00, 20\.00"):
+                t.check(x, y, np.array([99.0, wrong]))
+
     def test_edge_samples_are_not_averaged_across_a_step_in_the_neighbour(self):
         # the neighbour's ground steps up 1 m at x 100 (a skirt, then another model's sidewalk):
         # two meshes, two runs, each met at its own height up to the step

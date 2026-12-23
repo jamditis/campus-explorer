@@ -9,6 +9,7 @@ few
 LiDAR returns per square metre shows as lumps in roads and walks.
 """
 
+import gaps
 import geom
 import numpy as np
 
@@ -56,6 +57,7 @@ CUT_SLANT = 40.0  # degrees: a road crossing this far off the edge's normal stil
 CUT_SHARE = 0.6  # paved share of CUT_DEPTH (paved 1 m in too) that makes a cut: a road crossing
 # the edge, also at a slant; a drive or a walk along the edge is not one
 ON_ROAD = 0.05  # metres: a point this close to a road's outline is on the road
+FAR_OFF = 30.0  # metres: no ground of the plan lies this far above or below the measured ground
 CUT_SPREAD = 4  # samples each side over which a cut's ramp and share are spread along the edge
 
 
@@ -353,6 +355,7 @@ class Terrain:
         shared=(),
         claimed=(),
         grades=None,
+        beside=(),
     ):
         self.lifts, self.footprint, self.caps = list(lifts), footprint, list(caps)
         # the other scripted areas' outlines: no tuck on an edge shared with one (EDGE_TUCK)
@@ -361,6 +364,9 @@ class Terrain:
         # mesh, so the ground there has a vertex at each sample, at the sample's own height
         # (with averaged offsets a road's crossfall was up to 8 cm off at the cut)
         self.claimed = [list(r) for r in claimed]
+        # outlines of the neighbours with tiles of their own this area closes its gap to (gaps.py):
+        # one ground runs on across the gap, so all of it, paving too, meets their heights there
+        self.beside = [list(r) for r in beside]
         self.grades = grades  # roads at heights of their own (grades.Grades)
         z = np.load(lidar_npz)
         self.x0, self.y0, self.x1, self.y1 = (float(v) for v in z["box"][:4])
@@ -422,6 +428,7 @@ class Terrain:
         self.edge, self.relative, self.breaks = None, None, np.zeros((0, 2))
         self.break_pairs = []
         self.ramp, self.free, self.cut = np.zeros(0), np.zeros(0), np.zeros((0, 3))
+        self.meets = np.zeros(0, bool)
         if edge:
             self.set_edge(edge)
         # paving held to older samples (seam.held_samples): a later neighbour took samples away
@@ -433,7 +440,7 @@ class Terrain:
             self._paving = self._state()
             self._restore(now)
 
-    _STATE = ("edge", "relative", "breaks", "break_pairs", "ramp", "free", "cut")
+    _STATE = ("edge", "relative", "breaks", "break_pairs", "ramp", "free", "cut", "meets")
 
     def _state(self):
         return tuple(getattr(self, k) for k in self._STATE)
@@ -476,6 +483,10 @@ class Terrain:
         cut = np.zeros(len(e), bool)
         for ring in self.claimed:
             cut |= _inside(ring, e[:, 0], e[:, 1])
+        self.meets = np.zeros(len(e), bool)
+        for ring in self.beside:
+            self.meets |= _edge_distance(ring, e[:, 0], e[:, 1]) < gaps.REACH
+        cut |= self.meets
         self.cut = np.array(edge, float).reshape(-1, 3)[cut]
         if cut.any():
             e[cut, 2] = v[cut]
@@ -619,8 +630,17 @@ class Terrain:
                 d = np.hypot(self.cut[:, 0] - x[k], self.cut[:, 1] - y[k])
                 i, j = np.argsort(d)[:2] if len(d) > 1 else (0, 0)
                 if d[i] < 0.1 or d[i] + d[j] < RUN_STEP:  # at a sample, or between two
-                    z[k] = (self.cut[i, 2] * d[j] + self.cut[j, 2] * d[i]) / ((d[i] + d[j]) or 1.0)
+                    # both at the point itself (a corner of the footprint): equal shares
+                    wi, wj = (d[j], d[i]) if d[i] + d[j] > 1e-9 else (1.0, 1.0)
+                    z[k] = (self.cut[i, 2] * wi + self.cut[j, 2] * wj) / (wi + wj)
         return self.cap(x, y, z) if capped else z
+
+    def check(self, x, y, z):
+        """Stop the build at a ground height more than FAR_OFF from the measured ground: a fault of
+        the build, which would stand in the model as a shaft or a spike."""
+        off = np.abs(z - _sample(self.base, x, y, self.x0, self.y1, self.cell))
+        for k in np.nonzero(~(off < FAR_OFF))[0][:1]:
+            raise ValueError(f"ground at ({x[k]:.2f}, {y[k]:.2f}) has the height {z[k]:.2f} m")
 
     def under_caps(self, x, y):
         """Whether points (triangle centres) lie inside a cap's outline."""
@@ -687,6 +707,7 @@ class Terrain:
         for ring in self.roads:  # a vertex on the road's own outline (at the cut) counts
             road |= _inside(ring, x[ask], y[ask]) | (_edge_distance(ring, x[ask], y[ask]) < ON_ROAD)
         free[np.nonzero(ask)[0][~road]] = 0.0
+        free[k[self.meets[s]]] = 1.0
         return z + dz * np.where(paved, np.maximum(free, seam), 1.0)
 
     def blend(self, x, y, z):

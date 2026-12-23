@@ -136,7 +136,7 @@ const tally = (st, vol, label, key, n) => {
   const t = (st[vol] ??= {})[label] ??= { removed: 0, cut: 0, instances: 0, whole: 0 };
   t[key] += n;
 };
-function applyVolumes(doc, f, { name, RULES, vols }) {
+function applyVolumes(doc, f, { name, RULES, vols }, came) {
   const scene = doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0];
   if (scene && marksOf(scene).some(m => !KNOWN.has(m))) { stale.add(f); return false; }
   let changed = false;
@@ -168,14 +168,14 @@ function applyVolumes(doc, f, { name, RULES, vols }) {
     if (!rings.some(v => boxMeets(lo, hi, v.reg.bx))) continue;
     if (mesh.listParents().filter(x => x.propertyType === 'Node').length > 1) {
       const own = doc.createMesh(mname);
-      for (const p of mesh.listPrimitives()) own.addPrimitive(p.clone());
+      for (const p of mesh.listPrimitives()) { const q = p.clone(); came.set(q, came.get(p) ?? []); own.addPrimitive(q); }
       node.setMesh(own); mesh = own;
     }
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4 || !prim.getIndices()) continue;
       const done = marksOf(prim);
       if (done.some(m => !KNOWN.has(m))) { stale.add(f); continue; }
-      if (done.includes(RULES)) continue;
+      if ((came.get(prim) ?? []).includes(RULES)) continue;
       const lab = label(prim), todo = rings.filter(v => !v.keep.some(r => r.test(lab)));
       if (!todo.length) continue;
       const pos = prim.getAttribute('POSITION'), n = pos.getCount(), p = [0, 0, 0];
@@ -218,6 +218,9 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   const sw = f.startsWith('sw_'), cutBy = tileRules(f, areas, claims);
   if (sw && !cutBy.length) continue;
   const doc = await io.read(`${dir}/${f}`);
+  // An area's outline and its volumes mark a primitive with the same hash. Only the marks it came with say that the
+  // volumes are done: what this run's outline cuts is marked too, and its volumes still have to take their part of it.
+  const came = new Map(doc.getRoot().listMeshes().flatMap(m => m.listPrimitives()).map(p => [p, marksOf(p)]));
   let dirty = false;
   for (const { name, ring, bx, TUCK, CLIP, DROP, RULES, within } of cutBy) {
   let removed = 0, cutN = 0, mended = 0, removedAll = 0;
@@ -441,7 +444,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   // a volume takes from the other sources' tiles; one marked `scripted` from the other scripted areas' tiles instead
   for (const va of volumeAreas) {
     const vols = tileVolumes(f, va);
-    if (vols.length && applyVolumes(doc, f, { ...va, vols })) dirty = true;
+    if (vols.length && applyVolumes(doc, f, { ...va, vols }, came)) dirty = true;
   }
   if (!dirty) continue;
   joinEdges(doc);

@@ -130,13 +130,13 @@
     [-308.6, -36.2],
     [-305.4, -37.7],
     [-293.2, -42.4],
-    [-289.6, -43.8, 2.0],
-    [-285.6, -43.1, 2.0],
-    [-279.0, -46.9],
-    [-276.35, -47.68],
+    [-289.6, -43.4, 2.0],
+    [-283.8, -43.2, 2.0],
+    [-280.3, -44.5, 2.0],
+    [-275.77, -45.59],
     [-274.55, -40.65]
    ],
-   "evidence": "NJ 2020 ortho",
+   "evidence": "NJ 2020 ortho; 2023 LiDAR intensity for the curb east of x -290",
    "road": true,
    "unverified": "its west end lies under a tree in the ortho"
   },
@@ -254,10 +254,10 @@
     [-308.6, -36.2],
     [-305.4, -37.7],
     [-293.2, -42.4],
-    [-289.6, -43.8, 2.0],
-    [-285.6, -43.1, 2.0],
-    [-279.0, -46.9],
-    [-276.35, -47.68]
+    [-289.6, -43.4, 2.0],
+    [-283.8, -43.2, 2.0],
+    [-280.3, -44.5, 2.0],
+    [-275.77, -45.59]
    ],
    "evidence": "NJ 2020 ortho",
    "unverified": "height"
@@ -1859,6 +1859,12 @@
    "height": 9.0,
    "evidence": "NJ 2020 ortho (pole and its shadow)",
    "unverified": "height, head type"
-  }
+  },
+  {"name": "ca lamp along the deck 1", "kind": "post_lamp", "at": [-307.64, -34.37], "evidence": "LiDAR 2023: returns at 4.2 m; photograph of November 2016", "height": 4.4},
+  {"name": "ca lamp along the deck 2", "kind": "post_lamp", "at": [-300.37, -36.03], "evidence": "LiDAR 2023: returns at 4.2 m; photograph of November 2016", "height": 4.4},
+  {"name": "ca lamp along the deck 3", "kind": "post_lamp", "at": [-293.32, -37.89], "evidence": "LiDAR 2023: returns at 4.2 m; photograph of November 2016", "height": 4.4},
+  {"name": "ca lamp along the deck 4", "kind": "post_lamp", "at": [-286.22, -39.61], "evidence": "photograph of November 2016", "height": 4.4, "unverified": "place, within about 0.5 m"},
+  {"name": "ca lamp along the deck 5", "kind": "post_lamp", "at": [-279.04, -41.4], "evidence": "photograph of November 2016", "height": 4.4, "unverified": "place, within about 0.5 m"},
+  {"name": "ca bus shelter at the deck", "kind": "shelter", "at": [-289.65, -38.26], "angle": -104, "length": 3.4, "width": 1.2, "height": 2.4, "colour": "#1d1e20", "evidence": "LiDAR 2023: its posts and roof edge; photograph of November 2016", "unverified": "panes and seat"}
  ]
 }

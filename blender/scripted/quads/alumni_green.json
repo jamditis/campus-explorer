@@ -130,7 +130,7 @@
   {"name": "gr broad walk", "kind": "concrete", "centre": [[-161.2, -47.32], [-144.97, -37.78, 23.7], [-138.58, -30.91, 24.1], [-133.32, -11.94, 45.4], [-133.4, 4.54, 43.59], [-134.39, 16.28, 37.42], [-132.8, 22.8]], "width": 4.84, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.7},
   {"name": "gr north walk brick bands", "kind": "brick_pavers", "centre": [[-131.8, -10.11], [-106.46, -50.4]], "width": 3.26, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.2},
   {"name": "gr north walk", "kind": "concrete", "centre": [[-131.8, -10.11], [-106.46, -50.4]], "width": 2.64, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.3},
-  {"name": "gr east walk brick bands", "kind": "brick_pavers", "centre": [[-98.58, -53.04], [-40.41, -19.0]], "width": 3.26, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.2},
+  {"name": "gr east walk brick bands", "kind": "brick_pavers", "centre": [[-98.58, -53.04], [-40.93, -19.3]], "width": 3.26, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.2},
   {"name": "gr east walk", "kind": "concrete", "centre": [[-98.58, -53.04], [-40.41, -19.0]], "width": 2.64, "evidence": "LiDAR 2023 intensity; drone photos October 2020", "layer": 5.3},
   {"name": "gr west walk", "kind": "concrete", "centre": [[-140.65, -35.12], [-111.82, -54.24]], "width": 2.57, "evidence": "LiDAR 2023 intensity; drone photos October 2020"},
   {"name": "gr far east walk", "kind": "concrete", "centre": [[-95.15, -58.16], [-47.98, -53.54]], "width": 2.58, "evidence": "LiDAR 2023 intensity; drone photos October 2020"},
@@ -149,10 +149,6 @@
   {"name": "gr river stones along the wing", "kind": "river_stone", "centre": [[-134.55, -70.4], [-136.14, -78.76]], "width": 1.0, "evidence": "drone photos October 2024", "unverified": "place to 0.4 m; the present walls of the hall stand on it"},
   {"name": "gr stone creek west end", "kind": "river_stone", "centre": [[-91.35, -75.3], [-91.1, -78.7, 3.0], [-89.9, -81.5, 1.2], [-87.9, -80.8]], "width": 0.8, "evidence": "LiDAR 2023 intensity; photo July 2025; drone photo of the courtyard, November 2021; aerial photo, autumn 2026"},
   {"name": "gr stone creek", "kind": "river_stone", "centre": [[-89.0, -81.36], [-86.2, -79.9, 4.0], [-79.3, -79.2, 8.0], [-72.3, -81.7, 3.0], [-68.6, -81.75]], "width": 1.4, "evidence": "LiDAR 2023 intensity; photo July 2025; drone photo of the courtyard, November 2021"}
- ],
- "curbs": [
-  {"name": "gr kerb west of the road end", "path": [[-135.95, 22.9], [-135.75, 24.0]], "closed": false, "evidence": "LiDAR 2023 intensity"},
-  {"name": "gr kerb east of the road end", "path": [[-129.8, 21.75], [-129.5, 24.0]], "closed": false, "evidence": "LiDAR 2023 intensity"}
  ],
  "fences": [
   {"name": "gr stone ring at the sycamore", "path": [[-120.2, -6.08], [-121.62, -6.08, 1.4], [-121.62, -8.92, 1.4], [-118.78, -8.92, 1.4], [-118.78, -6.08, 1.4], [-120.2, -6.08]], "height": 0.28, "thickness": 0.45, "kind": "wall_concrete", "evidence": "LiDAR 2023; drone photos October 2020; aerial photo, autumn 2026", "top": 133.76, "colour": "#c9c3b4"},
@@ -705,10 +701,6 @@
   {"name": "gr shrub at Morehead Hall 1", "kind": "clump", "at": [-43.23, -65.2], "look": "green", "colour": "#38462a", "height": 1.15, "width": 1.35, "angle": 0, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
   {"name": "gr shrub at Morehead Hall 2", "kind": "clump", "at": [-43.04, -63.75], "look": "green", "colour": "#3d4c2c", "height": 0.95, "width": 1.2, "angle": 73, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
   {"name": "gr shrub at Morehead Hall 3", "kind": "clump", "at": [-42.85, -62.3], "look": "green", "colour": "#344229", "height": 1.25, "width": 1.45, "angle": 146, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
-  {"name": "gr shrub at Morehead Hall 4", "kind": "clump", "at": [-42.13, -60.85], "look": "green", "colour": "#38462a", "height": 1.05, "width": 1.35, "angle": 219, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
-  {"name": "gr shrub at Morehead Hall 5", "kind": "clump", "at": [-41.94, -59.4], "look": "green", "colour": "#3d4c2c", "height": 1.15, "width": 1.2, "angle": 292, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
-  {"name": "gr shrub at Morehead Hall 6", "kind": "clump", "at": [-41.75, -57.95], "look": "green", "colour": "#344229", "height": 0.95, "width": 1.45, "angle": 5, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
-  {"name": "gr shrub at Morehead Hall 7", "kind": "clump", "at": [-41.03, -56.5], "look": "green", "colour": "#38462a", "height": 1.25, "width": 1.35, "angle": 78, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
   {"name": "gr shrub at Morehead Hall 8", "kind": "clump", "at": [-40.84, -55.05], "look": "green", "colour": "#3d4c2c", "height": 1.05, "width": 1.2, "angle": 151, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
   {"name": "gr shrub at Morehead Hall 9", "kind": "clump", "at": [-40.66, -53.6], "look": "green", "colour": "#344229", "height": 1.15, "width": 1.45, "angle": 224, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},
   {"name": "gr shrub at Morehead Hall 10", "kind": "clump", "at": [-39.93, -52.15], "look": "green", "colour": "#38462a", "height": 0.95, "width": 1.35, "angle": 297, "evidence": "ground photo August 2026; LiDAR 2023 intensity", "unverified": "species and exact places"},

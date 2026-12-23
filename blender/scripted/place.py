@@ -17,6 +17,7 @@ import geom
 import interior
 import kit
 import plants
+import seating
 import stand
 
 
@@ -65,6 +66,8 @@ def stands(lay, terrain):
         rows = int(s.get("rows") or max(3, round(depth / 0.7)))
         if s.get("style") == "bowl":  # solid concrete bowl, absolute levels (stand.bowl)
             out += stand.bowl(name, at, angle, length, depth, s)
+        elif s.get("style") == "planks":  # measured row by row, absolute levels (seating.py)
+            out += seating.build(name, at, angle, length, depth, s, terrain.at)
         elif s.get("elevated", depth > 12):
             first, rise = s.get("first_row_height", 1.2), s.get("rise", 0.2)
             out += stand.grandstand(
@@ -190,6 +193,7 @@ def points(lay, terrain):
         if kind == "light_pole":
             if ff and "angle" not in p:  # flood lights face the middle of the field
                 angle = math.degrees(math.atan2(ff["centre"][1] - y, ff["centre"][0] - x))
+            opt |= {k: p[k] for k in ("banks", "per_bank") if k in p}
             out.append(fixtures.light_pole(name, at, angle, **opt))
         elif kind == "goalpost":
             # the goal stands on the field's long axis, 6 ft behind the end line, facing the field
@@ -217,6 +221,7 @@ def points(lay, terrain):
                     p.get("width", 6.0),
                     p.get("board_height", 3.0),
                     clear=p.get("clear", 3.0),
+                    face=p.get("face"),
                 )
             )
         elif kind == "bench" and p.get("path"):

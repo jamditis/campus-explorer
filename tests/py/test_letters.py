@@ -26,7 +26,7 @@ class Letters(unittest.TestCase):
             rings = letters.pieces(c, 1.0)
             x0, x1, y0, y1 = box(rings)
             self.assertAlmostEqual(y0, 0, delta=0.01, msg=c)
-            self.assertAlmostEqual(y1, 1, delta=0.01, msg=c)
+            self.assertAlmostEqual(y1, letters.T if c == "." else 1, delta=0.01, msg=c)
             self.assertAlmostEqual(x1 - x0, width, delta=0.03, msg=c)
             self.assertAlmostEqual(x0 + x1, 0, delta=0.03, msg=c)
             for ring in rings:
@@ -41,6 +41,16 @@ class Letters(unittest.TestCase):
         one, two = letters.pieces("I", 1.0), letters.pieces("I I", 1.0)
         self.assertEqual(len(two), 2 * len(one))
         self.assertGreater(box(two)[1] - box(two)[0], 0.12 * 2 + letters.GAP)
+
+    def test_a_word_fills_the_place_that_was_measured(self):
+        rings = letters.fitted("C. KICKS", -1.36, -0.33, 0.86, 0.28)
+        xs, ys = [x for r in rings for x, _ in r], [y for r in rings for _, y in r]
+        self.assertAlmostEqual(min(xs), -1.36)
+        self.assertAlmostEqual(max(xs), -0.33)
+        self.assertAlmostEqual(min(ys), 0.86, delta=0.02)
+        self.assertAlmostEqual(max(ys), 1.14, delta=0.02)
+        dot = letters.pieces(".", 1.0)
+        self.assertAlmostEqual(max(y for r in dot for _, y in r), letters.T)
 
     def test_measured_places_are_kept(self):
         rings = letters.pieces("INN", 0.24, places=[-1.0, 0.1, 1.2])

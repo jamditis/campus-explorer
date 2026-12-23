@@ -182,6 +182,9 @@ def load(plan_dir):
         # footprint.json supersede.claim: the scripted areas whose published ground this area takes
         # over (claims)
         claim=[],
+        # footprint.json supersede.closes_gap_to: the outlines of the neighbours with tiles of
+        # their own that this area's cut and ground reach across the gap to (gaps.py)
+        beside=[],
         # bridges, road heights, barriers and raised paint (network.py writes it; roadworks.py)
         roadworks=None,
         fields={},  # heights of paving on two levels (court_steps.py), by name
@@ -198,6 +201,9 @@ def load(plan_dir):
             out["hold_neighbour_paving"] = True
         if plan.get("own_tiles"):
             out["own_tiles"] = True
+        for other in plan.get("supersede", {}).get("closes_gap_to", []):
+            theirs = json.loads((Path(plan_dir).parent / other / "footprint.json").read_text())
+            out["beside"].append(geom.expand(theirs["footprint"], True))
         for e in plan.get("free_edges", []):
             out["free_edges"].append(geom.expand(e["ring"], True))
         if plan.get("field_frame"):
@@ -232,6 +238,9 @@ def load(plan_dir):
             out["points"].extend(dict(r, zone=zone) for r in planted(q))
         for f in plan.get("fences", []):
             check_fence(f)
+        for q in plan.get("stands", []):
+            if q.get("style") not in (None, "bowl", "planks"):
+                raise ValueError(f"stand {q['name']!r}: no builder for style {q['style']!r}")
         for key in ("stands", "fences", "buildings"):
             out[key].extend(dict(p, zone=zone) for p in plan.get(key, []))
         # floors from plans and rough floors from footprints and levels (rough.py)
@@ -349,8 +358,8 @@ POINT_KINDS = {
     "post_lamp", "bollard", "strap_bench", "directory", "blue_light", "flagpole", "table_chairs",
     "string_lights",
     # details.py
-    "equipment_box", "cover", "post_sign", "planter", "hydrant", "vent_pipe", "street_lamp",
-    "garden_chair", "shelter", "flood_pole", "lettering",
+    "equipment_box", "cover", "post_sign", "hall_sign", "planter", "hydrant", "vent_pipe",
+    "street_lamp", "garden_chair", "shelter", "flood_pole", "lettering",
 }  # fmt: skip
 FLAGS = {"us", "nj", "msu", "seal"}
 FENCE_KINDS = {
