@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferAttribute, Quaternion, Matrix4, Vector3 } from '../vendor/three.module.js';
-import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isWhite, farWorthIt, paneQuads } from '../tools/web-export/pack.mjs';
+import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isInside, isWhite, farWorthIt, paneQuads } from '../tools/web-export/pack.mjs';
 
 test('instance rotations stored as normalized int16 decode to the same turn in three.js', () => {
   const qs = [[0, 0, 0, 1], [0, 0.3826834, 0, 0.9238795], [0.1, -0.7, 0.2, 0.6782330], [0, -1, 0, 0]];
@@ -133,4 +133,19 @@ test('paneQuads moves each pane out from its own room, in world metres, whatever
   const quad = [[0, 0, 0], [0.1, 0, 0], [0.1, 0.1, 0], [0, 0.1, 0]];
   const { positions } = paneQuads(S, [I], quad, [0, 1, 2, 0, 2, 3], 0.3, [[0.5, 0.5, -2]]); // the room 2 m behind, in the world
   assert.ok(Math.abs(positions[2] - 0.3) < 1e-9, `z ${positions[2]}`); // 0.3 m out along +z, not 3 m
+});
+
+test('the far versions leave out rooms, not the floors that lie outdoors', () => {
+  for (const name of ['SW_CCOM_hall_floor_UNVERIFIED', 'QU_G_floor_UNVERIFIED', 'SW_adopt_dd_SOUTH0_ceiling_tile', 'CCOM_int_newsroom_G_20261014v', 'SW_wood_interior_door']) {
+    assert.ok(isInside(name), name);
+  }
+  for (const name of [
+    'SW_Kasser_entry_access_floor', // the terrace before the theatre: without it a hole is left in the plaza
+    'SW_Kasser_theater_arcade_floor',
+    'CM_Partridge_E_arcade_floor_and_walk_UNVERIFIED',
+    'Partridge_loggia_floor_plain',
+    'WS173_driveway_D3_S_of_NormalAve_W_LiDAR2023_int_UNVERIFIED',
+    'SW_ground_quads_concrete_0',
+    '',
+  ]) assert.ok(!isInside(name), name);
 });
