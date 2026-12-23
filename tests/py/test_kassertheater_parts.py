@@ -39,6 +39,15 @@ class Parts(unittest.TestCase):
             for key, _ in pieces:
                 self.assertIn(key.split()[-1], MATERIALS, label)
 
+    def test_brackets_that_no_photograph_shows_say_so_in_their_name(self):
+        made = {label: islands(faces_of(pieces)) for label, pieces, _ in self.parts}
+        arms = [arms for lid in PLAN["lids"] for arms in lid.get("arms", [])]
+        seen = sum(len(a["at"]) for a in arms if not a.get("unverified"))
+        self.assertEqual(len(made["_lids"]), len(PLAN["lids"]) + seen)
+        north = made["_north_brackets_UNVERIFIED"]
+        self.assertEqual(len(north), 3)
+        self.assertGreater(min(bounds(rings)[1][0] for rings in north), 51.8)  # the far side
+
     def test_every_solid_closes_and_looks_out(self):
         for label, pieces, _ in self.parts:
             for rings in islands(faces_of(pieces)):

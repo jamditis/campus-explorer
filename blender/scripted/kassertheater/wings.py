@@ -97,10 +97,9 @@ def walls(wings):
 
 
 def lids(entries):
-    """The wide metal lids on the walls' edges with the grey lines of their joints, and the curved
-    arms under them. `z` is the soffit, the top at the front and the top at the back; an arm's
-    `wall` is how far the wall it stands on lies outside the lid's path; `joints` are the first
-    place along the lid's first side, the step and the number."""
+    """The wide metal lids on the walls' edges with the grey lines of their joints. `z` is the
+    soffit, the top at the front and the top at the back; `joints` are the first place along the
+    lid's first side, the step and the number."""
     out, lines = [], []
     for e in entries:
         (back, front), (under, top, behind) = e["o"], e["z"]
@@ -113,12 +112,24 @@ def lids(entries):
             lines += [faces[4 * k + 1], faces[4 * k + 2]]
             faces[4 * k + 1] = faces[4 * k + 2] = None
         out += [f for f in faces if f]
+    return [("maroon", out), ("gutter", lines)]
+
+
+def brackets(entries, inferred):
+    """The curved arms under the lids: those that a photograph or the scan shows, or those that the
+    plan marks as `unverified`. `wall` is how far the wall they stand on lies outside the lid's
+    path."""
+    out = []
+    for e in entries:
+        front, under = e["o"][1], e["z"][0]
         for arms in e.get("arms", []):
+            if arms.get("unverified", False) != inferred:
+                continue
             line, wall = copy.copy(blocks.side(e["path"], arms["side"])[0]), arms.get("wall", 0)
             line.start = line.at(0, -wall)
             for a in arms["at"]:
                 out += arm(line, a, front - 0.06 - wall, under - 0.33, under)
-    return [("maroon", out), ("gutter", lines)]
+    return [("maroon", out)]
 
 
 def bases(entries):

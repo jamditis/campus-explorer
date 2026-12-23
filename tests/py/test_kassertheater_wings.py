@@ -32,7 +32,8 @@ class Quatrefoil(unittest.TestCase):
 class Wings(unittest.TestCase):
     def setUp(self):
         self.walls = wings.walls(WINGS)
-        self.lids = wings.lids(PLAN["lids"])
+        plan = PLAN["lids"]
+        self.lids = [*wings.lids(plan), *wings.brackets(plan, False), *wings.brackets(plan, True)]
         self.rest = wings.fittings(WINGS, PLAN["flashings"])
 
     def test_every_solid_is_closed_and_looks_out(self):

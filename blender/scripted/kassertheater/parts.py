@@ -43,7 +43,8 @@ def parts(plan):
         ("_hall_roof", hall.roof(h), []),
         ("_south_walls", [*wings.walls(south), *wings.fittings(w, plan["flashings"])], []),
         ("_north_walls_UNVERIFIED", [*wings.walls(north), *wings.bases(plan["bases"])], []),
-        ("_lids", wings.lids(plan["lids"]), []),
+        ("_lids", [*wings.lids(plan["lids"]), *wings.brackets(plan["lids"], False)], []),
+        ("_north_brackets_UNVERIFIED", wings.brackets(plan["lids"], True), []),
         ("_fly_tower", fly, []),
         ("_roof_things_UNVERIFIED", [*units, *pipes], []),
     ]
