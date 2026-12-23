@@ -62,6 +62,7 @@ viewer/pose-math.js Pure. Where a move to a place ends: target on the ground, ca
 viewer/flight-math.js Pure. The soft flight limit around the campus
 viewer/trees-math.js Pure. Far-field trees grouped in ground cells
 viewer/treelod-math.js Pure. Middle versions of trees (bark order by piece), thinned shrub cards, their distances
+viewer/plant-math.js Pure. The two lighter versions of a bed plant and their distances
 viewer/rooms-math.js Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places
 viewer/rooms.json   Built by the site build (tools/places/build_rooms.py) from the scripted interior plans: volumes and room numbers; not committed
 viewer/doors.json   Built by the site build from models/main/doors/<tile>.json (tools/web-export/doors_index.py): one record per entrance door; not committed
@@ -73,6 +74,7 @@ viewer/world.js     Streams GLB tiles, swaps far versions (LOD), owns the collis
 viewer/scenery.js   Tree level of detail, far trees, land cover on the far ground, trees set on the ground, grass tufts
 trees.js            Per-instance culling of instanced trees, two middle versions, simple crowns past a distance;
                     middle versions of plain trees, thinned shrub leaf cards
+viewer/plants.js    Bed plants (`SW_clump_*`): whole, or one of two lighter versions, or none, by distance and view
 viewer/input.js     Keyboard, pointer lock, touch sticks and gamepad -> one intent object
 viewer/player.js    Fly and walk movement, collision, first and third person camera
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
@@ -570,6 +572,14 @@ at every distance. A plain (not instanced) tree keeps its middle versions and ha
   the index), grown by the square root of 8 about its own origin: the same covered area from an eighth of the cards.
   At 45 m a full card is 0.28 x 0.61 px in the walk view, a grown one 0.8 x 1.7 px. The shrub's mean colour and
   covered area stay the same (rasterized: 111.7 to 111.8 / 255 red, 209 to 210 px at 45 m); its speckle changes.
+- **Bed plants** (`viewer/plants.js`, `viewer/plant-math.js`). The scripted beds hold thousands of plants (names with
+  `clump`): 25 to 180 small pieces (twig cards, blades, blossoms), most of them round a closed core, 100 to 360
+  triangles a plant. Plants out of the view are left out (with 3 m of room for their shadows). From 30 / 40 / 60 m
+  (Low / Medium / High) a plant keeps one piece in 2, from 80 / 110 / 160 m one in 6, and the pieces that stay grow so
+  that the plant covers the same area in the same outline: a card both ways, a blade only across. A plant of more than
+  1 m radius changes farther off, in proportion. Past 1,000 times its radius, where a plant is about a pixel, it is
+  not drawn. The lighter versions are made from the tile's own mesh in idle time, once per mesh, without a download;
+  until then every plant in view draws whole.
 
 ## Daylight against the photographs
 

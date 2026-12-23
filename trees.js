@@ -5,12 +5,14 @@
 // viewer/treelod-math.js) or, out to FAR, to a camera-facing card: a picture of the same species' near tree, baked
 // from the near meshes by tools/treebake/bake.mjs into viewer/treecards.webp, from the view angle nearest the eye.
 // Trees that are plain meshes (a tree used once in a tile, or joined copies) get the same middle versions through
-// their draw range. Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH.
+// their draw range. Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have
+// levels of their own (viewer/plants.js).
 import * as THREE from 'three';
 import { GROUND } from './viewer/weather-glsl.js';
 import { SURFACE } from './viewer/weather-math.js';
 import { farCells, LOW_PLANT, standIn, STAND_IN } from './viewer/trees-math.js';
 import { createHold } from './viewer/hold.js';
+import { createPlants } from './viewer/plants.js';
 import { loadInto } from './viewer/bitmap.js';
 import { borrowSpecies, cardTint, hash2 } from './viewer/treecards-math.js';
 import {
@@ -204,6 +206,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
   let groups = [], plains = [], shrubs = [], last = 0, eye = null; // eye: where the camera was at the last update
   let dist = DIST.medium, mid = TREE_MID.medium, farMid = TREE_FAR_MID.medium, reach = SHRUB_REACH.medium;
   let lite = false; // the lite profile: near trees swap to cards at LITE_CARD.at
+  const plants = createPlants(THREE, fn => later(fn));
   const cap = 30000;
   // the far versions of the near trees and the stand-ins of tiles not in memory: one instanced mesh of cards
   const cardGeo = cardGeometry();
@@ -267,7 +270,8 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     const byKey = new Map();
     root.traverse(o => {
       if (!o.isInstancedMesh || o.count < 2 || o.userData.treeLod) return;
-      const k = o.parent.uuid + ':' + o.count;
+      // two kinds of plant under one parent can be equally many: their first places tell them apart
+      const k = `${o.parent.uuid}:${o.count}${LOW_PLANT.test(o.name) ? `:${o.instanceMatrix.array.slice(12, 15)}` : ''}`;
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(o);
     });
@@ -276,7 +280,8 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
       // whole trees only: a group needs leaf crowns AND a trunk/branch mesh; instanced shrub leaf cards
       // (Leaf_Shrub_*, one card per instance) and bed plants with their blossoms stay outside the tree LOD
       const crowns = list.filter(o => [].concat(o.material)[0]?.userData.leaf);
-      if (!crowns.length || crowns.length === list.length || list.some(o => LOW_PLANT.test(o.name))) continue;
+      if (list.some(o => LOW_PLANT.test(o.name))) { if (list.some(o => tris(o.geometry) > 4)) plants.add(list); continue; }
+      if (!crowns.length || crowns.length === list.length) continue;
       const a = list[0], n = a.count;
       // local crown box (all leaf meshes) and full tree box, in instance space
       const cb = new THREE.Box3(), tb = new THREE.Box3();
@@ -475,6 +480,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
       const band = treeBand(Math.max(0, t.c.distanceTo(cp) - t.r), mid, thin, Infinity);
       t.o.geometry.setDrawRange(0, band ? t.kept[band - 1] * 3 : Infinity);
     }
+    plants.update(cp, frustum, bare);
     for (const sh of shrubs) {
       const d = sh.box.distanceToPoint(cp);
       sh.o.visible = d < reach; sh.t.visible = d >= reach && d < FAR;
@@ -512,6 +518,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
   /** Draw every tree in full, whatever the camera sees (for a picture from another camera). `update(true)` undoes it. */
   function showAll() {
     FADE.value.y = 0; // every tree whole, whatever its distance from the other camera
+    plants.showAll();
     for (const g of groups) {
       g.list.forEach((o, j) => { o.instanceMatrix.array.set(g.mats[j]); o.count = g.n; o.instanceMatrix.needsUpdate = true; o.visible = true; });
       for (const list of g.mids || []) for (const o of list) { o.count = 0; o.visible = false; }
@@ -528,7 +535,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
   function remove(root) {
     const under = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
     const n = groups.length; groups = groups.filter(g => !under(g.list[0]));
-    plains = plains.filter(t => !under(t.o)); shrubs = shrubs.filter(sh => !under(sh.o));
+    plains = plains.filter(t => !under(t.o)); shrubs = shrubs.filter(sh => !under(sh.o)); plants.remove(under);
     if (groups.length !== n) update(true);
   }
   /**
@@ -551,7 +558,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
   }
   function setQuality(name) {
     const q = DIST[name] ? name : 'medium';
-    dist = DIST[q]; mid = TREE_MID[q]; farMid = TREE_FAR_MID[q]; reach = SHRUB_REACH[q];
+    dist = DIST[q]; mid = TREE_MID[q]; farMid = TREE_FAR_MID[q]; reach = SHRUB_REACH[q]; plants.setQuality(q);
     update(true);
   }
   /** The lite profile (near trees to cards at LITE_CARD.at, dithered) or the full one. */
@@ -560,7 +567,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     update(true);
   }
   function reset() {
-    groups = []; plains = []; shrubs = []; ghosts.clear(); queue.length = 0; imp.count = 0;
+    groups = []; plains = []; shrubs = []; plants.reset(); ghosts.clear(); queue.length = 0; imp.count = 0;
   }
   /**
    * Crowns of the trees within `r` metres of (x, z): { c, s }, centre and half-size (THREE.Vector3, world metres,
@@ -587,7 +594,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
         full: groups.reduce((a, g) => a + n(g, 0), 0),
         middle: groups.reduce((a, g) => a + n(g, 1), 0), farMiddle: groups.reduce((a, g) => a + n(g, 2), 0),
         plainMiddle: plains.filter(t => t.kept && t.o.geometry.drawRange.count !== Infinity).length,
-        shrubsThinned: shrubs.filter(sh => sh.t.visible).length,
+        shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats,
       };
     },
   };

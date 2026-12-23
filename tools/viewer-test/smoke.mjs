@@ -78,11 +78,12 @@ try {
     await waitFor(page, 'loaded');
     await app(() => window.__view.settle(1500));
     const tris = await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); return r.info.render.triangles; });
-    assert.ok(tris > 2e6, `${tris} triangles drawn: the far layers are not in the frame`);
+    const gone = await app(names => names.filter(n => !window.__campus.app.world.group.parent.getObjectByName(n)), FAR.full);
+    assert.deepEqual(gone, [], 'the far layers have other names now');
     await lighten(page, FAR.full);
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }); // the frames sent so far are done
     const left = await app(() => window.__campus.app.renderer.info.render.triangles);
-    assert.ok(left < tris / 2, `${left} of ${tris} triangles left after hiding the far layers: their names changed`);
+    assert.ok(tris - left > 1e6, `${tris} triangles drawn, ${left} without the far layers: they are not in the frame`);
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
