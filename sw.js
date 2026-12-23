@@ -1,16 +1,17 @@
 // Service worker: a second visit starts from this device, offline or on weak campus wifi. docs/STATE-MACHINES.md
 // "Offline cache" has the states and the update flow.
 // - The app shell (every served file outside models/) is stored once per shell version, all or nothing, at install.
-//   tools/web-export/site.sh writes SHELL and BUILD (a hash of those files), so a deploy that changes only models
-//   keeps this worker; one that changes the shell installs a new worker, which waits; the next page to start finds
-//   it waiting, has it take over and reloads once, before anything is drawn.
+//   tools/web-export/site.sh writes SHELL (each file with a hash of what is in it) and BUILD (a hash of all of them),
+//   so a deploy that changes only models keeps this worker; one that changes the shell installs a new worker, which
+//   downloads the changed files, takes the others from the stored shell, and waits. A page that starts asks for it, has
+//   it take over and reloads once, before anything is drawn: old code never draws new models.
 // - Model files the visitor loads are kept up to a byte budget (the page sends it: smaller in the lite profile),
 //   least recently used first out. Files under tex/ and geo/ have content-hash names and never change; the other
 //   model files keep their names across exports, so a stored copy is shown and fetched again in the background.
 // - KILL true (a deploy of this file) takes over like a new version, deletes every cache and unregisters; a page
 //   that registers it again gets the same, so it stays gone until KILL is false.
 const BUILD = 'dev';
-const SHELL = [];
+const SHELL = {};
 const KILL = false;
 
 const SHELL_CACHE = `shell-${BUILD}`, MODELS = 'models', META = 'models-meta';
@@ -35,14 +36,40 @@ const HASHED = /^models\/main\/(tex|geo)\//;
 const BROWSER_FILES = ['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
+// ---- the app shell ----
+const HASH = 'x-hash';
+/** The hash site.sh gives a file: the first 12 hex digits of its SHA-256. */
+const hashOf = async body => [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+/**
+ * Every file of SHELL into this version's cache: one that a stored shell holds with the same hash is copied, the others
+ * come from the server. One that fails, or that is not the file SHELL names (a deploy half way out), fails the install;
+ * the browser tries again at the next visit.
+ */
+async function storeShell() {
+  const to = await caches.open(SHELL_CACHE), older = (await caches.keys()).filter(n => n.startsWith('shell-') && n !== SHELL_CACHE);
+  const stored = await Promise.all(older.map(n => caches.open(n)));
+  await Promise.all(Object.entries(SHELL).map(async ([file, hash]) => {
+    for (const c of stored) {
+      const hit = await c.match(file);
+      if (hit?.headers.get(HASH) === hash) return to.put(file, hit);
+    }
+    // no-cache: revalidate with the server, so a copy in the HTTP cache from the last version cannot slip in
+    const res = await fetch(new Request(file, { cache: 'no-cache' }));
+    if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    const body = await res.arrayBuffer();
+    if (await hashOf(body) !== hash) throw new Error(`${file} is not of this version`);
+    const headers = new Headers(res.headers); headers.set(HASH, hash);
+    return to.put(file, new Response(body, { headers }));
+  }));
+}
+
 self.addEventListener('install', e => {
   if (KILL) { self.skipWaiting(); return; }
   if (e.addRoutes && self.URLPattern) {
     const routes = BROWSER_FILES.map(f => ({ condition: { urlPattern: new URLPattern({ pathname: scope.pathname + f }) }, source: 'network' }));
     e.waitUntil(e.addRoutes(routes).catch(() => {})); // a browser without static routes runs the fetch handler instead
   }
-  // no-cache: revalidate with the server, so a copy in the HTTP cache from the last version cannot slip in
-  e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: 'no-cache' })))));
+  e.waitUntil(storeShell());
   if (BUILD === 'dev') self.skipWaiting(); // an unbuilt checkout: nothing to keep consistent
 });
 

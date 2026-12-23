@@ -3,13 +3,14 @@
 // The numbers behind the uniforms are in weather-math.js. UNVERIFIED looks, set by calculation and by eye.
 
 import { MAP } from './weather-math.js';
+import { cellDiceGLSL } from './noise-math.js';
 
 const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bottom
 
 /** wxGround { wet, white, 1 / environmentIntensity, bare }: shared by reference with every Standard material and with the tree cards' depth. */
 export const GROUND = { value: { x: 0, y: 0, z: 1 / 0.34, w: 0 } };
 const NOISE = `
-float wxHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+${cellDiceGLSL('wxHash')}
 float wxNoise( vec2 p ) {
   vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( wxHash( i ), wxHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( wxHash( i + vec2( 0.0, 1.0 ) ), wxHash( i + 1.0 ), f.x ), f.y );

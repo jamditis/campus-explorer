@@ -5,7 +5,21 @@
 // bytes of model files kept on the device: the lite profile's tiles near the view fit well inside the smaller one
 export const MODEL_BUDGET = { lite: 60e6, full: 100e6 };
 
+export const ASK_MS = 2500; // how long a start waits for the answer whether there is a new version
+export const INSTALL_MS = 15000; // and how long for that version's changed files; after either it goes on with the stored one
 const TAKEOVER_MS = 3000; // after the page's load: a new version that has not taken over by then waits for the next start
+
+const within = (promise, ms) => Promise.race([promise, new Promise(done => setTimeout(done, ms))]);
+/**
+ * A new version, if there is one, stored and waiting. The stored code would draw the models of the new version, which
+ * it does not know: on 23 December 2026 the rows of trees before New York stood as dark slabs on the first visit after
+ * a deploy.
+ */
+async function askForNew(reg) {
+  if (!reg.installing) await within(reg.update().catch(() => {}), ASK_MS); // no network: go on with what is stored
+  const next = reg.installing;
+  if (next) await within(new Promise(done => next.addEventListener('statechange', () => { if (next.state !== 'installing') done(); })), INSTALL_MS);
+}
 
 /** Resolves when the campus may start loading: at once, or after a new version took over (then the page reloads). */
 export async function startOffline(app, params) {
@@ -37,12 +51,14 @@ export async function startOffline(app, params) {
       sw.addEventListener('controllerchange', () => sw.controller?.postMessage(seen()), { once: true });
     }).catch(e => console.warn('offline cache not available', e));
   }
-  // A new version installed during an earlier visit takes over now, before the campus loads: the old worker must
+  // A new version takes over now, before the campus loads: the old worker must
   // have no requests in flight to hand over, and a loading page would keep it busy. Then one reload.
   // Chrome stops the old worker to switch once this page has loaded; a request that reaches it before the stop ends
   // starts it again, and the switch can then wait minutes. So the campus waits from `load`, not from now.
   const r = await sw.getRegistration().catch(() => null);
-  if (!r?.waiting || !sw.controller) return;
+  if (!r || !sw.controller) return;
+  if (!r.waiting) await askForNew(r);
+  if (!r.waiting) return;
   await new Promise(done => {
     sw.addEventListener('controllerchange', () => location.reload(), { once: true });
     r.waiting.postMessage({ type: 'activate' });

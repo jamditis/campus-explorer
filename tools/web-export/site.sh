@@ -53,16 +53,15 @@ python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
 # every visit with no shared view opens on it, offline too
 python3 "$W/poster_fetch.py" "$W/poster.json" "$OUT"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
-# and its version a hash of those files, so a deploy that changes only models keeps the installed worker
+# each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
+# them, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
 skip = re.compile(r"^(models/|sw\.js$|\.nojekyll$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-shell = [f for f in files if not skip.search(f)]
-h = hashlib.sha256()
-for f in shell:
-    h.update(f.encode() + b"\0" + (out / f).read_bytes())
+shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
+h = hashlib.sha256(json.dumps(shell).encode())
 sw = out / "sw.js"
 text = sw.read_text()
 text, n1 = re.subn(r"^const BUILD = .*$", f"const BUILD = '{h.hexdigest()[:12]}';", text, count=1, flags=re.M)

@@ -32,6 +32,7 @@ import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
 import { reliefPixels } from './viewer/relief-math.js';
+import { cellDiceGLSL } from './viewer/noise-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -173,7 +174,7 @@ const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], c
 const ROOF_GLSL = `
           varying vec3 vRoof;
           const vec2 ROOF_TILE = vec2(${(1 / TILE.across).toFixed(4)}, ${(1 / TILE.course).toFixed(4)});
-          float clayDice(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          ${cellDiceGLSL('clayDice')}
           float clayLot(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return (mix(mix(clayDice(i), clayDice(i + vec2(1.0, 0.0)), f.x), mix(clayDice(i + vec2(0.0, 1.0)), clayDice(i + 1.0), f.x), f.y) * 2.0 - 1.0)
@@ -291,7 +292,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     .replace('uniform vec3 up;', `uniform vec3 up;
       uniform float cloudK; uniform float cloudWarm; uniform float cloudDim;
       ${DAY_SKY_GLSL}
-      float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+      ${cellDiceGLSL('clHash')}
       float clNoise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( clHash( i ), clHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( clHash( i + vec2( 0.0, 1.0 ) ), clHash( i + 1.0 ), f.x ), f.y );
@@ -961,7 +962,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
           uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
           uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
-          float caHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          ${cellDiceGLSL('caHash')}
           float caNoise(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(caHash(i), caHash(i + vec2(1.0, 0.0)), f.x), mix(caHash(i + vec2(0.0, 1.0)), caHash(i + 1.0), f.x), f.y);
