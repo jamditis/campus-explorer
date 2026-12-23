@@ -2,7 +2,8 @@
 # Build the site that GitHub Pages serves (.github/workflows/pages.yml) from the committed files: the viewer, and
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
-# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs), the ground taken out of the
+# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs) and its third of the plain before
+# New York (plain_lite.mjs), the ground taken out of the
 # rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
 # (ground_edges.mjs), the ground that paving hides taken out (buried.mjs), the shared images and
@@ -141,6 +142,7 @@ node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.
 node town_lite.mjs "$S" | tail -1
 node ground_far.mjs "$S" | tail -1
 node paint_lite.mjs "$S" | tail -1  # the lot markings at half size (lite/paint_*.webp)
+node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (lite/plain.glb)
 
 # 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in

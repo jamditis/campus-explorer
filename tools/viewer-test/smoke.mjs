@@ -420,14 +420,18 @@ try {
     await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'off', null, { timeout: 60000 });
     assert.deepEqual(await state(), before);
     await app(() => { const { app: a } = window.__campus; a.resetTime(); a.weather.set('clear', { seconds: 0 }); });
+    // the rain drew without a stop: the frames sent so far are done before the next step, or its waits stand behind them
+    await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
   await step('phone size, and no button of the panel loses part of its word at any width', async () => {
+    const PANEL_MS = 120000;
     await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
     for (const width of [1280, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: 30000 });
-      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle');
-      await page.waitForSelector('#sun-now', { state: 'visible', timeout: 30000 });
+      // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
+      await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: PANEL_MS }).catch(() => assert.fail(`the panel’s button did not show at ${width} px`));
+      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle', { timeout: PANEL_MS });
+      await page.waitForSelector('#sun-now', { state: 'visible', timeout: PANEL_MS }).catch(() => assert.fail(`the panel did not open at ${width} px`));
       assert.deepEqual(await app(() => {
         const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
         return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);

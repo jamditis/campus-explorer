@@ -26,6 +26,8 @@ tools/
   evidence/                     Fetch free public evidence for an area (ortho, LiDAR, OpenStreetMap) and draw it
                                 with a metre grid, with plan files and the published tiles over it
   places/                       Builds viewer/places.json (names and positions) from OpenStreetMap
+  skyline/                      Builds the towers of New York on the horizon, and the plain before them,
+                                from open data
   viewer-test/                  Headless smoke test and the screenshot tool (shots.mjs)
   ci/                           Repo guard and viewer reference checks used by CI
 tests/                          Unit tests for the viewer's pure modules (node --test); tests/py for the
@@ -101,9 +103,15 @@ The models are built from free public data. The source data is credited here but
 | [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) | Far-field building footprints beyond campus where OSM has none | © Microsoft, [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) LiDAR point clouds (NJ NW 6-County 2017, NJ Sandy 2014), via the [public Entwine bucket](https://registry.opendata.aws/usgs-lidar/) | Far-field building heights (last-return surface minus ground, capped to plausible heights) | Public domain (USGS) |
 | The same two point clouds and the 2020 orthoimagery, fetched per area by `tools/evidence/fetch.py` | Scripted builds (`blender/scripted/`): ground heights, building outlines and roof heights, tree positions, the plan of roads, lots and fields | Public domain (USGS); NJ public data |
+| The same two point clouds and the state's [2020 orthoimagery](https://njgin.nj.gov/), read by `tools/skyline/` | The plain between the campus and New York (`models/main/plain.glb`): heights and steps of its buildings, heights of its houses and trees, tones of its roofs | Public domain (USGS); NJ public data |
 | Public photographs of Montclair Heights station (Wikimedia Commons, CC BY-SA and CC0; subwaynut.com) and of Sprague Field (Montclair State athletics, May 2025 drone views) | Southwest build: what things look like (stand and press box form, field lettering, crossing gates, station fixtures). Looked at as reference only: no pixel of them is in the model or the repository | Their owners' rights are unchanged; not redistributed |
 | [USFS Tree Canopy Cover](https://data.fs.usda.gov/geodata/rastergateway/treecanopycover/) (NLCD, 2023), via the [MRLC](https://www.mrlc.gov/) web service | Tree canopy over the far view (`viewer/canopy.webp`, `tools/farview/build_farview.py`) | Public domain |
 | [NLCD 2021 Land Cover](https://www.mrlc.gov/data/nlcd-2021-land-cover-conus), via the [MRLC](https://www.mrlc.gov/) web service | Built-up land and open water on the far ground (`viewer/farcover.webp`, `tools/farview/build_farview.py`) | Public domain |
+| [Overture Maps](https://overturemaps.org/) buildings, building parts and roads (mostly OpenStreetMap) | The towers of New York, Jersey City, Newark and the Palisades on the horizon (`models/main/skyline.glb`), the large buildings of the plain before them and the streets its lamps and its rows of houses and trees stand along (`models/main/plain.glb`, `tools/skyline/`) | © OpenStreetMap contributors, Overture Maps Foundation, [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| [NYC Open Data](https://opendata.cityofnewyork.us/): [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) and [tax lots (PLUTO)](https://data.cityofnewyork.us/d/64uk-42ks) | Roof heights, years and uses of New York's towers | Public data of the City of New York |
+| [FAA Digital Obstacle File](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dof/) | Measured tops of towers, masts, chimneys and pylons, which masts are painted in bands, and the aviation lights they carry | Public domain |
+| [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) LiDAR of New York City (2017), via the [public Entwine bucket](https://registry.opendata.aws/usgs-lidar/), and the 3DEP ground model | Setbacks of New York's towers, and the ground under them | Public domain (USGS) |
+| Wikipedia's [lists of tallest buildings](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_New_York_City) (New York City, Jersey City, Newark, New Jersey), read 2026-12-22 | Heights of 196 known towers, to check and correct the maps by (`tools/skyline/known.json`) | Facts only; the lists are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ambientCG](https://ambientcg.com/) | PBR textures | CC0 |
 | [Yale Bright Star Catalogue](http://tdc-www.harvard.edu/catalogs/bsc5.html), 5th revised edition (Hoffleit and Warren 1991; CDS V/50) | The 892 stars brighter than magnitude 4.5 in the night sky (`viewer/stars.json`, `tools/sky/build_stars.py`) | Public domain |
 | Blender add-ons listed in [notes/ADDONS.md](notes/ADDONS.md) | Modelling helpers | GPL (not redistributed) |
@@ -113,7 +121,7 @@ Reference photographs, including Joe's own campus photos, guide the modelling bu
 ## Licence
 
 - **Code** (scripts, viewer, tools, CI): [MIT](LICENSE).
-- **Models and written content** (GLB tiles, released .blend files, notes, renders): [CC BY 4.0](LICENSE-CONTENT). Credit "Joe Amditis, Campus explorer" and keep the OpenStreetMap and Microsoft Building Footprints attributions, since parts of the geometry are derived from that ODbL data.
+- **Models and written content** (GLB tiles, released .blend files, notes, renders): [CC BY 4.0](LICENSE-CONTENT). Credit "Joe Amditis, Campus explorer" and keep the OpenStreetMap, Overture Maps and Microsoft Building Footprints attributions, since parts of the geometry are derived from that ODbL data.
 - **Vendored libraries** in `vendor/` keep their own MIT licences.
 
-Map data © OpenStreetMap contributors. Far-field building footprints © Microsoft (ODbL). Created by [Joe Amditis](https://github.com/jamditis).
+Map data © OpenStreetMap contributors. Far-field building footprints © Microsoft (ODbL). New York's towers and the buildings before them © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Created by [Joe Amditis](https://github.com/jamditis).

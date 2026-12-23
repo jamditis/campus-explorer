@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { zeroArea, keepTriangles } from '../tools/web-export/zero.mjs';
+import { zeroArea, keepTriangles, widened } from '../tools/web-export/zero.mjs';
 
 // a unit square (two triangles) and, on top of it, slivers that draw nothing
 const P = Int16Array.from([0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 5, 0, 0, 0, 0, 0]);
@@ -26,4 +26,9 @@ test('float positions too, compared exactly', () => {
   const F = Float32Array.from([0, 0, 0, 1e-3, 0, 0, 0, 1e-3, 0, 1e-3, 0, 0]);
   assert.equal(zeroArea(F, 0, 1, 2), false); // tiny but real
   assert.equal(zeroArea(F, 0, 1, 3), true);
+});
+
+test('a primitive the viewer draws wider than it is stored keeps its strips: the masts of the skyline', () => {
+  assert.equal(widened(['POSITION', '_FACE', '_LIFE', '_GLOW']), true);
+  assert.equal(widened(['POSITION', 'NORMAL', 'TEXCOORD_0']), false);
 });

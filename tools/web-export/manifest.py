@@ -61,7 +61,9 @@ for f in sorted(glob.glob(S + "/*.glb")):
 # every file a tile or far version names, with its size (a missing one stops the export here)
 named = {f for t in tiles for f in t.get("tex", []) + (uri_files(S, t["lod"]) if "lod" in t else [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
-order = {"skirt.glb": 0, "context.glb": 1, "n_context.glb": 1, "sw_context.glb": 1, "far_houses.glb": 1}
+order = {"skirt.glb": 0} | dict.fromkeys(
+    ("context.glb", "n_context.glb", "sw_context.glb", "far_houses.glb", "plain.glb", "skyline.glb"), 1
+)
 town = "lite/town.glb" if os.path.exists(S + "/lite/town.glb") else None  # town_lite.mjs
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
 scene = os.environ.get("SCENE", "main")

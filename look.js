@@ -13,10 +13,10 @@ import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
-import { twilight, broadDay, seenHorizon, DAY_SKY_GLSL } from './viewer/sky-math.js';
-import { acesFilmic, toSrgb, hazeColours, horizonAt, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
-import { latLonToLocal } from './viewer/geo.js';
+import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
+import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q } from './viewer/farview-math.js';
+import { createSkyline } from './viewer/skyline.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLights, litShare } from './viewer/window-math.js';
@@ -27,7 +27,7 @@ import { compileReady } from './viewer/compile.js';
 import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
-import { zoomOf, grainOf } from './viewer/shot-math.js';
+import { zoomOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
@@ -67,20 +67,7 @@ THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
   uniform vec3 fogColor; uniform float fogDensity;
   uniform vec3 hazeTint; uniform vec3 hazeSun; uniform vec4 hazeShape;
   varying float vFogDepth; varying vec3 vFogPos;
-  // three's ACES filmic and sRGB encoding (haze-math.js acesFilmic, toSrgb) and their inverses (acesFilmicInverse)
-  vec3 hzOut( vec3 c ) {
-    c = ${glslMat3(ACES_IN)} * ( c * hazeSun.y / 0.6 );
-    c = ( c * ( c + 0.0245786 ) - 0.000090537 ) / ( c * ( 0.983729 * c + 0.4329510 ) + 0.238081 );
-    c = clamp( ${glslMat3(ACES_OUT)} * c, 0.0, 1.0 );
-    return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( vec3( 0.0031308 ), c ) );
-  }
-  vec3 hzIn( vec3 d ) {
-    vec3 y = mix( d / 12.92, pow( ( d + 0.055 ) / 1.055, vec3( 2.4 ) ), step( vec3( 0.04045 ), d ) );
-    y = clamp( ${glslMat3(invert3(ACES_OUT))} * y, 0.0, 0.999 );
-    vec3 a = 1.0 - 0.983729 * y, b = 0.0245786 - 0.4329510 * y, c = - ( 0.000090537 + 0.238081 * y );
-    vec3 v = ( - b + sqrt( max( b * b - 4.0 * a * c, 0.0 ) ) ) / ( 2.0 * a );
-    return ${glslMat3(invert3(ACES_IN))} * v * 0.6 / hazeSun.y;
-  }
+  // three's ACES filmic and sRGB encoding, and their inverses (haze-math.js)${glslScreen('hzOut', 'hzIn', 'hazeSun.y')}
 #endif`;
 THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
   {
@@ -221,9 +208,6 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const SWAY = { time: { value: 0 }, k: { value: CALM.matches ? 0 : 1 }, wind: { value: 1 } }; // wind: the weather's strength (applyLight)
 CALM.addEventListener?.('change', () => { SWAY.k.value = CALM.matches ? 0 : 1; }); // followed live
 const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (shared by the materials that show them)
-const CITY_GRAIN = { value: 1 }; // size of the skyline's lit windows, 1 for the 50 degree lens (setCityGrain)
-// the sunset glint on the skyline's glass: the low sun's colour times how strongly it shows (0 unless the sun is low in the west)
-const GLINT = { value: new THREE.Color(0, 0, 0) };
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
 const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(...CROWN_GREEN[0]), roughness: .95 })); // the context model's sphere crowns, in the canopy's green
@@ -256,40 +240,36 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const envScene = new THREE.Scene(); const envSky = new Sky(); envSky.scale.setScalar(1000);
   Object.assign(envSky.material.uniforms, THREE.UniformsUtils.clone(u));
   envScene.add(envSky);
-  // --- the night sky: the glow of the region's lights (stronger toward New York) over a dark blue zenith, and
-  // the moon's light, added to the sky shader. Above Montclair the night sky is never black: the light dome of
-  // the New York area lights it from below (UNVERIFIED colours and strengths, set by eye). The environment sky
+  // --- the night sky: the glow of the region's lights (stronger toward New York) under a dark blue zenith, and
+  // the moon's light, added to the sky shader (sky-math.js nightSky). Above Montclair the night sky is never black: the
+  // light dome of the New York area lights it from below. The environment sky
   // gets it too, so night reflections and the haze colour (sampleHorizon) follow ---
   // `twi`: the twilight after the sun has gone (sky-math.js twilight): blue, the band where it went, the rose band opposite, the grey to take out
   const NIGHT_SKY = { nightK: { value: 0 }, glowDir: { value: new THREE.Vector3(...GLOW_DIR) }, moonK: { value: 0 }, twi: { value: new THREE.Vector4() } };
   for (const m of [sky.material, envSky.material]) {
     Object.assign(m.uniforms, NIGHT_SKY);
     m.fragmentShader = m.fragmentShader
-      .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float nightK; uniform vec3 glowDir; uniform float moonK; uniform vec4 twi;')
+      .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float nightK; uniform vec3 glowDir; uniform float moonK; uniform vec4 twi;' + NIGHT_SKY_GLSL + GOLD_SKY_GLSL)
       .replace('gl_FragColor = vec4( retColor, 1.0 );', `
+        float tT = max( 0.5 + 0.5 * dot( direction.xz / max( length( direction.xz ), 1e-4 ), vSunDirection.xz / max( length( vSunDirection.xz ), 1e-4 ) ), 0.0 ); // 1 over the place where the sun is or went, 0 opposite
+        retColor *= goldTint( direction.y, tT, vSunDirection.y );
         if ( twi.x + twi.y + twi.z > 0.0 ) {
           float tY = max( direction.y, 0.0 );
-          float tT = max( 0.5 + 0.5 * dot( direction.xz / max( length( direction.xz ), 1e-4 ), vSunDirection.xz / max( length( vSunDirection.xz ), 1e-4 ) ), 0.0 ); // 1 over the place where the sun went, 0 opposite
           float tLow = exp( - tY / 0.08 ) * pow( tT, 4.0 );
           retColor = retColor * ( 1.0 - twi.w ) + twi.x * vec3( 0.024, 0.062, 0.172 ) * ( 1.0 + 0.9 * exp( - tY / 0.3 ) * ( 0.35 + 0.65 * tT ) ) * ( 1.0 - 0.75 * tLow )
             + twi.y * ( vec3( 0.95, 0.25, 0.02 ) * exp( - tY / 0.04 ) * pow( tT, 5.0 ) + vec3( 0.42, 0.21, 0.045 ) * exp( - tY / 0.11 ) * pow( tT, 3.5 ) + vec3( 0.08, 0.088, 0.085 ) * exp( - tY / 0.33 ) * pow( tT, 2.5 ) )
             + twi.z * vec3( 0.040, 0.016, 0.018 ) * exp( - ( tY - 0.17 ) * ( tY - 0.17 ) / 0.0081 ) * pow( 1.0 - min( tT, 1.0 ), 1.5 ); // over the earth's own shadow
         }
         if ( nightK > 0.0 ) {
-          float nEl = max( direction.y, 0.0 );
           vec2 nH = direction.xz; float nL = length( nH );
           vec2 nD = nL > 1e-4 ? nH / nL : vec2( 0.0 );
-          // two lobes: Manhattan (wide, strongest) and Newark with its airport, south of it
-          // a broad glow toward Manhattan, a bright core over it and one over Newark, 44 degrees apart: two
-          // peaks with a dip between (each core falls to half within about 15 degrees)
+          // two lobes: a broad glow toward Manhattan with a bright core over it, and one over Newark with its airport,
+          // 44 degrees apart: two peaks with a dip between (each core falls to half within about 15 degrees)
           float nM = max( dot( nD, glowDir.xz ), 0.0 ), nN = max( dot( nD, vec2( ${GLOW_DIR2[0].toFixed(4)}, ${GLOW_DIR2[2].toFixed(4)} ) ), 0.0 );
           float nToward = 0.5 * pow( nM, 1.5 ) + 0.5 * pow( nM, 20.0 ) + 0.45 * pow( nN, 20.0 ); // sky-math.js domeShape
-          float nLow = exp( - nEl / ( 0.09 + 0.05 * nToward ) );                      // the dome stands higher over the cities
-          vec3 nCol = vec3( 0.0035, 0.0055, 0.0125 ) * ( 1.0 + 1.5 * moonK )          // zenith: dark blue, brighter under a full moon
-                    + vec3( 0.03, 0.021, 0.014 ) * nLow * ( 0.55 + 1.9 * nToward ); // light dome, warm, mostly east
           // three's sky never darkens at night (its night fade expects the sun 450 km away; this viewer passes a
           // unit vector, as three's own example does): its grey-brown night is dimmed under the glow
-          retColor = retColor * ( 1.0 - 0.88 * nightK ) + nightK * nCol;
+          retColor = retColor * ( 1.0 - 0.88 * nightK ) + nightK * nightSky( direction.y, nToward, moonK );
         }
         gl_FragColor = vec4( retColor, 1.0 );`)
       .replace('uniform vec3 up;', 'uniform vec3 up;\n' + WXG.SKY_PARS)
@@ -466,7 +446,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
   const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
-  let shadowDirty = true, elevation = 38, night = 0;
+  let shadowDirty = true, elevation = 38, night = 0, hour = 19;
+  const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
   // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
   // which would compile every material again while the visitor watches ---
@@ -489,8 +470,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     renderer.toneMappingExposure = exposureAt(elevation, grey);
     sun.intensity = L.key; sun.shadow.intensity = wx.s.shadow;
     sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
-    // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
-    GLINT.value.copy(sun.color).multiplyScalar(1.4 * smooth(-0.5, 1.5, elevation) * (1 - smooth(4, 10, elevation)) * smooth(0, 0.5, -sunDir.x) * wx.s.sun);
+    skyline.light({ sun: sunDir, el: elevation, color: sun.color, clear: wx.s.sun, city: CITY.value, hour });
     if (keyTop) sun.color.copy(GREY).lerp(NIGHT, L.dark); else if (L.dark) sun.color.copy(NIGHT); // the sun's light is 0 before the night's begins
     hemi.color.copy(SKY_NIGHT).lerp(SKY_DAY, day).lerp(GREY, grey * day);
     hemi.groundColor.copy(SOIL_DAY).lerp(SOIL_GREY, grey).lerp(SOIL_SNOW, 0.9 * wx.white);
@@ -512,9 +492,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.bolt.value, wx.bolt ? { x: wx.flash, y: wx.bolt.bearing * Math.PI / 180, z: wx.bolt.top, w: wx.bolt.shape } : { x: 0, w: 0 });
     // w: what the weather's haze adds to a clear day's, for lights that skip the haze (fog: false)
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
-    const far = s => s.far * Math.exp(-20000 / s.len); // Manhattan is 20 km off
-    topK = Math.min(1, far(wx.s) / far(STATES.clear)) * (wx.layer ? Math.exp(-layerDepth(camera.position.y, 300, 20000, wx.layer)) : 1);
-    if (tops) tops.material.opacity = CITY.value * topK;
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
   }
@@ -529,17 +506,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
-   * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `step`: a small
-   * move, one a frame (the film's time lapse): the shadows follow at the next refresh of the view (scenery.js, 250 ms).
+   * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `localHour`
+   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse): the
+   * shadows follow at the next refresh of the view (scenery.js, 250 ms).
    */
-  function setSun(dir, elevationDeg, hour, { step = false } = {}) {
-    sunDir.copy(dir).normalize(); elevation = elevationDeg; LIT.value = litShare(hour); lapsing = step;
-    // the sun's bearing, for the haze tint and the crowns' sun side
+  function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
+    sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
+    // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
+    // before it sets it (no float read back)
     const bl = Math.hypot(sunDir.x, sunDir.z);
     if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
     night = 1 - smooth(-8, 0, elevation);
-    NIGHT_SKY.nightK.value = 1 - smooth(-10, -1, elevation);
+    NIGHT_SKY.nightK.value = nightShare(elevation);
     // the last sun colours the clouds; without it they stand dark before the blue
     CLOUDS.cloudWarm.value = (1 - smooth(1, 14, elevation)) * smooth(-4.5, -1.5, elevation); CLOUDS.cloudDim.value = 0.5 + 0.5 * smooth(-5, -1.5, elevation);
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
@@ -548,7 +527,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const bake = !envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
     lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
-    if (tops) { tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value * topK; }
   }
 
   /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky; the sky light follows, in a time lapse (`step`) at every tenth. */
@@ -566,15 +544,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // three.js listens first (its renderer was made before this), so its state is back when this runs.
   renderer.domElement.addEventListener('webglcontextrestored', () => { bakeEnvironment(); shadowDirty = mapDirty = true; onChange(); });
 
-  // --- city lights after dark: lit windows on the far houses and the skyline stand-in, drawn from a hash of
-  // world position (UNVERIFIED pattern, not data: which windows are lit is chosen at random). No extra draws: the materials' own shaders, only while CITY is above 0 ---
-  function cityLights(m, skyline) {
+  // --- lit windows on the far houses after dark, drawn from a hash of world position (UNVERIFIED pattern, not data:
+  // which windows are lit is chosen at random). No extra draws: the materials' own shaders, only while CITY is above 0.
+  // The city on the horizon has its own (viewer/skyline.js) ---
+  function cityLights(m) {
     if (m.userData.city) return;
     m.userData.city = true;
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.cityK = CITY; sh.uniforms.cityGrain = CITY_GRAIN; sh.uniforms.glint = GLINT;
+      sh.uniforms.cityK = CITY;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCiPos; varying vec3 vCiNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -585,70 +564,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vCiPos = (modelMatrix * ciW).xyz; vCiNrm = mat3(modelMatrix) * ciN;`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform float cityK; uniform float cityGrain; uniform vec3 glint; varying vec3 vCiPos; varying vec3 vCiNrm;
+          uniform float cityK; varying vec3 vCiPos; varying vec3 vCiNrm;
           float ciHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }`)
-        .replace('#include <color_fragment>', skyline ? `#include <color_fragment>
-          // the skyline by day (farview-math.js towerFace): towers 2 to 5 units of 0.05 degrees wide, packed by a hash in
-          // blocks of TOWER_BLOCK units, each with its own facade and depth (a farther tower's colour is nearer the
-          // mean), and a narrow gap at the right of some where a deeper building shows. Floors in 3.8 m bands
-          // (spandrel and window), faded to their mean where a pixel spans several. Albedo only: lit and hazed as the rest
-          float skB = atan(vCiPos.x, -vCiPos.z), skU = skB / ${TOWER_UNIT}, skBlock = floor(skU / ${TOWER_BLOCK.toFixed(1)});
-          float skAt = skU - skBlock * ${TOWER_BLOCK.toFixed(1)}, skStart = 0.0, skWide = 0.0, skK = 0.0;
-          for (int k = 0; k < 6; k++) {
-            skK = float(k);
-            skWide = k == 5 ? ${TOWER_BLOCK.toFixed(1)} - skStart : min(2.0 + floor(ciHash(vec2(skBlock, skK + 40.0)) * 4.0), ${TOWER_BLOCK.toFixed(1)} - skStart);
-            if (skAt < skStart + skWide || k == 5) break;
-            skStart += skWide;
-          }
-          float skCell = skBlock * 8.0 + skK, skF = (skAt - skStart) / skWide;
-          float skPick = ciHash(vec2(skCell, 21.0)), skTurn = (ciHash(vec2(skCell, 23.0)) - 0.5) * 1.4, skDepth = ciHash(vec2(skCell, 31.0));
-          float skGap = ciHash(vec2(skCell, 30.0)) < ${GAP.share} && skF > 1.0 - ${GAP.width} / skWide ? 1.0 : 0.0;
-          ${FACADES.map((d, i) => `${i ? 'else ' : ''}${i < FACADES.length - 1 ? `if (skPick < ${d.upTo.toFixed(2)}) ` : ''}diffuseColor.rgb = vec3(${d.albedo.map(v => v.toFixed(3)).join(', ')});`).join('\n          ')}
-          float skGlass = step(${FACADES[0].upTo.toFixed(2)}, skPick) * step(skPick, ${FACADES[1].upTo.toFixed(2)}) * (1.0 - skGap);
-          vec3 skMean = vec3(${FACADE_MEAN.map(v => v.toFixed(3)).join(', ')});
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.92 + 0.16 * ciHash(vec2(skCell, 22.0))), skMean, 0.5 * skDepth);
-          diffuseColor.rgb = mix(diffuseColor.rgb, skMean * 0.85, skGap);
-          float skRow = vCiPos.y / 3.8, skBand = step(0.6, fract(skRow)); // 40 % spandrel: the mean stays 1
-          diffuseColor.rgb *= mix(mix(0.82, 1.27, skBand), 1.0, clamp(fwidth(skRow) * 2.0 - 0.5, 0.0, 1.0));` : '#include <color_fragment>')
-        .replace('#include <roughnessmap_fragment>', skyline ? `#include <roughnessmap_fragment>
-          roughnessFactor = mix(${FACADES[0].rough.toFixed(2)}, ${FACADES[1].rough.toFixed(2)}, skGlass); // glass mirrors the sky` : '#include <roughnessmap_fragment>')
-        .replace('#include <normal_fragment_maps>', skyline ? `#include <normal_fragment_maps>
-          {
-            // the tower's two faces, 45 degrees either side of its turn from square to the campus; each takes the
-            // share of the tower it shows from the campus, the left one turned left. The edge between them is smoothed
-            // over a pixel, and a tower under a pixel wide takes the mean of the two. The normal turns that way by
-            // FACET, less for a farther tower, so lit and shaded faces differ by a little, as at 17 to 25 km
-            vec3 skT = vec3(-sin(skB), 0.0, cos(skB)), skR = vec3(cos(skB), 0.0, sin(skB));
-            float skAL = skTurn - 0.7853982, skAR = skTurn + 0.7853982;
-            float skSplit = cos(skAL) / (cos(skAL) + cos(skAR)), skPx = fwidth(skU) / skWide;
-            float skSide = skPx >= 1.0 ? 1.0 - skSplit : smoothstep(skSplit - 0.5 * skPx, skSplit + 0.5 * skPx, skF);
-            vec3 skFace = normalize(mix(cos(skAL) * skT + sin(skAL) * skR, cos(skAR) * skT + sin(skAR) * skR, skSide));
-            vec3 skN = normalize(mix(skT, skFace, (1.0 - skGap) * mix(${FACET.near.toFixed(2)}, ${FACET.far.toFixed(2)}, skDepth)));
-            normal = normalize((viewMatrix * vec4(skN, 0.0)).xyz);
-          }` : '#include <normal_fragment_maps>')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          ${skyline ? `
-          if (glint.r > 0.0) {
-            // the low sun behind the campus blazes in the glass of some towers (the curtain faces the campus, so a
-            // facade facing west mirrors a sun low in the west toward it): the glass towers, in window rows
-            // window rows of 4 m, faded to their mean where a pixel spans several (most views of a skyline 20 km off)
-            float rowY = vCiPos.y / 4.0;
-            float row = mix(0.55 + 0.45 * step(0.5, fract(rowY)), 0.775, clamp(fwidth(rowY) * 2.0 - 0.5, 0.0, 1.0));
-            totalEmissiveRadiance += glint * skGlass * row;
-          }` : ''}
           if (cityK > 0.0) {
-            ${skyline ? `
-            // the skyline is a curtain seen from the campus: windows in cells of 0.04 degrees of bearing by 12 m of
-            // height (about a pixel each; smaller in a long lens, cityGrain), grouped by the day towers (0.1 to 0.25 degrees, towerFace) that are lit more or
-            // less, warm or cool. Windows come on one by one as it gets dark (cityK). Where a pixel covers many
-            // cells it takes their mean, so the speckle does not flicker; the towers' differences stay
-            vec2 c = vec2(skB / (0.0007 * cityGrain), vCiPos.y / (12.0 * cityGrain));
-            float tower = ciHash(vec2(skCell, 3.0));
-            float share = (0.2 + 0.45 * tower) * cityK;
-            float lit = step(1.0 - share, ciHash(floor(c))) * (0.6 + 0.8 * ciHash(floor(c) + 7.0));
-            vec3 tint = mix(vec3(1.0, 0.8, 0.55), vec3(0.85, 0.92, 1.0), step(0.62, ciHash(floor(c) + 3.1)));
-            float blur = clamp(length(fwidth(c)) - 0.5, 0.0, 1.0);
-            totalEmissiveRadiance += mix(tint * lit, vec3(1.0, 0.86, 0.68) * share, blur) * (0.5 + 1.5 * tower * tower) * 2.6;` : `
             // houses: windows on walls only, cells of 3 m by 2.8 m storeys; they come on one by one as it gets
             // dark, up to one in four
             vec3 n = normalize(vCiNrm);
@@ -659,38 +578,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               float lit = step(1.0 - 0.25 * cityK, ciHash(floor(c) + floor(vCiPos.xz / 40.0)));
               float blur = clamp(length(fwidth(c)) - 0.4, 0.0, 1.0);
               totalEmissiveRadiance += vec3(1.0, 0.78, 0.5) * mix(win * lit, 0.05 * cityK, blur) * 1.6;
-            }`}
+            }
           }`);
     };
-    m.customProgramCacheKey = () => key + (skyline ? '_cityS' : '_cityH');
+    m.customProgramCacheKey = () => key + '_cityH';
     m.needsUpdate = true;
-  }
-
-  // --- aviation lights on the tallest towers of the skyline after dark (farview-math.js LANDMARKS): a small red
-  // point each, at the highest point of the skyline stand-in along the landmark's bearing, pulsing slowly with the
-  // sway clock (steady when the view is not redrawn). One draw, shown with the city lights ---
-  let tops = null, topK = 1; // topK: how much of them the weather lets through (applyLight)
-  const dotTex = canvasTexture(16, g => {
-    const r = g.createRadialGradient(8, 8, 0, 8, 8, 8);
-    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 16, 16);
-  });
-  function addTowerTops(mesh) {
-    const p = mesh.geometry.attributes.position, v = new THREE.Vector3(), pos = new Float32Array(p.count * 3);
-    mesh.updateWorldMatrix(true, false);
-    for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(pos, i * 3);
-    const at = [];
-    for (const l of LANDMARKS) {
-      const { x, z } = latLonToLocal(l.lat, l.lon), top = towerTop(pos, Math.atan2(x, -z) * 180 / Math.PI);
-      if (top) at.push(...top);
-    }
-    if (!at.length) return;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
-    tops?.removeFromParent();
-    tops = new THREE.Points(g, new THREE.PointsMaterial({ map: dotTex, color: '#ff2a14', size: 3.5, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
-    tops.name = 'tower_tops'; tops.frustumCulled = false; tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value * topK;
-    scene.add(tops);
   }
 
   // --- tree sway: leaves move in the wind, in the vertex shader only (no per-tree work in JS). An instanced tree's
@@ -791,7 +683,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Advance the sway clock (seconds). */
   function setSway(t) {
     SWAY.time.value = t % 3600;
-    if (tops?.visible) tops.material.opacity = CITY.value * topK * (0.35 + 0.65 * Math.cos(t * Math.PI / 2.5) ** 2); // one pulse in 2.5 s
+    skyline.setClock(t);
   }
 
   // --- lamps after dark: one additive sprite per lamp head or bulb, and the light they throw, in one map for all of them
@@ -1053,7 +945,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      Object.assign(sh.uniforms, CANOPY_U);
+      Object.assign(sh.uniforms, CANOPY_U, houses ? {} : { cityK: CITY });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCaPos; varying vec3 vCaNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1067,7 +959,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
           uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
-          uniform sampler2D streetMap; uniform float streetOn;
+          uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
           float caHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float caNoise(vec2 p) {
             vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -1080,6 +972,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           }
 `)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
+          float caGlow = 0.0; // the share of its light the ground gives after dark
+          ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
           float caDist = length(vCaPos - cameraPosition);
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
           ${land ? `
@@ -1116,13 +1010,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             // past its box, the box's mean
             vec2 fuv = (vCaPos.xz - farBox.xy) / farBox.zw;
             vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
-            diffuseColor.rgb = mix(vec3(${FAR_OPEN.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fc.r);
+            float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
+            diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
             caWet = fc.g;
+            caGlow = pow(fc.r, 1.5) * (1.0 - fc.g) * smoothstep(${FAR_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farGlow
+            caLean = ${FAR_LEAN} * fOwn * (1.0 - fc.g); // farview-math.js farSun: walls, crowns and reeds, seen edge on
           }` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             if (caNear > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
               float cover = texture2D(canopyMap, cuv).r; // percent * 2.55 / 255: the cover share
+              ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
               vec2 q = vCaPos.xz / 9.0;
               float n = 0.65 * caNoise(q) + 0.35 * caNoise(q * 2.7 + 13.1);
@@ -1172,12 +1070,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               float soft = max(0.06, 0.7 * length(vec2(dFdx(sd), dFdy(sd)))); // the edge a pixel wide, across it
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${STREET.tone.join(', ')}), smoothstep(-soft, soft, sd));
               wxHold = mix(wxHold, 0.30, smoothstep(-soft, soft, sd));
+              caGlow = smoothstep(${STREET_GLOW.edge.map(v => v.toFixed(1)).join(', ')}, sd) * smoothstep(${STREET_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, length(vCaPos.xz)); // farview-math.js streetGlow
             }
           }` : ''}
           wxHold *= 1.0 - caWet;
           #include <alphamap_fragment>`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           ${far ? 'roughnessFactor = mix(roughnessFactor, 0.12, caWet); // smooth water mirrors the sky' : ''}`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          ${far ? `if (caLean > 0.0) {
+            vec2 toEye = cameraPosition.xz - vCaPos.xz; toEye /= max(length(toEye), 1.0);
+            normal = normalize(normal + (viewMatrix * vec4(toEye.x, 0.0, toEye.y, 0.0)).xyz * caLean);
+          }` : ''}
+          ${houses ? '' : `totalEmissiveRadiance += vec3(${FAR_GLOW.tone.join(', ')}) * caGlow * cityK; // the streets' lamps on the ground`}`)
         // open land keeps the lawn's share of specular light (SPEC.grass), the same on every ground so no edge shows
         // where the skirt meets the far ground; water keeps all of its reflection. A ground texturize() already
         // shares out (its /*caWet*/ mark) is not cut again
@@ -1544,7 +1449,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day. */
   function renderPlain(cam, target) {
     const auto = sun.shadow.needsUpdate, giveBack = lendDaylight();
-    const topsOn = tops?.visible ?? false; if (tops) tops.visible = false;
+    skyline.show(false);
     const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x; G.x = G.y = G.w = WX.shade.value.x = 0; // the minimap keeps its lawns, roads and leaves
     scene.fog = null; sky.visible = false; glow.visible = false;
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
@@ -1556,7 +1461,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     } finally {
       renderer.setRenderTarget(null);
       scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); sun.shadow.needsUpdate = auto;
-      if (tops) tops.visible = topsOn;
+      skyline.show(true);
       Object.assign(G, was); WX.shade.value.x = shade; giveBack();
       cull(true);
     }
@@ -1905,6 +1810,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** Prepare one loaded tile (or its far version): material fixes, textures, culling registration, lamps. */
   function decorate(root) {
+    if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
     fixMaterials(root);
     liftSportSurfaces(root); // before texturing: a cloned material does not keep its shader hook
     root.traverse(o => {
@@ -1942,7 +1848,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (m.userData.leaf) leafLight(m);
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
-        if (/skyline_silhouette/i.test(m.name) || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m, /skyline/i.test(m.name));
+        if (/^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
         else if ((cat === 'grass' && !m.map) || /(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // every untextured lawn: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
@@ -1950,7 +1856,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     });
     root.traverse(o => {
       if (!o.isMesh) return;
-      if (/skyline_silhouette/i.test([].concat(o.material)[0]?.name || '')) addTowerTops(o);
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
       if (!o.isInstancedMesh && !o.geometry.attributes.room && [].concat(o.material).some(m => m?.userData.gi)) o.geometry.setAttribute('room', new THREE.BufferAttribute(roomLights(worldXyz(o), o.geometry.index?.array ?? null), 4, true));
     });
@@ -1979,8 +1884,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);
     },
     get drawTarget() { return drawTarget(); },
-    /** The size of Manhattan's lit windows for a lens of `fov` degrees (grainOf). Which ones are lit changes with it: once a shot, never on the way. */
-    setCityGrain(fov) { CITY_GRAIN.value = grainOf(fov, renderer.domElement.height); },
     invalidateShadows() { shadowDirty = true; },
     /** What stands on the campus has changed: a tile or a far version came, went or was swapped (viewer/weather.js, viewer/scenery.js). */
     mapChanged() { mapDirty = true; },

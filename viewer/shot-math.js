@@ -74,13 +74,6 @@ export function travel(t, v0 = ENDS[0], v1 = ENDS[1]) {
 export const zoomOf = fov => Math.max(1, Math.tan(BASE_FOV / 2 * DEG) / Math.tan(fov / 2 * DEG));
 
 /**
- * How large to draw the lit windows of the skyline through a lens of `fov` degrees on a picture `height` pixels high, 1 for
- * their size through the usual lens (0.0007 rad wide, look.js). Smaller through a longer lens, as a tower has more of them
- * than a wide view can show, but 2.2 pixels wide at least: a window smaller than that greys its tower and shows no light.
- */
-export const grainOf = (fov, height) => Math.min(1, 2.2 * 2 * Math.tan(fov / 2 * DEG) / height / 0.0007);
-
-/**
  * How far ahead of the eye (m) a box of falling rain or snow `width` metres wide has its middle: 0 up to 50 degrees. A long
  * lens sees a narrow cone, and few drops of a box round the eye fall in it; moved ahead, about as many show as usual.
  */

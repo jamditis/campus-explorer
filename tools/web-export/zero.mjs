@@ -14,6 +14,12 @@ export function zeroArea(pos, a, b, c) {
   return uy * vz - uz * vy === 0 && uz * vx - ux * vz === 0 && ux * vy - uy * vx === 0;
 }
 
+/**
+ * Whether a primitive with these attributes is drawn wider than it is stored: the masts of the skyline (tools/skyline,
+ * `_LIFE`) are strips that lie on their middle line until the viewer turns them to the camera.
+ */
+export const widened = semantics => semantics.includes('_LIFE');
+
 /** The index list without its zero-area triangles, same type and order; null when there are none. */
 export function keepTriangles(index, pos) {
   const keep = [];

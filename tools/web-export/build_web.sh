@@ -73,7 +73,7 @@ if [ -z "${ONLY:-}" ]; then
   for f in $B/raw/*.glb $S/*.glb; do
     [ -e "$f" ] || continue
     c=$(basename "$f" .glb)
-    [[ $c == far_* ]] && continue  # far-field houses come from landcover.py, not the chunk plan
+    [[ $c == far_* || $c == skyline || $c == plain ]] && continue  # far-field houses come from landcover.py, the skyline and the plain before it from tools/skyline, not the chunk plan
     if [ -n "$PREFIX" ]; then [[ $c == ${PREFIX}* ]] || continue; else [[ $c == n_* || $c == sw_* ]] && continue; fi
     [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json "$S/labels/$c.json" "$S/doors/$c.json"; }
   done
@@ -172,14 +172,16 @@ if [ "${REPACK:-0}" = 1 ]; then
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./
   for f in $S/*.glb; do
     C=$(basename $f .glb); [ -n "$PREFIX" ] && [[ $C == ${PREFIX}* ]] && continue
+    [[ $C == skyline || $C == plain ]] && continue  # their faces are drawn in the order they are stored (skyline_pack.mjs)
     node compact.mjs $f || fail "repack compact $C"
   done
 fi
 # Far field and empty triangles, on the published tiles (no .blend needed), so every run applies them again:
-# buildings past 10 km become one silhouette and the filler the viewer hides is dropped (farcut.mjs),
-# the skirt is simplified to 5 cm once (skirt.mjs), and triangles of zero area are dropped everywhere (drop_zero.mjs)
-cp $W/farcut.mjs $W/skyline.mjs $W/skirt.mjs $W/drop_zero.mjs $W/zero.mjs $W/tex.mjs ./
-for f in $S/*context.glb; do node farcut.mjs $f || fail "far cut $(basename $f)"; done
+# buildings past 10 km and the boxes for houses past the campus square go where skyline.glb and plain.glb stand in their
+# place (tools/skyline), and the filler the viewer hides is dropped (farcut.mjs), the skirt is simplified to 5 cm once
+# (skirt.mjs), and triangles of zero area are dropped everywhere (drop_zero.mjs)
+cp $W/farcut.mjs $W/farcut_rules.mjs $W/skirt.mjs $W/drop_zero.mjs $W/zero.mjs $W/tex.mjs ./
+for f in $S/*context.glb $S/far_houses.glb; do node farcut.mjs $f || fail "far cut $(basename $f)"; done
 if [ -e $S/skirt.glb ]; then node skirt.mjs $S/skirt.glb || fail "skirt"; fi
 # the skirt where it is the campus's only ground: re-heighted from the 1 m LiDAR with graded roads and paths, on a
 # 1.5 m mesh, wherever no other tile's ground covers it, once per exported skirt (skirt_ground.mjs; a skirt that has
