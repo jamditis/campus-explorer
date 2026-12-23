@@ -30,6 +30,7 @@ import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, m
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
+import { reliefPixels } from './viewer/relief-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -122,8 +123,11 @@ function drawn(pixels, w, h = w, space = THREE.SRGBColorSpace) {
   t.needsUpdate = true;
   return t;
 }
-/** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js). */
-const blockTexture = (def, pixels = paverPixels) => drawn(pixels(def), def.px);
+/** A picture drawn in code (viewer/pavers-math.js, viewer/ribs-math.js) and the normal map of its own heights, for CATS. */
+function inRelief(def, pixels) {
+  let own; const picture = () => own ??= pixels(def);
+  return { draw: () => drawn(picture(), def.px), drawN: () => drawn(reliefPixels(picture(), def.px, def.size, def.relief), def.px, def.px, THREE.NoColorSpace), size: def.size };
+}
 
 // the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
 // others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
@@ -134,15 +138,15 @@ const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
   concrete: { file: 'concrete', size: 2.5, k: 0.7 },
   // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
-  brick: { draw: () => blockTexture(BRICK), size: BRICK.size, k: 0.9 },
+  brick: { ...inRelief(BRICK, paverPixels), k: 0.9 },
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   // clay channel tiles, drawn in code (viewer/roof-math.js); they lie on their slope, not on the world's axes
   rooftile: { draw: () => drawn(tilePixels(), TILE.px, TILE.py), drawN: () => drawn(tileNormals(), TILE.px, TILE.py, THREE.NoColorSpace), size: 1, k: 1 },
-  pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
+  pavers: { ...inRelief(PAVER, paverPixels), k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
-  herringbone: { draw: () => blockTexture(HERRING, herringbonePixels), size: HERRING.size, k: 0.85 },
-  flagstone: { draw: () => blockTexture(FLAG, flagstonePixels), size: FLAG.size, k: 0.85 }, // named so too: the amphitheatre's stage
-  ribbed: { draw: () => drawn(ribPixels(), RIB.px), size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
+  herringbone: { ...inRelief(HERRING, herringbonePixels), k: 0.85 },
+  flagstone: { ...inRelief(FLAG, flagstonePixels), k: 0.85 }, // named so too: the amphitheatre's stage
+  ribbed: { ...inRelief(RIB, ribPixels), k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -153,8 +157,6 @@ const CATS = {
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
 const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
-// relief strength from each texture's displacement (alpha channel); fades out by 80 m
-const BUMP = { asphalt: 0.35, concrete: 0.3, brick: 1.4, plaster: 0.12, ribbed: 1.4, rooftile: 1.5, pavers: 1.1, grass: 0.8, turf: 0.4, mulch: 1.2, gravel: 1.1, stone: 0.5, metal: 0.1, wood: 0.5, bark: 2 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
@@ -166,8 +168,9 @@ const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // cream toward the sun (#227). UNVERIFIED shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
-// tangent-space normal maps (ambientCG NormalGL, CC0) for these categories, applied triplanar; strength
-const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
+// tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
+// drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
+const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
@@ -1171,9 +1174,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpK = { value: def.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
       sh.uniforms.tpMacro = def.draw ? { value: 0 } : macroUniform;
-      sh.uniforms.tpBump = { value: BUMP[cat] ?? 1 };
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
-      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(cat) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
+      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(pattern) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
       if (isAsphalt) Object.assign(sh.uniforms, paintUniforms);
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
@@ -1192,7 +1194,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vTpPos; varying vec3 vTpNrm;
-          uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro; uniform float tpBump;
+          uniform sampler2D tpMap; uniform float tpScale; uniform float tpK; uniform float tpMacro;
           uniform float tpMixedRoof; uniform vec4 tpWarm; uniform float tpSky; uniform float tpSpec;
           ${hasN ? 'uniform sampler2D tpNMap; uniform float tpNStr;' : ''}
           float tpH = 0.5;
@@ -1274,20 +1276,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec3 nz = vec3(tz.xy + Nw.xy, abs(tz.z) * Nw.z);
             vec3 Nb = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
             normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade * tpTile);
-          }` : `#include <normal_fragment_maps>
-          {
-            float fade = clamp(1.0 - length(vViewPosition) / 80.0, 0.0, 1.0);
-            // once a pixel spans a texel or more (grazing angles, thin strips such as granite curbs) the height
-            // derivative is noise and the bump turns into black and white speckle: fade it out there
-            float fp = length(fwidth(vTpPos)) * tpScale;
-            fade *= clamp(1.0 - (fp - 0.0008) / 0.0012, 0.0, 1.0); // gone by ~1 texel per pixel (1/512 of a repeat)
-            vec2 dH = vec2(dFdx(tpH), dFdy(tpH)) * tpBump * fade;
-            vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-            vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-            float det = dot(sx, r1);
-            vec3 g = sign(det) * (dH.x * r1 + dH.y * r2);
-            normal = normalize(abs(det) * normal - g);
-          }`);
+          }` : '#include <normal_fragment_maps>');
     };
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit

@@ -17,13 +17,13 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] World-space CC0 textures per material category (asphalt, concrete, brick, stucco, roof tile, pavers, lawn, mulch, gravel, stone, metal, wood), tinted by the model's own colours, with a second large-scale layer to hide tiling
 - [x] Lot markings painted into the asphalt from the model's own world-XY line work (ws211c, ws213, ws213z layers)
 - [x] Real-elevation far-field ground (the 4 km 3DEP skirt, exported with its under-campus geometry nodes) instead of a flat plane
-- [x] Surface relief and roughness for the textured categories (derivative bump from each texture's displacement channel, roughness modulation)
+- [x] Roughness modulation for the textured categories from each texture's displacement channel (the derivative bump that came with it is gone: noise near the camera)
 - [x] Asphalt and concrete warmed and desaturated, with less sky reflection, so lots don't read blue at eye level
 - [x] Instanced grass tufts near the camera on lawn surfaces (Medium/High, walk height only, fade out by ~18 m)
 - [x] Window glass: darker tint, low roughness, stronger reflection; lamp and light glass left light
 - [x] More facade materials get a category in the export (roof tile courses, eaves, soffits, fascia, bark, light massing)
 - [x] Solid window glass on buildings with no interior yet, reflection by Fresnel, a soft glow after dark
-- [x] Normal maps (ambientCG NormalGL, triplanar) for the textured categories; displacement bump stays for stone and metal
+- [x] Normal maps (ambientCG NormalGL, triplanar) for the textured categories; the pictures drawn in code have one of their own heights (`viewer/relief-math.js`), stone and metal have none
 - [ ] Tile roofs: the main model's roofs render pale pink (`Roof_tile_or_membrane`, #eaccc5) and its barrel tile courses grey (#898a86); Joe's 2026-11-20 photos show red-brown clay tile. Retint both materials across the campus together (the scripted College of Communication and Media roof uses the same values so it matches its neighbours)
 - [ ] Glass: per-building tint and room layouts that follow the real floor heights
 - [ ] Bake Blender procedural detail (stains, panel joints, dirt bands) into textures for the hero buildings

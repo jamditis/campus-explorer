@@ -1,13 +1,14 @@
 // The "pavers" texture, drawn in code: small unit pavers in running bond, 20 x 10 cm blocks with 1 cm darker
 // joints, each block up to 6 % lighter or darker, and a faint grain. No streaks, unlike the photo texture it
 // replaces (that one made plazas read as brushed wood or stained concrete). RGB keeps the mid-grey mean
-// (about sRGB 160) that look.js expects of every category texture; alpha is height (blocks high, joints low)
-// for its relief. Past about 25 m a block is under a pixel and the mipmaps average it to a flat tone.
-export const PAVER = { size: 1.6, px: 512, block: [0.2, 0.1], joint: 0.01, spread: 0.06, tone: 164, seam: 118 };
+// (about sRGB 160) that look.js expects of every category texture; alpha is height (blocks high, joints low), and
+// `relief` says how many metres its whole range stands for (relief-math.js makes the normal map; joints 4 to 7 mm deep,
+// UNVERIFIED). Past about 25 m a block is under a pixel and the mipmaps average it to a flat tone.
+export const PAVER = { size: 1.6, px: 512, block: [0.2, 0.1], joint: 0.01, relief: 0.008, spread: 0.06, tone: 164, seam: 118 };
 // The "brick" texture, drawn the same way: US modular brick, 203 x 68 mm with its joint, in running bond, 12 bricks
 // by 36 courses. 576 px puts a course on 16 whole pixels and a brick on 48. The joints are lighter, as mortar is.
 export const BRICK = {
-  size: 2.4384, px: 576, block: [0.2032, 2.4384 / 36], joint: 0.0085, spread: 0.09, tone: 154, seam: 190,
+  size: 2.4384, px: 576, block: [0.2032, 2.4384 / 36], joint: 0.0085, relief: 0.011, spread: 0.09, tone: 154, seam: 190,
 };
 
 const hash = (a, b) => {
@@ -39,7 +40,7 @@ export function paverPixels({ size, px, block, joint, spread, tone: base, seam: 
 // Alumni Green plaza, photo collegetour-1846-alumni-green-path). On a grid of 10 cm cells, a cell's place in the
 // pattern is s = (x - y) mod 4: s 0 and 1 are the left and right halves of a brick along x, s 3 and 2 the lower and
 // upper halves of a brick along y. The pattern repeats every 4 cells both ways; 1.6 m holds 16.
-export const HERRING = { size: 1.6, px: 512, block: [0.2, 0.1], joint: 0.01, spread: 0.08, tone: 164, seam: 118 };
+export const HERRING = { size: 1.6, px: 512, block: [0.2, 0.1], joint: 0.01, relief: 0.008, spread: 0.08, tone: 164, seam: 118 };
 
 /** The brick a 10 cm cell belongs to, as [along y, x, y] of its first cell (pure). */
 export function herringBrick(x, y) {
@@ -73,7 +74,7 @@ export function herringbonePixels({ size, px, block, joint, spread, tone: base, 
 // The "flagstone" texture: flat natural stones of random shape in pale mortar, for paving named so (the stage of the
 // amphitheatre). A stone is the ground nearer to its own seed than to any other; one seed stands somewhere in each cell of a
 // grid that repeats, so the tile is seamless. Each stone has its own lightness and leans tan or blue-grey.
-export const FLAG = { size: 4.2, px: 384, cells: 6, jitter: 0.36, joint: 0.03, spread: 0.14, warm: 0.065, tone: 157, seam: 196 };
+export const FLAG = { size: 4.2, px: 384, cells: 6, jitter: 0.36, joint: 0.03, relief: 0.016, spread: 0.14, warm: 0.065, tone: 157, seam: 196 };
 
 /** RGBA pixels of one tile of flagstones, px x px, seamless; alpha as paverPixels. */
 export function flagstonePixels({ size, px, cells, jitter, joint, spread, warm, tone: base, seam: mortar } = FLAG) {
@@ -91,10 +92,11 @@ export function flagstonePixels({ size, px, cells, jitter, joint, spread, warm, 
       for (const q of seeds) { const e = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (e < d) { d = e; s = q; } }
       let edge = Infinity; // how far the nearest other stone's border is: the line midway between the two seeds
       for (const q of seeds) if (q !== s) edge = Math.min(edge, ((q[0] - x) ** 2 + (q[1] - y) ** 2 - d) / (2 * Math.hypot(q[0] - s[0], q[1] - s[1])));
-      const seam = edge < half, grain = 1 + 0.03 * (2 * hash(x + 7919, y + 104729) - 1), i = (y * px + x) * 4;
-      const tone = seam ? mortar : base * (1 + spread * (2 * hash(s[2] + 5, s[3] + 91) - 1)), lean = seam ? 0.02 : warm * (2 * hash(s[2] + 71, s[3] + 3) - 0.8);
+      const seam = Math.min(1, Math.max(0, half - edge + 0.5)); // 1 in the mortar; a pixel on the edge takes a share of both, or the joints have steps
+      const of = (stone, joint) => stone + (joint - stone) * seam, grain = 1 + 0.03 * (2 * hash(x + 7919, y + 104729) - 1), i = (y * px + x) * 4;
+      const tone = of(base * (1 + spread * (2 * hash(s[2] + 5, s[3] + 91) - 1)), mortar), lean = of(warm * (2 * hash(s[2] + 71, s[3] + 3) - 0.8), 0.02);
       out[i] = Math.min(255, Math.round(tone * grain * (1 + lean))); out[i + 1] = Math.min(255, Math.round(tone * grain)); out[i + 2] = Math.min(255, Math.round(tone * grain * (1 - lean)));
-      out[i + 3] = seam ? 80 : 190 + Math.round(20 * hash(s[2], s[3]));
+      out[i + 3] = Math.round(of(190 + 20 * hash(s[2], s[3]), 80));
     }
   }
   return out;
