@@ -1,5 +1,6 @@
 """The quads of the core campus (blender/scripted/quads): one plan file per section."""
 
+import json
 import math
 import re
 import sys
@@ -107,6 +108,30 @@ class Quads(unittest.TestCase):
             with self.subTest(f["name"], riser=round(riser, 3), tread=round(tread, 3)):
                 self.assertTrue(0.10 <= riser <= 0.22)  # the amphitheatre's east stair is steep
                 self.assertGreater(tread, 0.24)
+
+    def test_the_old_ground_goes_and_the_halls_keep_their_parts(self):
+        """The cut that clears the main model's walks and plants goes by names. A part it does not
+        know goes too: Morehead Hall once lost every window (47 copies of one mesh) this way."""
+        rules = json.loads((SCRIPTED / "quads/footprint.json").read_text())["supersede"]["volumes"]
+        keep = next(v["keep"] for v in rules if v["name"] == "old_core")
+        for part, stays in (
+            ("MH_Win_Paired_Casement_frame MH_win_frame_wood_dark.001", True),
+            ("MH_Win_Paired_Casement_glass.009 CCOM_atrium_glass_interior", True),
+            ("Morehead010 six-row frame MH_win_frame_wood_dark.001", True),
+            ("Morehead_008_frame MH_win_frame_wood_dark.001", True),
+            ("Morehead arched window frame Window_frame_brown", True),
+            ("MOREHEAD HALL Lettering_bronze", True),  # a mesh's name, not its object's
+            ("Scalloped lattice geometry MH grille provisional reddish ceramic", True),
+            ("Memorial Auditorium roof (LiDAR levels) Roof_tile_or_membrane", True),
+            ("Susan A. Cole Hall walls TW_Cole_stucco_cream_UNVERIFIED", True),
+            ("CCOM_Win_Wing_A_frame OH_Schmitt_win_frame_red_brown", True),
+            ("Morehead west bed brick edging Brick_edging", False),
+            ("Morehead west planting bed (mulch) Mulch_bed", False),
+            ("Lamp_Post_Acorn_Period PowderCoat_Black", False),
+            ("Tree_RedMaple_LOD1_v2Oct Bark_Maple.001", False),
+        ):
+            with self.subTest(part):
+                self.assertEqual(any(re.search(p, part) for p in keep), stays)
 
     def test_nothing_stands_in_a_wall(self):
         """A lamp, bench or tree in a wall. (Plants and boulders may: they lie against it; so may a

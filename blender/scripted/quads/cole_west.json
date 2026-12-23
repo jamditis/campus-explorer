@@ -493,6 +493,6 @@
   {"name": "cw small tree at the crossing", "kind": "tree", "at": [-195.45, -99.7], "evidence": "LiDAR 2023; drone photos October 2024", "height": 6.1, "crown": 5, "species": "red_maple", "unverified": "species"},
   {"name": "cw young tree by the south walk", "kind": "tree", "at": [-174.12, -113.6], "evidence": "drone photos October 2024", "height": 4, "crown": 2, "species": "red_maple", "unverified": "species"},
   {"name": "cw young tree by the west wing", "kind": "tree", "at": [-169.6, -100.55], "evidence": "LiDAR 2023; drone photos October 2024; campus photos May 2025 and August 2026", "height": 4.2, "crown": 2.0, "species": "red_maple", "unverified": "species: glossy dark leaves, a few white flowers, a pointed crown from 0.8 m up; not there in December 2020"},
-  {"name": "cw small tree behind the low wall", "kind": "tree", "at": [-199.85, -59.75], "evidence": "LiDAR 2023; drone photos October and December 2020; drone photos October 2024", "height": 3.9, "crown": 2.8, "species": "red_maple", "unverified": "species; several stems from the ground"}
+  {"name": "cw small tree behind the low wall", "kind": "tree", "at": [-201.25, -60.05], "evidence": "LiDAR 2023; drone photos October and December 2020; drone photos October 2024", "height": 3.9, "crown": 2.0, "species": "red_maple", "unverified": "species; several stems from the ground; stands 1.4 m from its measured place: the model's wall is too near there"}
  ]
 }
