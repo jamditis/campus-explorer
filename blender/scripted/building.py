@@ -12,6 +12,7 @@ import kit
 import layout
 import massing
 from blantonexterior import model as blanton_exterior
+from clocks import model as tower_clock
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
@@ -38,6 +39,7 @@ EXTERIOR_MODELS = {
     "railway_bridge": railway_bridge.build,
     "red_hawk_diner": diner.build,
     "street_crossing": street_crossing.build,
+    "tower_clock": tower_clock.build,
 }
 
 

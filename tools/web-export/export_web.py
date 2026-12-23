@@ -919,11 +919,13 @@ _leaves = [
 _ways = [json.loads(o["doorways"]) for o in bpy.data.objects if "doorways" in o.keys()]
 json.dump(doors_index.records(_leaves, _ways), open(OUT + ".doors.json", "w"))
 # only material categories go out as glTF extras: drop object/mesh custom properties, except the
-# `door` of a DOOR_* leaf (blender/scripted/building.py door_leaves), which the viewer reads from
-# the node's extras to swing the leaf (#119)
+# ones the viewer reads from the node's extras to move the part: the `door` of a DOOR_* leaf
+# (blender/scripted/building.py door_leaves, #119) and the `clock` of a CLOCK_* hand
+# (blender/scripted/clocks/model.py)
+MOVES = {"door": "DOOR_", "clock": "CLOCK_"}
 for idb in list(bpy.data.objects) + list(bpy.data.meshes):
     for k in list(idb.keys()):
-        if k == "door" and isinstance(idb, bpy.types.Object) and idb.name.startswith("DOOR_"):
+        if k in MOVES and isinstance(idb, bpy.types.Object) and idb.name.startswith(MOVES[k]):
             continue
         try:
             del idb[k]

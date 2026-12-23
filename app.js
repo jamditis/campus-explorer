@@ -14,6 +14,7 @@ import { createClock } from './viewer/clock.js';
 import { createInput } from './viewer/input.js';
 import { createPlayer } from './viewer/player.js';
 import { createDoors } from './viewer/doors.js';
+import { createClocks } from './viewer/clocks.js';
 import { createCamera } from './viewer/camera.js';
 import { createUI } from './viewer/ui.js';
 import { startTips } from './viewer/tips.js';
@@ -112,10 +113,11 @@ let frameMs = 16, lazyAt = 0, drew = false, drawnAt = 0; // smoothed time of a d
 app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
-app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); });
+app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });
 app.input = createInput(canvas, document.getElementById('overlay'));
 app.player = createPlayer(app);
 app.doors = createDoors(app); // entrance doors that open in walk mode
+app.clocks = createClocks(app); // the tower clocks show the time of the campus
 const cam = createCamera(app);
 /**
  * Ease the camera to a pose (viewer/camera.js; `land: true` adds the landing step). `by` names the module that

@@ -14,6 +14,7 @@ import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { inVolume } from './rooms-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
+import { clockPart } from './clocks-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -121,7 +122,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function collect(root) {
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
-      if (!o.isMesh || o.isInstancedMesh || o.userData.filler) return;
+      if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (m?.userData.leaf) return; // you walk through foliage
       // glass: rays and picks look through it, but it holds the walker out of a building, except near a building
@@ -422,8 +423,9 @@ export function createWorld(app, prepare, release = () => {}) {
     const set = new Set(nearestTiles(tiles, { x: _focus.x, z: _focus.z }, budget + slack));
     // a tile with no far version has nothing to stand in for it, so it stays. The export leaves a far version out
     // where it would be empty or keep 80 % or more of the tile's plain triangles and draw calls (farWorthIt in
-    // pack.mjs); instanced trees are not counted there. The 8 such tiles today hold 1.4 MB. An interior tile needs no
-    // stand-in: its shell hides it from afar, and shrub leaves (late) have their square's far version.
+    // pack.mjs), and for a tile with a tower clock (hasClock); instanced trees are not counted there. The 15 such tiles
+    // today hold 2.0 MB. An interior tile needs no stand-in: its shell hides it from afar, and shrub leaves (late) have
+    // their square's far version.
     for (const t of tiles) if (t.center && !t.lod && !t.interior && !t.late) set.add(t);
     for (const t of urgent) set.add(t);
     return set;

@@ -30,6 +30,8 @@ look.js             Sky, sun, shadows, haze (fog), world-space textures, paint, 
 viewer/geo.js       Pure. Local metres <-> EPSG:6527 <-> WGS84 latitude/longitude, grid convergence, formatting
 viewer/sun.js       Pure. Solar azimuth and elevation for an instant and a place (NOAA equations)
 viewer/clock.js     The time the campus shows while nobody has chosen one: the clock's (see "The campus as it is now")
+viewer/clocks.js    The clocks on the towers show the time of the campus (see "Tower clocks")
+viewer/clocks-math.js Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial
 viewer/weather-now.js The weather in Montclair now, from the National Weather Service: the one other host the viewer asks
 viewer/weather.js   The weather: which one, how far a change has come, what the ground keeps of it, when to draw (see "Weather")
 viewer/weather-math.js Pure. The seven weathers as numbers, how one eases into the next, the light, the ground, the storm
@@ -156,6 +158,7 @@ app = {
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
   weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount }), hold(t), step(dt) }. See "Weather"
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"
+  clocks,            // viewer/clocks.js: { count, forget(root) }. See "Tower clocks"
   sinceInput(),      // seconds since the last input: what moves by itself rests after a while
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, found, here }
   trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, clock(), watch(), setClock(text) }
@@ -248,7 +251,7 @@ Other manifest fields the viewer uses:
 
 | Field | Use |
 |---|---|
-| `tiles[].lod` | Far version of a tile (`lod/`). `world.js` loads them three at a time once the first round of tiles is in, the tiles in view first and then nearest first, keeps them, and swaps by distance (260 / 420 / 650 m for Low / Medium / High). A far version also stands in for its tile while the tile is not in memory, so the lite profile, which keeps the nine tiles nearest the view (two more of slack before it drops one) and every tile with no far version (8 tiles, 1.4 MB), still shows the whole campus (all far versions: 18.9 MB download, 1.5 M triangles). A far version that fails to load (or takes over 60 s) is tried again 20 s after the failure, the wait doubling with each failure up to 5 min. One timer, set for the earliest wait that is due, and one retry pass at a time serve all failed far versions, so a dropped connection does not start them all at once when it comes back (a pass started by Load everything can also take one once its wait is over). Known limit: the 60 s timeout covers a far version's own download, not the shared images and geometry the loader then fetches for it; a stalled one of those holds the retry pass until the browser gives the request up. Far versions carry no instanced trees; instead each carries stand-ins for them (scene extras `trees`, written by `tools/web-export/tree_points.mjs`: crown centre and size, trunk base, height and leaf colour per tree, `STAND_IN` in `viewer/trees-math.js`, the same record `trees.js` builds from a full tile). `scenery.js` hands them to `trees.js`, which draws them as impostors while the full tile is not in memory. Collision and picks always use the full tiles. A piece at least 4 m tall that simplifying would cut down by 1 m or more (a mast's antenna, goalposts) keeps all its triangles (`keepSkyline` in `pack.mjs`; pieces joined where their vertices meet), so the skyline stays the same at a distance. Their images are half size per side (`lod.mjs`): from 260 m a half-size paint texel is still under a screen pixel. A tile whose far version would keep 80 % or more of both its plain triangles and its draw calls, or nothing, has none (`farWorthIt` in `pack.mjs`): it would be downloaded and held in GPU memory beside the full tile for almost no saving, so the full tile draws at every distance. Trees used twice or more in a tile are instances (`tree_instance.mjs`), so they are not in the far versions; the tree stand-ins of `trees.js` show them at distance. |
+| `tiles[].lod` | Far version of a tile (`lod/`). `world.js` loads them three at a time once the first round of tiles is in, the tiles in view first and then nearest first, keeps them, and swaps by distance (260 / 420 / 650 m for Low / Medium / High). A far version also stands in for its tile while the tile is not in memory, so the lite profile, which keeps the nine tiles nearest the view (two more of slack before it drops one) and every tile with no far version (15 tiles, 2.0 MB), still shows the whole campus (all far versions: 18.9 MB download, 1.5 M triangles). A far version that fails to load (or takes over 60 s) is tried again 20 s after the failure, the wait doubling with each failure up to 5 min. One timer, set for the earliest wait that is due, and one retry pass at a time serve all failed far versions, so a dropped connection does not start them all at once when it comes back (a pass started by Load everything can also take one once its wait is over). Known limit: the 60 s timeout covers a far version's own download, not the shared images and geometry the loader then fetches for it; a stalled one of those holds the retry pass until the browser gives the request up. Far versions carry no instanced trees; instead each carries stand-ins for them (scene extras `trees`, written by `tools/web-export/tree_points.mjs`: crown centre and size, trunk base, height and leaf colour per tree, `STAND_IN` in `viewer/trees-math.js`, the same record `trees.js` builds from a full tile). `scenery.js` hands them to `trees.js`, which draws them as impostors while the full tile is not in memory. Collision and picks always use the full tiles. A piece at least 4 m tall that simplifying would cut down by 1 m or more (a mast's antenna, goalposts) keeps all its triangles (`keepSkyline` in `pack.mjs`; pieces joined where their vertices meet), so the skyline stays the same at a distance. Their images are half size per side (`lod.mjs`): from 260 m a half-size paint texel is still under a screen pixel. A tile whose far version would keep 80 % or more of both its plain triangles and its draw calls, or nothing, has none (`farWorthIt` in `pack.mjs`): it would be downloaded and held in GPU memory beside the full tile for almost no saving, so the full tile draws at every distance. A tile with a tower clock has none either (`hasClock`; see "Tower clocks"). Trees used twice or more in a tile are instances (`tree_instance.mjs`), so they are not in the far versions; the tree stand-ins of `trees.js` show them at distance. |
 | `tiles[].tex`, `tex` | Shared files (see "Shared images" and "Shared geometry" below): `tiles[].tex` lists the files in `tex/` and `geo/` a full tile names; `tex` gives the size of each file a tile or its far version names. `world.js` adds each file's bytes once to the download total and to the progress when the first tile naming it is in. |
 | `tiles[].lite` | Light version of a tile for the lite profile (`lite/`, with `lite_bytes`); the skirt has one (`lite/skirt.glb`, see "Far field"), and so has the campus ground `context.glb` (`lite/context.glb`: its 1 m LiDAR terrain thinned by `tools/web-export/terrain_lite.mjs`, within 5 cm of the full ground up to 8 m from a path, 15 cm up to 60 m, 40 cm past that; every vertex it keeps is where the full tile has it and each material's edges keep all theirs, so no crack opens and the walker, who stands on the loaded tile, stands on the ground that is drawn). `world.load({ profile: 'lite' })` loads it in place of the tile. `world.loadAll` (Load everything) queues the full tile and drops the light one when the full one is in, then sends `scene:complete` again, so the steps that wait for the whole campus (trees set on the ground, far trees) run then. |
 | `landcover` | The land cover image of the 4 km skirt (`look.setLand`), read by position on the skirt and on the model's own ground (`look.js` `canopy`). `streets` names the street map of the same box. |
@@ -715,6 +718,26 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
   opens the viewer that way (`still` in `tools/viewer-test/lib.mjs`; a test holds every tool to it), so that none depends on
   the hour. A check of the live opening gives the page a clock and reports of its own (`open(url, { now, reports })`).
 
+## Tower clocks
+
+The clocks on University Hall's tower (north, east and south sides) and on the tower of the NJ Transit deck (north side)
+show the time the campus shows (`app.time`), as the clocks in Montclair show it: the real time, a chosen one, the default
+afternoon or the film's. `viewer/clocks.js` turns their hands; the pure parts are in `clocks-math.js`.
+
+- **Nodes.** The build (`blender/scripted/clocks/`) makes a dial, the mesh `SW_clock_<clock>_dial_...`, and two hands,
+  the nodes `CLOCK_<clock>_hour` and `CLOCK_<clock>_minute`. The hands stand at twelve and carry extras `clock` in Blender
+  world axes: `{ id, hand: 'hour' | 'minute', centre, axis }`, the middle of the dial and the way it faces.
+- **Turning.** The hands are set when their tile arrives (`tile`) and at every `sun` event. A picture is asked for only
+  when an angle changed. Nothing runs per frame. Seconds count too, so a hand may stand between two marks.
+- **One pair of hands.** A tile with a clock has no far version (`hasClock` in `tools/web-export/pack.mjs`): it is drawn
+  whole at every distance and stays in memory on lite. The dial and its hands are culled together, as if their radius
+  were 20 m (`CLOCK_R` in `look.js`: to 1,000 m on Low), so a dial never stands without its hands.
+- **No obstacle, no shadow.** The hands are left out of the collision (`world.js`). Dial and hands cast no shadow: they
+  hang closer to the wall than the shadow map can tell apart.
+- **In front of the wall from afar.** From 650 m the depth buffer cannot tell a dial from the wall 5 cm behind it, so dial,
+  hour hand and minute hand are drawn a few of its steps ahead (`stepsAhead` in `clocks-math.js`, `look.js`).
+- **After dark** the dials are not lit. No photograph shows them lit (UNVERIFIED).
+
 ## Weather
 
 `app.weather` (`viewer/weather.js`) puts one of seven weathers over the campus: clear, cloudy, overcast, rain, storm, snow
@@ -989,5 +1012,6 @@ Before you open a viewer PR:
 - [ ] Inferred values are marked in plain words in the interface and UNVERIFIED in object names and this PR
 - [ ] A change to culling or glass is shot from outside and inside a building with an interior (entrance glass at 30 m, eye height in its atrium), with draw calls and triangles with and without `?interiors=0`
 - [ ] A change to look.js, trees.js or the weather is shot in clear weather too, where it must not differ (`poses/weather.json`)
+- [ ] A change to the time, to how tiles load or to the export is looked at on the tower clocks: at a chosen time the hands of each dial are right, near and from afar, and there is one pair
 - [ ] Works with keyboard only, and at 360 px width
 - [ ] This file, `README.md` and `docs/ROADMAP.md` match the code

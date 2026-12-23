@@ -4,6 +4,7 @@
 // Its images are half size per side (pack.mjs farImageSize); normals are 8-bit octahedral, as in the full tile.
 // A far version that keeps 80 % or more of both the tile's plain triangles and its draw calls, or nothing at all, is
 // not written (and an old one is removed): the viewer then draws the full tile at every distance (pack.mjs farWorthIt).
+// Nor is one of a tile with a clock (pack.mjs hasClock).
 import { NodeIO, MathUtils } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, prune, dedup, meshopt, getBounds, compactPrimitive, dequantize, compressTexture } from '@gltf-transform/functions';
@@ -11,7 +12,7 @@ import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer
 import sharp from 'sharp';
 import { basename } from 'node:path';
 import { meshoptFloatPositions } from './meshopt-float.mjs';
-import { farImageSize, farWorthIt, isInside, keepSkyline, paneQuads } from './pack.mjs';
+import { farImageSize, farWorthIt, hasClock, isInside, keepSkyline, paneQuads } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
@@ -22,6 +23,11 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const doc = await io.read(inp);
 const uris = doc.getRoot().listTextures().map(t => t.getURI()); // shared images (tex/) the tile names
 const root = doc.getRoot();
+if (hasClock(root.listNodes().map(n => n.getName()))) {
+  rmSync(out, { force: true });
+  console.log('lod', inp.split('/').pop(), 'not written: its clocks are drawn whole at every distance');
+  process.exit(0);
+}
 // triangles and draw calls of the plain (not instanced) meshes: what a far version stands in for
 function plain() {
   let tris = 0, draws = 0;

@@ -50,18 +50,22 @@ export const stepOpen = (s, want, dt) => Math.min(1, Math.max(0, s + (want ? 1 :
 
 const ease = s => s * s * (3 - 2 * s);
 
-/** The move (a matrix to put before the leaf's own world matrix) of a door `s` open (0 to 1). */
-export function leafMove(door, s) {
-  const k = ease(Math.min(1, Math.max(0, s)));
-  if (door.kind === 'slide') { const [x, y, z] = door.travel; return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x * k, y * k, z * k, 1]; }
-  const [ux, uy, uz] = door.axis, t = door.open * k, c = Math.cos(t), sn = Math.sin(t), C = 1 - c;
-  // rotation about the axis through the hinge: R, then the hinge kept where it is (p' = R (p - h) + h)
+/** The turn by `t` radians about the unit vector `axis` through the point `at` (right-handed), as a matrix. */
+export function turnAbout([hx, hy, hz], [ux, uy, uz], t) {
+  const c = Math.cos(t), sn = Math.sin(t), C = 1 - c;
+  // rotation R, then the point kept where it is (p' = R (p - h) + h)
   const R = [
     c + ux * ux * C, uy * ux * C + uz * sn, uz * ux * C - uy * sn,
     ux * uy * C - uz * sn, c + uy * uy * C, uz * uy * C + ux * sn,
     ux * uz * C + uy * sn, uy * uz * C - ux * sn, c + uz * uz * C,
   ];
-  const [hx, hy, hz] = door.hinge;
   const tx = hx - (R[0] * hx + R[3] * hy + R[6] * hz), ty = hy - (R[1] * hx + R[4] * hy + R[7] * hz), tz = hz - (R[2] * hx + R[5] * hy + R[8] * hz);
   return [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, tx, ty, tz, 1];
+}
+
+/** The move (a matrix to put before the leaf's own world matrix) of a door `s` open (0 to 1). */
+export function leafMove(door, s) {
+  const k = ease(Math.min(1, Math.max(0, s)));
+  if (door.kind === 'slide') { const [x, y, z] = door.travel; return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x * k, y * k, z * k, 1]; }
+  return turnAbout(door.hinge, door.axis, door.open * k);
 }

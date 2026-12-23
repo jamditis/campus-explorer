@@ -28,6 +28,7 @@ import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverP
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
+import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -1311,16 +1312,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let items = [];
   const tmpS = new THREE.Sphere();
   const m0 = o => [].concat(o.material)[0];
+  // The dial and the hands of a tower clock are culled as if they were this large (metres), so a dial seen from afar
+  // never stands without its hands: each is drawn to 1,000 m on Low, where a dial is 4 pixels wide
+  const CLOCK_R = 20;
   function register(root) {
     root.updateMatrixWorld(true);
     root.traverse(o => {
       if (!o.isMesh || !o.visible) return;
-      o.castShadow = true; o.receiveShadow = true;
+      const clock = clockPart(o.name);
+      o.castShadow = !clock; o.receiveShadow = true; // a clock hangs closer to its wall than the shadow map can tell apart
+      if (clock) for (const m of [].concat(o.material)) { m.polygonOffset = true; m.polygonOffsetUnits = -stepsAhead(o.name); }
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       if (o.isInstancedMesh) o.computeBoundingSphere();
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
-      if (bs.radius < 120) items.push({ o, c: bs.center, r: bs.radius, root, vol: -1, falls: !!m0(o)?.userData.falls });
+      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, falls: !!m0(o)?.userData.falls });
       else o.visible = true;
       if (bs.radius > 400) o.castShadow = false; // far-field ground: receives only
     });
