@@ -11,6 +11,7 @@ from facade.lines import Line
 from facade.mass import upright
 
 from . import gym
+from .gymroof import blades
 
 GYM = json.loads((Path(__file__).parent / "gym.json").read_text())["buildings"][0]
 NORTH = 90.0  # the way of a wall that faces north; its places are then the frame's own u
@@ -75,19 +76,6 @@ def _windows(g):
             b = w["bar"] - 0.01
             glass += masonry.block(g.line, (a[0] + b, a[1] - b), w["glass"], (z[0] + b, z[1] - b))
     return white, glass
-
-
-def blades(line, a, z, b):
-    """Slanted blades that fill an opening, as closed bars."""
-    n = round((z[1] - z[0]) / b["pitch"])
-    step, (d0, d1), out = (z[1] - z[0]) / n, b["d"], []
-    for k in range(n):
-        h = z[0] + k * step
-        section = [(d0, h), (d1, h + step), (d1, h + step + b["thick"]), (d0, h + b["thick"])]
-        left, right = ([(*line.at(x, d), v) for d, v in section] for x in a)
-        out += [[left[i], right[i], right[i - 3], left[i - 3]] for i in range(4)]
-        out += [left, right[::-1]]
-    return [ring[::-1] for ring in out]
 
 
 def _middle(g):

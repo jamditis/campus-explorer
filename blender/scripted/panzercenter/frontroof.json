@@ -11,13 +11,14 @@
       "soffit": 129.78,
       "seams": {"pitch": 0.42, "wide": 0.035, "high": 0.045, "short": 0.06},
       "ridge": [[-0.06, -0.1], [0.13, -0.1], [0.13, -0.02], [0.0, 0.055], [-0.06, 0.055]],
-      "well": {"z": 130.03, "under": 129.6, "reach": 0.12, "west": 9.3},
-      "unit": {"s": [7.55, 11.98], "u": [4.05, 7.12], "top": 131.68},
+      "hip": 0.05,
+      "well": {"z": 130.03, "under": 129.6, "reach": 0.12, "west": 9.18},
+      "unit": {"s": [7.6, 9.95], "u": [3.85, 5.85], "top": 131.71, "fans": [[8.2, 4.37], [8.2, 5.3]], "fan": 0.41, "mast": [10.35, 8.62, 132.0]},
       "soffits": {"in": 0.44, "west": 10.3, "z": [129.505, 129.8]},
       "gutter": [[-0.46, 129.64], [-0.2, 129.655], [0.05, 129.685], [0.09, 129.725], [0.11, 129.815], [0.08, 129.83], [0.08, 129.86], [0.11, 129.872], [0.11, 129.915], [0.06, 129.915], [-0.03, 129.86], [-0.46, 129.85]],
       "pipe": {"radius": 0.055, "way": [[-0.02, 0.97, 129.75], [-0.02, 0.97, 129.34], [1.1, 0.97, 129.05]]},
-      "evidence": "2023 laser scan: all four slopes 0.579 to 3 cm, their upper edge, the hips toward the gymnasium, the flat well behind with its unit. The level soffit, the board 0.44 m behind the eave and the box gutter before it from the front photograph of 2026 (2 cm); seams from drone photographs of 2024.",
-      "unverified": "The unit in the well is a plain box of the measured size. The downspout at the south-east corner shows to the edge of the photograph: where it goes in the wall is by eye."
+      "evidence": "2023 laser scan: all four slopes 0.579 to 3 cm, their upper edge, the hips toward the gymnasium, the flat well behind with its unit. The level soffit, the board 0.44 m behind the eave and the box gutter before it from the front photograph of 2026 (2 cm); seams, the white walls of the well, its open west side, the cooling unit with its two fans and the mast from two drone photographs of October 2024 (30 px on a metre, 10 cm).",
+      "unverified": "The depth of the unit's grille. The downspout at the south-east corner shows to the edge of the photograph: where it goes in the wall is by eye."
     }
   ]
 }

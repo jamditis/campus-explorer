@@ -11,7 +11,7 @@ import math
 from facade import moulding
 from facade.lines import Line
 from facade.masonry import block
-from facade.mass import Mass
+from facade.mass import Mass, extruded
 from facade.patchwork import Piece, arc, arched, around
 
 from . import lantern, letters
@@ -55,7 +55,7 @@ def _arch(wall, line, s, w):
 
 
 def _doors(wall, d):
-    """The door walls under the arches and their pull handles."""
+    """The door walls under the arches: (their pale hinge strips, the pull handles)."""
     g, rods = d["glazing"], []
     for bay in d["bays"]:
         frosted = {tuple(c): "frosted" for c in bay["frosted"]}
@@ -67,9 +67,16 @@ def _doors(wall, d):
             h, u = d["handle"], wall.ring[0][1] + g["back"] + g["step"]
             s = leaf[1] - h["in"] if k % 2 == 0 else leaf[0] + h["in"]
             low, high = ((s, u - h["out"], z) for z in h["z"])
-            rods.append(("alu", 0.013, low, high))
-            rods += [("alu", 0.01, p, (p[0], u + 0.01, p[2])) for p in (low, high)]
-    return rods
+            rods.append(("alu", h["radius"], low, high))
+            rods += [("alu", h["radius"], p, (p[0], u + 0.01, p[2])) for p in (low, high)]
+    v, line = d["hinges"], wall.line("east")
+    z = foot, d["z"][1] - 0.02
+    strips = [
+        face
+        for s in v["s"]
+        for face in block(line, wall.a("east", s - v["wide"] / 2, s + v["wide"] / 2), v["d"], z)
+    ]
+    return strips, rods
 
 
 def _pilasters(p):
@@ -110,17 +117,17 @@ def parts(p):
         local = _arch(wall, wall.line("east"), s, p["windows"])
         for faces, more in zip((bars, rings, sills), local, strict=True):
             faces += more
-    handles = _doors(wall, p["door_walls"])
+    hinges, handles = _doors(wall, p["door_walls"])
     body = wall.faces("stucco", "stucco")
     names = [
         f for text, a in n["words"] for f in letters.word(line, a, n["z"], n["out"], text, n["gap"])
     ]
+    (z0, z1), face, half = lamp["z"], w["u"][0], lamp["wide"] / 2
+    out = face - lamp["out"]
+    section = [(face + 0.02, z1), (face - 0.05, z1), (out + 0.02, z1 - 0.05)]
+    section += [(out, z0 + 0.05), (out + 0.02, z0), (face + 0.02, z0)]
     white = [
-        f
-        for s in lamp["s"]
-        for f in block(
-            line, (s - lamp["wide"] / 2, s + lamp["wide"] / 2), (-lamp["out"], 0.02), lamp["z"]
-        )
+        f for s in lamp["s"] for faces in extruded(section, (s - half, s + half)) for f in faces
     ]
     made, rods = [], []
     front = Line((0.0, p["pilasters"]["face"]), NORTHWARD)
@@ -130,7 +137,7 @@ def parts(p):
         rods += more
     trim = [("stucco", [*rings, *sills, *_bands(p, line)]), *_pilasters(p).items()]
     return [
-        ("_walls", [*body.items(), ("maroon", bars)], handles),
+        ("_walls", [*body.items(), ("maroon", bars), ("alu", hinges)], handles),
         ("_pilasters_bands_and_sills", trim, []),
         ("_names", [("letter", names)], []),
         ("_emergency_lamps", [("white", white)], []),

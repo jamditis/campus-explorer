@@ -32,4 +32,4 @@ def parts(p):
     edge = blocks.box(
         (b["s"][0] + 0.02, b["s"][1] - 0.02), (b["u"][0] - c["out"], b["u"][0] + 0.3), c["z"]
     )
-    return [("", [*m.faces("maroon", "membrane").items(), ("alu", edge)], rods)]
+    return [("", [*m.faces("maroon", "membrane").items(), ("screen", edge)], rods)]

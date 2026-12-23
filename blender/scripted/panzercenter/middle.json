@@ -7,17 +7,29 @@
       "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
       "block": {"s": [-37.87, -18.0], "u": [11.4, 43.7], "z": [117.9, 130.5], "roof": 130.4, "inset": 0.35},
       "coping": {"z": [130.46, 130.6], "out": 0.03},
-      "joints": {"z": [122.55, 124.81, 127.04], "s": [-30.87, -24.89], "above": 121.75, "wide": 0.022, "deep": 0.02},
+      "joints": {"z": [122.55, 124.81, 127.04], "s": [-30.87, -24.89], "above": 121.75, "wide": 0.022, "deep": 0.02, "filled": 0.055},
       "g": {"back": 0.1, "bar": 0.07, "deep": 0.045, "frame": "maroon", "pane": "glass", "step": 0.015, "leaf": "door", "stile": 0.13},
       "ground_floor": {"z": [118.98, 121.45], "rails": [120.08], "base": 119.12, "bays": [{"s": [-37.45, -31.17], "posts": [-35.6, -34.43, -33.3, -32.13], "leaves": [[-37.38, -36.52], [-36.5, -35.635]], "pale": []}, {"s": [-30.82, -25.06], "posts": [-29.6, -28.46, -27.34, -26.16], "leaves": [], "pale": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]}, {"s": [-24.8, -18.4], "posts": [-23.5, -22.24, -20.97, -19.7], "leaves": [], "pale": []}]},
       "lights": [[119.3, 119.98], [120.2, 121.3]],
       "south": {"east": {"u": [12.0, 14.9], "z": [119.0, 121.4], "posts": [13.45]}, "west": {"u": [41.2, 43.2], "z": [120.4, 121.6], "posts": [42.2]}},
-      "screen": {"east": [[-37.3, 16.0], [-37.3, 11.9], [-18.5, 11.9], [-18.5, 16.0]], "west": [[-18.5, 39.8], [-18.5, 43.4], [-37.3, 43.4], [-37.3, 40.6]], "z": [130.97, 133.47], "pitch": 0.17, "deep": 0.1, "thick": 0.02, "post": 0.08, "post_pitch": 3.1},
-      "lamps": {"flood": [[-19.35, 126.62]], "wall": [[-36.65, 121.72], [-18.45, 121.82]]},
-      "units": [{"s": [-23.8, -20.5], "u": [13.8, 27.8], "z": [130.9, 133.22], "key": "unit"}, {"s": [-23.8, -20.5], "u": [28.9, 43.0], "z": [130.9, 133.22], "key": "unit"}, {"s": [-35.1, -33.7], "u": [30.0, 38.0], "z": [131.2, 131.88], "key": "duct"}, {"s": [-37.0, -34.2], "u": [28.5, 30.2], "z": [130.3, 131.98], "key": "duct"}, {"s": [-35.7, -32.9], "u": [15.5, 16.9], "z": [130.3, 131.72], "key": "unit"}, {"s": [-28.9, -26.9], "u": [24.0, 25.85], "z": [130.3, 131.7], "key": "unit"}],
-      "ducts": [{"u": [16.4, 18.2], "path": [[-20.7, 131.75], [-17.5, 131.6], [-16.4, 130.85], [-14.3, 130.65]], "high": 0.65}, {"u": [20.6, 22.4], "path": [[-20.7, 131.6], [-13.6, 131.6]], "high": 0.9}, {"u": [29.4, 31.2], "path": [[-20.7, 131.8], [-13.6, 131.5]], "high": 0.9}, {"u": [36.0, 37.8], "path": [[-20.7, 131.5], [-16.4, 131.5], [-16.4, 128.5]], "high": 0.9}],
-      "evidence": "East side from the photograph of July 2026, laid straight by a camera solved on the building's corners (0.68 px, about 3 cm); walls, roof, coping and screens on all sides from the 2023 laser scan (3 cm). The openings at the foot of the south wall from a drone photograph of 2016 (15 cm). The hawk on the panes of the middle bay is left out.",
-      "unverified": "The west and the north wall are left plain. The units and ducts on the roof have the size of the scan and a plain shape. A fenced outside stair at the west wall in the overhead photograph of 2020 is gone in 2025 and not built."
+      "screen": {"east": [[-37.3, 16.0], [-37.3, 11.9], [-18.5, 11.9], [-18.5, 16.0]], "west": [[-18.5, 39.8], [-18.5, 43.4], [-37.3, 43.4], [-37.3, 40.6]], "z": [130.97, 133.47], "pitch": 0.17, "deep": 0.1, "thick": 0.02, "post": 0.08, "trim": 0.09, "rail": 0.06, "post_pitch": 3.1},
+      "lamps": {"flood": [[-19.35, 126.54]], "wall": [[-36.65, 121.72], [-18.45, 121.82]]},
+      "units": [
+        {"s": [-35.7, -32.9], "u": [15.5, 16.9], "z": [130.3, 131.72], "key": "unit"},
+        {"s": [-28.9, -26.9], "u": [24.0, 25.85], "z": [130.3, 131.7], "key": "unit"},
+        {"s": [-29.1, -27.8], "u": [37.2, 38.5], "z": [130.3, 131.05], "key": "unit"},
+        {"s": [-29.1, -27.8], "u": [34.0, 35.6], "z": [130.3, 130.62], "key": "unit"},
+        {"s": [-29.1, -27.8], "u": [30.2, 31.6], "z": [130.3, 131.05], "key": "unit"},
+        {"s": [-29.1, -27.8], "u": [19.3, 20.6], "z": [130.3, 131.05], "key": "unit"},
+        {"s": [-29.1, -27.8], "u": [17.1, 18.5], "z": [130.3, 131.00], "key": "unit"},
+        {"s": [-20.6, -18.75], "u": [16.3, 18.3], "z": [130.3, 132.0], "key": "duct"},
+        {"s": [-20.6, -18.75], "u": [20.5, 22.5], "z": [130.3, 132.1], "key": "duct"},
+        {"s": [-20.6, -18.75], "u": [29.3, 31.3], "z": [130.3, 132.3], "key": "duct"},
+        {"s": [-20.6, -18.75], "u": [35.9, 37.9], "z": [130.3, 132.0], "key": "duct"}
+      ],
+      "ducts": [{"u": [16.4, 18.2], "path": [[-18.9, 131.4], [-17.7, 131.4], [-16.45, 130.57], [-14.95, 130.57]], "high": 0.86}, {"u": [20.6, 22.4], "path": [[-18.9, 131.6], [-13.6, 131.6]], "high": 0.9}, {"u": [29.4, 31.2], "path": [[-18.9, 131.8], [-13.6, 131.5]], "high": 0.9}, {"u": [36.0, 37.8], "path": [[-18.9, 131.5], [-16.4, 131.5], [-16.4, 128.5]], "high": 0.9}],
+      "evidence": "East side from the photograph of July 2026, laid straight by a camera solved on the building's corners (0.68 px, about 3 cm); walls, roof, coping and screens on all sides from the 2023 laser scan (3 cm). The wrapped duct over the link from the same photograph. The openings at the foot of the south wall from a drone photograph of 2016 (15 cm). The hawk on the panes of the middle bay is left out.",
+      "unverified": "The west and the north wall are left plain. The two long air units and the long duct that the scan of 2023 has on the roof are gone in the overhead photograph of 2025 and not built; the smaller units and the ducts toward the gymnasium have the size of the scan and a plain shape, and the boxes under the ducts' ends are by eye. A fenced outside stair at the west wall in the overhead photograph of 2020 is gone in 2025 and not built."
     }
   ]
 }

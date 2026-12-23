@@ -35,17 +35,23 @@ def _shells(p):
 
 
 def _tower(p):
-    """The stair tower's two bodies with their aluminium copings."""
-    t, out = p["tower"], {"brick": [], "alu": []}
+    """The stair tower's two bodies: walls that stand a little over their roofs, with aluminium
+    copings."""
+    t, out = p["tower"], {}
     c = t["coping"]
     for name in ("high", "low"):
-        b = t[name]
-        out["brick"] += blocks.box(b["s"], b["u"], b["z"])
-        (s0, s1), (u0, u1) = ((v[0] - c["out"], v[1] + c["out"]) for v in (b["s"], b["u"]))
-        if name == "low":
-            u0 = b["u"][0] - 0.04
-        z = b["z"][1] - 0.02
-        out["alu"] += blocks.box((s0, s1), (u0, u1), (z, z + c["high"]))
+        q = t[name]
+        body, top, e = Mass(q["s"], q["u"], q["z"]), q["z"][1], c["wide"]
+        for key, faces in body.faces("brick", "membrane", e, top - c["over"]).items():
+            out.setdefault(key, []).extend(faces)
+        edge = [(-e - 0.02, top - 0.02), (c["out"], top - 0.02)]
+        edge += [(o, top - 0.02 + c["high"]) for o, _ in edge[::-1]]
+        a, b, *far = body.ring
+        if name == "high":
+            cap = blocks.loop(body.ring, edge)
+        else:  # it leans on the high one with its east side, which has no coping
+            cap = blocks.strip([(b[0], b[1] - 0.02), *far, (a[0], a[1] - 0.02)], edge)
+        out.setdefault("alu", []).extend(cap)
     return [*out.items()]
 
 

@@ -1,14 +1,15 @@
 """The gymnasium: its low gable roof with the red edge, the concrete pillars outside its long walls,
-the end walls of concrete slabs and the university's seal. Pure; `parts` as in front.py, the numbers
-are in gym.json."""
+the pale east wall, the end walls of concrete slabs and the university's seal. Pure; `parts` as in
+front.py, the numbers are in gym.json. What lies on the roof is in gymroof.py."""
 
 import math
 
 from facade import blocks
 from facade.lines import Line
-from facade.masonry import prism
-from facade.mass import extruded, upright
+from facade.masonry import block, prism
+from facade.mass import Mass, extruded, upright
 
+from . import gymroof
 from .flood import flood
 
 NORTH, SOUTH = 90.0, -90.0  # the ways of walls that face north and south
@@ -27,7 +28,7 @@ def under(p, u):
 
 
 def _roof(p):
-    r, w = p["roof"], p["wedges"]
+    r = p["roof"]
     (u0, u1), m, t = r["u"], r["ridge"]["u"], r["thick"]
     at = [(u, roof_height(p, u)) for u in (u1, m, u0)]
     section = [*((u, z - t) for u, z in reversed(at)), *at]
@@ -38,10 +39,8 @@ def _roof(p):
     boards = [
         f for s in ((s0, s0 + deep), (s1 - deep, s1)) for part in extruded(board, s) for f in part
     ]
-    wedge = [blocks.box(s, w["u"], w["z"]) for s in w["s"]]
     return [
         ("soffit", sides[:2]), ("fascia", [sides[2], sides[5], *ends]), ("membrane", sides[3:5]),
-        ("fascia", [f for b in wedge for f in b[:-1]]), ("membrane", [b[-1] for b in wedge]),
         ("fascia", boards),
     ]  # fmt: skip
 
@@ -64,12 +63,33 @@ def _eaves(p):
 
 
 def _core(p):
-    """The closed body inside the walls; it shows as the plain east wall."""
+    """The closed body inside the walls."""
     c, m = p["core"], p["roof"]["ridge"]["u"]
     u0, u1 = c["u"]
     top = [(u, under(p, u)) for u in (u1, m, u0)]
     sides, ends = extruded([(u0, c["foot"]), (u1, c["foot"]), *top], c["s"])
     return [("endwall", [*sides, *ends])]
+
+
+def _east_wall(p, s, bay=None):
+    """A piece of the pale wall between the eastern pillars; `bay` has its window and louvre."""
+    e = p["east_wall"]
+    wall = Mass(s, e["u"], e["z"])
+    if bay is None:
+        return [*wall.faces("stucco", "stucco").items()]
+    line, g, w, v, sill = wall.line("east"), e["g"], bay["window"], bay["louvre"], e["sill"]
+    wall.window("east", w["s"], w["z"], g, w["posts"], w["rails"])
+    wall.patch("east", v["s"], v["z"], 0.09, "iron")
+    a = wall.a("east", *v["s"])
+    blades = gymroof.blades(line, (a[0] + 0.002, a[1] - 0.002), v["z"], e["blades"])
+    z = w["z"][0]
+    ledge = block(
+        line,
+        wall.a("east", *w["s"]),
+        (-sill["out"], g["back"] + 0.02),
+        (z - sill["high"], z + 0.017),
+    )
+    return [*wall.faces("stucco", "stucco").items(), ("precast", ledge), ("louvre", blades)]
 
 
 def _pillars(p):
@@ -185,14 +205,19 @@ def _seal(p):
 
 
 def parts(p):
-    e = p["end_walls"]
+    e, w = p["end_walls"], p["east_wall"]
     north = _slabs(p, Line((e["north"], 0.0), NORTH), 1, e["u"], e["joints_u"])
     floods = [flood(e["north"], f["u"], f["z"], f["foot"]) for f in p["floods"]]
     north += sum((f[0] for f in floods), [])
     rods = _pipes(p) + sum((f[1] for f in floods), [])
     return [
         ("_roof", [*_roof(p), *_eaves(p)], []),
-        ("_east_wall_UNVERIFIED", _core(p), []),
+        ("_roof_seams_and_vents", *gymroof.trim(p, roof_height)),
+        ("_roof_wedges", gymroof.wedges(p), []),
+        ("_roof_platform", *gymroof.platform(p)),
+        ("_core", _core(p), []),
+        ("_east_wall", _east_wall(p, w["north"], w["bay"]), []),
+        ("_east_wall_south_UNVERIFIED", _east_wall(p, w["south"]), []),
         ("_pillars", _pillars(p), []),
         ("_north_end_walls", north, rods),
         ("_south_end_wall", _south(p), []),

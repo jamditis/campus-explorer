@@ -53,8 +53,7 @@ class Parts(unittest.TestCase):
         self.assertEqual(
             {label.removesuffix(end) for label in labels if label.endswith(end)},
             {
-                "frontroof_well_unit",
-                "gym_east_wall",
+                "gym_east_wall_south",
                 "middle_roof_units",
                 "south_walls",
                 "westblock_platform",

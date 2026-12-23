@@ -2,9 +2,9 @@
 the doors of the first bay. Pure; `parts` as in front.py, the numbers are in west.json."""
 
 from facade.masonry import block
-from facade.mass import Mass
+from facade.mass import Mass, extruded
 
-from .gable import blades
+from .gymroof import blades
 
 
 def _ledge(wall, side, places, z, g, sill):
@@ -25,7 +25,7 @@ def _storey(wall, p):
         wall.window("west", q["s"], t["z"], size, q["posts"], q["rails"])
         for leaf in q.get("leaves", ()):
             z = top, q["rails"][0] - g["bar"] / 2
-            wall.leaf("west", leaf, z, g, q.get("lights", ()))
+            wall.leaf("west", leaf, z, g | q.get("leaf", {}), q["lights"])
     z = t["glazed"]["rails"][0] + g["bar"] / 2, t["z"][1] - g["bar"]
     for s in t["tops"]:  # one pane over each pair of doors
         wall.patch("west", s, z, g["back"] + g["deep"], g["pane"])
@@ -45,15 +45,28 @@ def parts(p):
         a = wall.a("west", *v["s"])
         vents += blades(line, (a[0] + 0.002, a[1] - 0.002), v["z"], size)
     v, deep = p["storey"]["louvre"], g["back"]
-    vents += blades(line, wall.a("west", *v["s"]), v["z"], size | {"d": (deep - 0.02, deep + 0.03)})
-    n, lamps = p["lamps"], []
+    size["d"] = deep - 0.02, deep + 0.03
+    white = blades(line, wall.a("west", *v["s"]), v["z"], size)
+    n, lamps, u = p["lamps"], [], w["u"][1]
     for s in n["at"]:
-        a = wall.a("west", s - n["wide"] / 2, s + n["wide"] / 2)
-        lamps += block(line, a, (-n["out"], 0.02), n["z"])
+        for section, half in ((n["head"], n["wide"] / 2), (n["foot"], 0.05)):
+            sides, ends = extruded([(u + o, z) for o, z in section], (s - half, s + half))
+            lamps += [*sides, *ends]
+    h, strips = p["hinges"], []
+    for s in h["s"]:
+        strips += block(line, wall.a("west", s - 0.012, s + 0.012), h["d"], h["z"])
     q = p["pulls"]
     u = w["u"][1] - q["out"]
-    pulls = [("alu", q["radius"], *((s, u, z) for z in q["z"])) for s in q["s"]]
+    pulls = []
+    for s in q["s"]:
+        ends = [(s, u, z) for z in q["z"]]
+        pulls.append(("alu", q["radius"], *ends))
+        pulls += [("alu", q["radius"], e, (s, w["u"][1] - g["back"] - 0.02, e[2])) for e in ends]
     return [
-        ("_wall", [*wall.faces("brick", "brick").items(), ("precast", sills)], pulls),
-        ("_louvres_and_lamps", [("unit", vents), ("white", lamps)], []),
+        (
+            "_wall",
+            [*wall.faces("brick", "brick").items(), ("precast", sills), ("alu", strips)],
+            pulls,
+        ),
+        ("_louvres_and_lamps", [("louvre", vents), ("white", white), ("lamp_grey", lamps)], []),
     ]

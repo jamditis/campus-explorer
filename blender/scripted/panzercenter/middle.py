@@ -2,10 +2,12 @@
 red glazing of its ground floor and what stands on its roof. Pure; `parts` as in front.py, the
 numbers are in middle.json."""
 
+import math
+
 from facade import blocks
 from facade.lines import steps
 from facade.masonry import block
-from facade.mass import Mass
+from facade.mass import Mass, extruded
 
 
 def _joints(m, p):
@@ -16,7 +18,8 @@ def _joints(m, p):
         for z in j["z"]:
             m.patch(side, (a + 0.03, b - 0.03), (z - half, z + half), j["deep"], "joint")
     for s in j["s"]:
-        m.patch("east", (s - half, s + half), (j["above"], top - 0.1), j["deep"], "joint")
+        ends = s - j["filled"] / 2, s + j["filled"] / 2  # upright ones are filled and pale
+        m.patch("east", ends, (j["above"], top - 0.1), 0.006, "pale_joint")
 
 
 def _walls(p):
@@ -36,12 +39,12 @@ def _walls(p):
     edge = [(-b["inset"] - 0.02, c["z"][0]), (c["out"], c["z"][0]), (c["out"], c["z"][1])]
     edge.append((-b["inset"] - 0.02, c["z"][1]))
     line = m.line("east")
-    flood = [
-        f
-        for s, z in p["lamps"]["flood"]
-        for f in block(line, m.a("east", s - 0.25, s + 0.25), (-0.45, -0.15), (z - 0.12, z + 0.12))
-        + block(line, m.a("east", s - 0.04, s + 0.04), (-0.3, 0.02), (z - 0.2, z - 0.1))
-    ]
+    turn = [2 * math.pi * k / 12 for k in range(12)]
+    flood = []
+    for s, z in p["lamps"]["flood"]:  # a white tube on a short arm
+        tube = [(b["u"][0] - 0.3 + 0.12 * math.cos(v), z + 0.12 * math.sin(v)) for v in turn]
+        flood += [f for faces in extruded(tube, (s - 0.27, s + 0.27)) for f in faces]
+        flood += block(line, m.a("east", s - 0.04, s + 0.04), (-0.3, 0.02), (z - 0.2, z - 0.09))
     small = [
         f
         for s, z in p["lamps"]["wall"]
@@ -49,34 +52,47 @@ def _walls(p):
     ]
     return [
         *m.faces("precast", "membrane", b["inset"], b["roof"]).items(),
-        ("alu", blocks.loop(ring, edge)), ("white", [*flood, *small]),
+        ("screen", blocks.loop(ring, edge)), ("white", [*flood, *small]),
     ]  # fmt: skip
 
 
+def _shorter(path, e):
+    """A path with both ends drawn in by `e`, so that no two bands end in one plane."""
+
+    def toward(p, q):
+        long = math.dist(p, q)
+        return tuple(a + (b - a) * e / long for a, b in zip(p, q, strict=True))
+
+    return [toward(path[0], path[1]), *path[1:-1], toward(path[-1], path[-2])]
+
+
 def _screen(p):
-    """Slanted blades before posts, round the corners of the roof."""
+    """Slanted blades before a closed sheet, round the corners of the roof, with a rail on top, a
+    trim at every end and corner, and posts behind."""
     v = p["screen"]
     (z0, z1), n = v["z"], round((v["z"][1] - v["z"][0]) / v["pitch"])
     step, thick, posts, out = (z1 - z0) / n, v["thick"], [], []
+    deep, half, up = v["deep"], v["trim"] / 2, v["rail"]
+    blade = [(-deep, step), (0.0, 0.0), (0.0, thick), (-deep, step + thick)]
+    sheet = [(-deep - 0.03, z0 - 0.02), (0.005 - deep, z0 - 0.02), (0.005 - deep, z1 + up - 0.02)]
+    sheet.append((-deep - 0.03, z1 + up - 0.02))
+    rail = [(-deep - 0.05, z1 - 0.01), (0.02, z1 - 0.01), (0.02, z1 + up), (-deep - 0.05, z1 + up)]
     for path in (v["east"], v["west"]):
         for k in range(n):
-            z = z0 + k * step
-            blade = [
-                (-v["deep"], z + step),
-                (0.0, z),
-                (0.0, z + thick),
-                (-v["deep"], z + step + thick),
-            ]
-            out += blocks.strip(path, blade)
+            out += blocks.strip(path, [(o, z0 + k * step + h) for o, h in blade])
+        out += blocks.strip(_shorter(path, 0.018), sheet) + blocks.strip(
+            _shorter(path, 0.036), rail
+        )
+        for s, u in path:
+            out += blocks.box(
+                (s - half, s + half), (u - half, u + half), (z0 - 0.03, z1 + up + 0.02)
+            )
         for k in range(len(path) - 1):
             line, long = blocks.side(path[k : k + 2], 0)
-            ends = (0.3, long - 0.3)
-            for a in steps(*ends, v["post_pitch"]):
-                wide, deep = (
-                    (a - v["post"] / 2, a + v["post"] / 2),
-                    (v["deep"] - 0.01, v["deep"] + v["post"]),
-                )
-                posts += block(line, wide, deep, (p["block"]["roof"] - 0.05, z1))
+            for a in steps(0.3, long - 0.3, v["post_pitch"]):
+                wide = a - v["post"] / 2, a + v["post"] / 2
+                z = p["block"]["roof"] - 0.05, z1
+                posts += block(line, wide, (deep + 0.02, deep + 0.03 + v["post"]), z)
     return [("screen", out), ("alu", posts)]
 
 
