@@ -61,6 +61,7 @@ NO = {"no", "private"}
 SIMPLIFY_M = 0.6  # shape points closer than this to the straight run are dropped
 STEEP_PCT = 8.33  # 1:12, the steepest ramp the ADA standards allow
 TAGGED_STEEP = 16  # while building: the steep flag is from an OSM incline tag, not from the DEM
+MEASURED = 512  # a slope measured on the walk itself (known_walks.json): the DEM does not change it
 GRADE_STEP_M = 10.0  # heights are sampled this far apart along each path
 GRADE_RUN_M = 20.0  # slope is measured over stretches this long
 SHORT_RUN_M = 2.0  # shorter edges count as level
@@ -486,13 +487,23 @@ def split_edge(nodes, edges, k, t) -> int:
     return m
 
 
+def join(nodes, edges, p) -> int | None:
+    """The path point a known walk's end `p` joins: one within WALK_JOIN_M, else a new one on the
+    nearest path that near. None when no path lies so near."""
+    n = min(range(len(nodes)), key=lambda i: math.dist(nodes[i], p))
+    if math.dist(nodes[n], p) <= WALK_JOIN_M:
+        return n
+    at = nearest_on_edges(nodes, edges, [p], [(p, p)], (*p, WALK_JOIN_M), WALK_JOIN_M)
+    return split_edge(nodes, edges, *at) if at else None
+
+
 def regrade(nodes, edges, n, heights: Heights) -> None:
     """Measure each path piece at a known door's node on its own. The DEM is bare earth: past the
     door it is filled in under the building, and a grade taken over the whole path calls the level
     ground before the door steep. A steep flag from OpenStreetMap's incline tag stays."""
     for e in edges:
         a, b, flags, _grade = e
-        if n not in (a, b) or flags & 1:
+        if n not in (a, b) or flags & (1 | MEASURED):
             continue
         line = resample([nodes[a], nodes[b]], GRADE_STEP_M)
         grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
@@ -570,23 +581,35 @@ def main(argv: list[str] | None = None) -> int:
 
     # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
     # ends to the nearest path point
-    for w in json.loads((repo / "tools" / "places" / "known_walks.json").read_text())["walks"]:
+    known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
+    led: set[int] = set()  # points of the walks to a known door: no other way in is guessed there
+    for w in known_walks["walks"]:
         pts = [tuple(p) for p in w["points"]]
         ends = []
         for p in (pts[0], pts[-1]):
-            n = min(range(len(nodes)), key=lambda i: math.dist(nodes[i], p))
-            if math.dist(nodes[n], p) > WALK_JOIN_M:
-                raise SystemExit(f"{w['name']}: no path point within {WALK_JOIN_M} m of {p}")
+            n = join(nodes, out_edges, p)
+            if n is None and p is pts[-1] and w.get("free_end"):
+                nodes.append(p)
+                n = len(nodes) - 1
+            if n is None:
+                raise SystemExit(f"{w['name']}: no path within {WALK_JOIN_M} m of {p}")
             ends.append(n)
         nodes += pts[1:-1]
         line = resample(pts, GRADE_STEP_M)
-        # (level on a bridge, as for the bridges of the map above: the DEM is bare earth)
-        h = None if w.get("bridge") else heights.sample([bp.from_local(x, z) for x, z in line])
-        grade = 0.0 if h is None else steepest(line, h)
+        # (level on a bridge, as for the bridges of the map above: the DEM is bare earth; "grade" is
+        # the slope measured on the walk itself, where the DEM does not have it: a ramp, an arcade)
+        if w.get("bridge") or "grade" in w:
+            grade = w.get("grade", 0.0)
+        else:
+            grade = steepest(line, heights.sample([bp.from_local(x, z) for x, z in line]))
         flags = 2 if grade is not None and grade > STEEP_PCT else 0
+        flags = 1 if w.get("steps") else flags
+        flags |= MEASURED if w.get("bridge") or "grade" in w else 0
         ids = [ends[0], *range(len(nodes) - len(pts) + 2, len(nodes)), ends[1]]
         for a, b in zip(ids, ids[1:], strict=False):
             out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
+        if w.get("free_end") or w.get("steps"):
+            led.update(ids)
 
     # entrances: OSM entrance nodes on each building's outline, else the nearest graph node to it
     degree = [0] * len(nodes)
@@ -600,7 +623,9 @@ def main(argv: list[str] | None = None) -> int:
     known: dict[str, list] = {}
     for d in json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]:
         known.setdefault(d["osm"], []).append((d["x"], d["z"]))
-    for b in sorted(buildings, key=lambda p: p["osm"]):
+    # (a parking deck is no building in places.json: only its known doors count)
+    decks = [p for p in places if p["osm"] in known and p not in buildings]
+    for b in sorted(buildings + decks, key=lambda p: p["osm"]):
         # a door the model has (known_doors.json): routes end at the path point nearest it,
         # each door found and split in turn, so a later door sees the edges the earlier ones split
         doors = []
@@ -611,7 +636,7 @@ def main(argv: list[str] | None = None) -> int:
                 regrade(nodes, out_edges, doors[-1], heights)
         # beside the usual entrances, where routes the door cannot take (step-free) still end
         entrances += [{"osm": b["osm"], "node": n, "mapped": True} for n in doors]
-        ring = outline(data, b["osm"])
+        ring = outline(data, b["osm"]) if b not in decks else None
         if ring is None:
             continue
         segs = list(zip(ring, ring[1:] + ring[:1], strict=False))
@@ -629,6 +654,8 @@ def main(argv: list[str] | None = None) -> int:
         ends = []
         reach = b["r"] + ENTRANCE_REACH_M
         for i, p in enumerate(nodes):
+            if i in led:
+                continue
             if abs(p[0] - b["x"]) > reach or abs(p[1] - b["z"]) > reach:
                 continue
             d = min(point_segment(p, a, c) for a, c in segs)
@@ -652,7 +679,7 @@ def main(argv: list[str] | None = None) -> int:
         "flags": {"steps": 1, "steep": 2, "street": 4, "crossing": 8},
         "steep_pct": STEEP_PCT,
         "nodes": [round(v, 1) for p in nodes for v in p],
-        "edges": [[a, b, f & ~TAGGED_STEEP, g] for a, b, f, g in out_edges],
+        "edges": [[a, b, f & ~(TAGGED_STEEP | MEASURED), g] for a, b, f, g in out_edges],
         "entrances": entrances,
     }
     args.out.write_text(json.dumps(out, separators=(",", ":")) + "\n")

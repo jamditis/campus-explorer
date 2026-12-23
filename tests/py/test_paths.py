@@ -66,6 +66,23 @@ class Slope(unittest.TestCase):
         bpaths.regrade(nodes, edges, 1, Level())
         self.assertEqual([e[2] & 2 for e in edges], [0, 2])
 
+    def test_a_walk_joins_a_path_point_or_the_path_between_two(self):
+        nodes, edges = [(0.0, 0.0), (20.0, 0.0)], [[0, 1, 0, 3]]
+        self.assertEqual(bpaths.join(nodes, edges, (0.5, 1.0)), 0)
+        n = bpaths.join(nodes, edges, (8.0, 1.5))
+        self.assertEqual((n, nodes[n]), (2, (8.0, 0.0)))
+        self.assertEqual(sorted(e[:2] for e in edges), [[0, 2], [2, 1]])
+        self.assertIsNone(bpaths.join(nodes, edges, (8.0, 2.5)))
+
+    def test_regrade_leaves_a_slope_measured_on_the_walk(self):
+        class Hill:
+            def sample(self, points):
+                return [float(k) for k in range(len(points))]
+
+        edges = [[0, 1, bpaths.MEASURED, 0]]
+        bpaths.regrade([(0.0, 0.0), (50.0, 0.0)], edges, 1, Hill())
+        self.assertEqual(edges, [[0, 1, bpaths.MEASURED, 0]])
+
     def test_resample_keeps_ends(self):
         s = bpaths.resample([(0.0, 0.0), (25.0, 0.0)], 10.0)
         self.assertEqual(s, [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (25.0, 0.0)])

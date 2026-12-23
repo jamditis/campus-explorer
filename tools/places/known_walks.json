@@ -1,5 +1,5 @@
 {
-  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them.",
+  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them; \"grade\" is a slope in percent measured on the walk itself, where the bare earth heights do not have it. A walk with \"free_end\" (it stops at a door, or the next walk goes on there) needs no path at its last point. \"steps\" marks a stair.",
   "walks": [
     {
       "name": "Schmitt Hall south passage: from the quad, under the bridge to Finley Hall, to the path by Life Hall",
@@ -11,6 +11,40 @@
       "bridge": true,
       "points": [[-209.1, -452.0], [-217.0, -450.4], [-222.8, -452.7], [-264.5, -470.9], [-295.5, -484.2]],
       "source": "OpenStreetMap draws this walk about 1 m south of where it is, along the bridge's low wall. Moved to the middle of the walk of blender/scripted/railbridge/ (2017 LiDAR, NJ 2020 ortho)"
+    },
+    {
+      "name": "Alexander Kasser Theater: the ramp from the plaza to the entrance terrace",
+      "grade": 8,
+      "free_end": true,
+      "points": [[-174.8, 67.8], [-174.3, 64.7], [-174.6, 62.9], [-187.2, 59.7], [-187.1, 58.3], [-179.6, 60.2], [-179.0, 58.9], [-188.2, 56.7]],
+      "source": "the model (blender/scripted/kasseraccess/): three runs, 1 in 16 and 1 in 12, from the 2023 LiDAR and photographs"
+    },
+    {
+      "name": "Alexander Kasser Theater: the covered walkway from the terrace to Red Hawk Deck's glass door",
+      "bridge": true,
+      "free_end": true,
+      "points": [[-188.2, 56.7], [-196.1, 56.9], [-249.4, 43.1]],
+      "source": "the model (blender/scripted/kassertheater/, redhawkdeck/): a level floor at 131.84 m up to the door, from the 2023 LiDAR and a photograph"
+    },
+    {
+      "name": "Alexander Kasser Theater: over the terrace and through the porch to the doors",
+      "bridge": true,
+      "free_end": true,
+      "points": [[-188.2, 56.7], [-183.4, 50.2], [-182.4, 42.0], [-189.1, 40.3], [-190.7, 41.1]],
+      "source": "the model (blender/scripted/kasseraccess/ and kassertheater/): a level floor, from the 2023 LiDAR and photographs"
+    },
+    {
+      "name": "Alexander Kasser Theater: the round stair from the plaza to the terrace",
+      "steps": true,
+      "points": [[-174.5, 40.9], [-182.4, 42.0]],
+      "source": "the model (blender/scripted/kasseraccess/): eleven risers, from the 2023 LiDAR and photographs"
+    },
+    {
+      "name": "Red Hawk Deck: from the sidewalk to the street door of the stair tower",
+      "steps": true,
+      "free_end": true,
+      "points": [[-257.3, 47.4], [-255.9, 44.2]],
+      "source": "the model (blender/scripted/redhawkdeck/towers.json, quads/): the door's sill stands 0.15 m over the bricks, from a photograph of 2016 and the 2023 LiDAR; whether that step is there today is UNVERIFIED"
     }
   ]
 }
