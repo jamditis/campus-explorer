@@ -98,6 +98,21 @@ test('at sunset the grey sky fades with the light on the ground: it does not go 
   assert.equal(W.daylight(-10), 0); near(W.daylight(41.5), 1, 1e-12);
 });
 test('snow lies on no water', () => { assert.equal(W.SURFACE.water[3], 0); });
+test('from below one sees the dark side of the snowy boughs, from above their snow', () => {
+  assert.equal(W.boughSnow(1), 1); assert.ok(W.boughSnow(0) > 0.9, 'across the lawn they are white'); let last = 0;
+  for (let up = -1; up <= 1; up += 0.05) { const b = W.boughSnow(up); assert.ok(b >= last && b <= 1); last = b; }
+  assert.ok(W.boughSnow(-1) > 0.3 && W.boughSnow(-0.85) < 0.6, `from under the crown some of it between the needles: ${W.boughSnow(-1)}, ${W.boughSnow(-0.85)}`);
+});
+
+test('needles hold more snow than leaves, and hold it on top of the boughs', () => {
+  const [n, c] = [W.SURFACE.needle, W.SURFACE.crown]; assert.equal(n.length, 4); assert.ok(n[3] > c[3], 'more white'); assert.ok(n[2] >= 1, 'on what looks up');
+});
+test('the shadows are drawn again as the leaves fall, at the last one, and as they come back', () => {
+  const steps = list => list.map(W.shadeStep).reduce((n, v, i, a) => n + (i > 0 && v !== a[i - 1]), 0), way = Array.from({ length: 101 }, (_, i) => i / 100);
+  assert.notEqual(W.shadeStep(0.99), W.shadeStep(1), 'the last leaf'); assert.notEqual(W.shadeStep(0.01), W.shadeStep(0), 'the first one back');
+  assert.ok(steps(way) >= 3 && steps(way) <= 6, 'a few times on the way'); assert.equal(steps([...way].reverse()), steps(way));
+  assert.equal(W.shadeStep(0.3), W.shadeStep(0.31), 'not at every frame');
+});
 test('the height map lies over an eye near the ground, whatever it looks at', () => {
   for (const [size, d] of [[240, 5], [240, 120], [240, 900], [128, 60]]) { const [x, z] = W.mapFocus({ x: 10, y: 2, z: -4 }, { x: 10 + d, y: 6, z: -4 }, size); assert.ok(Math.abs(x - 10) <= size / 2 - 40 && z === -4); }
   assert.deepEqual(W.mapFocus({ x: 0, y: 300, z: 0 }, { x: 400, y: 100, z: 5 }, 240), [400, 5]); // from the air: what is looked at

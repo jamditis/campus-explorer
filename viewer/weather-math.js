@@ -157,6 +157,8 @@ export function stepGround(g, s, dt, rate = 1) {
 }
 /** Bare share of the deciduous trees: they lose their leaves as the snow settles, and have them back when it has gone. */
 export const bareOf = white => smooth(0.1, 0.5, white);
+/** The step in which the shadow map holds the crowns: it is drawn once more when this changes (look.js setWeather), a few times while the leaves fall. */
+export const shadeStep = bare => (bare <= 0 ? 0 : bare >= 1 ? 5 : 1 + Math.floor(bare * 4));
 
 // ---- what falls ----
 // Two boxes round the eye each: a small one with drops you can follow, and behind it a wide one that makes the curtain.
@@ -231,5 +233,8 @@ export const SURFACE = {
   asphalt: [0.45, 0.22, 0.660, 0.30], concrete: [0.52, 0.27, 0.704, 0.45], pavers: [0.55, 0.24, 0.680, 0.45], rooftile: [0.70, 0.45, 2, 1],
   grass: [0.85, 0.75, 2, 1.2], turf: [0.85, 0.70, 2, 1.2], mulch: [0.60, 0.70, 2, 0.85], gravel: [0.65, 0.60, 2, 0.85], stone: [0.65, 0.30, 2, 0.70],
   brick: [0.70, 0.60, 2, 0.85], plaster: [0.85, 0.70, 2, 0.85], ribbed: [0.80, 0.60, 2, 0.85], metal: [1, 0.45, 2, 0.60], wood: [0.65, 0.45, 2, 0.70],
-  bark: [0.60, 0.70, 2, 0.55], water: [1, 1, 2, 0], leaf: [1, 0.70, 2, 0.5], crown: [1, 0.90, 2, 0.35],
+  bark: [0.60, 0.70, 2, 0.55], water: [1, 1, 2, 0], leaf: [1, 0.70, 2, 0.5], crown: [1, 0.90, 2, 0.35], needle: [1, 0.70, 2, 0.8],
 };
+/** How much of the snow on its boughs an evergreen shows, by how high the eye is over it (-1 right below, 1 right above): it lies on them, so from below one sees their dark side. UNVERIFIED, by eye. */
+export const BOUGH = [0.5, -0.95, -0.15];
+export const boughSnow = up => BOUGH[0] + (1 - BOUGH[0]) * smooth(BOUGH[1], BOUGH[2], up);

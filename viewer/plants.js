@@ -47,11 +47,11 @@ export function createPlants(THREE, later = fn => fn()) {
     o.parent.add(t); t.updateMatrixWorld(true);
     return t;
   }
-  const show = (o, n, bare) => { o.count = n; o.instanceMatrix.needsUpdate = true; o.visible = n > 0 && !(bare && [].concat(o.material)[0]?.userData.falls); };
+  const show = (o, n) => { o.count = n; o.instanceMatrix.needsUpdate = true; o.visible = n > 0; };
 
   const seen = new THREE.Sphere();
-  /** Pick what draws for the eye at `eye` (THREE.Vector3). `bare`: the leaves that fall lie under the snow. */
-  function update(eye, frustum, bare = false) {
+  /** Pick what draws for the eye at `eye` (THREE.Vector3). */
+  function update(eye, frustum) {
     for (const g of groups) {
       const all = lists(g), count = all.map(() => 0);
       for (let i = 0; i < g.n; i++) {
@@ -62,14 +62,14 @@ export function createPlants(THREE, later = fn => fn()) {
         all[b].forEach((o, j) => o.instanceMatrix.array.set(g.mats[j].subarray(i * 16, i * 16 + 16), count[b] * 16));
         count[b]++;
       }
-      all.forEach((list, b) => { for (const o of list) show(o, count[b], bare); });
+      all.forEach((list, b) => { for (const o of list) show(o, count[b]); });
     }
   }
   /** Every plant whole, whatever the camera sees (for a picture from another camera). The next update undoes it. */
   function showAll() {
     for (const g of groups) {
-      g.list.forEach((o, j) => { o.instanceMatrix.array.set(g.mats[j]); show(o, g.n, false); });
-      for (const list of g.light ?? []) for (const o of list) show(o, 0, false);
+      g.list.forEach((o, j) => { o.instanceMatrix.array.set(g.mats[j]); show(o, g.n); });
+      for (const list of g.light ?? []) for (const o of list) show(o, 0);
     }
   }
   return {

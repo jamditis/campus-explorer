@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { GREEN, sheds } from '../viewer/treecards-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -47,6 +48,16 @@ test('leaf green runs deep to mid with the texel\'s luminance, green ahead of re
     assert.ok(g > r && g > b, `green at ${l}`);
     assert.ok(g >= last, `rising at ${l}`); last = g;
   }
+});
+
+test('shrubs, trees and the woods beyond keep to one green', () => {
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, leaves = Object.entries(GREEN).filter(([k]) => sheds(k)).map(([, c]) => c), mean = [0, 1, 2].map(i => leaves.reduce((a, c) => a + c[i], 0) / leaves.length);
+  const shrub = leafGreen(0.18); // the mean light of the leaves' picture
+  assert.ok(Math.abs(lum(shrub) / lum(mean) - 1) < 0.15, `a shrub's leaf is as light as a tree's: ${lum(shrub)} and ${lum(mean)}`);
+  assert.ok(shrub[0] / shrub[1] > 0.55 && shrub[0] / shrub[1] < mean[0] / mean[1], `olive, less yellow than a tree: ${shrub[0] / shrub[1]}`);
+  const [g0, g1, g2] = CROWN_GREEN, woods = g0.map((v, i) => 0.875 * (v + g1[i]) / 2 + 0.125 * g2[i]); // the mean of what look.js mixes
+  const share = lum(woods) / lum(mean); assert.ok(share > 0.4 && share < 0.5, `flat ground stands for crowns with the dark between them: ${share}`);
+  assert.ok(Math.abs(woods[0] / woods[1] - mean[0] / mean[1]) < 0.04 && woods[2] / woods[1] < mean[2] / mean[1], `the sky gives it the rest of its blue: ${woods[0] / woods[1]}, ${woods[2] / woods[1]}`);
 });
 
 test('a bed plant keeps the colour of its plan; trees and the older shrubs take the leaf greens', () => {

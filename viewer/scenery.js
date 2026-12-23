@@ -1,10 +1,11 @@
-// Scenery the export leaves to the viewer: per-tree level of detail (trees.js), far-field trees and land
+// Scenery the export leaves to the viewer: the trees (trees.js), far-field trees and land
 // cover on the 4 km ground (full or light), trees lowered onto the ground, grass tufts near the camera, and the swap
 // between full tiles and their far versions. Everything here runs only when the camera moved, so a still
 // view costs nothing.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
 import { isSkirt } from './schedule.js';
+import { zonedParts } from './sun.js';
 
 const REFRESH_MS = 250;            // tree and far-version updates while the camera moves
 const GRASS_N = 6000, GRASS_R = 15; // tufts, and the radius they cover around the camera (m); they shrink away from 9 m
@@ -14,14 +15,14 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
- * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, readonly farTreesIn: boolean, readonly grass: number }}
+ * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
  */
 export function createScenery(app) {
   const { scene, camera } = app;
-  // the middle versions of trees are built in idle time; when they are ready the view and its shadows redraw
-  const trees = createTrees(scene, camera, () => { app.look.invalidateShadows(); app.invalidate(); }, app.hold);
+  // trees that have just grown come in over their cards: the view draws again, and the shadows with it
+  const trees = createTrees(app, fresh => { if (fresh) app.look.invalidateShadows(); app.invalidate(); });
   let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
-  let farRun = 0, farIn = false; // the run that asked for the town's trees; their list is in, or its load failed
+  let farWant = '', farIn = false; // the run and the file of the town's trees asked for; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
   // position, the same on the skirt and the model's own ground (look.lawnGround) ----
@@ -46,29 +47,33 @@ export function createScenery(app) {
   /** Called by the world for every tile, and for every far version, before it joins the scene. */
   function prepare(root, tile, { far = false } = {}) {
     if (tile.file === 'far_houses.glb') flatNormals(root);
+    trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
     app.look.decorate(root);
-    // a far version carries stand-ins for its tile's instanced trees (tools/web-export/tree_points.mjs), drawn
+    // a far version carries the places of its tile's instanced trees (tools/web-export/tree_points.mjs): they stand
     // while the full tile is not in memory
-    if (far) { if (root.userData.trees?.length) trees.addPoints(tile.file, root.userData.trees, tile.state !== 'ready'); return; }
+    if (far) { trees.addFarVersion(tile.file, root); return; }
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
     if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
   }
   function release(root) { trees.remove(root); }
 
   // ---- trees ----
-  // Instanced trees whose trunk base hangs over the ground (edge street trees placed for the Blender far-field
-  // geometry) are lowered onto it. Only ever lowers, and only gaps of 0.8 to 25 m. It needs the ground under
-  // every tree, so it runs once the full campus is in, a few trees per idle slice.
-  const _o = new THREE.Vector3();
+  // Trees whose trunk base hangs over the ground are lowered onto it. Only ever lowers. It needs the ground under every
+  // tree, so it runs once the full campus is in, a few trees per idle slice. Two kinds:
+  // - instanced ones (edge street trees placed for the Blender far-field geometry), gaps of 0.8 to 25 m;
+  // - those whose place is a guess, about thirty: the file has the leaves of two trees and the trunk of one, whose height
+  //   the other got. Any gap; on the lite profile too, each as soon as the ground under it is in memory.
+  const _o = new THREE.Vector3(), SUNK = 0.25; // m that a guessed trunk stands in the ground, as those of the tiles do
   function settleTrees(my) {
-    const pending = [];
-    trees.settle((b, g) => { if (g.list.some(o => /^(Tree_|T_)/.test(o.name)) && !g.settled) pending.push({ b, g }); return 0; });
-    for (const { g } of pending) g.settled = true; // taken by this pass: a pass that starts before it ends leaves them alone
+    const pending = [], taken = new Set(), lite = app.world.profile === 'lite'; // `from`: the set of instances in a tile's file that the tree is one of
+    trees.settle((b, from) => { if (from && !from.settled && (from.guess || (!lite && /\b(Tree_|T_)/.test(from.name)))) { pending.push([b, from]); taken.add(from); } return 0; });
+    for (const from of taken) from.settled = true; // taken by this pass: a pass that starts before it ends leaves them alone
     const gaps = new Map(); let i = 0;
     const slice = deadline => {
       if (my !== run) return;
       while (i < pending.length && deadline.timeRemaining() > 3) {
-        const { b } = pending[i++];
+        const [b, from] = pending[i++];
+        if (from.guess) { const g = app.world.groundAt(b.x, b.z, b.y + 1); if (g === null) from.settled = false; else if (b.y > g - SUNK) gaps.set(b, b.y - g + SUNK); continue; }
         const hit = app.world.raycast(_o.set(b.x, b.y + 40, b.z), DOWN, 800, { bigOnly: true });
         const gap = hit ? b.y - hit.point.y : 0;
         if (gap > 0.8 && gap < 25) gaps.set(b, gap);
@@ -78,7 +83,7 @@ export function createScenery(app) {
       if (n) { app.look.invalidateShadows(); app.invalidate(); }
       window.__campusSnapped = n;
     };
-    idle(slice);
+    if (pending.length) idle(slice);
   }
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
 
@@ -152,38 +157,48 @@ export function createScenery(app) {
     app.invalidate();
   }
 
+  // ---- the season (viewer/season-math.js), while app.season is on: by the day that the Explorer shows ----
+  let day = null; // the day the trees are dressed for; null: their summer green
+  async function followSeason() {
+    const p = app.season ? zonedParts(app.time.date) : null, want = p && `${p.month}-${p.day}`; if (want === day) return; day = want;
+    const { seasonAt, dayOf } = p ? await import('./season-math.js') : {}; if (want === day) await trees.setSeason(p && seasonAt(dayOf(p.month, p.day)));
+  }
+  app.on('sun', () => { if (app.season || day) followSeason().catch(e => { day = null; console.warn('season:', e); }); });
+
   // ---- wiring ----
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
     if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
-    trees.reset(); trees.setLite(app.world.profile === 'lite'); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
+    trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
   app.on('tile', ({ tile }) => {
-    trees.add(tile.root); trees.showPoints(tile.file, false);
+    trees.add(tile.root, tile.file);
     if (app.world.townIn) loadFarTrees();
     if (settled === run) settleTrees(run); // a tile that came after the campus was in (a retry): its trees only
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw)
     grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
-  /** The town's trees (manifest `far_trees`), once a run, when the town is in. Not on lite. */
+  /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite one in four of them (`far_trees_lite`), after the first view; Load everything brings the rest. */
   function loadFarTrees() {
-    if (farRun === run || app.world.profile === 'lite') return;
-    const my = farRun = run;
-    if (!manifest?.far_trees) { farIn = true; return; }
-    fetch(base + manifest.far_trees).then(r => r.arrayBuffer())
-      .then(b => { if (my === run) { trees.addFar(new Float32Array(b)); farIn = true; app.invalidate(); } })
-      .catch(e => { if (my === run) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+    const lite = app.world.profile === 'lite', file = lite ? manifest?.far_trees_lite : manifest?.far_trees, want = `${run} ${file ?? ''}`;
+    if (farWant === want) return;
+    farWant = want;
+    if (!file) { farIn = true; return; }
+    const load = () => fetch(base + file).then(r => r.arrayBuffer())
+      .then(b => { if (farWant === want) { trees.addFar(new Float32Array(b)); farIn = true; app.invalidate(); } })
+      .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
+    if (lite) app.hold.run(load); else load();
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
-  app.on('tile:gone', ({ tile }) => { trees.showPoints(tile.file, true); app.look.invalidateShadows(); app.invalidate(); });
+  app.on('tile:gone', () => { app.look.invalidateShadows(); app.invalidate(); });
+  app.on('scene:ready', () => app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e)))); // nothing in the first view waits for it: the trees are cards till then
   app.on('scene:complete', () => {
     const my = run;
     // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
     // and sends scene:complete again
-    if (app.world.profile === 'lite') return;
-    settled = my; settleTrees(my); loadFarTrees();
+    settled = my; settleTrees(my); if (app.world.profile !== 'lite') loadFarTrees();
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
@@ -200,10 +215,11 @@ export function createScenery(app) {
   }
   app.on('camera', () => { const now = performance.now(); if (now - last >= REFRESH_MS) refresh(now); else moved = true; });
   app.on('frame', ({ time }) => {
+    trees.tick();
     if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(); }
     if (moved && time - last >= REFRESH_MS) refresh(time);
   });
 
-  return { prepare, release, trees, refresh, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
+  return { prepare, release, trees, refresh, followSeason, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
 }

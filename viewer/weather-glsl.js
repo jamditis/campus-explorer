@@ -2,13 +2,17 @@
 // before anything compiles; every block is skipped while its uniform is 0, so a clear day draws as it did.
 // The numbers behind the uniforms are in weather-math.js. UNVERIFIED looks, set by calculation and by eye.
 
-import { MAP } from './weather-math.js';
+import { MAP, BOUGH } from './weather-math.js';
 import { cellDiceGLSL } from './noise-math.js';
 
 const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bottom
 
 /** wxGround { wet, white, 1 / environmentIntensity, bare }: shared by reference with every Standard material and with the tree cards' depth. */
 export const GROUND = { value: { x: 0, y: 0, z: 1 / 0.34, w: 0 } };
+/** How much darker a bare tree's branches are once the snow has soaked them: no leaves keep it off. UNVERIFIED, by eye. */
+export const SOAKED = 0.3;
+/** weather-math.js boughSnow in a fragment shader, for the needles of the grown trees and of their cards. */
+export const BOUGH_SNOW = `(${BOUGH[0].toFixed(3)} + ${(1 - BOUGH[0]).toFixed(3)} * smoothstep(${BOUGH[1].toFixed(3)}, ${BOUGH[2].toFixed(3)}, dot(normalize(vViewPosition), viewMatrix[1].xyz)))`;
 const NOISE = `
 ${cellDiceGLSL('wxHash')}
 float wxNoise( vec2 p ) {
@@ -24,11 +28,14 @@ uniform vec4 wxBox;    // height map: centre x, centre z, 1 / size (0: none yet)
 uniform vec4 wxMat;    // this category: colour when wet, roughness when wet, puddle threshold, snow it holds
 uniform highp sampler2D wxCover[ 1 ];
 float wxGloss = 0.0, wxSun = 1.0, wxHold = 1.0, wxRise = 0.0; // rise: 1 on an upright sheet with crowns painted on it (skyline-glsl.js)
+float wxUp = 0.75; // wxUp: how far up a leaf looks (a crown catches snow whichever way its cards face; an evergreen's boughs on their upper side: leaves.js)
 ${NOISE}
 float wxDrifts( vec2 p ) { // height of the snow's surface (m), drawn out along the wind (bearing 290)
   p = vec2( 0.940 * p.x + 0.342 * p.y, 0.940 * p.y - 0.342 * p.x ) * vec2( 0.45, 1.0 );
   return 0.13 * wxNoise( p * 0.8 ) + 0.03 * wxNoise( p * 3.7 + 2.9 );
 }
+// how much of a thin branch is white, on the whole; level: the square of its run's level part (1 level, 0 upright). Fitted to branches seen near by.
+float wxOnLimb( float level ) { float k = clamp( ( wxGround.y - 0.4 ) / 0.6, 0.0, 1.0 ); return 0.57 * level * k * k; }
 float wxOpen( vec3 p ) { // 1: open sky above; 0: something stands more than 0.4 m over the point
   vec2 uv = vec2( 0.5 + ( p.x - wxBox.x ) * wxBox.z, 0.5 - ( p.z - wxBox.y ) * wxBox.z );
   vec2 size = vec2( textureSize( wxCover[ 0 ], 0 ) ), t = uv * size - 0.5;
@@ -61,11 +68,15 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     float px = length( fwidth( wxP.xz ) ); // metres in a pixel
     vec2 q = mat2( 0.8, 0.6, - 0.6, 0.8 ) * wxP.xz; // turned, so that the pattern follows no wall or car park
     #ifdef WX_LEAF
-      float up = 0.75; q += wxP.y * vec2( 0.83, 0.61 ); // a crown catches snow whichever way its cards face, not in columns
+      float up = wxUp; q += wxP.y * vec2( 0.83, 0.61 ); // not in columns
     #else
       float up = ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).y;
       q += wxRise * wxP.y * vec2( 0.83, 0.61 );
       if ( wxMat.w > 1.1 ) up = mix( abs( up ), 1.0, 0.85 * wxGround.y ); // a lawn has no underside, and snow drifts over its low steps
+      #ifdef WX_LIMB
+        up += 0.3; // snow stands on a branch as a heap, more of it than a round branch would hold; under it the bark is wet
+        diffuseColor.rgb *= 1.0 - ${SOAKED} * wxGround.w;
+      #endif
     #endif
     float open = up > - 0.2 ? wxOpen( wxP ) : 0.0;
     #ifdef WX_IN
@@ -76,6 +87,9 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
     float v = 1.25 * wxGround.y * open * wxHold * wxMat.w, afar = smoothstep( 0.6, 2.0, px );
     float snow = mix( smoothstep( 0.0, 0.25, v - n ), smoothstep( 0.25, 1.0, v ), afar )
                * smoothstep( 0.55, 0.8, up + 0.3 * ( n - 0.5 ) * ( 1.0 - afar ) );
+    #ifdef WX_LIMB
+      snow = mix( wxOnLimb( vLimb.x ) * open, snow, vLimb.y ); // its white top and dark side share a pixel: no speckles
+    #endif
     #ifdef WX_LEAF
       float trod = 0.0;
     #else
