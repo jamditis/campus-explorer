@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { searchPlaces } from './places.js';
 import { searchPool } from './rooms-math.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
+import { followsDate } from './season-math.js';
 import { noteOf } from './weather-now.js';
 import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
@@ -343,7 +344,7 @@ export function createUI(app) {
     const eye = app.state.mode === 'walk' && app.player.placed ? app.player.position.clone().setY(app.player.position.y + 1.65) : camera.position;
     return {
       mode: app.state.mode, position: eye.toArray(), target: target.toArray(),
-      labels: !!tools.labels?.visible, ...lightFor(time, app.weather.name, app.weatherNow.on),
+      labels: !!tools.labels?.visible, summer: !app.season, ...lightFor(time, app.weather.name, app.weatherNow.on),
     };
   }
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
@@ -359,13 +360,17 @@ export function createUI(app) {
   // in two tasks: on a slow page the wait can be over before the `hashchange` event of a link just put in the address has
   // come. That event then goes first, and ends this write, which would put the old view over the link
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(() => { hashTimer = setTimeout(writeHash); }, 700); };
-  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash);
-  /** Apply a decoded share link. `pose: false` applies only its time, weather and labels, keeping the user's mode and camera. False when it set no pose. */
+  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash);
+  /** The time and the trees of a link (decodeView). As the page opens they are set before the campus loads, so that the first trees are those of its day. False when it holds no time. */
+  function applyDay(v) {
+    if (typeof v?.summer === 'boolean') { const on = followsDate(new URLSearchParams(location.search).get('season'), null, v.summer); if (on !== app.season) app.setSeason(on); }
+    const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v?.time ?? ''); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); return !!m;
+  }
+  /** Apply a decoded share link. `pose: false` applies only its time, weather, trees and labels, keeping the user's mode and camera. False when it set no pose. */
   function applyView(v, { pose = true } = {}) {
     if (!v) return false;
     // its time and its weather are there at once; a view without them opens as it is now (with ?live=0, in the default light)
-    const { time, weather } = lightIn(v), m = time && /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(time), whole = pose && v.position;
-    if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); else if (whole) app.openTime();
+    const { weather } = lightIn(v), whole = pose && v.position; if (!applyDay(v) && whole) app.openTime();
     if (weather) app.weather.set(weather, { seconds: 0, by: 'link' }); else if (whole) app.openWeather({ seconds: 0 });
     if (!pose) { applyLabels(v); return false; }
     if (!v.position || !v.target) return false;
@@ -413,6 +418,9 @@ export function createUI(app) {
 
   // ---- tools ----
   const press = (id, on) => { $(id).setAttribute('aria-pressed', !!on); $(id).classList.toggle('active', !!on); };
+  // the trees by the date shown, or summer trees on every day
+  const treesNow = () => { press('trees-date', app.season); press('trees-summer', !app.season); }; treesNow(); app.on('season', treesNow);
+  $('trees-date').onclick = () => app.setSeason(true, { keep: true }); $('trees-summer').onclick = () => app.setSeason(false, { keep: true });
   const toggles = {
     labels: () => tools.labels?.setVisible(!tools.labels.visible),
     map: () => tools.hud?.setMap(!tools.hud.map),
@@ -541,7 +549,7 @@ export function createUI(app) {
   return {
     tools,
     start() {
-      setHelp();
+      setHelp(); applyDay(start0);
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       app.load({ view: start0 });

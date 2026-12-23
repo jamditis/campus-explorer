@@ -27,6 +27,7 @@ import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
 import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
+import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
@@ -449,7 +450,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   scene.add(sun, sun.target);
   const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
   let shadowDirty = true, elevation = 38, night = 0, hour = 19;
-  const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
+  const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground, wxWoods: WXG.WOODS }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
   // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
   // which would compile every material again while the visitor watches ---
@@ -950,7 +951,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      Object.assign(sh.uniforms, CANOPY_U, houses ? {} : { cityK: CITY });
+      Object.assign(sh.uniforms, CANOPY_U, { wxWoods: WXG.WOODS }, houses ? {} : { cityK: CITY });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCaPos; varying vec3 vCaNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -976,6 +977,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             return mix(caQ[i], caQ[i + 1], t - float(i));
           }
 `)
+        .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
           float caGlow = 0.0; // the share of its light the ground gives after dark
           ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
@@ -1023,8 +1025,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           }` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
-            if (caNear > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
-              float cover = texture2D(canopyMap, cuv).r; // percent * 2.55 / 255: the cover share
+            bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
+            float cover = caIn ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
               vec2 q = vCaPos.xz / 9.0;
@@ -1058,8 +1063,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               float hv = caHash(floor(vCaPos.xz / 11.0));
               vec3 green = mix(vec3(${CROWN_GREEN[0].join(', ')}), vec3(${CROWN_GREEN[1].join(', ')}), hv);
               green = mix(green, vec3(${CROWN_GREEN[2].join(', ')}), smoothstep(0.75, 1.0, caHash(floor(vCaPos.xz / 23.0) + 7.0)));
-              green *= (0.85 + 0.3 * mix(0.5, n, detail)) * lit;
-              green = mix(green, vec3(0.15, 0.135, 0.12) * (0.7 + 0.6 * n), wxGround.w); // bare crowns
+              // the season: some gold, some red, some still green, and bare in winter but for the evergreens
+              vec4 wood = wxCrown(green, caHash(floor(vCaPos.xz / 11.0) + 3.0), 1.0 - smoothstep(0.35, 1.2, length(fwidth(vCaPos.xz / 11.0))));
+              green = mix(wood.rgb, vec3(${WXG.BARE_WOOD.join(', ')}), wood.a) * (0.85 + 0.3 * mix(0.5, n, detail)) * lit;
               diffuseColor.rgb = mix(diffuseColor.rgb, green, share * caNear * (1.0 - caWet));
               wxHold *= 1.0 - 0.75 * share * caNear;
             }
@@ -1453,11 +1459,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       tints.forEach((c, i) => c.copy(colours[i])); sun.position.copy(at);
     };
   }
+  /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
+  function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
   /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day. */
   function renderPlain(cam, target) {
     const auto = sun.shadow.needsUpdate, giveBack = lendDaylight();
     skyline.show(false);
-    const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x; G.x = G.y = G.w = WX.shade.value.x = 0; // the minimap keeps its lawns, roads and leaves
+    const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x, woods = WXG.WOODS.value.slice(); G.x = G.y = G.w = WX.shade.value.x = 0; WXG.WOODS.value.set(woodsOn(null)); // the minimap keeps its lawns, roads and leaves
     scene.fog = null; sky.visible = false; glow.visible = false;
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
     for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
@@ -1469,7 +1477,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       renderer.setRenderTarget(null);
       scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); sun.shadow.needsUpdate = auto;
       skyline.show(true);
-      Object.assign(G, was); WX.shade.value.x = shade; giveBack();
+      Object.assign(G, was); WX.shade.value.x = shade; WXG.WOODS.value.set(woods); giveBack();
       cull(true);
     }
   }
@@ -1876,7 +1884,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
   function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning

@@ -5,6 +5,8 @@ import { AIR, AUREOLE, CODE, DROP, GROUND, LAMP, LEAVES, LIT_PANE, MELT, OUT, RO
 import { CROWN_GREEN } from './farview-math.js';
 import { glslScreen } from './haze-math.js';
 import { STATES } from './weather-math.js';
+import { WOOD, BARE_WOOD } from './weather-glsl.js';
+import { SORTS } from './season-math.js';
 
 const f = v => { const s = String(+v.toPrecision(7)); return /[.e]/.test(s) ? s : s + '.0'; };
 const vec = v => `vec${v.length}( ${v.map(f).join(', ')} )`;
@@ -84,15 +86,18 @@ if ( vSkLife.x > ${f((CODE.row - 1) / 255)} && vSkLife.x < ${f((CODE.mast - 1) /
   // the last crown at each end is round (rowTop)
   float along = vSkThin.z - seed * ${f(ROWS.long)}, q = vSkFace.a > 0.5 ? 1.0 : clamp( min( along, skPiece( vSkFace, vSkLife ) - along ) / ${f(ROWS.round)}, 0.0, 1.0 );
   s *= clamp( ( sqrt( q * ( 2.0 - q ) ) - vSkThin.y ) / max( abs( skRowX.x ) + abs( skRowY.x ), 0.02 ) + 0.5, 0.0, 1.0 );
-  // the far ground's own crowns (look.js canopy): greens that differ from tree to tree and a little from row to row, bare in winter
+  // the far ground's own crowns (look.js canopy): greens that differ from tree to tree and a little from row to row, in the season of the day
   vec2 other = sin( vec2( 0.37, 0.29 ) * along + seed * vec2( 90.0, 57.0 ) ) * ( 1.0 - smoothstep( 4.0, 12.0, abs( skRowX.y ) + abs( skRowY.y ) ) );
   vec3 green = mix( ${vec(CROWN_GREEN[0])}, ${vec(CROWN_GREEN[1])}, clamp( 0.3 + 0.4 * fract( seed * 5.0 ) + 0.3 * other.x, 0.0, 1.0 ) );
   green = mix( green, ${vec(CROWN_GREEN[2])}, 0.75 * smoothstep( 0.6, 1.0, 0.55 * fract( seed * 23.0 ) + 0.25 + 0.25 * other.y ) );
-  green = mix( green * 1.5, vec3( 0.15, 0.135, 0.12 ), wxGround.w );
+  // each tree in its season; where a pixel holds several of them, their mean
+  float one = 1.0 - smoothstep( 3.0, 9.0, abs( skRowX.y ) + abs( skRowY.y ) );
+  vec4 wood = wxCrown( green, skHash( vec2( floor( along / 11.0 ), seed * 255.0 ) ), one );
+  green = mix( wood.rgb * 1.5, ${vec(BARE_WOOD)}, wood.a );
   skLeaf = s.r / ( s.r + s.g + 0.001 );
   skHigh = vSkThin.y * vSkLife.y * ${f(CODE.tall)};
   vec3 wall = vSkFace.rgb * vSkFace.rgb;
-  diffuseColor = vec4( ( s.r * green + s.g * wall ) / max( s.a, 0.004 ), s.a * vSkThin.x * ( 1.0 - 0.25 * wxGround.w * skLeaf ) );
+  diffuseColor = vec4( ( s.r * green + s.g * wall ) / max( s.a, 0.004 ), s.a * vSkThin.x * ( 1.0 - 0.25 * wood.a * skLeaf ) );
   wxHold = mix( 1.0, mix( 0.35, 0.72, smoothstep( 0.4, 0.85, s.r / max( s.a, 0.004 ) ) ), skLeaf ); wxRise = 1.0; // snow lies on the lit side of a crown
   if ( skNight.x > 0.0 ) { // windows, and the street's lamps on what stands along it
     skLamps = mix( vec3( 1.0, 0.62, 0.3 ), vec3( 1.0, 0.88, 0.7 ), fract( seed * 11.0 ) ) * s.b / max( s.a, 0.004 ) * skNight.z * 1.6;
@@ -212,7 +217,7 @@ export const LAMP_VERTEX = `
 attribute vec4 _lamp;
 uniform vec4 skNight; uniform float skClock, skDot;
 uniform vec4 hazeShape; uniform vec4 wxGround;
-varying vec3 vSkLamp;
+varying vec3 vSkLamp;${WOOD}
 #include <common>
 {layer}
 ${THROUGH}
@@ -223,7 +228,7 @@ void main() {
   bool red = code > 127.5;
   float k = red ? 0.35 + 0.65 * pow( cos( ( skClock / 2.5 + ( code - 128.0 ) / 128.0 ) * 3.14159265 ), 2.0 ) : code / 127.0;
   if ( ! red ) { // the plain's lamps burn among trees (skyline-math.js pastCrowns)
-    float open = mix( ${f(LEAVES.low)} + ${f(LEAVES.bare)} * wxGround.w, 1.0, smoothstep( ${LEAVES.down.map(f).join(', ')}, ( cameraPosition.y - at.y ) / d ) );
+    float open = mix( ${f(LEAVES.low)} + ${f(LEAVES.bare)} * max( wxGround.w, wxWoods[ ${SORTS.length * 2} ].a ), 1.0, smoothstep( ${LEAVES.down.map(f).join(', ')}, ( cameraPosition.y - at.y ) / d ) );
     k = pow( k, 1.0 / mix( open, 1.0, smoothstep( ${OUT.map(f).join(', ')}, length( at.xz ) ) ) );
   }
   float near = clamp( sqrt( 12000.0 / d ), 0.75, 1.3 ) * clamp( sqrt( ${f(LAMP.near)} / d ), 1.0, 2.0 ); // skyline-math.js lampSize

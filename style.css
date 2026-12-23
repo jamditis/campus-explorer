@@ -65,7 +65,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #weather-note{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0 0}
 .sun{min-width:0;border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
 .sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
-.sun .row{flex-wrap:wrap}.sun .row>input{flex-basis:100%} /* the date over its two buttons: beside them it cut "Afternoon" off */
+.sun .row{flex-wrap:wrap;clear:left}.sun .row>input{flex-basis:100%} /* the date over its two buttons: beside them it cut "Afternoon" off */
 #sun-readout{margin-bottom:0;font-variant-numeric:tabular-nums}
 
 /* ---- loading, errors, toast, help ---- */

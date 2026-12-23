@@ -143,3 +143,8 @@ test('a link from before there was weather opens under its clear sky, or as it i
   assert.deepEqual(lightIn(decodeView('v=1&m=orbit&c=1.0,2.0,3.0&t=4.0,5.0,6.0&d=2026-06-21T20:15')), { time: '2026-06-21T20:15', weather: 'clear' });
   assert.deepEqual(lightIn(decodeView('v=1&m=orbit&c=1.0,2.0,3.0&t=4.0,5.0,6.0')), { time: null, weather: null }); assert.deepEqual(lightIn(null), { time: null, weather: null });
 });
+
+test('the link holds the trees only where they stand in summer green, and an old link says nothing of them', () => {
+  assert.equal(encodeView({ mode: 'orbit', summer: true, weather: 'snow' }), 'v=1&m=orbit&w=snow&s=1'); assert.equal(encodeView({ mode: 'orbit', summer: false }), 'v=1&m=orbit');
+  assert.equal(decodeView('v=1&m=orbit&s=1').summer, true); assert.equal(decodeView('v=1&m=orbit&s=0').summer, false); assert.equal('summer' in decodeView('v=1&m=orbit'), false); assert.equal('summer' in decodeView('v=1&m=orbit&s=yes'), false);
+});

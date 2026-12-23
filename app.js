@@ -30,6 +30,7 @@ import { southWestOffset } from './viewer/labels-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
+import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
 
 const params = new URLSearchParams(location.search);
@@ -49,6 +50,7 @@ controls.target.set(-80, 130, -160);
 
 // ---- the startup profile ----
 const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
+const savedTrees = (() => { try { return localStorage.getItem('campus-trees'); } catch { return null; } })();
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const startup = startupProfile({
   lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
@@ -70,7 +72,7 @@ const app = {
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
-  season: params.get('season') === '1', // the trees by the day of the year (viewer/scenery.js followSeason); off, they stand in their summer green
+  season: followsDate(params.get('season'), savedTrees), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
@@ -160,7 +162,9 @@ app.setLens = (deg, { near = 0.3, ease = false } = {}) => {
 /** Trees, far versions, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
 app.refreshView = () => { camera.updateMatrixWorld(); scenery.refresh(performance.now()); };
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false); app.look.renderPlain(camera2, target); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); };
+app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false);
+  try { app.look.renderPlain(camera2, target); } finally { app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); } // or the trees would stay as the map has them
+};
 
 /** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
 app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
@@ -183,8 +187,11 @@ app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.emit('sun', { azimuth, elevation, date, preset, live, step }); if (!step) app.invalidate();
 };
 app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
-/** The trees by the season of the day that is set, or in their summer green (off, as the page opens). */
-app.setSeason = on => { app.season = !!on; return scenery.followSeason(); };
+/** The trees by the day that is shown (on, as the page opens), or in their summer green. `keep`: a visitor chose it, for the next visit too. Event 'season' { on }. */
+app.setSeason = (on, { keep = false } = {}) => {
+  app.season = !!on; if (keep) try { localStorage.setItem('campus-trees', on ? 'date' : 'summer'); } catch { /* private mode */ }
+  const done = scenery.followSeason(); app.emit('season', { on: app.season }); return done;
+};
 Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
 /** The time and the weather the campus opens with, `app.live` or not. Nothing happens when it has them. */
 app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app.time.preset || app.resetTime(); };

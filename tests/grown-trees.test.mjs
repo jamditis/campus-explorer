@@ -8,19 +8,12 @@ import { SWAP, SWAP_S, swapBand } from '../viewer/treelod-math.js';
 // the page's import map, for the modules that draw
 register('./three-hook.mjs', import.meta.url);
 globalThis.requestIdleCallback = f => setImmediate(f);
-const THREE = await import('three'), { whole: bareShape, geometryOf, createGrownTrees } = await import('../viewer/growntrees.js');
-const { grow, mesh, whole } = await import('../viewer/tree-grow-math.js');
-
-test('a tree without leaves can be drawn for its picture after the page has given its points to the GPU', () => {
-  const geo = geometryOf(whole(mesh(whole(grow('RedMaple', 2)))));
-  for (const a of [geo.index, ...Object.values(geo.attributes)]) (a.data ?? a).array = null; // growntrees.js lent: they are on the GPU
-  const g = bareShape(geo); assert.ok(g.boundingSphere, 'three.js would read the points to find how far they reach'); assert.ok(g.boundingSphere.containsPoint(new THREE.Vector3(0, 1, 0)));
-});
+const THREE = await import('three'), { createGrownTrees } = await import('../viewer/growntrees.js');
 
 test('a tree is its card until its form has grown, comes in over it, and goes over to it and back where it crosses the distance', async () => {
   const scene = new THREE.Scene(), wait = ms => new Promise(f => setTimeout(f, ms)); let fresh = 0;
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } };
-  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene, look }, { rows: [] }, f => { if (f) fresh++; pick(d); }); g.set({ lite: true, bareNear: 50 });
+  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene, look }, f => { if (f) fresh++; pick(d); }); g.set({ lite: true, bareNear: 50 });
   const t = { name: 'RedMaple', age: 'young', seed: 22, key: 'RedMaple_young_22', sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 };
   let d = 30, card = 0; const pick = (at, cut = false) => { d = at; g.begin({ leaf: SWAP.lite, wood: swapBand('lite', 0) }); g.ask(t, d, true); g.put(t, d, cut); g.end(); }, tick = () => g.tick(() => { card++; });
   const drawn = () => scene.children.filter(o => o.visible && o.count).length;
@@ -35,21 +28,9 @@ test('a tree is its card until its form has grown, comes in over it, and goes ov
   assert.equal(g.stats.near, 1); assert.equal(g.stats.waiting, 0);
 });
 
-test('a phone gives back the shapes that its winter pictures were drawn of, and all of them when the snow is called off meanwhile', async () => {
-  const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')), shed = meta.rows.filter(r => sheds(r.name)), rows = [...shed, ...shed.slice(0, 17 - shed.length).map(r => ({ ...r, seed: r.seed + 1 }))];
-  const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } };
-  let drawn = 0; const renderer = { domElement: { addEventListener() {} }, getRenderTarget: () => null, setRenderTarget() {}, getClearAlpha: () => 1, getClearColor: c => c, setClearColor() {}, clear() {}, render() { drawn++; } };
-  for (const off of [false, true]) {
-    const g = createGrownTrees({ renderer, scene: new THREE.Scene(), look }, { ...meta, rows, grid: [meta.grid[0], rows.length] }, () => {}); g.set({ lite: true, bareNear: 50 }); g.setBare(0, true);
-    const came = g.winterCards(); if (off) setTimeout(() => g.setBare(0, false), 20);
-    const { tones } = await came; assert.equal(tones.length, 17); assert.ok(drawn >= 17 * meta.grid[0] * 2); drawn = 0;
-    assert.equal(g.stats.sets, off ? 0 : 14); assert.equal(g.stats.waiting, off ? 0 : g.stats.waiting);
-  }
-});
-
 test('while the leaves come down only the kinds in reach have both their shapes in memory, and the others get their bare wood when the leaves are gone', async () => {
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, wait = ms => new Promise(f => setTimeout(f, ms));
-  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, { rows: [] }, () => {}); g.set({ lite: false, bareNear: 70, keep: 0 });
+  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, () => {}); g.set({ lite: false, bareNear: 70, keep: 0 });
   const tree = seed => ({ name: 'RedMaple', age: 'young', seed, key: `RedMaple_young_${seed}`, sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 });
   const near = tree(22), gone = tree(23), pick = list => { g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); for (const t of list) { g.ask(t, 30, true); g.put(t, 30, true); } g.end(); };
   const settled = async (list, most) => { for (let i = 0, still = 0; i < 1500 && still < 20; i++) { await wait(5); g.tick(() => {}); pick(list); assert.ok(g.stats.sets <= most, `${g.stats.sets} sets`); still = g.stats.waiting ? 0 : still + 1; } return g.stats.sets; };
@@ -64,7 +45,7 @@ test('no function of the trees or the weather is called before it is there, in t
   const { joinChunks } = await import('../viewer/weather-glsl.js'), { leafMaterial, leafDepth } = await import('../viewer/leaves.js'), { woodMaterial, woodDepth } = await import('../viewer/growntrees.js'), { cardMaterial } = await import('../viewer/treecards.js');
   const chunk = { ...THREE.ShaderChunk }; joinChunks(chunk); const whole = s => s.replace(/^[ \t]*#include +<([\w\d./]+)>/gm, (_, n) => whole(chunk[n]));
   const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')), sway = { time: { value: 0 }, k: { value: 1 }, wind: { value: 1 } }, sun = { value: new THREE.Vector3(0, 1, 0) }, map = new THREE.Texture();
-  const bare = { atlas: map, tones: meta.rows.map(r => (sheds(r.name) ? { bark: [0.1, 0.1, 0.1], twigs: [0.1, 0.1, 0.1], level: 0.5 } : null)) }, maps = { cover: map, tone: map, open: map };
+  const bare = map, maps = { cover: map, tone: map, open: map };
   const all = { leaves: leafMaterial(map, { sway }), 'shade of the leaves': leafDepth(map), wood: woodMaterial({ barkWood: m => m, swayUniforms: sway }), 'shade of the wood': woodDepth(), cards: cardMaterial(meta, maps, sun), 'cards that can stand bare': cardMaterial(meta, maps, sun, { bare }), 'shade of the cards': cardMaterial(meta, maps, sun, { depth: true, bare }) };
   for (const [name, m] of Object.entries(all)) {
     const { vertexShader, fragmentShader } = THREE.ShaderLib[m.isMeshDepthMaterial ? 'depth' : 'standard'], sh = { uniforms: {}, vertexShader, fragmentShader }; m.onBeforeCompile(sh, null);
@@ -94,19 +75,9 @@ test('changed places reach the GPU before the next picture: three.js uploads onc
   for (const f of ['../trees.js', '../viewer/growntrees.js']) assert.ok(!/addUpdateRange/.test(readFileSync(new URL(f, import.meta.url), 'utf8')), `${f} sends by upload()`);
 });
 
-test('the winter pictures do not wait until every form of the campus is in leaf', async () => {
-  const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')), rows = meta.rows.filter(r => r.name === 'RedMaple');
-  const renderer = { domElement: { addEventListener() {} }, getRenderTarget: () => null, setRenderTarget() {}, getClearAlpha: () => 1, getClearColor: c => c, setClearColor() {}, clear() {}, render() {} };
-  const g = createGrownTrees({ renderer, scene: new THREE.Scene(), look }, { ...meta, rows, grid: [meta.grid[0], rows.length] }, () => {}); g.set({ lite: false, bareNear: 70 });
-  const list = Array.from({ length: 24 }, (_, i) => ({ name: 'PinOak', age: 'young', seed: 40 + i, key: `PinOak_young_${40 + i}`, sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }));
-  const pick = () => { g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); for (const t of list) { g.ask(t, 30, true); g.put(t, 30, true); } g.end(); }; pick();
-  await g.winterCards(); assert.ok(g.stats.sets <= rows.length + 3, `${g.stats.sets} sets grew before the pictures were there`);
-  for (let i = 0; i < 2000 && list.some(t => !t.form.sets.leaf?.on); i++) { await new Promise(f => setTimeout(f, 5)); g.tick(() => {}); } assert.ok(list.every(t => t.form.sets.leaf?.on), 'and the rest grows after them');
-});
-
 test('shapes that no tree needs stay while there is room for them, and wood that the leaves still hide asks for no new picture', async () => {
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, wait = ms => new Promise(f => setTimeout(f, ms)); let fresh = 0;
-  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, { rows: [] }, f => { if (f) fresh++; }); g.set({ lite: false, bareNear: 70 });
+  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, f => { if (f) fresh++; }); g.set({ lite: false, bareNear: 70 });
   const t = { name: 'RedMaple', age: 'young', seed: 22, key: 'RedMaple_young_22', sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 };
   const settled = async done => { for (let i = 0; i < 1000 && !done(); i++) { await wait(5); g.tick(() => {}); g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); g.ask(t, 30, true); g.put(t, 30, true); g.end(); } assert.ok(done()); };
   await settled(() => t.form?.sets.leaf?.on); assert.equal(fresh, 1); g.setBare(0, true); await settled(() => t.form.sets.bare?.on); assert.equal(fresh, 1, 'it stands behind the leaves'); assert.equal(g.busy, false);
@@ -116,7 +87,7 @@ test('shapes that no tree needs stay while there is room for them, and wood that
 
 test('before a snow the bare wood in reach comes with no picture drawn between, and no leaves grow that are about to fall', async () => {
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, wait = ms => new Promise(f => setTimeout(f, ms)); let fresh = 0;
-  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, { rows: [] }, f => { if (f) fresh++; }); g.set({ lite: false, bareNear: 70 }); g.setBare(0, true);
+  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, f => { if (f) fresh++; }); g.set({ lite: false, bareNear: 70 }); g.setBare(0, true);
   const list = [22, 23, 24, 25].map(seed => ({ name: 'RedMaple', age: 'young', seed, key: `RedMaple_young_${seed}`, sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }));
   g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); for (const t of list) { g.ask(t, 30, true); g.put(t, 30, true); } g.end(); // one pick, and no frame after it
   assert.equal(g.busy, true); for (let i = 0; i < 600 && g.busy; i++) await wait(5); assert.equal(g.busy, false); await wait(30);
@@ -125,10 +96,36 @@ test('before a snow the bare wood in reach comes with no picture drawn between, 
 
 test('the snow waits for the trees that lose their leaves and not for the evergreens, which stand in it as their cards till they have grown', async () => {
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, wait = ms => new Promise(f => setTimeout(f, ms));
-  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, { rows: [] }, () => {}); g.set({ lite: false, bareNear: 70 }); g.setBare(0, true);
+  const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, () => {}); g.set({ lite: false, bareNear: 70 }); g.setBare(0, true);
   const tree = (name, seed) => ({ name, age: 'young', seed, key: `${name}_young_${seed}`, sheds: sheds(name), down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 });
   const pines = [1, 2, 3].map(i => tree('WhitePine', i)), maple = tree('RedMaple', 22), pick = () => { g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); for (const [i, t] of [...pines, maple].entries()) { g.ask(t, 20 + 10 * i, true); g.put(t, 20 + 10 * i, true); } g.end(); };
   pick(); assert.equal(g.busy, true); for (let i = 0; i < 600 && g.busy; i++) await wait(5); assert.equal(g.busy, false);
   assert.ok(maple.form.sets.bare?.on); assert.ok(pines.filter(t => t.form.sets.leaf).length <= 1, 'the maple went first');
   for (let i = 0; i < 1000 && !pines.every(t => t.form.sets.leaf?.on); i++) { await wait(5); g.tick(() => {}); } assert.ok(pines.every(t => t.form.sets.leaf?.on), 'then the pines');
+});
+
+test('in the season a kind grows only what its trees wear: bare wood in winter, leaves in summer, both only on the days between, and the evergreens keep theirs', async () => {
+  const { seasonAt, dayOf } = await import('../viewer/season-math.js'), look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, wait = ms => new Promise(f => setTimeout(f, ms));
+  for (const [day, maple, oak] of [[dayOf(12, 23), 'bare', 'bare'], [dayOf(6, 21), 'leaf', 'leaf'], [dayOf(4, 17), 'leaf bare', 'bare'], [dayOf(10, 24), 'leaf bare', 'leaf']]) {
+    const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, () => {}), S = seasonAt(day); g.set({ lite: false, bareNear: 70 }); g.setSeason(S.reach);
+    const trees = [['RedMaple', 22], ['PinOak', 40], ['WhitePine', 3]].map(([name, seed]) => ({ name, age: 'young', seed, key: `${name}_young_${seed}`, sheds: sheds(name), down: sheds(name) ? S.of(name, 0.5, 0.5, [0, 0, 0]).down : 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }));
+    const pick = () => { g.begin({ leaf: SWAP.medium, wood: SWAP.medium }); for (const [i, t] of trees.entries()) { g.ask(t, 20 + i, true); g.put(t, 20 + i, true); } g.end(); }; pick();
+    for (let i = 0, still = 0; i < 1500 && still < 20; i++) { await wait(5); g.tick(() => {}); pick(); still = g.stats.waiting ? 0 : still + 1; }
+    const has = t => ['leaf', 'bare'].filter(k => t.form.sets[k]?.on).join(' '); assert.deepEqual(trees.map(has), [maple, oak, 'leaf'], `day ${day}`);
+  }
+});
+
+test('the picture of the trees without leaves has a row for each that sheds, in the summer pictures\' frame, and stays small', async () => {
+  const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')), file = readFileSync(new URL('../viewer/treecards-bare.webp', import.meta.url)); assert.ok(file.length < 250000, `${file.length}`);
+  for (const r of meta.rows) assert.equal(r.level > 0.2 && r.level < 1, sheds(r.name), r.name);
+  assert.equal(file.toString('latin1', 12, 16), 'VP8L', 'lossless'); const bits = file.readUInt32LE(21); assert.deepEqual([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], meta.grid.map(n => n * meta.frame)); // its size, in the file's head
+});
+
+test('on a phone the wood behind a tree\'s card grows as far out as its own leaves are down', async () => {
+  const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } }, g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene: new THREE.Scene(), look }, () => {});
+  g.set({ lite: true, bareNear: 50 }); g.setSeason(() => [0, 1]);
+  const trees = [0.04, 1].map((down, i) => ({ name: 'RedMaple', age: 'young', seed: 22 + i, key: `RedMaple_young_${22 + i}`, sheds: true, down, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }));
+  const pick = () => { g.begin({ leaf: SWAP.lite, wood: swapBand('lite', 0) }); for (const t of trees) { g.ask(t, 110, true); g.put(t, 110, true); } g.end(); }; pick();
+  for (let i = 0, still = 0; i < 1000 && still < 20; i++) { await new Promise(f => setTimeout(f, 5)); g.tick(() => {}); pick(); still = g.stats.waiting ? 0 : still + 1; }
+  assert.deepEqual(trees.map(t => !!t.form.sets.bare?.on), [false, true]); assert.ok(!trees[1].form.sets.leaf);
 });
