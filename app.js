@@ -8,6 +8,9 @@ import { createHold } from './viewer/hold.js';
 import { createWorld } from './viewer/world.js';
 import { createScenery } from './viewer/scenery.js';
 import { createSky } from './viewer/sky.js';
+import { createWeather } from './viewer/weather.js';
+import { createWeatherNow } from './viewer/weather-now.js';
+import { createClock } from './viewer/clock.js';
 import { createInput } from './viewer/input.js';
 import { createPlayer } from './viewer/player.js';
 import { createDoors } from './viewer/doors.js';
@@ -19,7 +22,7 @@ import { createRoute } from './viewer/route.js';
 import { createNav } from './viewer/nav.js';
 import { createSound } from './viewer/sound.js';
 import { CAMPUS, convergenceDeg, gridToTrueBearing } from './viewer/geo.js';
-import { sunPosition, zonedDate } from './viewer/sun.js';
+import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
@@ -55,14 +58,17 @@ const startup = startupProfile({
 // ---- the shared app object ----
 const listeners = new Map();
 const FOV = { orbit: 50, fly: 60, walk: 68 };
-// Default light: a real afternoon. 22 September 2026, 2:45 pm in Montclair puts the sun in the south-west, about 41° up.
+// The campus opens as it is in Montclair now: the clock's sun (viewer/clock.js) and the National Weather Service's sky
+// (viewer/weather-now.js). With ?live=0 (checks, stills, films) it opens in this light under a clear sky and asks nobody:
+// a real afternoon, 22 September 2026, 2:45 pm in Montclair, with the sun in the south-west, about 41° up.
 const DEFAULT_TIME = { year: 2026, month: 9, day: 22, hour: 14, minute: 45 };
 const app = {
   THREE, renderer, scene, camera, canvas, controls,
   state: { mode: 'orbit', view: 'first', ready: false, complete: false },
   bounds: new THREE.Box3(),
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
-  time: { date: zonedDate(DEFAULT_TIME), preset: true },
+  live: params.get('live') !== '0', // open as it is now
+  time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
@@ -135,20 +141,29 @@ app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); ca
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.look.renderPlain(camera2, target); app.trains?.show(true); nightSky.setVisible(true); scenery.trees.update(true); };
+app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false); app.look.renderPlain(camera2, target); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); };
+
+/** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
+app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
+/** The weather in Montclair now (viewer/weather-now.js): follow() until someone sets another; event 'weather:now'. */
+app.weatherNow = createWeatherNow(app);
 
 // ---- sun ----
-/** Move the sun to its real position for an instant (a Date). `preset` marks the default light. */
-app.setTime = (date, preset = false) => {
-  app.time = { date, preset };
+/** Move the sun to its real position for an instant (a Date). `preset` marks the default light, `live` the clock's (viewer/clock.js). */
+app.setTime = (date, { preset = false, live = false } = {}) => {
+  app.time = { date, preset, live };
   const { azimuth, elevation } = sunPosition(date, CAMPUS.lat, CAMPUS.lon);
   // the model's -Z axis is grid north, which sits a fraction of a degree east of true north
-  const bearing = THREE.MathUtils.degToRad(azimuth - convergenceDeg(CAMPUS.lat, CAMPUS.lon)), el = THREE.MathUtils.degToRad(elevation);
-  app.look.setSun(_v.set(Math.sin(bearing) * Math.cos(el), Math.sin(el), -Math.cos(bearing) * Math.cos(el)), elevation);
+  const { hour, minute } = zonedParts(date), bearing = THREE.MathUtils.degToRad(azimuth - convergenceDeg(CAMPUS.lat, CAMPUS.lon)), el = THREE.MathUtils.degToRad(elevation);
+  app.look.setSun(_v.set(Math.sin(bearing) * Math.cos(el), Math.sin(el), -Math.cos(bearing) * Math.cos(el)), elevation, hour + minute / 60);
   app.sun = { azimuth, elevation };
-  app.emit('sun', { azimuth, elevation, date, preset }); app.invalidate();
+  app.emit('sun', { azimuth, elevation, date, preset, live }); app.invalidate();
 };
-app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), true);
+app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
+Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
+/** The time and the weather the campus opens with, `app.live` or not. Nothing happens when it has them. */
+app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app.time.preset || app.resetTime(); };
+app.openWeather = opts => { if (app.live) app.weatherNow.follow(opts); else if (app.weather.name !== 'clear' || app.weather.state.wet || app.weather.state.white) app.weather.set('clear', opts); };
 
 // ---- size and quality ----
 function resize() {
@@ -336,6 +351,7 @@ app.load = async ({ view = null } = {}) => {
 };
 app.on('scene:start', async ({ manifest, base }) => {
   app.manifest = manifest;
+  app.look.setLamps(manifest.lamps); // only the site build writes them
   setLimit();
   // a run that starts lite keeps the half-size sheets after Load everything too, as it keeps its smaller textures (world.js
   // `small`): the full sheets take about 180 MB of GPU memory
@@ -383,8 +399,10 @@ navigator.getBattery?.().then(b => {
   const check = () => { lowCharge = !b.charging && b.level <= 0.2; };
   check(); b.addEventListener('levelchange', check); b.addEventListener('chargingchange', check);
 }).catch(() => {});
+/** Seconds since the last input: what moves by itself rests after a while (viewer/weather.js). */
+app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 /** True while the idle sway loop runs (tests and the stats line). */
-app.swayIdle = () => app.look.swaying && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
+app.swayIdle = () => app.look.swaying && !app.weather.stopped && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
 
 // ---- frame loop: draw only when something changed ----
 const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0;
@@ -411,9 +429,10 @@ function loop(now) {
   if (changed) { lastMove = now; app.emit('camera'); }
   // the sway clock runs with every drawn frame; while still, a slow idle redraw keeps the trees moving
   if (app.look.swaying) {
-    if (changed || dirty > 0) { swayAt = now; app.look.setSway(now / 1000); }
+    const wind = app.weather.sway(now);
+    if (changed || dirty > 0) { swayAt = now; app.look.setSway(wind); }
     // not while a lazy redraw is pending: tiles streaming in on a slow GPU are drawn in batches (invalidate)
-    else if (!lazyAt && app.swayIdle() && now - swayAt >= 1000 / swayFps()) { swayAt = now; app.look.setSway(now / 1000); dirty = 1; swayFrame = true; }
+    else if (!lazyAt && app.swayIdle() && now - swayAt >= 1000 / swayFps()) { swayAt = now; app.look.setSway(wind); dirty = 1; swayFrame = true; }
   }
   const settle = moving && !changed; // the camera just stopped: one sharp frame with fresh culling
   moving = changed;
@@ -442,7 +461,7 @@ const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => im
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => { app.trains = t; }, e => console.warn(e))); });
 app.setQuality(startup.quality);
-app.resetTime();
+app.live ? app.followTime() : app.resetTime();
 resize();
 requestAnimationFrame(loop);
 offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over

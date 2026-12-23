@@ -362,13 +362,11 @@ export function idleBlock(f) {
 }
 
 /**
- * What stopping gives back, from the state saved at the start: the time shown (the default light, or the
- * date the user had), and the mode with where to stand. `keepView`: the user took the view with a mode key,
- * so only the light comes back.
+ * What stopping gives back of the view, from the state saved at the start: the mode with where to stand. `keepView`:
+ * the user took the view with a mode key, so only the light comes back.
  */
 export function restoreOf(before, keepView = false) {
   return {
-    time: before.preset ? 'preset' : 'date',
     pose: keepView ? null : before.mode,
     walkAt: !keepView && before.mode === 'walk' ? before.walker : null,
   };

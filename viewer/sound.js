@@ -148,6 +148,8 @@ export function createSound(app) {
     }
     road = roadDistance(c.x, c.z, segs);
     Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road }));
+    const w = app.weather?.state.s; // the weather's share of each layer: all 1 when clear
+    if (w) { target.birds *= w.birdS; target.insects *= w.bugS; target.traffic *= w.roadS; target.wind = Math.min(1, target.wind * w.windS); }
     for (const k of LAYERS) layerGain[k].gain.setTargetAtTime(target[k], ctx.currentTime, force ? 0.05 : GLIDE);
   }
 

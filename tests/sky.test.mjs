@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape } from '../viewer/sky-math.js';
+import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape, twilight } from '../viewer/sky-math.js';
 import { sunPosition } from '../viewer/sun.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} vs ${b} (tol ${tol})`);
@@ -91,4 +91,10 @@ test('the light dome has two peaks, Manhattan and Newark, with a dip between', (
   for (const b of [160, 176]) assert.ok(at(b) < at(168), `Newark peak at ${b}`);
   assert.ok(at(146) < at(168) && at(168) < at(124), 'a dip between, Newark weaker');
   assert.ok(at(300) === 0 && at(20) < 0.05, 'little or none away from the cities');
+});
+
+test('twilight takes over where the sun leaves the sky, and only fades from there', () => {
+  for (const el of [1.5, 5, 40, -13, -30]) assert.ok(Object.values(twilight(el)).every(v => v === 0), `none by day and none in the night, ${el} degrees`);
+  assert.ok(twilight(-3).blue > 1 && twilight(-3).band > 1, 'full 3 degrees down, where three\'s own sky is black');
+  for (let el = -3.5; el > -13; el -= 0.5) for (const k of ['blue', 'band', 'rose']) assert.ok(twilight(el - 0.5)[k] <= twilight(el)[k], `${k} at ${el - 0.5}`);
 });

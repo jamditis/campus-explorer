@@ -1,5 +1,5 @@
-// Which lamp posts light the ground after dark. Pure: no imports, no DOM.
-// The viewer has a few real lights for the lamps (look.js), so they go to the lamps nearest the view.
+// The campus lamps after dark: which glass is a lamp, where its light falls, and which lamps are nearest the view (what
+// falls shines in their light, precip.js). Pure: no imports, no DOM.
 
 /**
  * The `n` lamps nearest a point, each with a weight from 0 to 1 for its light. A lamp's weight falls to 0 as it
@@ -36,5 +36,172 @@ export function onePerPost(xyz, r = 0.6) {
     if (j === out.length) out.push(xyz[i], xyz[i + 1], xyz[i + 2]);
     else if (xyz[i + 1] > out[j + 1]) out[j + 1] = xyz[i + 1];
   }
+  return out;
+}
+
+// What each light's glass does after dark, by its material: the size of its glow in metres, its colour (times the
+// glow's own warm white), the share of a full lamp's light it throws on the ground and how high it hangs (`h`, m). The
+// scripted build names the glass (blender/scripted/furniture.py, fixtures.py, details.py); the other names are older
+// lamps. UNVERIFIED looks, set by eye.
+const POST = { id: 'post', size: 2.5, rgb: [1, 1, 1], light: 1, h: 4 };
+const KINDS = [
+  [/lamp_blue/i, { id: 'blue', size: 1.8, rgb: [0.25, 0.5, 1.6], light: 0.35, h: 2.8 }], // emergency phone
+  [/lamp_bulb/i, { id: 'bulb', size: 0.55, rgb: [1, 0.9, 0.75], light: 0.06, h: 3.6, strung: true }], // festoon lights: one bulb of a string
+  [/lamp_slot/i, { id: 'slot', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.25, h: 0.9 }], // bollard
+  [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
+  [/lamp_globe|globeglass_opal/i, POST],
+  [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
+];
+export const LAMP_POST = POST;
+const LONG = 3; // metres: longer glass is a pane or a strip, not a lamp
+
+/** The kind of light whose glass has this material name, in an object of this name; null when it is no lamp. */
+export function lampKind(name, object = '') {
+  const kind = KINDS.find(([re]) => re.test(name ?? ''))?.[1] ?? null;
+  return kind?.named && !/lamp/i.test(object) ? null : kind;
+}
+
+/**
+ * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
+ * glass is a body of its own in it. Vertices at one place (split at a crease) belong together.
+ * @param {ArrayLike<number>} xyz vertex positions, x, y, z, ...
+ * @param {ArrayLike<number> | null} index three vertices per triangle; null: the vertices in order
+ * @returns {{ list: { box: number[], at: number[], size: number }[], of: Int32Array }} each body's box (low corner, high
+ *   corner), its middle and longest side, in vertex order; and the body of each vertex, -1 for one no triangle uses
+ */
+export function parts(xyz, index) {
+  const n = xyz.length / 3, count = index ? index.length : n, up = new Int32Array(n).fill(-1), seen = new Map();
+  const find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  const corner = t => {
+    const i = index ? index[t] : t;
+    if (up[i] < 0) {
+      const key = `${Math.round(xyz[3 * i] * 500)},${Math.round(xyz[3 * i + 1] * 500)},${Math.round(xyz[3 * i + 2] * 500)}`;
+      up[i] = seen.has(key) ? find(seen.get(key)) : i;
+      seen.set(key, i);
+    }
+    return find(i);
+  };
+  for (let t = 0; t + 2 < count; t += 3) {
+    const r = Math.min(corner(t), corner(t + 1), corner(t + 2));
+    for (let k = 0; k < 3; k++) up[corner(t + k)] = r;
+  }
+  const nr = new Map(), boxes = [], of = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) {
+    if (up[i] < 0) continue;
+    const r = find(i);
+    if (!nr.has(r)) { nr.set(r, boxes.length); boxes.push([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]); }
+    const b = boxes[of[i] = nr.get(r)];
+    for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], xyz[3 * i + k]); b[k + 3] = Math.max(b[k + 3], xyz[3 * i + k]); }
+  }
+  return { list: boxes.map(b => ({ box: b, at: [0, 1, 2].map(k => (b[k] + b[k + 3]) / 2), size: Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) })), of };
+}
+export const bodies = (xyz, index) => parts(xyz, index).list;
+
+/**
+ * Points gathered into groups no wider than about 2 `r`: a string of bulbs lights the ground as a few lights.
+ * @returns {{ at: number[], n: number }[]} each group's middle and how many points it has
+ */
+export function clusters(xyz, r) {
+  const out = [];
+  for (let i = 0; i < xyz.length; i += 3) {
+    const c = out.find(({ at }) => Math.hypot(at[0] - xyz[i], at[1] - xyz[i + 1], at[2] - xyz[i + 2]) < r);
+    if (!c) { out.push({ at: [xyz[i], xyz[i + 1], xyz[i + 2]], n: 1 }); continue; }
+    c.n++;
+    for (let k = 0; k < 3; k++) c.at[k] += (xyz[i + k] - c.at[k]) / c.n;
+  }
+  return out;
+}
+
+/** Where the head of an instanced lamp post is in its own space, from its box: near its top. The site build and the viewer take the same place. */
+export const postHead = (lo, hi) => [(lo[0] + hi[0]) / 2, hi[1] - (hi[1] - lo[1]) * 0.08, (lo[2] + hi[2]) / 2];
+
+/** Heads of one mesh within `r` metres of each other are the letters of a lit sign: their glass shines, but they are no lamps. */
+const apart = (xyz, r = 1) => xyz.filter((_, k) => {
+  const i = k - k % 3;
+  for (let j = 0; j < xyz.length; j += 3) if (j !== i && Math.hypot(xyz[j] - xyz[i], xyz[j + 2] - xyz[i + 2]) < r) return false;
+  return true;
+});
+
+/**
+ * How far the lamps are on, 0 to 1, by the sun's height in degrees. A sensor switches them round sunset, at full strength
+ * (a photograph of the campus three minutes before sunset shows them lit); how much their light shows is up to the dark.
+ */
+export const lampsUp = elevation => { const t = Math.min(1, Math.max(0, (1.5 - elevation) / 3)); return t * t * (3 - 2 * t); };
+
+/**
+ * The lamps among a model's meshes: a tile's in the viewer, all tiles' in the site build (tools/web-export/lamps.mjs).
+ * @param {{ name: string, glass?: string, xyz?: ArrayLike<number>, index?: ArrayLike<number> | null, posts?: number[] }[]} meshes
+ *   object and material names and world positions; `posts`: of an instanced post, one place per instance near its head
+ * @returns {{ glows: { at: number[], kind: object }[], lights: { at: number[], kind: object, k: number }[] }} every head or
+ *   bulb, and the lights they throw on the ground
+ */
+export function lampsOf(meshes) {
+  const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(); // strung: kind -> its bulbs
+  for (const { name, glass, xyz, index = null } of meshes) {
+    const kind = xyz && lampKind(glass, name); if (!kind) continue;
+    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp
+    if (kind.strung) strung.set(kind, (strung.get(kind) ?? []).concat(heads));
+    for (let i = 0; i < each.length; i += 3) glows.push({ at: each.slice(i, i + 3), kind });
+  }
+  const own = onePerPost(posts); for (let i = 0; i < own.length; i += 3) glows.push({ at: own.slice(i, i + 3), kind: POST });
+  const lights = glows.filter(l => !l.kind.strung).map(l => ({ ...l, k: l.kind.light }));
+  for (const [kind, bulbs] of strung) for (const c of clusters(bulbs, 1.6)) lights.push({ at: c.at, kind, k: Math.min(1, kind.light * c.n) });
+  return { glows, lights };
+}
+
+/** What lampsOf found as plain numbers by kind, to a centimetre, for the manifest; unpackLamps turns them back. */
+export function packLamps({ glows, lights }) {
+  const out = {}, r = v => Math.round(v * 100) / 100, of = kind => out[kind.id] ??= { glows: [], lights: [] };
+  for (const { at, kind } of glows) of(kind).glows.push(...at.map(r));
+  for (const { at, kind, k } of lights) of(kind).lights.push(...at.map(r), r(k));
+  return out;
+}
+export function unpackLamps(packed) {
+  const glows = [], lights = [];
+  for (const kind of KINDS.map(([, k]) => k)) {
+    const p = packed[kind.id]; if (!p) continue;
+    for (let i = 0; i < p.glows.length; i += 3) glows.push({ at: p.glows.slice(i, i + 3), kind });
+    for (let i = 0; i < p.lights.length; i += 4) lights.push({ at: p.lights.slice(i, i + 3), kind, k: p.lights[i + 3] });
+  }
+  return { glows, lights };
+}
+
+/** How far from its foot a lamp `h` metres high lights level ground, in metres. */
+export const reachOf = h => 4.5 * h;
+/** The light on level ground `r` metres from the foot of a lamp `h` metres high; 1 at its foot, 0 at its reach. */
+export function poolAt(r, h) {
+  const a = r / (1.25 * h), b = r / reachOf(h); // a globe spreads its light: a little wider than a bare point would
+  return b >= 1 ? 0 : (1 + a * a) ** -1.5 * (1 - b * b) ** 2;
+}
+
+/**
+ * The light of all lamps as one map seen from straight above, so that every lamp lights its ground and none costs a
+ * light of its own. A texel holds four numbers: the way to the lamp that lights it (metres in x and z; between lamps
+ * their mean, the brighter counting more), that lamp's height, and what level ground gets from all of them together.
+ * @param {{ at: number[], k: number, h: number }[]} lamps heads (x, y, z), strength, height over the ground
+ * @param {{ x: number, z: number, size: number, px: number }} map its middle, metres and texels across
+ * @param {Float32Array | Uint16Array} out 4 px px numbers, rows from low z to high
+ * @param {(v: number) => number} half turns a number into the texture's own (half floats)
+ */
+export function paintLamps(lamps, { x, z, size, px }, out, half = v => v) {
+  out.fill(0);
+  const m = size / px, middle = px / 2 - 0.5;
+  const near = lamps.map(({ at, k, h }) => ({ u: (at[0] - x) / m + middle, v: (at[2] - z) / m + middle, y: at[1], k, h, r: reachOf(h) / m }))
+    .filter(l => l.u + l.r > 0 && l.v + l.r > 0 && l.u - l.r < px - 1 && l.v - l.r < px - 1);
+  near.forEach((l, n) => {
+    const all = [l, ...near.filter((o, i) => i !== n && Math.hypot(o.u - l.u, o.v - l.v) < o.r + l.r)];
+    const first = new Set(near.slice(0, n).filter(o => all.includes(o))); // a texel is worked out once, by the first lamp that reaches it
+    for (let j = Math.max(0, Math.ceil(l.v - l.r)); j <= Math.min(px - 1, l.v + l.r); j++) for (let i = Math.max(0, Math.ceil(l.u - l.r)); i <= Math.min(px - 1, l.u + l.r); i++) {
+      let light = 0, sum = 0, toX = 0, toZ = 0, y = 0;
+      for (const o of all) {
+        const a = o.u - i, b = o.v - j, e = o.k * poolAt(Math.hypot(a, b) * m, o.h), w = e * e;
+        if (!e) { if (o === l) break; continue; }
+        if (first.has(o)) { light = 0; break; }
+        light += e; sum += w; toX += w * a; toZ += w * b; y += w * o.y;
+      }
+      if (!light) continue;
+      const t = 4 * (j * px + i); out[t] = half(toX / sum * m); out[t + 1] = half(toZ / sum * m); out[t + 2] = half(y / sum); out[t + 3] = half(light);
+    }
+  });
   return out;
 }

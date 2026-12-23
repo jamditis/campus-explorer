@@ -133,6 +133,7 @@ for t in tiles:
 sources = {k: compose(v) for k, v in sorted(tile_labels.items())}
 head = sources.get("main", dict(saved="", version=""))
 hide = json.load(open(S + "/hide.json")) if os.path.exists(S + "/hide.json") else []
+lamps = json.load(open(S + "/lamps.json")) if os.path.exists(S + "/lamps.json") else None
 json.dump(
     dict(
         tiles=tiles,
@@ -146,6 +147,7 @@ json.dump(
         town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
         hide=hide,
+        lamps=lamps,  # every lamp of the campus (lamps.mjs, in the site build)
         exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),
         # the tiles' own bytes and, once each, the shared files (images, geometry) they name (far versions are not counted)
         tex=tex_sizes,

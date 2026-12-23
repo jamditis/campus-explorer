@@ -38,6 +38,9 @@ export function invert3(m) {
   ];
 }
 
+/** The exposure by the sun's height in degrees: a bright September afternoon by day, longer from sunset on, as a photographer sets it. UNVERIFIED, by eye */
+export const exposureAt = elevation => 0.9 * (1.4 - 0.4 * smooth(-5, 1, elevation));
+
 /** three.js ACESFilmicToneMapping (r170) for one linear RGB colour; `exposure` as renderer.toneMappingExposure. */
 export function acesFilmic(rgb, exposure = 1) {
   const f = mul(ACES_IN, rgb.map(c => c * exposure / 0.6)).map(v => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081));

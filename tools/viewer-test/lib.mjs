@@ -78,8 +78,19 @@ export function checkChrome(version) {
   if (older(version.split('.').map(Number), MIN_CHROME)) throw new Error(`Chrome ${version} is older than ${MIN_CHROME.join('.')}: install a current Chrome and set CHROME_PATH`);
 }
 
-/** Open the viewer in headless Chromium. Collects console errors, page errors and failed requests in `problems`. */
-export async function open(url, { width = 1280, height = 800, touch = false, init = null, minutes = 30 } = {}) {
+/**
+ * `url` with the campus held still in time: ?live=0 opens it in the default afternoon under a clear sky and asks nobody
+ * for the weather (docs/VIEWER.md "The campus as it is now"), so that a check gives the same answer at every hour. Every
+ * page a tool opens goes through this, but one that `open` gives a clock of its own.
+ */
+export const still = url => { const u = new URL(url); if (!u.searchParams.has('live')) u.searchParams.set('live', '0'); return u.href; };
+
+/**
+ * Open the viewer in headless Chromium. Collects console errors, page errors and failed requests in `problems`.
+ * `now`: open it live, as a visitor does, at this instant and with these `reports` for the National Weather Service's
+ * (GeoJSON features): the page's clock runs on from there, and the request is answered here. `asked` counts them.
+ */
+export async function open(url, { width = 1280, height = 800, touch = false, init = null, minutes = 30, now = null, reports = [] } = {}) {
   const browser = await launch();
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
   const page = await context.newPage(); page.setDefaultTimeout(minutes * 60 * 1000); // software WebGL is slow
@@ -89,8 +100,13 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   if (init) await page.addInitScript(init);
-  await page.goto(url);
-  return { browser, page, problems };
+  let asked = 0;
+  if (now) {
+    await page.addInitScript(at => { const D = Date, gone = Date.parse(at) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + gone])); } static now() { return D.now() + gone; } }; }, now);
+    await context.route('https://api.weather.gov/**', r => { asked++; return r.fulfill({ contentType: 'application/geo+json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ type: 'FeatureCollection', features: reports }) }); });
+  }
+  await page.goto(now ? url : still(url));
+  return { browser, page, problems, get asked() { return asked; } };
 }
 
 /** Wait until the first tiles are in (`ready`) or every tile is in (`loaded`). */

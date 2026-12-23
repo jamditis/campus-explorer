@@ -3,6 +3,7 @@
 
 const VERSION = 1;
 const MODES = ['orbit', 'fly', 'walk'];
+const WEATHER = ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'snow', 'fog']; // weather-math.js NAMES
 const COORD_LIMIT = 20000;
 const COORD_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 const TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
@@ -59,7 +60,7 @@ function isTime(value) {
  * Encode a view as a URL hash body (no leading '#').
  * position and target are three.js viewer metres (x east, y up, -z grid north), rounded to 0.1 m.
  * time is local wall-clock 'YYYY-MM-DDTHH:MM' or null. Invalid or missing fields are left out.
- * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean}} view
+ * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null}} view
  * @returns {string}
  */
 export function encodeView(view) {
@@ -70,6 +71,7 @@ export function encodeView(view) {
   if (isVector(v.target)) parts.push(`t=${formatVector(v.target)}`);
   if (isTime(v.time)) parts.push(`d=${v.time}`);
   if (v.labels === true) parts.push('l=1');
+  if (WEATHER.includes(v.weather)) parts.push(`w=${v.weather}`);
   return parts.join('&');
 }
 
@@ -123,6 +125,17 @@ export function decodeView(hash) {
   }
   const l = get('l');
   if (l === '1' || l === '0') { view.labels = l === '1'; usable++; }
+  const w = get('w');
+  if (WEATHER.includes(w)) { view.weather = w; usable++; } // absent: lightIn says what it means
 
   return usable > 0 ? view : null;
 }
+
+/**
+ * The time and the weather a link holds. `time`: the one someone chose, null while the campus follows the clock; `now`:
+ * it follows the actual weather. A link to the campus as it is now holds neither, so it opens as it is then. A chosen
+ * time takes the weather it was seen in with it.
+ */
+export const lightFor = (time, weather, now) => ({ time, weather: now && !time ? null : weather });
+/** The time and the weather a link opens with, null: as it is now. One with a time but no weather is from before there was any: its sky is clear. */
+export const lightIn = view => ({ time: view?.time ?? null, weather: view?.weather ?? (view?.time ? 'clear' : null) });

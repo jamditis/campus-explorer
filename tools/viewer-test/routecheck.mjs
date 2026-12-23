@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { standing } from './standing.mjs';
-import { ROOT, launch, serve, waitFor } from './lib.mjs';
+import { ROOT, launch, serve, still, waitFor } from './lib.mjs';
 
 const flag = (name, d = null) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : d; };
 const server = flag('--url') ? null : await serve();
@@ -21,7 +21,7 @@ const browser = await launch(process.env.CAMPUS_GPU ? { angle: process.env.CAMPU
 try {
   const page = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
   page.setDefaultTimeout(30 * 60 * 1000);
-  await page.goto(url + (url.includes('?') ? '&' : '?') + 'lite=0&quality=low&sw=0');
+  await page.goto(still(url + (url.includes('?') ? '&' : '?') + 'lite=0&quality=low&sw=0'));
   await waitFor(page, 'loaded');
   const res = await page.evaluate(async standingSource => {
     const standing = (0, eval)(`(${standingSource})`);

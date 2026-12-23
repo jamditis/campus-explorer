@@ -10,6 +10,9 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] Sun shadows that follow the view (shadow box sized to view distance, texel-snapped)
 - [x] ACES filmic tone mapping and light exponential fog
 - [x] Sunlight from the real solar position for any date and time; lamps glow after dark
+- [x] Weather: clear, cloudy, overcast, rain, storm, snow and fog, eased from one to the next
+- [x] The campus opens at the time and in the weather it is in Montclair
+- [x] After dark every lamp lights the ground round it and windows are lit room by room
 - [x] Ambient occlusion (GTAO) on the High quality setting
 - [x] World-space CC0 textures per material category (asphalt, concrete, brick, stucco, roof tile, pavers, lawn, mulch, gravel, stone, metal, wood), tinted by the model's own colours, with a second large-scale layer to hide tiling
 - [x] Lot markings painted into the asphalt from the model's own world-XY line work (ws211c, ws213, ws213z layers)

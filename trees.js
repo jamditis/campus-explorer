@@ -7,6 +7,8 @@
 // Trees that are plain meshes (a tree used once in a tile, or joined copies) get the same middle versions through
 // their draw range. Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH.
 import * as THREE from 'three';
+import { GROUND } from './viewer/weather-glsl.js';
+import { SURFACE } from './viewer/weather-math.js';
 import { farCells, standIn, STAND_IN } from './viewer/trees-math.js';
 import { createHold } from './viewer/hold.js';
 import { loadInto } from './viewer/bitmap.js';
@@ -76,6 +78,7 @@ function fadeMesh(m) {
  */
 export function crownLook(m) {
   m.onBeforeCompile = sh => {
+    sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.crown) };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCrP;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -94,7 +97,8 @@ export function crownLook(m) {
         // bent toward the eye at the rim, so the leaves there are lit as the crown's side and not as its edge
         normal = normalize(normal + 0.5 * mat3(viewMatrix) * (crG * vec3(1.0, 0.6, 1.0)) + (1.0 - crFace) * 0.6 * normalize(vViewPosition));
         float crUp = (vec4(normal, 0.0) * viewMatrix).y; // the bent normal in the world: up is the sky side
-        diffuseColor.rgb *= 1.25 * (0.92 + 0.16 * crG.z) * (0.82 + 0.3 * max(crUp, 0.0)) * (1.0 + 0.25 * (1.0 - crFace));`);
+        diffuseColor.rgb *= 1.25 * (0.92 + 0.16 * crG.z) * (0.82 + 0.3 * max(crUp, 0.0)) * (1.0 + 0.25 * (1.0 - crFace));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.12) * (0.8 + 0.4 * crG.z), 0.8 * wxGround.w); // leafless`);
   };
   m.customProgramCacheKey = () => 'crownLook';
   m.needsUpdate = true;
@@ -114,20 +118,21 @@ function cardMaterial(meta, maps, sun, depth = false, fade = false) {
     ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: maps.albedo, alphaTest: 0.3, side: THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ map: maps.albedo, alphaTest: 0.3, roughness: 0.92, envMapIntensity: 0.25, side: THREE.DoubleSide });
   m.onBeforeCompile = sh => {
-    sh.uniforms.cardSpecies = { value: meta.species.map(s => new THREE.Vector2(s.r, s.yaw0)) };
+    sh.uniforms.cardSpecies = { value: meta.species.map(s => new THREE.Vector3(s.r, s.yaw0, /Pine|Spruce/.test(s.name) ? 0 : 1)) }; // z: sheds its leaves in snow
+    if (depth) sh.uniforms.wxGround = GROUND; else sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.crown) };
     sh.uniforms.cardN = { value: maps.normal };
     sh.uniforms.cardSun = sun;
     if (fade) sh.uniforms.treeFade = FADE;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float cardSp;
-        uniform vec2 cardSpecies[${n}];
+        uniform vec3 cardSpecies[${n}]; varying float vCardFalls;
         uniform vec3 cardSun;
         varying vec2 vCardUv;${fade ? '\nattribute float cardFade; varying float vCardFd;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 cardM = modelMatrix * instanceMatrix;${fade ? '\nvCardFd = cardFade > 0.5 ? distance(cardM[3].xyz, cameraPosition) : -1.0;' : ''}
         vec3 cardX = cardM[0].xyz; float cardH = length(cardM[1].xyz), cardWf = length(cardX) / cardH; // across: the tree's own proportion
-        vec2 cardS = cardSpecies[int(cardSp + 0.5)];
+        vec3 cardS = cardSpecies[int(cardSp + 0.5)]; vCardFalls = cardS.z;
         vec3 cardC = cardM[3].xyz + vec3(0.0, 0.5 * cardH, 0.0);
         vec3 cardR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
         vec3 cardU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
@@ -150,10 +155,16 @@ function cardMaterial(meta, maps, sun, depth = false, fade = false) {
         : 'vec4 worldPosition = vec4(cardW + cardSun * cardS.x * cardH, 1.0);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec2 vCardUv;
+        #define WX_LEAF
+        ${depth ? 'uniform vec4 wxGround;' : ''}
+        varying vec2 vCardUv; varying float vCardFalls;
         uniform sampler2D cardN;${fade ? `\nvarying float vCardFd;\n${FADE_GLSL}` : ''}`)
       .replace('#include <map_fragment>', (fade ? 'if (vCardFd >= 0.0 && treeFade.y > 0.0 && treeDither() >= treeFadeAt(vCardFd)) discard;\n' : '')
-        + 'diffuseColor *= texture2D(map, vCardUv);');
+        + `diffuseColor *= texture2D(map, vCardUv);
+        if (wxGround.w > 0.0 && vCardFalls > 0.5) { // leafless: more than half the picture's pixels go, the rest turns the colour of twigs
+          if (fract(sin(dot(floor(vCardUv * vec2(${(meta.grid[0] * meta.frame).toFixed(1)}, ${(meta.grid[1] * meta.frame).toFixed(1)})), vec2(12.9898, 78.233))) * 43758.5453) < 0.55 * wxGround.w) discard;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.12) * (0.6 + 4.0 * dot(diffuseColor.rgb, vec3(0.3333))), wxGround.w);
+        }`);
     // no sheen: look.js leafLight cuts the near leaves' specular the same way
     if (!depth) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.3;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -321,6 +332,10 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     update(true);
   }
 
+  let bare = false;
+  /** Leafless (weather.js, once the snow lies): the leaves that fall are not drawn. The branches are meshes of their own and stay. */
+  function setBare(on) { if (on !== bare) { bare = on; update(true); } }
+
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
   // Reorder a bark geometry's triangles for its middle versions (viewer/treelod-math.js), once per geometry; the
   // same mesh in another tile (same counts, same first vertex, same scale) reuses the reordered index.
@@ -414,6 +429,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     const now = performance.now(); if (!force && now - last < PICK_MS) return; const dt = now - last; last = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cp = camera.position; let ni = 0;
+    const thin = bare ? Infinity : farMid; // a bare tree is its twigs: never the version without them
     // how far the eye can go before the next pick, at the speed it went since the last one (liteDraw)
     const ahead = eye && dt > 0 ? eye.distanceTo(cp) / dt * PICK_MS : 0; eye = (eye ?? new THREE.Vector3()).copy(cp);
     FADE.value.y = lite && cards ? LITE_CARD.half : 0; // no cards yet: the meshes draw whole; showAll turns it off
@@ -431,18 +447,18 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
         if (lite && cards) {
           // by the trunk base, as the shaders measure; both across the dithered band
           const db = g.imps[i].base.distanceTo(cp), w = liteDraw(db, LITE_CARD, ahead);
-          if (w.mesh) put(treeBand(db, mid, farMid, Infinity));
+          if (w.mesh) put(treeBand(db, mid, thin, Infinity));
           if (w.card && ni < cap) { const t = g.imps[i]; t.sp = g.sp; setCard(imp, ni++, t, impSp, 1); }
           continue;
         }
-        const band = cards ? treeBand(d, mid, farMid, dist) : Math.min(2, treeBand(d, mid, farMid, dist));
+        const band = cards ? treeBand(d, mid, thin, dist) : Math.min(2, treeBand(d, mid, thin, dist));
         if (band < 3) put(band);
         else if (ni < cap) {
           const t = g.imps[i]; t.sp = g.sp;
           setCard(imp, ni++, t, impSp);
         }
       }
-      lists.forEach((list, b) => { for (const o of list) { o.count = k[b]; o.instanceMatrix.needsUpdate = true; o.visible = k[b] > 0; } });
+      lists.forEach((list, b) => { for (const o of list) { o.count = k[b]; o.instanceMatrix.needsUpdate = true; o.visible = k[b] > 0 && !(bare && [].concat(o.material)[0]?.userData.falls); } });
     }
     // the stand-ins of tiles not in memory are cards only: none drawn until the atlas is in (their records wait)
     if (cards) for (const gh of ghosts.values()) {
@@ -456,7 +472,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     }
     for (const t of plains) {
       if (!t.kept) continue;
-      const band = treeBand(Math.max(0, t.c.distanceTo(cp) - t.r), mid, farMid, Infinity);
+      const band = treeBand(Math.max(0, t.c.distanceTo(cp) - t.r), mid, thin, Infinity);
       t.o.geometry.setDrawRange(0, band ? t.kept[band - 1] * 3 : Infinity);
     }
     for (const sh of shrubs) {
@@ -560,7 +576,7 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
   }
 
   return {
-    add, remove, settle, showAll, addFar, addPoints, showPoints, update, setQuality, setLite, reset, crownsNear,
+    add, remove, settle, showAll, addFar, addPoints, showPoints, update, setQuality, setLite, setBare, reset, crownsNear,
     /** The card atlas is not on its way: in, so the far trees given to addFar are drawn, or its load failed. */
     get cardsSettled() { return !loading; },
     /** Trees drawn per version, plain trees drawn as a middle version, shrub batches thinned, idle work left. */

@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { launch, viewTools } from './lib.mjs';
+import { launch, still, viewTools } from './lib.mjs';
 
 const ipc = Boolean(process.send);
 const send = msg => new Promise(done => (ipc ? process.send(msg, done) : process.stdout.write(`${JSON.stringify(msg)}\n`, done)));
@@ -51,6 +51,8 @@ async function poseAndSettle({ pose, time, quietMs }) {
   const p = [...pose.camera, ...pose.target];
   if (pose.ground) { const g = await v.groundAt(...pose.ground); p[1] += g; p[4] += g; }
   if (time) app.setTime(new Date(time)); else app.resetTime();
+  // "weather", with "after" for a sky that has just cleared: the clock is held, so the picture is the same every time
+  if (app.weather) { app.weather.set(pose.weather ?? 'clear', { seconds: 0, after: pose.after ?? null }); app.weather.hold(pose.weather || pose.after ? pose.clock ?? 8 : null); await v.until(() => app.weather.ready); }
   c.goto(...p);
   if (pose.mode === 'fly' || pose.mode === 'walk') {
     // set the pose directly, as a share link does (viewer/ui.js applyView): orbit's angle clamp would move an upward look
@@ -191,7 +193,7 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
   const secs = () => ((Date.now() - t0) / 1000).toFixed(0);
   const label = `${build.label}${group.query}`;
   await step(`${label}: opening the page`);
-  await page.goto(group.url);
+  await page.goto(still(group.url));
   // every tile in; a progress line a minute until then, since software WebGL can take many minutes
   for (let n = 1; ; n++) {
     try { await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500, timeout: 10000 }); break; } catch (e) { if (e.name !== 'TimeoutError') throw e; }

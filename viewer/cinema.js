@@ -5,11 +5,10 @@
 // Each shot is checked against the built collision before it shows; a shot that fails is skipped.
 // Joins are cross-fades: the last frame of a shot is copied to a page canvas and dissolves into the next.
 import { CAMPUS } from './geo.js';
-import { compileReady } from './compile.js';
 import { sunTimes } from './sun.js';
 import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
-import { planPlay, poseAt, pathOf, spotsOf, lightMinutes, idleBlock, restoreOf, IDLE_SECONDS, MIDDLE_END, LIGHT, EYE } from './cinema-math.js';
+import { planPlay, poseAt, pathOf, spotsOf, lightMinutes, idleBlock, restoreOf, IDLE_SECONDS, MIDDLE_END, EYE } from './cinema-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
 const FADE_MS = 1400;           // the dissolve from one shot into the next
@@ -328,35 +327,11 @@ export function createCinema(app) {
     return true;
   }
 
-  /**
-   * Around sunset the lamp lights come on and the sun's shadow goes off, each a different set of lights, and three.js
-   * compiles every material again for a new set: on a desktop GPU 10 s or more with nothing drawn and no input
-   * handled. Each play starts by stepping the clock through its range and, for each light set not seen yet, starting
-   * a parallel compile (compileReady, KHR_parallel_shader_compile), then puts the time back in the same
-   * task, so nothing is drawn in between. The compiles finish while the opening plays.
-   */
-  function prewarm() {
-    if (!sunset) return;
-    const keep = app.time, key = () => {
-      let k = '';
-      app.scene.traverseVisible(o => { if (o.isLight) k += `${o.type}${o.castShadow ? 's' : ''},`; });
-      return k;
-    };
-    const seen = new Set([key()]);
-    for (let m = LIGHT.start; m <= LIGHT.end; m += 2) {
-      app.setTime(new Date(sunset + m * 60000));
-      const k = key();
-      if (!seen.has(k)) { seen.add(k); compileReady(app.renderer, app.scene, camera); }
-    }
-    app.setTime(keep.date, keep.preset);
-  }
-
   async function run(my) {
     graph ??= await app.route?.loadGraph?.() ?? null;
     if (my !== token) return;
     const f = before.focus;
     for (;;) {
-      prewarm();
       const plan = planPlay({ places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: f });
       playAt = performance.now(); closingAt = Infinity; clockAt = 0;
       for (const s of [plan.opening, ...plan.middle]) {
@@ -400,7 +375,8 @@ export function createCinema(app) {
     const focus = app.focus();
     before = {
       position: camera.position.clone(), quaternion: camera.quaternion.clone(), target: controls.target.clone(),
-      date: app.time.date, preset: app.time.preset, mode: app.state.mode,
+      time: app.time, mode: app.state.mode,
+      weather: app.weather && { name: app.weather.name, by: app.weather.by, amount: app.weather.amount, live: !!app.weatherNow?.on },
       walker: app.state.mode === 'walk' ? app.player.position.clone() : null, // the feet, not the eye or a third-person camera
       focus: [focus.x, focus.z],
     };
@@ -437,7 +413,10 @@ export function createCinema(app) {
     const b = before; before = null;
     if (b) {
       const r = restoreOf(b, keepView);
-      if (r.time === 'preset') app.resetTime(); else app.setTime(b.date);
+      app.putTime(b.time);
+      if (b.weather && app.weather.by === 'film') { // not over a weather the user has just chosen
+        if (b.weather.live) app.weatherNow.follow({ seconds: 0 }); else app.weather.set(b.weather.name, { ...b.weather, seconds: 0 });
+      }
       if (r.pose) {
         camera.position.copy(b.position); controls.target.copy(b.target);
         if (r.pose === 'orbit') controls.update();

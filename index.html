@@ -32,8 +32,16 @@
 <script>
 // a visit with no shared view opens on a still of the finished opening view (poster-wide.webp, poster-tall.webp,
 // placed by the site build, which then marks the page data-poster) with the welcome card over it, from the first
-// paint; viewer/ui.js takes over from there
-try { if (document.documentElement.hasAttribute('data-poster') && !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster'); } catch { /* no still: the plain loading screen */ }
+// paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
+// Montclair: under a sun lower than 12 degrees (a short form of viewer/sun.js) the plain loading screen shows instead
+try {
+  const sunHeight = t => {
+    const r = Math.PI / 180, d = (t - Date.UTC(2026, 0, 1)) / 864e5, b = 2 * Math.PI * (d - 80) / 365.24, dec = Math.asin(0.3978 * Math.sin(b + 0.0334 * Math.sin(b + 77 * r) - 0.01));
+    const h = (360 * (d % 1) - 180 - 74.2 + 2.47 * Math.sin(2 * b) - 1.88 * Math.cos(b) - 0.38 * Math.sin(b)) * r;
+    return Math.asin(Math.sin(40.86 * r) * Math.sin(dec) + Math.cos(40.86 * r) * Math.cos(dec) * Math.cos(h)) / r;
+  };
+  if (document.documentElement.hasAttribute('data-poster') && !location.hash.slice(1) && (sunHeight(Date.now()) > 12 || /[?&]live=0/.test(location.search)) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster');
+} catch { /* no still: the plain loading screen */ }
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
@@ -87,6 +95,21 @@ try { if (document.documentElement.hasAttribute('data-poster') && !location.hash
       <p><span id="trains-next"></span> <small>Trains move by the weekday timetable, not live; their movement is approximate.</small></p>
       <button type="button" id="trains-watch" aria-label="Watch the campus station" title="Go to the campus station and watch the trains (NJ Transit weekday timetable)">Watch</button>
     </div>
+    <details id="sky">
+      <summary id="sky-now">Sun and weather</summary>
+      <div id="weather" class="weather" role="group" aria-label="Weather"></div>
+      <p id="weather-note"></p>
+      <fieldset class="sun">
+        <legend>Sunlight</legend>
+        <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
+        <div class="row">
+          <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
+          <button type="button" id="sun-now" aria-pressed="false" title="The sun as it stands in Montclair now, moving on with the clock">Now</button>
+          <button type="button" id="sun-reset" aria-pressed="false" title="A bright afternoon: 22 September 2026, 2:45 pm">Afternoon</button>
+        </div>
+        <p id="sun-readout" role="status" aria-live="off"></p>
+      </fieldset>
+    </details>
     <details id="more">
       <summary>More</summary>
       <div class="tools" role="group" aria-label="More tools">
@@ -96,16 +119,6 @@ try { if (document.documentElement.hasAttribute('data-poster') && !location.hash
         <button type="button" id="tool-photo" title="Save a picture of this view (P)">Photo</button>
         <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
       </div>
-      <fieldset class="sun">
-        <legend>Sunlight</legend>
-        <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
-        <div class="row">
-          <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
-          <button type="button" id="sun-now" title="Use the current date and time in Montclair">Now</button>
-          <button type="button" id="sun-reset" title="Back to the default afternoon light">Reset</button>
-        </div>
-        <p id="sun-readout" role="status" aria-live="off"></p>
-      </fieldset>
       <label class="label" for="quality">Quality</label>
       <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
     </details>
@@ -123,10 +136,11 @@ try { if (document.documentElement.hasAttribute('data-poster') && !location.hash
 </div>
 <section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
   <h2 id="welcome-title">Montclair State University</h2>
-  <p>An open 3D model of the campus.</p>
+  <p>An open 3D model of the campus.<span id="welcome-now"></span></p>
   <div class="welcome-actions">
     <button type="button" id="welcome-walk" class="primary">Walk around campus</button>
     <button type="button" id="welcome-above">Look from above</button>
+    <button type="button" id="welcome-day" hidden>See it by day</button>
   </div>
 </section>
 <script>
@@ -145,7 +159,7 @@ if (document.documentElement.classList.contains('poster')) {
     <section><h3>Fly and walk</h3><dl>
       <dt>W A S D or arrows</dt><dd>Move</dd><dt>Mouse or right thumb</dt><dd>Look</dd><dt>Shift</dt><dd>Faster</dd><dt>Space</dt><dd>Jump, or rise when flying</dd><dt>Q or C, and E</dt><dd>Down and up when flying</dd><dt>Scroll</dt><dd>Flight speed</dd><dt>V</dt><dd>First or third person</dd><dt>Gamepad</dt><dd>Sticks move and look, A jumps</dd></dl></section>
     <section><h3>Anywhere</h3><dl>
-      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>P, K</dt><dd>Photo, copy link</dd><dt>F</dt><dd>Full screen</dd><dt>I</dt><dd>About this map</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
+      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>U</dt><dd>Next weather (in orbit, Shift+U goes back)</dd><dt>P, K</dt><dd>Photo, copy link</dd><dt>F</dt><dd>Full screen</dd><dt>I</dt><dd>About this map</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
   </div>
   <form method="dialog"><button type="submit" id="help-close">Close</button></form>
 </dialog>
@@ -169,7 +183,8 @@ if (document.documentElement.classList.contains('poster')) {
     <summary>Model details</summary>
     <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented.</p>
     <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
-    <p>Sunlight uses the real position of the sun over the campus for the chosen date and time. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
+    <p>The campus opens at the time and in the weather it is in Montclair. For the weather, your browser asks the <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a> for the newest report from the airport in Caldwell, 4 miles west of the campus. The request holds nothing about you or what you look at; like every web server, theirs sees your internet address. Without a report the sky is clear. A weather you choose in the panel is made up for the view, and nobody is asked while it shows.</p>
+    <p>Sunlight uses the real position of the sun over the campus for the date and time shown. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
     <p>Place positions and most names are from OpenStreetMap; a few names are the university's own (hover a label to see which). Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
   </details>
 </section>

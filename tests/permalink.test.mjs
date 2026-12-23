@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeView, decodeView } from '../viewer/permalink.js';
+import { encodeView, decodeView, lightFor, lightIn } from '../viewer/permalink.js';
+import { NAMES } from '../viewer/weather-math.js';
 
 const view = {
   mode: 'orbit',
@@ -119,4 +120,26 @@ test('ignores unknown keys and decodes known fields of a later version', () => {
 test('never throws on hostile input', () => {
   const inputs = ['%E0%A4%A', '#c=%', 'c=1,2,3&c=4,5,6', '='.repeat(1000), 'c=' + '9'.repeat(400) + ',0,0'];
   for (const h of inputs) assert.doesNotThrow(() => decodeView(h));
+});
+
+test('weather: every kind is in the link, clear too, last; anything else is left out', () => {
+  for (const weather of NAMES) {
+    const s = encodeView({ ...view, weather });
+    assert.ok(s.endsWith(`&l=1&w=${weather}`)); assert.equal(decodeView(s).weather, weather); assert.equal(encodeView(decodeView(s)), s);
+  }
+  assert.equal(encodeView({ ...view, weather: 'hail' }), encodeView(view));
+  assert.equal(decodeView('w=hail'), null);
+});
+test('a link to the campus as it is now holds no time and no weather, and opens as it is then', () => {
+  assert.deepEqual(lightFor(null, 'rain', true), { time: null, weather: null }); assert.equal(encodeView({ ...view, ...lightFor(null, 'rain', true) }).includes('d='), false);
+  assert.deepEqual(lightIn(decodeView(encodeView({ ...view, ...lightFor(null, 'rain', true) }))), { time: null, weather: null });
+});
+test('what someone chose is in the link, and a chosen time takes its weather with it', () => {
+  const t = '2026-06-21T20:15';
+  assert.deepEqual(lightFor(null, 'snow', false), { time: null, weather: 'snow' }); assert.deepEqual(lightFor(t, 'clear', true), { time: t, weather: 'clear' }); assert.deepEqual(lightFor(t, 'fog', false), { time: t, weather: 'fog' });
+  for (const [time, weather, now] of [[null, 'clear', false], [t, 'rain', true], [t, 'clear', false]]) assert.deepEqual(lightIn(decodeView(encodeView({ ...view, ...lightFor(time, weather, now) }))), { time, weather });
+});
+test('a link from before there was weather opens under its clear sky, or as it is now when it holds no time', () => {
+  assert.deepEqual(lightIn(decodeView('v=1&m=orbit&c=1.0,2.0,3.0&t=4.0,5.0,6.0&d=2026-06-21T20:15')), { time: '2026-06-21T20:15', weather: 'clear' });
+  assert.deepEqual(lightIn(decodeView('v=1&m=orbit&c=1.0,2.0,3.0&t=4.0,5.0,6.0')), { time: null, weather: null }); assert.deepEqual(lightIn(null), { time: null, weather: null });
 });

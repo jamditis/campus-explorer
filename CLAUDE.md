@@ -30,6 +30,11 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
 | `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
+| `viewer/clock.js`, `viewer/weather-now.js` | The campus as it is now: the clock's sun, and the weather from the National Weather Service's newest report (api.weather.gov, the one other host the viewer may ask); `?live=0` turns both off, for checks and stills |
+| `viewer/weather.js` | The weather: seven kinds, eased from one to the next, what the ground keeps of it, when to draw (`app.weather`) |
+| `viewer/weather-math.js`, `viewer/weather-glsl.js` | Pure: the weathers as numbers, their light, ground and storm; the shader text `look.js` joins into three's chunks once |
+| `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder made in the browser; each loaded with the first weather that needs it |
+| `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room and which rooms are lit |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
 | `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
 | `viewer/measure.js` | Measuring tool |
@@ -86,6 +91,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `tools/web-export/farcut.mjs`, `skyline.mjs`, `skirt.mjs`, `skirt_dem.py`, `skirt_ground.mjs`, `drop_zero.mjs`, `skirt_lite.mjs`, `terrain_lite.mjs`, `terrain_zones.mjs`, `ground_far.mjs` | Far field: a skyline stand-in for buildings past 10 km, a lighter far ground, the skirt re-heighted from the 1 m LiDAR (graded roads and paths) where it is the campus's only ground, empty triangles dropped; in the site build, the lite profile's skirt and campus terrain (thinned by distance from the paths) and the far houses and trees stood on the skirts |
 | `tools/web-export/streetmap.py` | The streets past campus as a map of distances to their edges (`models/main/streetmap.webp`), without the streets the model draws itself; run by hand from OpenStreetMap lines and a dump of the published tiles |
 | `tools/web-export/tree_points.mjs`, `treepoints.mjs` | Stand-ins for each tile's instanced trees, written into its far version, so a tile not in memory (lite profile) still shows its trees |
+| `tools/web-export/lamps.mjs` | In the site build, one list of every lamp head and bulb of the campus (`viewer/lamp-math.js` `lampsOf`) for the manifest, so that the lamps of tiles not in memory shine after dark too |
 
 ## Git identity
 

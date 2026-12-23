@@ -9,6 +9,7 @@ import {
   northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb, mapSpan, centredExtent,
 } from './hud-math.js';
 import { standY, outsideRoof, isDeck } from './rooms-math.js';
+import { exposureAt } from './haze-math.js';
 
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -256,7 +257,7 @@ export function createHud(app) {
   }
   function paint(src, k, into) {
     const img = ctx.createImageData(MAP_PX, MAP_PX), dst = img.data, rgb = [0, 0, 0];
-    const exposure = renderer.toneMappingExposure;
+    const exposure = exposureAt(90); // the picture is of a clear day at every hour (look.js renderPlain)
     for (let y = 0; y < MAP_PX; y++) {
       const from = (MAP_PX - 1 - y) * MAP_PX * 4, to = y * MAP_PX * 4; // GL rows run bottom up
       for (let x = 0; x < MAP_PX * 4; x += 4) {

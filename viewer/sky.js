@@ -123,7 +123,11 @@ export function createSky(app) {
   moon.name = 'moon'; moon.frustumCulled = false; moon.visible = false; moon.renderOrder = -1;
   moon.scale.setScalar(2 * HALO * R * Math.tan(THREE.MathUtils.degToRad(MOON_DEG / 2)));
   group.add(moon);
-  let moonNow = null;
+  let moonNow = null, starK = 0, moonUp = 0, veil = 0; // veil: cloud over them, 0 to 1 (viewer/weather.js)
+  function show() {
+    starMat.uniforms.shown.value = starK * (1 - veil); stars.visible = starK * (1 - veil) > 0 && starCount > 0;
+    moonMat.uniforms.shown.value = moonUp * (1 - veil); moon.visible = moonUp * (1 - veil) > 0;
+  }
 
   function place() {
     const date = app.time?.date; if (!date) return;
@@ -135,7 +139,7 @@ export function createSky(app) {
     const m = equatorialToHorizon(date, CAMPUS.lat, CAMPUS.lon);
     turn.set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1).premultiply(toViewer);
     stars.matrix.copy(turn); stars.matrixWorldNeedsUpdate = true;
-    starMat.uniforms.shown.value = k; stars.visible = k > 0 && starCount > 0;
+    starK = k;
     // moon
     moonNow = moonPosition(date, CAMPUS.lat, CAMPUS.lon);
     const b = THREE.MathUtils.degToRad(moonNow.azimuth) - conv, e = THREE.MathUtils.degToRad(moonNow.elevation);
@@ -145,8 +149,7 @@ export function createSky(app) {
     // the moon dims into the haze near the horizon; it is hidden below it
     const up = smooth(-0.5, 4, moonNow.elevation);
     moonMat.uniforms.day.value = smooth(-6, 4, el);
-    moonMat.uniforms.shown.value = up;
-    moon.visible = up > 0;
+    moonUp = up; show();
     app.look.setMoon(moonNow.fraction * up);
   }
   const follow = () => { group.position.copy(camera.position); };
@@ -159,5 +162,6 @@ export function createSky(app) {
     get stars() { return starCount; },
     get moon() { return moonNow; },
     setVisible(on) { group.visible = on; },
+    setVeil(v) { if (v !== veil) { veil = v; show(); } },
   };
 }

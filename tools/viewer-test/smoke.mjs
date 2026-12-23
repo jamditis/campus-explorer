@@ -96,10 +96,13 @@ try {
     await page.waitForFunction(() => window.__campus.app.sound.state === 'playing');
     // stand the camera at a pose and time, let the gains glide (time constant 0.8 s), read the mix
     const mix = async (name, [x, z, dx, dz], time) => {
+      const before = await app(() => window.__campus.app.sound.readout().road);
       await app(async ([x, z, dx, dz, time]) => {
         const c = window.__campus, y = await window.__view.groundAt(x, z) + 1.7;
         c.app.setTime(new Date(time)); c.goto(x, y, z, x + dx, y, z + dz);
       }, [x, z, dx, dz, time]);
+      // the mix takes the new place with the first frame drawn there, which a busy machine draws late; the glide starts then
+      await page.waitForFunction(road => window.__campus.app.sound.readout().road !== road, before, { timeout: 120000 });
       await settle(5000);
       const r = await app(() => window.__campus.app.sound.readout());
       console.log(`     ${name}: ${JSON.stringify(r)}`);
@@ -134,11 +137,55 @@ try {
       set($('sun-time'), 12 * 60, 'input');
       return { noon, night };
     });
-    await app(() => { document.getElementById('more').open = true; }); // the sunlight controls sit under More
+    await app(() => { document.getElementById('sky').open = true; }); // the sunlight controls sit under Sun and weather
     await page.click('#sun-reset');
     assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
     assert.ok(night > 0.9, 'night');
     assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
+  });
+  await step('weather and hours: every kind draws, and none compiles the campus again', async () => {
+    const r = await app(async () => {
+      const a = window.__campus.app, w = a.weather, draw = () => {
+        a.look.update(a.controls.target, true); a.look.render(false); const all = a.renderer.info.programs;
+        return { all: all.length, lit: all.filter(p => /^Mesh(Standard|Physical)Material$/.test(p.type)).length }; // lit: the campus's own, not the drops and the height map
+      };
+      const programs = [draw()];
+      for (let round = 0; round < 2; round++) {
+        for (const name of w.names) {
+          if (!w.set(name, { seconds: 0 })) return { bad: name };
+          w.hold(5);
+          for (const end = performance.now() + 60000; !w.ready;) { // precip.js is in and compiled
+            if (performance.now() > end) return { late: name };
+            await new Promise(f => setTimeout(f, 200));
+          }
+          draw();
+        }
+        programs.push(draw());
+      }
+      // rain with its clock held asks for no frame
+      w.set('rain', { seconds: 0 }); w.hold(5); let last = performance.now(); const off = a.on('drawn', () => { last = performance.now(); });
+      for (const end = last + 60000; performance.now() - last < 3000;) { if (performance.now() > end) return { restless: 'rain' }; await new Promise(f => setTimeout(f, 100)); }
+      off(); w.set('clear', { seconds: 0 }); w.hold(null);
+      // sunset, dusk and night: one key light and one map of the lamps serve every hour
+      for (const t of ['T21:30', 'T21:40', 'T22:00', 'T23:30']) { a.setTime(new Date(`2026-12-22${t}:00Z`)); draw(); }
+      programs.push(draw());
+      const heads = Object.values(a.manifest.lamps ?? {}).reduce((n, k) => n + k.glows.length / 3, 0), shine = a.scene.getObjectByName('lamp_glow'), shown = shine.visible ? shine.geometry.attributes.position.count : 0;
+      a.resetTime();
+      return { programs, wet: w.state.wet, name: w.name, heads, shown };
+    });
+    assert.ok(r.programs, `not drawn: ${JSON.stringify(r)}`);
+    console.log(`     programs: ${JSON.stringify(r.programs)}`);
+    // three keeps every variant it compiled, so a weather that changes a light, a define or castShadow shows in the first round
+    const [before, one, two, dark] = r.programs; assert.ok(before.lit > 20 && one.lit - before.lit <= 8, `the first round compiled ${one.lit - before.lit} of the campus's ${before.lit} materials again`);
+    assert.equal(two.all, one.all, 'the weather compiled shaders again in its second round');
+    assert.ok(dark.lit - two.lit <= 8, `nightfall compiled ${dark.lit - two.lit} of the campus's materials again`);
+    assert.deepEqual([r.name, r.wet], ['clear', 0]);
+    assert.ok(r.heads > 200, `the site lists ${r.heads} lamps`); assert.equal(r.shown, r.heads, 'after dark every lamp of the campus shines, not only those of the tiles near the eye');
+    await page.keyboard.press('KeyU');
+    assert.equal(await app(() => window.__campus.app.weather.name), 'cloudy');
+    await page.keyboard.press('Shift+KeyU');
+    assert.equal(await app(() => window.__campus.app.weather.name), 'clear', 'Shift+U goes back in orbit');
+    await app(() => window.__campus.app.weather.set('clear', { seconds: 0 }));
   });
   await beginPart(2);
   await step('search flies to a place', async () => {
@@ -338,18 +385,40 @@ try {
     assert.deepEqual([s.owner, s.tour, s.follow, s.mode], ['tour', true, false, 'orbit'], 'the tour takes the view from follow me');
     await app(() => window.__campus.tools.tour.stop());
   });
-  await step('phone size', async () => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: 30000 });
+  await step('phone size, and no button of the panel loses part of its word at any width', async () => {
+    await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
+    for (const width of [1280, 320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: 30000 });
+      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle');
+      await page.waitForSelector('#sun-now', { state: 'visible', timeout: 30000 });
+      assert.deepEqual(await app(() => {
+        const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
+        return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);
+      }), [], `cut off at ${width} px`);
+    }
   });
   assert.deepEqual(problems, [], 'the page reported problems');
   // each wait in this step fails within 2 minutes and says which (a hang here once ran to the job's 30-minute limit)
   const PHONE_MS = 120000;
   await step('phone profile: lite mode, touch controls, full screen', async () => {
-    const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true });
+    // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
+    // (it needs no frame while the view rests, as rain would)
+    const fog = { timestamp: '2026-06-10T19:25:00+00:00', presentWeather: [{ intensity: null, modifier: null, weather: 'fog', rawString: 'FG' }], cloudLayers: [{ base: { value: 60 }, amount: 'OVC' }], visibility: { value: 400 }, temperature: { value: 16.7 } };
+    const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
     const p = phone.page;
     try {
       await viewReady(p); await lighten(p, FAR.lite);
+      const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
+      let s = await sky();
+      assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
+      assert.equal(s.note, 'Fog, 62 °F at 3:25 pm. National Weather Service, Caldwell airport.');
+      assert.match(await p.textContent('#welcome-now'), /^ Now in Montclair: 3:3\d\spm, fog, 62\s°F\.$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
+      assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
+      // a weather of one's own ends it and is in the link; Now brings it back without a second question
+      const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
+      await pick('clear'); await p.waitForFunction(() => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on, null, { timeout: PHONE_MS }).catch(() => assert.fail('a chosen weather is not in the address'));
+      await pick('now'); s = await sky(); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
