@@ -84,6 +84,20 @@ class Volumes(unittest.TestCase):
             self.assertEqual(r["volumes"][0]["name"], "in")
             self.assertFalse(r["skip"])
 
+    def test_marks_of_earlier_rules_are_passed_on_without_their_reasons(self):
+        with tempfile.TemporaryDirectory() as d:
+            area = Path(d) / "cc"
+            area.mkdir()
+            sup = dict(volumes=[dict(name="in", ring=SQ)])
+            for mark, good in (("r12ab", True), ("the old outline", False)):
+                sup["earlier"] = [dict(mark=mark, why="it lies inside")]
+                (area / "footprint.json").write_text(json.dumps(dict(zone="cc", supersede=sup)))
+                if good:
+                    self.assertEqual(supersede.area_rules(area, True)["earlier"], [mark])
+                    continue
+                with self.assertRaises(ValueError):
+                    supersede.area_rules(area, True)
+
     def test_a_claim_is_written_sorted_and_only_with_a_footprint(self):
         with tempfile.TemporaryDirectory() as d:
             area = Path(d) / "st"

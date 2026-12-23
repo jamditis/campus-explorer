@@ -1,0 +1,125 @@
+{
+  "zone": "redhawkdeck",
+  "notes": "No ground of its own. The old deck goes out of the main model's tiles by name; what stands on the ground beside it (lamp, walks, curbs) stays.",
+  "supersede": {
+    "earlier": [
+      {"mark": "r83eb4e18", "why": "rhdground, an area of its own until the deck was built here: its volume took the lawn under the ground slab, which ground_in_the_deck takes too"},
+      {"mark": "rc4711095", "why": "rhdroof, likewise: its volume took parts of the old deck's roof, which old_deck takes whole"}
+    ],
+    "volumes": [
+      {
+        "name": "old_deck",
+        "meshes": [
+          "KX2_grille_back_0",
+          "KX_P_letter",
+          "KX_drive_apron",
+          "KX_rhd_P_sign_bracket",
+          "KX_rhd_P_sign_panel",
+          "KX_rhd_letters",
+          "KY_rhd_clearance_bar (photo: dark bar; text not modelled)",
+          "KY_rhd_clearance_bar_hanger",
+          "KZ_centre_infill",
+          "KZ_centre_windows",
+          "KZ_grille_chevron_0",
+          "KZ_open_bay_0",
+          "KZ_rail_0",
+          "LA_rhd_se_core_door_push_bar (photo)",
+          "LA_rhd_se_core_wall_light_and_conduit (phot",
+          "LH_rhd_se_door_scuff (worn landing patch; UNVERIFIED)",
+          "LH_rhd_se_wall_foot_dirt (splash/dirt decal; UNVERIFIED)",
+          "LI_rhd_se_grille_sill_drips (faint run-off streaks; UNVERIFIED)",
+          "LI_rhd_se_wall_foot_gap_fill (slot skin->walk edge; UNVERIFIED)",
+          "LJ_rhd_se_rising_damp",
+          "Red Hawk Deck",
+          "Red Hawk NE core (flat-roof core, dark roof with equipment (or",
+          "Red Hawk S core (flat roof penthouse on south parapet (ortho l",
+          "Red Hawk SE core (stair tower, red-tile hip roof (ortho); LiDAR",
+          "Red Hawk W core (stair tower, red-tile hip roof (ortho); LiDAR ",
+          "bx2_rhd_se_core_entry_landing",
+          "bx2_rhd_se_core_foot_reveal",
+          "bx2_rhd_se_core_threshold",
+          "bx_rhd_deck_s_railings",
+          "bx_rhd_gallery_band_blank",
+          "bx_rhd_se_core_reveal_lines",
+          "bx_rhd_se_core_reveals",
+          "cf_kasser_rhd_joint_slab",
+          "es_rhd_top_aisle_wear",
+          "es_rhd_top_wearing_surface",
+          "et_rhd_top_sealant_joints",
+          "ev_rhd_girders",
+          "ev_rhd_ramp_skirts",
+          "ew_rhd_ceiling_fixtures",
+          "ew_rhd_tee_joints",
+          "fi_rhd_aisle_tire_wear"
+        ],
+        "why": "The main model's deck with its girders, railings, coatings, stains, signs and the entrance for cars that is not there. The deck is built whole here."
+      },
+      {
+        "name": "ground_in_the_deck",
+        "ring": [
+          [-329.092, -25.425],
+          [-320.486, -27.571],
+          [-320.382, -27.153],
+          [-313.143, -28.958],
+          [-313.247, -29.375],
+          [-261.269, -42.335],
+          [-261.31, -42.5],
+          [-250.045, -45.309],
+          [-236.857, 7.582],
+          [-237.42, 7.722],
+          [-237.524, 7.305],
+          [-241.842, 8.382],
+          [-241.738, 8.799],
+          [-253.285, 11.678],
+          [-253.389, 11.261],
+          [-263.14, 13.692],
+          [-263.036, 14.109],
+          [-274.582, 16.988],
+          [-274.687, 16.571],
+          [-284.438, 19.002],
+          [-284.334, 19.419],
+          [-295.88, 22.298],
+          [-295.985, 21.881],
+          [-305.736, 24.312],
+          [-305.632, 24.73],
+          [-317.178, 27.608],
+          [-317.283, 27.191],
+          [-321.406, 28.219],
+          [-321.302, 28.637],
+          [-321.865, 28.777],
+          [-322.017, 28.166],
+          [-321.6, 28.062],
+          [-323.898, 18.844],
+          [-324.316, 18.948],
+          [-326.312, 10.943],
+          [-325.894, 10.839],
+          [-328.422, 0.699],
+          [-328.84, 0.803],
+          [-330.751, -6.862],
+          [-330.334, -6.966],
+          [-331.7, -12.448],
+          [-332.118, -12.344],
+          [-333.093, -16.255],
+          [-327.174, -17.73]
+        ],
+        "keep": [
+          "^(?!(?:WS68_RHD_ground_northDTM|WS60_terrain_edge_apron|Terrain_LiDAR_DTM_1m_pf|Context_skirt_3DEP_ortho_4km)(?:[.][0-9]+)? )"
+        ],
+        "why": "Lawn, terrain and skirt run on inside the walls and stand up to 5 m over the open floors (#257). The ring runs inside the thickness of the outer walls, 0.17 m behind their faces."
+      },
+      {
+        "name": "old_deck_north_wall",
+        "ring": [
+          [-325.844, 26.749],
+          [-242.398, 5.944],
+          [-241.624, 9.049],
+          [-325.07, 29.854]
+        ],
+        "keep": [
+          "^(?!eu_rhd_north_retaining_wall(?:[.][0-9]+)? )"
+        ],
+        "why": "The part of this mesh along the deck's old north side. The rest of it stands round the field and stays."
+      }
+    ]
+  }
+}

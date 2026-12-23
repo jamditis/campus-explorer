@@ -13,7 +13,6 @@ sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 from facade import lowroof, masonry  # noqa: E402
 from kasseraccess import terrace  # noqa: E402
 from kassertheater import (  # noqa: E402
-    deckdoor,
     gallery,
     galleryfit,
     galleryroof,
@@ -54,7 +53,6 @@ SOUTH_PARTS = {
     "brackets": galleryroof.brackets,
     "street wall": street.walls,
     "street fittings": street.fittings,
-    "deck door": deckdoor.wall,
 }
 # the middles of the south arcade's arches, from their edges in five photographs from the air
 ARCHES = (2.69, 7.31, 11.93, 16.55, 21.17, 25.79, 30.42, 35.04, 39.66, 44.28, 48.9)
@@ -348,7 +346,7 @@ class SouthArcade(unittest.TestCase):
         return terrace.level(TERRACE, s, u)
 
     def test_a_wheelchair_rolls_from_the_terrace_to_the_deck(self):
-        way = [(57.0, 3.9), (52.0, 3.6), (46.5, 3.1), (2.3, 3.1)]
+        way = [(57.0, 3.9), (52.0, 3.6), (46.5, 3.1), (0.0, 3.1)]
         last, solid = None, [r for name in self.parts for r in faces_of(self.parts[name])]
         for r in terrace.rails(TERRACE):
             for p, q, thick in r["bars"]:
@@ -433,7 +431,7 @@ class SouthArcade(unittest.TestCase):
         ):
             self.assertAlmostEqual((end + start) / 2, joint)
             self.assertLess(start - end, 0.01)
-        self.assertEqual(len(stones), 2 * len(ARCHES))  # a joint under each pier and arch
+        self.assertEqual(len(stones), 2 * len(ARCHES) + 1)  # a joint under each arch and pier
         self.assertEqual(loose(last), [])
         start = min(SOUTH.outer.reach(p[:2])[0] for r in last for p in r)
         self.assertAlmostEqual(start - stones[-1][1], 0.008)
@@ -581,23 +579,6 @@ class SouthArcade(unittest.TestCase):
             self.assertAlmostEqual(a, at, delta=0.02)
             self.assertLess(d + 0.05, -PLAN["gallery"]["impost"]["out"] - 0.02)
             self.assertLess(run[-1][2], 126.0)
-
-    def test_the_decks_door_stands_in_the_middle_of_the_way(self):
-        d, part = PLAN["gallery"]["deck"], dict(self.parts["deck door"])
-        level = PLAN["gallery"]["floor"]["level"]
-        frame = [p for r in part["pale"] for p in r]  # the door and its sidelight as one
-        a, b = min(p[1] for p in frame), max(p[1] for p in frame)
-        way = [e.at(d["face"])[1] for e in (SOUTH.inner, SOUTH.back)]
-        self.assertAlmostEqual((a + b) / 2, sum(way) / 2, delta=0.01)
-        self.assertAlmostEqual(b - a, 1.8)
-        self.assertAlmostEqual(max(p[2] for p in frame) - level, 2.3)
-        glass = [p[2] for r in part["glass"] for p in r]
-        self.assertLess(min(glass) - level, 0.25)  # a door to walk through, down to the floor
-        text = [p for r in part["sign"] for p in r]
-        wide = max(p[1] for p in text) - min(p[1] for p in text)
-        self.assertAlmostEqual(wide, 1.44, 2)
-        self.assertGreater(min(p[1] for p in text), way[0])
-        self.assertGreater(min(p[0] for r in faces_of(self.parts["deck door"]) for p in r), 0.95)
 
     def test_what_hangs_on_the_street_wall_stands_on_it(self):
         s = PLAN["gallery"]["street"]

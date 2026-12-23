@@ -2,7 +2,8 @@
 door of Red Hawk Deck. Its arched wall over the street with the corner pier, the wall behind it, the
 hall's end and the level floor. Pure, like porch.py: a part is a list of (material key, faces).
 glassbay.py adds the lobby's glass bay by the tower, galleryfit.py rails and lamps, galleryroof.py
-the roof, street.py the wall under the arches and deckdoor.py the far end.
+the roof and street.py the wall under the arches. The far end is Red Hawk Deck's stair tower, into
+whose wall everything here runs; its door is in redhawkdeck/way_in.py.
 
 Along the arched wall `a` is, but for a few thousandths, the frame's s; `d` counts from its outer
 face to the north, across the way.

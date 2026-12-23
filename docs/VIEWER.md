@@ -690,6 +690,8 @@ following the camera; a still view is not redrawn.
   CPU after dark only, when the view has moved an eighth of it or lamps came in with a tile. It has one colour, so a blue phone
   keeps its glow alone, and no shadows: light reaches round a corner. Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
+  Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
+  walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings.
 - **Sunset glint.** With the sun under 10 degrees and west of the campus, the skyline's glass towers (see "Skyline
   by day") blaze in the sun's colour, in window rows that fade to their mean where a pixel spans several.
   UNVERIFIED: which towers are glass is a hash of bearing, not data; the glint stands for the west-facing glass of

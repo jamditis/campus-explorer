@@ -1,0 +1,34 @@
+{
+  "zone": "Red Hawk Deck structure",
+  "structure": {
+    "levels": [122.4, 125.53, 128.67, 131.837, 134.97, 138.11, 141.22, 144.35],
+    "low": 4,
+    "edges": {
+      "south": [[1.53, 2.05], [10.24, 2.48], [17.9, 2.05], [24.77, 2.48], [31.55, 2.05], [39.35, 2.48], [46.15, 2.05], [54.0, 2.48], [60.82, 2.05], [68.75, 2.48], [71.3, 7.9]],
+      "south_low": [[1.53, 2.05], [10.24, 2.48], [17.9, 2.05], [71.3, 7.9]],
+      "north": [[-4.57, 55.84], [0.3, 56.27], [12.0, 55.84], [22.25, 56.27], [33.95, 55.84], [44.2, 56.27], [55.9, 55.84], [66.15, 56.27], [77.85, 55.84]],
+      "west": [[13.85, -4.14], [19.7, -4.57], [27.4, -4.14], [38.05, -4.57], [46.1, -4.14]],
+      "east": 82.88
+    },
+    "valley": [[-4.57, 0.0], [9.0, 0.265], [23.0, 0.125], [36.5, 0.285], [52.0, 0.135], [65.5, 0.255], [82.88, 0.0]],
+    "valley_lines": [19.8, 38.4],
+    "towers": {"west": {"u": 13.85, "s": [1.53, 5.2]}, "east": {"u": 7.9, "s": [67.6, 71.3]}},
+    "plain": {"0": [[1.53, 18.9, 2.05, 10.0]], "3": [[17.9, 71.3, 2.05, 11.3], [71.3, 78.0, 7.9, 15.0]], "6": [[77.5, 82.88, 47.0, 56.27]]},
+    "well": {"level": 7, "s": 77.5, "u": 47.0},
+    "way_in": {
+      "s": [1.53, 17.9], "kerb": [0.25, 0.12],
+      "from": [[1.53, 1.9], [10.24, 1.9], [10.34, 2.28], [17.9, 2.28]],
+      "to": [[1.53, 13.8], [6.5, 13.8], [13.0, 10.0], [17.9, 10.0]],
+      "foot": [[1.53, 121.56], [4.4, 121.69], [8.3, 121.8], [12.3, 121.87], [17.9, 122.1]]
+    },
+    "ramp": {"west": 7.6, "fold": [10.0, 0.4], "east": 59.5, "rise": 0.05},
+    "ramp_walls": {
+      "south": [19.54, 20.13], "north": [38.13, 38.69], "s": [7.6, 66.9],
+      "opening": {"first": 17.05, "wide": 1.2, "count": 27, "without": [23], "sill": 0.17, "flat_sill": 0.9, "head": 0.47}
+    },
+    "tees": {"first": 16.09, "pitch": 1.8288, "wide": 0.16, "deep": 0.81, "slab": 0.13, "short": 0.35},
+    "girders": {"west": [-4.5, 7.9], "east": [66.5, 82.8], "wide": 0.5, "deep": 1.0, "columns": [0.3, 77.2], "column": 0.6}
+  },
+  "evidence": "Heights of the roof from the state's laser scan of 2023, every 4 m along s on eleven lines: the outer walls stand on the crests, the roof falls to both ramp walls and there to s 9, 36.5 and 65.5 (seven knots, right to 2 cm); the ramp dips at its head from s 7.6 (144.11) to 10 (143.95) and falls straight on to s 59.5 (141.27), right to 2 cm in its middle; east of it the middle bay falls on from there to s 67. Ramp walls from the scan and the photograph of 14 November 2016 (their openings: 1.20 m wide, 1.8288 m apart, heads at z 143.88, sills along the ramp). Tee joints and piers of the same photograph give stems every 1.8288 m (12 ft double tees). Depth of the tees from a photograph taken inside in 2026: the stems' undersides stand 0.18 m over the heads of the front's openings. The slope from the street: scan points on its floor through both openings (s 1.9 to 9.3 and 10.3 to 17.7, z 121.5 to 122.1). Storeys 3.13 m from the fronts' openings; 131.837 is the floor of the theatre's arcade. The well: in the north-east corner the scan and the drone photographs of 2024 show the floor of the level below, inside the mesh cage.",
+  "unverified": "Where the slope from the street ends (u 13.8 in the west, 10 in the east) is chosen so that no car meets a kink. The levels under the roof: their falls, their ramps and the openings of their ramp walls repeat the roof's. Girders and columns at the ends of the ramp walls: a lighter strip on the roof in 2016 shows the girder lines, no picture shows the columns."
+}

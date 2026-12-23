@@ -360,6 +360,11 @@ def area_rules(plan_dir, chosen, others=()):
         if not foot:
             raise ValueError(f"{plan_dir.name}: a claim needs a footprint")
         out["claim"] = sorted(rules["claim"])
+    if rules.get("earlier"):
+        marks = [e["mark"] for e in rules["earlier"]]
+        if not all(re.fullmatch("r[0-9a-f]+", m) for m in marks):
+            raise ValueError(f"{plan_dir.name}: an earlier mark is the hash supersede.mjs wrote")
+        out["earlier"] = marks
     if rules.get("volumes"):
         out["volumes"] = check_volumes(rules["volumes"])
     if not foot and not rules.get("volumes"):

@@ -62,6 +62,14 @@ export function lampKind(name, object = '') {
   return kind?.named && !/lamp/i.test(object) ? null : kind;
 }
 
+// Surfaces a parking deck's own lamps light after dark, by the material the build gives them (redhawkdeck/materials.py,
+// names with `deck_lit`): how bright each shows, in shares of its own colour. The tubes and signs are the light
+// itself; walls, slabs and ceilings show the light that falls on them. UNVERIFIED looks, set by eye.
+const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45]];
+
+/** How bright a surface with this material shows at night by the building's own lamps; 0: no such surface. */
+export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
+
 /**
  * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
  * glass is a body of its own in it. Vertices at one place (split at a crease) belong together.

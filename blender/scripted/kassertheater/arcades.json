@@ -47,7 +47,7 @@
       },
       "gallery": {
         "outer": {"start": [0.0, 1.448], "heading": 0.2406},
-        "west": 0.3,
+        "west": -0.36,
         "thick": 0.74,
         "joint": [131.855, 131.875],
         "top": 135.42,
@@ -101,23 +101,6 @@
           ],
           "rounds": [["red", 42.18, 129.48, 0.14, 0.08], ["blue", 42.42, 129.6, 0.05, 0.1], ["brass", 42.15, 128.8, 0.15, 0.14], ["lens", 44.5, 129.7, 0.06, 0.09]],
           "posts": [["red", 9.2, 0.35, 0.08, 125.0, 126.7]]
-        },
-        "deck": {
-          "face": 1.06,
-          "thick": 0.1,
-          "wide": 1.8,
-          "high": 2.3,
-          "side": 0.43,
-          "frame": 0.07,
-          "mullion": 0.1,
-          "stile": 0.1,
-          "head": 0.2,
-          "rail": [0.96, 1.12],
-          "kick": 0.23,
-          "sill": 0.1,
-          "lever": 1.04,
-          "joint": 1.02,
-          "letters": {"text": "RED HAWK DECK", "over": 0.42, "high": 0.163, "wide": 1.44, "right": 0.1}
         }
       },
       "sign": {
@@ -129,7 +112,7 @@
         "lights": {"bars": [[53.37, 55.82], [55.86, 58.4]], "arms": [53.53, 55.84, 58.48], "out": [0.32, 0.4], "z": [131.75, 131.79]}
       },
       "evidence": "2023 LiDAR (USGS NJ_NE6County_B23): the planes, eaves and hips of both low roofs, the walls' lines and the floors. Montclair State photographs from the ground, 2009 (https://montclairstateuniversity.smugmug.com/Collections/Kasser-Theater/i-Qhf9kjX), 2012 (https://montclairstateuniversity.smugmug.com/Collections/Kasser-Theater/i-ZvqWfCw) and 2016 (https://montclairstateuniversity.smugmug.com/2016-JulyDecember/081616-Campus-Buildings-Signag/i-cQN5SKH), with the Commons photograph of 2006 (https://commons.wikimedia.org/wiki/File:MSU_Kasser_Theater.jpg), and nine from the air of December 2020 and October 2024 (listed below), the cameras of all thirteen solved together on the theatre's edges: the front porch's circle, piers, arches, openings at both ends, glass, eave, gutter, brackets, pipes, flashings and colours. The circle's middle agrees with the one that the scan of the roof gives by itself within 1 m, at a radius of 70.65 m. The Montclair State photograph of 17 December 2026 (https://montclairstateuniversity.smugmug.com/2026/121726-Around-Campus-Winter/i-DBR92PQ): the caps on the front roof's hip and the metal where that roof meets the tower. Montclair State photographs from the air, December 2020 (https://montclairstateuniversity.smugmug.com/2020/121020-College-Hall-Aerials/, i-MMRqq4p, i-68MVHm8, i-vFQ3NMD), October 2024 (https://montclairstateuniversity.smugmug.com/2024/100824-Campus-Aerials-Cole-Hall/, i-nqKdDhW, i-MTtbCnz, i-c7KXTLJ, i-SJcmS5f, i-pjbcRfZ, i-dZrL9h2, i-Df9dtrJ) and 2016 (https://montclairstateuniversity.smugmug.com/2016-JulyDecember/083116-Campus-Aerials/, i-5pqtXjV and, straight down, i-8KnvxGm): the south arcade's wall, arches, white course, rails, roof and pipes, the windows and the door behind the arches, the lobby's glass bay, the wall down to the street with its joints, windows, louvres and doors, the theatre's name on the terrace's wall and the light bars over it. Joe's photograph from inside the passage, as measured and described in blender/montclair-state/scripts/kasser_level4_arcade_20261019ck.py: skirting, window frames, floor joints, drain, lamps, the door of Red Hawk Deck with its words.",
-      "unverified": "How the doors of the front vestibule are divided, their stiles, low rails and pulls (its posts and its foot are measured, and no transom shows in it); the front porch's ceiling, which no beam crosses where the photograph of 2016 looks under it, though a small photograph from inside the lobby shows folds or beams near the piers; the south glass bay's transoms, which no photograph shows, and what its narrow side by the pier is made of (its uprights, set-back pane, low rails and push bars are measured); the lamps in both ceilings and the beams in the south one, the sconces' sizes, the plates and small boxes on the walls and the drain's place; the west end of the passage: the deck's door stands in the middle of the way at the deck's stair tower, whose face is about 1 m too far east in the published model; the white course stands out 1.5 cm; the blades of the louvres, the depth of the loading door and of the white door, the sizes of the fire fittings and signs on the street wall; the shapes of the letters on the terrace's wall (as on the front wall), how far they stand off it, and the section and brackets of their light bars; the soffit's and the gutters' colours, read from the shade in the photographs of 2012 and 2016; how high the caps of the south roof's hip stand over it (as on the front roof; their width is measured) and how far out the flat metal lies on the tiles along the hall and the front wall (as round the tower)."
+      "unverified": "How the doors of the front vestibule are divided, their stiles, low rails and pulls (its posts and its foot are measured, and no transom shows in it); the front porch's ceiling, which no beam crosses where the photograph of 2016 looks under it, though a small photograph from inside the lobby shows folds or beams near the piers; the south glass bay's transoms, which no photograph shows, and what its narrow side by the pier is made of (its uprights, set-back pane, low rails and push bars are measured); the lamps in both ceilings and the beams in the south one, the sconces' sizes, the plates and small boxes on the walls and the drain's place; the white course stands out 1.5 cm; the blades of the louvres, the depth of the loading door and of the white door, the sizes of the fire fittings and signs on the street wall; the shapes of the letters on the terrace's wall (as on the front wall), how far they stand off it, and the section and brackets of their light bars; the soffit's and the gutters' colours, read from the shade in the photographs of 2012 and 2016; how high the caps of the south roof's hip stand over it (as on the front roof; their width is measured) and how far out the flat metal lies on the tiles along the hall and the front wall (as round the tower)."
     }
   ]
 }

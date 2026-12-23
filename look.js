@@ -18,7 +18,7 @@ import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, 
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
-import { lampKind, lampsOf, lampsUp, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
+import { lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLights, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
@@ -820,7 +820,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The light of the lamps for a view on `at` (null: again at the last point, after the lamps or the light changed). */
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
-    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + GLASS_LIT * lampK;
+    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + (litSurface(m.name) || GLASS_LIT) * lampK;
     LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
     if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
@@ -853,7 +853,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         return;
       }
       const mat = o.isMesh && !Array.isArray(o.material) ? o.material : null;
-      if (!lampKind(mat?.name, o.name)) return;
+      const kind = lampKind(mat?.name, o.name); if (!kind && !litSurface(mat?.name)) return;
       if (mat.emissive) {
         if (mat.userData.lampDay === undefined) {
           const dark = !mat.emissive.getHex();
@@ -863,7 +863,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         glass.add(mat);
       }
       // an instanced post's glass: its place comes from the post above
-      if (!lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (kind && !lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
     });
     const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
     lamps.set(root, { ...l, glass }); showLamps();
