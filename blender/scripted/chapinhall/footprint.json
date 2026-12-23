@@ -1,0 +1,29 @@
+{
+  "zone": "chapinhall",
+  "notes": "No ground of its own: walks, pits, yard, landings, steps, beds and the low block at the north-east landing are the quads' (chapin_quad.json, college_avenue_south.json). The old hall goes out of the main model's tiles by name; the mesh of its gable bay, which also holds the front of Russ Hall's west pavilion, and the meshes of the terrace walls go by rings.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "old_chapin_hall",
+        "meshes": [
+          "CHAPF_roofs_dormers_UNVERIFIED",
+          "WS105_Chapin_E_bank_retaining_wall_white_ortho2020_LiDARface_UN",
+          "WS107_Chapin_00_tower_SW_pyramid_UNVERIFIED",
+          "WS107_Chapin_01_flat_10_roof142.4_UNVERIFIED.001",
+          "WS108_Chapin_eave_overhang_0.7m_fascia_UNVERIFIED",
+          "WS119_coping",
+          "WS122_Chapin_windows_storey_datum_FFE124p77_UNVERIFIED",
+          "WS123_Chapin_W_entrance_storefront_doors_pair_UNVERIFIED",
+          "WS124_Chapin_W_canopy_soffit_downlights_UNVERIFIED"
+        ],
+        "why": "The main model's Chapin Hall, with the walls, copings, flat canopy and door wall of the court at the music school (college_avenue_south.json has the walls as they stand): walls 0.6 to 1.2 m off, flat roofs in a pale tone, a pyramid on the bell tower, windows by guess. The block is built whole here."
+      },
+      {
+        "name": "old_gable_bay",
+        "ring": [[-185.46, -236.58], [-165.4, -155.01], [-204.24, -145.46], [-224.3, -227.03]],
+        "keep": ["^(?!CHAPF_gable_bay)"],
+        "why": "The old gable, dormers and tiled roofs, one mesh with the front of Russ Hall's west pavilion, which russhall takes, and the old low block, which the quads take"
+      }
+    ]
+  }
+}

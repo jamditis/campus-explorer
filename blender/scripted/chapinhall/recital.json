@@ -1,0 +1,33 @@
+{
+  "zone": "Leshowitz Recital Hall",
+  "buildings": [
+    {
+      "name": "recital",
+      "style": "chapin_hall",
+      "frame": {"origin": [-180.0, -206.0], "toward": [0.238873, 0.971051]},
+      "walls": {"east": 12.7, "north": -4.39, "south": -27.08, "west": 27.6, "foot": 121.0},
+      "roof": {
+        "slope": 0.5, "ridge": {"u": 19.89, "z": 141.35}, "north_apex": -11.39, "south_end": -26.85,
+        "eave": {"east_u": 11.7, "z": 137.27, "north_s": -3.2}, "valley_u": 28.05, "under": 137.08,
+        "soffit": 136.84, "fascia_out": 0.9, "gutter": {"z": [137.0, 137.2], "out": 1.06},
+        "tile": {"pitch": 0.27, "radius": 0.1, "low": 0.03}
+      },
+      "gable": {
+        "face": -27.08, "thick": 0.4, "corner": 12.62, "west_end": 27.0,
+        "axis": 19.58,
+        "crown": [19.58, 141.94],
+        "steps": {"u": [[15.4, 16.62], [22.54, 23.76]], "z": [139.92, 140.32]},
+        "shoulder": {"convex": [[4.55, 139.92], [4.95, 139.85], [5.3, 139.66], [5.55, 139.4], [5.75, 139.12]], "concave": [[5.95, 138.93], [6.2, 138.78], [6.5, 138.69], [6.96, 138.65]]},
+        "coping": {"high": 0.065, "out": 0.022},
+        "window": {"u": [16.83, 22.83], "z": [124.61, 134.33], "mullions": [18.07, 19.27, 20.47, 21.67], "rail": 131.33, "band": [127.4, 128.45], "band_out": 0.25},
+        "roundel": {"at": [19.63, 139.06], "radius": 0.63, "deep": 0.035},
+        "joints": {"u": [16.63, 22.53], "level": 140.25, "foot": 134.6}
+      },
+      "east_windows": {"s": [-17.8, -15.3], "wide": 1.05, "rows": [[125.85, 128.0], [132.1, 134.4]]},
+      "base": {"out": 0.03, "south": 123.3, "east": [{"s": [-26.75, -19.0], "top": 123.32}, {"s": [-19.0, -10.0], "top": 124.05}, {"s": [-10.0, -6.2], "top": 124.4}]},
+      "ground": {"south": [[13, 122.7], [17, 122.65], [21, 122.4], [25, 122.0]], "east": [[-26, 122.8], [-20, 123.1], [-14, 123.5], [-8, 123.9]]},
+      "evidence": "Roof from planes fitted to the 2023 laser scan (3 cm); south gable from two photographs, of 2026 from the south-west and of 2025 from the gate, whose camera is solved on the tower: outline, joints, roundel and window agree within 6 cm.",
+      "unverified": "The east wall is seen only from far above in 2017 (5 pixels a metre). Both pictures were fitted again on the corners of this hall, the stair tower and the old hall (0.6 m): the places of its windows are good to 0.4 m, their heights are taken from the west side. The stone on the gable is read in a photograph of 2012 (0.1 m); on the east wall it shows from above, its steps follow the ground. The eaves' boards and gutter are read where the north eave ends over the link."
+    }
+  ]
+}

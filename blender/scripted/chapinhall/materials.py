@@ -1,0 +1,35 @@
+"""What Chapin Hall and the music school are made of: {key: (kind, name, colour, roughness, metal)}.
+Stucco, tiles, panes and dark red metal are the ones of the neighbours; the rest is read in the
+photographs of 2024 and 2026 beside a white wall in the same light."""
+
+MATERIALS = {
+    "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
+    "wall_new": ("plaster", "chapin_wall_new", "#dcd8ce", 0.9, 0),
+    "wall_grey": ("plaster", "chapin_wall_weathered", "#b4aea1", 0.93, 0),
+    "carving": ("plaster", "russ_carving", "#e9e4d8", 0.88, 0),
+    "base": ("concrete", "chapin_base_stone", "#c9b497", 0.9, 0),
+    "glass": ("glass", "window", "#2b3640", 0.15, 0),
+    "tile": ("rooftile", "kasser_clay", "#b5583c", 0.75, 0),
+    "shingle": ("plaster", "russ_shingle", "#9c4636", 0.85, 0),
+    "frame": ("metal", "chapin_frame", "#3c343a", 0.55, 0.1),
+    "door": ("metal", "chapin_door", "#4a4148", 0.55, 0.1),
+    "dormer_frame": ("metal", "chapin_dormer_frame", "#585b5f", 0.6, 0.1),
+    "maroon": ("metal", "kasser_maroon", "#7a3c42", 0.58, 0.27),
+    "coping": ("metal", "chapin_coping", "#c48a80", 0.6, 0.1),
+    "gutter": ("metal", "chapin_gutter", "#2c2624", 0.6, 0.2),
+    "spout": ("metal", "russ_spout_brown", "#4b3127", 0.6, 0.2),
+    "shade": ("metal", "russ_shade", "#2a1712", 0.9, 0),
+    "soffit": ("metal", "chapin_soffit", "#3d2620", 0.75, 0),
+    "belvedere_soffit": ("plaster", "chapin_belvedere_soffit", "#8d7768", 0.88, 0),
+    "roofing": ("concrete", "chapin_flat_roof", "#3b373c", 0.92, 0),
+    "terrace": ("concrete", "chapin_roof_terrace", "#3e2c29", 0.92, 0),
+    "iron": ("metal", "russ_black", "#1f1f20", 0.5, 0.3),
+    "iron_worn": ("metal", "chapin_iron_worn", "#867d70", 0.7, 0.1),
+    "rail": ("metal", "chapin_white_rail", "#d4d3ce", 0.5, 0.1),
+    "letter": ("metal", "russ_letter", "#2b2a2b", 0.5, 0.2),
+    "canopy": ("metal", "chapin_canopy", "#8d8c88", 0.5, 0.3),
+    "zinc": ("metal", "deck_zinc", "#b4b9bb", 0.5, 0.4),
+    "flashing": ("metal", "russ_flashing", "#b8c2bd", 0.5, 0.4),
+    "white": ("metal", "chapin_white_metal", "#e2e1dc", 0.5, 0),
+    "lens": ("glass", "lamp_lens", "#d8dcdf", 0.15, 0),
+}

@@ -10,11 +10,14 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "ble
 
 from facade import (  # noqa: E402
     blocks,
+    bow,
     carved,
     grilles,
+    inlay,
     lines,
     lowroof,
     masonry,
+    moulding,
     patchwork,
     plates,
     relief,
@@ -382,6 +385,70 @@ class LowRoof(unittest.TestCase):
         for skin, shut, end in four:
             self.assertEqual(loose([*skin, *shut, end]), [])
         self.assertLess(len(four[0][0]), len(six[0][0]))
+
+
+class Inlay(unittest.TestCase):
+    def test_an_arch_in_a_wall_of_rectangles_closes(self):
+        line, ring = Line((0, 0), 0), patchwork.arched(1.0, 2.0, 0.5, 2.0)
+        cut = inlay.hole(ring, 0.1)
+        beside = relief.Patch(3.0, 3.5, 0.7, 1.2, 0.1, "glass")
+        made = relief.skin(line, (0.0, 4.0), (0.0, 3.0), [beside, cut])
+        pieces = [patchwork.Piece(ring, 0.2, "glass")]
+        whole = inlay.fill(line, made, cut, pieces, ring)
+        plain = relief.skin(line, (0.0, 4.0), (0.0, 3.0), [])
+        self.assertEqual(len(relief.rim(whole)), len(relief.rim(made)) - len(relief.rim(plain)))
+        area = sum(_area(r) for r in whole["glass"])
+        self.assertAlmostEqual(area, 0.25 + 1.0 + math.pi / 8, delta=0.01)
+        with self.assertRaises(ValueError):
+            inlay.fill(line, plain, cut, pieces, ring)
+
+
+class Mouldings(unittest.TestCase):
+    """A moulding along a line on a wall: closed, on the line's outer side, mitred at corners."""
+
+    PROFILE = [(0.02, 0.0), (0.02, 0.2), (-0.1, 0.2), (-0.05, 0.0)]
+
+    def test_a_band_over_an_arch_ends_square(self):
+        path = patchwork.arc((2.0, 1.0), 1.0, 180, 0, 24)
+        made = moulding.along(Line((5, 5), 90), path, self.PROFILE)
+        self.assertEqual(loose(made), [])
+        self.assertAlmostEqual(volume(made), 0.019 * math.pi * 1.105, delta=0.001)
+        self.assertAlmostEqual(max(p[2] for f in made for p in f), 2.2, delta=0.01)
+
+    def test_a_frame_round_a_panel_has_full_corners(self):
+        path = [(0, 0), (0, 1), (2, 1), (2, 0)]
+        made = moulding.along(Line((0, 0), 0), path, self.PROFILE, closed=True)
+        self.assertEqual(loose(made), [])
+        self.assertGreater(volume(made), 0.019 * 6)
+        self.assertAlmostEqual(min(p[0] for f in made for p in f), -0.2)
+        self.assertAlmostEqual(max(p[2] for f in made for p in f), 1.2)
+
+
+class Bows(unittest.TestCase):
+    """A wall on a circle: closed with its lid, floor and back, and round to the measured radius."""
+
+    def test_a_round_wall_with_a_window_and_a_base_closes(self):
+        face = bow.Bow((3.0, 5.0), 10.0)
+        patches = [
+            relief.Patch(30, 35, 1.0, 2.0, 0.06, "maroon"),
+            relief.Patch(30.5, 34.5, 1.1, 1.9, 0.12, "glass"),
+            relief.Patch(30, 35, 0.95, 1.0, -0.04, "wall"),
+            relief.Patch(10, 35, 0.1, 1.5, -0.03, "base"),
+            relief.Patch(32, 40, 1.5, 2.5, 0.03, "wall"),
+        ]
+        marks = [b for p in patches for b in p.a]
+        stops = face.points(0, 80, 5.0, marks)
+        made = bow.skin(face, stops, (0, 3), patches)
+        arc = [face.at(b) for b in stops]
+        behind = [(3.0, 5.0)]
+        for p, q in ((arc[-1], behind[0]), (behind[0], arc[0])):
+            made.setdefault("wall", []).append([(*p, 0), (*q, 0), (*q, 3), (*p, 3)])
+        made["wall"].append([(*p, 3) for p in arc + behind])
+        made["wall"].append([(*p, 0) for p in (arc + behind)[::-1]])
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 100 * math.radians(80) / 2 * 3, delta=0.6)
+        for key in ("round glass", "round maroon", "maroon", "round base"):
+            self.assertTrue(made[key], key)
 
 
 if __name__ == "__main__":

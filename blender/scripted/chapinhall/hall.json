@@ -1,0 +1,57 @@
+{
+  "zone": "Chapin Hall old hall",
+  "buildings": [
+    {
+      "name": "hall",
+      "style": "chapin_hall",
+      "frame": {"origin": [-180.0, -206.0], "toward": [0.238873, 0.971051]},
+      "walls": {"s": [1.35, 45.95], "u": [1.4, 13.47], "foot": 123.6, "top": 136.74},
+      "behind_gable": [18.83, 28.45],
+      "eave": {"s": [0.17, 47.12], "u": [0.21, 14.68], "z": 136.85},
+      "rows": {
+        "east": {"cellar": [126.53, 127.58], "first": [128.93, 130.52], "second": [131.81, 133.45], "third": [134.82, 136.39]},
+        "west": {"first": [129.13, 130.68], "second": [131.96, 133.46], "third": [134.8, 136.39]},
+        "north": {"first": [129.0, 130.6], "second": [131.9, 133.4], "third": [134.8, 136.4]}
+      },
+      "axes": {
+        "east": {
+          "south_half": [[3.385, 4.370], [5.015, 6.000], [7.755, 8.740], [10.505, 11.490], [12.265, 13.250], [15.085, 16.070], [16.835, 17.820]],
+          "north_half": [[29.490, 30.475], [31.270, 32.255], [34.300, 35.285], [36.050, 37.035], [38.950, 39.935], [41.870, 42.855], [43.630, 44.615]]
+        },
+        "west": [
+          [43.51, 44.49], [41.91, 42.89], [35.40, 36.38], [33.80, 34.78], [31.61, 32.59], [29.95, 30.93], [27.70, 28.68],
+          [26.10, 27.08], [22.99, 23.97], [19.96, 20.94], [18.33, 19.31], [16.00, 16.98], [14.40, 15.38]
+        ],
+        "north": [[3.46, 4.44], [10.36, 11.34]],
+        "north_first_row": [[3.46, 4.44]]
+      },
+      "west_first_row": {"north_most": 32.7, "shift": -0.16, "door": 23.48},
+      "sash": {
+        "casing": 0.065, "foot": 0.1, "stile": 0.055, "lower_stile": 0.08, "rail": 0.085,
+        "depths": {"casing": 0.045, "upper": 0.115, "lower": 0.095, "upper_pane": 0.15, "lower_pane": 0.135}
+      },
+      "cellar_window": {"back": 0.1, "frame": 0.06, "sill": 0.09},
+      "blind_arch": {"wider": 0.1, "top": 131.135, "deep": 0.03},
+      "sill": {"high": 0.18, "out": 0.05, "wider": 0.16},
+      "string": {
+        "profile": [[-0.05, 131.53], [0.015, 131.53], [0.05, 131.565], [0.05, 131.655], [0.085, 131.66], [0.09, 131.685], [0.11, 131.7], [0.135, 131.76], [0.135, 131.775], [0.0, 131.826], [-0.05, 131.826]],
+        "dentils": {"pitch": 0.052, "wide": 0.032, "z": [131.603, 131.658], "out": [0.045, 0.074]}
+      },
+      "water_table": {"profile": [[-0.05, 127.855], [0.06, 127.855], [0.06, 128.05], [0.0, 128.08], [-0.05, 128.08]]},
+      "flood_light": {"s": 16.42, "z": 133.32},
+      "terrace_door": {"wide": 1.0, "z": [128.36, 130.62], "back": 0.12, "arch": {"half": 0.72, "crown": 131.2, "band": 0.12, "out": 0.04, "deep": 0.05}},
+      "bay": {
+        "s": [47.4, 50.5], "u": [5.9, 9.45], "foot": 127.0, "top": 138.08, "top_under_the_eave": 136.8,
+        "south_window": {"u": [6.05, 7.05], "z": [137.55, 138.0]},
+        "door": {"face": "east", "s": [48.4, 49.5], "sill": 128.24, "head": 130.4}
+      },
+      "north_lamp": {"u": 11.5, "z": 133.5},
+      "ground": {
+        "east": [[2, 126.1], [18, 126.5], [23.65, 127.6], [29.5, 126.05], [35, 126.2], [38, 127.1], [41, 127.7], [44, 128.15]],
+        "north": 128.2
+      },
+      "evidence": "Planes and eaves from the 2023 laser scan and five solved photographs (5 cm); east rows and axes of the north half from the drone photograph of October 2024, of the south half from the photograph of 2026 (3 cm); west axes and the west wall's plane from two drone photographs of October 2024 and the photograph of 2026 from College Avenue, which look along the wall from both ends (5 cm).",
+      "unverified": "How far the south wall stands in from the eave: as on the other sides; that it is blank shows in two aerials of 2016. North windows: the axis east of the bay is partly covered by it in the photograph; the axis west of it has no window in the first row, since the half-round wing stands in front of the wall there up to 131.86. The cellar windows of the north half, which the drone photograph shows 0.15 m lower than those of the south half, stand at the same height here: that photograph also shows the water table 0.15 m too low. The bay: east wall from two photographs and the edge of the landing in the scan (0.15 m), west wall 0.15 m. Its east face is in no photograph: that the north-east door stands there follows from the landing, its place and size are judged."
+    }
+  ]
+}

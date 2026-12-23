@@ -1,0 +1,34 @@
+{
+  "zone": "Chapin Hall small towers",
+  "buildings": [
+    {
+      "name": "towers",
+      "style": "chapin_hall",
+      "frame": {"origin": [-180.0, -206.0], "toward": [0.238873, 0.971051]},
+      "stair": {
+        "apex": [-3.13, 7.73, 142.39], "eave": {"s": [-5.65, -0.65], "u": [5.25, 10.2], "z": 141.15},
+        "walls": {"s": [-5.2, -1.1], "u": [5.7, 9.75], "foot": 123.5}, "spout": 9.3, "spout_foot": 131.35
+      },
+      "middle": {
+        "apex": [7.65, 13.12, 140.93], "eave": {"s": [5.72, 9.67], "u": [11.2, 15.0], "z": 139.75},
+        "walls": {"s": [6.1, 9.3], "u": [11.55, 14.72], "foot": 135.8}, "spout": 13.9,
+        "window": [7.75, 137.65], "ledge": 136.36
+      },
+      "north": {
+        "apex": [39.61, 13.03, 140.91], "eave": {"s": [37.54, 41.58], "u": [11.15, 15.03], "z": 139.68},
+        "walls": {"s": [37.9, 41.25], "u": [11.5, 14.72], "foot": 130.7}, "spout": 12.5,
+        "window": [39.6, 137.7], "ledge": 131.42,
+        "arch": {"s": [39.08, 40.12], "z": [133.3, 135.4], "deep": 0.3}
+      },
+      "quatrefoil": {
+        "lobe": 0.42, "off": 0.42, "corner": 0.52,
+        "edge": 0.05, "out": 0.03, "lip": [0.2, 0.03], "hollow": 0.03, "deep": 0.2,
+        "frame": {"lobe": 0.26, "off": 0.29, "band": 0.075, "bar": 0.08}
+      },
+      "cavetto": [[-0.03, -0.5], [0.0, -0.5], [0.03, -0.42], [0.1, -0.3], [0.2, -0.22], [0.22, -0.12], [-0.03, -0.12]],
+      "board": 0.1, "rod": 0.7,
+      "evidence": "Roofs from planes fitted to the 2023 laser scan (3 cm); west walls, quatrefoil windows and the arched window from the drone photograph c7KXTLJ of October 2024: with the overhang the same on both sides the wall stands at u 14.72 (5 cm); the hollow under the eaves and the rods from the photograph of 2026 from College Avenue.",
+      "unverified": "The walls of the stair tower: 0.45 m inside the eave. That its south and west faces are plain shows only in two aerials of 2016 (0.2 m a pixel). Downspouts: read in one photograph each."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "zone": "Russ Hall fronts",
+  "buildings": [
+    {
+      "name": "fronts",
+      "style": "russ_hall",
+      "frame": {"origin": [-176.0, -250.0], "toward": [0.971134, -0.238533]},
+      "axis": {"s": 24.155, "u": 14.12},
+      "west_wing": {"s": [0.68, 12.0], "u": [3.44, 24.8], "axis": 6.3},
+      "east_wing": {"s": [36.29, 47.4], "u": [3.44, 24.8], "axis": 41.78},
+      "centre": {"s": [12.0, 36.29], "u": [7.98, 20.5]},
+      "unseen": {"west": [11.845, 8.3], "east": [47.245, 24.8]},
+      "foot": {"north_centre": 126.13, "north_west_wing": 123.62, "north_east_wing": 125.6, "west": 121.9, "south_west": 123.9, "south_centre": 124.7, "south_east": 124.2, "east": 124.7},
+      "depth": {"west": 121.5, "centre": 123.6, "east": 123.7},
+      "soffit": 135.02,
+      "strings": {"third": [133.17, 133.3], "second": [130.24, 130.37], "out": 0.04},
+      "panels": {"z": [133.47, 134.74], "from_window": 0.18, "from_corner": 0.17, "line": 0.06, "least": 0.35},
+      "rows": {"third": [133.33, 134.93], "second": [130.4, 132.01], "ground": [127.07, 128.79]},
+      "sash": {"frame": 0.09, "stile": 0.05, "mullion": 0.2, "meeting": 0.35, "depths": [0.02, 0.1, 0.125, 0.14], "sill_out": 0.05},
+      "slim": {"frame": 0.05, "stile": 0.03, "mullion": 0.1, "meeting": 0.35, "depths": [0.02, 0.07, 0.09, 0.09]},
+      "arches": {
+        "brown": {"casing": 0.05, "post": 0.08, "leaf": 0.08, "lunette": 0.6, "transom": 128.1, "rail": [126.93, 127.02], "panel": [126.4, 126.86], "depths": {"casing": 0.02, "frame": 0.08, "glass": 0.12, "fan": 0.11}},
+        "white": {"bar": 0.07, "post": 0.09, "depths": {"frame": 0.2, "glass": 0.24}}
+      },
+      "north": {
+        "centre": {"at": [13.17, 15.75, 18.33, 20.9, 27.41, 29.98, 32.56, 35.1], "wide": 1.0, "rows": ["third", "second", "ground"], "brown_panel": {"at": [20.9, 29.98, 35.1], "foot": 126.62}, "sill": [126.93, 127.05], "louvre_box": {"at": 13.17, "s": [12.3, 13.85], "out": 0.75, "foot": 125.9, "front": 126.62, "back": 127.04, "slats": 5}},
+        "bay": {"at": 24.155, "half": 1.25, "lights": [[0.09, 0.51], [0.77, 1.73], [1.99, 2.41]], "third": [133.375, 134.965], "second": [130.7, 132.06], "portal": {"half": 1.26, "z": [126.0, 129.84], "deep": 0.45}},
+        "wings": {
+          "pairs": {"at": [3.21, 9.4, 38.73, 44.85], "wide": 2.0},
+          "singles": {"at": [6.3, 41.78], "wide": 1.09},
+          "rows": ["third", "second"],
+          "arches_west": {"look": "brown", "at": [3.21, 6.3, 9.4], "wide": 2.09, "crown": 129.15, "foot": 126.42, "rail": [126.95, 127.03], "panel": [126.48, 126.88], "sill": [126.14, 126.44], "ear": 0.02, "sill_out": 0.09},
+          "arches_east": {"look": "white", "at": [38.69, 41.72, 44.8], "wide": 2.03, "crown": 129.18, "foot": 126.5, "transom": 128.05, "lights": [[127.07, 127.98], [126.6, 126.98]], "sill": [126.22, 126.52], "ear": 0.02, "sill_out": 0.09}
+        }
+      },
+      "plinth": {"z": [125.88, 126.14], "out": 0.13, "west": [20.6, 20.45], "east": [20.45, 7.35]},
+      "cellar_door": {"wing": "west", "s": 9.42, "wide": 1.24, "z": [123.62, 125.84], "deep": 0.5},
+      "floodlights": {"at": [6.46, 41.62], "z": 132.48, "plate": 0.18, "out": 0.52, "collar": 132.97, "head": [0.42, 0.34]},
+      "vents": [{"wall": "west", "s": 1.815, "z": [129.07, 129.28], "wide": 0.64}, {"wall": "centre", "s": 32.56, "z": [129.27, 129.42], "wide": 0.32}],
+      "returns": {
+        "windows": {"u": [21.33, 23.34], "wide": 1.0, "rows": ["third", "second"]},
+        "arch": {"crown": 129.22, "west": {"u": 22.5, "wide": 1.94, "look": "brown", "foot": 126.3, "transom": 128.2}, "east": {"u": 22.37, "wide": 2.0, "look": "white", "foot": 126.99, "transom": 128.12, "lights": [[127.08, 128.05]], "sill": [126.86, 127.01]}, "louvre": {"side": "east", "z": [126.3, 126.79]}}
+      },
+      "west": {
+        "pairs": {"u": [5.91, 10.0, 14.12, 18.23, 22.34], "wide": 2.05, "rows": ["third", "second"]},
+        "arches": {"look": "brown", "u": [5.91, 22.34], "wide": 1.95, "crown": 129.12, "foot": 126.29, "sill": [126.1, 126.31]}
+      },
+      "south": {
+        "centre": {
+          "upper": {"at": [16.82, 18.47, 20.82, 23.17, 24.87, 27.22, 29.57, 31.17], "wide": 1.0, "rows": ["third", "second"]},
+          "ground": {"at": [16.87, 18.37, 23.02, 24.67, 29.37, 30.97], "wide": 0.95, "z": [127.05, 128.75]},
+          "narrow": {"at": [20.67, 26.97], "wide": 0.45, "z": [127.45, 128.75]}
+        },
+        "wings": {"at": [3.21, 6.3, 9.4, 38.73, 41.78, 44.85], "wide": 1.05, "rows": ["third", "second"]},
+        "hidden": [[10.0, 14.92], [33.375, 38.0]],
+        "slit": {"at": 43.25, "wide": 0.25, "z": [130.65, 131.6]}
+      },
+      "court_side": {"pairs": {"u": 5.45, "wide": 1.75, "rows": ["third", "second"]}, "single": {"u": 6.2, "wide": 0.75, "z": [126.35, 127.95]}},
+      "east": {"pairs": {"u": [5.91, 10.0, 14.12, 18.23, 22.34], "wide": 2.05, "rows": ["third", "second"]}, "ground": {"u": [10.0, 14.12, 18.23], "wide": 2.05}, "arches": {"look": "brown", "u": [22.34], "wide": 1.95, "crown": 129.12, "foot": 126.29, "sill": [126.1, 126.31]}, "door": {"u": 6.8, "wide": 1.0, "foot": 124.74, "tall": 2.15}},
+      "evidence": "North: two drone photographs of 21 September 2017 solved together with the 2023 scan (roof planes, terrace), window edges within 1 px (2 cm); the same edges in a photograph of 20 August 2026 (0.5 px) and one of 26 July 2023 (2 px). West: photograph of 20 August 2026 (window edges 0.7 px). South: aerial photograph of 1 June 2016, 9 px a metre, corners within 1.6 px (0.17 m); its south windows are set from the east tower's inner corner, which it shows too. The east wing is not the west wing's mirror: its windows, arches and its two side walls stand 0.18 to 0.25 m nearer the centre in the photographs of 2017 and 2026, and the lines of sight of three cameras meet there. Plinth, cellar door and flood lights: photographs of 2017, 2023 and 2026 (4 cm). Walls stand 1.05 to 1.3 m behind the eaves that the scan measures.",
+      "unverified": "The south windows and downspouts are right to 0.2 m along the wall. The plinth of the east wing and the feet of its arches are behind shrubs: as at the west wing. The cellar door behind the railings: its lower half and its foot, which is the well's floor. The south wall of the centre lies between the mirror of the north one (7.74) and what the aerial photograph has (8.1). No photograph shows the east side: its windows repeat the west side's, only the door sill is measured. The west wing's corner beside the west tower looks away from every camera: as at the east wing. The ground floor of the south wings stands behind the low bays, the arch north of the annex behind an oak: as the ones beside them. The wings' rows read 0.10 m lower than the centre's in every photograph; the string courses run round the corners without a step, so one height is used (the mean)."
+    }
+  ]
+}

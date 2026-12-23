@@ -1,0 +1,22 @@
+{
+  "zone": "Russ Hall low south parts",
+  "buildings": [
+    {
+      "name": "south",
+      "style": "russ_hall",
+      "frame": {"origin": [-176.0, -250.0], "toward": [0.971134, -0.238533]},
+      "west_bay": {"s": [0.5, 11.7], "u": [-0.35, 3.44], "foot": 123.5, "roof": 129.05, "rim": 130.45, "rim_wide": 0.35,
+        "ledge": [125.55, 125.72], "recesses": {"at": [3.21, 6.3, 9.4], "wide": 2.0, "foot": 125.75, "crown": 128.9, "deep": 0.12}},
+      "sash": {"frame": 0.08, "stile": 0.05, "mullion": 0.2, "meeting": 0.35, "depths": [0.02, 0.1, 0.125, 0.14]},
+      "centre_wall": 7.98,
+      "east_bay": {
+        "s": [36.6, 47.2], "u": [-0.35, 3.44], "foot": 123.9, "roof": 129.85, "rim": 130.48, "rim_wide": 0.3, "rim_openings": [130.02, 130.3], "post": 0.22, "post_pitch": 1.75,
+        "ledge": [125.55, 125.72], "recesses": {"at": [38.73, 41.78, 44.85], "wide": 2.0, "foot": 125.75, "crown": 128.9, "deep": 0.3},
+        "west_window": {"u": 1.75, "wide": 1.05, "z": [126.32, 127.97]}, "east_door": {"u": 2.0, "wide": 1.0, "foot": 125.57}
+      },
+      "basement_ledge": {"s": [14.92, 33.375], "front": 7.0, "top": 126.32, "fall": 0.12, "foot": 123.5, "windows": {"at": [27.2, 31.0], "wide": 1.3, "z": [124.95, 125.55]}},
+      "evidence": "Outlines, roofs, rims and the basement ledge from the 2023 laser scan; the east bay's south and west faces from the aerial photograph of 1 June 2016; door sills from the ground of the quads (scan).",
+      "unverified": "The west bay's walls stand behind trees in every photograph: plain, with the east bay's recesses. The east face of the east bay and its door behind the raised landing: no photograph. The basement windows are only dark patches."
+    }
+  ]
+}

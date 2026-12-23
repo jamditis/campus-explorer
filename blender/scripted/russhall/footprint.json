@@ -1,0 +1,28 @@
+{
+  "zone": "russhall",
+  "notes": "No ground of its own: terrace, ramp, wells, steps and beds are the quads' (chapin_quad.json). The old hall goes out of the main model's tiles by name; its west pavilion's front is part of a mesh named after Chapin Hall and goes by a ring.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "old_russ_hall",
+        "meshes": [
+          "RUSSF_centre_UNVERIFIED",
+          "RUSSF_roofs_belfries_UNVERIFIED",
+          "WS132_Russ_Hall_additions_flat_roof_membrane_UNVERIFIED",
+          "WS132_Russ_Hall_chimneys_stucco_LiDAR2023_class6_peaks_UNVERIFI",
+          "WS132_Russ_Hall_dormer_windows_dark_glass",
+          "WS132_Russ_Hall_hip_roofs_red_tile_26deg_eave0p6_LiDAR2023_UNV",
+          "WS132_Russ_Hall_water_table_base_band_UNVERIFIEDheight.001",
+          "WS132_Russ_Hall_window_trim_white_and_sills_UNVERIFIEDrhythm"
+        ],
+        "why": "The main model's Russ Hall: walls up to a metre off, windows by guess, roofs without tiles' slope, a square annex. The hall is built whole here."
+      },
+      {
+        "name": "russ_front_in_chapins_mesh",
+        "ring": [[-171.0, -234.0], [-157.0, -234.0], [-157.0, -225.0], [-171.0, -225.0]],
+        "keep": ["^(?!CHAPF_gable_bay)"],
+        "why": "The front of Russ Hall's west pavilion, which the main model keeps in the mesh of Chapin Hall's gable bay (about 900 triangles)"
+      }
+    ]
+  }
+}

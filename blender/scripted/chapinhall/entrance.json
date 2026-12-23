@@ -1,0 +1,33 @@
+{
+  "zone": "Chapin Hall music school entrance",
+  "buildings": [
+    {
+      "name": "entrance",
+      "style": "chapin_hall",
+      "frame": {"origin": [-180.0, -206.0], "toward": [0.238873, 0.971051]},
+      "wall_u": 29.35,
+      "frame_s": [-4.32, 0.63],
+      "post_wide": 0.4,
+      "doors": {
+        "pairs": [[-1.8, 0.2], [-3.92, -1.92]], "z": [124.72, 127.33], "mid_rail": [125.68, 125.79],
+        "panes": {"in_from_the_side": 0.17, "in_from_the_middle": 0.15, "z": [124.96, 127.18]},
+        "pull": {"z": [125.5, 126.03], "out": 0.09, "bow": 0.08, "from_the_middle": 0.13}
+      },
+      "panel": [127.36, 127.7],
+      "transoms": {"stops": [0.23, -0.81, -1.86, -2.91, -3.95], "z": [127.75, 129.1], "bar": 0.08},
+      "wall_lights": {"s": [0.45, -4.2], "z": [127.15, 128.05], "lens": [127.4, 127.85]},
+      "fascia": {"u": 32.1, "back": 29.3, "thick": 0.1, "s": [-3.77, 0.79], "z": [128.78, 129.47], "ledge": 128.64, "wider": 0.05, "joints": [-0.73, -2.25]},
+      "letters": {"lines": ["JOHN J. CALI", "SCHOOL OF MUSIC"], "s": [[-0.81, -2.17], [-0.5, -2.47]], "z": [[129.1, 129.25], [128.87, 129.02]]},
+      "canopy": {
+        "u": [30.0, 32.18], "s": [-4.28, 1.2], "edge": [129.45, 129.57], "crown": 130.62,
+        "sheet": 0.18, "tympanum": 31.38, "beam": 0.1, "ribs": 9, "rib_step": 0.442
+      },
+      "upper_wall": {"u": [29.0, 30.05], "s": [-4.57, 0.65], "z": [129.3, 131.3]},
+      "terrace": {"floor": 131.38, "u": [27.0, 29.3], "ledge": {"z": 132.0, "u": [28.9, 30.35]}, "rail": {"u": 29.6, "z": 132.42, "s": [1.1, -0.45, -2.2, -3.95]}},
+      "foot": 123.0,
+      "landing": 124.72,
+      "evidence": "Photograph of 2026 from College Avenue with its camera solved again so that the landing and the west block's foot fit (3 cm); crown and extent of the canopy, terrace and its broad ledge also from the 2023 laser scan. The sign hangs under the front of the canopy: its north side shows as far back as the door wall, and one looks up behind it at the lights over the doors, so it is a front with a side in the north and no floor; from there no side shows in the south.",
+      "unverified": "How far behind the canopy's front the sign stands, to 0.15 m. The dark wedges on the vault's underside are read as flat ribs that taper toward the wall. The rail's place on the ledge follows from its height over the terrace, which is taken as 1.05 m."
+    }
+  ]
+}

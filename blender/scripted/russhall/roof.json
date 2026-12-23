@@ -1,0 +1,48 @@
+{
+  "zone": "Russ Hall roof",
+  "buildings": [
+    {
+      "name": "roof",
+      "style": "russ_hall",
+      "frame": {"origin": [-176.0, -250.0], "toward": [0.971134, -0.238533]},
+      "wings": {"slope": 0.544, "at": 135.445, "west": {"s": [-0.464, 12.957], "u": [2.428, 25.807]}, "east": {"s": [35.303, 48.797], "u": [2.428, 25.807]}, "ridge": 139.1, "ridge_s": [6.28, 42.03], "hips_u": [9.16, 19.1]},
+      "centre": {"slope": 0.507, "at": 135.445, "u": [6.873, 21.402], "ridge": 139.125, "ridge_u": 14.12},
+      "bay_ends": {"s": [22.45, 25.86], "behind": 20.36},
+      "thick": 0.13,
+      "eave_tile": {"pitch": 0.217, "radius": 0.092, "out": 0.035, "low": 0.1, "reach": 0.4},
+      "cap": {"length": 0.35, "radius": 0.1, "high": 0.075},
+      "gutter": {"out": 0.083, "z": [135.12, 135.25]},
+      "valley": {"wide": 0.17, "over": 0.02},
+      "walls": {"west": {"s": [0.68, 12.0], "u": [3.44, 24.8]}, "east": {"s": [36.29, 47.4], "u": [3.44, 24.8]}, "centre": {"s": [12.0, 36.29], "u": [7.98, 20.5]}, "bay": [21.42, 26.89]},
+      "bed_mould": {"z": [134.985, 135.07], "out": 0.07},
+      "frieze_top": {"wings": 135.9, "south": 135.93, "north": 135.82},
+      "brackets": {
+        "wide": 0.13, "z": [135.08, 135.27], "reach": {"wings": 0.9, "centre": 0.77}, "purlin": [0.24, 0.1, 135.5],
+        "north": {"centre": [12.57, 13.77, 15.15, 16.35, 17.73, 18.93, 20.3, 28.01, 29.38, 30.58, 31.96, 33.16, 34.5, 35.7], "west": [2.11, 4.31, 5.65, 6.95, 8.3, 10.5], "east": [37.63, 39.83, 41.13, 42.43, 43.75, 45.95]},
+        "south": {"centre": [16.22, 17.65, 19.07, 20.22, 21.42, 22.57, 24.02, 25.47, 26.62, 27.82, 28.97, 30.37, 31.77], "west": [2.58, 3.84, 5.67, 6.93, 8.77, 10.03], "east": [38.1, 39.36, 41.15, 42.41, 44.22, 45.48]},
+        "ends_u": [4.79, 7.03, 8.88, 11.12, 13.0, 15.24, 17.11, 19.35, 21.22, 23.46],
+        "court_u": [4.45, 21.93, 22.74, 23.94]
+      },
+      "downspouts": {
+        "radius": 0.05, "off": 0.09, "green_above": 134.4, "collars": 1.85,
+        "north": {"s": [19.6, 28.55], "foot": 126.05, "green_above": [134.4, 131.0]}, "south": {"s": [19.67, 28.42], "foot": 126.28}, "west": {"u": [20.4, 8.02], "foot": 130.05, "look": "dark"},
+        "returns": {"u": 24.4, "foot": 125.6, "green_above": [128.9, 131.1]}, "court_side_of_east_wing": {"u": 3.95, "foot": 124.2}
+      },
+      "dormers": {
+        "ridge": 138.21, "slope": 0.585, "half": 1.1, "body": 1.45, "window": {"wide": 1.35, "z": [136.5, 137.45], "lights": 2}, "overhang": 0.35, "knob": 0.1,
+        "tile": {"pitch": 0.24, "radius": 0.085, "out": 0.02, "low": 0.055, "reach": 0.3}, "cap": {"length": 0.42, "radius": 0.09, "high": 0.07},
+        "north_hips": {"s": [6.27, 42.05], "front": 24.09}, "south_hips": {"s": [6.24, 42.04], "front": 4.2},
+        "west": {"u": [11.55, 16.71], "front": 1.2}, "east": {"u": [11.52, 16.68], "front": 47.05},
+        "south": {"s": [17.6, 20.86, 24.13, 27.42, 30.69], "front": 8.83},
+        "north_small": {"s": [17.0, 31.3], "front": 19.42, "ridge": 138.0, "half": 0.79, "body": 0.92, "window": {"wide": 0.82, "z": [136.6, 137.55], "lights": 1}}
+      },
+      "skylights": {"down_slope": 1.7, "wide": 0.55, "west_slopes": [[3.5, 14.15], [3.5, 8.9], [39.45, 19.5], [39.55, 8.6]], "east_slopes": [[8.75, 19.25], [8.6, 8.65], [44.6, 14.15], [44.6, 8.9]]},
+      "hatches": {"flat": {"s": [19.9, 21.4], "u": [12.5, 13.9], "over": 0.19}, "box": {"s": [32.5, 33.6], "u": [10.9, 12.2], "top": 138.7}},
+      "chimneys": {"west": {"s": [10.81, 11.57], "u": [11.1, 12.1]}, "east": {"s": [36.6, 37.4], "u": [10.98, 12.14]}, "top": 140.53, "louvres": [140.05, 140.5], "slats": 4},
+      "vents": [[11.3, 17.6], [33.2, 17.7], [37.1, 17.7], [7.8, 23.1], [40.2, 23.2]],
+      "mast": {"at": [11.16, 9.8], "top": 147.0, "radius": 0.03},
+      "evidence": "Roof planes, ridges, towers, chimneys and all fifteen dormers from the 2023 laser scan (planes 2 cm, dormers 3 cm); the eaves' lines there are the gutters' outer edges, 8 cm outside the tiles; dormer windows and brackets from photographs of 2017, 2023 and 2026; skylights and hatches from the drone photograph of 21 September 2017 and the aerial photograph of 1 June 2016 laid on the roof planes.",
+      "unverified": "The dormers' boxes (their windows) are 8 to 10 cm lower and narrower than the scan's ridges suggest, after the photographs. The skylights of the east slope are seen only edge on (their u to 0.3 m). The mast's foot to 0.5 m. Brackets of the south and east eaves repeat the north's: one on each side of a window and one across each corner."
+    }
+  ]
+}

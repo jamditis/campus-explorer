@@ -1,0 +1,35 @@
+{
+  "zone": "Russ Hall west annex",
+  "buildings": [
+    {
+      "name": "annex",
+      "style": "russ_hall",
+      "frame": {"origin": [-176.0, -250.0], "toward": [0.971134, -0.238533]},
+      "outline": {"s": [-7.05, 0.68], "u": [7.78, 20.65]},
+      "laps": 0.1,
+      "panel": 0.04,
+      "pier": 0.75,
+      "corner": 0.05,
+      "bow": {"u": [11.55, 16.85], "centre": [-3.83, 14.2], "radius": 4.17, "front": -8.0, "facets": 20},
+      "foot": 121.45,
+      "roof": 130.2,
+      "coping": {"z": [130.05, 130.14], "out": 0.1},
+      "cornice": {"z": [129.8, 130.05], "out": 0.12},
+      "sill": {"z": [125.68, 125.92], "out": 0.06},
+      "windows": {
+        "bar": 0.055, "stout": 0.1,
+        "west": {"recess": 0.15, "u": [[8.45, 11.1], [17.04, 19.69]], "z": [126.0, 128.82], "panes": [4, 4]},
+        "bow": {"half": 2.6, "deep": 0.12, "bar": 0.05, "z": [125.95, 128.9], "panes": [10, 4]},
+        "south": {"s": [[-6.33, -3.48], [-2.76, 0.05]], "z": [125.9, 128.85], "panes": [4, 4], "recess": 0.32},
+        "north": {"s": [-2.58, 0.0], "z": [125.9, 129.05], "panes": [4, 4], "recess": 0.3}
+      },
+      "north_door": {"s": [-6.11, -3.25], "z": [126.1, 129.05], "recess": 0.37, "side_lights": 0.42, "rails": [127.0, 127.7, 128.4]},
+      "relief": {"u": 14.2, "z": 124.65, "half": 0.69, "lobe": 0.21, "ring": [0.21, 0.31]},
+      "letters": {"text": "RUSS HALL", "u": 14.2, "z": [129.4, 129.75], "half": 1.45},
+      "flood_lamp": {"u": 14.2, "z": [129.2, 129.38], "wide": 0.32, "out": 0.25},
+      "roof_unit": {"s": [-3.25, -1.05], "u": [12.2, 13.6], "top": 131.23},
+      "evidence": "Outline, bow and roof from the 2023 laser scan (5 cm); windows, sills, cornice, relief and letters from the photograph of 20 August 2026, the south wall, its openings and how deep their panes lie too (4 cm); the north side's door and window from the drone photograph of 21 September 2017 (5 cm).",
+      "unverified": "The north window of the west front stands half behind an oak: its south end is measured, its width is the other one's. How deep the panes of the west side lie: judged. In 2016 and 2017 the annex was white; in 2026 its west and south sides are bare stained stone, and no later photograph shows the north side: drawn in stone too."
+    }
+  ]
+}
