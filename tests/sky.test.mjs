@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape, twilight } from '../viewer/sky-math.js';
+import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape, twilight, broadDay, daySky, dayShare, withDay, DAY_SKY_GLSL } from '../viewer/sky-math.js';
+import { acesFilmic, exposureAt } from '../viewer/haze-math.js';
 import { sunPosition } from '../viewer/sun.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} vs ${b} (tol ${tol})`);
@@ -97,4 +98,42 @@ test('twilight takes over where the sun leaves the sky, and only fades from ther
   for (const el of [1.5, 5, 40, -13, -30]) assert.ok(Object.values(twilight(el)).every(v => v === 0), `none by day and none in the night, ${el} degrees`);
   assert.ok(twilight(-3).blue > 1 && twilight(-3).band > 1, 'full 3 degrees down, where three\'s own sky is black');
   for (let el = -3.5; el > -13; el -= 0.5) for (const k of ['blue', 'band', 'rose']) assert.ok(twilight(el - 0.5)[k] <= twilight(el)[k], `${k} at ${el - 0.5}`);
+});
+
+test('the clear sky of broad day has the brightness and the blue that photographs of the campus have', () => {
+  // screen colours at the day's exposure, away from the sun: linear luminance, red over green, blue over green
+  const at = (el, c = 0) => {
+    const d = acesFilmic(daySky(Math.sin(el * Math.PI / 180), c), exposureAt(50));
+    return [0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2], d[0] / d[1], d[2] / d[1]];
+  };
+  for (const [el, lum, rg, bg] of [[0.5, [0.37, 0.51], [0.6, 0.76], [1.2, 1.45]], [5, [0.35, 0.45], [0.5, 0.65], [1.4, 1.65]], [15, [0.26, 0.33], [0.3, 0.45], [1.75, 2.05]], [40, [0.15, 0.25], [0.15, 0.35], [2.1, 2.7]], [75, [0.13, 0.25], [0.1, 0.32], [2.1, 2.7]]]) {
+    [lum, rg, bg].forEach(([a, b], i) => { const v = at(el)[i]; assert.ok(v >= a && v <= b, `${['luminance', 'red', 'blue'][i]} at ${el} degrees: ${v.toFixed(3)}, not ${a} to ${b}`); });
+  }
+  let last = 1; for (let el = 0; el <= 90; el += 5) { const v = at(el)[0]; assert.ok(v < last, `darker upward at ${el}`); last = v; }
+  assert.ok(at(10, 0.8)[0] > 1.3 * at(10, 0)[0] && at(10, 0.8)[1] > at(10, 0)[1], 'brighter and paler toward the sun');
+});
+
+test('the sky of broad day stays out of golden hour, dusk and the glow round the sun', () => {
+  const sun = el => Math.sin(el * Math.PI / 180);
+  for (const el of [-20, -3, 0, 6.8]) assert.equal(dayShare(sun(el), -0.5), 0, `none with the sun at ${el} degrees`);
+  for (const el of [24, 50, 72]) assert.equal(dayShare(sun(el), 0), 1, `all of it with the sun at ${el} degrees`);
+  assert.equal(dayShare(sun(50), 1), 0, 'the sun keeps its own glow');
+  assert.ok(dayShare(sun(50), Math.cos(25 * Math.PI / 180)) > 0.95, 'and only a few degrees round it');
+  let last = 0; for (let el = 6; el < 26; el += 1) { const k = broadDay(sun(el)); assert.ok(k >= last, `grows with the sun at ${el}`); last = k; }
+  const raw = [2, 2, 2];
+  assert.deepEqual(withDay(raw, 0.02, 0, sun(5)), raw);
+  withDay(raw, 0.02, 0, sun(50)).forEach((v, i) => near(v, daySky(0.02, 0)[i], 1e-12));
+});
+
+test('the sky\'s shader draws daySky with the same numbers', () => {
+  // the text as JavaScript: vectors as arrays, one line of vector sums by hand
+  const v3 = [...DAY_SKY_GLSL.matchAll(/vec3\(([-\d., ]+)\)/g)].map(m => m[1].split(',').map(Number));
+  const [base, low, mid, glow, W] = v3, num = re => Number(DAY_SKY_GLSL.match(re)[1]);
+  const blue = num(/v\.b \+= ([\d.]+)/), s0 = num(/return v \* \(([\d.]+)/), s1 = num(/\+ ([\d.]+) \* c \* c\)/), sunPow = num(/max\(c, 0\.0\), ([\d.]+)\)/);
+  for (const [y, c] of [[0, 0], [0.1, -0.8], [0.5, 0.6], [1, 0.9]]) {
+    const v = base.map((b, i) => b + low[i] * Math.exp(-y / 0.1) + mid[i] * Math.exp(-y / 0.5)); v[2] += blue * Math.exp(-2 * y * y);
+    const l = v.reduce((s, x, i) => s + x * W[i], 0), out = v.map((x, i) => x * (s0 + s1 * c * c) + glow[i] * l * Math.exp(-3 * Math.acos(c)));
+    out.forEach((x, i) => near(x, daySky(y, c)[i], 1e-3, `${y} ${c}`));
+  }
+  near(1 - 0.95 ** sunPow, dayShare(1, 0.95), 1e-12);
 });

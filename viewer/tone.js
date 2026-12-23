@@ -18,27 +18,49 @@ const AUTHORED = {
 };
 
 const TURF = [0.03, 0.12, 0.04]; // COLOUR["turf"] in blender/scripted/ground.py (UNVERIFIED tone)
-// Linear RGB follows the terracotta eave material. The photos establish the hue.
-export const CLAY_ROOF_TONE = [0.41, 0.13, 0.068];
+// The one clay of the campus's roofs, linear: hue and lightness of the sunlit roofs in the photographs (MEASURED).
+export const CLAY_ROOF_TONE = [0.355, 0.12, 0.087];
+
+// Tones the photographs show and the tiles do not carry, linear. Each comes from sunlit surfaces in drone photographs
+// against the same surfaces in the model, every photograph first set right by its own white walls
+// (docs/VIEWER.md, "Daylight against the photographs"). The first ones are also COLOUR in blender/scripted/ground.py, so
+// a tile exported from now on carries them.
+export const MEASURED = {
+  'SW_concrete_base': [0.425, 0.378, 0.32], // walks and squares: a warm sand grey
+  'SW_concrete_worn_base': [0.28, 0.25, 0.2],
+  'SW_concrete_curb_concrete': [0.387, 0.343, 0.296],
+  'SW_pavers_red_base': [0.545, 0.253, 0.167], // brick laid flat: the plaza of the Alumni Green
+  'SW_pavers_base': [0.33, 0.27, 0.235],
+  'SW_mulch_base': [0.101, 0.071, 0.034],
+  'WS87_median_mulch_dark_JOEphoto': [0.09, 0.062, 0.038],
+  'QB_Calcia_brick_no_shader_windows_UNVERIFIED': [0.264, 0.128, 0.08],
+  'WS154_Freeman_cream_brick_endwall_plane_UNVERIFIED': [0.66, 0.55, 0.42],
+  'SPR_brick_buff': [0.515, 0.33, 0.205],
+  'SPR_brick_brown': [0.316, 0.181, 0.126],
+  // Sprague Library's two flat roofs: the west one is the white one (photographs of 2020 to 2024)
+  'SPR_roof_membrane_white': [0.2, 0.195, 0.2],
+  'SPR_roof_membrane_grey': [0.73, 0.73, 0.701],
+};
 
 function setColor(color, rgb) {
   if (typeof color.setRGB === 'function') color.setRGB(rgb[0], rgb[1], rgb[2]);
   else { color.r = rgb[0]; color.g = rgb[1]; color.b = rgb[2]; }
 }
 
-/** Restore the clay pigment on pale roof planes and neutral grey tile courses. */
+/** One clay for every red roof: washed-out planes, neutral grey tile courses, and each source's own red. */
 export function fixClayRoofTone(name, color) {
-  const pale = color.r > 0.7 && color.g > 0.5 && color.r - color.b > 0.15;
+  const pale = color.r > 0.4 && color.g > 0.25 && color.r - color.b > 0.15;
+  const red = color.r > 0.3 && color.r < 0.5 && color.r > 2.4 * color.g;
   const greyCourse = /barrel_tile|tile_course|eave_tile|^SW_rooftile_cap_/i.test(name)
     && color.r > 0.18 && color.r < 0.4
     && Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) < 0.035;
-  if (pale || greyCourse) {
-    setColor(color, CLAY_ROOF_TONE);
-  }
+  if (pale || red || greyCourse) setColor(color, CLAY_ROOF_TONE);
 }
 
 export function fixTone(name, color, hasMap) {
   if (hasMap || !color) return color;
+  const seen = MEASURED[name];
+  if (seen) { setColor(color, seen); return color; }
   if (/granite/i.test(name) && /curb/i.test(name)) {
     const l = lum(color);
     if (l > 0.5) color.multiplyScalar(0.44); // Granite002A mean ~0.44 linear

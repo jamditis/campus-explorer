@@ -22,7 +22,7 @@ const fract = v => v - Math.floor(v);
 const CLEAR = {
   cover: 0, zr: 0, zg: 0, zb: 0, hr: 0, hg: 0, hb: 0, tex: 0, cu0: 0.6, cu1: 0.86, cug: 0.15, cua: 0.8, disc: 0, low: 0,
   sun: 1, top: 0, shadow: 1, shade: 0, fill: 0, env: 0,
-  near: 0.00027, far: 0.7, len: 24000, fog: 0,
+  near: 0.00012, far: 0.95, len: 60000, fog: 0,
   wet: 0, white: 0, rain: 0, snow: 0, slant: 0, bolts: 0,
   sway: 1, gust: 1, drift: 0,
   rainS: 0, windS: 1, birdS: 1, bugS: 1, roadS: 1,
@@ -30,7 +30,7 @@ const CLEAR = {
 const sheet = (z, h, tex) => ({ cover: 1, zr: z[0], zg: z[1], zb: z[2], hr: h[0], hg: h[1], hb: h[2], tex });
 export const STATES = {
   clear: CLEAR,
-  cloudy: { ...CLEAR, cu0: 0.42, cu1: 0.68, cug: 0.32, cua: 0.92, shadow: 0.9, shade: 0.72, fill: 0.10, env: 0.02, far: 0.65, len: 20000, sway: 1.3, gust: 1.1, drift: 9, windS: 1.2 },
+  cloudy: { ...CLEAR, cu0: 0.42, cu1: 0.68, cug: 0.32, cua: 0.92, shadow: 0.9, shade: 0.72, fill: 0.10, env: 0.02, near: 0.00018, far: 0.8, len: 28000, sway: 1.3, gust: 1.1, drift: 9, windS: 1.2 },
   overcast: { ...CLEAR, ...sheet([0.62, 0.655, 0.70], [0.44, 0.47, 0.51], 0.32), sun: 0, top: 0.30, fill: 0.60, env: 0.16, near: 0.00034, far: 0.5, len: 13000, sway: 1.1, drift: 6, birdS: 0.7, bugS: 0.5 },
   rain: { ...CLEAR, ...sheet([0.40, 0.435, 0.48], [0.30, 0.33, 0.365], 0.38), sun: 0, top: 0.18, fill: 0.45, env: 0.16, near: 0.0006, far: 0.3, len: 3500, wet: 1, rain: 1, slant: 0.10, sway: 1.6, gust: 1.3, drift: 8, rainS: 1, windS: 1.5, birdS: 0.1, bugS: 0 },
   storm: { ...CLEAR, ...sheet([0.058, 0.067, 0.078], [0.205, 0.238, 0.246], 0.80), sun: 0, top: 0.085, fill: 0.38, env: 0.12, near: 0.00045, far: 0.45, len: 18000, wet: 1, rain: 1.6, slant: 0.36, bolts: 1, sway: 2.2, gust: 1.7, drift: 14, rainS: 1.5, windS: 2.5, birdS: 0, bugS: 0 },
@@ -117,8 +117,8 @@ export function sheetHorizon(hor, { daylight: d, nightK = 0, white = 0 }, bearin
 export const hazeUnder = (clear, sheets, cover) => clear.map((c, j) => c.map((v, i) => lerp(v, sheets[j][i], front(cover, 0.5))));
 
 /** How blue the far haze is under the `cover` that is drawn, 1 as on a clear day: under cloud the light in the air is grey, and drops and flakes scatter every
- *  colour alike, so a ridge in rain is grey (look.js HAZE_RGB). */
-export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.clear.near, STATES.rain.near, s.near)) * (1 - 0.65 * cover);
+ *  colour alike, so a ridge in rain is grey (haze-math.js HAZE_RGB). */
+export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.cloudy.near, STATES.rain.near, s.near)) * (1 - 0.65 * cover);
 /** The share of a clear afternoon's sky light that the sky of now does not give: 0 on such a day, 1 after dark (the small map is drawn as on a clear day). */
 export const skyMissing = (s, el) => clamp(1 - Math.min(1, daylight(el)) * lerp(1, (s.zg + s.hg) / 2.4, s.cover), 0, 1);
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fixTone, finishMetal, fixClayRoofTone } from '../viewer/tone.js';
+import { readFileSync } from 'node:fs';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
@@ -8,20 +9,34 @@ const color = (r, g, b) => ({
 });
 const lum = c => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
 
-test('clay roofs recover their pigment from a washed-out export', () => {
-  const pale = color(0.823, 0.604, 0.558);
-  fixClayRoofTone('SW_rooftile_roof_eaccc5', pale);
-  assert.deepEqual([pale.r, pale.g, pale.b], [0.41, 0.13, 0.068]);
-  const authored = color(0.38, 0.085, 0.05);
-  fixClayRoofTone('Eave_tile_top_soffit_under', authored);
-  assert.deepEqual([authored.r, authored.g, authored.b], [0.38, 0.085, 0.05]);
-  const neutral = color(0.75, 0.73, 0.71);
-  fixClayRoofTone('light_roof_tile', neutral);
-  assert.deepEqual([neutral.r, neutral.g, neutral.b], [0.75, 0.73, 0.71]);
-  for (const name of ['SW_rooftile_cap_898a86', 'Roof_barrel_tile_course']) {
-    const course = color(0.25, 0.254, 0.238);
-    fixClayRoofTone(name, course);
-    assert.deepEqual([course.r, course.g, course.b], [0.41, 0.13, 0.068]);
+test('every red roof has the one clay of the photographs', () => {
+  const clay = c => assert.deepEqual([c.r, c.g, c.b], CLAY_ROOF_TONE);
+  for (const [name, r, g, b] of [
+    ['SW_rooftile_roof_eaccc5', 0.823, 0.604, 0.558], ['SW_rooftile_roof_b78e81', 0.474, 0.27, 0.22], // washed out in the export or the ortho
+    ['SW_rooftile_cap_898a86', 0.25, 0.254, 0.238], ['Roof_barrel_tile_course', 0.25, 0.254, 0.238], // grey tile courses
+    ['SW_rooftile_roof_a5543e', 0.376, 0.089, 0.048], ['Kasser_tile_edge_terracotta_co', 0.38, 0.085, 0.05], ['SW_rooftile_pavilion', 0.413, 0.13, 0.068],
+  ]) { const c = color(r, g, b); fixClayRoofTone(name, c); clay(c); }
+  for (const [name, r, g, b] of [['light_roof_tile', 0.75, 0.73, 0.71], ['Eave_tile_top_soffit_under', 0.232, 0.072, 0.036]]) {
+    const c = color(r, g, b); fixClayRoofTone(name, c); assert.deepEqual([c.r, c.g, c.b], [r, g, b], `${name} keeps its own`);
+  }
+});
+
+test('walks, brick and mulch have the tones of the photographs, whatever the tile carries', () => {
+  const at = (name, r, g, b, map = false) => { const c = color(r, g, b); fixTone(name, c, map); return c; };
+  const walk = at('SW_concrete_base', 0.44, 0.43, 0.4), again = at('SW_concrete_base', walk.r, walk.g, walk.b);
+  assert.deepEqual([again.r, again.g, again.b], [walk.r, walk.g, walk.b], 'a tile exported with the right tone stays');
+  assert.ok(walk.r / walk.g > 1.1 && Math.abs(lum(walk) / 0.43 - 0.9) < 0.05, 'warmer, about as light');
+  const brick = at('SW_pavers_red_base', 0.28, 0.155, 0.115); assert.ok(brick.r / brick.g > 2 && lum(brick) > 1.6 * 0.179);
+  const mulch = at('SW_mulch_base', 0.09, 0.06, 0.04); assert.ok(mulch.r / mulch.g > 1.3 && mulch.g / mulch.b > 1.8 && Math.abs(lum(mulch) - 0.075) < 0.01, 'red-brown, not grey');
+  assert.ok(lum(at('SPR_roof_membrane_grey', 0.392, 0.392, 0.381)) > 3 * lum(at('SPR_roof_membrane_white', 0.73, 0.73, 0.701)), 'the west roof is the white one');
+  assert.equal(at('SW_concrete_base', 1, 1, 1, true).r, 1, 'a texture has its own colours');
+});
+
+test('the scripted build paints its paving and mulch in the measured tones', () => {
+  const src = readFileSync(new URL('../blender/scripted/ground.py', import.meta.url), 'utf8'), table = src.slice(src.indexOf('COLOUR = {'), src.indexOf('ROUGH = {'));
+  for (const [kind, name] of [['concrete', 'concrete'], ['concrete_worn', 'concrete_worn'], ['mulch', 'mulch'], ['pavers', 'pavers'], ['brick_pavers', 'pavers_red']]) {
+    const m = table.match(new RegExp(`^    "${kind}": \\(([\\d., ]+)\\)`, 'm'));
+    assert.deepEqual(m[1].split(',').map(Number), MEASURED[`SW_${name}_base`], kind);
   }
 });
 
