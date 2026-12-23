@@ -21,10 +21,10 @@ export const FAR_WATER = [0.02, 0.03, 0.035];
 
 /**
  * The land cover map (landcover.webp, linear) times this is the open ground's albedo, near and far alike: a sunlit lawn is
- * about a tenth as light as the white walls beside it (docs/VIEWER.md, "Daylight against the photographs").
+ * about a seventh as light as the white walls beside it, in the green of summer (docs/VIEWER.md, "Daylight against the photographs").
  * WATER_LIFT is the same for the map's water: UNVERIFIED, set by eye.
  */
-export const LAND_LIFT = [0.72, 0.74, 0.56], WATER_LIFT = [1.75, 1.95, 1.75];
+export const LAND_LIFT = [0.87, 0.98, 0.68], WATER_LIFT = [1.75, 1.95, 1.75];
 /** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
 export const LAND_BASE = [0.098, 0.141, 0.048];
 /** The street map (streetmap.webp, tools/web-export/streetmap.py): the pixel value at a street's edge and per metre from it, and the

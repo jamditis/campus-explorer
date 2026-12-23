@@ -93,7 +93,8 @@ test('a bed plant keeps the colour of its plan; trees and the older shrubs take 
 });
 
 test('open land and the old streets are as light as in the photographs, against walls of 0.6', () => {
-  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, land = lum(LAND_BASE.map((v, i) => v * LAND_LIFT[i]));
-  assert.ok(land > 0.075 && land < 0.105, `lawn ${land}`); // about a tenth as light as a sunlit white wall, on screen
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, lawn = LAND_BASE.map((v, i) => v * LAND_LIFT[i]), land = lum(lawn);
+  assert.ok(land > 0.11 && land < 0.13, `lawn ${land}`); // about a seventh as light as a sunlit white wall, on screen
+  assert.ok(lawn[0] / lawn[1] > 0.55 && lawn[0] / lawn[1] < 0.65, `green, not olive: ${lawn[0] / lawn[1]}`); // the summer photographs
   assert.ok(lum(STREET.tone) > 0.1 && lum(STREET.tone) < 0.12); // the lowest tone look.js gives the modelled roads
 });

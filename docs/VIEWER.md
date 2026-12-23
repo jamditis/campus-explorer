@@ -305,7 +305,7 @@ and of the far houses:
   patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
   `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
   camouflage. From afar the map is as it was. `LAND_LIFT` brings the map to the photographs: a sunlit lawn is about a
-  tenth as light as the white walls beside it, near and far. The map's water has a lift of its own (`WATER_LIFT`, UNVERIFIED,
+  seventh as light as the white walls beside it, near and far. The map's water has a lift of its own (`WATER_LIFT`, UNVERIFIED,
   set by eye).
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
@@ -575,7 +575,8 @@ at every distance. A plain (not instanced) tree keeps its middle versions and ha
 
 By day the campus has the lightness and the colours that it has in photographs, not in one part by itself but as a whole: lit
 walls, clay roofs, walks, lawns, trees, sky and the land to the horizon. The numbers come from ten drone photographs of
-August 2016 to October 2024 (© Montclair State University, looked at for reference and not in this repository).
+August 2016 to October 2024 and, for the lawns, from ground photographs of summer 2026 (© Montclair State University, looked
+at for reference and not in this repository).
 
 - **How it was measured.** The camera of each photograph is known to a few pixels. The viewer draws the same view at the same
   date and hour twice: once lit, once with one flat colour per material. Where the second picture holds one material, the median
@@ -591,8 +592,11 @@ August 2016 to October 2024 (© Montclair State University, looked at for refere
 - **Surfaces** (`MEASURED` and `CLAY_ROOF_TONE`, `viewer/tone.js`; `COLOUR`, `blender/scripted/ground.py`). One clay for the red
   roofs, a warm sand grey for the walks, red-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
   Sprague Library.
-- **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a tenth as
-  light as the white walls. The old streets are lighter than they were (0.11), and no modelled asphalt is darker than that.
+- **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
+  seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
+  0.07) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
+  fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. The old streets are lighter
+  than they were (0.11), and no modelled asphalt is darker than that.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
 
 | Lightness (linear, 0 to 1) on a sunny day, white walls set to 0.58 | Photographs | Viewer |
@@ -600,7 +604,7 @@ August 2016 to October 2024 (© Montclair State University, looked at for refere
 | Walks of concrete | 0.33 to 0.38 | 0.34 to 0.35 |
 | Brick paving | 0.28 | 0.27 |
 | Clay roofs | 0.12 to 0.19 | 0.19 |
-| Lawns | 0.05 to 0.07 | 0.05 to 0.07 |
+| Lawns | 0.05 to 0.08 | 0.07 to 0.09 |
 | Mulch | 0.04 | 0.04 |
 | Land from 1 km to the horizon | 0.07 to 0.12 | 0.10 to 0.12 |
 | New York, 21 km away | 0.19 and 0.27 | 0.25 |
