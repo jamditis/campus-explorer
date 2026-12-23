@@ -107,7 +107,7 @@ def rail(name, path, height=1.0, *, ground=None, kind="rail_tubes", colour=None,
     per span), black; `rail_panels`: the Kasser Theater's, see panelrail.py, maroon."""
     g = ground or (lambda x, y: 0.0)
     pickets, panels = kind == "rail_pickets", kind == "rail_panels"
-    hexc = colour or {"rail_pickets": "#1e1f21", "rail_panels": "#713b36"}.get(kind, "#b4b7ba")
+    hexc = colour or {"rail_pickets": "#1e1f21", "rail_panels": "#7a3c42"}.get(kind, "#b4b7ba")
     m = _paint("rail", hexc, rough=0.45, metal=0.5)
     pts = _resample(path, panelrail.SPAN if panels else 1.8)
     line = [(p.x, p.y) for p in pts]

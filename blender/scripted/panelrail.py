@@ -7,24 +7,21 @@ model.py make the meshes.
 
 import math
 
-POST, MID, BAR, PITCH = 0.06, 0.026, 0.018, 0.11  # the members, and how far apart the thin bars
+POST, MID, BAR, PITCH = 0.06, 0.026, 0.018, 0.163  # the members, and how far apart the thin bars
 TOP, LOW = 0.045, 0.032  # how thick the top rail is, and the other two
 SECOND, BOTTOM = 0.14, 0.1  # how far the second is under the top, and the last over the wall
 SPAN = 1.12  # from post to post, metres, at most
 
 
-def climb(a, b, z0, z1):
-    """The thin bars of half a bay between two distances along the rail and two heights: parallel
-    to the diagonal that climbs from `a` to `b`."""
-    run = abs(b - a)
-    rise, n, out = (z1 - z0) / run, math.ceil(run / PITCH), []
-    for i in range(-n + 1, n):
-        x0, x1 = max(0.0, i * PITCH), min(run, run + i * PITCH)
-        if x1 - x0 < 0.04:
-            continue
-        way = 1 if b > a else -1
-        lo, hi = (z0 + (x - i * PITCH) * rise for x in (x0, x1))
-        out.append(((a + way * x0, lo), (a + way * x1, hi)))
+def climb(a, b, z0, z1, pitch=PITCH):
+    """The thin bars of half a bay between two distances along the rail and two heights: they
+    climb at 45 degrees from `a` to `b`, one of them into the upper corner there."""
+    run, way, out = abs(b - a), 1 if b > a else -1, []
+    for i in range(-math.floor(run / pitch), math.ceil((z1 - z0) / pitch)):
+        head = run + i * pitch  # where the bar's line meets the upper height
+        x0, x1 = max(0.0, head - z1 + z0), min(run, head)
+        if x1 - x0 > 0.04:
+            out.append(tuple((a + way * x, z1 - head + x) for x in (x0, x1)))
     return out
 
 

@@ -56,12 +56,13 @@ class Bay(unittest.TestCase):
                 self.assertLess(e[2], wall + 1.1 - panelrail.SECOND + 1e-6)
 
     def test_no_gap_lets_a_ball_of_a_hand_through(self):
-        """Bars of one half bay stand closer than 0.1 m, square to their run."""
-        thin = [b for b in self.bars if b[2] == panelrail.BAR]
+        """Between two bars of a level bay there is less than 0.1 m, square to their run."""
+        thin = [b for b in panelrail.bay(A, B, 130.0, 130.0, 1.1) if b[2] == panelrail.BAR]
         half = [b for b in thin if max(self.along(b[0]), self.along(b[1])) < 0.551]
-        rise = [(b[1][2] - b[0][2]) / (self.along(b[1]) - self.along(b[0])) for b in half]
-        self.assertAlmostEqual(min(rise), max(rise), places=5)
-        self.assertLess(panelrail.PITCH * math.sin(math.atan(abs(rise[0]))), 0.1)
+        for p, q, _ in half:
+            self.assertAlmostEqual(q[2] - p[2], self.along(q) - self.along(p), places=6)
+        apart = panelrail.PITCH * math.sin(math.radians(45))
+        self.assertLess(apart - panelrail.BAR, 0.1)
 
 
 class Plan(unittest.TestCase):

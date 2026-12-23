@@ -47,25 +47,69 @@ export function tileNormals({ across, course, px, py } = TILE) {
 const DEG = Math.PI / 180, QUARTER = Math.PI / 2;
 const LEVEL = 1.5 * DEG; // flatter than this a roof is a membrane: there is no way down
 const TURN = 12 * DEG;   // a face turned less than this from one of the roof's lines follows the line
+const APART = 6 * DEG;   // two lines of one roof are at least so far apart
 const BEND = 8 * DEG;    // two faces that meet are one slope while their pitch differs by less
 const SMALL = 0.5;       // square metres: a smaller part has a shape of its own (a barrel tile, a ridge cap) and no drawn tiles
+const ROUND = 100;       // a way down of ROUND + k is no angle: the face lies on the curved roof k
 
 /** The way down of each face, straightened: a roof's slopes look along a few lines at right angles, and faces measured from
  *  the air scatter about them by a degree, which would tear the pattern from face to face. */
 function straighten(way, area) {
   const off = (a, b) => { const d = (((a - b) % QUARTER) + QUARTER) % QUARTER; return d > QUARTER / 2 ? d - QUARTER : d; };
-  let left = [...way.keys()].filter(t => area[t] > 0 && !Number.isNaN(way[t])); const whole = left.reduce((s, t) => s + area[t], 0);
-  for (let turns = 0; turns < 6 && left.length; turns++) {
+  const faces = [...way.keys()].filter(t => area[t] > 0 && way[t] < ROUND), whole = faces.reduce((s, t) => s + area[t], 0), lines = [];
+  // the lines first, the strongest of those that are left each time: a tower turned a little against its hall has its own
+  for (let left = faces; lines.length < 6 && left.length;) {
     const bins = new Float64Array(180), near = i => { let s = 0; for (let k = -6; k <= 6; k++) s += bins[(i + k + 180) % 180]; return s; };
     for (const t of left) bins[Math.floor(off(way[t], 0) / QUARTER * 180 + 180) % 180] += area[t];
     let best = 0; for (let i = 1; i < 180; i++) if (near(i) > near(best)) best = i;
     if (near(best) < 0.04 * whole) break;
     let line = (best + 0.5) / 180 * QUARTER, sum = 0, all = 0;
     for (const t of left) { const d = off(way[t], line); if (Math.abs(d) < 3.5 * DEG) { sum += area[t] * d; all += area[t]; } }
-    line += all ? sum / all : 0;
-    left = left.filter(t => { if (Math.abs(off(way[t], line)) >= TURN) return true; way[t] = line + Math.round((way[t] - line) / QUARTER) * QUARTER; return false; });
+    lines.push(line += all ? sum / all : 0);
+    left = left.filter(t => Math.abs(off(way[t], line)) >= APART);
   }
-  for (const t of left) way[t] = Math.round(way[t] / (5 * DEG)) * 5 * DEG; // a turret: every face its own way
+  for (const t of faces) {
+    const line = lines.reduce((a, b) => (a !== null && Math.abs(off(way[t], a)) <= Math.abs(off(way[t], b)) ? a : b), null);
+    if (line !== null && Math.abs(off(way[t], line)) < TURN) way[t] = line + Math.round((way[t] - line) / QUARTER) * QUARTER;
+    else way[t] = Math.round(way[t] / (5 * DEG)) * 5 * DEG; // a turret: every face its own way
+  }
+}
+
+/** Which faces hang together: those that share a place and are `alike(t, o)`. Returns a function that names each face's group by one of its faces. */
+function joined(xyz, corner, n, takes, alike) {
+  const up = new Int32Array(n).map((_, t) => t), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, last = new Map(); // the last face seen at each place, one of each kind
+  for (let t = 0; t < n; t++) if (takes(t)) for (let k = 0; k < 3; k++) {
+    const p = 3 * corner(3 * t + k), key = Math.imul(Math.round(xyz[p] * 50), 73856093) ^ Math.imul(Math.round(xyz[p + 1] * 50), 19349663) ^ Math.imul(Math.round(xyz[p + 2] * 50), 83492791);
+    const here = last.get(key); if (!here) { last.set(key, [t]); continue; }
+    let known = false;
+    for (const o of here) if (alike(t, o)) { up[find(o)] = find(t); known = true; }
+    if (!known) here.push(t);
+  }
+  return find;
+}
+
+/** The curved roofs: faces that hang together, turn step by step and all fall away from one upright line, or all toward it.
+ *  Each gets a number, ROUND + k, for its way down, and an entry { x, z: where the line stands, out: 1 or -1, mid: the middle bearing }. */
+function curves(xyz, corner, n, way, pitch, area) {
+  const turn = (a, b) => { const d = (a - b) % (2 * Math.PI); return d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d; };
+  const find = joined(xyz, corner, n, t => area[t] > 0.1 && !Number.isNaN(way[t]), (t, o) => Math.abs(turn(way[t], way[o])) < 6 * DEG && Math.abs(pitch[t] - pitch[o]) < BEND), groups = new Map(), out = [];
+  for (let t = 0; t < n; t++) if (area[t] > 0.1 && !Number.isNaN(way[t])) { const r = find(t); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
+  for (const faces of groups.values()) {
+    let sx = 0, sz = 0; for (const t of faces) { sx += area[t] * Math.sin(way[t]); sz += area[t] * Math.cos(way[t]); }
+    const mid = Math.atan2(sx, sz); let least = 0, most = 0; for (const t of faces) { const d = turn(way[t], mid); least = Math.min(least, d); most = Math.max(most, d); }
+    if (faces.length < 8 || most - least < 10 * DEG || most - least > 300 * DEG) continue;
+    // the place that all the lines down the faces pass, by least squares
+    const at = t => [0, 2].map(k => (xyz[3 * corner(3 * t) + k] + xyz[3 * corner(3 * t + 1) + k] + xyz[3 * corner(3 * t + 2) + k]) / 3);
+    let a = 0, b = 0, c = 0, e = 0, f = 0;
+    for (const t of faces) { const [x, z] = at(t), s = Math.sin(way[t]), k = Math.cos(way[t]), g = s * z - k * x, w = area[t]; a += w * k * k; b -= w * s * k; c += w * s * s; e -= w * k * g; f += w * s * g; }
+    const det = a * c - b * b, x = (e * c - b * f) / det, z = (a * f - b * e) / det;
+    let side = 0, off = 0, all = 0;
+    for (const t of faces) { const [p, q] = at(t), r = Math.hypot(p - x, q - z), s = Math.sin(way[t]), k = Math.cos(way[t]); side += Math.sign((p - x) * s + (q - z) * k); off += area[t] * (((p - x) * k - (q - z) * s) / r) ** 2; all += area[t]; }
+    if (Math.abs(side) < faces.length || Math.sqrt(off / all) > 1.5 * DEG) continue;
+    for (const t of faces) way[t] = ROUND + out.length;
+    out.push({ x, z, out: Math.sign(side), mid: side > 0 ? mid : mid + Math.PI });
+  }
+  return out;
 }
 
 /**
@@ -89,29 +133,25 @@ export function slopes(xyz, index) {
     if (pitch[t] > LEVEL) { way[t] = Math.atan2(x, z); steep = true; }
   }
   if (!steep) return none;
+  const curved = curves(xyz, corner, n, way, pitch, area);
   straighten(way, area);
 
-  // faces that meet, look the same way and have one pitch are one slope. `last`: the last face seen at each place, one of each kind
-  const up = new Int32Array(n), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, last = new Map();
-  for (let t = 0; t < n; t++) up[t] = t;
-  for (let t = 0; t < n; t++) if (!Number.isNaN(way[t])) for (let k = 0; k < 3; k++) {
-    const p = 3 * corner(3 * t + k), key = Math.imul(Math.round(xyz[p] * 50), 73856093) ^ Math.imul(Math.round(xyz[p + 1] * 50), 19349663) ^ Math.imul(Math.round(xyz[p + 2] * 50), 83492791);
-    const here = last.get(key); if (!here) { last.set(key, [t]); continue; }
-    let known = false;
-    for (const o of here) if (way[o] === way[t] && Math.abs(pitch[o] - pitch[t]) < BEND) { up[find(o)] = find(t); known = true; }
-    if (!known) here.push(t);
-  }
+  // faces that meet, look the same way and have one pitch are one slope
+  const find = joined(xyz, corner, n, t => !Number.isNaN(way[t]), (t, o) => way[o] === way[t] && Math.abs(pitch[o] - pitch[t]) < BEND);
   const slope = new Map(); // of each: its size, its mean pitch and how far down it goes
   for (let t = 0; t < n; t++) if (!Number.isNaN(way[t])) { const r = find(t); let s = slope.get(r); if (!s) slope.set(r, s = { size: 0, tilt: 0, low: -Infinity, way: way[t] }); s.size += area[t]; s.tilt += area[t] * pitch[t]; }
   let any = false;
   for (const [r, s] of slope) {
     if (s.size < SMALL) { slope.delete(r); continue; }
-    any = true; s.tilt /= s.size; Object.assign(s, { x: Math.sin(s.way), z: Math.cos(s.way), flat: Math.cos(s.tilt), steep: Math.sin(s.tilt) });
+    any = true; s.tilt /= s.size; Object.assign(s, { x: Math.sin(s.way), z: Math.cos(s.way), flat: Math.cos(s.tilt), steep: Math.sin(s.tilt), round: curved[s.way - ROUND], eave: 0 });
   }
   if (!any) return none;
-  const down = (s, p) => (xyz[p] * s.x + xyz[p + 2] * s.z) * s.flat - xyz[p + 1] * s.steep;
+  const reach = (c, p) => Math.hypot(xyz[p] - c.x, xyz[p + 2] - c.z);
+  const down = (s, p) => (s.round ? s.round.out * reach(s.round, p) : xyz[p] * s.x + xyz[p + 2] * s.z) * s.flat - xyz[p + 1] * s.steep;
+  // along the eave; on a curved roof the bearing from its middle, in metres of its lowest edge
+  const along = (s, p) => { if (!s.round) return xyz[p] * s.z - xyz[p + 2] * s.x; const { x, z, out, mid } = s.round, a = xyz[p] - x, b = xyz[p + 2] - z, m = Math.sin(mid), k = Math.cos(mid); return out * s.eave * Math.atan2(a * k - b * m, a * m + b * k); };
   const of = new Int32Array(n).fill(-1);
-  for (let t = 0; t < n; t++) if (!Number.isNaN(way[t])) { const r = find(t), s = slope.get(r); if (s) { of[t] = r; for (let k = 0; k < 3; k++) s.low = Math.max(s.low, down(s, 3 * corner(3 * t + k))); } }
+  for (let t = 0; t < n; t++) if (!Number.isNaN(way[t])) { const r = find(t), s = slope.get(r); if (s) { of[t] = r; for (let k = 0; k < 3; k++) { const p = 3 * corner(3 * t + k), d = down(s, p); if (d > s.low) { s.low = d; if (s.round) s.eave = reach(s.round, p); } } } }
 
   // a corner belongs to the first slope that uses it; every other slope there gets a corner of its own
   const first = new Int32Array(count).fill(-2), again = new Map(), more = [], tri = new Uint32Array(3 * n);
@@ -128,7 +168,7 @@ export function slopes(xyz, index) {
   for (let i = 0; i < 3 * n; i++) {
     const t = (i - i % 3) / 3; if (of[t] < 0) continue;
     const s = slope.get(of[t]), p = 3 * corner(i), q = 3 * tri[i];
-    at[q] = xyz[p] * s.z - xyz[p + 2] * s.x; at[q + 1] = down(s, p) - s.low; at[q + 2] = 1;
+    at[q] = along(s, p); at[q + 1] = down(s, p) - s.low; at[q + 2] = 1;
     if (nrm) for (let k = 0; k < 3; k++) nrm[q + k] += out[3 * t + k];
   }
   if (!nrm) return { ...none, at };

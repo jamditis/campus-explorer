@@ -16,6 +16,8 @@ from clocks import model as tower_clock
 from colecupola import model as cole_cupola
 from ground import sheet_material
 from kasseraccess import model as kasser_access
+from kassertheater import arcades as kasser_arcades
+from kassertheater import house as kasser_house
 from northeast import energy_plant
 from quadplaza import model as court_flight
 from quads import model as quads
@@ -33,6 +35,8 @@ EXTERIOR_MODELS = {
     "court_steps": court_flight.build,
     "district_energy_plant": energy_plant.build,
     "kasser_access": kasser_access.build,
+    "kasser_arcades": kasser_arcades.build,
+    "kasser_house": kasser_house.build,
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
     "pavilion": quads.build_pavilion,

@@ -1,0 +1,34 @@
+{
+  "zone": "kassertheater",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "kasser_theater_shell",
+        "meshes": [
+          "Alexander Kasser Theater roof (LiDAR massing cj)",
+          "Alexander Kasser Theater walls_cf.001",
+          "WS446_Kasser_entrance_vestibule_UNVERIFIED",
+          "S16_Kasser_front_name_letters_maroon_UNVERIFIED_size"
+        ],
+        "why": "The theatre is built whole here, from the photographs and the 2023 LiDAR."
+      },
+      {
+        "name": "kasser_theater_deck_door",
+        "meshes": [
+          "Kasser_arcade_deck_door_er",
+          "Kasser_arcade_RHD_sign_er",
+          "Kasser_arcade_deck_lobby_es",
+          "Kasser_arcade_endwall_reveal_er"
+        ],
+        "why": "The door from the south arcade to Red Hawk Deck, its sign and the room behind it are part of the arcade built here; the old ones would stand in the way to it."
+      },
+      {
+        "name": "kasser_theater_old_vents",
+        "ring": [[-245.387, -44.387], [-197.308, -56.574], [-187.48, -17.8], [-235.559, -5.613]],
+        "above": 137.5,
+        "keep": ["^(?!(?:Roof_vent|el_vent_hoods) )"],
+        "why": "The campus-wide vents and hoods over the theatre stood on its old, flat roof; two groups would float over the low roof at the back."
+      }
+    ]
+  }
+}
