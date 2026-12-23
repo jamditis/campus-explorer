@@ -6,7 +6,7 @@
       "style": "morehead_exterior",
       "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
       "evidence": "The south belvedere from a close photograph (165 px/m, its camera solved to 9 px): arches, ledge, balusters, cornice, hip tiles and knob. Both roofs, the east faces and the places in plan: the 2023 LiDAR (+-3 cm) and an oblique drone photograph (25 px/m). The windows in the east faces: two drone photographs of 2017 (7 px/m, +-15 cm).",
-      "unverified": "The north belvedere's faces are taken from the south one's. The floor and the ceiling inside, the number of balusters behind the main roof, the glazing of the east windows.",
+      "unverified": "In text only: the north belvedere's faces are taken from the south one's. The floor and the ceiling inside, the number of balusters behind the main roof, the glazing of the east windows.",
       "at": [[12.03, 15.1], [37.64, 15.1]],
       "half": 2.5,
       "foot": 134.2,

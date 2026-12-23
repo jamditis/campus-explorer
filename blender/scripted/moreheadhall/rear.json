@@ -6,7 +6,7 @@
       "style": "morehead_exterior",
       "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
       "evidence": "Outlines and heights of the low hall, its parapet, the two lean-to roofs, the roof between the towers and the machines on the roof: the 2023 LiDAR (+-3 cm). Windows and the door: two drone photographs of 2017 (7 to 8 px/m, +-15 cm).",
-      "unverified": "Everything on this side is known from one low-resolution pair of photographs: the bars of the arched and of the high windows, the door leaf, the profile of the base course, and the lean-tos' plain walls, which trees hide.",
+      "unverified": "A part of its own: the lean-tos' plain walls, which trees hide. In text only: everything on this side is known from one low-resolution pair of photographs: the bars of the arched and of the high windows, the door leaf, and the profile of the base course.",
       "foot": 133.9,
       "low": {
         "s": [13.8, 35.8], "u": [17.4, 25.55], "roof": 141.6, "top": 142.0, "inset": 0.42,

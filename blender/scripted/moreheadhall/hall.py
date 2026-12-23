@@ -336,7 +336,7 @@ def oriel(plan):
 
 
 def extras(plan):
-    """Flood lights under the eaves, the rails of the sunk yard, and what stands on the deck."""
+    """Flood lights under the eaves, and what stands on the deck."""
     line, v, (z0, z1), box_ = sides(plan)["west"][0], plan["lights"], plan["lights"]["z"], []
     for a in v["west"]:
         box_ += masonry.block(line, (a - 0.17, a + 0.17), (-0.1, 0.02), (z0 + 0.12, z1))
@@ -347,18 +347,8 @@ def extras(plan):
                 (box(a - 0.17, a + 0.17, z0 + 0.02, z0 + 0.3), -0.09),
             ],
         )
-    r = plan["rail"]
-    (z0, z1), rods = r["z"], []
-    for p, q in r["runs"]:
-        n = max(1, round(math.dist(p, q) / r["bars"]))
-        rods += [("iron", 0.02, (*p, h), (*q, h)) for h in (z1, z0 + 0.12)]
-        for i in range(n + 1):
-            x, y = (a + (b - a) * i / n for a, b in zip(p, q, strict=True))
-            thick = 0.02 if i in (0, n) else 0.008
-            rods.append(("iron", thick, (x, y, z0 if i in (0, n) else z0 + 0.12), (x, y, z1)))
     return [
         ("_flood_lights", [("box", box_)], []),
-        ("_yard_rail_UNVERIFIED", [], rods),
         deck(plan),
     ]
 

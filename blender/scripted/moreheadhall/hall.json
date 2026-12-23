@@ -6,7 +6,7 @@
       "style": "morehead_exterior",
       "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
       "evidence": "Roof planes, eaves, deck and vents: the 2023 LiDAR (+-3 cm). Wall faces, window grid, strings, vents and downspouts of the west front: five photographs whose cameras were solved together on the scan and on one window grid (1 to 2 px, 2 to 6 cm). South front: a drone photograph of 2020 (22 px/m, +-5 cm). East windows of the south wing: two drone photographs of 2017 (7 px/m, +-15 cm), which show three upper windows at the places of the west front's. The fittings on the deck: a drone photograph of 2020. The walls go down to 133.3 because the 2023 LiDAR shows sunk yards at the west wall whose floor lies at 133.40.",
-      "unverified": "The lower windows and the basement of the east wall, the north wall behind the College of Communication and Media, the carved shape of the rafter ends (dark in every photograph), the glazing bars of the south windows, the holes of the clay grilles, which are painted and not cut, the depth of panes behind their frames (+-3 cm), the rails at the two ends of the sunk yard by the south portal, and whether the south and east downspouts step out over the plinth.",
+      "unverified": "A part of its own: the carved shape of the rafter ends (dark in every photograph). In text only: the lower windows and the basement of the east wall, the north wall behind the College of Communication and Media, the glazing bars of the south windows, the holes of the clay grilles, which are painted and not cut, the depth of panes behind their frames (+-3 cm), and whether the south and east downspouts step out over the plinth.",
       "ring": [[0, 0], [49.57, 0], [49.57, 18.45], [39.65, 18.45], [39.65, 14.0], [9.92, 14.0], [9.92, 18.45], [0, 18.45]],
       "foot": 133.3,
       "top": 144.7,
@@ -57,7 +57,6 @@
         "west": [20.2, 29.37], "south": [1.55, 17.35], "east": [40.0], "north": [1.5]
       },
       "lights": {"west": [26.35, 43.28], "z": [143.42, 143.86]},
-      "rail": {"runs": [[[43.67, -1.42], [43.67, -0.05]], [[48.49, -1.42], [48.49, -0.05]]], "z": [134.7, 135.75], "bars": 0.15},
       "vents": {
         "fans": [[23.2, 7.9], [27.9, 7.9]],
         "fan": {"curb": [[0.8, -0.05, 0.36], [0.9, 0.34, 0.4]],

@@ -6,7 +6,7 @@
       "style": "morehead_exterior",
       "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
       "evidence": "The north portal from two close photographs (door part 330 px/m, gable 500 px/m) and two more from the north-west (100 px/m) that give the depths by parallax; the outlines of the shell, the leaves round the oval window and the hollow curves with their stones are measured in the gable's photograph brought onto the wall's plane; the cornice, the gable's crown and the shoulders also from the 2023 LiDAR (+-3 cm). The south portal shows the same parts at the same heights in three photographs and in the LiDAR, and is built as its twin.",
-      "unverified": "The south portal's door leaf, the steps before both doors, the depths of the carved work (+-3 cm) and its shapes, which are drawn simpler than they are, and the gable's back. The emergency phone and the access sign are seen at the north portal; no photograph shows one at the south portal, so it has none.",
+      "unverified": "Parts of their own: the south portal's door leaf, the steps before both doors, the carved work. In text only: the depths of the carved work (+-3 cm) and its shapes, which are drawn simpler than they are, and the gable's back. The emergency phone and the access sign are seen at the north portal; no photograph shows one at the south portal, so it has none.",
       "sash": {"jamb": 0.06, "post": 0.2, "sill": 0.07, "front": 0.03, "sash": 0.16, "lower": 0.045, "stile": 0.05, "rail": 0.05, "foot": 0.07, "bar": 0.024, "pane": 0.02, "panes": [3, 3]},
       "at": [11.45, 38.12],
       "face": -0.54,
