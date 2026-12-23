@@ -323,7 +323,8 @@ stateDiagram-v2
   none --> chosen: any weather set by someone else
   asking --> chosen: any weather set by someone else (a late answer is kept, not shown)
   chosen --> shown: Now, or the film stops, with a report under 10 minutes old
-  chosen --> asking: Now, or the film stops, with an older one
+  chosen --> none: Now, or the film stops, under 10 minutes after a question that brought no report (clear sky at once)
+  chosen --> asking: Now, or the film stops, over 10 minutes after the last question
 ```
 
 ```mermaid

@@ -115,6 +115,15 @@ test('back to now: the report in hand at once, a new question only when it is ol
   a.weather.set('snow'); a.t += ASK_MS; a.live.follow(); assert.deepEqual([a.weather.name, a.asks], ['rain', 2]);
 });
 
+test('back to now without a report: a clear sky at once, not the weather made up before, and no new question', async () => {
+  const a = stage({ shown: true }); a.live.follow(); await a.fail(); a.weather.set('storm');
+  a.live.follow({ seconds: 0 }); assert.deepEqual([a.weather.name, a.sets.at(-1).by, a.sets.at(-1).seconds, a.asks], ['clear', 'live', 0, 1]);
+});
+test('back to now while the answer is on its way: the weather chosen stays until it is there', async () => {
+  const a = stage({ shown: true }); a.live.follow(); a.weather.set('storm'); a.live.follow(); assert.deepEqual([a.weather.name, a.asks], ['storm', 1]);
+  await a.answer(RAIN); assert.equal(a.weather.name, 'rain');
+});
+
 test('the panel says what it is and whose word it is', () => {
   const at = '4:05 pm', r = { name: 'rain', words: 'light rain', temp: 46, at: NOW };
   assert.equal(noteOf({ on: true, asking: false, report: r }, at), 'Light rain, 46 °F at 4:05 pm. National Weather Service, Caldwell airport.');

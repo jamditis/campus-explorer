@@ -79,11 +79,12 @@ export function createWeatherNow(app, { get = getReports, now = Date.now } = {})
     if (on) show();
     tell();
   }
-  /** Back to the actual weather: the report in hand now, a new one when that is old. */
+  /** Back to the actual weather: the report in hand now, a new one when that is old; with neither, a clear sky. */
   function follow({ seconds } = {}) {
     if (on) return; on = true;
-    if (report) show(seconds);
-    if (!asking && now() - askedAt >= ASK_MS) ask(); else tell();
+    const due = !asking && now() - askedAt >= ASK_MS;
+    if (report || !(asking || due)) show(seconds); // an answer on its way takes the weather that was chosen away itself
+    if (due) ask(); else tell();
   }
   app.on('weather', ({ by }) => { if (on && by !== 'live') { on = false; tell(); } });
   app.on('frame', () => { if (on && !asking && now() - askedAt >= ASK_MS) ask(); }); // no frames, so no questions, while the page is hidden
