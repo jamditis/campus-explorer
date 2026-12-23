@@ -2,7 +2,7 @@
 // tryStep): 0.2 m substeps from the top surface (under a bridge also from the road below: standing.mjs); a ray down from a step (0.5 m) over the feet, where rising ground
 // steeper than normal.y 0.45 or no ground ahead stops it; and its body at knee height against a bank of wide, low
 // pieces (bigOnly: ground, paving, seating; not a bench or a post, which a walker goes round) whose top stands more than
-// a step over the feet. A stop blocks the edge that way. Writes viewer/paths-blocked.json; route-math.js parsePaths
+// a step over the feet. At such a stop it tries up to 1 m to either side (a post, a bin, a stair's middle rail). A stop blocks the edge that way. Writes viewer/paths-blocked.json; route-math.js parsePaths
 // routes round those edges (down the same edge is fine), so a route does not send a walker up a bank it cannot climb
 // (the amphitheater's seating on the way to Dickson Hall).
 //   node tools/viewer-test/routecheck.mjs [--url <site>] [--out viewer/paths-blocked.json]
@@ -25,7 +25,8 @@ try {
   await waitFor(page, 'loaded');
   const res = await page.evaluate(async standingSource => {
     const standing = (0, eval)(`(${standingSource})`);
-    const { app, THREE } = window.__campus, w = app.world, STEP = 0.5, SUB = 0.2;
+    const { app, THREE } = window.__campus, w = app.world, STEP = 0.5, SUB = 0.2, FOOT = [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]],
+      ASIDE = [0.5, -0.5, 1, -1];
     const o = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
     const j = await (await fetch('./viewer/paths.json')).json();
     const X = i => j.nodes[2 * i], Z = i => j.nodes[2 * i + 1];
@@ -57,7 +58,9 @@ try {
           const top = w.groundAt(f.point.x + ahead.x * 0.3, f.point.z + ahead.z * 0.3, y + 3);
           if (top !== null && top > y + STEP) return { why: 'bank' };
         }
-        const hit = w.raycast(o.set(x, y + STEP, z), DOWN, STEP + 60);
+        // (a ray can fall through a joint between two slabs, a few millimetres wide: a foot does not)
+        let hit = null;
+        for (const [dx, dz] of FOOT) if ((hit = w.raycast(o.set(x + dx, y + STEP, z + dz), DOWN, STEP + 60))) break;
         if (!hit) return { why: 'no ground' };
         if (hit.point.y > y + 0.02 && hit.normal.y < 0.45) return { why: 'steep' };
         return { g: hit.point.y };
@@ -65,7 +68,12 @@ try {
       const n = Math.max(1, Math.ceil(len / SUB));
       for (let k = 1; k <= n; k++) {
         const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n;
-        const r = step(x, z);
+        let r = step(x, z);
+        // a lamp post, a litter bin or a stair's middle rail on the line: the walker goes round it, up to a metre to either side
+        for (const d of r.why === 'steep' || r.why === 'bank' ? ASIDE : []) {
+          const beside = step(x - ahead.z * d, z + ahead.x * d);
+          if (beside.g !== undefined) { r = beside; break; }
+        }
         if (r.g === undefined) return { at: [+x.toFixed(1), +z.toFixed(1)], why: r.why };
         y = r.g;
       }

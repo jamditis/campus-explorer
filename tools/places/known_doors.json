@@ -7,6 +7,27 @@
       "x": -105.2,
       "z": 62.85,
       "source": "the model (Cole Hall north gable, sbx-cecole, Dec. 19, 2026); position UNVERIFIED, about 0.1 m"
+    },
+    {
+      "osm": "way/312849089",
+      "name": "Alexander Kasser Theater: the glass doors in the porch",
+      "x": -191.0,
+      "z": 42.2,
+      "source": "the model (blender/scripted/kassertheater/glassbay.py), after photographs"
+    },
+    {
+      "osm": "way/312849085",
+      "name": "Red Hawk Deck: the glass door at the end of the Kasser Theater's covered walkway",
+      "x": -249.4,
+      "z": 43.1,
+      "source": "the model (blender/scripted/redhawkdeck/way_in.py), after a photograph"
+    },
+    {
+      "osm": "way/312849085",
+      "name": "Red Hawk Deck: the street door of the stair tower on College Avenue",
+      "x": -255.9,
+      "z": 44.2,
+      "source": "the model (blender/scripted/redhawkdeck/towers.json), after a photograph of November 2016"
     }
   ]
 }
