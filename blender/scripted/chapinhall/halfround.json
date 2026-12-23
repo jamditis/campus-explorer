@@ -1,0 +1,38 @@
+{
+  "zone": "Chapin Hall half-round wing",
+  "buildings": [
+    {
+      "name": "halfround",
+      "style": "chapin_hall",
+      "frame": {"origin": [-180.0, -206.0], "toward": [0.238873, 0.971051]},
+      "centre": [39.09, 18.1],
+      "radius": {"rim": 11.92, "wall": 11.4},
+      "south_wall": {"rim": 32.95, "wall": 33.47},
+      "arc_ends": [-29.5, 122],
+      "east_end": {"rim": [[49.2, 11.75], [48.95, 9.45]], "wall_inside": 0.52, "hall": 45.6, "meets": "the west wall of the bay"},
+      "roof": 131.12, "cornice_foot": 131.05,
+      "fascia": [131.65, 131.86],
+      "rim_wide": 0.93,
+      "foot": 124.7,
+      "openings": {
+        "louvre": {"degrees": [62.3, 65.4], "z": [127.53, 128.67]},
+        "transom": 127.0,
+        "windows": [
+          {"degrees": [37.4, 42.5], "z": [127.0, 128.65]},
+          {"degrees": [22.3, 27.0], "z": [126.47, 128.65]},
+          {"degrees": [8.6, 13.4], "z": [126.4, 128.65]},
+          {"degrees": [-5.4, -0.6], "z": [126.3, 128.65]},
+          {"degrees": [-18.8, -14.0], "z": [126.15, 128.65]}
+        ]
+      },
+      "base_top": [[62, 127.45], [40, 127.05], [24.5, 126.55], [11, 126.2], [-16, 126.0]],
+      "level_joint": 131.0,
+      "joint_degrees": 62,
+      "fans": [[36.95, 18.9], [35.7, 18.3]],
+      "vent_pipe": [37.4, 15.4],
+      "ground": [[-30, 125.15], [-20, 125.27], [0, 125.57], [20, 125.88], [40, 126.26], [60, 126.61], [90, 127.11], [120, 127.41]],
+      "evidence": "Arc fitted to the 2023 laser scan (8 cm) and seen at the same place in two photographs, the width of the rim (0.9 m) in the scan. The wall stands half a metre inside the rim under a slanting white cornice: the scan reaches 0.5 m under the rim in the yard, three drone photographs of October 2024 put the south wall at s 33.47 (3 cm) and the round wall at a radius of 11.2 to 11.4; openings from the photograph of 2026 and two drone photographs of October 2024, as angles from the west toward the north round the centre.",
+      "unverified": "The wall's radius: 0.1 m, taken so that the cornice is as wide as in the yard. The windows at 11 and -3 degrees stand behind trees: only an edge of each is seen. The straight end at the bay, past 122 degrees: its rim is seen by the scan from u 10.3 and in the photograph PTw4sqR behind branches, the two 0.25 m apart. Whether the stone base goes on past 62 degrees is hidden by plants. South of 20 degrees the steps of the base are carried on. Window heads read 128.65 in one photograph and 128.9 to 129.3 in the other."
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import geom
 import kit
 import massing
 from blantonexterior import model as blanton_exterior
+from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
 from ground import sheet_material, sheet_uvs
@@ -24,6 +25,7 @@ from quads import model as quads
 from railbridge import model as railway_bridge
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
+from russhall import model as russ_hall
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -34,6 +36,7 @@ EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
+    "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
     "district_energy_plant": energy_plant.build,
@@ -49,6 +52,7 @@ EXTERIOR_MODELS = {
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
+    "russ_hall": russ_hall.build,
     "round_shelter": shelters.build_round,
     "street_crossing": street_crossing.build,
     "tower_clock": tower_clock.build,

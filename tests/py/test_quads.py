@@ -20,6 +20,7 @@ import layout  # noqa: E402
 import plants  # noqa: E402
 
 LISTS = ("surfaces", "curbs", "fences", "buildings", "points")
+HANGS = re.compile(r"\b(duct|pipe|box|cabinet|desk)\b")  # drawn as walls, clear of the ground
 GUESS = re.compile(r"\b(guess|inferred|assumed|unverified)", re.I)
 
 
@@ -176,6 +177,43 @@ class Quads(unittest.TestCase):
                 gap = off_path(path, *p["at"][:2]) - w.get("thickness", 0.3) / 2
                 with self.subTest(p["name"], wall=w["name"], gap=round(gap, 2)):
                     self.assertGreater(gap, 0.0)
+
+    def test_a_wall_between_two_levels_reaches_the_lower_one(self):
+        """Else one looks under the upper level through the gap below the wall. Held where the plan
+        gives the ground beside the wall as measured heights (`field`)."""
+        seen = 0
+        for f in sorted((SCRIPTED / "quads").glob("*.json")):
+            plan = json.loads(f.read_text())
+            fields = plan.get("fields", {})
+            floors = [s for s in plan.get("surfaces", []) if s.get("field") in fields]
+            for w in plan.get("fences", []):
+                if not (floors and w["kind"].startswith("wall") and "foot" in w):
+                    continue
+                if HANGS.search(w["name"]):
+                    continue
+                path = [p[:2] for p in geom.expand(w["path"], False)]
+                run = np.cumsum(
+                    [0, *(math.dist(p, q) for p, q in zip(path, path[1:], strict=False))]
+                )
+                given = np.atleast_1d(w["foot"])
+                feet = np.interp(run, np.linspace(0, run[-1], len(given)), given)
+                if len(given) == len(path):
+                    feet = given
+                reach = w.get("thickness", 0.3) / 2 + 0.15
+                for k, ((ax, ay), (bx, by)) in enumerate(zip(path, path[1:], strict=False)):
+                    dx, dy, size = bx - ax, by - ay, math.dist((ax, ay), (bx, by))
+                    for t, e in ((t, e) for t in (0.25, 0.5, 0.75) for e in (-reach, reach)):
+                        at = (ax + t * dx - e * dy / size, ay + t * dy + e * dx / size)
+                        for s in floors:
+                            if not geom.inside(geom.expand(s["ring"], True), *at):
+                                continue
+                            near = min(fields[s["field"]], key=lambda q: math.dist(q[:2], at))
+                            if math.dist(near[:2], at) < 2.0:
+                                seen += 1
+                                with self.subTest(w["name"], floor=s["name"]):
+                                    foot = feet[k] + t * (feet[k + 1] - feet[k])
+                                    self.assertLess(foot, near[2] + 0.35)
+        self.assertGreater(seen, 100)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,28 @@
+{
+  "zone": "Russ Hall towers",
+  "buildings": [
+    {
+      "name": "towers",
+      "style": "russ_hall",
+      "frame": {"origin": [-176.0, -250.0], "toward": [0.971134, -0.238533]},
+      "centres": [[13.12, 8.42], [35.175, 8.42]],
+      "shaft": {"half": 1.8, "foot": 123.55, "top": 137.05},
+      "ledge": {"half": 2.1, "z": [137.05, 137.57]},
+      "belfry": {"half": 1.62, "z": [137.57, 140.2], "thick": 0.25, "string": [139.4, 139.47], "string_out": 0.04, "ear": 0.06, "cornice": [140.2, 140.6]},
+      "opening": {"wide": 1.0, "foot": 137.65, "spring": 139.44, "crown": 139.94, "bar": [138.0, 138.22]},
+      "roof": {"half": 1.94, "eave": 140.66, "slope": 0.73, "knob": 142.2, "thick": 0.06, "tile": {"pitch": 0.24, "radius": 0.092, "out": 0.03, "low": 0.07, "reach": 0.35}, "cap": {"length": 0.35, "radius": 0.1, "high": 0.075}},
+      "sash": {"frame": 0.07, "stile": 0.045, "mullion": 0.1, "meeting": 0.35, "depths": [0.02, 0.1, 0.125, 0.14]},
+      "slim": {"frame": 0.05, "stile": 0.03, "mullion": 0.1, "meeting": 0.35, "depths": [0.02, 0.07, 0.09, 0.09]},
+      "hood": {"z": [127.65, 127.95], "ear": 0.28, "out": 0.25},
+      "axis": 24.155,
+      "door_deep": 0.35,
+      "window_line": -0.41,
+      "south_windows": {"small": {"wide": 0.55, "z": [135.35, 136.4]}, "second": {"wide": 1.0, "z": [131.97, 133.32]}, "first": {"wide": 0.95, "z": [128.5, 130.3], "relief": [130.32, 131.02]}},
+      "east_tower_door": {"s": 34.75, "wide": 1.5, "z": [125.06, 127.25]},
+      "west_tower_door": {"s": 13.5, "wide": 1.5, "z": [125.08, 127.25]},
+      "court_side_slits": {"u": 7.66, "wide": 0.4, "z": [[128.0, 129.4], [131.5, 132.6]]},
+      "evidence": "Pyramid roofs, ledge and south faces from the 2023 laser scan; the belfries' north faces from the drone photograph of 21 September 2017; the south faces from the aerial photograph of 1 June 2016 (9 px a metre).",
+      "unverified": "The south windows stand in the middle of what the wing leaves free of the shaft, as the aerial photograph has them (0.2 m). The west tower's lower half is hidden by trees and the wing: it repeats the east tower. Its door is only known by its landing (scan, z 125.08) and six steps, 3 m wide, that end at the tower. The east tower's east face is in no photograph: as its west face. The slits towards the court are placed from one blurred picture (0.15 m). The relief over the first window is only a pale shape."
+    }
+  ]
+}

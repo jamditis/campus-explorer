@@ -31,7 +31,7 @@ tools/
   viewer-test/                  Headless smoke test and the screenshot tool (shots.mjs)
   ci/                           Repo guard and viewer reference checks used by CI
 tests/                          Unit tests for the viewer's pure modules (node --test); tests/py for the
-                                scripted builds' plan geometry (python3 -m unittest discover -s tests/py)
+                                scripted builds' plan geometry (python3 tools/ci/py_tests.py)
 notes/
   UNIFY_SWEEP.md                Ranked breakage and wobble list, worst first, with status
   BOUNDARY.md                   How the modelled area was chosen and extended
