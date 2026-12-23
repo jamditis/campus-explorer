@@ -5,16 +5,16 @@
       "name": "figures",
       "style": "street_crossing",
       "figures": [
-        {"pose": "long_stride", "at": [-174.59, -86.60, 130.18], "angle": -92, "height": 1.79},
-        {"pose": "backpack", "at": [-173.78, -83.68, 130.18], "angle": 120, "height": 1.84},
-        {"pose": "satchel", "at": [-174.58, -85.16, 130.18], "angle": -13, "height": 1.66},
-        {"pose": "short_jacket", "at": [-174.87, -83.11, 130.18], "angle": -80, "height": 1.65},
-        {"pose": "shoulder_bag", "at": [-174.74, -82.27, 130.18], "angle": -154, "height": 1.67},
-        {"pose": "shirt", "at": [-176.87, -84.32, 130.18], "angle": -56, "height": 1.82},
-        {"pose": "coat", "at": [-176.20, -82.86, 130.18], "angle": 59, "height": 1.67}
+        {"pose": "long_stride", "at": [-174.51, -86.87, 130.133], "angle": -126.2, "height": 1.79},
+        {"pose": "backpack", "at": [-173.66, -83.67, 130.112], "angle": 63.8, "height": 1.83},
+        {"pose": "satchel", "at": [-174.48, -85.24, 130.112], "angle": -37.2, "height": 1.66},
+        {"pose": "short_jacket", "at": [-174.85, -83.01, 130.106], "angle": -51.2, "height": 1.64},
+        {"pose": "shoulder_bag", "at": [-174.72, -82.23, 130.107], "angle": 87.9, "height": 1.66},
+        {"pose": "shirt", "at": [-176.89, -84.57, 130.124], "angle": -70.2, "height": 1.80},
+        {"pose": "coat", "at": [-176.21, -82.99, 130.114], "angle": -1.1, "height": 1.65}
       ],
-      "evidence": "Drone photographs of October 2020, April 2023 and October 2024 show all seven on the terrace in front of the arcade, each in the same place: places solved from two or more of them, the way each one looks and its height read off them. Montclair identifies the installation in its 2006 Annual Institutional Profile (https://irdata.montclair.edu/institutionalresearch/AIP/AIP%202006.pdf#page=63). Public Art Fund records seven figures and the plaster-like finish (https://www.publicartfund.org/exhibitions/view/street-crossing/).",
-      "unverified": "Places within 0.3 m, the way they look within 20 degrees, heights within 0.1 m; clothing silhouettes are interpreted from the photographs."
+      "evidence": "Bodies, clothes, bags, gaits and the way each figure faces: ten photographs of other casts of the edition, nine of the Public Art Fund's in New York (https://www.publicartfund.org/exhibitions/view/street-crossing/) and one gallery view of Mitchell-Innes & Nash, their cameras solved together with the figures' joints. Places: two drone photographs of the campus cast of October 2024, lined up on the ground lights round the figures; the outlines of the models fall on the white figures there, and in two more of October 2020 and April 2023. The satchel figure stands 14 degrees and the shirt figure 11 degrees further round here than in New York. Bases: the height of the terrace (quads/cole_west.json, LiDAR 2023). Montclair identifies the installation in its 2006 Annual Institutional Profile (https://irdata.montclair.edu/institutionalresearch/AIP/AIP%202006.pdf#page=63).",
+      "unverified": "Places within 0.1 m (the shoulder bag figure 0.2 m toward the arcade or away from it), facings within 10 degrees, heights within 0.05 m. The drone photographs show the campus cast at 2 cm a pixel, so its hands, folds, buttons and hems are taken from the other casts. Faces are plain on purpose and nobody's likeness. What no photograph shows is made up."
     }
   ],
   "supersede": {

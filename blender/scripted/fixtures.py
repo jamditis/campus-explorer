@@ -23,6 +23,7 @@ from mathutils import Matrix, Vector
 try:
     import geom
     import kit
+    import letters
     import rocks
 except ImportError:  # executed as a script: demo() puts this folder on sys.path first
     kit = None
@@ -262,11 +263,14 @@ def goalpost(name, at, angle, *, unverified=False):
     return b.finish()
 
 
-def scoreboard(name, at, angle, width=6.0, height=3.0, *, clear=3.0, unverified=True):
+def scoreboard(name, at, angle, width=6.0, height=3.0, *, clear=3.0, face=None, unverified=True):
     """Dark scoreboard (0.4 m deep cabinet, red top band, black face) on two square steel posts,
-    face toward `angle`, bottom `clear` above ground. All sizes estimated from drone photo 0151."""
+    face toward `angle`, bottom `clear` above ground. All sizes estimated from drone photo 0151.
+    With a `face` it is a board as measured (`_board_face`): a thin red frame, a clock, words."""
     b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
     top = clear + height
+    if face:
+        return _board_face(b, P, angle, width, clear, top, face)
     for s in (-1, 1):
         b.box(
             P(-0.25, s * width * 0.3, (top - 0.15) / 2),
@@ -280,6 +284,42 @@ def scoreboard(name, at, angle, width=6.0, height=3.0, *, clear=3.0, unverified=
     fh = height - 0.53
     b.box(P(0.2, 0, clear + 0.15 + fh / 2), (0.04, width - 0.2, fh), _m("face"), angle=angle)
     return b.finish()
+
+
+def _board_face(b, P, angle, width, clear, top, face):
+    """A board with a thin red frame on two dark posts. `face` gives, from the board's middle and
+    its lower edge in metres: `clock` [left, right, its lower line] and `words`, each [text, left,
+    right, foot, height] as one reads it."""
+    red, dark, white = _m("red"), _m("face"), _m("xbuck")
+    for s in (-1, 1):
+        b.box(P(-0.1, s * width * 0.31, clear / 2), (0.2, 0.2, clear + 0.2), dark, angle=angle)
+    b.box(P(-0.1, 0, (clear + top) / 2), (0.2, width, top - clear), _m("board"), angle=angle)
+
+    def bar(s0, s1, z0, z1, m=red):
+        at = P(0.015, (s0 + s1) / 2, clear + (z0 + z1) / 2)
+        b.box(at, (0.03, s1 - s0, z1 - z0), m, angle=angle)
+
+    w, h, f = width / 2, top - clear, 0.07
+    bar(-w + f, w - f, f, h - f, dark)
+    for s0, s1, z0, z1 in ((-w, w, 0, f), (-w, w, h - f, h), (-w, -w + f, f, h - f)):
+        bar(s0, s1, z0, z1)
+    bar(w - f, w, f, h - f)
+    if "clock" in face:
+        s0, s1, low = face["clock"]
+        for q0, q1, z0, z1 in ((s0, s1, low, low + f), (s0, s0 + f, low, h), (s1 - f, s1, low, h)):
+            b.box(
+                P(0.02, (q0 + q1) / 2, clear + (z0 + z1) / 2),
+                (0.03, q1 - q0, z1 - z0),
+                red,
+                angle=angle,
+            )
+        mid, up = (s0 + s1) / 2, (low + h) / 2
+        for z in (up - 0.09, up + 0.09):
+            b.box(P(0.02, mid, clear + z), (0.03, 0.12, 0.09), white, angle=angle)
+    for text, left, right, foot, high in face.get("words", ()):
+        for ring in letters.fitted(text, left, right, clear + foot, high):
+            b.faces([P(0.034, x, z) for x, z in ring], [(0, 1, 2, 3)], white)
+    return b.finish(weld=0.0, recalc=False)
 
 
 def team_bench(name, at, angle, length=6.0, *, unverified=True):

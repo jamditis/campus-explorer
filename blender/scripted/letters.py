@@ -26,6 +26,7 @@ STEM = [(H, 0), (H, 1)]
 # letter -> its width and its strokes, each a line of points along the stroke's middle
 GLYPHS = {
     "A": (0.86, [[(0.06, 0), (0.43, 1)], [(0.8, 0), (0.43, 1)], [(0.17, 0.3), (0.69, 0.3)]]),
+    "C": (0.86, [_arc(0.5, 0.5, 0.5 - H, 45, 315)]),
     "D": (0.74, [STEM, [(0, 1 - H), *_arc(0.24, 0.5, 0.5 - H, 90, -90), (0, H)]]),
     "E": (0.5, [STEM, *([(0, y), (x, y)] for y, x in ((H, 0.5), (0.5, 0.46), (1 - H, 0.5)))]),
     "G": (1.0, [[*_arc(0.5, 0.5, 0.5 - H, 45, 345), (1 - H, 0.44), (1 - H, 0.5 + H)],
@@ -44,6 +45,7 @@ GLYPHS = {
     "S": (0.56, [[*_arc(0.28, 0.72, 0.22, 30, 270), *_arc(0.28, 0.28, 0.22, 75, -150)]]),
     "T": (0.56, [[(0.28, 0), (0.28, 1)], [(0, 1 - H), (0.56, 1 - H)]]),
     "U": (0.72, [[(H, 1), *_arc(0.36, 0.36, 0.36 - H, 180, 360), (0.72 - H, 1)]]),
+    ".": (T, [[(H, 0), (H, T)]]),
     "X": (0.7, [[(0.07, 0), (0.63, 1)], [(0.63, 0), (0.07, 1)]]),
 }  # fmt: skip
 
@@ -85,6 +87,15 @@ def pieces(text, height, places=None):
         for ring in (r for line in strokes for r in _stroke(line)):
             out.append([(place + (x - width / 2) * height, y * height) for x, y in ring])
     return out
+
+
+def fitted(text, start, end, foot, height):
+    """The pieces of a text whose first letter begins at `start` and whose last one ends at `end`: a
+    narrow or a wide face, as the letters on a board were measured. Its feet stand at `foot`."""
+    rings = pieces(text, height)
+    low, high = min(x for r in rings for x, _ in r), max(x for r in rings for x, _ in r)
+    k = (end - start) / (high - low)
+    return [[(start + (x - low) * k, foot + y) for x, y in r] for r in rings]
 
 
 def placer(at, angle, radius=None):

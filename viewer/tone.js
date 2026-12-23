@@ -99,3 +99,7 @@ export function finishMetal(name, mat) {
   }
   return mat;
 }
+
+/** Whether an asphalt material shows the main model's paint layers (models/main/paint.json). The scripted ground
+ * (SW_...) carries the markings of its own plan: a layer drawn on it too shows a second set of stripes beside them. */
+export const takesPaintLayers = name => !/^SW_/.test(name ?? '');

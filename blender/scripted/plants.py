@@ -389,16 +389,16 @@ def row(line, height, width, ground=lambda x, y: 0.0):
 
 
 def _image(name, pixels):
-    """A Blender image from an (n, n) or (n, n, 3) picture. The name (and the path it is known by)
+    """A Blender image from an (h, w) or (h, w, 3) picture. The name (and the path it is known by)
     has the form the web exporter lets through; "Color" and "Opacity" tell it what each is."""
     import bpy
     import numpy as np
 
     im = bpy.data.images.get(name)
     if im is None:
-        n, rgba = pixels.shape[0], np.ones((*pixels.shape[:2], 4), "f4")
+        (h, w), rgba = pixels.shape[:2], np.ones((*pixels.shape[:2], 4), "f4")
         rgba[..., :3] = pixels if pixels.ndim == 3 else pixels[..., None]
-        im = bpy.data.images.new(name, n, n, alpha=False)
+        im = bpy.data.images.new(name, w, h, alpha=False)
         im.pixels.foreach_set(rgba.ravel())
         im.filepath_raw = f"//{name}"
         im.file_format = "PNG"

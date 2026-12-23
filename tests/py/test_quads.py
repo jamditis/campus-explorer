@@ -133,6 +133,14 @@ class Quads(unittest.TestCase):
             with self.subTest(part):
                 self.assertEqual(any(re.search(p, part) for p in keep), stays)
 
+    def test_a_chain_hangs_from_posts(self):
+        """`details.chain` draws the chain only; its posts are points of the plan."""
+        posts = [p["at"][:2] for p in self.lay["points"] if "at" in p]
+        for f in self.lay["fences"]:
+            for q in f["path"] if f["kind"] == "chain" else ():
+                near = min(math.dist(q[:2], p) for p in posts)
+                self.assertLess(near, 0.1, f"{f['name']} at {q}")
+
     def test_nothing_stands_in_a_wall(self):
         """A lamp, bench or tree in a wall. (Plants and boulders may: they lie against it; so may a
         thing whose `base` puts it on top of the wall, or under it.)"""

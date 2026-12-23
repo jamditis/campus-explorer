@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import gaps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
 import numpy as np  # noqa: E402
@@ -345,13 +346,12 @@ def area_rules(plan_dir, chosen, others=()):
     if rules.get("neighbours_keep_cuts") and not rules.get("overlap"):
         raise ValueError(f"{plan_dir.name}: neighbours_keep_cuts needs overlap (it alone cuts)")
     if foot:
+        ring = grow_shared(foot, others) if rules.get("overlap") else foot
+        ring = gaps.closed(ring, layout.load(plan_dir)["beside"])
         out.update(
             # opt-in (`"overlap": true`): moving a run can shorten the run beside it at a sharp or
             # reflex corner, so an area takes it only where the grown outline holds the old one
-            footprint=[
-                [round(x, 3), round(y, 3)]
-                for x, y in (grow_shared(foot, others) if rules.get("overlap") else foot)
-            ],
+            footprint=[[round(x, 3), round(y, 3)] for x, y in ring],
             clip=rules["clip"],
             drop=rules.get("drop", []),
             tuck=rules.get("tuck", 0.5),

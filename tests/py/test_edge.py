@@ -181,3 +181,12 @@ class EdgeKeep(unittest.TestCase):
         self.assertTrue(edge.keep(ground, lay))
         self.assertFalse(edge.keep(self.e("t_-1_-2.glb", "T_PinOak_tree", "bark"), lay))
         self.assertFalse(edge.keep(dict(ground, instanced=True), lay))
+
+    def test_a_building_part_named_after_what_it_fills_is_not_ground(self):
+        # the block between Red Hawk Deck's stair tower and its slabs: its top, 24 m up, was read
+        # as the height of the ground beside it
+        lay = dict(area="core", claim=[])
+        for mesh in ("KZ_centre_infill", "PX_Dickson_wing_parapet_infill_UNVERIFIED"):
+            self.assertFalse(edge.keep(self.e("t_-2_-1.glb", mesh, "stucco"), lay), mesh)
+        apron = "WS266_Chapin_W_corridor_apron_infill_concrete_W68_UNVERIFIED"
+        self.assertTrue(edge.keep(self.e("t_-2_-2.glb", apron, "Paving_concrete"), lay))

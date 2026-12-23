@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED } from '../viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
@@ -163,4 +163,12 @@ test('finishMetal restores satin metalness and roughness after a concrete overwr
   finishMetal('OC_bin_brushed_stainless_UNVERIFIED', bin);
   assert.equal(bin.metalness, 1);
   assert.equal(bin.roughness, 0.32);
+});
+
+test('the paint layers of the main model stay off the ground that has a plan of its own', () => {
+  assert.equal(takesPaintLayers('KY_college_ave_asphalt_UNVERIFIED'), true);
+  assert.equal(takesPaintLayers('fn_lot_asphalt'), true);
+  assert.equal(takesPaintLayers(undefined), true);
+  assert.equal(takesPaintLayers('SW_asphalt_painted_quads_p510_0'), false);
+  assert.equal(takesPaintLayers('SW_asphalt_plain'), false);
 });

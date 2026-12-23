@@ -167,6 +167,10 @@ jobs:
       - name: No tree grows through a building
         if: matrix.part == 1
         run: node tools/web-export/tree_walls.mjs
+      - name: The cut under the scripted areas, on a small tile
+        # needs the export's node tools, which the unit test job does not install
+        if: matrix.part == 1
+        run: node --test tests/supersede.test.mjs
       - name: Far versions from the site builds
         # read-only: the site workflow (pages.yml) owns and saves this cache
         uses: actions/cache/restore@v6

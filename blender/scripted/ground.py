@@ -16,6 +16,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import court_steps
+import gaps
 import geom
 import kit
 import layout
@@ -275,6 +276,8 @@ def build(lay, terrain, image_dir=None, seam=None):
             if n == 1 and a in index and b in index
         ]
         seam.record(xy[on], zfree[on], rim)
+    met = np.unique(tris)
+    terrain.check(*xy[met].T, zfree[met])
     capped = terrain.under_caps(*xy[tris].mean(1).T)  # triangles under a bowl
     groups = {}
     for t, o, under in zip(tris, owner, capped, strict=True):
@@ -345,6 +348,15 @@ def build(lay, terrain, image_dir=None, seam=None):
                     lo = [bm.verts.new((xy[i, 0], xy[i, 1], z[i] - LIP)) for i in (a, b)]
                     lip = bm.faces.new([vert(b), vert(a), lo[0], lo[1]])
                     lip.material_index = slot(plain)
+                    # beside a neighbour with tiles of its own: on across the gap, under its edge
+                    over = [gaps.across(xy[i], lay["beside"], gaps.UNDER) for i in (a, b)]
+                    if all(over):
+                        ends = [
+                            bm.verts.new((x, y, z[i] - gaps.SINK))
+                            for i, (x, y) in zip((a, b), over, strict=True)
+                        ]
+                        reach = bm.faces.new([vert(b), vert(a), ends[0], ends[1]])
+                        reach.material_index = slot(plain)
                     # where the neighbour's ground stands higher (a bank beside a road), a face up
                     # to
                     # it, seen from this side: without it you would look under the neighbour's edge

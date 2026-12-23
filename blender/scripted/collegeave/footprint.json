@@ -91,7 +91,8 @@
     [-373.6, -46.8]
    ],
    "why": "The Maintenance Building: the footprint runs under its wall."
-  }
+  },
+  {"ring": [[-278.0, -39.4], [-274.0, -40.0], [-275.0, -47.0], [-266.0, -49.5], [-260.8, -50.9], [-260.8, -52.0], [-266.5, -51.2], [-276.8, -48.4], [-277.0, -46.0], [-275.6, -41.2], [-278.0, -40.8]], "why": "The old driveway and walk slabs before Red Hawk Deck stood up to 0.7 m over the measured walk."}
  ],
  "supersede": {
   "notes": "clip: the main and north models' lot, curbs, island, gutter and terrain inside the footprint. claim: west's junction, its road and its walk along the deck.",
