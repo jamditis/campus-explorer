@@ -52,11 +52,11 @@ def _grid(g):
     edge = [(u, gym.roof_height(GYM, u) - low) for u in way]
     edge += [(u, gym.roof_height(GYM, u) - high) for u in way[::-1]]
     out += upright(g.line, edge, (-e["out"], p["back"] + 0.02))
-    middle = p["middle"]["column"]
+    middle, doors = p["middle"]["column"], [d["column"] for d in p["doors"]["at"]]
     for column in range(1, len(g.u)):
         if column == middle:
             continue
-        levels = [*r["low"], *r["main"]]
+        levels = [*r["low"][column in doors :], *r["main"]]  # no bar crosses a door
         z = r["odd"] if column % 2 else r["even"]
         while z < g.top(column) - 0.5:
             levels.append(z)
@@ -121,29 +121,38 @@ def _lower(g):
     for column, cells in enumerate(p["lower"], 1):
         rows = zip(levels, levels[1:], strict=False)
         for what, (z0, z1) in zip(cells or (), rows, strict=False):
-            if what != "panel":
+            if what not in ("panel", "door"):
                 z = z0 + (half if z0 > p["foot"] else 0), z1 - half
                 piece = masonry.block(g.line, g.cell(column), (0.055, p["back"] + 0.02), z)
                 out.setdefault(what, []).extend(piece)
     return out
 
 
-def _fittings(g):
-    """The slits of glass in the white doors and the round vents beside the blinds."""
-    d, v, front = g.p["door_lights"], g.p["vents"], 0.055
-    slits, rings = [], []
-    for column in d["columns"]:
-        a = g.cell(column)[0]
-        slits += masonry.block(
-            g.line, (a + d["a"][0], a + d["a"][1]), (front - 0.017, front + 0.02), d["z"]
-        )
+def _doors(g):
+    """The white doors in their frames, each with a slit of glass and a lever."""
+    d, white, glass, iron = g.p["doors"], [], [], []
+    z = g.p["foot"], g.p["rails"]["low"][1] - g.p["rails"]["high"] / 2
+    b, front = d["bar"] - 0.01, d["leaf"][0]
+    for door in d["at"]:
+        a = g.cell(door["column"])
+        white += sum(masonry.frame(g.line, (*a, *z), d["frame"], d["bar"]), [])
+        white += masonry.block(g.line, (a[0] + b, a[1] - b), d["leaf"], (z[0] + b, z[1] - b))
+        light, lever = ([a[0] + v for v in door[k]] for k in ("light", "lever"))
+        glass += masonry.block(g.line, light, (front - 0.017, front + 0.02), d["light_z"])
+        iron += masonry.block(g.line, lever, (front - 0.05, front + 0.02), d["lever_z"])
+    return [("white", white), ("glass", glass), ("iron", iron)]
+
+
+def _vents(g):
+    """The round vents beside the blinds."""
+    v, front, rings = g.p["vents"], 0.055, []
     for middle in v["u"]:
         turn = [2 * math.pi * i / 20 for i in range(20)]
         ring = [
             (middle + v["radius"] * math.cos(t), v["z"] + v["radius"] * math.sin(t)) for t in turn
         ]
         rings += upright(g.line, ring, (front - v["out"], front + 0.02))
-    return [("glass", slits), ("iron", rings)]
+    return [("iron", rings)]
 
 
 def parts(p):
@@ -162,5 +171,5 @@ def parts(p):
         ("_grid", [("alu", _grid(g))], []),
         ("_windows", [("white", white), ("glass", glass), ("louvre", dark)], []),
         ("_middle_column", [("silver", _middle(g))], []),
-        ("_ground_floor", [*_lower(g).items(), *_fittings(g)], []),
+        ("_ground_floor", [*_lower(g).items(), *_doors(g), *_vents(g)], []),
     ]
