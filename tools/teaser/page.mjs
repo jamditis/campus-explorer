@@ -33,6 +33,7 @@ export async function installSettle(page) {
     c.controls.maxPolarAngle = Math.PI * 0.97; c.controls.minDistance = 0.5;
     const t = window.__teaser = { draws: 0, real: 0, live: false, shadow: null, version: 0 };
     app.on('drawn', () => { t.draws++; });
+    app.look.setFilm(true); // the trees move, as in the viewer's own film
     t.shot = ({ pose, fov = 50, time = null, shadow }) => {
       t.mark = t.draws;
       // a frame that repeats the last pose, lens, light and shadow box asks for no draw (still shots)

@@ -400,6 +400,7 @@ export function createCinema(app) {
   function stage(r, s) {
     const k = calm ? s.still ?? 0.5 : 0; // reduced motion: all of it as at the one moment it shows
     if (r.weather) app.weather?.set(r.weather.at(calm ? -1 : 0), { seconds: 0, by: 'film', after: r.after });
+    app.look.setFilm(true);
     app.look.setLapse(r.light.length === 3 && !calm ? q => lapseTo(r.light, q) : null);
     app.setTime(new Date(lightInstant(r.light, k, sun)));
     app.look.setShadowHalf(s.shadow ?? null);
@@ -520,7 +521,7 @@ export function createCinema(app) {
     if (!running()) return;
     phase = 'off'; token++; shot = row = null; hide(false);
     app.frameSkip = 1; app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
-    app.look.setLapse(null); app.look.setShadowHalf(null); app.trains?.film(null);
+    app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFilm(false); app.trains?.film(null);
     app.view.release('film'); // before the restore below switches the mode back
     root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');
     document.body.classList.remove('cinema'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = polar;

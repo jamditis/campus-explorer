@@ -27,7 +27,7 @@ import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
 import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
-import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep } from './viewer/weather-math.js';
+import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
@@ -454,7 +454,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
   // which would compile every material again while the visitor watches ---
   const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
-  let wx = CLEAR_WX, keyTop = false, leafStep = 0, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false;
+  let wx = CLEAR_WX, keyTop = false, leafStep = 0, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false, film = false;
   const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3(); // where the key light comes from, and did for the shadows drawn last
   const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
   const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
@@ -489,7 +489,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.hor.value, { x: wx.hor[0] * t[0], y: wx.hor[1] * t[1], z: wx.hor[2] * t[2], w: wx.tex });
     Object.assign(WX.drift.value, { x: -wx.drift[0] / 900, y: -wx.drift[1] / 900 });
     Object.assign(WX.cum.value, { x: wx.s.cu0, y: wx.s.cu1, z: wx.s.cug, w: wx.s.cua });
-    Object.assign(WX.cloudDrift.value, WX.drift.value); SWAY.wind.value = wx.s.sway;
+    Object.assign(WX.cloudDrift.value, WX.drift.value); SWAY.wind.value = treeWind(wx.s.sway, film);
     Object.assign(WX.optics.value, { x: 0.14 * wx.bow * L.daylight, y: wx.s.disc * L.daylight });
     Object.assign(WX.bolt.value, wx.bolt ? { x: wx.flash, y: wx.bolt.bearing * Math.PI / 180, z: wx.bolt.top, w: wx.bolt.shape } : { x: 0, w: 0 });
     // w: what the weather's haze adds to a clear day's, for lights that skip the haze (fog: false)
@@ -653,7 +653,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nuniform float swayT; uniform float swayK; uniform float swayW; uniform float swayFloor;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          if (swayK > 0.0) {
+          if (swayK * swayW > 0.0) {
             // tile positions are quantized: the node (and instance) transform decodes them, so heights and offsets are
             // worked out in metres in world space and turned back into the mesh's own space (rotation and scale)
             #ifdef USE_INSTANCING
@@ -676,8 +676,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     m.customProgramCacheKey = () => key + '_sway';
     m.needsUpdate = true;
   }
+  /** The film plays, or the teaser is drawn: the trees move in every weather, else only in a storm (weather-math.js treeWind). */
+  function setFilm(on) { film = on; SWAY.wind.value = treeWind(wx.s.sway, film); }
   /** Advance the sway clock (seconds). */
   function setSway(t) {
+    if (!SWAY.k.value) return; // reduced motion: the clock rests
     SWAY.time.value = t % 3600;
     skyline.setClock(t);
   }
@@ -1873,8 +1876,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
   function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
-    get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
     lampLights: pools, // the lamps nearest the view: place, colour, candela (precip.js: what falls shines in them)

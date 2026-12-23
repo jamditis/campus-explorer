@@ -164,10 +164,16 @@ try {
         }
         programs.push(draw());
       }
-      // rain with its clock held asks for no frame. What the rounds asked for ends first: trees that still grow (each comes in with a picture), and pictures that a slow renderer has not drawn yet
-      w.set('rain', { seconds: 0 }); w.hold(5);
-      for (const end = performance.now() + 120000; window.__campus.trees.stats.grown?.waiting;) { if (performance.now() > end) return { growing: window.__campus.trees.stats.grown }; await new Promise(f => setTimeout(f, 200)); }
-      const gl = a.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      // rain with its clock held asks for no frame. What the rounds asked for ends first: pictures that a slow renderer has not drawn yet, and trees that still
+      // grow. Each of these comes in with a new picture, which stands behind the ones already sent: so the wait fails when nothing moves on, not after a fixed time
+      const gl = a.renderer.getContext(), drain = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)), grown = () => window.__campus.trees.stats.grown;
+      w.set('rain', { seconds: 0 }); w.hold(5); drain();
+      const began = performance.now(); let was = '', step = began;
+      while (grown()?.waiting) {
+        const { sets, waiting } = grown(), is = `${sets} ${waiting}`, now = performance.now(); if (is !== was) { was = is; step = now; }
+        if (now - step > 120000 || now - began > 480000) return { growing: grown(), seconds: Math.round((now - began) / 1000) };
+        await new Promise(f => setTimeout(f, 200)); drain();
+      }
       let last = performance.now(); const off = a.on('drawn', () => { last = performance.now(); });
       for (const end = last + 60000; performance.now() - last < 3000;) { if (performance.now() > end) return { restless: 'rain' }; await new Promise(f => setTimeout(f, 100)); }
       off(); w.set('clear', { seconds: 0 }); w.hold(null);

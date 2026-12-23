@@ -55,6 +55,11 @@ export function stateAt(name, amount = 1) {
 const PART = { wind: [0, 0.2], up: [0, 0.7], down: [0.1, 1], plain: [0.1, 0.6], out: [0.05, 0.45], in: [0.5, 0.9], haze: [0.2, 1], fall: [0.55, 1], stop: [0, 0.35], sound: [0, 0.6] };
 const GROUP = {};
 for (const [g, names] of Object.entries({ wind: 'sway gust drift windS', haze: 'near far len fog', sound: 'birdS bugS roadS', plain: 'shadow fill env disc bolts shade cu0 cu1 cug cua' })) for (const n of names.split(' ')) GROUP[n] = g;
+/**
+ * How strong the wind in the trees is. Outside the film they move only in a storm, from a sway of 1.7 on (rain has
+ * 1.6), and full from the storm's own 2.2: a still view in calm weather then needs no new picture.
+ */
+export const treeWind = (sway, film) => (film ? sway : sway * smooth(1.7, STATES.storm.sway, sway));
 const part = (k, [a, b]) => smooth(a, b, k);
 /** The state between `a` and `b` at share `k`, into `out`. `a` may itself be a half-way state. */
 export function between(a, b, k, out = {}) {
