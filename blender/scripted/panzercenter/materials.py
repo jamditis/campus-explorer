@@ -14,7 +14,7 @@ MATERIALS = {
     "membrane": ("concrete", "panzer_white_roof", "#dbdddc", 0.85, 0),
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
     "maroon": ("metal", "panzer_frame", "#7d2022", 0.5, 0.15),
-    "door": ("metal", "panzer_door", "#892325", 0.5, 0.15),
+    "door": ("metal", "panzer_door", "#8a1f22", 0.5, 0.15),
     "sheet": ("metal", "panzer_roof_sheet", "#962a2b", 0.5, 0.2),
     "fascia": ("metal", "panzer_fascia", "#7a2021", 0.5, 0.15),
     "soffit": ("metal", "panzer_soffit", "#4c1f1e", 0.75, 0),

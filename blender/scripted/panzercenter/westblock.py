@@ -22,16 +22,37 @@ def _shells(p):
         m.leaf("north", leaf, (d["z"][0] + 0.02, d["z"][1] - g["bar"]), size, d["lights"])
     v = p["side_window"]
     n.window("west", v["s"], v["z"], g, v["posts"], v["rails"])
+    line, face, metal = m.line("north"), g["back"] + g["step"], []
+    e, out = d["trim"]
+    for leaf in d["leaves"]:  # a pale rim round the glass, and the plate of the pull
+        a0, a1 = m.a("north", *leaf)
+        inner = 0.014  # over the edge of the glass, so that no two sides lie in one plane
+        a0, a1 = a0 + d["stile"] + inner, a1 - d["stile"] - inner
+        z0, z1 = d["lights"][0][0] + inner, d["lights"][0][1] - inner
+        h = e / 2
+        for a in ((a0 - e + 0.013, a0), (a1, a1 + e - 0.013)):
+            metal += block(line, a, (face - out + 0.013, face + 0.036), (z0 - h, z1 + h))
+        for z in ((z0 - e, z0), (z1, z1 + e)):
+            metal += block(line, (a0 - e, a1 + e), (face - out, face + 0.022), z)
+    for at, z in zip(d["pulls"], d["pull_z"], strict=True):
+        metal += block(line, m.a("north", *at), (face - 0.045, face + 0.01), z)
+    q = p["sill"]
+    high = w["z"][0] - q["high"], w["z"][0] + 0.017
+    sill = block(line, m.a("north", *w["u"]), (-q["out"], g["back"] + 0.02), high)
     lamp = p["lamp"]
     light = block(m.line("north"), m.a("north", *lamp["u"]), (-lamp["out"], 0.02), lamp["z"])
     (z0, z1), o, wall = p["fascia"]["z"], p["fascia"]["out"], 46.75
     edge = [(-0.06, z0), (o, z0), (o, z1), (-0.06, z1)]
     (_, u1), u2, (s0, s1), s2 = k["u"], b["u"][1], b["s"], k["s"][1]
     corner = p["tower"]["high"]["s"][0] + 0.05
-    red = blocks.strip([(s2, wall), (s2, p["tower"]["high"]["u"][0] + 0.05)], edge)
+    low, high = p["fascia"]["link_z"]
+    red = blocks.strip(
+        [(s2, wall), (s2, p["tower"]["high"]["u"][0] + 0.05)],
+        [(-0.06, low), (o, low), (o, high), (-0.06, high)],
+    )
     red += blocks.strip([(corner, u1), (s1, u1), (s1, u2), (s0, u2), (s0, wall)], edge)
     both = [*m.faces("brick", "membrane").items(), *n.faces("brick", "membrane").items()]
-    return [*both, ("fascia", red), ("white", light)]
+    return [*both, ("fascia", red), ("white", light), ("alu", metal), ("precast", sill)]
 
 
 def _tower(p):
@@ -59,11 +80,11 @@ def _fence(p):
     """Wire netting between posts along the roof's edge."""
     f, sheets, rods = p["fence"], [], []
     z0, z1 = f["z"]
-    for q, r in zip(f["at"], f["at"][1:], strict=False):
+    for q, r, pitch in zip(f["at"], f["at"][1:], f["pitch"], strict=False):
         line, long = blocks.side([q, r], 0)
         sheets += net(line, 0.0, long, 0.0, (z0, z1))
         rods += [("iron", 0.02, (*q, z), (*r, z)) for z in f["rails"]]
-        for a in steps(0.0, long, f["pitch"]):
+        for a in steps(0.0, long, pitch):
             rods.append(("iron", 0.03, (*line.at(a), z0 - 0.1), (*line.at(a), z1 + 0.03)))
     return [("wire", sheets)], rods
 

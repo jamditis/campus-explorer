@@ -88,6 +88,50 @@ class Openings(unittest.TestCase):
             self.assertAlmostEqual(solids.height(faces, -12.0, u), z, delta=0.01)
         self.assertTrue(math.isfinite(r["thick"]))
 
+    def part(self, name, label, key=None):
+        pieces = next(q for at, q, _ in made(name) if at == label)
+        return solids.faces_of(pieces, key) if key else solids.faces_of(pieces)
+
+    def test_the_front_roof_s_well_is_open_toward_the_gym(self):
+        roof = [*self.part("frontroof", ""), *self.part("frontroof", "_well")]
+        middle = solids.height(roof, 9.0, 7.0)
+        for u in (8.0, 9.0):
+            self.assertAlmostEqual(solids.height(roof, 9.0, u), middle, delta=0.05)
+        ridge = max(v[2] for ring in roof for v in ring)
+        self.assertGreater(ridge - middle, 2.0)
+
+    def test_the_well_s_unit_stands_on_its_floor_and_under_the_ridge(self):
+        floor = max(v[2] for ring in self.part("frontroof", "_well") for v in ring)
+        (s0, s1), (u0, u1), (z0, z1) = solids.bounds(self.part("frontroof", "_well_unit"))
+        self.assertLess(z0, floor)
+        self.assertLess(z1, max(v[2] for ring in self.part("frontroof", "") for v in ring))
+        self.assertTrue(2.0 < s1 - s0 < 2.6 and 1.8 < u1 - u0 < 2.2)
+
+    def test_the_gym_s_wedges_are_red_only_in_the_west(self):
+        p = plan("gym")
+        for ring in self.part("gym", "_roof_wedges", "fascia"):
+            self.assertGreater(min(v[1] for v in ring), 32.0)
+        white = solids.bounds(self.part("gym", "_roof_wedges", "membrane"))
+        ends = [s for wedge in p["wedges"]["s"] for s in wedge]
+        self.assertAlmostEqual(white[0][0], min(ends))
+        self.assertAlmostEqual(white[0][1], max(ends))
+        ridge = p["roof"]["ridge"]["z"]
+        self.assertAlmostEqual(white[2][1], ridge, delta=0.03)
+
+    def test_only_the_north_bay_of_the_east_wall_has_glass(self):
+        (s0, s1), _, (z0, z1) = solids.bounds(self.part("gym", "_east_wall", "glass"))
+        self.assertTrue(24.6 < s0 < s1 < 31.5 and 123.2 < z0 < z1 < 125.3)
+        self.assertEqual(self.part("gym", "_east_wall_south_UNVERIFIED", "glass"), [])
+
+    def test_no_light_comes_through_the_middle_block_s_screen(self):
+        v = plan("middle")["screen"]
+        (z0, z1), faces = v["z"], self.part("middle", "_screen", "screen")
+        _, _, (low, high) = solids.bounds(faces)
+        self.assertLess(low, z0)
+        self.assertGreater(high, z1)
+        sheets = [r for r in faces if max(q[2] for q in r) - min(q[2] for q in r) > z1 - z0]
+        self.assertGreaterEqual(len(sheets), 2 * (len(v["east"]) + len(v["west"]) - 2))
+
 
 if __name__ == "__main__":
     unittest.main()
