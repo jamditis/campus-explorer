@@ -28,7 +28,8 @@ class Terrace(unittest.TestCase):
         self.assertLess(layers["concrete_worn"], layers["concrete"])
         self.assertGreater(layers["concrete_worn"], layers["asphalt"])
         # (ground.py runs inside Blender only, so its list is read, not imported)
-        paved = re.search(r"^PAVED = \{(.*?)\}", (SCRIPTED / "ground.py").read_text(), re.M)[1]
+        code = (SCRIPTED / "ground.py").read_text()
+        paved = re.search(r"^PAVED = \{(.*?)\}", code, re.M | re.S)[1]
         self.assertIn('"concrete_worn"', paved)
 
     def test_what_the_photo_does_not_show_says_so(self):
