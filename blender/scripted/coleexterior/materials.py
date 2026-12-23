@@ -1,0 +1,53 @@
+"""What Cole Hall is made of: {key: (kind, name, colour, roughness, metal)}."""
+
+MATERIALS = {
+    "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
+    "glass": ("glass", "window", "#2b3640", 0.15, 0),
+    "tile": ("rooftile", "kasser_clay", "#b5583c", 0.75, 0),
+    # the roofs and eaves (cover.py, eaves.py)
+    "clay": ("plastic", "cole_clay", "#b3614c", 0.7, 0),
+    "cap": ("plastic", "cole_clay_cap", "#c06a48", 0.7, 0),
+    "deck": ("metal", "cole_deck", "#7f867c", 0.7, 0.1),
+    "copper": ("metal", "cole_copper", "#84ab9f", 0.6, 0.2),
+    "valley": ("metal", "cole_valley", "#54443f", 0.6, 0.3),
+    "rail": ("metal", "cole_snow_guard", "#c9c4c0", 0.5, 0.3),
+    "clamp": ("metal", "cole_guard_clamp", "#8c837d", 0.5, 0.4),
+    "vent": ("metal", "cole_roof_vent", "#cfc6bf", 0.5, 0.3),
+    "wood": ("wood", "cole_eave_wood", "#3a2723", 0.7, 0),
+    "shade": ("wood", "cole_eave_dark", "#1b1413", 0.9, 0),
+    "gutter": ("metal", "cole_gutter", "#49372f", 0.45, 0.3),
+    # the garden doors (gardendoor.py)
+    "door": ("metal", "cole_door_metal", "#4a3a35", 0.5, 0.2),
+    "lantern": ("glass", "lamp_frosted", "#e9e3d2", 0.3, 0),
+    "louvre": ("metal", "cole_louvre", "#6f6a66", 0.5, 0.3),
+    # the south front (front.py, towers.py)
+    "frame": ("wood", "cole_frame", "#312420", 0.55, 0),
+    "blind": ("glass", "blind_cole", "#a3aca0", 0.35, 0),
+    "frosted": ("glass", "cole_frosted", "#749a98", 0.4, 0),
+    "oak": ("wood", "cole_door", "#2e1c17", 0.5, 0),
+    "lead": ("metal", "cole_lead", "#4a4f50", 0.6, 0.3),
+    "seal": ("glass", "cole_seal", "#566a70", 0.35, 0),
+    "shield": ("glass", "cole_shield", "#a9bcbf", 0.35, 0),
+    "brass": ("metal", "cole_brass", "#b3823e", 0.35, 0.7),
+    "timber": ("wood", "cole_bell_frame", "#4b3a34", 0.8, 0),
+    "iron": ("metal", "cole_iron", "#1d1f21", 0.5, 0.4),
+    "letter": ("metal", "cole_letter", "#17181a", 0.5, 0.2),
+    "horn": ("plastic", "cole_horn", "#a02c26", 0.5, 0),
+    "brownstone": ("concrete", "cole_brownstone", "#845846", 0.9, 0),
+    "tread": ("concrete", "cole_tread", "#a67866", 0.9, 0),
+    "mat": ("rubber", "cole_mat", "#2b2d30", 0.95, 0),
+    "opal": ("glass", "lamp_globe", "#eedfb4", 0.3, 0),
+    "pot": ("concrete", "cole_pot", "#c9c5b4", 0.7, 0),
+    "green": ("foliage", "cole_pot_plant", "#55663a", 0.95, 0),
+    # the belvederes and cupolas (belvedere.py, cupola.py)
+    "red": ("wood", "cole_oxblood", "#97443a", 0.6, 0),
+    "patina": ("metal", "cole_patina", "#83ad9b", 0.6, 0.15),
+    "zinc": ("metal", "cole_zinc", "#bcc2c0", 0.55, 0.2),
+    "shingle": ("wood", "cole_shingle", "#b25e4e", 0.85, 0),
+    # the west front and the north side (west.py, north.py)
+    "stone": ("concrete", "cole_cast_stone", "#cbbda6", 0.85, 0),
+    "slab": ("concrete", "cole_gable_slabs", "#dcb488", 0.8, 0),
+    "flat": ("plastic", "cole_low_roof", "#cfc6b6", 0.85, 0),
+    "flashing": ("metal", "cole_flashing", "#dcd8cf", 0.5, 0.2),
+    "panel": ("metal", "cole_panel", "#26262a", 0.4, 0.3),
+}

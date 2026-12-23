@@ -109,6 +109,21 @@ class Quads(unittest.TestCase):
                 self.assertTrue(0.10 <= riser <= 0.22)  # the amphitheatre's east stair is steep
                 self.assertGreater(tread, 0.24)
 
+    def test_no_old_wall_stands_across_the_steps(self):
+        """The main model's white terrace walls stood across the middle steps at Chapin Hall and in
+        the beds at Panzer: a ring takes them, wherever the photographs show none."""
+        rules = json.loads((SCRIPTED / "quads/footprint.json").read_text())["supersede"]["volumes"]
+        wall = "WS105_Chapin_E_bank_retaining_wall_white_ortho2020 WS105_white"
+        rings = [
+            v["ring"]
+            for v in rules
+            if "ring" in v
+            and not v.get("scripted")
+            and not any(re.search(k, wall) for k in v.get("keep", []))
+        ]
+        for place in ((-208.9, -174.75), (-207.6, -171.7), (-211.5, -186), (-228, -167.2)):
+            self.assertTrue(any(geom.inside(r, *place) for r in rings), place)
+
     def test_the_old_ground_goes_and_the_halls_keep_their_parts(self):
         """The cut that clears the main model's walks and plants goes by names. A part it does not
         know goes too: Morehead Hall once lost every window (47 copies of one mesh) this way."""

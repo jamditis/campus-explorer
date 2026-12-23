@@ -1,0 +1,70 @@
+{
+  "zone": "coleexterior",
+  "supersede": {
+    "earlier": [
+      {
+        "mark": "ra5c1408e",
+        "why": "colecupola, an area of its own for the west cupola until the hall was built whole here: its volume took that cupola out of the old towers' mesh, which cole_hall_old takes whole"
+      }
+    ],
+    "volumes": [
+      {
+        "name": "cole_hall_old",
+        "meshes": [
+          "Susan A. Cole Hall roof (LiDAR)",
+          "Susan A. Cole Hall walls",
+          "Susan A. Cole Hall barrel tile eave course",
+          "COLES_inner_sides_UNVERIFIED",
+          "COLES_pavilion_UNVERIFIED",
+          "COLES_towers_UNVERIFIED",
+          "COLES_steps_UNVERIFIED",
+          "COLEG_gable_wall_UNVERIFIED",
+          "COLEG_gable_windows_UNVERIFIED",
+          "TW_Cole_roof_towers_UNVERIFIED",
+          "TW_Cole_windows_SW_UNVERIFIED",
+          "TZ_Cole_north_addition_UNVERIFIED",
+          "UE_Cole_east_belt_UNVERIFIED",
+          "UE_Cole_east_door_secondary_UNVERIFIED",
+          "UF_Cole_east_arched_GF_UNVERIFIED_v2",
+          "WS339_Cole_addition_E_plinth_UNVERIFIED",
+          "WS339_Cole_addition_E_service_panel_UNVERIFIED",
+          "Cole Hall west portico arcade (LiDAR footprint/top MEASURED; ar"
+        ],
+        "why": "The hall is built whole here from the photographs and the 2023 LiDAR: its old walls, roofs, towers, windows, steps and the canopy on its west side go."
+      },
+      {
+        "name": "cole_hall_in_shared_meshes",
+        "ring": [
+          [-107.11, -116.44],
+          [-128.27, -111.24],
+          [-127.08, -106.38],
+          [-151.17, -100.46],
+          [-154.32, -113.27],
+          [-172.96, -108.69],
+          [-170.09, -97.04],
+          [-173.05, -96.31],
+          [-166.03, -67.76],
+          [-163.07, -68.49],
+          [-160.94, -59.85],
+          [-129.29, -67.64],
+          [-131.42, -76.28],
+          [-123.55, -78.21],
+          [-118.68, -58.4],
+          [-91.1, -65.19],
+          [-95.98, -85.0],
+          [-88.11, -86.93],
+          [-85.98, -78.29],
+          [-54.33, -86.08],
+          [-66.34, -134.92],
+          [-84.98, -130.33],
+          [-81.83, -117.51],
+          [-105.92, -111.59]
+        ],
+        "keep": [
+          "^(?!(?:Morehead Hall eave soffit|Morehead Hall walls|Cole Hall plaza pavilion))"
+        ],
+        "why": "The old hall's eaves, two pieces of wall in its courts and the canopy's roof on its west side were joined with Morehead Hall and with the pavilion on the plaza; the ring takes only Cole Hall's part, 1.3 m past its walls' line for the eaves' ends; Morehead Hall's own eaves begin 20 m away."
+      }
+    ]
+  }
+}

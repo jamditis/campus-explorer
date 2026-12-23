@@ -75,26 +75,49 @@ def barrel(p, q, r0, r1, parts=6, tall=1.0):
     return skin, [[low[-1], high[-1], high[0], low[0]], high[::-1]], low
 
 
-def row(points, ways, fall, reach, radius):
+def tongue(p, q, radius):
+    """A tile end like `barrel` in three facets whose back runs out into the roof: it ends at `q`
+    as a level edge as wide as the tile. A third fewer triangles, for long eaves far up."""
+    n = math.dist(p[:2], q[:2])
+    side = ((q[1] - p[1]) / n, (p[0] - q[0]) / n)  # to the right of the way up
+    low = [
+        (p[0] + r * side[0], p[1] + r * side[1], p[2] + h)
+        for r, h in (
+            (radius * math.cos(t), radius * math.sin(t))
+            for t in (math.pi * i / 3 for i in range(4))
+        )
+    ]
+    right, left = ((q[0] + r * side[0], q[1] + r * side[1], q[2]) for r in (radius, -radius))
+    skin = [[low[0], right, low[1]], [low[1], right, left, low[2]], [low[2], left, low[3]]]
+    return skin, [[low[3], left, right, low[0]]], low
+
+
+def row(points, ways, fall, reach, radius, low=None):
     """A row of tile ends: one at each point of the eave, `reach` metres long up a slope of `fall`
-    whose way out is given in `ways`. The back end sinks into the roof."""
+    whose way out is given in `ways`. The back end sinks into the roof; with `low`, how far the
+    points lie under the roof's face, the tiles are tongues that end just under that face."""
     out = []
     for (s, u, z), (x, y) in zip(points, ways, strict=True):
-        back = (s - reach * x, u - reach * y, z + reach * fall - 0.4 * radius)
-        out.append(barrel((s, u, z), back, radius, radius * 0.9))
+        sunk = 0.4 * radius if low is None else 0.005 - low
+        back = (s - reach * x, u - reach * y, z + reach * fall - sunk)
+        if low is None:
+            out.append(barrel((s, u, z), back, radius, radius * 0.9))
+        else:
+            out.append(tongue((s, u, z), back, radius))
     return out
 
 
-def ends(line, a, b, o, z, fall, tile, reach=0.42):
+def ends(line, a, b, o, z, fall, tile, reach=0.42, tongues=False):
     """The row of tile ends along the eave of the wall `line` from `a` to `b`, `o` out from it;
     `z` is the roof's height at the eave."""
     n = round((b - a) / tile["pitch"])
     at = [a + (k + 0.5) * (b - a) / n for k in range(n)]
     points = [(*line.at(x, -o), z - tile["low"]) for x in at]
-    return row(points, [line.outward(x) for x in at], fall, reach, tile["radius"])
+    low = tile["low"] if tongues else None
+    return row(points, [line.outward(x) for x in at], fall, reach, tile["radius"], low)
 
 
-def ridge(points, length, radius, high, slim=0.7, rise=0.04):
+def ridge(points, length, radius, high, slim=0.7, rise=0.04, parts=6):
     """Cap tiles along a hip from its low end, each over the one below, `high` over the hip at its
     low end and `slim` times as wide at the other. Their edges lie in the roof; only the last one
     rises, over the metal at the wall."""
@@ -115,7 +138,7 @@ def ridge(points, length, radius, high, slim=0.7, rise=0.04):
     low, (*top, z) = axes[-1]
     axes[-1] = low, (*top, z + rise)
     tall = (high + sunk) / radius
-    return [barrel(p, q, radius, slim * radius, tall=tall) for p, q in axes]
+    return [barrel(p, q, radius, slim * radius, parts, tall) for p, q in axes]
 
 
 def opened(tile, inner=0.74):

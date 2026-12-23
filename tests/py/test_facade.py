@@ -8,7 +8,17 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "blender/scripted")]
 
-from facade import blocks, carved, grilles, lines, lowroof, masonry, plates, relief  # noqa: E402
+from facade import (  # noqa: E402
+    blocks,
+    carved,
+    grilles,
+    lines,
+    lowroof,
+    masonry,
+    patchwork,
+    plates,
+    relief,
+)
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
 from solids import loose, volume  # noqa: E402
 
@@ -277,6 +287,55 @@ class Masonry(unittest.TestCase):
         self.assertEqual({round(p[0], 9) for f in made["glass"] for p in f}, {-0.15})
 
 
+class Patchwork(unittest.TestCase):
+    """Walls of pieces of any outline. A wall of 6 by 4 m, 0.5 m thick."""
+
+    LINE, WALL = Line((2.0, 1.0), 20), patchwork.box(0, 6, 0, 4)
+
+    def wall(self, holes, *more):
+        rest = [patchwork.Piece(r, 0, "wall") for r in patchwork.around(self.WALL, holes)]
+        return patchwork.skin(self.LINE, [*rest, *more], 0.5)
+
+    def test_a_way_through_the_wall(self):
+        made = self.wall([patchwork.box(1, 2, 1, 2)])
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), (24 - 1) * 0.5)
+
+    def test_several_holes_in_a_row_and_in_a_ring_of_others(self):
+        holes = [patchwork.box(a, a + 0.5, z, z + 0.5) for a in (1, 2, 3) for z in (1, 2, 3)]
+        made = self.wall(holes)
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), (24 - 9 * 0.25) * 0.5)
+
+    def test_an_arched_window_and_its_reveal(self):
+        light = patchwork.arched(2, 4, 1, 3.5)
+        made = self.wall([light], patchwork.Piece(light, 0.2, "glass"))
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 24 * 0.5 - patchwork.area(light) * 0.2)
+        self.assertAlmostEqual(patchwork.area(light), 2 * 1.5 + math.pi / 2, delta=0.01)
+        # the reveal is smooth in the arch and flat at the sill and up the sides
+        self.assertEqual(len(made["round wall"]), 28)
+
+    def test_a_raised_band_shares_its_edges_with_the_wall(self):
+        ring = patchwork.arc((3, 2), 1, 0, 360, 24)[:-1]
+        made = self.wall([ring], patchwork.Piece(ring, -0.1, "wall", "stone"))
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 24 * 0.5 + patchwork.area(ring) * 0.1)
+        self.assertEqual(len(made["round stone"]), 24)
+
+    def test_three_depths_at_one_point(self):
+        parts = [(0, 3, 0, 4, 0), (3, 6, 0, 2, 0.1), (3, 6, 2, 4, 0.2)]
+        pieces = [patchwork.Piece(patchwork.box(*p[:4]), p[4], "wall") for p in parts]
+        made = every(patchwork.skin(self.LINE, pieces, 0.5))
+        self.assertEqual(loose(made), [])
+        self.assertAlmostEqual(volume(made), 12 * 0.5 + 6 * 0.4 + 6 * 0.3)
+
+    def test_pieces_that_overlap_are_refused(self):
+        twice = [patchwork.Piece(self.WALL, d, "wall") for d in (0, 0.1)]
+        with self.assertRaises(ValueError):
+            patchwork.skin(self.LINE, twice, 0.5)
+
+
 class LowRoof(unittest.TestCase):
     def test_a_pipe_keeps_its_width_round_its_bends(self):
         run = [(0, 0, 3), (0, 0, 2.5), (1, 0.3, 2.0), (1, 0.3, 0)]
@@ -303,6 +362,26 @@ class LowRoof(unittest.TestCase):
         for skin, shut, end in [*made, *map(lowroof.opened, made)]:
             self.assertEqual(loose([*skin, *shut, end]), [])
             self.assertGreater(volume([*skin, *shut, end]), 0)
+
+    def test_a_tongue_ends_flush_with_the_roof(self):
+        fall, low = 0.25, 0.03
+        made = lowroof.row([(0, 0, 1 - low)], [(1, 0)], fall, 0.4, 0.1, low)
+        (skin, shut, end), (full, *_) = made[0], lowroof.barrel((0, 0, 1), (-0.4, 0, 1.1), 0.1, 0.1)
+        self.assertEqual(loose([*skin, *shut, end]), [])
+        self.assertGreater(volume([*skin, *shut, end]), 0)
+        self.assertLess(len(skin), len(full))
+        back = [p for ring in skin for p in ring if p[0] < -0.39]
+        self.assertTrue(back)
+        for s, _, z in back:  # just under the roof's face there
+            self.assertAlmostEqual(z, 1 - s * fall - 0.005)
+
+    def test_a_ridge_cap_may_have_fewer_sides(self):
+        way = [(0, 0, 1), (-1, 1, 1.3), (-3, 2, 1.8)]
+        six, four = (lowroof.ridge(way, 0.4, 0.12, 0.02, parts=n) for n in (6, 4))
+        self.assertEqual(lowroof.ridge(way, 0.4, 0.12, 0.02), six)
+        for skin, shut, end in four:
+            self.assertEqual(loose([*skin, *shut, end]), [])
+        self.assertLess(len(four[0][0]), len(six[0][0]))
 
 
 if __name__ == "__main__":
