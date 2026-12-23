@@ -155,16 +155,20 @@ try {
         for (const name of w.names) {
           if (!w.set(name, { seconds: 0 })) return { bad: name };
           w.hold(5);
-          for (const end = performance.now() + 60000; !w.ready;) { // precip.js is in and compiled
-            if (performance.now() > end) return { late: name };
+          // precip.js is in and compiled; before the first snow the trees' winter pictures are drawn and the bare trees in reach grow, which takes a software renderer minutes
+          for (const end = performance.now() + (name === 'snow' ? 240000 : 60000); !w.ready;) {
+            if (performance.now() > end) return { late: name, grown: window.__campus.trees.stats.grown };
             await new Promise(f => setTimeout(f, 200));
           }
           draw();
         }
         programs.push(draw());
       }
-      // rain with its clock held asks for no frame
-      w.set('rain', { seconds: 0 }); w.hold(5); let last = performance.now(); const off = a.on('drawn', () => { last = performance.now(); });
+      // rain with its clock held asks for no frame. What the rounds asked for ends first: trees that still grow (each comes in with a picture), and pictures that a slow renderer has not drawn yet
+      w.set('rain', { seconds: 0 }); w.hold(5);
+      for (const end = performance.now() + 120000; window.__campus.trees.stats.grown?.waiting;) { if (performance.now() > end) return { growing: window.__campus.trees.stats.grown }; await new Promise(f => setTimeout(f, 200)); }
+      const gl = a.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      let last = performance.now(); const off = a.on('drawn', () => { last = performance.now(); });
       for (const end = last + 60000; performance.now() - last < 3000;) { if (performance.now() > end) return { restless: 'rain' }; await new Promise(f => setTimeout(f, 100)); }
       off(); w.set('clear', { seconds: 0 }); w.hold(null);
       // sunset, dusk and night: one key light and one map of the lamps serve every hour

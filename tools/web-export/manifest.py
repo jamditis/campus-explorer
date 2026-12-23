@@ -148,6 +148,7 @@ json.dump(
         landcover=dict(file="landcover.webp", half=2000, streets="streetmap.webp") if os.path.exists(S + "/landcover.webp") else None,
         town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
+        far_trees_lite="lite/far_trees.bin" if os.path.exists(S + "/lite/far_trees.bin") else None,  # farlite.mjs
         hide=hide,
         lamps=lamps,  # every lamp of the campus (lamps.mjs, in the site build)
         exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),

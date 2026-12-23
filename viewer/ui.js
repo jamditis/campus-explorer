@@ -82,7 +82,7 @@ export function createUI(app) {
   function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
-  // (the first batch, scene:ready): then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
+  // (the first batch, scene:ready) and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
   // square not in yet shows the land-coloured floor under the campus (world.js) until its far version, then its full
   // tile, lands. A view from above shows the whole campus, so it waits until it is settled (every square in view in,
   // full or far version, or settled after its retries, or data saver paused): the poster, a shared view, and a page the
@@ -91,7 +91,7 @@ export function createUI(app) {
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses).
   const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.townIn());
-  app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
+  app.on('frame', () => { if (waiting && app.covered && app.treesIn() && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
   // a far version or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.

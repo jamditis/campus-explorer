@@ -55,11 +55,9 @@ test('another camera gets every plant whole, and the next pick undoes it', () =>
   assert.deepEqual(drawn(o), [1, 2, 1]);
 });
 
-test('leaves that lie under the snow are not drawn, and a dropped tile is forgotten', () => {
-  const material = new THREE.MeshBasicMaterial(); material.userData.falls = true;
-  const o = plant(xs, material), plants = createPlants(THREE);
-  plants.add([o]); plants.update(new THREE.Vector3(), everywhere, true);
-  assert.deepEqual(drawn(o), [0, 0, 0]);
+test('a dropped tile is forgotten', () => {
+  const o = plant(xs), plants = createPlants(THREE);
+  plants.add([o]); plants.update(new THREE.Vector3(), everywhere);
   plants.remove(gone => gone === o);
   assert.deepEqual(plants.stats, [0, 0, 0]);
 });

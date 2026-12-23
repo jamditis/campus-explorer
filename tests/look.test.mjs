@@ -172,3 +172,9 @@ test('the paint layers of the main model stay off the ground that has a plan of 
   assert.equal(takesPaintLayers('SW_asphalt_painted_quads_p510_0'), false);
   assert.equal(takesPaintLayers('SW_asphalt_plain'), false);
 });
+
+test('a surface that stands many times takes its picture by the side that it has where it stands', () => {
+  const src = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
+  assert.match(shader, /tpW = instanceMatrix \* tpW;/); assert.match(shader, /tpN = mat3\(instanceMatrix\) \* /, 'a trunk that is turned by a quarter showed streaks across it');
+  assert.match(shader, /vTpNrm = normalize\(mat3\(modelMatrix\) \* tpN\);/);
+});
