@@ -218,7 +218,7 @@ function applyVolumes(doc, f, { name, RULES, vols }, came) {
 // one tile reaches a kilometre and more past it, so no tile can be left out by its name.
 for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   const sw = f.startsWith('sw_'), cutBy = tileRules(f, areas, claims);
-  if (sw && !cutBy.length) continue;
+  if (sw && !cutBy.length && !volumeAreas.some(va => tileVolumes(f, va).length)) continue;
   const doc = await io.read(`${dir}/${f}`);
   // An area's outline and its volumes mark a primitive with the same hash. Only the marks it came with say that the
   // volumes are done: what this run's outline cuts is marked too, and its volumes still have to take their part of it.
