@@ -1,0 +1,27 @@
+{
+ "zone": "Finley Hall bridge",
+ "buildings": [{
+  "name": "bridge",
+  "style": "finley_hall",
+  "frame": {"origin": [-15.148, 108.2], "toward": [-0.91754, 0.39764]},
+  "evidence": "The photograph of December 2026 from the west and that of summer 2025 from the quad, solved together (+-2 cm along the bridge and in height, +-8 cm across it); the roof from the 2023 laser scan and the 2020 ortho; the east side from aerial photographs of 2017.",
+  "unverified": "In text only: the east side repeats the west side (both aerials show the same posts and bands there), and its glass is dark where the real one is clear.",
+  "s": [6.12, 8.68],
+  "u": [-5.95, 0.6],
+  "soffit": 141.34,
+  "beams": [[141.34, 141.71], [144.83, 145.0]],
+  "red": [141.71, 142.64],
+  "dark": [142.7, 143.33],
+  "clear": [143.39, 144.77],
+  "rail": 0.06,
+  "pane": 0.05,
+  "panel": 0.02,
+  "mullions": [-5.38, -2.57],
+  "post_ends": [-4.12, -0.96],
+  "width": 0.07,
+  "coping": {"s": [5.87, 9.0], "z": [145.0, 145.17], "rim": 0.12, "roof": 145.14},
+  "beam": 0.11, "posts": {"west": [[8.78, 9.1], [[-4.24, -4.0], [-1.08, -0.84]]], "east": [[5.64, 6.03], [[-4.34, -4.1], [-1.19, -0.95]]], "z": [137.9, 145.155]},
+  "lights": {"at": [[7.0, -4.9], [7.0, -2.5], [7.6, -0.5]], "radius": 0.09},
+  "pipes": {"at": [[8.98, -0.81], [5.94, -0.92]], "radius": 0.03, "z": [138.2, 144.95]}
+ }]
+}

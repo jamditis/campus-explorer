@@ -1,0 +1,21 @@
+{
+  "zone": "moreheadhall",
+  "supersede": {
+    "earlier": [],
+    "volumes": [
+      {
+        "name": "morehead_hall_old",
+        "ring": [
+          [-35.0, -15.82],
+          [-48.06, -68.94],
+          [-15.05, -77.06],
+          [-1.98, -23.95]
+        ],
+        "keep": [
+          "^(?!(?:Morehead|MOREHEAD HALL|MH_Win_Paired_Casement|dK_v2_Morehead|Cube\\.025 MH grille|Scalloped lattice geometry MH grille|Eave drip / moss streaks|Downspouts \\(3f\\)|Downspout splash blocks|CCOM newsroom bay glass|Roof_vent|el_vent_hoods))"
+        ],
+        "why": "The hall is built whole here from photographs and the 2023 LiDAR: its old walls, roof, windows, portals, letters, vents and beds go. Two of these meshes also hold Cole Hall's part, others the downspouts, streaks and vents of more buildings: the ring takes only what stands at Morehead Hall. On the north it ends 1.7 m past the hall's wall, before the roof of the College of Communication and Media's link, and everything of that college stays."
+      }
+    ]
+  }
+}

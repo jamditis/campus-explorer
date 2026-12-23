@@ -1,0 +1,41 @@
+{
+  "zone": "Dickson Hall west wing",
+  "buildings": [
+    {
+      "name": "west",
+      "style": "dickson_hall",
+      "frame": {"origin": [-176.03, 159.09], "toward": [-0.073762, -0.997276]},
+      "evidence": "Wall lines and heights: laser scan of 2023, right to 5 cm. Windows of the west front: photograph of October 2022 from the south-west, camera solved to 0.3 px (1.2 cm); all bays that are free of trees laid over each other, their median read. Top storey and third floor of the east wall: photographs of October 2022 and August 2026, the same grid and the same sizes within 3 cm.",
+      "unverified": "How far the frames of the upper windows stand back (0.10, from the shadows, +-4 cm). The ground floor of bays 9 to 15 of the west front stands behind trees and repeats the others; so do the brown squares between bays 5 and 19. The ground floor and second floor of the east wall outside the east wing: seen from far, taken from the west front.",
+      "s": [0.0, 80.4],
+      "u": [0.0, 18.056],
+      "top": 152.48,
+      "foot": {"west": [[0.0, 136.5], [40.0, 136.4], [55.0, 136.4], [57.0, 136.1], [64.0, 135.7], [68.0, 135.3], [72.0, 131.8], [80.4, 131.8]], "east": [[0.0, 136.1], [9.6, 136.1], [55.97, 136.5], [80.4, 135.0]]},
+      "bays": {"first": 1.896, "step": 2.946, "count": 27},
+      "block": 0.2032,
+      "sash": {"edge": 0.04, "stile": 0.03, "step": 0.02, "rail": 0.05, "panes": [0.018, 0.04], "panel": 0.02, "mullion": 0.12, "rib": 0.055, "board": 0.03, "grid": 0.018, "sill_out": 0.025},
+      "stucco": {"from": 149.42, "joint": 151.22},
+      "large_blocks": [148.80, 149.42],
+      "band": [140.50, 141.303],
+      "base": 137.08,
+      "squares": {"z": [144.557, 144.943], "wide": 0.386, "after_bays": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 19, 20, 21, 22, 23, 24, 25], "moved": {"22": -0.13}},
+      "arched": {
+        "half": 1.155, "spring": 151.185, "crown": 151.433, "radius": 2.80, "parts": 16, "joint": 151.22, "bottom": 149.437,
+        "sill": [149.377, 149.437], "transom": [150.95, 151.043], "posts": [-0.745, 0.0, 0.75], "post": 0.12,
+        "meeting": [150.225, 150.295], "meeting_between": [-0.745, 0.75], "back": 0.10
+      },
+      "upper": [
+        {"floor": 3, "half": 0.76, "head": 147.39, "bottom": 145.79, "frame_bottom": 145.85, "sill": [145.74, 145.79], "meeting": [146.585, 146.655], "post": 0.13, "back": 0.11},
+        {"floor": 2, "half": 0.76, "head": 143.75, "bottom": 142.157, "frame_bottom": 142.217, "sill": [142.09, 142.157], "meeting": [142.945, 143.015], "post": 0.13, "back": 0.11}
+      ],
+      "ground": {
+        "half": 1.07, "head": 140.50, "panel": [140.135, 140.40], "meeting": [139.085, 139.155], "frame_bottom": [138.04, 138.19], "post": 0.10, "back": 0.235,
+        "apron": {"top": 138.04, "slope": [137.08, 137.23], "back": 0.20, "lip": [137.97, 0.175]}
+      },
+      "entrance_bays": [17, 18],
+      "hidden_bays": [9, 10, 11, 12, 13, 14, 15],
+      "entrance": [50.505, 56.397],
+      "east_wing": {"s": [9.604, 55.972], "roof": 145.25, "split": 145.10, "flashing": [145.30, 145.46]}
+    }
+  ]
+}

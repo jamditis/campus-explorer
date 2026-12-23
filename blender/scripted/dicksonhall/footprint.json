@@ -1,0 +1,53 @@
+{
+  "zone": "dicksonhall",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "dickson_hall_old",
+        "meshes": [
+          "Dickson Hall walls",
+          "Dickson Hall roof (LiDAR)",
+          "PV2_Dickson_window_reveals_glass_UNVERIFIED",
+          "PU_Dickson_window_frames_UNVERIFIED",
+          "PW_Dickson_window_blinds_curtains_UNVERIFIED",
+          "PW_Dickson_sill_drip_stains_UNVERIFIED",
+          "PX_Dickson_wing_parapet_infill_UNVERIFIED",
+          "PY_Dickson_wing_parapet_back_roofstrip_UNVERIFIED",
+          "PY_Dickson_wing_parapet_coping_UNVERIFIED",
+          "PZ_Dickson_wing_coping_drip_stain_UNVERIFIED",
+          "QA_Dickson_wing_parapet_south_gap_fill_UNVERIFIED",
+          "QA_Dickson_wing_scuppers_UNVERIFIED",
+          "Dickson_Roof_Box_N (ortho; type + 1.8 m height UNVERIFIED).001",
+          "Dickson_Roof_WalkPad_E (ortho light strip; type UNVERIFIED).001",
+          "dickson_east_skin.001",
+          "dickson_entry_bay.001",
+          "dk_txt.001",
+          "Window_Dickson_Paired_Lower.001",
+          "Window_Dickson_Paired_Upper_Panel.001"
+        ],
+        "why": "The hall is built whole here from photographs and the 2023 LiDAR: its old walls, roofs, parapet, windows, stains, entrance and letters go."
+      },
+      {
+        "name": "dickson_hall_in_shared_meshes",
+        "ring": [
+          [-176.95, 160.16],
+          [-156.95, 158.68],
+          [-157.66, 149.1],
+          [-140.54, 147.84],
+          [-140.29, 151.21],
+          [-129.0, 150.38],
+          [-133.08, 95.27],
+          [-144.37, 96.11],
+          [-144.11, 99.6],
+          [-161.23, 100.87],
+          [-163.03, 76.51],
+          [-183.03, 77.99]
+        ],
+        "keep": [
+          "^(?!(?:Roof_pent|Roof_hvac|Roof_vent|el_vent_hoods|CCOM tower 4a tall arched window glass|Finley Hall roof))"
+        ],
+        "why": "The old boxes and vents on the hall's roofs, the glass of its windows and one strip of its roof were joined with other buildings' meshes; the ring, 1 m outside the walls, takes only the pieces that stand on Dickson Hall."
+      }
+    ]
+  }
+}

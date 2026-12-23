@@ -1,0 +1,29 @@
+{
+  "zone": "Morehead belvederes",
+  "buildings": [
+    {
+      "name": "towers",
+      "style": "morehead_exterior",
+      "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
+      "evidence": "The south belvedere from a close photograph (165 px/m, its camera solved to 9 px): arches, ledge, balusters, cornice, hip tiles and knob. Both roofs, the east faces and the places in plan: the 2023 LiDAR (+-3 cm) and an oblique drone photograph (25 px/m). The windows in the east faces: two drone photographs of 2017 (7 px/m, +-15 cm).",
+      "unverified": "The north belvedere's faces are taken from the south one's. The floor and the ceiling inside, the number of balusters behind the main roof, the glazing of the east windows.",
+      "at": [[12.03, 15.1], [37.64, 15.1]],
+      "half": 2.5,
+      "foot": 134.2,
+      "floor": 147.5,
+      "top": 150.45,
+      "thick": 0.27,
+      "arch": {"at": [-1.07, 1.07], "half": 0.735, "foot": 148.42, "crown": 150.1},
+      "ledge": [[-0.1, 148.3], [0.03, 148.3], [0.045, 148.34], [0.085, 148.37], [0.085, 148.43], [-0.02, 148.45], [-0.1, 148.45]],
+      "rail": {"half": 0.7, "z": [147.65, 148.33], "count": 5,
+        "sides": 6, "profile": [[0.09, 147.6], [0.09, 147.72], [0.045, 147.76], [0.09, 147.92], [0.045, 148.16], [0.095, 148.27], [0.095, 148.36]]},
+      "cornice": [[-0.1, 150.38], [0.02, 150.38], [0.03, 150.43], [0.09, 150.47], [0.1, 150.52], [0.2, 150.62], [0.29, 150.66], [0.31, 150.71], [0.31, 150.73], [-0.1, 150.73]],
+      "roof": {"half": 2.885, "eave": 150.84, "apex": 152.24, "thick": 0.12, "gutter": 0.05},
+      "tile": {"pitch": 0.217, "radius": 0.085, "low": 0.03, "proud": 0.02, "reach": 0.3},
+      "cap": {"length": 0.36, "radius": 0.105, "high": 0.14, "parts": 3},
+      "knob": [[0.13, 152.16], [0.14, 152.3], [0.115, 152.4], [0.075, 152.47], [0.02, 152.5]],
+      "east": {"round": [145.86, 0.4], "pair": {"half": 1.0, "z": [141.2, 143.55], "meet": 142.35}},
+      "sash": {"jamb": 0.06, "post": 0.2, "sill": 0.07, "front": 0.03, "sash": 0.16, "lower": 0.045, "stile": 0.05, "rail": 0.05, "foot": 0.07, "bar": 0.024, "pane": 0.02, "panes": [3, 3]}
+    }
+  ]
+}

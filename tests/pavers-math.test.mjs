@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BRICK, PAVER, paverPixels } from '../viewer/pavers-math.js';
+import { BLOCK, BRICK, PAVER, paverPixels } from '../viewer/pavers-math.js';
 
 test('paver tile: mid-grey mean, darker joints, block tones within the spread', () => {
   const p = paverPixels(), n = PAVER.px;
@@ -31,6 +31,22 @@ test('brick tile: mid-grey mean, 12 x 36 running bond, lighter joints', () => {
   assert.ok(!joint(heads[0], 24), 'the next course is half a brick along');
   assert.ok(joint((heads[0] + 24) % n, 24));
   assert.ok(Math.abs(BRICK.size / 36 - 0.0677) < 0.0005); // three courses to 8 inches
+});
+
+test('square blocks: 12 x 12 in running bond, pale joints, one at the height of a window head', () => {
+  const p = paverPixels(BLOCK), n = BLOCK.px;
+  let sum = 0;
+  for (let i = 0; i < p.length; i += 4) sum += p[i];
+  const mean = sum / (n * n);
+  assert.ok(mean > 152 && mean < 168, `mean ${mean}`);
+  const joint = (x, y) => p[(y * n + x) * 4 + 3] < 100;
+  const courses = [];
+  for (let y = 0; y < n; y++) if (joint(12, y) && !joint(12, (y + n - 1) % n)) courses.push(y);
+  assert.equal(courses.length, 12);
+  // the texture's rows run up the wall from height 0; a joint starts at 140.50 m, within half a pixel (2 mm)
+  const y = (140.5 / BLOCK.size % 1) * n;
+  assert.ok(Math.min(...courses.map(c => Math.abs(c - y))) < 0.5, `${courses} against ${y}`);
+  assert.ok(joint(0, courses[0] + 20) !== joint(0, (courses[0] + 68) % n), 'each course is half a block along');
 });
 
 test('herringbone: every cell in a 2 x 1 brick, both ways, a seamless 16-cell tile with a mid-grey mean', async () => {

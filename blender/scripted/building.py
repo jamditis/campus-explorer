@@ -11,13 +11,17 @@ import geom
 import kit
 import massing
 from blantonexterior import model as blanton_exterior
+from calciahall import model as calcia_hall
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
+from dicksonhall import model as dickson_hall
+from finleyhall import model as finley_hall
 from ground import sheet_material, sheet_uvs
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
+from moreheadhall import model as morehead_exterior
 from northeast import energy_plant
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
@@ -36,17 +40,21 @@ EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
+    "calcia_hall": calcia_hall.build,
     "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
+    "dickson_hall": dickson_hall.build,
     "district_energy_plant": energy_plant.build,
     "filming_tower": filmtower.build,
+    "finley_hall": finley_hall.build,
     "kasser_access": kasser_access.build,
     "kasser_arcades": kasser_arcades.build,
     "kasser_house": kasser_house.build,
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
+    "morehead_exterior": morehead_exterior.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_deck": red_hawk_deck.build,

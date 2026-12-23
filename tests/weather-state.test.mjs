@@ -148,7 +148,7 @@ test('the shader text finds its places in the vendored three.js, and every surfa
   const sky = readFileSync(new URL('../vendor/addons/objects/Sky.js', import.meta.url), 'utf8');
   assert.ok(sky.includes('uniform vec3 up;') && look.includes(`${SKY_OUT}, 1.0 )`));
   const i = look.indexOf('const CATS = {'), cats = [...look.slice(i, look.indexOf('\n};', i)).matchAll(/^ {2}(\w+): \{/gm)].map(m => m[1]);
-  assert.ok(cats.includes('asphalt')); assert.deepEqual(cats.filter(c => !/^(herringbone|flagstone)$/.test(c) && !SURFACE[c]), [], 'no row of its own (herringbone and flagstone are laid as pavers)'); for (const c of Object.values(SURFACE)) assert.equal(c.length, 4);
+  assert.ok(cats.includes('asphalt')); assert.deepEqual(cats.filter(c => !/^(herringbone|flagstone|square_block)$/.test(c) && !SURFACE[c]), [], 'no row of its own (herringbone and flagstone are laid as pavers, square_block as brick)'); for (const c of Object.values(SURFACE)) assert.equal(c.length, 4);
   assert.deepEqual(Object.keys(STATES), NAMES);
 });
 test('one pause does not end the rain, and a new weather is a new try', async () => {
