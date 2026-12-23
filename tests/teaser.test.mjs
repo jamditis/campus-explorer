@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   ease, cruise, catmull, spline, timeline, frameAt, cameraAt, presence, dimension, wipeShaft,
-  faceYaw, textWidth, layout, stagger,
+  faceYaw, textWidth, layout, stagger, mathText,
 } from '../tools/teaser/path.mjs';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
@@ -90,4 +91,14 @@ test('text placement: yaw, width, centred layout, stagger', () => {
   const l = layout('ab', glyphs);
   near(l.chars[0].x, -0.6); near(l.chars[1].x, -0.1);
   near(stagger(0, 0, 3), 0); near(stagger(1, 2, 3), 1); near(stagger(0.5, 2, 3), 0);
+});
+
+// the 3D graphics run in the page, which cannot import from tools/: capture.mjs sends the maths there as one script
+test('the page gets the shared and the teaser maths as one plain script that runs', () => {
+  const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const text = mathText(read('../viewer/shot-math.js'), read('../tools/teaser/path.mjs'));
+  assert.doesNotMatch(text, /^\s*(import|export)\b/m);
+  const m = new Function(`${text}; return { dimension, wipeShaft, layout, stagger, ease, clamp01, spline, shotPose };`)(); // as graphics.mjs does
+  assert.equal(m.clamp01(2), 1); near(m.spline([[0, 0], [10, 0]]).at(0.5)[0], 5, 1e-6);
+  assert.deepEqual(m.dimension([0, 0, 0], [10, 0, 0]).length, 10);
 });

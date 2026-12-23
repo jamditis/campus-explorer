@@ -144,6 +144,21 @@ async function onRoute({ to, stepFree, mark, quietMs }) {
   return { label: `${mark} (${Math.round(s)} m)`, s };
 }
 
+/**
+ * In the page: one moment of a film shot (lib.mjs `__view.film`), settled as poseAndSettle does, its weather held at
+ * `clock` seconds. `k`: the share of the shot; null gives the view back what the film changed.
+ */
+async function onFilm({ film, k, light, weather, turn, after, date, clock = 12, quietMs }) {
+  const v = window.__view, { weather: w } = window.__campus.app;
+  await v.until(() => window.__campus.loaded);
+  w.hold(null);
+  if (k === null) return v.film(null);
+  await v.film(film, k, { light, weather, turn, after, date });
+  await v.until(() => w.ready);
+  if (weather || after) w.hold(clock);
+  await v.settle(quietMs);
+}
+
 /** Draw PNGs (base64) in a grid with a label over each, in a blank page of the same browser. Returns base64 PNG. */
 async function sheet(browser, images, columns) {
   const page = await browser.newPage();
@@ -226,16 +241,30 @@ async function shootPose(page, job, build, pose, secs) {
   const take = async (file, label) => { const png = (await page.screenshot()).toString('base64'); await send({ file, png }); return { file, label, png }; };
   const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
   const name = `${build.label} ${pose.name}`.trim();
-  await step(`${name}: settling the view`);
-  const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
-  const at = p.map(n => +n.toFixed(1)).join(' ');
-  if (pose.frametime) {
+  const timed = async () => {
     const { frames = 300, warmup = 30, seconds = 60, blank = false } = pose.frametime === true ? {} : pose.frametime;
     await step(`${name}: timing frames`);
     const ft = await page.evaluate(frameTimes, { frames, warmup, seconds, blank });
     await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, blank, ...ft } });
     await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`);
+  };
+  if (pose.strip?.film) {
+    // a film strip: one frame at each share of the shot (`at`), in the light and weather of a programme's row; no camera
+    const { film, at: marks = [0, 0.5, 1], ...row } = pose.strip, list = [];
+    for (const [i, k] of marks.entries()) {
+      await step(`${name}: ${film} at ${k}`);
+      await page.evaluate(onFilm, { film, k, ...row, quietMs: job.quietMs });
+      if (pose.frametime && !i) await timed();
+      list.push(await take(marks.length > 1 ? `${stem}-${String(i).padStart(2, '0')}.png` : `${stem}.png`, `${build.label} ${film} ${Math.round(k * 100)} %`.trim()));
+    }
+    await page.evaluate(onFilm, { k: null });
+    await log(`${build.label} ${pose.name}: ${film}, ${marks.length} frames, at ${secs()} s`);
+    return list;
   }
+  await step(`${name}: settling the view`);
+  const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
+  const at = p.map(n => +n.toFixed(1)).join(' ');
+  if (pose.frametime) await timed();
   await step(`${name}: taking the picture`);
   if (!pose.strip) {
     const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];

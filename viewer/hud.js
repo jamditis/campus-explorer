@@ -287,7 +287,7 @@ export function createHud(app) {
     timer = 0;
     const due = mapOn && nearDue();
     if (!mapOn || !(stale || due)) return;
-    if (!app.isIdle()) return schedule(500); // never stall a moving camera
+    if (!app.isIdle() || app.view.owner === 'film') return schedule(500); // never stall a moving camera, nor a film between two shots
     // a slow GPU spends at most about 5% of the loading time on map pictures; a walker who stopped where the map has
     // no close picture gets one after a short gap (it draws only 400 m, and only once the view rests)
     const gap = due === 'moved' ? Math.max(300, nearCost * 4) : Math.max(MAP_GAP_MS, mapCost * 20);

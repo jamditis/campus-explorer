@@ -169,7 +169,7 @@ export function createSound(app) {
   document.addEventListener('visibilitychange', sync);
   app.on('cinema', ({ running }) => { filmQuiet = running && state !== 'playing'; sync(); });
   app.on('camera', () => mix());
-  app.on('sun', () => mix(true));
+  app.on('sun', ({ step }) => { if (!step) mix(true); }); // in the film's time lapse the camera's own mix follows the light
   render();
 
   return {

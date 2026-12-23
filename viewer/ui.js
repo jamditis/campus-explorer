@@ -259,7 +259,8 @@ export function createUI(app) {
   });
 
   // ---- sunlight ----
-  app.on('sun', ({ azimuth, elevation, date, preset, live }) => {
+  app.on('sun', ({ azimuth, elevation, date, preset, live, step }) => {
+    if (step) return; // a time lapse of the film: the panel is out of sight
     const p = zonedParts(date);
     $('sun-time').value = p.hour * 60 + p.minute; $('sun-date').value = `${p.year}-${pad(p.month)}-${pad(p.day)}`;
     const where = elevation >= 0 ? `sun ${Math.round(elevation)}° up in the ${compassPoint(azimuth)}` : `sun ${Math.round(-elevation)}° below the horizon`;
@@ -294,7 +295,7 @@ export function createUI(app) {
     if (name === 'storm') b.title = 'Thunderstorm, with lightning flashes';
     b.onclick = () => setWeather(name); $('weather').append(b);
   }
-  app.on('weather', skyNow); app.on('weather:now', skyNow); app.on('sun', skyNow);
+  app.on('weather', skyNow); app.on('weather:now', skyNow); app.on('sun', ({ step }) => { if (!step) skyNow(); });
   function nextWeather(step) {
     const name = weathers[(weathers.indexOf(app.weatherNow.on ? 'now' : app.weather.name) + step + weathers.length) % weathers.length];
     setWeather(name); toast(`Weather: ${name === 'now' ? 'as it is now' : WEATHER[name].toLowerCase()}`);
@@ -355,7 +356,9 @@ export function createUI(app) {
     const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
     history.replaceState(null, '', app.follow?.private || opening ? location.pathname + location.search : `#${encodeView(v)}`);
   };
-  const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
+  // in two tasks: on a slow page the wait can be over before the `hashchange` event of a link just put in the address has
+  // come. That event then goes first, and ends this write, which would put the old view over the link
+  const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(() => { hashTimer = setTimeout(writeHash); }, 700); };
   app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash);
   /** Apply a decoded share link. `pose: false` applies only its time, weather and labels, keeping the user's mode and camera. False when it set no pose. */
   function applyView(v, { pose = true } = {}) {
@@ -384,7 +387,7 @@ export function createUI(app) {
     if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels); wantLabels = undefined; }
     else wantLabels = v.labels;
   }
-  addEventListener('hashchange', () => applyView(decodeView(location.hash)));
+  addEventListener('hashchange', () => { clearTimeout(hashTimer); applyView(decodeView(location.hash)); });
   async function share() {
     writeHash({ shared: true });
     try { await navigator.clipboard.writeText(location.href); toast(app.follow?.private ? 'Link copied. It leaves out your location.' : 'Link to this view copied.'); }
@@ -447,6 +450,13 @@ export function createUI(app) {
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
     }));
+    // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
+    // reload or a link shared later opens the view
+    const url = new URL(location.href), film = url.searchParams.get('film');
+    if (film !== null && tools.cinema) {
+      url.searchParams.delete('film'); history.replaceState(null, '', url);
+      const off = app.on('drawn', () => { if (!waiting) { off(); tools.cinema.start({ programme: film }); } }); app.invalidate();
+    }
   }
 
   // ---- panel: open on a desktop, a drop-down sheet on a phone ----

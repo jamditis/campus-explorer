@@ -205,5 +205,5 @@ export function createScenery(app) {
     if (moved && time - last >= REFRESH_MS) refresh(time);
   });
 
-  return { prepare, release, trees, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
+  return { prepare, release, trees, refresh, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };
 }

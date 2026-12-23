@@ -94,6 +94,21 @@ test('rain leaves a wet campus under a bow, then nothing; `after` cuts straight 
   const b = stage(); b.weather.set('clear', { seconds: 0, after: 'rain' }); const v = b.seen.at(-1); assert.deepEqual([v.wet, v.front, v.sun], [1, -1, 1]); assert.ok(v.bow > 0.9);
   b.weather.set('clear', { seconds: 0 }); assert.equal(b.seen.at(-1).wet, 0);
 });
+test('keep puts the weather back as it was: a change half way, the snow that still lies, the campus that still dries, a storm', () => {
+  // the film cuts from weather to weather. After it, snow that lay under a clear sky was gone and a wet campus was dry
+  const ways = [w => w.set('clear'), (w, a) => { w.set('snow', { seconds: 0, by: 'user' }); w.set('clear', { by: 'user' }); a.run(20); }, (w, a) => { w.set('rain', { seconds: 0 }); w.set('clear', { by: 'link' }); a.run(30); },
+    (w, a) => { w.set('storm', { by: 'user' }); a.run(3); }, w => w.set('fog', { seconds: 0 })];
+  for (const [i, way] of ways.entries()) {
+    const film = stage(), none = stage(); for (const a of [film, none]) way(a.weather, a);
+    const back = film.weather.keep();
+    for (const n of ['snow', 'rain', 'storm', 'clear']) { film.weather.set(n, { seconds: 0, by: 'film' }); film.run(9); }
+    film.weather.set('fog', { seconds: 4, by: 'film' }); film.run(2); film.events.length = 0; back();
+    const now = a => { a.weather.hold(null); const { flash, settled, ...w } = a.seen.at(-1); return { ...w, name: a.weather.name, by: a.weather.by, changing: a.weather.changing }; };
+    assert.deepEqual(film.events, [{ name: none.weather.name, by: none.weather.by }], `${i}: says so`);
+    assert.equal(film.seen.at(-1).settled, true, 'and the sky light is baked for it');
+    for (const t of [0, 4, 40, 90]) { film.run(t); none.run(t); assert.deepEqual(now(film), now(none), `${i}, ${t} s on`); }
+  }
+});
 test('frame by frame: steps film the change itself, as the clock would, and the wall clock moves nothing', () => {
   const a = stage(), b = stage(); for (const x of [a, b]) x.weather.set('rain', { seconds: 0 });
   for (const x of [a, b]) x.weather.set('clear', { seconds: 4 }); b.weather.step(1 / 60, 120); a.run(2);

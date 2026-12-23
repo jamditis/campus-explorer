@@ -1,7 +1,7 @@
 // Headless smoke test of the viewer: loads a few tiles, exercises every mode and tool, and fails on
 // any console error, page error or failed request.
-//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3]
-// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the three at the same time. Without it
+//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3|4]
+// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the four at the same time. Without it
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
-assert.ok(part === null || [1, 2, 3].includes(part), `--part ${flag('--part')}: 1, 2 or 3`);
+assert.ok(part === null || [1, 2, 3, 4].includes(part), `--part ${flag('--part')}: 1, 2, 3 or 4`);
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
@@ -319,6 +319,14 @@ try {
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 25, t.z + 1075) < 15; });
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
+    // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
+    await app(async () => {
+      const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
+      trains.film(railFor(trains.plan, 19 * 3600).at + 5, { held: true });
+    });
+    await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.dir === 'west' && t.at === 'msu' && t.doors?.open === 1), null, { timeout: 60000 }).catch(() => assert.fail('the film holds no train at the station'));
+    await app(() => window.__campus.app.trains.film(null));
+    await page.waitForFunction(() => window.__campus.app.trains.now.length === 0, null, { timeout: 60000 }).catch(() => assert.fail('the film’s train stayed after the film'));
   });
   await beginPart(3);
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
@@ -385,6 +393,29 @@ try {
     s = await state();
     assert.deepEqual([s.owner, s.tour, s.follow, s.mode], ['tour', true, false, 'orbit'], 'the tour takes the view from follow me');
     await app(() => window.__campus.tools.tour.stop());
+  });
+  await step('a stopped film gives back the view, the lens, the light, the weather and the trains', async () => {
+    const state = () => app(() => {
+      const { app: a, camera: c, controls: o } = window.__campus, r = (v, k = 100) => Math.round(v * k) / k;
+      // whole degrees: a lens on its way back to the mode's (app.js loop) rests anywhere within 0.05 of it
+      return { mode: a.state.mode, position: c.position.toArray().map(v => r(v)), target: o.target.toArray().map(v => r(v)), fov: Math.round(c.fov), near: c.near, polar: r(o.maxPolarAngle),
+        time: +a.time.date, preset: a.time.preset, weather: [a.weather.name, a.weather.by], trains: a.trains.now.length, skip: a.frameSkip, covered: a.covered };
+    });
+    // a user's own view, time and weather. The rain asks for the weather front, whose first shot has a lens, a near plane, a light and a sky of its own
+    await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' }); });
+    // at rest: the lens too, which comes back from walk mode's (the step before) over some frames, seconds each in software
+    await page.waitForFunction(() => { const { app: a, camera: c } = window.__campus; return a.trains && a.weather.ready && Math.abs(c.fov - 50) < 0.06; }, null, { timeout: 60000 });
+    const before = await state();
+    await app(() => window.__campus.tools.cinema.start());
+    await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'playing', null, { timeout: 180000 }).catch(() => assert.fail('no shot of the film played'));
+    const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { id: r.shot.id, near: r.shot.near, weather: r.weather }; });
+    assert.deepEqual([row.id, film.near, film.weather], ['land', row.near, ['cloudy', 'film']], 'the user’s rain begins the weather front');
+    assert.ok(film.fov < 49 && film.time !== before.time && film.mode === 'orbit', `the shot has its own lens and light: ${JSON.stringify(film)}`);
+    assert.equal(film.covered, false, 'the shot is drawn'); // nothing is, behind the still of a join
+    await page.keyboard.press('KeyX'); // any key
+    await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'off', null, { timeout: 60000 });
+    assert.deepEqual(await state(), before);
+    await app(() => { const { app: a } = window.__campus; a.resetTime(); a.weather.set('clear', { seconds: 0 }); });
   });
   await step('phone size, and no button of the panel loses part of its word at any width', async () => {
     await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
@@ -476,6 +507,55 @@ try {
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
+  });
+  await beginPart(4);
+  await step('the film: a link opens on it, no shot of its library runs into anything, the lamps of its night shot glow, and the haze of a time lapse never jumps', async () => {
+    // a page of its own with the phone's loader, which brings in the tiles round each shot
+    const own = await open(`${base}?lite=1&quality=low&film=evening`, { width: 390, height: 844, touch: true });
+    try {
+      const p = own.page;
+      await waitFor(p, 'loaded'); await lighten(p, FAR.lite);
+      await p.waitForFunction(() => window.__campus.tools.cinema?.running, null, { timeout: 180000 }).catch(() => assert.fail('?film= did not start the film'));
+      assert.equal(await p.evaluate(() => new URL(location.href).searchParams.has('film')), false, 'a reload would start the film again');
+      await p.evaluate(() => window.__campus.tools.cinema.stop());
+      await p.evaluate(viewTools);
+      const { hits } = await p.evaluate(async () => {
+        const { app, controls, camera, tools } = window.__campus, { SHOTS } = await import('./viewer/film-shots.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
+        const { lightInstant } = await import('./viewer/cinema-math.js'), { sunTimes } = await import('./viewer/sun.js'), { CAMPUS } = await import('./viewer/geo.js');
+        for (const [id, s] of Object.entries(SHOTS)) {
+          const at = [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position), [x, y, z] = at[1];
+          camera.position.set(x, y + 60, z + 60); controls.target.set(x, y, z); app.invalidate(); // the loader keeps the tiles near the target
+          const end = performance.now() + 60000;
+          await window.__view.until(() => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)) || performance.now() > end; });
+          const why = await tools.cinema.check({ kind: 'keys', id, ...s });
+          if (why) hits.push(`${id}: ${why}`);
+          if (id === 'lamps') { // the row of posts along the walk south of the College of Communication and Media
+            const g = app.scene.getObjectByName('lamp_glow').geometry.attributes.position; let n = 0;
+            for (let i = 0; i < (g?.count ?? 0); i++) if (g.getX(i) > -40 && g.getX(i) < -19 && g.getZ(i) > -60 && g.getZ(i) < 5) n++;
+            if (n < 4) hits.push(`lamps: ${n} lamps glow along the walk`);
+          }
+        }
+        // the haze goes with the sun, away from it and toward it, by a little in each of 200 steps: 8 of 255 levels at most
+        // when this was written; read only when the sky is baked again, it jumped by 27 (sunrise) and 103 (dusk)
+        const day = sunTimes(app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
+        for (const [id, s] of Object.entries(SHOTS)) {
+          if (s.light.length !== 3) continue;
+          const at = k => app.setTime(new Date(lightInstant(s.light, k, sun)), { step: true }); let last = null, most = 0;
+          app.look.setLapse(at);
+          for (let i = 0; i <= 200; i++) {
+            at(i / 200); const c = app.scene.fog.color.clone().convertLinearToSRGB(), t = app.look.haze.tint.value;
+            const now = [c.r, c.g, c.b, c.r + t.x, c.g + t.y, c.b + t.z].map(v => v * 255);
+            if (last) most = Math.max(most, ...now.map((v, j) => Math.abs(v - last[j])));
+            last = now;
+          }
+          if (!(most > 0 && most <= 16)) hits.push(`${id}: the haze moves by ${most.toFixed(1)} of 255 levels in one step of its time lapse`);
+        }
+        app.look.setLapse(null);
+        return { hits };
+      });
+      assert.deepEqual(hits, []);
+      assert.deepEqual(own.problems, [], 'the page of the film check reported problems');
+    } finally { await own.browser.close(); }
   });
 } catch (e) {
   failed = true; console.error(`FAIL ${e.stack}`); // the stack names the wait that failed

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HAZE_RGB, transmittance, transmittanceRgb, acesFilmic, acesFilmicInverse, invert3, glslMat3, ACES_IN, toSrgb, hazeColours, exposureAt } from '../viewer/haze-math.js';
+import { readFileSync } from 'node:fs';
+import { HAZE_RGB, transmittance, transmittanceRgb, acesFilmic, acesFilmicInverse, invert3, glslMat3, ACES_IN, toSrgb, hazeColours, horizonAt, exposureAt } from '../viewer/haze-math.js';
 import { STATES } from '../viewer/weather-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} vs ${b}`);
@@ -41,6 +42,21 @@ test('haze colours: the fitted power reproduces the sample square to the sun', (
   }
   // an even sky (night, overcast) has no tint to shape
   assert.equal(hazeColours([0.1, 0.1, 0.1], [0.1, 0.1, 0.1], [0.1, 0.1, 0.1]).power, 4);
+});
+
+test('the haze of a time lapse: as read at each moment, and by equal factors between two of them', () => {
+  const sky = v => [[v, v / 2, v / 4], [v, v, v], [0, v, 1]], moments = [sky(1), sky(4), sky(2)], is = (a, want) => horizonAt(moments, a).flat().forEach((v, i) => near(v, want.flat()[i], 2e-6, `${a}`));
+  is(0, sky(1)); is(0.5, sky(4)); is(1, sky(2));
+  is(0.25, sky(2)); is(0.75, sky(8 ** 0.5));
+  is(-1, sky(1)); is(2, sky(2)); // the sun a little past either end
+  // beside the sun's disc the sky is far brighter than a little off it: no jump on the way there either
+  const steep = [[[0.4, 0.4, 0.4]], [[40, 40, 40]]], shown = a => toSrgb(acesFilmic(horizonAt(steep, a)[0]))[0];
+  for (let a = 0.02; a <= 1; a += 0.02) assert.ok(shown(a) - shown(a - 0.02) < 0.04 && shown(a) >= shown(a - 0.02), `${a}`);
+});
+
+test('the haze reads the sky without the disc of the sun: look.js finds its place in the vendored sky', () => {
+  const text = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), disc = '* sundisk;';
+  assert.equal(text('vendor/addons/objects/Sky.js').split(disc).length, 2); assert.ok(text('look.js').includes(`.replace('${disc}', '* sundisk * sunDisc;')`));
 });
 
 test('per channel: blue clears first, so far ground turns blue-grey', () => {

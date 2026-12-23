@@ -58,7 +58,7 @@ const startup = startupProfile({
 
 // ---- the shared app object ----
 const listeners = new Map();
-const FOV = { orbit: 50, fly: 60, walk: 68 };
+const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }; // each mode's lens (degrees) and near plane (m)
 // The campus opens as it is in Montclair now: the clock's sun (viewer/clock.js) and the National Weather Service's sky
 // (viewer/weather-now.js). With ?live=0 (checks, stills, films) it opens in this light under a clear sky and asks nobody:
 // a real afternoon, 22 September 2026, 2:45 pm in Montclair, with the sun in the south-west, about 41° up.
@@ -99,7 +99,8 @@ const app = {
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
   hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
-  covered: false, // the loading overlay hides the view (ui.js): nothing is drawn, the first draw waits for its tiles
+  covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
+  frameSkip: 1, // the film: run the loop for one display frame in this many (cinema.js, on a 120 Hz screen 2)
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
@@ -142,6 +143,20 @@ app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); ca
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
+let lens = null; // the film's own lens, degrees; null: the mode's
+/**
+ * A lens (degrees) and near plane (m) of the film's own, at once; null gives the mode's back, with `ease` over about half
+ * a second. A long lens needs a far near plane, or things a few centimetres over the ground flicker in the distance.
+ */
+app.setLens = (deg, { near = 0.3, ease = false } = {}) => {
+  const n = deg === null ? NEAR[app.state.mode] : near;
+  if (deg === lens && n === camera.near) return;
+  lens = deg; camera.near = n;
+  if (deg !== null || !ease) camera.fov = fov = deg ?? FOV[app.state.mode];
+  camera.updateProjectionMatrix();
+};
+/** Trees, far versions, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
+app.refreshView = () => { camera.updateMatrixWorld(); scenery.refresh(performance.now()); };
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
 app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false); app.look.renderPlain(camera2, target); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); };
 
@@ -151,15 +166,19 @@ app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
 app.weatherNow = createWeatherNow(app);
 
 // ---- sun ----
-/** Move the sun to its real position for an instant (a Date). `preset` marks the default light, `live` the clock's (viewer/clock.js). */
-app.setTime = (date, { preset = false, live = false } = {}) => {
+/**
+ * Move the sun to its real position for an instant (a Date). `preset` marks the default light, `live` the clock's
+ * (viewer/clock.js). `step`: one of many small moves in a row, once a frame (the film's time lapse): no fresh shadow map
+ * of its own, and the panel and the sound do not follow.
+ */
+app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.time = { date, preset, live };
   const { azimuth, elevation } = sunPosition(date, CAMPUS.lat, CAMPUS.lon);
   // the model's -Z axis is grid north, which sits a fraction of a degree east of true north
   const { hour, minute } = zonedParts(date), bearing = THREE.MathUtils.degToRad(azimuth - convergenceDeg(CAMPUS.lat, CAMPUS.lon)), el = THREE.MathUtils.degToRad(elevation);
-  app.look.setSun(_v.set(Math.sin(bearing) * Math.cos(el), Math.sin(el), -Math.cos(bearing) * Math.cos(el)), elevation, hour + minute / 60);
+  app.look.setSun(_v.set(Math.sin(bearing) * Math.cos(el), Math.sin(el), -Math.cos(bearing) * Math.cos(el)), elevation, hour + minute / 60, { step });
   app.sun = { azimuth, elevation };
-  app.emit('sun', { azimuth, elevation, date, preset, live }); app.invalidate();
+  app.emit('sun', { azimuth, elevation, date, preset, live, step }); if (!step) app.invalidate();
 };
 app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
 Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
@@ -305,7 +324,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   app.state.mode = mode;
   controls.enabled = mode === 'orbit';
   app.input.setEnabled(mode !== 'orbit'); if (mode !== 'orbit') app.input.setMode(mode);
-  camera.near = mode === 'walk' ? 0.1 : mode === 'fly' ? 0.3 : 0.5;
+  camera.near = NEAR[mode];
   app.player.avatar.visible = mode === 'walk' && app.state.view === 'third';
   app.emit('mode', { mode, view: app.state.view }); app.invalidate();
   if (mode === 'walk') {
@@ -407,7 +426,7 @@ app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 app.swayIdle = () => app.look.swaying && !app.weather.stopped && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
 
 // ---- frame loop: draw only when something changed ----
-const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0;
+const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0, tick = 0;
 function cameraChanged() {
   camera.updateMatrixWorld();
   const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let changed = false;
@@ -417,6 +436,8 @@ function cameraChanged() {
 }
 function loop(now) {
   requestAnimationFrame(loop);
+  // the whole loop, not only the draw: a camera held for a frame would count as one that stopped
+  if (app.frameSkip > 1 && ++tick % app.frameSkip) return;
   if (drew) frameMs += (Math.min(now - last, 5000) - frameMs) * 0.3; // the frame after a draw arrives late on a slow GPU
   drew = false;
   const dt = Math.min((now - last) / 1000, 0.1); last = now;
@@ -425,7 +446,7 @@ function loop(now) {
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') controls.update(); else app.player.step(dt, app.input.update(dt));
   clampView();
-  const want = FOV[mode];
+  const want = lens ?? FOV[mode];
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();
   if (changed) { lastMove = now; app.emit('camera'); }

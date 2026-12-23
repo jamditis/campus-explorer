@@ -205,14 +205,15 @@ float wxRoof( vec2 p ) { // height of what stands highest at (x, z); far below w
 }`;
 export const FALL_VERT = `
 attribute vec4 seed; // where in the box (0 to 1), and its turn to fall
-uniform vec3 uBox; uniform vec3 uShift; uniform vec3 uVel; // box (m); drift minus the eye, in boxes; velocity (m/s)
+uniform vec3 uBox; uniform vec3 uShift; uniform vec3 uVel; // box (m); drift minus its middle, in boxes; velocity (m/s)
+uniform vec3 uAhead; // from the eye to the middle of the box (m): 0 but in a long lens (shot-math.js fallAhead)
 uniform vec4 uSize; // length (m), width (m), metres in a pixel at 1 m, smallest width (px)
 uniform float uFall; uniform float uTime;
 uniform vec4 uLamp[ LAMPS ]; uniform vec3 uLampRgb[ LAMPS ]; // the lamps lit round the view: place and strength, colour
 varying float vA; varying vec2 vUv; varying vec3 vLit;
 ${ROOF}
 void main() {
-  vec3 q = ( fract( seed.xyz + uShift ) - 0.5 ) * uBox; // metres from the eye; the drop itself keeps its place in the world
+  vec3 q = ( fract( seed.xyz + uShift ) - 0.5 ) * uBox + uAhead; // metres from the eye; the drop itself keeps its place in the world
   #ifdef FLAKE
     q.xz += 0.35 * vec2( sin( uTime * 1.1 + seed.w * 40.0 ), cos( uTime * 0.9 + seed.w * 71.0 ) );
   #endif
@@ -227,7 +228,7 @@ void main() {
     vec3 dir = normalize( uVel ); vec3 s = cross( dir, q );
     side = s / max( length( s ), 1e-4 ) * w; along = dir * uSize.x;
   #endif
-  vec2 edge = abs( q.xz ) / uBox.xz;
+  vec2 edge = abs( q.xz - uAhead.xz ) / uBox.xz;
   #ifdef FLAKE
     keep *= sqrt( min( 1.0, real / w ) ); // a far flake is smaller than its pixel; a streak keeps its strength, or rain would show within 3 m only
   #endif

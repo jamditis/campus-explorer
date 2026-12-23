@@ -68,6 +68,15 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
   /** Stop the weather's clock at `t` seconds, for stills: nothing asks to be drawn. null lets it run. */
   function hold(t = null) { held = t; own = null; push(false); app.invalidate(); }
   const stopped = () => held !== null || own !== null;
+  /** For the film: the weather as it is now, with a change under way and what the ground keeps, as a function that puts it back. */
+  function keep() {
+    const was = { name, amount, by, from, to, k, seconds, rate, front, sheet, s: { ...s }, g: { ...g } };
+    return () => {
+      ({ name, amount, by, from, to, k, seconds, rate, front, sheet } = was); Object.assign(s, was.s); Object.assign(g, was.g);
+      if (to.bolts && !strikes) { strikes = storm(++storms); since = 0; }
+      push(true); app.invalidate(); app.emit('weather', { name, by });
+    };
+  }
 
   const falling = () => !calm.matches && !app.batteryLow && (stopped() || !tooSlow) && s.rain + s.snow > 0.01;
   /** Work the state out and hand it over: numbers into uniforms, nothing is drawn. `settled`: a change has just ended. */
@@ -140,7 +149,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
   app.on('sun', () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); });
 
   return {
-    names, state: live, set, hold, step,
+    names, state: live, set, hold, step, keep,
     get name() { return name; }, get amount() { return amount; }, get by() { return by; }, get changing() { return k < 1; },
     get stopped() { return stopped(); }, // hold or step: the wall clock moves nothing
     sway: now => held ?? (own ?? now / 1000) + run.phase, // the trees' clock (s) at `now` (ms): gusts run it faster (app.js)

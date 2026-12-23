@@ -5,6 +5,7 @@
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
 import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, trainRow } from './trains-math.js';
 import { montclairClock, duskLevel } from './finds-math.js';
+import { zoomOf } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
 
@@ -45,6 +46,10 @@ export async function createTrains(app, params) {
   }
 
   let sleepUntil = 0;
+  // the film (cinema.js) runs a train of its own: a second of the weekday service it starts from, or `held` stands at.
+  // The panel's row keeps the real clock
+  let filmAt = null;
+  function film(second, { held = false } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held }; sleepUntil = 0; }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
 
   // ---- the meshes ----
@@ -196,18 +201,20 @@ export async function createTrains(app, params) {
   function step(now) {
     if (now < sleepUntil || app.covered) return;
     const lite = app.world.profile === 'lite';
-    if (now - last < 1000 / FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'] - 2) return;
+    // the film moves the camera in every frame, and a train that moves in only some of them trembles
+    if (!filmAt && now - last < 1000 / FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'] - 2) return;
     last = now;
-    const days = serviceSeconds(clock()), before = list.length;
+    const days = filmAt ? [filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000)] : serviceSeconds(clock()), before = list.length;
     list = days.flatMap(t => trainsOn(plan, t));
-    // reduced motion: a train shows only while it stands at a platform
-    if (calm) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
+    // reduced motion: a train shows only while it stands at a platform, or where the film holds it
+    if (calm && !filmAt?.held) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
     setSolids(list);
     if (!list.length) {
       if (before) { draw(list); state.clear(); app.look.invalidateShadows(); app.invalidate(); }
       sleepUntil = now + (calm ? 1000 : Math.min(SLEEP_MAX, ...days.map(t => nextStart(plan, t) * 1000)));
       return;
     }
+    glow.material.size = (1.2 + 2.6 * uniforms.trainNight.value) * zoomOf(app.camera.fov); // as large in the scene through any lens
     draw(list); group.visible = shown;
     frustum.setFromProjectionMatrix(_m.multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse));
     if (list.length !== before) owed = true; // one came or went
@@ -219,7 +226,7 @@ export async function createTrains(app, params) {
     }
     if (app.redraw()) owed = false;
   }
-  const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; glow.material.size = 1.2 + 2.6 * uniforms.trainNight.value; };
+  const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; };
   app.on('sun', light); light();
   app.on('frame', ({ time }) => step(time));
 
@@ -237,6 +244,8 @@ export async function createTrains(app, params) {
     clock, watch, plan, tracks,
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
     setClock,
+    /** The film's trains: those of `second` (after midnight, a weekday) and on, or held there; null gives the clock back. */
+    film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },
     /** The minimap's picture from above leaves the trains out (app.renderPlain). */

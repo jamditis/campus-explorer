@@ -11,7 +11,7 @@ function stand(programs, { throws = false } = {}) {
     drop(m) { props.delete(m); },
   };
 }
-const steps = () => { const q = []; return { wait: f => q.push(f), run: () => { while (q.length) q.shift()(); }, q }; };
+const steps = () => { const q = []; return { wait: f => q.push(f), run: () => { while (q.length) q.shift()(); }, once: () => q.splice(0).forEach(f => f()), q }; };
 
 test('resolves once every program is ready', async () => {
   let ready = false;
@@ -42,4 +42,42 @@ test('settles after the time limit with the count still compiling, and on a fail
   s.run();
   assert.equal(await p, 1);
   assert.equal(await compileReady(stand({}, { throws: true }), {}, {}), 0);
+});
+
+test('two sets of lights compiled in one task: each promise waits for its own programs', async () => {
+  // three.js keeps one current program a material: the second compile replaces the first one's. Before each call held
+  // its own, the night's promise was settled by the day's programs, and the first night frame hung the page.
+  let now = 'night';
+  const linked = { day: true, night: false }, material = {};
+  const program = set => ({ isReady: () => linked[set] }), props = new Map([[material, {}]]);
+  const r = { compile() { props.get(material).currentProgram = program(now); return new Set([material]); }, properties: { get: m => props.get(m) } };
+  const s = steps(), at = {}, settled = [];
+  at.night = compileReady(r, {}, {}, null, { wait: s.wait, now: () => 0 }).then(n => { settled.push('night'); return n; });
+  now = 'day';
+  at.day = compileReady(r, {}, {}, null, { wait: s.wait, now: () => 0 }).then(n => { settled.push('day'); return n; });
+  await at.day; s.once(); await Promise.resolve();
+  assert.deepEqual(settled, ['day'], 'the night is still compiling');
+  linked.night = true; s.once();
+  assert.equal(await at.night, 0);
+});
+
+test('a program thrown away meanwhile (three.js frees one no material uses) is not waited for', async () => {
+  const program = { isReady: () => false, usedTimes: 1 }, r = stand({ a: { currentProgram: program } }), s = steps();
+  const p = compileReady(r, {}, {}, null, { wait: s.wait, now: () => 0 });
+  program.usedTimes = 0; s.once();
+  assert.equal(s.q.length, 0, 'no further wait');
+  assert.equal(await p, 0);
+});
+
+test('`into`: the compile sees the target the scene will be drawn into, and the renderer gets its own back', async () => {
+  const seen = [], into = { composer: true };
+  let target = 'screen';
+  const r = throws => ({ getRenderTarget: () => target, setRenderTarget: t => { target = t; },
+    compile() { seen.push(target); if (throws) throw new Error('lost context'); return new Set(); }, properties: { get: () => ({}) } });
+  await compileReady(r(false), {}, {}, null, { into });
+  assert.deepEqual([seen.at(-1), target], [into, 'screen']);
+  await compileReady(r(false), {}, {}, null, { into: null }); // no composer: the scene goes to the page's canvas
+  assert.deepEqual([seen.at(-1), target], [null, 'screen']);
+  await compileReady(r(true), {}, {}, null, { into });
+  assert.equal(target, 'screen', 'put back when the compile throws');
 });

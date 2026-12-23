@@ -1,6 +1,6 @@
 // Pure. Images several tiles share (models/main/tex/, written by tools/web-export/share_tex.mjs): resolving
 // their URIs, one THREE.Texture per image across tiles, and their bytes in the download progress.
-// No three import: textures here are anything with dispose().
+// No three import: textures and materials here are anything with dispose().
 
 /** Folder part of a manifest path, with its slash: `lod/t_0_0.glb` -> `lod/`. */
 export function dirOf(path) {
@@ -23,6 +23,18 @@ export function imageUri(json, textureIndex) {
   const t = json.textures?.[textureIndex]; if (!t) return null;
   const uri = json.images?.[t.extensions?.EXT_texture_webp?.source ?? t.source]?.uri;
   return uri && !uri.startsWith('data:') ? uri : null;
+}
+
+/**
+ * Free a tile's materials, and the textures in their slots `maps` that no other tile uses. A material that all tiles
+ * share (userData.shared) stays: three.js would drop its shader and compile it again in the next frame, in view.
+ */
+export function freeMaterials(materials, maps, textures) {
+  for (const m of materials) {
+    if (m.userData.shared) continue;
+    for (const k of maps) if (!textures.has(m[k])) m[k]?.dispose();
+    m.dispose();
+  }
 }
 
 /** Textures may be shared when they show the same file the same way: sampler, colour space, UV set, transform. */

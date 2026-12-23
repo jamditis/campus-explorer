@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
 import { TILE_SIZE, LITE_TILES, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
-import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from './texshare.js';
+import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
@@ -15,6 +15,7 @@ import { compileReady } from './compile.js';
 import { inVolume } from './rooms-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { clockPart } from './clocks-math.js';
+import { zoomOf } from './shot-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -101,7 +102,7 @@ export function createWorld(app, prepare, release = () => {}) {
       o.geometry.boundsTree = null; o.geometry.dispose();
       for (const m of [].concat(o.material)) if (m) mats.add(m);
     });
-    for (const m of mats) { for (const k of MATERIAL_MAPS) if (!textures.has(m[k])) m[k]?.dispose(); m.dispose(); }
+    freeMaterials(mats, MATERIAL_MAPS, textures);
     textures.release(root); // a shared texture goes with the last tile that uses it
   }
   function dispose() {
@@ -189,7 +190,7 @@ export function createWorld(app, prepare, release = () => {}) {
       prepare(root, tile, { far: false });
       root.updateMatrixWorld(true);
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
-      await compileReady(renderer, root, camera, scene); // what it cannot compile is compiled on first draw
+      await compileReady(renderer, root, camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
       if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
       group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see rebalance
       replaced(tile);
@@ -359,7 +360,7 @@ export function createWorld(app, prepare, release = () => {}) {
       strip(root); // the far version carries the same objects as the full tile
       prepare(root, tile, { far: true });
       root.updateMatrixWorld(true);
-      await compileReady(renderer, root, camera, scene); // as for a full tile: adding it does not stall a frame
+      await compileReady(renderer, root, camera, scene, { into: app.look?.drawTarget }); // as for a full tile: adding it does not stall a frame
       if (my !== token) { free(root); release(root); return; }
       root.traverse(o => { if (o.isMesh) { o.userData.hidden = o.userData.lod = true; o.layers.set(2); } });
       group.add(root); tile.far = root;
@@ -384,7 +385,7 @@ export function createWorld(app, prepare, release = () => {}) {
         strip(part); prepare(part, tile, { far: true });
         part.traverse(o => { if (o.isMesh) o.userData.hidden = true; }); // not picked, as a far version
         part.updateMatrixWorld(true);
-        await compileReady(renderer, part, camera, scene);
+        await compileReady(renderer, part, camera, scene, { into: app.look?.drawTarget });
         // in meanwhile, or replaced by its full version (loadAll)
         if (my !== token || tile.state === 'ready' || !tiles.includes(tile)) { free(part); release(part); continue; }
         group.add(part); tile.stand = part;
@@ -399,13 +400,16 @@ export function createWorld(app, prepare, release = () => {}) {
   function updateLods(force = false) {
     const now = performance.now(); if (!force && now - lodLast < 250) return false; lodLast = now;
     const reach = LOD_DIST[app.look.quality] ?? LOD_DIST.medium; let changed = false;
+    // a long lens (the film) brings what it looks at nearer: full tiles that many times farther out, but only in the frame
+    const zoom = profile === 'lite' ? 1 : Math.min(3, zoomOf(camera.fov));
+    if (zoom > 1) { camera.updateMatrixWorld(); _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
     for (const l of lods) {
       const root = l.tile.state === 'ready' ? l.tile.root : null;
       if (root !== l.root) { // the full tile came into memory or left it
         l.root = root; l.hi = []; l.far = null;
         root?.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.treeLod) l.hi.push(o); });
       }
-      const far = !root || l.box.distanceToPoint(camera.position) > reach;
+      const far = !root || l.box.distanceToPoint(camera.position) > (zoom > 1 && _frustum.intersectsBox(l.box) ? reach * zoom : reach);
       if (far === l.far) continue;
       l.far = far; changed = true;
       for (const o of l.hi) o.layers.set(far ? 2 : 0);

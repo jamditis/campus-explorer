@@ -10,21 +10,28 @@ export const COMPILE_LIMIT = 30000;
  * Compile `scene`'s materials for `camera` (renderer.compile, with the lights of `target` when given) and resolve
  * once every program is ready, has gone, or COMPILE_LIMIT has passed. Never rejects: a failed compile is left to
  * the first draw. Resolves with the number of materials still compiling when it gave up (0 when all were ready).
+ * `into`: the render target the scene will be drawn into (null: the page's canvas), because three.js makes a program of
+ * its own for a target; left out, the one set now counts.
  */
 export function compileReady(renderer, scene, camera, target = null, {
-  wait = f => setTimeout(f, 10), now = () => performance.now(), limit = COMPILE_LIMIT,
+  wait = f => setTimeout(f, 10), now = () => performance.now(), limit = COMPILE_LIMIT, into = undefined,
 } = {}) {
-  let pending;
-  try { pending = renderer.compile(scene, camera, target); } catch { return Promise.resolve(0); }
+  const old = into === undefined ? null : renderer.getRenderTarget(), held = new Map(); // material -> its program
+  try {
+    if (into !== undefined) renderer.setRenderTarget(into);
+    // this compile's own programs: a later compile or draw for another set of lights puts its program in currentProgram
+    for (const m of renderer.compile(scene, camera, target)) held.set(m, renderer.properties.get(m).currentProgram);
+  } catch { return Promise.resolve(0); } finally { if (into !== undefined) renderer.setRenderTarget(old); }
   const end = now() + limit;
   return new Promise(resolve => {
     const check = () => {
-      for (const material of pending) {
+      for (const [material, program] of held) {
         let ready = true;
-        try { ready = renderer.properties.get(material).currentProgram?.isReady() ?? true; } catch { /* gone: nothing to wait for */ }
-        if (ready) pending.delete(material);
+        // no program, or one three.js has freed (usedTimes 0): nothing to wait for
+        try { ready = !program || !renderer.properties.get(material).currentProgram || program.usedTimes === 0 || program.isReady(); } catch { /* gone */ }
+        if (ready) held.delete(material);
       }
-      if (pending.size === 0 || now() >= end) resolve(pending.size);
+      if (held.size === 0 || now() >= end) resolve(held.size);
       else wait(check);
     };
     check();
