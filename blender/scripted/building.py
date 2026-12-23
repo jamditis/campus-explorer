@@ -21,6 +21,7 @@ from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from northeast import energy_plant
+from panzercenter import model as panzer_center
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
@@ -50,6 +51,7 @@ EXTERIOR_MODELS = {
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
+    "panzer_center": panzer_center.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_deck": red_hawk_deck.build,

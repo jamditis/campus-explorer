@@ -1,0 +1,22 @@
+{
+  "zone": "Panzer center gymnasium",
+  "buildings": [
+    {
+      "name": "gym",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "roof": {"u": [8.6, 46.75], "s": [-14.75, 32.78], "ridge": {"u": 27.67, "z": 133.44}, "slope": 0.267, "thick": 0.2, "rake": {"high": 0.39, "deep": 0.05}},
+      "wedges": {"u": [27.9, 32.9], "s": [[-6.45, 1.7], [16.4, 24.55]], "z": [131.4, 133.5]},
+      "core": {"u": [9.05, 46.3], "s": [-13.8, 31.8], "foot": 117.6},
+      "pillars": {"s": [31.96, 24.22, 16.6, 8.95, 1.25, -6.4, -14.1], "front": [7.84, 47.5], "wall": [9.03, 46.7], "back": [9.6, 46.69], "wide": [0.63, 0.86], "z": [117.6, 127.96], "cap": {"u": [8.55, 46.8], "top": 128.03, "out": 0.02}},
+      "end_walls": {"north": 32.275, "south": -14.25, "south_up": 0.15, "u": [[7.84, 13.66], [41.67, 47.5]], "joints_z": [118.67, 119.88, 121.1, 122.3, 123.51, 124.71, 125.92, 127.13, 128.34], "joints_u": [[9.45, 10.85, 12.25], [43.1, 44.5, 45.9]], "gap": 0.016, "deep": 0.03, "thick": 0.45, "foot": 117.6},
+      "pipes": [{"key": "iron", "u": 11.93, "top": 125.6, "radius": 0.05}, {"key": "white", "u": 12.45, "top": 125.6, "radius": 0.05}, {"key": "white", "u": 43.76, "top": 125.56, "radius": 0.04}],
+      "pipe_out": 0.08,
+      "floods": [{"u": 47.3, "z": 126.55, "foot": [46.62, 125.8]}, {"u": 46.85, "z": 126.12, "foot": [46.62, 125.6]}],
+      "seal": {"u": 10.82, "z": 126.06, "profile": [[0.95, -0.02], [0.95, 0.05], [0.9, 0.08], [0.84, 0.045], [0.63, 0.045], [0.6, 0.075], [0.56, 0.03]], "shield": {"wide": 0.62, "z": [125.58, 126.52], "out": 0.075}},
+      "eaves": {"board": {"z": [128.06, 128.4], "out": 0.05}, "gutter": {"z": [128.38, 128.51], "out": 0.09}, "drip": {"z": [128.5, 128.53], "out": 0.11}},
+      "evidence": "Roof planes, edges, ridge, both wedges and the caps of the fourteen pillars from the 2023 laser scan (2 cm). End walls, joints and pipes of the north gable, the two northern pillars on the west side and the seal on the south wall from three ground photographs of 2026, whose cameras are solved on these corners (0.33, 0.56 and 0.68 px).",
+      "unverified": "The pillars south of s 20 on the west side and all on the east side have their place by their caps in the scan and the shape of the two in the photograph. The east wall stands where the ground of the scan ends (u 9.05, 5 cm) and is left plain. The seal has its rings and a plain shield, without its letters."
+    }
+  ]
+}

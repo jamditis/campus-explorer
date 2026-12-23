@@ -1,0 +1,20 @@
+{
+  "zone": "Panzer center west wall of the gymnasium",
+  "buildings": [
+    {
+      "name": "west",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "wall": {"s": [-13.9, 31.7], "u": [46.2, 46.7], "z": [117.6, 128.24]},
+      "g": {"back": 0.1, "bar": 0.07, "deep": 0.045, "frame": "maroon", "pane": "glass", "step": 0.015, "leaf": "door", "stile": 0.12},
+      "bands": [{"s": [24.67, 31.42], "z": [123.23, 125.28], "posts": [26.23, 27.51, 28.83, 30.12], "rails": [123.7]}, {"s": [19.93, 23.76], "z": [123.23, 125.28], "posts": [21.27, 22.48], "rails": [123.7]}, {"s": [19.93, 23.76], "z": [119.5, 121.55], "posts": [21.27, 22.48], "rails": [119.98]}],
+      "sill": {"high": 0.09, "out": 0.04},
+      "storey": {"s": [24.71, 31.42], "z": [118.35, 121.58], "glazed": {"s": [24.71, 26.52], "posts": [25.615], "rails": [120.53], "leaves": [[24.79, 25.605], [25.625, 26.44]], "lights": [[118.65, 119.3], [119.48, 120.3]]}, "solid": {"s": [29.77, 31.42], "posts": [30.595], "rails": [120.53], "leaves": [[29.85, 30.585], [30.605, 31.34]]}, "panels": {"s": [26.52, 29.77], "posts": [27.6, 28.69], "rails": [119.425, 120.45], "deep": 0.025}, "tops": [[24.78, 26.45], [29.84, 31.35]], "louvre": {"s": [27.0, 27.4], "z": [121.05, 121.3]}},
+      "louvres": [{"s": [30.42, 31.45], "z": [126.8, 127.18]}, {"s": [19.96, 21.15], "z": [118.4, 118.65]}],
+      "pulls": {"s": [30.8, 30.66, 25.72, 25.52], "z": [119.24, 119.5], "out": 0.09, "radius": 0.014},
+      "lamps": {"at": [29.95, 28.1, 26.3], "z": [122.75, 123.02], "wide": 0.2, "out": 0.16},
+      "evidence": "Photograph of the north-west corner, July 2026, laid straight on the wall by a camera solved on the building's corners (0.56 px, about 3 cm).",
+      "unverified": "South of the link at s 20 the wall shows only over the low roofs, and no photograph shows it: it is left plain."
+    }
+  ]
+}

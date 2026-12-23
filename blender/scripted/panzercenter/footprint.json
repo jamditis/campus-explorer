@@ -1,0 +1,30 @@
+{
+  "zone": "panzercenter",
+  "notes": "No ground of its own: the forecourt with its walls and stair, the sunken patio and the ground north of the building are the quads' (college_avenue_south.json, panzer_north.json); the ground in the west and south is still the main model's.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "old_panzer",
+        "meshes": [
+          "WS158_PanzerE_N_wing_hip_roof_red_metal",
+          "WS158_PanzerE_N_wing_walls_stucco",
+          "WS158_PanzerE_S_wing_hip_roof_red_metal",
+          "WS158_PanzerE_S_wing_walls_stucco",
+          "WS158_PanzerE_lobby_front_arched_windows_storefronts",
+          "WS158_letters_ATHLETIC",
+          "WS160_Panzer_N_gym_fascia_rake_trim",
+          "WS160_Panzer_N_gym_gable_roof_LiDARfit_UNVERIFIED",
+          "WS160_Panzer_flat_roofs_membrane_LiDAR",
+          "WS160_Panzer_gym_walls_OSM_roofplanes_UNVERIFIED",
+          "WS160_Panzer_parapet_coping",
+          "WS160_Panzer_rooftop_units_LiDAR_UNVERIFIED",
+          "WS160_gooseneck_arm_0",
+          "WS160_gooseneck_lens_0",
+          "WS160_gooseneck_plate_0",
+          "WS161_Panzer_gym_SW_facade_openings_cch_OSM_LiDAR_UNVERIFIED"
+        ],
+        "why": "The main model's Panzer Athletic Center: walls by the map's outline, a grey roof on the gymnasium, arches and letters by eye, no gable grid, no south roof in red metal. The building is built whole here."
+      }
+    ]
+  }
+}
