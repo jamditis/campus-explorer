@@ -164,3 +164,10 @@ test('the light on the ground only falls from sunset into the night: no dark gap
   assert.ok(of('clear', -4) > 1.4 * of('clear', -12), 'the blue hour is clearly lighter than the night');
   assert.ok(of('storm', -4) < of('clear', -4), 'and darker under cloud');
 });
+
+test('the trees move in a storm and in the film, and stand still in all other weather', () => {
+  for (const [name, s] of Object.entries(W.STATES)) {
+    assert.equal(W.treeWind(s.sway, true), s.sway, `${name}, in the film`);
+    assert.equal(W.treeWind(s.sway, false), name === 'storm' ? s.sway : 0, name);
+  }
+});

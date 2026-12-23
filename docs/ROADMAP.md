@@ -40,7 +40,7 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [ ] Skyline, open: the colour of a tower without one on the map is only right for its time and use (1,112 of the 1,830 towers of 60 m or more); the forms of the towers on the Palisades and in Jersey City that the map draws as whole blocks
 - [x] Haze that takes the sky's colour and keeps the far view (aerial perspective)
 - [x] Far view: tree canopy from the USFS canopy cover map over the far ground, and far houses sunk into it, instead of a flat lawn
-- [x] Trees sway in the wind, with a slow idle redraw while the view is still (off under reduced motion)
+- [x] Trees sway in the wind in a storm and in the film, with a slow idle redraw while a storm's view is still (off under reduced motion)
 - [x] Night walk mode easy to see: lamp lights, night fill, red aviation lights on the skyline
 
 ## Completeness

@@ -24,7 +24,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
   const on = new Map(), camera = new THREE.PerspectiveCamera(FOV[mode], 16 / 9, NEAR[mode], 1e5), look = { lapse: null, half: null };
   const a = { THREE, camera, canvas: { width: 1600, height: 900 }, controls: { target: new THREE.Vector3(10, 130, 20), maxPolarAngle: 1.5, enabled: mode === 'orbit', update() { camera.lookAt(this.target); } }, bounds: { min: { y: 120 } },
     renderer: { compile: () => { a.compiled.push(+a.time.date); return new Set(a.material); }, properties: { get: m => m }, getRenderTarget: () => null, setRenderTarget() {} }, scene: {}, compiled: [], material: [], places: [{ kind: 'building', name: 'Hall', x: 30, z: 30, r: 30 }],
-    look: { ...look, update() {}, render() {}, setLapse(f) { a.look.lapse = f; }, setShadowHalf(v) { a.look.half = v; }, drawTarget: null, quality: 'high' },
+    look: { ...look, update() {}, render() {}, setLapse(f) { a.look.lapse = f; }, setShadowHalf(v) { a.look.half = v; }, setFilm(on) { a.look.film = on; }, drawTarget: null, quality: 'high' },
     world: { profile, tiles: [], paused: false, isLoaded: () => true, prioritize() {}, warmed: 0, async warm() { this.warmed++; await new Promise(r => setTimeout(r, 40)); }, groundAt: (x, z, y) => (open || y === null || y === undefined ? 130 : null), raycast: () => null },
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
@@ -52,7 +52,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
   const r = v => Math.round(v * 1e6) / 1e6;
   a.seen = () => ({ mode: a.state.mode, position: camera.position.toArray().map(r), look: camera.quaternion.toArray().map(r), target: a.controls.target.toArray().map(r), polar: a.controls.maxPolarAngle, enabled: a.controls.enabled,
     lens: a.lens, fov: camera.fov, near: camera.near, time: +a.time.date, preset: a.time.preset, live: a.time.live, weather: [a.weather.name, a.weather.by, a.weather.ground, a.weatherNow.on], train: a.trains.at, skip: a.frameSkip, covered: a.covered,
-    lapse: a.look.lapse, half: a.look.half, owner: a.view.owner, bars: body.names.has('cinema'), phase: a.cinema.phase, walker: a.player.position.toArray() });
+    lapse: a.look.lapse, half: a.look.half, film: !!a.look.film, owner: a.view.owner, bars: body.names.has('cinema'), phase: a.cinema.phase, walker: a.player.position.toArray() });
   return a;
 }
 

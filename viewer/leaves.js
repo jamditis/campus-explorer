@@ -100,7 +100,7 @@ export function leafSway(m, sway) {
     sh.vertexShader = into(sh.vertexShader, [
       ['#include <common>', `#include <common>\n${BEND}`],
       ['transformed = leafAt(leafM);', `transformed = leafAt(leafM);
-  if (swayK > 0.0) {
+  if (swayK * swayW > 0.0) {
     vec3 swS = vec3(length(leafM[0].xyz), length(leafM[1].xyz), length(leafM[2].xyz)), swW = treeBend(leafM, leafMid.y);
     if ((gl_VertexID & 3) != 0) { float swF = swayT * 3.1 + dot(leafMid, vec3(37.0, 61.0, 43.0)) + leafM[3].x; swW += vec3(sin(swF), 0.6 * sin(swF * 1.31), cos(swF * 0.83)) * 0.1 * length(leafOut * swS) * swayK * swayW; } // all but the foot
     transformed += swW * mat3(leafM) / (swS * swS);
@@ -114,7 +114,7 @@ export function woodSway(m, sway) {
     SWAY(sh, sway);
     sh.vertexShader = into(sh.vertexShader, [
       ['#include <common>', `#include <common>\n${BEND}`],
-      ['#include <project_vertex>', `if (swayK > 0.0) {${matrix('swM')}
+      ['#include <project_vertex>', `if (swayK * swayW > 0.0) {${matrix('swM')}
     vec3 swS = vec3(length(swM[0].xyz), length(swM[1].xyz), length(swM[2].xyz)); transformed += treeBend(swM, transformed.y) * mat3(swM) / (swS * swS);
   }
 #include <project_vertex>`],

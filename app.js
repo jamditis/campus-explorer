@@ -410,7 +410,7 @@ function clampView() {
   if (app.state.mode === 'orbit') controls.target.copy(clampToLimit(controls.target, app.limit));
 }
 
-// ---- idle sway: trees move in the wind while the view is still (look.js sway). A slow redraw loop, 14 frames a
+// ---- idle sway: in a storm the trees move while the view is still (look.js sway). A slow redraw loop, 14 frames a
 // second (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
 const lite = () => app.world.profile === 'lite';
@@ -454,13 +454,12 @@ function loop(now) {
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();
   if (changed) { lastMove = now; app.emit('camera'); }
-  // the sway clock runs with every drawn frame; while still, a slow idle redraw keeps the trees moving
-  if (app.look.swaying) {
-    const wind = app.weather.sway(now);
-    if (changed || dirty > 0) { swayAt = now; app.look.setSway(wind); }
-    // not while a lazy redraw is pending: tiles streaming in on a slow GPU are drawn in batches (invalidate)
-    else if (!lazyAt && app.swayIdle() && now - swayAt >= 1000 / swayFps()) { swayAt = now; app.look.setSway(wind); dirty = 1; swayFrame = true; }
-  }
+  // the sway clock runs with every drawn frame (the skyline's red lights pulse with it too); in a storm a slow idle
+  // redraw keeps the trees of a still view moving, but not while a lazy redraw is pending: tiles streaming in on a slow
+  // GPU are drawn in batches (invalidate)
+  const swayDue = !changed && !(dirty > 0) && !lazyAt && now - swayAt >= 1000 / swayFps() && app.swayIdle();
+  if (changed || dirty > 0 || swayDue) { swayAt = now; app.look.setSway(app.weather.sway(now)); }
+  if (swayDue) { dirty = 1; swayFrame = true; }
   const settle = moving && !changed; // the camera just stopped: one sharp frame with fresh culling
   moving = changed;
   if (!app.covered && (changed || settle || dirty > 0)) {
