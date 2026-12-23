@@ -414,7 +414,9 @@
     "why": "the glazed link to Morehead Hall is built here (roofs.json): the main model's connector between the two halls, its roof, eaves, downspouts and splash blocks go up to Morehead Hall's north wall (building s 32.1); south of s 30.4 that hall's own volume covers the same ground"
    },
    {"name": "rooms_in_shared_tiles", "scripted": true, "ring": [[-29.15, -14.55], [-24.49, 4.54], [-26.28, 5.1], [-23.83, 15.37], [-25.2, 16.18], [-21.56, 30.5], [-18.08, 29.62], [-14.17, 46.99], [3.63, 43.16], [3.25, 41.4], [16.5, 37.05], [16.16, 35.39], [21.18, 34.3], [16.22, 12.99], [39.65, 7.51], [35.23, -10.22], [31.87, -9.4], [26.3, -32.27], [-10.36, -23.31], [-11.09, -26.37], [-30.55, -21.73], [-28.85, -14.62]], "drop": "all", "keep": ["^SW_(?!CCOM|adopt_|DOOR_ccom)", "^DOOR_(?!ccom)"], "why": "the College has tiles of its own now: its shell, eaves and rooms as they were go out of the core's tiles they were filed in"},
-   {"name": "sign_in_shared_tiles", "scripted": true, "ring": [[-31.6, -0.5], [-29.2, -0.5], [-29.2, 3.0], [-31.6, 3.0]], "drop": "all", "keep": ["^SW_(?!CCOM|adopt_|DOOR_ccom)", "^DOOR_(?!ccom)"], "why": "the College's sign, for the same reason"}
+   {"name": "sign_in_shared_tiles", "scripted": true, "ring": [[-31.6, -0.5], [-29.2, -0.5], [-29.2, 3.0], [-31.6, 3.0]], "drop": "all", "keep": ["^SW_(?!CCOM|adopt_|DOOR_ccom)", "^DOOR_(?!ccom)"], "why": "the College's sign, for the same reason"},
+   {"name": "slice_beside_morehead", "ring": [[-13.6, -22.5], [-12.3, -18.5], [-1.0, -21.2], [-1.0, -25.2]], "drop": "all", "keep": ["(?i)terrain|lawn|ground|skirt|walk|path|paving|forecourt|threshold|apron|platform|bikepad", "(?i)mulch|bed|shrub|azalea|boxwood|yew|euonymus|grass|clump|flower|leaf|leaves|weed", "(?i)entrance bin|lamp|bench"], "why": "a slice of the main model's Morehead Hall (wall, eave tiles, downspout) stood between this building's ring and that hall's own"},
+   {"name": "old_dock_apron", "meshes": ["CCOM_dock_apron_20261014jf3"], "drop": "all", "why": "the main model's asphalt apron at the loading dock lay 0.2 to 0.4 m over the yard that the quads area draws from the 2023 scan"}
   ]
  }
 }
