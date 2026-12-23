@@ -8,6 +8,14 @@ ring that is anticlockwise in (a, z) looks out. An eave's `o` is the distance ou
 import math
 
 
+def frame(plan):
+    """What gives a point (s, u, z) of a building's own frame its place in the model: the plan's
+    `frame` has the frame's `origin` there and the way `toward` which s runs."""
+    (x, y), (dx, dy) = plan["frame"]["origin"], plan["frame"]["toward"]
+    n = math.hypot(dx, dy)
+    return lambda s, u, z: (x + (s * dx - u * dy) / n, y + (s * dy + u * dx) / n, z)
+
+
 def heading(degrees):
     """The unit vector that points `degrees` from +s toward +u."""
     return math.cos(math.radians(degrees)), math.sin(math.radians(degrees))

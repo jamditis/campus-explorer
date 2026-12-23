@@ -1,0 +1,196 @@
+{
+  "zone": "Red Hawk Deck fronts",
+  "buildings": [
+    {
+      "name": "fronts",
+      "style": "red_hawk_deck",
+      "frame": {"origin": [-331.0, -27.0], "toward": [0.970296, -0.241922]},
+      "rows": {"heads": [143.35, 140.24, 137.1, 133.95, 130.8, 127.66, 124.5], "high": 1.55},
+      "walls": {"thick": 0.33, "step": 0.43, "deep": 0.76, "pier": 0.7, "column": 0.95, "foot": 121.0, "roof": 144.35},
+      "joints": {"at": [144.32, 141.17, 138.05, 134.9, 131.8, 128.68, 125.52], "wide": 0.012, "deep": 0.008},
+      "slots": 144.9,
+      "to_the_theatre": [
+        [[83.12, 83.42], [5.62, 27.7], [139.25, 139.4]],
+        [[83.12, 83.42], [27.5, 27.7], [136.0, 139.3]],
+        [[83.12, 83.42], [27.6, 52.6], [136.0, 136.15]],
+        [[83.12, 83.42], [52.55, 52.8], [129.5, 136.28]]
+      ],
+      "closed": {"bar": 0.06, "back": 0.13, "pane": 0.03},
+      "fronts": {
+        "south": {
+          "heading": 0, "face": 1.82, "span": [1.3, 71.3], "top": 145.47,
+          "wides": [
+            {"at": [10.34, 17.8]},
+            {"at": [24.87, 31.45], "from": 131.2}, {"at": [39.45, 46.05], "from": 131.2},
+            {"at": [54.1, 60.72], "from": 131.2}, {"at": [68.85, 71.3], "from": 131.2}
+          ],
+          "openings": [
+            {"fill": "pair", "rows": [0, 1, 2, 3, 4, 5], "at": [[2.13, 5.4, 3.87], [6.35, 9.57, 8.0]]},
+            {"fill": "way", "rows": [6], "at": [[2.13, 9.57]], "sill": 121.2},
+            {"fill": "wide", "rows": [0, 1, 2, 3, 4, 5], "at": [[10.34, 17.8]]},
+            {"fill": "way", "rows": [6], "at": [[10.34, 17.8]], "sill": 121.2, "head": 124.9},
+            {"fill": "wide", "rows": [0, 1, 2], "at": [[24.87, 31.45], [39.45, 46.05], [54.1, 60.72], [68.85, 71.05]]},
+            {"fill": "small", "rows": [0, 1, 2], "at": [[18.55, 20.35]]},
+            {"fill": "pair", "rows": [0, 1, 2], "at": [
+              [21.4, 24.08, 22.8], [32.2, 34.95, 33.65], [35.95, 38.65, 37.35], [46.85, 49.62, 48.25],
+              [50.55, 53.35, 51.95], [61.5, 64.3, 62.9], [65.25, 68.0, 66.65]]},
+            {"fill": "small", "rows": [4, 5], "at": [
+              [18.65, 19.4], [19.75, 20.5], [21.4, 22.6], [23.0, 24.2], [28.75, 29.95], [30.3, 31.45],
+              [32.35, 33.5], [33.85, 35.0], [36.0, 37.2], [37.5, 38.7], [39.6, 40.8], [41.1, 42.3],
+              [43.3, 44.5], [44.85, 46.05], [46.95, 48.15], [48.45, 49.65], [50.6, 51.8], [52.15, 53.35],
+              [54.2, 55.4], [55.75, 56.95], [57.95, 59.1], [59.45, 60.65], [61.55, 62.75], [63.1, 64.3],
+              [65.25, 66.4], [66.8, 68.0], [68.95, 69.65], [70.05, 70.75]]},
+            {"fill": "low grille", "rows": [6], "at": [
+              [18.65, 19.4], [19.75, 20.5], [21.4, 22.6], [23.0, 24.2]]},
+            {"fill": "low grille", "rows": [6], "at": [
+              [28.75, 29.95], [30.3, 31.45], [32.35, 33.5], [33.85, 35.0], [36.0, 37.2], [37.5, 38.7], [39.6, 40.8], [41.1, 42.3],
+              [43.3, 44.5], [44.85, 46.05], [46.95, 48.15], [48.45, 49.65], [50.6, 51.8], [52.15, 53.35],
+              [54.2, 55.4], [55.75, 56.95], [57.95, 59.1], [59.45, 60.65], [61.55, 62.75], [63.1, 64.3]],
+             "sills": [122.68, 122.75, 122.83, 122.89, 122.98, 123.05, 123.13, 123.19, 123.29, 123.35, 123.44, 123.5, 123.59, 123.65,
+              123.73, 123.8, 123.89, 123.95, 124.04, 124.1]}
+          ],
+          "windows": [
+            {"at": [18.65, 20.45], "z": [132.4, 133.95], "pane": "blind"},
+            {"at": [21.4, 24.1], "z": [132.4, 133.95], "posts": [22.8], "pane": "blind"},
+            {"at": [25.65, 27.25], "z": [126.2, 127.7]},
+            {"at": [25.65, 27.25], "z": [129.3, 130.6]},
+            {"at": [25.62, 27.25], "z": [122.95, 125.08], "panes": [[25.68, 26.24, 0.06, 2.07], [26.5, 27.08, 0.18, 1.95]]}
+          ],
+          "slots": [
+            [2.0, 5.5], [6.15, 9.65], [18.4, 20.5], [21.15, 24.15], [32.05, 35.05], [35.7, 38.8],
+            [46.7, 49.75], [50.4, 53.4], [61.4, 64.4], [65.15, 68.1],
+            [10.5, 13.75], [14.4, 17.6], [25.05, 27.95], [28.4, 31.25], [39.65, 42.5], [42.95, 45.85],
+            [54.3, 57.2], [57.65, 60.5]],
+          "seams": {"z": [121.0, 131.2], "at": [
+            24.62, 28.25, 31.9, 35.5, 39.15, 42.85, 46.5, 50.15, 53.85, 57.55, 61.15, 64.8, 68.5]}
+        },
+        "notch": {
+          "heading": 270, "face": 1.3, "span": [1.82, 9.9], "top": 145.47,
+          "openings": [
+            {"fill": "pair", "rows": [0, 1, 2, 3, 4, 5], "at": [[2.5, 5.22, 3.86], [6.27, 9.0, 7.64]]},
+            {"fill": "grille", "rows": [6], "at": [[2.5, 5.22, 3.86], [6.27, 9.0, 7.64]]}],
+          "slots": [[2.4, 5.3], [6.2, 9.1]]
+        },
+        "west": {
+          "heading": 270, "face": -4.8, "span": [13.95, 56.5], "top": 145.47,
+          "wides": [{"at": [13.95, 19.6]}, {"at": [27.5, 37.95]}, {"at": [46.2, 55.7]}],
+          "openings": [
+            {"fill": "wide", "rows": [0, 1, 2, 3], "at": [[13.95, 19.6], [27.5, 37.95], [46.2, 55.7]]},
+            {"fill": "pair", "rows": [0, 1, 2, 3], "at": [
+              [20.3, 23.0, 21.65], [24.0, 26.65, 25.33], [38.7, 41.6, 40.15], [42.6, 45.45, 44.0]]},
+            {"fill": "small", "rows": [4, 5], "at": [
+              [14.37, 15.54], [16.48, 17.68], [18.03, 19.2], [20.25, 21.4], [21.75, 22.9],
+              [23.95, 25.1], [25.45, 26.65], [27.65, 28.85], [29.2, 30.37], [31.31, 32.51], [32.86, 34.03]]},
+            {"fill": "small", "rows": [4], "at": [
+              [34.98, 36.18], [36.53, 37.7], [38.8, 39.95], [40.3, 41.5], [42.6, 43.75], [44.1, 45.3],
+              [47.1, 48.45]]},
+            {"fill": "low grille", "rows": [6], "at": [[14.3, 19.3]], "sill": 123.93}],
+          "slots": []
+        },
+        "north": {
+          "heading": 180, "face": 56.5, "span": [-4.8, 83.15], "top": 145.54, "pier": 0.8,
+          "low_top": {"to": 0.2, "top": 145.47},
+          "wides": [
+            {"at": [-4.05, 0.2]}, {"at": [12.1, 22.15]}, {"at": [34.05, 44.1]}, {"at": [56.0, 66.05]},
+            {"at": [77.95, 82.4]}],
+          "openings": [
+            {"fill": "wide", "rows": [0, 1, 2], "at": [
+              [12.1, 22.15], [34.05, 44.1], [56.0, 66.05], [77.95, 82.4]]},
+            {"fill": "wide", "rows": [1, 2], "at": [[-4.05, 0.2]]},
+            {"fill": "grille", "rows": [3], "at": [
+              [-4.05, 0.2], [12.1, 22.15], [34.05, 44.1], [56.0, 66.05], [77.95, 82.4]]},
+            {"fill": "pair", "rows": [0, 1], "from": [0.2, 22.15, 44.1, 66.05], "at": [
+              [1.02, 3.78, 2.36], [4.68, 7.44, 6.02], [8.34, 11.1, 9.68]]},
+            {"fill": "pair", "rows": [2], "from": [0.2, 22.15, 44.1], "at": [
+              [1.02, 3.78, 2.36], [4.68, 7.44, 6.02], [8.34, 11.1, 9.68]]},
+            {"fill": "pair", "rows": [2], "from": [66.05], "at": [[1.02, 3.78, 2.36], [4.68, 7.44, 6.02]]},
+            {"fill": "way", "rows": [2], "sill": 134.97, "from": [66.05], "at": [[8.34, 11.1]]},
+            {"fill": "grille", "rows": [3], "from": [0.2, 22.15, 44.1, 66.05], "at": [
+              [1.02, 3.78, 2.36], [4.68, 7.44, 6.02], [8.34, 11.1, 9.68]]}],
+          "slots": []
+        },
+        "east": {
+          "heading": 90, "face": 83.15, "span": [8.0, 56.5], "top": 145.54, "thick": 0.37, "joints": [141.3],
+          "openings": [], "slots": [], "blind_deep": 0.12,
+          "blind": [
+            [[8.4, 19.4], [141.9, 143.5]], [[20.3, 23.05], [141.9, 143.5]], [[23.9, 26.65], [141.9, 143.5]],
+            [[27.6, 37.6], [141.9, 143.5]], [[39.0, 41.7], [141.9, 143.5]], [[42.6, 45.35], [141.9, 143.5]],
+            [[39.0, 41.7], [138.85, 140.6]], [[42.6, 45.35], [138.85, 140.6]]]
+        }
+      },
+      "guards": {
+        "guard": {"rails": [0.09, 0.545], "pitch": 0.135, "slope": 1.15, "behind": [0.17, 0.17]},
+        "grille": {"rails": [0.17, 0.79, 1.43], "pitch": 0.17, "slope": 1.465, "behind": [0.105, 0.255], "net": true},
+        "low grille": {"rails": [0.12, 0.77, 1.45], "pitch": 0.135, "slope": 1.15, "behind": [0.17, 0.17]},
+        "sizes": {"rail": [0.03, 0.03], "plate": [0.012, 0.08], "bar": 0.018, "mullion": 0.035, "least": 0.15},
+        "clear": [0.1, 0.02], "panel": 1.69, "post": 0.105
+      },
+      "evidence": "Openings, joints and slots of the south front: read off the university's aerial photograph of 14 November 2016, laid straight with a camera solved on the scan's corners (edges within 3 to 5 cm); its east half also in two drone photographs of October 2024. Wall planes, parapets and the west front: LiDAR points on the walls. North front: the steps of its parapet in the scan (every 21.95 m) and a photograph of 21 June 2017. Grilles of the ground row: a photograph taken inside the deck on 23 February 2026, solved to under 3 pixels. Guards in the upper rows: the photograph of 2016. The ground row's sills lie 0.2 m under the sidewalk's line along the wall in that photograph, so that the ground cuts the grilles off as it does there. West of s 9.6 the ground row is open to the street from pier to pier: no pier shows there in 2016, and the scan has the floor behind it (122 points at 121.5 to 121.8). Blind fields of the east wall: three photographs of October 2024. The north front's west bay has no opening in its top row: the photograph of 2017.",
+      "unverified": "The west front's openings are read from gaps between scan points, with no photograph (within about 15 cm). The heads of the north front's rows follow the south's. The lower west rows and the row behind the raised ground in the north are only as sure as the scan. The wire net on the south's ground grilles is taken over from the inside photograph. The east wall's blind fields are right to about 0.4 m along the wall, their depth of 0.12 m is chosen from the width of their dark edges."
+    },
+    {
+      "name": "gallery",
+      "style": "red_hawk_deck",
+      "frame": {"origin": [-331.0, -27.0], "toward": [0.970296, -0.241922]},
+      "band": {
+        "s": [24.57, 71.18], "face": 0.85, "deep": 1.1, "z": [131.14, 134.06], "sill": [131.7, 131.77],
+        "glass": [131.79, 133.68], "back": 0.1, "bar": 0.065, "foot": 0.13, "post": 0.23,
+        "posts": [24.685, 31.885, 39.15, 46.47, 53.78, 61.115, 68.45, 71.065],
+        "lights": [6, 6, 6, 6, 6, 6, 2],
+        "blinds": [[0], [], [1, 2, 4, 5], [3, 4, 5], [0, 1, 2], [], []],
+        "joint": 0.008, "joints": [28.2, 31.885, 35.5, 39.15, 42.8, 46.47, 50.13, 53.78, 57.45, 61.115, 64.78, 68.45]
+      },
+      "roof": {
+        "s": [24.53, 71.23], "eave": [0.42, 134.41], "fall": 0.41, "back": [2.0, 2.35], "walls": [1.82, 2.25],
+        "wides": [[24.87, 31.45], [39.45, 46.05], [54.1, 60.72], [68.85, 71.3]],
+        "soffit": 134.0, "under": 0.05, "gutter": {"out": 0.12, "z": [133.975, 134.34]},
+        "flashing": {"z": [-0.1, 0.14], "out": 0.02},
+        "tile": {"pitch": 0.217, "radius": 0.085, "low": 0.06, "out": 0.03}
+      },
+      "letters": {"text": "GEORGE SEGAL GALLERY", "middle": 69.01, "wide": 3.2, "z": [131.25, 131.41], "off": 0.02},
+      "evidence": "Band, posts, panes, fascia, letters, gutter, tiles and flashing: the photographs of 14 November 2016 and October 2024, laid straight (edges within 3 cm); the roof's slope and its foot on the wall: LiDAR. The blinds stand as in October 2024, those of the first bay as in 2016.",
+      "unverified": "Behind the glass stands a closed body, no room. The band's west return is taken to be glazed like the east one."
+    },
+    {
+      "name": "entrance",
+      "style": "red_hawk_deck",
+      "frame": {"origin": [-331.0, -27.0], "toward": [0.970296, -0.241922]},
+      "island": {"s": [5.0, 7.9], "u": [2.1, 6.5], "z": [121.3, 121.9, 122.13], "bevel": 0.05},
+      "arm": {"cabinet": [[5.25, 5.53], [4.6, 4.9], [121.9, 123.1]], "height": 122.9, "to": 2.35, "bands": 6},
+      "bar": {"s": [10.9, 17.2], "u": 2.42, "z": 124.27, "radius": 0.06, "chains": [11.4, 14.05, 16.7], "head": 124.95},
+      "letters": [
+        {"text": "RED HAWK DECK", "face": 2.25, "middle": 14.07, "wide": 4.2, "z": [125.25, 125.68], "off": [0.0, 0.03], "what": "shade"},
+        {"text": "VISITOR", "face": 0.47, "middle": 9.87, "wide": 0.5, "z": [124.82, 124.93], "off": [0.0, 0.016], "what": "sign"},
+        {"text": "PARKING", "face": 0.47, "middle": 9.87, "wide": 0.5, "z": [124.62, 124.73], "off": [0.0, 0.016], "what": "sign"}
+      ],
+      "boxes": [
+        ["case", [9.55, 10.2], [0.5, 1.9], [124.2, 125.1]],
+        ["blue", [9.6, 10.15], [0.47, 0.49], [124.55, 125.0]],
+        ["case", [9.5, 10.36], [1.0, 1.9], [121.2, 122.3]],
+        ["kerb_paint", [9.55, 9.88], [0.42, 0.98], [121.15, 122.07]],
+        ["kerb_paint", [10.0, 10.33], [0.42, 0.98], [121.15, 122.07]],
+        ["kerb_paint", [6.0, 6.4], [3.7, 4.1], [121.9, 122.4]],
+        ["maroon", [75.74, 75.76], [0.97, 1.6], [128.75, 130.6]],
+        ["maroon", [-1.4, 0.12], [56.1, 56.12], [140.6, 145.0]],
+        ["red", [20.75, 21.15], [1.8, 1.83], [123.82, 124.07]],
+        ["case", [20.8, 21.12], [1.74, 1.83], [123.1, 123.3]],
+        ["red", [49.78, 50.02], [1.8, 1.83], [126.08, 126.32]],
+        ["red", [71.52, 71.79], [1.63, 1.66], [127.28, 127.52]],
+        ["shade", [27.4, 27.6], [1.66, 1.83], [124.85, 125.05]],
+        ["case_pale", [64.52, 64.68], [1.6, 1.83], [130.43, 130.57]],
+        ["wall", [33.3, 36.2], [2.6, 5.8], [134.8, 144.28]],
+        ["wall", [17.85, 71.25], [2.7, 11.3], [131.4, 134.8]]
+      ],
+      "rods": [
+        ["kerb_paint", 0.05, [6.2, 3.9, 122.3], [6.2, 3.9, 124.3]],
+        ["steel", 0.012, [75.75, 1.7, 130.63], [75.75, 0.95, 130.63]],
+        ["steel", 0.012, [75.75, 1.7, 128.72], [75.75, 0.95, 128.72]],
+        ["steel", 0.012, [27.5, 1.78, 124.86], [27.5, 1.78, 123.4]],
+        ["steel", 0.018, [26.55, 1.86, 124.0], [27.08, 1.86, 124.0]],
+        ["case_pale", 0.05, [36.1, 1.76, 142.6], [36.1, 1.76, 144.7]]
+      ],
+      "evidence": "Both openings at street level, the yellow edges and the yellow post of an island in the west one and the yellow blocks before the pier between them: the photograph of 14 November 2016 (behind a tree). The block before that pier and the box on it (s 9.5 to 10.2, u 0.5 to 1.4, z 124.2 to 125.1): the scan of 2023. A name for the entrance, a bar, a gate and a visitor sign: the owner's words of 30 November 2026. The banner at the tower's street door: the photographs of 2016 and 2024. The tall banner on the closed upper field of the north front's west bay: the photograph of 2017. Red signs, grey box, wall lamp, camera, pipe, the closed white shaft and the closed white rooms behind the gallery: the photograph of 2016, two of October 2024.",
+      "unverified": "No photograph shows the entrance close by. The island's inner end, the gate with its arm over the west lane, the bar for the clear height and the letters are chosen in place, size and colour; that the box on the pier carries the blue visitor sign is a guess. The banners are plain: their words cannot be read. How deep the white shaft and the white rooms reach is taken over from what shows through the openings."
+    }
+  ]
+}

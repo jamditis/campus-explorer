@@ -401,6 +401,16 @@ def sheet_material(kind, sheet, image_dir):
     return m
 
 
+def sheet_uvs(b, material, sheet):
+    """Map the faces of `material` onto a paint sheet: plan metres to the sheet's 0..1."""
+    uv = b.bm.loops.layers.uv.get("UVMap") or b.bm.loops.layers.uv.new("UVMap")
+    k = b.slot(material)
+    for f in b.bm.faces:
+        if f.material_index == k:
+            for loop in f.loops:
+                loop[uv].uv = layout.sheet_uv(sheet, loop.vert.co.x, loop.vert.co.y)
+
+
 def curbs(lay, terrain):
     """Sweep a 0.15 m curb along every curb line, on the side away from the carriageway."""
     asphalt = [s for s in lay["surfaces"] if s["kind"] == "asphalt"]

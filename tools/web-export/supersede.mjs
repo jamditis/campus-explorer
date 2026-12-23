@@ -48,7 +48,9 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const stale = new Set(), changedTiles = new Set(), KNOWN = new Set();
 // Every area's hash first: a mark that is none of them is from rules that no longer exist.
 // (an area's volumes join the hash only when it has some, so the marks of the areas with ground stay what they were)
-for (const rules of AREAS) KNOWN.add(hashOf(rules));
+// `earlier`: marks of rules this area had before, or of an area that is gone, which took no more than its rules take today
+// (an outline that only grew). A primitive with such a mark is known, and is cut again with today's rules.
+for (const rules of AREAS) for (const m of [hashOf(rules), ...(rules.earlier ?? [])]) KNOWN.add(m);
 const prepare = rules => {
   // moved by a fraction of a millimetre, so that no corner of a ground mesh drawn on a round-metre grid lies exactly
   // on the outline (where the inside test and the edge crossings could disagree)

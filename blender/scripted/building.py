@@ -9,12 +9,11 @@ import math
 
 import geom
 import kit
-import layout
 import massing
 from blantonexterior import model as blanton_exterior
 from clocks import model as tower_clock
 from colecupola import model as cole_cupola
-from ground import sheet_material
+from ground import sheet_material, sheet_uvs
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
@@ -24,6 +23,7 @@ from quads import filmtower, lowhouse, shelters
 from quads import model as quads
 from railbridge import model as railway_bridge
 from redhawk import model as red_hawk
+from redhawkdeck import model as red_hawk_deck
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -46,6 +46,7 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
+    "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
     "round_shelter": shelters.build_round,
@@ -382,14 +383,15 @@ def _storefront(b, ring, dr, hexes):
 def door_leaves(lay_part, building_id):
     """The swinging leaves of a part's entrance (`doors.leaves`: `name` (starting DOOR_), `at`,
     `to`, `hinge` "at" or "to", `pair`) as objects of their own, each a glass leaf in a frame with
-    a pull, carrying a `door` custom property for the viewer (#119): id (one per pair; the leaves
-    of a pair open together), building, kind swing, hinge [x, y, z] and axis in Blender world
-    coordinates, and `open` (degrees about the axis that turn the leaf out of the building); and
-    for the export's door index, `span` (the leaf's ends on the wall line), `facing` (the outward
-    normal, compass degrees), `sill` and `head` (the opening's), and `plan`, the interior plan
-    the door enters (`doors.plan`, a folder of blender/scripted/), when the part names one. Each
-    leaf has materials of its own (told apart by a `door_leaf` extra, since the export's dedup
-    ignores names), so the export's join keeps it a node of its own."""
+    a pull and, where `doors.rail` gives two heights over the sill, a rail in the middle, carrying
+    a `door` custom property for the viewer (#119): id (one per pair; the leaves of a pair open
+    together), building, kind swing, hinge [x, y, z] and axis in Blender world coordinates, and
+    `open` (degrees about the axis that turn the leaf out of the building); and for the export's
+    door index, `span` (the leaf's ends on the wall line), `facing` (the outward normal, compass
+    degrees), `sill` and `head` (the opening's), and `plan`, the interior plan the door enters
+    (`doors.plan`, a folder of blender/scripted/), when the part names one. Each leaf has
+    materials of its own (told apart by a `door_leaf` extra, since the export's dedup ignores
+    names), so the export's join keeps it a node of its own."""
     dr = lay_part.get("doors")
     if not dr:
         return []
@@ -421,8 +423,10 @@ def door_leaves(lay_part, building_id):
         hinge_s = s0 if abs(s_named - s0) < abs(s_named - s1) else s1
         free = s1 if hinge_s == s0 else s0  # the meeting stile carries the pull
         for off in (-back + 0.02, -back - 0.02):
-            bars = ((s0, s0 + f, z0, z1), (s1 - f, s1, z0, z1), (s0, s1, z1 - f, z1),
-                    (s0, s1, z0, z0 + 0.25))  # fmt: skip
+            bars = [(s0, s0 + f, z0, z1), (s1 - f, s1, z0, z1), (s0, s1, z1 - f, z1),
+                    (s0, s1, z0, z0 + 0.25)]  # fmt: skip
+            if "rail" in dr:
+                bars.append((s0, s1, *(z0 + v for v in dr["rail"])))
             for ra, rb, rz0, rz1 in bars:
                 q = [pt(ra, rz0, off), pt(rb, rz0, off), pt(rb, rz1, off), pt(ra, rz1, off)]
                 b.faces(q if off > -back else q[::-1], [(0, 1, 2, 3)], frame)
@@ -657,7 +661,7 @@ def part(lay_part, name, ground, image_dir=None):
     if p.get("doors"):
         _storefront(b, ring, p["doors"], hexes)
     if p.get("sheets"):
-        _sheet_uvs(b, deck, p["sheets"][0])
+        sheet_uvs(b, deck, p["sheets"][0])
     return b.finish(recalc=False)  # every face here is wound by hand; panels are loose quads
 
 
@@ -688,23 +692,22 @@ def _soffit(b, eaves, ring, colour, overhang, depth=0.15):
                 b.faces(q, [(0, 1, 2, 3)], mat)
 
 
-def _sheet_uvs(b, material, sheet):
-    """Map the faces of `material` onto a paint sheet: plan metres to the sheet's 0..1."""
-    uv = b.bm.loops.layers.uv.get("UVMap") or b.bm.loops.layers.uv.new("UVMap")
-    k = b.slot(material)
-    for f in b.bm.faces:
-        if f.material_index == k:
-            for loop in f.loops:
-                loop[uv].uv = layout.sheet_uv(sheet, loop.vert.co.x, loop.vert.co.y)
-
-
 def build(lay, terrain, name_of):
     """Every plan building that gives a roof height (`top`). Returns the objects."""
     out = []
     for p in lay["buildings"]:
         model = EXTERIOR_MODELS.get(p.get("style"))
         if model:
-            out += model(p, name_of(p) + "_UNVERIFIED")
+            if p.get("sheets"):  # paint of the plan (`markings`): the builder needs the pictures
+                p["image_dir"] = lay.get("image_dir")
+            made = model(p, name_of(p) + "_UNVERIFIED")
+            out += made
+            if "leaves" in p.get("doors", {}):
+                leaves = door_leaves(p, p["doors"].get("building", "building"))
+                for leaf in leaves:  # in the building's own tile, where it has one
+                    if made and "tile" in made[0]:
+                        leaf["tile"] = made[0]["tile"]
+                out += leaves
         elif "top" in p:
             out.append(part(p, name_of(p) + "_UNVERIFIED", terrain.at, lay.get("image_dir")))
             out += door_leaves(p, p.get("doors", {}).get("building", "building"))

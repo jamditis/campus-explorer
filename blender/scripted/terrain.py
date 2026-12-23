@@ -91,12 +91,9 @@ def _inside(ring, px, py):
     ax, ay = r[:, 0], r[:, 1]
     bx, by = np.roll(ax, -1), np.roll(ay, -1)
     for i in range(len(r)):
-        if ay[i] == by[i]:
-            continue
-        cross = ((ay[i] > py) != (by[i] > py)) & (
-            px < ax[i] + (py - ay[i]) * (bx[i] - ax[i]) / (by[i] - ay[i])
-        )
-        hit ^= cross
+        band = np.flatnonzero((ay[i] > py) != (by[i] > py))  # few points lie level with one edge
+        x = ax[i] + (py[band] - ay[i]) * (bx[i] - ax[i]) / (by[i] - ay[i])
+        hit[band] ^= px[band] < x
     return hit
 
 
@@ -107,9 +104,10 @@ def _edge_distance(ring, px, py):
     for a, b in zip(r, np.roll(r, -1, 0), strict=True):
         d = b - a
         ln = float(d @ d) or 1e-12
-        t = np.clip(((px - a[0]) * d[0] + (py - a[1]) * d[1]) / ln, 0, 1)
-        best = np.minimum(best, np.hypot(px - (a[0] + t * d[0]), py - (a[1] + t * d[1])))
-    return best
+        x, y = px - a[0], py - a[1]
+        t = np.clip((x * d[0] + y * d[1]) / ln, 0, 1)
+        best = np.minimum(best, (x - t * d[0]) ** 2 + (y - t * d[1]) ** 2)
+    return np.sqrt(best)
 
 
 def _normals(ring, px, py):
@@ -477,8 +475,9 @@ class Terrain:
         at = np.nonzero(gap & np.where(same, _steps(v), _steps(e[:, 2])))[0]
         self.break_pairs = [(int(i), int((i + 1) % len(e))) for i in at]
         k = np.unique(np.r_[at, (at + 1) % len(e)]).astype(int)
-        self.breaks = (_project(footprint, e[k, 0], e[k, 1]) if footprint is not None
-                       else e[k, :2].copy())
+        self.breaks = (
+            _project(footprint, e[k, 0], e[k, 1]) if footprint is not None else e[k, :2].copy()
+        )
         e[:, 2] = _run_mean(e, v, rel) if EDGE_RUN > 0 else v
         cut = np.zeros(len(e), bool)
         for ring in self.claimed:

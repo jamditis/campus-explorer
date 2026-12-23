@@ -1,15 +1,46 @@
 {
  "zone": "ca_footprint",
- "notes": "College Avenue from Carlisle Road past Red Hawk Deck to the crosswalk at the deck's south-east stair, with Lot 33 and the accessible lot at the cogeneration plant. Owned whole so that one source draws the asphalt: before, the main model's lot, west's junction and four other sheets lay side by side in four tones (#326, #328). East of the crosswalk, and the drive apron and walk at the deck's door, the main model stays (it follows Joe's photos).",
+ "notes": "College Avenue from Carlisle Road past Red Hawk Deck, with Lot 33, the accessible lot at the cogeneration plant and the ground up to the deck's south and west walls (blender/scripted/redhawkdeck). Owned whole so that one source draws the asphalt: before, the main model's lot, west's junction and four other sheets lay side by side in four tones (#326, #328). East of the deck's stair tower quads owns the ground.",
  "footprint": [
   [-385.15, -4.5],
   [-377.0, -9.0],
   [-372.0, -17.6],
-  [-357.0, -17.6],
-  [-357.0, -20.2],
-  [-333.7, -20.2],
-  [-331.35, -26.5],
-  [-274.55, -40.65],
+  [-357.72, -17.602],
+  [-355.06, -6.933],
+  [-343.271, -9.873],
+  [-340.67, 0.558],
+  [-353.381, 3.727],
+  [-350.553, 15.07],
+  [-338.104, 15.068],
+  [-337.929, 31.808],
+  [-325.062, 24.885],
+  [-322.595, 24.156],
+  [-323.954, 18.703],
+  [-324.371, 18.807],
+  [-326.295, 11.093],
+  [-325.877, 10.989],
+  [-328.478, 0.558],
+  [-328.895, 0.663],
+  [-330.734, -6.712],
+  [-330.317, -6.816],
+  [-331.756, -12.589],
+  [-332.173, -12.485],
+  [-333.117, -16.269],
+  [-327.198, -17.745],
+  [-329.133, -25.507],
+  [-329.056, -25.527],
+  [-326.271, -26.221],
+  [-322.487, -27.164],
+  [-320.605, -27.634],
+  [-320.416, -27.289],
+  [-318.514, -27.763],
+  [-313.08, -29.118],
+  [-313.155, -29.419],
+  [-260.274, -42.604],
+  [-262.949, -42.627],
+  [-264.217, -43.125],
+  [-274.502, -40.561],
+  [-274.706, -41.252],
   [-276.35, -47.68],
   [-267.25, -49.97],
   [-266.3, -50.41],
@@ -36,12 +67,70 @@
  "free_edges": [
   {
    "ring": [
-    [-332.2, -26.0],
-    [-274.2, -39.9],
-    [-274.2, -42.0],
-    [-332.2, -27.6]
+    [-328.77, -25.29],
+    [-320.76, -27.29],
+    [-320.57, -26.94],
+    [-312.72, -28.9],
+    [-312.79, -29.2],
+    [-262.24, -41.8],
+    [-262.38, -42.39],
+    [-313.52, -29.64],
+    [-313.44, -29.34],
+    [-320.26, -27.64],
+    [-320.45, -27.98],
+    [-329.5, -25.73],
+    [-329.3, -24.95],
+    [-328.72, -25.09]
    ],
-   "why": "Red Hawk Deck's south wall: the ground inside it is the deck's lowest floor, 1 to 2.5 m under the walk."
+   "why": "Red Hawk Deck's south front: along the closed walls the outline runs 0.15 m inside the wall, and at the two car openings it ends on the edge of the deck's floor. No other ground is met there: the field \"ca deck drive\" holds the floor's own heights, and a sample would pull it off them."
+  },
+  {
+   "ring": [
+    [-323.74, 18.34],
+    [-324.15, 18.44],
+    [-325.93, 11.31],
+    [-325.51, 11.21],
+    [-328.26, 0.2],
+    [-328.68, 0.3],
+    [-330.37, -6.49],
+    [-329.95, -6.6],
+    [-331.54, -12.95],
+    [-331.95, -12.85],
+    [-332.75, -16.05],
+    [-326.83, -17.53],
+    [-328.77, -25.29],
+    [-329.35, -25.14],
+    [-327.56, -17.96],
+    [-333.48, -16.49],
+    [-332.39, -12.12],
+    [-331.98, -12.22],
+    [-330.68, -7.03],
+    [-331.1, -6.93],
+    [-329.11, 1.03],
+    [-328.7, 0.92],
+    [-326.24, 10.77],
+    [-326.66, 10.88],
+    [-324.59, 19.17],
+    [-324.17, 19.07],
+    [-322.93, 24.06],
+    [-322.35, 23.92]
+   ],
+   "why": "Red Hawk Deck's west walls and its stair tower: the outline runs 0.15 m inside them."
+  },
+  {
+   "ring": [
+    [-343.49, -9.51],
+    [-341.03, 0.34],
+    [-353.75, 3.51],
+    [-351.16, 13.89],
+    [-350.57, 13.75],
+    [-353.02, 3.95],
+    [-340.31, 0.78],
+    [-343.05, -10.24],
+    [-355.23, -7.2],
+    [-355.08, -6.62]
+   ],
+   "why": "The walls of the plant west of the deck: the outline runs under them."
   },
   {
    "ring": [
@@ -95,7 +184,7 @@
   {"ring": [[-278.0, -39.4], [-274.0, -40.0], [-275.0, -47.0], [-266.0, -49.5], [-260.8, -50.9], [-260.8, -52.0], [-266.5, -51.2], [-276.8, -48.4], [-277.0, -46.0], [-275.6, -41.2], [-278.0, -40.8]], "why": "The old driveway and walk slabs before Red Hawk Deck stood up to 0.7 m over the measured walk."}
  ],
  "supersede": {
-  "notes": "clip: the main and north models' lot, curbs, island, gutter and terrain inside the footprint. claim: west's junction, its road and its walk along the deck.",
+  "notes": "clip: the main and north models' lot, curbs, island, gutter and terrain inside the footprint, and the old yard walks and bed west of the deck, which lay turned and up to 0.4 m over the scan. claim: west's junction, its road and its walk along the deck.",
   "clip": [
    "Context_skirt",
    "Footpaths_OSM",
@@ -118,14 +207,15 @@
    "bz_mh_cover_ground",
    "bz_terrain_1m_ext_rhd_south",
    "gb_panzer_footprint_underpatch",
-   "ge_police_south_walk"
+   "ge_police_south_walk",
+   "ge_police_terrace_bed"
   ],
-  "drop": [
-   "far_houses"
-  ],
+  "drop": ["far_houses"],
   "tuck": 0.5,
-  "claim": [
-   "west"
+  "claim": ["west"],
+  "earlier": [
+   {"mark": "ra47b809", "why": "the outline before it reached Red Hawk Deck's walls: it lies inside today's"},
+   {"mark": "rf676da48", "why": "the claim with that outline"}
   ]
  }
 }

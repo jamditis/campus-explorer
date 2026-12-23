@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bodies, clusters, lampKind, LAMP_POST, lampsOf, lampsUp, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
+import { bodies, clusters, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -130,4 +130,11 @@ test('lampsOf: the letters of a lit sign in the lamps\' glass are no lamps', () 
 test('lampsUp: the lamps are on at sunset at full strength, and off by day', () => {
   assert.equal(lampsUp(10), 0); assert.equal(lampsUp(2), 0);
   assert.ok(lampsUp(-0.83) > 0.8, 'the sun\'s upper edge has just gone'); assert.equal(lampsUp(-2), 1); assert.equal(lampsUp(-40), 1);
+});
+
+test('litSurface: a deck\'s tubes outshine what they light, and no other surface glows', () => {
+  const [tube, sign, wall] = ['SW_plaster_deck_lit_tube', 'SW_plaster_deck_lit_exit', 'SW_concrete_deck_lit_slab'].map(litSurface);
+  assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);
+  for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', undefined]) assert.equal(litSurface(name), 0);
+  assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
 });

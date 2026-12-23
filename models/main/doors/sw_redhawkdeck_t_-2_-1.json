@@ -1,0 +1,23 @@
+{
+ "doors": [
+  {
+   "id": "red_hawk_deck_lobby",
+   "building": "red_hawk_deck",
+   "kind": "swing",
+   "at": [
+    -249.343,
+    -43.195,
+    131.845
+   ],
+   "facing": 104.0,
+   "width": 0.97,
+   "height": 2.315,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Red_Hawk_Deck_lobby"
+   ],
+   "entrance": null
+  }
+ ]
+}

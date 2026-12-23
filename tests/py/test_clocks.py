@@ -44,15 +44,29 @@ def holds(pts, x, y):
     )
 
 
+def boxed(sheets):
+    """The polygons of some sheets, each with the box round it: (x0, x1, y0, y1, points)."""
+    out = []
+    for p in (p for s in sheets for p in polygons(s)):
+        x, y = zip(*p, strict=True)
+        out.append((min(x), max(x), min(y), max(y), p))
+    return out
+
+
+def held(boxes, x, y):
+    """How many of the polygons hold the point."""
+    return sum(x0 <= x <= x1 and y0 <= y <= y1 and holds(p, x, y) for x0, x1, y0, y1, p in boxes)
+
+
 def runs(sheets, r, a0, a1, n=1500):
     """How many separate pieces of `sheets` the arc of radius r from a0 to a1 (degrees from twelve,
     clockwise) crosses."""
-    polys = [p for s in sheets for p in polygons(s)]
+    polys = boxed(sheets)
     count, was = 0, False
     for i in range(n + 1):
         a = math.radians(a0 + (a1 - a0) * i / n)
         x, y = r * math.sin(a), r * math.cos(a)
-        now = any(holds(p, x, y) for p in polys)
+        now = held(polys, x, y) > 0
         count += now and not was
         was = now
     return count
@@ -94,10 +108,10 @@ class Shapes(unittest.TestCase):
             total = sum(area(p) for s in parts for p in polygons(s))
             if any(s["colour"] == "white" for s in parts):
                 self.assertAlmostEqual(total, math.pi * 1.5**2, delta=0.02, msg=style)
-            polys = [p for s in parts for p in polygons(s)]
+            polys = boxed(parts)
             for i in range(4000):  # points spread evenly over the dial (a golden-angle spiral)
                 r, a = 1.5 * math.sqrt((i + 0.5) / 4000), i * 2.399963
-                hits = sum(holds(p, r * math.sin(a), r * math.cos(a)) for p in polys)
+                hits = held(polys, r * math.sin(a), r * math.cos(a))
                 self.assertLessEqual(hits, 1, (style, r, a))
 
     def test_round_lines_are_true_to_three_millimetres(self):
@@ -123,10 +137,10 @@ class Shapes(unittest.TestCase):
         s = dial.dial("roman", 1.0)
 
         def widths(h):
-            polys, out, start = [p for q in s for p in polygons(q)], [], None
+            polys, out, start = boxed(s), [], None
             for i in range(3001):
                 a = math.radians(h * 30 - 15 + i / 100)
-                on = any(holds(p, 0.835 * math.sin(a), 0.835 * math.cos(a)) for p in polys)
+                on = held(polys, 0.835 * math.sin(a), 0.835 * math.cos(a)) > 0
                 if on and start is None:
                     start = a
                 if not on and start is not None:

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "blender/scripted")]
 
-from facade import blocks, lowroof, masonry, relief  # noqa: E402
+from facade import blocks, carved, grilles, lines, lowroof, masonry, plates, relief  # noqa: E402
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
 from solids import loose, volume  # noqa: E402
 
@@ -17,6 +17,15 @@ ELL = [(0, 0), (8, 0), (8, 3), (4, 3), (4, 7), (0, 7)]  # an outline with an inn
 
 def every(shell):
     return [ring for faces in shell.values() for ring in faces]
+
+
+def _area(ring):
+    """The area of a flat ring."""
+    x, total = ring[0], [0.0, 0.0, 0.0]
+    for p, q in zip(ring[1:], ring[2:], strict=False):
+        a, b = ([c - o for c, o in zip(v, x, strict=True)] for v in (p, q))
+        total = [t + a[k - 2] * b[k - 1] - a[k - 1] * b[k - 2] for k, t in enumerate(total)]
+    return math.hypot(*total) / 2
 
 
 class Shells(unittest.TestCase):
@@ -94,7 +103,142 @@ class Relief(unittest.TestCase):
             self.assertTrue(y == 0 and (x in (0, 4) or z in (0, 3)))
 
 
+class Carved(unittest.TestCase):
+    WALL = ((0, 10), (0, 0.4), (0, 3), "wall")
+
+    def test_a_wall_with_openings_shows_both_its_faces(self):
+        holes = [((a, a + 2), (0, 0.4), (1, 2), None) for a in (1, 4)]
+        made = carved.shell([self.WALL, *holes])
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 0.4 * (30 - 4))
+        for u in (0, 0.4):
+            face = [r for r in made["wall"] if {p[1] for p in r} == {u}]
+            self.assertAlmostEqual(sum(_area(r) for r in face), 26)
+
+    def test_later_boxes_take_the_place_of_earlier_ones(self):
+        pane = ((1, 3), (0.1, 0.4), (1, 2), "glass")
+        made = carved.shell([self.WALL, ((1, 3), (0, 0.4), (1, 2), None), pane])
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 0.4 * 30 - 0.1 * 2)
+        self.assertEqual(len(made["glass"]), 2)  # its front, and its back in the wall's
+
+    def test_what_looks_into_a_room_takes_the_rooms_key(self):
+        room = ((1, 4), (1, 3), (1, 3), "room")
+        made = carved.shell([((0, 5), (0, 4), (0, 4), "wall"), room], {"room": "plaster"})
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 80 - 12)
+        self.assertEqual((len(made["plaster"]), len(made["wall"])), (6, 6))
+
+    def test_a_box_along_a_wall_lies_behind_its_face(self):
+        s, u, z, what = carved.on(Line((5, 2), 90), (1, 3), (0, 0.4), (0, 1), "wall")
+        self.assertEqual([round(v, 9) for v in (*s, *u, *z)], [4.6, 5, 3, 5, 0, 1])
+        self.assertEqual(what, "wall")
+
+
+class Grilles(unittest.TestCase):
+    SIZES = {
+        "rail": (0.03, 0.03),
+        "plate": (0.012, 0.09),
+        "pitch": 0.125,
+        "slope": 1.2,
+        "bar": 0.016,
+    }
+
+    def test_bars_fill_their_field_and_no_more(self):
+        line = Line((0, 0), 0)
+        made = grilles.bars(line, (1, 1.6), (0, 0.45), 0.2, 0.125, 1.2, 0.016, 1)
+        self.assertEqual(loose(made), [])
+        at = [p for ring in made for p in ring]
+        self.assertGreaterEqual(min(p[0] for p in at), 1 - 1e-9)
+        self.assertLessEqual(max(p[0] for p in at), 1.6 + 1e-9)
+        self.assertEqual(
+            {round(min(p[2] for p in at), 6), round(max(p[2] for p in at), 6)}, {0, 0.45}
+        )
+        self.assertEqual({round(p[1], 6) for p in at}, {0.2})
+        self.assertEqual(len(made), 2 * math.ceil((0.6 + 0.45 / 1.2) / 0.125))
+
+    def test_a_field_that_leans_the_other_way_is_its_mirror_image(self):
+        line, where = Line((0, 0), 0), ((0, 0.6), (0, 0.45), 0.2, 0.125, 1.2, 0.016)
+        right, left = (
+            {round(x, 6) for r in grilles.bars(line, *where, k) for x, _, _ in r} for k in (1, -1)
+        )
+        self.assertEqual(left, {round(0.6 - x, 6) + 0.0 for x in right})
+
+    def test_a_guard_has_an_upright_at_every_stop(self):
+        line, leans = Line((0, 0), 0), [[1, -1], [-1, 1]]
+        frame, slanted = grilles.field(line, [0, 0.6, 1.2], [0, 0.7, 1.4], 0.2, leans, self.SIZES)
+        self.assertEqual((loose(frame), loose(slanted)), ([], []))
+        self.assertEqual(len(frame), 6 * (3 + 3))
+        self.assertGreater(volume(frame), 0)
+        size = {**self.SIZES, "mullion": 0.035, "least": 0.15}
+        light, few = grilles.field(line, [0, 0.6, 1.2], [0, 0.7, 1.4], 0.2, leans, size, {1})
+        self.assertEqual((len(light), loose(few)), (6 * (3 + 2), []))
+        self.assertLess(len(few), len(slanted))
+
+    def test_a_light_guard_keeps_the_top_rail_and_the_inner_uprights_as_boxes(self):
+        where = Line((0, 0), 0), [0, 0.6, 1.2], [0, 0.7, 1.4], 0.2, [[1, -1], [-1, 1]], self.SIZES
+        (frame, slanted), (few, more) = (grilles.field(*where, light=k) for k in (False, True))
+        self.assertEqual((len(few), loose(few), loose(more)), (6 * (1 + 1), [], []))
+        self.assertEqual(len(more) - len(slanted), 2 * (2 + 2))
+        for axis in range(3):  # as wide, as deep and as high as the other
+            ends = [
+                [round(f(p[axis] for r in made for p in r), 3) for f in (min, max)]
+                for made in (frame + slanted, few + more)
+            ]
+            self.assertLess(max(abs(a - b) for a, b in zip(*ends, strict=True)), 0.01)
+
+
+class Plates(unittest.TestCase):
+    @staticmethod
+    def floor(s, u, side):
+        return s, u, 0.1 * s - 0.2 * side
+
+    def test_a_ramp_closes_and_holds_its_volume(self):
+        made = plates.plate([(0, 4, [[(0, 0), (3, 3)]]), (4, 6, [[(0, 0), (3, 3)]])], self.floor)
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 6 * 3 * 0.2)
+        self.assertEqual((len(made["face"]), len(made["rim"])), (2, 6))
+
+    def test_strips_of_different_width_meet_without_an_open_edge(self):
+        strips = [(0, 2, [[(1, 1), (3, 3)]]), (2, 5, [[(0, 0), (2, 1.5), (4, 4)]])]
+        made = plates.plate(strips, self.floor)
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 0.2 * (4 + 12))
+        self.assertEqual(len(made["face"]), 3)  # the fold parts the wide strip
+
+    def test_a_wall_with_a_slanted_sill(self):
+        line = Line((0, 0), 90)
+        strips = [
+            (0, 1, [[(0, 0), (3, 3)]]),
+            (1, 2, [[(0, 0), (1, 0.5)], [(2.5, 2.5), (3, 3)]]),
+            (2, 3, [[(0, 0), (3, 3)]]),
+        ]
+        made = plates.plate(strips, lambda a, z, side: (*line.at(a, 0.4 * side), z))
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 0.4 * (9 - (1.5 + 2) / 2))
+        self.assertEqual({round(p[0], 9) for ring in made["face"] for p in ring}, {0})
+
+    def test_a_strip_may_end_in_a_point(self):
+        made = plates.plate([(0, 2, [[(0, 0), (0, 1)]]), (2, 3, [[(0, 0), (1, 1)]])], self.floor)
+        self.assertEqual(loose(every(made)), [])
+        self.assertAlmostEqual(volume(every(made)), 0.2 * 2)
+
+    def test_a_bar_hangs_under_the_line_between_its_ends(self):
+        made = plates.bar(((0, 0, 5), (3, 4, 6)), 0.2, 0.5)
+        self.assertEqual(loose(made), [])
+        self.assertAlmostEqual(volume(made), 5 * 0.2 * 0.5)
+        self.assertEqual({round(p[2], 6) for ring in made for p in ring}, {4.5, 5, 5.5, 6})
+
+
 class Lines(unittest.TestCase):
+    def test_a_frame_puts_its_points_into_the_model(self):
+        at = lines.frame({"frame": {"origin": [-10, 4], "toward": [3, -4]}})
+        self.assertEqual(at(0, 0, 7), (-10, 4, 7))
+        x, y, z = at(5, 10, 1)  # five metres along (3, -4) / 5, ten to the left of it
+        self.assertAlmostEqual(x, -10 + 3 + 8)
+        self.assertAlmostEqual(y, 4 - 4 + 6)
+        self.assertEqual(z, 1)
+
     def test_right_is_right_and_in_is_in(self):
         south = Line((0, 0), 0)  # seen from the south, right is east and in is north
         self.assertEqual([round(c, 9) for c in south.at(2, 1)], [2, 1])
