@@ -103,6 +103,113 @@ class Plants(unittest.TestCase):
             self.assertGreater(sum(p * q for p, q in zip(n, (*mid[:2], 0.6), strict=True)), 0)
             self.assertGreater(mid[2], 0.3)
 
+    def test_bedding_flowers_hide_most_of_their_leaves(self):
+        # a cushion (petunias) seen from above and a feathered flower (celosia) from the side: what
+        # a flower bed shows is its blossoms' colour
+        for look, away in (("cushion", (0.0, 0.0, 1.0)), ("plume", (0.0, -1.0, 0.25))):
+            s = plants.shape(look, flower=True)
+            faced = [0.0, 0.0]
+            for f, k in zip(s.faces, s.slots, strict=True):
+                n = normal(*(s.verts[i] for i in f))
+                faced[k] += max(0.0, sum(p * q for p, q in zip(n, away, strict=True)))
+            self.assertGreater(faced[1], 0.6 * faced[0], look)
+
+    def test_a_flower_bed_seen_from_the_air_is_its_flowers(self):
+        # far away the leaf cards close up: none may stand over the blossoms
+        s = plants.shape("cushion", flower=True)
+        tops = [0, 0]
+        for i in range(400):
+            r, a = 0.75 * math.sqrt((i + 0.5) / 400), i * 2.399963
+            x, y, best = r * math.cos(a), r * math.sin(a), (-1.0, 0)
+            for f, k in zip(s.faces, s.slots, strict=True):
+                (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (s.verts[j] for j in f)
+                whole = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+                if abs(whole) < 1e-9:
+                    continue
+                u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / whole
+                v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / whole
+                if u >= 0 and v >= 0 and u + v <= 1:
+                    best = max(best, (u * az + v * bz + (1 - u - v) * cz, k))
+            tops[best[1]] += 1
+        self.assertGreater(tops[1], 0.7 * sum(tops))
+
+    def test_a_blade_with_two_faces_shows_each_from_its_own_side(self):
+        # drawn from both sides, the back face would lie over the front one with its light turned
+        for look in plants.LOOKS:
+            s = plants.shape(look)
+            faces = {tuple(sorted(map(s.verts.__getitem__, f))) for f in s.faces}
+            self.assertEqual(s.doubled, len(faces) < len(s.faces), look)
+
+    def test_no_ground_shows_through_a_tuft(self):
+        for look in ("grass", "straw"):
+            s = plants.shape(look)
+            core = [f for f in s.faces if max(s.verts[i][2] for i in f) < 0.6][:40]
+            wide = max(math.hypot(*s.verts[i][:2]) for f in core for i in f)
+            self.assertGreater(wide, 0.5 * plants.LOOKS[look]["wide"], look)
+
+    def test_a_broad_plant_has_wide_leaves(self):
+        leaf = {}
+        for look in ("grass", "broad"):
+            s = plants.shape(look)
+            sizes = {}
+            for f in s.faces:
+                sizes.setdefault(tuple(sorted(s.verts[i] for i in f)), []).append(
+                    math.hypot(*normal(*(s.verts[i] for i in f)))
+                )
+            twice = [v[0] for v in sizes.values() if len(v) == 2]
+            leaf[look] = sum(twice) / plants.LOOKS[look]["blades"]
+        self.assertGreater(leaf["broad"], 3 * leaf["grass"])
+
+
+class Beds(unittest.TestCase):
+    """A point with a `ring` is a bed set with one kind of plant."""
+
+    RING = [[0, 0], [8, 0], [8, 3], [0, 3]]
+
+    def bed(self, **own):
+        return {"name": "b", "kind": "clump", "ring": self.RING, "spacing": 0.5, **own}
+
+    def test_a_bed_is_filled_evenly_and_the_same_every_time(self):
+        got = layout.planted(self.bed(look="cushion", height=0.3))
+        self.assertEqual(got, layout.planted(self.bed(look="cushion", height=0.3)))
+        self.assertAlmostEqual(len(got), 24 / (0.5 * 0.5 * 0.866), delta=20)
+        self.assertEqual([p["name"] for p in got[:2]], ["b 1", "b 2"])
+        self.assertEqual({(p["kind"], p["look"]) for p in got}, {("clump", "cushion")})
+        for p in got:
+            self.assertNotIn("ring", p)
+            self.assertTrue(geom.inside(self.RING, *p["at"]))
+            self.assertAlmostEqual(p["height"], 0.3, delta=0.04)
+            near = min(math.dist(p["at"], q["at"]) for q in got if q is not p)
+            self.assertTrue(0.25 < near < 0.6, near)
+
+    def test_a_bed_of_several_colours_mixes_them(self):
+        got = layout.planted(self.bed(flower=["red", "cream", "#d8502a"]))
+        counts = [sum(p["flower"] == c for p in got) for c in ("red", "cream", "#d8502a")]
+        self.assertEqual(sum(counts), len(got))
+        self.assertGreater(min(counts), len(got) / 5)
+
+    def test_a_corner_radius_rounds_the_bed(self):
+        ring = [[0, 0, 1.4], [3, 0, 1.4], [3, 3, 1.4], [0, 3, 1.4]]
+        got = layout.planted(self.bed(ring=ring, spacing=0.3))
+        self.assertGreater(min(math.dist(p["at"], (0, 0)) for p in got), 0.55)
+
+    def test_a_plain_point_stays_as_it_is(self):
+        for p in (
+            {"name": "p", "kind": "clump", "at": [1, 2]},
+            {"name": "a platform has a ring of its own", "kind": "mini_high", "ring": self.RING},
+        ):
+            layout.check_point(p)
+            self.assertEqual(layout.planted(p), [p])
+
+    def test_what_makes_no_bed_stops_the_build(self):
+        layout.check_point(self.bed(flower=["red", "white"]))
+        for own, why in (
+            (dict(spacing=0.05), "spacing"),
+            (dict(flower=["red", "crimson"]), "flower 'crimson' is no colour"),
+        ):
+            with self.assertRaisesRegex(ValueError, why):
+                layout.check_point(self.bed(**own))
+
 
 class Points(unittest.TestCase):
     def test_an_unknown_look_stops_the_build(self):

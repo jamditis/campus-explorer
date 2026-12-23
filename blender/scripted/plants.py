@@ -45,6 +45,20 @@ LOOKS = {
     # ornamental grass: green, and dry with its plumes
     "grass": dict(rgb=(0.07, 0.1, 0.03), make="tuft", wide=0.7, blades=54),
     "straw": dict(rgb=(0.38, 0.29, 0.15), make="tuft", wide=0.5, blades=54, plumes=9),
+    # bedding plants, for a bed they fill (layout.planted): a low cushion under its blossoms
+    # (petunia), feathered flowers that stand over their leaves (celosia), tall broad leaves (canna)
+    "cushion": dict(
+        rgb=(0.05, 0.1, 0.03),
+        card="twig",
+        make="mound",
+        wide=1.0,
+        cards=40,
+        size=0.34,
+        loose=0.05,
+        bloom=(100, 0.21, 0.1, 0.17),
+    ),
+    "plume": dict(rgb=(0.06, 0.1, 0.03), make="feathers", wide=0.5, blades=20, spikes=17),
+    "broad": dict(rgb=(0.05, 0.075, 0.02), make="tuft", wide=0.5, blades=22, half=0.09),
 }
 SOLID = {"twig": (0.3, 0.19), "spray": (0.5, 0.2)}  # a covered place in the picture: the core's
 
@@ -54,6 +68,7 @@ FLOWERS = {
     "cream": "#efe6c8",
     "yellow": "#e0b02a",
     "red": "#b3202c",
+    "orange": "#d8502a",
     "pink": "#d988a5",
     "purple": "#6d4a8f",
 }
@@ -79,7 +94,7 @@ def _sum(*parts):
     return tuple(sum(v[k] * f for v, f in parts) for k in range(3))
 
 
-def _noise(i, k):
+def noise(i, k):
     """A fixed number between -1 and 1 for leaf `i` and purpose `k`: the same plant every build."""
     return 2 * (math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1.0) - 1
 
@@ -93,6 +108,7 @@ class Shape:
     def __init__(self, card=None):
         self.verts, self.faces, self.normals, self.slots, self.uvs = [], [], [], [], []
         self.solid = SOLID.get(card, (0.5, 0.5))
+        self.doubled = False  # every leaf has two faces, each seen from its own side only
 
     def add(self, verts, faces, normals, slot=0, uvs=None):
         n = len(self.verts)
@@ -102,8 +118,9 @@ class Shape:
         self.slots += [slot] * len(faces)
         self.uvs += uvs or [self.solid] * len(verts)
 
-    def core(self, profile, sides=8):
-        """The closed inside: rings of `profile` [(radius, height), ...] from the foot up."""
+    def core(self, profile, sides=8, up=-0.45):
+        """The closed inside: rings of `profile` [(radius, height), ...] from the foot up. Its
+        light comes from `up`: from below under a shrub's cards, where it is dark."""
         rings = [
             [math.tau * (i + 0.5 * (k % 2)) / sides for i in range(sides)]
             for k in range(len(profile))
@@ -113,7 +130,7 @@ class Shape:
             for (r, h), ring in zip(profile, rings, strict=True)
             for a in ring
         ]
-        n = [(math.cos(a), math.sin(a), -0.45) for ring in rings for a in ring]
+        n = [(math.cos(a), math.sin(a), up) for ring in rings for a in ring]
         f = []
         for k in range(len(profile) - 1):
             for i in range(sides):
@@ -121,7 +138,7 @@ class Shape:
                 f += [(p + i, p + j, q + j), (p + i, q + j, q + i)]
         top = len(v)
         f += [(top - sides + i, top - sides + (i + 1) % sides, top) for i in range(sides)]
-        self.add([*v, (0.0, 0.0, profile[-1][1] + 0.02)], f, [*n, (0.0, 0.0, -1.0)])
+        self.add([*v, (0.0, 0.0, profile[-1][1] + 0.02)], f, [*n, (0.0, 0.0, up)])
 
     def cards(self, surface, count, size, loose, repeat=1):
         """`count` twigs, one square card of two triangles each, on `surface(t, a)`: the point and
@@ -130,34 +147,37 @@ class Shape:
         for i in sorted(range(count), key=lambda i: i * 0.7548776662 % 1.0):
             p, n = surface((i + 0.5) / count, i * GOLDEN)
             round_ = _unit(_cross((0.0, 0.0, 1.0), n)) if abs(n[2]) < 0.99 else (1.0, 0.0, 0.0)
-            up, swing = _cross(n, round_), 1.1 * _noise(i, 2)
+            up, swing = _cross(n, round_), 1.1 * noise(i, 2)
             along = _unit(_sum((up, math.cos(swing)), (round_, math.sin(swing)), (n, 0.55)))
-            across, long = _unit(_cross(n, along)), size * (1 + 0.25 * _noise(i, 3))
-            foot = _sum((p, 1.0), (n, loose * 0.5 * _noise(i, 1)), (along, -0.5 * long))
+            across, long = _unit(_cross(n, along)), size * (1 + 0.25 * noise(i, 3))
+            foot = _sum((p, 1.0), (n, loose * 0.5 * noise(i, 1)), (along, -0.5 * long))
             v = [
                 _sum((foot, 1), (across, s * long / 2), (along, u * long))
                 for s, u in ((-1, 0), (1, 0), (1, 1), (-1, 1))
             ]
-            tone = (0.35 * _noise(i, 4), 0.35 * _noise(i, 5), 0.2 + 0.25 * _noise(i, 6))
+            tone = (0.35 * noise(i, 4), 0.35 * noise(i, 5), 0.2 + 0.25 * noise(i, 6))
             k = float(repeat)
             uvs = [(0.0, 0.0), (k, 0.0), (k, k), (0.0, k)]
             self.add(v, [(1, 0, 3), (1, 3, 2)], [_sum((n, 1), (tone, 1))] * 4, uvs=uvs)
 
-    def blossoms(self, surface, count=80, size=0.075):
-        """`count` flat blossoms, two triangles each, on the upper part of `surface`."""
+    def blossoms(self, surface, count, size, start, off):
+        """`count` flat blossoms, two triangles each, `off` over `surface` from `start` up."""
         for i in range(count):
-            p, n = surface(0.45 + 0.55 * (i + 0.5) / count, i * GOLDEN + 0.9)
+            p, n = surface(start + (1 - start) * (i + 0.5) / count, i * GOLDEN + 0.9)
             n = _unit(_sum((n, 1), ((0.0, 0.0, 1.0), 0.5)))
             u = _unit(_cross((0.3, 0.9, 0.31), n))
-            w, r = _cross(n, u), size * (1 + 0.3 * _noise(i, 8))
-            mid = _sum((p, 1.0), (n, 0.05 + 0.02 * _noise(i, 9)))
+            w, r = _cross(n, u), size * (1 + 0.3 * noise(i, 8))
+            mid = _sum((p, 1.0), (n, off + 0.02 * noise(i, 9)))
             star = ((1, 0), (0, 1), (-1, 0), (0, -1))
             v = [_sum((mid, 1), (u, a * r), (w, b * r)) for a, b in star]
             self.add(v, [(0, 1, 2), (0, 2, 3)], [n] * 4, slot=1)
 
 
-def mound(wide, cards, size, loose=0.1, card="twig", repeat=1, flower=False):
-    """A round shrub: a dome widest over the ground."""
+def mound(
+    wide, cards, size, loose=0.1, card="twig", repeat=1, bloom=(80, 0.075, 0.45, 0.05), flower=False
+):
+    """A round shrub: a dome widest over the ground. `bloom`: how many blossoms a flowering one
+    carries, their size, how far up they begin and how far they stand off."""
     s, w = Shape(card), wide
     s.core([(w * 0.74, -0.05), (w * 0.88, 0.3), (w * 0.76, 0.62), (w * 0.4, 0.86)])
 
@@ -172,7 +192,7 @@ def mound(wide, cards, size, loose=0.1, card="twig", repeat=1, flower=False):
 
     s.cards(surface, cards, size, loose, repeat)
     if flower:
-        s.blossoms(surface)
+        s.blossoms(surface, *bloom)
     return s
 
 
@@ -190,13 +210,16 @@ def cone(wide, cards, size, loose=0.04, card="spray", repeat=1, flower=False):
     return s
 
 
-def tuft(wide=0.7, blades=54, plumes=0, flower=False):
-    """Ornamental grass: blades that rise from one foot and arch outward, seen from both sides."""
-    s = Shape()
+def tuft(wide=0.7, blades=54, plumes=0, half=0.02, flower=False):
+    """Ornamental grass: blades that rise from one foot and arch outward, seen from both sides;
+    `half` a blade is so wide. A low core of the same green keeps the ground from showing."""
+    s, w = Shape(), wide
+    s.doubled = True
+    s.core([(w * 0.25, -0.05), (w * 0.52, 0.16), (w * 0.42, 0.3), (w * 0.15, 0.44)], up=0.1)
     for i in range(blades):
-        a, k = i * GOLDEN + 0.4 * _noise(i, 3), (i + 0.5) / blades
-        out, top = wide * (0.1 + 0.9 * k) * (1 + 0.2 * _noise(i, 1)), 0.95 - 0.35 * k * k
-        top *= 1 + 0.1 * _noise(i, 2)
+        a, k = i * GOLDEN + 0.4 * noise(i, 3), (i + 0.5) / blades
+        out, top = wide * (0.1 + 0.9 * k) * (1 + 0.2 * noise(i, 1)), 0.95 - 0.35 * k * k
+        top *= 1 + 0.1 * noise(i, 2)
         c, d = math.cos(a), math.sin(a)
         path = [
             (0.1 * k, -0.06),
@@ -204,15 +227,15 @@ def tuft(wide=0.7, blades=54, plumes=0, flower=False):
             (out, top * (1 - 0.3 * k * k)),
         ]
         v = []
-        for (r, h), half in zip(path, (0.016, 0.02, 0.0), strict=True):
-            for side in (-1, 1) if half else (0,):
-                v.append((r * c - side * half * d, r * d + side * half * c, h))
+        for (r, h), w in zip(path, (0.8 * half, half, 0.0), strict=True):
+            for side in (-1, 1) if w else (0,):
+                v.append((r * c - side * w * d, r * d + side * w * c, h))
         f = [(0, 1, 3), (0, 3, 2), (2, 3, 4)]
-        n = [(0.55 * c + 0.3 * _noise(i, 4), 0.55 * d + 0.3 * _noise(i, 5), 0.8)] * 5
+        n = [(0.55 * c + 0.3 * noise(i, 4), 0.55 * d + 0.3 * noise(i, 5), 0.8)] * 5
         s.add(v + v, f + [tuple(j + 5 for j in q[::-1]) for q in f], n + n)
     for i in range(plumes):  # a feathered head on a stalk that the blades hide
         a, out = i * GOLDEN + 0.5, wide * (0.1 + 0.5 * i / plumes)
-        c, d, z = math.cos(a), math.sin(a), 0.74 + 0.08 * _noise(i, 6)
+        c, d, z = math.cos(a), math.sin(a), 0.74 + 0.08 * noise(i, 6)
         x, y = out * c, out * d
         ring = [(x + 0.03 * math.cos(b), y + 0.03 * math.sin(b), z + 0.1) for b in (0.0, 2.1, 4.2)]
         v = [(0.5 * x, 0.5 * y, 0.35), *ring, (x * 1.25, y * 1.25, z + 0.34)]
@@ -221,13 +244,33 @@ def tuft(wide=0.7, blades=54, plumes=0, flower=False):
     return s
 
 
+def feathers(wide, blades, spikes, flower=False):
+    """Feathered flowers (celosia): slim upright spindles over a tuft of leaves."""
+    s = tuft(wide, blades, half=0.06)
+    s.verts = [(x, y, 0.6 * z if z > 0 else z) for x, y, z in s.verts]
+    for i in range(spikes):
+        a, k = i * GOLDEN + 0.7, math.sqrt((i + 0.5) / spikes)
+        c, d, out = math.cos(a), math.sin(a), 0.92 * wide * k
+        x, y, top = out * c, out * d, 1.0 - 0.22 * k * k + 0.05 * noise(i, 7)
+        thick, foot = 0.105 * (1 + 0.2 * noise(i, 8)), 0.38 * top
+        ring = [math.tau * j / 4 + a for j in range(4)]
+        v = [(0.9 * x, 0.9 * y, foot), (1.06 * x, 1.06 * y, top)]
+        v += [(x + thick * math.cos(b), y + thick * math.sin(b), foot + 0.3 * top) for b in ring]
+        sides = [(2 + j, 2 + (j + 1) % 4) for j in range(4)]
+        f = [q for one, two in sides for q in ((0, two, one), (1, one, two))]
+        n = [(0.0, 0.0, -0.4), (0.4 * c, 0.4 * d, 1.0)]
+        n += [(math.cos(b) + 0.4 * c, math.sin(b) + 0.4 * d, 0.45) for b in ring]
+        s.add(v, f, n, slot=int(flower))
+    return s
+
+
 def shape(look, tall=False, flower=False):
     """The geometry of one look, 1 m high. `tall`: for a plant of TALL metres and more. `flower`:
-    with blossoms (a round shrub only)."""
+    with blossoms (a round shrub, a cushion, feathered flowers)."""
     opt = {k: v for k, v in LOOKS[look].items() if k not in ("rgb", "make")}
     if tall and "cards" in opt:
         opt |= dict(cards=2 * opt["cards"], size=0.8 * opt["size"], repeat=2)
-    make = {"mound": mound, "cone": cone, "tuft": tuft}[LOOKS[look]["make"]]
+    make = {"mound": mound, "cone": cone, "tuft": tuft, "feathers": feathers}[LOOKS[look]["make"]]
     s = make(**opt, flower=flower)
     top = max(v[2] for v in s.verts)
     s.verts = [(x, y, z / top if z > 0 else z) for x, y, z in s.verts]
@@ -289,6 +332,7 @@ def _mesh(look, tall, leaf, petal):
     rgb, card = kit.srgb(leaf) if leaf else LOOKS[look]["rgb"], LOOKS[look].get("card")
     own = f"{leaf[1:]}_{card or 'blade'}" if leaf else look
     m = kit.mat("foliage", f"clump_{own}", rgb, rough=1.0)
+    m.use_backface_culling = s.doubled
     if card:
         _picture(m, card, rgb)
         uv = me.uv_layers.new(name="UVMap")
@@ -306,8 +350,8 @@ def clump(name, at, angle, look="green", height=0.6, *, width=None, leaf=None, f
           unverified=True):  # fmt: skip
     """A bed plant of `look`, `height` metres high and `width` across (the look's own width when
     None). `leaf` and `flower` are colours: leaves of another colour than the look's, blossoms on a
-    round shrub. All plants of one look and colour share one mesh on purpose: the web export draws
-    them as instances, which the viewer leaves out of collision."""
+    plant that has them. All plants of one look and colour share one mesh on purpose: the web export
+    draws them as instances, which the viewer leaves out of collision."""
     import bpy
     import kit
 

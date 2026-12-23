@@ -229,9 +229,10 @@ def load(plan_dir):
             out["lifts"].append(dict(lift, zone=zone, ring=geom.expand(lift["ring"], True)))
         for q in plan.get("points", []):
             check_point(q)
+            out["points"].extend(dict(r, zone=zone) for r in planted(q))
         for f in plan.get("fences", []):
             check_fence(f)
-        for key in ("points", "stands", "fences", "buildings"):
+        for key in ("stands", "fences", "buildings"):
             out[key].extend(dict(p, zone=zone) for p in plan.get(key, []))
         # floors from plans and rough floors from footprints and levels (rough.py)
         out["interiors"].extend(dict(p, zone=zone) for p in rough.expand(plan))
@@ -359,17 +360,53 @@ FENCE_KINDS = {
 }  # fmt: skip
 
 
+def several(value):
+    """A plan's value that may be one or a list of them, as a list."""
+    return value if isinstance(value, list) else [value]
+
+
+def planted(p):
+    """The plants of a bed: a `clump` with a `ring` in place of an `at` stands for plants of one
+    kind `spacing` metres apart that fill the ring, each a point of its own. They stand in rows like
+    a gardener's, a little off them, and differ a little in height; of several `flower` colours each
+    takes one. A plain point comes back as it is."""
+    if p["kind"] != "clump" or "ring" not in p:
+        return [p]
+    ring, step, out = geom.expand(p["ring"], True), p["spacing"], []
+    own = {k: v for k, v in p.items() if k not in ("ring", "spacing")}
+    x0, y0, x1, y1 = geom.bounds(ring)
+    for j in range(math.ceil((y1 - y0) / (0.866 * step)) + 1):
+        for i in range(math.ceil((x1 - x0) / step) + 2):
+            k = 1000 * j + i
+            off = [0.16 * step * plants.noise(k, n) for n in (1, 2)]
+            x, y = x0 + (i - 0.5 * (j % 2)) * step + off[0], y0 + 0.866 * j * step + off[1]
+            if not geom.inside(ring, x, y) or geom.line_distance(ring, x, y, True) < 0.25 * step:
+                continue
+            q = dict(own, name=f"{p['name']} {len(out) + 1}", at=[round(x, 3), round(y, 3)])
+            q["angle"] = round(180 + 180 * plants.noise(k, 3), 1)
+            q["height"] = round(p.get("height", 0.6) * (1 + 0.1 * plants.noise(k, 4)), 3)
+            if "flower" in p:
+                colours = several(p["flower"])
+                share = (plants.noise(k, 5) + 1) / 2
+                q["flower"] = colours[int(share * len(colours)) % len(colours)]
+            out.append(q)
+    return out
+
+
 def check_point(p):
     """A point of a kind no builder makes was skipped without a word (a station canopy was lost
     that way): refuse it when the plan is read."""
     if p.get("kind") not in POINT_KINDS:
         raise ValueError(f"point {p.get('name')!r}: unknown kind {p.get('kind')!r}")
+    if p["kind"] == "clump" and "ring" in p and not p.get("spacing", 0) >= 0.15:
+        raise ValueError(f"point {p.get('name')!r}: its spacing must be 0.15 m or more")
     if p["kind"] in ("clump", "planter"):
         if p.get("look", "green") not in plants.LOOKS:
             raise ValueError(f"point {p.get('name')!r}: unknown look {p['look']!r}")
         for key, names in (("colour", ()), ("flower", plants.FLOWERS)):
-            if key in p and plants.colour(p[key], names) is None:
-                raise ValueError(f"point {p.get('name')!r}: {key} {p[key]!r} is no colour")
+            for c in several(p[key]) if key in p else ():
+                if plants.colour(c, names) is None:
+                    raise ValueError(f"point {p.get('name')!r}: {key} {c!r} is no colour")
     if p["kind"] == "flagpole" and not set(p.get("flags", ())) <= FLAGS:
         raise ValueError(f"point {p.get('name')!r}: a flag is one of {sorted(FLAGS)}")
     if p["kind"] == "lettering":

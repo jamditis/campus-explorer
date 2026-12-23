@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { GROUND } from './viewer/weather-glsl.js';
 import { SURFACE } from './viewer/weather-math.js';
-import { farCells, standIn, STAND_IN } from './viewer/trees-math.js';
+import { farCells, LOW_PLANT, standIn, STAND_IN } from './viewer/trees-math.js';
 import { createHold } from './viewer/hold.js';
 import { loadInto } from './viewer/bitmap.js';
 import { borrowSpecies, cardTint, hash2 } from './viewer/treecards-math.js';
@@ -274,9 +274,9 @@ export function createTrees(scene, camera, onChange = () => {}, hold = createHol
     const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion(), rec = new Float32Array(STAND_IN);
     for (const list of byKey.values()) {
       // whole trees only: a group needs leaf crowns AND a trunk/branch mesh; instanced shrub leaf cards
-      // (Leaf_Shrub_*, one card per instance) stay outside the tree LOD
+      // (Leaf_Shrub_*, one card per instance) and bed plants with their blossoms stay outside the tree LOD
       const crowns = list.filter(o => [].concat(o.material)[0]?.userData.leaf);
-      if (!crowns.length || crowns.length === list.length || list.some(o => /shrub/i.test(o.name))) continue;
+      if (!crowns.length || crowns.length === list.length || list.some(o => LOW_PLANT.test(o.name))) continue;
       const a = list[0], n = a.count;
       // local crown box (all leaf meshes) and full tree box, in instance space
       const cb = new THREE.Box3(), tb = new THREE.Box3();

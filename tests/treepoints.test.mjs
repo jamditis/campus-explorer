@@ -31,6 +31,8 @@ test('treeGroups keeps whole trees as trees.js groups them, and leaves shrubs an
     { node: 3, parent: 7, count: 3, name: 'Tree_C_bark', prims: [{ material: bark }] }, // one tree split over two nodes
     { node: 4, parent: 7, count: 3, name: 'Tree_C_leaf', prims: [{ material: leaf }] },
     { node: 5, parent: -1, count: 5, name: 'ShrubCore', prims: [{ material: bark, name: 'ShrubCore' }, { material: leaf, name: 'ShrubCore' }] },
+    // leaves and blossoms: a flower bed must not turn into small trees from afar
+    { node: 6, parent: -1, count: 8, name: 'SW_clump_cushion_f3f1ec', prims: [{ material: leaf, name: 'SW_clump_cushion_f3f1ec' }, { material: { name: 'SW_foliage_blossom_f3f1ec' }, name: 'SW_clump_cushion_f3f1ec' }] },
   ]);
   assert.deepEqual(g.map(x => [x.first, x.count, x.prims.length, x.crowns.length]), [[0, 4, 2, 1], [3, 3, 2, 1]]);
 });

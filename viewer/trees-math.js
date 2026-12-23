@@ -16,6 +16,9 @@ export function farCells(a, cell = FAR_CELL) {
   return out;
 }
 
+/** Mesh names of shrubs and bed plants. They may have leaves and a second material (a core, blossoms) as a tree has bark, but no trunk: trees.js and tree_points.mjs keep them out of the trees. */
+export const LOW_PLANT = /shrub|clump/i;
+
 /**
  * Floats per tree in a stand-in record: crown centre (3), crown half-size (3), trunk base (3), half the tree's
  * height (1), leaf colour, linear RGB (3). World axes, metres. trees.js builds one per instance of a full tile;
