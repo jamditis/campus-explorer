@@ -129,6 +129,13 @@ export function farWorthIt(full, far, keep = 0.8) {
 }
 
 /**
+ * Whether a tile with nodes of these names has a clock. The viewer turns the hands (viewer/clocks.js) in the full tile
+ * alone, so such a tile gets no far version: from afar its dial would stand there without hands. The clocks have tiles
+ * of their own (blender/scripted/clocks), small enough to draw whole at every distance.
+ */
+export const hasClock = names => names.some(n => n.startsWith('CLOCK_'));
+
+/**
  * Put back the pieces that simplifying cut down: a far version must keep the skyline. Simplifying to half a metre
  * collapses a part narrower than that, so a TV mast lost its top 21.6 m, goalposts 6 m and a pavilion 15 m.
  * A piece is a connected part of the mesh (vertices joined where they meet, so hard edges do not split it). One

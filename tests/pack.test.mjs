@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferAttribute, Quaternion, Matrix4, Vector3 } from '../vendor/three.module.js';
-import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isInside, isWhite, farWorthIt, paneQuads } from '../tools/web-export/pack.mjs';
+import { toNormalizedInt16, farImageSize, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isInside, isWhite, farWorthIt, hasClock, paneQuads } from '../tools/web-export/pack.mjs';
 
 test('instance rotations stored as normalized int16 decode to the same turn in three.js', () => {
   const qs = [[0, 0, 0, 1], [0, 0.3826834, 0, 0.9238795], [0.1, -0.7, 0.2, 0.6782330], [0, -1, 0, 0]];
@@ -84,6 +84,10 @@ test('a far version is kept only when it draws clearly less than its full tile',
   assert.equal(farWorthIt({ tris: 100000, draws: 6 }, { tris: 92000, draws: 6 }), false); // nearly a copy
   assert.equal(farWorthIt({ tris: 5000, draws: 3 }, { tris: 0, draws: 0 }), false); // empty
   assert.equal(farWorthIt({ tris: 0, draws: 0 }, { tris: 0, draws: 0 }), false);
+});
+test('a tile with a clock is drawn whole at every distance', () => {
+  assert.equal(hasClock(['SW_clock_uh_north_dial_UNVERIFIED', 'CLOCK_uh_north_hour', 'CLOCK_uh_north_minute']), true);
+  assert.equal(hasClock(['UH_Tower', 'KH_NJT_clock_tower_lidar_footprint', '']), false);
 });
 
 test('keepSkyline puts back whole the tall pieces simplifying cut down, and only those', async () => {

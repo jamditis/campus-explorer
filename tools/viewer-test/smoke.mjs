@@ -463,6 +463,17 @@ try {
       console.log(`phone tiles: ${ready} base, ${riders.n} riding along`);
       assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
       assert.deepEqual(riders.loose, [], 'riding tiles in memory with no kept base square under them');
+      // the tower clocks show the time of the campus; a phone holds all four, as their tiles have no far version
+      await p.waitForFunction(() => window.__campus.app.clocks.count === 4, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the four tower clocks are not in memory'));
+      assert.deepEqual(await p.evaluate(() => {
+        const { app: a } = window.__campus, seen = []; a.setTime(new Date('2026-06-10T19:43:00Z')); // 3:43 pm
+        a.world.group.traverse(o => {
+          const e = o.userData.clock; if (!e) return;
+          const n = o.position.clone().set(e.axis[0], e.axis[2], -e.axis[1]), up = o.up, tip = up.clone().applyQuaternion(o.getWorldQuaternion(o.quaternion.clone()));
+          seen.push(`${e.hand} ${((Math.atan2(tip.dot(up.clone().cross(n)), tip.dot(up)) * 180 / Math.PI + 360) % 360).toFixed(1)}`);
+        });
+        return { hands: seen.length, at: [...new Set(seen)].sort() };
+      }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
