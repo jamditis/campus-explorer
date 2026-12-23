@@ -18,13 +18,14 @@ from kasseraccess import terrace  # noqa: E402
 PLAN = json.loads((SRC / "kasseraccess/footprint.json").read_text())
 T = next(b for b in PLAN["buildings"] if b["style"] == "kasser_access")
 NOSINGS, WALLS = terrace.nosings(T), terrace.walls(T)
+ARCADES = json.loads((SRC / "kassertheater/arcades.json").read_text())["buildings"][0]
 
 # the ways a person goes: (s, u) in the terrace's frame, along the plaza side of the theatre
 RAMP = [
     (77.5, 2.9), (76.0, 2.9), (71.3, 2.9), (65.0, 2.9), (63.9, 2.95), (63.9, 4.15), (65.0, 4.22),
-    (71.0, 4.22), (72.0, 4.3), (72.0, 5.5), (71.0, 5.58), (64.6, 5.58), (63.7, 5.8), (63.7, 8.0),
+    (71.0, 4.22), (72.0, 4.3), (72.0, 5.5), (71.0, 5.59), (64.6, 5.59), (63.6, 5.59), (63.6, 8.0),
 ]  # fmt: skip
-TO_LOGGIA = [(63.7, 8.0), (60.0, 7.0), (56.0, 3.5), (53.6, 2.7)]
+TO_LOGGIA = [(63.6, 8.0), (60.0, 7.0), (56.0, 3.5), (53.6, 3.0)]
 WHEELCHAIR = 0.35  # half the width of a wide wheelchair, metres
 
 
@@ -141,44 +142,80 @@ class Floor(unittest.TestCase):
                 self.assertAlmostEqual(math.dist(b, d), 1.83, places=6)
 
 
+RISE = 0.1524  # six inches: three photographs give 0.1508, 0.1524 and 0.1537, each on its own
+
+
 class Stair(unittest.TestCase):
     """Eleven risers, straight and then in an arc; the lowest steps end one after the other where
     the paving has climbed to them."""
 
     def test_eleven_even_risers(self):
         self.assertEqual(len(NOSINGS), 11)
-        z = [n["top"] for n in NOSINGS]
-        for a, b in zip(z, z[1:-1], strict=False):
-            self.assertAlmostEqual(b - a, 0.1507, delta=0.001)
-        # the scan's medians on the straight part, from the lowest tread to the terrace
-        for a, b in zip(
-            z,
-            (
-                130.18,
-                130.33,
-                130.48,
-                130.62,
-                130.77,
-                130.93,
-                131.09,
-                131.23,
-                131.38,
-                131.54,
-                131.66,
-            ),
-            strict=True,
-        ):
-            self.assertAlmostEqual(a, b, delta=0.015)
+        for n in NOSINGS:
+            self.assertEqual(len(n["line"]), len(n["top"]))
+        z = [n["top"][0] for n in NOSINGS]
+        for a, b in zip(z, z[1:], strict=False):
+            self.assertAlmostEqual(b - a, RISE, places=6)
+        # the scan's medians on the straight part, from the lowest tread to the terrace: it blurs
+        # the steps, so the lower ones read a little high
+        scan = (
+            *(130.18, 130.33, 130.48, 130.62, 130.77, 130.93),
+            *(131.09, 131.23, 131.38, 131.54, 131.66),
+        )
+        for a, b in zip(z, scan, strict=True):
+            self.assertTrue(-0.05 < a - b < 0.01, f"{a:.3f} for {b}")
 
-    def test_each_step_ends_five_degrees_after_the_one_below(self):
+    def test_round_the_arc_the_steps_climb_with_the_terraces_edge(self):
+        # as the nosings in the photographs of 2012 and 2016 do: 0.085 m from u 18 to u 38
+        cs, cu = T["stair"]["centre"]
+        for bearing in (38, 30, 20, 12, 8):
+            r, a = T["stair"]["radius"], math.radians(bearing)
+            at = [
+                (cs - q * math.cos(a), cu - q * math.sin(a)) for q in (r + 0.01, r - 0.1, r - 0.4)
+            ]
+            z = [terrace.level(T, *p) for p in at]
+            self.assertAlmostEqual(z[0] - z[1], RISE, delta=0.001)
+            self.assertAlmostEqual(z[1] - z[2], RISE, delta=0.001)
+        r = T["stair"]["radius"] - 0.15  # the middle of the step under the terrace
+        low, high = (terrace.level(T, cs - math.sqrt(r**2 - (cu - u) ** 2), u) for u in (18, 38))
+        self.assertAlmostEqual(high - low, 0.085, delta=0.005)
+
+    def test_the_arc_is_one_circle_drawn_finely(self):
+        """From the mitre on every nosing lies on one circle round one centre, and no two of its
+        points stand more than half a metre apart, on the lowest step as on the top one."""
+        centre, st = T["stair"]["centre"], T["stair"]
+        for k, n in enumerate(NOSINGS[1:9], 2):
+            r = st["radius"] - st["tread"] * (st["risers"] - k)
+            line = n["line"][len(st["south"]) :]
+            for p, q in zip(line, line[1:], strict=False):
+                self.assertAlmostEqual(math.dist(p, centre), r, places=6)
+                self.assertTrue(0.05 < math.dist(p, q) < 0.5, f"step {k}: {math.dist(p, q):.2f}")
+
+    def test_the_step_under_the_top_turns_the_corner_to_the_theatre(self):
+        # 2016 from the plaza, four photographs from the air: two steps down at the north side,
+        # where the hall's wall has its short handrail
+        (floor_end, step_end), west = T["stair"]["north"], T["stair"]["strip"][0]
+        self.assertAlmostEqual(step_end - floor_end, T["stair"]["tread"], delta=0.01)
+        for s in (west + 0.1, 56.0, 58.0, 59.2):
+            top, step = (terrace.level(T, s, u) for u in (floor_end - 0.05, step_end - 0.05))
+            self.assertAlmostEqual(top, terrace.floor_level(T, s))
+            self.assertAlmostEqual(top - step, RISE, delta=0.003)
+            self.assertIsNone(terrace.level(T, s, step_end + 0.05))
+        self.assertIsNone(terrace.level(T, west - 0.1, floor_end - 0.05))
+        front = json.loads((SRC / "kassertheater/house.json").read_text())["buildings"][0]["front"]
+        (_, z), (a0, _), (a1, _), (_, low) = front["handrail"]["path"]
+        self.assertTrue(floor_end - 0.15 < a0 < floor_end and step_end < a1 < step_end + 0.3)
+        self.assertAlmostEqual(z - terrace.floor_level(T, west), 0.92, delta=0.03)
+
+    def test_each_step_ends_as_far_after_the_one_below(self):
         cs, cu = T["stair"]["centre"]
         ends = [
             math.degrees(math.atan2(cu - n["line"][-1][1], cs - n["line"][-1][0])) for n in NOSINGS
         ]
         for i in range(1, 7):
-            self.assertAlmostEqual(ends[i] - ends[i + 1], 5.0, places=3)
-        for n in NOSINGS[8:]:  # the top three run on to the end of the terrace
-            self.assertAlmostEqual(n["line"][-1][1], 43.65, places=6)
+            self.assertAlmostEqual(ends[i] - ends[i + 1], 5.18, places=3)  # 4.28 m, 14 feet
+        north = [n["line"][-1][1] for n in NOSINGS[8:]]  # the top three run on to the north end
+        self.assertEqual(north, [T["stair"]["north"][1]] * 2 + [T["stair"]["north"][0]])
 
     def test_the_ends_are_where_the_photograph_shows_them(self):
         for k, u in (
@@ -200,6 +237,17 @@ class Stair(unittest.TestCase):
             ra, rb = (math.dist(n["line"][-1], (cs, cu)) for n in (a, b))
             self.assertAlmostEqual(rb - ra, 0.305, places=6)
 
+    def test_the_front_edge_of_every_step_is_rounded(self):
+        """A quarter round between riser and tread, as the white line along each step shows it."""
+        r, used = T["stair"]["edge"], {p for ring in terrace.stair(T) for p in ring}
+        self.assertAlmostEqual(r, 0.034, delta=0.005)
+        near = lambda s, u, z: any(math.dist(p, (s, u, z)) < 1e-6 for p in used)  # noqa: E731
+        for n in NOSINGS:
+            (s, u), z = n["line"][0], n["top"][0]
+            self.assertFalse(near(s, u, z), "a sharp edge")
+            for back, down in ((0, r), (r * (1 - math.sqrt(0.5)),) * 2, (r, 0)):
+                self.assertTrue(near(s - back, u, z - down), f"{back:.3f} {down:.3f}")
+
     def test_its_faces_look_up_or_out_and_close(self):
         faces = terrace.stair(T)
         used = edges(faces)
@@ -219,7 +267,7 @@ class Stair(unittest.TestCase):
                 self.assertTrue(at_end, f"open edge {a} to {b}")
 
     def test_the_landing_of_the_ramp_is_a_tread(self):
-        self.assertAlmostEqual(terrace.level(T, 72.5, 5.0), NOSINGS[7]["top"], delta=0.003)
+        self.assertAlmostEqual(terrace.level(T, 72.5, 5.0), NOSINGS[7]["top"][0], delta=0.003)
 
 
 class WallsAndRails(unittest.TestCase):
@@ -228,40 +276,129 @@ class WallsAndRails(unittest.TestCase):
             self.assertLess(w["foot"], terrace.level(T, 76.4, 2.9) - 0.3, w["name"])
             self.assertIn(w["top"], (132.02, 131.77), w["name"])
 
+    def test_the_wall_to_the_court_goes_on_from_the_arcades(self):
+        south, street = next(w for w in WALLS if w["name"] == "south side"), ARCADES["gallery"]
+        self.assertEqual(south["s"][0], street["curb"]["to"])
+        self.assertAlmostEqual(south["u"][1], street["curb"]["inner"])
+        bay = street["arches"]["pitch"] / 2  # as the arcade's own wall has its joints
+        stones = [b for b in terrace.blocks(T)["wall"] if b[1] == tuple(south["u"])]
+        self.assertEqual(len(stones), 10)
+        for i, (a, b) in enumerate(zip(stones, stones[1:], strict=False)):
+            self.assertAlmostEqual(b[0][0] - a[0][1], south["joints"]["wide"])
+            self.assertAlmostEqual((b[0][0] + a[0][1]) / 2, south["s"][0] + (i + 1) * bay)
+
+    def test_no_stone_runs_into_another(self):
+        made = terrace.copings(T)
+        for i, a in enumerate(made):
+            for b in made[i + 1 :]:
+                both = [min(a[k][1], b[k][1]) - max(a[k][0], b[k][0]) for k in range(3)]
+                self.assertLess(min(both), 1e-6, f"{a} and {b}")
+
     def test_every_rail_post_stands_on_a_wall(self):
+        # the rail to the court begins on the arcade's low wall, which is as high as the terrace's
+        curb, z = ARCADES["gallery"]["curb"], ARCADES["gallery"]["arches"]["sill"]
+        low = {"s": [51.7, curb["to"]], "u": [curb["inner"] - 0.66, curb["inner"]], "top": z}
+        self.assertEqual(z, WALLS[0]["top"])
         for r in terrace.rails(T):
             for s, u, z in r["posts"]:
                 on = [
                     w
-                    for w in WALLS
-                    if w["s"][0] - 0.05 <= s <= w["s"][1] + 0.05 and w["u"][0] <= u <= w["u"][1]
+                    for w in [*WALLS, low]
+                    if w["s"][0] <= s <= w["s"][1] and w["u"][0] <= u <= w["u"][1]
                 ]
                 self.assertTrue(on, f"{r['name']}: no wall under the post at s {s:.2f}, u {u:.2f}")
-                self.assertLessEqual(z, max(w["top"] for w in on) + 1e-6)
+                self.assertAlmostEqual(z, max(w["top"] for w in on))
+
+    def test_a_corner_has_one_post(self):
+        posts = [p for r in terrace.rails(T) for p in r["posts"]]
+        self.assertEqual(len(posts), 7 + 7 + 2 + 10 + 10)
+        for i, p in enumerate(posts):
+            self.assertGreater(min(math.dist(p, q) for q in posts[i + 1 :] or [(0, 0, 0)]), 1.0)
 
     def test_rails_are_as_high_as_measured(self):
         top = {r["name"]: max(b[k][2] for b in r["bars"] for k in (0, 1)) for r in terrace.rails(T)}
         for name, z in top.items():
             self.assertAlmostEqual(
-                z, 132.49 if name == "low rail" else 133.09, delta=0.03, msg=name
+                z, 132.425 if name == "low rail" else 133.09, delta=0.03, msg=name
             )
 
     def test_the_bars_of_a_bay_meet_in_a_chevron(self):
-        r = next(r for r in terrace.rails(T) if r["name"] == "terrace side")
-        slant = [
-            b
-            for b in r["bars"]
-            if b[2] < 0.03 and abs(b[0][0] - b[1][0]) > 0.05 and abs(b[0][2] - b[1][2]) > 0.05
-        ]
-        rising = [b for b in slant if (b[1][0] - b[0][0]) * (b[1][2] - b[0][2]) > 0]
-        self.assertGreater(len(slant), 60)
-        self.assertAlmostEqual(len(rising) / len(slant), 0.5, delta=0.06)
+        for r in terrace.rails(T):
+            slant = [
+                b
+                for b in r["bars"]
+                if b[2] < 0.03 and math.dist(b[0][:2], b[1][:2]) > 0.02 and b[0][2] != b[1][2]
+            ]
+            self.assertGreater(len(slant), 15 * len(r["posts"]) / 2)
+            for a, b, _ in slant:  # at 45 degrees in every rail, as seen in six photographs
+                self.assertAlmostEqual(math.dist(a[:2], b[:2]), abs(a[2] - b[2]), places=6)
+            way = [r["bars"][0][1][k] - r["bars"][0][0][k] for k in (0, 1)]
+            rising = [
+                b
+                for b in slant
+                if sum((b[1][k] - b[0][k]) * way[k] for k in (0, 1)) * (b[1][2] - b[0][2]) > 0
+            ]
+            self.assertAlmostEqual(len(rising) / len(slant), 0.5, places=6)
 
     def test_grips_are_at_hand_height(self):
         for g in terrace.grips(T):
             top = max(p[2] for p in g)
             self.assertGreater(top, 130.8)
             self.assertLess(top, 132.7)
+
+    def test_the_outer_grip_of_the_top_run_stands_on_posts_of_its_own(self):
+        # laid straight on its plane in two photographs: its ends, and the post on the landing
+        upright = [g for g in terrace.grips(T) if len(g) == 2]
+        self.assertEqual([round(g[0][0], 2) for g in upright], [71.15, 64.33])
+        for foot, head in upright:
+            self.assertAlmostEqual(foot[2], terrace.level(T, *foot[:2]) - 0.05, delta=0.01)
+            self.assertAlmostEqual(head[2] - foot[2], terrace.HOLD + 0.05)
+
+
+class Handrails(unittest.TestCase):
+    """The six pipe rails of the stair: each laid straight on its own plane in three photographs."""
+
+    def test_they_run_at_hand_height_over_the_steps(self):
+        made = terrace.handrails(T)
+        self.assertEqual([len(h["posts"]) for h in made], [4, 4, 4, 4, 3, 3])
+        for h in made:
+            for foot, head in h["posts"][:-1]:
+                step = terrace.level(T, *foot[:2])
+                self.assertAlmostEqual(foot[2], step - 0.05)
+                self.assertTrue(0.86 < head[2] - step < 1.01, f"{head[2] - step:.2f} m")
+            foot, head = h["posts"][-1]  # on the paving, where the scan has it
+            self.assertTrue(0.84 < head[2] - foot[2] - 0.05 < 0.95)
+
+    def test_they_fall_as_the_steps_do(self):
+        # the rails and the steps were measured each on their own
+        stair = T["stair"]
+        falls = [(h["z"][0] - h["z"][1]) / (h["bends"][1] - h["bends"][0]) for h in T["handrails"]]
+        for fall in falls:
+            self.assertAlmostEqual(fall, stair["rise"] / stair["tread"], delta=0.04)
+
+    def test_both_ends_turn_down_and_back_to_the_post(self):
+        for h in terrace.handrails(T):
+            pipe, posts = h["pipe"], [p for p, _ in h["posts"]]
+            for (back, low, high), post in ((pipe[:3], posts[0]), (pipe[:-4:-1], posts[-1])):
+                self.assertLess(math.dist(back[:2], post[:2]), 1e-6)
+                self.assertEqual(low[:2], high[:2])
+                self.assertAlmostEqual(high[2] - low[2], terrace.DOWN)
+                self.assertAlmostEqual(math.dist(high[:2], post[:2]), terrace.OUT, places=2)
+
+
+class Lights(unittest.TestCase):
+    def test_lamps_sit_on_the_walls_and_bollards_stand_beside_the_way(self):
+        faces = {w["u"][k] for w in WALLS for k in (0, 1)}
+        for s, u, z in T["sconces"]:
+            self.assertIn(u, faces)
+            self.assertTrue(terrace.level(T, s, u - 0.3) + 0.12 < z < WALLS[0]["top"] - 0.3)
+        way = [*along(RAMP, 0.1), *along(TO_LOGGIA, 0.1)]
+        for s, u in T["bollards"]["at"]:
+            self.assertIsNotNone(terrace.level(T, s, u))
+            self.assertGreater(min(math.dist((s, u), p) for p in way), WHEELCHAIR + 0.1)
+        arcade = ARCADES["gallery"]["floor"]["east"]  # one light stands in the arcade's own floor
+        for s, u in T["uplights"]:
+            self.assertTrue(s < arcade or terrace.level(T, s, u) is not None, f"s {s}, u {u}")
 
 
 class Ground(unittest.TestCase):
@@ -277,7 +414,9 @@ class Ground(unittest.TestCase):
             for s, u in b["line"][1:]:
                 if u > a["line"][-1][1] - 0.25:
                     break  # from here on this step comes out of the paving
-                self.assertTrue(geom.inside(ring, s, u), f"above {a['top']}: s {s:.2f}, u {u:.2f}")
+                self.assertTrue(
+                    geom.inside(ring, s, u), f"above {a['top'][0]}: s {s:.2f}, u {u:.2f}"
+                )
 
     def test_the_paving_runs_in_under_the_stair(self):
         ring = terrace.opening(T)

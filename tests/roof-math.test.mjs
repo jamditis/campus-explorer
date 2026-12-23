@@ -106,3 +106,38 @@ test('a face with no area does no harm', () => {
   const r = slopes(flat([[0, 0, 0], [0, 0, 0], [1, 0, 0], ...slope(30, 40)]), null);
   assert.ok(r.at.every(Number.isFinite)); assert.equal(r.at[3 * 4 + 2], 1);
 });
+
+/** The porch roof of a theatre: quads between two radii round (cx, cz), from `a` to `b` degrees, falling outward (`out` 1) or inward (-1). */
+function curved({ a = -18, b = 18, step = 1.5, inner = 64, outer = 70, rise = 1.4, out = 1, c = [40, -25] } = {}) {
+  const P = (deg, r) => [c[0] + r * Math.sin(deg * Math.PI / 180), 10 + rise * (out > 0 ? outer - r : r - inner) / (outer - inner), c[1] + r * Math.cos(deg * Math.PI / 180)], pts = [];
+  for (let d = a; d < b - 1e-9; d += step) pts.push(P(d, inner), P(d, outer), P(d + step, outer), P(d, inner), P(d + step, outer), P(d + step, inner));
+  return pts;
+}
+
+test('on a curved roof the channels run down every part of it and the courses follow its eave', () => {
+  for (const out of [1, -1]) {
+    const pts = curved({ out }), r = slopes(flat(pts), null), low = out > 0 ? 70 : 64, slant = Math.hypot(6, 1.4);
+    assert.equal(r.from, null, 'one slope');
+    const at = new Map();
+    pts.forEach(([x, , z], i) => {
+      const radius = Math.hypot(x - 40, z + 25), bearing = Math.atan2(x - 40, z + 25), [u, v] = uv(r, i);
+      assert.equal(r.at[3 * i + 2], 1);
+      // the facets are flat, so a course may stand off its arc by the arrow of one facet: under a centimetre here
+      assert.ok(Math.abs(v - (Math.abs(radius - low) < 1 ? 0 : -slant)) < 0.01, `a course keeps its distance from the eave: ${v}`);
+      assert.ok(Math.abs(u - out * low * bearing) < 0.01, `along the eave in metres: ${u} at ${bearing}`);
+      const key = bearing.toFixed(4); if (at.has(key)) assert.ok(Math.abs(at.get(key) - u) < 1e-3, 'a channel runs straight down'); at.set(key, u);
+    });
+  }
+});
+
+test('two slopes that meet at a slight angle keep straight courses: only a steady bend makes a curved roof', () => {
+  const near = slope(14, 24), next = slope(17, 24, { at: [Math.cos(14 * Math.PI / 180) * 20, -Math.sin(14 * Math.PI / 180) * 20] });
+  const r = slopes(flat([...near, ...next]), null), eave = i => { const [p, q] = [uv(r, i), uv(r, i + 1)]; return (q[1] - p[1]) / (q[0] - p[0]); };
+  assert.ok(Math.abs(Math.abs(eave(6) - eave(0)) - Math.tan(3 * Math.PI / 180)) < 0.005, `the bend of the eaves shows in the courses: ${eave(0)}, ${eave(6)}`);
+});
+
+test('a tower turned a little against its hall keeps the direction of its own roof', () => {
+  const hall = [0, 90, 180, 270].flatMap((w, i) => slope(14 + w, 20, { len: 30, deep: 10, at: [100 * i, 0] })), tower = [0, 90, 180, 270].flatMap((w, i) => slope(23 + w, 14, { len: 8, deep: 5, y0: 30, at: [100 * i, 200] }));
+  const r = slopes(flat([...hall, ...tower]), null);
+  for (let i = 0; i < 48; i += 6) assert.ok(Math.abs(uv(r, i)[1] - uv(r, i + 1)[1]) < 0.01, `${i < 24 ? 'the hall' : 'the tower'}: the eave is one course`);
+});

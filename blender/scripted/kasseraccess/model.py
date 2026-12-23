@@ -23,9 +23,10 @@ def _materials():
         "stair": m("concrete", "kasser_steps", c("#e2dfd6"), 0.85),
         "wall": m("plaster", "kasser_wall", c("#e6dfd1"), 0.91),
         "coping": m("concrete", "kasser_coping", c("#d6d4d0"), 0.87),
-        "red": m("metal", "kasser_maroon", c("#713b36"), 0.58, metal=0.27),
+        "red": m("metal", "kasser_maroon", c("#7a3c42"), 0.58, metal=0.27),
         "bronze": m("metal", "kasser_bronze", c("#2f2b28"), 0.5, metal=0.4),
         "lens": m("glass", "lamp_uplight", c("#d9d6cc"), 0.35),
+        "shade": m("metal", "kasser_shade", c("#2a1712"), 0.9),
     }
 
 
@@ -70,8 +71,9 @@ def _floor(b, t, at, m):
 
 
 def _walls(b, t, at, m):
-    for w in terrace.walls(t):
-        _box(b, at, w["s"], w["u"], (w["foot"], w["top"] - t["coping"]["thick"]), m["wall"])
+    for what, boxes in terrace.blocks(t).items():
+        for s, u, z in boxes:
+            _box(b, at, s, u, z, m[what])
     for s, u, z in terrace.copings(t):
         _box(b, at, s, u, z, m["coping"])
         under = [
@@ -105,23 +107,31 @@ def _rails(b, t, at, turn, red):
             _pipe(b, [p, q], at, red)
 
 
-def _disc(b, x, y, z, r, h, material, sides=16):
+def _drum(b, x, y, z, r, material, sides=16):
+    """A round body that stands upright, from z[0] to z[1]."""
     ring = [math.tau * i / sides for i in range(sides)]
-    v = [(x + r * math.cos(a), y + r * math.sin(a), k) for k in (z - 0.02, z + h) for a in ring]
-    sides_ = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
-    b.faces(v, [*sides_, range(sides, 2 * sides)], material)
+    v = [(x + r * math.cos(a), y + r * math.sin(a), k) for k in z for a in ring]
+    around = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
+    b.faces(v, [*around, range(sides, 2 * sides), range(sides - 1, -1, -1)], material)
 
 
 def _lights(b, t, at, turn, m):
-    """The round lights let into the floor before the theatre's piers, and the lamp on the end of
-    the ramp's wall."""
+    """The round lights let into the floor before the theatre, the lamps on the ramp's walls, which
+    look south, and the lit bollards: a post, a bright ring and a wider cap."""
     for s, u in t["uplights"]:
         x, y, z = at(s, u, terrace.floor_level(t, s))
-        _disc(b, x, y, z, 0.15, 0.008, m["bronze"])
-        _disc(b, x, y, z, 0.115, 0.014, m["lens"])
-    s, u, z = t["sconce"]
-    b.box(at(s + 0.05, u, z), (0.1, 0.16, 0.2), m["bronze"], turn)
-    b.box(at(s + 0.05, u, z - 0.105), (0.07, 0.12, 0.012), m["lens"], turn)
+        _drum(b, x, y, (z - 0.02, z + 0.008), 0.15, m["bronze"])
+        _drum(b, x, y, (z + 0.004, z + 0.014), 0.115, m["lens"])
+    for s, u, z in t["sconces"]:
+        b.box(at(s, u - 0.05, z), (0.28, 0.1, 0.16), m["bronze"], turn)
+        b.box(at(s, u - 0.05, z - 0.084), (0.22, 0.07, 0.012), m["lens"], turn)
+    p = t["bollards"]
+    for s, u in p["at"]:
+        x, y, z = at(s, u, terrace.floor_level(t, s))
+        ring, cap, top = z + p["high"] - 0.06, z + p["high"] - 0.03, z + p["high"]
+        _drum(b, x, y, (z - 0.02, ring + 0.005), p["wide"] / 2, m["bronze"])
+        _drum(b, x, y, (ring, cap + 0.005), p["cap"] / 2 - 0.02, m["lens"])
+        _drum(b, x, y, (cap, top), p["cap"] / 2, m["bronze"])
 
 
 def _stair(b, t, at, m):
