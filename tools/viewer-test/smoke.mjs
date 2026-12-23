@@ -155,8 +155,9 @@ try {
         for (const name of w.names) {
           if (!w.set(name, { seconds: 0 })) return { bad: name };
           w.hold(5);
-          for (const end = performance.now() + 60000; !w.ready;) { // precip.js is in and compiled
-            if (performance.now() > end) return { late: name };
+          // precip.js is in and compiled; before the first snow the trees' winter pictures are drawn and the bare trees in reach grow, which takes a software renderer minutes
+          for (const end = performance.now() + (name === 'snow' ? 240000 : 60000); !w.ready;) {
+            if (performance.now() > end) return { late: name, grown: window.__campus.trees.stats.grown };
             await new Promise(f => setTimeout(f, 200));
           }
           draw();
