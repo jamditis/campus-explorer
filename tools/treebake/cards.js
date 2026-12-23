@@ -11,6 +11,7 @@ import { woodMaterial, woodDepth, geometryOf } from '../../viewer/growntrees.js'
 import { cardMaterial, cardGeometry, TARGET, TONE } from '../../viewer/treecards.js';
 import { JULY, leafColour, sheds, viewsOf, TREE_AZ, TREE_EL, TREE_FRAME } from '../../viewer/treecards-math.js';
 
+document.head.append(Object.assign(document.createElement('base'), { href: '/' })); // the viewer's code asks for its files from the site's root
 const SIDE = 4, F = TREE_FRAME, VIEWS = viewsOf(), COLS = VIEWS.length, W = COLS * F, H = 14, AWAY = 40 * H; // a tree of 14 m, seen from 560 m with a long lens
 const SUNS = [20, 110, 200, 290].map(az => ({ az, el: 45 })); // the light that a picture leaves out is measured under these
 const renderer = new THREE.WebGLRenderer({ antialias: false }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), look = createLook(renderer, scene, camera);

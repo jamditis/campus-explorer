@@ -6,8 +6,7 @@ import { sheds } from '../viewer/treecards-math.js';
 import { SWAP, SWAP_S, swapBand } from '../viewer/treelod-math.js';
 
 // the page's import map, for the modules that draw
-const at = p => new URL(`../${p}`, import.meta.url).href;
-register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => s === 'three' ? { url: ${JSON.stringify(at('vendor/three.module.js'))}, shortCircuit: true } : next(s, c);`)}`);
+register('./three-hook.mjs', import.meta.url);
 globalThis.requestIdleCallback = f => setImmediate(f);
 const THREE = await import('three'), { whole: bareShape, geometryOf, createGrownTrees } = await import('../viewer/growntrees.js');
 const { grow, mesh, whole } = await import('../viewer/tree-grow-math.js');

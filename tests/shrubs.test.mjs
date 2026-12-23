@@ -2,8 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
-const at = f => new URL(`../${f}`, import.meta.url).href;
-register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => s === 'three' ? { url: ${JSON.stringify(at('vendor/three.module.js'))}, shortCircuit: true } : next(s, c);`)}`);
+register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three'), { shrubLeaf, shrubBody, roundOff } = await import('../viewer/shrubs.js');
 const { leafGreen } = await import('../viewer/farview-math.js'), { SURFACE } = await import('../viewer/weather-math.js'), { joinChunks } = await import('../viewer/weather-glsl.js');
 
