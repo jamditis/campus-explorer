@@ -199,6 +199,16 @@ class Hedges(unittest.TestCase):
                 near = min(math.dist((x, y, z), m) for m in mids)
                 self.assertLess(near, 0.2, (x, y, z))
 
+    def test_its_top_is_the_densest_part_and_the_core_under_it_is_lit(self):
+        # a walker looks down on the top in full sun: a dark hole there is the first thing one sees
+        s = plants.row([(0.0, 0.0), (20.0, 0.0)], 0.8, 0.9)
+        mids = [m for m in self.leaves(s) if 1 < m[0] < 19]
+        top = sum(m[2] > 0.6 and abs(m[1]) < 0.2 for m in mids) / 0.4
+        side = sum(m[1] < -0.3 and 0.2 < m[2] < 0.5 for m in mids) / 0.3
+        self.assertGreater(top, 1.25 * side)
+        core = {i for f, k in zip(s.faces, s.slots, strict=True) if k == 1 for i in f}
+        self.assertTrue(all(s.normals[i][2] > 0.5 for i in core if s.verts[i][2] > 0.6))
+
     def test_a_solid_core_fills_the_hedge(self):
         s = plants.row(self.LINE, 0.8, 0.9)
         core = [f for f, k in zip(s.faces, s.slots, strict=True) if k == 1]

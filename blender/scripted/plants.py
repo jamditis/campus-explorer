@@ -334,7 +334,7 @@ def row(line, height, width, ground=lambda x, y: 0.0):
         for a, u in section:
             v, o = place(i, 0.0, a, u, inside=0.05)
             verts.append(v)
-            normals.append((o[0], o[1], -0.45))
+            normals.append((0.0, 0.0, 1.0) if abs(a) < 1 or u == h - bevel else (*o[:2], -0.45))
     faces = []
     for i in range(len(at) - 1):
         for j in range(n):
@@ -345,8 +345,9 @@ def row(line, height, width, ground=lambda x, y: 0.0):
     faces += [(last, last + j + 1, last + j) for j in range(1, n - 1)]
     s.add(verts, faces, normals, slot=1)
 
-    # round the section: up one side, over the shoulders and the top, down the other side
-    pieces = [top - bevel, math.sqrt(2) * bevel, 2 * (half - bevel), math.sqrt(2) * bevel]
+    # round the section: up one side, over the shoulders and the top, down the other side; the top
+    # counts for more than it is wide, because a walker looks down on it in the sun
+    pieces = [top - bevel, math.sqrt(2) * bevel, 3.6 * (half - bevel), math.sqrt(2) * bevel]
     pieces.append(pieces[0])
     girth, end = sum(pieces), 2 * half * top
     whole = girth * run[-1] + 2 * end
@@ -479,7 +480,7 @@ def hedge(name, line, ground, height, width, leaf=None):
     rgb = kit.srgb(leaf) if leaf else HEDGE
     m = kit.mat("foliage", f"clump_hedge_{leaf[1:] if leaf else 'evergreen'}", rgb, rough=1.0)
     _picture(m, "twig", rgb)
-    core = kit.mat("foliage", "hedge_core", tuple(0.3 * c for c in HEDGE), rough=1.0)
+    core = kit.mat("foliage", "hedge_core", tuple(0.45 * c for c in HEDGE), rough=1.0)
     ob = bpy.data.objects.new(f"{name}_UNVERIFIED", _fill(f"{name}_UNVERIFIED", s, [m, core]))
     ob.location = (x0, y0, z0)
     kit.collection().objects.link(ob)
