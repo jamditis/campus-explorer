@@ -107,6 +107,14 @@ class Measured(unittest.TestCase):
         self.assertIsNotNone(height(floor_of(TOP), 80, 45))
 
 
+class Labels(unittest.TestCase):
+    def test_what_repeats_the_roof_on_the_closed_levels_says_that_it_is_inferred(self):
+        said = json.loads((HERE / "structure.json").read_text())["unverified"]
+        self.assertIn("their falls, their ramps and the openings", said)
+        inferred = {label for label, *_ in floors.parts(PLANS["floors"]) if "UNVERIFIED" in label}
+        self.assertLessEqual({"_slabs_UNVERIFIED", "_ramp_walls_UNVERIFIED"}, inferred)
+
+
 class Way(unittest.TestCase):
     """A car's way up: along the aisle of a bay, round the ramp's foot, up the ramp, to the next."""
 

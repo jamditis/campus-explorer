@@ -137,9 +137,9 @@ def parts(plan):
     stems = [ring for n in range(1, len(d["levels"])) for ring in structure.stems(d, n)]
     girders = [ring for n in range(1, len(d["levels"])) for ring in structure.girders(d, n)]
     return [
-        ("_slabs", slabs(d), []),
+        ("_slabs_UNVERIFIED", slabs(d), []),
         ("_way_in_UNVERIFIED", [("slab", way_in(d))], []),
-        ("_ramp_walls", [("ramp_wall_lit", walls[0] + walls[1])], []),
+        ("_ramp_walls_UNVERIFIED", [("ramp_wall_lit", walls[0] + walls[1])], []),
         ("_girders_and_columns_UNVERIFIED", [("tee", girders + columns(d))], []),
         ("_ceiling_stems", [("tee", stems)], []),
         ("_ceiling_lamps_UNVERIFIED", [("tube", lamps(plan, d))], []),
