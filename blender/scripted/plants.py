@@ -8,8 +8,11 @@ the shade inside the plant; a card's normal follows the plant's round shape, whi
 whole and not card by card. Species UNVERIFIED.
 """
 
+import bisect
 import math
 import re
+
+import geom
 
 GOLDEN = math.pi * (3 - math.sqrt(5))
 # colour (linear), the picture on its cards, and the shape's own numbers
@@ -57,9 +60,22 @@ LOOKS = {
         loose=0.05,
         bloom=(100, 0.21, 0.1, 0.17),
     ),
+    # the same for small plants set out by the hundred
+    "bedding": dict(
+        rgb=(0.05, 0.1, 0.03),
+        card="twig",
+        make="mound",
+        wide=0.7,
+        cards=13,
+        size=0.5,
+        loose=0.05,
+        sides=6,
+        bloom=(24, 0.36, 0.1, 0.17),
+    ),
     "plume": dict(rgb=(0.06, 0.1, 0.03), make="feathers", wide=0.5, blades=20, spikes=17),
     "broad": dict(rgb=(0.05, 0.075, 0.02), make="tuft", wide=0.5, blades=22, half=0.09),
 }
+HEDGE = (0.05, 0.085, 0.026)  # a clipped evergreen: yew or box, deep green with some yellow
 SOLID = {"twig": (0.3, 0.19), "spray": (0.5, 0.2)}  # a covered place in the picture: the core's
 
 TALL = 1.7  # metres: from here on a plant has twice the cards, each with four small twigs
@@ -174,12 +190,20 @@ class Shape:
 
 
 def mound(
-    wide, cards, size, loose=0.1, card="twig", repeat=1, bloom=(80, 0.075, 0.45, 0.05), flower=False
+    wide,
+    cards,
+    size,
+    loose=0.1,
+    card="twig",
+    repeat=1,
+    sides=8,
+    bloom=(80, 0.075, 0.45, 0.05),
+    flower=False,
 ):
     """A round shrub: a dome widest over the ground. `bloom`: how many blossoms a flowering one
     carries, their size, how far up they begin and how far they stand off."""
     s, w = Shape(card), wide
-    s.core([(w * 0.74, -0.05), (w * 0.88, 0.3), (w * 0.76, 0.62), (w * 0.4, 0.86)])
+    s.core([(w * 0.74, -0.05), (w * 0.88, 0.3), (w * 0.76, 0.62), (w * 0.4, 0.86)], sides=sides)
 
     def surface(t, a):
         up = math.radians(-25 + 115 * (1 - (1 - t) ** 0.75))  # even over the dome
@@ -277,6 +301,91 @@ def shape(look, tall=False, flower=False):
     return s
 
 
+def row(line, height, width, ground=lambda x, y: 0.0):
+    """A clipped hedge along `line` ([(x, y), ...], metres), its foot at `ground(x, y)`: a closed
+    dark core (slot 1, solid) under twigs that lie close on its top, its sides and its ends. A tall
+    row has larger cards, each with four small twigs."""
+    size, repeat = (0.6, 2) if height >= TALL else (0.28, 1)
+    s, at = Shape("twig"), [(p[0], p[1]) for p in geom.resample(line, 2.0)]
+    # the twigs stand off this section by about a third of their length
+    half, top = max(0.1, width / 2 - 0.35 * size), height - 0.35 * size
+    bevel = min(0.15, 0.3 * half, 0.3 * top)
+    feet, run = [ground(*p) for p in at], [0.0]
+    for a, b in zip(at, at[1:], strict=False):
+        run.append(run[-1] + math.dist(a, b))
+    sides = [geom.offset(at, half), geom.offset(at, -half)]
+    out = [[(q[0] - p[0], q[1] - p[1]) for p, q in zip(at, e, strict=True)] for e in sides]
+
+    def place(i, f, across, up, inside=0.0):
+        """The point `f` of the way from place `i` of the line to the next, `across` the row (-1 to
+        1, 1 on its left) and `up`; and the way out at that side."""
+        j, e = min(i + 1, len(at) - 1), out[0 if across >= 0 else 1]
+        mix = lambda a, b: a + (b - a) * f  # noqa: E731
+        o = [mix(e[i][k], e[j][k]) for k in (0, 1)]
+        far = abs(across) * (1 - inside / half)
+        x, y = (mix(at[i][k], at[j][k]) + far * o[k] for k in (0, 1))
+        return (x, y, mix(feet[i], feet[j]) + up), _unit((*o, 0.0))
+
+    # the core, 5 cm in: sections joined one to the next, the foot in the ground
+    k, h = 1 - bevel / half, top - 0.05
+    section = [(1, -0.1), (1, h - bevel), (k, h), (-k, h), (-1, h - bevel), (-1, -0.1)]
+    n, verts, normals = len(section), [], []
+    for i in range(len(at)):
+        for a, u in section:
+            v, o = place(i, 0.0, a, u, inside=0.05)
+            verts.append(v)
+            normals.append((o[0], o[1], -0.45))
+    faces = []
+    for i in range(len(at) - 1):
+        for j in range(n):
+            a, b = i * n + j, i * n + (j + 1) % n
+            faces += [(a, a + n, b + n), (a, b + n, b)]
+    last = (len(at) - 1) * n
+    faces += [(0, j, j + 1) for j in range(1, n - 1)]
+    faces += [(last, last + j + 1, last + j) for j in range(1, n - 1)]
+    s.add(verts, faces, normals, slot=1)
+
+    # round the section: up one side, over the shoulders and the top, down the other side
+    pieces = [top - bevel, math.sqrt(2) * bevel, 2 * (half - bevel), math.sqrt(2) * bevel]
+    pieces.append(pieces[0])
+    girth, end = sum(pieces), 2 * half * top
+    whole = girth * run[-1] + 2 * end
+    low = 0.3 * size  # a twig grows up from its place: no tip over the clipped top
+    brow = max(low, top - bevel - 0.45 * size)
+
+    def surface(t, a):
+        u, area = a / math.tau % 1.0, t * whole
+        if area < end or area > whole - end:
+            first = area < end
+            i, up = (0, area / end) if first else (len(at) - 1, (whole - area) / end)
+            p, o = place(i, 0.0, 2 * u - 1, low + (brow - low) * up)
+            turn = 1.0 if (2 * u - 1 >= 0) == first else -1.0
+            return p, (-turn * o[1], turn * o[0], 0.0)
+        q, d = (area - end) / girth, u * girth
+        i = max(0, min(bisect.bisect_right(run, q) - 1, len(at) - 2))
+        f = (q - run[i]) / (run[i + 1] - run[i])
+        j = 0
+        while j < 4 and d > pieces[j]:
+            d -= pieces[j]
+            j += 1
+        d /= pieces[j]
+        slope = bevel / half
+        across, up, flat, high = [
+            (1.0, low + d * (brow - low), 1.0, 0.0),
+            (1 - d * slope, top - bevel * (1.4 - d), 1.0, 1.0),
+            ((1 - 2 * d) * (1 - slope), top - 0.02, 0.0, 1.0),
+            (-1 + (1 - d) * slope, top - bevel * (0.4 + d), 1.0, 1.0),
+            (-1.0, brow - d * (brow - low), 1.0, 0.0),
+        ][j]
+        p, o = place(i, f, across, up)
+        lean = 0.3 * high  # on the top the twigs lie every way
+        way = (flat * o[0] + lean * noise(a, 7), flat * o[1] + lean * noise(a, 8), high)
+        return p, _unit(way)
+
+    s.cards(surface, round(3.5 * whole / size**2), size, 0.04, repeat)
+    return s
+
+
 def _image(name, pixels):
     """A Blender image from an (n, n) or (n, n, 3) picture. The name (and the path it is known by)
     has the form the web exporter lets through; "Color" and "Opacity" tell it what each is."""
@@ -317,6 +426,23 @@ def _picture(m, card, rgb):
     nt.links.new(holes.outputs["Color"], p.inputs["Alpha"])
 
 
+def _fill(name, s, mats):
+    """A Blender mesh of the shape `s` with one material for each of its slots."""
+    import bpy
+
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(s.verts, [], s.faces)
+    uv = me.uv_layers.new(name="UVMap")
+    uv.data.foreach_set("uv", [c for f in s.faces for i in f for c in s.uvs[i]])
+    for m in mats:
+        me.materials.append(m)
+    if len(mats) > 1:
+        me.polygons.foreach_set("material_index", s.slots)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.normals_split_custom_set_from_vertices(s.normals)
+    return me
+
+
 def _mesh(look, tall, leaf, petal):
     """The shared mesh of one look with its own colours ("#rrggbb" or None)."""
     import bpy
@@ -327,23 +453,37 @@ def _mesh(look, tall, leaf, petal):
     me = bpy.data.meshes.get(name)
     if me is not None:
         return me
-    s, me = shape(look, tall, bool(petal)), bpy.data.meshes.new(name)
-    me.from_pydata(s.verts, [], s.faces)
+    s = shape(look, tall, bool(petal))
     rgb, card = kit.srgb(leaf) if leaf else LOOKS[look]["rgb"], LOOKS[look].get("card")
     own = f"{leaf[1:]}_{card or 'blade'}" if leaf else look
     m = kit.mat("foliage", f"clump_{own}", rgb, rough=1.0)
     m.use_backface_culling = s.doubled
     if card:
         _picture(m, card, rgb)
-        uv = me.uv_layers.new(name="UVMap")
-        uv.data.foreach_set("uv", [c for f in s.faces for i in f for c in s.uvs[i]])
-    me.materials.append(m)
+    mats = [m]
     if petal:
-        me.materials.append(kit.mat("foliage", f"blossom_{petal[1:]}", kit.srgb(petal), rough=0.9))
-        me.polygons.foreach_set("material_index", s.slots)
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    me.normals_split_custom_set_from_vertices(s.normals)
-    return me
+        mats.append(kit.mat("foliage", f"blossom_{petal[1:]}", kit.srgb(petal), rough=0.9))
+    return _fill(name, s, mats)
+
+
+def hedge(name, line, ground, height, width, leaf=None):
+    """A clipped hedge (`row`) as one object, evergreen unless the plan gives its colour `leaf`
+    ("#rrggbb"). Its core is a material of its own: a walker goes through leaves, not through it.
+    Species UNVERIFIED."""
+    import bpy
+    import kit
+
+    (x0, y0), z0 = line[0][:2], ground(*line[0][:2])
+    near = [(p[0] - x0, p[1] - y0) for p in line]
+    s = row(near, height, width, lambda x, y: ground(x + x0, y + y0) - z0)
+    rgb = kit.srgb(leaf) if leaf else HEDGE
+    m = kit.mat("foliage", f"clump_hedge_{leaf[1:] if leaf else 'evergreen'}", rgb, rough=1.0)
+    _picture(m, "twig", rgb)
+    core = kit.mat("foliage", "hedge_core", tuple(0.3 * c for c in HEDGE), rough=1.0)
+    ob = bpy.data.objects.new(f"{name}_UNVERIFIED", _fill(f"{name}_UNVERIFIED", s, [m, core]))
+    ob.location = (x0, y0, z0)
+    kit.collection().objects.link(ob)
+    return ob
 
 
 def clump(name, at, angle, look="green", height=0.6, *, width=None, leaf=None, flower=None,

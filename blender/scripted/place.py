@@ -140,7 +140,7 @@ def fences(lay, terrain):
         name, kind = _name(f["zone"], f, "fence"), f.get("kind", "chain_link_black")
         if kind == "hedge":
             size = f.get("height", 4.5), f.get("width", 1.6)
-            out.append(hedge(name, line, at, *size, f.get("colour")))
+            out.append(plants.hedge(name, line, at, *size, f.get("colour")))
         elif f.get("crown"):
             size = f["thickness"], f["top"], f["foot"] if "foot" in f else at(*line[0]) - 0.3
             own = {k: f[k] for k in ("colour", "cap") if k in f}
@@ -174,47 +174,6 @@ def fences(lay, terrain):
             colour = "black" if "black" in kind else "galvanised"
             out.append(fixtures.fence(name, line, f.get("height", 1.8), ground=at, colour=colour))
     return out
-
-
-def hedge(name, line, ground, height, width, colour=None):
-    """A clipped row as one solid: a rounded section swept along the line, evergreen unless the plan
-    gives its `colour` ("#rrggbb"). Species UNVERIFIED.
-    """
-    b = kit.Builder(name + "_UNVERIFIED")
-    leaf = kit.mat("foliage", "hedge_evergreen", (0.035, 0.075, 0.03), rough=1.0)
-    if colour:
-        leaf = kit.mat("foliage", f"hedge_{colour[1:]}", kit.srgb(colour), rough=1.0)
-    pts = geom.resample(line, 2.0)
-    left = geom.offset([(p[0], p[1]) for p in pts], width / 2)
-    right = geom.offset([(p[0], p[1]) for p in pts], -width / 2)
-    # section across the row: foot, shoulder, rounded top, shoulder, foot (as fractions of width and
-    # height)
-    sec = [
-        (1.0, 0.0),
-        (1.0, 0.72),
-        (0.6, 0.95),
-        (0.0, 1.0),
-        (-0.6, 0.95),
-        (-1.0, 0.72),
-        (-1.0, 0.0),
-    ]
-    verts, faces = [], []
-    for i, p in enumerate(pts):
-        z = ground(p[0], p[1])
-        wobble = (
-            1 + 0.06 * math.sin(i * 1.7) + 0.04 * math.sin(i * 0.61)
-        )  # shrubs in a row are not all one height
-        for k, h in sec:
-            x = p[0] + (left[i][0] - p[0]) * k if k >= 0 else p[0] + (right[i][0] - p[0]) * -k
-            y = p[1] + (left[i][1] - p[1]) * k if k >= 0 else p[1] + (right[i][1] - p[1]) * -k
-            verts.append((x, y, z - 0.1 + h * height * wobble))
-        if i:
-            a, c = (i - 1) * len(sec), i * len(sec)
-            faces += [(a + j, c + j, c + j + 1, a + j + 1) for j in range(len(sec) - 1)]
-    n = len(sec)
-    faces += [tuple(range(n)), tuple(range((len(pts) - 1) * n + n - 1, (len(pts) - 1) * n - 1, -1))]
-    b.faces(verts, faces, leaf, smooth=True)
-    return b.finish()
 
 
 def points(lay, terrain):

@@ -167,6 +167,11 @@ for kind, (ob, top) in made.items():
     check(ok, f"{kind}: from {min(zs):.2f} to {max(zs):.2f} m over the ground, {top} m asked")
     faces = len(ob.data.polygons)
     check(ob.name.endswith("_UNVERIFIED") and 0 < faces < 1600, f"{kind}: {ob.name}, {faces} faces")
+row = plants.hedge("SW_smoke_hedge", [(8, 24), (14, 24)], lambda x, y: LEVEL, 0.8, 0.9)
+mats = [m.name for m in row.data.materials]
+check(mats == ["SW_foliage_clump_hedge_evergreen", "SW_foliage_hedge_core"], f"a hedge: {mats}")
+core = [p for p in row.data.polygons if p.material_index == 1]
+check(max(row.data.vertices[i].co.z for p in core for i in p.vertices) > 0.6, "a hedge is solid")
 again = plants.clump("SW_smoke_again", (0, 20, LEVEL), 0, "green", 0.5)
 check(again.data is made["clump green"][0].data, "plants of one look share a mesh")
 own = plants.clump("SW_smoke_own", (3, 20, LEVEL), 0, "green", 0.5, leaf="#c3c9c2", flower="cream")

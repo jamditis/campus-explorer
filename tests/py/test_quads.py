@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPTED))
 import court_steps  # noqa: E402
 import geom  # noqa: E402
 import layout  # noqa: E402
+import plants  # noqa: E402
 
 LISTS = ("surfaces", "curbs", "fences", "buildings", "points")
 GUESS = re.compile(r"\b(guess|inferred|assumed|unverified)", re.I)
@@ -77,6 +78,11 @@ class Quads(unittest.TestCase):
         self.assertAlmostEqual(middle(band)[1], 6.3, delta=0.4)
         for k in (0, 1):
             self.assertAlmostEqual(max(p[k] for p in band) - min(p[k] for p in band), 9, delta=0.6)
+        look = {s["name"]: s for s in self.lay["surfaces"]}
+        for name in ("gr plaza brick", "gr plaza middle"):
+            self.assertEqual(look[name]["bond"], "herringbone")
+        white = plants.colour(look["gr plaza white quatrefoil"]["colour"])
+        self.assertGreater(min(int(white[k : k + 2], 16) for k in (1, 3, 5)), 205)
         slabs = [ring(f"gr name slab {k}") for k in range(1, 5)]
         self.assertAlmostEqual(middle([p for s in slabs for p in s])[0], 0, delta=0.15)
         self.assertEqual(slabs, sorted(slabs, key=lambda s: s[0][0]))  # read from the door

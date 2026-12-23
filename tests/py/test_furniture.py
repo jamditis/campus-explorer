@@ -106,7 +106,11 @@ class Plants(unittest.TestCase):
     def test_bedding_flowers_hide_most_of_their_leaves(self):
         # a cushion (petunias) seen from above and a feathered flower (celosia) from the side: what
         # a flower bed shows is its blossoms' colour
-        for look, away in (("cushion", (0.0, 0.0, 1.0)), ("plume", (0.0, -1.0, 0.25))):
+        for look, away in (
+            ("cushion", (0.0, 0.0, 1.0)),
+            ("bedding", (0.0, 0.0, 1.0)),
+            ("plume", (0.0, -1.0, 0.25)),
+        ):
             s = plants.shape(look, flower=True)
             faced = [0.0, 0.0]
             for f, k in zip(s.faces, s.slots, strict=True):
@@ -116,22 +120,27 @@ class Plants(unittest.TestCase):
 
     def test_a_flower_bed_seen_from_the_air_is_its_flowers(self):
         # far away the leaf cards close up: none may stand over the blossoms
-        s = plants.shape("cushion", flower=True)
-        tops = [0, 0]
-        for i in range(400):
-            r, a = 0.75 * math.sqrt((i + 0.5) / 400), i * 2.399963
-            x, y, best = r * math.cos(a), r * math.sin(a), (-1.0, 0)
-            for f, k in zip(s.faces, s.slots, strict=True):
-                (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (s.verts[j] for j in f)
-                whole = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
-                if abs(whole) < 1e-9:
-                    continue
-                u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / whole
-                v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / whole
-                if u >= 0 and v >= 0 and u + v <= 1:
-                    best = max(best, (u * az + v * bz + (1 - u - v) * cz, k))
-            tops[best[1]] += 1
-        self.assertGreater(tops[1], 0.7 * sum(tops))
+        for look, reach in (("cushion", 0.75), ("bedding", 0.55)):
+            s = plants.shape(look, flower=True)
+            tops = [0, 0]
+            for i in range(400):
+                r, a = reach * math.sqrt((i + 0.5) / 400), i * 2.399963
+                x, y, best = r * math.cos(a), r * math.sin(a), (-1.0, 0)
+                for f, k in zip(s.faces, s.slots, strict=True):
+                    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (s.verts[j] for j in f)
+                    whole = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+                    if abs(whole) < 1e-9:
+                        continue
+                    u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / whole
+                    v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / whole
+                    if u >= 0 and v >= 0 and u + v <= 1:
+                        best = max(best, (u * az + v * bz + (1 - u - v) * cz, k))
+                tops[best[1]] += 1
+            self.assertGreater(tops[1], 0.7 * sum(tops), look)
+
+    def test_a_bed_of_hundreds_is_light(self):
+        # the bed round the stage of the amphitheatre holds about 800 of them
+        self.assertLess(len(plants.shape("bedding", flower=True).faces), 130)
 
     def test_a_blade_with_two_faces_shows_each_from_its_own_side(self):
         # drawn from both sides, the back face would lie over the front one with its light turned
@@ -159,6 +168,61 @@ class Plants(unittest.TestCase):
             twice = [v[0] for v in sizes.values() if len(v) == 2]
             leaf[look] = sum(twice) / plants.LOOKS[look]["blades"]
         self.assertGreater(leaf["broad"], 3 * leaf["grass"])
+
+
+class Hedges(unittest.TestCase):
+    """A clipped hedge: leaves over a dark solid core that stops a walker."""
+
+    LINE = [(0.0, 0.0), (6.0, 0.0), (6.0, 4.0)]
+
+    def leaves(self, s):
+        """The middle of every card: its four corners follow each other."""
+        first = s.slots.index(0)
+        return [
+            tuple(sum(s.verts[j][k] for j in {*s.faces[n], *s.faces[n + 1]}) / 4 for k in range(3))
+            for n in range(first, len(s.faces), 2)
+        ]
+
+    def test_a_hedge_has_its_height_and_width(self):
+        s = plants.row(self.LINE, 0.8, 0.9)
+        xs, ys, zs = zip(*s.verts, strict=True)
+        self.assertAlmostEqual(max(zs), 0.8, delta=0.1)  # a few shoots stand out
+        self.assertLess(min(zs), 0.0)
+        self.assertAlmostEqual(min(ys), -0.45, delta=0.12)
+        self.assertAlmostEqual(max(xs), 6.45, delta=0.12)
+
+    def test_leaves_cover_the_top_and_the_sides_without_a_gap(self):
+        mids = self.leaves(plants.row(self.LINE, 0.8, 0.9))
+        for k in range(20):
+            x = 0.2 + 0.25 * k
+            for y, z in ((0.0, 0.76), (-0.25, 0.76), (-0.42, 0.45), (-0.42, 0.15), (0.42, 0.3)):
+                near = min(math.dist((x, y, z), m) for m in mids)
+                self.assertLess(near, 0.2, (x, y, z))
+
+    def test_a_solid_core_fills_the_hedge(self):
+        s = plants.row(self.LINE, 0.8, 0.9)
+        core = [f for f, k in zip(s.faces, s.slots, strict=True) if k == 1]
+        zs = [s.verts[i][2] for f in core for i in f]
+        self.assertGreater(max(zs), 0.6)
+        ys = [s.verts[i][1] for f in core for i in f if s.verts[i][0] < 5]
+        self.assertLess(min(ys), -0.3)
+        self.assertGreater(max(ys), 0.3)
+        edges = {}
+        for f in core:  # closed: every edge has two faces
+            for a, b in zip(f, (*f[1:], f[0]), strict=True):
+                edges[frozenset((a, b))] = edges.get(frozenset((a, b)), 0) + 1
+        self.assertEqual(set(edges.values()), {2})
+
+    def test_a_hedge_stands_on_its_ground(self):
+        s = plants.row([(0.0, 0.0), (10.0, 0.0)], 0.6, 0.8, lambda x, y: 0.1 * x)
+        far = [z for x, _, z in s.verts if x > 9.9]
+        self.assertAlmostEqual(max(far), 1.6, delta=0.14)
+
+    def test_a_tall_row_costs_less_for_each_square_metre(self):
+        low, tall = plants.row(self.LINE, 0.8, 0.9), plants.row(self.LINE, 6.0, 4.0)
+        area = lambda h, w: 10.0 * (2 * h + w)  # noqa: E731
+        self.assertLess(len(tall.faces) / area(6.0, 4.0), 0.5 * len(low.faces) / area(0.8, 0.9))
+        self.assertLess(len(low.faces) / area(0.8, 0.9), 130)
 
 
 class Beds(unittest.TestCase):

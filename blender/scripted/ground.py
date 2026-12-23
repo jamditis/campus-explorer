@@ -53,7 +53,7 @@ COLOUR = {
     "concrete_worn": (0.28, 0.25, 0.2),  # old concrete, two thirds as light in the 2020 ortho
     "brick": (0.32, 0.11, 0.07),
     "pavers": (0.33, 0.27, 0.235),  # the tan and grey blocks of the theatre's drive
-    "brick_pavers": (0.545, 0.253, 0.167),  # red brick laid flat: the plaza of the Alumni Green
+    "brick_pavers": (0.6, 0.24, 0.1),  # red brick laid flat: the plaza of the Alumni Green
     "flagstone": (0.36, 0.31, 0.235),  # tan and grey natural stone (photographs of the stage)
     "water": (0.02, 0.045, 0.045),  # dark blue-green; the viewer sets its own (look.js, water)
 }

@@ -441,6 +441,8 @@ def check_surface(s):
             raise ValueError(f"{name}: {s['kind']} takes no colour of its own")
         if plants.colour(s["colour"]) is None:
             raise ValueError(f"{name}: colour {s['colour']!r} is not #rrggbb")
+    if "bond" in s and (s["kind"] not in ("pavers", "brick_pavers") or s["bond"] != "herringbone"):
+        raise ValueError(f"{name}: only pavers have a bond, and only herringbone needs a word")
 
 
 # kinds that show the colour of their plan. The viewer gives lawns and water theirs by place, and
@@ -452,8 +454,12 @@ TONED = {
 
 
 def tone(s):
-    """The last word of a surface's material name: "base", or the digits of its own `colour`."""
-    return s["colour"].lstrip("#").lower() if "colour" in s else "base"
+    """The last words of a surface's material name: its `bond` (the viewer draws the pavers by it)
+    and the digits of its own `colour`; "base" with neither."""
+    words = [s["bond"]] if "bond" in s else []
+    if "colour" in s:
+        words.append(s["colour"].lstrip("#").lower())
+    return "_".join(words) or "base"
 
 
 FEW = 16  # faces: a tile's corner cut off by the grid; it stays with the tile beside it

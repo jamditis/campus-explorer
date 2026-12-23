@@ -39,6 +39,21 @@ class Tone(unittest.TestCase):
         self.assertEqual(layout.tone(surface(colour="#75625A")), "75625a")
         self.assertEqual(layout.tone(surface(colour="#75625a")), "75625a")
 
+    def test_pavers_in_herringbone_say_so_in_their_material(self):
+        # the viewer draws the bond it finds in the name; plain pavers lie in running bond
+        for kind in ("pavers", "brick_pavers"):
+            s = surface(kind, bond="herringbone")
+            layout.check_surface(s)
+            self.assertEqual(layout.tone(s), "herringbone")
+        self.assertEqual(
+            layout.tone(surface(bond="herringbone", colour="#75625a")), "herringbone_75625a"
+        )
+
+    def test_a_bond_the_viewer_does_not_draw_is_an_error(self):
+        for kind, bond in (("concrete", "herringbone"), ("pavers", "basket"), ("brick", "running")):
+            with self.assertRaises(ValueError):
+                layout.check_surface(surface(kind, bond=bond))
+
     def test_the_strips_of_a_plan_are_checked_too(self):
         plan = dict(
             footprint=SQUARE,

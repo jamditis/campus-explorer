@@ -29,7 +29,7 @@ export const MEASURED = {
   'SW_concrete_base': [0.425, 0.378, 0.32], // walks and squares: a warm sand grey
   'SW_concrete_worn_base': [0.28, 0.25, 0.2],
   'SW_concrete_curb_concrete': [0.387, 0.343, 0.296],
-  'SW_pavers_red_base': [0.545, 0.253, 0.167], // brick laid flat: the plaza of the Alumni Green
+  'SW_pavers_red_base': [0.6, 0.24, 0.1], // brick laid flat: the plaza of the Alumni Green
   'SW_pavers_base': [0.33, 0.27, 0.235],
   'SW_mulch_base': [0.101, 0.071, 0.034],
   'WS87_median_mulch_dark_JOEphoto': [0.09, 0.062, 0.038],
