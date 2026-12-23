@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { farCells, FAR_CELL } from '../viewer/trees-math.js';
+import { farCells, FAR_CELL, treeRecord } from '../viewer/trees-math.js';
 
 // far trees: [x, y, z, crown radius, height] per tree, three.js axes
 const A = new Float32Array([
@@ -42,33 +42,79 @@ test('a stand-in record gives the far tree trees.js draws: crown, base, trunk, h
   assert.equal(standIn(a, 0).trunkH, 0.5); // a low crown keeps a 0.5 m trunk (the film's clearance)
 });
 
-test('a far-tree card shows the baked view nearest the eye, turned with its tree', async () => {
-  const { frameFor, TREE_AZ, TREE_EL } = await import('../viewer/treecards-math.js');
+test('a card shows the baked view nearest the eye, turned with its tree', async () => {
+  const { frameFor, viewsOf, TREE_AZ, TREE_EL } = await import('../viewer/treecards-math.js');
   const s = Math.SQRT1_2;
   assert.equal(frameFor([0, 0, 1], 0), 0); // level, from +z: the first picture
   assert.equal(frameFor([1, 0, 0], 0), 2); // from +x: a quarter turn, 1.5 steps of 60 degrees rounds up
-  assert.equal(frameFor([0, s, s], 0), TREE_AZ); // 45 degrees up: the overview row (36)
-  assert.equal(frameFor([0, 0.99, 0.14], 0), 2 * TREE_AZ); // from above: the top row
-  assert.equal(frameFor([0, 0, 1], Math.PI / 3), TREE_AZ - 1); // the tree turned one step: the picture one step back
-  assert.equal(TREE_EL.length * TREE_AZ, 18);
+  assert.equal(frameFor([0, s, s], 0), TREE_AZ[0]); // 45 degrees up: the overview row (36)
+  assert.equal(frameFor([0, 0.99, 0.14], 0), TREE_AZ[0] + TREE_AZ[1]); // from above: the last views
+  assert.equal(frameFor([0, 0, 1], Math.PI / 3), TREE_AZ[0] - 1); // the tree turned one step: the picture one step back
+  assert.equal(TREE_EL.length, TREE_AZ.length); assert.equal(viewsOf().length, TREE_AZ.reduce((a, b) => a + b));
+  for (const [i, { a, e }] of viewsOf().entries()) assert.equal(frameFor([Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], 0), i, `view ${i}`);
 });
 
-test('a tree with no species borrows a broadleaf, the same one every time; a few trees turn', async () => {
-  const { borrowSpecies, hash2, cardTint } = await import('../viewer/treecards-math.js');
-  const sp = ['AmericanBeech', 'NorwaySpruce', 'RedMaple', 'WhitePine'].map(name => ({ name }));
-  for (const h of [0, 0.3, 0.6, 0.99]) assert.ok([0, 2].includes(borrowSpecies(sp, h)));
-  assert.equal(borrowSpecies(sp.slice(1, 2), 0.5), 0); // only a conifer baked: that one
+test('a tree with no kind borrows a broadleaf, the same one every time', async () => {
+  const { borrowRow, hash2 } = await import('../viewer/treecards-math.js');
+  const rows = ['AmericanBeech', 'NorwaySpruce', 'RedMaple', 'WhitePine'].map(name => ({ name }));
+  for (const h of [0, 0.3, 0.6, 0.99]) assert.ok([0, 2].includes(borrowRow(rows, h)));
+  assert.equal(borrowRow(rows.slice(1, 2), 0.5), 0); // only a conifer baked: that one
   assert.equal(hash2(12.5, -40), hash2(12.5, -40));
   assert.ok(hash2(12.5, -40) >= 0 && hash2(12.5, -40) < 1);
-  let turning = 0; for (let i = 0; i < 1000; i++) { const [r, g] = cardTint(hash2(i, 7), 0.5); if (r > g) turning++; }
-  assert.ok(turning > 80 && turning < 170, `${turning} of 1000 turning`);
 });
 
-test('the baked atlas was made with the frame layout the viewer reads', async () => {
-  const { TREE_AZ, TREE_EL, TREE_FRAME } = await import('../viewer/treecards-math.js');
-  const { readFileSync } = await import('node:fs');
-  const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url)));
-  assert.equal(meta.az, TREE_AZ); assert.deepEqual(meta.el, TREE_EL); assert.equal(meta.frame, TREE_FRAME);
-  assert.deepEqual(meta.grid, [TREE_AZ * TREE_EL.length, meta.species.length]);
-  for (const s of meta.species) assert.ok(s.r > 0.4 && s.r < 1.5 && Number.isFinite(s.yaw0), s.name);
+test('a tree wears the picture of its kind at its age, or else of its kind', async () => {
+  const { rowOf } = await import('../viewer/treecards-math.js'), rows = [['PinOak', 'grown'], ['RedMaple', 'grown'], ['PinOak', 'old']].map(([name, age]) => ({ name, age }));
+  assert.equal(rowOf(rows, { name: 'PinOak', age: 'old' }), 2); assert.equal(rowOf(rows, { name: 'PinOak', age: 'young' }), 0); assert.equal(rowOf(rows, { name: 'RedMaple', age: 'old' }), 1);
+});
+
+test('the pictures of the cards are of the trees that the page grows, in the views the viewer reads', async () => {
+  const { TREE_AZ, TREE_EL, TREE_FRAME, viewsOf, rowOf } = await import('../viewer/treecards-math.js'), { KINDS } = await import('../viewer/trees-math.js');
+  const { habitOf, AGES } = await import('../viewer/tree-grow-math.js'), { ROWS } = await import('../tools/treebake/bake.mjs'), { readFileSync } = await import('node:fs');
+  const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url))), { rows } = meta;
+  assert.deepEqual(meta.az, TREE_AZ); assert.deepEqual(meta.el, TREE_EL); assert.equal(meta.frame, TREE_FRAME);
+  assert.deepEqual(meta.grid, [viewsOf().length, rows.length]); assert.deepEqual(rows.map(r => [r.name, r.age]), ROWS);
+  // baked again when a tree grows another way: its first seed and its width say so
+  for (const r of rows) { const S = habitOf(r.name, r.age), n = `${r.name} ${r.age}`; assert.equal(r.seed, S.seeds[0], n); assert.equal(r.width, S.box, n); assert.ok(r.r > 0.48 && r.r < 0.75, n); assert.ok(r.wood.every(v => v > 0.03 && v < 0.4), n); }
+  for (const name of [...KINDS, 'OldCedar']) for (const age of Object.keys(AGES)) assert.ok(rowOf(rows, { name, age }) >= 0, name);
+  for (const f of ['treecards.webp', 'treecards-tone.webp', 'treecards-n.webp']) assert.ok(readFileSync(new URL(`../viewer/${f}`, import.meta.url)).length < 300000, f);
+});
+
+test('a tree is the same tree in its tile and in the far version of it', async () => {
+  const { treeRecord, standIn, kindIn, kindOfGreen, KINDS } = await import('../viewer/trees-math.js');
+  assert.equal(kindIn('Leaf_PinOak_v2'), 'PinOak'); assert.equal(kindIn('Leaf_COLES_pine_tuft'), 'WhitePine'); assert.equal(kindIn('Leaf_boxwood'), null);
+  assert.equal(kindOfGreen([0.0601, 0.0779, 0.0231]), 'PinOak'); assert.equal(kindOfGreen([0.111, 0.146, 0.06]), 'WhitePine');
+  // the far version's record has the same numbers, rounded to its precision
+  const rec = [40.2, 151.1, -77.4, 5, 5.5, 5.2, 40.1, 140, -77.3, 8.1, 0, 0, 0], off = rec.map(v => Math.fround(v + 0.004));
+  const a = treeRecord('PinOak', standIn(rec)), b = treeRecord('PinOak', standIn(off));
+  for (const k of ['key', 'yaw', 'name', 'age', 'seed', 'colour']) assert.deepEqual(a[k], b[k], k);
+  assert.ok(Math.abs(a.wide - b.wide) < 0.01 && Math.abs(a.h - 16.2) < 1e-9); assert.equal(a.kind, 'PinOak');
+  // neighbours turn and look apart
+  const c = treeRecord('PinOak', standIn(rec.map((v, i) => (i % 3 === 0 && i < 9 && i !== 3 ? v + 6 : v)))); assert.notEqual(a.yaw, c.yaw); assert.notDeepEqual(a.colour, c.colour);
+  assert.equal(KINDS.length, 10);
+});
+
+test('a tree in a wood knows how closely the others stand round it, and one alone that it is alone', async () => {
+  const { crowdBook } = await import('../viewer/trees-math.js');
+  const tree = (x, z, r = 4, h = 14, y = 0) => ({ beside: [x, z, r, y + 0.62 * h, y + h], crowd: -1 }), of = list => { crowdBook().put(list); return list.map(t => t.crowd); };
+  assert.deepEqual(of([tree(0, 0), tree(100, 0)]), [0, 0]); // too far to matter
+  const wood = []; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) wood.push(tree(8 * i + 4 * (j & 1), j * 6.93)); // crown to crown
+  const c = of(wood); assert.ok(c[40] > 0.85 && c[40] <= 1, `inside: ${c[40]}`); assert.ok(c[4] > 0.4 && c[4] < 0.7, `at its edge: ${c[4]}`); assert.ok(c[0] < c[4], 'at its corner');
+  const [end, mid] = of([tree(-8, 0), tree(0, 0), tree(8, 0)]); assert.ok(mid > 0.2 && mid < 0.4, `in a row: ${mid}`); assert.ok(Math.abs(end - mid / 2) < 0.01);
+  const [low, tall] = of([tree(0, 0, 2, 6), tree(6, 0, 5, 20)]); assert.ok(low > 0.25); assert.equal(tall, 0, 'what does not reach the middle of a crown takes nothing from it');
+  assert.ok(of([tree(0, 0), tree(12, 0)])[0] < of([tree(0, 0), tree(8, 0)])[0], 'a gap lets light in');
+  const seat = of([tree(0, 0), tree(8, 0, 4, 14, 6)])[0]; assert.ok(seat > of([tree(0, 0), tree(8, 0)])[0], 'one that stands higher up a slope takes more');
+});
+
+test('trees that come and go change what stands beside them, and nothing else', async () => {
+  const { crowdBook } = await import('../viewer/trees-math.js');
+  const wood = Array.from({ length: 400 }, (_, i) => { const a = i * 2.399963, r = 5 * Math.sqrt(i), h = 10 + i % 9; return { beside: [r * Math.cos(a), r * Math.sin(a), 3 + i % 4, 0.62 * h, h], crowd: -1 }; });
+  const book = crowdBook(); book.put(wood); const all = wood.map(t => t.crowd), tile = wood.slice(100, 130), rest = wood.filter(t => !tile.includes(t));
+  book.put([], tile); const without = rest.map(t => t.crowd); assert.ok(rest.some((t, i) => t.crowd < all[wood.indexOf(t)] - 0.05), 'its neighbours stand freer');
+  crowdBook().put(rest); assert.ok(rest.every((t, i) => Math.abs(t.crowd - without[i]) < 1e-9), 'as if it had never stood there');
+  const again = crowdBook(); again.put(rest); again.put(tile); assert.ok(wood.every((t, i) => Math.abs(t.crowd - all[i]) < 1e-9), 'whichever tile comes first');
+});
+test('a tree that stands in PLACES is as wide there as the photographs show it', () => {
+  const at = (x, y) => treeRecord('PinOak', { c: [x, 146, -y], s: [5, 7, 7.6], base: [x, 136, -y], h: 18.7, rad: 0.3 }), wide = at(-57.4, -50.4), other = at(-40, -80);
+  assert.equal(wide.age, 'old'); assert.equal(other.age, 'grown'); assert.ok(Math.abs(wide.wide / other.wide - 1.35) < 1e-9);
 });

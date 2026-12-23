@@ -140,6 +140,7 @@ node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.
 # the town's ground for a phone's opening view (town_lite.mjs, lite/town.glb), in before the opening picture fades
 node town_lite.mjs "$S" | tail -1
 node ground_far.mjs "$S" | tail -1
+node farlite.mjs "$S"  # one in four of the town's trees, wider, for a phone (lite/far_trees.bin)
 node paint_lite.mjs "$S" | tail -1  # the lot markings at half size (lite/paint_*.webp)
 node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (lite/plain.glb)
 

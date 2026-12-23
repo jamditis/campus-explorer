@@ -69,18 +69,25 @@ export const LAND_BASE = [0.098, 0.141, 0.048];
 /** The street map (streetmap.webp, tools/web-export/streetmap.py): the pixel value at a street's edge and per metre from it, and the
  * asphalt's albedo (linear): the old roads of the photographs, the lowest tone look.js gives the modelled ones. */
 export const STREET = { zero: 128, scale: 31.75, tone: [0.115, 0.11, 0.103] };
-/** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
-/** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
-export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];
+/**
+ * The greens of the shrubs' leaves, linear, deep inside to mid outside: as light as the trees' (treecards-math.js GREEN) and a little less yellow, as the hedges and bushes before
+ * Chapin and Cole Halls are in ground photographs of summer 2026 (red to green .59 to .71, their maples .70). How the light and dark of a leaf's picture runs between the two: UNVERIFIED.
+ */
+export const LEAF_DEEP = [0.042, 0.070, 0.020], LEAF_MID = [0.112, 0.185, 0.036];
 /** A leaf texel's green (look.js leafLight) from its linear luminance: its light and dark, drawn deep to mid. */
 export function leafGreen(lum) {
   const t = sstep(0.02, 0.32, Math.min(0.45, Math.max(0, lum)));
-  return LEAF_DEEP.map((d, i) => d + (LEAF_MID[i] - d) * t);
+  return LEAF_DEEP.map((d, i) => d * (1 - t) + LEAF_MID[i] * t);
 }
 /** True for the leaves that keep the colour of their file: a scripted plan's bed plants (blender/scripted/plants.py), whose colour
  * tells the plant (red barberry, silver lavender, straw grass). A tree or an older shrub draws in the greens above. */
 export const ownLeaf = name => /^SW_foliage_clump_/i.test(name ?? '');
-export const CROWN_GREEN = [[0.055, 0.08, 0.03], [0.045, 0.072, 0.04], [0.085, 0.09, 0.035]];
+/**
+ * The albedo of woods drawn on the ground (linear): two greens mixed crown to crown, and a yellower one for some. Flat ground in the sun with not quite half the light of a leaf (treecards-math.js
+ * GREEN) looks as light as a wood of crowns with the dark between them (treecards.js AMONG), and ground mirrors more of the blue sky than leaves do, so its green has less blue: the trees that stand 800 to 1600 m off and the
+ * woods round them then make one wood. The spread from crown to crown: UNVERIFIED, by eye.
+ */
+export const CROWN_GREEN = [[0.0409, 0.0596, 0.0089], [0.0338, 0.0538, 0.0111], [0.0627, 0.0672, 0.0107]];
 
 /** Map coordinates (0 to 1, row 0 north) of a viewer point, or null outside the map. */
 export function canopyUv(x, z, box = CANOPY.box) {

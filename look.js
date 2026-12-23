@@ -11,7 +11,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
-import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
+import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
+import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
@@ -26,7 +27,7 @@ import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
 import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
-import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
+import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
@@ -453,7 +454,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
   // which would compile every material again while the visitor watches ---
   const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
-  let wx = CLEAR_WX, keyTop = false, leafless = false, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false;
+  let wx = CLEAR_WX, keyTop = false, leafStep = 0, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false;
   const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3(); // where the key light comes from, and did for the shadows drawn last
   const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
   const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
@@ -499,7 +500,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
     wx = w ?? CLEAR_WX; applyLight(); mixHorizon();
-    if ((wx.bare >= 1) !== leafless) { leafless = !leafless; cull(true); shadowDirty = true; } // the shader has thinned them out by now
+    if (shadeStep(wx.bare) !== leafStep) { leafStep = shadeStep(wx.bare); shadowDirty = true; } // the shadow of a crown goes with its leaves, and comes back with them
     // the sky light follows in steps: a third of the way (skyOf), not oftener than every 0.9 s, and once at the end
     const moved = Math.max(...skyOf(wx).map((v, i) => Math.abs(v - bakedSky[i]))), now = performance.now();
     if (moved > 0.01 && (settled || (moved >= 0.33 && now - bakedAt > 900))) bakeEnvironment(false);
@@ -600,12 +601,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
     m.roughness = Math.max(m.roughness, 0.9); // a leaf is matt
-    m.userData.falls = /AmericanBeech|HoneyLocust|LondonPlane|PinOak|RedMaple|SugarMaple|Sweetgum|TulipPoplar/i.test(m.name); // sheds its leaves in snow; never a pine or a shrub
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 };
-      // one number per tree (its instance's or its mesh's origin), for the tree-to-tree spread of greens
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 };
+      // one number per plant (its instance's or its mesh's origin), for the spread of greens from one to the next
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -616,24 +616,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           #endif
           vLfSeed = fract(sin(dot(floor(lfO.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; uniform float lfOwn; varying float vLfSeed;')
+        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfOwn; varying float vLfSeed;')
         // the leaf texture is khaki, and pale to near white where its alpha fades: keep its light and dark but draw
-        // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
+        // it in the greens of summer, deep to mid, a little lighter or darker from plant to plant
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
           {
             // a leaf card closer than about 1.5 m would fill the view: thin it out in a fixed screen pattern, gone
             // at 0.6 m, so a walker passes through a low crown without the picture going green and without a pop
             float lfNear = smoothstep(0.6, 1.5, length(vViewPosition));
-            // autumn done in one snowfall: leaves go in clumps (cells of the card's picture), never an evergreen's
-            #ifdef USE_MAP
-              if (wxGround.w > 0.0 && lfFalls > 0.5 && fract(sin(dot(floor(vMapUv * 6.0), vec2(12.9898, 78.233)) + vLfSeed * 40.0) * 43758.5453) < wxGround.w) discard;
-            #endif
             if (lfNear < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > lfNear) discard;
           }
           {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
-            lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
             diffuseColor.rgb = mix(lfG, diffuseColor.rgb, lfOwn) * (0.85 + 0.3 * fract(vLfSeed * 7.13)); // ownLeaf: the plan's colour
           }`)
         // a leaf card seen edge-on is at a grazing angle, where Fresnel makes any surface a mirror: with its normal
@@ -807,7 +802,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- post: AO (high quality only) ---
   let composer = null, gtao = null;
   function buildComposer() {
-    composer = new EffectComposer(renderer);
+    composer = new EffectComposer(renderer); composer.readBuffer.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); // the scene goes there; resize() sets the size
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
@@ -823,8 +818,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     gtao.normalMaterial.side = THREE.DoubleSide;
     // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
     // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane; and leave
-    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476); and the far
-    // tree cards (trees.js), whose shader stands each card at its tree and cuts its outline, both lost in that pass
+    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476); and the trees'
+    // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass
     gtao.overrideVisibility = function () {
       const cache = this._visibilityCache;
       this.scene.traverse(o => {
@@ -832,6 +827,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
       });
     };
+    // The occlusion is laid over the finished picture, so a crown before a wall would show the wall's: it is laid only where the picture shows what it was reckoned of
+    const laid = gtao.blendMaterial, pass = gtao.render; Object.assign(laid.uniforms, { tShown: { value: null }, tDepth: { value: gtao.normalRenderTarget.depthTexture }, reach: { value: new THREE.Vector2() } });
+    laid.fragmentShader = laid.fragmentShader.replace('void main() {', `uniform highp sampler2D tShown, tDepth; uniform vec2 reach;
+      float away(highp sampler2D depth) { return reach.x * reach.y / (reach.y - texture2D(depth, vUv).x * (reach.y - reach.x)); }
+      void main() { float shown = away(tShown);`).replace('intensity)', 'intensity * step(abs(away(tDepth) - shown), 0.2 + 0.01 * shown))');
+    gtao.render = function (r, to, from, ...rest) { laid.uniforms.tShown.value = from.depthTexture; laid.uniforms.reach.value.set(camera.near, camera.far); pass.call(this, r, to, from, ...rest); };
     const out = new OutputPass(); out.material.fragmentShader = out.material.fragmentShader.replace(/\}\s*$/, `gl_FragColor.rgb += ${GRAIN};\n}`);
     composer.addPass(gtao); composer.addPass(out);
   }
@@ -1049,8 +1050,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               ${far ? '' : `// the open ground between the trees of a suburb is roofs, drives and lawn, not all lawn: from afar a
               // little toward a warm grey (UNVERIFIED mean, set by eye), more where there are fewer trees
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.155, 0.13), 0.2 * (1.0 - cover) * caNear * (1.0 - caWet));`}`}
-              // a summer canopy green, lighter and more varied than a flat dark mass: crown to crown some lean
-              // yellow, some blue-green (UNVERIFIED tones, set by eye against the modelled trees)
+              // the green of the trees that stand before it (farview-math.js), and not one flat dark mass: crown to crown some lean
+              // yellow, some blue-green
               float hv = caHash(floor(vCaPos.xz / 11.0));
               vec3 green = mix(vec3(${CROWN_GREEN[0].join(', ')}), vec3(${CROWN_GREEN[1].join(', ')}), hv);
               green = mix(green, vec3(${CROWN_GREEN[2].join(', ')}), smoothstep(0.75, 1.0, caHash(floor(vCaPos.xz / 23.0) + 7.0)));
@@ -1096,6 +1097,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
   function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
+  /** Wood that the viewer grows itself (viewer/growntrees.js): the bark texture and the snow of the model's own trunks. */
+  function barkWood(m) { texturize(m, 'bark'); return m; }
   function texturize(m, cat) {
     const pattern = cat === 'pavers' ? /herringbone|flagstone/i.exec(m.name)?.[0].toLowerCase() ?? cat : cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
@@ -1134,12 +1137,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}
-          vec4 tpW = vec4(transformed, 1.0);
+          vec4 tpW = vec4(transformed, 1.0); vec3 tpN = objectNormal;
           #ifdef USE_INSTANCING
             tpW = instanceMatrix * tpW;
+            tpN = mat3(instanceMatrix) * (tpN / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));
           #endif
           vTpPos = (modelMatrix * tpW).xyz;
-          vTpNrm = normalize(mat3(modelMatrix) * objectNormal);`);
+          vTpNrm = normalize(mat3(modelMatrix) * tpN); // its side where it stands: a trunk turned by a quarter showed streaks across it`);
       // objectNormal is declared by beginnormal_vertex, which runs before begin_vertex
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
@@ -1280,7 +1284,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- per-mesh screen-size culling ---
   let items = [];
   const tmpS = new THREE.Sphere();
-  const m0 = o => [].concat(o.material)[0];
   // The dial and the hands of a tower clock are culled as if they were this large (metres), so a dial seen from afar
   // never stands without its hands: each is drawn to 1,000 m on Low, where a dial is 4 pixels wide
   const CLOCK_R = 20;
@@ -1295,7 +1298,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (o.isInstancedMesh) o.computeBoundingSphere();
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
-      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, falls: !!m0(o)?.userData.falls });
+      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1 });
       else o.visible = true;
       if (bs.radius > 400) o.castShadow = false; // far-field ground: receives only
     });
@@ -1309,7 +1312,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const v = (it.r * zoom > d * cullK || (it.vol >= 0 && near.includes(it.vol))) && !(leafless && it.falls);
+      const v = it.r * zoom > d * cullK || (it.vol >= 0 && near.includes(it.vol));
       if (v !== it.o.visible) { it.o.visible = v; if (it.r > 1.5) shadowDirty = true; } // tiny things do not move the shadow map
     }
   }
@@ -1847,6 +1850,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // a line of paint that is a mesh of its own holds as little snow as the road under it
         if (!cat && /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '')) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.asphalt) }; };
         if (m.userData.leaf) leafLight(m);
+        const shrub = shrubPart(m.name || ''); if (shrub === 'body') roundOff(o.geometry); if (shrub && !m.userData.shrub) { m.userData.shrub = true; (m.userData.leaf ? shrubLeaf : shrubBody)(m); }
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
         if (/^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
@@ -1869,7 +1873,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
   function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
@@ -1878,8 +1882,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     /** The light a white drop sends on, linear: the sky's fill and a share of the key light. */
     skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
-    warm(meshes) {
+    warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a map with no fog and no lights
       const g = new THREE.Group(); g.children = meshes; // borrowed, not re-parented
+      if (shade) {
+        const one = new THREE.WebGLRenderTarget(1, 1);
+        try { return compileReady(renderer, g, camera, new THREE.Scene(), { into: one }); } finally { one.dispose(); }
+      }
       const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
       const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });
       return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);

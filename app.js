@@ -70,6 +70,7 @@ const app = {
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
+  season: params.get('season') === '1', // the trees by the day of the year (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
@@ -140,8 +141,9 @@ app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit(
 for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
 app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
-/** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
+app.treesIn = () => scenery.trees.cardsSettled; // the pictures of the trees: the first view shows them, whatever they stand for later
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
+/** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
 let lens = null; // the film's own lens, degrees; null: the mode's
 /**
@@ -181,6 +183,8 @@ app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.emit('sun', { azimuth, elevation, date, preset, live, step }); if (!step) app.invalidate();
 };
 app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
+/** The trees by the season of the day that is set, or in their summer green (off, as the page opens). */
+app.setSeason = on => { app.season = !!on; return scenery.followSeason(); };
 Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
 /** The time and the weather the campus opens with, `app.live` or not. Nothing happens when it has them. */
 app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app.time.preset || app.resetTime(); };

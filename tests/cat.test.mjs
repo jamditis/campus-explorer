@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from '../viewer/cat.js';
+import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from '../viewer/cat.js';
 
 test('a category from the export is kept when nothing is known against it', () => {
   assert.equal(fixCat('WS27_curb_concrete_UNVERIFIED', 'concrete'), 'concrete');
@@ -60,4 +60,12 @@ test('clear glazing is told apart from screens, lenses and dark or frosted glass
   for (const n of ['Dark_glass', 'NG_room_glass_dark', 'NG_frosted_glass', 'SW_glass_tvm_screen', 'NZ_projector_lens_glass_UNVERIFIED', 'OB_planter_charcoal_fibreglass', 'MW_monitor_glass', 'SW_glass_flood_lens']) assert.equal(isClearGlass(n), false, n);
   for (const n of ['Dark_glass', 'NG_room_glass_dark', 'TX_Partridge_dark_ribbon_glass_UNVERIFIED']) assert.equal(isDarkGlass(n), true, n);
   for (const n of ['SW_glass_window', 'NG_dark_frosted_glass', 'MW_dark_monitor_glass']) assert.equal(isDarkGlass(n), false, n);
+});
+
+test('a shrub is a body with leaves on it, or with twigs of needles', () => {
+  for (const n of ['Leaf_Shrub_Boxwood', 'Leaf_Shrub_Azalea.003', 'Leaf_Shrub_BurningBush']) assert.equal(shrubPart(n), 'leaf', n);
+  assert.equal(shrubPart('Leaf_Shrub_Yew.002'), 'twig');
+  for (const n of ['ShrubCore_Yew', 'ShrubCore_BurningBush', 'WS182_shrub_mass_UNVERIFIEDspecies', 'WS35_boxwood', 'Shrub_leaves']) assert.equal(shrubPart(n), 'body', n);
+  assert.equal(shrubPart('SW_foliage_hedge_evergreen'), 'hedge'); assert.equal(fixCat('ShrubCore_Boxwood.001', 'wood'), '', 'box is no plank'); assert.equal(fixCat('WS35_boxwood', 'wood'), ''); assert.equal(fixCat('dH_bench_wood', 'wood'), 'wood');
+  for (const n of ['Leaf_RedMaple', 'WS141_BK_E_wall_shrub_bed_mulch_ortho2020', 'SW_foliage_clump_red', 'bv_shrub_3', 'WS99_boxwood_label', '', undefined]) assert.equal(shrubPart(n), null, String(n));
 });

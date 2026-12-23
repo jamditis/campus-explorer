@@ -24,6 +24,8 @@ export function fixCat(name, cat) {
   if (/stainless|alumin/i.test(name) && cat !== 'glass') return 'metal';
   // a painted building plinth is not lawn; "cogen" plus grass was retinted green
   if (cat === 'grass' && /plinth/i.test(name) && !/lawn|grass|turf|skirt|terrain/i.test(name)) return 'concrete';
+  // box bushes, filed as wood by their name, wore the picture of planks
+  if (cat === 'wood' && /boxwood/i.test(name)) return '';
   if (cat) return cat;
   if (/amphi/i.test(name) && /stone|nosing|fieldstone/i.test(name)) return 'stone';
   if (/^Bark_/i.test(name)) return 'bark';
@@ -57,4 +59,10 @@ export function isClearGlass(name) {
  */
 export function isDarkGlass(name) {
   return /dark/i.test(name) && isClearGlass(name.replace(/dark/gi, ''));
+}
+
+/** What a material is of a shrub (viewer/shrubs.js): the cards on it, one 'leaf' or one 'twig' of needles each, its round 'body', or a 'hedge' with level sides. null: of no shrub. */
+export function shrubPart(name) {
+  if (/^Leaf_Shrub_/.test(name)) return /yew/i.test(name) ? 'twig' : 'leaf';
+  return /^ShrubCore_|_shrub_mass|_boxwood$|^Shrub_leaves$/.test(name) ? 'body' : /^SW_foliage_hedge/.test(name) ? 'hedge' : null;
 }

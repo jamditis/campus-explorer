@@ -9,9 +9,9 @@ globalThis.matchMedia = () => ({ get matches() { return still; }, addEventListen
 const { createWeather } = await import('../viewer/weather.js');
 
 /** The app as weather.js sees it, with a clock of 60 loops a second. */
-function stage({ profile = 'full', precip = null } = {}) {
+function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) {
   const on = new Map(), a = {
-    seen: [], events: [], bare: [], thunder: [], rested: 0, frames: 0, t: 0, idle: 0,
+    seen: [], events: [], bare: [], grown: 0, warmed: 0, thunder: [], rested: 0, frames: 0, t: 0, idle: 0,
     look: { setWeather(w, settled) { a.seen.push({ cover: w.cover, front: w.front, wet: w.wet, white: w.white, sun: w.s.sun, top: w.s.top, flash: w.flash, bow: w.bow, settled }); } },
     camera: { position: { x: 0, y: 121, z: 0 } }, sun: { elevation: 9 }, batteryLow: false, covered: false, state: { complete: true }, world: { profile }, view: { owner: null },
     on(k, f) { (on.get(k) ?? on.set(k, []).get(k)).push(f); }, emit(k, d) { if (k === 'weather') a.events.push(d); for (const f of on.get(k) ?? []) f(d); },
@@ -19,7 +19,10 @@ function stage({ profile = 'full', precip = null } = {}) {
     run(seconds) { const n = a.frames; for (let i = 0; i < Math.round(seconds * 60); i++) { a.t += 1000 / 60; a.idle += 1 / 60; a.emit('frame', { dt: 1 / 60, time: a.t }); a.emit('drawn'); } return (a.frames - n) / seconds; },
   };
   const drops = { createPrecip: async () => ({ advance() {}, update(w, share) { a.share = share; }, show() {} }) };
-  a.weather = createWeather(a, { trees: { setBare: v => a.bare.push(v) }, precip: precip ? async n => precip(n, drops) : async () => drops, sound: async () => ({ createWeatherSound: () => ({ update(level) { a.heard = level; }, thunder: b => a.thunder.push(b), hush() { a.hushed++; } }) }) });
+  a.weather = createWeather(a, {
+    trees: { setBare(v, on) { a.cold = on; if (v !== (a.bare.at(-1) ?? 0)) a.bare.push(v); }, bareTrees: async () => { a.grown++; await wood(); return a.twigs = { busy: false, warm() { a.warmed++; } }; } },
+    precip: precip ? async n => precip(n, drops) : async () => drops, sound: async () => ({ createWeatherSound: () => ({ update(level) { a.heard = level; }, thunder: b => a.thunder.push(b), hush() { a.hushed++; } }) }),
+  });
   return a;
 }
 
@@ -116,8 +119,26 @@ test('frame by frame: steps film the change itself, as the clock would, and the 
   assert.equal(b.run(5), 0); assert.equal(b.seen.at(-1), v); assert.ok(Math.abs(b.weather.sway(1e6) - 2) < 1.5, 'the trees follow the film');
   b.weather.hold(null); assert.ok(b.run(3) > 20); assert.equal(b.weather.changing, false);
 });
-test('snow bares the trees once and gives the leaves back once', () => {
-  const a = stage(); a.weather.set('snow'); a.run(30); assert.deepEqual(a.bare, [true]); a.weather.set('clear'); a.run(200); assert.deepEqual(a.bare, [true, false]);
+const soon = () => new Promise(r => setImmediate(r)); // the loaders have come
+test('snow bares the trees once and gives the leaves back once', async () => {
+  const a = stage(); a.weather.set('rain'); a.run(10); await soon(); assert.equal(a.grown, 0, 'rain takes no leaves'); assert.ok(a.weather.ready);
+  a.weather.set('snow'); assert.equal(a.weather.ready, false); await soon(); assert.ok(a.weather.ready); a.run(60); assert.equal(a.bare.at(-1), 1);
+  a.bare.forEach((v, i) => { if (i) assert.ok(v > a.bare[i - 1] && v - a.bare[i - 1] < 0.02, 'the leaves come down one way, a few at a time'); });
+  const n = a.bare.length; a.weather.set('clear'); a.run(200); assert.equal(a.bare.at(-1), 0); a.bare.slice(n).forEach((v, i, l) => { if (i) assert.ok(v < l[i - 1]); });
+  a.weather.set('snow'); assert.equal(a.grown, 1, 'they grow once'); assert.equal(a.warmed, 1);
+});
+test('the leaves stay on until the bare trees have grown, then come down in no less than 4 s; a still takes them at once', async () => {
+  let done; const wood = () => new Promise(r => { done = r; });
+  const a = stage({ wood }); a.weather.set('snow', { seconds: 0 }); await soon(); a.run(20); assert.deepEqual(a.bare, []); assert.equal(a.weather.ready, false);
+  done(); await soon(); assert.ok(a.weather.ready); a.run(2); assert.ok(Math.abs(a.bare.at(-1) - 0.5) < 0.02); a.run(3); assert.equal(a.bare.at(-1), 1);
+  const b = stage({ wood }); b.weather.set('snow', { seconds: 0 }); await soon(); b.weather.hold(12); assert.deepEqual(b.bare, []); done(); await soon(); assert.deepEqual(b.bare, [1]);
+  b.weather.set('clear', { seconds: 0 }); assert.equal(b.bare.at(-1), 0); b.weather.set('snow', { seconds: 0 }); assert.equal(b.bare.at(-1), 1, 'a cut is a cut');
+});
+test('a clear day after snow grows them too; a still waits while they are looked for in tiles that have just come', async () => {
+  const a = stage(); a.weather.set('clear', { seconds: 0, after: 'snow' }); assert.equal(a.weather.ready, false); a.weather.hold(12); await soon();
+  assert.deepEqual([a.grown, a.weather.ready, a.bare.at(-1), a.seen.at(-1).white], [1, true, 1, 1]);
+  a.twigs.busy = true; assert.equal(a.weather.ready, false); a.twigs.busy = false; assert.ok(a.weather.ready);
+  const b = stage(); b.weather.set('clear', { seconds: 0, after: 'rain' }); b.weather.set('fog'); b.run(10); await soon(); assert.equal(b.grown, 0, 'nothing grows without snow');
 });
 test('a storm flashes and thunders, ends with it, and leaves no lit frame behind', async () => {
   const a = stage(); a.weather.set('storm'); a.run(1); await new Promise(f => setTimeout(f)); a.run(60);
@@ -136,8 +157,9 @@ test('the same rain at another strength is a change, and at the same strength it
   a.weather.set('rain', { amount: 1.5 }); assert.equal(a.weather.changing, true); a.run(7); assert.equal(a.weather.changing, false); assert.ok(a.weather.state.s.rain > 1);
   a.weather.set('rain'); assert.equal(a.weather.amount, 1); a.run(7); assert.equal(a.weather.state.s.rain, 1);
 });
-test('reduced motion: every weather is there at once and nothing moves', () => {
-  still = true; try { const a = stage(); for (const n of NAMES) { a.weather.set(n); assert.equal(a.weather.changing, false); assert.equal(a.run(5), 0, n); assert.equal(a.seen.at(-1)?.flash ?? 0, 0); } } finally { still = false; }
+test('reduced motion: every weather is there at once and nothing moves', async () => {
+  let done; still = true; try { const b = stage({ wood: () => new Promise(r => { done = r; }) }); b.weather.set('snow'); await soon(); done(); await soon(); assert.deepEqual(b.bare, [1], 'nor do the leaves fall when the bare trees come late');
+    const a = stage(); for (const n of NAMES) { a.weather.set(n); assert.equal(a.weather.changing, false); assert.equal(a.run(5), 0, n); assert.equal(a.seen.at(-1)?.flash ?? 0, 0); } } finally { still = false; }
 });
 test('the shader text finds its places in the vendored three.js, and every surface is known', async () => {
   const { ShaderChunk } = await import('../vendor/three.module.js'), look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');

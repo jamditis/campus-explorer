@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url), files = ['look.js', 'trees.js', ..
 test('no noise reads a corner that its neighbour cell rounds another way: a number from a sine is for one cell alone', () => {
   let found = 0;
   for (const f of files) {
-    const text = readFileSync(new URL(f, root), 'utf8'), corners = new Set([...text.matchAll(/(\w+)\(\s*i \+ (?:vec2\(|1\.0)/g)].map(m => m[1]).filter(n => !/^vec\d$/.test(n)));
+    const text = readFileSync(new URL(f, root), 'utf8'), corners = new Set([...text.matchAll(/(\w+)\(\s*[a-z]\w* \+ (?:vec2\(|1\.0)/g)].map(m => m[1]).filter(n => !/^vec\d$/.test(n)));
     for (const name of corners) { found++; assert.doesNotMatch(text, new RegExp(`float ${name}\\(\\s*vec2 \\w+\\s*\\)\\s*\\{[^}]*\\bsin\\(`), `${f}: ${name}`); }
   }
   assert.ok(found >= 4, `value noise in ${found} places`);
