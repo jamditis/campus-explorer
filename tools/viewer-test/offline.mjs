@@ -222,7 +222,7 @@ try {
   say('kill switch: no worker, no caches');
   assert.deepEqual(problems, [], 'page errors');
   // 7. ?sw=0 on a device: the worker that controls the page stops storing, then it and its caches go
-  edit.sw = s => s;
+  edit.sw = edit.index = s => s; // both of one version again: the worker stores no file that is not the one its list names
   await page.goto(still(`${url}?lite=1&quality=low`));
   await until(page, () => window.__campus?.ready, null, 10);
   await until(page, () => navigator.serviceWorker.controller, null, 5);
