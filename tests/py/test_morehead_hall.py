@@ -159,7 +159,8 @@ class Places(unittest.TestCase):
         supersede.check_volumes([self.RULE])
         keep = re.compile("|".join(self.RULE["keep"]))
         for name in ("Morehead Hall roof (LiDAR)", "MOREHEAD HALL", "MH_Win_Paired_Casement_03",
-                     "Downspouts (3f)", "CCOM newsroom bay glass (mw)"):  # fmt: skip
+                     "Downspouts (3f)", "CCOM newsroom bay glass (mw)",
+                     "CCOM newsroom desk monitors (mw) Dark_glass"):  # fmt: skip
             self.assertIsNone(keep.search(name), name)
         for name in ("CCOM newsroom bay sills (mw)", "Bench_Campus_WoodSlat", "SW_ground_quads_x"):
             self.assertIsNotNone(keep.search(name), name)

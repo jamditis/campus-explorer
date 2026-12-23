@@ -46,7 +46,7 @@ def chiller(v):
 
 
 def condensers(v):
-    """A row of coolers, each with two fans side by side and coils in all sides, on steel feet."""
+    """A row of coolers, each with two fans side by side and coils in its sides, on steel feet."""
     (s0, s1), (u0, u1), n, (z0, z1, z2), e, out = v["s"], v["u"], v["count"], v["z"], v["post"], []
     step = (u1 - u0) / n
     for k in range(n):

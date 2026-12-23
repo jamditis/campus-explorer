@@ -144,8 +144,8 @@
       [
        {"at": [14.88, 15.69], "louvre": true},
        {"at": [13.65, 14.46], "louvre": true},
-       {"at": [9.95, 10.76], "louvre": true},
-       {"at": [8.69, 9.5], "louvre": true}
+       {"at": [9.95, 10.76], "shade": 0.8, "louvre": true},
+       {"at": [8.69, 9.5], "shade": 0.9, "louvre": true}
       ]
      ],
      "lower": [

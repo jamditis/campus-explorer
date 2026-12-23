@@ -1,9 +1,10 @@
 """What Finley Hall is made of: {key: (kind, name, colour, roughness, metal)}. The colours are
-medians of the photographs taken by day, evened out for their light."""
+medians of the photographs taken by day, evened out for their light. The long brick is set against
+the white stucco beside it and freed of the warm tint the viewer lays over brick."""
 
 MATERIALS = {
     # the walls
-    "brick": ("brick", "finley_long_brick", "#c6b18c", 0.9, 0),
+    "brick": ("brick", "finley_long_brick", "#bbaa86", 0.9, 0),
     "tile": ("brick", "finley_red_brick", "#aa6a4a", 0.9, 0),
     "rose": ("brick", "finley_rose_brick", "#ad8468", 0.9, 0),
     "concrete": ("concrete", "finley_concrete", "#b3a084", 0.9, 0),
