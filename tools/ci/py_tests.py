@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Runs the Python tests (tests/py) one process per file, as many at a time as there are cores.
+
+`python3 -m unittest discover -s tests/py` runs the same tests one after the other: with a plan and
+a builder for each building that came to 8 minutes, the limit of the lint job.
+
+    python3 tools/ci/py_tests.py [--jobs N] [NAME ...]    NAME: a part of a file's name
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[2] / "tests" / "py"
+
+
+def run(module):
+    """(module, tests run, passed, seconds, output) of one file."""
+    start = time.monotonic()
+    # one thread for numpy's own maths: the files share the cores already
+    env = {**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
+    done = subprocess.run(
+        [sys.executable, "-m", "unittest", module],
+        check=False,
+        cwd=HERE,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    ran = re.search(r"^Ran (\d+) tests?", done.stdout, re.M)
+    count = int(ran[1]) if ran else 0
+    # a file without a single test is a mistake too: a misnamed class would go unseen
+    return module, count, done.returncode == 0 and count > 0, time.monotonic() - start, done.stdout
+
+
+def main():
+    ask = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ask.add_argument("names", nargs="*")
+    ask.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    args = ask.parse_args()
+    files = sorted(HERE.glob("test_*.py"), key=lambda f: -f.stat().st_size)
+    modules = [f.stem for f in files if not args.names or any(n in f.stem for n in args.names)]
+    if not modules:
+        sys.exit("no test file has such a name")
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(run, modules))
+    failed = [r for r in results if not r[2]]
+    for module, _, _, _, output in failed:
+        print(f"\n===== {module}\n{output}")
+    slow = sorted(results, key=lambda r: -r[3])[:5]
+    print("slowest: " + ", ".join(f"{r[0]} {r[3]:.0f} s" for r in slow))
+    print(f"{sum(r[1] for r in results)} tests in {len(results)} files, {len(failed)} files failed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

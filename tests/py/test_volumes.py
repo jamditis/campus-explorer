@@ -18,6 +18,27 @@ import supersede  # noqa: E402
 SQ = [[0, 0], [10, 0], [10, 10], [0, 10]]
 
 
+_load, _plans = layout.load, {}
+
+
+def setUpModule():
+    """Each plan of the repository is read once: these tests ask for every plan many times over.
+    The plans that a test writes itself are read anew each time."""
+
+    def load(plan_dir):
+        if ROOT not in Path(plan_dir).parents:
+            return _load(plan_dir)
+        if plan_dir not in _plans:
+            _plans[plan_dir] = _load(plan_dir)
+        return _plans[plan_dir]
+
+    layout.load = load
+
+
+def tearDownModule():
+    layout.load = _load
+
+
 class Volumes(unittest.TestCase):
     def test_a_ring_volume_keeps_its_ring_level_and_patterns(self):
         v = supersede.check_volumes(
@@ -252,9 +273,8 @@ class Volumes(unittest.TestCase):
         new = [k for k in areas if rules[k]["supersede"].get("neighbours_keep_cuts")]
         for k in new:
             rest = {n: d for n, d in areas.items() if n != k}
-            for n, d in rest.items():
-                with_it = supersede.area_rules(d, True, supersede.grow_into(n, areas))
-                without = supersede.area_rules(d, True, supersede.grow_into(n, rest))
+            for n in rest:  # their rules come from their own plan and what they may grow into
+                with_it, without = supersede.grow_into(n, areas), supersede.grow_into(n, rest)
                 self.assertEqual(with_it, without, f"{k} changes {n}'s rules")
 
     def test_every_plan_volume_is_usable(self):

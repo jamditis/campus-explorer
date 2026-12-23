@@ -21,9 +21,9 @@ tools/web-export/               Box-side export pipeline (paths assume the model
 tools/places/                   build_places.py writes viewer/places.json, build_paths.py viewer/paths.json, build_tracks.py viewer/tracks.json, from OpenStreetMap
 tools/viewer-test/              Headless smoke test (smoke.mjs), the shared screenshot tool (shots.mjs), offline cache check (offline.mjs)
 tools/evidence/                 Fetch public evidence for an area and draw it with a grid (outputs stay outside the repo)
-tools/ci/                       repo_guard.py, check_viewer_refs.py, phone_tiles.mjs (built site: phones load every tile)
+tools/ci/                       repo_guard.py, check_viewer_refs.py, py_tests.py (the Python tests on all cores), phone_tiles.mjs (built site: phones load every tile)
 tests/                          Unit tests for the viewer's pure modules: node --test
-tests/py/                       Unit tests for the scripted builds' plan geometry: python3 -m unittest discover -s tests/py
+tests/py/                       Unit tests for the scripted builds' plan geometry: python3 tools/ci/py_tests.py
 notes/UNIFY_SWEEP.md            Ranked breakage/wobble list, worst first
 ```
 
