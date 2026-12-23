@@ -38,7 +38,7 @@ def grooves(joints, wide=WIDE, deep=0.01, what="wall"):
     out = []
     for a, z in joints:
         (a0, a1), (z0, z1) = (
-            v if isinstance(v, (tuple, list)) else (v - wide / 2, v + wide / 2) for v in (a, z)
+            v if isinstance(v, tuple | list) else (v - wide / 2, v + wide / 2) for v in (a, z)
         )
         out.append(Patch(a0, a1, z0, z1, deep, what))
     return out
