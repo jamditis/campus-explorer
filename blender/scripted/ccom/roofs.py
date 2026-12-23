@@ -7,7 +7,7 @@ import math
 from facade import blocks, lowroof
 from facade.lines import Line
 
-TILE = {"pitch": 0.22, "radius": 0.082, "low": 0.02, "reach": 0.36}
+TILE = {"pitch": 0.2115, "radius": 0.082, "low": 0.02, "reach": 0.36}
 CAP = {"length": 0.42, "radius": 0.115, "high": 0.12, "parts": 3}
 
 
@@ -175,10 +175,19 @@ def _eaves(o):
         [(d - 0.035, z0), (d, z0), (d, z1), (d - 0.035, z1)]
         for d, z0, z1 in ((d1, a0, a1), (d2, b0, b1))
     ]
+    z = o.plan["foot"]  # under the gutter and in the gap behind it the roof's white body is dark
+    under = [
+        (
+            "soffit",
+            [(d1 - 0.01, z - 0.02), (-0.13, z - 0.02), (-0.13, z + 0.01), (d1 - 0.01, z + 0.01)],
+        ),
+        ("frame", [(-0.13, z - 0.02), (0.015, z - 0.02), (0.015, z + 0.02), (-0.13, z + 0.02)]),
+    ]
     pipe = gutter(0.02, *n["gutter"])
     for path in o.eaves():
         out.append(("soffit", blocks.strip(_longer(path, -0.02), box)))
         out.append(("soffit", blocks.strip(_longer(path, -0.04), flat)))
+        out += [(key, blocks.strip(_longer(path, -0.03), ring)) for key, ring in under]
         out += [("frame", blocks.strip(_longer(path, 0.02), ring)) for ring in boards]
     out += [("frame", blocks.strip(_longer(path, 0.04), pipe)) for path in o.gutters()]
     return out
@@ -215,22 +224,24 @@ def _guards(o):
     p, faces = o.plan, []
     g, slope = p["guards"], p["pitch"]
     for path in o.eaves():
-        for a, b in zip(path[:3], path[1:4], strict=False):
+        for a, b in zip(path[:4], path[1:5], strict=False):
             line, long = (
                 Line(a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))),
                 math.dist(a, b),
             )
             for k, up in enumerate(g["rows"]):
                 x = 0.5 + up + (k % 2) * g["pitch"] / 2
-                while x < long - up - 0.4:
+                # near the tower the rows go on to its wall, elsewhere they stop at a hip or valley
+                end = long - (0.3 if b[0] == p["tower"] else up + 0.4)
+                while x < end:
                     s = line.at(x, up)[0]
                     if not (abs(line.into[1]) > 0.5 and -7.0 < s < 4.9 + -1.05 * up):
-                        faces += _guard(line, x, up, p["eave"] + slope * up, slope, g)
+                        faces += guard(line, x, up, p["eave"] + slope * up, slope, g)
                     x += g["pitch"]
     return [("frame", faces)]
 
 
-def _guard(line, a, d, z, slope, g):
+def guard(line, a, d, z, slope, g):
     w, h, t = g["wide"] / 2, g["high"], g["deep"]
     low = [(*line.at(a + x, d), z - 0.02) for x in (-w, w)]
     top = [(*line.at(a + x, d + 0.02), z + h) for x in (-w * 0.6, w * 0.6)]
@@ -252,6 +263,7 @@ def parts(plan):
     ]
     faces = blocks.strip([(-29.2, 12.8), (-29.2, 3.388), (plan["tower"], 3.388)], ring)
     faces += blocks.strip([(plan["gable"], 3.388), (24.42, 3.388), (24.42, 3.75)], ring)
+    faces += blocks.strip([(27.33, 14.5), (27.33, 45.98), (19.7, 45.98)], ring)
     return [
         ("_roofs", _body(o) + _flat(o), []),
         ("_roof_tiles", _tiles(o), []),

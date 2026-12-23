@@ -15,23 +15,35 @@ import ccom_adopt_fixes as fixes  # noqa: E402
 import geom  # noqa: E402
 import massing  # noqa: E402
 import solids  # noqa: E402
-from ccom import entrance, glazing, letters, link, roofs, roofworks, tower, west  # noqa: E402
+from ccom import (  # noqa: E402
+    entrance,
+    glazing,
+    letters,
+    link,
+    roofs,
+    roofworks,
+    south,
+    tower,
+    west,
+)
 from facade.lines import frame  # noqa: E402
 
 AREA = ROOT / "scripted" / "ccom"
 MODULES = {
     "west": west, "tower": tower, "entrance": entrance, "roof": roofs, "roofworks": roofworks,
-    "link": link,
+    "link": link, "south": south,
 }  # fmt: skip
 PLANS = {
     b["name"]: b
     for name in ("front.json", "roofs.json")
     for b in json.loads((AREA / name).read_text())["buildings"]
 }
+FLOORS = json.loads((AREA / "interior.json").read_text())["interiors"]
 PARTS = {name: MODULES[name].parts(plan) for name, plan in PLANS.items()}
 UNVERIFIED = {
     "_blinds_UNVERIFIED", "_north_end_UNVERIFIED", "_belfry_inside_UNVERIFIED",
-    "_roof_machines_UNVERIFIED", "_link_inside_UNVERIFIED",
+    "_roof_machines_UNVERIFIED", "_link_inside_UNVERIFIED", "_tower_blinds_UNVERIFIED",
+    "_gable_downspout_UNVERIFIED", "_south_window_middle_UNVERIFIED", "_south_blinds_UNVERIFIED",
 }  # fmt: skip
 
 
@@ -66,7 +78,8 @@ class Whole(unittest.TestCase):
             for label, pieces, _rods in parts:
                 made = [r for key, rings in pieces for r in rings if key.split()[-1] != "glass"]
                 self.assertEqual(solids.loose(made), [], (name, label))
-                self.assertGreater(solids.volume(made), 0, (name, label))
+                for body in solids.islands(made):  # one turned inside out does not hide in a sum
+                    self.assertGreater(solids.volume(body), 0, (name, label, body[0]))
 
     def test_no_face_folds_over_itself(self):
         for name, parts in PARTS.items():
@@ -85,7 +98,10 @@ class Whole(unittest.TestCase):
                 made = [r for _key, rings in pieces for r in rings]
                 every += made
                 if label not in ("_roof_tiles", "_snow_guards", "_letters", "_tower_roof"):
-                    flat += made  # the small repeated bodies are looked at in the pictures
+                    # The small repeated bodies are looked at in the pictures. The joints of the
+                    # base are lines 1 cm wide, 3 mm before the stone: too fine to see from where
+                    # the two could flicker.
+                    flat += [r for key, rings in pieces if key != "seam" for r in rings]
         self.assertEqual(solids.shared_planes(flat, every), [])
 
     def test_what_is_inferred_as_a_whole_says_so_in_its_label(self):
@@ -263,10 +279,11 @@ class Entrance(unittest.TestCase):
         self.assertLess(top - f["z"][1], 0.015)
 
     def test_the_surround_has_five_faces_that_step_back(self):
-        a, u = self.P["arch"], self.P["wall"]["u"]
+        a, u, cap = self.P["arch"], self.P["wall"]["u"], self.P["plinth"]["top"] + 0.01
         made = faces("entrance", "_entrance_gable", "stone")
         depths = {round(r[0][1] - u, 3) for r in made if abs(_normal(r)[1]) > 1e-9 and
-                  len({round(p[1], 4) for p in r}) == 1}  # fmt: skip
+                  len({round(p[1], 4) for p in r}) == 1 and
+                  max(p[2] for p in r) > cap}  # fmt: skip
         self.assertEqual(depths, {-a["out"], *(d for _, d in a["orders"])})
 
 
@@ -277,6 +294,49 @@ def _place(plan, p):
     w = [e[k] - o[k] for k in (0, 1)]
     x, y = p[0] - o[0], p[1] - o[1]
     return x * w[0] + y * w[1], -x * w[1] + y * w[0]
+
+
+class South(unittest.TestCase):
+    PLAN = PLANS["south"]
+
+    def test_the_dock_doors_stand_over_the_dock(self):
+        """The dock is the ground's (quads/cole_east.json): both sills lie at its height."""
+        ground = json.loads((AREA.parent / "quads" / "cole_east.json").read_text())
+        dock = next(v for v in ground["surfaces"] if v["name"] == "ce dock")
+        at = frame(self.PLAN)
+        for _x, _y, z in ground["fields"][dock["field"]]:
+            self.assertAlmostEqual(self.PLAN["dock"]["sill"], z, 3)
+        for a0, a1, z0, z1 in south.doors(self.PLAN):
+            self.assertGreater(z1 - z0, 2.1)
+            for a in (a0 + 0.1, a1 - 0.1):
+                x, y, _ = at(self.PLAN["wall"]["s"] + 0.6, a, z0)
+                self.assertTrue(geom.inside(dock["ring"], x, y), a)
+
+    def test_the_window_over_the_dock_door_is_the_short_one(self):
+        """Five windows one bay apart; the roller door stands under the second."""
+        made, (roller, _person) = south.windows(self.PLAN), south.doors(self.PLAN)
+        steps = [b["at"] - a["at"] for a, b in zip(made, made[1:], strict=False)]
+        self.assertEqual(len(made), 5)
+        self.assertLess(max(steps) - min(steps), 0.01)
+        for i, o in enumerate(made):
+            over = o["at"] - o["half"] < roller[1] and roller[0] < o["at"] + o["half"]
+            self.assertEqual(over, i == 1)
+            self.assertEqual(o["foot"] > roller[3], i == 1)
+
+    def test_the_dark_row_hides_the_edge_of_floor_2(self):
+        slab = next(v for v in FLOORS[1]["slabs"] if v["name"] == "SW_CCOM_F2_slab_UNVERIFIED")
+        low, high = self.PLAN["windows"]["middle"]["dark"]
+        self.assertTrue(low < slab["z0"] and slab["z1"] < high)
+
+    def test_a_partition_meets_the_south_wall_at_a_mullion_or_between_windows(self):
+        n, s = self.PLAN["windows"], self.PLAN["wall"]["s"]
+        for floor in FLOORS:
+            ends = [_place(self.PLAN, w["path"][-1]) for w in floor["walls"]]
+            hits = [u for a, u in ends if s - 0.4 < a < s + 1.0 and u < 44.0]
+            self.assertTrue(hits)
+            for u in hits:
+                near = min((u - a for a in n["at"]), key=abs)
+                self.assertTrue(abs(near) < 0.02 or abs(near) > n["half"] - 0.03, (u, near))
 
 
 class Roofs(unittest.TestCase):
@@ -300,13 +360,21 @@ class Roofs(unittest.TestCase):
             for s, u, _z in r:
                 self.assertFalse(-11.4 < s < -6.1 and u < 5.0)
 
+    def test_snow_guards_stand_on_every_slope_over_a_walk(self):
+        """North, west and south slope: the drone photographs show rows on each."""
+        s = [p[0] for ring in faces("roof", "_snow_guards") for p in ring]
+        eave = roofs.Outline(PLANS["roof"]).eaves()
+        north, south_ = (f(p[0] for path in eave for p in path) for f in (min, max))
+        self.assertTrue(any(v < north + 2.0 for v in s) and any(v > south_ - 2.0 for v in s))
+
 
 class Rooms(unittest.TestCase):
     def test_the_rooms_outline_holds_the_glass(self):
-        floor = json.loads((AREA / "interior.json").read_text())["interiors"][0]
+        floor = FLOORS[0]
         at = frame(PLANS["west"])
         for name, label in (("west", "_west_windows"), ("tower", "_tower_windows"),
-                            ("entrance", "_entrance_glazing")):  # fmt: skip
+                            ("entrance", "_entrance_glazing"),
+                            ("south", "_south_windows"), ("south", "_dock_doors")):  # fmt: skip
             for ring in faces(name, label, "glass"):
                 for p in ring:
                     x, y, _ = at(*p)

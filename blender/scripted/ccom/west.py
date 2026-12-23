@@ -8,7 +8,8 @@ from facade.lowroof import square_pipe
 from facade.masonry import block
 from facade.patchwork import Piece, around, box, skin
 
-from . import glazing
+from . import glazing, letters
+from .fittings import couplings, wedge_lamps
 
 
 def windows(plan):
@@ -66,7 +67,11 @@ def _bands(plan, line, ends, openings):
         ring = [(-f["front"] - 0.05, z - 0.05), (p["out"] + 0.02, z - 0.05)]
         ring += [(p["out"] + 0.02, z - 0.01), (-f["front"] - 0.05, f["foot"] + 0.01)]
         sill += blocks.strip([line.at(o["at"] - r + 0.002), line.at(o["at"] + r - 0.002)], ring)
-    return [("wall", string), ("base", base + sill)]
+    seam, d = [], (-p["out"] - 0.003, -p["out"] + 0.02)
+    for a in sorted({round(o["at"] + x, 3) for o in openings for x in p["joints"]}):
+        if ends[0] < a < ends[1]:
+            seam += block(line, (a - 0.005, a + 0.005), d, (plan["wall"]["foot"], p["top"] - 0.03))
+    return [("wall", string), ("base", base + sill), ("seam", seam)]
 
 
 def _spouts(plan, line):
@@ -82,6 +87,20 @@ def _spouts(plan, line):
         for h in (145.0, 142.2, 139.6):  # the straps that hold it
             faces += block(line, (a - 0.075, a + 0.075), (-near - 0.02, 0.02), (h, h + 0.04))
     return [("spout", faces)]
+
+
+def _pier(plan):
+    """What the last pier before the link carries: a lamp, two red plates, the first with FDC in
+    white, and two hose couplings under them."""
+    n, p, plates, words = plan["pier"], plan["plinth"], [], []
+    low = Line((0.0, plan["wall"]["u"] - p["out"]), 0)
+    high = Line((0.0, plan["wall"]["u"] - p["block_out"]), 0)
+    for a0, a1, z0, z1 in n["signs"]:
+        plates += block(low, (a0, a1), (-0.02, 0.02), (z0, z1))
+    a0, a1, z0, z1 = n["signs"][0]
+    words = letters.line_of(low, (a0 + a1) / 2, (z0 + 0.04, z1 - 0.04), 0.24, "FDC", (0.018, 0.034))
+    lamp = wedge_lamps(high, n["lamp"]["at"], n["lamp"])
+    return [*lamp, ("alarm", plates), ("white", words), *couplings(low, n["couplings"], 0.28)]
 
 
 def north_end(plan):
@@ -121,5 +140,6 @@ def parts(plan, tower=-11.476, gable=3.61):
         ("_west_windows", sashes, []),
         ("_blinds_UNVERIFIED", blinds, []),
         ("_downspouts", _spouts(plan, line), []),
+        ("_pier_fittings", _pier(plan), []),
         ("_north_end_UNVERIFIED", north_end(plan), []),
     ]

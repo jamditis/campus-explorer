@@ -11,11 +11,14 @@ beside the double-height bay it had there; the scripted plan floors that bay (in
 SW_CCOM_F2_slab_old_bay_UNVERIFIED), so the pier is cut at the underside of that slab (CAP).
 
 The newsroom was drawn for a west wall 1.9 m in front of the real one (front.json); what of it
-reached past the wall as it stands is pressed back to the wall's inner face (`indoors`).
+reached past the wall as it stands is pressed back to the wall's inner face (`indoors`). The south
+corridor's floor and ceiling were drawn for a south wall 0.4 m further out (`indoors_south`).
 """
 
-# the inner face of the west wall: a point on it and the horizontal direction into the building
+# the inner faces of the west and the south wall: a point on each and the horizontal direction into
+# the building
 WALL = ((-16.0915, 10.9041), (0.972617, -0.232415))
+SOUTH = ((-26.3066, -14.3328), (0.232415, 0.972617))
 
 # (source object name, world z after the group transform below which faces go, why)
 LOW = [
@@ -51,9 +54,9 @@ def capped(zs, top):
     return [min(z, top) for z in zs]
 
 
-def pressed(points):
-    """Places (x, y, z) with every one before the west wall's inner face moved straight onto it."""
-    (x0, y0), (a, b) = WALL
+def pressed(points, wall=WALL):
+    """Places (x, y, z) with every one before the wall's inner face moved straight onto it."""
+    (x0, y0), (a, b) = wall
     out = []
     for x, y, z in points:
         d = min((x - x0) * a + (y - y0) * b, 0.0)
@@ -62,12 +65,20 @@ def pressed(points):
 
 
 def indoors(objects, _collection):
-    """Press what reaches past the west wall back onto its inner face and drop the faces that
-    are left without an area or lie in the wall's face."""
+    return _press(objects, WALL)
+
+
+def indoors_south(objects, _collection):
+    return _press(objects, SOUTH)
+
+
+def _press(objects, wall):
+    """Press what reaches past the wall back onto its inner face and drop the faces that are left
+    without an area or lie in the wall's face."""
     import bmesh
     from mathutils import Vector
 
-    (x0, y0), (a, b) = WALL
+    (x0, y0), (a, b) = wall
     for name, ob in objects.items():
         if ob.type != "MESH":
             continue
@@ -78,7 +89,7 @@ def indoors(objects, _collection):
         inv = mw.inverted()
         bm.from_mesh(ob.data)
         world = [tuple(mw @ v.co) for v in bm.verts]
-        new, moved = pressed(world), set()
+        new, moved = pressed(world, wall), set()
         for v, w, n in zip(bm.verts, world, new, strict=True):
             if n != w:
                 v.co = inv @ Vector(n)

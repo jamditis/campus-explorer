@@ -14,16 +14,16 @@
      -15.689
     ],
     [
-     -12.379,
-     -18.186
+     -12.348,
+     -18.09
     ],
     [
-     18.987,
-     -25.811
+     18.319,
+     -25.418
     ],
     [
-     20.853,
-     -18.155
+     20.098,
+     -17.975
     ],
     [
      24.876,
@@ -106,6 +106,7 @@
    "no_windows": [
     0,
     1,
+    2,
     6,
     8,
     9,
@@ -119,29 +120,16 @@
    "openings": [
     {
      "at": [
-      4.772,
-      -22.355
+      -12.348,
+      -18.09
      ],
      "to": [
-      7.92,
-      -23.121
+      18.319,
+      -25.418
      ],
      "z0": 133.0,
-     "z1": 140.55,
-     "why": "loading dock roll-up door (adopted, jf3)"
-    },
-    {
-     "at": [
-      8.911,
-      -23.362
-     ],
-     "to": [
-      9.999,
-      -23.626
-     ],
-     "z0": 133.0,
-     "z1": 139.75,
-     "why": "loading dock personnel door (adopted, jf3)"
+     "z1": 148.0,
+     "why": "the south wall stands in front.json (style ccom_exterior)"
     },
     {
      "at": [
@@ -196,8 +184,8 @@
      "why": "the west and north walls stand in front.json (style ccom_exterior)"
     }
    ],
-   "evidence": "osm way 1188721159; lidar2017 raw points; ortho2020; main model materials; the roof over it and the walls to the west and north are in roofs.json and front.json",
-   "unverified": "window grid (the east band's rows follow the adopted south windows; its basement row, 135.3..137.0, is a guess); colours",
+   "evidence": "osm way 1188721159; lidar2017 raw points; ortho2020; main model materials; the south-east corner behind the eave of the 2023 scan, as three drone photographs show it; the roof and the walls to the west, north and south are in roofs.json and front.json",
+   "unverified": "window grid of the east walls (rows as the main model's south windows were; the basement row, 135.3..137.0, is a guess); colours",
    "curtains": [
     {
      "at": [

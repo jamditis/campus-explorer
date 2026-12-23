@@ -85,11 +85,19 @@ def parts(plan):
     inside += blocks.box(
         (s1 - 0.16, s1 - 0.03), (back + 0.1, deep + 0.05), (floor - 0.05, lid["z"][0] + 0.05)
     )
+    # pale curtains behind two of the lights
+    drapes = []
+    for k in g["curtains"]:
+        a, z = (
+            (g["posts"][k] + 0.07, g["posts"][k + 1] - 0.07),
+            (g["sill"] + 0.05, g["rows"][2] - 0.06),
+        )
+        drapes += block(line, a, (g["d"][1] + 0.06, g["d"][1] + 0.09), z)
     # the newsroom's south wall where the adopted model has none: a corner pier and a lining
     n = plan["lining"]
     inside += blocks.box((s0 - 0.1, n["s"][1]), (back + 0.1, n["u"][0]), (foot - 0.03, n["z"][1]))
     inside += blocks.box(n["s"], n["u"], n["z"])
     return [
         ("_link", [("wall", wall), ("base", base), ("frame", red), ("glass", panes)], []),
-        ("_link_inside_UNVERIFIED", [("wall", inside)], []),
+        ("_link_inside_UNVERIFIED", [("wall", inside), ("blind", drapes)], []),
     ]

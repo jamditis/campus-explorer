@@ -7,11 +7,12 @@ import math
 from chapinhall import quatrefoil
 from facade import blocks
 from facade.lines import Line
-from facade.lowroof import barrel
+from facade.lowroof import barrel, square_pipe, tube
 from facade.masonry import block
 from facade.patchwork import Piece, arc, around, box, skin
 
 from . import glazing, roofs
+from .fittings import wedge_lamps
 
 PARTS = 48  # of the arch's half round
 
@@ -120,14 +121,20 @@ def _bands(plan):
     (s0, s1), u0 = w["s"], w["u"]
     left, right = a["at"] - a["outer"] + 0.004, a["at"] + a["outer"] - 0.004
     paths = [[(s0 - 0.03, u0), (left, u0)], [(right, u0), (s1, u0), (s1, 3.45)]]
-    string, base = [], []
-    low, c = p["top"] - p["cap"], p["cap_out"]
+    string, base, caps, seam = [], [], [], []
+    low, c, n, d = p["top"] - p["cap"], p["cap_out"], plan["joints"], p["out"] + 0.003
     for path in paths:
         string += blocks.strip(path, _flat(s["out"], *s["z"]))
         base += blocks.strip(path, _flat(p["out"], w["foot"] - 0.03, low + 0.02))
         cap = [(-0.05, low), (c - 0.025, low), (c, low + 0.03), (c, p["top"] - 0.05)]
-        base += blocks.strip(path, [*cap, (c - 0.03, p["top"]), (-0.05, p["top"])])
-    return [("wall", string), ("base", base)]
+        caps += blocks.strip(path, [*cap, (c - 0.03, p["top"]), (-0.05, p["top"])])
+        z = n["z"]
+        seam += blocks.strip(
+            path, [(0.0, z - 0.005), (d, z - 0.005), (d, z + 0.005), (0.0, z + 0.005)]
+        )
+    line = Line((0.0, u0), 0)
+    seam += block(line, (n["s"] - 0.005, n["s"] + 0.005), (-d, 0.0), (n["z"] + 0.004, low + 0.01))
+    return [("wall", string), ("base", base), ("stone", caps), ("seam", seam)]
 
 
 def _glazing(plan):
@@ -237,41 +244,38 @@ def _roof(plan):
     ]
     sides, under = roofs.slab([south, north], lift)
     out = [("tile", [south, north]), ("frame", sides), ("soffit", under)]
-    k = r["rake"]
+    k, end = r["rake"], r["rake"]["end"]
     front = Line((0.0, u0), 0)
 
     def board(s0, s1, d, z0, z1, key):
-        """A board along the rake between two places, `d` behind the front edge."""
-        ring = [
-            (s0, height(s0) - z1),
-            (s1, height(s1) - z1),
-            (s1, height(s1) - z0),
-            (s0, height(s0) - z0),
-        ]
+        """A board under the rake between two places, `d` behind the front edge. Its low end is cut
+        square to the slope."""
+        a0, a1 = (s1 - max(z - k["board"], 0.0) if s1 == end else s1 for z in (z0, z1))
+        ring = [(s0, height(s0) - z1), (a1, height(a1) - z1), (a0, height(a0) - z0)]
+        ring.append((s0, height(s0) - z0))
         for faces in skin(front, [Piece(ring, d[0], key)], d[1], key).values():
             out.append((key, faces))
 
-    deep, wall = k["deep"], w["u"] - u0
-    for s0, s1 in ((hid, mid), (mid, low - 0.02)):
-        board(s0, s1, (-0.02, k["thick"]), 0.02, deep - 0.04, "frame")
-        board(s0, min(s1, low - 0.035), (0.012, k["thick"] + 0.02), deep - 0.05, deep, "frame")
-    end = r["eave"]["edge"][-1][0]
+    deep, face, wall = k["deep"], k["board"], w["u"] - u0
     for s0, s1 in ((hid, mid), (mid, end)):
-        board(s0, s1, (k["thick"] - 0.01, wall + 0.03), deep + 0.02, deep + 0.05, "soffit")
+        board(s0, s1, (0.0, 0.05), face, deep, "frame")
+        board(s0, s1, (-0.02, 0.025), k["gap"][1], face + 0.005, "frame")
+        board(s0, s1, (0.025, 0.07), lift - 0.02, face, "soffit")
+        board(s0, s1, (0.05, wall + 0.03), deep - 0.06, deep - 0.035, "soffit")
     out += _south_eave(plan, valley(low))
-    clay = []
-    for a, b in (
-        ((mid, u0 + 0.05, top), (low, u0 + 0.05, height(low))),
-        ((mid, u0 + 0.05, top), (-6.09, u0 + 0.05, height(-6.09))),
-    ):
-        n = round(math.dist(a, b) / 0.4)
-        for i in range(n):
-            p, q = (
-                tuple(x + (y - x) * t for x, y in zip(a, b, strict=True))
-                for t in ((i + 1.0) / n, i / n)
-            )
-            round_, rest, end_ = barrel(p, (*q[:2], q[2] - 0.012), r["tile"], r["tile"] * 0.9, 4)
-            clay += [*round_, *rest, end_]
+    n, clay = r["tile"], []
+    hang = [(0.14, -0.03), (0.1, 0.035), (0.03, 0.05), (-0.03, 0.02), (n["face"], -0.05)]
+    hang += [(n["face"], -k["gap"][0]), (-0.005, -k["gap"][0]), (-0.005, -0.05)]
+    for a, b in ((-6.2, mid), (mid, low + 0.02)):
+        count = round(math.hypot(b - a, height(b) - height(a)) / n["long"])
+        for i in range(count):
+            ends = [a + (b - a) * (i + j) / count for j in (0, 1)]
+            lap = (0.0, 0.014) if a == mid else (0.014, 0.0)  # each lies on the one below it
+            rows = [
+                [(s, u0 + x, height(s) + z + up) for x, z in reversed(hang)]
+                for s, up in zip(ends, lap, strict=True)
+            ]
+            clay += tube(rows)
     n = round((crest - u0) / 0.42)
     for i in range(n):
         p, q = ((mid, u0 - 0.03 + (crest - u0) * t / n, top) for t in (i, i + 1))
@@ -290,13 +294,13 @@ def _south_eave(plan, back):
     line, long = Line((0.0, w["u"]), 0), back - w["u"] + 0.4
     edge = [tuple(p) for p in n["edge"]]
     (s1, z1), top = edge[-1], edge[0][1]
-    drop = r["rake"]["deep"] + 0.035
+    drop = r["rake"]["deep"] - 0.02
 
     def shaft(ring, d, key):
         return list(skin(line, [Piece(ring, d, key)], long, key).items())
 
     out = shaft([(s0 - 0.05, top), *edge, (s0 - 0.05, z1)], -0.02, "frame")
-    white = [(s0, z1 - 0.02), (s1 - 0.03, z1 - 0.02), (s1 + 0.08, height(s1 + 0.08) - drop)]
+    white = [(s0, z1 - 0.02), (s1 - 0.03, z1 - 0.02), (s1 + 0.02, height(s1 + 0.02) - drop)]
     out += shaft([*white, (s0, height(s0) - drop)], 0.0, "wall")
     slope = [
         (s1 - 0.02, z1 - 0.015),
@@ -309,19 +313,36 @@ def _south_eave(plan, back):
     return [*out, ("frame", strip)]
 
 
+def _spout(plan):
+    """The downspout from the end of the wing's gutter: a slanting neck to the gable's south wall
+    and down that wall."""
+    n, faces = plan["roof"]["spout"], []
+    (s0, z0), (s1, z1), top = n["gutter"], n["wall"], plan["plinth"]["top"]
+    step = plan["wall"]["s"][1] + plan["plinth"]["cap_out"] + n["wide"] / 2 + 0.02
+    ways = [(s0, z0), (s0, z0 - 0.1), (s1, z1), (s1, top + 0.12), (step, top + 0.02)]
+    faces += square_pipe([(s, n["u"], z) for s, z in (*ways, (step, n["foot"]))], n["wide"], (0, 1))
+    for h in (145.2, 142.4, 139.9):  # the straps that hold it
+        across = (n["u"] - 0.075, n["u"] + 0.075)
+        faces += blocks.box((plan["wall"]["s"][1] - 0.02, s1 + 0.07), across, (h, h + 0.04))
+    return [("spout", faces)]
+
+
+def _bollard(plan):
+    """The post with the door's button before the right pair of doors."""
+    n, (s, u) = plan["bollard"], plan["bollard"]["at"]
+    h, (z0, z1, z2) = n["half"], n["z"]
+    post = blocks.box((s - h, s + h), (u - h, u + h), (z0, z1))
+    top = blocks.box(
+        (s - h - 0.014, s + h + 0.014), (u - h - 0.014, u + h + 0.014), (z1 - 0.01, z2)
+    )
+    disc = blocks.box((s - 0.035, s + 0.035), (u - h - 0.02, u - h + 0.01), (z1 - 0.12, z1 - 0.05))
+    return [("lamp", post), ("flashing", top), ("zinc", disc)]
+
+
 def _fittings(plan):
-    """Two wedge lamps, the call box, the alarm and the buttons that open the doors."""
-    line, lamps, white, red, dark = Line((0.0, plan["wall"]["u"]), 0), [], [], [], []
-    n, lens = plan["lamps"], []
-    (z0, z1), (h0, h1), d = n["z"], n["half"], n["out"]
-    for a in n["at"]:
-        low = [(*line.at(a + x, y), z0) for x, y in ((-h0, -0.0), (-h0, -d), (h0, -d), (h0, 0.0))]
-        top = [
-            (*line.at(a + x, y), z1) for x, y in ((-h1, -0.0), (-h1, -0.13), (h1, -0.13), (h1, 0.0))
-        ]
-        lamps += [top, low[::-1]]
-        lamps += [[low[i], low[(i + 1) % 4], top[(i + 1) % 4], top[i]] for i in range(4)]
-        lens += block(line, (a - 0.12, a + 0.12), (-d + 0.05, -0.07), (z0 - 0.014, z0 + 0.01))
+    """Two wedge lamps, the call box, the alarm, the buttons that open the doors and hinges."""
+    line, white, red, dark = Line((0.0, plan["wall"]["u"]), 0), [], [], []
+    lamps = wedge_lamps(line, plan["lamps"]["at"], plan["lamps"])
     b, s = plan["callbox"], plan["arch"]["out"]
     white += block(line, b["s"], (-s - b["out"], -s + 0.02), b["z"])
     a, z = b["s"][1] - 0.08, sum(b["z"]) / 2
@@ -349,7 +370,13 @@ def _fittings(plan):
         dark += block(
             line, (a - 0.045, a + 0.045), (face - 0.09, face + 0.02), (k["z"] - 0.07, k["z"] + 0.07)
         )
-    return [("lamp", lamps), ("lens", lens), ("white", white), ("alarm", red), ("flashing", dark)]
+    g, pale = plan["glazing"], []
+    for a in (g["mullions"][0], g["mullions"][-1]):
+        a += plan["arch"]["at"]
+        for z in plan["hinges"]:
+            d = (g["front"] - 0.028, g["front"] + 0.02)
+            pale += block(line, (a - 0.02, a + 0.02), d, (z - 0.055, z + 0.055))
+    return [*lamps, ("white", white), ("alarm", red), ("flashing", dark), ("zinc", pale)]
 
 
 def _floor(plan):
@@ -371,6 +398,8 @@ def parts(plan):
         ("_entrance_gable", _front(plan) + [("wall", _side(plan)), *_bands(plan)], []),
         ("_entrance_glazing", _glazing(plan), []),
         ("_entrance_roof", _roof(plan), []),
+        ("_gable_downspout_UNVERIFIED", _spout(plan), []),
         ("_entrance_fittings", _fittings(plan), []),
+        ("_door_bollard", _bollard(plan), []),
         ("_entrance_floor", _floor(plan), []),
     ]
