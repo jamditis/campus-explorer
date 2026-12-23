@@ -48,7 +48,7 @@ def _walls(p):
     small = [
         f
         for s, z in p["lamps"]["wall"]
-        for f in block(line, m.a("east", s - 0.22, s + 0.22), (-0.13, 0.02), (z - 0.1, z + 0.1))
+        for f in block(line, m.a("east", s - 0.165, s + 0.165), (-0.13, 0.02), (z - 0.1, z + 0.1))
     ]
     return [
         *m.faces("precast", "membrane", b["inset"], b["roof"]).items(),

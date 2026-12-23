@@ -2,6 +2,7 @@
 doors. Pure; `parts` as in front.py, the numbers are in link.json."""
 
 from facade import blocks
+from facade.masonry import block
 from facade.mass import Mass
 
 
@@ -24,12 +25,21 @@ def parts(p):
         m.leaf("east", leaf, (f["z"][0] + 0.02, d["top"]), g, d["lights"])
     h, u = d["handle"], b["u"][0] + g["back"] + g["step"]
     rods = []
-    for s in h["s"]:
+    for s, foot in zip(h["s"], h["foot"], strict=True):
         low, high = ((s, u - h["out"], z) for z in h["z"])
         rods.append(("alu", 0.013, low, high))
-        rods += [("alu", 0.01, q, (q[0], u + 0.01, q[2])) for q in (low, high)]
+        rods += [("alu", 0.013, q, (foot, u + 0.01, q[2])) for q in (low, high)]
+    v, z = d["hinges"], (f["z"][0] + 0.03, d["top"])
+    strips = [
+        face
+        for s in v["s"]
+        for face in block(
+            m.line("east"), m.a("east", s - v["wide"] / 2, s + v["wide"] / 2), v["d"], z
+        )
+    ]
     c = p["coping"]
     edge = blocks.box(
         (b["s"][0] + 0.02, b["s"][1] - 0.02), (b["u"][0] - c["out"], b["u"][0] + 0.3), c["z"]
     )
-    return [("", [*m.faces("maroon", "membrane").items(), ("screen", edge)], rods)]
+    skin = m.faces("maroon", "membrane").items()
+    return [("", [*skin, ("screen", edge), ("alu", strips)], rods)]
