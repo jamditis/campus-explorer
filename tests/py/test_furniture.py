@@ -209,6 +209,24 @@ class Hedges(unittest.TestCase):
         core = {i for f, k in zip(s.faces, s.slots, strict=True) if k == 1 for i in f}
         self.assertTrue(all(s.normals[i][2] > 0.5 for i in core if s.verts[i][2] > 0.6))
 
+    def test_the_sky_lights_the_sides_of_the_core(self):
+        # a gap between the leaves of a side shows the core: deep green, not a black hole
+        s = plants.row(self.LINE, 0.8, 0.9)
+        core = {i for f, k in zip(s.faces, s.slots, strict=True) if k == 1 for i in f}
+        self.assertTrue(all(s.normals[i][2] > 0.2 for i in core))
+
+    def test_the_faces_of_the_core_look_outward(self):
+        # the viewer turns the light round on a face that is wound the other way: a black hole
+        s = plants.row(self.LINE, 0.8, 0.9)
+        core = [f for f, k in zip(s.faces, s.slots, strict=True) if k == 1]
+        ways = [e for f in core for e in zip(f, (*f[1:], f[0]), strict=True)]
+        self.assertEqual(len(ways), len(set(ways)))  # neighbours are wound the same way
+        volume = 0.0
+        for a, b, c in ([s.verts[i] for i in f] for f in core):
+            volume += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2])
+            volume += a[2] * (b[0] * c[1] - b[1] * c[0])
+        self.assertGreater(volume / 6, 3.0)  # m3; less than nothing when they look inward
+
     def test_a_solid_core_fills_the_hedge(self):
         s = plants.row(self.LINE, 0.8, 0.9)
         core = [f for f, k in zip(s.faces, s.slots, strict=True) if k == 1]

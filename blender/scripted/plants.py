@@ -303,8 +303,9 @@ def shape(look, tall=False, flower=False):
 
 def row(line, height, width, ground=lambda x, y: 0.0):
     """A clipped hedge along `line` ([(x, y), ...], metres), its foot at `ground(x, y)`: a closed
-    dark core (slot 1, solid) under twigs that lie close on its top, its sides and its ends. A tall
-    row has larger cards, each with four small twigs."""
+    dark core (slot 1, solid) under twigs that lie close on its top, its sides and its ends. The
+    core faces the sky a little on every side, so a gap between the twigs is deep green and not a
+    black hole. A tall row has larger cards, each with four small twigs."""
     size, repeat = (0.6, 2) if height >= TALL else (0.28, 1)
     s, at = Shape("twig"), [(p[0], p[1]) for p in geom.resample(line, 2.0)]
     # the twigs stand off this section by about a third of their length
@@ -334,15 +335,15 @@ def row(line, height, width, ground=lambda x, y: 0.0):
         for a, u in section:
             v, o = place(i, 0.0, a, u, inside=0.05)
             verts.append(v)
-            normals.append((0.0, 0.0, 1.0) if abs(a) < 1 or u == h - bevel else (*o[:2], -0.45))
+            normals.append((0.0, 0.0, 1.0) if abs(a) < 1 or u == h - bevel else (*o[:2], 0.5))
     faces = []
     for i in range(len(at) - 1):
         for j in range(n):
             a, b = i * n + j, i * n + (j + 1) % n
-            faces += [(a, a + n, b + n), (a, b + n, b)]
+            faces += [(a, b + n, a + n), (a, b, b + n)]
     last = (len(at) - 1) * n
-    faces += [(0, j, j + 1) for j in range(1, n - 1)]
-    faces += [(last, last + j + 1, last + j) for j in range(1, n - 1)]
+    faces += [(0, j + 1, j) for j in range(1, n - 1)]
+    faces += [(last, last + j, last + j + 1) for j in range(1, n - 1)]
     s.add(verts, faces, normals, slot=1)
 
     # round the section: up one side, over the shoulders and the top, down the other side; the top
@@ -480,7 +481,7 @@ def hedge(name, line, ground, height, width, leaf=None):
     rgb = kit.srgb(leaf) if leaf else HEDGE
     m = kit.mat("foliage", f"clump_hedge_{leaf[1:] if leaf else 'evergreen'}", rgb, rough=1.0)
     _picture(m, "twig", rgb)
-    core = kit.mat("foliage", "hedge_core", tuple(0.45 * c for c in HEDGE), rough=1.0)
+    core = kit.mat("foliage", "hedge_core", tuple(0.6 * c for c in HEDGE), rough=1.0)
     ob = bpy.data.objects.new(f"{name}_UNVERIFIED", _fill(f"{name}_UNVERIFIED", s, [m, core]))
     ob.location = (x0, y0, z0)
     kit.collection().objects.link(ob)
