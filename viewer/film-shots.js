@@ -74,7 +74,7 @@ export const SHOTS = {
   lamps: { caption: 'University Promenade', seconds: 16, fov: 34, light: ['set', 22],
     pos: [[-14.5, 140.3, -71], [-17.6, 140.2, -59]], look: [[-21.4, 140.4, -43.9], [-24.4, 140.3, -31.8]] },
   atrium: { caption: 'College of Communication and Media', seconds: 12, fov: 50, light: ['set', 26], ahead: 3,
-    pos: [[-18.5, 139.05, -10.5], [-16.8, 140.3, -10.7]], look: [[-2, 140.3, -10.4], [0, 139.9, -11]] },
+    pos: [[-17.6, 139.05, -10.6], [-15.9, 140.3, -10.8]], look: [[-2, 140.3, -10.4], [0, 139.9, -11]] },
 };
 
 // one train: along the foot of the campus, below its hill, into the station
