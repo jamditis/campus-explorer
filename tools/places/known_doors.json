@@ -28,6 +28,125 @@
       "x": -255.9,
       "z": 44.2,
       "source": "the model (blender/scripted/redhawkdeck/towers.json), after a photograph of November 2016"
+    },
+    {
+      "osm": "relation/4196109",
+      "name": "Chapin Hall: the door under the gable",
+      "x": -174.8,
+      "z": 182.9,
+      "source": "the model (blender/scripted/chapinhall/gable.json), after photographs"
+    },
+    {
+      "osm": "relation/4196109",
+      "name": "Chapin Hall: the music school's double doors",
+      "x": -208.9,
+      "z": 200.8,
+      "source": "the model (blender/scripted/chapinhall/entrance.json), after photographs"
+    },
+    {
+      "osm": "relation/4196109",
+      "name": "Chapin Hall: the street door of the stair block",
+      "x": -216.9,
+      "z": 210.1,
+      "source": "the model (blender/scripted/chapinhall/stairblock.json), after photographs"
+    },
+    {
+      "osm": "way/312841182",
+      "name": "Russ Hall: the portal in the bay toward the quad",
+      "x": -147.7,
+      "z": 235.9,
+      "source": "the model (blender/scripted/russhall/bay.json), after photographs"
+    },
+    {
+      "osm": "way/312933183",
+      "name": "Morehead Hall: the north portal",
+      "x": -32.8,
+      "z": 29.9,
+      "source": "the model (blender/scripted/moreheadhall/portals.json), after photographs"
+    },
+    {
+      "osm": "way/312933183",
+      "name": "Morehead Hall: the south portal",
+      "x": -39.2,
+      "z": 55.8,
+      "source": "the model (blender/scripted/moreheadhall/portals.json), after photographs"
+    },
+    {
+      "osm": "way/313021892",
+      "name": "Dickson Hall: the east portal",
+      "x": -133.4,
+      "z": -102.5,
+      "source": "the model (blender/scripted/dicksonhall/portal.json), after photographs"
+    },
+    {
+      "osm": "way/313021892",
+      "name": "Dickson Hall: the west entrance",
+      "x": -180.0,
+      "z": -105.8,
+      "source": "the model (blender/scripted/dicksonhall/entrance.json), after photographs"
+    },
+    {
+      "osm": "way/313021892",
+      "name": "Dickson Hall: the south door",
+      "x": -173.0,
+      "z": -78.3,
+      "source": "the model (blender/scripted/dicksonhall/ends.json), after photographs"
+    },
+    {
+      "osm": "way/313024770",
+      "name": "Calcia Hall: the south doors toward the quad",
+      "x": -77.3,
+      "z": -179.0,
+      "source": "the model (blender/scripted/calciahall/walls.json), after photographs"
+    },
+    {
+      "osm": "way/313024770",
+      "name": "Calcia Hall: the middle doors toward the quad",
+      "x": -76.6,
+      "z": -187.6,
+      "source": "the model (blender/scripted/calciahall/walls.json), after photographs"
+    },
+    {
+      "osm": "way/313024770",
+      "name": "Calcia Hall: the north doors toward the quad",
+      "x": -75.4,
+      "z": -203.4,
+      "source": "the model (blender/scripted/calciahall/walls.json), after photographs"
+    },
+    {
+      "osm": "way/313024770",
+      "name": "Calcia Hall: the west doors",
+      "x": -102.1,
+      "z": -172.2,
+      "source": "the model (blender/scripted/calciahall/walls.json), after photographs"
+    },
+    {
+      "osm": "way/313021890",
+      "name": "Finley Hall: the entrance",
+      "x": -21.7,
+      "z": -111.0,
+      "source": "the model (blender/scripted/finleyhall/walls.json), after photographs"
+    },
+    {
+      "osm": "way/1188721159",
+      "name": "College of Communication and Media: the doors under the entrance gable",
+      "x": -18.2,
+      "z": -13.4,
+      "source": "the model (blender/scripted/ccom/front.json), after photographs"
+    },
+    {
+      "osm": "way/312847981",
+      "name": "Panzer Athletic Center: the front doors",
+      "x": -236.9,
+      "z": 170.7,
+      "source": "the model (blender/scripted/panzercenter/front.json), after photographs"
+    },
+    {
+      "osm": "way/312847981",
+      "name": "Panzer Athletic Center: the red doors at the north",
+      "x": -280.5,
+      "z": 148.7,
+      "source": "the model (blender/scripted/panzercenter/westblock.json), after photographs"
     }
   ]
 }

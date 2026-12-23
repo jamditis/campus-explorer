@@ -5,18 +5,18 @@
    "building": "ccom_main",
    "kind": "swing",
    "at": [
-    -20.354,
-    10.55,
-    137.45
+    -18.463,
+    12.465,
+    137.565
    ],
    "facing": 283.4,
-   "width": 1.961,
-   "height": 2.4,
+   "width": 1.863,
+   "height": 2.485,
    "level": null,
    "step_free": null,
    "leaves": [
-    "DOOR_ccom_main_A1_UNVERIFIED",
-    "DOOR_ccom_main_A2_UNVERIFIED"
+    "DOOR_ccom_main_A1",
+    "DOOR_ccom_main_A2"
    ],
    "entrance": {
     "plan": "ccom"
@@ -27,18 +27,18 @@
    "building": "ccom_main",
    "kind": "swing",
    "at": [
-    -19.769,
-    13.002,
-    137.45
+    -18.012,
+    14.358,
+    137.565
    ],
    "facing": 283.4,
-   "width": 2.06,
-   "height": 2.4,
+   "width": 1.863,
+   "height": 2.485,
    "level": null,
    "step_free": null,
    "leaves": [
-    "DOOR_ccom_main_B1_UNVERIFIED",
-    "DOOR_ccom_main_B2_UNVERIFIED"
+    "DOOR_ccom_main_B1",
+    "DOOR_ccom_main_B2"
    ],
    "entrance": {
     "plan": "ccom"
