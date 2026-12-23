@@ -1,6 +1,7 @@
 // The far view's maps (viewer/canopy.webp from the USFS Tree Canopy Cover, viewer/farcover.webp from the NLCD
 // Land Cover, both built by tools/farview/build_farview.py): where they lie in the viewer frame and how a cover share
 // becomes visible crowns. Pure, no imports from three; look.js draws them. The towers past them: viewer/skyline.js.
+import { cellDice } from './noise-math.js';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -87,14 +88,12 @@ export function canopyUv(x, z, box = CANOPY.box) {
   return u < 0 || v < 0 || u > 1 || v > 1 ? null : [u, v];
 }
 
-// The shader's hash and value noise, mirrored so the crown pattern's spread can be measured here
-const fract = x => x - Math.floor(x);
-export const caHash = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+// The shader's value noise, mirrored so the crown pattern's spread can be measured here
 function valueNoise(x, y) {
   const ix = Math.floor(x), iy = Math.floor(y);
   let fx = x - ix, fy = y - iy;
   fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-  const a = caHash(ix, iy), b = caHash(ix + 1, iy), c = caHash(ix, iy + 1), d = caHash(ix + 1, iy + 1);
+  const a = cellDice(ix, iy), b = cellDice(ix + 1, iy), c = cellDice(ix, iy + 1), d = cellDice(ix + 1, iy + 1);
   const top = a + (b - a) * fx;
   return top + (c + (d - c) * fx - top) * fy;
 }

@@ -36,6 +36,8 @@ viewer/weather-now.js The weather in Montclair now, from the National Weather Se
 viewer/weather.js   The weather: which one, how far a change has come, what the ground keeps of it, when to draw (see "Weather")
 viewer/weather-math.js Pure. The seven weathers as numbers, how one eases into the next, the light, the ground, the storm
 viewer/weather-glsl.js Pure. The weather's shader text and where it goes in three's chunks
+viewer/noise-math.js Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers:
+                      one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines
 viewer/precip.js    Falling rain and snow, and splashes; loaded with the first rain or snow
 viewer/weather-sound.js Rain and thunder, made in the browser; loaded with the first rain
 viewer/haze-math.js Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky
