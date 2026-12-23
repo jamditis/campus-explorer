@@ -594,7 +594,7 @@ at for reference and not in this repository).
   Sprague Library.
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
-  0.07) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
+  0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
   fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. The old streets are lighter
   than they were (0.11), and no modelled asphalt is darker than that.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
@@ -604,7 +604,7 @@ at for reference and not in this repository).
 | Walks of concrete | 0.33 to 0.38 | 0.34 to 0.35 |
 | Brick paving | 0.28 | 0.27 |
 | Clay roofs | 0.12 to 0.19 | 0.19 |
-| Lawns | 0.05 to 0.08 | 0.07 to 0.09 |
+| Lawns (photographs of autumn, winter and spring; the viewer has summer) | 0.05 to 0.09 | 0.08 to 0.11 |
 | Mulch | 0.04 | 0.04 |
 | Land from 1 km to the horizon | 0.07 to 0.12 | 0.10 to 0.12 |
 | New York, 21 km away | 0.19 and 0.27 | 0.25 |

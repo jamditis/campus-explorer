@@ -201,7 +201,7 @@ const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (sh
 const GLINT = { value: new THREE.Color(0, 0, 0) };
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
-const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', roughness: .95 })); // the context model's sphere crowns
+const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(...CROWN_GREEN[0]), roughness: .95 })); // the context model's sphere crowns, in the canopy's green
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
