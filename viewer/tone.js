@@ -19,7 +19,7 @@ const AUTHORED = {
 
 const TURF = [0.03, 0.12, 0.04]; // COLOUR["turf"] in blender/scripted/ground.py (UNVERIFIED tone)
 // The one clay of the campus's roofs, linear: hue and lightness of the sunlit roofs in the photographs (MEASURED).
-export const CLAY_ROOF_TONE = [0.355, 0.12, 0.087];
+export const CLAY_ROOF_TONE = [0.385, 0.112, 0.083];
 
 // Tones the photographs show and the tiles do not carry, linear. Each comes from sunlit surfaces in drone photographs
 // against the same surfaces in the model, every photograph first set right by its own white walls

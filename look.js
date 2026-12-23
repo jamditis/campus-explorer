@@ -29,6 +29,7 @@ import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
+import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -113,22 +114,16 @@ for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.Shader
 for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
-/** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js) as a repeating, mipmapped sRGB texture. */
-function blockTexture(def, pixels = paverPixels) {
-  const t = new THREE.DataTexture(pixels(def), def.px, def.px);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+/** Pixels drawn in code (viewer/*-math.js) as a repeating, mipmapped texture. */
+function drawn(pixels, w, h = w, space = THREE.SRGBColorSpace) {
+  const t = new THREE.DataTexture(pixels, w, h);
+  t.colorSpace = space; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
   return t;
 }
-/** The ribbed precast tile (viewer/ribs-math.js) as a repeating, mipmapped sRGB texture. */
-function ribTexture() {
-  const t = new THREE.DataTexture(ribPixels(), RIB.px, RIB.px);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
-}
+/** A tile of blocks (PAVER or BRICK, viewer/pavers-math.js). */
+const blockTexture = (def, pixels = paverPixels) => drawn(pixels(def), def.px);
 
 // the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
 // others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
@@ -141,12 +136,13 @@ const CATS = {
   // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
   brick: { draw: () => blockTexture(BRICK), size: BRICK.size, k: 0.9 },
   plaster: { file: 'plaster', size: 3, k: 0.6 },
-  rooftile: { file: 'rooftile', size: 2, k: 0.9 },
+  // clay channel tiles, drawn in code (viewer/roof-math.js); they lie on their slope, not on the world's axes
+  rooftile: { draw: () => drawn(tilePixels(), TILE.px, TILE.py), drawN: () => drawn(tileNormals(), TILE.px, TILE.py, THREE.NoColorSpace), size: 1, k: 1 },
   pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
   herringbone: { draw: () => blockTexture(HERRING, herringbonePixels), size: HERRING.size, k: 0.85 },
   flagstone: { draw: () => blockTexture(FLAG, flagstonePixels), size: FLAG.size, k: 0.85 }, // named so too: the amphitheatre's stage
-  ribbed: { draw: ribTexture, size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
+  ribbed: { draw: () => drawn(ribPixels(), RIB.px), size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -175,6 +171,26 @@ const NRM = { asphalt: 0.8, concrete: 0.7, plaster: 0.6, rooftile: 1, grass: 0.8
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
+
+// the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
+// drone photographs of Cole Hall: from tile to tile the light differs by 5 % and red against green by 6 % (standard
+// deviations), a few tiles are plainly more orange, and so are whole lots of tiles a few wide; others are greyer.
+// `q` counts tiles across and courses down. What a pixel no longer shows apart fades out, so a far roof does not flicker
+const ROOF_GLSL = `
+          varying vec3 vRoof;
+          const vec2 ROOF_TILE = vec2(${(1 / TILE.across).toFixed(4)}, ${(1 / TILE.course).toFixed(4)});
+          float clayDice(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float clayLot(vec2 p) {
+            vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return (mix(mix(clayDice(i), clayDice(i + vec2(1.0, 0.0)), f.x), mix(clayDice(i + vec2(0.0, 1.0)), clayDice(i + 1.0), f.x), f.y) * 2.0 - 1.0)
+              * (1.0 - smoothstep(0.35, 1.0, max(fwidth(p.x), fwidth(p.y))));
+          }
+          vec3 clayTone(vec2 q, float tiles) {
+            float one = tiles * (1.0 - smoothstep(0.35, 1.0, max(fwidth(q.x), fwidth(q.y))));
+            float a = clayDice(floor(q)) - 0.5, b = clayDice(floor(q) + 41.0);
+            float hue = one * (0.17 * (b - 0.5) + 0.14 * step(0.95, b)) + 0.12 * clayLot(q * 0.3 + 7.0) + 0.06 * clayLot(q * 0.06 + 3.0);
+            return (1.0 + one * 0.17 * a + 0.07 * clayLot(q * 0.36) + 0.06 * clayLot(q * 0.07)) * vec3(1.0 + 0.5 * hue, 1.0 - 0.5 * hue, 1.0 - 0.4 * hue);
+          }`;
 
 export const QUALITY = {
   low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 }, // lamps: how many of them light the rain and the snow that fall
@@ -900,7 +916,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     return t;
   };
   const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[c + '_n'] ??= catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
+  const nrmFor = c => texCache[c + '_n'] ??= CATS[c].drawN ? CATS[c].drawN() : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -1132,8 +1148,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const pattern = cat === 'pavers' ? /herringbone|flagstone/i.exec(m.name)?.[0].toLowerCase() ?? cat : cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
-    const mixedRoof = cat === 'rooftile' && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
-    if (cat === 'rooftile' && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
+    const roof = cat === 'rooftile'; // its pattern lies on each slope (laySlopes)
+    const mixedRoof = roof && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
+    if (roof && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
     if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
     if (cat !== 'metal') m.metalness = 0;
     m.envMapIntensity = ENV[cat] ?? 0.5;
@@ -1163,8 +1180,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
       if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}
           vec4 tpW = vec4(transformed, 1.0);
           #ifdef USE_INSTANCING
             tpW = instanceMatrix * tpW;
@@ -1181,6 +1198,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${isAsphalt ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
+          ${roof ? ROOF_GLSL : ''}
           vec4 tpSample(vec3 p, vec3 w) {
             return texture2D(tpMap, p.zy) * w.x + texture2D(tpMap, p.xz) * w.y + texture2D(tpMap, p.xy) * w.z;
           }`)
@@ -1198,11 +1216,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               diffuseColor.rgb = mix(mix(vec3(${CLAY_ROOF_TONE.join(', ')}), vec3(0.74, 0.73, 0.69), wall),
                                      vec3(0.45, 0.445, 0.425), membrane);
             }
+            ${roof ? `
+            float lay = step(0.5, vRoof.z); // 1 on a slope, 0 on a level or small part (viewer/roof-math.js)
+            vec2 rq = vRoof.xy * ROOF_TILE; vec4 t4 = texture2D(tpMap, rq);
+            tpH = mix(0.5, t4.a, lay * tpTile);
+            vec3 t = mix(vec3(1.0), t4.rgb * 2.7, lay) * clayTone(mix(vTpPos.xz * 4.0, rq, lay), lay);` : `
             vec4 t4 = tpSample(vTpPos * tpScale, w);
             tpH = mix(0.5, t4.a, tpTile);
             vec3 t = t4.rgb;
             if (tpMacro > 0.5) t = mix(t, tpSample(vTpPos * tpScale * 0.13 + 0.37, w).rgb, 0.35);
-            t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)
+            t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             {
               float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
@@ -1229,7 +1252,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
-        .replace('#include <normal_fragment_maps>', hasN ? `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_maps>', roof ? `#include <normal_fragment_maps>
+          if (vRoof.z > 0.5) {
+            // the tile's relief in the slope's own frame: along the eave, down the slope, out of the roof
+            float fade = clamp(1.0 - length(vViewPosition) / 120.0, 0.0, 1.0);
+            vec3 Nw = normalize(vTpNrm), Tw = normalize(vec3(Nw.z + 1e-6, 0.0, -Nw.x)), tn = texture2D(tpNMap, vRoof.xy * ROOF_TILE).xyz * 2.0 - 1.0;
+            vec3 Nb = normalize(Tw * tn.x + cross(Tw, Nw) * tn.y + Nw * tn.z);
+            normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade * tpTile);
+          }` : hasN ? `#include <normal_fragment_maps>
           {
             // triplanar normal map, whiteout blend (world space), added to the view-space normal
             float fade = clamp(1.0 - length(vViewPosition) / 120.0, 0.0, 1.0);
@@ -1262,7 +1292,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (isAsphalt ? '_asphalt' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '');
     m.needsUpdate = true;
   }
 
@@ -1814,6 +1844,27 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (const o of surf) lift(o, 1);
     for (const o of lines) lift(o, 2);
   }
+  /** Lay the tiles of a roof: tell each corner where it lies on its slope (viewer/roof-math.js), and give each slope that meets in a corner a corner of its own. */
+  function laySlopes(o) {
+    if (o.isInstancedMesh) { o.geometry.attributes.roof ??= new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count * 3), 3); return; }
+    const { at, from, index, nrm } = slopes(worldXyz(o), o.geometry.index?.array ?? null), old = o.geometry;
+    const g = o.geometry = from || old.attributes.roof ? new THREE.BufferGeometry() : old; // two meshes may share one geometry
+    if (g !== old) {
+      g.setIndex(index ? new THREE.BufferAttribute(index, 1) : old.index); g.name = old.name;
+      for (const [k, a] of Object.entries(old.attributes)) if (k !== 'roof') {
+        if (!from) { g.setAttribute(k, a); continue; }
+        const src = a.isInterleavedBufferAttribute ? a.data.array : a.array, step = a.isInterleavedBufferAttribute ? a.data.stride : a.itemSize, skip = a.offset ?? 0;
+        const to = new src.constructor(from.length * a.itemSize); from.forEach((v, i) => { for (let j = 0; j < a.itemSize; j++) to[i * a.itemSize + j] = src[v * step + skip + j]; });
+        g.setAttribute(k, new THREE.BufferAttribute(to, a.itemSize, a.normalized));
+      }
+      if (from) { // a slope is flat: its light does not bend over to the next slope
+        const n = new Float32Array(from.length * 3), v = new THREE.Vector3(), m = new THREE.Matrix3().setFromMatrix4(o.matrixWorld).transpose(), was = old.attributes.normal;
+        from.forEach((k, i) => { v.fromArray(nrm, 3 * i); (v.lengthSq() > 0 ? v.applyMatrix3(m).normalize() : v.fromBufferAttribute(was, k)).toArray(n, 3 * i); });
+        g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+      }
+    }
+    g.setAttribute('roof', new THREE.BufferAttribute(at, 3));
+  }
   /** Prepare one loaded tile (or its far version): material fixes, textures, culling registration, lamps. */
   function decorate(root) {
     fixMaterials(root);
@@ -1862,6 +1913,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     root.traverse(o => {
       if (!o.isMesh) return;
       if (/skyline_silhouette/i.test([].concat(o.material)[0]?.name || '')) addTowerTops(o);
+      if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
       if (!o.isInstancedMesh && !o.geometry.attributes.room && [].concat(o.material).some(m => m?.userData.gi)) o.geometry.setAttribute('room', new THREE.BufferAttribute(roomLights(worldXyz(o), o.geometry.index?.array ?? null), 4, true));
     });
     register(root);
