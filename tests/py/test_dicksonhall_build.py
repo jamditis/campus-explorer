@@ -188,9 +188,10 @@ class Meets(unittest.TestCase):
     def test_the_doors_stand_on_the_ground_before_them(self):
         south = solids.bounds(solids.faces_of(PARTS["ends_south"], "door"))
         self.assertAlmostEqual(south[2][0], 135.53, delta=0.03)
-        for n in ("entrance", "portal"):  # the floor lies just over the ground of quads/
+        # the floors lie as high as the ground of quads/ before them, and over the lawn inside
+        for n, ground in (("entrance", 137.207), ("portal", 137.12)):
             top = solids.bounds(solids.faces_of(PARTS[n], "step"))[2][1]
-            self.assertAlmostEqual(top, 137.17 + 0.03, delta=0.02)
+            self.assertAlmostEqual(top, ground + 0.01, delta=0.02)
         for n in ("east_south_half", "east_north_half_UNVERIFIED"):
             z = solids.bounds(solids.faces_of(PARTS[n], "pale_door"))[2]
             self.assertAlmostEqual(z[0], 137.05, delta=0.03)
