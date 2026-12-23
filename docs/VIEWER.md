@@ -651,7 +651,7 @@ Leaves move in the wind, in the vertex shader: no per-tree work in JS and no ext
 (`viewer/leaves.js` `woodSway`, `leafSway`) bend together by up to 1.2 cm per metre of height, in two slow beats, each tree in
 its own phase from its position. The leaf cards of the tiles (`look.js` `sway`) bend the same way where they are instances and
 flutter 1 cm, faster. The trees move only in a storm and in the film (`look.setFilm`, which the teaser's page sets too); in all
-other weather they stand still, so a still view needs no new pictures and a phone keeps its battery (Joe, 23 December 2026).
+other weather they stand still, so a still view needs no new pictures and a phone keeps its battery (Joe's choice, recorded in [#670](https://github.com/jamditis/campus-explorer/pull/670)).
 `weather-math.js` `treeWind` gives the strength: nothing up to a weather `sway` of 1.7 (rain has 1.6), 2.2 in a storm; in the film
 the weather's own `sway`, 0.2 in fog and 1 in clear weather. The weather's `gust` runs the clock faster. Far trees, which are cards, stand still. The shadow map is not redrawn for it, so shadows stay
 still.
