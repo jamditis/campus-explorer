@@ -35,6 +35,9 @@ export function leafGreen(lum) {
   const t = sstep(0.02, 0.32, Math.min(0.45, Math.max(0, lum)));
   return LEAF_DEEP.map((d, i) => d + (LEAF_MID[i] - d) * t);
 }
+/** True for the leaves that keep the colour of their file: a scripted plan's bed plants (blender/scripted/plants.py), whose colour
+ * tells the plant (red barberry, silver lavender, straw grass). A tree or an older shrub draws in the greens above. */
+export const ownLeaf = name => /^SW_foliage_clump_/i.test(name ?? '');
 export const CROWN_GREEN = [[0.055, 0.08, 0.03], [0.045, 0.072, 0.04], [0.085, 0.09, 0.035]];
 
 /** Map coordinates (0 to 1, row 0 north) of a viewer point, or null outside the map. */

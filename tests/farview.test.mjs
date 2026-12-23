@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID, ownLeaf } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -85,4 +85,9 @@ test('leaf green runs deep to mid with the texel\'s luminance, green ahead of re
     assert.ok(g > r && g > b, `green at ${l}`);
     assert.ok(g >= last, `rising at ${l}`); last = g;
   }
+});
+
+test('a bed plant keeps the colour of its plan; trees and the older shrubs take the leaf greens', () => {
+  for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_straw', 'SW_foliage_clump_green.001']) assert.equal(ownLeaf(n), true, n);
+  for (const n of ['Leaf_RedMaple', 'ShrubLeafCard_Boxwood', 'needle_WhitePine', 'SW_foliage_hedge', 'SW_foliage_blossom_ffffff', '', undefined]) assert.equal(ownLeaf(n), false, String(n));
 });

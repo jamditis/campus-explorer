@@ -15,7 +15,7 @@ import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/c
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { twilight } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { lampKind, lampsOf, lampsUp, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -657,7 +657,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 };
       // one number per tree (its instance's or its mesh's origin), for the tree-to-tree spread of greens
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
@@ -669,7 +669,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           #endif
           vLfSeed = fract(sin(dot(floor(lfO.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; varying float vLfSeed;')
+        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; uniform float lfOwn; varying float vLfSeed;')
         // the leaf texture is khaki, and pale to near white where its alpha fades: keep its light and dark but draw
         // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
@@ -686,9 +686,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
-            lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
             lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
-            diffuseColor.rgb = lfG;
+            diffuseColor.rgb = mix(lfG, diffuseColor.rgb, lfOwn) * (0.85 + 0.3 * fract(vLfSeed * 7.13)); // ownLeaf: the plan's colour
           }`)
         // a leaf card seen edge-on is at a grazing angle, where Fresnel makes any surface a mirror: with its normal
         // bent toward the sky (LEAF_UP) that mirrored the sun as a warm grey sheen over the green
