@@ -276,8 +276,8 @@ def _turns(n):
     return [math.pi * i / n for i in range(n + 1)]
 
 
-def _hut(v):
-    """The box with a hipped roof that stands inside, its sides louvred."""
+def hut(v):
+    """{material key: faces} of the box with a hipped roof that stands inside, its sides louvred."""
     h, (z0, z1), top = v["half"], v["z"], v["top"]
     slats = []
     for i in range(6):
@@ -302,7 +302,7 @@ def _horns(v):
 def small(v):
     """({material key: faces}, rods) of the west or the east cupola."""
     groups = [_foot(v["foot"]), _parapet(v["parapet"]), _belfry(v["belfry"])]
-    groups += [_dome(v["dome"]), _hut(v["hut"])]
+    groups.append(_dome(v["dome"]))
     if v.get("horns"):
         groups.append(_horns(v["horns"]))
     return _merge(*groups), [("iron", 0.012, (0, 0, v["rod"][0]), (0, 0, v["rod"][1]))]
@@ -418,5 +418,5 @@ def _gallery(v):
 def middle(v):
     """({material key: faces}, rods) of the middle cupola."""
     groups = [_foot(v["foot"]), _stage(v["stage"]), _gallery(v["gallery"]), _belfry(v["belfry"])]
-    groups += [_dome(v["dome"]), _hut(v["hut"])]
+    groups.append(_dome(v["dome"]))
     return _merge(*groups), [("iron", 0.012, (0, 0, v["rod"][0]), (0, 0, v["rod"][1]))]

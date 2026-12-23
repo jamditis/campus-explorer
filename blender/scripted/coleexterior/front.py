@@ -36,6 +36,8 @@ def parts(plan):
     treads, risers, mat = steps.flight(way, plan["steps"])
     side = steps.cheeks(way, plan["cheeks"], plan["steps"]["foot"])
     carried = [*steps.lamps(lit, plan["lamps"]), *steps.pots(way, plan["pots"])]
+    pots = [piece for piece in carried if piece[0] != "green"]
+    plants = [piece for piece in carried if piece[0] == "green"]
     h = plan["horn"]
     horn = masonry.block(line, h["a"], (-h["out"], 0.02), h["z"])
     red, shut = [], []
@@ -59,7 +61,8 @@ def parts(plan):
         ("_steps", [("tread", treads), ("brownstone", risers), ("mat", mat), ("wall", side)], []),
         (
             "_steps_fittings",
-            [*carried, ("iron", steps.rails(way, plan["rails"]))],
+            [*pots, ("iron", steps.rails(way, plan["rails"]))],
             steps.posts(way, plan["rails"]),
         ),
+        ("_pot_plants_UNVERIFIED", plants, []),
     ]

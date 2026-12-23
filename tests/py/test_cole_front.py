@@ -146,7 +146,7 @@ class Towers(unittest.TestCase):
         "_belvedere_west": (-7.375, -46.01),
         "_belvedere_east": (7.475, -46.01),
         "_cupola_west": (-24.643, -33.39),
-        "_cupola_east": (24.742, -33.35),
+        "_cupola_east_UNVERIFIED": (24.742, -33.35),
         "_cupola_middle": (0.05, -33.375),
     }
 
@@ -161,7 +161,7 @@ class Towers(unittest.TestCase):
     def test_the_tops(self):
         for label, want in (
             ("_belvedere_west", 151.24), ("_belvedere_east", 151.24), ("_cupola_west", 156.9),
-            ("_cupola_east", 156.9), ("_cupola_middle", 160.02),
+            ("_cupola_east_UNVERIFIED", 156.9), ("_cupola_middle", 160.02),
         ):  # fmt: skip
             with self.subTest(label):
                 made, _ = PARTS[label]
@@ -173,6 +173,20 @@ class Towers(unittest.TestCase):
             for wide in (s1 - s0, u1 - u0):
                 self.assertAlmostEqual(wide, 6.14, delta=0.02)
             self.assertAlmostEqual(z, 148.33, delta=0.02)
+
+    def test_what_no_photograph_shows_says_so_in_its_name(self):
+        inferred = {label for label in PARTS if label.endswith("_UNVERIFIED")}
+        hall = {f"{label}_hall_side_UNVERIFIED" for label in BELVEDERES}
+        more = {"_cupola_east_UNVERIFIED", "_cupola_huts_UNVERIFIED", "_pot_plants_UNVERIFIED"}
+        self.assertEqual(inferred, hall | more)
+        self.assertEqual(faces("_steps_fittings", "green"), [])
+        for label in BELVEDERES:
+            _, u = self.AXES[label]
+            made = faces(f"{label}_hall_side_UNVERIFIED")
+            self.assertTrue(made)
+            self.assertGreater(centre(made)[1], u + 1.5)
+        huts = islands(faces("_cupola_huts_UNVERIFIED", "zinc"))
+        self.assertEqual(len(huts), 3)
 
     def test_the_towers_reach_into_the_wall_behind(self):
         for label in BELVEDERES:

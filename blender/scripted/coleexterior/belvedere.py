@@ -186,8 +186,9 @@ def _hood(t):
 
 
 def parts(t, k):
-    """({material key: faces}, rods) of the tower round its own axis; `k` is 0 for
-    the west one, 1 for the east one, whose blinds differ."""
+    """({material key: faces}, the same for the open storey's side toward the hall, rods) of the
+    tower round its own axis; `k` is 0 for the west one, 1 for the east one, whose blinds differ.
+    No photograph shows the side toward the hall: it is the front's, turned."""
     made = _walls(t, k)
     n = t["lintel"]
     red = blocks.loop(
@@ -195,9 +196,11 @@ def parts(t, k):
     )
     red += blocks.loop(square(n["half"]), [tuple(q) for q in n["moulding"]])
     red += blocks.loop(square(t["purlin"]["half"]), [tuple(q) for q in t["purlin"]["profile"]])
-    stage = {k: turned(f) for k, f in _stage(t).items()}
+    one = _stage(t)
+    stage = {k: turned(f, (0, 1, 3)) for k, f in one.items()}
+    hall = {k: turned(f, (2,)) for k, f in one.items()}
     v = t["board"]
-    made["zinc"] = turned(box((-v["half"], v["half"]), v["o"], v["z"]), (2,))
+    hall["zinc"] = turned(box((-v["half"], v["half"]), v["o"], v["z"]), (2,))
     f = t["finial"]
     skin, (_, crown) = blocks.turned((0, 0), f["profile"], 12)
     foot = blocks.turned((0, 0), f["profile"], 12)[1][0]
@@ -207,4 +210,4 @@ def parts(t, k):
         for key, faces in group.items():
             made.setdefault(key, []).extend(faces)
     top = f["profile"][-1][1]
-    return made, [("iron", 0.012, (0, 0, top - 0.05), (0, 0, f["rod"]))]
+    return made, hall, [("iron", 0.012, (0, 0, top - 0.05), (0, 0, f["rod"]))]

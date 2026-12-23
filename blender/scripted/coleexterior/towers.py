@@ -15,11 +15,24 @@ def _placed(made, rods, at):
 
 
 def parts(plan):
-    """[(label, [(material key, faces), ...], rods), ...]"""
-    v, sides = plan["small"], ("_belvedere_west", "_belvedere_east")
-    placed = [(n, *belvedere.parts(plan["belvedere"], k)) for k, n in enumerate(sides)]
-    at = [*plan["belvedere"]["at"], *v["at"], plan["middle"]["at"]]
-    for name, horns in zip(("_cupola_west", "_cupola_east"), v["horns"], strict=True):
-        placed.append((name, *cupola.small({**v, "horns": v["horn"] if horns else None})))
-    placed.append(("_cupola_middle", *cupola.middle(plan["middle"])))
-    return [(name, *_placed(*made, p)) for (name, *made), p in zip(placed, at, strict=True)]
+    """[(label, [(material key, faces), ...], rods), ...]
+
+    A label ends in `_UNVERIFIED` where the part is inferred: the belvederes' sides toward the
+    hall, the east cupola (the west one again; only its near sides are photographed) and the huts
+    inside the cupolas."""
+    v, b, mid = plan["small"], plan["belvedere"], plan["middle"]
+    placed = []
+    for k, (name, at) in enumerate(
+        zip(("_belvedere_west", "_belvedere_east"), b["at"], strict=True)
+    ):
+        made, hall, rods = belvedere.parts(b, k)
+        placed += [(name, *_placed(made, rods, at))]
+        placed += [(name + "_hall_side_UNVERIFIED", *_placed(hall, [], at))]
+    names = ("_cupola_west", "_cupola_east_UNVERIFIED")
+    for name, horns, at in zip(names, v["horns"], v["at"], strict=True):
+        made = cupola.small({**v, "horns": v["horn"] if horns else None})
+        placed.append((name, *_placed(*made, at)))
+    placed.append(("_cupola_middle", *_placed(*cupola.middle(mid), mid["at"])))
+    huts = [(v["hut"], at) for at in v["at"]] + [(mid["hut"], mid["at"])]
+    huts = [piece for hut, at in huts for piece in _placed(cupola.hut(hut), [], at)[0]]
+    return [*placed, ("_cupola_huts_UNVERIFIED", huts, [])]
