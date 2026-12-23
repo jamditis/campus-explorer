@@ -223,7 +223,7 @@ app = {
 
 ### Drawing on demand
 
-The loop does not draw when nothing changed, with three exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), and the idle tree sway (see "Tree sway") redraws a
+The loop does not draw when nothing changed, with three exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), and in a storm the idle tree sway (see "Tree sway"), which redraws a
 still view 14 times a second (8 on the lite profile) for 2 minutes after the last input. If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
 While `app.covered` is set (the loading overlay is up, `viewer/ui.js`, or the film's still hides the next shot as it loads, `viewer/cinema.js`) nothing is drawn.
 
@@ -650,12 +650,14 @@ A shrub in the tiles is a body (`ShrubCore_…`, 320 triangles) with thousands o
 Leaves move in the wind, in the vertex shader: no per-tree work in JS and no extra draw. A tree's wood and leaves
 (`viewer/leaves.js` `woodSway`, `leafSway`) bend together by up to 1.2 cm per metre of height, in two slow beats, each tree in
 its own phase from its position. The leaf cards of the tiles (`look.js` `sway`) bend the same way where they are instances and
-flutter 1 cm, faster. In clear weather that is all: the weather's `sway` multiplies it, 0.2 in fog and 2.2 in a storm, and its
-`gust` runs the clock faster. Far trees, which are cards, stand still. The shadow map is not redrawn for it, so shadows stay
+flutter 1 cm, faster. The trees move only in a storm and in the film (`look.setFilm`, which the teaser's page sets too); in all
+other weather they stand still, so a still view needs no new pictures and a phone keeps its battery (Joe's choice, recorded in [#670](https://github.com/jamditis/campus-explorer/pull/670)).
+`weather-math.js` `treeWind` gives the strength: nothing up to a weather `sway` of 1.7 (rain has 1.6), 2.2 in a storm; in the film
+the weather's own `sway`, 0.2 in fog and 1 in clear weather. The weather's `gust` runs the clock faster. Far trees, which are cards, stand still. The shadow map is not redrawn for it, so shadows stay
 still.
 
 The clock (`look.setSway`) advances with every frame the loop draws anyway (moving, film, tour) and, while the view
-is still, in an idle loop in `app.js`: a redraw 14 times a second (8 on the lite profile) that stops 2 minutes after
+is still in a storm, in an idle loop in `app.js`: a redraw 14 times a second (8 on the lite profile) that stops 2 minutes after
 the last input (pointer, wheel, key, touch), while the tab is hidden, and on the lite profile when the Battery API
 reports a battery at or under 20 % and not charging. Any input starts it again. A frame drawn only for the sway does
 not force the screen-size cull or a new shadow map, and none is drawn while a lazy redraw is pending (tiles
