@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape, twilight, broadDay, daySky, dayShare, withDay, DAY_SKY_GLSL } from '../viewer/sky-math.js';
+import { gmstDeg, equatorialToHorizon, altAz, moonPosition, starBrightness, starColor, starsShown, domeShape, twilight, broadDay, daySky, dayShare, withDay, seenHorizon, DAY_SKY_GLSL } from '../viewer/sky-math.js';
 import { acesFilmic, exposureAt } from '../viewer/haze-math.js';
 import { sunPosition } from '../viewer/sun.js';
 
@@ -123,6 +123,15 @@ test('the sky of broad day stays out of golden hour, dusk and the glow round the
   const raw = [2, 2, 2];
   assert.deepEqual(withDay(raw, 0.02, 0, sun(5)), raw);
   withDay(raw, 0.02, 0, sun(50)).forEach((v, i) => near(v, daySky(0.02, 0)[i], 1e-12));
+});
+
+test('a horizon that the GPU could not read back is a failure at every height of the sun', () => {
+  const sun = el => Math.sin(el * Math.PI / 180), zeros = () => [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const el of [-20, 5, 10, 24, 50, 90]) assert.equal(seenHorizon(zeros(), sun(el)), null, `the sun at ${el} degrees`);
+  const night = [[0, 0, 0], [0, 0, 1e-5], [0, 0, 0]];
+  assert.deepEqual(seenHorizon(night, sun(-20)), night, 'a dark night is no failure');
+  const raw = [[3, 3, 3], [2, 2, 2], [1, 1, 1]], [toward, square, away] = seenHorizon(raw, sun(40)), y = sun(1), c = a => y * sun(40) + Math.cos(Math.PI / 180) * Math.cos(40 * Math.PI / 180) * a;
+  [[toward, 1], [square, 0], [away, -1]].forEach(([v, a], i) => withDay(raw[i], y, c(a), sun(40)).forEach((x, k) => near(v[k], x, 1e-9, 'broad day over the raw sky, one degree up')));
 });
 
 test('the sky\'s shader draws daySky with the same numbers', () => {

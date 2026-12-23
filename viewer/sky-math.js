@@ -157,6 +157,14 @@ export const dayShare = (sunY, c) => broadDay(sunY) * (1 - Math.max(c, 0) ** DAY
 
 /** A colour of three's sky with the sky of broad day laid over it (look.js reads the haze colour off the horizon with it). */
 export const withDay = (rgb, y, c, sunY) => { const k = dayShare(sunY, c), d = daySky(y, c); return rgb.map((v, i) => v + (d[i] - v) * k); };
+/** The clear sky's horizon as it is seen, one degree up: toward the sun, square to it and away from it. `raw` holds three's own sky
+ * read back from the GPU there. Null when every sample is zero: the sky is never pure black, so the read back failed (asked before
+ * broad day is laid over the samples, which would hide it). */
+export function seenHorizon(raw, sunY) {
+  if (raw.every(c => c.every(v => v === 0))) return null;
+  const up = Math.sin(Math.PI / 180), flat = Math.cos(Math.PI / 180) * Math.sqrt(Math.max(0, 1 - sunY * sunY));
+  return raw.map((c, i) => withDay(c, up, sunY * up + (1 - i) * flat, sunY));
+}
 
 const v3 = a => `vec3(${a.map(x => x.toFixed(4)).join(', ')})`;
 /** daySky and dayShare for the sky's shader, from the same numbers. */

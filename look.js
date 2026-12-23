@@ -13,7 +13,7 @@ import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
-import { twilight, broadDay, withDay, DAY_SKY_GLSL } from './viewer/sky-math.js';
+import { twilight, broadDay, seenHorizon, DAY_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
@@ -333,7 +333,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const floatProbe = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
   const probe = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
   const probeCam = new THREE.PerspectiveCamera(1, 1, 0.1, 2000), probePx = new Uint16Array(4);
-  const half = THREE.DataUtils.fromHalfFloat, LIFT = Math.tan(THREE.MathUtils.degToRad(1)), SIN1 = Math.sin(THREE.MathUtils.degToRad(1)), COS1 = Math.cos(THREE.MathUtils.degToRad(1));
+  const half = THREE.DataUtils.fromHalfFloat, LIFT = Math.tan(THREE.MathUtils.degToRad(1));
   function skyAt(x, z) {
     probeCam.lookAt(x, LIFT, z);
     envSky.material.uniforms.envWarm.value = NO_WARM;
@@ -357,12 +357,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     let sx = sunDir.x, sz = sunDir.z; const l = Math.hypot(sx, sz);
     if (l > 1e-6) { sx /= l; sz /= l; } else { sx = 0; sz = -1; }
     const cover = WX.sky.value.x; WX.sky.value.x = 0; // the clear sky's colours: mixHorizon lays the cloud over them
-    // the sky seen, not the one that lights the shade: broad day lies over three's sky there (sky-math.js daySky)
-    const seen = (x, z) => withDay(skyAt(x, z), SIN1, (x * sunDir.x + z * sunDir.z) * COS1 + sunDir.y * SIN1, sunDir.y);
-    const lin = [seen(sx, sz), seen(-sz, sx), seen(-sx, -sz)]; WX.sky.value.x = cover;
+    const raw = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)]; WX.sky.value.x = cover;
     renderer.setRenderTarget(was);
-    // the sky is never pure black: all zeros means the GPU could not read half float back
-    if (lin.every(c => c[0] === 0 && c[1] === 0 && c[2] === 0)) { fixedHorizon(); applyHaze(); return; }
+    // the sky seen, not the one that lights the shade: broad day lies over three's sky there (sky-math.js daySky)
+    const lin = seenHorizon(raw, sunDir.y);
+    if (!lin) { fixedHorizon(); applyHaze(); return; } // the GPU could not read half float back
     clearHor = lin; Object.assign(HAZE.sun.value, { x: sx, z: sz });
     mixHorizon();
   }
