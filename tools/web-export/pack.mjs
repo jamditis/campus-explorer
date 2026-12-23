@@ -22,6 +22,17 @@ export function farImageSize([w, h]) {
   return [Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2))];
 }
 
+const INSIDE = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
+const OUTDOORS = /^SW_Kasser_|arcade|loggia|terrace|driveway/i;
+
+/**
+ * Whether a mesh or a material belongs to a building's inside, by its name. Rooms show from afar only through gaps,
+ * so the far versions leave them out. A terrace, an arcade and a driveway have a floor too, and it lies outdoors.
+ */
+export function isInside(name) {
+  return INSIDE.test(name) && !OUTDOORS.test(name);
+}
+
 /**
  * Tree meshes: the shared `Tree_*` meshes the Blender files link into every tree object (main, north and
  * scripted alike). Shrubs are not trees here, as in the viewer's trees.js.

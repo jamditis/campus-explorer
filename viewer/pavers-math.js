@@ -69,3 +69,33 @@ export function herringbonePixels({ size, px, block, joint, spread, tone: base, 
   }
   return out;
 }
+
+// The "flagstone" texture: flat natural stones of random shape in pale mortar, for paving named so (the stage of the
+// amphitheatre). A stone is the ground nearer to its own seed than to any other; one seed stands somewhere in each cell of a
+// grid that repeats, so the tile is seamless. Each stone has its own lightness and leans tan or blue-grey.
+export const FLAG = { size: 4.2, px: 384, cells: 6, jitter: 0.36, joint: 0.03, spread: 0.14, warm: 0.065, tone: 157, seam: 196 };
+
+/** RGBA pixels of one tile of flagstones, px x px, seamless; alpha as paverPixels. */
+export function flagstonePixels({ size, px, cells, jitter, joint, spread, warm, tone: base, seam: mortar } = FLAG) {
+  const wrap = v => ((v % cells) + cells) % cells, cell = px / cells, half = joint * px / size / 2;
+  const seed = (cx, cy) => {
+    const a = wrap(cx), b = wrap(cy);
+    return [(cx + 0.5 + jitter * (2 * hash(a + 11, b) - 1)) * cell, (cy + 0.5 + jitter * (2 * hash(a, b + 37) - 1)) * cell, a, b];
+  };
+  const out = new Uint8Array(px * px * 4);
+  for (let cy = 0; cy < cells; cy++) for (let cx = 0; cx < cells; cx++) {
+    // the seeds two cells round: a stone's edge can lie past its own cell
+    const seeds = []; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) seeds.push(seed(cx + i, cy + j));
+    for (let y = Math.ceil(cy * cell); y < (cy + 1) * cell; y++) for (let x = Math.ceil(cx * cell); x < (cx + 1) * cell; x++) {
+      let s = seeds[0], d = Infinity;
+      for (const q of seeds) { const e = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (e < d) { d = e; s = q; } }
+      let edge = Infinity; // how far the nearest other stone's border is: the line midway between the two seeds
+      for (const q of seeds) if (q !== s) edge = Math.min(edge, ((q[0] - x) ** 2 + (q[1] - y) ** 2 - d) / (2 * Math.hypot(q[0] - s[0], q[1] - s[1])));
+      const seam = edge < half, grain = 1 + 0.03 * (2 * hash(x + 7919, y + 104729) - 1), i = (y * px + x) * 4;
+      const tone = seam ? mortar : base * (1 + spread * (2 * hash(s[2] + 5, s[3] + 91) - 1)), lean = seam ? 0.02 : warm * (2 * hash(s[2] + 71, s[3] + 3) - 0.8);
+      out[i] = Math.min(255, Math.round(tone * grain * (1 + lean))); out[i + 1] = Math.min(255, Math.round(tone * grain)); out[i + 2] = Math.min(255, Math.round(tone * grain * (1 - lean)));
+      out[i + 3] = seam ? 80 : 190 + Math.round(20 * hash(s[2], s[3]));
+    }
+  }
+  return out;
+}

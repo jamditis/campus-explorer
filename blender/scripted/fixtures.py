@@ -23,6 +23,7 @@ from mathutils import Matrix, Vector
 try:
     import geom
     import kit
+    import rocks
 except ImportError:  # executed as a script: demo() puts this folder on sys.path first
     kit = None
 
@@ -391,15 +392,18 @@ WALLS = {  # plan fence kinds that are solid walls: material kind, default colou
     "wall_padded": ("paint", "#1f4a33"),  # a ballpark's padded outfield wall
     "wall_brick": ("brick", "#8e4f3c"),
     "wall_concrete": ("concrete", "#b5b2a9"),
+    "wall_stone": ("stone", "#8d8076"),  # fieldstone or rubble
 }
 
 
 def wall(name, path, height=2.4, *, ground=None, kind="wall_concrete", colour=None, thickness=0.25,
-         unverified=True):  # fmt: skip
+         top=None, foot=None, cap=None, cap_depth=0.06, unverified=True):  # fmt: skip
     """Solid wall along a dense polyline [(x, y), ...]: `thickness` wide, its top `height` above
     the ground under it (it follows the ground, sampled every 3 m at most), its foot 0.3 m in the
-    ground. `kind` is one of WALLS; `colour` ("#rrggbb") overrides that kind's colour.
-    """
+    ground. `kind` is one of WALLS; `colour` ("#rrggbb") overrides that kind's colour. `top` and
+    `foot` give levels instead (NAVD88 metres: a number, or several spread along the path: the wall
+    of a terrace); `cap` is the colour of a coping, `cap_depth` thick, that reaches 2 cm past both
+    faces."""
     g = ground or (lambda x, y: 0.0)
     mk, default = WALLS.get(kind, WALLS["wall_concrete"])
     hexc = colour or default
@@ -412,10 +416,12 @@ def wall(name, path, height=2.4, *, ground=None, kind="wall_concrete", colour=No
     right = geom.offset(pts, -thickness / 2, closed)
     n = len(pts)
     zs = [g(x, y) for x, y in pts]
+    tops = [z + height for z in zs] if top is None else geom.graded(pts, top)
+    feet = [z - 0.3 for z in zs] if foot is None else geom.graded(pts, foot)
     v = []
     for side in (left, right):
-        v += [(q[0], q[1], z - 0.3) for q, z in zip(side, zs, strict=True)]
-        v += [(q[0], q[1], z + height) for q, z in zip(side, zs, strict=True)]
+        v += [(q[0], q[1], z) for q, z in zip(side, feet, strict=True)]
+        v += [(q[0], q[1], z) for q, z in zip(side, tops, strict=True)]
     lb, lt, rb, rt = 0, n, 2 * n, 3 * n  # left bottom/top, right bottom/top
     f = []
     for i in range(n if closed else n - 1):
@@ -429,6 +435,18 @@ def wall(name, path, height=2.4, *, ground=None, kind="wall_concrete", colour=No
         f += [(lb, rb, rt, lt), (rb + n - 1, lb + n - 1, lt + n - 1, rt + n - 1)]
     b = kit.Builder(_name(name, unverified))
     b.faces(v, f, m)
+    if cap:
+        stone = kit.mat("concrete", f"coping_{cap[1:]}", kit.srgb(cap), rough=0.85)
+        v = []
+        for side in (1, -1):
+            edge = geom.offset(pts, side * (thickness / 2 + 0.02), closed)
+            v += [(q[0], q[1], z - cap_depth) for q, z in zip(edge, tops, strict=True)]
+            v += [(q[0], q[1], z + 0.004) for q, z in zip(edge, tops, strict=True)]
+        under = [
+            (lb + i, lb + (i + 1) % n, rb + (i + 1) % n, rb + i)
+            for i in range(n if closed else n - 1)
+        ]
+        b.faces(v, f + under, stone)
     return b.finish(recalc=False)
 
 
@@ -550,10 +568,20 @@ def station_sign(name, at, angle, width=1.8, height=0.9, *, clear=1.6, unverifie
     return b.finish()
 
 
-def bike_rack(name, at, angle, hoops=4, *, unverified=True):
+def bike_rack(name, at, angle, hoops=4, *, style="hoops", length=None, height=0.85, colour=None,
+              unverified=True):  # fmt: skip
     """Row of black inverted-U hoops (60 mm pipe, 0.45 m wide, 0.93 m tall), 0.9 m apart along
-    `angle`, each hoop across the row. Estimated from the Commons photo of the station racks."""
+    `angle`, each hoop across the row. Estimated from the Commons photo of the station racks.
+    `style` "wave": one bent tube in the plane of `angle` instead, with `hoops` upper loops in
+    `length` metres, `height` to its top (the racks of the core campus)."""
     b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
+    if style == "wave":
+        line = _wave(hoops, length or 0.6 * hoops, height)
+        steel = kit.mat("metal", f"rack_{(colour or '#1b1c1e')[1:]}", kit.srgb(colour or "#1b1c1e"),
+                        rough=0.4, metal=0.5)  # fmt: skip
+        across = Vector(P(0, 1, 0)) - Vector(P(0, 0, 0))
+        _sweep(b, [P(u, 0, w) for u, w in line], 0.03, across, steel, sides=8)
+        return b.finish()
     side = Vector(P(1, 0, 0)) - Vector(P(0, 0, 0))
     for i in range(hoops):
         u = 0.9 * (i - (hoops - 1) / 2)
@@ -564,6 +592,20 @@ def bike_rack(name, at, angle, hoops=4, *, unverified=True):
         pts = [(-0.225, -0.05), *arc, (0.225, -0.05)]
         _sweep(b, [P(u, v, w) for v, w in pts], 0.03, side, _m("black"), sides=6)
     return b.finish()
+
+
+def _wave(loops, length, height):
+    """The middle line of a wave rack in its plane: up from the ground, over each upper loop and
+    under each lower one, and back into the ground."""
+    n = 2 * loops
+    r = (length - 0.06) / (n - 1) / 2
+    line = [(-(n - 1) * r, -0.05)]
+    for k in range(n - 1):
+        u, up = (2 * k + 2 - n) * r, k % 2 == 0
+        w = height - 0.03 - r if up else 0.12 + r
+        turn = [math.pi * (6 - i) / 6 for i in range(7)]
+        line += [(u + r * math.cos(a), w + (r if up else -r) * math.sin(a)) for a in turn]
+    return [*line, ((n - 1) * r, -0.05)]
 
 
 def cafe_table(name, at, angle, umbrella=False, *, unverified=True):
@@ -646,11 +688,23 @@ def curved_bench(name, path, terrain_at, *, slat=0.045, gap=0.03, unverified=Tru
     return b.finish(weld=0, recalc=False)
 
 
-def litter_bin(name, at, angle, *, unverified=True):
+def litter_bin(name, at, angle, *, colour=None, lid=None, unverified=True):
     """Black round litter bin of upright straps with a flat ring lid, 0.6 m wide and 1 m high (Joe's
-    photo of the University Promenade shows a pair)."""
+    photo of the University Promenade shows a pair). With a `colour`: a smooth drum of that colour,
+    1.2 m high, with a black domed lid or one in the colour `lid` (the recycling bins of the core
+    campus)."""
     b, blk = kit.Builder(_name(name, unverified)), _m("black")
     x, y, z = at
+    if colour:
+        body, top = (
+            kit.mat("plastic", f"bin_{c[1:]}", kit.srgb(c), rough=0.5) if c else blk
+            for c in (colour, lid)
+        )
+        b.tube((x, y, z - 0.03), (x, y, z + 0.9), 0.28, body, sides=16)
+        b.tube((x, y, z + 0.9), (x, y, z + 0.96), 0.3, top, sides=16)
+        b.tube((x, y, z + 0.96), (x, y, z + 1.13), 0.29, top, sides=16, radius1=0.2)
+        b.tube((x, y, z + 1.13), (x, y, z + 1.2), 0.2, top, sides=16, radius1=0.06)
+        return b.finish(weld=0, recalc=False)
     b.tube((x, y, z + 0.04), (x, y, z + 0.9), 0.24, blk, sides=12)
     for i in range(20):
         a = math.tau * i / 20 + math.radians(angle)
@@ -660,75 +714,19 @@ def litter_bin(name, at, angle, *, unverified=True):
     return b.finish(weld=0, recalc=False)
 
 
-def boulder(name, at, angle, length=1.2, *, unverified=True):
-    """Weathered boulder half in the ground: `length` long, two thirds as wide, 0.45 as high."""
-    b = kit.Builder(_name(name, unverified))
+def boulder(name, at, angle, length=1.2, *, width=None, height=None, colour=None,
+            unverified=True):  # fmt: skip
+    """A weathered boulder in the ground, its shape its own from its place (rocks.py): `length`
+    long, two thirds as wide and 0.44 as high, or its own `width` and `height`; sandstone brown, or
+    its own `colour`."""
+    b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
     stone = kit.mat("stone", "boulder", kit.srgb("#a07a55"), rough=0.95)
-    P, n = kit.placer(at, angle), 9
-    wob = (1.0, 0.9, 1.06, 0.86, 0.97, 1.08, 0.92, 1.03, 0.88)
-    rings = ((1.0, -0.1), (0.98, 0.18), (0.78, 0.36), (0.36, 0.44))
-    v = [
-        P(
-            length / 2 * r * wob[(i + 2 * k) % n] * math.cos(math.tau * i / n),
-            length / 3 * r * wob[(i + 4 * k) % n] * math.sin(math.tau * i / n),
-            length * w,
-        )
-        for k, (r, w) in enumerate(rings)
-        for i in range(n)
-    ]
-    f = [
-        (k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i)
-        for k in range(len(rings) - 1)
-        for i in range(n)
-    ]
-    b.faces(v, [*f, tuple(range((len(rings) - 1) * n, len(rings) * n))], stone)
+    if colour:
+        stone = kit.mat("stone", f"boulder_{colour[1:]}", kit.srgb(colour), rough=0.95)
+    seed = f"{at[0]:.2f},{at[1]:.2f}"
+    v, f = rocks.stone(length, width or length * 2 / 3, height or 0.44 * length, seed)
+    b.faces([P(*p) for p in v], f, stone, smooth=True)
     return b.finish(weld=0, recalc=False)
-
-
-CLUMPS = {
-    "green": (0.06, 0.12, 0.04),
-    "straw": (0.34, 0.27, 0.15),
-    "grass": (0.17, 0.21, 0.07),  # fountain grass: blades as straw, still green
-}
-
-
-def clump(name, at, angle, look="green", height=0.6, *, unverified=True):
-    """Low bed plant, 1 m high in the shared mesh of its `look`, scaled by `height`: `straw` and
-    `grass` are tufts of 14 thin blades seen from both sides, `green` a low round shrub.
-    Species UNVERIFIED."""
-    mesh = f"SW_clump_{look}"
-    me = bpy.data.meshes.get(mesh)
-    if me is None:
-        b = kit.Builder(mesh)
-        leaf = kit.mat("foliage", f"clump_{look}", CLUMPS[look], rough=1.0)
-        if look != "green":
-            for i in range(14):
-                P = kit.placer((0, 0, 0), i * 137.5)
-                out, top = 0.12 + 0.04 * i, 1.0 - 0.03 * i
-                blade = [P(0, -0.07, -0.1), P(0, 0.07, -0.1), P(out, 0, top)]
-                b.faces(blade + blade, [(0, 1, 2), (5, 4, 3)], leaf)
-        else:
-            rings = ((0.55, -0.1), (0.8, 0.4), (0.5, 0.85))
-            n, wob = 7, (1.0, 0.85, 1.1, 0.9, 1.05, 0.8, 1.0)
-            v = [
-                kit.placer((0, 0, 0), 360 / n * (i + 0.5 * k))(r * wob[(i + 2 * k) % n], 0, z)
-                for k, (r, z) in enumerate(rings)
-                for i in range(n)
-            ]
-            f = [
-                (k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i)
-                for k in range(2)
-                for i in range(n)
-            ]
-            f += [(2 * n + i, 2 * n + (i + 1) % n, 3 * n) for i in range(n)]
-            b.faces([*v, (0.05, 0, 1.0)], f, leaf, smooth=True)
-        first = b.finish(weld=0, recalc=False)
-        me = first.data
-        bpy.data.objects.remove(first)
-    ob = bpy.data.objects.new(_name(name, unverified), me)
-    ob.location, ob.rotation_euler, ob.scale = at, (0, 0, math.radians(angle)), (height,) * 3
-    kit.collection().objects.link(ob)
-    return ob
 
 
 def ticket_machine(name, at, angle, *, unverified=True):
@@ -938,7 +936,6 @@ def tris(ob):
 def demo():
     global kit
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import bpy
     import kit as _kit
 
     kit = _kit

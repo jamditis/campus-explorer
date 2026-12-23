@@ -9,7 +9,9 @@ import math
 from pathlib import Path
 
 import geom
+import letters
 import marks
+import plants
 import rough
 
 # water lies over soft ground (a pond in a gravel yard) and under paving (a walk across it wins)
@@ -26,6 +28,7 @@ LAYER = {
     "brick": 6,
     "pavers": 6,
     "brick_pavers": 6,
+    "flagstone": 6,
 }
 YD = 0.9144
 PAINTABLE = {"asphalt", "turf", "gravel"}  # gravel: chalk lines on a clay infield
@@ -212,6 +215,7 @@ def load(plan_dir):
                 )
             )
         for s in plan.get("strips", []):
+            check_surface(s)
             out["surfaces"].append(
                 dict(s, zone=zone, ring=geom.ribbon(s["centre"], s["width"]), holes=[])
             )
@@ -225,7 +229,10 @@ def load(plan_dir):
             out["lifts"].append(dict(lift, zone=zone, ring=geom.expand(lift["ring"], True)))
         for q in plan.get("points", []):
             check_point(q)
-        for key in ("points", "stands", "fences", "buildings"):
+            out["points"].extend(dict(r, zone=zone) for r in planted(q))
+        for f in plan.get("fences", []):
+            check_fence(f)
+        for key in ("stands", "fences", "buildings"):
             out[key].extend(dict(p, zone=zone) for p in plan.get(key, []))
         # floors from plans and rough floors from footprints and levels (rough.py)
         out["interiors"].extend(dict(p, zone=zone) for p in rough.expand(plan))
@@ -297,6 +304,9 @@ def primitives(m):
             dict(ring=r, colour=colour)
             for r in marks.arrow(m["at"], m["angle"], m["shape"], m.get("length"))
         ]
+    if m["type"] == "wheelchair":
+        rings = marks.wheelchair(m["at"], m["angle"], m.get("height", 1.0))
+        return [dict(ring=r, colour=colour) for r in rings]
     if m["type"] == "crosswalk":
         rings = marks.crosswalk(
             m["line"],
@@ -335,7 +345,52 @@ POINT_KINDS = {
     "lamp", "light_pole", "sign", "gate", "flasher", "goalpost", "scoreboard", "bench",
     "bike_rack", "ticket_machine", "mini_high", "utility_pole", "pylon", "foul_pole",
     "soccer_goal", "tree", "mast", "clump", "cafe_table", "litter_bin", "boulder",
+    # furniture.py
+    "post_lamp", "bollard", "strap_bench", "directory", "blue_light", "flagpole", "table_chairs",
+    "string_lights",
+    # details.py
+    "equipment_box", "cover", "post_sign", "planter", "hydrant", "vent_pipe", "street_lamp",
+    "garden_chair", "shelter", "flood_pole", "lettering",
 }  # fmt: skip
+FLAGS = {"us", "nj", "msu", "seal"}
+FENCE_KINDS = {
+    "chain_link_black", "chain_link", "chain_link_galvanised", "netting_black", "hedge",
+    "wall_padded", "wall_brick", "wall_concrete", "wall_stone", "rail_tubes", "rail_pickets",
+    "rail_panels", "chain",
+}  # fmt: skip
+
+
+def several(value):
+    """A plan's value that may be one or a list of them, as a list."""
+    return value if isinstance(value, list) else [value]
+
+
+def planted(p):
+    """The plants of a bed: a `clump` with a `ring` in place of an `at` stands for plants of one
+    kind `spacing` metres apart that fill the ring, each a point of its own. They stand in rows like
+    a gardener's, a little off them, and differ a little in height; of several `flower` colours each
+    takes one. A plain point comes back as it is."""
+    if p["kind"] != "clump" or "ring" not in p:
+        return [p]
+    ring, step, out = geom.expand(p["ring"], True), p["spacing"], []
+    own = {k: v for k, v in p.items() if k not in ("ring", "spacing")}
+    x0, y0, x1, y1 = geom.bounds(ring)
+    for j in range(math.ceil((y1 - y0) / (0.866 * step)) + 1):
+        for i in range(math.ceil((x1 - x0) / step) + 2):
+            k = 1000 * j + i
+            off = [0.16 * step * plants.noise(k, n) for n in (1, 2)]
+            x, y = x0 + (i - 0.5 * (j % 2)) * step + off[0], y0 + 0.866 * j * step + off[1]
+            if not geom.inside(ring, x, y) or geom.line_distance(ring, x, y, True) < 0.25 * step:
+                continue
+            q = dict(own, name=f"{p['name']} {len(out) + 1}", at=[round(x, 3), round(y, 3)])
+            q["angle"] = round(180 + 180 * plants.noise(k, 3), 1)
+            q["height"] = round(p.get("height", 0.6) * (1 + 0.1 * plants.noise(k, 4)), 3)
+            if "flower" in p:
+                colours = several(p["flower"])
+                share = (plants.noise(k, 5) + 1) / 2
+                q["flower"] = colours[int(share * len(colours)) % len(colours)]
+            out.append(q)
+    return out
 
 
 def check_point(p):
@@ -343,6 +398,29 @@ def check_point(p):
     that way): refuse it when the plan is read."""
     if p.get("kind") not in POINT_KINDS:
         raise ValueError(f"point {p.get('name')!r}: unknown kind {p.get('kind')!r}")
+    if p["kind"] == "clump" and "ring" in p and not p.get("spacing", 0) >= 0.15:
+        raise ValueError(f"point {p.get('name')!r}: its spacing must be 0.15 m or more")
+    if p["kind"] in ("clump", "planter"):
+        if p.get("look", "green") not in plants.LOOKS:
+            raise ValueError(f"point {p.get('name')!r}: unknown look {p['look']!r}")
+        for key, names in (("colour", ()), ("flower", plants.FLOWERS)):
+            for c in several(p[key]) if key in p else ():
+                if plants.colour(c, names) is None:
+                    raise ValueError(f"point {p.get('name')!r}: {key} {c!r} is no colour")
+    if p["kind"] == "flagpole" and not set(p.get("flags", ())) <= FLAGS:
+        raise ValueError(f"point {p.get('name')!r}: a flag is one of {sorted(FLAGS)}")
+    if p["kind"] == "lettering":
+        letters.pieces(p["text"], p["height"], p.get("places"))
+    if p["kind"] == "string_lights":
+        n = len(p.get("poles", ()))
+        if any(len(w) != 2 or not all(0 <= i < n for i in w) for w in p.get("wires", ())):
+            raise ValueError(f"point {p.get('name')!r}: each wire joins two of its {n} poles")
+
+
+def check_fence(f):
+    """A kind no builder knows would stand there as chain link: refuse it."""
+    if f.get("kind", "chain_link_black") not in FENCE_KINDS:
+        raise ValueError(f"fence {f.get('name')!r}: unknown kind {f['kind']!r}")
 
 
 def check_surface(s):
@@ -358,6 +436,30 @@ def check_surface(s):
             raise ValueError(f"{name}: level must be a height in metres, not {lv!r}")
     if s["kind"] == "water" and s.get("paint"):
         raise ValueError(f"{name}: water takes no paint")
+    if "colour" in s:
+        if s["kind"] not in TONED:
+            raise ValueError(f"{name}: {s['kind']} takes no colour of its own")
+        if plants.colour(s["colour"]) is None:
+            raise ValueError(f"{name}: colour {s['colour']!r} is not #rrggbb")
+    if "bond" in s and (s["kind"] not in ("pavers", "brick_pavers") or s["bond"] != "herringbone"):
+        raise ValueError(f"{name}: only pavers have a bond, and only herringbone needs a word")
+
+
+# kinds that show the colour of their plan. The viewer gives lawns and water theirs by place, and
+# asphalt and turf carry the tone of the paint sheets
+TONED = {
+    "concrete", "concrete_worn", "brick", "pavers", "brick_pavers", "flagstone",
+    "gravel", "river_stone", "mulch",
+}  # fmt: skip
+
+
+def tone(s):
+    """The last words of a surface's material name: its `bond` (the viewer draws the pavers by it)
+    and the digits of its own `colour`; "base" with neither."""
+    words = [s["bond"]] if "bond" in s else []
+    if "colour" in s:
+        words.append(s["colour"].lstrip("#").lower())
+    return "_".join(words) or "base"
 
 
 FEW = 16  # faces: a tile's corner cut off by the grid; it stays with the tile beside it

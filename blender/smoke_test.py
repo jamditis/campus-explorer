@@ -8,12 +8,14 @@ Run: blender --background --factory-startup --python blender/smoke_test.py -- OU
 Nothing it writes is meant to be committed.
 """
 
+import json
 import math
 import os
 import sys
 
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[0] if argv else "smoke-out")
@@ -83,6 +85,127 @@ check(max(radii) - min(radii) < 0.001, "arc points share one radius within 1 mm"
 # Rule: lot slab top sits on or above the ground (raise-only paving).
 top = max((lot.matrix_world @ v.co).z for v in lot.data.vertices)
 check(top >= 0.0, f"lot slab top {top:.3f} m is not below ground")
+
+# The scripted build's furniture and plants: one of each stands on the ground, named as inferred.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripted"))
+import details  # noqa: E402
+import fixtures  # noqa: E402
+import furniture  # noqa: E402
+import geom  # noqa: E402
+import layout  # noqa: E402
+import plants  # noqa: E402
+from kasseraccess import model as terrace_model  # noqa: E402
+from kasseraccess import terrace  # noqa: E402
+
+LEVEL = 3.0
+extent = {"post_lamp": 4.6, "bollard": 1.0, "strap_bench": 0.87, "directory": 2.3}
+extent |= {"blue_light": 2.4, "flagpole": 8.0, "table_chairs": 0.88, "string_lights": 3.15}
+check(set(extent) == set(furniture.KINDS), "every kind of furniture is tried")
+check(set(furniture.KINDS) <= layout.POINT_KINDS, "a plan may use every kind of furniture")
+check(set(furniture.MARKS) == layout.FLAGS, "a plan may fly every flag")
+made = {}
+for i, (kind, top) in enumerate(extent.items()):
+    p = {"name": kind, "kind": kind, "unverified": "test"}
+    if kind == "flagpole":
+        p |= {"height": top, "flags": sorted(layout.FLAGS)}
+    if kind == "string_lights":
+        p |= {"poles": [[20, 8], [25, 9], [30, 8]], "wires": [[0, 1], [1, 2]]}
+    layout.check_point(p)
+    at = (-18 + 4 * i, 12, LEVEL)
+    made[kind] = (furniture.make(p, f"SW_smoke_{kind}", at, 30, lambda x, y: LEVEL), top)
+detail = {"equipment_box": 1.3, "cover": 0.012, "post_sign": 2.3, "planter": 0.7, "hydrant": 0.76}
+detail |= {"vent_pipe": 0.9, "street_lamp": 6.7, "garden_chair": 1.0, "shelter": 2.5}
+detail["flood_pole"] = 8.1
+check(set(detail) == set(details.KINDS), "every kind of detail is tried")
+check(set(details.KINDS) <= layout.POINT_KINDS, "a plan may use every kind of detail")
+for i, (kind, top) in enumerate(detail.items()):
+    p = {"name": kind, "kind": kind, "unverified": "test"}
+    layout.check_point(p)
+    at = (-18 + 4 * i, 24, LEVEL)
+    made[kind] = (details.make(p, f"SW_smoke_{kind}", at, 30)[0], top)
+pot = {"name": "pot", "kind": "planter", "look": "red", "height": 0.5, "plant": 0.4}
+pot, plant = details.make(pot, "SW_smoke_pot", (-18, 28, LEVEL), 0)
+check(abs(plant.location.z - LEVEL - 0.44) < 1e-6, "a planter's plant stands on its earth")
+for kind, top in (("rail_tubes", 1.02), ("rail_pickets", 1.03), ("rail_panels", 1.0)):
+    line = [(0, 28), (4, 28), (4, 31)]
+    rail = details.rail(f"SW_smoke_{kind}", line, ground=lambda x, y: LEVEL, kind=kind)
+    made[kind] = (rail, top)
+own = {"style": "wave", "length": 2.15}
+made["wave rack"] = (fixtures.bike_rack("SW_smoke_wave", (12, 31, LEVEL), 20, 4, **own), 0.85)
+own = {"colour": "#e8e8e3", "lid": "#2459a6"}
+made["coloured bin"] = (fixtures.litter_bin("SW_smoke_bin", (14, 31, LEVEL), 0, **own), 1.2)
+own = {"width": 1.1, "height": 0.6, "colour": "#74594f"}
+stone = fixtures.boulder("SW_smoke_boulder", (16, 31, LEVEL), 30, 1.4, **own)
+zs = [v.co.z - LEVEL for v in stone.data.vertices]
+check(-0.35 < min(zs) < -0.1 and abs(max(zs) - 0.6) < 0.01, "a boulder lies in the ground")
+sign = {"width": 0.75, "board": 0.75, "height": 3.05, "colour": "#b3202c", "word": "STOP"}
+made["stop sign"] = (details.post_sign("SW_smoke_stop", (18, 31, LEVEL), 30, **sign), 3.05)
+high = [(-10, 31), (-9.2, 31)]
+made["garden pier"] = (details.pier("SW_smoke_pier", high, 0.8, LEVEL + 1.0, LEVEL - 0.1), 1.055)
+chain = details.chain("SW_smoke_chain", [(-8, 31), (-6, 31)], 0.8, ground=lambda x, y: LEVEL)
+zs = [v.co.z - LEVEL for v in chain.data.vertices]
+check(0.6 < min(zs) < 0.66 and max(zs) < 0.83, "a chain hangs between its posts")
+word = {"at": (0, 34), "angle": 20, "text": "GREEN", "height": 0.24}
+word = details.lettering("SW_smoke_word", word, lambda x, y: LEVEL)
+check(all(f.normal.z > 0.99 for f in word.data.polygons), "inlaid letters look up")
+stair = details.rail("SW_smoke_stair", [(8, 28), (12, 28)], 0.9, foot=[LEVEL + 2, LEVEL])
+zs = [v.co.z - LEVEL for v in stair.data.vertices]
+check(max(zs) > 2.85 and min(zs) < 0, "a handrail follows the levels the plan gives")
+own = {"foot": [LEVEL + 2, LEVEL], "middle": False, "loops": True}
+stair = details.rail("SW_smoke_loops", [(14, 28), (18, 28)], 0.9, **own)
+xs = [v.co.x for v in stair.data.vertices]
+check(min(xs) < 13.72 and max(xs) > 18.28, "a handrail's ends run on past its last posts")
+for i, look in enumerate(plants.LOOKS):
+    p = {"name": look, "kind": "clump", "look": look}
+    layout.check_point(p)
+    at = (-18 + 3 * i, 16, LEVEL)
+    made[f"clump {look}"] = (plants.clump(f"SW_smoke_{look}", at, 40, look, 0.8), 0.8)
+bpy.context.view_layer.update()
+for kind, (ob, top) in made.items():
+    zs = [(ob.matrix_world @ v.co).z - LEVEL for v in ob.data.vertices]
+    ok = -0.2 <= min(zs) <= 0.0 and abs(max(zs) - top) < 0.05
+    check(ok, f"{kind}: from {min(zs):.2f} to {max(zs):.2f} m over the ground, {top} m asked")
+    faces = len(ob.data.polygons)
+    check(ob.name.endswith("_UNVERIFIED") and 0 < faces < 1600, f"{kind}: {ob.name}, {faces} faces")
+row = plants.hedge("SW_smoke_hedge", [(8, 24), (14, 24)], lambda x, y: LEVEL, 0.8, 0.9)
+mats = [m.name for m in row.data.materials]
+check(mats == ["SW_foliage_clump_hedge_evergreen", "SW_foliage_hedge_core"], f"a hedge: {mats}")
+core = [p for p in row.data.polygons if p.material_index == 1]
+check(max(row.data.vertices[i].co.z for p in core for i in p.vertices) > 0.6, "a hedge is solid")
+again = plants.clump("SW_smoke_again", (0, 20, LEVEL), 0, "green", 0.5)
+check(again.data is made["clump green"][0].data, "plants of one look share a mesh")
+own = plants.clump("SW_smoke_own", (3, 20, LEVEL), 0, "green", 0.5, leaf="#c3c9c2", flower="cream")
+slots = {p.material_index for p in own.data.polygons}
+check(own.data is not again.data and slots == {0, 1}, "own colours: a mesh and a slot of their own")
+tall = plants.clump("SW_smoke_tall", (6, 20, LEVEL), 0, "cone", 4.0, width=1.5)
+check(len(tall.data.polygons) > 600, "a tall plant has more twigs")
+bpy.context.view_layer.update()
+check(abs(tall.dimensions.x - 1.5) < 0.25, f"a plant as wide as asked: {tall.dimensions.x:.2f} m")
+
+# The Kasser terrace: floor, stair and ramp are at the level a walker is given, without a hole.
+here = os.path.dirname(os.path.abspath(terrace.__file__))
+with open(os.path.join(here, "footprint.json")) as f:
+    plan = json.load(f)["buildings"][0]
+floor, stair = terrace_model.build(plan, "SW_smoke_terrace")[:2]
+verts, faces = [], []
+for ob in (floor, stair):
+    faces += [[len(verts) + i for i in f.vertices] for f in ob.data.polygons]
+    verts += [v.co.copy() for v in ob.data.vertices]
+tree, ring = BVHTree.FromPolygons(verts, faces), terrace.opening(plan)
+s0, u0, s1, u1 = geom.bounds(ring)
+tried, off = 0, []
+for i in range(int((s1 - s0) / 0.23)):
+    for j in range(int((u1 - u0) / 0.23)):
+        s, u = s0 + 0.23 * i + 0.011, u0 + 0.23 * j + 0.013
+        z = terrace.level(plan, s, u)
+        if z is None or not geom.inside(ring, s, u):
+            continue
+        hit, normal, _, _ = tree.ray_cast((*terrace.place(plan, s, u), z + 1.0), (0, 0, -1))
+        tried += 1
+        if hit is None or abs(hit.z - z) > 0.012 or normal.z < 0.9:
+            off.append((round(s, 2), round(u, 2)))
+some = f"{len(off)} of {tried} places off: {off[:5]}"  # a few rays fall on the edge of a step
+check(tried > 3000 and len(off) < tried / 200, f"terrace: {some}")
 
 # Camera, light, tiny Cycles CPU render.
 cam_data = bpy.data.cameras.new("Cam")

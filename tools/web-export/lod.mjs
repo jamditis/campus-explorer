@@ -11,7 +11,7 @@ import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer
 import sharp from 'sharp';
 import { basename } from 'node:path';
 import { meshoptFloatPositions } from './meshopt-float.mjs';
-import { farImageSize, farWorthIt, keepSkyline, paneQuads } from './pack.mjs';
+import { farImageSize, farWorthIt, isInside, keepSkyline, paneQuads } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
@@ -95,11 +95,10 @@ for (const node of root.listNodes()) {
 // drop those primitives, keeping the opaque rest of a mesh (a roof mesh can carry a few glass triangles).
 // Decals (export_web.py: a soft procedural mask, see-through at 0.3; #272) go too, by the same BLEND rule: a faint
 // stain or soil edge is below a pixel's worth of contrast at far-version distance, as the small parts dropped above.
-const INTERIOR = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
-for (const n of root.listNodes()) { const m = n.getMesh(); if (m && INTERIOR.test(m.getName())) { n.setMesh(null); dropped++; } }
+for (const n of root.listNodes()) { const m = n.getMesh(); if (m && isInside(m.getName())) { n.setMesh(null); dropped++; } }
 for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : mesh.listPrimitives()) { // not the panes
   const mat = p.getMaterial();
-  if (mat && (mat.getAlphaMode() === 'BLEND' || INTERIOR.test(mat.getName()))) { mesh.removePrimitive(p); p.dispose(); }
+  if (mat && (mat.getAlphaMode() === 'BLEND' || isInside(mat.getName()))) { mesh.removePrimitive(p); p.dispose(); }
 }
 for (const n of root.listNodes()) if (n.getMesh() && !n.getMesh().listPrimitives().length) n.setMesh(null);
 await doc.transform(prune(), dedup(), dequantize(), weld());

@@ -24,7 +24,7 @@ import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
-import { BRICK, HERRING, PAVER, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
+import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
@@ -144,6 +144,7 @@ const CATS = {
   pavers: { draw: () => blockTexture(PAVER), size: PAVER.size, k: 0.85 }, // drawn in code (viewer/pavers-math.js)
   // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
   herringbone: { draw: () => blockTexture(HERRING, herringbonePixels), size: HERRING.size, k: 0.85 },
+  flagstone: { draw: () => blockTexture(FLAG, flagstonePixels), size: FLAG.size, k: 0.85 }, // named so too: the amphitheatre's stage
   ribbed: { draw: ribTexture, size: RIB.size, k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
@@ -1127,7 +1128,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The open ground's material: the lawn texture and the land shader the model's own ground has ('terrain'). */
   function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
   function texturize(m, cat) {
-    const pattern = cat === 'pavers' && /herringbone/i.test(m.name) ? 'herringbone' : cat;
+    const pattern = cat === 'pavers' ? /herringbone|flagstone/i.exec(m.name)?.[0].toLowerCase() ?? cat : cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
     const mixedRoof = cat === 'rooftile' && !m.map && /^Roof_tile_or_membrane/i.test(m.name);

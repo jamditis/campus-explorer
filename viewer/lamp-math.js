@@ -48,6 +48,7 @@ const KINDS = [
   [/lamp_blue/i, { id: 'blue', size: 1.8, rgb: [0.25, 0.5, 1.6], light: 0.35, h: 2.8 }], // emergency phone
   [/lamp_bulb/i, { id: 'bulb', size: 0.55, rgb: [1, 0.9, 0.75], light: 0.06, h: 3.6, strung: true }], // festoon lights: one bulb of a string
   [/lamp_slot/i, { id: 'slot', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.25, h: 0.9 }], // bollard
+  [/lamp_uplight/i, { id: 'uplight', size: 0.7, rgb: [1, 0.92, 0.78], light: 0.15, h: 1.2 }], // let into a floor before a wall
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows

@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools" / "web-export"))
 
-from export_skip import EXCL  # noqa: E402
+from export_skip import skips  # noqa: E402
 
 PREFIX = "SW_adopt_"
 MAX_NAME = 63  # bytes: Blender cuts longer names
@@ -44,7 +44,7 @@ def fix_target(spec):
 def export_skips(name):
     """Does the web export leave an object of this name out of every tile? Then the main tiles
     never showed it, and it is not adopted."""
-    return bool(EXCL.search(name))
+    return skips(name)
 
 
 def _cut(text, size):

@@ -9,10 +9,14 @@ import math
 import re
 
 import building
+import court_steps
+import details
 import fixtures
+import furniture
 import geom
 import interior
 import kit
+import plants
 import stand
 
 
@@ -118,80 +122,67 @@ def stands(lay, terrain):
     return out
 
 
+def ground_at(lay, terrain):
+    """height(x, y) of the finished ground: a terrace's own level where a surface has one
+    (court_steps.own_level), else the graded ground."""
+    own = court_steps.own_level(lay["surfaces"])
+
+    def at(x, y):
+        z = own(x, y)
+        return terrain.at(x, y) if z is None else z
+
+    return at
+
+
 def fences(lay, terrain):
-    out = []
+    out, at = [], ground_at(lay, terrain)
     for f, line in zip(lay["fences"], geom.fence_lines(lay["fences"]), strict=True):
         name, kind = _name(f["zone"], f, "fence"), f.get("kind", "chain_link_black")
         if kind == "hedge":
-            out.append(hedge(name, line, terrain, f.get("height", 4.5), f.get("width", 1.6)))
+            size = f.get("height", 4.5), f.get("width", 1.6)
+            out.append(plants.hedge(name, line, at, *size, f.get("colour")))
+        elif f.get("crown"):
+            size = f["thickness"], f["top"], f["foot"] if "foot" in f else at(*line[0]) - 0.3
+            own = {k: f[k] for k in ("colour", "cap") if k in f}
+            out.append(details.pier(name, line, *size, **own))
         elif kind.startswith("wall"):
             out.append(
                 fixtures.wall(
                     name,
                     line,
                     f.get("height", 2.4),
-                    ground=terrain.at,
+                    ground=at,
                     kind=kind,
                     colour=f.get("colour"),
                     thickness=f.get("thickness", 0.25),
+                    top=f.get("top"),
+                    foot=f.get("foot"),
+                    cap=f.get("cap"),
+                    cap_depth=f.get("cap_depth", 0.06),
                 )
             )
+        elif kind in details.RAILS:
+            size = dict(height=f.get("height", 1.0), colour=f.get("colour"), foot=f.get("foot"))
+            size.update(middle=f.get("middle", True), loops=f.get("loops", False))
+            out.append(details.rail(name, line, ground=at, kind=kind, **size))
+        elif kind == "chain":
+            size = {k: f[k] for k in ("height", "sag", "colour") if k in f}
+            out.append(details.chain(name, f["path"], ground=at, **size))
         elif "net" in kind:
-            out.append(fixtures.net_poles(name, line, f.get("height", 9.0), ground=terrain.at))
+            out.append(fixtures.net_poles(name, line, f.get("height", 9.0), ground=at))
         else:
             colour = "black" if "black" in kind else "galvanised"
-            out.append(
-                fixtures.fence(name, line, f.get("height", 1.8), ground=terrain.at, colour=colour)
-            )
+            out.append(fixtures.fence(name, line, f.get("height", 1.8), ground=at, colour=colour))
     return out
 
 
-def hedge(name, line, terrain, height, width):
-    """A clipped evergreen row as one solid: a rounded section swept along the line. Species
-    UNVERIFIED.
-    """
-    b = kit.Builder(name + "_UNVERIFIED")
-    leaf = kit.mat("foliage", "hedge_evergreen", (0.035, 0.075, 0.03), rough=1.0)
-    pts = geom.resample(line, 2.0)
-    left = geom.offset([(p[0], p[1]) for p in pts], width / 2)
-    right = geom.offset([(p[0], p[1]) for p in pts], -width / 2)
-    # section across the row: foot, shoulder, rounded top, shoulder, foot (as fractions of width and
-    # height)
-    sec = [
-        (1.0, 0.0),
-        (1.0, 0.72),
-        (0.6, 0.95),
-        (0.0, 1.0),
-        (-0.6, 0.95),
-        (-1.0, 0.72),
-        (-1.0, 0.0),
-    ]
-    verts, faces = [], []
-    for i, p in enumerate(pts):
-        z = terrain.at(p[0], p[1])
-        wobble = (
-            1 + 0.06 * math.sin(i * 1.7) + 0.04 * math.sin(i * 0.61)
-        )  # shrubs in a row are not all one height
-        for k, h in sec:
-            x = p[0] + (left[i][0] - p[0]) * k if k >= 0 else p[0] + (right[i][0] - p[0]) * -k
-            y = p[1] + (left[i][1] - p[1]) * k if k >= 0 else p[1] + (right[i][1] - p[1]) * -k
-            verts.append((x, y, z - 0.1 + h * height * wobble))
-        if i:
-            a, c = (i - 1) * len(sec), i * len(sec)
-            faces += [(a + j, c + j, c + j + 1, a + j + 1) for j in range(len(sec) - 1)]
-    n = len(sec)
-    faces += [tuple(range(n)), tuple(range((len(pts) - 1) * n + n - 1, (len(pts) - 1) * n - 1, -1))]
-    b.faces(verts, faces, leaf, smooth=True)
-    return b.finish()
-
-
 def points(lay, terrain):
-    out = []
+    out, ground = [], ground_at(lay, terrain)
     ff = lay["field_frame"]
     for p in lay["points"]:
         kind, (x, y) = p["kind"], p["at"]
         # `base`: the height of what the thing stands on when that is not this build's ground
-        at = (x, y, p.get("base", terrain.at(x, y)))
+        at = (x, y, p["base"] if "base" in p else ground(x, y))
         name, angle = _name(p["zone"], p, kind), p.get("angle", 0.0)
         opt = {}
         if "height" in p:
@@ -230,11 +221,15 @@ def points(lay, terrain):
             )
         elif kind == "bench" and p.get("path"):
             line = geom.expand(p["path"], False)
-            out.append(fixtures.curved_bench(name, line, terrain.at))
+            out.append(fixtures.curved_bench(name, line, ground))
         elif kind == "litter_bin":
-            out.append(fixtures.litter_bin(name, at, angle))
+            own = {k: p.get(k) for k in ("colour", "lid")}
+            out.append(fixtures.litter_bin(name, at, angle, **own))
+        elif kind == "lettering":
+            out.append(details.lettering(name, p, ground))
         elif kind == "boulder":
-            out.append(fixtures.boulder(name, at, angle, p.get("length", 1.2)))
+            own = {k: p.get(k) for k in ("width", "colour")}
+            out.append(fixtures.boulder(name, at, angle, p.get("length", 1.2), **own, **opt))
         elif kind == "bench":
             if p["zone"] == "field" and ff:
                 # a team area: benches end to end along the sideline, players facing the field
@@ -244,7 +239,7 @@ def points(lay, terrain):
                 run = kit.placer((x, y, 0.0), ff["angle"])
                 for i in range(n):
                     bx, by, _ = run((i - (n - 1) / 2) * 7.5, 0)
-                    seat = (bx, by, terrain.at(bx, by))
+                    seat = (bx, by, ground(bx, by))
                     out.append(fixtures.team_bench(f"{name}_{i + 1}", seat, facing, 6.0))
             elif p.get("length", 1.8) >= 4.0:
                 # a long bench beside a pitch is a team bench: `angle` is its long direction, and
@@ -265,7 +260,8 @@ def points(lay, terrain):
             else:
                 out.append(fixtures.platform_bench(name, at, angle, p.get("length", 1.8)))
         elif kind == "clump":
-            out.append(fixtures.clump(name, at, angle, p.get("look", "green"), **opt))
+            own = dict(width=p.get("width"), leaf=p.get("colour"), flower=p.get("flower"))
+            out.append(plants.clump(name, at, angle, p.get("look", "green"), **own, **opt))
         elif kind in ("gate", "flasher"):
             out.append(
                 fixtures.crossing_gate(
@@ -286,7 +282,12 @@ def points(lay, terrain):
                 )
             )
         elif kind == "bike_rack":
-            out.append(fixtures.bike_rack(name, at, angle, p.get("hoops", 4)))
+            own = {k: p[k] for k in ("style", "length", "colour") if k in p}
+            out.append(fixtures.bike_rack(name, at, angle, p.get("hoops", 4), **own, **opt))
+        elif kind in furniture.KINDS:
+            out.append(furniture.make(p, name, at, angle, ground))
+        elif kind in details.KINDS:
+            out += details.make(p, name, at, angle)
         elif kind == "cafe_table":
             out.append(fixtures.cafe_table(name, at, angle, p.get("umbrella", False)))
         elif kind == "ticket_machine":
@@ -382,7 +383,7 @@ def trees(lay, terrain, assets):
     # `crown` does
     # (a part placed by a point, like a cupola, has no outline)
     rings = [geom.expand(b["ring"], True) for b in lay["buildings"] + lay["stands"] if "ring" in b]
-    lines = geom.fence_lines(lay["fences"])
+    lines = geom.fence_lines(lay["fences"], hedges=False)
     room = {id(p): geom.tree_room(*p["at"], rings, lines) for p in todo}
     for p in todo:
         if min(room[id(p)]) < geom.TRUNK_CLEAR:
@@ -400,7 +401,7 @@ def trees(lay, terrain, assets):
         print("SW no --assets file: skipping", len(todo), "trees")
         return []
     meshes = _tree_meshes(assets, {p.get("species", "red_maple") for p in todo})
-    out = []
+    out, ground = [], ground_at(lay, terrain)
     for i, p in enumerate(todo):
         sp = p.get("species", "red_maple")
         if sp not in meshes:
@@ -412,7 +413,7 @@ def trees(lay, terrain, assets):
         # a plan `crown` (metres across) sets the width apart from the height: a young columnar
         # conifer against a wall is far narrower than the species mesh scaled to its height
         kxy = min(p["crown"] / (2 * r) if "crown" in p else k, room[id(p)][0] / r)
-        ob.location = (x, y, terrain.at(x, y) - 0.1 - low * k)
+        ob.location = (x, y, ground(x, y) - 0.1 - low * k)
         ob.scale = (kxy, kxy, k)
         ob.rotation_euler = (0, 0, math.radians((i * 137.5) % 360))
         kit.collection().objects.link(ob)

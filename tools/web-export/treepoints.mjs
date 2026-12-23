@@ -1,6 +1,7 @@
 // Pure parts of tree_points.mjs: which instanced nodes of a tile make one tree group the way the viewer sees them
 // (trees.js add(), with look.js's leaf rule), and the stand-in record of one instance (viewer/trees-math.js STAND_IN).
 // Matrices are 16 numbers, column-major, as in glTF.
+import { LOW_PLANT } from '../../viewer/trees-math.js';
 
 /** a * b */
 export function mul(a, b) {
@@ -41,7 +42,7 @@ export function leafKind(mat = {}) {
 /**
  * Tree groups of a glTF scene as trees.js forms them. GLTFLoader makes a node of several primitives a group of
  * instanced meshes and a node of one primitive a single instanced mesh under the node's parent; trees.js keys
- * the instanced meshes by parent and instance count. A group needs leaf and non-leaf meshes and no shrub.
+ * the instanced meshes by parent and instance count. A group needs leaf and non-leaf meshes and no shrub or bed plant.
  * `nodes`: [{ node, parent, count, name, prims: [{ material, name }] }] for the instanced nodes, in scene order.
  * Returns [{ first (node index whose matrices count), count, prims: [...], crowns: [...] }].
  */
@@ -56,7 +57,7 @@ export function treeGroups(nodes) {
   const out = [];
   for (const g of by.values()) {
     const crowns = g.prims.filter(p => leafKind(p.material));
-    if (!crowns.length || crowns.length === g.prims.length || g.names.some(s => /shrub/i.test(s ?? ''))) continue;
+    if (!crowns.length || crowns.length === g.prims.length || g.names.some(s => LOW_PLANT.test(s ?? ''))) continue;
     out.push({ first: g.first, count: g.count, prims: g.prims, crowns });
   }
   return out;

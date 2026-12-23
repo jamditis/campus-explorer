@@ -60,8 +60,8 @@
   {
    "id": "red-hawk-statue",
    "place": "Red hawk statue (between Cole Hall and Panzer Athletic Center)",
-   "x": -175,
-   "z": 112,
+   "x": -186.1,
+   "z": 112.2,
    "r": 22,
    "title": "The bronze red hawk",
    "text": "This bronze red hawk stands 12 feet tall. Since it was put up in 2015 it has become one of the most photographed spots on campus.",
@@ -73,8 +73,8 @@
   {
    "id": "street-crossing",
    "place": "Street Crossing figures (as modelled, west of Cole Hall)",
-   "x": -180.5,
-   "z": 82.5,
+   "x": -174.9,
+   "z": 83.9,
    "r": 20,
    "title": "Street Crossing",
    "text": "These seven white figures are George Segal's Street Crossing, from 1992. They look as if they are waiting for a light to change. The Segal Foundation gave them in 2006.",

@@ -119,6 +119,14 @@ class TreeRoom(unittest.TestCase):
         _, to_fence = self.geom.tree_room(0.3, 5.0, [], self.geom.fence_lines([pen]))
         self.assertAlmostEqual(to_fence, 0.3)
 
+    def test_a_hedge_is_no_obstacle_to_a_tree(self):
+        row = dict(kind="hedge", path=[[0.0, 0.0], [10.0, 0.0]])
+        wall = dict(kind="wall_stone", path=[[0.0, 4.0], [10.0, 4.0]])
+        lines = self.geom.fence_lines([row, wall], hedges=False)
+        self.assertEqual(len(lines), 1)
+        self.assertAlmostEqual(self.geom.tree_room(5.0, 0.2, [], lines)[1], 3.8)
+        self.assertEqual(len(self.geom.fence_lines([row, wall])), 2)
+
     def test_a_trunk_inside_a_building_has_none_and_one_beside_it_the_gap(self):
         hall = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
         self.assertEqual(self.geom.tree_room(5.0, 5.0, [hall], [])[0], 0.0)

@@ -1,0 +1,46 @@
+{
+ "zone": "quads",
+ "notes": "What stands on the squares and is neither ground, planting nor furniture. Measured on the 2023 LiDAR; what it cannot see (arches, piers, the wall under an eave) on drone photos.",
+ "buildings": [
+  {
+   "name": "Cole Hall arcade",
+   "style": "arcade",
+   "centre": [-166.56, -80.70], "radius": 13.85, "thick": 0.88,
+   "piers": [158.75, 173.10, 187.45, 201.80, 216.15, 230.50, 244.85, 259.20], "ends": [154.8, 261.6],
+   "pier": 0.8, "foot": 130.17, "crown": 133.2, "top": 133.83,
+   "evidence": "The 2023 LiDAR gives the wall's top along its whole length (190 returns, middle radius 13.85 m, height 133.84) and the ledges of four plinths, 14.35 degrees apart; drone photos of October 2020 and October 2024 from four sides show eight piers and seven equal round arches.",
+   "unverified": "The arches' crown height and the plinths' and coping's sections are read from the photos."
+  },
+  {
+   "name": "Cole Hall pavilion",
+   "style": "pavilion",
+   "at": [-180.11, -71.77], "angle": -13.6, "side": 3.65, "pier": 0.62, "overhang": 0.48,
+   "foot": 130.17, "crown": 134.05, "top": 134.47, "eave": 134.6, "apex": 135.72,
+   "roof_colour": "#ac654a",
+   "evidence": "The 2023 LiDAR gives the roof: a square pyramid, apex 135.72, slope 0.48, eaves 134.6 (189 returns). Drone photos of October 2020 and October 2024 give the four piers and the arches.",
+   "unverified": "The walls' width and the arches' height are read from two drone photos laid on the north wall (within 0.05 m)."
+  },
+  {
+   "name": "amphitheatre light tower west", "style": "light_tower",
+   "at": [-182.90, -2.30], "angle": -17, "bar": 45, "post": [-183.62, -2.45], "ladder": [-183.70, -1.50],
+   "foot": 132.93, "platform": 141.88, "top": 145.4,
+   "evidence": "The 2023 LiDAR (mast, platform and lamps' heights) and a drone photo of April 2023.", "unverified": "The lamp bars' lengths and the ladder's cage are read from the photo."
+  },
+  {
+   "name": "amphitheatre light tower east", "style": "light_tower",
+   "at": [-154.30, 9.15], "angle": -117, "bar": -25, "post": [-153.72, 9.42], "ladder": [-153.45, 8.70],
+   "foot": 132.86, "platform": 141.85, "top": 145.4,
+   "evidence": "The 2023 LiDAR (mast, platform and lamps' heights) and a drone photo of April 2023.", "unverified": "The lamp bars' lengths and the ladder's cage are read from the photo."
+  },
+  {
+   "name": "amphitheatre light frame west", "style": "light_frame",
+   "feet": [[-188.50, 29.10], [-186.00, 30.50]], "foot": 143.35, "top": 146.75, "angle": -59,
+   "evidence": "A drone photo of April 2023 shows both frames whole; their feet are placed on the bastions, which the 2023 LiDAR gives.", "unverified": "Height within 0.3 m."
+  },
+  {
+   "name": "amphitheatre light frame east", "style": "light_frame",
+   "feet": [[-174.60, 35.10], [-172.00, 36.00]], "foot": 143.70, "top": 147.00, "angle": -78,
+   "evidence": "A drone photo of April 2023 shows both frames whole; their feet are placed on the bastions, which the 2023 LiDAR gives.", "unverified": "Height within 0.3 m."
+  }
+ ]
+}

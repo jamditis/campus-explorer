@@ -5,7 +5,7 @@ import math
 import os
 import re
 
-from export_skip import EXCL  # one list for the exporter and blender/scripted/adopt.py
+from export_skip import skips  # one list for the exporter and blender/scripted/adopt.py
 
 WORK = os.environ.get("WORK", "/workspace/nj-scenes/web/build/main")
 d = json.load(open(WORK + "/objects.json"))
@@ -98,7 +98,7 @@ if MERGE:
     # Only surfaces the merge keeps count (judged against the full main occupancy, so dropping main ground
     # below can only keep more of them).
     SPORT = re.compile(r"turf|court|track_surface|pitch_surface", re.I)
-    sport = [v["bb"] for n, v in d.items() if v["v"] and v["t"] == "MESH" and SPORT.search(n) and not EXCL.search(n)
+    sport = [v["bb"] for n, v in d.items() if v["v"] and v["t"] == "MESH" and SPORT.search(n) and not skips(n)
              and merge_reason(n, v) is None and (v["bb"][1] - v["bb"][0]) * (v["bb"][3] - v["bb"][2]) > 500]
 
     def inside(b, s):
@@ -125,7 +125,7 @@ if MERGE:
 for n, v in d.items():
     if not v["v"]:
         continue
-    if EXCL.search(n):
+    if skips(n):
         skipped.append(n)
         continue
     if MERGE:
