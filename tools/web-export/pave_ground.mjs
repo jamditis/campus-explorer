@@ -17,7 +17,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
-import { DEPTH, DROP, FLUSH, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, under } from './pave.mjs';
+import { DEPTH, DROP, FLUSH, inBand, ISLAND, kind, LAID_ON, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, sinksAsTerrain, TERRAIN_PAVING, TERRAIN_REACH, TopIndex, topsOnly, under } from './pave.mjs';
 import { cutOutline, Outline, stats } from './pave_cut.mjs';
 import { rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -58,7 +58,7 @@ async function pavingOf() {
     for (const { node, mesh, list } of nodes(doc, isPaving)) for (const prim of list) {
       const P = points(node.getWorldMatrix(), prim.getAttribute('POSITION')), ix = prim.getIndices().getArray(), tris = [];
       for (let t = 0; t < ix.length; t += 3) tris.push([P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]]);
-      out.push({ label: `${f}:${mesh.getName()}`, terrain: TERRAIN_PAVING.test(mesh.getName()), tris });
+      out.push({ label: `${f}:${mesh.getName()}`, terrain: TERRAIN_PAVING.test(mesh.getName()), tris: topsOnly(tris) });
     }
   }
   return out;

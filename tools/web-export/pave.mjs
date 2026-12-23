@@ -82,6 +82,23 @@ export function upness(a, b, c) {
   return l ? Math.abs(n[2]) / l : 0;
 }
 
+/** The triangles of one paving primitive without its undersides: a building's stone base closes about 1 m down, and the
+ * brick before Life Hall's doors went under that floor as if it were the paving. A flat triangle wound downward is an
+ * underside where the primitive's flat faces look up as a whole. A mesh wound the other way round (more of it looks
+ * down, or its upper faces do) stays whole. */
+export function topsOnly(tris) {
+  const area = [0, 0], height = [0, 0], down = new Set();
+  tris.forEach(([a, b, c], i) => {
+    if (upness(a, b, c) < FLAT) return;
+    const s = ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2, k = s < 0 ? 1 : 0;
+    if (k) down.add(i);
+    area[k] += Math.abs(s);
+    height[k] += Math.abs(s) * (a[2] + b[2] + c[2]) / 3;
+  });
+  const [up, under] = area;
+  return !down.size || up < 0.99 * under || height[0] / up < height[1] / under ? tris : tris.filter((_, i) => !down.has(i));
+}
+
 /** Triangles found by plan position: the near-horizontal paving of every tile (flat = FLAT), or the soft ground near
  * it (flat = 0). */
 export class TopIndex {

@@ -2,6 +2,7 @@
  "zone": "ccom",
  "notes": "College of Communication and Media: the whole building is a scripted area (ccom_shell.json, interior.json, adopt.json). This area owns no ground, so there is no footprint; the volumes take the main model's CCOM out of the other sources' tiles. Along walls shared with Life Hall and the Morehead Hall connector the bands drop only what stands above the neighbour's roof (LiDAR), because the tiles join CCOM's and the neighbours' eave courses into one mesh: to be proven on tile copies by the engine agent.",
  "supersede": {
+  "earlier": [{"mark": "r624d9f91", "why": "before the ring of the glazed link to Morehead Hall came in: the other rings are the same"}],
   "volumes": [
    {
     "name": "inside",

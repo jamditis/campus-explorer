@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, topsOnly, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -62,6 +62,21 @@ test("the scripted ground's walks go under other paving as terrain; its lots and
   assert.ok(!sinksAsTerrain('SW_ground_west_asphalt_-3_-1_UNVERIFIED', 'asphalt')); // lot paving is only raised
   assert.ok(!sinksAsTerrain('TU_Blanton_entrance_0_landing_UNVERIFIED', 'concrete'));
   assert.ok(!sinksAsTerrain('SW_ground_raised_Plaza_UNVERIFIED', 'concrete')); // laid at its real height over the old, sunk walks (raise_ground.mjs)
+});
+
+test("a building part's underside is not paving; a slab keeps its top, and a mesh wound the other way stays whole", () => {
+  const quad = (x0, y0, x1, y1, z) => [[[x0, y0, z], [x1, y0, z], [x1, y1, z]], [[x0, y0, z], [x1, y1, z], [x0, y1, z]]];
+  const flip = list => list.map(([a, b, c]) => [a, c, b]);
+  // Life Hall's stone base: a sill on top, open where the plaster goes on, and a floor 1 m under the brick before it
+  const sill = quad(0, 0, 4, 1, 138), base = flip(quad(0, 0, 1, 3, 136.4));
+  assert.deepEqual(topsOnly([...sill, ...base]), sill);
+  const slab = quad(0, 0, 2, 2, 10), under = flip(quad(0, 0, 2, 2, 9.8));
+  assert.deepEqual(topsOnly([...slab, ...under]), slab);
+  const turned = [...flip(slab), ...flip(under)];
+  assert.deepEqual(topsOnly(turned), turned, 'a closed slab wound inside out');
+  assert.deepEqual(topsOnly(flip(slab)), flip(slab), 'a sheet wound downward');
+  const side = [[0, 0, 0], [1, 0, 0], [1, 0, 1]];
+  assert.deepEqual(topsOnly([side, ...slab]), [side, ...slab]);
 });
 
 test('the index gives the top paving under a point', () => {
