@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { open, serve, waitFor, SITE_ROOT } from '../viewer-test/lib.mjs';
 import { installSettle, settle } from './page.mjs';
 import { installGraphics } from './graphics.mjs';
-import { cameraAt, frameAt, presence, timeAt, timeline } from './path.mjs';
+import { cameraAt, frameAt, mathText, presence, timeAt, timeline } from './path.mjs';
 import { storyboard } from './storyboard.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), repo = resolve(here, '../..');
@@ -49,7 +49,7 @@ for (let f = 0; f < frames; f++) {
   plan.frames.push({ shot: at.shot, grade: shot.grade ?? 'day', film, bars: shot.bars ? shot.bars(at.sec) : film, t: +at.t.toFixed(4) });
 }
 writeFileSync(join(out, 'plan.json'), JSON.stringify(plan));
-const mathSource = readFileSync(join(here, 'path.mjs'), 'utf8').replace(/^export /gm, '');
+const mathSource = mathText(...['../../viewer/shot-math.js', 'path.mjs'].map(f => readFileSync(join(here, f), 'utf8')));
 
 const todo = [];
 for (let f = from; f < to; f++) {

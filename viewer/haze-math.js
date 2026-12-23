@@ -90,3 +90,13 @@ export function hazeColours(toward, side, away) {
   }
   return { away, tint, power };
 }
+
+/**
+ * The sky's horizon colours at share `a` of a time lapse. `moments`: hazeColours' samples (linear) as read at equal steps of
+ * it. From one moment to the next each channel goes by equal factors, as the eye sees it: beside the sun's disc the sky is
+ * many times brighter than a few degrees off it.
+ */
+export function horizonAt(moments, a) {
+  const x = Math.min(1, Math.max(0, a)) * (moments.length - 1), i = Math.min(moments.length - 2, Math.floor(x)), f = x - i, some = v => Math.max(v, 1e-6);
+  return moments[i].map((c, s) => c.map((v, j) => some(v) ** (1 - f) * some(moments[i + 1][s][j]) ** f));
+}

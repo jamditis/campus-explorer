@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes } from '../viewer/texshare.js';
+import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials } from '../viewer/texshare.js';
 import { Texture, SRGBColorSpace, MirroredRepeatWrapping } from '../vendor/three.module.js';
 
 test('a tile resolves image URIs against its own folder, as the glTF spec says', () => {
@@ -46,6 +46,16 @@ test('a shared texture is disposed with its last tile, not its first', () => {
   share.acquire('tileC', 'k', t2); share.acquire('tileC', 'j', t1); share.clear();
   assert.deepEqual(disposed.sort(), [1, 1, 2]);
   assert.equal(share.size, 0);
+});
+
+test('a tile that leaves frees its own materials and maps, not the material that all tiles share', () => {
+  const freed = [], thing = (name, more = {}) => ({ name, userData: {}, ...more, dispose() { freed.push(name); } });
+  const share = createTextureShare(), common = thing('common map'); share.acquire('another tile', 'k', common);
+  freeMaterials([
+    thing('wall', { map: thing('its own map'), normalMap: common }),
+    thing('crown', { map: thing('crown map'), userData: { shared: true } }), // freed, its shader would go, and compile again in the next frame
+  ], ['map', 'normalMap', 'alphaMap'], share);
+  assert.deepEqual(freed, ['its own map', 'wall']);
 });
 
 test('shared image bytes count once in the total, and once when they arrive', () => {

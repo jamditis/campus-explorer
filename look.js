@@ -14,7 +14,7 @@ import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, DAY_SKY_GLSL } from './viewer/sky-math.js';
-import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
+import { acesFilmic, toSrgb, hazeColours, horizonAt, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
@@ -27,6 +27,7 @@ import { compileReady } from './viewer/compile.js';
 import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing } from './viewer/weather-math.js';
+import { zoomOf, grainOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
@@ -58,6 +59,8 @@ export const HAZE = {
 // The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
 // by eye); the land shader (canopy 'terrain') then gives each its tone by position
 const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+// Half of one of the screen's 256 steps at most, another at each pixel: without it the slow colours of fog and dusk stand in bands
+const GRAIN = '( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) / 255.0';
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -93,7 +96,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
     // High draws to a linear target that the output pass tone maps and encodes afterwards (hazeSun.y is then the
     // exposure): mix as the screen does, after both, and undo them, so every quality level shows the same haze
     if ( hazeSun.y > 0.0 ) gl_FragColor.rgb = hzIn( mix( hzOut( fogColor ) + fogTint, hzOut( gl_FragColor.rgb ), fogT ) );
-    else gl_FragColor.rgb = mix( fogColor + fogTint, gl_FragColor.rgb, fogT );
+    else gl_FragColor.rgb = mix( fogColor + fogTint, gl_FragColor.rgb, fogT ) + ${GRAIN};
   }
 #endif`;
 for (const lib of Object.values(THREE.ShaderLib)) {
@@ -218,11 +221,13 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const SWAY = { time: { value: 0 }, k: { value: CALM.matches ? 0 : 1 }, wind: { value: 1 } }; // wind: the weather's strength (applyLight)
 CALM.addEventListener?.('change', () => { SWAY.k.value = CALM.matches ? 0 : 1; }); // followed live
 const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (shared by the materials that show them)
+const CITY_GRAIN = { value: 1 }; // size of the skyline's lit windows, 1 for the 50 degree lens (setCityGrain)
 // the sunset glint on the skyline's glass: the low sun's colour times how strongly it shows (0 unless the sun is low in the west)
 const GLINT = { value: new THREE.Color(0, 0, 0) };
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
 const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(...CROWN_GREEN[0]), roughness: .95 })); // the context model's sphere crowns, in the canopy's green
+CROWN.userData.shared = true; // stays when a tile leaves (texshare.js freeMaterials)
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
@@ -232,6 +237,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
   const sky = new Sky(); sky.scale.setScalar(18000); sky.material.fog = false;
+  sky.rotation.set(0.3, 0.5, 0.7); // its shader reads directions only. Unturned, a view along whole numbers can have a corner of the box in the camera's plane, and that side is not drawn
   const u = sky.material.uniforms;
   u.turbidity.value = 2.2; u.rayleigh.value = 2.2; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; // a clear blue zenith over a paler horizon (UNVERIFIED, set by eye)
   const sunDir = new THREE.Vector3(0, 1, 0);
@@ -297,6 +303,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   Object.assign(u, CLOUDS, { wxBolt: WX.bolt, wxOptics: WX.optics, wxHaze: WX.haze, wxHazeT: WX.hazeT, wxFog: WX.fog, wxCum: WX.cum, wxCloudDrift: WX.cloudDrift });
   sky.material.fragmentShader = sky.material.fragmentShader.replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec4 wxCum; uniform vec2 wxCloudDrift;' + WXG.VIEW_PARS).replace(WXG.SKY_OUT, () => WXG.SKY_VIEW + WXG.SKY_OUT);
   sky.material.fragmentShader = sky.material.fragmentShader
+    .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+      #ifdef TONE_MAPPING // straight to the screen; on High the output pass does it
+        gl_FragColor.rgb += ${GRAIN};
+      #endif`)
     .replace('uniform vec3 up;', `uniform vec3 up;
       uniform float cloudK; uniform float cloudWarm; uniform float cloudDim;
       ${DAY_SKY_GLSL}
@@ -325,19 +335,26 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // the environment sky lights the shade (and is what glass reflects): a little redder than the sky seen, so a wall
   // in shade takes a near-neutral grey from it, not cyan. Taking blue out instead (0.9) left cyan minus blue: the
   // shade read green (measured: stucco ~123,127,118). UNVERIFIED, set against Joe's photos (shade ~165,168,172).
-  // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen
+  // The haze probe (skyAt) reads it without this, so the haze still matches the sky seen, and without the sun's own disc:
+  // from 0.5 to 1.5 degrees high the disc stands where the probe looks, and turned all the haze toward the sun white
   const ENV_WARM = new THREE.Vector3(1.15, 1, 0.95), NO_WARM = new THREE.Vector3(1, 1, 1);
   const ENV_NOW = ENV_WARM.clone(); // neutral under a grey sky (applyLight)
-  envSky.material.uniforms.envWarm = { value: ENV_NOW };
+  envSky.material.uniforms.envWarm = { value: ENV_NOW }; envSky.material.uniforms.sunDisc = { value: 1 };
   envSky.material.fragmentShader = envSky.material.fragmentShader
-    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm;')
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 envWarm; uniform float sunDisc;')
+    .replace('* sundisk;', '* sundisk * sunDisc;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * envWarm, 1.0 );');
   const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8f7f63' }));
   // bounce from the ground: lawn, asphalt and stucco average out to a warm grey, not olive (olive plus blue sky
   // left every shaded wall cyan)
   ground.position.y = -5; envScene.add(ground);
+  // each bake paints a plain background first, with a material three.js makes and frees every time. This one, too small and
+  // too near to be seen, keeps that shader: without it every bake of a time lapse or a weather change compiled it again
+  const plain = new THREE.Mesh(new THREE.BoxGeometry(1e-3, 1e-3, 1e-3), new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false }));
+  plain.frustumCulled = false; envScene.add(plain);
   let envTarget = null; const envDir = new THREE.Vector3();
   function bakeEnvironment(probe = true) { // probe: read the clear horizon back from the GPU (only the sun and the moon change it)
+    if (reading) return; // the horizon alone is wanted (setLapse)
     envSky.material.uniforms.sunPosition.value.copy(sunDir);
     const next = pmrem.fromScene(envScene, 0.02);
     scene.environment = next.texture; envTarget?.dispose(); envTarget = next; envDir.copy(sunDir);
@@ -357,9 +374,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const half = THREE.DataUtils.fromHalfFloat, LIFT = Math.tan(THREE.MathUtils.degToRad(1));
   function skyAt(x, z) {
     probeCam.lookAt(x, LIFT, z);
-    envSky.material.uniforms.envWarm.value = NO_WARM;
+    const eu = envSky.material.uniforms; eu.envWarm.value = NO_WARM; eu.sunDisc.value = 0;
     renderer.setRenderTarget(probe); renderer.render(envScene, probeCam);
-    envSky.material.uniforms.envWarm.value = ENV_NOW;
+    eu.envWarm.value = ENV_NOW; eu.sunDisc.value = 1;
     renderer.readRenderTargetPixels(probe, 0, 0, 1, 1, probePx);
     return [half(probePx[0]), half(probePx[1]), half(probePx[2])];
   }
@@ -372,32 +389,52 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     hazeLinear = { away: [c.r, c.g, c.b], tint: [0, 0, 0], power: 4 };
     hazeShown = { away: [shown.r, shown.g, shown.b], tint: [0, 0, 0], power: 4 };
   }
-  function sampleHorizon() {
-    if (!floatProbe) { fixedHorizon(); applyHaze(); return; }
-    const was = renderer.getRenderTarget();
-    let sx = sunDir.x, sz = sunDir.z; const l = Math.hypot(sx, sz);
-    if (l > 1e-6) { sx /= l; sz /= l; } else { sx = 0; sz = -1; }
+  /** The clear sky's three horizon colours (linear) for the sun as it stands; null when the GPU cannot give them back. */
+  function readHorizon() {
+    if (!floatProbe) return null;
+    const was = renderer.getRenderTarget(), l = Math.hypot(sunDir.x, sunDir.z), [sx, sz] = l > 1e-6 ? [sunDir.x / l, sunDir.z / l] : [0, -1];
+    envSky.material.uniforms.sunPosition.value.copy(sunDir);
     const cover = WX.sky.value.x; WX.sky.value.x = 0; // the clear sky's colours: mixHorizon lays the cloud over them
     const raw = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)]; WX.sky.value.x = cover;
     renderer.setRenderTarget(was);
-    // the sky seen, not the one that lights the shade: broad day lies over three's sky there (sky-math.js daySky)
-    const lin = seenHorizon(raw, sunDir.y);
-    if (!lin) { fixedHorizon(); applyHaze(); return; } // the GPU could not read half float back
-    clearHor = lin; Object.assign(HAZE.sun.value, { x: sx, z: sz });
-    mixHorizon();
+    return seenHorizon(raw, sunDir.y); // the sky seen, not the one that lights the shade: broad day lies over three's sky there (sky-math.js daySky)
   }
+  function sampleHorizon() {
+    const lin = readHorizon();
+    if (!lin) { fixedHorizon(); applyHaze(); return; }
+    clearHor = lin; mixHorizon();
+  }
+  // A time lapse (the film's) moves the sun in every frame, but the sky is baked only every degree or so: a haze read only
+  // then stands still and jumps. At sunrise the land before the skyline went from gold to blue in one frame. So the horizon
+  // is read at LAPSE + 1 moments before the lapse plays, while nothing is drawn, and the haze goes from one to the next
+  const LAPSE = 24;
+  let lapse = null, reading = false; // lapse: { from, span, hor }: where its sun starts, how far it goes, the horizon at each moment
+  /** Get a time lapse ready: `at(k)` puts the sun where it stands at share `k` of it (app.setTime). null: it is over. The caller sets the sun next. */
+  function setLapse(at) {
+    if (!at && !lapse) return;
+    lapse = null;
+    if (at) {
+      let from = null; const hor = []; reading = true;
+      try { for (let i = 0; i <= LAPSE; i++) { at(i / LAPSE); from ??= sunDir.clone(); hor.push(readHorizon()); } } finally { reading = false; }
+      if (hor.every(Boolean)) lapse = { from, span: Math.max(1e-6, from.angleTo(sunDir)), hor };
+    }
+    envDir.copy(sunDir).negate(); // so the sky is baked, and without a lapse the horizon read, for the sun that comes
+  }
+  /** The clear horizon now: between two moments of the lapse, or from the last bake. */
+  const horizonNow = () => (lapse ? horizonAt(lapse.hor, lapse.from.angleTo(sunDir) / lapse.span) : clearHor);
   let clearHor = null; // the clear sky's three horizon colours (linear), from the last bake
   /** The haze's colours under this weather: no GPU read-back, so it can follow a change in every frame. */
   function mixHorizon() {
     const c = front(wx.cover, 0.5), b = Math.atan2(sunDir.x, -sunDir.z) * 180 / Math.PI, h = WX.hor.value, at = { daylight: WX.sky.value.z, nightK: NIGHT_SKY.nightK.value, white: wx.white };
     const sheets = c > 0 ? [b, b + 90, b + 180].map(a => sheetHorizon([h.x, h.y, h.z], at, a)) : null;
     const screen = l => toSrgb(acesFilmic(l, renderer.toneMappingExposure)), over = (v, to) => v.map((x, i) => x + (to[i] - x) * c);
-    if (!clearHor) { // no half float probe: the fixed colours, with the cloud's own over them
+    const clear = horizonNow();
+    if (!clear) { // no half float probe: the fixed colours, with the cloud's own over them
       fixedHorizon();
       if (sheets) { hazeLinear.away = over(hazeLinear.away, sheets[1]); hazeShown.away = over(hazeShown.away, screen(sheets[1])); }
       applyHaze(); return;
     }
-    const lin = sheets ? hazeUnder(clearHor, sheets, wx.cover) : clearHor;
+    const lin = sheets ? hazeUnder(clear, sheets, wx.cover) : clear;
     hazeLinear = hazeColours(...lin);
     hazeShown = hazeColours(...lin.map(screen));
     applyHaze();
@@ -434,8 +471,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
   // which would compile every material again while the visitor watches ---
   const CLEAR_WX = { s: STATES.clear, cover: 0, front: 1, wet: 0, white: 0, bare: 0, layer: null, bolt: null, flash: 0, bow: 0, tint: [1, 1, 1], zen: [0, 0, 0], hor: [0, 0, 0], tex: 0, drift: [0, 0] };
-  let wx = CLEAR_WX, keyTop = false, leafless = false, bakedSky = [0, 0, 0], bakedAt = 0;
-  const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3();
+  let wx = CLEAR_WX, keyTop = false, leafless = false, bakedSky = [0, 0, 0], bakedAt = 0, lapsing = false;
+  const keyDir = new THREE.Vector3(0, 1, 0), keyWas = new THREE.Vector3(); // where the key light comes from, and did for the shadows drawn last
   const GREY = new THREE.Color('#e6ebf2'), SOIL_GREY = new THREE.Color('#a8a296'), SOIL_SNOW = new THREE.Color('#b9c4d4');
   const DISC = ground.material.color.clone(), DISC_GREY = new THREE.Color('#a89c88'), DISC_SNOW = new THREE.Color('#c3ccd8');
   const shadowPx = () => (keyTop ? 512 : q.shadows); // an overcast sky's shadows are blobs
@@ -447,7 +484,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       keyTop = top; shadowDirty = true;
       if (q.shadows) { sun.shadow.mapSize.set(shadowPx(), shadowPx()); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     }
-    keyWas.copy(keyDir); keyDir.fromArray(keyDirection(sunDir.toArray(), elevation, keyTop)); if (keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
+    keyDir.fromArray(keyDirection(sunDir.toArray(), elevation, keyTop));
+    if (!lapsing && keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
     renderer.toneMappingExposure = exposureAt(elevation, grey);
     sun.intensity = L.key; sun.shadow.intensity = wx.s.shadow;
     sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
@@ -491,12 +529,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
-   * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable.
+   * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `step`: a small
+   * move, one a frame (the film's time lapse): the shadows follow at the next refresh of the view (scenery.js, 250 ms).
    */
-  function setSun(dir, elevationDeg, hour) {
-    sunDir.copy(dir).normalize(); elevation = elevationDeg; LIT.value = litShare(hour);
-    // the sun's bearing for the haze tint and the crowns' sun side; set here too, since sampleHorizon may fall back
-    // before it sets it (no float read back)
+  function setSun(dir, elevationDeg, hour, { step = false } = {}) {
+    sunDir.copy(dir).normalize(); elevation = elevationDeg; LIT.value = litShare(hour); lapsing = step;
+    // the sun's bearing, for the haze tint and the crowns' sun side
     const bl = Math.hypot(sunDir.x, sunDir.z);
     if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
@@ -507,17 +545,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
     CITY.value = 1 - smooth(-6, 2, elevation);
     applyLight();
-    if (!envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03)) bakeEnvironment(); else mixHorizon(); // the sky changes fast at dusk
+    const bake = !envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
     lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
     if (tops) { tops.visible = CITY.value > 0.02; tops.material.opacity = CITY.value * topK; }
   }
 
-  /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky. */
-  let moonK = 0;
-  function setMoon(k) {
-    if (Math.abs(k - moonK) < 0.01) return;
-    moonK = NIGHT_SKY.moonK.value = k;
-    if (NIGHT_SKY.nightK.value > 0) { bakeEnvironment(); onChange(); }
+  /** The moon (viewer/sky.js): `k` its lit fraction times how far it is above the horizon, 0 to 1. Brightens the night sky; the sky light follows, in a time lapse (`step`) at every tenth. */
+  let moonK = 0, moonBaked = 0;
+  function setMoon(k, { step = false } = {}) {
+    if (Math.abs(k - moonK) >= 0.01) moonK = NIGHT_SKY.moonK.value = k;
+    if (Math.abs(moonK - moonBaked) < (step ? 0.1 : 0.01)) return;
+    moonBaked = moonK;
+    if (NIGHT_SKY.nightK.value > 0) { bakeEnvironment(!lapse); onChange(); }
   }
   // A lost WebGL context comes back empty. three.js restores its own state and uploads geometry and textures again,
   // but what was drawn into a render target once is gone: the sky light (scene.environment) and the shadow map.
@@ -534,7 +574,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.cityK = CITY; sh.uniforms.glint = GLINT;
+      sh.uniforms.cityK = CITY; sh.uniforms.cityGrain = CITY_GRAIN; sh.uniforms.glint = GLINT;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCiPos; varying vec3 vCiNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -545,7 +585,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vCiPos = (modelMatrix * ciW).xyz; vCiNrm = mat3(modelMatrix) * ciN;`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform float cityK; uniform vec3 glint; varying vec3 vCiPos; varying vec3 vCiNrm;
+          uniform float cityK; uniform float cityGrain; uniform vec3 glint; varying vec3 vCiPos; varying vec3 vCiNrm;
           float ciHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }`)
         .replace('#include <color_fragment>', skyline ? `#include <color_fragment>
           // the skyline by day (farview-math.js towerFace): towers 2 to 5 units of 0.05 degrees wide, packed by a hash in
@@ -599,10 +639,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           if (cityK > 0.0) {
             ${skyline ? `
             // the skyline is a curtain seen from the campus: windows in cells of 0.04 degrees of bearing by 12 m of
-            // height (about a pixel each), grouped by the day towers (0.1 to 0.25 degrees, towerFace) that are lit more or
+            // height (about a pixel each; smaller in a long lens, cityGrain), grouped by the day towers (0.1 to 0.25 degrees, towerFace) that are lit more or
             // less, warm or cool. Windows come on one by one as it gets dark (cityK). Where a pixel covers many
             // cells it takes their mean, so the speckle does not flicker; the towers' differences stay
-            vec2 c = vec2(skB / 0.0007, vCiPos.y / 12.0);
+            vec2 c = vec2(skB / (0.0007 * cityGrain), vCiPos.y / (12.0 * cityGrain));
             float tower = ciHash(vec2(skCell, 3.0));
             float share = (0.2 + 0.45 * tower) * cityK;
             float lit = step(1.0 - share, ciHash(floor(c))) * (0.6 + 0.8 * ciHash(floor(c) + 7.0));
@@ -797,7 +837,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     } else for (const k of ['position', 'color', 'glowSize']) g.deleteAttribute(k);
     placePools(null);
   }
-  const LAMP_LUX = 4.5, lampPx = COARSE ? 512 : 1024; // at a lamp's foot (UNVERIFIED, by eye); texels across
+  const LAMP_LUX = 2.2, lampPx = COARSE ? 512 : 1024; // at a lamp's foot, set so that lit concrete and lawn come out as in night photographs of the campus (UNVERIFIED); texels across
   let lampM = 1024, lampAt = null, lampDirty = true, lampMs = 0, lampTimer = 0;
   function paintLampMap() {
     // near the ground a kilometre with a texel for each metre (two on a phone), from the air twice as far, over the whole campus
@@ -812,7 +852,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   // what falls shines in the light of the lamps nearest the view (precip.js): a place, a colour and candela each, no lights
   // of the scene. One that moves to another lamp fades out first (lamp-math.js nearestLamps)
-  const POOL_CD = 75, POOL_RGB = LAMPS.rgb.value;
+  const POOL_CD = 37, POOL_RGB = LAMPS.rgb.value;
   const pools = Array.from({ length: Math.max(...Object.values(QUALITY).map(v => v.lamps)) }, () => ({ position: new THREE.Vector3(), color: new THREE.Color(), intensity: 0 }));
   let lampK = 0; // how far the lamps are on (lampsUp)
   const lampsOn = () => lampK > 0.02;
@@ -878,9 +918,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
+    // nor is there any past 3 km: it is under a pixel wide there in the usual lens, and in the film's long ones the depth
+    // buffer is too coarse for it, which left black specks on the skyline (not a mix by 0: a value that is no number stays)
     const ao = gtao.gtaoMaterial; ao.uniforms.wxFog = WX.fog;
     ao.fragmentShader = ao.fragmentShader.replace('void main() {', () => WXG.LAYER + '\nvoid main() {');
-    ao.defines.FRAGMENT_OUTPUT = 'vec4( vec3( mix( 1.0, ao, exp( - wxLayer( cameraWorldMatrix[ 3 ].y, ( cameraWorldMatrix * vec4( viewPos, 1.0 ) ).y, length( viewPos ) ) ) ) ), 1.0 )';
+    ao.defines.FRAGMENT_OUTPUT = 'vec4( vec3( - viewPos.z > 3000.0 ? 1.0 : mix( 1.0, ao, ( 1.0 - smoothstep( 1500.0, 3000.0, - viewPos.z ) ) * exp( - wxLayer( cameraWorldMatrix[ 3 ].y, ( cameraWorldMatrix * vec4( viewPos, 1.0 ) ).y, length( viewPos ) ) ) ) ), 1.0 )';
     gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 12 });
     gtao.blendIntensity = 0.85;
     // both sides in its depth and normal pass: a wall drawn as one face (the scripted shells) seen from inside
@@ -897,7 +939,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
       });
     };
-    composer.addPass(gtao); composer.addPass(new OutputPass());
+    const out = new OutputPass(); out.material.fragmentShader = out.material.fragmentShader.replace(/\}\s*$/, `gl_FragColor.rgb += ${GRAIN};\n}`);
+    composer.addPass(gtao); composer.addPass(out);
   }
 
   // --- textures per category ---
@@ -1356,11 +1399,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const now = performance.now(); if (!force && now - lastCull < 200) return; lastCull = now;
     const p = camera.position;
     // near or inside a building with a real interior, everything inside it stays drawn (see setInteriors)
-    const near = interiors.length ? nearVolumes(interiors, p) : [];
+    const near = interiors.length ? nearVolumes(interiors, p) : [], zoom = zoomOf(camera.fov); // a long lens shows small things large
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const v = (it.r > d * cullK || (it.vol >= 0 && near.includes(it.vol))) && !(leafless && it.falls);
+      const v = (it.r * zoom > d * cullK || (it.vol >= 0 && near.includes(it.vol))) && !(leafless && it.falls);
       if (v !== it.o.visible) { it.o.visible = v; if (it.r > 1.5) shadowDirty = true; } // tiny things do not move the shadow map
     }
   }
@@ -1413,14 +1456,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (want !== applied) applyScale(want);
   }
 
-  const focus = new THREE.Vector3(), lastFocus = new THREE.Vector3(Infinity, 0, 0); let lastHalf = 0;
+  const focus = new THREE.Vector3(), lastFocus = new THREE.Vector3(Infinity, 0, 0); let lastHalf = 0, fixedHalf = null;
+  /** Half the width (m) of the box that casts shadows, fixed for a shot of the film: its shadows do not change sharpness on the way. null: by the view's distance. */
+  function setShadowHalf(m) { fixedHalf = m; shadowDirty = true; }
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
     // shadow box follows what you look at; sized to the view distance in steps, snapped to texels, and moved
     // only past a slack (viewer/shadow-math.js): each move redraws the shadow map, every frame while walking
     focus.copy(target ?? camera.position);
     placePools(focus);
-    const half = shadowHalf(camera.position.distanceTo(focus)), reach = shadowReach(half);
+    glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
+    const half = fixedHalf ?? shadowHalf(camera.position.distanceTo(focus)), reach = shadowReach(half);
     const sc = sun.shadow.camera;
     if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
     const texel = (2 * reach) / (shadowPx() || 2048);
@@ -1434,7 +1480,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     sun.target.position.copy(lastFocus); sun.position.copy(lastFocus).addScaledVector(keyDir, 1500);
     sky.position.copy(camera.position);
     cull(settle);
-    if (shadowDirty && sun.castShadow) { sun.shadow.needsUpdate = true; shadowDirty = false; }
+    if (shadowDirty && sun.castShadow) { sun.shadow.needsUpdate = true; shadowDirty = false; keyWas.copy(keyDir); }
     drawMap();
   }
   // --- the height map: what stands highest over each spot round the view, seen straight down, so rain and snow stay
@@ -1470,6 +1516,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     Object.assign(WX.box.value, { x: c[0], y: c[1], z: 1 / mapM, w: top }); mapAt = c; mapDirty = false; mapMs = now;
   }
+  /** What the scene is drawn into: null for the page's canvas, on High the composer's first target. A compile must know (compile.js `into`). */
+  const drawTarget = () => (q.ao && composer ? composer.renderTarget1 : null);
   /** Draw one frame. `moving` tells the governor whether this is part of continuous motion. */
   function render(moving = false) {
     govern(moving, performance.now());
@@ -1507,7 +1555,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       renderer.setRenderTarget(target); renderer.render(scene, cam);
     } finally {
       renderer.setRenderTarget(null);
-      scene.fog = FOG; sky.visible = true; glow.visible = night > 0.02; sun.shadow.needsUpdate = auto;
+      scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); sun.shadow.needsUpdate = auto;
       if (tops) tops.visible = topsOn;
       Object.assign(G, was); WX.shade.value.x = shade; giveBack();
       cull(true);
@@ -1915,7 +1963,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
   function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setWeather, setMoon, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setMoon, setShadowHalf, setSway, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround,
     get swaying() { return SWAY.k.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
@@ -1925,13 +1973,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
     warm(meshes) {
-      const g = new THREE.Group(); g.children = meshes; const was = renderer.getRenderTarget(); // borrowed, not re-parented
-      const q = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(q, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
-      try {
-        renderer.setRenderTarget(mapTarget); const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(q, mapMat), new THREE.InstancedMesh(q, mapMat, 1), tinted), mapCam, scene);
-        renderer.setRenderTarget(composer ? composer.renderTarget1 : was); return Promise.all([map, compileReady(renderer, g, camera, scene)]);
-      } finally { renderer.setRenderTarget(was); }
+      const g = new THREE.Group(); g.children = meshes; // borrowed, not re-parented
+      const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
+      const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });
+      return Promise.all([map, compileReady(renderer, g, camera, scene, { into: drawTarget() })]);
     },
+    get drawTarget() { return drawTarget(); },
+    /** The size of Manhattan's lit windows for a lens of `fov` degrees (grainOf). Which ones are lit changes with it: once a shot, never on the way. */
+    setCityGrain(fov) { CITY_GRAIN.value = grainOf(fov, renderer.domElement.height); },
     invalidateShadows() { shadowDirty = true; },
     /** What stands on the campus has changed: a tile or a far version came, went or was swapped (viewer/weather.js, viewer/scenery.js). */
     mapChanged() { mapDirty = true; },

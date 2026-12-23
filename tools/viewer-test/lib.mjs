@@ -122,10 +122,16 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or far version
  *   downloading for `quietMs`; then a redraw and its two frames.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
+ * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot (its name in
+ *   viewer/film-shots.js, or its data, to try a shot that is not in there yet) with its lens, light, shadow box and
+ *   train, held still. `date`: a day (YYYY-MM-DD, the shown one without it); the rest as in a programme's row (of two
+ *   weathers the second once its change has ended). The caller waits (`settle`) and takes the picture; `film(null)`
+ *   gives back the lens, the light, the weather and the trains.
  */
 export function viewTools() {
   const c = window.__campus, app = c.app, w = app.world, gl = app.renderer.getContext(), focus = new c.THREE.Vector3();
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
+  let polar = null;
   const busy = () => { app.focus(focus); return gl.isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   window.__view = {
     until,
@@ -140,6 +146,30 @@ export function viewTools() {
       let since = performance.now();
       await until(() => { if (busy()) since = performance.now(); return performance.now() - since >= quietMs; });
       await new Promise(done => { let n = 0; const off = app.on('drawn', () => { if (++n === 2) { off(); done(); } }); app.invalidate(); });
+    },
+    async film(id, k = 0, { light = null, weather = null, turn = [1, 6], after = null, date = null } = {}) {
+      const { camera, controls } = c, look = app.look;
+      if (id === null) {
+        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); look.setCityGrain(50); app.trains?.film(null); app.weather.set('clear', { seconds: 0 }); app.resetTime();
+        if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
+        return;
+      }
+      const [{ SHOTS }, { shotPose, lensFor }, { lightInstant, railFor }, { sunTimes }, { CAMPUS }, { montclairClock }] = await Promise.all(
+        ['film-shots', 'shot-math', 'cinema-math', 'sun', 'geo', 'finds-math'].map(f => import(new URL(`viewer/${f}.js`, location.href).href)));
+      const s = typeof id === 'string' ? SHOTS[id] : id; if (!s) throw new Error(`no film shot named ${id}`);
+      const day = sunTimes(date ? new Date(`${date}T17:00:00Z`) : app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
+      if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
+      const rail = s.train === undefined ? null : railFor(app.trains?.plan, montclairClock(day.sunset).minute * 60);
+      polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up
+      const [first, second] = [].concat(weather ?? 'clear'), gone = k * s.seconds - turn[0];
+      app.weather.set(first, { seconds: 0, after });
+      if (second && gone > 0) { app.weather.set(second, { seconds: turn[1] }); app.weather.step(gone / 40, 40); } // as far on as the film has it by then
+      const L = light ?? (s.light === 'train' ? rail.light : s.light), at = q => new Date(lightInstant(L, q, sun));
+      look.setLapse(L.length === 3 ? q => app.setTime(at(q), { step: true }) : null); app.setTime(at(k)); // as cinema.js `stage`
+      app.trains?.film(rail && rail.at + s.train + k * s.seconds, { held: true });
+      const p = shotPose(s, k * s.seconds), fov = lensFor(p.fov, camera.aspect);
+      look.setShadowHalf(s.shadow ?? null); look.setCityGrain(fov); app.setLens(fov, { near: p.near });
+      camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target); app.refreshView();
     },
   };
 }

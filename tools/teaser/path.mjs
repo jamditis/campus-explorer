@@ -1,11 +1,9 @@
 // Pure maths for the teaser: camera paths (Catmull-Rom splines walked at an eased speed along their
 // length), easing curves, the frame-to-shot clock, and the placement and timing of the 3D graphics.
 // No three.js and no DOM, so `node --test` covers it (tests/teaser.test.mjs).
-
-const lerp = (a, b, t) => a + (b - a) * t;
-export const clamp01 = t => Math.min(1, Math.max(0, t));
-const sub = (a, b) => a.map((v, i) => v - b[i]);
-const len = a => Math.hypot(...a);
+// The camera's spline is the viewer's own (its film uses the same).
+import { lerp, clamp01, sub, len, catmull, spline } from '../../viewer/shot-math.js';
+export { clamp01, catmull, spline };
 
 /** Ease curves on [0, 1]. Each starts at 0, ends at 1, and is flat at both ends unless named `out`. */
 export const ease = {
@@ -34,51 +32,6 @@ export function cruise(t, a = 0.3, b = 0.3) {
   else if (t <= 1 - b) d = a / 2 + (t - a);
   else { const r = 1 - t; d = total - ramp(r, b); }
   return d / total;
-}
-
-/** Centripetal Catmull-Rom point between p1 and p2 (0 <= t <= 1), with neighbours p0 and p3. */
-export function catmull(p0, p1, p2, p3, t) {
-  const k = (a, b) => Math.max(1e-6, Math.sqrt(len(sub(b, a))));
-  const t0 = 0, t1 = t0 + k(p0, p1), t2 = t1 + k(p1, p2), t3 = t2 + k(p2, p3);
-  const u = lerp(t1, t2, t);
-  return p1.map((_, i) => {
-    const a1 = ((t1 - u) * p0[i] + (u - t0) * p1[i]) / (t1 - t0);
-    const a2 = ((t2 - u) * p1[i] + (u - t1) * p2[i]) / (t2 - t1);
-    const a3 = ((t3 - u) * p2[i] + (u - t2) * p3[i]) / (t3 - t2);
-    const b1 = ((t2 - u) * a1 + (u - t0) * a2) / (t2 - t0);
-    const b2 = ((t3 - u) * a2 + (u - t1) * a3) / (t3 - t1);
-    return ((t2 - u) * b1 + (u - t1) * b2) / (t2 - t1);
-  });
-}
-
-/**
- * A spline through `points` (arrays of equal length). The end points get mirrored neighbours, so the
- * curve leaves the first point heading for the second. `at(s)` takes s in [0, 1] as a fraction of the
- * curve's LENGTH, so an eased s gives an eased speed whatever the spacing of the points.
- */
-export function spline(points, samples = 64) {
-  if (points.length === 1) return { length: 0, at: () => [...points[0]] };
-  const n = points.length;
-  const P = i => (i < 0 ? points[0].map((v, k) => 2 * v - points[1][k])
-    : i >= n ? points[n - 1].map((v, k) => 2 * v - points[n - 2][k]) : points[i]);
-  const raw = u => { // u in [0, n - 1]
-    const i = Math.min(n - 2, Math.floor(u));
-    return catmull(P(i - 1), P(i), P(i + 1), P(i + 2), u - i);
-  };
-  const m = samples * (n - 1), table = [0];
-  let prev = raw(0);
-  for (let j = 1; j <= m; j++) { const q = raw((j / m) * (n - 1)); table.push(table[j - 1] + len(sub(q, prev))); prev = q; }
-  const total = table[m];
-  return {
-    length: total,
-    at(s) {
-      const want = clamp01(s) * total;
-      let lo = 0, hi = m;
-      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (table[mid] < want) lo = mid; else hi = mid; }
-      const f = table[hi] > table[lo] ? (want - table[lo]) / (table[hi] - table[lo]) : 0;
-      return raw(((lo + f) / m) * (n - 1));
-    },
-  };
 }
 
 /** Shot list to a clock: start frame of each shot and the total. Durations in seconds. */
@@ -190,3 +143,9 @@ export function stagger(u, i, n, spread = 0.5) {
   const start = (i / (n - 1)) * spread;
   return clamp01((u - start) / (1 - spread));
 }
+
+/**
+ * Modules like this one as one plain script for the page, which cannot import from tools/ (graphics.mjs): their texts in the
+ * order given, without the import and export lines. Name a module before the ones that import it.
+ */
+export const mathText = (...texts) => texts.map(x => x.replace(/^(import|export) \{[^}]*\}[^\n]*\n/gm, '').replace(/^export /gm, '')).join('\n');

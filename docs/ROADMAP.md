@@ -100,7 +100,8 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] Sprague Library and Café Diem: every object in `north/sprague_cafe_src.blend` is already in the main file at the same coordinates, so it ships with the main tiles
 - [x] Place names, search, labels, minimap and guided tour (names and positions from OpenStreetMap)
 - [x] Georeferenced readout (latitude, longitude, NAVD88 elevation), compass, scale bar and measuring tool
-- [x] Film mode: eased camera shots at golden hour and after dark between letterbox bars, at the real sunset of the date shown; it also runs as an idle screensaver of generated flyovers, walks, interiors and views that keep clear of tree crowns and trunks
+- [x] Film mode: an idle screensaver at the real sunset or sunrise of the day, in four programmes (a clear evening, a rain front, fog that lifts, a snowy January day) of 22 planned shots with long lenses, one train filmed three times, and flyovers and interiors made from the campus data (docs/VIEWER.md "Film")
+- [ ] Film, open: look at every shot again (`tools/viewer-test/poses/film.json`) after the ground round Cole Hall, the Alumni Green, Kasser Theater and Chapin Hall is rebuilt, and after a change of the New York skyline
 - [x] Wayfinding: follow me (phone GPS and compass drive walk mode, the position never leaves the device), a walkable path network from OpenStreetMap with slopes and entrances, walking directions to a place's entrance, and a navigation HUD (route ribbon, arrow, next turn, arrival)
 - [x] Moving trains: NJ Transit's weekday trains on the modelled railway by the timetable and Montclair's clock (`viewer/trains.js`)
 - [x] Tower clocks that show the time of the campus, on University Hall and the NJ Transit deck (`blender/scripted/clocks/`, `viewer/clocks.js`)

@@ -80,13 +80,15 @@ const rad = Math.PI / 180;
 export const daylight = el => Math.max(0.18 * smooth(-9, 2, el), el > 0 ? Math.min(1.15, 0.04 + 0.96 * (Math.sin(el * rad) / Math.sin(41.5 * rad)) ** 0.6) : 0);
 /** The sun of a clear sky (look.js, unchanged). */
 export const sunClear = el => 3.5 * smooth(-1.5, 10, el);
+/** The least height of the key light, as a share of its length (1.15 degrees): from lower its shadows would run for ever. */
+export const LOW_SUN = 0.02;
 // One key light lights the campus at every hour, so the set of lights never changes and nothing compiles at dusk. When the
 // sun has gone (at SUNSET its light is 0) it turns to the light of the night: a cool one from high toward the light dome
 // over New York (bearing 124 degrees), so that after dark walls, lawns and trees keep their shape. UNVERIFIED, by eye
 const SUNSET = -1.5, NIGHT_KEY = 0.3, NIGHT_FROM = [Math.sin(124 * rad), 1.2, -Math.cos(124 * rad)];
 /** Where the key light comes from (a unit vector, viewer space), with the sun toward `sun`, `el` degrees up; `top`: a grey sky lights from overhead. */
 export function keyDirection([x, y, z], el, top) {
-  const d = top ? [x * 0.25, 1, z * 0.25] : el > SUNSET ? [x, Math.max(y, 0.02), z] : NIGHT_FROM, n = Math.hypot(...d);
+  const d = top ? [x * 0.25, 1, z * 0.25] : el > SUNSET ? [x, Math.max(y, LOW_SUN), z] : NIGHT_FROM, n = Math.hypot(...d);
   return d.map(v => v / n);
 }
 /** Light numbers for state `s` with the sun `el` degrees up. `top`: the key light comes from the sky overhead; `dark`: how far it is the night's. */

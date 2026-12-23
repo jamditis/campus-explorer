@@ -129,7 +129,7 @@ export function createSky(app) {
     moonMat.uniforms.shown.value = moonUp * (1 - veil); moon.visible = moonUp * (1 - veil) > 0;
   }
 
-  function place() {
+  function place({ step = false } = {}) {
     const date = app.time?.date; if (!date) return;
     const el = app.sun?.elevation ?? 90;
     // stars
@@ -150,7 +150,7 @@ export function createSky(app) {
     const up = smooth(-0.5, 4, moonNow.elevation);
     moonMat.uniforms.day.value = smooth(-6, 4, el);
     moonUp = up; show();
-    app.look.setMoon(moonNow.fraction * up);
+    app.look.setMoon(moonNow.fraction * up, { step });
   }
   const follow = () => { group.position.copy(camera.position); };
   const onResize = () => { starMat.uniforms.pxScale.value = Math.min(2, app.renderer.getPixelRatio()); };

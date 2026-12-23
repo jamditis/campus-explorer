@@ -1,0 +1,132 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.js';
+import { createViewOwner } from '../viewer/view-owner.js';
+import { PROGRAMMES } from '../viewer/film-shots.js';
+
+// The film's player on a page and a campus of stand-ins, with a clock that the test moves: it can stop the film at any
+// moment, also between two steps of a join, and look at what is left of it. What a real browser draws is not tested here.
+let now = 0, reduced = false, timers = [], page = new Map();
+const node = () => { const kids = new Map(), names = new Set(); return { style: {}, hidden: false, textContent: '', offsetWidth: 1, width: 0, height: 0, names,
+  classList: { add: c => names.add(c), remove: c => names.delete(c) }, querySelector: s => kids.get(s) ?? kids.set(s, node()).get(s), appendChild() {}, getContext: () => ({ drawImage() {} }) }; };
+const body = node(), listen = (type, f) => (page.get(type) ?? page.set(type, []).get(type)).push(f);
+const stand = { matchMedia: () => ({ get matches() { return reduced; } }), location: { search: '' }, navigator: { webdriver: true }, addEventListener: listen, setInterval: () => 0,
+  document: { body, hidden: false, createElement: () => { const n = node(); stand.root = n; return n; }, getElementById: () => null, addEventListener: listen },
+  setTimeout: (f, ms = 0) => { const t = { at: now + ms, f }; timers.push(t); return t; }, clearTimeout: t => { timers = timers.filter(o => o !== t); }, performance: { now: () => now } };
+for (const [k, value] of Object.entries(stand)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+const { createCinema } = await import('../viewer/cinema.js');
+
+const FOV = { orbit: 50, fly: 60, walk: 68 }, NEAR = { orbit: 0.5, fly: 0.3, walk: 0.1 }, square = [[0, 0], [60, 0], [60, 60], [0, 60]];
+const RUNS = [{ dir: 'west', through: true, stops: [{ name: 'msu', from: 18 * 3600 }] }];
+/** A campus: flat ground at 130 m, one building without a view inside it, everything loaded. `mode`, `date`: the user's own. */
+function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], profile = 'full', open = false, live = false } = {}) {
+  now = 0; timers = []; page = new Map(); body.names.clear();
+  const on = new Map(), camera = new THREE.PerspectiveCamera(FOV[mode], 16 / 9, NEAR[mode], 1e5), look = { lapse: null, half: null, grain: 50 };
+  const a = { THREE, camera, canvas: { width: 1600, height: 900 }, controls: { target: new THREE.Vector3(10, 130, 20), maxPolarAngle: 1.5, enabled: mode === 'orbit', update() { camera.lookAt(this.target); } }, bounds: { min: { y: 120 } },
+    renderer: { compile: () => { a.compiled.push(+a.time.date); return new Set(a.material); }, properties: { get: m => m }, getRenderTarget: () => null, setRenderTarget() {} }, scene: {}, compiled: [], material: [], places: [{ kind: 'building', name: 'Hall', x: 30, z: 30, r: 30 }],
+    look: { ...look, update() {}, render() {}, setLapse(f) { a.look.lapse = f; }, setShadowHalf(v) { a.look.half = v; }, setCityGrain(v) { a.look.grain = v; }, drawTarget: null, quality: 'high' },
+    world: { profile, tiles: [], paused: false, isLoaded: () => true, prioritize() {}, warmed: 0, async warm() { this.warmed++; await new Promise(r => setTimeout(r, 40)); }, groundAt: (x, z, y) => (open || y === null || y === undefined ? 130 : null), raycast: () => null },
+    rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
+    weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
+      set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
+    trains: { plan: RUNS, at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, frameSkip: 1, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
+    on(k, f) { (on.get(k) ?? on.set(k, new Set()).get(k)).add(f); }, off(k, f) { on.get(k)?.delete(f); }, emit(k, d) { for (const f of [...on.get(k) ?? []]) f(d); }, invalidate() {}, refreshView() {}, treesNear: () => [],
+    focus: () => ({ x: 10, z: 20 }), setTime(d, { preset = false, live = false } = {}) { a.time = { date: d, preset, live }; }, resetTime() { a.setTime(new Date('2026-10-05T19:00:00Z'), { preset: true }); },
+    putTime(t) { if (t.live) a.setTime(new Date('2026-12-23T17:00:00Z'), { live: true }); else if (t.preset) a.resetTime(); else a.setTime(t.date); },
+    setLens(deg, { near = 0.3 } = {}) { a.lens = deg; camera.near = deg === null ? NEAR[a.state.mode] : near; camera.fov = deg ?? FOV[a.state.mode]; },
+    async setMode(to, { at = null } = {}) { if (to === a.state.mode && !at) return; a.view.mode(to); a.state.mode = to; a.controls.enabled = to === 'orbit'; camera.near = NEAR[to]; if (!a.lens) camera.fov = FOV[to]; if (at) a.player.position.copy(at); } };
+  a.view = createViewOwner(); a.lens = null; if (live) a.putTime({ live }); else if (date) a.setTime(date); else a.resetTime();
+  a.weatherNow = { on: live, follow() { this.on = true; a.weather.by = 'live'; } };
+  const set = a.weather.set; a.weather.set = function (name, how) { a.weatherNow.on = how.by === 'live'; set.call(this, name, how); };
+  camera.position.set(100, 200, 300); camera.lookAt(a.controls.target);
+  a.cinema = createCinema(a);
+  a.micro = async () => { for (let i = 0; i < 12; i++) await null; };
+  /** What happens next: the first timer that is due, or a frame of the display (one in half a second is enough here). */
+  a.step = async () => {
+    timers.sort((p, q) => p.at - q.at);
+    if (timers.length && timers[0].at <= a.next) { const t = timers.shift(); now = Math.max(now, t.at); t.f(); }
+    else { now = a.next; a.next += 500; a.emit('frame', { dt: 0.1, time: now }); if (!a.covered) a.emit('drawn'); }
+    await a.micro();
+  };
+  a.next = 500;
+  const r = v => Math.round(v * 1e6) / 1e6;
+  a.seen = () => ({ mode: a.state.mode, position: camera.position.toArray().map(r), look: camera.quaternion.toArray().map(r), target: a.controls.target.toArray().map(r), polar: a.controls.maxPolarAngle, enabled: a.controls.enabled,
+    lens: a.lens, fov: camera.fov, near: camera.near, time: +a.time.date, preset: a.time.preset, live: a.time.live, weather: [a.weather.name, a.weather.by, a.weather.ground, a.weatherNow.on], train: a.trains.at, skip: a.frameSkip, covered: a.covered,
+    lapse: a.look.lapse, half: a.look.half, grain: a.look.grain, owner: a.view.owner, bars: body.names.has('cinema'), phase: a.cinema.phase, walker: a.player.position.toArray() });
+  return a;
+}
+
+const users = [{ date: new Date('2026-10-05T14:00:00Z'), weather: ['rain', 'user'] }, { mode: 'walk' }, { mode: 'fly', date: new Date('2027-02-01T14:00:00Z') }, { open: true, weather: ['fog', 'user'] }, { live: true, weather: ['overcast', 'live'] }];
+/** Start the film, let `moments` go by (a number, or until it says stop), stop it with `end`, and compare what is left. */
+async function stopped(user, programme, moments, end = a => page.get('keydown').forEach(f => f({ code: 'KeyX' }))) {
+  const a = campus(user), before = a.seen();
+  a.cinema.start({ programme }); await a.micro(); // the switch to orbit mode and the first still are one task
+  for (let i = 0; typeof moments === 'number' ? i < moments : !moments(a); i++) { assert.ok(i < 5000, 'never came to that moment'); await a.step(); }
+  const phase = a.cinema.phase, at = `${programme}: ${phase}, ${a.cinema.row?.shot.id ?? a.cinema.row?.shot.kind}, after ${now} ms`;
+  end(a); await a.micro();
+  assert.deepEqual(a.seen(), before, `at once, ${at}`);
+  const { warmed } = a.world; for (let i = 0; i < 60; i++) await a.step();
+  assert.deepEqual(a.seen(), before, `30 s later, ${at}`);
+  assert.ok(a.world.warmed <= warmed + 1, `collision still built after the stop, ${at}`);
+  return phase;
+}
+test('a stop at any moment gives everything back, and nothing that still ran changes it later', async () => {
+  const seen = { joining: 0, playing: 0 };
+  let k = 0;
+  for (const user of users) for (const programme of ['evening', 'front', 'fog', 'winter']) for (let n = ++k; n < 1100; n += 131) seen[await stopped(user, programme, n)]++;
+  assert.ok(seen.joining > 8 && seen.playing > 60, JSON.stringify(seen));
+});
+test('a stop while the film looks for an interior: its answer comes too late and moves nothing', async () => {
+  // the view went back to the film's last frame, and its lens stayed, up to 12 s after the user had stopped it
+  const rows = PROGRAMMES.evening.rows, last = rows[rows.findIndex(r => r.slot === 'inside') - 1].shot; // it shows until the interior is found
+  for (let n = 0; n < 12; n++) {
+    let left = n;
+    await stopped(users[0], 'evening', a => a.cinema.phase === 'joining' && a.world.warmed > 0 && a.cinema.row?.shot.id === last && left-- === 0);
+  }
+});
+test('a hidden tab, the wheel and a gamepad stop it in the same way', async () => {
+  const fire = (type, e) => page.get(type).forEach(f => f(e));
+  for (const n of [3, 60]) {
+    await stopped(users[0], 'front', n, () => fire('wheel', {}));
+    await stopped(users[1], 'front', n, () => { document.hidden = true; fire('visibilitychange'); document.hidden = false; });
+    await stopped(users[2], 'front', n, a => { navigator.getGamepads = () => [{ buttons: [{ pressed: true }], axes: [] }]; a.emit('frame', { dt: 0.1, time: now }); delete navigator.getGamepads; });
+  }
+});
+test('a mode key takes the view as it is: the light, the weather, the trains and the lens still come back', async () => {
+  const a = campus(users[0]), before = a.seen();
+  a.cinema.start({ programme: 'front' }); await a.micro();
+  while (a.cinema.row?.shot.id !== 'portico' || a.cinema.phase !== 'playing') await a.step();
+  const film = a.seen(); await a.setMode('fly');
+  const { mode, position, target, enabled, fov, near, ...rest } = a.seen(), { mode: _m, position: _p, target: _t, enabled: _e, fov: _f, near: _n, look, ...own } = before;
+  assert.deepEqual([mode, enabled, fov, near, position, target], ['fly', false, 60, 0.3, film.position, film.target]);
+  delete rest.look; assert.deepEqual(rest, own);
+});
+test('a phone that is turned while a shot loads keeps the still before it', async () => {
+  // the next shot showed as it came in: its tiles one by one, in the light of the shot before
+  const a = campus(), still = stand.root.querySelector('.cine-still'); let turned = 0;
+  a.cinema.start({ programme: 'evening' }); await a.micro();
+  for (let i = 0; i < 400; i++, await a.step()) {
+    if (a.cinema.phase !== 'joining') continue;
+    const { covered } = a; for (const f of page.get('resize') ?? []) f({});
+    assert.deepEqual([a.covered, still.style.opacity], [covered, '1'], `step ${i}`); turned += covered;
+  }
+  assert.ok(turned >= 3, `${turned} times while nothing was drawn behind it`); // here every tile is in at once, and a join is short
+});
+test('a weather the user chose while the film ran stays', async () => {
+  const a = campus(users[0]);
+  a.cinema.start({ programme: 'front' }); await a.micro(); for (let i = 0; i < 90; i++) await a.step();
+  a.weather.set('snow', { by: 'user' }); a.cinema.stop();
+  assert.deepEqual([a.weather.name, a.weather.by], ['snow', 'user']);
+});
+test('a tile that came while the film ran is compiled before the next shot shows', async () => {
+  // else the first frame of the shot does it in one go, with no input handled, and what comes into view later in the middle of the shot
+  const a = campus(), next = async () => { const was = a.cinema.row; while (a.cinema.row === was || a.cinema.phase !== 'playing') await a.step(); };
+  a.cinema.start({ programme: 'front' }); await a.micro(); await next();
+  const had = a.compiled.length; assert.equal(had, 1, 'the start compiles the campus once');
+  await next(); assert.equal(a.compiled.length, had, 'nothing came, so there is nothing to compile');
+  let due = Infinity; a.material = [{ currentProgram: { usedTimes: 1, isReady: () => now >= due } }]; a.emit('tile', {});
+  while (a.compiled.length === had) { assert.notEqual(a.cinema.row?.shot.id, 'line', 'the next shot did not wait'); await a.step(); }
+  assert.equal(a.cinema.phase, 'joining'); due = now + 9000;
+  const { row } = a.cinema; for (; now < due; await a.step()) assert.ok(a.cinema.row === row && a.covered, 'it shows before its shaders are there');
+  await next(); assert.deepEqual([a.cinema.row.shot.id, a.compiled.length, a.compiled.at(-1)], ['promenade', had + 1, +a.time.date]);
+});

@@ -38,7 +38,7 @@ if (only) poses = poses.filter(p => only.includes(p.name));
 if (!poses.length) fail(`no poses to shoot in ${posesFile}${only ? ` named ${only.join(', ')}` : ''}`);
 for (const p of poses) {
   const vec = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
-  if (!p.name || !/^[\w.-]+$/.test(p.name) || !vec(p.camera, 3) || !vec(p.target, 3) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z], optional ground [x, z]`);
+  if (!p.name || !/^[\w.-]+$/.test(p.name) || (!p.strip?.film && (!vec(p.camera, 3) || !vec(p.target, 3))) || (p.ground && !vec(p.ground, 2))) fail(`bad pose ${JSON.stringify(p)}: needs a name (letters, digits, . _ -), camera [x, y, z], target [x, y, z] (neither for a film strip), optional ground [x, z]`);
   if (p.mode && !['orbit', 'walk', 'fly'].includes(p.mode)) fail(`pose ${p.name}: mode is orbit, walk or fly`);
   const count = n => n === undefined || (Number.isInteger(n) && n > 0);
   if (p.frametime !== undefined && p.frametime !== true && !(typeof p.frametime === 'object' && count(p.frametime.frames) && count(p.frametime.seconds) && (p.frametime.warmup === undefined || p.frametime.warmup === 0 || count(p.frametime.warmup)) && (p.frametime.blank === undefined || typeof p.frametime.blank === 'boolean'))) fail(`pose ${p.name}: frametime is true or { "frames": N, "warmup": N, "seconds": N, "blank": true|false }`);
@@ -394,7 +394,7 @@ try {
   if (code !== 0) failed = true;
   // a run that ends without a pose's picture failed, whatever the exit codes say
   // shots-run.mjs writes a strip sheet only for more than one frame (6 by default); one frame is a plain picture
-  const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? 6) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
+  const missing = poses.map(p => compare ? `${p.name}.compare.png` : (p.strip?.frames ?? (p.strip?.film ? p.strip.at?.length ?? 3 : 6)) > 1 && p.strip ? `${p.name}-strip.png` : `${p.name}.png`).filter(f => !written.has(f));
   if (missing.length) { console.error(`no picture written: ${missing.join(' ')}`); failed = true; }
   const timed = poses.filter(p => p.frametime).length * (compare ? 2 : 1);
   if (timed) {
