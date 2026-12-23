@@ -3,7 +3,8 @@
 //   2. after one visit (lite profile), a reload with the network off shows the campus;
 //   3. a smaller model budget drops the least recently used model files;
 //   4. a server error gives the stored manifest; a changed manifest drops the stored named model files;
-//   5. a new shell version replaces the old cache, with one reload at the next start, and serves the new files;
+//   5. the first start after a deploy of the shell has the new version, with one reload before the campus loads; only
+//      the changed files are downloaded;
 //   6. a kill-switch deploy (KILL = true) removes the worker and every cache, and a start that registers it again too;
 //   7. ?sw=0 removes them on this device.
 //   node tools/viewer-test/offline.mjs
@@ -11,6 +12,7 @@
 // shares shots.mjs's lock: one Chrome per machine, with a hard time limit.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,7 +34,7 @@ const build = swSource.match(/^const BUILD = '([^']+)'/m)[1];
 assert.notEqual(build, 'dev', 'sw.js has no shell list: build the site first');
 
 // the built site, with sw.js and index.html swapped for later versions on demand
-let edit = { sw: s => s, index: s => s, manifest: s => s, manifestStatus: 200 }, notModified = 0;
+let edit = { sw: s => s, index: s => s, manifest: s => s, manifestStatus: 200 }, notModified = 0, asked = [];
 // the files the check swaps: no ETag, so the browser never revalidates them to an earlier body
 const edited = path => ['/sw.js', '/index.html', '/models/main/manifest.json'].includes(path);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -40,6 +42,7 @@ const server = createServer((req, res) => {
   let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   if (path.endsWith('/')) path += 'index.html';
   const file = join(SITE_ROOT, path);
+  if (!path.startsWith('/models/')) asked.push(path);
   try {
     const st = statSync(file), tag = `"${st.size}-${st.mtimeMs}"`;
     // an ETag as GitHub Pages sends, so the worker's background refresh gets a 304 for an unchanged file
@@ -117,8 +120,8 @@ try {
   }
   const visit = await cacheState(page);
   say(`after one visit: ${JSON.stringify(visit)}`);
-  const shellCount = JSON.parse(swSource.match(/^const SHELL = (.*);$/m)[1]).length;
-  assert.equal(visit[`shell-${build}`]?.files, shellCount, 'the whole shell is stored');
+  const shell = JSON.parse(swSource.match(/^const SHELL = (.*);$/m)[1]);
+  assert.equal(visit[`shell-${build}`]?.files, Object.keys(shell).length, 'the whole shell is stored');
   assert.ok(visit.models?.files > 0, 'model files are stored');
   assert.ok(visit.models.bytes <= 60e6, 'the lite budget holds');
 
@@ -177,19 +180,23 @@ try {
   await page.reload();
   await until(page, () => window.__campus?.ready, null, 10);
 
-  // 5. a new shell version: installs beside the old one and waits; the next start takes it, with one reload
-  edit = { manifest: edit.manifest, manifestStatus: 200, sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';"), index: s => s.replace('<head>', '<head><meta name="build" content="next">') };
-  const waiting = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.waiting));
-  await deploy(page, 60);
-  await poll(waiting, 120);
-  assert.ok(await waiting(), 'the new version is waiting');
-  assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell stays while the old page runs');
+  // 5. a new shell version: the first start after the deploy asks for it, stores it and takes it, with one reload
+  // before the campus loads, so the old code never draws the new models. Only the changed file is downloaded
+  const index = s => s.replace('<head>', '<head><meta name="build" content="next">');
+  const hash = createHash('sha256').update(index(readFileSync(join(SITE_ROOT, 'index.html'), 'utf8'))).digest('hex').slice(0, 12);
+  edit = { manifest: edit.manifest, manifestStatus: 200, index, sw: s => s.replace(/^const BUILD = .*$/m, "const BUILD = 'next';").replace(`"index.html": "${shell['index.html']}"`, `"index.html": "${hash}"`) };
+  assert.ok((await caches(page)).includes(`shell-${build}`), 'the old shell runs the old page');
+  asked.length = 0;
+  let starts = 0; page.on('domcontentloaded', () => { starts++; });
   // the install icon Chrome downloads just after load must not start the old worker while Chrome stops it to switch
   const icon = page.waitForResponse(r => r.url().endsWith('/favicon.svg'), { timeout: 120e3 });
   await page.reload();
   assert.equal((await icon).fromServiceWorker(), false, 'the install icon goes past the worker');
   await until(page, () => document.querySelector('meta[name=build]')?.content === 'next', null, UPDATE_MINUTES);
   await until(page, () => window.__campus?.ready, null, 10);
+  assert.equal(starts, 2, 'one start of the old version, one reload into the new');
+  assert.deepEqual([...new Set(asked.filter(p => p === '/sw.js' || shell[p.slice(1)]))].sort(), ['/favicon.svg', '/index.html', '/sw.js'].filter(p => asked.includes(p)), 'the update downloads only what changed');
+  assert.ok(asked.includes('/index.html'), 'the changed file comes from the server');
   const names = await caches(page);
   assert.ok(names.includes('shell-next') && !names.includes(`shell-${build}`), `caches after the update: ${names}`);
   assert.ok(names.includes('models'), 'the model files survive a shell update');
