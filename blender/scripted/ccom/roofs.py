@@ -128,11 +128,12 @@ class Outline:
 
 
 def _body(o):
+    """The slopes and their closed body. Its underside is the white ceiling of the lobby."""
     p, tops = o.plan, o.slopes()
     sides, under = closed(tops, p["foot"])
     white = [r for r in sides if max(q[2] for q in r) > p["eave"] + 0.5]
     dark = [r for r in sides if max(q[2] for q in r) <= p["eave"] + 0.5]
-    return [("tile", tops), ("wall", white), ("frame", dark), ("soffit", under)]
+    return [("tile", tops), ("wall", white), ("frame", dark), ("wall", under)]
 
 
 def _flat(o):
@@ -143,15 +144,9 @@ def _flat(o):
     ring += [(c["CW"][0], c["CW"][1]), *(c[k][:2] for k in ("CE", "VS", "ES"))]
     ring += [(s1, c["ES"][1]), (s1, u), (s0, u), (s0, c["NE"][1]), c["NE"][:2]]
     faces = blocks.shell(ring, p["foot"], p["deck"])
-    low = blocks.strip(
-        [(s1, c["bw"][1] - 0.03), (s1, u), (s0, u), (s0, c["NE"][1] - 0.4)],
-        [
-            (0.0, p["foot"]),
-            (0.0, p["flat"]["parapet"]),
-            (-0.25, p["flat"]["parapet"]),
-            (-0.25, p["foot"]),
-        ][::-1],
-    )
+    z0, z1 = p["foot"] - 0.25, p["flat"]["parapet"]  # it covers the shell's top
+    path = [(s1, c["bw"][1] - 0.03), (s1, u), (s0, u), (s0, c["NE"][1] - 0.4)]
+    low = blocks.strip(path, [(-0.25, z0), (0.02, z0), (0.02, z1), (-0.25, z1)])
     return [("deck", faces["dark"]), ("wall", faces["wall"] + low)]
 
 

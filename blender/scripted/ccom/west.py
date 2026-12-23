@@ -94,6 +94,11 @@ def north_end(plan):
     faces += blocks.box(
         (back, w["north"] + 0.4), (n["free"], n["free"] + 0.25), (w["foot"], w["top"])
     )
+    faces += blocks.box((back, n["life"]), (n["back"] - 0.25, n["back"]), (w["foot"], w["top"]))
+    # its top under the eave, which stops short of the wall's outer face
+    faces += blocks.box(
+        (back, w["north"] + 0.4), (n["free"] + 0.25, n["back"] - 0.25), (w["top"] - 0.3, w["top"])
+    )
     p, s = plan["plinth"], plan["string"]
     a = (-n["free"] + 0.02, -w["u"] + 0.0)
     base = block(free, (a[0], a[1] + p["out"]), (-p["out"], 0.0), (w["foot"] - 0.03, p["block"]))

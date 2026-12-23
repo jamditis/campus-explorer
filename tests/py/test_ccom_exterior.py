@@ -31,7 +31,7 @@ PLANS = {
 PARTS = {name: MODULES[name].parts(plan) for name, plan in PLANS.items()}
 UNVERIFIED = {
     "_blinds_UNVERIFIED", "_north_end_UNVERIFIED", "_belfry_inside_UNVERIFIED",
-    "_roof_machines_UNVERIFIED", "_link_UNVERIFIED",
+    "_roof_machines_UNVERIFIED", "_link_inside_UNVERIFIED",
 }  # fmt: skip
 
 
@@ -53,6 +53,11 @@ def crosses(ring):
         for i, (a, b) in enumerate(edges)
         for c, d in edges[i + 2 :]
     )
+
+
+def _covers(ring, u, z):
+    """Whether a face across the front, seen along it, covers a point."""
+    return geom.inside([(p[1], p[2]) for p in ring], u, z)
 
 
 class Whole(unittest.TestCase):
@@ -318,6 +323,57 @@ class Rooms(unittest.TestCase):
         self.assertAlmostEqual(_place(plan, a)[1], u, 3)
         self.assertAlmostEqual(_place(plan, a)[0], 3.0, 3)
         self.assertAlmostEqual(_place(plan, b)[1], 9.0, 6)
+
+    def test_the_newsrooms_south_end_is_lined_where_the_adopted_wall_is_missing(self):
+        plan = PLANS["link"]
+        made = faces("link", "_link_inside_UNVERIFIED", "wall")
+        inside = [r for r in made if _normal(r)[0] < -0.9]  # they look north, into the room
+        for u in (4.05, 4.3, 5.0, 6.0, 8.0, 11.0):
+            for z in (138.0, 141.0, 144.0, 146.5):
+                hit = [r for r in inside if _covers(r, u, z) and 24.2 < r[0][0] < 24.69]
+                self.assertTrue(hit, (u, z))
+        self.assertLess(plan["lining"]["s"][1], plan["room"])
+
+    def test_the_lobby_looks_up_at_a_white_ceiling(self):
+        down = [r for r in faces("roof", "_roofs") if _normal(r)[2] < -0.9]
+        white = [r for r in faces("roof", "_roofs", "wall") if _normal(r)[2] < -0.9]
+        self.assertTrue(white)
+        self.assertEqual(len(down), len(white))
+
+
+class Link(unittest.TestCase):
+    PLAN = PLANS["link"]
+
+    def test_it_has_eight_lights_and_reaches_morehead_halls_wall(self):
+        g = self.PLAN["glass"]
+        self.assertEqual(len(g["posts"]) + 1, 8)
+        self.assertGreater(self.PLAN["s"][1], 32.24)  # that hall's north wall, s 32.17 to 32.24
+        self.assertLess(self.PLAN["s"][1], 32.5)
+
+    def test_the_ledges_lie_where_the_scan_has_them(self):
+        g = self.PLAN["glass"]
+        tops = [z + g["bar"] / 2 for z in (g["head"], *g["rows"])]
+        for z in (138.30, 139.82, 141.37):
+            self.assertLess(min(abs(z - t) for t in tops), 0.03)
+        up = [max(p[2] for p in r) for r in faces("link", "_link", "wall") if _normal(r)[2] > 0.9]
+        for z in (143.32, 146.5):
+            self.assertLess(min(abs(z - t) for t in up), 0.03)
+
+    def test_the_doors_stand_on_the_terrace(self):
+        low = min(p[2] for r in faces("link", "_link", "frame") for p in r)
+        self.assertAlmostEqual(low, 136.03, delta=0.025)
+
+
+class Neighbours(unittest.TestCase):
+    def test_the_old_link_goes_up_to_morehead_halls_wall(self):
+        """The main model's connector stands where the link is built: its ring covers the link."""
+        volumes = json.loads((AREA / "footprint.json").read_text())["supersede"]["volumes"]
+        ring = [v for v in volumes if v["name"] == "link"][0]["ring"]
+        plan = PLANS["link"]
+        at, (s0, s1), (u0, u1) = frame(plan), plan["s"], plan["u"]
+        for s, u in ((s0 + 0.4, u0), (s1 - 0.2, u0), (s1 - 0.2, u1), (s0 + 0.4, u1)):
+            x, y, _ = at(s, u, 0.0)
+            self.assertTrue(geom.inside(ring, x, y), (s, u))
 
 
 if __name__ == "__main__":

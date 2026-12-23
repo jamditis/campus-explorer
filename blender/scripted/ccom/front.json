@@ -21,7 +21,7 @@
       "string": {"z": [143.72, 143.87], "out": 0.04},
       "plinth": {"out": 0.055, "top": 138.02, "block": 138.7, "block_out": 0.073, "cap": 0.12},
       "spouts": {"wide": 0.1, "off": 0.03, "gutter": [2.15, 147.28], "bend": 146.45, "at": [[-22.6, 136.95], [-12.8, 137.0], [14.1, 136.45], [23.6, 135.9]]},
-      "north": {"free": 12.85, "back": 27.2, "jog": -30.95}
+      "north": {"free": 12.85, "back": 27.2, "jog": -30.95, "life": -28.3}
     },
     {
       "name": "tower", "style": "ccom_exterior",
@@ -46,9 +46,9 @@
       "string": {"z": [153.89, 154.07], "out": 0.045, "into": 0.035},
       "mouldings": [[155.27, 155.37, 0.04], [155.37, 155.52, 0.08]],
       "plinth": {"top": 138.75, "cap": 0.13, "out": 0.05, "cap_out": 0.07},
-      "letters": {"middle": -8.77, "off": [0.012, 0.032], "lines": [["COLLEGE OF", 148.85, 149.12, 1.5], ["COMMUNICATION AND MEDIA", 148.42, 148.7, 3.53]]},
+      "letters": {"middle": -8.77, "off": [0.0125, 0.024], "lines": [["COLLEGE OF", 148.85, 149.12, 1.5], ["COMMUNICATION AND MEDIA", 148.42, 148.7, 3.53]]},
       "eave": {"lip": 0.84, "z": 155.72, "pitch": 0.5236, "soffit": 155.49, "fascia": 0.61, "gutter": [155.7, 155.83], "knob": 157.76},
-      "hoses": {"u": 0.35, "z": 138.35}
+      "hoses": {"u": 0.32, "z": [138.88, 139.04]}
     },
     {
       "name": "entrance", "style": "ccom_exterior",
@@ -74,7 +74,7 @@
         "fin": {"out": 0.17, "thick": 0.045, "over": 0.04}, "cap": 0.05
       },
       "string": {"z": [143.75, 143.9], "out": 0.04},
-      "plinth": {"top": 139.33, "cap": 0.15, "out": 0.05, "cap_out": 0.08},
+      "plinth": {"top": 139.36, "cap": 0.17, "out": 0.05, "cap_out": 0.08},
       "quatrefoil": {"at": [-1.93, 148.86], "lobe": 0.2275, "off": 0.28, "corner": 0.37, "edge": 0.21, "out": 0.05, "deep": 0.41},
       "lamps": {"at": [-5.61, 1.71], "z": [140.28, 140.48], "half": [0.21, 0.175], "out": 0.24},
       "callbox": {"s": [0.965, 1.335], "z": [138.92, 139.36], "out": 0.2},

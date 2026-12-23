@@ -12,7 +12,7 @@
       "lips": {"west": 2.07, "north": -30.5, "south": 25.72, "court": 14.2, "south_east": 28.65, "east_south": 47.3, "corner": 19.97, "east": 51.15},
       "north_end": 27.0,
       "bay": {"ridge": [-1.4, 150.95], "south": 4.39, "north": -7.19, "east": 54.92, "hip": 48.97},
-      "flat": {"low": [[-6.9, 31.95], [-28.4, 31.95]], "parapet": 147.86},
+      "flat": {"low": [[-6.75, 32.1], [-28.45, 32.1]], "parapet": 147.86},
       "eaves": {
         "gutter": [147.31, 147.455], "boards": [[-0.21, 147.14, 147.33], [-0.45, 146.94, 147.13]],
         "wall": [-1.36, 146.82], "trim": {"z": [146.69, 146.815], "out": 0.05}
@@ -47,13 +47,21 @@
     {
       "name": "link", "style": "ccom_exterior",
       "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
-      "evidence": "The glazed link to Morehead Hall in the drone photograph, where its end meets that building's north wall; the roof's height and depth from the 2023 LiDAR.",
-      "unverified": "How far the glass lies behind the wall's face (+-0.2 m), the link's depth and what stands behind its glass.",
-      "ring": [[-22.2242, -12.738], [-23.6024, -18.5056], [-13.0981, -21.0157], [-11.7199, -15.2481]],
-      "s": [24.42, 30.35], "u": [3.6, 14.4], "foot": 135.4, "floor": 136.35,
-      "glass": {"z": [136.35, 143.25], "posts": 7, "rows": [138.7, 139.75, 141.2, 142.5], "bar": 0.08, "deep": 0.18},
-      "canopy": {"z": [143.25, 143.95], "out": 0.12},
-      "upper": {"s1": 29.35, "z": [143.55, 146.74], "glass": [24.5, 28.93, 144.02, 146.42], "posts": 5, "rows": 3, "roof": 146.5}
+      "evidence": "The glazed link to Morehead Hall. Heights and depths from the 2023 LiDAR (+-3 cm): terrace 136.03, ledges of the glazing 138.30, 139.82 and 141.37 from u 3.5, lower roof 143.32, sill of the upper window 143.74, upper roof 146.5 to 146.6 up to s 30.05. Lights, doors and kerb from the drone photograph laid on those planes (its own place there set right on the LiDAR's edges, +-6 cm). Morehead Hall's north wall from that hall's own plan (s 32.17).",
+      "unverified": "What stands behind the glass, the depth of the glazing bars behind their noses, the part of the upper window's wall that the wing's corner hides in the photograph (s 24.4 to 25.1), and how deep the block behind is.",
+      "ring": [[-22.3214, -12.7148], [-24.1435, -20.3401], [-13.542, -22.8734], [-11.7199, -15.2481]],
+      "s": [24.42, 32.26], "u": [3.5, 14.4], "room": 24.88, "joint": 4.1, "deep": 6.2, "foot": 135.4, "floor": 136.03,
+      "lining": {"s": [24.66, 24.76], "u": [4.12, 11.1], "z": [137.4, 146.97]},
+      "glass": {
+        "s": [24.66, 32.12], "top": 143.12, "head": 138.265, "sill": 136.21, "bar": 0.1, "d": [0.0, 0.34], "pane": 0.16,
+        "posts": [25.83, 26.81, 27.76, 28.69, 29.57, 30.57, 31.58], "between": [0, 4], "rows": [139.2, 139.785, 141.335, 142.82],
+        "leaf": {"d": [0.09, 0.14], "stile": 0.16, "foot": 0.33, "top": 0.16}
+      },
+      "lid": {"z": [143.1, 143.32], "out": 0.02},
+      "upper": {
+        "u": 3.75, "s1": 30.03, "top": 146.6, "roof": 146.5, "thick": 0.35, "bar": 0.07,
+        "glass": [25.1, 29.62, 143.74, 146.21], "posts": [26.0, 26.88, 27.75, 28.63], "rows": [145.0, 145.52]
+      }
     }
   ]
 }

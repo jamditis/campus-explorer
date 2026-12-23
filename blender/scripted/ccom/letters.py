@@ -7,9 +7,9 @@ import math
 from facade.patchwork import around
 from kassertheater.letters import plate
 
-PEN, WIDE = 0.118, 0.46  # a stroke, a letter
+PEN, WIDE = 0.105, 0.51  # a stroke, a letter
 TURN = 5  # pieces of a quarter round
-SPACE = 0.27  # between words
+SPACE = 0.2  # between words
 
 
 def _quarter(x, y, r, first, last):

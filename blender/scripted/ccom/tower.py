@@ -187,15 +187,14 @@ def _letters(plan):
 
 
 def _hoses(plan):
-    """The two capped hose couplings on the south side, low beside the entrance."""
+    """The two capped hose couplings on the south side, one over the other above the base."""
     h, (line, _), faces = plan["hoses"], _side(plan, 1), []
-    for x in (-0.12, 0.12):
-        a = h["u"] - ring(plan)[1][1] + x
-        s, u = line.at(a, 0.0)
+    s, u = line.at(h["u"] - ring(plan)[1][1], 0.0)
+    for z in h["z"]:
         turn = [2 * math.pi * i / 10 for i in range(10)]
         rows = [
-            [(s + o, u + r * math.cos(t), h["z"] + r * math.sin(t)) for t in turn]
-            for r, o in ((0.055, 0.03), (0.055, 0.16), (0.075, 0.17), (0.075, 0.22))
+            [(s + o, u + r * math.cos(t), z + r * math.sin(t)) for t in turn]
+            for r, o in ((0.048, -0.02), (0.048, 0.09), (0.057, 0.095), (0.057, 0.15))
         ]
         faces += [rows[0][::-1], rows[-1]]
         faces += [

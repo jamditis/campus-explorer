@@ -381,6 +381,34 @@
     ],
     "drop": "all",
     "why": "old lettering; the adopted sign carries the college's name"
+   },
+   {
+    "name": "link",
+    "ring": [
+     [
+      -13.31,
+      -22.76
+     ],
+     [
+      -26.93,
+      -19.51
+     ],
+     [
+      -25.21,
+      -12.31
+     ],
+     [
+      -11.59,
+      -15.57
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "(?i)terrain|lawn|ground|skirt|walk|path|paving|forecourt|threshold|apron|platform|bikepad",
+     "(?i)mulch|bed|shrub|azalea|boxwood|yew|euonymus|grass|clump|flower|leaf|leaves|weed",
+     "(?i)entrance bin|lamp|bench"
+    ],
+    "why": "the glazed link to Morehead Hall is built here (roofs.json): the main model's connector between the two halls, its roof, eaves, downspouts and splash blocks go up to Morehead Hall's north wall (building s 32.1); south of s 30.4 that hall's own volume covers the same ground"
    }
   ]
  }
