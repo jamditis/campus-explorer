@@ -1,0 +1,785 @@
+{
+ "what": "Corrections by hand to the open map's towers; made.py explains the fields. A colour or a light is set from what the building looks like, for the towers people know by name.",
+ "masts": [
+  {"what": "WPAT's four radio masts, 1.6 km south-east", "ids": ["34-000952", "34-000953", "34-000951", "34-000004"], "wide": 14, "under": 3.4, "source": "crossbars in the drone photograph of 2020-02-17"}
+ ],
+ "looks": [
+  {"name": "Country Club Towers", "ids": ["2bbca3f3", "3040a4cc"], "look": {"colour": "#B59C7C", "glass": 0.24, "use": "home", "lit": 0.36}, "source": "buff brick, gold in the low sun, in the drone photograph of 2020-02-17; a third of the windows lit in the night photograph of 2019-11-13"},
+  {"name": "200 Metro Boulevard", "ids": ["49328155"], "look": {"colour": "#E9E4D8", "glass": 0.14, "use": "office", "lit": 0.3}, "source": "a white tower in the drone photograph of 2020-02-17"},
+  {"name": "Hackensack Meridian School of Medicine and its neighbours", "ids": ["0383ffe4", "86f29a80", "fb5a9fc1"], "look": {"colour": "#DCDDD9", "glass": 0.36, "use": "office", "lit": 0.3}, "source": "white fronts with bands of glass in the drone photograph of 2020-02-17"},
+  {"name": "Harmon Cove Towers", "ids": ["44bd7b12"], "look": {"colour": "#A85F49", "glass": 0.22, "use": "home"}, "source": "a red pair in the drone photograph of 2020-02-17"}
+ ],
+ "towers": [
+  {
+   "name": "2 World Trade Center",
+   "id": "6b866d52",
+   "drop": true,
+   "source": "not built by December 2026: in no list of finished or topped-out towers (Wikipedia, read 2026-12-22)"
+  },
+  {
+   "name": "740 Eighth Avenue",
+   "id": "a1f728b8",
+   "drop": true,
+   "source": "not built by December 2026: in no list of finished or topped-out towers (Wikipedia, read 2026-12-22)"
+  },
+  {
+   "name": "343 Madison Avenue",
+   "id": "ffec60a8",
+   "drop": true,
+   "source": "not built by December 2026: in no list of finished or topped-out towers (Wikipedia, read 2026-12-22)"
+  },
+  {"name": "Grand Central Terminal", "id": "8f543471", "cap": 100, "source": "the map has 172 m for a hall of about 17 m; the terminal is 40 m high"},
+  {
+   "name": "53W53",
+   "id": "48adbd06",
+   "parts": [
+    {"size": [37, 28], "at": [0, 17], "to": [24, 3], "shift": [-3, -11], "top": 268},
+    {"size": [39, 26], "at": [0, -17], "to": [26, 3], "shift": [2, 9], "top": 292},
+    {"size": [35, 28], "at": [0, 0], "to": [15, 3], "shift": [0, 0], "top": 320}
+   ],
+   "look": {"colour": "#565D62", "glass": 0.8, "use": "home"},
+   "source": "Wikipedia list of tallest buildings, read 2026-12-22 (320 m); three leaning wedges, form UNVERIFIED"
+  },
+  {
+   "name": "The Spiral",
+   "id": "f56667e1",
+   "parts": [
+    {"size": [103, 56.4], "top": 32},
+    {"size": [92, 54], "low": 32, "top": 95},
+    {"size": [81, 51.5], "low": 95, "top": 150},
+    {"size": [73, 49], "low": 150, "top": 205},
+    {"size": [66, 46.5], "low": 205, "top": 262},
+    {"size": [58, 44], "low": 262, "top": 314}
+   ],
+   "look": {"colour": "#8E9FA8", "glass": 0.92, "use": "office"},
+   "source": "Wikipedia, The Spiral (314 m, 66 floors, 265,000 square metres), read 2026-12-22; sizes of its steps from the floor area, UNVERIFIED"
+  },
+  {
+   "name": "56 Leonard Street",
+   "id": "7307c4e4",
+   "parts": [
+    {"size": [39.4, 35], "top": 190},
+    {"size": [36, 32], "at": [1.5, -1], "low": 190, "top": 203},
+    {"size": [33, 34], "at": [-3, 0.5], "low": 203, "top": 214},
+    {"size": [33, 28], "at": [3, 2], "low": 214, "top": 225},
+    {"size": [27, 29], "at": [-4, -2], "low": 225, "top": 234},
+    {"size": [29, 23], "at": [2, 1], "low": 234, "top": 242},
+    {"size": [20, 22], "at": [-2, 0], "low": 242, "top": 250}
+   ],
+   "look": {"colour": "#A7AEB1", "glass": 0.78, "use": "home"},
+   "source": "Wikipedia list of tallest buildings, read 2026-12-22 (250 m); the shifted floors of its top UNVERIFIED"
+  },
+  {
+   "name": "5 Beekman Street",
+   "id": "e4497bc9",
+   "turn": 46.7,
+   "parts": [
+    {"size": [31, 16], "top": 181.4},
+    {"size": [12, 14], "at": [-8.5, 0], "low": 181.4, "top": 209, "shape": "pyramidal", "rise": 24},
+    {"size": [12, 14], "at": [8.5, 0], "low": 181.4, "top": 209, "shape": "pyramidal", "rise": 24}
+   ],
+   "look": {"colour": "#B8AC9C", "glass": 0.4, "use": "home"},
+   "source": "Wikipedia list of tallest buildings, read 2026-12-22 (209 m); roof 181 m from the city; two pyramids"
+  },
+  {
+   "name": "55 Hudson Street",
+   "id": "1100bf44",
+   "turn": 8.7,
+   "parts": [
+    {"size": [103, 56], "top": 28},
+    {"size": [42, 27], "at": [-25, -8], "low": 28, "top": 198}
+   ],
+   "look": {"colour": "#AEB4B5", "glass": 0.7, "use": "home"},
+   "source": "Wikipedia list of tallest buildings, read 2026-12-22 (198 m); place of the tower on its block from the FAA (34-085543); its plan UNVERIFIED"
+  },
+  {
+   "name": "The Journal Tower I",
+   "at": [-74.06341, 40.73098],
+   "parts": [
+    {"size": [46, 40], "top": 30},
+    {"size": [36, 27], "low": 30, "top": 216.4}
+   ],
+   "look": {"colour": "#9FABB1", "glass": 0.8, "use": "home"},
+   "source": "place and height from the Wikipedia list of tallest buildings, read 2026-12-22; plan UNVERIFIED"
+  },
+  {
+   "name": "The Journal Tower II",
+   "at": [-74.06358, 40.73151],
+   "parts": [
+    {"size": [46, 40], "top": 30},
+    {"size": [36, 27], "low": 30, "top": 216.4}
+   ],
+   "look": {"colour": "#9FABB1", "glass": 0.8, "use": "home"},
+   "source": "place and height from the Wikipedia list of tallest buildings, read 2026-12-22; plan UNVERIFIED"
+  },
+  {
+   "name": "420 Marin Boulevard",
+   "at": [-74.03992, 40.72407],
+   "parts": [
+    {"size": [44, 40], "top": 24},
+    {"size": [32, 27], "low": 24, "top": 193.2}
+   ],
+   "look": {"colour": "#A9B0B3", "glass": 0.7, "use": "home"},
+   "source": "place and height from the Wikipedia list of tallest buildings, read 2026-12-22; plan UNVERIFIED"
+  },
+  {
+   "name": "505 Summit",
+   "at": [-74.06095, 40.73137],
+   "parts": [
+    {"size": [44, 36], "top": 24},
+    {"size": [34, 24], "low": 24, "top": 173.5}
+   ],
+   "look": {"colour": "#A9A8A3", "glass": 0.6, "use": "home"},
+   "source": "place and height from the Wikipedia list of tallest buildings, read 2026-12-22; plan UNVERIFIED"
+  },
+  {
+   "name": "Hudson House West",
+   "at": [-74.04735, 40.73265],
+   "parts": [{"size": [24, 38], "top": 98}],
+   "look": {"colour": "#9A8E84", "glass": 0.4, "use": "home"},
+   "source": "place and height from the Wikipedia list of tallest buildings, read 2026-12-22; plan UNVERIFIED"
+  },
+  {
+   "name": "National Newark Building",
+   "id": "78631f78",
+   "turn": 24.7,
+   "parts": [
+    {"size": [67, 56], "top": 48},
+    {"size": [52, 40], "low": 48, "top": 72},
+    {"size": [40, 30], "low": 72, "top": 112},
+    {"size": [32, 24], "low": 112, "top": 128},
+    {"size": [22, 17], "low": 128, "top": 138},
+    {"size": [22, 17], "low": 138, "top": 142, "shape": "pyramidal", "rise": 4},
+    {"size": [1.6, 1.6], "low": 142, "top": 169}
+   ],
+   "look": {"colour": "#C9BEA6", "glass": 0.24, "use": "office"},
+   "glow": [{"above": 126, "colour": "#FFF0D6", "share": 0.6, "below": 143}],
+   "source": "Wikipedia list of tallest buildings in Newark (142 m), read 2026-12-22; mast from the FAA (34-000085); its steps UNVERIFIED"
+  },
+  {
+   "name": "Eleven 80",
+   "id": "80512555",
+   "parts": [
+    {"size": [36, 33], "top": 88},
+    {"size": [28, 26], "low": 88, "top": 112},
+    {"size": [20, 19], "low": 112, "top": 128},
+    {"size": [12, 12], "low": 128, "top": 137}
+   ],
+   "look": {"colour": "#C4B79D", "glass": 0.24, "use": "home"},
+   "source": "Wikipedia list of tallest buildings in Newark (137 m), read 2026-12-22; its steps UNVERIFIED"
+  },
+  {
+   "name": "One World Trade Center",
+   "id": "619188bb",
+   "look": {"colour": "#93A8B6", "glass": 0.96, "use": "office", "lit": 0.6},
+   "tints": [{"above": 417, "colour": "#AEB4B8", "glass": 0.2}],
+   "glow": [{"above": 425, "colour": "#DCE8FF", "share": 0.75}],
+   "source": "colour from photographs of the building; UNVERIFIED; its mast is lit at night"
+  },
+  {
+   "name": "Central Park Tower",
+   "id": "80c3f0b9",
+   "look": {"colour": "#95A4AD", "glass": 0.9, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Empire State Building",
+   "id": "0e8abfe5",
+   "look": {"colour": "#C4BCAC", "glass": 0.26, "use": "office", "lit": 0.62},
+   "tints": [{"above": 320, "colour": "#C9CBCA", "glass": 0.3}],
+   "glow": [{"above": 290, "colour": "#FFF4E2", "share": 0.92}, {"above": 255, "colour": "#FFF4E2", "share": 0.35, "below": 290}],
+   "source": "lit from the 72nd floor up in white on an ordinary evening (photograph of 2019-11-13 for the extent); colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "111 West 57th Street",
+   "id": "0413ddc8",
+   "look": {"colour": "#C6B9A2", "glass": 0.45, "use": "home"},
+   "glow": [{"above": 385, "colour": "#FFE7C2", "share": 0.35}],
+   "source": "colour from photographs of the building; UNVERIFIED; its crown is lit (Wikipedia, 111 West 57th Street)"
+  },
+  {
+   "name": "One Vanderbilt",
+   "id": "9db46552",
+   "look": {"colour": "#A9B4BA", "glass": 0.88, "use": "office", "lit": 0.7},
+   "glow": [{"above": 330, "colour": "#FFF1DC", "share": 0.6}],
+   "source": "colour from photographs of the building; UNVERIFIED; its crown and spire are lit"
+  },
+  {
+   "name": "432 Park Avenue",
+   "id": "d7906682",
+   "look": {"colour": "#D8D6CF", "glass": 0.45, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "270 Park Avenue",
+   "id": "e5eede9f",
+   "look": {"colour": "#6E5845", "glass": 0.8, "use": "office", "lit": 0.6},
+   "glow": [{"above": 384, "colour": "#FFE2B4", "share": 0.4}],
+   "source": "colour from photographs of the building; UNVERIFIED; its crown is lit"
+  },
+  {
+   "name": "30 Hudson Yards",
+   "id": "4832c177",
+   "ground": 8,
+   "turn": 30.5,
+   "parts": [
+    {"ring": [[-12.3, -36.6], [92, -33], [92, 8], [59, 22], [37, 14], [22.4, 14], [22.4, -21.3], [-12.3, -21.7]], "top": 126},
+    {"ring": [[-12.3, -36.6], [37.7, -34.8], [37.7, 14], [22.4, 14], [22.4, -21.3], [-12.3, -21.7]], "low": 126, "top": 305},
+    {"ring": [[-17, -29.5], [42, -27], [24, -18], [-17, -20]], "low": 329, "top": 335},
+    {"ring": [[-19.1, -24.5], [47, -21.3], [47, 21.2], [-19.1, 19]], "upper": [[-19.1, -21], [24, -20.5], [24, 21], [-19.1, 19]], "top": 346},
+    {"ring": [[-19.1, 19], [-19.1, -21], [24, -20.5], [24, 21]], "low": 346, "top": 387, "under": [20, 33, 0, 20], "shine": ["#9FB2FF", 0.22]},
+    {"size": [4.4, 4.4], "at": [-19, 19], "upper": [[21.8, -22.7], [26.2, -22.7], [26.2, -18.3], [21.8, -18.3]], "low": 367, "top": 388, "shine": ["#CFDAFF", 0.95]},
+    {"size": [2, 1.6], "at": [-19.6, -21], "upper": [[23, -21.3], [25, -21.3], [25, -19.7], [23, -19.7]], "low": 354, "top": 388, "shine": ["#CFDAFF", 0.95]},
+    {"size": [1.6, 4.6], "at": [-20, -21], "upper": [[-20.8, 16.7], [-19.2, 16.7], [-19.2, 21.3], [-20.8, 21.3]], "low": 354, "top": 367.6, "shine": ["#EAF0FF", 0.95]}
+   ],
+   "look": {"colour": "#8398A5", "glass": 0.96, "use": "office", "lit": 0.75},
+   "source": "Wikipedia list of tallest buildings, read 2026-12-22 (387 m); outline from the map; its folded crown, the lit triangle, the deck and the floors lit from the photograph of 2019-11-13; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Bank of America Tower",
+   "id": "62ebe85a",
+   "look": {"colour": "#A9B9C1", "glass": 0.95, "use": "office", "lit": 0.7},
+   "glow": [{"above": 262, "colour": "#E9F1FF", "share": 0.75}],
+   "source": "its crown and spire are lit in the photograph of 2019-11-13; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "4 Times Square",
+   "id": "f2796fd6",
+   "look": {"colour": "#9BA4A9", "glass": 0.75, "use": "office"},
+   "glow": [{"above": 262, "colour": "#DDE8FF", "share": 0.5}],
+   "source": "its mast is lit in the photograph of 2019-11-13; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "3 World Trade Center",
+   "id": "9c51ed5b",
+   "height": 329,
+   "look": {"colour": "#97ABB7", "glass": 0.95, "use": "office", "lit": 0.75},
+   "source": "height from the list (known.json) and the FAA; the map has 352 m; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "4 World Trade Center",
+   "id": "cdb1d399",
+   "height": 298,
+   "look": {"colour": "#A3B6C1", "glass": 0.97, "use": "office", "lit": 0.7},
+   "source": "height from the list (known.json) and the FAA; the map has 310 m; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "7 World Trade Center",
+   "id": "eeac1e1b",
+   "look": {"colour": "#A1B4BF", "glass": 0.97, "use": "office", "lit": 0.7},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Brooklyn Tower",
+   "id": "c90cf2d0",
+   "height": 315,
+   "look": {"colour": "#4D433C", "glass": 0.65, "use": "home"},
+   "source": "height from the list (known.json); the map has 324 m; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Chrysler Building",
+   "id": "fe60f143",
+   "look": {"colour": "#BFBBB1", "glass": 0.28, "use": "office", "lit": 0.5},
+   "tints": [{"above": 200, "colour": "#C7CBCE", "glass": 0.35}],
+   "glow": [{"above": 200, "colour": "#F3F6FF", "share": 0.6}],
+   "source": "white lamps in the triangular windows of its crown; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "The New York Times Building",
+   "id": "4438411b",
+   "look": {"colour": "#C3C4C0", "glass": 0.6, "use": "office", "lit": 0.75},
+   "glow": [{"above": 232, "colour": "#FFF1DE", "share": 0.25}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "One57",
+   "id": "e1c66433",
+   "look": {"colour": "#64839A", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "520 Fifth Avenue",
+   "id": "3e7c70ff",
+   "look": {"colour": "#CFC1A9", "glass": 0.5, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "35 Hudson Yards",
+   "id": "2ec9093a",
+   "look": {"colour": "#B7B1A6", "glass": 0.62, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "15 Hudson Yards",
+   "id": "364eaefe",
+   "look": {"colour": "#93A2AA", "glass": 0.92, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "10 Hudson Yards",
+   "id": "7aade935",
+   "height": 268,
+   "look": {"colour": "#8096A3", "glass": 0.95, "use": "office", "lit": 0.85},
+   "source": "height from the list (known.json); the map has 273 m; nearly every floor lit in the photograph of 2019-11-13; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "50 Hudson Yards",
+   "id": "0f149766",
+   "look": {"colour": "#B4B9BA", "glass": 0.75, "use": "office", "lit": 0.8},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "55 Hudson Yards",
+   "id": "23d95035",
+   "look": {"colour": "#6F777B", "glass": 0.72, "use": "office", "lit": 0.75},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "One Manhattan West",
+   "id": "aae41971",
+   "look": {"colour": "#95A7B0", "glass": 0.93, "use": "office", "lit": 0.8},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Two Manhattan West",
+   "id": "ba1e2264",
+   "look": {"colour": "#95A7B0", "glass": 0.93, "use": "office", "lit": 0.8},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "70 Pine Street",
+   "id": "8ed15216",
+   "look": {"colour": "#C6B697", "glass": 0.24, "use": "home"},
+   "glow": [{"above": 252, "colour": "#FFF6E6", "share": 0.85}],
+   "source": "colour from photographs of the building; UNVERIFIED; its lantern is lit"
+  },
+  {
+   "name": "220 Central Park South",
+   "id": "a8192599",
+   "look": {"colour": "#D8D1C2", "glass": 0.34, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "40 Wall Street",
+   "id": "9c09d7db",
+   "look": {"colour": "#CEC4AD", "glass": 0.25, "use": "office"},
+   "tints": [{"above": 228, "colour": "#7D9C8B", "glass": 0.05}],
+   "glow": [{"above": 228, "colour": "#E4F0E2", "share": 0.6}],
+   "source": "colour from photographs of the building; UNVERIFIED; its copper pyramid is lit"
+  },
+  {
+   "name": "Citigroup Center",
+   "id": "c77ac43c",
+   "look": {"colour": "#BAC0C4", "glass": 0.6, "use": "office", "lit": 0.65},
+   "glow": [{"above": 262, "colour": "#EEF3FF", "share": 0.45}],
+   "source": "colour from photographs of the building; UNVERIFIED; its slanted roof is lit"
+  },
+  {
+   "name": "125 Greenwich Street",
+   "id": "77407cad",
+   "look": {"colour": "#8E999E", "glass": 0.88, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "99 Hudson Street",
+   "id": "6b302115",
+   "look": {"colour": "#C8C3B7", "glass": 0.5, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "8 Spruce Street",
+   "id": "cae5b576",
+   "height": 265,
+   "look": {"colour": "#B6BCBF", "glass": 0.5, "use": "home"},
+   "source": "height from the list (known.json) and the FAA; the map has 272 m; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "425 Park Avenue",
+   "id": "33d4b9d7",
+   "look": {"colour": "#9AA6AB", "glass": 0.9, "use": "office"},
+   "glow": [{"above": 228, "colour": "#F2F5FF", "share": 0.6}],
+   "source": "colour from photographs of the building; UNVERIFIED; its three fins are lit"
+  },
+  {
+   "name": "Trump World Tower",
+   "id": "46cf57d0",
+   "look": {"colour": "#40382F", "glass": 0.85, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "30 Rockefeller Plaza",
+   "id": "8dceada5",
+   "look": {"colour": "#CBC2AE", "glass": 0.3, "use": "office", "lit": 0.6},
+   "glow": [{"above": 236, "colour": "#FFF3DF", "share": 0.6}],
+   "source": "colour from photographs of the building; UNVERIFIED; its top is floodlit"
+  },
+  {
+   "name": "One Manhattan Square",
+   "id": "3994f1cc",
+   "look": {"colour": "#708796", "glass": 0.9, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "28 Liberty Street",
+   "id": "513b3a6c",
+   "look": {"colour": "#A9AEB0", "glass": 0.66, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "731 Lexington Avenue",
+   "id": "f92b63ba",
+   "look": {"colour": "#B7C0C3", "glass": 0.85, "use": "home"},
+   "glow": [{"above": 205, "colour": "#F4F7FF", "share": 0.35, "below": 247}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "MetLife Building",
+   "id": "7755deb6",
+   "look": {"colour": "#A9A59C", "glass": 0.4, "use": "office", "lit": 0.6},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "130 William",
+   "id": "db7c74d2",
+   "look": {"colour": "#524E4A", "glass": 0.42, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "111 Murray Street",
+   "id": "fb148dfa",
+   "look": {"colour": "#9CAEB8", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "30 Hudson Street",
+   "id": "9b619f6a",
+   "look": {"colour": "#9DAEB7", "glass": 0.92, "use": "office", "lit": 0.6},
+   "glow": [{"above": 224, "colour": "#F1F5FF", "share": 0.5}],
+   "source": "colour from photographs of the building; UNVERIFIED; the band under its roof is lit"
+  },
+  {
+   "name": "Woolworth Building",
+   "id": "a8c95904",
+   "height": 241.4,
+   "look": {"colour": "#DAD2BD", "glass": 0.26, "use": "home"},
+   "tints": [{"above": 215, "colour": "#8FA394", "glass": 0.05}],
+   "glow": [{"above": 170, "colour": "#FFE9C6", "share": 0.6}],
+   "source": "241 m on the list (known.json) and in the FAA file, the map has 238 m; its crown is floodlit; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "50 West Street",
+   "id": "fba1d141",
+   "look": {"colour": "#8199A5", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "One Worldwide Plaza",
+   "id": "9c045bf4",
+   "look": {"colour": "#B49E8A", "glass": 0.35, "use": "office", "lit": 0.6},
+   "tints": [{"above": 194, "colour": "#8D9A84", "glass": 0.1}],
+   "glow": [{"above": 212, "colour": "#FFF3DF", "share": 0.8}],
+   "source": "colour from photographs of the building; UNVERIFIED; the glass tip of its copper roof is lit"
+  },
+  {
+   "name": "200 West Street",
+   "id": "6e664f4b",
+   "look": {"colour": "#91A3AE", "glass": 0.92, "use": "office", "lit": 0.8},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Deutsche Bank Center",
+   "id": "f4eadad2",
+   "look": {"colour": "#5F6F79", "glass": 0.92, "use": "home"},
+   "glow": [{"above": 214, "colour": "#F0F4FF", "share": 0.35}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "60 Wall Street",
+   "id": "20298639",
+   "look": {"colour": "#A09C94", "glass": 0.45, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "One Liberty Plaza",
+   "id": "80d48a16",
+   "look": {"colour": "#2D2D2F", "glass": 0.7, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "140 Broadway",
+   "id": "c369f085",
+   "look": {"colour": "#2F2F31", "glass": 0.75, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "1251 Avenue of the Americas",
+   "id": "3abacf7a",
+   "look": {"colour": "#B8B1A4", "glass": 0.42, "use": "office", "lit": 0.65},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "1221 Avenue of the Americas",
+   "id": "f3cd195c",
+   "look": {"colour": "#A58A7A", "glass": 0.42, "use": "office", "lit": 0.65},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "1211 Avenue of the Americas",
+   "id": "35b1b7f2",
+   "look": {"colour": "#B9B2A5", "glass": 0.42, "use": "office", "lit": 0.65},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "One Penn Plaza",
+   "id": "397edb85",
+   "look": {"colour": "#3B3D40", "glass": 0.76, "use": "office", "lit": 0.6},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "General Motors Building",
+   "id": "7d099dbd",
+   "look": {"colour": "#D4D1C9", "glass": 0.5, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Metropolitan Life Tower",
+   "id": "ad613330",
+   "look": {"colour": "#D5CEBD", "glass": 0.24, "use": "hotel"},
+   "tints": [{"above": 200, "colour": "#C39A45", "glass": 0.1}],
+   "glow": [{"above": 175, "colour": "#FFE9C0", "share": 0.3}, {"above": 200, "colour": "#FFCB6B", "share": 0.95}],
+   "source": "colour from photographs of the building; UNVERIFIED; its gold lantern is lit"
+  },
+  {
+   "name": "New York Life Building",
+   "id": "79f0775d",
+   "look": {"colour": "#CFC4AA", "glass": 0.24, "use": "office"},
+   "tints": [{"above": 143, "colour": "#BE9A4C", "glass": 0.05}],
+   "glow": [{"above": 143, "colour": "#FFC871", "share": 0.9}],
+   "source": "its gold pyramid is lit in the photograph of 2019-11-13"
+  },
+  {
+   "name": "383 Madison Avenue",
+   "id": "2da906f7",
+   "look": {"colour": "#AAA9A6", "glass": 0.5, "use": "office"},
+   "glow": [{"above": 206, "colour": "#EEF4FF", "share": 0.7}],
+   "source": "colour from photographs of the building; UNVERIFIED; its glass crown is lit"
+  },
+  {
+   "name": "Helmsley Building",
+   "id": "f95f6903",
+   "look": {"colour": "#C9BDA2", "glass": 0.26, "use": "office"},
+   "tints": [{"above": 132, "colour": "#93A08A", "glass": 0.05}],
+   "glow": [{"above": 125, "colour": "#FFD48A", "share": 0.75}],
+   "source": "colour from photographs of the building; UNVERIFIED; its roof is floodlit"
+  },
+  {
+   "name": "Consolidated Edison Building",
+   "id": "34c55dd5",
+   "look": {"colour": "#C8BDA6", "glass": 0.24, "use": "office"},
+   "glow": [{"above": 118, "colour": "#FFF3DE", "share": 0.75}],
+   "source": "colour from photographs of the building; UNVERIFIED; its top is floodlit"
+  },
+  {
+   "name": "New Yorker Hotel",
+   "id": "e87ee0f1",
+   "look": {"colour": "#B29A7E", "glass": 0.24, "use": "hotel"},
+   "glow": [{"above": 128, "colour": "#FF5A46", "share": 0.45}],
+   "source": "colour from photographs of the building; UNVERIFIED; its red sign"
+  },
+  {
+   "name": "Seagram Building",
+   "id": "60aed04f",
+   "look": {"colour": "#4B3D31", "glass": 0.8, "use": "office", "lit": 0.8},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "The Lively",
+   "id": "24377e85",
+   "height": 66.8,
+   "source": "height from the FAA (34-071062), which knows it from its plans only; it stands (18 floors, the map names it); UNVERIFIED"
+  },
+  {
+   "name": "United Nations Secretariat",
+   "id": "99616dbe",
+   "look": {"colour": "#7F9A95", "glass": 0.88, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "33 Thomas Street",
+   "id": "ab926fa3",
+   "look": {"colour": "#A79586", "glass": 0, "use": "none"},
+   "source": "a telephone exchange without windows; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "375 Pearl Street",
+   "id": "9c7d31f2",
+   "look": {"colour": "#B4B8B8", "glass": 0.45, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Goldman Sachs, 200 Vesey Street",
+   "id": "b4da1496",
+   "look": {"colour": "#BCA488", "glass": 0.45, "use": "office"},
+   "glow": [{"above": 199, "colour": "#FFF1D8", "share": 0.4}],
+   "source": "the map calls it 200 Vesey Street; colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "CitySpire",
+   "id": "24e592c3",
+   "look": {"colour": "#BFB6A7", "glass": 0.4, "use": "home"},
+   "glow": [{"above": 226, "colour": "#EAF2EC", "share": 0.35}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Sherry-Netherland",
+   "id": "55ed1df3",
+   "look": {"colour": "#C2B292", "glass": 0.24, "use": "home"},
+   "glow": [{"above": 146, "colour": "#FFE7BF", "share": 0.35}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "General Electric Building",
+   "id": "6679ddcc",
+   "look": {"colour": "#B58F6F", "glass": 0.22, "use": "office"},
+   "glow": [{"above": 181, "colour": "#FFE2B0", "share": 0.5}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Municipal Building",
+   "id": "7a20b9c9",
+   "look": {"colour": "#D3CCBC", "glass": 0.24, "use": "office"},
+   "glow": [{"above": 144, "colour": "#FFF1D8", "share": 0.6}],
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Sven",
+   "id": "b4a88be3",
+   "look": {"colour": "#5F7580", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Skyline Tower",
+   "id": "26fd6218",
+   "look": {"colour": "#7F95A2", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Lumen",
+   "id": "add281b6",
+   "look": {"colour": "#9AA6AB", "glass": 0.8, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Carnegie Hall Tower",
+   "id": "f9eab3cf",
+   "look": {"colour": "#A5806A", "glass": 0.3, "use": "office"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Metropolitan Tower",
+   "id": "e684a68c",
+   "look": {"colour": "#33363A", "glass": 0.93, "use": "home"},
+   "source": "colour from photographs of the building; UNVERIFIED"
+  },
+  {
+   "name": "Solow Building",
+   "id": "58b2997d",
+   "source": "the map has its white sides and black glass front",
+   "look": {"colour": "#5A5B5C", "glass": 0.8, "use": "office", "lit": 0.7}
+  },
+  {
+   "name": "Statue of Liberty",
+   "id": "901ab1bd",
+   "turn": 29,
+   "add": [
+    {"size": [12, 12], "cut": 3, "to": [7, 7], "low": 47, "top": 74, "colour": "#8FB3A2"},
+    {"size": [5, 5], "low": 74, "top": 82, "colour": "#8FB3A2", "shape": "pyramidal", "rise": 3},
+    {"size": [2, 2], "at": [-1.5, -4.2], "low": 72, "top": 89, "colour": "#8FB3A2"},
+    {"size": [2.4, 2.4], "at": [-1.8, -4.8], "low": 89, "top": 93, "colour": "#D8A93C"}
+   ],
+   "look": {"colour": "#B9B2A3", "glass": 0, "use": "none"},
+   "glow": [{"above": 47, "colour": "#E6FFF2", "share": 0.85}, {"above": 14, "colour": "#FFEFD2", "share": 0.45, "below": 47}],
+   "source": "the figure is 46 m tall (Wikipedia, Statue of Liberty, read 2026-12-22), 93 m with its pedestal; the figure is a rough form, UNVERIFIED"
+  },
+  {
+   "name": "American Dream",
+   "id": "e66f7290",
+   "north": true,
+   "parts": [
+    {"ring": [[-263, -116], [-211, -129], [-126, -142], [-26, -145], [52, -110], [159, -60], [125, 84], [54, 52], [-48, 7], [-121, -10], [-239, 3]], "top": 25},
+    {"ring": [[-224, -65], [-171, -82], [-29, 204], [-86, 224]], "top": 57, "shape": "skillion", "rise": 29, "toward": 207},
+    {"ring": [[9, -112], [109, -60], [82, 42], [-26, 0]], "top": 41},
+    {"ring": [[125, 84], [159, -60], [259, -15], [334, 43], [280, 85], [379, 164], [414, 210], [336, 279], [309, 243], [181, 77]], "top": 24},
+    {"ring": [[-26, -100], [9, -112], [46, -94], [17, -20], [-26, -36]], "top": 54},
+    {"ring": [[-228, -375], [-209, -421], [-164, -437], [-119, -408], [-110, -370], [-89, -346], [-62, -291], [-150, -209], [-227, -245]], "top": 52},
+    {"size": [26, 26], "at": [-184, -342], "low": 52, "top": 70},
+    {"ring": [[-62, -291], [2, -302], [110, -185], [156, -137], [141, -112], [82, -132], [-66, -260]], "top": 40, "colour": "#B4C2CC"}
+   ],
+   "look": {"colour": "#DEDCD6", "glass": 0, "use": "none"},
+   "glow": [{"above": 0, "colour": "#FFF4E4", "share": 0.07}],
+   "source": "USGS LiDAR of 2014: the ski slope (57 m at its high end), the centre (41 m) and the wings; the two parks at the south end are newer: their outlines from the open map; their heights, the box on the theme park and the higher roof beside the centre by the drone photograph of 2020-02-17, against the ski slope, UNVERIFIED"
+  },
+  {
+   "name": "MetLife Stadium",
+   "id": "9e234e31",
+   "height": 43,
+   "add": [{"size": [205, 246], "at": [0, 0], "cut": 60, "low": 43, "top": 54, "roof": "#6A7076"}],
+   "turn": 347.6,
+   "look": {"colour": "#8E9295", "glass": 0, "use": "none"},
+   "glow": [{"above": 0, "colour": "#EAF0FF", "share": 0.12}],
+   "source": "USGS LiDAR of 2014: the wall 43 m high, the rim over it 52 to 55 m"
+  },
+  {
+   "name": "Cathedral Basilica of the Sacred Heart, Newark",
+   "id": "bb309e8f",
+   "turn": 200.7,
+   "parts": [
+    {"size": [44, 36], "at": [-1.5, -18], "cut": 8, "top": 15},
+    {"size": [18, 48], "at": [12, -56], "top": 15},
+    {"size": [30, 40], "at": [-3, 35], "top": 18},
+    {"size": [22, 58], "at": [-3, 26], "low": 15, "top": 39, "shape": "gabled", "rise": 8},
+    {"size": [45, 18], "at": [-4.5, 8], "low": 15, "top": 45, "shape": "gabled", "rise": 11},
+    {"size": [20, 27], "at": [-3, -13], "low": 15, "top": 38, "shape": "hipped", "rise": 6},
+    {"size": [5, 5], "at": [-2, 6], "low": 40, "top": 75, "to": [0.8, 0.8]},
+    {"ring": [[-26.5, 60], [-18, 51.5], [-9.5, 60], [-18, 68.5]], "top": 71},
+    {"ring": [[2.5, 60], [11, 51.5], [19.5, 60], [11, 68.5]], "top": 71}
+   ],
+   "look": {"colour": "#B9B3A4", "glass": 0.06, "use": "none"},
+   "source": "USGS LiDAR of 2014: the two towers at the front (71 m), set cornerwise, the ridges of nave and transept, the spire on the crossing (75 m); its colour, light granite, UNVERIFIED"
+  },
+  {
+   "name": "Hudson Generating Station, Jersey City",
+   "id": "3bab5450",
+   "drop": true,
+   "source": "a power station closed in 2017: half taken down in the state's photograph of 2020, and the FAA's file of December 2026 has no stack there"
+  },
+  {
+   "name": "George Washington Bridge, New York tower",
+   "at": [-73.946521, 40.850456],
+   "ground": 0,
+   "turn": 283.8,
+   "parts": [
+    {"size": [11, 13], "at": [-16.5, 0], "top": 184, "colour": "#8E969B"},
+    {"size": [11, 13], "at": [16.5, 0], "top": 184, "colour": "#8E969B"},
+    {"size": [24, 9], "low": 146, "top": 182, "colour": "#7F878C"},
+    {"size": [24, 9], "low": 60, "top": 74, "colour": "#7F878C"}
+   ],
+   "look": {"colour": "#8E969B", "glass": 0, "use": "none"},
+   "source": "towers 184 m over the water, 1,067 m apart (Wikipedia, George Washington Bridge, read 2026-12-22); places from the FAA (36-000232, 34-000385); the sizes of their legs and arch UNVERIFIED"
+  },
+  {
+   "name": "George Washington Bridge, New Jersey tower",
+   "at": [-73.958789, 40.852811],
+   "ground": 0,
+   "turn": 283.8,
+   "parts": [
+    {"size": [11, 13], "at": [-16.5, 0], "top": 184, "colour": "#8E969B"},
+    {"size": [11, 13], "at": [16.5, 0], "top": 184, "colour": "#8E969B"},
+    {"size": [24, 9], "low": 146, "top": 182, "colour": "#7F878C"},
+    {"size": [24, 9], "low": 60, "top": 74, "colour": "#7F878C"}
+   ],
+   "look": {"colour": "#8E969B", "glass": 0, "use": "none"},
+   "source": "towers 184 m over the water, 1,067 m apart (Wikipedia, George Washington Bridge, read 2026-12-22); places from the FAA (36-000232, 34-000385); the sizes of their legs and arch UNVERIFIED"
+  }
+ ]
+}

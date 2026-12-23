@@ -22,7 +22,7 @@ uniform vec4 wxShade;  // cloud shade: depth, how far it has drifted x and z (m)
 uniform vec4 wxBox;    // height map: centre x, centre z, 1 / size (0: none yet), height of its top (m)
 uniform vec4 wxMat;    // this category: colour when wet, roughness when wet, puddle threshold, snow it holds
 uniform highp sampler2D wxCover[ 1 ];
-float wxGloss = 0.0, wxSun = 1.0, wxHold = 1.0;
+float wxGloss = 0.0, wxSun = 1.0, wxHold = 1.0, wxRise = 0.0; // rise: 1 on an upright sheet with crowns painted on it (skyline-glsl.js)
 ${NOISE}
 float wxDrifts( vec2 p ) { // height of the snow's surface (m), drawn out along the wind (bearing 290)
   p = vec2( 0.940 * p.x + 0.342 * p.y, 0.940 * p.y - 0.342 * p.x ) * vec2( 0.45, 1.0 );
@@ -63,6 +63,7 @@ if ( wxGround.x + wxGround.y + wxShade.x > 0.0 ) {
       float up = 0.75; q += wxP.y * vec2( 0.83, 0.61 ); // a crown catches snow whichever way its cards face, not in columns
     #else
       float up = ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).y;
+      q += wxRise * wxP.y * vec2( 0.83, 0.61 );
       if ( wxMat.w > 1.1 ) up = mix( abs( up ), 1.0, 0.85 * wxGround.y ); // a lawn has no underside, and snow drifts over its low steps
     #endif
     float open = up > - 0.2 ? wxOpen( wxP ) : 0.0;

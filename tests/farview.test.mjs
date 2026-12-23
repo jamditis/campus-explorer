@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_LIFT, LAND_BASE, STREET } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -38,44 +38,6 @@ test('the noise quantiles match the noise, and crowns over it cover the map\'s s
   }
 });
 
-test('a tower top is the highest skyline point along its bearing', () => {
-  // three columns at bearings 120, 124.5 and 130 degrees, 17 km out
-  const col = (deg, h) => { const r = deg * Math.PI / 180; return [17000 * Math.sin(r), h, -17000 * Math.cos(r)]; };
-  const pos = new Float32Array([...col(120, 300), ...col(124.5, 0), ...col(124.5, 420), ...col(124.52, 380), ...col(130, 500)]);
-  assert.deepEqual([...towerTop(pos, 124.5)].map(v => Math.round(v)), col(124.5, 420).map(v => Math.round(v)));
-  assert.equal(towerTop(pos, 140), null);
-  for (const l of LANDMARKS) assert.ok(l.name && l.lat > 40.7 && l.lat < 40.8 && l.lon > -74.1 && l.lon < -73.9);
-});
-
-test('skyline towers: uneven widths, two faces toward the campus, gaps and facade shares', () => {
-  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-  const towers = new Map(), widths = [], gapped = new Set();
-  // bearings 104 to 164 degrees (Newark to past Manhattan), 10 samples a unit
-  for (let u = 104 / 0.05 * 10; u < 164 / 0.05 * 10; u++) {
-    const b = (u + 0.5) / 10 * TOWER_UNIT, p = towerFace(b);
-    const toward = [-Math.sin(b), 0, Math.cos(b)], right = [Math.cos(b), 0, Math.sin(b)];
-    assert.ok(p.width >= 1 && p.width <= 5 && p.start + p.width <= TOWER_BLOCK, `tower in its block: ${p.start} + ${p.width}`);
-    assert.ok(p.f >= 0 && p.f < 1);
-    assert.ok(Math.abs(Math.hypot(...p.normal) - 1) < 1e-9 && p.normal[1] === 0, 'level unit normal');
-    if (p.gap) { gapped.add(p.id); assert.ok(p.f > 1 - GAP.width / p.width, 'a gap is at the right edge'); assert.ok(dot(p.normal, toward) > 1 - 1e-9, 'a gap faces the campus square'); }
-    else {
-      assert.ok(dot(p.normal, toward) > 0.5, 'faces the campus');
-      assert.ok(p.left ? dot(p.normal, right) < 0 : dot(p.normal, right) > 0, 'the left face turns left');
-    }
-    if (!towers.has(p.id)) { towers.set(p.id, p); widths.push(p.width); }
-  }
-  // the towers are not one even grid: every width from 2 to 5 is common, a width of 1 (a block's last unit) rare
-  for (const w of [2, 3, 4, 5]) assert.ok(widths.filter(v => v === w).length / widths.length > 0.12, `width ${w}`);
-  assert.ok(widths.filter(v => v === 1).length / widths.length < 0.1);
-  const all = [...towers.values()];
-  FACADES.forEach((d, i) => {
-    const want = d.upTo - (i ? FACADES[i - 1].upTo : 0), got = all.filter(t => t.facade === i).length / all.length;
-    assert.ok(Math.abs(got - want) < 0.08, `${d.name}: ${got.toFixed(2)}`);
-  });
-  assert.ok(Math.abs(gapped.size / all.length - GAP.share) < 0.08, `gaps: ${gapped.size} of ${all.length}`);
-  for (const c of FACADE_MEAN) assert.ok(c > 0.2 && c < 0.3, 'facade mean');
-});
-
 test('leaf green runs deep to mid with the texel\'s luminance, green ahead of red and blue', () => {
   assert.deepEqual(leafGreen(0), LEAF_DEEP);
   assert.deepEqual(leafGreen(1), LEAF_MID);
@@ -97,4 +59,28 @@ test('open land and the old streets are as light as in the photographs, against 
   assert.ok(land > 0.11 && land < 0.13, `lawn ${land}`); // about a seventh as light as a sunlit white wall, on screen
   assert.ok(lawn[0] / lawn[1] > 0.55 && lawn[0] / lawn[1] < 0.65, `green, not olive: ${lawn[0] / lawn[1]}`); // the summer photographs
   assert.ok(lum(STREET.tone) > 0.1 && lum(STREET.tone) < 0.12); // the lowest tone look.js gives the modelled roads
+});
+
+test('the far ground starts in the tone of the lawns it meets and has its own a few kilometres on, without a step', () => {
+  // the skirt's open land as look.js draws it: the lifted map tone, a little greyer, with a suburb's grey
+  const lum = LAND_BASE[0] * 0.2126 + LAND_BASE[1] * 0.7152 + LAND_BASE[2] * 0.0722;
+  const skirt = LAND_BASE.map((v, i) => 0.8 * (lum + (v - lum) * 0.85) * LAND_LIFT[i] + 0.2 * [0.16, 0.155, 0.13][i]);
+  farTone(0, 2000).forEach((v, i) => assert.ok(Math.abs(v - skirt[i]) < 0.012, `${v} against ${skirt[i]}`));
+  for (const [built, own] of [[0, FAR_OPEN], [1, FAR_BUILT]]) farTone(built, 9000).forEach((v, i) => assert.ok(Math.abs(v - own[i]) < 1e-9));
+  for (let d = 2000; d < 9000; d += 100) assert.ok(Math.abs(farTone(0, d + 100)[1] - farTone(0, d)[1]) < 0.006);
+});
+
+test('a low sun behind the eye lights the far plain, one before it does not; at noon it hardly matters', () => {
+  assert.ok(farSun(8, 50) > 2 * farSun(8, 50, 0), 'the sides of walls, crowns and reeds');
+  assert.equal(farSun(8, 180), 0);
+  assert.ok(Math.abs(farSun(70, 120) / farSun(70, 120, 0) - 1) < 0.2);
+});
+
+test('after dark built-up land glows, woods little, water and the campus\'s surroundings not at all', () => {
+  assert.equal(farGlow(1, 0, 1, 9000), 0); assert.equal(farGlow(0, 0, 0, 9000), 0); assert.equal(farGlow(1, 0, 0, 2000), 0);
+  assert.equal(farGlow(1, 0, 0, 9000), 1);
+  assert.ok(farGlow(0.4, 0.5, 0, 9000) < 0.2 && farGlow(0.9, 0.1, 0, 9000) > 0.75);
+  // round the campus the street map says where the lamps are: the street and a strip beside it
+  assert.equal(streetGlow(2, 1900), 1); assert.equal(streetGlow(-4, 1900), 0); assert.ok(streetGlow(-1, 1900) > 0.4 && streetGlow(-1, 1900) < 0.9);
+  assert.equal(streetGlow(2, 500), 0, 'the campus has its own lamps');
 });

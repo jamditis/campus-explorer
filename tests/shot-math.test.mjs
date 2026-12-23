@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_FOV, ENDS, travel, zoomOf, grainOf, fallAhead, lensFor, splineOf, shotPose, frameSkip, frameTime } from '../viewer/shot-math.js';
+import { BASE_FOV, ENDS, travel, zoomOf, fallAhead, lensFor, splineOf, shotPose, frameSkip, frameTime } from '../viewer/shot-math.js';
 import { RAIN, CURTAIN, SNOW, FLURRY, dropAt, shiftOf, random } from '../viewer/weather-math.js';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
@@ -19,16 +19,6 @@ test('zoomOf: 1 at the 50 degree lens and wider, the ratio of the tangents for a
   assert.equal(BASE_FOV, 50);
   assert.equal(zoomOf(50), 1); assert.equal(zoomOf(68), 1); // the walker's wide lens changes nothing
   near(zoomOf(12), 4.44, 0.01); near(zoomOf(9), 5.92, 0.01);
-});
-
-test('grainOf: the lit windows of the skyline are as large as ever through the usual lens, and two pixels or more through a long one', () => {
-  for (const height of [540, 720, 1080, 1440, 2160]) for (let fov = 8; fov <= 68; fov++) {
-    const k = grainOf(fov, height), pixels = 0.0007 * k / (2 * Math.tan(fov * Math.PI / 360) / height); // a window is 0.0007 rad wide (look.js)
-    assert.ok(k > 0 && k <= 1, `${fov} degrees, ${height} high: ${k}`);
-    if (fov >= 50) assert.equal(k, 1);
-    assert.ok(k === 1 || pixels > 2, `${fov} degrees, ${height} high: a window of ${pixels.toFixed(2)} pixels greys its tower and shows no light`);
-  }
-  assert.ok(grainOf(12, 2160) < grainOf(12, 1080), 'a finer screen shows finer windows');
 });
 
 test('lensFor keeps the lens on a 16:9 or wider screen and widens it on a narrow one, never past 72 degrees', () => {

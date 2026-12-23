@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { compactPrimitive, prune } from '@gltf-transform/functions';
 import { statSync, writeFileSync } from 'node:fs';
-import { keepTriangles } from './zero.mjs';
+import { keepTriangles, widened } from './zero.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
@@ -23,7 +23,7 @@ for (const f of process.argv.slice(2)) {
   for (const mesh of root.listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
       const pos = prim.getAttribute('POSITION'), idx = prim.getIndices();
-      if (!pos || !idx || prim.getMode() !== 4) continue;
+      if (!pos || !idx || prim.getMode() !== 4 || widened(prim.listSemantics())) continue;
       const keep = keepTriangles(idx.getArray(), pos.getArray());
       if (!keep) continue;
       dropped += (idx.getCount() - keep.length) / 3;

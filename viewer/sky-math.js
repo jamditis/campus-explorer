@@ -120,6 +120,21 @@ export function domeShape(bearing) {
   return 0.5 * c(124) ** 1.5 + 0.5 * c(124) ** 20 + 0.45 * c(168) ** 20;
 }
 
+/** How far it is night in the sky, 0 to 1: from the sun 1 degree down to 10 down. */
+export const nightShare = el => { const t = Math.min(1, Math.max(0, (el + 10) / 9)); return 1 - t * t * (3 - 2 * t); };
+
+// The clear night sky, linear. `high` overhead, a dark blue, brighter under the moon. `dome`: the light of the whole region
+// in the air, stronger and standing higher toward the two cities (domeShape). `foot`: the pale band where the city's own
+// light lies on the horizon, half a degree high, gone two degrees up. The two are set by a photograph of the towers from
+// the campus (2019-11-13, 18:33): the sky behind them is navy and pales only at their feet. How it goes on over 1.5 degrees,
+// where the picture ends, and away from the city is UNVERIFIED.
+const NIGHT = { high: [0.0035, 0.0055, 0.0125], dome: [0.0018, 0.0064, 0.0165], foot: [0.034, 0.026, 0.025], near: [0.55, 1.9], tall: [0.09, 0.05], band: 0.0085 };
+/** The clear night sky, linear: `y` the sine of the height above the horizon, `bearing` in degrees, `moon` as look.js setMoon. */
+export function nightSky(y, bearing, moon = 0) {
+  const h = Math.max(y, 0), t = domeShape(bearing), d = Math.exp(-h / (NIGHT.tall[0] + NIGHT.tall[1] * t)) * (NIGHT.near[0] + NIGHT.near[1] * t), f = Math.exp(-h / NIGHT.band) * t;
+  return NIGHT.high.map((v, i) => v * (1 + 1.5 * moon) + NIGHT.dome[i] * d + NIGHT.foot[i] * f);
+}
+
 /**
  * The sun's light from under the horizon. three's sky has none with the sun more than 2.3 degrees down, so dusk was darker
  * than midnight. How strong the blue of the whole sky, the orange band where the sun went and the rose band opposite are
@@ -166,6 +181,21 @@ export function seenHorizon(raw, sunY) {
   return raw.map((c, i) => withDay(c, up, sunY * up + (1 - i) * flat, sunY));
 }
 
+// The golden hour opposite the sun. three's sky is one flat grey there, and with the sun under 4 degrees it falls to a brown
+// darker than the dusk that follows; in photographs of the towers from the campus (2023-02-11 with the sun some degrees up,
+// 2020-02-17 at sunset) it is cream to orange over the horizon, pale from 4 degrees up, and bright until the sun is gone.
+// `tint`: what it adds to 1 at the horizon; `high`: the sine of the height it falls off over; `sun`: the sines of the sun's height
+// between which it comes and goes. `lift`, `wide`, `set`: the same for how much brighter it gets. `self`: how much of both is
+// not needed toward the sun, where three's sky is orange of itself
+const GOLD = { tint: [0.1, -0.02, -0.4], high: 0.055, sun: [-0.03, 0.02, 0.07, 0.24], lift: 1.2, wide: 0.3, set: [-0.05, 0.01, 0.015, 0.11], self: 0.7 };
+/** What the low sky is multiplied by, per colour: `y` the sine of the height above the horizon, `t` 1 toward the sun's bearing, 0 opposite, `sunY` the sine of the sun's height. */
+export function goldTint(y, t, sunY) {
+  const s = (a, b) => { const x = Math.min(1, Math.max(0, (sunY - a) / (b - a))); return x * x * (3 - 2 * x); }, during = ([a, b, c, d]) => s(a, b) * (1 - s(c, d));
+  const h = Math.max(y, 0), q = h / GOLD.high, away = 1 - GOLD.self * t * t;
+  const k = during(GOLD.sun) * away * Math.exp(-q * q), g = 1 + GOLD.lift * during(GOLD.set) * away * Math.exp(-h / GOLD.wide);
+  return GOLD.tint.map(v => (1 + v * k) * g);
+}
+
 const v3 = a => `vec3(${a.map(x => x.toFixed(4)).join(', ')})`;
 /** daySky and dayShare for the sky's shader, from the same numbers. */
 export const DAY_SKY_GLSL = `
@@ -176,3 +206,16 @@ vec3 daySky(float y, float c) {
   return v * (${DAY.side[0].toFixed(4)} + ${DAY.side[1].toFixed(4)} * c * c) + ${v3(DAY.glow)} * dot(v, vec3(0.2126, 0.7152, 0.0722)) * exp(-3.0 * acos(clamp(c, -1.0, 1.0)));
 }
 float dayShare(float sunY, float c) { return broadDay(sunY) * (1.0 - pow(max(c, 0.0), ${DAY.sun.toFixed(1)})); }`;
+/** nightSky for the sky's shader, from the same numbers; `t`: domeShape there. */
+export const NIGHT_SKY_GLSL = `
+vec3 nightSky(float y, float t, float moon) {
+  float h = max(y, 0.0);
+  return ${v3(NIGHT.high)} * (1.0 + 1.5 * moon) + ${v3(NIGHT.dome)} * exp(-h / (${NIGHT.tall.map(v => v.toFixed(4)).join(' + ')} * t)) * (${NIGHT.near.map(v => v.toFixed(4)).join(' + ')} * t) + ${v3(NIGHT.foot)} * exp(-h / ${NIGHT.band.toFixed(4)}) * t;
+}`;
+const during = ([a, b, c, d]) => `smoothstep(${a.toFixed(4)}, ${b.toFixed(4)}, sunY) * (1.0 - smoothstep(${c.toFixed(4)}, ${d.toFixed(4)}, sunY))`;
+/** goldTint for the sky's shader, from the same numbers. */
+export const GOLD_SKY_GLSL = `
+vec3 goldTint(float y, float t, float sunY) {
+  float h = max(y, 0.0), q = h / ${GOLD.high.toFixed(4)}, away = 1.0 - ${GOLD.self.toFixed(4)} * t * t;
+  return (1.0 + ${v3(GOLD.tint)} * ${during(GOLD.sun)} * away * exp(-q * q)) * (1.0 + ${GOLD.lift.toFixed(4)} * ${during(GOLD.set)} * away * exp(-h / ${GOLD.wide.toFixed(4)}));
+}`;

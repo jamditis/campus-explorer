@@ -1,6 +1,8 @@
 // The far view's maps (viewer/canopy.webp from the USFS Tree Canopy Cover, viewer/farcover.webp from the NLCD
-// Land Cover, both built by tools/farview/build_farview.py): where they lie in the viewer frame, how a cover share
-// becomes visible crowns, and the skyline's towers by day. Pure, no imports from three; look.js draws them.
+// Land Cover, both built by tools/farview/build_farview.py): where they lie in the viewer frame and how a cover share
+// becomes visible crowns. Pure, no imports from three; look.js draws them. The towers past them: viewer/skyline.js.
+
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** The canopy map: file and its box in viewer metres [x0, z0, x1, z1] (canopy.json's Blender box, y north -> -z). */
 export const CANOPY = { file: './viewer/canopy.webp', box: [-10000, -10000, 21980, 20000] };
@@ -18,6 +20,42 @@ export const FARCOVER = { file: './viewer/farcover.webp', box: [-10000, -10000, 
 export const FAR_OPEN = [0.06, 0.08, 0.04];
 export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
+/**
+ * The model's own ground and the skirt end in a square of 4 km; there the far ground has their tone (LAND_BASE and
+ * LAND_LIFT with a suburb's grey: `open`, `built`) and goes over to its own over `reach` metres from the campus. Without
+ * it the square lay on the plain as a brighter lawn with a sharp edge, in every view from the air.
+ */
+export const FAR_RIM = { open: [0.103, 0.14, 0.058], built: [0.125, 0.135, 0.085], reach: [2000, 8000] };
+/** The far ground's albedo where a share `built` of it is built up, `d` metres from the campus. Mirrors look.js. */
+export function farTone(built, d) {
+  const t = sstep(...FAR_RIM.reach, d), mix = (a, b, k) => a + (b - a) * k;
+  return [0, 1, 2].map(i => mix(mix(FAR_RIM.open[i], FAR_OPEN[i], t), mix(FAR_RIM.built[i], FAR_BUILT[i], t), built));
+}
+/**
+ * Almost edge on one sees little of a plain's ground and much of what stands on it: walls, crowns and reeds, whose side
+ * toward the eye takes a low sun that the flat ground hardly gets. So the far ground's normal leans toward the eye by this
+ * much, from where it has its own tone (FAR_RIM). UNVERIFIED: set by eye beside the drone photograph of 2020-02-17.
+ */
+export const FAR_LEAN = 0.45;
+/** The share of the sun that ground takes: sun `el` degrees up, `off` degrees between its bearing and the way to the eye; `lean` as FAR_LEAN. */
+export function farSun(el, off, lean = FAR_LEAN) {
+  const r = Math.PI / 180, l = Math.hypot(1, lean);
+  return Math.max(0, (Math.sin(el * r) + lean * Math.cos(el * r) * Math.cos(off * r)) / l);
+}
+/**
+ * After dark the lamps of streets, yards and car parks light the ground between them: `tone`, the light (linear) a wholly
+ * built-up cell gives off with the lamps on. Single lamps are points in plain.glb. It begins past the skirt, which has
+ * the streets' own (STREET_GLOW), over `reach` metres. UNVERIFIED: set by eye beside the night photograph of 2019-11-13.
+ */
+export const FAR_GLOW = { tone: [0.03, 0.021, 0.0125], reach: [2000, 4500] };
+/** The share of that light a place gives: more where more is built, less under crowns, none on water. Mirrors look.js. */
+export const farGlow = (built, cover, wet, d) => built ** 1.5 * (1 - 0.7 * cover) * (1 - wet) * sstep(...FAR_GLOW.reach, d);
+/**
+ * In the square round the campus the street map knows the streets: `into` metres into one (below 0: beside it) their lamps
+ * light this share of it, `away` metres from the campus, whose own streets are modelled and have their own lamps.
+ */
+export const STREET_GLOW = { edge: [-4, 1], reach: [600, 1500] };
+export const streetGlow = (into, away) => sstep(...STREET_GLOW.edge, into) * sstep(...STREET_GLOW.reach, away);
 
 /**
  * The land cover map (landcover.webp, linear) times this is the open ground's albedo, near and far alike: a sunlit lawn is
@@ -33,7 +71,6 @@ export const STREET = { zero: 128, scale: 31.75, tone: [0.115, 0.11, 0.103] };
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
 /** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
 export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];
-const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** A leaf texel's green (look.js leafLight) from its linear luminance: its light and dark, drawn deep to mid. */
 export function leafGreen(lum) {
   const t = sstep(0.02, 0.32, Math.min(0.45, Math.max(0, lum)));
@@ -91,85 +128,4 @@ export function crownShare(cover, n, detail) {
   if (cover >= 1) return 1;
   const s = 0.05, x = Math.min(1, Math.max(0, (n - noiseQuantile(1 - cover) + s) / (2 * s))); // a soft rim
   return x * x * (3 - 2 * x) * detail + cover * (1 - detail);
-}
-
-/**
- * Towers of the skyline stand-in by bearing: units of 0.05 degrees (15 m at 17 km), in blocks of TOWER_BLOCK units
- * that a hash splits into towers 2 to 5 units wide (30 to 75 m at 17 km), so the towers are not one even grid.
- * The night lights group their windows by the same towers.
- */
-export const TOWER_UNIT = 0.05 * Math.PI / 180;
-export const TOWER_BLOCK = 12;
-
-/**
- * Day facades of the skyline's towers, linear albedo, each with the share of towers that use it and how rough it
- * is: pale stone and precast, blue-grey glass (smooth, so it mirrors the sky), grey concrete and steel, brown
- * brick. Close in tone, so a cluster reads as one mass at 17 to 25 km. UNVERIFIED: shares and colours set by eye.
- */
-export const FACADES = [
-  { name: 'stone', upTo: 0.3, albedo: [0.36, 0.34, 0.31], rough: 0.9 },
-  { name: 'glass', upTo: 0.65, albedo: [0.17, 0.2, 0.23], rough: 0.3 },
-  { name: 'concrete', upTo: 0.85, albedo: [0.28, 0.28, 0.27], rough: 0.9 },
-  { name: 'brick', upTo: 1, albedo: [0.25, 0.19, 0.15], rough: 0.9 },
-];
-/** The facades' mean albedo, weighted by their shares: what a farther tower and a gap between towers tend to. */
-export const FACADE_MEAN = [0, 1, 2].map(c => FACADES.reduce((s, d, i) => s + d.albedo[c] * (d.upTo - (i ? FACADES[i - 1].upTo : 0)), 0));
-/** How far a face's normal turns from square to the campus toward its own, for the nearest and farthest towers. */
-export const FACET = { near: 0.5, far: 0.15 };
-/** Share of towers with a gap at their right edge, and the gap's width in units. */
-export const GAP = { share: 0.25, width: 0.3 };
-
-/**
- * The tower of the skyline stand-in seen at bearing `b` (radians, grid: atan2(x, -z) from the campus origin).
- * Mirrors the skyline chunk in look.js.
- * - `id`: the tower (block * 8 + its place in the block); `start` and `width` in units; `f` 0 to 1 across it.
- * - `depth` 0 to 1 from a hash: a farther tower sits back in a cluster, so its faces differ less (FACET) and its
- *   facade is nearer FACADE_MEAN. `gap`: the right edge of a quarter of the towers, where a deeper building shows.
- * - The stand-in is a flat curtain facing the campus; a tower draws as a box seen corner-on, turned by `turn` (-40
- *   to 40 degrees) from square to the campus, its two visible faces 45 degrees either side of that. A face's share
- *   of the width is its width seen from the campus (the cosine of its angle to the line of sight); the face on the
- *   left (smaller bearing) is the one that turns left. `normal` (world unit vector, x east, y up, z south) is the
- *   face's normal turned back toward the campus by the tower's depth; a gap takes the curtain's own.
- */
-export function towerFace(b) {
-  const u = b / TOWER_UNIT, block = Math.floor(u / TOWER_BLOCK), at = u - block * TOWER_BLOCK;
-  let start = 0, width = 0, k = 0;
-  for (; k < 6; k++) {
-    width = k === 5 ? TOWER_BLOCK - start : Math.min(2 + Math.floor(caHash(block, k + 40) * 4), TOWER_BLOCK - start);
-    if (at < start + width || k === 5) break;
-    start += width;
-  }
-  const id = block * 8 + k, f = (at - start) / width;
-  const pick = caHash(id, 21), shade = caHash(id, 22), turn = (caHash(id, 23) - 0.5) * 1.4, depth = caHash(id, 31);
-  const gap = caHash(id, 30) < GAP.share && f > 1 - GAP.width / width;
-  const facade = FACADES.findIndex(d => pick < d.upTo);
-  const t = [-Math.sin(b), 0, Math.cos(b)], r = [Math.cos(b), 0, Math.sin(b)]; // toward the campus; screen right
-  const aL = turn - Math.PI / 4, aR = turn + Math.PI / 4;
-  const split = Math.cos(aL) / (Math.cos(aL) + Math.cos(aR));
-  const left = f < split;
-  const a = left ? aL : aR, k2 = gap ? 0 : FACET.near + (FACET.far - FACET.near) * depth;
-  const n = [t[0] + k2 * (Math.cos(a) * t[0] + Math.sin(a) * r[0] - t[0]), 0, t[2] + k2 * (Math.cos(a) * t[2] + Math.sin(a) * r[2] - t[2])];
-  const len = Math.hypot(n[0], n[2]);
-  return { id, start, width, f, facade, shade, depth, gap, split, left, normal: [n[0] / len, 0, n[2] / len] };
-}
-
-/** The tallest towers of the skyline, which carry a red aviation light after dark. */
-export const LANDMARKS = [
-  { name: 'Empire State Building', lat: 40.74844, lon: -73.98566 },
-  { name: 'One World Trade Center', lat: 40.71274, lon: -74.01338 },
-  { name: 'Chrysler Building', lat: 40.75162, lon: -73.97545 },
-];
-
-/**
- * The highest point of the skyline stand-in within `tolDeg` of a bearing seen from the campus origin, from its
- * world positions (x, y, z, ...): where a tower's top light goes. Bearing in degrees, grid (atan2(x, -z)).
- * @returns {number[]|null} [x, y, z]
- */
-export function towerTop(pos, bearingDeg, tolDeg = 0.06) {
-  let best = -1, top = -Infinity;
-  for (let i = 0; i < pos.length; i += 3) {
-    const b = Math.atan2(pos[i], -pos[i + 2]) * 180 / Math.PI;
-    if (Math.abs(((b - bearingDeg + 540) % 360) - 180) <= tolDeg && pos[i + 1] > top) { top = pos[i + 1]; best = i; }
-  }
-  return best < 0 ? null : [pos[best], pos[best + 1], pos[best + 2]];
 }

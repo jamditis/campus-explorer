@@ -1,10 +1,10 @@
 // The town's ground for a phone's opening view: lite/town.glb, a light stand-in for the tiles round the campus that
 // have no square of their own (context.glb and the like), which are too large to arrive before the opening picture fades.
 //   node town_lite.mjs DIR       (DIR: models/main of the site build)
-// Ground, roads and towers only: meshes under MIN_M across, instanced ones and what DROP names are left out. Every
+// Ground, roads and masts only: meshes under MIN_M across, instanced ones and what DROP names are left out. Every
 // mesh is welded at 2 cm, its normals set aside, simplified within ERR_M (FAR_M for the ground past the town, over
-// WIDE_M across, PATH_M for the campus paths), and given smooth normals again. The skyline keeps its shape. One node per tile, named after it, so
-// the viewer drops each part when the tile it stands for is in.
+// WIDE_M across, PATH_M for the campus paths), and given smooth normals again. One node per tile, named after it, so
+// the viewer drops each part when the tile it stands for is in. New York (skyline.glb) is one light file for every device.
 // The campus's own ground is cut round every path and building, which no simplifier thins much. It becomes one height
 // grid of CELL_M cells instead: the mean height in each cell, gaps up to FILL cells filled from their neighbours, SINK_M
 // lower so that it stays under the paths of the squares.
@@ -69,7 +69,7 @@ for (const name of TILES) {
       if (prim.getMode() !== 4) continue;
       let { P, I } = weld(prim, node.getWorldMatrix()); was += I.length / 3;
       if (CAMPUS.test(mesh.getName())) { for (const v of P) campus.push(v); continue; }
-      if (!/skyline/i.test(mesh.getName())) [I] = MeshoptSimplifier.simplify(I, P, 3, 0, PATHS.test(mesh.getName()) ? PATH_M : size > WIDE_M ? FAR_M : ERR_M, ['ErrorAbsolute', 'Prune']);
+      [I] = MeshoptSimplifier.simplify(I, P, 3, 0, PATHS.test(mesh.getName()) ? PATH_M : size > WIDE_M ? FAR_M : ERR_M, ['ErrorAbsolute', 'Prune']);
       if (I.length) out.addPrimitive(primitive(P, I, prim.getMaterial()));
     }
     if (out.listPrimitives().length) part.addChild(doc.createNode(mesh.getName()).setMesh(out)); else out.dispose();

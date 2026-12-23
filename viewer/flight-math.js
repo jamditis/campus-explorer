@@ -1,6 +1,6 @@
 // Pure. The soft flight limit: the camera may go anywhere over the campus and well beyond it, and is
-// eased to a stop at a box around it, so it cannot reach the far stand-ins (city skyline silhouettes),
-// which only read right from the campus. No DOM and no three: points are plain { x, y, z }, viewer metres.
+// eased to a stop at a box around it, so it cannot reach the far stand-ins (New York's towers hold only the
+// faces the campus sees), which only read right from the campus. No DOM and no three: points are plain { x, y, z }, viewer metres.
 
 /** Metres the limit lies beyond the campus tiles, sideways. */
 export const MARGIN = 1000;

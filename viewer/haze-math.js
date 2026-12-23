@@ -100,3 +100,22 @@ export function horizonAt(moments, a) {
   const x = Math.min(1, Math.max(0, a)) * (moments.length - 1), i = Math.min(moments.length - 2, Math.floor(x)), f = x - i, some = v => Math.max(v, 1e-6);
   return moments[i].map((c, s) => c.map((v, j) => some(v) ** (1 - f) * some(moments[i + 1][s][j]) ** f));
 }
+
+/**
+ * The screen's tone mapping and encoding as GLSL, one way and back: `vec3 out( vec3 linear )` as acesFilmic then toSrgb,
+ * `vec3 back( vec3 shown )` as their inverses. `exposure`: a GLSL expression.
+ */
+export const glslScreen = (out, back, exposure) => `
+  vec3 ${out}( vec3 c ) {
+    c = ${glslMat3(ACES_IN)} * ( c * ${exposure} / 0.6 );
+    c = ( c * ( c + 0.0245786 ) - 0.000090537 ) / ( c * ( 0.983729 * c + 0.4329510 ) + 0.238081 );
+    c = clamp( ${glslMat3(ACES_OUT)} * c, 0.0, 1.0 );
+    return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( vec3( 0.0031308 ), c ) );
+  }
+  vec3 ${back}( vec3 d ) {
+    vec3 y = mix( d / 12.92, pow( ( d + 0.055 ) / 1.055, vec3( 2.4 ) ), step( vec3( 0.04045 ), d ) );
+    y = clamp( ${glslMat3(invert3(ACES_OUT))} * y, 0.0, 0.999 );
+    vec3 a = 1.0 - 0.983729 * y, b = 0.0245786 - 0.4329510 * y, c = - ( 0.000090537 + 0.238081 * y );
+    vec3 v = ( - b + sqrt( max( b * b - 4.0 * a * c, 0.0 ) ) ) / ( 2.0 * a );
+    return ${glslMat3(invert3(ACES_IN))} * v * 0.6 / ${exposure};
+  }`;

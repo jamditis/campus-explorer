@@ -150,7 +150,7 @@ export function viewTools() {
     async film(id, k = 0, { light = null, weather = null, turn = [1, 6], after = null, date = null } = {}) {
       const { camera, controls } = c, look = app.look;
       if (id === null) {
-        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); look.setCityGrain(50); app.trains?.film(null); app.weather.set('clear', { seconds: 0 }); app.resetTime();
+        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); app.weather.set('clear', { seconds: 0 }); app.resetTime();
         if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
         return;
       }
@@ -168,7 +168,7 @@ export function viewTools() {
       look.setLapse(L.length === 3 ? q => app.setTime(at(q), { step: true }) : null); app.setTime(at(k)); // as cinema.js `stage`
       app.trains?.film(rail && rail.at + s.train + k * s.seconds, { held: true });
       const p = shotPose(s, k * s.seconds), fov = lensFor(p.fov, camera.aspect);
-      look.setShadowHalf(s.shadow ?? null); look.setCityGrain(fov); app.setLens(fov, { near: p.near });
+      look.setShadowHalf(s.shadow ?? null); app.setLens(fov, { near: p.near });
       camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target); app.refreshView();
     },
   };
