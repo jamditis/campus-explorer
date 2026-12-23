@@ -236,7 +236,7 @@ Model metres, the same frame as every other source: +X east, +Y grid north, Z NA
 | `rocks.py` | Field stones and boulders: a block with a few broken faces, each stone its own from its place (pure, tested) |
 | `letters.py` | Capitals drawn as strokes, for lettering set into paving or fixed to a wall: the pieces of a line of text in its own plane, and that plane laid on the ground, straight or round a circle (pure, tested) |
 | `arcade.py` | Walls with round arches between piers, along an arc or a straight line, and a pavilion of four of them (pure, tested) |
-| `plants.py`, `leafcard.py` | Bed plants: a dark core with twig cards off its surface, one shared mesh per look and colour (shapes pure, tested); the pictures on the cards (a leafy twig, a conifer spray), drawn by code |
+| `plants.py`, `leafcard.py` | Bed plants: a dark core with twig cards off its surface, one shared mesh per look and colour (shapes pure, tested); the pictures on the cards (a leafy twig, a conifer spray, a fan of grass blades, the same dry with its heads), drawn by code |
 | `court_steps.py` | Broad steps between two levels of a plaza and the height fields of the levels (numpy only) |
 | `clocks/dial.py` | The shapes of tower clock dials and hands. No bpy |
 | `massing.py` | Pure geometry of building parts: gable, hip, shed and mansard roofs, window bays. No bpy |
