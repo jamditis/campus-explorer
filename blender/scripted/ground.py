@@ -37,21 +37,23 @@ BANK = 0.02
 # painted
 # sheet carries its own tone (paint.py), chosen to come out the same.
 COLOUR = {
-    # matched to the neighbouring models' materials as the viewer shows them (look.js):
-    # lawn = their grey lawns after the viewer's lawn tint; asphalt above 0.45 comes out at the
-    # viewer's top asphalt tone (0.19), the tone of the main model's College Avenue
+    # Mulch, concrete and pavers: the tones the campus shows in photographs, the same numbers as
+    # MEASURED in viewer/tone.js, which gives them to the tiles exported before (docs/VIEWER.md,
+    # "Daylight against the photographs"; tests/look.test.mjs holds the two together). The others
+    # are matched to the neighbouring models as the viewer shows them: lawn = their grey lawns
+    # after the viewer's lawn tint; asphalt above 0.45 comes out at the viewer's top asphalt tone
+    # (0.19), the tone of the main model's College Avenue
     "lawn": (0.312, 0.356, 0.184),
-    "mulch": (0.09, 0.06, 0.04),
+    "mulch": (0.101, 0.071, 0.034),
     "gravel": (0.23, 0.21, 0.19),
     "river_stone": (0.27, 0.27, 0.27),  # rounded pale grey stones, 5 to 15 cm (Joe's photo)
     "asphalt": (0.5, 0.5, 0.49),
     "turf": (0.03, 0.12, 0.04),
-    "concrete": (0.44, 0.43, 0.40),
-    "concrete_worn": (0.29, 0.285, 0.25),  # old concrete, two thirds as light in the 2020 ortho
+    "concrete": (0.425, 0.378, 0.32),  # a warm sand grey
+    "concrete_worn": (0.28, 0.25, 0.2),  # old concrete, two thirds as light in the 2020 ortho
     "brick": (0.32, 0.11, 0.07),
-    # the main model's hexagonal pavers in front of the Student Center (from Joe's photos there)
-    "pavers": (0.44, 0.39, 0.38),
-    "brick_pavers": (0.28, 0.155, 0.115),  # red brick laid flat, weathered
+    "pavers": (0.33, 0.27, 0.235),  # the tan and grey blocks of the theatre's drive
+    "brick_pavers": (0.545, 0.253, 0.167),  # red brick laid flat: the plaza of the Alumni Green
     "water": (0.02, 0.045, 0.045),  # dark blue-green; the viewer sets its own (look.js, water)
 }
 ROUGH = {

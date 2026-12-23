@@ -1,4 +1,4 @@
-// The night sky for an instant and a place: sidereal time, the turn from star coordinates to the
+// The clear sky of broad day, and the night sky for an instant and a place: sidereal time, the turn from star coordinates to the
 // local horizon, the moon's position and lit fraction, and star brightness and colour. Pure, no
 // imports from three. The moon uses the low-precision series of the Astronomical Almanac (about
 // 0.3 degrees), which is plenty for a disc half a degree wide drawn over a campus model.
@@ -131,3 +131,48 @@ export function twilight(sunElevation) {
   const on = 1 - s(-3.5, 1);
   return { blue: on * s(-12.5, -7) * Math.exp((sunElevation + 4) / 4), band: on * s(-13, -8) * Math.exp((sunElevation + 4) / 4.5), rose: (1 - s(-2, 1.5)) * s(-6.5, -3.5), grey: 0.7 * (1 - s(-3.5, -1)) * s(-11, -6) };
 }
+
+/**
+ * How far it is broad day, 0 to 1, from the sine of the sun's height: none under 7 degrees, so golden hour, dusk and night
+ * keep the sky and the exposure they have; all of it from 24 degrees.
+ */
+export const broadDay = sunY => { const t = Math.min(1, Math.max(0, (sunY - 0.12) / 0.28)); return t * t * (3 - 2 * t); };
+
+// The clear sky of broad day as six photographs of the campus show it (2020 to 2026, read at the horizon, 5, 15 and 40
+// degrees and overhead), taken back through the tone curve: pale blue at the horizon, never white, and half as bright as
+// three's sky, which is white there at any exposure that suits the campus. `base` overhead, `low` and `mid` added toward the
+// horizon (they fall off over a sine of 0.1 and 0.5), `blue` a flat-topped share of blue. `side` and `glow`: brighter toward
+// the sun, after the CIE's standard clear sky (0.91 + 0.45 cos2 + 10 exp(-3 angle)), its haze term at a third of its strength, for the clear air of the photographs
+const DAY = { base: [0.051, 0.186, 0.481], low: [0.214, 0.14, 0], mid: [0.088, 0.246, 0], blue: 0.406, side: [0.91, 0.45], glow: [3.1, 3, 2.85], sun: 40 };
+
+/** The clear sky of broad day, linear: `y` the sine of the height above the horizon, `c` the cosine of the angle to the sun. */
+export function daySky(y, c) {
+  const h = Math.max(y, 0), a = Math.exp(-h / 0.1), b = Math.exp(-h / 0.5), q = [0, 0, DAY.blue * Math.exp(-2 * h * h)];
+  const v = DAY.base.map((x, i) => x + DAY.low[i] * a + DAY.mid[i] * b + q[i]);
+  const L = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], g = L * Math.exp(-3 * Math.acos(Math.min(1, Math.max(-1, c))));
+  return v.map((x, i) => x * (DAY.side[0] + DAY.side[1] * c * c) + g * DAY.glow[i]);
+}
+/** The share of daySky in the sky seen: broad day, and not in the few degrees round the sun, whose own glow three draws. */
+export const dayShare = (sunY, c) => broadDay(sunY) * (1 - Math.max(c, 0) ** DAY.sun);
+
+/** A colour of three's sky with the sky of broad day laid over it (look.js reads the haze colour off the horizon with it). */
+export const withDay = (rgb, y, c, sunY) => { const k = dayShare(sunY, c), d = daySky(y, c); return rgb.map((v, i) => v + (d[i] - v) * k); };
+/** The clear sky's horizon as it is seen, one degree up: toward the sun, square to it and away from it. `raw` holds three's own sky
+ * read back from the GPU there. Null when every sample is zero: the sky is never pure black, so the read back failed (asked before
+ * broad day is laid over the samples, which would hide it). */
+export function seenHorizon(raw, sunY) {
+  if (raw.every(c => c.every(v => v === 0))) return null;
+  const up = Math.sin(Math.PI / 180), flat = Math.cos(Math.PI / 180) * Math.sqrt(Math.max(0, 1 - sunY * sunY));
+  return raw.map((c, i) => withDay(c, up, sunY * up + (1 - i) * flat, sunY));
+}
+
+const v3 = a => `vec3(${a.map(x => x.toFixed(4)).join(', ')})`;
+/** daySky and dayShare for the sky's shader, from the same numbers. */
+export const DAY_SKY_GLSL = `
+float broadDay(float sunY) { return smoothstep(0.12, 0.4, sunY); }
+vec3 daySky(float y, float c) {
+  float h = max(y, 0.0);
+  vec3 v = ${v3(DAY.base)} + ${v3(DAY.low)} * exp(-h / 0.1) + ${v3(DAY.mid)} * exp(-h / 0.5); v.b += ${DAY.blue.toFixed(4)} * exp(-2.0 * h * h);
+  return v * (${DAY.side[0].toFixed(4)} + ${DAY.side[1].toFixed(4)} * c * c) + ${v3(DAY.glow)} * dot(v, vec3(0.2126, 0.7152, 0.0722)) * exp(-3.0 * acos(clamp(c, -1.0, 1.0)));
+}
+float dayShare(float sunY, float c) { return broadDay(sunY) * (1.0 - pow(max(c, 0.0), ${DAY.sun.toFixed(1)})); }`;

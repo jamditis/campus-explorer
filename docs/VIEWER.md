@@ -234,7 +234,7 @@ The scripted build (`blender/scripted/`) ships as `sw_` tiles. It has one folder
 
 Material categories come from the export as the `cat` extra on each material. Two rules were added for the southwest build and apply to every source: `turf` (artificial turf: the grass texture at a finer scale, no lawn tint, no grass tufts), and a see-through material whose category is not `glass` (chain-link, netting) stays see-through instead of becoming window glass.
 
-For an untextured `Roof_tile_or_membrane` export, the viewer uses the surface normal to choose terracotta on slopes, grey membrane on level roof runs, and stucco on near-vertical risers. Only the sloped faces take the clay tile texture and relief. Explicit clay materials recover the terracotta tone where the exported surface is pale peach or a tile course is grey. The palette is UNVERIFIED and follows the roof and eave colours visible in the campus photographs. [Montclair State's aerial photograph of Cole Hall](https://www.montclair.edu/admissions-aid)
+For an untextured `Roof_tile_or_membrane` export, the viewer uses the surface normal to choose terracotta on slopes, grey membrane on level roof runs, and stucco on near-vertical risers. Only the sloped faces take the clay tile texture and relief. Explicit clay materials take one clay, `CLAY_ROOF_TONE` in `viewer/tone.js`, whatever red, pale peach or grey the exported surface has: the tone is measured on the roofs of eight drone photographs (see "Daylight against the photographs"). The roofs differ a little from building to building; the viewer has one clay for all.
 
 `decal` is a material whose Blender Alpha was a soft procedural mask (noise or an attribute through Map Range, Power or Multiply): stains, drips, worn and soft edges (#272). glTF cannot carry the mask, so `export_web.py` exports it at its base colour, see-through at 0.3 (`DECAL_ALPHA`, about a soft mask's mean cover; UNVERIFIED, set by eye), and logs each one as `WEB decal`. A mask that ends in a hard comparison (`cutout_mask`: blinds lowered by an Object Info switch, chain-link mesh, leaf cards) and foliage stay solid. `look.js` draws a decal see-through, not as glass, with a small polygon offset so it never flickers through the surface it lies on.
 
@@ -304,9 +304,9 @@ and of the far houses:
   (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
   patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
   `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
-  camouflage. From afar the map is as it was. Near the camera the tone also takes a gain on red and blue (`LAWN_NEAR` in `look.js`,
-  full under 600 m, gone by 1500 m, not on water), so a sunlit lawn reads a full green (saturation about 0.55, as in
-  Joe's campus photos) and not a grey olive (0.40). UNVERIFIED, matched to the photos.
+  camouflage. From afar the map is as it was. `LAND_LIFT` brings the map to the photographs: a sunlit lawn is about a
+  seventh as light as the white walls beside it, near and far. The map's water has a lift of its own (`WATER_LIFT`, UNVERIFIED,
+  set by eye).
   Near (a pixel still sees 9 m), crowns are where two octaves of value noise at 9 m (`crownNoise`) lie
   above the noise's own `1 - cover` quantile (`NOISE_Q`, measured at every 5 %: value noise bunches round 0.5, so
   `1 - cover` itself covered 14 % for a 20 % cell), so the covered area matches the map (`tests/farview.test.mjs`);
@@ -318,8 +318,8 @@ and of the far houses:
   full from 600 m.
 - **Streets past campus.** `streetmap.webp` (342 kB, 2048 x 2048, one texel 2 m, `tools/web-export/streetmap.py`)
   holds the distance to the nearest street edge, not a picture of the streets, so a street has a straight, even edge
-  from one texture read. Lines from OpenStreetMap; widths from the `width` tag, the lanes or the kind of street, and
-  the asphalt tone (`STREET` in `farview-math.js`), are UNVERIFIED. The model's own streets, campus and the scripted
+  from one texture read. Lines from OpenStreetMap; widths from the `width` tag, the lanes or the kind of street
+  (UNVERIFIED), the asphalt tone (`STREET` in `farview-math.js`) from the old streets in drone photographs. The model's own streets, campus and the scripted
   areas are left out of the map: run the tool again (its header gives the steps) when an area adds or drops a street,
   or two streets show side by side.
 - **Far houses** take the canopy colour by the cover share where they stand, walls more than roofs, so they sink into
@@ -351,12 +351,14 @@ anything compiles. Pure parts and tests: `viewer/haze-math.js`.
 
 - **How much.** The share of a surface's colour that survives a distance `d` (along the line of sight, not view
   depth, so the sides of a wide view are not clearer than its middle) is the larger of the near haze
-  `exp(-(0.00027 d)^2)` (the FogExp2 the viewer had before) and the far haze
-  `0.7 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 24 km in red, 14.9 km in green and 8.2 km in blue
-  (`HAZE`, `HAZE_RGB`, `HAZE_END`); the far haze takes over at about 2.5 km, and from 21 km it thins the rest of a
+  `exp(-(0.00012 d)^2)` and the far haze
+  `0.95 exp(-d / L) (1 - smoothstep(21 km, 29 km, d))`, with `L` 60 km in red, 42 km in green and 28 km in blue
+  (`STATES.clear` in `viewer/weather-math.js`, `HAZE_RGB`, `HAZE_END`); the far haze takes over at about 2.7 km, and from 21 km it thins the rest of a
   surface away, so the far hills melt into the horizon before the far ground (29 km) ends. Blue clears
   first, so the far ground, the Palisades and the skyline turn blue-grey with distance instead of fading to one flat
-  colour. UNVERIFIED: the lengths are set by eye against the standard views, for a clear day.
+  colour. The numbers are those of a clear day in the photographs (see "Daylight against the photographs"): the woods and
+  suburbs keep a dark green to the horizon, and over the 21 km to New York about 0.67, 0.58 and 0.45 of the red, green
+  and blue light arrive. The other weathers have their own.
 - **What colour.** The sky's own colour 1 degree above the horizon, toward the sun, square to it and away from it:
   three 1-pixel renders of the environment sky, read back each time the environment is baked again (the sun moved by
   more than 1.7 degrees). Drawn straight to the screen, three mixes fog after tone mapping, so the colours are tone
@@ -489,7 +491,7 @@ Scenery runs only when the camera moved: `scenery.js` refreshes the tree level o
 
 Leaf cards are double-sided, and three.js turns a back face's normal toward the camera, so a leaf seen from below faced the ground and took only the soil half of the sky light: overhead leaves were black blobs at eye level (#223). In the fragment shader of every leaf material (`look.js` `leafLight`) the normal is bent 65 % of the way to world up, whichever face is seen. Crowns read lit by the sky from above and below, and the sun's shadow map still darkens the leaves in a crown's own shade. The 65 % is UNVERIFIED, set by eye against the walk shots. Conifer crowns made of a few large cards still read as flat cards close up; that is the model's geometry, not the light.
 
-The leaf textures are khaki and go pale to near white where their alpha fades, so `leafLight` keeps only their light and dark and draws them in September greens (`LEAF_DEEP` to `LEAF_MID`, UNVERIFIED, set by eye). Each tree is a little lighter or darker, by a number from its instance's origin, and about one tree in ten is turning. A leaf card seen edge-on is at a grazing angle, where Fresnel made it mirror the sun as a warm grey sheen; the leaves keep a tenth of their direct and a third of their sky reflection.
+The leaf textures are khaki and go pale to near white where their alpha fades, so `leafLight` keeps only their light and dark and draws them in September greens (`LEAF_DEEP` to `LEAF_MID`, UNVERIFIED, set by eye). Each tree is a little lighter or darker, by a number from its instance's origin, and about one tree in ten is turning. The bed plants of a scripted plan (`SW_foliage_clump_…`) keep the colour of their file instead (`farview-math.js` `ownLeaf`), because there the colour tells the plant: red barberry, silver lavender, straw grass. A leaf card seen edge-on is at a grazing angle, where Fresnel made it mirror the sun as a warm grey sheen; the leaves keep a tenth of their direct and a third of their sky reflection.
 
 ### Tree sway
 
@@ -569,6 +571,47 @@ at every distance. A plain (not instanced) tree keeps its middle versions and ha
   At 45 m a full card is 0.28 x 0.61 px in the walk view, a grown one 0.8 x 1.7 px. The shrub's mean colour and
   covered area stay the same (rasterized: 111.7 to 111.8 / 255 red, 209 to 210 px at 45 m); its speckle changes.
 
+## Daylight against the photographs
+
+By day the campus has the lightness and the colours that it has in photographs, not in one part by itself but as a whole: lit
+walls, clay roofs, walks, lawns, trees, sky and the land to the horizon. The numbers come from ten drone photographs of
+August 2016 to October 2024 and, for the lawns, from ground photographs of summer 2026 (© Montclair State University, looked
+at for reference and not in this repository).
+
+- **How it was measured.** The camera of each photograph is known to a few pixels. The viewer draws the same view at the same
+  date and hour twice: once lit, once with one flat colour per material. Where the second picture holds one material, the median
+  of the photograph is set against the median of the viewer. A photograph has its own exposure and its own white: each one is
+  first divided by its own sunlit white walls, set to 0.58, the lightness they have in the viewer.
+- **Exposure** (`exposureAt`, `viewer/haze-math.js`). 0.756 in broad day, so sunlit white walls keep their shape instead of
+  burning out; 0.9 with the sun under 7 degrees and under a grey sky; 1.26 at night.
+- **Sky** (`daySky`, `viewer/sky-math.js`). The clear sky of broad day follows six photographs read at the horizon, at 5, 15 and
+  40 degrees and overhead: pale blue at the horizon, a full blue above, brighter toward the sun. It is laid over three's own sky,
+  which is white near the horizon at any exposure that suits the campus, and only over the sky that is seen and that colours the
+  haze; the sky that lights the shade is as it was. It fades out as the sun goes from 24 to 7 degrees (`broadDay`), so
+  golden hour, dusk and night are as they were.
+- **Surfaces** (`MEASURED` and `CLAY_ROOF_TONE`, `viewer/tone.js`; `COLOUR`, `blender/scripted/ground.py`). One clay for the red
+  roofs, a warm sand grey for the walks, red-brown mulch, and the brick of the plazas, of Calcia Hall, Freeman Hall and
+  Sprague Library.
+- **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
+  seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
+  0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
+  fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. The old streets are lighter
+  than they were (0.11), and no modelled asphalt is darker than that.
+- **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
+
+| Lightness (linear, 0 to 1) on a sunny day, white walls set to 0.58 | Photographs | Viewer |
+|---|---|---|
+| Walks of concrete | 0.33 to 0.38 | 0.34 to 0.35 |
+| Brick paving | 0.28 | 0.27 |
+| Clay roofs | 0.12 to 0.19 | 0.19 |
+| Lawns (photographs of autumn, winter and spring; the viewer has summer) | 0.05 to 0.09 | 0.08 to 0.11 |
+| Mulch | 0.04 | 0.04 |
+| Land from 1 km to the horizon | 0.07 to 0.12 | 0.10 to 0.12 |
+| New York, 21 km away | 0.19 and 0.27 | 0.25 |
+
+What is left: the houses of the town stand out at 0.17 to 0.40 where the photographs have 0.08, because in the
+photographs trees hide nearly all of them.
+
 ## Night sky
 
 What the sky shows after sunset, for the date and time chosen under Sun and weather. Nothing here runs per frame except
@@ -612,8 +655,8 @@ following the camera; a still view is not redrawn.
 - **Light after dark** (`look.js`). The hemisphere fill rises at night (sky `#5a6d96`, ground `#262a33`, up to 1.1). The one
   key light, by day the sun's, turns while its strength is 0 (`keyDirection`, `viewer/weather-math.js`): after dark it is a cool
   light (`#bcc8e2`, 0.3) from high toward the light dome over New York, so paths, lawns, walls and trees keep their shape at eye
-  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. The scene has the same lights at every hour, so nothing compiles at dusk. The exposure grows to 1.4 times
-  the day's while the sun goes from 1 degree up to 5 down (`exposureAt`, `viewer/haze-math.js`).
+  level and from the air. The warm light that the ground throws up onto the walls falls to a fifth, so lit windows stand out. The scene has the same lights at every hour, so nothing compiles at dusk. The exposure grows from
+  0.9 to 1.26 while the sun goes from 1 degree up to 5 down (`exposureAt`, `viewer/haze-math.js`; broad day has less).
 - **Lamps** (`look.js`, `viewer/lamp-math.js`, `viewer/lamp-glsl.js`). A lamp is known by its glass: posts placed as
   `Lamp_` instances, and every body of lamp glass in the scripted ground's meshes, by its material's name (`lampKind`,
   `bodies` in `viewer/lamp-math.js`; glass longer than 3 m is a pane). Its kind says how large its glow is, in what

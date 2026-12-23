@@ -4,7 +4,7 @@ const near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m ?? ''} ${a} is
 test('every state has every field, and clear is the viewer as it is', () => {
   assert.deepEqual(Object.keys(W.STATES), W.NAMES);
   for (const n of W.NAMES) for (const f of W.FIELDS) assert.equal(typeof W.STATES[n][f], 'number', `${n}.${f}`);
-  const c = W.STATES.clear; assert.deepEqual([c.near, c.far, c.len, c.cu0, c.cu1, c.cug, c.cua, c.sun, c.shadow], [0.00027, 0.7, 24000, 0.6, 0.86, 0.15, 0.8, 1, 1]);
+  const c = W.STATES.clear; assert.deepEqual([c.near, c.far, c.len, c.cu0, c.cu1, c.cug, c.cua, c.sun, c.shadow], [0.00012, 0.95, 60000, 0.6, 0.86, 0.15, 0.8, 1, 1]);
   for (const f of ['cover', 'shade', 'fill', 'env', 'fog', 'wet', 'white', 'rain', 'snow', 'top', 'disc']) assert.equal(c[f], 0, f);
 });
 test('clear gives today\'s light at every sun height', () => {

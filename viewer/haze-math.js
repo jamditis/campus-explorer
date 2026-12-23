@@ -2,6 +2,8 @@
 // the haze takes in each direction, read off the sky itself. Pure, no imports from three; look.js
 // does the drawing (the fog chunk) and the sky readback.
 
+import { broadDay } from './sky-math.js';
+
 /**
  * Share of a surface's colour that survives `d` metres of haze, 0 to 1. Two terms: the near haze the
  * viewer had before (exp(-(density * d)^2), FogExp2), and a slower
@@ -19,7 +21,9 @@ export function transmittance(d, { density, amount, far }) {
 export const HAZE_END = [21000, 29000];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** transmittance for red, green and blue: the far haze's length is shorter by `rgb` shares in each (look.js HAZE_RGB). */
+/** The far haze's length in green and blue is shorter than in red by these shares: air scatters blue light first. */
+export const HAZE_RGB = [0, 0.3, 0.53];
+/** transmittance for red, green and blue: the far haze's length is shorter by `rgb` shares in each (HAZE_RGB). */
 export const transmittanceRgb = (d, h, rgb) => rgb.map(k => transmittance(d, { ...h, far: h.far * (1 - k) }));
 
 // three.js ACESFilmicToneMapping (r170): its two matrices, row-major here (the shader writes them by column)
@@ -38,8 +42,12 @@ export function invert3(m) {
   ];
 }
 
-/** The exposure by the sun's height in degrees: a bright September afternoon by day, longer from sunset on, as a photographer sets it. UNVERIFIED, by eye */
-export const exposureAt = elevation => 0.9 * (1.4 - 0.4 * smooth(-5, 1, elevation));
+/**
+ * The exposure, as a photographer sets it: shorter in broad sunlight (sky-math.js broadDay), longer from sunset on, and as
+ * the sun's own light goes behind cloud (`cover`, 0 to 1). By day it puts sunlit white walls, lawns and clay roofs where
+ * photographs of the campus have them (docs/VIEWER.md, "Daylight against the photographs"); the rest is UNVERIFIED, by eye.
+ */
+export const exposureAt = (elevation, cover = 0) => 0.9 * (1.4 - 0.4 * smooth(-5, 1, elevation)) * (1 - 0.16 * broadDay(Math.sin(elevation * Math.PI / 180)) * (1 - cover));
 
 /** three.js ACESFilmicToneMapping (r170) for one linear RGB colour; `exposure` as renderer.toneMappingExposure. */
 export function acesFilmic(rgb, exposure = 1) {

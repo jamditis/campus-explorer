@@ -13,9 +13,9 @@ import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass } from './viewer/cat.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
-import { twilight } from './viewer/sky-math.js';
-import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
+import { twilight, broadDay, seenHorizon, DAY_SKY_GLSL } from './viewer/sky-math.js';
+import { acesFilmic, toSrgb, hazeColours, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, FACET, GAP } from './viewer/farview-math.js';
 import { latLonToLocal } from './viewer/geo.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { lampKind, lampsOf, lampsUp, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -37,11 +37,10 @@ export { fixTone, fixCat };
 // sun's bearing. The three values below are shared by reference with every built-in material (uniform
 // values that are plain objects survive three's per-material uniform copy), so changing them needs no
 // recompile; look.js sets them when the sun moves.
-export const HAZE_RGB = [0, 0.38, 0.66]; // the far haze's length in green and blue is shorter by these shares
 export const HAZE = {
   tint: { value: { x: 0, y: 0, z: 0 } },     // toward-the-sun horizon colour minus the away colour (screen sRGB)
   sun: { value: { x: 0, y: 0, z: -1 } },     // the sun's bearing as a horizontal unit vector (world); y: see applyHaze
-  shape: { value: { x: 0.7, y: 24000, z: 4, w: 1 } }, // far amount, far length in red (m), tint power, HAZE_RGB share
+  shape: { value: { x: STATES.clear.far, y: STATES.clear.len, z: 4, w: 1 } }, // far amount, far length in red (m), tint power, HAZE_RGB share
 };
 // The sun's shadow box is a square turned toward the sun: where it ends, every shadow past it stopped on one
 // straight line across the ground (a dead-straight diagonal seen from above). Shadows fade out over the box's
@@ -56,7 +55,6 @@ export const HAZE = {
 // The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
 // by eye); the land shader (canopy 'terrain') then gives each its tone by position
 const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
-const LAWN_NEAR = [0.8, 1, 0.65]; // linear gain on the land tone near the camera (see canopy: UNVERIFIED, matched to the photos)
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogPos = mvPosition.xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -203,7 +201,7 @@ const CITY = { value: 0 }; // city lights after dark, 0 by day to 1 at night (sh
 const GLINT = { value: new THREE.Color(0, 0, 0) };
 // the second lobe of the night sky's light dome: Newark and its airport (40.735 N, 74.164 W), bearing 168 degrees
 const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 180)];
-const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: '#76823f', roughness: .95 })); // the context model's sphere crowns
+const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(...CROWN_GREEN[0]), roughness: .95 })); // the context model's sphere crowns, in the canopy's green
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
 export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
@@ -218,11 +216,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const sunDir = new THREE.Vector3(0, 1, 0);
   scene.add(sky);
   const HORIZON = new THREE.Color('#c6d4e1');
-  // aerial perspective: about 15% haze at 1.5 km and 25% at 2 km on a clear afternoon; the far term
-  // (HAZE.shape) takes over past about 4 km. Its colour is read off the sky (sampleHorizon)
+  // aerial perspective: on a clear day about 6 % haze at 2 km, 10 % at 3 km and a third (of the red light) at New York, as in
+  // clear-day photographs; the far term (HAZE.shape) takes over at about 2.7 km. Its colour is read off the sky (sampleHorizon)
   // the look's own fog: renderPlain lends the scene's slot out, so the haze is always set on this object and the
   // slot is given it back, whatever happened while it was lent
-  const FOG = new THREE.FogExp2(HORIZON, 0.00027);
+  const FOG = new THREE.FogExp2(HORIZON, STATES.clear.near);
   scene.fog = FOG;
   scene.background = HORIZON;
 
@@ -274,37 +272,30 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- fair-weather clouds on the visible sky (not the environment sky): sparse soft cumulus on a flat layer, four
   // octaves of value noise, thinning to nothing toward the horizon, brightest toward the sun, warm when the sun is
   // low, dimmed with the sky at night. Still: they do not drift. Off on Low (CLOUDS.cloudK). UNVERIFIED look, set by eye ---
-  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, cloudDim: { value: 1 }, skyCap: { value: 0.6 } };
+  const CLOUDS = { cloudK: { value: 1 }, cloudWarm: { value: 0 }, cloudDim: { value: 1 } };
   Object.assign(u, CLOUDS, { wxBolt: WX.bolt, wxOptics: WX.optics, wxHaze: WX.haze, wxHazeT: WX.hazeT, wxFog: WX.fog, wxCum: WX.cum, wxCloudDrift: WX.cloudDrift });
   sky.material.fragmentShader = sky.material.fragmentShader.replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec4 wxCum; uniform vec2 wxCloudDrift;' + WXG.VIEW_PARS).replace(WXG.SKY_OUT, () => WXG.SKY_VIEW + WXG.SKY_OUT);
   sky.material.fragmentShader = sky.material.fragmentShader
     .replace('uniform vec3 up;', `uniform vec3 up;
-      uniform float cloudK; uniform float cloudWarm; uniform float cloudDim; uniform float skyCap;
+      uniform float cloudK; uniform float cloudWarm; uniform float cloudDim;
+      ${DAY_SKY_GLSL}
       float clHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
       float clNoise( vec2 p ) {
         vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
         return mix( mix( clHash( i ), clHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( clHash( i + vec2( 0.0, 1.0 ) ), clHash( i + 1.0 ), f.x ), f.y );
       }`)
-    .replace('if ( nightK > 0.0 ) {', `// a deeper blue up from the horizon than three's sky gives at this exposure: pale haze only in the lowest
-        // 4 to 6 degrees, then a clear blue that deepens upward (the horizon, which the haze takes its colour from,
-        // stays as it is). UNVERIFIED, set by eye
-        // three's sky is so bright near the horizon that a tint alone stays white once tone mapped: its brightness
-        // is capped first (skyCap), then tinted, on one ramp with no threshold: haze at 0.3 degrees, light blue a third of
-        // the way up a 0 to 5 degree view, full blue by about 6 degrees
-        { float sF = ( 1.0 - exp( - max( direction.y - 0.005, 0.0 ) / 0.028 ) ) * ( 1.0 - nightK ) * ( 1.0 - pow( max( dot( direction, vSunDirection ), 0.0 ), 12.0 ) ) * smoothstep( 0.12, 0.4, vSunDirection.y ); // not round the sun, nor at golden hour
-          float sL = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
-          retColor *= pow( min( 1.0, skyCap / max( sL, 1e-4 ) ), sF ); // in log steps: an even fall in brightness once tone mapped
-          // with a low sun, the gentler tint the sky had before (golden hour keeps its glow and its blue overhead)
-          float sLow = ( 1.0 - smoothstep( 0.12, 0.4, vSunDirection.y ) ) * smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK );
-          retColor = mix( retColor, retColor * vec3( 0.55, 0.75, 1.15 ), sF );
-          retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), sLow ); }
+    .replace('if ( nightK > 0.0 ) {', `// with a low sun a gentle tint only, so golden hour keeps its glow and its blue overhead; by broad day the clear
+        // sky that photographs of the campus show (sky-math.js daySky): three's own is white near the horizon at this exposure
+        float sD = dot( direction, vSunDirection ), sDay = broadDay( vSunDirection.y ) * ( 1.0 - nightK );
+        retColor = mix( retColor, retColor * vec3( 0.58, 0.8, 1.15 ), ( 1.0 - broadDay( vSunDirection.y ) ) * smoothstep( 0.02, 0.35, direction.y ) * ( 1.0 - nightK ) );
         retColor = mix( retColor, retColor * vec3( 0.75, 0.86, 1.0 ), smoothstep( 0.12, 0.6, direction.y ) * ( 1.0 - nightK ) );
+        retColor = mix( retColor, daySky( direction.y, sD ), dayShare( vSunDirection.y, sD ) * ( 1.0 - nightK ) );
         if ( cloudK > 0.0 && direction.y > 0.0 ) {
           vec2 cp = direction.xz / ( direction.y + 0.1 ) * 1.8 + vec2( 3.7, 1.9 ) + wxCloudDrift;
           float cn = 0.5 * clNoise( cp ) + 0.25 * clNoise( cp * 2.03 + 5.1 ) + 0.125 * clNoise( cp * 4.07 + 9.3 ) + 0.0625 * clNoise( cp * 8.1 + 2.7 );
           float cov = smoothstep( wxCum.x, wxCum.y, cn ) * smoothstep( 0.02, 0.1, direction.y ) * cloudK; // few, with soft edges, from just above the ridge
           float sunSide = pow( max( dot( direction, vSunDirection ), 0.0 ), 4.0 );
-          float lum = max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08;
+          float lum = mix( max( retColor.r, max( retColor.g, retColor.b ) ) * 1.08, 1.5, sDay ); // a sunlit cloud is white, whatever the blue behind it
           vec3 cCol = vec3( lum ) * mix( vec3( 1.0, 0.99, 0.97 ), vec3( 1.0, 0.72, 0.55 ), cloudWarm );
           cCol *= ( 1.12 - wxCum.z * smoothstep( wxCum.x + 0.1, wxCum.y + 0.04, cn ) + 0.3 * sunSide ) * cloudDim; // thicker cores shade grey, the sun side glows
           retColor = mix( retColor, cCol, cov * wxCum.w );
@@ -366,10 +357,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     let sx = sunDir.x, sz = sunDir.z; const l = Math.hypot(sx, sz);
     if (l > 1e-6) { sx /= l; sz /= l; } else { sx = 0; sz = -1; }
     const cover = WX.sky.value.x; WX.sky.value.x = 0; // the clear sky's colours: mixHorizon lays the cloud over them
-    const lin = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)]; WX.sky.value.x = cover;
+    const raw = [skyAt(sx, sz), skyAt(-sz, sx), skyAt(-sx, -sz)]; WX.sky.value.x = cover;
     renderer.setRenderTarget(was);
-    // the sky is never pure black: all zeros means the GPU could not read half float back
-    if (lin.every(c => c[0] === 0 && c[1] === 0 && c[2] === 0)) { fixedHorizon(); applyHaze(); return; }
+    // the sky seen, not the one that lights the shade: broad day lies over three's sky there (sky-math.js daySky)
+    const lin = seenHorizon(raw, sunDir.y);
+    if (!lin) { fixedHorizon(); applyHaze(); return; } // the GPU could not read half float back
     clearHor = lin; Object.assign(HAZE.sun.value, { x: sx, z: sz });
     mixHorizon();
   }
@@ -435,6 +427,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (q.shadows) { sun.shadow.mapSize.set(shadowPx(), shadowPx()); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     }
     keyWas.copy(keyDir); keyDir.fromArray(keyDirection(sunDir.toArray(), elevation, keyTop)); if (keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
+    renderer.toneMappingExposure = exposureAt(elevation, grey);
     sun.intensity = L.key; sun.shadow.intensity = wx.s.shadow;
     sun.color.copy(SUN_HIGH).lerp(SUN_LOW, low * 0.85);
     // glint: the sun under 10 degrees, above the horizon, and west of the campus (the skyline is east)
@@ -486,7 +479,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const bl = Math.hypot(sunDir.x, sunDir.z);
     if (bl > 1e-6) Object.assign(HAZE.sun.value, { x: sunDir.x / bl, z: sunDir.z / bl });
     u.sunPosition.value.copy(sunDir);
-    night = 1 - smooth(-8, 0, elevation); renderer.toneMappingExposure = exposureAt(elevation);
+    night = 1 - smooth(-8, 0, elevation);
     NIGHT_SKY.nightK.value = 1 - smooth(-10, -1, elevation);
     // the last sun colours the clouds; without it they stand dark before the blue
     CLOUDS.cloudWarm.value = (1 - smooth(1, 14, elevation)) * smooth(-4.5, -1.5, elevation); CLOUDS.cloudDim.value = 0.5 + 0.5 * smooth(-5, -1.5, elevation);
@@ -657,7 +650,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfFalls = { value: m.userData.falls ? 1 : 0 }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 };
       // one number per tree (its instance's or its mesh's origin), for the tree-to-tree spread of greens
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
@@ -669,7 +662,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           #endif
           vLfSeed = fract(sin(dot(floor(lfO.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; varying float vLfSeed;')
+        .replace('#include <common>', '#include <common>\n#define WX_LEAF\nuniform float lfFalls; uniform float lfOwn; varying float vLfSeed;')
         // the leaf texture is khaki, and pale to near white where its alpha fades: keep its light and dark but draw
         // it in September greens, deep to mid, a little different per tree, about one tree in ten turning
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
@@ -686,9 +679,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
-            lfG *= 0.85 + 0.3 * fract(vLfSeed * 7.13);
             lfG = mix(lfG, lfG * vec3(1.9, 1.15, 0.55), smoothstep(0.88, 0.97, vLfSeed) * 0.8);
-            diffuseColor.rgb = lfG;
+            diffuseColor.rgb = mix(lfG, diffuseColor.rgb, lfOwn) * (0.85 + 0.3 * fract(vLfSeed * 7.13)); // ownLeaf: the plan's colour
           }`)
         // a leaf card seen edge-on is at a grazing angle, where Fresnel makes any surface a mirror: with its normal
         // bent toward the sky (LEAF_UP) that mirrored the sun as a warm grey sheen over the green
@@ -1028,8 +1020,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caNear = canopyOn * smoothstep(150.0, 600.0, caDist);
           ${land ? `
           {
-            // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), lifted to a muted lawn
-            // (LAND_LIFT, UNVERIFIED, set by eye) at every distance, on the model's own ground and the skirt alike:
+            // the land cover map (OpenStreetMap: woods, lawns, homes, roads, water), brought to the lawns of the
+            // photographs (LAND_LIFT) at every distance, on the model's own ground and the skirt alike:
             // one tone by position, so no edge where one mesh ends. Near the camera the lawn texture's light and dark
             // stays on it (the ground's colour divided out). Grey in the map is a road or a car park, too coarse
             // to draw from: it takes the lawn's colour, and the streets come from the street map, below.
@@ -1049,11 +1041,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               { float lL = dot(lc, vec3(0.2126, 0.7152, 0.0722)), bL = dot(vec3(${LAND_BASE.join(', ')}), vec3(0.2126, 0.7152, 0.0722));
                 lc = mix(lc, lc * bL / max(lL, 0.001), (1.0 - smoothstep(bL * 0.7, bL, lL)) * (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet)); }
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
-              vec3 lTone = lc * vec3(${LAND_LIFT.join(', ')});
-              // a mown September lawn is a fuller green than the lifted map tone: sunlit lawn read at saturation
-              // 0.40 against 0.52 to 0.59 in Joe's campus photos. Fuller within 600 m, as it was by 1500 m (the far
-              // ground's own tone), so no edge; water keeps its colour
-              lTone *= mix(vec3(1.0), vec3(${LAWN_NEAR.join(', ')}), (1.0 - smoothstep(600.0, 1500.0, caDist)) * (1.0 - caWet));
+              vec3 lTone = lc * mix(vec3(${LAND_LIFT.join(', ')}), vec3(${WATER_LIFT.join(', ')}), caWet);
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
             }
@@ -1149,10 +1137,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     m.envMapIntensity = ENV[cat] ?? 0.5;
     const isAsphalt = cat === 'asphalt';
     if (isAsphalt && !m.map) {
-      // asphalt colours sampled from the ortho come out far too pale (up to linear 0.58, like fresh concrete);
-      // real pavement reflects about 0.05 (new) to 0.2 (old, grey). Keep each surface's relative tone, in that range.
+      // asphalt colours sampled from the ortho come out far too pale (up to linear 0.58, like fresh concrete). Keep
+      // each surface's relative tone, between the tones the photographs show: 0.11 (the old roads) to 0.19 (grey lots)
       const l = m.color.r * 0.2126 + m.color.g * 0.7152 + m.color.b * 0.0722;
-      if (l > 0) m.color.multiplyScalar(THREE.MathUtils.clamp(l * 0.42, 0.06, 0.19) / l);
+      if (l > 0) m.color.multiplyScalar(THREE.MathUtils.clamp(l * 0.42, 0.11, 0.19) / l);
     }
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;

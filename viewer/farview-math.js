@@ -19,13 +19,17 @@ export const FAR_OPEN = [0.06, 0.08, 0.04];
 export const FAR_BUILT = [0.13, 0.125, 0.115];
 export const FAR_WATER = [0.02, 0.03, 0.035];
 
-/** The skirt's land cover map (landcover.webp, linear) times this is its ground albedo. UNVERIFIED: set by eye. */
-export const LAND_LIFT = [1.75, 1.95, 1.75];
+/**
+ * The land cover map (landcover.webp, linear) times this is the open ground's albedo, near and far alike: a sunlit lawn is
+ * about a seventh as light as the white walls beside it, in the green of summer (docs/VIEWER.md, "Daylight against the photographs").
+ * WATER_LIFT is the same for the map's water: UNVERIFIED, set by eye.
+ */
+export const LAND_LIFT = [0.87, 0.98, 0.68], WATER_LIFT = [1.75, 1.95, 1.75];
 /** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
 export const LAND_BASE = [0.098, 0.141, 0.048];
 /** The street map (streetmap.webp, tools/web-export/streetmap.py): the pixel value at a street's edge and per metre from it, and the
- * asphalt's albedo (linear), set by eye against the modelled streets. UNVERIFIED tone. */
-export const STREET = { zero: 128, scale: 31.75, tone: [0.068, 0.063, 0.058] };
+ * asphalt's albedo (linear): the old roads of the photographs, the lowest tone look.js gives the modelled ones. */
+export const STREET = { zero: 128, scale: 31.75, tone: [0.115, 0.11, 0.103] };
 /** Crown albedo (linear): two greens mixed crown to crown, and a yellower one for some. UNVERIFIED: set by eye. */
 /** Near leaf greens, linear (UNVERIFIED, set by eye: a September oak or maple crown in sun, deep inside to mid outside). */
 export const LEAF_DEEP = [0.04, 0.08, 0.022], LEAF_MID = [0.085, 0.2, 0.035];
@@ -35,6 +39,9 @@ export function leafGreen(lum) {
   const t = sstep(0.02, 0.32, Math.min(0.45, Math.max(0, lum)));
   return LEAF_DEEP.map((d, i) => d + (LEAF_MID[i] - d) * t);
 }
+/** True for the leaves that keep the colour of their file: a scripted plan's bed plants (blender/scripted/plants.py), whose colour
+ * tells the plant (red barberry, silver lavender, straw grass). A tree or an older shrub draws in the greens above. */
+export const ownLeaf = name => /^SW_foliage_clump_/i.test(name ?? '');
 export const CROWN_GREEN = [[0.055, 0.08, 0.03], [0.045, 0.072, 0.04], [0.085, 0.09, 0.035]];
 
 /** Map coordinates (0 to 1, row 0 north) of a viewer point, or null outside the map. */

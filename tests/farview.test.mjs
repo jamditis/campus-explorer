@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, LANDMARKS, towerTop, TOWER_UNIT, TOWER_BLOCK, FACADES, FACADE_MEAN, GAP, towerFace, leafGreen, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_LIFT, LAND_BASE, STREET } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -85,4 +85,16 @@ test('leaf green runs deep to mid with the texel\'s luminance, green ahead of re
     assert.ok(g > r && g > b, `green at ${l}`);
     assert.ok(g >= last, `rising at ${l}`); last = g;
   }
+});
+
+test('a bed plant keeps the colour of its plan; trees and the older shrubs take the leaf greens', () => {
+  for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_straw', 'SW_foliage_clump_green.001']) assert.equal(ownLeaf(n), true, n);
+  for (const n of ['Leaf_RedMaple', 'ShrubLeafCard_Boxwood', 'needle_WhitePine', 'SW_foliage_hedge', 'SW_foliage_blossom_ffffff', '', undefined]) assert.equal(ownLeaf(n), false, String(n));
+});
+
+test('open land and the old streets are as light as in the photographs, against walls of 0.6', () => {
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, lawn = LAND_BASE.map((v, i) => v * LAND_LIFT[i]), land = lum(lawn);
+  assert.ok(land > 0.11 && land < 0.13, `lawn ${land}`); // about a seventh as light as a sunlit white wall, on screen
+  assert.ok(lawn[0] / lawn[1] > 0.55 && lawn[0] / lawn[1] < 0.65, `green, not olive: ${lawn[0] / lawn[1]}`); // the summer photographs
+  assert.ok(lum(STREET.tone) > 0.1 && lum(STREET.tone) < 0.12); // the lowest tone look.js gives the modelled roads
 });

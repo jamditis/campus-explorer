@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { transmittance, transmittanceRgb, acesFilmic, acesFilmicInverse, invert3, glslMat3, ACES_IN, toSrgb, hazeColours } from '../viewer/haze-math.js';
+import { HAZE_RGB, transmittance, transmittanceRgb, acesFilmic, acesFilmicInverse, invert3, glslMat3, ACES_IN, toSrgb, hazeColours, exposureAt } from '../viewer/haze-math.js';
+import { STATES } from '../viewer/weather-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} vs ${b}`);
 const H = { density: 0.00027, amount: 0.45, far: 16000 };
@@ -63,4 +64,25 @@ test('the inverse ACES undoes ACES, so High can mix haze as the screen does', ()
   const high = toSrgb(acesFilmic(acesFilmicInverse(screen.map(d => (d <= 0.04045 ? d / 12.92 : ((d + 0.055) / 1.055) ** 2.4)), 0.8), 0.8));
   high.forEach((x, i) => near(x, screen[i], 2e-3));
   assert.match(glslMat3([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), /^mat3\(1\.0+, 4\.0+, 7\.0+, 2\.0+/);
+});
+
+test('the exposure: short in broad sunlight, longer with a low sun, under cloud and at night', () => {
+  near(exposureAt(90), 0.756, 1e-12); near(exposureAt(24), 0.756, 1e-4);
+  for (const el of [1, 4, 6.8]) near(exposureAt(el), 0.9, 1e-12, 'golden hour as it was');
+  for (const el of [-5, -30]) near(exposureAt(el), 1.26, 1e-12, 'night as it was');
+  for (const el of [10, 40, 90]) near(exposureAt(el, 1), 0.9, 1e-12, 'a grey sky as it was');
+  let last = 2; for (let el = -8; el <= 90; el += 1) { const e = exposureAt(el); assert.ok(e <= last + 1e-12, `never longer with a higher sun, ${el}`); last = e; }
+  last = 0; for (let c = 0; c <= 1; c += 0.1) { const e = exposureAt(50, c); assert.ok(e > last, `longer under more cloud, ${c}`); last = e; }
+});
+
+test('on a clear day the far land keeps its own colour and New York stands in haze, as in the photographs', () => {
+  const s = STATES.clear, clear = d => transmittance(d, { density: s.near, amount: s.far, far: s.len });
+  assert.ok(clear(1500) > 0.95, 'the campus from its own ends');
+  assert.ok(clear(3000) > 0.88 && clear(3000) < 0.93, `the suburbs under it: ${clear(3000)}`);
+  // the photographs' far land and towers, set right by their white walls: about 0.85, 0.83 and 0.77 of their own light in
+  // red, green and blue arrive over 6 km, two thirds, over half and under half over the 21 km to New York
+  const rgb = d => transmittanceRgb(d, { density: s.near, amount: s.far, far: s.len }, HAZE_RGB), read = (d, want) => rgb(d).forEach((v, i) => near(v, want[i], 0.03, `${d} m, ${'rgb'[i]}`));
+  read(6000, [0.85, 0.83, 0.77]); read(21000, [0.67, 0.58, 0.45]);
+  const c = STATES.cloudy, cloudy = d => transmittance(d, { density: c.near, amount: c.far, far: c.len });
+  for (const d of [1000, 3000, 8000, 21000]) assert.ok(cloudy(d) < clear(d), `${d} m`);
 });
