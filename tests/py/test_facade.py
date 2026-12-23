@@ -12,6 +12,7 @@ from facade import (  # noqa: E402
     blocks,
     bow,
     carved,
+    doorleaf,
     grilles,
     inlay,
     lines,
@@ -449,6 +450,27 @@ class Bows(unittest.TestCase):
         self.assertAlmostEqual(volume(every(made)), 100 * math.radians(80) / 2 * 3, delta=0.6)
         for key in ("round glass", "round maroon", "maroon", "round base"):
             self.assertTrue(made[key], key)
+
+
+class DoorLeaf(unittest.TestCase):
+    N = {"stile": 0.17, "top": 0.17, "foot": 0.33, "thick": 0.05, "bar": 1.0, "pull": [0.85, 1.13]}
+
+    def test_a_leaf_is_closed_but_for_its_pane_and_stays_within_its_width(self):
+        made = doorleaf.leaf(0.93, 10.0, 12.4, 0.05, self.N)
+        for key in ("frame", "steel"):
+            self.assertEqual(loose(made[key]), [])
+            self.assertGreater(volume(made[key]), 0)
+            for a, _, z in (p for ring in made[key] for p in ring):
+                self.assertTrue(-1e-9 <= a <= 0.93 + 1e-9 and 10.0 <= z <= 12.4)
+        ((a0, _, z0), _, (a1, _, z1), _) = made["glass"][0]
+        self.assertAlmostEqual(a1 - a0, 0.93 - 2 * 0.17)
+        self.assertAlmostEqual(z0, 10.33)
+        self.assertAlmostEqual(z1, 12.23)
+
+    def test_the_bow_stands_outside_and_the_bar_inside(self):
+        d = [p[1] for ring in doorleaf.leaf(0.9, 0.0, 2.4, 0.05, self.N)["steel"] for p in ring]
+        self.assertLess(min(d), -0.05)
+        self.assertGreater(max(d), 0.1)
 
 
 if __name__ == "__main__":

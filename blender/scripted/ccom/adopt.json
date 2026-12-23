@@ -8,22 +8,6 @@
    {
     "name": "as_is",
     "objects": [
-     "CCOM atrium mullion h10",
-     "CCOM atrium mullion h11",
-     "CCOM atrium mullion h12",
-     "CCOM atrium mullion h13",
-     "CCOM atrium mullion h14",
-     "CCOM atrium mullion h8",
-     "CCOM atrium mullion h9",
-     "CCOM atrium mullion v0",
-     "CCOM atrium mullion v1",
-     "CCOM atrium mullion v2",
-     "CCOM atrium mullion v3",
-     "CCOM atrium mullion v4",
-     "CCOM atrium mullion v5",
-     "CCOM door frame +1",
-     "CCOM door frame -1",
-     "CCOM entrance threshold",
      "CCOM_equip_persdoor_20261014jf3",
      "CCOM_equip_persdoor_frame_20261014jf3",
      "CCOM_equip_persdoor_jamb-13.4_20261014jf3",
@@ -48,22 +32,7 @@
      "CCOM_equip_rolldoor_slat8_20261014jf3",
      "CCOM_equip_rolldoor_slat9_20261014jf3",
      "Campus building ID sign panel (UNVERIFIED)",
-     "Campus sign posts (UNVERIFIED position)",
-     "NH door pair 0 inside saddle (bronze)",
-     "NH door pair 1 inside saddle (bronze)",
-     "NI transom joint IN y10.59",
-     "NI transom joint IN y11.52",
-     "NI transom joint IN y12.10",
-     "NI transom joint IN y13.03",
-     "NI transom joint OUT y10.59",
-     "NI transom joint OUT y11.52",
-     "NI transom joint OUT y12.10",
-     "NI transom joint OUT y13.03",
-     "NI transom mid reveal IN",
-     "NI transom mid reveal OUT",
-     "NO EXIT sign housing over front doors (inside, UNVERIFIED)",
-     "NO EXIT sign letters E face",
-     "NO EXIT sign letters W face"
+     "Campus sign posts (UNVERIFIED position)"
     ]
    },
    {
@@ -121,7 +90,8 @@
       0.0
      ]
     },
-    "why": "the newsroom, moved up 0.14 m onto floor 1 at 137.55 (Joe: one level)"
+    "why": "the newsroom, moved up 0.14 m onto floor 1 at 137.55 (Joe: one level)",
+    "fix": "ccom_adopt_fixes:indoors"
    },
    {
     "name": "south_corridor_floor1",
@@ -228,26 +198,6 @@
      ]
     },
     "why": "the south corridor furniture, moved up 0.15 m onto floor 1 at 137.55 (Joe: one level)"
-   },
-   {
-    "name": "tower_lettering",
-    "objects": [
-     "CCOM tower 4a lettering COLLEGE OF",
-     "CCOM tower 4a lettering COMMUNICATION AND MEDIA"
-    ],
-    "transform": {
-     "rotate_z_deg": 0.0,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      -0.0486,
-      0.0118,
-      0.0
-     ]
-    },
-    "why": "the tower's lettering, moved 5 cm out of the scripted tower's west face (it stood up to 6 cm inside it)"
    },
    {
     "name": "atrium",
@@ -1194,7 +1144,8 @@
       0.0,
       0.14
      ]
-    }
+    },
+    "fix": "ccom_adopt_fixes:indoors"
    }
   ]
  },
@@ -1464,6 +1415,41 @@
   ],
   "S office lay-in ceiling grid (NO): it hung 0.7 m under the scripted ceiling over part of room 1011 only (#247 shot 6); 1011 has the scripted floor 1 ceiling": [
    "NO S office lay-in ceiling grid 2x2 ft (UNVERIFIED)"
+  ],
+  "the old entrance and west windows: door frame, threshold, saddles, transom, lobby window bars, the sign over the old doors and the tower's letters stood 1 to 2 m before the real walls; front.json builds the entrance and the letters": [
+   "CCOM atrium mullion h10",
+   "CCOM atrium mullion h11",
+   "CCOM atrium mullion h12",
+   "CCOM atrium mullion h13",
+   "CCOM atrium mullion h14",
+   "CCOM atrium mullion h8",
+   "CCOM atrium mullion h9",
+   "CCOM atrium mullion v0",
+   "CCOM atrium mullion v1",
+   "CCOM atrium mullion v2",
+   "CCOM atrium mullion v3",
+   "CCOM atrium mullion v4",
+   "CCOM atrium mullion v5",
+   "CCOM door frame +1",
+   "CCOM door frame -1",
+   "CCOM entrance threshold",
+   "NH door pair 0 inside saddle (bronze)",
+   "NH door pair 1 inside saddle (bronze)",
+   "NI transom joint IN y10.59",
+   "NI transom joint IN y11.52",
+   "NI transom joint IN y12.10",
+   "NI transom joint IN y13.03",
+   "NI transom joint OUT y10.59",
+   "NI transom joint OUT y11.52",
+   "NI transom joint OUT y12.10",
+   "NI transom joint OUT y13.03",
+   "NI transom mid reveal IN",
+   "NI transom mid reveal OUT",
+   "NO EXIT sign housing over front doors (inside, UNVERIFIED)",
+   "NO EXIT sign letters E face",
+   "NO EXIT sign letters W face",
+   "CCOM tower 4a lettering COLLEGE OF",
+   "CCOM tower 4a lettering COMMUNICATION AND MEDIA"
   ]
  }
 }
