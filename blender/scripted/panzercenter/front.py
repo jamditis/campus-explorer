@@ -65,10 +65,11 @@ def _doors(wall, d):
         for k, leaf in enumerate(bay["leaves"]):
             wall.leaf("east", leaf, (foot, d["z"][1] - g["bar"]), g, d["lights"])
             h, u = d["handle"], wall.ring[0][1] + g["back"] + g["step"]
-            s = leaf[1] - h["in"] if k % 2 == 0 else leaf[0] + h["in"]
-            low, high = ((s, u - h["out"], z) for z in h["z"])
+            left = k < len(bay["leaves"]) / 2  # hinged on the left, so the pull is on the right
+            s, lean = (leaf[1] - h["in"], -h["lean"]) if left else (leaf[0] + h["in"], h["lean"])
+            low, high = ((s + lean, u - h["out"], z) for z in h["z"])
             rods.append(("alu", h["radius"], low, high))
-            rods += [("alu", h["radius"], p, (p[0], u + 0.01, p[2])) for p in (low, high)]
+            rods += [("alu", h["radius"], p, (s, u + 0.01, p[2])) for p in (low, high)]
     v, line = d["hinges"], wall.line("east")
     z = foot, d["z"][1] - 0.02
     strips = [
@@ -95,6 +96,12 @@ def _pilasters(p):
             e = m["out"]
             ledge = block(line, (s[0] - e, s[1] + e), (-e, deep[1] - 0.03), m["z"])
             out["plinth" if name == "plinth" else "stucco"] += ledge
+    wall = Line((0.0, p["walls"]["u"][0]), NORTHWARD)
+    for name in ("plinth", "band"):  # both run on over the wall beside the pilasters to the doors
+        m = q[name]
+        z = m["z"][0] + LAP, m["z"][1] - LAP
+        for s in q["piers"]:
+            out["plinth" if name == "plinth" else "stucco"] += block(wall, s, (-m["out"], 0.03), z)
     return out
 
 

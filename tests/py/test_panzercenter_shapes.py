@@ -62,6 +62,17 @@ class Openings(unittest.TestCase):
             self.assertAlmostEqual(top, p["windows"]["z"][1], delta=0.1)
             self.assertLessEqual(top - 126.55, (s1 - s0) / 2 + 0.35)  # a half circle on posts
 
+    def test_every_pull_of_the_front_doors_is_on_the_side_away_from_the_hinges(self):
+        d = plan("front")["door_walls"]
+        rods = next(r for at, _, r in made("front") if at == "_walls")
+        grips = [foot[0] for _, _, foot, head in rods if foot[:2] == head[:2]]
+        leaves = [(bay, k) for bay in d["bays"] for k in range(len(bay["leaves"]))]
+        self.assertEqual(len(grips), len(leaves))
+        for s, (bay, k) in zip(grips, leaves, strict=True):
+            hinge = min(bay["leaves"][k], key=lambda v: min(abs(v - h) for h in d["hinges"]["s"]))
+            pull = min(bay["leaves"][k], key=lambda v: abs(v - s))
+            self.assertNotEqual(hinge, pull, (bay["s"], k))
+
     def test_the_north_gable_has_eight_small_windows(self):
         p = plan("gable")
         pieces = next(q for at, q, _ in made("gable") if at == "_windows")
