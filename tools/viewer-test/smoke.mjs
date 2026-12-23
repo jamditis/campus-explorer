@@ -402,14 +402,18 @@ try {
         time: +a.time.date, preset: a.time.preset, weather: [a.weather.name, a.weather.by], trains: a.trains.now.length, skip: a.frameSkip, covered: a.covered };
     });
     // a user's own view, time and weather. The rain asks for the weather front, whose first shot has a lens, a near plane, a light and a sky of its own
-    await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' }); });
-    // at rest: the lens too, which comes back from walk mode's (the step before) over some frames, seconds each in software
-    await page.waitForFunction(() => { const { app: a, camera: c } = window.__campus; return a.trains && a.weather.ready && Math.abs(c.fov - 50) < 0.06; }, null, { timeout: 60000 });
+    await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' });
+      // the lens at once: from walk mode's (the step before) it comes back over about ten frames, and in software a frame takes seconds
+      a.setLens(50); a.setLens(null); });
+    await page.waitForFunction(() => { const { app: a, camera: c } = window.__campus; return a.trains && a.weather.ready && Math.abs(c.fov - 50) < 0.06; }, null, { timeout: 180000 })
+      .catch(async () => assert.fail(`the view did not come to rest: ${await app(() => { const { app: a, camera: c } = window.__campus; return JSON.stringify({ trains: !!a.trains, rain: a.weather.ready, fov: c.fov, draws: a.renderer.info.render.frame }); })}`));
     const before = await state();
     await app(() => window.__campus.tools.cinema.start());
     await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'playing', null, { timeout: 180000 }).catch(() => assert.fail('no shot of the film played'));
-    const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { id: r.shot.id, near: r.shot.near, weather: r.weather }; });
-    assert.deepEqual([row.id, film.near, film.weather], ['land', row.near, ['cloudy', 'film']], 'the user’s rain begins the weather front');
+    const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { id: r.shot.id, near: r.shot.near, weather: [...r.weather] }; });
+    assert.deepEqual([row.id, film.near, film.weather[1], row.weather], ['land', row.near, 'film', ['cloudy', 'overcast']], 'the user’s rain begins the weather front');
+    // the shot turns from the first to the second after two seconds, which a slow machine is past when it is asked
+    assert.ok(row.weather.includes(film.weather[0]), `the shot has the weather of its plan: ${film.weather[0]}`);
     assert.ok(film.fov < 49 && film.time !== before.time && film.mode === 'orbit', `the shot has its own lens and light: ${JSON.stringify(film)}`);
     assert.equal(film.covered, false, 'the shot is drawn'); // nothing is, behind the still of a join
     await page.keyboard.press('KeyX'); // any key
