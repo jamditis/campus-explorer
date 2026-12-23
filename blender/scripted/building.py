@@ -12,7 +12,7 @@ import kit
 import massing
 from blantonexterior import model as blanton_exterior
 from clocks import model as tower_clock
-from colecupola import model as cole_cupola
+from coleexterior import model as cole_exterior
 from ground import sheet_material, sheet_uvs
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
@@ -34,7 +34,7 @@ EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
-    "cole_cupola": cole_cupola.build,
+    "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
     "district_energy_plant": energy_plant.build,
     "filming_tower": filmtower.build,

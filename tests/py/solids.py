@@ -72,11 +72,12 @@ def height(faces, s, u):
     return best
 
 
-def openings(parts, line, deep=0.3):
+def openings(parts, line, deep=0.3, what=("glass",)):
     """The panes that lie less than `deep` behind the wall face `line`, joined where only a bar
-    parts them: [(a0, a1, z0, z1, depth)], from left to right and from below."""
+    parts them: [(a0, a1, z0, z1, depth)], from left to right and from below. `what` are the
+    materials that count as panes."""
     out = []
-    for ring in faces_of(parts, "glass"):
+    for ring in faces_of(parts, *what):
         spots = [line.reach(p[:2]) for p in ring]
         depth = {round(d, 3) for _, d in spots}
         if len(depth) != 1 or not 0 <= min(depth) < deep:
@@ -165,7 +166,7 @@ def shared_planes(flat, rings):
     """Where two of the `flat` faces lie in one plane and look the same way, outside all `rings`:
     there the two flicker."""
     mass, found = Mass(rings), set()
-    for (p, n, d), (q, m, _) in pairs(flat):
+    for (p, n, d), (q, m, e) in pairs(flat):
         if sum(a * b for a, b in zip(n, m, strict=True)) < 0.9995:
             continue
         k = max(range(3), key=lambda c: abs(n[c]))
@@ -180,6 +181,8 @@ def shared_planes(flat, rings):
             at[j] = y0 + (h // 6 + 0.5) / 6 * (y1 - y0)
             if within(at[i], at[j], p, i, j) and within(at[i], at[j], q, i, j):
                 at[k] = (d - n[i] * at[i] - n[j] * at[j]) / n[k]
+                if abs(sum(a * b for a, b in zip(m, at, strict=True)) - e) > 2 * NEAR:
+                    continue  # far from the origin a slight tilt hides a distance between planes
                 out = [c + (NEAR + 0.004) * v for c, v in zip(at, n, strict=True)]
                 if not mass.hold(out):
                     found.add(tuple(round(c, 1) for c in at))

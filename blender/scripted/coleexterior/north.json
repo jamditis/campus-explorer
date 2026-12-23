@@ -1,0 +1,99 @@
+{
+  "zone": "Cole hall north",
+  "buildings": [
+    {
+      "name": "north",
+      "style": "cole_exterior",
+      "frame": {"origin": [-105.2, -62.85], "toward": [0.971052, -0.238870]},
+      "evidence": "Twelve drone photographs from the north-west (2020 to 2024), their cameras solved together on the scan of 2023 (0.5 px, roof planes met within 1 cm); edges read in up to twelve of them at once, place and depth together (+-1 to 3 cm).",
+      "unverified": "The depths of the panes behind their frames, the brackets of the downspouts, and everything the bushes hide. The gable wing's east side is the west one mirrored: it is only seen from far off.",
+      "wings": {
+        "wall": {"thick": 0.4, "top": 142.46, "join": 133.9, "out": 0.10},
+        "plinth": {"z": [133.735, 134.04], "out": 0.16, "slope": 134.15},
+        "string": {"z": [138.97, 139.28], "out": 0.035},
+        "great": {
+          "half": 1.31, "foot": 135.26, "ring": 0.365,
+          "apron": {"z": [134.97, 135.26], "more": 0.23},
+          "casing": 0.07, "front": 0.14, "sash": 0.04, "pane": 0.045,
+          "stile": 0.155, "at": 0.4025, "mullion": 0.115, "lights": [135.42, 137.46],
+          "panel": {"ledges": [[137.62, 137.70], [138.38, 138.46]], "out": [0.07, 0.045], "back": 0.05},
+          "fan": {"foot": 138.60, "rim": 0.125, "bar": 0.07}
+        },
+        "small": {
+          "half": 0.585, "foot": 131.65, "head": 133.72, "front": 0.20, "apron": [0.33, 0.225],
+          "out": 0.035
+        },
+        "sash": {
+          "casing": 0.065, "stop": 0.045, "bar": 0.06, "rail": 0.06, "foot": 0.05,
+          "steps": [0.03, 0.02, 0.04], "pane": 0.025
+        },
+        "high": {
+          "casing": 0.11, "stop": 0, "bar": 0.06, "rail": 0.06, "foot": 0.05,
+          "steps": [0.0, 0.05, 0.04], "pane": 0
+        }
+      },
+      "ends": [
+        {
+          "label": "_wing_west", "start": [-26.62, -14.55], "long": 23.99, "foot": 130.0,
+          "great": [3.58, 9.10, 14.895, 20.445], "blinds": [136.20, 136.20, 136.20, 136.20],
+          "small": [[4.226, 131.65, 132.70, 2], [9.025, 131.65, 132.70, 2], [14.88, 131.65, 132.70, 1], [19.71, 131.65, 132.70, 1]]
+        },
+        {
+          "label": "_wing_east", "start": [50.63, -14.60], "long": 23.91, "foot": 131.9,
+          "great": [3.29, 9.03, 14.90, 20.69], "blinds": [136.15, 136.40, 136.30, 135.75],
+          "small": [[3.29, 132.56, 133.20], [9.03, 132.56, 133.20], [14.90, 132.56, 133.20], [20.69, 132.56, 133.20, 2]]
+        }
+      ],
+      "green": {
+        "middle": -0.05, "axis": -0.035, "half": 9.64, "face": -1.13, "foot": 133.0,
+        "back": {"wall": -3.63, "over": -3.52, "coping": -3.57, "tiles": 143.46, "cap": [0.09, 0.08]},
+        "arch": {"half": 2.745, "spring": 142.97, "ring": 3.095, "out": 0.045, "edge": 0.08, "edge_out": 0.025, "gap": 0.01, "turns": [30, 60, 120, 150],
+          "levels": [135.17, 136.73, 138.31, 139.90, 141.48]},
+        "base": {"cap": [134.97, 135.25], "out": 0.02, "cap_out": 0.075, "slabs": [0.65, 0.61, 10], "joint": 0.008},
+        "windows": {
+          "at": 6.145, "half": 1.535, "z": [135.30, 141.35], "front": 0.09, "case": 0.10, "bars": [-0.90, 0.90],
+          "levels": [137.78, 138.48, 140.73], "wide": 0.07, "pane": 0.05
+        },
+        "lintel": {"half": 1.61, "top": 141.64, "out": 0.03},
+        "joint": {"wide": 0.012, "deep": 0.008, "at": 3.14},
+        "coping": {
+          "apex": 149.16, "slope": 0.5593, "shoulder": 144.28, "tall": 0.40, "out": 0.10, "slabs": 23, "slab": [0.065, 0.02],
+          "joints": [0.38, 1.04, 8]
+        },
+        "doors": {
+          "z": [134.42, 136.73], "front": 0.12, "side": [1.97, 2.56], "side_z": [134.55, 136.61], "post": 0.08, "meet": 0.967,
+          "pair": 1.86, "leaf": [134.45, 136.60], "panes": [[0.206, 0.83], [1.11, 1.73]], "pane_z": [134.68, 136.46],
+          "handles": {"off": 0.075, "z": [135.28, 135.62]}
+        },
+        "name": {"text": "SUSAN A. COLE HALL", "half": 1.71, "z": [136.905, 137.225], "top": 137.40},
+        "glass": {
+          "front": 0.09, "case": 0.19, "foot": 0.10, "bars": [-1.67, 1.67], "wide": [0.13, 0.105],
+          "levels": [138.72, 139.98, 141.20, 142.51, 143.25, 144.52], "pane": 0.06,
+          "panes": [3, 11, 3], "rows": [4, 4, 4, 4, 2, 4, null], "step": 0.307, "fine": 0.028, "proud": [0.034, 0.018]
+        },
+        "lantern": {"at": [3.885, -3.79], "out": 0.42, "plate": [136.30, 136.68], "foot": 136.68},
+        "spikes": [[-1.45, 149.2, 0.33], [-3.55, 149.2, 0.33]],
+        "boxes": [
+          ["horn", 3.45, 136.63, 0.09, 0.17, 0.07], ["iron", 3.49, 135.50, 0.045, 0.10, 0.03],
+          ["stone", 3.31, 135.50, 0.05, 0.09, 0.02], ["iron", 8.68, 135.41, 0.05, 0.09, 0.09], ["iron", -8.55, 135.41, 0.05, 0.09, 0.09]
+        ],
+        "sides": {
+          "half": 9.62, "from": -3.55, "turn": -18.61, "to": -23.50, "step": 0.08, "foot": 131.0, "slat": 0.12,
+          "windows": {
+            "at": [-6.155, -11.16, -16.165], "half": 1.97, "z": [135.24, 141.33], "front": 0.08, "case": 0.07, "bars": [-1.45, 1.45],
+            "levels": [137.80, 138.52, 140.76], "wide": 0.09, "pane": 0.05, "panel": 2
+          },
+          "sill": {"z": 134.92, "more": 0.27, "out": 0.06},
+          "small": {
+            "at": -21.60, "half": 0.71, "z": [135.27, 137.67], "meet": 136.52, "blind": 0, "apron": [0.29, 0.23],
+            "label": {
+              "z": 138.09, "more": 0.33, "tall": 0.10, "out": 0.09, "turn": 0.42,
+              "drop": [[0.045, 0.04, -0.12], [0.09, 0.09, -0.045], [0.115, 0.115, -0.035], [0.115, 0.115, 0.005]]
+            }
+          },
+          "louvres": [[-14.15, -17.88, 131.70], [-20.86, -22.30, 131.65]]
+        }
+      }
+    }
+  ]
+}
