@@ -24,6 +24,7 @@ KINDS = {
     "brick": "brick",
     "pavers": "pavers",
     "brick_pavers": "pavers_red",
+    "flagstone": "pavers_flagstone",  # look.js draws stones of random shape for this name
     "turf": "turf",
     "lawn": "lawn",
     "mulch": "mulch",

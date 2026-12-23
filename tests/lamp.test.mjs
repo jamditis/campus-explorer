@@ -50,6 +50,8 @@ test('lampKind: which glass lights up after dark, by its material', () => {
   assert.ok(size('SW_glass_lamp_globe') > 2 && size('SW_glass_lamp_lens') > 2);
   assert.ok(size('SW_glass_lamp_bulb') < 1 && size('SW_glass_lamp_bulb') > 0, 'a festoon bulb glows small');
   assert.ok(lampKind('SW_glass_lamp_blue').rgb[2] > lampKind('SW_glass_lamp_blue').rgb[0], 'the emergency phone is blue');
+  const up = lampKind('SW_glass_lamp_uplight'); // round lights let into the Kasser terrace's floor
+  assert.ok(up?.size < 1 && up.light < 0.25, 'a light in the floor throws its light up, little of it on the floor');
   for (const n of ['SW_glass_flood_lens', 'Glass_window', 'SW_metal_lamp_dark', 'NJT_headlight', undefined]) assert.equal(lampKind(n), null, `${n}`);
 });
 
@@ -95,7 +97,7 @@ test('paintLamps: an old map is wiped, lamps outside it cost nothing, and one pa
   assert.ok(texel(paintLamps([lamp(0.5, 0.5, { k: 0.25 })], BOX, out, v => v * 2), 0.5, 0.5)[3] === 0.5, 'through `half` into the texture\'s own numbers');
 });
 test('every kind of lamp says how high it hangs', () => {
-  for (const [name, object] of [['lamp_globe'], ['lamp_lens'], ['lamp_slot'], ['lamp_bulb'], ['lamp_blue'], ['GlobeGlass_opal'], ['lamp_frosted', 'canopy lamp']]) assert.ok(lampKind(name, object).h > 0.5, name);
+  for (const [name, object] of [['lamp_globe'], ['lamp_lens'], ['lamp_slot'], ['lamp_bulb'], ['lamp_blue'], ['lamp_uplight'], ['GlobeGlass_opal'], ['lamp_frosted', 'canopy lamp']]) assert.ok(lampKind(name, object).h > 0.5, name);
   assert.ok(lampKind('lamp_lens').h > lampKind('lamp_globe').h, 'the lights of a car park hang higher');
 });
 test('the lamps\' shader text finds its place in the vendored three.js', async () => {

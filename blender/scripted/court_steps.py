@@ -35,16 +35,40 @@ class Field:
         return self._r(q) @ self.w[:-3] + np.c_[np.ones(len(q)), q] @ self.w[-3:]
 
 
+def own_level(surfaces):
+    """height(x, y) of the ground there when the surface on top (`surfaces` sorted by layer, as
+    layout.load leaves them) has a `field` or a `level` of its own; None elsewhere, where the graded
+    LiDAR gives the height. What stands on a terrace stands on it so, and not on the slope that the
+    LiDAR's smoothing makes of it."""
+    if not any("field" in s or "level" in s for s in surfaces):
+        return lambda x, y: None
+    top = [
+        (geom.bounds(s["ring"]), s, Field(s["field"]) if "field" in s else None)
+        for s in reversed(surfaces)
+    ]
+
+    def height(x, y):
+        for (x0, y0, x1, y1), s, field in top:
+            if not (x0 <= x <= x1 and y0 <= y <= y1 and geom.inside(s["ring"], x, y)):
+                continue
+            if any(geom.inside(h, x, y) for h in s["holes"]):
+                continue
+            return float(field(x, y)[0]) if field else s.get("level")
+        return None
+
+    return height
+
+
 def lines(part, gap=2.0):
     """The flight's plan lines, from the top riser to the foot riser: one row of points per riser,
     the same number in each, corner to corner. `line` runs along the middle of the flight with the
-    lower level on its right."""
-    pts = []
-    for a, b in zip(part["line"], part["line"][1:], strict=False):
+    lower level on its right; a corner with a radius [x, y, r] makes an arc of it."""
+    pts, line = [], geom.expand(part["line"], False)
+    for a, b in zip(line, line[1:], strict=False):
         n = max(1, round(float(np.hypot(b[0] - a[0], b[1] - a[1])) / gap))
         k = np.arange(n)[:, None] / n
         pts.append(np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k)
-    base = [tuple(p) for p in np.concatenate([*pts, [part["line"][-1]]])]
+    base = [tuple(p) for p in np.concatenate([*pts, [line[-1]]])]
     half, risers = part["run"] / 2, part["risers"]
     off = [half - part["run"] * k / (risers - 1) for k in range(risers)]
     return [np.asarray(geom.offset(base, o, False), float)[:, :2] for o in off]

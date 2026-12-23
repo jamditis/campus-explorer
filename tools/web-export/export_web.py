@@ -823,6 +823,8 @@ def flatten(m):
         base = [sum(e[i] for e in rr) / len(rr) for i in range(3)] if rr else [0.18, 0.28, 0.10]
         tl = sum(img_avg(cimg)[:3]) / 3 if cimg else 1.0
         LEAFT[m.name] = [max(0.03, min(1.0, c / max(0.15, tl))) for c in base]
+        if sw_kind(m):  # a scripted plant's colour is the plan's (its viewport colour), not a species' hue
+            LEAFT[m.name] = [float(c) for c in m.diffuse_color[:3]]
         if cimg:
             tc = nt.nodes.new("ShaderNodeTexImage")
             tc.image = cimg

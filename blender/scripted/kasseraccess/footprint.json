@@ -4,14 +4,101 @@
     {
       "name": "entry access",
       "style": "kasser_access",
-      "stair_rails": [
-        [[76.29, 7.97, 130.33], [73.23, 7.97, 131.80]],
-        [[76.29, 9.65, 130.33], [73.23, 9.65, 131.80]],
-        [[75.37, 15.86, 130.32], [72.38, 14.91, 131.80]],
-        [[74.84, 17.61, 130.47], [72.14, 16.72, 131.80]]
+      "frame": {
+        "origin": [-250.1, -46.7],
+        "toward": [50.5, -12.8]
+      },
+      "floor": {
+        "edge": 72.94,
+        "level": 131.66,
+        "fall": 0.0088,
+        "walls": [[56.0, 43.1], [56.0, 34.7], [60.85, 17.0], [64.0, 17.6], [65.22, 13.6], [57.87, 10.32], [56.93, 5.55], [52.8, 6.2], [52.8, 2.1], [63.1, 2.1], [63.1, 5.0], [64.3, 5.0], [64.3, 6.4]],
+        "slab": 1.83,
+        "joints": [47.575, -44.605],
+        "tones": {
+          "first": [-4, -1],
+          "rows": [
+            "........1....",
+            ".......222...",
+            "...0..22222..",
+            "..111222212..",
+            ".1111221222..",
+            "211001112222.",
+            "...00...1122.",
+            ".........012.",
+            ".........001.",
+            "..........01.",
+            "..........001",
+            "...........01",
+            "............0"
+          ]
+        }
+      },
+      "stair": {
+        "risers": 11,
+        "foot": 130.024,
+        "rise": 0.1507,
+        "tread": 0.305,
+        "centre": [108.087, 48.08],
+        "radius": 48.94,
+        "ends": [40.1, 35.1, 30.1, 25.1, 20.1, 15.1, 10.1],
+        "north": 43.65,
+        "south": [3.77, 6.5],
+        "landing": 8,
+        "landing_from": 71.1,
+        "band": 0.77,
+        "strip": [54.7, 43.1],
+        "under": 129.7
+      },
+      "plates": [
+        {"name": "lane 1, foot", "s": [76.5, 71.3], "u": [2.3, 3.5], "z": [130.02, 130.15]},
+        {"name": "lane 1", "s": [71.3, 64.95], "u": [2.3, 3.5], "z": [130.15, 130.69]},
+        {"name": "west landing", "s": [64.95, 63.2], "u": [2.3, 4.75], "z": [130.69, 130.69]},
+        {"name": "lane 2", "s": [64.95, 71.1], "u": [3.7, 4.75], "z": [130.69, 131.2296]},
+        {"name": "lane 3", "s": [71.1, 64.3], "u": [5.0, 6.2], "z": [131.2296, 131.736]}
       ],
-      "evidence": "Dec. 1 entry and ramp photos in #314, the Commons theater facade photograph (https://commons.wikimedia.org/wiki/File:MSU_Kasser_Theater.jpg), NJOGIS 2020 ortho, the published stair and plaza surfaces, and Montclair's venue directions (https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-venue-rentals-and-box-office).",
-      "unverified": "Ramp lengths, landing elevations between surveyed levels, walls and rail positions are fitted to photographs and the published model."
+      "walls": [
+        {"name": "plaza side", "s": [63.2, 76.4], "u": [1.57, 2.37], "top": 132.02, "foot": 127.9},
+        {"name": "court side", "s": [53.0, 63.2], "u": [1.45, 2.2], "top": 132.02, "foot": 127.9},
+        {"name": "court ledge", "s": [53.0, 63.2], "u": [1.05, 1.45], "top": 131.77, "foot": 127.9},
+        {"name": "between lanes 1 and 2", "s": [64.5, 76.5], "u": [3.43, 3.77], "top": 132.02, "foot": 129.4},
+        {"name": "between lanes 2 and 3", "s": [63.0, 71.1], "u": [4.67, 5.07], "top": 132.02, "foot": 129.4},
+        {"name": "terrace side", "s": [64.2, 73.6], "u": [6.1, 6.5], "top": 132.02, "foot": 129.4},
+        {"name": "west end", "s": [63.0, 63.3], "u": [2.37, 4.67], "top": 132.02, "foot": 129.4}
+      ],
+      "coping": {
+        "thick": 0.1,
+        "over": 0.02,
+        "stone": 2.297,
+        "joint": 0.008
+      },
+      "rails": [
+        {"name": "terrace side", "from": [73.54, 6.25], "to": [64.39, 6.25], "bays": 6, "top": 133.09},
+        {"name": "middle", "from": [70.82, 4.87], "to": [63.1, 4.87], "bays": 6, "top": 133.09},
+        {"name": "west end", "from": [63.1, 4.87], "to": [63.1, 2.05], "bays": 2, "top": 133.09},
+        {"name": "court side", "from": [63.1, 2.05], "to": [53.05, 2.05], "bays": 9, "top": 133.09},
+        {"name": "low rail", "from": [74.65, 3.6], "to": [64.6, 3.6], "bays": 9, "top": 132.49}
+      ],
+      "grips": [
+        {"u": 2.44, "wall": 2.37, "s": [76.8, 65.0]},
+        {"u": 3.36, "wall": 3.43, "s": [76.8, 65.0]},
+        {"u": 3.84, "wall": 3.77, "s": [64.9, 71.3]},
+        {"u": 4.6, "wall": 4.67, "s": [64.9, 71.3]},
+        {"u": 5.14, "wall": 5.07, "s": [71.2, 64.5]},
+        {"u": 6.03, "wall": 6.1, "s": [71.2, 64.5]}
+      ],
+      "handrails": [
+        {"u": 6.6, "riser": 1},
+        {"u": 8.05, "riser": 1},
+        {"bearing": 42.1, "riser": 2},
+        {"bearing": 40.4, "riser": 2},
+        {"bearing": 30.0, "riser": 5},
+        {"bearing": 28.3, "riser": 5}
+      ],
+      "uplights": [[64.36, 14.45], [62.55, 19.05], [61.2, 23.45], [60.0, 27.85], [59.1, 32.45], [58.7, 37.05], [58.4, 42.05], [58.1, 8.15]],
+      "sconce": [76.5, 3.6, 131.55],
+      "evidence": "2023 LiDAR (USGS NJ_NE6County_B23): the floor's plane, the stair's arc and levels, the walls' tops, the paving at the foot. Montclair State photographs from the air (2020 and 2023): the ramp's three runs, walls, rails, step ends, slab joints and tones, ground lights. Commons photograph of the front (https://commons.wikimedia.org/wiki/File:MSU_Kasser_Theater.jpg). The owner's word on the pictures of this work (22 December 2026, no link): nothing stands across the ramp, and the floor runs to the building in the corner.",
+      "unverified": "The levels in the lanes between the landings, the pipe grips' brackets and the rail's bar sizes are read from photographs, within about 3 cm."
     }
   ],
   "supersede": {
@@ -19,13 +106,17 @@
       {
         "name": "kasser_ramp_clearing",
         "ring": [[-190.241, -59.871], [-174.984, -63.738], [-173.91, -59.502], [-189.167, -55.635]],
-        "keep": ["^(?!Alexander Kasser Theater roof .* (?:Arcade_concrete_floor_ck|Arcade_stucco_white_ck|Arcade_rail_maroon_ck)$)"],
+        "keep": [
+          "^(?!Alexander Kasser Theater roof .* (?:Arcade_concrete_floor_ck|Arcade_stucco_white_ck|Arcade_rail_maroon_ck)$)"
+        ],
         "why": "Clear the part of the filled terrace, cheek wall and guard that stand in the two ramp lanes."
       },
       {
         "name": "kasser_stair_rails",
         "ring": [[-177.81, -57.183], [-173.641, -58.239], [-172.45, -53.538], [-176.618, -52.481]],
-        "keep": ["^(?!Alexander Kasser Theater roof .* Arcade_rail_maroon_ck$)"],
+        "keep": [
+          "^(?!Alexander Kasser Theater roof .* Arcade_rail_maroon_ck$)"
+        ],
         "why": "Replace the existing entry stair pipes while keeping the concrete tread geometry."
       }
     ]

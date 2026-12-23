@@ -226,12 +226,31 @@ def line_distance(line, x, y, closed=False):
 TRUNK_CLEAR = 0.75
 
 
-def fence_lines(fences):
-    """The plan's walls and fences as polylines, a closed one with its closing segment."""
+def fence_lines(fences, hedges=True):
+    """The plan's walls and fences as polylines, a closed one with its closing segment; without the
+    hedges where they are obstacles: a young tree may grow in a hedge's row."""
     out = []
     for f in fences:
+        if f.get("kind") == "hedge" and not hedges:
+            continue
         line = expand(f["path"], f.get("closed", False))
         out.append(line + line[:1] if f.get("closed") else line)
+    return out
+
+
+def graded(path, levels):
+    """One height per point of `path`: `levels` is a number, or numbers spread evenly along the
+    path's length (two: from its start to its end)."""
+    if isinstance(levels, int | float):
+        return [levels] * len(path)
+    walked = [0.0]
+    for a, b in zip(path, path[1:], strict=False):
+        walked.append(walked[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    out, last = [], len(levels) - 1
+    for d in walked:
+        t = d / (walked[-1] or 1.0) * last
+        k = min(int(t), last - 1)
+        out.append(levels[k] + (levels[k + 1] - levels[k]) * (t - k))
     return out
 
 

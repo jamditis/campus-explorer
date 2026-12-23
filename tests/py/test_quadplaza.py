@@ -44,6 +44,14 @@ class Steps(unittest.TestCase):
         self.assertAlmostEqual(rows[0][0][1], 0.75)
         self.assertAlmostEqual(rows[-1][0][1], -0.75)
 
+    def test_a_curved_flight_has_concentric_risers(self):
+        # a corner of radius 6 on the line: every riser is an arc about the same centre
+        bend = {"line": [[0, 0], [10, 0, 6], [10, 10]], "run": 1.2, "risers": 4}
+        for off, row in zip((0.6, 0.2, -0.2, -0.6), court_steps.lines(bend), strict=True):
+            turn = row[(row[:, 0] > 4.5) & (row[:, 1] < 5.5)]
+            self.assertGreater(len(turn), 8)
+            np.testing.assert_allclose(np.hypot(turn[:, 0] - 4, turn[:, 1] - 6), 6 - off, atol=0.02)
+
     def test_even_risers_from_level_to_level(self):
         rows = court_steps.lines(FLAT)
         top, foot, tread = court_steps.levels(rows, self.upper, self.lower)

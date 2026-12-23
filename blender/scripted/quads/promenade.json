@@ -107,19 +107,6 @@
    "evidence": "NJ 2020 ortho"
   },
   {
-   "name": "up promenade south end",
-   "kind": "concrete",
-   "ring": [
-    [-44.98, -57.2],
-    [-42.8, -54.0],
-    [-48.87, -54.0],
-    [-48.27, -57.2]
-   ],
-   "layer": 3,
-   "evidence": "NJ 2020 ortho",
-   "unverified": "the ortho shows a building site past here; the walk narrows to the one the model has"
-  },
-  {
    "name": "up promenade north",
    "kind": "concrete",
    "ring": [
@@ -293,34 +280,6 @@
     [-39.2, -17.3],
     [-40.61, -23.0],
     [-41.22, -23.0]
-   ],
-   "layer": 3,
-   "evidence": "the walk of the model that ends here"
-  },
-  {
-   "name": "up east joint 1",
-   "kind": "concrete",
-   "ring": [
-    [-40.96, -51.8],
-    [-39.61, -46.3],
-    [-40.65, -45.3],
-    [-41.26, -45.3],
-    [-43.11, -52.8],
-    [-42.5, -52.8]
-   ],
-   "layer": 3,
-   "evidence": "the walk of the model that ends here"
-  },
-  {
-   "name": "up east joint 2",
-   "kind": "concrete",
-   "ring": [
-    [-35.58, -30.0],
-    [-35.01, -27.7],
-    [-36.06, -26.7],
-    [-36.66, -26.7],
-    [-37.72, -31.0],
-    [-37.12, -31.0]
    ],
    "layer": 3,
    "evidence": "the walk of the model that ends here"
@@ -809,18 +768,22 @@
    "unverified": "the lamp itself: the look of the others on the walk"
   },
   {
-   "name": "up bike rack 2",
-   "kind": "bike_rack",
-   "at": [-48.6, -45.6],
-   "evidence": "the main model has it on the edge of the walk",
-   "unverified": "place: moved off the walk"
+   "name": "up lamp by the west hall 1",
+   "kind": "post_lamp",
+   "at": [-44.2, -30.2],
+   "evidence": "drone photos of October 2020 and 2024"
   },
   {
-   "name": "up lamp 11",
-   "kind": "lamp",
-   "at": [-48.37, -48.4],
-   "evidence": "NJ 2020 ortho",
-   "unverified": "the main model has a lamp here, on the walk; moved to its edge"
+   "name": "up lamp by the west hall 2",
+   "kind": "post_lamp",
+   "at": [-47.1, -43.3],
+   "evidence": "drone photos of October 2020 and 2024"
+  },
+  {
+   "name": "up lamp by the west hall 3",
+   "kind": "post_lamp",
+   "at": [-49.8, -55.8],
+   "evidence": "drone photos of October 2020 and 2024"
   },
   {
    "name": "up bike rack",

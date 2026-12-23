@@ -169,7 +169,9 @@ class PlanFiles(unittest.TestCase):
             for s in lay["surfaces"]:
                 self.assertIn(s["kind"], layout.LAYER, s["name"])
                 self.assertGreaterEqual(len(s["ring"]), 3, s["name"])
-                self.assertGreater(geom.area(s["ring"]), 0.5, s["name"])  # anticlockwise, no sliver
+                # anticlockwise, no slip of the pen: the smallest real ones are a lamp's footing, a
+                # cover slab, the strip that closes the ground along a flight's head (0.1 to 0.4 m2)
+                self.assertGreater(geom.area(s["ring"]), 0.1, s["name"])
                 self.assertNotIn(s["name"], names, "surface names are unique")
                 names.add(s["name"])
                 for x, y in s["ring"]:

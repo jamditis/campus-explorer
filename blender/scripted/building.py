@@ -17,6 +17,7 @@ from ground import sheet_material
 from kasseraccess import model as kasser_access
 from northeast import energy_plant
 from quadplaza import model as court_flight
+from quads import model as quads
 from railbridge import model as railway_bridge
 from streetcrossing import model as street_crossing
 from webster import diner
@@ -25,11 +26,15 @@ WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concre
 PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
 EXTERIOR_MODELS = {
+    "arcade": quads.build_arcade,
     "blanton_exterior": blanton_exterior.build,
     "cole_cupola": cole_cupola.build,
     "court_steps": court_flight.build,
     "district_energy_plant": energy_plant.build,
     "kasser_access": kasser_access.build,
+    "light_frame": quads.build_light_frame,
+    "light_tower": quads.build_light_tower,
+    "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_diner": diner.build,
     "street_crossing": street_crossing.build,
@@ -163,7 +168,7 @@ def _recessed(b, part, cells, hexes):
     reveal = kit.mat("plaster", "reveal_" + hexes["wall"][1:], kit.srgb(hexes["wall"]), 0.9)
     fhex, shex = w.get("frame", "#2e3033"), w.get("sill_colour", "#cdc4b2")
     frame = kit.mat("metal", "frame_" + fhex[1:], kit.srgb(fhex), 0.5)
-    sill = kit.mat("stone", "sill_" + shex[1:], kit.srgb(shex), 0.8)
+    sill = kit.mat("concrete", "sill_" + shex[1:], kit.srgb(shex), 0.8)
     glass = kit.mat("glass", "window", kit.srgb("#2b3640"), 0.15)
     for c in cells:
         a, u, n = c["a"], c["u"], c["n"]
@@ -305,7 +310,7 @@ def _arch_surround(b, pt, s0, s1, z0, z1, sur):
     jamb from the sill (or from the surround's own `z0`, below a door) and over the head, with
     its outer and inner edges closed."""
     w, d = sur.get("width", 0.45), sur.get("depth", 0.1)
-    mat = kit.mat("stone", "surround_" + sur["colour"][1:], kit.srgb(sur["colour"]), 0.7)
+    mat = kit.mat("concrete", "surround_" + sur["colour"][1:], kit.srgb(sur["colour"]), 0.7)
     inner = massing.arch_curve(s0, s1, z1)
     outer = massing.arch_curve(s0 - w, s1 + w, z1 + w)
     # the inner and outer edges of the whole band, from the left foot over the top to the right
@@ -338,9 +343,7 @@ def _storefront(b, ring, dr, hexes):
     for sx, sy in ((s0, 1), (s1, -1)):
         q = [pt(sx, z0, 0), pt(sx, z0, -0.3), pt(sx, z1, -0.3), pt(sx, z1, 0)]
         b.faces(q if sy > 0 else q[::-1], [(0, 1, 2, 3)], reveal)
-    leaves = sorted(
-        tuple(sorted(_on_wall(ring, lf)[3:5])) for lf in dr.get("leaves", ())
-    )
+    leaves = sorted(tuple(sorted(_on_wall(ring, lf)[3:5])) for lf in dr.get("leaves", ()))
     gaps, at = [], s0
     for la, lb in leaves:
         if la - at > 0.02:

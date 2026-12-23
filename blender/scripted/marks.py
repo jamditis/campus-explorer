@@ -75,6 +75,29 @@ def arrow(at, angle, shape, length=None):
     return [[to_model((u - full / 2) * k, v * k) for u, v in r] for r in rings]
 
 
+def wheelchair(at, angle, height=1.0):
+    """The symbol of access as paint outlines, `height` metres high, its middle `at`, upright for
+    a reader who faces `angle`; the chair faces the reader's right."""
+
+    def stroke(line, w):
+        a, b = geom.offset(line, w / 2), geom.offset(line, -w / 2)
+        return a + b[::-1]
+
+    def arc(u, v, r, a0, a1, n):
+        turn = [math.radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+        return [(u + r * math.cos(a), v + r * math.sin(a)) for a in turn]
+
+    # right and up of the symbol's middle, for a height of 1
+    shapes = [
+        arc(-0.14, 0.42, 0.08, 0, 330, 11),  # the head
+        stroke([(-0.13, 0.31), (-0.09, -0.02), (0.16, -0.02), (0.28, -0.36), (0.38, -0.33)], 0.09),
+        stroke([(-0.12, 0.16), (0.12, 0.16)], 0.08),  # the arm
+        stroke(arc(-0.03, -0.2, 0.26, 118, 336, 14), 0.08),  # the wheel
+    ]
+    to_model = geom.frame(at, angle)[1]
+    return [[to_model(v * height, -u * height) for u, v in ring] for ring in shapes]
+
+
 def _rect(to_model, u0, u1, v0, v1):
     return [to_model(u0, v0), to_model(u1, v0), to_model(u1, v1), to_model(u0, v1)]
 

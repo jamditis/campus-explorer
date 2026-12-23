@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "blender" / "scripted"))
 
 import geom  # noqa: E402
 import layout  # noqa: E402
+import marks  # noqa: E402
 
 try:
     import paint
@@ -105,6 +106,24 @@ class Crosswalks(unittest.TestCase):
         )
         self.assertEqual(len(prims), 10)
         self.assertTrue(all(p["colour"] == "yellow" for p in prims))
+
+
+class Symbols(unittest.TestCase):
+    def test_the_wheelchair_stands_upright_for_the_reader_and_faces_to_the_right(self):
+        # a reader who faces north (90 deg) has east on the right hand
+        head, *rest, wheel = marks.wheelchair((10.0, 20.0), 90, 2.0)
+        every = [p for ring in (head, *rest, wheel) for p in ring]
+        self.assertAlmostEqual(max(p[1] for p in every), 21.0, places=2)
+        self.assertGreater(min(p[1] for p in every), 18.95)
+        middle = [sum(p[k] for p in head) / len(head) for k in (0, 1)]
+        self.assertTrue(middle[0] < 10.0 and middle[1] > 20.7, "the head: over the back")
+        self.assertLess(sum(p[1] for p in wheel) / len(wheel), 20.0)
+        foot = max(every, key=lambda p: p[0])
+        self.assertTrue(foot[0] > 10.6 and foot[1] < 19.6, "the foot: ahead of the wheel, low")
+        paint = layout.primitives(
+            {"type": "wheelchair", "at": [0, 0], "angle": 0, "colour": "white"}
+        )
+        self.assertEqual([p["colour"] for p in paint], ["white"] * 4)
 
 
 class Words(unittest.TestCase):

@@ -58,3 +58,28 @@ test('herringbone: every cell in a 2 x 1 brick, both ways, a seamless 16-cell ti
     assert.deepEqual(herringBrick(x + 16, y).slice(0, 1), herringBrick(x, y).slice(0, 1)); // the tile repeats
   }
 });
+
+test('flagstone: stones of random shape in a seamless tile, pale joints, tan and grey, a mid-grey mean', async () => {
+  const { FLAG, flagstonePixels } = await import('../viewer/pavers-math.js');
+  const p = flagstonePixels(), n = FLAG.px, at = (x, y) => (((y + n) % n) * n + ((x + n) % n)) * 4;
+  let sum = 0, joints = 0; const joint = i => p[i + 3] < 120;
+  for (let i = 0; i < p.length; i += 4) { sum += (p[i] + p[i + 1] + p[i + 2]) / 3; joints += joint(i); }
+  assert.ok(sum / (n * n) > 150 && sum / (n * n) < 170, `mean ${sum / (n * n)}`);
+  assert.ok(joints / (n * n) > 0.04 && joints / (n * n) < 0.14, `joints ${joints / (n * n)}`);
+  // every stone is one patch of ground closed by joints: flood them, over the tile's edges too
+  const seen = new Uint8Array(n * n), stones = [];
+  for (let s = 0; s < n * n; s++) {
+    if (seen[s] || joint(s * 4)) continue;
+    const todo = [s], tone = [p[s * 4], p[s * 4 + 1], p[s * 4 + 2]]; let area = 0; seen[s] = 1;
+    while (todo.length) {
+      const c = todo.pop(), x = c % n, y = (c - x) / n; area++;
+      for (const i of [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)]) if (!seen[i / 4] && !joint(i)) { seen[i / 4] = 1; todo.push(i / 4); }
+    }
+    if (area > 30) stones.push({ m2: area * (FLAG.size / n) ** 2, tone }); // less is a corner where three joints meet
+  }
+  assert.equal(stones.length, FLAG.cells ** 2);
+  for (const s of stones) assert.ok(s.m2 > 0.12 && s.m2 < 1.3, `a stone of ${s.m2} m2`);
+  const warm = stones.map(s => s.tone[0] / s.tone[2]);
+  assert.ok(Math.max(...warm) > 1.12 && Math.min(...warm) < 1.0, 'some tan, some blue-grey');
+  assert.ok(new Set(stones.map(s => s.tone[1])).size > 12, 'the stones differ in lightness');
+});

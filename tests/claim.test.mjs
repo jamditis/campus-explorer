@@ -53,10 +53,10 @@ test('the claim\'s hash does not depend on which areas are claimed', () => {
 });
 
 test('a scripted volume cuts the other scripted areas\' tiles, a plain one the other sources\'', () => {
-  const own = ownTile('sciencequad'), plain = { name: 'a' }, scripted = { name: 'b', scripted: true }, area = { own, vols: [plain, scripted] };
+  const own = ownTile('quads'), plain = { name: 'a' }, scripted = { name: 'b', scripted: true }, area = { own, vols: [plain, scripted] };
   assert.deepEqual(tileVolumes('t_0_0.glb', area), [plain]);
   assert.deepEqual(tileVolumes('sw_t_0_0.glb', area), [scripted]);
-  assert.deepEqual(tileVolumes('sw_sciencequadpapb_t_0_1.glb', area), []);
+  assert.deepEqual(tileVolumes('sw_quadspapb_t_0_1.glb', area), []);
 });
 
 test('an area that is not exported keeps its scripted volumes once its own tiles are published', () => {

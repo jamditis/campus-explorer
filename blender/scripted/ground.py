@@ -54,6 +54,7 @@ COLOUR = {
     "brick": (0.32, 0.11, 0.07),
     "pavers": (0.33, 0.27, 0.235),  # the tan and grey blocks of the theatre's drive
     "brick_pavers": (0.545, 0.253, 0.167),  # red brick laid flat: the plaza of the Alumni Green
+    "flagstone": (0.36, 0.31, 0.235),  # tan and grey natural stone (photographs of the stage)
     "water": (0.02, 0.045, 0.045),  # dark blue-green; the viewer sets its own (look.js, water)
 }
 ROUGH = {
@@ -68,9 +69,12 @@ ROUGH = {
     "brick": 0.88,
     "pavers": 0.88,
     "brick_pavers": 0.88,
+    "flagstone": 0.85,
     "water": 0.06,
 }
-PAVED = {"asphalt", "turf", "concrete", "concrete_worn", "brick", "pavers", "brick_pavers"}
+PAVED = {
+    "asphalt", "turf", "concrete", "concrete_worn", "brick", "pavers", "brick_pavers", "flagstone",
+}  # fmt: skip
 
 
 def _densify(ring, step):
@@ -310,8 +314,9 @@ def build(lay, terrain, image_dir=None, seam=None):
                 mats.append(material)
             return mats.index(material)
 
-        plain = kit.mat(kind, "base", COLOUR[kind], ROUGH[kind])
         for t, s, under in items:
+            rgb = kit.srgb(s["colour"]) if "colour" in s else COLOUR[kind]
+            plain = kit.mat(kind, layout.tone(s), rgb, ROUGH[kind])
             z = zcap if under else zfree  # read by the skirt below, and by vert() through `now`
             now.update(z=z, under=under)
             # anticlockwise seen from above, so the face looks up and its skirt looks outward

@@ -1,175 +1,149 @@
-"""Alexander Kasser Theater's plaza stair rails and two-run ramp."""
+"""The Kasser Theater's terrace as meshes: slab floor, stair, ramp in three runs, walls and rails.
+What stands where is worked out in terrace.py from the measured numbers in footprint.json."""
 
 import math
 
+import bmesh
 import kit
+from details import bar, pipe
 
-# Distances in the theater's LiDAR frame, with s pointing toward the plaza and u along the stair.
-FRAME = kit.placer((-250.1, -46.7, 0.0), math.degrees(math.atan2(-12.8, 50.5)))
-TURN, CHANGE, TOP_RUN, LANDING = 61.55, 63.55, 71.20, 73.12
-FOOT = 76.35
-LOW, MID, HIGH = 130.27, 131.20, 131.80
-OUTSIDE, DIVIDER, INSIDE = (1.95, 2.25), (4.12, 4.47), (6.03, 6.31)
+from . import terrace
+
+# the three tones of the floor's slabs, dark to light: as light beside the white walls as in the
+# drone photographs of 2020, 2023 and 2024
+SLABS = ("#8d7e70", "#9c8c7c", "#a99888")
 
 
-def _strip(builder, start, end, sides, lower, upper, material):
-    """A solid strip between two cross sections. Each section has its own lower and upper levels."""
-    corners = ((start, sides[0]), (end, sides[0]), (end, sides[1]), (start, sides[1]))
-    vertices = [
-        FRAME(s, u, z)
-        for pair in (lower, upper)
-        for (s, u), z in zip(corners, (pair[0], pair[1], pair[1], pair[0]), strict=True)
+def _materials():
+    m, c = kit.mat, kit.srgb
+    return {
+        "slab": [m("concrete", f"kasser_slab_{i}", c(v), 0.9) for i, v in enumerate(SLABS)],
+        "groove": m("concrete", "kasser_slab_groove", c("#77746d"), 0.95),
+        "lane": m("concrete", "kasser_lane", c("#b9b5ab"), 0.92),
+        "stair": m("concrete", "kasser_steps", c("#e2dfd6"), 0.85),
+        "wall": m("plaster", "kasser_wall", c("#e6dfd1"), 0.91),
+        "coping": m("concrete", "kasser_coping", c("#d6d4d0"), 0.87),
+        "red": m("metal", "kasser_maroon", c("#713b36"), 0.58, metal=0.27),
+        "bronze": m("metal", "kasser_bronze", c("#2f2b28"), 0.5, metal=0.4),
+        "lens": m("glass", "lamp_uplight", c("#d9d6cc"), 0.35),
+    }
+
+
+def _box(b, at, s, u, z, material):
+    """A block between two values each of s, u and z, without its underside."""
+    v = [
+        at(p, q, h) for h in z for p, q in ((s[0], u[0]), (s[1], u[0]), (s[1], u[1]), (s[0], u[1]))
     ]
-    builder.faces(
-        vertices,
-        [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
-        material,
-    )
+    b.faces(v, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], material)
 
 
-def _slab(builder, a, b, sides, levels, material):
-    _strip(builder, a, b, sides, tuple(z - 0.21 for z in levels), levels, material)
-
-
-def _parapet(builder, a, b, sides, levels, materials):
-    body, cap = materials
-    below = (128.96, 128.96)
-    underside = tuple(z - 0.09 for z in levels)
-    _strip(builder, a, b, sides, below, underside, body)
-    _strip(builder, a, b, (sides[0] - 0.034, sides[1] + 0.034), underside, levels, cap)
-
-
-def _pipe_path(builder, points, red):
-    for a, b in zip(points, points[1:], strict=False):
-        builder.tube(FRAME(*a), FRAME(*b), 0.022, red)
-
-
-def _stair_rail(builder, bottom, top, red):
-    """Stair pipe with guarded returns and posts on the approach, flight and landing."""
-    bs, bu, bz = bottom
-    ts, tu, tz = top
-    run = math.hypot(ts - bs, tu - bu)
-    ds, du = (ts - bs) / run, (tu - bu) / run
-
-    def at(run_length, level):
-        return bs + ds * run_length, bu + du * run_length, level
-
-    height = 0.88
-    # The returns bend below the grip and lead back to the end posts.
-    for end, sign, level in ((0.0, -1, bz), (run, 1, tz)):
-        post = end + sign * 0.18
-        _pipe_path(
-            builder,
-            [
-                at(end, level + height),
-                at(end + sign * 0.34, level + height),
-                at(end + sign * 0.42, level + height - 0.06),
-                at(end + sign * 0.42, level + height - 0.25),
-                at(end + sign * 0.35, level + height - 0.31),
-                at(post, level + height - 0.31),
-            ],
-            red,
+def _floor(b, t, at, m):
+    """The slabs and the joints between them as one surface: the outline cut along both edges of
+    every joint, each piece in what it shows. Then the ramp's lanes and its west landing."""
+    bm = bmesh.new()
+    whole = bm.faces.new([bm.verts.new((s, u, 0)) for s, u in terrace.floor(t)])
+    whole.normal_update()  # else the cut below does not know which side of the outline is inside
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for lines in terrace.joints(t):
+        for (s0, u0), (s1, u1) in lines:
+            n = math.dist((s0, u0), (s1, u1))
+            no = ((u0 - u1) / n, (s1 - s0) / n, 0)
+            for side in (-terrace.JOINT, terrace.JOINT):
+                co = (s0 + no[0] * side, u0 + no[1] * side, 0)
+                everything = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                bmesh.ops.bisect_plane(bm, geom=everything, dist=1e-5, plane_co=co, plane_no=no)
+    for f in bm.faces:
+        c = f.calc_center_median()
+        what = terrace.slab(t, c.x, c.y)
+        ring = [at(v.co.x, v.co.y, terrace.floor_level(t, v.co.x)) for v in f.verts]
+        b.faces(ring, [range(len(ring))], m["groove"] if what == "joint" else m["slab"][what])
+    bm.free()
+    for p in t["plates"]:
+        (s0, z0), (s1, z1) = sorted(zip(p["s"], p["z"], strict=True))
+        u0, u1 = p["u"]
+        b.faces(
+            [at(s0, u0, z0), at(s1, u0, z1), at(s1, u1, z1), at(s0, u1, z0)], [range(4)], m["lane"]
         )
-        _pipe_path(builder, [at(post, level - 0.06), at(post, level + height)], red)
-    _pipe_path(builder, [at(0.0, bz + height), at(run, tz + height)], red)
-    for frac in (0.33, 0.67):
-        z = bz + frac * (tz - bz)
-        _pipe_path(builder, [at(run * frac, z - 0.18), at(run * frac, z + height)], red)
+    toe, under, (u0, u1) = t["plates"][0], t["stair"]["under"], t["plates"][0]["u"]
+    s, z = toe["s"][0], toe["z"][0]
+    b.faces([at(s, u0, under), at(s, u1, under), at(s, u1, z), at(s, u0, z)], [range(4)], m["lane"])
 
 
-def _ramp_rail(builder, start, end, u, start_z, end_z, red, wall_u=None):
-    """Continuous grip, supported by the wall or by posts beside the low divider."""
-    z0, z1 = start_z + 0.86, end_z + 0.86
-    _pipe_path(
-        builder,
-        [
-            (start, u, z0 - 0.20),
-            (start + 0.08, u, z0),
-            (end - 0.08, u, z1),
-            (end, u, z1 - 0.20),
-        ],
-        red,
-    )
-    for frac in (0.0, 0.24, 0.5, 0.76, 1.0):
-        s = start + frac * (end - start)
-        z = z0 + frac * (z1 - z0) - (0.20 if frac in (0.0, 1.0) else 0.0)
-        foot = (s, u, start_z + frac * (end_z - start_z) - 0.025)
-        if wall_u is not None:
-            foot = (s, wall_u, z - 0.07)
-        _pipe_path(builder, [foot, (s, u, z)], red)
+def _walls(b, t, at, m):
+    for w in terrace.walls(t):
+        _box(b, at, w["s"], w["u"], (w["foot"], w["top"] - t["coping"]["thick"]), m["wall"])
+    for s, u, z in terrace.copings(t):
+        _box(b, at, s, u, z, m["coping"])
+        under = [
+            at(p, q, z[0]) for p, q in ((s[0], u[0]), (s[0], u[1]), (s[1], u[1]), (s[1], u[0]))
+        ]
+        b.faces(under, [range(4)], m["coping"])  # its lip shows from below
 
 
-def _diagonal_guard(builder, start, end, za, zb, red):
-    """Divide the catwalk guard into framed bays with parallel diagonal square bars."""
-    length = math.dist(start, end)
-    count = math.ceil(length / 1.6)
-    bay = length / count
+def _pipe(b, points, at, red):
+    """A round pipe through points of the terrace's frame."""
+    pipe(b, [at(*p) for p in points], red)
 
-    def point(s, height):
-        t = s / length
-        return FRAME(
-            start[0] + t * (end[0] - start[0]),
-            start[1] + t * (end[1] - start[1]),
-            za + t * (zb - za) + height,
-        )
 
-    for h, size in ((0.08, 0.035), (0.95, 0.048)):
-        builder.beam(point(0, h), point(length, h), size, size, red)
-    for i in range(count + 1):
-        s = i * bay
-        builder.beam(point(s, -0.025), point(s, 0.97), 0.047, 0.047, red)
-    for i in range(count):
-        left = i * bay + 0.023
-        right = (i + 1) * bay - 0.023
-        # Intersect each parallel bar with the inside of the frame, including the half bars at ends.
-        for j in range(-3, math.ceil((right - left) / 0.11)):
-            base = left + j * 0.11
-            lo, hi = max(left, base), min(right, base + 0.43)
-            if hi > lo:
-                h0 = 0.09 + (lo - base) / 0.43 * 0.85
-                h1 = 0.09 + (hi - base) / 0.43 * 0.85
-                builder.beam(point(lo, h0), point(hi, h1), 0.016, 0.016, red)
+def _rails(b, t, at, turn, red):
+    for r in terrace.rails(t):
+        for p, q, thick in r["bars"]:
+            if math.dist(p[:2], q[:2]) < 1e-6:  # an upright: square to the rail
+                x, y, z = at(p[0], p[1], (p[2] + q[2]) / 2)
+                b.box((x, y, z), (thick, thick, q[2] - p[2]), red, turn)
+            elif thick == terrace.BAR:
+                a, c = at(*p), at(*q)
+                n = math.dist(a[:2], c[:2])
+                bar(b, a, c, ((c[1] - a[1]) / n, (a[0] - c[0]) / n), thick, red)
+            else:
+                b.beam(at(*p), at(*q), thick, thick, red)
+    for line in terrace.grips(t):
+        _pipe(b, line, at, red)
+    for h in terrace.handrails(t):
+        _pipe(b, h["pipe"], at, red)
+        for p, q in h["posts"]:
+            _pipe(b, [p, q], at, red)
+
+
+def _disc(b, x, y, z, r, h, material, sides=16):
+    ring = [math.tau * i / sides for i in range(sides)]
+    v = [(x + r * math.cos(a), y + r * math.sin(a), k) for k in (z - 0.02, z + h) for a in ring]
+    sides_ = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
+    b.faces(v, [*sides_, range(sides, 2 * sides)], material)
+
+
+def _lights(b, t, at, turn, m):
+    """The round lights let into the floor before the theatre's piers, and the lamp on the end of
+    the ramp's wall."""
+    for s, u in t["uplights"]:
+        x, y, z = at(s, u, terrace.floor_level(t, s))
+        _disc(b, x, y, z, 0.15, 0.008, m["bronze"])
+        _disc(b, x, y, z, 0.115, 0.014, m["lens"])
+    s, u, z = t["sconce"]
+    b.box(at(s + 0.05, u, z), (0.1, 0.16, 0.2), m["bronze"], turn)
+    b.box(at(s + 0.05, u, z - 0.105), (0.07, 0.12, 0.012), m["lens"], turn)
+
+
+def _stair(b, t, at, m):
+    for ring in terrace.stair(t):
+        b.faces([at(*p) for p in ring], [range(len(ring))], m["stair"])
 
 
 def build(plan, name):
-    concrete = kit.mat("concrete", "kasser_approach", kit.srgb("#b9b7ae"), 0.92)
-    white = kit.mat("plaster", "kasser_parapet", kit.srgb("#d9d6ca"), 0.91)
-    coping = kit.mat("stone", "kasser_coping", kit.srgb("#dad7ce"), 0.87)
-    red = kit.mat("metal", "kasser_maroon", kit.srgb("#713b36"), 0.58, metal=0.27)
-    ramp = kit.Builder(name.removesuffix("_UNVERIFIED") + "_ramp_UNVERIFIED")
-    wall = kit.Builder(name.removesuffix("_UNVERIFIED") + "_parapets_UNVERIFIED")
-    rails = kit.Builder(name.removesuffix("_UNVERIFIED") + "_rails_UNVERIFIED")
-
-    low_lane = OUTSIDE[1], DIVIDER[0]
-    high_lane = DIVIDER[1], INSIDE[0]
-    _slab(ramp, TURN, CHANGE, (low_lane[0], high_lane[1]), (MID, MID), concrete)
-    _slab(ramp, CHANGE, FOOT, low_lane, (MID, LOW), concrete)
-    _slab(ramp, CHANGE, TOP_RUN, high_lane, (MID, HIGH), concrete)
-    _slab(ramp, TOP_RUN, LANDING, high_lane, (HIGH, HIGH), concrete)
-    # The turn is open across both lanes. The return lands alongside the retained top of the stair.
-    _parapet(wall, TURN, FOOT, OUTSIDE, (132.00, 131.55), (white, coping))
-    _parapet(wall, CHANGE, TOP_RUN, DIVIDER, (131.30, HIGH + 0.06), (white, coping))
-    _parapet(wall, TOP_RUN, LANDING, DIVIDER, (HIGH + 0.06, HIGH + 0.06), (white, coping))
-    _parapet(wall, LANDING, FOOT, DIVIDER, (HIGH + 0.06, 131.54), (white, coping))
-    _parapet(wall, TURN, TOP_RUN, INSIDE, (131.94, 131.94), (white, coping))
-    _parapet(wall, TURN - 0.27, TURN, (OUTSIDE[0], INSIDE[1]), (132.00, 132.00), (white, coping))
-    # The rail on the dividing wall follows the upper deck while the lower lane's grip is inboard.
-    divider_u = DIVIDER[1] - 0.08
-    _diagonal_guard(rails, (CHANGE, divider_u), (TOP_RUN, divider_u), 131.30, HIGH + 0.06, red)
-    _diagonal_guard(
-        rails, (TOP_RUN, divider_u), (LANDING, divider_u), HIGH + 0.06, HIGH + 0.06, red
-    )
-    inside_u = INSIDE[0] + 0.14
-    _diagonal_guard(rails, (TURN + 0.05, inside_u), (TOP_RUN, inside_u), 131.94, 131.94, red)
-    # Guard the landing's drop to the plaza, leaving its north side open to the loggia.
-    _diagonal_guard(
-        rails, (LANDING - 0.04, divider_u), (LANDING - 0.04, INSIDE[0]), HIGH, HIGH, red
-    )
-    _ramp_rail(rails, CHANGE + 0.12, FOOT - 0.18, OUTSIDE[1] + 0.08, MID, LOW, red, OUTSIDE[1])
-    _ramp_rail(rails, CHANGE + 0.12, FOOT - 0.18, DIVIDER[0] - 0.08, MID, LOW, red)
-    for bottom, top in plan["stair_rails"]:
-        _stair_rail(rails, bottom, top, red)
-    objects = [builder.finish() for builder in (ramp, wall, rails)]
-    for obj in objects:
+    t, m, base = plan, _materials(), name.removesuffix("_UNVERIFIED")
+    (dx, dy), at = t["frame"]["toward"], lambda s, u, z: (*terrace.place(plan, s, u), z)
+    turn = math.degrees(math.atan2(dy, dx))
+    made = []
+    for part, fill in (
+        ("_floor", lambda b: _floor(b, t, at, m)),
+        ("_stair", lambda b: _stair(b, t, at, m)),
+        ("_walls", lambda b: _walls(b, t, at, m)),
+        ("_rails_UNVERIFIED", lambda b: _rails(b, t, at, turn, m["red"])),
+        ("_lights", lambda b: _lights(b, t, at, turn, m)),
+    ):
+        builder = kit.Builder(base + part)
+        fill(builder)
+        obj = builder.finish(recalc=part.startswith("_rails"))
         obj["tile"] = "kasseraccess"
-    return objects
+        made.append(obj)
+    return made
