@@ -62,8 +62,9 @@ test('herringbone: every cell in a 2 x 1 brick, both ways, a seamless 16-cell ti
 test('flagstone: stones of random shape in a seamless tile, pale joints, tan and grey, a mid-grey mean', async () => {
   const { FLAG, flagstonePixels } = await import('../viewer/pavers-math.js');
   const p = flagstonePixels(), n = FLAG.px, at = (x, y) => (((y + n) % n) * n + ((x + n) % n)) * 4;
-  let sum = 0, joints = 0; const joint = i => p[i + 3] < 120;
-  for (let i = 0; i < p.length; i += 4) { sum += (p[i] + p[i + 1] + p[i + 2]) / 3; joints += joint(i); }
+  let sum = 0, joints = 0, edges = 0; const joint = i => p[i + 3] < 120;
+  for (let i = 0; i < p.length; i += 4) { sum += (p[i] + p[i + 1] + p[i + 2]) / 3; joints += joint(i); edges += p[i + 3] > 84 && p[i + 3] < 186; }
+  assert.ok(edges / (n * n) > 0.03, `edges ${edges / (n * n)}: a joint has a soft edge at every angle, no steps`);
   assert.ok(sum / (n * n) > 150 && sum / (n * n) < 170, `mean ${sum / (n * n)}`);
   assert.ok(joints / (n * n) > 0.04 && joints / (n * n) < 0.14, `joints ${joints / (n * n)}`);
   // every stone is one patch of ground closed by joints: flood them, over the tile's edges too

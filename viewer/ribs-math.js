@@ -1,10 +1,11 @@
 // The "ribbed" texture, drawn in code: the Student Center's ribbed white precast. Vertical grooves 6 cm wide
 // every 0.55 m, as in the model's original Blender material (a brick texture with 0.55 m bricks and 6 cm mortar,
 // used as a bump), which the export could not carry. The groove is a soft V, darker at its bottom. RGB keeps
-// the mid-grey mean (about sRGB 160; the groove bottom is 62) that look.js expects of every category texture; alpha is height (ribs high,
-// grooves low) for its relief. The tile is two ribs wide and constant along v, so on a wall (look.js samples
+// the mid-grey mean (about sRGB 160; the groove bottom is 62) that look.js expects of every category texture; alpha
+// is height (ribs high, grooves low), and `relief` the metres its whole range stands for (relief-math.js; grooves
+// 25 mm deep, UNVERIFIED). The tile is two ribs wide and constant along v, so on a wall (look.js samples
 // walls with v = world up) the grooves run vertically.
-export const RIB = { size: 1.1, px: 256, pitch: 0.55, groove: 0.06 };
+export const RIB = { size: 1.1, px: 256, pitch: 0.55, groove: 0.06, relief: 0.042 };
 
 /** RGBA pixels of one tile, px x px, seamless (the tile holds a whole number of ribs). */
 export function ribPixels({ size, px, pitch, groove } = RIB) {
