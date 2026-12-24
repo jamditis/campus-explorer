@@ -10,7 +10,6 @@ from facade.lines import Line, steps
 from facade.patchwork import area
 from schmitthall.roof import OVER, capped, profiles, rail, seams, short_of_hips, slope
 
-
 NO_BOARDS = [9, 0.0, 0.0]  # a soffit without grooves
 
 
@@ -139,25 +138,50 @@ def bay_roof(plan, line, n):
         return z0 + r["fall"] * (v - e) + over
 
     under = b["soffit"][3] - 0.02
-    ring = [(e, b["gutter"][1] + 0.02), (0.21, b["gutter"][1] + 0.02), (0.21, under),
-            (v1 - 0.016, under), (v1 - 0.016, top(v1, 0.02 - r["deep"])), (back, top(back, 0.02 - r["deep"])), (back, top(back)),
-            (e, top(e))]  # fmt: skip
+    ring = [
+        (e, b["gutter"][1] + 0.02),
+        (0.21, b["gutter"][1] + 0.02),
+        (0.21, under),
+        (v1 - 0.016, under),
+        (v1 - 0.016, top(v1, 0.02 - r["deep"])),
+        (back, top(back, 0.02 - r["deep"])),
+        (back, top(back)),
+        (e, top(e)),
+    ]
     faces = upright(line, (0.03 - h, h - 0.03), ring)
     high = [f for f in faces if len(f) == 4 and min(p[2] for p in f) >= top(e) - 1e-6]
     body = {"tile": high, "red": [f for f in faces if f not in high]}
-    low = [(0.15, b["fascia"][2]), (v1, z1), (v1, top(v1, -r["deep"])),
-           (back, top(back, -r["deep"])), (back, top(back, 0.02)), (0.08, top(0.08, 0.02)),
-           (0.08, b["gutter"][2] + 0.012), (0.15, b["gutter"][2] + 0.012)]  # fmt: skip
+    low = [
+        (0.15, b["fascia"][2]),
+        (v1, z1),
+        (v1, top(v1, -r["deep"])),
+        (back, top(back, -r["deep"])),
+        (back, top(back, 0.02)),
+        (0.08, top(0.08, 0.02)),
+        (0.08, b["gutter"][2] + 0.012),
+        (0.15, b["gutter"][2] + 0.012),
+    ]
     tall, out = r["verge"]
-    band = [(0.05, top(0.05, 0.035 - tall)), (back, top(back, 0.035 - tall)),
-            (back, top(back, 0.035)), (0.05, top(0.05, 0.035))]  # fmt: skip
+    band = [
+        (0.05, top(0.05, 0.035 - tall)),
+        (back, top(back, 0.035 - tall)),
+        (back, top(back, 0.035)),
+        (0.05, top(0.05, 0.035)),
+    ]
     boards = []
     for side in (-1, 1):
         for profile, (p, q) in ((low, (h - 0.04, h)), (band, (h - 0.015, h + out))):
             boards += upright(line, sorted((side * p, side * q)), profile)
-    plate = [(-h + 0.03, 0.22), (h - 0.03, 0.22), (h - 0.03, v1 - 0.032), (n["wall"] - 0.05, v1 - 0.032),
-             (n["wall"] - 0.05, n["out"] + 0.06), (0.05 - n["wall"], n["out"] + 0.06),
-             (0.05 - n["wall"], v1 - 0.032), (0.03 - h, v1 - 0.032)]  # fmt: skip
+    plate = [
+        (-h + 0.03, 0.22),
+        (h - 0.03, 0.22),
+        (h - 0.03, v1 - 0.032),
+        (n["wall"] - 0.05, v1 - 0.032),
+        (n["wall"] - 0.05, n["out"] + 0.06),
+        (0.05 - n["wall"], n["out"] + 0.06),
+        (0.05 - n["wall"], v1 - 0.032),
+        (0.03 - h, v1 - 0.032),
+    ]
     soffit = prism(line, plate, b["soffit"][2:])
     for profile, x in zip(
         profiles({**b, "groove": NO_BOARDS})[1:], (h - 0.02, h + 0.014), strict=True
@@ -182,8 +206,8 @@ def prism(line, ring, z):
 
 
 def panels(plan):
-    """The square panels under the big eave, hung below the roof's flat underside: a border along the fascia, the panels between it and
-    the wall, parted on the hips' and valleys' lines."""
+    """The square panels under the big eave, hung below the roof's flat underside: a border along
+    the fascia, the panels between it and the wall, parted on the hips' and valleys' lines."""
     p, points, out = plan["panels"], ring(plan), []
     v0, g = -plan["boards"]["fascia"][0], p["gap"] / 2
     v1, v2 = v0 + p["border"], p["wall"]
@@ -232,7 +256,11 @@ def _clip(cell, inside):
         if (d > 1e-9 and e < -1e-9) or (d < -1e-9 and e > 1e-9):
             t = d / (d - e)
             out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-    return [p for p, q in zip(out, [out[-1], *out[:-1]], strict=True) if math.dist(p, q) > 1e-6] if out else out  # fmt: skip
+    return (
+        [p for p, q in zip(out, [out[-1], *out[:-1]], strict=True) if math.dist(p, q) > 1e-6]
+        if out
+        else out
+    )
 
 
 def bay_panels(plan, line, n):
@@ -250,9 +278,14 @@ def closers(plan):
     b, out = plan["boards"], []
     deep, over = plan["raised"]["meet"][0] + 0.02, 0.02
     lip = b["gutter"][2] + 0.012
-    plate = [(0.15, b["fascia"][2] - 0.016), (deep, b["fascia"][2] - 0.016),
-            (deep, slope(plan, deep) + over), (0.08, slope(plan, 0.08) + over), (0.08, lip),
-            (0.15, lip)]  # fmt: skip
+    plate = [
+        (0.15, b["fascia"][2] - 0.016),
+        (deep, b["fascia"][2] - 0.016),
+        (deep, slope(plan, deep) + over),
+        (0.08, slope(plan, 0.08) + over),
+        (0.08, lip),
+        (0.15, lip),
+    ]
     points = ring(plan)
     for k in range(len(points)):
         line = blocks.side(points, k)[0]
@@ -276,8 +309,9 @@ def tile_ends(plan):
     skins, rest = [], []
     for line, *run, z, fall, e in rows:
         for a, b, reach in short_of_hips(*run, t):
-            for skin, more, low in lowroof.ends(line, a, b, OVER - e, z - OVER * fall, fall, t,
-                                                reach, tongues=True):  # fmt: skip
+            for skin, more, low in lowroof.ends(
+                line, a, b, OVER - e, z - OVER * fall, fall, t, reach, tongues=True
+            ):
                 skins += skin
                 rest += [*more, low]
     return skins, rest
@@ -291,10 +325,20 @@ def guards(plan):
         for k in range(len(points)):
             line = blocks.side(points, k)[0]
             for a, b, (p, q) in runs(plan, k):
-                rows.append((line, (a + 0.15 + (p > 0) * e, b - 0.15 - (q > 0) * e), e,
-                             slope(plan, e), m["fall"]))  # fmt: skip
+                rows.append(
+                    (
+                        line,
+                        (a + 0.15 + (p > 0) * e, b - 0.15 - (q > 0) * e),
+                        e,
+                        slope(plan, e),
+                        m["fall"],
+                    )
+                )
         z = r["eave"][1] + r["fall"] * (e - r["eave"][0])
-        rows += [(line, (0.12 - n["half"], n["half"] - 0.12), e, z, r["fall"]) for line, n in raised(plan)]  # fmt: skip
+        rows += [
+            (line, (0.12 - n["half"], n["half"] - 0.12), e, z, r["fall"])
+            for line, n in raised(plan)
+        ]
     for row in rows:
         for made, more in zip((plates, rods), rail(g, *row, g["phase"]), strict=True):
             made += more
@@ -340,5 +384,5 @@ def parts(plan):
         ("_eaves", list(boards.items()), []),
         ("_tile_ends", [("round tile", skins), ("tile", rest)], []),
         ("_snow_guards_and_rods", [("red", plates)], [*rails, *points(plan)]),
-        ("_well_seams", [("well", seams(plan))], []),
+        ("_well_seams_UNVERIFIED", [("well", seams(plan))], []),
     ]

@@ -75,9 +75,20 @@ def ledge(plan, line, b):
     """The moulded ledge round a bay's foot."""
     v = plan["ledge"]
     (z0, z1), o, h = v["z"], v["out"], b["half"]
-    ring = [(-0.03, z0), (0.05, z0), (0.05, z0 + 0.03), (0.075, z0 + 0.065), (0.1, z0 + 0.08),
-            (0.1, z0 + 0.11), (0.115, z0 + 0.14), (0.15, z0 + 0.175), (o, z0 + 0.19), (o, z1 - 0.02),
-            (o - 0.02, z1), (-0.03, z1 + 0.02)]  # fmt: skip
+    ring = [
+        (-0.03, z0),
+        (0.05, z0),
+        (0.05, z0 + 0.03),
+        (0.075, z0 + 0.065),
+        (0.1, z0 + 0.08),
+        (0.1, z0 + 0.11),
+        (0.115, z0 + 0.14),
+        (0.15, z0 + 0.175),
+        (o, z0 + 0.19),
+        (o, z1 - 0.02),
+        (o - 0.02, z1),
+        (-0.03, z1 + 0.02),
+    ]
     path = [line.at(-h, b["proud"] + 0.02), line.at(-h), line.at(h), line.at(h, b["proud"] + 0.02)]
     return blocks.strip(path, ring)
 
@@ -88,8 +99,11 @@ def brackets(plan, line, b):
     for o, z in v["profile"]:
         shape.append((o * (b["proud"] - 0.03) if o > 0 else o, z))
     wall = Line(line.at(0, b["proud"]), math.degrees(math.atan2(line.w[1], line.w[0])))
-    return [f for e in (-1, 1)
-            for f in lowroof.bracket(wall, e * (b["half"] - v["in"]), v["wide"], shape)]  # fmt: skip
+    return [
+        f
+        for e in (-1, 1)
+        for f in lowroof.bracket(wall, e * (b["half"] - v["in"]), v["wide"], shape)
+    ]
 
 
 def parts(plan):

@@ -10,8 +10,8 @@ MATERIALS = {
     "cap": ("concrete", "ccis_cast_stone", "#e0d6c2", 0.88, 0),
     # the windows and doors
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
-    "frame": ("metal", "ccis_frame", "#76262a", 0.5, 0.1),
-    "red": ("metal", "ccis_red", "#7c292b", 0.5, 0.1),
+    "frame": ("metal", "ccis_frame", "#7b2628", 0.5, 0.1),
+    "red": ("metal", "ccis_red", "#822829", 0.5, 0.1),
     "black": ("metal", "ccis_black", "#1d1c1d", 0.6, 0.1),
     # what is fixed to the walls
     "steel": ("metal", "ccis_steel", "#b9bab8", 0.35, 0.6),
@@ -20,7 +20,7 @@ MATERIALS = {
     "lamp": ("glass", "lamp_lens", "#e9e3d2", 0.3, 0),
     # the roof
     "tile": ("rooftile", "kasser_clay", "#b5583c", 0.75, 0),
-    "soffit": ("metal", "ccis_soffit", "#6e2527", 0.6, 0),
+    "soffit": ("metal", "ccis_soffit", "#742526", 0.6, 0),
     "well": ("metal", "ccis_well_wall", "#a5544f", 0.6, 0),
     "roof": ("rubber", "ccis_roof", "#d6d6d0", 0.95, 0),
     "unit": ("metal", "ccis_unit", "#bdb8a6", 0.6, 0.1),

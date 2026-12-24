@@ -6,7 +6,7 @@
    "style": "ccis_exterior",
    "frame": {"origin": [8, 199], "toward": [0.39715, 0.91775]},
    "evidence": "Seven photographs of 2018, 2023, January and September 2026 whose cameras were solved together on the building's own edges (1 px in the middle, 2 to 4 cm): the east front, the north front with its entrance, the south side, both notches and the west front. The solution shows that the west front is the east front turned by half a circle about the building's middle. The west front's door and the higher sills over the white block: the photograph of September 2023.",
-   "unverified": "In text only: the feet of the doors under the bridge, the grilles beside the west door, and depths of a few centimetres.",
+   "unverified": "The left one of the two grilles beside the west door, which a person hides in the photograph (part named UNVERIFIED); it repeats the right one. In text only: how far down the doors under the bridge reach, and depths of a few centimetres.",
    "turn": [24.29, -7.145],
    "ring": [[1.19, -17.12], [44.617, -17.12], [44.617, -15.105], [47.39, -15.105], [47.39, 2.83], [3.963, 2.83], [3.963, 0.815], [1.19, 0.815]],
    "foot": 137.65,

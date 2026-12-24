@@ -140,15 +140,15 @@ def west_door(plan):
     return ring, windows.framed(ring, panes, g["back"], g["deep"])
 
 
-def grille(plan):
-    """The slats under the lights beside the west door."""
+def grilles(plan):
+    """The slats under each of the two lights beside the west door, the left ones first."""
     d, h = plan["west"]["door"], 0.018
     line, back = face(plan, True), plan["front"]["recess"] + plan["windows"]["back"]
-    (z0, z1), n, out = d["grille"], 6, []
-    for k in range(n):
-        z = z0 + (k + 0.5) * (z1 - z0) / n
-        out += masonry.block(line, (d["leaf"][1] + 0.06, d["at"][1] - 0.09),
-                             (back - 0.02, back + 0.02), (z - h, z + h))  # fmt: skip
+    (z0, z1), n, x, out = d["grille"], 6, d["lights"], []
+    for p, q in zip(x, x[1:], strict=False):
+        across, deep = (p + 0.06, q - (0.06 if q < x[-1] else 0.09)), (back - 0.02, back + 0.02)
+        rows = [z0 + (k + 0.5) * (z1 - z0) / n for k in range(n)]
+        out.append([f for z in rows for f in masonry.block(line, across, deep, (z - h, z + h))])
     return out
 
 
@@ -189,8 +189,10 @@ def skins(plan):
     """The body's sides with windows: {side: {what: faces}}."""
     ring = [tuple(p) for p in plan["ring"]]
     side = {k: blocks.side(ring, k) for k in range(len(ring))}
-    out = {EAST: patchwork.skin(face(plan), front_pieces(plan)),
-           WEST: patchwork.skin(face(plan, True), front_pieces(plan, True))}  # fmt: skip
+    out = {
+        EAST: patchwork.skin(face(plan), front_pieces(plan)),
+        WEST: patchwork.skin(face(plan, True), front_pieces(plan, True)),
+    }
     out[LONG] = patchwork.skin(side[LONG][0], notch_pieces(plan))
     out[SIDE] = {k: turned(f, plan) for k, f in out[LONG].items()}
     north = flat_pieces(plan, plan["north"], lambda u: u - ring[NORTH][1], side[NORTH][1])
@@ -219,10 +221,17 @@ def outline(plan):
     for _, m, h in bays(f):
         points += [line.at(a, e) for a, e in ((m - h, out), (m - h, d), (m + h, d), (m + h, out))]
     long, short = p[4], p[5]
-    points += [line.at(a1, out), (p[1]["s"][1], p[1]["u"][1]), (ring[1][0], p[1]["u"][1]),
-               tuple(ring[LONG]), (long["s"][0], ring[LONG][1]), (long["s"][0], long["u"][0]),
-               (short["s"][1], short["u"][0]), (short["s"][1], short["u"][1]),
-               (ring[NORTH][0], short["u"][1])]  # fmt: skip
+    points += [
+        line.at(a1, out),
+        (p[1]["s"][1], p[1]["u"][1]),
+        (ring[1][0], p[1]["u"][1]),
+        tuple(ring[LONG]),
+        (long["s"][0], ring[LONG][1]),
+        (long["s"][0], long["u"][0]),
+        (short["s"][1], short["u"][0]),
+        (short["s"][1], short["u"][1]),
+        (ring[NORTH][0], short["u"][1]),
+    ]
     return points
 
 
@@ -298,12 +307,28 @@ def cornice(plan):
     c, f, p = plan["cornice"], plan["front"], plan["piers"]
     (z0, z1), o = c["z"], c["out"]
     lip = o - 0.02
-    ring = [(-0.34, z0), (0.03, z0), (0.03, z0 + 0.03), (0.05, z0 + 0.03), (0.055, z0 + 0.065),
-            (0.075, z0 + 0.1), (0.11, z0 + 0.125), (lip, z0 + 0.135), (lip, z0 + 0.147),
-            (o, z0 + 0.147), (o, z1), (-0.34, z1 + 0.05)]  # fmt: skip
+    ring = [
+        (-0.34, z0),
+        (0.03, z0),
+        (0.03, z0 + 0.03),
+        (0.05, z0 + 0.03),
+        (0.055, z0 + 0.065),
+        (0.075, z0 + 0.1),
+        (0.11, z0 + 0.125),
+        (lip, z0 + 0.135),
+        (lip, z0 + 0.147),
+        (o, z0 + 0.147),
+        (o, z1),
+        (-0.34, z1 + 0.05),
+    ]
     line, (a0, a1), out = face(plan), f["slab"]["ends"], -f["slab"]["out"]
-    east = [(p[0]["s"][0], p[0]["u"][1]), line.at(a0, out), line.at(a1, out),
-            (p[1]["s"][1], p[4]["u"][0]), (p[5]["s"][1], p[5]["u"][0])]  # fmt: skip
+    east = [
+        (p[0]["s"][0], p[0]["u"][1]),
+        line.at(a0, out),
+        line.at(a1, out),
+        (p[1]["s"][1], p[4]["u"][0]),
+        (p[5]["s"][1], p[5]["u"][0]),
+    ]
     west = about(east, plan)[1:]
     end = about([(0, p[5]["u"][1])], plan)[0][1]
     south = [(p[0]["s"][0], end), (c["south"], end), (c["south"], east[0][1])]
@@ -314,10 +339,18 @@ def sills(plan, west=False):
     """The thin stucco sills under the windows of a long front."""
     g, f, line, out = plan["windows"], plan["front"], face(plan, west), []
     v = g["sill"]
-    rows = [(kind, m, pair, row["z"][0], f["recess"]) for kind, m, _ in bays(f)
-            for pair in g["pairs"][kind] for row in g["rows"][: 1 if kind == "glazed" else 3]]  # fmt: skip
-    rows += [(kind, m, pair, g["attic"]["z"][0], 0.0) for kind, m, _ in bays(f)
-             if kind in g["attic"]["at"] for pair in g["attic"]["pairs"]]  # fmt: skip
+    rows = [
+        (kind, m, pair, row["z"][0], f["recess"])
+        for kind, m, _ in bays(f)
+        for pair in g["pairs"][kind]
+        for row in g["rows"][: 1 if kind == "glazed" else 3]
+    ]
+    rows += [
+        (kind, m, pair, g["attic"]["z"][0], 0.0)
+        for kind, m, _ in bays(f)
+        if kind in g["attic"]["at"]
+        for pair in g["attic"]["pairs"]
+    ]
     w = plan["west"]
     for _, m, pair, z, d in rows:
         if west:
@@ -327,8 +360,12 @@ def sills(plan, west=False):
             z = w["raised"] if covered and z < 143 else z
         if z < 139.6:
             continue  # the stone base's cap is their sill
-        out += masonry.block(line, (m + pair[0] - v["over"], m + pair[1] + v["over"]),
-                             (d - v["out"], d + 0.002), (z - v["tall"], z + 0.004))  # fmt: skip
+        out += masonry.block(
+            line,
+            (m + pair[0] - v["over"], m + pair[1] + v["over"]),
+            (d - v["out"], d + 0.002),
+            (z - v["tall"], z + 0.004),
+        )
     return out
 
 
@@ -346,9 +383,11 @@ def parts(plan):
         for key, faces in zip(trim, stones(path, plan["base"]), strict=True):
             trim[key] += faces
     mould = {"wall": rolls(plan) + cornice(plan) + sills(plan) + sills(plan, True)}
+    hidden, seen = grilles(plan)
     return [
         ("", list(body.items()), []),
         ("_arches", list(before.items()), []),
         ("_stone_base", list(trim.items()), []),
-        ("_mouldings", [*mould.items(), ("frame", grille(plan))], []),
+        ("_mouldings", [*mould.items(), ("frame", seen)], []),
+        ("_west_grille_UNVERIFIED", [("frame", hidden)], []),
     ]

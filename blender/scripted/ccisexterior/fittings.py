@@ -3,6 +3,7 @@ under its eaves, the square downspouts that step round the cornice and the mould
 lamps over the entrance, door pulls and thresholds. Pure: a part is (label, [(material key, faces),
 ...], rods); a face is a ring of (s, u, z) that looks out."""
 
+import math
 from itertools import pairwise
 
 from facade import blocks, lowroof, masonry
@@ -31,9 +32,9 @@ def brackets(plan):
             for at in row:
                 to += lowroof.bracket(line, place(line, at), e["wide"], e["profile"])
     for b in plan["bays"]:
-        to = inferred if b.get("inferred") else seen
-        for x in r["in"]:
-            for side in (-1, 1):
+        for side in (-1, 1):
+            to = inferred if side in b.get("inferred", []) else seen
+            for x in r["in"]:
                 to += lowroof.bracket(bay(b), side * (b["half"] - x), r["wide"], r["profile"])
     return seen, inferred
 
@@ -41,8 +42,11 @@ def brackets(plan):
 def spouts(plan):
     """The downspouts with their straps, and the white clean-outs at their feet."""
     p, red, white = plan["pipes"], [], []
-    rows = [(wall(plan, name), at, p[kind], kind != "bridge")
-            for kind, places in p["at"].items() for name, at in places]  # fmt: skip
+    rows = [
+        (wall(plan, name), at, p[kind], kind != "bridge")
+        for kind, places in p["at"].items()
+        for name, at in places
+    ]
     rows = [(line, place(line, at), path, foot) for line, at, path, foot in rows]
     rows += [(bay(b), b["pipe"] * p["bay_at"], p["bay"], True) for b in plan["bays"] if b["pipe"]]
     v = p["spill"]
@@ -69,20 +73,43 @@ def straps(line, a, path, p):
             for k in range(n):
                 z = z0 + (k + 0.5) * (z1 - z0) / n
                 e = half + v["over"]
-                out += masonry.block(line, (a - e, a + e), (-o - e, -o + half + 0.05), (z, z + v["tall"]))  # fmt: skip
+                out += masonry.block(
+                    line, (a - e, a + e), (-o - e, -o + half + 0.05), (z, z + v["tall"])
+                )
     return out
 
 
+def drum(line, a, z, radius, d, sides=12):
+    """A round box on a wall, its axis square to the wall, between two depths `d`."""
+    turn = [math.tau * (i + 0.5) / sides for i in range(sides)]
+    front, back = (
+        [(*line.at(a + radius * math.cos(t), o), z + radius * math.sin(t)) for t in turn] for o in d
+    )
+    return [
+        front,
+        back[::-1],
+        *([front[i - 1], back[i - 1], back[i], front[i]] for i in range(sides)),
+    ]
+
+
 def alarms(plan):
-    """The red alarm boxes with a white flash light each."""
+    """The red alarms with a white flash light each: boxes, and round ones on the east front."""
     v, red, white = plan["alarms"], [], []
     (w, deep, tall) = v["size"]
     for name, at, out, z in v["at"]:
         line = wall(plan, name)
         a = place(line, at)
-        red += masonry.block(line, (a - w / 2, a + w / 2), (-out - deep, -out + 0.02), (z - tall / 2, z + tall / 2))  # fmt: skip
+        red += masonry.block(
+            line, (a - w / 2, a + w / 2), (-out - deep, -out + 0.02), (z - tall / 2, z + tall / 2)
+        )
         d = -out - deep
         white += masonry.block(line, (a - 0.045, a + 0.045), (d - 0.02, d + 0.02), (z, z + 0.045))
+    r = v["round"]
+    for name, at, out, z in r["at"]:
+        line = wall(plan, name)
+        a, d = place(line, at), -out - r["deep"]
+        red += drum(line, a, z, r["radius"], (d, -out + 0.02))
+        white += masonry.block(line, (a - 0.045, a + 0.045), (d - 0.02, d + 0.02), (z, z + 0.05))
     return red, white
 
 
@@ -105,7 +132,14 @@ def pulls(plan):
             a, d = place(line, u), v["leaf"] - v["out"]
             rods.append(("steel", v["radius"], (*line.at(a, d), z0), (*line.at(a, d), z1)))
             for z in (z0 + 0.04, z1 - 0.04):
-                rods.append(("steel", v["radius"] * 0.8, (*line.at(a, d), z), (*line.at(a, v["leaf"] + 0.005), z)))  # fmt: skip
+                rods.append(
+                    (
+                        "steel",
+                        v["radius"] * 0.8,
+                        (*line.at(a, d), z),
+                        (*line.at(a, v["leaf"] + 0.005), z),
+                    )
+                )
     return rods
 
 
@@ -143,12 +177,20 @@ def parts(plan):
     boxes, flashes = alarms(plan)
     v = plan["box"]
     line, (w, deep, tall) = wall(plan, v["wall"]), v["size"]
-    grey = masonry.block(line, (v["at"] - w / 2, v["at"] + w / 2), (-deep - v["out"], 0.02 - v["out"]), (v["z"] - tall / 2, v["z"] + tall / 2))  # fmt: skip
+    grey = masonry.block(
+        line,
+        (v["at"] - w / 2, v["at"] + w / 2),
+        (-deep - v["out"], 0.02 - v["out"]),
+        (v["z"] - tall / 2, v["z"] + tall / 2),
+    )
     return [
         ("_brackets", [("red", seen)], []),
         ("_west_brackets_UNVERIFIED", [("red", inferred)], []),
         ("_downspouts", [("red", pipes), ("white", feet)], []),
-        ("_alarms_and_lamps",
-         [("alarm", boxes), ("white", flashes), ("lamp", lamps(plan)), ("steel", grey)], []),
+        (
+            "_alarms_and_lamps",
+            [("alarm", boxes), ("white", flashes), ("lamp", lamps(plan)), ("steel", grey)],
+            [],
+        ),
         ("_doorways", [("cap", thresholds(plan)), ("frame", linings(plan))], pulls(plan)),
-    ]  # fmt: skip
+    ]

@@ -15,8 +15,11 @@ def ribs(plan):
             step = (s[1] - s[0]) / casings / v["each"]
             for k in range(casings * v["each"]):
                 a = s[0] + (k + 0.4) * step
-                out += blocks.box((a, a + v["wide"]), (u[0] - v["in"], u[1] + v["in"]),
-                                  (top - 0.03, top + v["tall"]))  # fmt: skip
+                out += blocks.box(
+                    (a, a + v["wide"]),
+                    (u[0] - v["in"], u[1] + v["in"]),
+                    (top - 0.03, top + v["tall"]),
+                )
     return out
 
 
