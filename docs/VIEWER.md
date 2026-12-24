@@ -100,7 +100,7 @@ viewer/train-paint.js Where things are on the real cars, in metres with their so
 viewer/world.js     Streams GLB tiles, swaps far versions (LOD), owns the collision index (BVH built part by part, ahead of a walker and on demand), ray casts
 viewer/solids-math.js  Pure. The solids filed by ground cell, a big mesh taken apart for its collision, which solid a walker comes to next
 viewer/still.js     The tiles stand still: no matrices made and no walk for them in a picture; a tile's plain meshes under one node
-viewer/scenery.js   Tree level of detail, far trees, land cover on the far ground, trees set on the ground, grass tufts
+viewer/scenery.js   Tree level of detail, far trees, land cover on the far ground, grass tufts
 trees.js            Which tree stands where, and what draws of it: grown meshes near the eye, its card past the change-over;
                     the trees of the land beyond; thinned shrub leaf cards
 viewer/plants.js    Bed plants (`SW_clump_*`): whole, or one of two lighter versions, or none, by distance and view
@@ -720,7 +720,8 @@ the screen-size cull (`look.js`) apply as before.
   and trunks; a crown whose trunk stands far to one side counts as two trees); a line of a tile's tree list. The published tiles hold
   only the list: in the site build `tools/web-export/trees_out.mjs` runs this same code on each tile, writes what it finds
   (`treeRows`: kind, crown, foot, height, trunk, turn) into the tile and its far version, and takes the tree meshes out, which
-  were a third of all tile bytes. A plain tree's trunk stays as a bare solid (`Bark_tree`), not drawn, for the walker meets it. The meshes are read only
+  were a third of all tile bytes. A plain tree's trunk stays as a bare solid (`Bark_tree`), not drawn, for the walker meets it. A tree whose foot
+  hangs over the ground gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The meshes are read only
   where the site build did not run (a local server on the checkout). What the file does not say (the
   turn, the form, the tint of the leaves) comes from the place to the metre. So a tree is the same tree in a tile and in its far
   version, and stays one object while one of them gives way to the other. The tree meshes of the files never reach the GPU. The bark of a

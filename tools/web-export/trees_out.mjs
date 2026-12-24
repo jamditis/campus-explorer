@@ -72,7 +72,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const full = await find(file);
     if (full.trees.length) {
       const now = await rewrite(io, file, full, treeRows(full.trees), true);
-      if (existsSync(far)) await rewrite(io, far, await find(far), treeRows(full.trees, { far: true }), false);
+      if (existsSync(far)) await rewrite(io, far, await find(far), treeRows(full.trees), false);
       console.log(`trees out: ${name}: ${full.trees.length} trees, ${(was / 1e6).toFixed(2)} -> ${(now / 1e6).toFixed(2)} MB`);
     }
   }

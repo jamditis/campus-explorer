@@ -528,7 +528,7 @@ export function parted(c, foot) {
  * The bare tree for a summer crown `{ lo, hi }`: it stands on the trunk's `foot`, else under the crown's middle, as high and
  * as wide, turned as the summer tree is when its trunk stands to one side, else by `yaw`. `wood` is the box of its branches:
  * it tells the ground, and how wide the tree is where the file keeps only a tuft of the leaves or none, as the far versions
- * of some tiles do. `guessed`: no trunk told where it stands, so the ground there may be lower (scenery.js settleTrees).
+ * of some tiles do.
  */
 export function treeOf(name, crown, foot = null, wood = null, yaw = 0) {
   const S = ALL[name]; let { lo, hi } = crown ?? wood;
@@ -539,7 +539,7 @@ export function treeOf(name, crown, foot = null, wood = null, yaw = 0) {
   const [dx, dz] = foot ? aside({ lo, hi }, foot) : [0, 0]; if (Math.hypot(...S.foot) > 0.015 && Math.hypot(dx, dz) > 0.01 * h) yaw = Math.atan2(S.foot[1], S.foot[0]) - Math.atan2(dz, dx);
   const c = Math.cos(yaw) * h * wide, s = Math.sin(yaw) * h * wide;
   const base = foot ? [foot[0] - S.foot[0] * c - S.foot[1] * s, y, foot[2] + S.foot[0] * s - S.foot[1] * c] : [(lo[0] + hi[0]) / 2, y, (lo[2] + hi[2]) / 2];
-  return { base, h, yaw, wide, clear: clearOf(name, (lo[1] - y) / h), lo, hi, leafless: !crown, guessed: !foot };
+  return { base, h, yaw, wide, clear: clearOf(name, (lo[1] - y) / h), lo, hi, leafless: !crown };
 }
 /**
  * The bare trees for a mesh of leaves (points `leaves`) and its wood (points `P`, triangles `I`; none when the file has none),

@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fallOf, rooted, HANG, SUNK } from '../tools/web-export/treefall.mjs';
+import { ROW, rowTrees, treeRecord, treeRows, standIn } from '../viewer/trees-math.js';
+
+// trees_ground.mjs (site.sh): no tree of the published site hangs over the ground
+test('the foot of a tree that hangs comes down as deep as the others stand; one on a deck, on a bank or over nothing stays', () => {
+  assert.equal(fallOf(100, [96]), 4 + SUNK);
+  assert.equal(fallOf(100, [90, 97, 96]), 3 + SUNK, 'onto the highest surface under it');
+  assert.equal(fallOf(100, [90, 99.9]), 0, 'its foot is hidden, or as good as');
+  assert.equal(fallOf(100, [100 - HANG]), 0);
+  assert.equal(fallOf(100, [90, 100.6]), 0, 'a little under the ground is how a tree stands');
+  assert.equal(fallOf(100, [90, 108]), 10 + SUNK, 'the deck or the crown of a bank high over it is not its ground');
+  assert.equal(fallOf(100, []), 0); assert.equal(fallOf(100, [70]), 0, 'so far down that the tile\'s own ground is missing');
+});
+
+const rec = (x, y, z, h = 10) => standIn([x, y + h - 3, z, 3, 3, 3, x, y, z, h / 2, 0, 0, 0]);
+// against the 2023 scan the tops of the trees that hung by more than a metre were right in 46 of 55, and only their feet were wrong
+test('a tree in a list whose foot comes down keeps its top and its crown: it is that much taller', () => {
+  const all = [treeRecord('PinOak', rec(10, 100, -20)), treeRecord('RedMaple', rec(40, 104, -20))], list = treeRows(all), was = structuredClone(list);
+  const now = rooted(list, [0, 4.25]), [a, b] = rowTrees(now), old = rowTrees(was)[1];
+  assert.deepEqual(list, was, 'the list given is not changed'); assert.deepEqual(now.rows.slice(0, ROW), was.rows.slice(0, ROW)); assert.deepEqual(now.kinds, was.kinds);
+  assert.equal(b.base[1], 99.75); assert.equal(b.h, old.h + 4.25); assert.equal(a.base[1], 100);
+  for (const k of ['kind', 'c', 's', 'yaw']) assert.deepEqual(b[k], old[k], k);
+  assert.ok(Math.abs(b.trunkH - old.trunkH - 4.25) < 1e-9); assert.ok(b.rad >= b.h / 2, 'the ball that decides whether it is drawn holds all of it'); assert.ok(b.wide < old.wide, 'as broad as it was, so narrower for its height');
+});
+
+const tool = new URL('../tools/web-export/', import.meta.url);
+const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
+test('trees_ground: ground of another tile counts, the far version and the solid trunk follow, and a second run changes nothing', { skip }, async () => {
+  const need = createRequire(new URL('package.json', tool)), { Document, NodeIO } = need('@gltf-transform/core'), io = new NodeIO();
+  const dir = mkdtempSync(join(tmpdir(), 'trees_ground-')); mkdirSync(join(dir, 'lod'));
+  const file = async (name, sheets, list) => {
+    const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene().setExtras({ label: 'kept', ...(list && { treeList: list }) }), acc = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
+    for (const [n, mat, [x0, x1, y, z0, z1], at = [0, 0, 0]] of sheets) scene.addChild(doc.createNode(n).setTranslation(at).setMesh(doc.createMesh(n).addPrimitive(doc.createPrimitive()
+      .setAttribute('POSITION', acc('VEC3', new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0]))).setIndices(acc('SCALAR', new Uint16Array([0, 1, 2, 0, 2, 3]))).setMaterial(doc.createMaterial(mat)))));
+    writeFileSync(join(dir, name), await io.writeBinary(doc));
+  };
+  const trees = [treeRecord('PinOak', rec(10, 104, -20)), treeRecord('RedMaple', rec(40, 100, -20)), treeRecord('RedMaple', rec(60, 103, -20))], list = treeRows(trees);
+  await file('t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]], ['Hedge', 'Leaf_Shrub_Yew', [55, 65, 102.9, -40, 0]], ['northOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [10, 104, -20]], ['otherOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [40, 100, -20]]], list);
+  await file('lod/t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]]], list);
+  await file('sw_t_0_0.glb', [['SW_ground', 'SW_lawn', [0, 20, 100, -40, 0]], ['SW_deck', 'Concrete', [0, 20, 110, -40, 0]], ['SW_bed', 'SW_mulch', [55, 65, 101, -40, 0]]]);
+  const run = () => execFileSync(process.execPath, [fileURLToPath(new URL('trees_ground.mjs', tool)), dir], { encoding: 'utf8' }).trim(), extras = async n => (await io.read(join(dir, n))).getRoot().listScenes()[0].getExtras();
+  assert.match(run(), /^trees on the ground: 2 of 3 feet came down, 4\.25 m at the most$/);
+  for (const n of ['t_0_0.glb', 'lod/t_0_0.glb']) { const e = await extras(n); assert.equal(e.label, 'kept'); assert.deepEqual(rowTrees(e.treeList).map(t => [t.base[1], t.h]), [[99.75, 14.25], [100, 10], [100.75, 12.25]], n); }
+  const nodes = (await io.read(join(dir, 't_0_0.glb'))).getRoot().listNodes(), at = n => nodes.find(o => o.getName() === n).getTranslation()[1]; assert.equal(at('northOak'), 99.75); assert.equal(at('otherOak'), 100); assert.equal(at('Lawn'), 0);
+  const was = readFileSync(join(dir, 't_0_0.glb')); assert.match(run(), /0 of 3 feet came down/); assert.deepEqual(readFileSync(join(dir, 't_0_0.glb')), was);
+  rmSync(dir, { recursive: true });
+});

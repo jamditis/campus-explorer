@@ -165,7 +165,7 @@ export function createTrees(app, onChange = () => {}) {
     const at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
     e.trees = recs.map(r => {
       for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of at.get(cell(r.base[0] + i, r.base[2] + j)) ?? []) {
-        if (t.kind === r.kind && Math.abs(t.h - r.h) < 0.3 && Math.abs(t.wide - r.wide) < 0.05 && Math.hypot(t.base.x - r.base[0], t.base.z - r.base[2]) < 0.5) { t.from ??= r.from; return t; }
+        if (t.kind === r.kind && Math.abs(t.h - r.h) < 0.3 && Math.abs(t.wide - r.wide) < 0.05 && Math.hypot(t.base.x - r.base[0], t.base.z - r.base[2]) < 0.5) return t;
       }
       return admit(r);
     });
@@ -370,17 +370,6 @@ export function createTrees(app, onChange = () => {}) {
     }
   }
 
-  /**
-   * Lower trees whose trunk base hangs over the ground. `gapAt(base, from)` returns how far the base is above
-   * the ground under it, or 0 to leave the tree alone; `from`: what the tile's file said of it (trees-find.js), null for a tree
-   * that is no instance there. Returns how many trees moved.
-   */
-  function settle(gapAt) {
-    let moved = 0;
-    for (const t of list) { const gap = gapAt(t.base, t.from); if (!(gap > 0)) continue; t.c.y -= gap; t.base.y -= gap; place(t); moved++; app.look.throwsLater?.(t.ball.center, t.ball.radius); }
-    if (moved) { stale = true; grown?.renew(); update(true); }
-    return moved;
-  }
   function setQuality(name) { quality = SHRUB_REACH[name] ? name : 'medium'; plants.setQuality(quality); setGrown(); update(true); }
   /** The lite profile (near trees to cards from 40 m on) or the full one. */
   function setLite(on) { lite = !!on; setGrown(); update(true); }
@@ -392,7 +381,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => list.filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addFarVersion, remove, settle, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addFarVersion, remove, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
