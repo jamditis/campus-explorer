@@ -39,7 +39,10 @@ def rows(plan, body):
                                            joined=group.get("joined", False), sills=sills,
                                            near=row == 1))  # fmt: skip
         if panel:
-            foot, head = z["2"][1] + g["surround"][1], z["3"][0] - g["sill"][0]
+            foot, head = (
+                z["2"][1] + g["surround"][1],
+                z["3"][0] - sum(tall for tall, *_ in g["sill"]),
+            )
             for a in at:
                 add(body, front, windows.blank([a], (foot, head), g))
     for v in plan["small"]:

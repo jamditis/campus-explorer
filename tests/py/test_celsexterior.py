@@ -88,8 +88,8 @@ class Solids(unittest.TestCase):
     def test_the_building_stays_light(self):
         rings = [f for parts, _ in ALL.values() for f in faces_of(parts)]
         rods = sum(len(rods) for _, rods in ALL.values())
-        # Blender joins faces that lie in one plane; about 84,000 of them are left in the tiles
-        self.assertLess(sum(len(r) - 2 for r in rings) + 12 * rods, 102_000)
+        # Blender joins faces that lie in one plane; about 86,300 of these are left there, and the budget is 90,000
+        self.assertLess(sum(len(r) - 2 for r in rings) + 12 * rods, 104_000)
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
         found = {
@@ -175,6 +175,7 @@ class Walls(unittest.TestCase):
     def test_the_downpipes(self):
         pipes = PLANS["walls"]["pipes"]["at"]
         self.assertEqual(len(pipes), 25)
+        self.assertAlmostEqual(PLANS["walls"]["pipes"]["wide"], 0.135, delta=0.02)
         s, u, z = bounds(of("walls", "_downpipes"))
         self.assertAlmostEqual(z[1], 158.8, delta=0.02)
         eave = bounds(of("roof", "_eave"))
@@ -187,6 +188,16 @@ class Walls(unittest.TestCase):
         self.assertAlmostEqual(bounds(low)[2][0], 137.96, delta=0.01)
         self.assertAlmostEqual(bounds(rim)[2][0], 138.11, delta=0.01)
         self.assertAlmostEqual(bounds(rim)[2][1], 138.2, delta=0.01)
+
+    def test_the_sills_are_slim(self):
+        sill = [
+            f
+            for f in of("walls", "", "pale")
+            if 152.6 < bounds([f])[2][0] < bounds([f])[2][1] < 152.88 and f[0][1] > 0.05
+        ]
+        z = bounds(sill)[2]
+        self.assertAlmostEqual(z[1] - z[0], 0.12, delta=0.03)
+        self.assertEqual(len({round(bounds([f])[2][0], 3) for f in sill}), 2)  # a lip and a step
 
     def test_the_string_course_runs_at_one_height(self):
         band = [f for f in of("walls", "_courses", "pale") if 142 < f[0][2] < 143]

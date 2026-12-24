@@ -5,7 +5,7 @@ Pure; places are the wall's own `a` and `z`.
 `g` holds the unit once for the whole building: how far the frame lies `back`, how wide its `bar`,
 the middle `post` and the glazing `bead` are, how far the panes lie behind it (`deep`), the
 `surround` as (width at the sides, over the head, out), the `drip` as (height, out, how much longer
-at each end) and the `sill` as (height, out, how much longer at each end).
+at each end) and the `sill` as its tiers from the top down, each like the drip.
 """
 
 from facade.relief import Patch
@@ -43,8 +43,11 @@ def surround(a, z, g):
 
 def sill(a, z, g, what="pale"):
     """The sill under a window or under several that share it."""
-    tall, out, longer = g["sill"]
-    return [Patch(a[0] - longer, a[1] + longer, z - tall, z, -out, what)]
+    out = []
+    for tall, proud, longer in g["sill"]:
+        out.append(Patch(a[0] - longer, a[1] + longer, z - tall, z, -proud, what))
+        z -= tall
+    return out
 
 
 def blank(spans, z, g):
