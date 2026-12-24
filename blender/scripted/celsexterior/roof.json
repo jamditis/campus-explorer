@@ -4,8 +4,8 @@
   {
    "name": "roof",
    "style": "cels_exterior",
-   "evidence": "Slopes, hips, valleys, crest and well: planes fitted to the scans of 2017 and 2023 (0.05 m) and seen in three photographs from the air. The eave's section and its brackets: the photograph of April 2017 from the south and one from the walk to the west. Snow guards and metal strips: the photographs from the air.",
-   "unverified": "In text only: the size of the snow guards; the brackets' spacing is measured on the west and the south eave (1.59 m) and carried round.",
+   "evidence": "Slopes, hips, valleys, crest and well: planes fitted to the scans of 2017 and 2023 (0.05 m) and seen in three photographs from the air. The eave's section and its brackets: the photograph of April 2017 from the south and one from the walk to the west. Metal strips: the photographs from the air. Snow clips over the walk along the south front and over the main entrance, the rail over the terrace: the photographs of April 2017 and of the west front and one from the air (0.1 m).",
+   "unverified": "In text only: the size of the clips and of the brackets of the snow rail; the brackets' spacing is measured on the west and the south eave (1.59 m) and carried round.",
    "frame": {"origin": [70.0, 168.0], "toward": [0.39715, 0.91775]},
    "eave": [
     [-0.31, 1.77], [-0.31, -10.78], [-3.49, -10.78], [-3.49, -27.85], [34.66, -27.85], [34.66, -43.64], [47.78, -43.64], [47.78, -40.51],
@@ -61,18 +61,52 @@
     {"side": 8, "at": [57.28, -19.3], "half": 2.4, "deep": 0.95, "ridge": 161.35}
    ],
    "tiles": {"pitch": 0.28, "radius": 0.095, "low": 0.02, "out": 0.03, "reach": 0.4},
-   "cap": {"length": 0.75, "radius": 0.13, "high": 0.1, "slim": 0.8},
-   "strip": {"from_crest": [0.5, 0.17], "out": 0.025},
+   "cap": {"length": 0.75, "radius": 0.13, "high": 0.14, "slim": 0.8},
+   "strip": {"from_crest": [0.29, 0.1], "out": 0.025},
    "rim": [[-0.16, 163.5], [0.3, 163.5], [0.3, 164.5], [0.12, 164.7], [-0.16, 164.7]],
    "valley": {"wide": 0.14, "out": 0.02},
-   "guards": {"d": [0.55, 0.9], "pitch": 0.85, "wide": 0.09, "high": 0.09},
+   "guards": [
+    {
+     "what": "sheet",
+     "side": 0,
+     "d": [0.52, 0.72, 0.92],
+     "pitch": 0.42,
+     "spans": [[2.1, 5.0], [5.9, 9.3], [10.1, 12.5]],
+     "wide": 0.09,
+     "high": 0.07,
+     "long": 0.12
+    },
+    {"what": "sheet", "side": 11, "d": [0.52, 0.72, 0.92], "pitch": 0.42, "spans": [[23.5, 31.1]], "wide": 0.09, "high": 0.07, "long": 0.12},
+    {
+     "what": "iron",
+     "side": 3,
+     "d": [0.58],
+     "pitch": 0.83,
+     "spans": [[1.1, 38.3]],
+     "wide": 0.16,
+     "high": 0.11,
+     "long": 0.2,
+     "rail": [0.62, 0.1, 0.022]
+    },
+    {
+     "what": "iron",
+     "side": 4,
+     "d": [0.58],
+     "pitch": 0.83,
+     "spans": [[-0.15, 14.8]],
+     "wide": 0.16,
+     "high": 0.11,
+     "long": 0.2,
+     "rail": [0.62, 0.1, 0.022]
+    }
+   ],
    "beams": {"pitch": 1.59, "corner": 1.38, "wide": 0.14, "d": [0.12, 1.35], "z": [158.4, 158.63]},
    "end": {"thick": 0.035, "d": [-0.1, 1.2], "z": [158.53, 158.98]},
    "profiles": [
     {"what": "frame", "ring": [[-0.06, 158.785], [0.05, 158.785], [0.085, 158.82], [0.085, 158.915], [-0.06, 158.915]]},
     {"what": "soffit", "ring": [[-0.3, 158.65], [-0.07, 158.65], [-0.07, 158.81], [-0.3, 158.81]]},
     {"what": "frame", "ring": [[-0.13, 158.55], [0.0, 158.55], [0.0, 158.67], [-0.13, 158.67]]},
-    {"what": "soffit", "ring": [[-1.42, 158.62], [-0.12, 158.62], [-0.12, 158.79], [-1.42, 158.79]]}
+    {"what": "soffit", "ring": [[-1.74, 158.62], [-0.12, 158.62], [-0.12, 158.79], [-1.74, 158.79]]}
    ]
   }
  ]

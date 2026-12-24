@@ -152,12 +152,7 @@ def lamp(body, n):
     at = line.at(middle(body, n), v["d"])
     r = v["r"]
     skin, lids = blocks.turned(at, [(r, top - 0.06), (r, top + 0.03)], 16)
-    dome = [
-        (0.35 * r, top - 0.2),
-        (0.7 * r, top - 0.17),
-        (0.93 * r, top - 0.11),
-        (0.97 * r, top - 0.05),
-    ]
+    dome = [(0.5 * r, top - 0.11), (0.8 * r, top - 0.095), (0.92 * r, top - 0.05)]
     glass, ends = blocks.turned(at, dome, 16)
     return [("round iron", skin), ("iron", lids), ("round dome", glass), ("dome", ends)]
 

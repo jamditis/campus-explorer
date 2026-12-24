@@ -9,7 +9,7 @@ distance along the eave from its start and that up the slope in plan.
 
 import math
 
-from facade import blocks, lowroof, masonry
+from facade import blocks, lowroof, masonry, steelwork
 from facade.lines import grown
 from facade.outline import course
 from russhall import slopes
@@ -205,31 +205,31 @@ def beams(roof):
 
 
 def guards(roof):
-    """The small clips that hold the snow, in two staggered rows."""
-    n, out = roof.plan["guards"], []
-    fall = roof.plan["fall"]
-    for k, (line, long) in enumerate(roof.sides):
-        if long < 5:
-            continue
-        cuts = roof.notches(k)
-        for row, d in enumerate(n["d"]):
-            count = int((long - 2 * d - 0.6) / n["pitch"])
-            for i in range(count):
-                a = d + 0.3 + (i + 0.5 * row + 0.25) * n["pitch"]
-                if any(lo - 0.6 < a < hi + 0.6 for lo, hi, _ in cuts):
-                    continue
-                w, h = n["wide"] / 2, n["high"]
-                z = roof.plan["z"] + fall * d
-                foot = [(*line.at(a - w, d), z - 0.01), (*line.at(a + w, d), z - 0.01),
-                        (*line.at(a, d + 0.12), z + 0.11 * fall)]  # fmt: skip
-                top = (*line.at(a, d + 0.02), z + h)
-                out += [
-                    [foot[0], foot[1], top],
-                    [foot[1], foot[2], top],
-                    [foot[2], foot[0], top],
-                    foot[::-1],
-                ]
-    return out
+    """What holds the snow: clips in staggered rows over the walks, and over the terrace a rail on
+    brackets of the same shape: ({material key: faces}, the rails' rods)."""
+    clips, rails = {}, []
+    for v in roof.plan["guards"]:
+        k, pitch = v["side"], v["pitch"]
+        for row, d in enumerate(v["d"]):
+            for a0, a1 in v["spans"]:
+                count = int((a1 - a0) / pitch - row % 2 / 2)
+                for i in range(count + 1):
+                    made = clip(roof, k, a0 + (i + row % 2 / 2) * pitch, d, v)
+                    clips.setdefault(v["what"], []).extend(made)
+        if "rail" in v:
+            (d, over, r), (a0, a1) = v["rail"], v["spans"][0]
+            ends = [roof.at(k, a, d, over) for a in (a0 - 0.1, a1 + 0.1)]
+            rails += steelwork.rods(ends, "rail", r)
+    return clips, rails
+
+
+def clip(roof, k, a, d, n):
+    """A small wedge on the slope `k` with its steep face to the eave."""
+    w, h, long = n["wide"] / 2, n["high"], n["long"]
+    foot = [roof.at(k, *p, -0.01) for p in ((a - w, d), (a + w, d), (a, d + long))]
+    top = roof.at(k, a, d + 0.02, h)
+    sides = [[foot[i], foot[(i + 1) % 3], top] for i in range(3)]
+    return [*sides, foot[::-1]]
 
 
 def parts(plan):
@@ -241,6 +241,7 @@ def parts(plan):
         made["tile"] = [*made["tile"], *up, *rest]
         lead += more
     ends = slopes.clay(feet(roof))
+    clips, rails = guards(roof)
     return [
         ("", list(made.items()), []),
         ("_metal", [("sheet", lead)], []),
@@ -248,5 +249,5 @@ def parts(plan):
         ("_tile_ends", ends, []),
         ("_eave", list(eave(roof).items()), []),
         ("_brackets", [("frame", beams(roof))], []),
-        ("_snow_guards", [("iron", guards(roof))], []),
+        ("_snow_guards", list(clips.items()), rails),
     ]

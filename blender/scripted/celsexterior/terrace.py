@@ -38,7 +38,8 @@ def bay_bars(n, body, at):
     line, (mid, _) = body.line("east"), body.a("east", at, at)
     d, r, crown = n["deep"] + 0.08, n["half"], n["crown"]
     z0, z1 = n["panel"]
-    bars = {"bar": n["bar"], "d": (d - 0.12, d + 0.02), "pane": (d + 0.03, d + 0.04)}
+    bars = {"bar": n["bar"], "d": (d - 0.07, d + 0.02), "pane": (d + 0.03, d + 0.04)}
+    bars["post"] = (n["post"], d - 0.15)
     head = [(a, z) for a, z in reversed(arc((mid, crown - r), r + 0.005, 0, 180, arches.ROUND))]
     span, posts = (mid - r - 0.005, mid + r + 0.005), [mid + a for a in n["posts"]]
     top = {"a": span, "foot": z1, "head": head}
@@ -59,6 +60,8 @@ def openings(n, body):
         walls.add(body, v["side"], patches)
     for v in n.get("doors", []):
         a = body.a(v["front"], v["at"] - v["wide"] / 2, v["at"] + v["wide"] / 2)
+        if v.get("surround"):
+            walls.add(body, v["front"], windows.surround(a, v["z"], g))
         walls.add(body, v["front"], walls.leaf(a, v, n["door"]))
     for v in n.get("arches", []):
         (mid, _) = body.a(v["side"], v["at"], v["at"])

@@ -5,9 +5,11 @@ Pure; places are the wall's own `a` and `z`.
 `g` holds the unit once for the whole building: how far the frame lies `back`, how wide its `bar`,
 the middle `post` and the glazing `bead` are, how far the panes lie behind it (`deep`), the
 `surround` as (width at the sides, over the head, out), the `drip` as (height, out, how much longer
-at each end) and the `sill` as its tiers from the top down, each like the drip.
+at each end) and the `sill` as its tiers from the top down, each like the drip. `panel` is how deep
+the sunk panels between two storeys lie and how wide the bevel at their edge is.
 """
 
+from facade import moulding
 from facade.relief import Patch
 
 
@@ -41,34 +43,42 @@ def surround(a, z, g):
     ]
 
 
-def sill(a, z, g, what="pale"):
+def sill(a, z, g):
     """The sill under a window or under several that share it."""
     out = []
     for tall, proud, longer in g["sill"]:
-        out.append(Patch(a[0] - longer, a[1] + longer, z - tall, z, -proud, what))
+        out.append(Patch(a[0] - longer, a[1] + longer, z - tall, z, -proud, "pale"))
         z -= tall
     return out
 
 
-def blank(spans, z, g):
-    """The panel between two storeys under one window, or under several with one surround: a raised
-    field with a sunk one for each window."""
-    (side, _, out), edge, (z0, z1) = g["surround"], g["blank"], z
-    slack = side - edge if len(spans) == 1 else 0.0
-    return [
-        Patch(spans[0][0] - side, spans[-1][1] + side, z0, z1, -out, "wall"),
-        *(Patch(a - slack, b + slack, z0 + edge, z1 - edge, 0.0, "wall") for a, b in spans),
-    ]
+def panels(spans, under):
+    """The panels under the windows of a group: one as wide as each, or one across them all."""
+    return [(spans[0][0], spans[-1][1])] if under.get("whole") else spans
 
 
-def group(spans, z, g, across=2, rows=4, joined=False, sills=True, near=False):
+def bevels(line, spans, under, g):
+    """The slanting edges of those panels, from the raised field down to the sunk one."""
+    n, (z0, z1), out = g["panel"], under["panel"], []
+    front, back = 0.004 - g["surround"][2], n["deep"] + 0.006
+    section = [(front, 0.004), (back, -n["bevel"]), (back, 0.004)]
+    for a0, a1 in panels(spans, under):
+        path = [(a0, z0), (a0, z1), (a1, z1), (a1, z0)]
+        out += moulding.along(line, path, section, closed=True)
+    return out
+
+
+def group(spans, z, g, across=2, rows=4, joined=False, sills=True, near=False, under=None):
     """Neighbouring windows at the same height, given as their spans along the wall, over one sill.
-    With `joined` one surround holds them all. `near` is that of `lights`."""
+    With `joined` one surround holds them all. `near` is that of `lights`. With `under` the raised
+    field runs on below the windows down to its `foot`, round the sunk panels of `panels`."""
     out, whole = [], (spans[0][0], spans[-1][1])
     for a in [whole] if joined else spans:
-        out += surround(a, z, g)
+        out += surround(a, (under["foot"] if under else z[0], z[1]), g)
+    for a in panels(spans, under) if under else ():
+        out.append(Patch(*a, *under["panel"], g["panel"]["deep"], "wall"))
     if sills:
-        out += sill(whole, z[0], g, "pale" if sills is True else sills)
+        out += sill(whole, z[0], g)
     for a in spans:
         out += lights(a, z, g, across, rows, near)
     return out

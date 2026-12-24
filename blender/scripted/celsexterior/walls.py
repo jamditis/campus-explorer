@@ -26,47 +26,45 @@ def add(body, front, patches):
 
 
 def rows(plan, body):
-    """The windows of the four storeys, with the panels between the second and the third."""
-    g, z = DESIGN["window"], plan["rows"]
+    """The windows of the four storeys. Where a group has `panel` its third row has no sill: its
+    surrounds run on down to the second row, round a sunk panel. The panels' bevels are returned."""
+    g, z, out = DESIGN["window"], plan["rows"], []
     for group in plan["groups"]:
         front, panel = group["front"], group.get("panel", False)
         at = spans(body, group, g["wide"])
         for row in group["rows"]:
-            sills = row != 1 and row not in group.get("bare", ())  # there a course is the sill
-            if row == 3 and panel:
-                sills = "wall"
+            under = plan["under"] if row == 3 and panel else None
+            # in the first row and the `bare` ones a course is the sill
+            sills = row != 1 and row not in group.get("bare", ()) and not under
             add(body, front, windows.group(at, z[str(row)], g, group.get("across", 2),
                                            joined=group.get("joined", False), sills=sills,
-                                           near=row == 1))  # fmt: skip
+                                           near=row == 1, under=under))  # fmt: skip
         if panel:
-            foot, head = (
-                z["2"][1] + g["surround"][1],
-                z["3"][0] - sum(tall for tall, *_ in g["sill"]),
-            )
-            for a in at:
-                add(body, front, windows.blank([a], (foot, head), g))
+            out += windows.bevels(body.line(front), at, plan["under"], g)
     for v in plan["small"]:
         at = spans(body, {"front": v["front"], "at": [v["at"]]}, g["wide"])
         add(body, v["front"], windows.group(at, z["5"], g, rows=2))
+    return out
 
 
 def attic(plan, body):
-    """The openings between the piers under the eave: red louvres on a cream head and a red foot,
-    or a sunk blank panel."""
+    """The openings between the piers, open up to the soffit: red louvres between a cream head and a
+    red foot with a red board over them, or a sunk blank panel."""
     n = plan["attic"]
-    (z0, z1), d = n["z"], n["deep"]
+    (z0, z1, top), d = n["z"], n["deep"]
     for v in n["louvres"]:
         (a0, a1), mid = body.a(v["front"], *ends(v)), v["at"]
         half = n["mullion"] / 2
         add(body, v["front"], [
             Patch(a0, a1, z0, z1, d, "louvre"),
-            Patch(a0, a1, z1 - n["head"], z1, d - 0.1, "stone"),
+            Patch(a0, a1, z1, top, d - 0.05, "soffit"),
+            Patch(a0, a1, z1 - n["head"], z1, d - 0.15, "pale"),
             Patch(a0, a1, z0, z0 + n["foot"], d - 0.13, "frame"),
             Patch(*body.a(v["front"], mid - half, mid + half), z0 + n["foot"], z1 - n["head"],
                   d - 0.09, "frame"),
         ])  # fmt: skip
     for v in n["blanks"]:
-        add(body, v["front"], [Patch(*body.a(v["front"], *ends(v)), z0, z1, n["blank"], "wall")])
+        add(body, v["front"], [Patch(*body.a(v["front"], *ends(v)), z0, top, n["blank"], "wall")])
 
 
 def ends(v):
@@ -86,7 +84,7 @@ def blades(plan, body):
             for k in range(count):
                 z = z0 + (k + 0.5) * (z1 - z0) / count
                 section = [(n["deep"] + 0.01, z + 0.05), (n["deep"] - deep, z - 0.05),
-                           (n["deep"] + 0.01, z - 0.02)]  # fmt: skip
+                           (n["deep"] + 0.01, z - 0.05)]  # fmt: skip
                 near, far = ([(*line.at(x, d), h) for d, h in section] for x in (a, b))
                 out += [near[::-1], far]
                 out += [[near[i - 1], near[i], far[i], far[i - 1]] for i in range(3)]
@@ -200,7 +198,7 @@ def raised(plan, body):
 
 def parts(plan):
     body = outline(plan)
-    rows(plan, body)
+    bevels = rows(plan, body)
     attic(plan, body)
     raised(plan, body)
     doors(plan, body)
@@ -210,6 +208,7 @@ def parts(plan):
     faces = body.faces(top="wall")
     return [
         ("", list(faces.items()), []),
+        ("_panel_edges", [("wall", bevels)], []),
         ("_courses", list(trims(plan, body).items()), []),
         ("_louvres", [("louvre", blades(plan, body))], []),
         ("_arched_windows", [("frame", bars)], []),

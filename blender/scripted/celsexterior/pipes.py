@@ -1,24 +1,25 @@
-"""The square downpipes: a box on the eave, a slanting piece back to the wall, a jog out round the
-cornice, a hopper head under it, and small jogs over the string course and the base. Pure."""
+"""The square downpipes: a box on the eave, a piece under the soffit back to the wall, an elbow out
+over the cornice and a slant back to the hopper head under it, and small square steps over the
+courses and the sills below. Pure."""
 
 from facade import lowroof, masonry
 
 
 def pipe(body, v, n):
     """One pipe at a place on a front, down to `foot`; without a `cornice` it runs straight past the
-    attic, `string` and `base` say which courses it steps over, and with a `shoe` it goes on over
-    the skirting and ends in a bend."""
+    attic, `over` names what it steps over on its way down, and with a `shoe` it goes on over the
+    skirting and ends in a bend. A step is how far out it goes, its foot and head and, where the
+    pipe stays out, how far."""
     line = body.line(v["front"])
     (a, _), near = body.a(v["front"], v["at"], v["at"]), n["near"]
     eave, (half, low, high) = n["eave"][v["front"]], n["box"]
     way = [(eave, low + 0.02), (near, n["back"])]
     if v.get("cornice", True):
         far, (z0, z1, z2) = n["far"], n["cornice"]
-        way += [(near, z2), (far, z1), (far, z1 - 0.45), (near, z0)]
-    for name in ("string", "base"):
-        if v.get(name, True):
-            out, z0, z1 = n[name]
-            way += [(near, z1), (out, z1 - 0.07), (out, z0 + 0.07), (near, z0)]
+        way += [(near, z2 + 0.08), (far, z2), (far, z1), (near, z0)]
+    for name in v.get("over", ("string", "base")):
+        out, z0, z1, *stays = n["steps"][name]
+        way += [(near, z1), (out, z1 - 0.05), (out, z0 + 0.05), (*(stays or [near]), z0)]
     way = [p for p in way if p[1] > v["foot"] + 0.1]
     way.append((way[-1][0], v["foot"]))
     if v.get("shoe"):

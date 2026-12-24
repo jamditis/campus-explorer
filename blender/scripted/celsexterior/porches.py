@@ -1,9 +1,11 @@
-"""The two small porches in the corners of the south and the north front: one storey of stucco under
-a stone cornice, open to the west and to their front, round a side door. Pure; the plan tells the
-south one, the north one is its mirror image."""
+"""The two small porches in the corners of the south and the north front: one storey of stucco on
+the building's stone base and under a stone cornice, open to the west and to their front, round a
+side door. Pure; the plan tells the south one, the north one is its mirror image."""
 
 from facade import blocks, masonry
 from facade.lines import Line
+
+from .design import DESIGN
 
 
 def surround(line, o, n):
@@ -17,6 +19,18 @@ def surround(line, o, n):
             out += masonry.block(line, (a, b), d, (z0 + k * step + gap, z0 + (k + 1) * step - gap))
     for a, b in ((a0 - w, a0 - gap), (a0 + gap, a1 - gap), (a1 + gap, a1 + w)):
         out += masonry.block(line, (a, b), d, (z1 + gap, z1 + w))
+    return out
+
+
+def base(n):
+    """The base round the porch, from the building's own up to the stones of its open front:
+    {material key: faces}."""
+    s0, u1, (s, u) = n["s"][0], n["u"][1], n["meets"]
+    (a0, a1), wide = n["front"]["a"], n["surround"]["wide"]
+    out = {}
+    for path in ([(s, u1), (s0, u1), (s0, u1 - a0 + wide)], [(s0, u1 - a1 - wide), (s0, u)]):
+        for key, what in (("base", "base"), ("cap", "stone"), ("rim", "pale")):
+            out.setdefault(what, []).extend(blocks.strip(path, DESIGN[key]))
     return out
 
 
@@ -39,7 +53,10 @@ def porch(n):
         z0 + 0.1,
         n["floor"],
     )
-    return {"wall": wall, "pale": pale, "stone": stone, "deck": deck}, floor
+    made = base(n)
+    made["pale"] += pale
+    made["stone"] += stone
+    return {"wall": wall, "deck": deck, **made}, floor
 
 
 def mirrored(faces, at):
