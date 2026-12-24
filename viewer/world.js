@@ -293,7 +293,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // tile while the tile is not in memory: under a memory budget (phones) the evicted tiles stay in view that way.
   // Instanced trees stay with the full tile: trees.js culls and swaps those per instance. Collision and picks
   // always use the full tiles. Far versions load once the first round of tiles is in (those in view first), and stay.
-  // A far version has no instanced trees; it carries stand-ins for them instead (scene extras `trees`, scenery.js).
+  // A far version has no instanced trees; it carries a list of them instead (scene extras `treeList`, trees-find.js).
   const LOD_DIST = { low: 260, medium: 420, high: 650 };
   // ---- retries: one timer and one rule (fetching.js) for failed full tiles and far versions ----
   // A failed full tile waits in 'error' until its retryAt, then goes back to 'queued' and the pump takes it again.

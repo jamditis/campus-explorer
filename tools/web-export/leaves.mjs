@@ -34,7 +34,7 @@ for (const f of readdirSync(dir).filter(f => /^t_-?\d+_-?\d+\.glb$/.test(f)).sor
   const keep = leaves.getRoot().listNodes().filter(isLeaf);
   for (const n of keep) { const m = n.getWorldMatrix(); for (const p of n.listParents()) if (p.propertyType === 'Node') p.removeChild(n); n.setMatrix(m); scene.addChild(n); }
   for (const n of leaves.getRoot().listNodes()) if (!keep.includes(n)) { const e = n.getExtension('EXT_mesh_gpu_instancing'); if (e) { n.setExtension('EXT_mesh_gpu_instancing', null); for (const a of e.listAttributes()) a.dispose(); e.dispose(); } n.dispose(); }
-  leaves.getRoot().getAsset().extras = {}; // the tile's scene extras (tree stand-ins, labels) stay with the tile
+  leaves.getRoot().getAsset().extras = {}; // the tile's scene extras (its trees, labels) stay with the tile
   for (const s of leaves.getRoot().listScenes()) s.setExtras({});
   await write(leaves, `${dir}/leaves_${f}`);
   // the tile without them

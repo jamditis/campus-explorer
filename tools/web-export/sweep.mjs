@@ -6,7 +6,8 @@
 //   node --max-old-space-size=12000 sweep.mjs MODELS_DIR OUT.json [--box x0,y0,x1,y1] [--only names]
 // names, comma-separated: ground_over_paving (also writes terrain_through_paving), edge_over_ground, bed_hump,
 // dark_on_ground, bare_branches, part_not_meeting, roof_past_walls, walk_into_shell, tree_in_building, tuft_through_paving,
-// trench_beside_paving. Holes and sunk ground against the LiDAR: tools/evidence/ground_check.py. The interiors are read from
+// trench_beside_paving. A built site lists its trees and holds no
+// tree meshes (trees_out.mjs): bare_branches and tree_in_building need the repository's models/main. Holes and sunk ground against the LiDAR: tools/evidence/ground_check.py. The interiors are read from
 // MODELS_DIR/../../viewer/rooms.json.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';

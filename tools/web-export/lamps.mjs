@@ -7,7 +7,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { apply, compose, mul } from './treepoints.mjs';
+import { apply, compose, mul } from './mat4.mjs';
 import { lampKind, lampsOf, packLamps, postHead } from '../../viewer/lamp-math.js';
 
 const DIR = process.argv[2];
