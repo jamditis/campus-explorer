@@ -46,7 +46,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder made in the browser; each loaded with the first weather that needs it |
 | `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room and which rooms are lit |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
-| `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
+| `viewer/hud.js`, `viewer/map-picture.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap (its picture is read back without holding up the view); place labels |
 | `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js`, `viewer/film-shots.js` | Film: the idle screensaver; the player, and its shots and programmes as plain data (plan in `cinema-math.js`) |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Things worth finding on a walk: sourced plaques at real places in walk mode, a moment made for seven of them (bell, piano, footsteps, field lights and crowd, rink, hawk, the next train by the real timetable), Secret Totem and the painted rocks, a field notebook kept on the device; loaded after the campus |

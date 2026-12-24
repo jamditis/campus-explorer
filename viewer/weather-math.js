@@ -181,11 +181,17 @@ export const shiftOf = (gone, eye, box) => box.map((b, i) => fract((gone[i] - ey
 export const dropAt = (seed, shift, eye, box) => box.map((b, i) => eye[i] + (fract(seed[i] + shift[i]) - 0.5) * b);
 
 // ---- how often to draw while the view is still (frames a second; 0: nothing moves) ----
-export function drawRate({ falls, clouds, ground, still, lite, reduced, battery, owner }) {
+/** Whether the state `s` is one soft sheet over the whole sky. A storm's is torn, and fast. */
+export const closedSheet = s => s.cover > 0.98 && s.tex < 0.5;
+// Clouds are slow: from one draw to the next a loose one (4 a second) changes a pixel at its edge by 3 to 5 of 255, and a
+// closed `sheet` in a whole second by 1 or 2, about the grain on it. More draws would show the same. The film keeps its own, and
+// so does a night view of New York, whose red lights pulse with the frames that are drawn (`pulses`): with few they would jump.
+export function drawRate({ falls, clouds, sheet = false, pulses = false, ground, still, lite, reduced, battery, owner }) {
   if (reduced || battery) return ground ? 2 : 0;
   const long = lite ? 45 : 120, awake = still < long || owner === 'film' || owner === 'tour';
   if (falls && awake) return lite ? 15 : 30;
-  if (clouds && awake) return lite ? 4 : 8;
+  if (clouds && awake && (owner === 'film' || pulses)) return lite ? 4 : 8;
+  if (clouds && awake) return !sheet ? 4 : ground ? 2 : 1;
   return ground ? 2 : 0; // drying and melting go on until they are done
 }
 

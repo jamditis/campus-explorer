@@ -53,7 +53,7 @@ export function createSkyline(renderer, { through, layer }) {
   });
   // after dark the nearest walls write their depth, and nothing else, once all are drawn: the lamps behind stay behind
   const cover = new THREE.MeshBasicMaterial({ name: 'BD_skyline_cover', colorWrite: false, transparent: true, fog: false, toneMapped: false });
-  const _p = new THREE.Vector3();
+  const _p = new THREE.Vector3(), CITY = new THREE.Vector3(0.79, 0, 0.61); // the middle of its red lights: they stand between the bearings 75 and 180 degrees
   function coverOf(o) {
     o.updateWorldMatrix(true, false);
     const { position, _life } = o.geometry.attributes, away = i => { _p.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld); return Math.hypot(_p.x, _p.z); };
@@ -102,6 +102,8 @@ export function createSkyline(renderer, { through, layer }) {
     },
     /** Seconds on the sway's clock: the red lights pulse with it. */
     setClock(t) { skClock.value = t % 3600; },
+    /** Whether red lights that pulse can be in the picture of `camera`: it is dark, and the view, up to 100 degrees wide, is not turned away from all of them. */
+    pulses(camera) { return city > 0.02 && camera.getWorldDirection(_p).dot(CITY) > -0.25; },
     /** For a picture without sky and haze (the minimap): out of it, and back. */
     show(on) { for (const o of walls) o.visible = on; for (const o of lamps) o.visible = on && city > 0.02; },
     material: wall, uniforms: U,
