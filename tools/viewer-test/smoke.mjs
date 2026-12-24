@@ -91,6 +91,7 @@ try {
     // the overlay ignores pointer events; a control inside it must still take a click
     assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
   });
+  await beginPart(4); // these two with the film's part, the shortest: part 1 came within half a minute of the job's 30
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
     await page.click('#sound');
@@ -144,6 +145,7 @@ try {
     assert.ok(night > 0.9, 'night');
     assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
   });
+  await beginPart(1);
   await step('the trees follow the date, or stand in summer green', async () => {
     const down = until => page.waitForFunction(k => { const d = window.__campus.trees.stats.down; return k ? d > 0.6 : d === 0; }, until, { polling: 200, timeout: 60000 });
     const date = v => app(d => { const e = document.getElementById('sun-date'); e.value = d; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
