@@ -54,6 +54,7 @@ NORTH, SOUTH = Line((47.39, 0), 90), Line((1.19, 0), 270)
 SILL = 138.6  # the doors' sills: the walk before them
 HIDDEN = {
     ("walls", "_west_grille_UNVERIFIED"),
+    ("walls", "_north_light_foot_UNVERIFIED"),
     ("roof", "_well_seams_UNVERIFIED"),
     ("fittings", "_west_brackets_UNVERIFIED"),
     ("block", "_door_leaf_UNVERIFIED"),
@@ -133,18 +134,30 @@ class Fronts(unittest.TestCase):
         # pairs of windows of two lights each: two corner bays, two glazed bays, three arches
         pairs = [m + d for m in (-18.47, -6.13, 0, 6.13, 18.47) for d in (-1.36, 1.36)]
         under = [m + d for m in (-12.355, 12.355) for d in (-1.36, 1.36)]
-        lights = {round(m + d, 2) for m in [*pairs, *under] for d in (-0.54, 0.54)}
+        lights = {round(m + d, 2) for m in [*pairs, *under] for d in (-0.56, 0.56)}
         rows = self.rows(EAST)
         self.near(rows[139.6], sorted(lights))
-        for sill in (142.5, 150.1):
+        for sill in (142.4, 150.1):
             self.assertEqual(len(rows[sill]), 20)
-            self.near(rows[sill], [m + d for m in pairs for d in (-0.54, 0.54)], 0.1)
+            self.near(rows[sill], [m + d for m in pairs for d in (-0.56, 0.56)])
+
+    def test_a_narrow_post_parts_the_two_windows_of_a_pair(self):
+        # 0.42 m of stucco between windows 2.30 m wide (the photograph square to the west front),
+        # whose frames lie 0.1 m back in the wall
+        found = set()
+        for f in faces_of(ALL["walls", ""][0], "wall"):
+            (s0, s1), (u0, u1), (low, high) = bounds([f])
+            if s1 - s0 < 1e-6 and u1 < -16.9 and abs(s0 - E) < 2.6 and 142 < low and high < 146:
+                self.assertAlmostEqual(u1 - u0, 0.1, delta=0.001)
+                found.add(round(s0 - E, 3))
+        for a, wanted in zip(sorted(found), (-2.51, -0.21, 0.21, 2.51), strict=True):
+            self.assertAlmostEqual(a, wanted, delta=0.02)
 
     def test_the_west_front_is_the_east_front_turned(self):
         east, west = self.rows(EAST), self.rows(WEST)
         for sill in (146.2, 150.1):
             self.near(west[sill], east[sill], 0.02)
-        for sill in (139.6, 142.5):
+        for sill in (139.6, 142.4):
             self.assertLess(set(west[sill]), set(east[sill]))
 
     def test_the_white_block_lifts_the_sills_behind_it(self):
@@ -153,7 +166,7 @@ class Fronts(unittest.TestCase):
         self.assertTrue(all(a0 < a < a1 for a in west[143.6]))
         top = bounds(faces_of(ALL["block", "_coping"][0]))[2][1]
         self.assertGreater(143.52 - top, 0.8)
-        for sill in (139.6, 142.5):
+        for sill in (139.6, 142.4):
             self.assertFalse([a for a in west[sill] if a0 < a < a1])
 
     def test_the_glazed_bays_have_four_lights_in_three_storeys(self):
@@ -212,14 +225,15 @@ class Entrances(unittest.TestCase):
         cap = faces_of([p for p in ALL["fittings", "_doorways"][0] if p[0] == "cap"])
         return [(*middle(p)[:2], bounds(p)[2][1]) for p in islands(cap)]
 
-    def test_five_doors_stand_on_the_walk(self):
+    def test_five_doors_and_two_tall_lights_stand_on_the_walk(self):
         found = self.sills()
-        wanted = [(47.4, -9.95), (47.4, -7.28), (1.2, -4.34), (1.2, -7.56), (27.6, 2.7)]
+        wanted = [(47.4, -10.05), (47.4, -7.39), (47.4, -4.96), (27.7, 2.7)]
+        wanted += [(1.2, -4.37), (1.2, -7.7), (1.2, -10.02)]
         self.assertEqual(len(found), len(wanted))
         for s, u in wanted:
             near = min(found, key=lambda p: math.dist(p[:2], (s, u)))  # noqa: B023
             with self.subTest((s, u)):
-                self.assertLess(math.dist(near[:2], (s, u)), 0.25)
+                self.assertLess(math.dist(near[:2], (s, u)), 0.1)
                 self.assertAlmostEqual(near[2], SILL, delta=0.02)
 
     def test_a_red_alarm_hangs_on_each_corner_pier_that_has_one(self):
@@ -228,12 +242,41 @@ class Entrances(unittest.TestCase):
         found = sorted(tuple(round(v, 1) for v in middle(p)[:2]) for p in made)
         self.assertEqual(found, [(1.4, -17.5), (4.2, 3.2), (38.3, -17.5), (47.7, 2.6)])
 
-    def test_the_double_door_has_two_unequal_leaves(self):
-        # the eastern leaf is the narrow one (photographed from the north)
+    def test_the_thresholds_lie_under_the_openings(self):
+        sills = {(name, *ends) for name, *ends in PLANS["fittings"]["sills"]["doors"]}
+        walls = PLANS["walls"]
+        there = {(k, *v["u"]) for k in ("north", "south") for v in
+                 walls[k]["doors"] + walls[k]["lights"]}  # fmt: skip
+        self.assertEqual(sills, there)
+        self.assertEqual(PLANS["fittings"]["sills"]["west"][2:],
+                         [-a for a in walls["west"]["door"]["leaf"][::-1]])  # fmt: skip
+
+    def test_the_double_door_has_two_equal_leaves(self):
         panes = [o for o in openings(ALL["walls", ""][0], NORTH, 0.4) if o[2] < 139]
-        wide = sorted((o for o in panes if -8.2 < o[0] < -6.4), key=lambda o: o[0])
+        wide = sorted((o for o in panes if -8.3 < o[0] < -6.4), key=lambda o: o[0])
         self.assertEqual(len(wide), 2)
-        self.assertGreater((wide[1][1] - wide[1][0]) - (wide[0][1] - wide[0][0]), 0.25)
+        self.assertAlmostEqual(wide[1][1] - wide[1][0], wide[0][1] - wide[0][0], delta=0.01)
+        rods = [r for r in ALL["fittings", "_doorways"][1] if abs(r[2][2] - r[3][2]) > 1]
+        self.assertEqual(len(rods), 2)  # a long pull on the inner stile of each
+        for rod, u in zip(sorted(rods, key=lambda r: r[2][1]), (-7.55, -7.255), strict=True):
+            self.assertAlmostEqual(rod[2][1], u, delta=0.02)
+
+    def test_beside_the_doors_a_light_comes_down_to_a_low_foot(self):
+        # one each in the north and the south front: no stone base under it, one rail
+        foot = bounds(faces_of(ALL["walls", "_north_light_foot_UNVERIFIED"][0]))
+        self.assertTrue(foot[1][0] < -5.43 and foot[1][1] > -4.49)
+        self.assertAlmostEqual(foot[2][1], 138.93, delta=0.01)
+        for line, at, low in ((NORTH, -4.96, foot[2][0]), (SOUTH, 10.02, 138.93)):
+            here = [o for o in openings(ALL["walls", ""][0], line, 0.4) if o[0] < at < o[1]]
+            with self.subTest(at):
+                self.assertEqual(len(here), 1)
+                self.assertAlmostEqual(here[0][2], low, delta=0.03)
+                self.assertGreater(here[0][3], 141.4)
+                stone = faces_of(ALL["walls", "_stone_base"][0])
+                s, u = line.at(at, -0.05)
+                near = [f for f in stone if abs(f[0][0] - s) < 0.1
+                        and bounds([f])[1][0] < u < bounds([f])[1][1]]  # fmt: skip
+                self.assertEqual(near, [])
 
     def test_the_name_reads_from_the_left(self):
         words = PLANS["letters"]["words"]
@@ -303,6 +346,10 @@ class Block(unittest.TestCase):
         leaf = bounds(faces_of(ALL["block", "_door_leaf_UNVERIFIED"][0]))
         self.assertAlmostEqual(leaf[2][0], SILL, delta=0.02)
         self.assertGreater(leaf[1][0], 11.0)
+
+    def test_its_grey_foot_ends_as_high_as_the_buildings_own(self):
+        own = bounds(faces_of(ALL["walls", "_stone_base"][0], "foot"))[2]
+        self.assertEqual(bounds(faces_of(ALL["block", ""][0], "foot"))[2], own)
 
     def test_it_meets_the_building_without_a_gap(self):
         self.assertLess(bounds(faces_of(ALL["block", ""][0]))[1][0], 2.83)

@@ -129,16 +129,16 @@ def west_door(plan):
     """The door in the west front with its light, and the two lights beside it."""
     g, d = plan["windows"], plan["west"]["door"]
     b, h, leaf = g["bars"]["side"], g["bars"]["rail"] / 2, plan["leaf"]
-    (a0, a1), (z0, z1), (l0, l1) = d["at"], d["z"], d["leaf"]
+    (a0, a1), (z0, z1), (l0, l1), s = d["at"], d["z"], d["leaf"], leaf["stile"]
     ring = [(a0, z0), (l1, z0), (l1, d["foot"]), (a1, d["foot"]), (a1, z1), (a0, z1)]
-    r0, r1, s = d["rail"] - h, d["rail"] + h, leaf["stile"]
+    r0, r1 = d["rail"] - h, d["rail"] + h
     panes = [box(a0 + b, l1 - h, r1, z1 - b), box(l1 + h, a1 - b, r1, z1 - b)]
-    panes += [box(l0 + b + s, l1 - h - s, z0 + leaf["foot"], 139.5)]
-    panes += [box(l0 + b + s, l1 - h - s, 139.72, r0 - 0.03)]
-    x = d["lights"]
+    x, within = d["lights"], [box(l0 + b + s, l1 - h - s, *z) for z in d["glass"]]
     for p, q in zip(x, x[1:], strict=False):
         panes.append(box(p + h, q - (h if q < a1 else b), d["grille"][1] + b, r0))
-    return ring, windows.framed(ring, panes, g["back"], g["deep"])
+    out = [Piece(r, g["back"], "frame") for r in around(ring, [*panes, *within])]
+    out += [Piece(p, g["back"] + g["deep"], "glass", "frame") for p in panes]
+    return ring, out + [Piece(p, g["back"] + leaf["deep"], "glass", "frame") for p in within]
 
 
 def grilles(plan):
@@ -151,6 +151,14 @@ def grilles(plan):
         rows = [z0 + (k + 0.5) * (z1 - z0) / n for k in range(n)]
         out.append([f for z in rows for f in masonry.block(line, across, deep, (z - h, z + h))])
     return out
+
+
+def panel(plan):
+    """The solid foot of the tall light in the north front, before the lowest part of its glass."""
+    v, line = plan["north"]["panel"], blocks.side([tuple(p) for p in plan["ring"]], NORTH)[0]
+    a = [u - plan["ring"][NORTH][1] for u in v["u"]]
+    behind = plan["windows"]["back"] + plan["windows"]["deep"] + 0.01
+    return masonry.block(line, a, (v["back"], behind), v["z"])
 
 
 def notch_pieces(plan, side):
@@ -173,17 +181,21 @@ def notch_pieces(plan, side):
 
 
 def flat_pieces(plan, part, a, long):
-    """A short front with doors and windows of its own; `a` turns a place u into one along it."""
+    """A short front with doors, windows and lights down to the walk; `a` turns a place u into one
+    along it."""
     g, leaf, holes, out = plan["windows"], plan["leaf"], [], []
     for w in part["windows"]:
         x = sorted(a(u) for u in w["u"])
         holes.append(box(*x, *w["z"]))
-        post = sum(x) / 2 if w.get("posts", True) else None
-        out += windows.window(x, w["z"], g, w["rail"], post)
+        out += windows.window(x, w["z"], g, w["rail"], sum(x) / 2)
     for d in part["doors"]:
         x = sorted(a(u) for u in d["u"])
         holes.append(box(*x, *d["z"]))
         out += windows.door(x, d, leaf)
+    for v in part["lights"]:
+        x = sorted(a(u) for u in v["u"])
+        holes.append(box(*x, *v["z"]))
+        out += windows.light(x, v, g)
     rest = around(box(0, long, plan["foot"], plan["top"]), holes)
     return out + [Piece(r, 0.0, "wall") for r in rest]
 
@@ -245,24 +257,29 @@ def about(points, plan):
     return [(s - x, u - y) for x, y in points]
 
 
+def gaps(part):
+    """The places (u, u) of a short front where its stone base stops: doors and lights that come
+    down to the walk, from east to west."""
+    return sorted(tuple(d["u"]) for d in part["doors"] + part["lights"])
+
+
 def around_doors(plan):
     """The paths of the stone base from door to door round the building."""
     clear, ring = plan["base"]["clear"], plan["ring"]
     one = outline(plan)
     two = about(one, plan)
-    n = sorted(tuple(d["u"]) for d in plan["north"]["doors"])
-    s = sorted((tuple(d["u"]) for d in plan["south"]["doors"]), reverse=True)
+    n, s = gaps(plan["north"]), gaps(plan["south"])
     north, south = ring[NORTH][0], ring[SOUTH][0]
     line, d = face(plan, True), plan["west"]["door"]["leaf"]
     e = plan["front"]["recess"]
     a, b = line.at(d[0] - clear, e), line.at(d[1] + clear, e)
     k = next(i for i, p in enumerate(two) if abs(p[1] - a[1]) < 1e-6 and p[0] < a[0]) - 1
     return [
-        [(south, s[1][0] - clear), *one, (north, n[0][0] - clear)],
-        [(north, n[0][1] + clear), (north, n[1][0] - clear)],
-        [(north, n[1][1] + clear), *two[: k + 1], a],
-        [b, *two[k + 1 :], (south, s[0][1] + clear)],
-        [(south, s[0][0] - clear), (south, s[1][1] + clear)],
+        [(south, s[0][0] - clear), *one, (north, n[0][0] - clear)],
+        *([(north, p[1] + clear), (north, q[0] - clear)] for p, q in pairwise(n)),
+        [(north, n[-1][1] + clear), *two[: k + 1], a],
+        [b, *two[k + 1 :], (south, s[-1][1] + clear)],
+        *([(south, q[0] - clear), (south, p[1] + clear)] for p, q in pairwise(s)),
     ]
 
 
@@ -394,4 +411,5 @@ def parts(plan):
         ("_stone_base", list(trim.items()), []),
         ("_mouldings", [*mould.items(), ("frame", seen)], []),
         ("_west_grille_UNVERIFIED", [("frame", hidden)], []),
+        ("_north_light_foot_UNVERIFIED", [("frame", panel(plan))], []),
     ]

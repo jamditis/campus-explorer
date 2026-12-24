@@ -6,7 +6,7 @@ MATERIALS = {
     # the walls
     "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
     "stone": ("brick", "ccis_base_square_block", "#c3b091", 0.92, 0),
-    "foot": ("concrete", "ccis_foot", "#a9a194", 0.92, 0),
+    "foot": ("concrete", "ccis_foot", "#bfb4a5", 0.92, 0),
     "cap": ("concrete", "ccis_cast_stone", "#e0d6c2", 0.88, 0),
     # the windows and doors
     "glass": ("glass", "window", "#2b3640", 0.15, 0),

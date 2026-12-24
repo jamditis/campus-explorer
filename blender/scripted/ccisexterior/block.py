@@ -74,7 +74,7 @@ def parts(plan):
     a0, a1 = sorted(-s for s in d["s"])
     low, high = walls(plan)
     base = {}
-    for k in ("stone", "cap"):  # their ends stand back from the doorway's sides
+    for k in ("foot", "stone", "cap"):  # their ends stand back from the doorway's sides
         left, right = cut(plan, 2 * b["back"][k])[0], cut(plan, 2 * b["back"][k])[2]
         base[k] = [f for p in (left, right) for f in blocks.strip(p, b[k])]
     sill = masonry.block(
@@ -108,7 +108,12 @@ def parts(plan):
     return [
         (
             "",
-            [("wall", low + high + band), ("stone", base["stone"]), ("cap", base["cap"] + sill)],
+            [
+                ("wall", low + high + band),
+                ("foot", base["foot"]),
+                ("stone", base["stone"]),
+                ("cap", base["cap"] + sill),
+            ],
             [],
         ),
         ("_coping", [("red", blocks.strip(plan["path"], plan["coping"]))], []),
