@@ -110,7 +110,7 @@ def gable(plan, bay):
         )
     return {
         "wall": mass.upright(line, ring, (0.0, n["thick"])),
-        "stone": moulding.along(line, path, cope),
+        "pale": moulding.along(line, path, cope),
         "lead": lead,
     }
 

@@ -253,7 +253,7 @@ class Gables(unittest.TestCase):
     def test_each_gable_rises_to_the_same_height(self):
         for name, at in self.MIDDLES.items():
             with self.subTest(name):
-                stone = of("gables", f"_{name}_trim", "stone")
+                stone = of("gables", f"_{name}_trim", "pale")
                 s, u, z = bounds([f for f in stone if min(p[2] for p in f) > 159])
                 along = s if name.startswith("west") else u
                 self.assertAlmostEqual(z[1], 161.97, delta=0.03)

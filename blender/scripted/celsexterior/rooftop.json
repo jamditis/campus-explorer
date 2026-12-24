@@ -4,7 +4,7 @@
   {
    "name": "rooftop",
    "style": "cels_exterior",
-   "evidence": "Places and heights of the fans and of the taller stack: the scan of 2017 (0.1 m). Stacks, units, mats and masts: two photographs from the air laid on the level of the well (0.2 to 0.3 m).",
+   "evidence": "Places and heights of the fans and of the taller stack: the scan of 2017 (0.1 m). Stacks, units, mats and mast: two photographs from the air (19 July 2017) laid on the level of the well (0.2 to 0.3 m).",
    "unverified": "In text only: the shape of the fans' housings and motors below the crest, and which way the small units face.",
    "frame": {"origin": [70.0, 168.0], "toward": [0.39715, 0.91775]},
    "parts": {
@@ -239,20 +239,11 @@
      ]
     },
     "_masts": {
-     "boxes": [
-      {"what": "deck", "at": [[47.15, 48.0], [-23.3, -22.1], [163.63, 163.9]]},
-      {"what": "deck", "at": [[35.15, 35.65], [-17.35, -16.85], [163.63, 163.85]]}
-     ],
+     "boxes": [{"what": "deck", "at": [[47.15, 48.0], [-23.3, -22.1], [163.63, 163.9]]}],
      "turned": [
       {
        "what": "iron",
        "at": [47.55, -22.6],
-       "sides": 6,
-       "profile": [[0.04, 163.8], [0.035, 166.7], [0.09, 166.70999999999998], [0.09, 166.91], [0.03, 166.95]]
-      },
-      {
-       "what": "iron",
-       "at": [35.4, -17.1],
        "sides": 6,
        "profile": [[0.04, 163.8], [0.035, 166.7], [0.09, 166.70999999999998], [0.09, 166.91], [0.03, 166.95]]
       }

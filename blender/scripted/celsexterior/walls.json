@@ -4,7 +4,7 @@
   {
    "name": "walls",
    "style": "cels_exterior",
-   "evidence": "Wall planes, eaves and corners: the airborne scans of 2017 and 2023 and eight photographs whose cameras were solved together on them (campus photographs of February 2016, April 2017, April 2020 and July 2026, three drone photographs; 0.5 to 2 pixels, about 0.05 m). Windows, sills, surrounds, cornice, string course and louvres: the same photographs laid straight on the walls (0.03 to 0.05 m; the north-west part and the north return 0.1 m).",
+   "evidence": "Wall planes, eaves and corners: the airborne scans of 2017 and 2023 and eight photographs whose cameras were solved together on them (campus photographs of February 2016, April 2017, April 2020 and July 2026, three drone photographs of 19 July 2017; 0.5 to 2 pixels, about 0.05 m). Windows, sills, surrounds, cornice, string course and louvres: the same photographs laid straight on the walls (0.03 to 0.05 m; the north-west part and the north return 0.1 m).",
    "unverified": "The door in the north porch, which no photograph shows and which repeats the one in the south porch; the floor of the service entrance and its door, of which one photograph from the air shows only the red head. In text only: how deep the frames, panels and louvres lie (0.02 to 0.36 m, estimated from shadows) and the tone of the glass; the blinds behind it are left out.",
    "unseen": [
     {"name": "service_door", "part": "", "s": [54.5, 54.7], "u": [-27.15, -24.75], "z": [137.1, 139.8]},
