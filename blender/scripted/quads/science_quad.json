@@ -1107,21 +1107,7 @@
    "unverified": "material: a tan field in the ortho"
   }
  ],
- "lifts": [
-  {
-   "ring": [
-    [16.9, 110.0],
-    [18.9, 118.1],
-    [20.9, 120.1],
-    [21.1, 119.6],
-    [19.4, 117.8],
-    [17.5, 109.9]
-   ],
-   "dz": 0.17,
-   "feather": 2.5,
-   "unverified": "Memorial Auditorium's court in the main model stands 0.2 m over the 2017 LiDAR; the paving beside it rises to it"
-  }
- ],
+ "lifts": [],
  "curbs": [],
  "markings": [],
  "points": [
