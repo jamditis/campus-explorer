@@ -180,6 +180,7 @@ def trims(plan, body):
         ("pale", low, DESIGN["string"], plan["string"]["none"]),
         ("base", low, DESIGN["base"], none),
         ("stone", low, DESIGN["cap"], none),
+        ("pale", low, DESIGN["rim"], none),
         *((key, body.ring, v, plan["skirting"]["none"]) for key, v in plan["skirting"]["profiles"]),
     ):
         out.setdefault(key, []).extend(course(ring, profile, gaps(body, ring, stops)))

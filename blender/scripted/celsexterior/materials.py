@@ -5,7 +5,7 @@ MATERIALS = {
     "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
     "stone": ("concrete", "cels_cast_stone", "#cfbb9c", 0.9, 0),
     "pale": ("plaster", "cels_pale_stone", "#dcd2c1", 0.9, 0),
-    "base": ("concrete", "cels_base_stone", "#b3a48e", 0.92, 0),
+    "base": ("concrete", "cels_base_stone", "#bfab8f", 0.92, 0),
     "joint": ("concrete", "cels_joint", "#7d7263", 0.95, 0),
     "frame": ("metal", "cels_red_brown", "#6b3530", 0.5, 0),
     "door": ("metal", "cels_door_red", "#76403a", 0.5, 0),

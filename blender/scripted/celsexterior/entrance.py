@@ -139,9 +139,9 @@ def jambs(body, n):
     right = [(2 * a["at"] - x, y) for x, y in reversed(left)]
     for path in (left, right):
         points = [line.at(*p) for p in path]
-        for key in ("base", "cap"):
+        for key, what in (("base", "base"), ("cap", "stone"), ("rim", "pale")):
             faces = blocks.strip(points, [(max(o, -0.04), z) for o, z in DESIGN[key]])
-            out.setdefault("base" if key == "base" else "stone", []).extend(faces)
+            out.setdefault(what, []).extend(faces)
     return out
 
 

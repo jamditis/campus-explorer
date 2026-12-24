@@ -181,6 +181,13 @@ class Walls(unittest.TestCase):
         self.assertTrue(eave[0][0] < s[0] and s[1] < eave[0][1])
         self.assertTrue(eave[1][0] < u[0] and u[1] < eave[1][1])
 
+    def test_the_base_ends_in_a_tan_band_and_a_pale_moulding(self):
+        low = [f for f in of("walls", "_courses", "stone") if bounds([f])[2][1] < 139]
+        rim = [f for f in of("walls", "_courses", "pale") if bounds([f])[2][1] < 139]
+        self.assertAlmostEqual(bounds(low)[2][0], 137.96, delta=0.01)
+        self.assertAlmostEqual(bounds(rim)[2][0], 138.11, delta=0.01)
+        self.assertAlmostEqual(bounds(rim)[2][1], 138.2, delta=0.01)
+
     def test_the_string_course_runs_at_one_height(self):
         band = [f for f in of("walls", "_courses", "pale") if 142 < f[0][2] < 143]
         self.assertAlmostEqual(bounds(band)[2][0], 142.45, delta=0.03)
