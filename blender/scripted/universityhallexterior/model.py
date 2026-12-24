@@ -4,10 +4,8 @@ the parts get their materials and their place."""
 from facade import mesh, unseen
 from facade.lines import frame
 
-from . import belfry, tower
 from .materials import MATERIALS
-
-PARTS = {"tower": tower, "belfry": belfry}
+from .parts import PARTS
 
 
 def build(plan, _name):

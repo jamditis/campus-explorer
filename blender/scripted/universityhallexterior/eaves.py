@@ -1,10 +1,10 @@
 """The eaves of the tiled roofs, all of one kind: a metal gutter under the lowest tiles, behind it
-a level soffit, a board on the wall under the soffit and short beam ends on it, and square
-downpipes. Pure; a path runs to the right as seen from outside, an outline is anticlockwise.
+a level soffit, a board on the wall under it (or none), short beam ends, and square downpipes. Pure;
+a path runs to the right as seen from outside, an outline is anticlockwise.
 
 An eave is a dict: `over`, how far the tiles' edge lies out from the wall, the `gutter`'s depth and
-height, how far the `soffit` lies under the edge, the `board` (its thickness and height) and the
-`arms`: their width, their height, how far they stop behind the gutter, and their pitch.
+height, how far the `soffit` lies under the edge, the `board` (its thickness and height) if it has
+one, and the `arms`: their width, their height, how far they stop behind the gutter, their pitch.
 """
 
 from facade import blocks, lowroof
@@ -14,7 +14,6 @@ from facade.lines import steps
 def profiles(e, z):
     """{material: the ring of (out from the edge of the tiles, z)} for an edge at the height z."""
     (deep, high), low, over = e["gutter"], z - e["soffit"], e["over"]
-    thick, tall = e["board"]
     foot = z - high
     gutter = [
         (-deep, foot),
@@ -22,11 +21,15 @@ def profiles(e, z):
         (-0.3 * deep, foot + 0.3 * high),
         (0.0, foot + 0.72 * high),
         (0.02, foot + 0.8 * high),
-        (0.02, z - 0.035),
-        (-deep, z - 0.035),
+        (0.02, z - 0.05),
+        (-deep, z - 0.05),
     ]
-    soffit = [(-over - 0.05, low), (-deep + 0.01, low), (-deep + 0.01, low + 0.06),
-              (-over - 0.05, low + 0.06)]  # fmt: skip
+    top = min(low + 0.06, foot)
+    soffit = [(-over - 0.05, low), (-deep + 0.01, low), (-deep + 0.01, top),
+              (-over - 0.05, top)]  # fmt: skip
+    if "board" not in e:
+        return {"frame": [gutter], "soffit": [soffit]}
+    thick, tall = e["board"]
     board = [(-over - 0.08, low - tall), (-over + thick, low - tall), (-over + thick, low + 0.03),
              (-over - 0.08, low + 0.03)]  # fmt: skip
     return {"frame": [gutter, board], "soffit": [soffit]}
@@ -72,10 +75,11 @@ def arms(p, q, z, e, ends):
 def downpipe(line, a, z, e, n):
     """A square pipe before the wall `line` at the place `a`: from the gutter it leans back to the
     wall and runs down it. `z` are the height of the tiles' edge and of its foot; `n` has how
-    `wide` it is and where its straps sit, `strap` metres apart."""
+    `wide` it is, how far its straps are apart and, for deep eaves, through how much height it leans
+    back at the most."""
     top, foot, w = z[0] - e["gutter"][1], z[1], n["wide"]
-    out, near = e["over"] - 0.5 * e["gutter"][0], 0.03 + w / 2
-    lean = min(0.95 * (out - near), top - foot - 0.4)
+    out, near = e["over"] - 0.5 * e["gutter"][0] + 0.02, 0.03 + w / 2
+    lean = min(0.95 * (out - near), n.get("lean", 9.0), top - foot - 0.4)
     path = [(out, top + 0.05), (out, top - 0.12), (near, top - 0.12 - lean), (near, foot)]
     points = [(*line.at(a, -o), h) for o, h in path[::-1]]
     faces = lowroof.square_pipe(points, w, line.w)

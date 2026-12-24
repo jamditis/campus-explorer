@@ -11,6 +11,7 @@ MATERIALS = {
     "soffit": ("metal", "uhall_soffit", "#4a2723", 0.7, 0),
     "tile": ("rooftile", "uhall_clay", "#a2563c", 0.75, 0),
     "shade": ("metal", "uhall_shade", "#3a1c17", 0.9, 0),
+    "paver": ("pavers", "uhall_red_paving", "#8c5145", 0.9, 0),
     "sheet": ("metal", "uhall_grey_sheet", "#6f747a", 0.6, 0.2),
     "dark": ("metal", "uhall_dark_steel", "#3b3d40", 0.6, 0.2),
     "roof": ("rubber", "uhall_membrane", "#3c3d3f", 0.9, 0),

@@ -6,12 +6,12 @@ the names of its `sides`, by their place in the ring. Along a side everything ha
 building's own frame, s or u. Faces are rings of (s, u, z) that look out, gathered by material.
 """
 
-from itertools import pairwise
-
 from facade import blocks
 from facade.lines import grown
 from facade.outline import Outline
 from facade.relief import merged
+
+from . import openings
 
 GAP = 0.02  # m: how high a joint between two storeys is
 SUNK = 0.05  # m: how deep a joint is
@@ -37,6 +37,8 @@ def block(b, kinds, more=None):
         for side, places, (z0, z1), d, what in b.get("patches", ()):
             if z[0] < (z0 + z1) / 2 < z[1]:
                 body.patch(side, places, (z0, z1), d, what)
+        for v in b.get("openings", ()):
+            pierce(body, v, z, kinds)
         for v in b.get("lines", ()):
             upright(body, v, z)
         if more:
@@ -46,6 +48,15 @@ def block(b, kinds, more=None):
         core = blocks.shell(grown(b["ring"], -SUNK), z - 0.05, z + 0.05)
         made.append({"joint": [*core["wall"], *core["dark"]]})
     return merged(*made)
+
+
+def pierce(body, v, z, kinds):
+    """The curved openings (openings.py) of a side whose middle lies between the heights `z`."""
+    k = kinds[v["kind"]]
+    for h in [k["spring"]] if k["shape"] == "arch" else v["z"]:
+        if z[0] < h < z[1]:
+            for place in v["at"]:
+                body.inlay(v["side"], *openings.opening(k, (*body.a(v["side"], place), h)), 0.03)
 
 
 def upright(body, v, z):
@@ -86,16 +97,20 @@ def row(body, v, z, kinds):
 
 
 def pane(body, side, places, z, k):
-    """A frame with `lites` panes across and up."""
-    (a0, a1), (z0, z1), bar, back = places, z, k["bar"], k["back"] + k.get("set", 0.0)
-    across, up = k["lites"]
-    stops = [a0 + bar / 2 + (a1 - a0 - bar) * i / across for i in range(across + 1)]
-    levels = [z0 + bar / 2 + (z1 - z0 - bar) * i / up for i in range(up + 1)]
+    """A frame with `lites` panes across and up. Its outer `bar` may differ from the `post` between
+    two panes and from the thinner `cross` bars."""
+    back, bar = k["back"] + k.get("set", 0.0), k["bar"]
     body.patch(side, places, z, back, "frame")
-    for a, b in pairwise(stops):
-        for low, high in pairwise(levels):
-            glass = (a + bar / 2, b - bar / 2), (low + bar / 2, high - bar / 2)
-            body.patch(side, *glass, back + k["deep"], k.get("pane", "glass"))
+    for a in spans(*places, bar, k["lites"][0], k.get("post", bar)):
+        for h in spans(*z, bar, k["lites"][1], k.get("cross", bar)):
+            body.patch(side, a, h, back + k["deep"], k.get("pane", "glass"))
+
+
+def spans(low, high, edge, count, bar):
+    """`count` equal openings between two ends with an `edge` at both and `bar`s between them."""
+    wide = (high - low - 2 * edge - (count - 1) * bar) / count
+    starts = [low + edge + i * (wide + bar) for i in range(count)]
+    return [(v, v + wide) for v in starts]
 
 
 def frustum(line, outer, inner, d):
