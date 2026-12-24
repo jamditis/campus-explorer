@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomLights, litShare } from '../viewer/window-math.js';
+import { roomLights, roomLightsOf, litShare } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
 const pane = (x, y, w = 1, h = 1.4, z = 0) => [[x, y], [x + w, y], [x + w, y + h], [x, y], [x + w, y + h], [x, y + h]].flatMap(([a, b]) => [a, b, z]);
@@ -33,6 +33,19 @@ test('a hall stays lit, and about the share of the rooms that shall be lit is', 
   assert.ok(lights(Array.from({ length: 80 }, (_, i) => pane((i % 40) * 1.05, Math.floor(i / 40) * 3.65, 1, 3.6))).some(p => p.on > 0), 'a glass wall is no hall');
   const many = lights(Array.from({ length: 900 }, (_, i) => pane((i % 30) * 9, Math.floor(i / 30) * 9)));
   for (const share of [0.2, 0.5, 0.8]) { const lit = many.filter(p => p.on < share * 255).length / 900; assert.ok(Math.abs(lit - share) < 0.06, `${lit} for ${share}`); }
+});
+test('a door in a glass wall has the light of the pane it stands in', () => {
+  // the Student Center's front: one pane 17 m wide and 8 m high, and three pairs of doors just before it
+  const wall = pane(0, 0, 17, 8), doors = [4.2, 7, 9.8].flatMap(x => [pane(x, 0, 0.9, 2.1, 0.05), pane(x + 0.95, 0, 0.9, 2.1, 0.05)]);
+  const all = lights([...doors, wall]), of = all.at(-1).room;
+  assert.deepEqual(all.map(p => p.room), all.map(() => of), 'one light, whatever the hour');
+  const inWall = lights([...doors, ...Array.from({ length: 12 }, (_, i) => pane(i * 1.5, 2.2, 1.45, 5))]);
+  assert.ok(new Set(inWall.map(p => p.room)).size > 1, 'a wall of many panes keeps its rooms');
+});
+test('panes of two meshes that make one window have one light: a door leaf that opens, and the glass beside it', () => {
+  const xyz = p => ({ xyz: new Float32Array(p), index: null }), side = pane(1, 0, 1, 2.1), leaf = pane(0, 0, 0.95, 2.1);
+  const [a, b] = roomLightsOf([xyz(side), xyz(leaf)]), alone = roomLights(new Float32Array([...side, ...leaf]), null);
+  assert.deepEqual([...a.subarray(0, 2)], [...b.subarray(0, 2)]); assert.deepEqual([...a, ...b], [...alone], 'as if they were one mesh');
 });
 test('evening rooms are lit, the small hours are dark, and the light changes a little at a time', () => {
   assert.ok(litShare(19) >= 0.5 && litShare(19) <= 0.7, 'about two thirds at dusk'); assert.ok(litShare(3) < 0.25 && litShare(3) > 0.05, 'stairs and corridors');
