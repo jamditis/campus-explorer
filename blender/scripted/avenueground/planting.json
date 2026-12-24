@@ -1,0 +1,902 @@
+{
+ "zone": "av_planting",
+ "notes": "Trees at the canopy peaks of the 2023 scan, moved off paving where the peak leans over it; the poles of the overhead line along the south kerb where its wires hang highest; two lamps.",
+ "points": [
+  {
+   "name": "av tree 1",
+   "kind": "tree",
+   "at": [
+    -169.24,
+    -344.33
+   ],
+   "height": 11.3,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.0 m off paving or a wall"
+  },
+  {
+   "name": "av tree 2",
+   "kind": "tree",
+   "at": [
+    -190.78,
+    -340.82
+   ],
+   "height": 5.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.0 m off paving or a wall"
+  },
+  {
+   "name": "av tree 3",
+   "kind": "tree",
+   "at": [
+    -167.7,
+    -337.8
+   ],
+   "height": 9.4,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 3.3 m off paving or a wall"
+  },
+  {
+   "name": "av tree 4",
+   "kind": "tree",
+   "at": [
+    -100.75,
+    -336.25
+   ],
+   "height": 5.8,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 5",
+   "kind": "tree",
+   "at": [
+    -217.75,
+    -328.25
+   ],
+   "height": 17.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 6",
+   "kind": "tree",
+   "at": [
+    -97.25,
+    -327.75
+   ],
+   "height": 13.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 7",
+   "kind": "tree",
+   "at": [
+    -169.12,
+    -325.41
+   ],
+   "height": 4.7,
+   "species": "red_maple",
+   "crown": 3.6,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.2 m off paving or a wall"
+  },
+  {
+   "name": "av tree 8",
+   "kind": "tree",
+   "at": [
+    -107.25,
+    -323.25
+   ],
+   "height": 15.3,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 9",
+   "kind": "tree",
+   "at": [
+    -224.75,
+    -322.75
+   ],
+   "height": 16.2,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 10",
+   "kind": "tree",
+   "at": [
+    -231.25,
+    -321.75
+   ],
+   "height": 16.3,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 11",
+   "kind": "tree",
+   "at": [
+    -114.75,
+    -319.75
+   ],
+   "height": 17.1,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 12",
+   "kind": "tree",
+   "at": [
+    -124.25,
+    -316.25
+   ],
+   "height": 11.7,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 13",
+   "kind": "tree",
+   "at": [
+    -138.75,
+    -314.75
+   ],
+   "height": 13.3,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 14",
+   "kind": "tree",
+   "at": [
+    -160.75,
+    -313.25
+   ],
+   "height": 6.0,
+   "species": "pin_oak",
+   "crown": 4.3,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 15",
+   "kind": "tree",
+   "at": [
+    -145.25,
+    -311.25
+   ],
+   "height": 12.5,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 16",
+   "kind": "tree",
+   "at": [
+    -160.25,
+    -306.25
+   ],
+   "height": 10.2,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 17",
+   "kind": "tree",
+   "at": [
+    -86.44,
+    -303.91
+   ],
+   "height": 22.8,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 2.0 m off paving or a wall"
+  },
+  {
+   "name": "av tree 18",
+   "kind": "tree",
+   "at": [
+    -176.75,
+    -303.75
+   ],
+   "height": 21.3,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 19",
+   "kind": "tree",
+   "at": [
+    -94.87,
+    -300.69
+   ],
+   "height": 22.3,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 1.6 m off paving or a wall"
+  },
+  {
+   "name": "av tree 20",
+   "kind": "tree",
+   "at": [
+    -206.25,
+    -301.75
+   ],
+   "height": 11.4,
+   "species": "american_beech",
+   "crown": 9.9,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 21",
+   "kind": "tree",
+   "at": [
+    -101.36,
+    -299.13
+   ],
+   "height": 16.5,
+   "species": "white_pine",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 1.6 m off paving or a wall"
+  },
+  {
+   "name": "av tree 22",
+   "kind": "tree",
+   "at": [
+    -290.32,
+    -299.56
+   ],
+   "height": 14.2,
+   "species": "tulip_poplar",
+   "crown": 10.3,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 1.2 m off paving or a wall"
+  },
+  {
+   "name": "av tree 23",
+   "kind": "tree",
+   "at": [
+    -196.47,
+    -297.57
+   ],
+   "height": 15.0,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 2.3 m off paving or a wall"
+  },
+  {
+   "name": "av tree 24",
+   "kind": "tree",
+   "at": [
+    -274.5,
+    -297.6
+   ],
+   "height": 11.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 5.1 m off paving or a wall"
+  },
+  {
+   "name": "av tree 25",
+   "kind": "tree",
+   "at": [
+    -260.3,
+    -296.13
+   ],
+   "height": 4.7,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.3 m off paving or a wall"
+  },
+  {
+   "name": "av tree 26",
+   "kind": "tree",
+   "at": [
+    -78.75,
+    -295.25
+   ],
+   "height": 22.9,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 27",
+   "kind": "tree",
+   "at": [
+    -88.75,
+    -294.25
+   ],
+   "height": 22.3,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 28",
+   "kind": "tree",
+   "at": [
+    -99.75,
+    -290.25
+   ],
+   "height": 22.0,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 29",
+   "kind": "tree",
+   "at": [
+    -120.75,
+    -288.25
+   ],
+   "height": 19.7,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 30",
+   "kind": "tree",
+   "at": [
+    -319.75,
+    -286.75
+   ],
+   "height": 22.9,
+   "species": "sweetgum",
+   "crown": 8.6,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 31",
+   "kind": "tree",
+   "at": [
+    -248.75,
+    -285.25
+   ],
+   "height": 6.0,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 32",
+   "kind": "tree",
+   "at": [
+    -163.25,
+    -284.75
+   ],
+   "height": 11.8,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 33",
+   "kind": "tree",
+   "at": [
+    -329.25,
+    -284.25
+   ],
+   "height": 28.0,
+   "species": "white_pine",
+   "crown": 7.7,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 34",
+   "kind": "tree",
+   "at": [
+    -72.25,
+    -284.25
+   ],
+   "height": 19.2,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 35",
+   "kind": "tree",
+   "at": [
+    -335.75,
+    -283.75
+   ],
+   "height": 27.6,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 36",
+   "kind": "tree",
+   "at": [
+    -172.25,
+    -283.75
+   ],
+   "height": 11.7,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 37",
+   "kind": "tree",
+   "at": [
+    -296.75,
+    -283.25
+   ],
+   "height": 23.8,
+   "species": "red_maple",
+   "crown": 7.9,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 38",
+   "kind": "tree",
+   "at": [
+    -353.75,
+    -282.75
+   ],
+   "height": 17.6,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 39",
+   "kind": "tree",
+   "at": [
+    -385.25,
+    -281.25
+   ],
+   "height": 23.5,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 40",
+   "kind": "tree",
+   "at": [
+    -158.25,
+    -281.25
+   ],
+   "height": 9.9,
+   "species": "white_pine",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 41",
+   "kind": "tree",
+   "at": [
+    -140.25,
+    -281.25
+   ],
+   "height": 21.9,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 42",
+   "kind": "tree",
+   "at": [
+    -397.75,
+    -280.25
+   ],
+   "height": 21.3,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 43",
+   "kind": "tree",
+   "at": [
+    -367.75,
+    -280.25
+   ],
+   "height": 24.9,
+   "species": "white_pine",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 44",
+   "kind": "tree",
+   "at": [
+    -183.75,
+    -279.75
+   ],
+   "height": 12.0,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 45",
+   "kind": "tree",
+   "at": [
+    -135.32,
+    -277.98
+   ],
+   "height": 21.9,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.2 m off paving or a wall"
+  },
+  {
+   "name": "av tree 46",
+   "kind": "tree",
+   "at": [
+    -186.75,
+    -275.75
+   ],
+   "height": 11.6,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 47",
+   "kind": "tree",
+   "at": [
+    -76.75,
+    -275.75
+   ],
+   "height": 16.0,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 48",
+   "kind": "tree",
+   "at": [
+    -57.75,
+    -275.75
+   ],
+   "height": 19.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 49",
+   "kind": "tree",
+   "at": [
+    -200.25,
+    -274.75
+   ],
+   "height": 14.6,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 50",
+   "kind": "tree",
+   "at": [
+    -172.25,
+    -274.75
+   ],
+   "height": 16.1,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 51",
+   "kind": "tree",
+   "at": [
+    -193.75,
+    -272.75
+   ],
+   "height": 17.6,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 52",
+   "kind": "tree",
+   "at": [
+    -316.25,
+    -272.25
+   ],
+   "height": 22.3,
+   "species": "white_pine",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 53",
+   "kind": "tree",
+   "at": [
+    -209.75,
+    -272.25
+   ],
+   "height": 9.9,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 54",
+   "kind": "tree",
+   "at": [
+    -217.75,
+    -270.75
+   ],
+   "height": 8.6,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 55",
+   "kind": "tree",
+   "at": [
+    -198.75,
+    -267.25
+   ],
+   "height": 17.4,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 56",
+   "kind": "tree",
+   "at": [
+    -172.25,
+    -263.25
+   ],
+   "height": 17.5,
+   "species": "white_pine",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 57",
+   "kind": "tree",
+   "at": [
+    -56.25,
+    -262.25
+   ],
+   "height": 30.9,
+   "species": "sugar_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 58",
+   "kind": "tree",
+   "at": [
+    -205.75,
+    -260.75
+   ],
+   "height": 9.1,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 59",
+   "kind": "tree",
+   "at": [
+    -214.25,
+    -259.75
+   ],
+   "height": 5.6,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 60",
+   "kind": "tree",
+   "at": [
+    -275.66,
+    -254.66
+   ],
+   "height": 11.6,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 1.2 m off paving or a wall"
+  },
+  {
+   "name": "av tree 61",
+   "kind": "tree",
+   "at": [
+    -378.25,
+    -255.25
+   ],
+   "height": 21.1,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 62",
+   "kind": "tree",
+   "at": [
+    -284.75,
+    -254.25
+   ],
+   "height": 10.8,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 63",
+   "kind": "tree",
+   "at": [
+    -397.25,
+    -253.75
+   ],
+   "height": 23.7,
+   "species": "sugar_maple",
+   "crown": 5.6,
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 64",
+   "kind": "tree",
+   "at": [
+    -293.75,
+    -252.25
+   ],
+   "height": 12.9,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 65",
+   "kind": "tree",
+   "at": [
+    -304.7,
+    -251.03
+   ],
+   "height": 10.1,
+   "species": "american_beech",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown, moved 0.2 m off paving or a wall"
+  },
+  {
+   "name": "av tree 66",
+   "kind": "tree",
+   "at": [
+    -49.75,
+    -249.75
+   ],
+   "height": 25.7,
+   "species": "sweetgum",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 67",
+   "kind": "tree",
+   "at": [
+    -283.25,
+    -246.25
+   ],
+   "height": 12.4,
+   "species": "red_maple",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 68",
+   "kind": "tree",
+   "at": [
+    -297.75,
+    -240.25
+   ],
+   "height": 18.4,
+   "species": "pin_oak",
+   "evidence": "2023 scan (heights and laser intensity): peak of its crown",
+   "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av utility pole 1",
+   "kind": "utility_pole",
+   "at": [
+    -236.5,
+    -284.0
+   ],
+   "angle": -14,
+   "height": 15.8,
+   "evidence": "2023 scan (heights and laser intensity): the wires hang highest here",
+   "unverified": "the foot is not seen in the scan: placed behind the walk under the wires"
+  },
+  {
+   "name": "av utility pole 2",
+   "kind": "utility_pole",
+   "at": [
+    -196.2,
+    -293.3
+   ],
+   "angle": -14,
+   "height": 15.5,
+   "evidence": "2023 scan (heights and laser intensity): the wires hang highest here",
+   "unverified": "the foot is not seen in the scan: placed behind the walk under the wires"
+  },
+  {
+   "name": "av utility pole 3",
+   "kind": "utility_pole",
+   "at": [
+    -159.9,
+    -302.2
+   ],
+   "angle": -14,
+   "height": 16.8,
+   "evidence": "2023 scan (heights and laser intensity): the wires hang highest here",
+   "unverified": "the foot is not seen in the scan: placed behind the walk under the wires"
+  },
+  {
+   "name": "av utility pole 4",
+   "kind": "utility_pole",
+   "at": [
+    -119.6,
+    -310.95
+   ],
+   "angle": -14,
+   "height": 16.0,
+   "evidence": "2023 scan (heights and laser intensity): the wires hang highest here",
+   "unverified": "the foot is not seen in the scan: placed behind the walk under the wires"
+  },
+  {
+   "name": "av utility pole 5",
+   "kind": "utility_pole",
+   "at": [
+    -91.5,
+    -321.9
+   ],
+   "angle": -20,
+   "height": 15.6,
+   "evidence": "2023 scan (heights and laser intensity): the wires hang highest here",
+   "unverified": "the foot is not seen in the scan: placed behind the walk under the wires"
+  },
+  {
+   "name": "av lamp of Lot 2",
+   "kind": "lamp",
+   "at": [
+    -208.0,
+    -328.9
+   ],
+   "height": 8.8,
+   "angle": -20,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "kind of the head"
+  }
+ ]
+}

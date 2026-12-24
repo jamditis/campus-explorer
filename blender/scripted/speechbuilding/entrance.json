@@ -1,0 +1,17 @@
+{
+ "zone": "Speech Building entrance",
+ "buildings": [
+  {
+   "name": "entrance",
+   "style": "speech_building",
+   "frame": {"origin": [65.38, 130.01], "toward": [0.918796, -0.394744]},
+   "face": -2.9,
+   "off": [-0.004, 0.022],
+   "lines": [
+    {"text": "L. Howard Fox", "u": [11.2, 8.76], "z": [142.545, 142.845]},
+    {"text": "Studio Theatre", "u": [11.22, 8.76], "z": [142.175, 142.465]}
+   ],
+   "evidence": "Photograph from the garden, 2026 (sp_bench, median 0.5 px, 8 mm a pixel): both lines to 2 cm."
+  }
+ ]
+}

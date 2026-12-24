@@ -131,6 +131,10 @@ function joinEdges(doc) {
     }
   }
 }
+const hasMeshes = doc => doc.getRoot().listNodes().some(n => n.getMesh()?.listPrimitives().length);
+// An area's own tiles that another area's volumes would leave with nothing: a new building that the volume does not
+// know yet. (The main gates were lost so once, without a word.) The tile stays as it was and the run stops.
+const emptied = [];
 const marksOf = x => (x.getExtras().superseded ?? '').split(' ').filter(Boolean);
 const mark = (x, RULES) => { const m = marksOf(x); if (!m.includes(RULES)) x.setExtras({ ...x.getExtras(), superseded: [...m, RULES].join(' ') }); };
 // what each volume took, per 'mesh material' label: VOLUME_STATS=FILE appends one JSON line per changed tile
@@ -224,6 +228,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   // volumes are done: what this run's outline cuts is marked too, and its volumes still have to take their part of it.
   const came = new Map(doc.getRoot().listMeshes().flatMap(m => m.listPrimitives()).map(p => [p, marksOf(p)]));
   let dirty = false;
+  const full = hasMeshes(doc), takers = [];
   for (const { name, ring, bx, TUCK, CLIP, DROP, RULES, within } of cutBy) {
   let removed = 0, cutN = 0, mended = 0, removedAll = 0;
   for (const node of doc.getRoot().listNodes()) {
@@ -446,8 +451,9 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   // a volume takes from the other sources' tiles; one marked `scripted` from the other scripted areas' tiles instead
   for (const va of volumeAreas) {
     const vols = tileVolumes(f, va);
-    if (vols.length && applyVolumes(doc, f, { ...va, vols }, came)) dirty = true;
+    if (vols.length && applyVolumes(doc, f, { ...va, vols }, came)) { dirty = true; takers.push(`${va.name} (${vols.map(v => v.name).join(', ')})`); }
   }
+  if (takers.length && full && !hasMeshes(doc) && AREAS.some(a => ownTile(a.name ?? '').test(f))) { emptied.push(`${f} by ${takers.join(' and ')}`); continue; }
   if (!dirty) continue;
   joinEdges(doc);
   for (const m of doc.getRoot().listMeshes()) if (!m.listPrimitives().length) m.dispose();
@@ -474,6 +480,10 @@ if (stale.size) {
   console.error(`supersede: ${[...stale].join(' ')} were done with other rules (the footprint or the patterns changed). ` +
     'Export those tiles again (or restore them from before the scripted build), then run this again. ' +
     'A claimed scripted tile (sw_) cannot be exported again: restore it from git as it was before the claim.');
+  process.exit(1);
+}
+if (emptied.length) {
+  console.error(`supersede: volumes would leave nothing in ${emptied.join('; ')}. Name what is new in the volume's \`keep\` list, or delete the tile's file if its area is gone.`);
   process.exit(1);
 }
 // the caller rebuilds the far versions (lod/) of these tiles

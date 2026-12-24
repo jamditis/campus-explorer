@@ -1,0 +1,29 @@
+{
+ "zone": "Bond House roof",
+ "buildings": [
+  {
+   "name": "roof",
+   "style": "bond_house",
+   "frame": {"origin": [-185.988, -428.224], "toward": [0.45399, 0.89101]},
+   "evidence": "Ridges, slopes, eaves and roof edges: planes and outermost returns of the laser scan of 2017 (1 to 4 cm). Cornice, its returns beside the front gable, the climbing cornice, the two chimneys on the ridge and the downspouts: the front photograph of 1978. Colours: aerials of 2020 and 2023.",
+   "unverified": "Parts of their own, marked UNVERIFIED: the cornices on the south, north and west sides, drawn after the front's, and the chimney on the rear wing, which stands in the scan and the aerial of 2023 alone and is drawn after the other two. The brick bands of the two chimneys on the ridge are those of 1978.",
+   "sheet": 0.035,
+   "main": {"s": [-0.58, 12.42], "u": [0.03, 6.74], "ridge": [3.36, 131.92], "fall": 0.65, "eave": 129.74, "eave_back": 129.69, "wall": [0.0, 11.84, 0.0, 6.72]},
+   "front": {"ridge": [5.92, 132.72], "fall": 0.635, "u": [-0.58, 7.43], "low": 129.76, "short": [2.16, 9.70], "back_wall": 6.85},
+   "rear": {"s": [-2.78, 5.56], "ridge": [9.33, 131.51], "falls": [0.705, 0.657], "eave": 129.655, "wall": [-2.2, 5.0, 6.4, 12.2]},
+   "small": {"ridge": [1.45, 131.1], "fall": 0.7, "u": [9.9, 12.78]},
+   "flat": {"wall": [5.0, 10.2, 6.72, 12.2], "eave": 129.0},
+   "bay": {"ring": [[11.6, 3.9], [13.05, 4.65], [13.05, 6.1], [11.6, 6.85]], "eave": 129.0},
+   "chimneys": [
+    {"s": [0.09, 0.64], "u": [3.05, 3.65], "z": [131.0, 133.5]},
+    {"s": [11.19, 11.79], "u": [3.05, 3.65], "z": [131.0, 133.5]},
+    {"s": [0.85, 1.65], "u": [11.45, 12.05], "z": [129.7, 132.8]}
+   ],
+   "spouts": [
+    [[-0.2, -0.22, 129.5], [-0.085, -0.05, 129.1], [-0.085, -0.05, 126.25]],
+    [[12.04, -0.22, 129.5], [11.925, -0.05, 129.1], [11.925, -0.05, 126.25]],
+    [[-2.4, 6.18, 129.42], [-2.285, 6.35, 129.05], [-2.285, 6.35, 126.25]]
+   ]
+  }
+ ]
+}

@@ -89,6 +89,31 @@ class Paths(unittest.TestCase):
             network.fit(sq, True, set())
 
 
+class Dropped(unittest.TestCase):
+    """The curb is open where people cross (`dropped`)."""
+
+    @staticmethod
+    def long(path):
+        return sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
+
+    def test_an_open_curb_is_cut_in_two(self):
+        pieces = network.opened([[0, 0], [10, 0], [10, 10]], False, [(4, 0.5, 2.0)])
+        self.assertEqual(pieces[0], [[0, 0], [3, 0]])
+        self.assertEqual(pieces[1], [[5, 0], [10, 0], [10, 10]])
+
+    def test_a_closed_curb_goes_on_round_from_the_opening(self):
+        square = [[0, 0], [10, 0], [10, 10], [0, 10]]
+        (piece,) = network.opened(square, True, [(5, 0, 2.0)])
+        self.assertEqual((piece[0], piece[-1]), ([6, 0], [4, 0]))
+        self.assertAlmostEqual(self.long(piece), 38.0)
+        pieces = network.opened(square, True, [(5, 0, 2.0), (5, 10, 2.0)])
+        self.assertEqual(len(pieces), 2)
+        self.assertAlmostEqual(sum(map(self.long, pieces)), 36.0)
+
+    def test_a_place_farther_off_opens_nothing(self):
+        self.assertIsNone(network.opened([[0, 0], [10, 0]], False, [(4, 1.5, 2.0)]))
+
+
 class StreetsOutput(unittest.TestCase):
     """What network.py wrote, as the build reads it."""
 

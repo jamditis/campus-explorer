@@ -1,0 +1,34 @@
+{
+ "zone": "maingates_steps",
+ "buildings": [
+  {
+   "name": "steps",
+   "style": "main_gates",
+   "label": "Main gates, steps and rail of the west pavilion",
+   "frame": {
+    "origin": [-263.007, -255.884],
+    "toward": [0.947768, -0.318959]
+   },
+   "steps": {
+    "front": -1.12,
+    "west": -0.43,
+    "edge": [0.12, 0.34],
+    "east": [4.44, 4.8, 5.0, 3.4],
+    "north": [1.95, 0.75, -0.6, null],
+    "tread": 0.36,
+    "riser": 0.155,
+    "top": 118.64,
+    "foot": 117.5
+   },
+   "rail": {
+    "s": -0.4,
+    "radius": 0.024,
+    "bend": 0.07,
+    "path": [[-0.9, 119.106], [-0.7, 119.106], [-0.7, 119.516], [-1.06, 119.516], [-2.5, 118.9], [-2.5, 118.47], [-2.3, 118.47]],
+    "posts": [[-0.9, 118.55, 119.516], [-1.6, 118.25, 119.285], [-2.3, 117.55, 118.986]]
+   },
+   "evidence": "gate_2012: four risers at the west end, the lowest ends at s 3.4 against the pavement, three edges turn round the south-east corner and run out to the north; the edges fit u -1.12, -1.48, -1.84 and -2.20 with risers of 0.155 m to 3 pixels. Scan 2023: top 118.63 to 118.66 m, foot 118.0 m. Rail: gate_sign_2025 (loop, first bend and post to 1 cm) and gate_2012.",
+   "unverified": "The third tread is taken to s 5.0 in the east, where a passer-by hides its end in 2012. The lower loop of the rail is read from one side only."
+  }
+ ]
+}

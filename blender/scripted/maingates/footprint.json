@@ -1,0 +1,11 @@
+{
+ "zone": "maingates",
+ "notes": "The main gates on Normal Avenue at College Avenue (two pavilions, two sign walls, the west pavilion's steps) and the sign walls with the electronic message sign at the corner of Valley Road. No ground of its own: the brick, the kerbs and the beds round the gates are the quads' (college_avenue_south.json), the roads, walks and lawn at Valley Road those of the area streets and of the main model.",
+ "own_tiles": true,
+ "own_tiles_why": "The gates stand on the ground of the areas quads and streets, whose tiles hold much more. In tiles of their own they can be built and exported alone.",
+ "supersede": {
+  "volumes": [
+   {"name": "gate_pavilions_old", "meshes": ["WS111_entrance_pavilion_E_stucco_LiDAR2023h_UNVERIFIEDform", "WS111_entrance_pavilion_E_pyramid_tile_roof_LiDAR2023_ortho2020"], "why": "The main model's two gate pavilions: square openings under flat beams and thin plates for roofs. Each mesh holds both pavilions and nothing else (bounds -265..-238, -265..-251). They are built whole here from photographs of 2012, 2016 and 2025 and the 2023 scan."}
+  ]
+ }
+}

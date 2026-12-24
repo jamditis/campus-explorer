@@ -5,16 +5,18 @@
   "frame": "three.js metres; x east, -z grid north; origin EPSG:6527 E575880 N738340 ftUS",
   "places": [
     {
-      "name": "1286 Valley Road",
+      "name": "38 Normal Avenue",
       "kind": "building",
-      "x": -16.94,
-      "z": 201.47,
-      "lat": 40.8581914,
-      "lon": -74.1973956,
-      "r": 7.3,
-      "osm": "way/232850562",
+      "x": -358.99,
+      "z": 271.1,
+      "lat": 40.8575749,
+      "lon": -74.2014556,
+      "r": 8.7,
+      "osm": "way/232846660",
+      "name_from": "university",
       "tags": {
-        "building": "yes"
+        "building": "university",
+        "operator": "Montclair State University"
       }
     },
     {
@@ -61,15 +63,15 @@
     {
       "name": "Alumni House",
       "kind": "building",
-      "x": -358.99,
-      "z": 271.1,
-      "lat": 40.8575749,
-      "lon": -74.2014556,
-      "r": 8.7,
-      "osm": "way/232846660",
+      "x": -326.13,
+      "z": 276.5,
+      "lat": 40.8575253,
+      "lon": -74.201066,
+      "r": 8.4,
+      "osm": "way/1590798467",
+      "name_from": "university",
       "tags": {
-        "building": "university",
-        "operator": "Montclair State University"
+        "building": "yes"
       }
     },
     {
@@ -520,19 +522,6 @@
       }
     },
     {
-      "name": "Gilbreth House",
-      "kind": "building",
-      "x": -45.17,
-      "z": 222.82,
-      "lat": 40.858,
-      "lon": -74.1977313,
-      "r": 15.2,
-      "osm": "way/232846662",
-      "tags": {
-        "building": "yes"
-      }
-    },
-    {
       "name": "Great Notch Yard House",
       "kind": "building",
       "x": -86.35,
@@ -650,19 +639,6 @@
       "osm": "node/3189425424",
       "tags": {
         "amenity": "theatre"
-      }
-    },
-    {
-      "name": "Legge House",
-      "kind": "building",
-      "x": -119.52,
-      "z": 330.8,
-      "lat": 40.85703,
-      "lon": -74.1986175,
-      "r": 10.3,
-      "osm": "way/232846635",
-      "tags": {
-        "building": "university"
       }
     },
     {

@@ -1,0 +1,347 @@
+{
+ "zone": "av_house_22",
+ "notes": "The yard of 22 Normal Avenue: the walk from the shared drive to the front, the hedges, the parking place and west pad, the south walk and the back terrace.",
+ "surfaces": [
+  {
+   "name": "av front walk of number 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     -227.9,
+     -287.9
+    ],
+    [
+     -228.3,
+     -289.3
+    ],
+    [
+     -233.0,
+     -289.6
+    ],
+    [
+     -236.8,
+     -290.6,
+     4.0
+    ],
+    [
+     -237.7,
+     -293.0
+    ],
+    [
+     -240.9,
+     -292.2
+    ],
+    [
+     -240.4,
+     -290.6
+    ],
+    [
+     -238.6,
+     -290.4
+    ],
+    [
+     -236.2,
+     -289.2,
+     3.0
+    ],
+    [
+     -233.0,
+     -288.4
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av west walk of number 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     -248.7,
+     -288.9
+    ],
+    [
+     -252.6,
+     -287.9,
+     1.5
+    ],
+    [
+     -255.6,
+     -289.4,
+     1.2
+    ],
+    [
+     -255.9,
+     -291.0
+    ],
+    [
+     -254.5,
+     -291.3
+    ],
+    [
+     -254.3,
+     -289.9,
+     0.6
+    ],
+    [
+     -252.7,
+     -289.2,
+     0.8
+    ],
+    [
+     -249.0,
+     -290.1
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av parking place of number 22",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -260.3,
+     -287.3
+    ],
+    [
+     -255.6,
+     -289.6
+    ],
+    [
+     -252.6,
+     -291.6
+    ],
+    [
+     -253.4,
+     -296.2
+    ],
+    [
+     -262.9,
+     -295.0
+    ],
+    [
+     -261.0,
+     -289.8
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "av mouth of the parking place of number 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     -259.6,
+     -288.4
+    ],
+    [
+     -261.3,
+     -288.0
+    ],
+    [
+     -264.0,
+     -294.9
+    ],
+    [
+     -262.4,
+     -295.4
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "the walk runs on over the drive"
+  },
+  {
+   "name": "av west pad of number 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     -253.6,
+     -292.0
+    ],
+    [
+     -249.2,
+     -291.5
+    ],
+    [
+     -250.7,
+     -297.1
+    ],
+    [
+     -253.7,
+     -296.6
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "the two square machines on it in the 2020 aerial are not modelled"
+  },
+  {
+   "name": "av back terrace of number 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     -250.6,
+     -299.3
+    ],
+    [
+     -236.0,
+     -302.9
+    ],
+    [
+     -236.3,
+     -303.9
+    ],
+    [
+     -239.0,
+     -304.3
+    ],
+    [
+     -241.4,
+     -305.4
+    ],
+    [
+     -244.0,
+     -304.4
+    ],
+    [
+     -246.8,
+     -303.4
+    ],
+    [
+     -247.2,
+     -301.4
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  }
+ ],
+ "strips": [
+  {
+   "name": "av south walk of number 22",
+   "kind": "concrete",
+   "centre": [
+    [
+     -263.3,
+     -297.4
+    ],
+    [
+     -251.3,
+     -300.6
+    ],
+    [
+     -246.4,
+     -301.6
+    ]
+   ],
+   "width": 0.9,
+   "evidence": "2023 scan (heights and laser intensity)"
+  }
+ ],
+ "fences": [
+  {
+   "name": "av high hedge at number 22",
+   "path": [
+    [
+     -245.6,
+     -289.75
+    ],
+    [
+     -248.4,
+     -290.45
+    ]
+   ],
+   "kind": "hedge",
+   "height": 1.7,
+   "thickness": 0.9,
+   "evidence": "photograph of 24 Sep 2017 (9173); ortho2020",
+   "unverified": "height and depth from the photograph"
+  },
+  {
+   "name": "av low hedge at number 22, west",
+   "path": [
+    [
+     -241.1,
+     -291.75
+    ],
+    [
+     -245.4,
+     -290.75
+    ]
+   ],
+   "kind": "hedge",
+   "height": 0.8,
+   "thickness": 0.7,
+   "evidence": "photograph of 24 Sep 2017 (9173); ortho2020",
+   "unverified": "height and depth from the photograph"
+  },
+  {
+   "name": "av low hedge at number 22, east",
+   "path": [
+    [
+     -234.0,
+     -293.5
+    ],
+    [
+     -237.2,
+     -292.7
+    ]
+   ],
+   "kind": "hedge",
+   "height": 0.8,
+   "thickness": 0.7,
+   "evidence": "photograph of 24 Sep 2017 (9173); ortho2020",
+   "unverified": "height and depth from the photograph"
+  }
+ ],
+ "lifts": [
+  {
+   "name": "av foot of the front step of number 22",
+   "ring": [
+    [
+     -237.92,
+     -292.51
+    ],
+    [
+     -240.54,
+     -291.86
+    ],
+    [
+     -240.3,
+     -290.89
+    ],
+    [
+     -237.68,
+     -291.54
+    ]
+   ],
+   "dz": 0.16,
+   "feather": 1.8,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  },
+  {
+   "name": "av foot of the back steps of number 22",
+   "ring": [
+    [
+     -242.14,
+     -302.95
+    ],
+    [
+     -244.47,
+     -302.37
+    ],
+    [
+     -244.76,
+     -303.54
+    ],
+    [
+     -242.43,
+     -304.11
+    ]
+   ],
+   "dz": 0.31,
+   "feather": 2.0,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  }
+ ]
+}

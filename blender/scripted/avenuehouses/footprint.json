@@ -1,0 +1,84 @@
+{
+  "zone": "avenuehouses",
+  "own_tiles": true,
+  "own_tiles_why": "The houses stand along 250 m of ground that belongs to the areas normal and core and to the first model, whose tiles hold much more than the houses. In tiles of their own they can be built and exported alone.",
+  "notes": "The ten houses of the university on Normal Avenue (10, 14, 18, 20, 22, 30, 34, 36, 38 and 42) from outside. This area owns no ground, so there is no footprint; the volumes take the old blocks out of the other tiles, and three houses that no longer stand.",
+  "supersede": {
+    "earlier": [{"mark": "r440b78fe", "why": "before the volume old_trees_34_36 came in: the others are the same, so a tile done then has lost no more than it loses today"}],
+    "volumes": [
+      {
+        "name": "number_38_block",
+        "meshes": ["WS277_Alumni_House_OSM232846660_LiDAR_massing_UNVERIFIED"],
+        "why": "The plain block that the first model has for number 38 (it calls it Alumni House) goes for the house itself."
+      },
+      {
+        "name": "valley_road_1286_and_gilbreth_house",
+        "meshes": ["1286 Valley Road roof (LiDAR)", "1286 Valley Road walls"],
+        "why": "Gilbreth House and 1286 Valley Road have been pulled down: the scan of 2023 and the aerials from 2015 on show lawn there. The first model keeps both houses in these two meshes."
+      },
+      {
+        "name": "gilbreth_house_parapet",
+        "ring": [[-58, -238], [-32, -238], [-32, -207], [-58, -207]],
+        "drop": "all",
+        "keep": ["^(?!Roof_parapet_pe_pe_calcia)"],
+        "why": "The parapet that the first model put round the roof of Gilbreth House lies in one mesh with other buildings' parapets, so a ring takes only this piece of it."
+      },
+      {
+        "name": "valley_road_1286_parapet",
+        "ring": [[-25, -209], [-9, -209], [-9, -193], [-25, -193]],
+        "drop": "all",
+        "keep": ["^(?!Roof_parapet_pe_pe_calcia)"],
+        "why": "The same for 1286 Valley Road."
+      },
+      {
+        "name": "old_house_22",
+        "ring": [[-231.8, -291.1], [-250.9, -286.4], [-254.4, -300.6], [-235.3, -305.4]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "The plain blocks that the area normal built for 22 Normal Avenue go; the ring reaches a metre and more past them and takes only parts of these names, so the ground, walks and trees stay."
+      },
+      {
+        "name": "old_house_20",
+        "ring": [[-217.4, -298.1], [-228.0, -293.8], [-235.0, -311.5], [-224.5, -315.7]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "The plain blocks that the area normal built for 20 Normal Avenue go; the ring reaches a metre and more past them and takes only parts of these names, so the ground, walks and trees stay."
+      },
+      {
+        "name": "old_house_18",
+        "ring": [[-204.8, -302.9], [-215.6, -298.7], [-222.6, -316.5], [-211.8, -320.8]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "The plain blocks that the area normal built for 18 Normal Avenue go; the ring reaches a metre and more past them and takes only parts of these names, so the ground, walks and trees stay."
+      },
+      {
+        "name": "old_house_14",
+        "ring": [[-164.3, -312.5], [-182.0, -306.0], [-187.2, -320.3], [-169.5, -326.7]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "The plain blocks that the area normal built for the Center for Autism and Early Childhood Mental Health, 14 Normal Avenue go; the ring reaches a metre and more past them and takes only parts of these names, so the ground, walks and trees stay."
+      },
+      {
+        "name": "old_house_10",
+        "ring": [[-148.2, -317.8], [-162.3, -312.6], [-168.9, -330.3], [-154.8, -335.5]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "The plain blocks that the area normal built for Coder House, 10 Normal Avenue go; the ring reaches a metre and more past them and takes only parts of these names, so the ground, walks and trees stay."
+      },
+      {
+        "name": "legge_house",
+        "ring": [[-129, -343], [-109, -343], [-109, -316.5], [-129, -316.5]],
+        "drop": "all",
+        "scripted": true,
+        "keep": ["^(?!SW_(N_buildings_)?NB_(Coder|Autism_Center|18_Normal|20_Normal|22_Normal|Legge)_)"],
+        "why": "Legge House has been pulled down: a photograph of 18 December 2026 shows an excavator on its porch slab, basement walls and heaps of brick. The aerial of 2025 still shows the house. How the ground will be left is not known; lawn is a choice, UNVERIFIED. It is out of the plan of the area normal too; until that area is exported again, this ring takes it out of the published tiles."
+      },
+      {"name": "old_trees_34_36", "ring": [[-347.5, -282.5], [-333.6, -282.5], [-333.6, -279.6], [-347.5, -279.6]], "drop": "all", "keep": ["^(?!Tree_)"], "why": "Two pin oaks of the first model at guessed places, 0.1 m and less from 34 and 36 Normal Avenue: their crowns stand in the new roofs. The ring holds the points the copies are placed by, 8 m from their trunks at (-338.3, -282.6) and (-333.6, -288.9)."}
+    ]
+  }
+}

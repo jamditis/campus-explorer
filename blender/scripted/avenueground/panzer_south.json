@@ -1,0 +1,262 @@
+{
+ "zone": "av_panzer_south",
+ "notes": "The strip between Normal Avenue and the Panzer Athletic Center, west of the gate: the two mouths of its lots, the verge between them and the lawn before the south wall.",
+ "surfaces": [
+  {
+   "name": "av mouth of the west lot",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -337.7,
+     -237.0
+    ],
+    [
+     -319.3,
+     -237.0
+    ],
+    [
+     -320.4,
+     -241.0
+    ],
+    [
+     -327.4,
+     -240.6
+    ],
+    [
+     -327.6,
+     -246.2
+    ],
+    [
+     -332.9,
+     -244.9
+    ],
+    [
+     -330.3,
+     -243.8
+    ],
+    [
+     -330.4,
+     -240.3
+    ],
+    [
+     -333.0,
+     -239.0
+    ],
+    [
+     -337.6,
+     -238.8
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "road": true,
+   "unverified": "edges under trees and parked cars"
+  },
+  {
+   "name": "av mouth of the east lot",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -311.9,
+     -237.0
+    ],
+    [
+     -303.8,
+     -237.0
+    ],
+    [
+     -306.6,
+     -242.5
+    ],
+    [
+     -308.9,
+     -249.4
+    ],
+    [
+     -308.35,
+     -254.12,
+     2.0
+    ],
+    [
+     -307.0,
+     -255.6
+    ],
+    [
+     -316.6,
+     -253.2
+    ],
+    [
+     -314.9,
+     -252.62,
+     1.5
+    ],
+    [
+     -314.4,
+     -249.6
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "road": true
+  },
+  {
+   "name": "av bed of the hedge at the west lot",
+   "kind": "mulch",
+   "ring": [
+    [
+     -341.0,
+     -239.4
+    ],
+    [
+     -337.0,
+     -238.8
+    ],
+    [
+     -333.0,
+     -239.0
+    ],
+    [
+     -330.4,
+     -240.3
+    ],
+    [
+     -330.3,
+     -243.9
+    ],
+    [
+     -335.5,
+     -244.0
+    ],
+    [
+     -340.0,
+     -242.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "the ground under the hedge"
+  },
+  {
+   "name": "av pad beside the west lot",
+   "kind": "concrete_worn",
+   "ring": [
+    [
+     -327.4,
+     -240.6
+    ],
+    [
+     -319.8,
+     -241.6
+    ],
+    [
+     -321.4,
+     -247.3
+    ],
+    [
+     -327.4,
+     -246.0
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)",
+   "unverified": "a paved pad with containers in 2020; the containers are not modelled"
+  },
+  {
+   "name": "av planting between the lot mouths",
+   "kind": "mulch",
+   "ring": [
+    [
+     -326.9,
+     -248.45
+    ],
+    [
+     -315.6,
+     -251.1
+    ],
+    [
+     -315.6,
+     -252.3,
+     0.6
+    ],
+    [
+     -326.9,
+     -249.75,
+     0.6
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av bed at the east lot mouth",
+   "kind": "mulch",
+   "ring": [
+    [
+     -308.6,
+     -249.2
+    ],
+    [
+     -300.6,
+     -249.2
+    ],
+    [
+     -300.6,
+     -252.6
+    ],
+    [
+     -308.0,
+     -251.0
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  }
+ ],
+ "fences": [
+  {
+   "name": "av hedge at the west lot",
+   "path": [
+    [
+     -339.4,
+     -240.4
+    ],
+    [
+     -331.2,
+     -242.3
+    ]
+   ],
+   "kind": "hedge",
+   "height": 2.5,
+   "thickness": 3.2,
+   "evidence": "2023 scan (heights and laser intensity); photograph of Oct 2025"
+  }
+ ],
+ "strips": [
+  {
+   "name": "av walk from the lot to the avenue",
+   "kind": "concrete",
+   "centre": [
+    [
+     -319.6,
+     -236.5
+    ],
+    [
+     -321.7,
+     -247.6
+    ]
+   ],
+   "width": 1.3,
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av stub of a walk",
+   "kind": "concrete",
+   "centre": [
+    [
+     -299.9,
+     -247.6
+    ],
+    [
+     -300.7,
+     -254.3
+    ]
+   ],
+   "width": 1.0,
+   "evidence": "ortho2020 (0.075 m)"
+  }
+ ]
+}

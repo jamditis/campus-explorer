@@ -1,0 +1,59 @@
+{
+ "zone": "Bond House rear wing",
+ "buildings": [
+  {
+   "name": "rear",
+   "style": "bond_house",
+   "frame": {"origin": [-185.988, -428.224], "toward": [0.45399, 0.89101]},
+   "evidence": "Where the rear wing, the flat-roofed north-west block, the bays and the low porches stand, and how high their roofs lie: planes and outermost returns of the laser scan of 2017 and the aerials of 2007 to 2025 (5 to 10 cm). The dark grey of the roofs over the back, corner and north porches: the aerials of 2007, 2012 and 2020, in which it is the tone of the flat north-west roof and not the brown of the gables.",
+   "unverified": "No photograph shows any of these walls. Parts of their own, marked UNVERIFIED: the walls of the rear wing and of the north-west block (_wing_walls_UNVERIFIED), the bay on the north (_north_bay_UNVERIFIED) and the low porches with the back door and its two steps (_low_porches_UNVERIFIED). Their boards and windows follow the pattern of the front. Whether the low parts are open porches or rooms is not known; they are drawn closed.",
+   "foot": 121.1, "sill": 121.15,
+   "kinds": {
+    "upper": {"z": [126.74, 128.41], "meet": 127.56, "upper": [2, 1], "lower": [2, 1]},
+    "high": {"z": [126.55, 128.09], "meet": 127.28, "upper": [2, 1], "lower": [2, 1]},
+    "floor": {"z": [123.15, 125.1], "meet": 124.15, "upper": [2, 1], "lower": [2, 1]},
+    "plain": {"z": [123.15, 125.1], "meet": 124.15, "upper": [2, 1], "lower": [2, 1], "hood": false},
+    "low": {"z": [123.2, 124.3], "meet": 123.75, "upper": [2, 1], "lower": [2, 1], "hood": false}
+   },
+   "wide": 0.8,
+   "blocks": [
+    {"name": "wing", "ring": [[-2.2, 6.4], [5.0, 6.4], [5.0, 12.2], [-2.2, 12.2]], "top": 129.45, "stone": 122.7, "boards": 129.15, "frieze": [129.15, 129.33],
+     "sides": {"0": {"to": 2.2, "corner": ["near"], "windows": []},
+               "2": {"corner": ["near", "far"], "windows": [["upper", 1.35], ["upper", 3.6], ["upper", 5.85]]},
+               "3": {"corner": ["near", "far"], "windows": [["upper", 1.6], ["upper", 4.2]]}}},
+    {"name": "flat block", "ring": [[5.0, 6.6], [10.2, 6.6], [10.2, 12.2], [5.0, 12.2]], "top": 128.85, "stone": 122.7, "boards": 128.52, "frieze": [128.52, 128.68],
+     "sides": {"1": {"corner": ["far"], "windows": [["high", 1.5], ["high", 3.8], ["floor", 1.5], ["floor", 3.8]]},
+               "2": {"corner": ["near"], "butt": true, "windows": [["high", 1.3], ["high", 3.7]]}}},
+    {"name": "north bay", "ring": [[11.7, 3.86], [13.05, 4.65], [13.05, 6.1], [11.7, 6.9]], "top": 128.85, "stone": 122.36, "boards": 128.52, "frieze": [128.52, 128.68],
+     "sides": {"0": {"corner": [], "windows": [["high", 0.85], ["floor", 0.85]]},
+               "1": {"corner": ["near", "far"], "windows": [["high", 0.725], ["floor", 0.725]]},
+               "2": {"corner": [], "windows": [["high", 0.7], ["floor", 0.7]]}}},
+    {"name": "south bay", "ring": [[-3.35, 7.9], [-2.1, 7.9], [-2.1, 10.5], [-3.35, 10.5]], "top": 126.02, "stone": 122.36, "boards": 125.62, "frieze": [125.62, 125.76],
+     "sides": {"0": {"corner": ["near"], "windows": []},
+               "2": {"corner": ["far"], "windows": []},
+               "3": {"corner": ["near", "far"], "windows": [["plain", 0.68], ["plain", 1.92]]}}},
+    {"name": "corner porch", "ring": [[-3.3, 11.6], [-1.9, 11.6], [-1.9, 14.3], [-3.3, 14.3]], "top": 125.1, "stone": 122.45, "boards": 124.85, "frieze": [124.85, 124.98],
+     "sides": {"0": {"corner": ["near"], "windows": []}, "2": {"corner": ["far"], "windows": []}, "3": {"corner": ["near", "far"], "windows": [["low", 1.35]]}}},
+    {"name": "back porch", "ring": [[-1.9, 12.1], [5.1, 12.1], [5.1, 15.45], [-1.9, 15.45]], "top": 124.62, "stone": 122.6, "boards": 124.42, "frieze": [124.42, 124.55],
+     "sides": {"1": {"corner": ["far"], "windows": []},
+               "2": {"corner": ["near", "far"], "windows": [["low", 1.2], ["low", 5.8]], "door": 3.5},
+               "3": {"corner": ["near"], "windows": []}}},
+    {"name": "north porch", "ring": [[6.4, 12.1], [9.85, 12.1], [9.85, 13.8], [6.4, 13.8]], "top": 125.3, "stone": 122.6, "boards": 124.98, "frieze": [124.98, 125.12],
+     "sides": {"1": {"corner": ["far"], "windows": []}, "2": {"corner": ["near", "far"], "windows": [["low", 1.0], ["low", 2.5]]}, "3": {"corner": ["near"], "windows": []}}}
+   ],
+   "door": {"wide": 0.95, "z": [122.68, 124.3], "stoop": [[1.0, 122.5], [1.3, 122.28]]},
+   "lids": [
+    {"name": "south bay", "z": 126.2, "of": "shingle"},
+    {"name": "corner porch", "z": 125.25, "of": "membrane"},
+    {"name": "north porch", "z": 125.5, "of": "membrane"}
+   ],
+   "gables": [
+    {"name": "wing south", "at": [-2.2, 12.2], "heading": 270, "apex": [2.87, 131.21], "falls": [0.657, 0.705], "top": 129.45, "low": 129.33},
+    {"name": "wing north", "at": [5.0, 6.4], "heading": 90, "apex": [2.93, 131.21], "falls": [0.705, 0.657], "top": 129.45, "low": 129.0},
+    {"name": "wing west", "at": [5.0, 12.2], "heading": 180, "apex": [3.55, 130.8], "falls": [0.7, 0.7], "top": 129.45, "low": 129.33},
+    {"name": "main west", "at": [11.84, 6.85], "heading": 180, "apex": [5.92, 132.42], "falls": [0.635, 0.635], "top": 129.5, "low": 129.0, "strip": [1.67, 6.9]}
+   ],
+   "lean": {"s": [-2.25, 5.45], "u": [12.15, 15.8], "z": [125.31, 124.73], "ends": [124.45, 0.12]}
+  }
+ ]
+}

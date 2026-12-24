@@ -1,0 +1,191 @@
+{
+  "zone": "Normal Avenue 22",
+  "buildings": [
+    {
+      "name": "22",
+      "style": "avenue_house",
+      "frame": {"origin": [-233.8, -294.2], "toward": [-0.970716, 0.240228]},
+      "evidence": "Photograph of 21 September 2017 from the air (the camera meets the eave, the ridge and the chimney within 6 pixels, one pixel is 0.04 m here): the front with its white door and wide window between brick piers, the windows with dark green shutters under the eave of the west half, the low window over the hedge, the east gable with its window, air conditioner and brown-red chimney. Heights, slope and outline: the airborne laser scan of 2023 (its slopes fit within 0.03 m). The aerial of 2023 leans and shows the chimney's broad foot and the small window south of it.",
+      "unverified": "Parts of their own, marked UNVERIFIED: the walls that no photograph shows, with their windows and doors (_walls_UNVERIFIED): the west and south sides; those windows of the west half stand as high as the ones in front; the corner boards, the foundation, the footing on the west, the front steps, the back step and the downspouts, of which the one at the north-east corner is seen. A hedge hides the lower edges of the wide and of the low window, which are taken at 120.25 and 119.8 m. The front door is seen as a white leaf; its panels are chosen.",
+      "keys": {
+        "wall": "white",
+        "roof": "roof_medium_grey",
+        "door": "white_door",
+        "shutter": "green",
+        "steps": "stone",
+        "brick": "dark_red_brick"
+      },
+      "foot": 117.2,
+      "shingles": {"course": 0.24, "butt": 0.006, "cap": 0.13, "barge": 0.14, "reach": 0.035},
+      "siding": {
+        "step": 0.18,
+        "lap": 0.012,
+        "thick": 0.08,
+        "corner": 0.11,
+        "window": {"casing": [0.09, 0.032], "sash": 0.03, "pane": 0.022, "bar": 0.05, "grille": 0.022, "back": 0.1}
+      },
+      "roofs": {
+        "main": {
+          "along": "east-west",
+          "ends": [-0.15, 15.85],
+          "edges": [0.03, 9.52],
+          "ridge": [4.752, 125.58],
+          "pitch": [0.5, 0.506],
+          "verge": [true, true],
+          "walls": [0.15, 9.4],
+          "gutters": [true, true],
+          "pipes": [[0, 0, 0.17, 119.3], [0, 1, 0.35, 119.2], [1, 0, 0.35, 119.4], [1, 1, 0.35, 118.7]]
+        }
+      },
+      "bodies": [
+        {
+          "s": [0.08, 15.6],
+          "u": [0.15, 9.4],
+          "base": 119.55,
+          "under": ["main"],
+          "footing": {"west": 0.16},
+          "post": {"nw": 118.24, "sw": 118.24, "ne": 122.12},
+          "north": {
+            "seen": true,
+            "windows": [
+              {"at": [14.1], "wide": 0.9, "z": [121.95, 122.94], "shutters": 0.38},
+              {"at": [11.9], "wide": 0.9, "z": [121.95, 122.94], "shutters": 0.38},
+              {"at": [8.27], "wide": 0.6, "z": [122.17, 122.94], "shutters": 0.36},
+              {"at": [11.3], "wide": 0.8, "z": [119.8, 120.55], "shutters": 0.36},
+              {"at": [2.2], "wide": 2.55, "z": [120.25, 121.88], "sides": [0.42, 0.14]}
+            ],
+            "doors": [{"at": [4.72, 5.68], "z": [119.84, 121.9], "kind": "door"}]
+          },
+          "east": {
+            "windows": [
+              {"at": [5.45], "wide": 1.05, "z": [123.15, 124.2], "shutters": 0.4, "seen": true},
+              {"at": [7.05], "wide": 0.75, "z": [120.5, 121.75], "seen": true}
+            ]
+          },
+          "west": {
+            "from": 118.25,
+            "windows": [{"at": [2.0, 7.6], "wide": 0.85, "z": [121.95, 122.94]}],
+            "doors": [{"at": [4.7, 5.6], "z": [118.4, 120.45], "kind": "door"}]
+          },
+          "south": {
+            "windows": [
+              {"at": [2.0, 4.2], "wide": 0.9, "z": [120.55, 121.85]},
+              {"at": [11.6, 13.9], "wide": 0.9, "z": [121.95, 122.94]}
+            ],
+            "doors": [
+              {
+                "at": [6.4, 8.0],
+                "z": [119.75, 121.8],
+                "kind": "door",
+                "lights": [[0.05, 0.47, 0.08, 0.94], [0.53, 0.92, 0.08, 0.94]],
+                "panels": []
+              }
+            ]
+          },
+          "corners": ["ne", "nw", "sw", "se"]
+        }
+      ],
+      "chimneys": [
+        {
+          "key": "brick",
+          "s": [-0.4, 0.26],
+          "u": [3.12, 3.87],
+          "z": [118.6, 126.1],
+          "broad": [[2.1, 3.9], 121.5, 122.5],
+          "corbels": 0,
+          "flues": 1,
+          "cap_key": "brick",
+          "cap": 0.04
+        }
+      ],
+      "porches": [
+        {
+          "part": "_brick_piers",
+          "kind": "block",
+          "side": "north",
+          "wall": 0.15,
+          "at": [0.065, 0.8],
+          "deep": [-0.045, 0.03],
+          "z": [119.4, 122.03],
+          "key": "brick"
+        },
+        {
+          "part": "_brick_piers",
+          "kind": "block",
+          "side": "north",
+          "wall": 0.15,
+          "at": [3.6, 4.6],
+          "deep": [-0.045, 0.03],
+          "z": [119.4, 122.03],
+          "key": "brick"
+        },
+        {
+          "part": "_brick_piers",
+          "kind": "block",
+          "side": "north",
+          "wall": 0.15,
+          "at": [5.8, 6.55],
+          "deep": [-0.045, 0.03],
+          "z": [119.4, 122.03],
+          "key": "brick"
+        },
+        {
+          "part": "_brick_piers",
+          "kind": "block",
+          "side": "east",
+          "wall": 0.08,
+          "at": [0.13, 0.75],
+          "deep": [-0.04, 0.034],
+          "z": [119.42, 121.98],
+          "key": "brick"
+        },
+        {
+          "part": "_air_conditioner",
+          "kind": "block",
+          "side": "east",
+          "wall": 0.08,
+          "at": [5.3, 5.85],
+          "deep": [-0.48, 0.03],
+          "z": [122.35, 122.83],
+          "key": "base"
+        },
+        {
+          "part": "_front_steps_UNVERIFIED",
+          "kind": "steps",
+          "side": "north",
+          "wall": 0.15,
+          "at": [4.6, 6.9],
+          "top": 119.63,
+          "ground": 119.42,
+          "rises": 1,
+          "landing": 1.1,
+          "tread": 0.3,
+          "key": "steps"
+        },
+        {
+          "part": "_west_footing_UNVERIFIED",
+          "kind": "block",
+          "side": "west",
+          "wall": 15.6,
+          "at": [0.2, 9.35],
+          "deep": [0.035, 0.4],
+          "z": [117.25, 118.3],
+          "key": "base"
+        },
+        {
+          "part": "_back_step_UNVERIFIED",
+          "kind": "steps",
+          "side": "south",
+          "wall": 9.4,
+          "at": [6.2, 8.2],
+          "top": 119.63,
+          "ground": 119.2,
+          "rises": 3,
+          "landing": 0.8,
+          "tread": 0.3,
+          "key": "steps"
+        }
+      ]
+    }
+  ]
+}

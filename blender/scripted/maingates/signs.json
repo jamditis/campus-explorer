@@ -1,0 +1,196 @@
+{
+ "zone": "maingates_signs",
+ "buildings": [
+  {
+   "name": "signs",
+   "style": "main_gates",
+   "label": "Main gates and Valley Road corner, the sign walls",
+   "frame": {
+    "origin": [-263.007, -255.884],
+    "toward": [0.947768, -0.318959]
+   },
+   "walls": [
+    {
+     "name": "west_sign",
+     "tile": {"shape": [[0, 0], [0.008, 0.042], [0.05, 0.076], [0.115, 0.083], [0.19, 0.058], [0.265, 0.008]]},
+     "skew": [0.18, 0],
+     "front": [[-10.45, 5.15], [-8.5, 5.36], [-3.82, 1.41], [-1.79, 1.47]],
+     "thick": 0.6,
+     "plaster": [118.58, 118.57, 118.55, 118.83],
+     "foot": [118.0, 118.0, 118.0, 118.0],
+     "runs": [
+      {
+       "corners": [0, 3],
+       "eave": 119.47,
+       "hips": [2],
+       "ends": [0]
+      }
+     ],
+     "letters": {
+      "facet": 1,
+      "off": [0.0, 0.028],
+      "mark": "",
+      "rows": [
+       {
+        "z": [119.1, 119.358],
+        "at": [["M", 1.073, 1.381], ["O", 1.45, 1.735], ["N", 1.81, 2.03], ["T", 2.123, 2.315], ["C", 2.37, 2.59], ["L", 2.673, 2.81], ["A", 2.846, 3.085], ["I", 3.158, 3.204], ["R", 3.28, 3.47], ["S", 3.985, 4.138], ["T", 4.19, 4.388], ["A", 4.43, 4.642], ["T", 4.638, 4.835], ["E", 4.915, 5.05]]
+       },
+       {
+        "z": [118.77, 118.985],
+        "at": [["U", 1.06, 1.254], ["N", 1.527, 1.704], ["I", 2.004, 2.042], ["V", 2.335, 2.515], ["E", 2.83, 2.945], ["R", 3.223, 3.365], ["S", 3.66, 3.78], ["I", 4.07, 4.104], ["T", 4.42, 4.565], ["Y", 4.873, 5.046]]
+       }
+      ]
+     },
+     "floodlights": [
+      {
+       "at": [-10.66, 4.25, 118.5],
+       "looks": 50,
+       "mark": ""
+      },
+      {
+       "at": [-7.03, 2.87, 118.37],
+       "looks": 50,
+       "mark": ""
+      }
+     ]
+    },
+    {
+     "name": "east_sign",
+     "tile": {"shape": [[0, 0], [0.01, 0.05], [0.075, 0.082], [0.16, 0.071], [0.255, 0.012]]},
+     "front": [[25.38, 1.226], [27.19, 1.2], [31.9, 5.075], [33.66, 5.06]],
+     "thick": 0.6,
+     "plaster": [119.12, 119.13, 119.44, 119.62],
+     "foot": [118.4, 118.4, 118.4, 118.4],
+     "runs": [
+      {
+       "corners": [0, 3],
+       "eave": 120.305,
+       "hips": [1],
+       "ends": []
+      }
+     ],
+     "letters": {
+      "facet": 1,
+      "off": [0.0, 0.028],
+      "mark": "_UNVERIFIED",
+      "rows": [
+       {
+        "z": [119.91, 120.168],
+        "at": [["M", 1.073, 1.381], ["O", 1.45, 1.735], ["N", 1.81, 2.03], ["T", 2.123, 2.315], ["C", 2.37, 2.59], ["L", 2.673, 2.81], ["A", 2.846, 3.085], ["I", 3.158, 3.204], ["R", 3.28, 3.47], ["S", 3.985, 4.138], ["T", 4.19, 4.388], ["A", 4.43, 4.642], ["T", 4.638, 4.835], ["E", 4.915, 5.05]]
+       },
+       {
+        "z": [119.58, 119.795],
+        "at": [["U", 1.06, 1.254], ["N", 1.527, 1.704], ["I", 2.004, 2.042], ["V", 2.335, 2.515], ["E", 2.83, 2.945], ["R", 3.223, 3.365], ["S", 3.66, 3.78], ["I", 4.07, 4.104], ["T", 4.42, 4.565], ["Y", 4.873, 5.046]]
+       }
+      ]
+     },
+     "floodlights": [
+      {
+       "at": [31.35, 2.55, 119.1],
+       "looks": 125,
+       "mark": ""
+      },
+      {
+       "at": [33.3, 4.1, 119.3],
+       "looks": 130,
+       "mark": "_UNVERIFIED"
+      }
+     ]
+    },
+    {
+     "name": "valley_corner",
+     "ends_unseen": true,
+     "front": [[187.121, 11.382], [193.729, 14.604], [198.228, 19.406]],
+     "thick": 0.6,
+     "foot": [116.0, 116.0, 116.0],
+     "runs": [
+      {
+       "corners": [0, 1],
+       "eave": 117.765,
+       "hips": [],
+       "ends": [0]
+      },
+      {
+       "corners": [1, 2],
+       "eave": 118.085,
+       "hips": [],
+       "ends": [0, -1]
+      }
+     ]
+    },
+    {
+     "name": "valley_island",
+     "mark": "_UNVERIFIED",
+     "front": [[206.239, 29.262], [209.462, 31.321], [210.561, 38.065], [208.551, 41.167]],
+     "thick": 0.6,
+     "foot": [115.2, 115.2, 115.2, 115.2],
+     "runs": [
+      {
+       "corners": [0, 1],
+       "eave": 117.515,
+       "hips": [],
+       "ends": [0]
+      },
+      {
+       "corners": [1, 2],
+       "eave": 117.705,
+       "hips": [],
+       "ends": [0, -1]
+      },
+      {
+       "corners": [2, 3],
+       "eave": 117.515,
+       "hips": [],
+       "ends": [-1]
+      }
+     ]
+    }
+   ],
+   "coping": {
+    "out": 0.07,
+    "deep": 0.76,
+    "fall": 0.335,
+    "tile": {
+     "pitch": 0.305,
+     "shape": [[0, 0], [0.02, 0.062], [0.12, 0.084], [0.24, 0.018]],
+     "first": 0.02,
+     "show": 0.34,
+     "step": 0.014,
+     "thick": 0.014
+    },
+    "cap": {
+     "length": 0.42,
+     "radius": 0.1,
+     "high": 0.135,
+     "slim": 0.93
+    },
+    "end": {
+     "from": -0.02,
+     "out": 0.05,
+     "low": 0.1,
+     "high": 0.17
+    }
+   },
+   "floodlight": {
+    "case": [0.42, 0.215, 0.17],
+    "tilt": 25,
+    "high": 0.28,
+    "sunk": 0.15,
+    "stem": 0.018,
+    "parts": 7
+   },
+   "evidence": "West wall: corners by the bearings of gate_sign_2025 (150 pixels a metre) on the lines of the laser scan of 2023, letters, eave, end tiles and the line of the plaster's foot read in the same photograph laid straight on the middle facet; its right end where the lines of sight of gate_2012 and gate_sign_2025 meet, within 2 cm. Tiles, their courses and the closed hip tile at the bend: gate_sign_2025. East wall: corners by gate_2012 on the scan's lines, eave 120.30 m, two rows of raised plates at 120.16 and 119.79 m seen along the wall. Copings: scan 2023, one slope of 0.29 to 0.35 that falls to the front, 0.70 to 0.76 m deep, tiles 0.305 m apart in two courses. Valley Road corner: scan 2023, two facets whose copings lie 0.32 m apart in height, and the aerial picture of 2016 (white, red tiles, no letters). Island: scan 2023, three facets, the middle one 0.19 m higher, and the aerial picture of 2023.",
+   "unverified": "Parts of their own, marked UNVERIFIED: the words on the east wall (the photograph shows two rows of plates from the side, and the same words are taken), its second floodlight, the wall on the island at Valley Road with its coping, the round tiles at the ends of the coping at the corner there, taken like those of the west wall, and (the list `unseen`) the backs of the other three walls, which no photograph shows. At Valley Road the white of the walls goes down to the ground without a plaster foot. The walls are 0.6 m thick; the scan gives 0.5 m or more, and the cut of the west wall's left end, which runs 17 degrees off square, is read from one photograph.",
+   "unseen": [
+    {"name": "wall_backs", "part": "west_sign_wall", "s": [-10.35, -8.3], "u": [5.74, 5.99]},
+    {"name": "wall_backs", "part": "west_sign_wall", "s": [-8.33, -3.6], "u": [2.0, 5.99]},
+    {"name": "wall_backs", "part": "west_sign_wall", "s": [-3.63, -1.8], "u": [2.0, 2.08]},
+    {"name": "wall_backs", "part": "east_sign_wall", "s": [25.38, 27.0], "u": [1.78, 1.84]},
+    {"name": "wall_backs", "part": "east_sign_wall", "s": [26.97, 31.7], "u": [1.78, 5.69]},
+    {"name": "wall_backs", "part": "east_sign_wall", "s": [31.68, 33.68], "u": [5.63, 5.69]},
+    {"name": "wall_backs", "part": "valley_corner_wall", "s": [186.85, 193.38], "u": [11.91, 15.1]},
+    {"name": "wall_backs", "part": "valley_corner_wall", "s": [193.36, 197.8], "u": [15.08, 19.83]}
+   ]
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "made_by": "blender/scripted/network.py",
  "made_from": {
   "network.json": "73088b3e001fcc8adfd5736d7b237fe0545dfc8f08955adadda4f1b73618a64b",
-  "network.py": "c3519afc683e1f0bab28f7008f0ce6b3a49ec52b77642de3d50a3ac33f40d6a3"
+  "network.py": "648f4dc3d43783379749335af49fb12b777a690c52cebf9b845e4ed928fdb313"
  },
  "notes": "The ground this area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "footprint": [

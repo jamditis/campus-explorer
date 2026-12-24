@@ -1,0 +1,30 @@
+{
+ "zone": "rg_road",
+ "notes": "Quad Road from the community garden to Stone Street with its kerbs, the walk and the small plaza on its north side, and what stands on the lawn between the road and the hall.",
+ "surfaces": [
+  {"name": "rg Quad Road", "kind": "asphalt", "ring": [[50.28, 365.33], [45.75, 354.82], [47.02, 354.49], [50.65, 353.58], [59.06, 350.33], [58.1, 348.13], [63.57, 345.77], [64.44, 347.79, 1.8], [134.26, 317.65], [134.86, 319.02], [140.82, 316.45], [143.08, 321.68], [114.78, 333.84], [67.43, 354.72], [61.8, 358.84], [62.36, 360.12]], "layer": 3, "road": true, "evidence": "NJ 2020 ortho and LiDAR 2017: 7.1 to 7.5 m from kerb to kerb, bent to the south past the garden"},
+  {"name": "rg walk by the garden on Quad Road", "kind": "concrete", "ring": [[45.62, 352.75], [46.23, 352.65], [50.24, 351.36], [58.35, 348.18], [59.24, 350.25], [50.65, 353.58], [47.02, 354.49], [46.43, 354.64]], "layer": 4.95, "evidence": "NJ 2020 ortho"},
+  {"name": "rg walk along Quad Road, north", "kind": "concrete", "ring": [[67.2, 354.82], [114.97, 333.76], [115.7, 335.46], [68.03, 356.75]], "layer": 4.95, "evidence": "NJ 2020 ortho", "unverified": "its joints"},
+  {"name": "rg small plaza north of Quad Road", "kind": "concrete", "ring": [[114.83, 333.82], [122.05, 330.73], [124.51, 336.45], [128.41, 338.14], [129.67, 341.08], [126.12, 340.17], [120.61, 342.54], [121.82, 345.34], [120.12, 346.08]], "layer": 4.9, "evidence": "NJ 2020 ortho", "unverified": "its joints"}
+ ],
+ "curbs": [
+  {"name": "rg kerb of Quad Road by the garden", "path": [[47.02, 354.49], [50.65, 353.58], [59.01, 350.35]], "closed": false, "evidence": "NJ 2020 ortho"},
+  {"name": "rg kerb of Quad Road by the hall", "path": [[63.65, 345.95], [64.44, 347.79, 1.8], [132.33, 318.48]], "closed": false, "evidence": "NJ 2020 ortho as far as the hall's shadow, LiDAR 2017 beyond"},
+  {"name": "rg kerb of Quad Road, north", "path": [[67.48, 354.7], [114.78, 333.84]], "closed": false, "evidence": "NJ 2020 ortho"},
+  {"name": "rg kerb of Quad Road, north-east", "path": [[122.05, 330.73], [139.13, 323.38]], "closed": false, "evidence": "NJ 2020 ortho", "unverified": "that it is lowered before the small plaza, where the ortho shows no kerb line"}
+ ],
+ "points": [
+  {"name": "rg manhole in Quad Road 1", "kind": "cover", "at": [76.56, 344.19], "evidence": "NJ 2020 ortho", "length": 0.75, "width": 0.75, "colour": "#4c4a47", "unverified": "what lies under it"},
+  {"name": "rg manhole in Quad Road 2", "kind": "cover", "at": [85.69, 342.64], "evidence": "NJ 2020 ortho", "length": 0.75, "width": 0.75, "colour": "#4c4a47", "unverified": "what lies under it"},
+  {"name": "rg manhole in Quad Road 3", "kind": "cover", "at": [90.27, 343.17], "evidence": "NJ 2020 ortho", "length": 0.75, "width": 0.75, "colour": "#4c4a47", "unverified": "what lies under it"},
+  {"name": "rg manhole in Quad Road 4", "kind": "cover", "at": [90.74, 340.46], "evidence": "NJ 2020 ortho", "length": 0.75, "width": 0.75, "colour": "#4c4a47", "unverified": "what lies under it"},
+  {"name": "rg table with a red umbrella", "kind": "cafe_table", "at": [63.49, 342.43], "evidence": "NJ 2020 ortho and drone photo of an autumn: red in both", "umbrella": true, "angle": 20, "unverified": "its form under the umbrella"},
+  {"name": "rg table on the lawn", "kind": "cafe_table", "at": [68.7, 338.11], "evidence": "NJ 2020 ortho: a pale square of 1.9 m", "angle": 20, "unverified": "that it is a table"},
+  {"name": "rg lamp at Quad Road", "kind": "street_lamp", "at": [85.17, 338.4], "evidence": "NJ 2020 ortho: its foot and its shadow", "height": 4.6, "arm": 1.2, "angle": 66, "colour": "#8d9094", "unverified": "its height from the shadow, its form"},
+  {"name": "rg bin on the small plaza 1", "kind": "litter_bin", "at": [122.69, 341.05], "evidence": "NJ 2020 ortho: two dark round things side by side", "unverified": "that they are bins"},
+  {"name": "rg bin on the small plaza 2", "kind": "litter_bin", "at": [123.61, 340.65], "evidence": "NJ 2020 ortho: two dark round things side by side", "unverified": "that they are bins"},
+  {"name": "rg pale rock 17", "kind": "boulder", "at": [115.34, 339.43], "evidence": "NJ 2020 ortho", "length": 1.2, "width": 0.96, "height": 0.72, "colour": "#e3e0d6", "angle": 181, "unverified": "its height; painted rocks change their colour"},
+  {"name": "rg pale rock 18", "kind": "boulder", "at": [114.2, 337.53], "evidence": "NJ 2020 ortho", "length": 1.0, "width": 0.8, "height": 0.6, "colour": "#e3e0d6", "angle": 234, "unverified": "its height; painted rocks change their colour"},
+  {"name": "rg pale rock 19", "kind": "boulder", "at": [125.9, 329.81], "evidence": "NJ 2020 ortho", "length": 0.8, "width": 0.64, "height": 0.48, "colour": "#e3e0d6", "angle": 287, "unverified": "its height; painted rocks change their colour"}
+ ]
+}

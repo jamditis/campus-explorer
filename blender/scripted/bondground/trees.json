@@ -1,0 +1,43 @@
+{
+ "zone": "bd_trees",
+ "notes": "Trees of the ground round Bond House and the President's House that the laser scans show and the older tree list of the area normal does not have, two that stood on paving there, and the rounds of mulch at the feet of the younger ones.",
+ "surfaces": [
+  {"name": "mulch round a tree 1", "kind": "mulch", "ring": [[-205.0, -395.0, 1.36], [-202.0, -395.0, 1.36], [-202.0, -392.0, 1.36], [-205.0, -392.0, 1.36]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 2", "kind": "mulch", "ring": [[-196.7, -394.1, 1.36], [-193.7, -394.1, 1.36], [-193.7, -391.1, 1.36], [-196.7, -391.1, 1.36]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 3", "kind": "mulch", "ring": [[-196.4, -400.4, 1.27], [-193.6, -400.4, 1.27], [-193.6, -397.6, 1.27], [-196.4, -397.6, 1.27]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 4", "kind": "mulch", "ring": [[-182.8, -402.4, 0.81], [-181.0, -402.4, 0.81], [-181.0, -400.6, 0.81], [-182.8, -400.6, 0.81]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 5", "kind": "mulch", "ring": [[-167.4, -422.9, 1.36], [-164.4, -422.9, 1.36], [-164.4, -419.9, 1.36], [-167.4, -419.9, 1.36]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 6", "kind": "mulch", "ring": [[-158.9, -420.1, 1.36], [-155.9, -420.1, 1.36], [-155.9, -417.1, 1.36], [-158.9, -417.1, 1.36]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 7", "kind": "mulch", "ring": [[-149.5, -419.5, 1.36], [-146.5, -419.5, 1.36], [-146.5, -416.5, 1.36], [-149.5, -416.5, 1.36]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 8", "kind": "mulch", "ring": [[-132.2, -401.9, 1.45], [-129.0, -401.9, 1.45], [-129.0, -398.7, 1.45], [-132.2, -398.7, 1.45]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 9", "kind": "mulch", "ring": [[-132.3, -422.7, 1.27], [-129.5, -422.7, 1.27], [-129.5, -419.9, 1.27], [-132.3, -419.9, 1.27]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"},
+  {"name": "mulch round a tree 10", "kind": "mulch", "ring": [[-136.2, -393.6, 1.73], [-132.4, -393.6, 1.73], [-132.4, -389.8, 1.73], [-136.2, -389.8, 1.73]], "evidence": "laser scan 2023: a dark round on the pale lawn; aerial 2012", "layer": 1.2, "unverified": "its radius within 0.4 m"}
+ ],
+ "points": [
+  {"name": "bd tree 1", "kind": "tree", "at": [-101.2, -358.2], "evidence": "laser scan 2023: the top of its crown", "height": 4.2, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 2", "kind": "tree", "at": [-109.2, -358.2], "evidence": "laser scan 2023: the top of its crown", "height": 4.4, "species": "sugar_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 3", "kind": "tree", "at": [-117.8, -352.8], "evidence": "laser scan 2023: the top of its crown", "height": 5.7, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 4", "kind": "tree", "at": [-120.6, -408.2], "evidence": "laser scan 2023: the top of its crown", "height": 9.9, "species": "sweetgum", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 5", "kind": "tree", "at": [-130.9, -421.3], "evidence": "laser scan 2023: the top of its crown", "height": 12.0, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 6", "kind": "tree", "at": [-134.7, -391.8], "evidence": "laser scan 2023: the top of its crown", "height": 3.7, "species": "white_pine", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 7", "kind": "tree", "at": [-149.4, -353.0], "evidence": "laser scan 2023: the top of its crown", "height": 20.0, "species": "sugar_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 8", "kind": "tree", "at": [-191.8, -453.8], "evidence": "laser scan 2023: the top of its crown", "height": 6.5, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 9", "kind": "tree", "at": [-200.8, -354.2], "evidence": "laser scan 2023: the top of its crown", "height": 22.8, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 10", "kind": "tree", "at": [-202.3, -405.4], "evidence": "laser scan 2023: the top of its crown", "height": 5.9, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 11", "kind": "tree", "at": [-207.2, -417.8], "evidence": "laser scan 2023: the top of its crown", "height": 4.7, "species": "white_pine", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 12", "kind": "tree", "at": [-214.6, -410.3], "evidence": "laser scan 2023: the top of its crown", "height": 3.6, "species": "white_pine", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 13", "kind": "tree", "at": [-137.9, -359.0], "evidence": "laser scan 2023: the top of its crown", "height": 20.4, "species": "sugar_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 14", "kind": "tree", "at": [-204.4, -360.8], "evidence": "laser scan 2017: the top of its crown, 3 m west of here; in 2023 it is one crown with its neighbour", "height": 22.3, "species": "sweetgum", "unverified": "species; its foot, put beside the walk"},
+  {"name": "bd tree 15", "kind": "tree", "at": [-127.4, -380.2], "evidence": "laser scan 2023: the top of its crown", "height": 18.0, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 16", "kind": "tree", "at": [-117.6, -376.6], "evidence": "laser scan 2023: the top of its crown", "height": 27.0, "species": "tulip_poplar", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 17", "kind": "tree", "at": [-114.8, -383.4], "evidence": "laser scan 2023: the top of its crown", "height": 25.0, "species": "pin_oak", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 18", "kind": "tree", "at": [-144.6, -387.0], "evidence": "laser scan 2023: the top of its crown", "height": 9.1, "species": "white_pine", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 19", "kind": "tree", "at": [-192.8, -380.2], "evidence": "laser scan 2023: the top of its crown", "height": 17.8, "species": "sugar_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 20", "kind": "tree", "at": [-201.6, -374.6], "evidence": "laser scan 2023: the top of its crown", "height": 20.6, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 21", "kind": "tree", "at": [-209.0, -358.6], "evidence": "laser scan 2023: the top of its crown", "height": 20.9, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 22", "kind": "tree", "at": [-182.0, -401.6], "evidence": "laser scan 2023: the top of its crown", "height": 8.1, "species": "red_maple", "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 23", "kind": "tree", "at": [-112.8, -353.8], "evidence": "laser scan 2023: the top of its crown", "height": 5.2, "species": "red_maple", "crown": 3.0, "unverified": "species; its foot within 1.5 m"},
+  {"name": "bd tree 24", "kind": "tree", "at": [-203.5, -393.5], "evidence": "laser scan 2023: the dark round of mulch at its foot; laser scan 2017: its top", "height": 9.9, "species": "red_maple", "unverified": "species"},
+  {"name": "bd tree 25", "kind": "tree", "at": [-195.0, -399.0], "evidence": "laser scan 2023: the dark round of mulch at its foot; NAIP 2025: its crown", "height": 7.0, "species": "red_maple", "unverified": "species; height"}
+ ]
+}

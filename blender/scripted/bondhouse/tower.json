@@ -1,0 +1,31 @@
+{
+ "zone": "Bond House tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "bond_house",
+   "frame": {"origin": [-185.988, -428.224], "toward": [0.45399, 0.89101]},
+   "evidence": "Walls, cornice edge (133.15 m), dormer roofs (134.70 m) and deck (135.35 m): laser scan of 2017 and the front photograph of 1978, whose camera was solved on that scan. Both pairs of windows with their arched hoods, the door's place, frieze, dormer and iron cresting: read on that photograph laid on the tower's front (2 to 3 cm). Cresting, smooth board and moulding under the cornice, caps, side boards and openings of the dormers, courses of slate: the photograph of the tower's top of 1978, its camera solved on the tower (3 to 8 cm). The smooth boards beside the door: the front photograph, where they stand in the light to the right of it.",
+   "unverified": "Parts of their own, marked UNVERIFIED: the iron cresting and the louvred south dormer of 1978, which may have changed since (the scan and the aerials show four dormers and the deck, not their fronts nor the iron); the other dormers, drawn after the south one; the leaves of the front door, which stand in deep shade in the photograph; and (the list `unseen`) the smooth boards to the left of the door and over it, in the same shade, drawn after those on its right.",
+   "unseen": [
+    {"name": "door_boards", "part": "", "key": "trim", "s": [5.06, 6.71], "u": [-0.75, -0.72], "z": [125.09, 125.93]},
+    {"name": "door_boards", "part": "", "key": "trim", "s": [4.54, 5.08], "u": [-0.75, -0.72], "z": [122.36, 125.93]}
+   ],
+   "foot": 121.1, "sill": 121.15,
+   "stone": 122.36,
+   "wall": {"s": [4.45, 7.32], "u": [-0.73, 2.34], "top": 133.1},
+   "frieze": [132.51, 132.84],
+   "eave": 133.15,
+   "pairs": {
+    "hood": {"radius": 0.46, "wide": 0.115, "from": -0.4, "tail": 0.13, "out": 0.075},
+    "third": {"a": [[0.84, 1.36], [1.57, 2.09]], "z": [129.79, 131.27], "rise": 0.15, "meet": 130.53, "centre": 131.07, "case": [0.735, 2.195]},
+    "second": {"a": [[0.84, 1.36], [1.57, 2.09]], "z": [126.8, 128.2], "rise": 0.0, "meet": 127.48, "centre": 128.02, "case": [0.735, 2.195]}
+   },
+   "door": {"a": [0.72, 2.15], "z": [122.45, 125.0], "transom": 124.55, "deep": 0.3, "flush": 125.93},
+   "mansard": {"foot": 0.08, "top": 0.5, "z": [133.08, 135.05], "slates": 12},
+   "deck": {"wall": 0.535, "eave": 135.35, "lid": 0.03},
+   "dormer": {"face": -0.12, "back": 0.75, "foot": 133.12, "half": 0.38, "frame": 0.035, "sash": [133.4, 134.47], "meet": 133.9, "wide": 0.45, "top": 134.5, "roof": 0.75, "ridge": 134.71, "fall": 0.17},
+   "cresting": {"z": 135.355, "inset": 0.06, "spikes": 8}
+  }
+ ]
+}

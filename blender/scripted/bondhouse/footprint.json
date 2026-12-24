@@ -1,0 +1,11 @@
+{
+ "zone": "bondhouse",
+ "own_tiles": true,
+ "own_tiles_why": "The house stands on the ground of the area normal, whose tiles hold much more than the house. In tiles of its own it can be built and exported alone.",
+ "notes": "Bond House, 848 Valley Road, from outside, whole. This area owns no ground, so there is no footprint; the volume takes the old house out of the area normal's tiles.",
+ "supersede": {
+  "volumes": [
+   {"name": "old_house", "ring": [[-203, -434.5], [-177, -434.5], [-177, -411], [-203, -411]], "drop": "all", "scripted": true, "keep": ["^(?!SW_(N_buildings_)?NB_)|side_step"], "why": "the plain blocks that the area normal built for Bond House stood where this house stands; the ring reaches a metre and more past them and takes only the parts of that area's buildings, which the export joins by material under the names of their neighbours, so the ground, walks and trees stay"}
+  ]
+ }
+}

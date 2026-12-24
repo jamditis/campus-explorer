@@ -1,0 +1,34 @@
+{
+ "zone": "Bond House walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "bond_house",
+   "frame": {"origin": [-185.988, -428.224], "toward": [0.45399, 0.89101]},
+   "evidence": "Direction, wall lines and heights of the eaves: roof planes of the laser scan of 2017 (1 to 4 cm) and the front photograph of 1978 (National Register, NJDEP), its camera solved on nineteen edges of that scan (within 1 pixel, 2 cm on the front wall). Windows, shutters, hoods, courses, corner boards and frieze of the front: read on that photograph laid on the wall (2 to 3 cm).",
+   "unverified": "Parts of their own, marked UNVERIFIED: the south, north and west sides with their walls and windows, which no photograph shows, in the pattern of the front; the shutters of 1978, of which nothing shows whether they still hang; the stone foot, which stands behind bushes in the photograph; and (the list `unseen`) the sills of the front's ground floor windows, behind the same bushes. The hoods of the front are those of 1978.",
+   "unseen": [
+    {"name": "ground_floor_sills", "part": "_front", "key": "trim", "u": [-0.08, 0.03], "z": [122.55, 122.64]}
+   ],
+   "foot": 121.1, "sill": 121.15,
+   "stone": 122.36,
+   "top": 129.5,
+   "main": {"s": [0.0, 11.84], "u": [0.0, 6.72], "split": 1.0},
+   "frieze": [129.25, 129.41],
+   "gables": {"ridge": [3.36, 131.92], "fall": 0.65, "front": [5.92, 132.72], "front_fall": 0.635, "under": 0.3},
+   "front": {
+    "upper": {"z": [126.74, 128.41], "meet": 127.56, "upper": [2, 1], "lower": [2, 1], "a": [[0.945, 1.745], [2.85, 3.63], [8.225, 9.02], [10.15, 10.935]]},
+    "floor": {"z": [122.62, 125.1], "meet": 124.12, "rail": 123.5, "upper": [2, 1], "lower": [2, 1], "a": [[0.945, 1.745], [2.85, 3.63], [8.225, 9.02], [10.15, 10.935]]},
+    "shutters": {"z": [126.8, 128.43], "a": [[0.385, 0.845], [1.84, 2.29], [2.30, 2.755], [3.735, 4.18], [7.68, 8.125], [9.125, 9.575], [9.59, 10.05], [11.04, 11.48]]}
+   },
+   "sides": {
+    "upper": {"z": [126.74, 128.41], "meet": 127.56, "upper": [2, 1], "lower": [2, 1]},
+    "floor": {"z": [122.98, 125.1], "meet": 124.05, "upper": [2, 1], "lower": [2, 1]},
+    "south": {"upper": [1.45, 5.35], "floor": [1.45, 4.6]},
+    "north": {"upper": [1.75], "floor": [1.75]},
+    "west": {"upper": [11.05], "floor": [11.05]},
+    "wide": 0.8
+   }
+  }
+ ]
+}

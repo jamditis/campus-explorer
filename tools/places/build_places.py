@@ -66,6 +66,12 @@ NAMES = {
     "way/1188721159": "College of Communication and Media",
     # mapped by the schools it houses; the building is Partridge Hall (its own name over the door)
     "way/313026395": "Partridge Hall",
+    # OpenStreetMap has the name on 38 Normal Avenue and none on 34. The university's parking map
+    # of 2019 (attached to a bid notice on lists.njstatelib.org, 25 November 2019) has Alumni House
+    # at 34, its map of November 2025 both numbers
+    # (https://inside.montclair.edu/documents/montclair-campus-accessibility-map2025-12-03)
+    "way/1590798467": "Alumni House",
+    "way/232846660": "38 Normal Avenue",
 }
 # Other names a visitor types, put in the place's alt_name and short_name (as OSM would, several
 # values joined by ";") when OpenStreetMap has none: the schools in a building, and the short names
@@ -93,6 +99,21 @@ DEMOLISHED = {
         "summer 2025",
         "https://www.montclair.edu/facilities/?p=211465"
         " (RFP #1612: https://montclair.edu/procurement/?p=211931)",
+    ),
+    "way/232846635": (
+        "Legge House",
+        "between July 2025 and 18 December 2026",
+        "aerial photograph of 18 December 2026: the basement walls stand open, an excavator beside",
+    ),
+    "way/232846662": (
+        "Gilbreth House",
+        "between 2012 and 2015",
+        "the state's aerial photographs (NJOGIS); the scans of 2017 and 2023 show the ground",
+    ),
+    "way/232850562": (
+        "1286 Valley Road",
+        "between 2012 and 2015",
+        "the state's aerial photographs (NJOGIS); the scans of 2017 and 2023 show the ground",
     ),
 }
 
@@ -189,10 +210,13 @@ def from_local(x: float, z: float) -> tuple[float, float]:
 # --- Area of interest ---------------------------------------------------------------------
 
 
-def load_tiles(repo: Path) -> list[tuple[float, float]]:
+def load_tiles(repo: Path, without: tuple = ()) -> list[tuple[float, float]]:
+    """Centres of the tile squares; `without` names areas (sw_<area>...) that do not count."""
     # the same rule as tools/web-export/manifest.py: tile <x>_<y> (160 m) -> centre in viewer x, z
     out = set()
     for f in (repo / "models" / "main").glob("*.glb"):
+        if f.name.startswith(tuple(f"sw_{area}" for area in without)):
+            continue
         m = re.match(r"(?:[a-z0-9]+_)*t_(-?\d+)_(-?\d+)\.glb$", f.name)
         x, z = ((int(m[1]) + 0.5) * 160, -(int(m[2]) + 0.5) * 160) if m else CAMPUS_END
         if x < CAMPUS_END[0] and z > CAMPUS_END[1]:
@@ -435,6 +459,8 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
     )
     for osm_type, table in sources:
         for oid, tags in table.items():
+            if f"{osm_type}/{oid}" in NAMES:  # also a building that OSM has no name for
+                tags = {**tags, "name": NAMES[f"{osm_type}/{oid}"]}
             kind = classify(tags)
             if kind is None or f"{osm_type}/{oid}" in DEMOLISHED:
                 continue
@@ -497,7 +523,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=repo / "viewer" / "places.json")
     args = parser.parse_args(argv)
 
-    tiles = load_tiles(repo)
+    # Route 46's own squares hold the road alone, not the shops beside it
+    tiles = load_tiles(repo, without=("interchange",))
     bbox = fetch_bbox(tiles)
     print("bbox (lon/lat): " + ",".join(f"{v:.6f}" for v in bbox), file=sys.stderr)
 

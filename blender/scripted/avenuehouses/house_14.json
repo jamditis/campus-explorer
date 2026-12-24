@@ -1,0 +1,364 @@
+{
+  "zone": "Normal Avenue 14",
+  "buildings": [
+    {
+      "name": "14",
+      "style": "avenue_house",
+      "frame": {"origin": [-170.4, -312.8], "toward": [-0.939394, 0.34284]},
+      "evidence": "Photographs from the air of 2016 (the camera meets the front eave, the ridge and the ramp within 1.2 pixels) and of 21 September 2017 (within 2 pixels at this house, one pixel is 0.04 m): the west gable with its windows in broad white casings, the little window in its white field, the course that flares between the floors, the white bargeboards with their cornice returns, the ramp with brown rails; the east end of the front with its upper window between grey-green shutters, the double window under it and the downspout. The walls were olive then. The aerial of 2023 leans and shows the red-brown east wall with its windows (about 0.25 m sure) and the colour of today. Heights, slopes, the hipped lean-to, the hoods and the ramp: the airborne laser scan of 2023 (its slopes fit within 0.03 m).",
+      "unverified": "Parts of their own, marked UNVERIFIED: the walls that no photograph shows, with their windows and doors (_walls_UNVERIFIED): the front west of the first windows, which trees hide, with the front door, and the south sides; the back door, the brackets of both hoods, the corner boards, the foundation and the downspouts, of which the one at the east end of the front is seen. The ramp's rails are seen; the spacing of their bars is chosen.",
+      "keys": {
+        "wall": "red_brown",
+        "roof": "roof_mid_grey",
+        "door": "white_door",
+        "steps": "stone",
+        "brick": "brown_brick",
+        "rail": "brown_rail",
+        "deck": "stone",
+        "shutter": "grey_green"
+      },
+      "foot": 121.3,
+      "shingles": {"course": 0.45, "butt": 0.006, "cap": 0.13, "barge": 0.26, "reach": 0.05},
+      "siding": {
+        "step": 0.27,
+        "lap": 0.012,
+        "thick": 0.08,
+        "corner": 0.11,
+        "window": {"casing": [0.09, 0.032], "sash": 0.03, "pane": 0.022, "bar": 0.05, "grille": 0.022, "back": 0.1},
+        "corner_key": "wall"
+      },
+      "roofs": {
+        "main": {
+          "along": "east-west",
+          "ends": [0.0, 10.68],
+          "edges": [0.03, 8.32],
+          "ridge": [4.217, 131.2],
+          "pitch": [0.701, 0.71],
+          "verge": [true, true],
+          "walls": [0.42, 8.1],
+          "gutters": [true, true],
+          "pipes": [[0, 0, 0.4, 122.4], [1, 1, 0.4, 122.2]],
+          "barge": 0.236
+        },
+        "dormer": {
+          "side": "south",
+          "edge": 8.35,
+          "ends": [4.0, 6.9],
+          "z": 130.079,
+          "pitch": 0.267,
+          "run": [0, 4.08],
+          "wall": 8.1,
+          "gutter": true,
+          "barge": 0.12
+        },
+        "east": {
+          "side": "east",
+          "edge": -4.3,
+          "ends": [0.95, 10.9],
+          "z": 125.318,
+          "pitch": 0.21,
+          "run": [0, 4.6],
+          "wall": -4.05,
+          "gutter": true,
+          "meets": ["south", "north_hip"],
+          "verge": [false, false],
+          "barge": 0.14
+        },
+        "south": {
+          "side": "south",
+          "edge": 10.72,
+          "ends": [-4.3, 4.4],
+          "z": 125.161,
+          "pitch": 0.41,
+          "run": [0, 2.72],
+          "wall": 10.62,
+          "gutter": true,
+          "meets": ["east"],
+          "verge": [false, true],
+          "barge": 0.14
+        },
+        "north_hip": {
+          "side": "north",
+          "edge": 0.95,
+          "ends": [-4.3, 0.2],
+          "z": 125.335,
+          "pitch": 0.28,
+          "run": [0, 4.6],
+          "wall": 1.2,
+          "gutter": true,
+          "meets": ["east"],
+          "verge": [false, false],
+          "barge": 0.175
+        },
+        "front_hood": {
+          "side": "north",
+          "edge": -0.95,
+          "ends": [4.1, 6.5],
+          "z": 125.05,
+          "pitch": 0.24,
+          "run": [0, 1.5],
+          "wall": 0.42,
+          "gutter": false,
+          "barge": 0.1
+        },
+        "back_hood": {
+          "side": "south",
+          "edge": 8.72,
+          "ends": [4.45, 5.6],
+          "z": 124.33,
+          "pitch": 0.2,
+          "run": [0, 0.66],
+          "wall": 8.1,
+          "gutter": false,
+          "barge": 0.1
+        }
+      },
+      "bodies": [
+        {
+          "s": [0.14, 10.4],
+          "u": [0.42, 8.1],
+          "base": 122.82,
+          "under": ["main"],
+          "north": {
+            "windows": [
+              {
+                "at": [2.45],
+                "wide": 0.78,
+                "z": [126.42, 127.75],
+                "shutters": 0.3,
+                "unit": {"casing": [0.17, 0.036]},
+                "seen": true
+              },
+              {"at": [5.3, 8.4], "wide": 0.78, "z": [126.42, 127.75], "unit": {"casing": [0.17, 0.036]}},
+              {
+                "at": [2.42],
+                "wide": 1.9,
+                "z": [123.45, 124.85],
+                "pair": 0.3,
+                "unit": {"casing": [0.13, 0.036]},
+                "seen": true
+              },
+              {
+                "at": [8.4],
+                "wide": 1.9,
+                "z": [123.45, 124.85],
+                "pair": 0.3,
+                "unit": {"casing": [0.13, 0.036]}
+              }
+            ],
+            "doors": [
+              {
+                "at": [4.85, 5.8],
+                "z": [122.965, 124.895],
+                "kind": "door",
+                "lights": [[0.2, 0.8, 0.55, 0.9]],
+                "panels": [[0.15, 0.85, 0.08, 0.45]]
+              }
+            ],
+            "flare": 125.35
+          },
+          "west": {
+            "seen": true,
+            "windows": [
+              {
+                "at": [2.63, 5.75],
+                "wide": 0.8,
+                "z": [126.42, 127.77],
+                "unit": {"casing": [0.225, 0.036], "bar": 0.07}
+              },
+              {
+                "at": [2.65, 5.7],
+                "wide": 0.8,
+                "z": [123.42, 124.9],
+                "unit": {"casing": [0.225, 0.036], "bar": 0.07}
+              },
+              {
+                "at": [4.32],
+                "wide": 0.52,
+                "z": [129.95, 130.42],
+                "kind": "fixed",
+                "unit": {"casing": [0.2, 0.036]}
+              }
+            ],
+            "flare": 125.35
+          },
+          "east": {
+            "windows": [
+              {
+                "at": [2.5, 5.7],
+                "wide": 0.8,
+                "z": [126.55, 127.95],
+                "seen": true,
+                "unit": {"casing": [0.17, 0.036]}
+              },
+              {"at": [3.0, 5.1], "wide": 0.5, "z": [129.0, 129.95], "seen": true}
+            ]
+          },
+          "south": {
+            "windows": [
+              {"at": [1.9, 8.7], "wide": 0.8, "z": [126.5, 127.91], "unit": {"casing": [0.17, 0.036]}},
+              {"at": [6.4, 8.7], "wide": 0.8, "z": [123.45, 125.0], "unit": {"casing": [0.17, 0.036]}}
+            ]
+          }
+        },
+        {
+          "s": [4.15, 6.75],
+          "u": [4.4, 8.07],
+          "base": 128.6,
+          "under": ["dormer"],
+          "foot": null,
+          "corners": ["se", "sw"],
+          "north": null,
+          "south": {"windows": [{"at": [5.45], "wide": 1.5, "z": [128.95, 129.75], "pair": 0.1}]}
+        },
+        {
+          "s": [-4.05, 0.4],
+          "u": [1.2, 10.54],
+          "base": 122.7,
+          "under": ["east", "south", "north_hip"],
+          "corners": ["ne"],
+          "west": null,
+          "south": null,
+          "east": {
+            "span": [1.2, 10.62],
+            "windows": [
+              {
+                "at": [2.7, 5.75, 8.7],
+                "wide": 0.8,
+                "z": [123.35, 124.85],
+                "seen": true,
+                "unit": {"casing": [0.17, 0.036]}
+              }
+            ]
+          }
+        },
+        {
+          "s": [-4.05, 4.15],
+          "u": [7.8, 10.62],
+          "base": 122.7,
+          "under": ["south", "east"],
+          "corners": ["se", "sw"],
+          "north": null,
+          "east": null,
+          "west": {"windows": []},
+          "south": {"windows": [{"at": [0.2], "wide": 0.8, "z": [123.4, 124.8], "unit": {"casing": [0.17, 0.036]}}]}
+        }
+      ],
+      "chimneys": [
+        {
+          "key": "brick",
+          "s": [-0.2, 0.55],
+          "u": [3.75, 4.75],
+          "z": [125.6, 132.0],
+          "corbels": 1,
+          "flues": 2,
+          "cap_key": "tan"
+        }
+      ],
+      "porches": [
+        {
+          "part": "_west_cornice_returns",
+          "kind": "block",
+          "side": "west",
+          "wall": 10.4,
+          "at": [-0.09, 0.95],
+          "deep": [-0.225, 0.02],
+          "z": [127.95, 128.2],
+          "key": "trim"
+        },
+        {
+          "part": "_west_cornice_returns",
+          "kind": "block",
+          "side": "west",
+          "wall": 10.4,
+          "at": [7.55, 8.45],
+          "deep": [-0.225, 0.02],
+          "z": [127.95, 128.2],
+          "key": "trim"
+        },
+        {
+          "part": "_ramp",
+          "kind": "deck",
+          "side": "north",
+          "wall": 0.42,
+          "profile": [[4.4, 122.88], [6.6, 122.88], [10.4, 122.59], [12.03, 122.59]],
+          "deep": [-1.58, -0.02],
+          "foot": 121.3,
+          "key": "deck"
+        },
+        {
+          "part": "_ramp",
+          "kind": "deck",
+          "side": "west",
+          "wall": 10.4,
+          "profile": [[0.38, 122.58], [7.61, 121.88]],
+          "deep": [-1.67, -0.53],
+          "foot": 121.28,
+          "key": "deck"
+        },
+        {
+          "part": "_ramp_rails",
+          "kind": "rail",
+          "path": [
+            [4.47, 0.3, 122.88],
+            [4.47, -1.08, 122.88],
+            [6.6, -1.08, 122.88],
+            [10.4, -1.08, 122.59],
+            [12.0, -1.08, 122.59],
+            [12.0, 0.38, 122.59],
+            [12.0, 7.56, 121.884]
+          ],
+          "top": 1.05,
+          "step": 0.285,
+          "bar": 0.03,
+          "post": 0.09,
+          "posts": 2.5,
+          "key": "rail"
+        },
+        {
+          "part": "_ramp_rails",
+          "kind": "rail",
+          "path": [[11.0, 0.5, 122.6], [11.0, 7.56, 121.884]],
+          "top": 1.05,
+          "step": 0.285,
+          "bar": 0.03,
+          "post": 0.09,
+          "posts": 2.5,
+          "key": "rail"
+        },
+        {
+          "part": "_hood_brackets_UNVERIFIED",
+          "kind": "bracket",
+          "side": "south",
+          "wall": 8.1,
+          "at": [4.56, 5.49],
+          "reach": 0.5,
+          "tall": 0.4,
+          "z": 124.27,
+          "key": "trim"
+        },
+        {
+          "part": "_back_door_UNVERIFIED",
+          "kind": "door",
+          "side": "south",
+          "wall": 8.1,
+          "at": [4.65, 5.4],
+          "z": [122.2, 124.05],
+          "panels": [[0.15, 0.85, 0.08, 0.45], [0.15, 0.85, 0.55, 0.92]],
+          "key": "door"
+        },
+        {
+          "part": "_hood_brackets_UNVERIFIED",
+          "kind": "bracket",
+          "side": "north",
+          "wall": 0.42,
+          "at": [4.3, 6.3],
+          "reach": 1.0,
+          "tall": 0.5,
+          "z": 125.13,
+          "key": "trim"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+ "zone": "maingates_pavilions",
+ "buildings": [
+  {
+   "name": "pavilions",
+   "style": "main_gates",
+   "label": "Main gates, the two pavilions",
+   "frame": {
+    "origin": [-263.007, -255.884],
+    "toward": [0.947768, -0.318959]
+   },
+   "pavilions": [
+    {
+     "name": "west_pavilion",
+     "at": [1.66, 1.66, 118.7],
+     "fall": 0.475,
+     "downspout": ["east", 2.85],
+     "lantern": ""
+    },
+    {
+     "name": "east_pavilion",
+     "at": [21.94, 1.455, 118.715],
+     "fall": 0.493,
+     "downspout": ["west", 0.26],
+     "lantern": "_UNVERIFIED"
+    }
+   ],
+   "body": {
+    "half": 1.659,
+    "pier": 0.617,
+    "spring": 2.238,
+    "parts": 24,
+    "foot": 0.55,
+    "ceiling": 3.37,
+    "top": 3.9
+   },
+   "joint": {
+    "a": 0.585,
+    "wide": 0.01,
+    "deep": 0.008,
+    "z": [2.24, 3.72]
+   },
+   "base": {
+    "out": [0.061],
+    "joint": 0.07,
+    "wide": 0.008,
+    "deep": 0.008,
+    "foot": 0.5,
+    "rows": [[0.672, 0.042], [0.7235, -0.012]]
+   },
+   "roof": {
+    "half": 2.17,
+    "eave": 3.75,
+    "tile": {
+     "pitch": 0.305,
+     "shape": [[0, 0], [0.01, 0.05], [0.075, 0.082], [0.16, 0.071], [0.255, 0.012]],
+     "first": 0.045,
+     "show": 0.346,
+     "step": 0.014,
+     "thick": 0.014
+    },
+    "cap": {
+     "length": 0.36,
+     "radius": 0.11,
+     "first": 0.13,
+     "high": 0.06,
+     "slim": 0.9,
+     "lift": 0.07,
+     "under": 0.043,
+     "past": -0.065,
+     "tip": 0.055,
+     "mortar": 0.085
+    },
+    "free": 0.09,
+    "deck": {
+     "half": 2.12,
+     "thick": 0.035
+    },
+    "rafter": {
+     "from": 1.6,
+     "to": 1.97,
+     "step": 0.4,
+     "wide": 0.042,
+     "high": 0.09
+    }
+   },
+   "gutter": {
+    "lip": 2.249,
+    "z": [3.632, 3.74],
+    "wide": 0.13,
+    "board": [[1.95, 2.112], [3.592, 3.617]],
+    "fascia": [[2.085, 2.107], [3.62, 3.727]],
+    "strip": [[2.138, 2.15], [3.725, 3.762]]
+   },
+   "downspout": {
+    "radius": 0.038,
+    "path": [[0.52, 3.67], [0.52, 3.47], [0.062, 3.25], [0.062, 0.86], [0.115, 0.74], [0.115, 0.2], [0.21, 0.1]],
+    "clamps": [[3.08, 0.062], [0.95, 0.062], [0.35, 0.125]]
+   },
+   "lantern": {
+    "off": [-0.023, 0],
+    "half": 0.105,
+    "panes": [3.04, 3.3],
+    "bar": 0.03,
+    "cross": 3.2,
+    "bulb": [
+     0.03,
+     [3.06, 3.17]
+    ],
+    "cases": [
+     [[0.19, 3.345], [0.19, 3.372]],
+     [[0.105, 3.3], [0.105, 3.33], [0.15, 3.345]],
+     [[0.05, 2.925], [0.075, 2.94], [0.105, 3.01], [0.105, 3.04]]
+    ]
+   },
+   "evidence": "Joint camera solution of the photographs gate_2012 (from the south-west), gate_sign_2025 (from the west) and the aerial picture of June 2016 on the edges of both pavilions: median misfit 1.0, 1.1 and 0.6 pixels, 1 to 2 cm. Square of 3.32 m, piers 0.617 m, arch radius 1.042 m, spring 2.238 m over the floor, base top 0.712 m, gutter half width 2.249 m, 0.108 m high up to 3.74 m, highest round tile 4.94 m on the west one and 4 cm higher on the east one. Roof planes of the airborne laser scan of 2023: tip 123.55 to 123.57 m, slope 0.46 to 0.48, tile rows 0.305 m apart, seven courses 0.346 m apart (2012). The tiles are S tiles: a steep left edge, the crest left of the middle and a flat pan on the right; the low ends of the hip tiles are closed with clay. Lantern: 0.21 m wide, 122.06 down to 121.63 m; joints 0.585 m from the corners from the eave down to the springing; pipe on the east side of the west pavilion and on the west side of the east one, 0.26 m from the north corner.",
+   "unverified": "Parts of their own, marked UNVERIFIED: the lantern of the east pavilion, hidden by a pier in every photograph, and (the list `unseen`) the outer faces to the north with their joints and stone bases, which no photograph shows from the ground; the arch there is seen from within and its edges from the air. The ceiling's height is set to the level at which the lantern's plate hangs. The rafters are counted, and their spacing follows from the count. The angles of the two pavilions, -18.52 and -18.72 degrees, are both set to the frame's -18.6.",
+   "unseen": [
+    {"name": "north_faces", "part": "west_pavilion_walls", "u": [3.3, 3.39]},
+    {"name": "north_faces", "part": "east_pavilion_walls", "u": [3.095, 3.185]}
+   ]
+  }
+ ]
+}

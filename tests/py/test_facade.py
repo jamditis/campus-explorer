@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "blender/scripted")]
 
 from facade import (  # noqa: E402
+    beams,
     blocks,
     blockwork,
     bow,
@@ -19,8 +20,10 @@ from facade import (  # noqa: E402
     drawn,
     eaves,
     fanlight,
+    fitted,
     grilles,
     inlay,
+    lapped,
     lines,
     lowroof,
     masonry,
@@ -588,6 +591,73 @@ class StandingSeams(unittest.TestCase):
             for _, u, z in ring:
                 self.assertTrue(-0.03 < u < 3.0)
                 self.assertTrue(-0.02 < z - (1 + 0.5 * u) < 0.07)
+
+
+class LappedCourses(unittest.TestCase):
+    """Boards and shingles that lap over one another, on a wall and on a slope."""
+
+    WALL = staticmethod(lapped.upright(Line((0, 0), 0)))
+    GABLE = [(0.0, 0.0), (8.0, 0.0), (8.0, 3.0), (4.0, 5.0), (0.0, 3.0)]
+
+    def test_a_gable_with_a_window_closes(self):
+        made = lapped.lapped(self.WALL, self.GABLE, 0.25, 0.012, 0.08, [(3.0, 4.0, 1.1, 2.4)])
+        faces = every(made)
+        self.assertEqual(loose(faces), [])
+        self.assertAlmostEqual(volume(faces), (24 + 8 - 1.3) * 0.086, delta=0.02)
+        (_, _), (d0, d1), (z0, z1) = bounds(faces)
+        self.assertAlmostEqual(d0, -0.012)  # the foot of a course stands out
+        self.assertAlmostEqual(d1, 0.08)
+        self.assertEqual((z0, z1), (0.0, 5.0))
+
+    def test_a_slope_rises_from_its_eave(self):
+        slope = lapped.Slope(Line((0, 0), 0), 10.0, 0.75)
+        s, u, z = slope.at(2.0, 0.0, 5.0)
+        self.assertAlmostEqual(s, 2.0)
+        self.assertAlmostEqual(u, 4.0)
+        self.assertAlmostEqual(z, 13.0)
+        s, u, z = slope.at(2.0, 1.0, 0.0)  # into the roof is down and in
+        self.assertAlmostEqual(u, 0.6)
+        self.assertAlmostEqual(z, 9.2)
+
+    def test_what_is_left_of_a_ring_over_a_line(self):
+        left = lapped.kept([(0, 0), (4, 0), (4, 4), (0, 4)], lambda a, h: a + h - 4)
+        self.assertEqual({tuple(p) for p in left}, {(4, 0), (4, 4), (0, 4)})
+
+
+class FittedParts(unittest.TestCase):
+    """Windows, doors and shutters that stand in the openings of a lapped wall."""
+
+    AT = staticmethod(lapped.upright(Line((0, 0), 0)))
+    G = {"casing": [0.09, 0.03], "sash": 0.03, "pane": 0.02, "bar": 0.05, "grille": 0.02}
+    G |= {"back": 0.1}
+
+    def closed(self, made):
+        faces = every(made) if isinstance(made, dict) else made
+        self.assertEqual(loose(faces), [])
+        self.assertGreater(volume(faces), 0)
+        return bounds(faces)
+
+    def test_sashes_side_by_side_share_one_casing(self):
+        made = fitted.sash_window(self.AT, [(0, 0.8), (0.9, 1.7)], (1.0, 2.2), self.G, (3, 2))
+        (a0, a1), (d0, d1), (z0, z1) = self.closed(made)
+        self.assertAlmostEqual(a1 - a0, 1.7 + 2 * 0.09)
+        self.assertAlmostEqual(d1 - d0, 0.13)
+        self.assertAlmostEqual(z1, 2.29)
+        self.assertEqual(len({min(p[1] for p in f) for f in made["glass"]}), 1)
+
+    def test_a_fixed_pane_a_door_and_a_shutter_close(self):
+        self.closed(fitted.fixed_pane(self.AT, (0, 1.8), (1.0, 2.1), self.G, (4, 3)))
+        door = fitted.panelled_door(self.AT, (0, 0.9), (0.0, 2.05), self.G, fitted.SIX_PANELS)
+        self.closed(door)
+        (a0, a1), (d0, d1), _ = self.closed(
+            fitted.louvred_shutter(self.AT, (2.0, 2.35), (1.0, 2.2), 0.02)
+        )
+        self.assertAlmostEqual(a1 - a0, 0.35)
+        self.assertAlmostEqual(d0, -0.06)
+
+    def test_bars_and_plates_close(self):
+        self.closed(beams.box(self.AT, (0, 2), (-0.1, 0.1), (0, 0.2)))
+        self.closed(beams.slab(self.AT, [(0, 0), (2, 0), (1, 1)], -0.1, 0.1))
 
 
 class Typed(unittest.TestCase):

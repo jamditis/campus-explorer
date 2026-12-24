@@ -1,0 +1,71 @@
+{
+ "zone": "President's House",
+ "buildings": [
+  {
+   "name": "house",
+   "style": "presidents_house",
+   "frame": {"origin": [-139.124, -382.065], "toward": [0.42262, 0.90631]},
+   "evidence": "Roofs: planes and outermost returns of the laser scan of 2017 (3 to 5 cm; 105 returns on the east slope alone): both ridges at 132.7 m, slopes of 51, 46 and 27 degrees, two dormers on the east slope, the low roofs of the west side, the south wing and the chimney. The landing between the two west rooms: ten returns at 122.8 m. White boards, gable ends and chimney: aerials of 2007, 2012 and 2015. West gable: the aerial of 2007 leans enough to show five dark openings in the white wall, two of them just under the ridge. East wall: returns of the scan under the eave lie on level edges at 125.23 m and 123.30 m below both dormers, and on one at 125.57 m that stands 0.7 m out between 5.6 and 8.4 m.",
+   "unverified": "No photograph shows a wall of this house. Parts of their own, marked UNVERIFIED: the walls with the foundation, which stand where the roofs' edges put them (10 to 20 cm) and are plain, the fronts of the dormers, the boards and gutters, the windows, the hood on the east side, both doors and (the list `unseen`) the step of the landing. Of the openings only the places are known, to about 30 cm; two of the five in the west gable show as notches in the edge of a shadow, so they are less sure. The panes and casings are chosen, and the level edges of the east wall are read as the heads and sills of two wide windows and a hood over a door. Openings on the other sides are left out, because no source shows them.",
+   "unseen": [
+    {"name": "landing_step", "part": "_west_landing", "s": [4.95, 6.3], "u": [11.4, 11.95]}
+   ],
+   "foot": 120.7,
+   "stone": {"top": 122.75, "out": 0.03},
+   "sheet": 0.05,
+   "tops": [
+    {"name": "main east", "s": [-0.27, 14.4], "u": [-0.42, 3.735], "z": [127.61, 132.72]},
+    {"name": "main west", "s": [-0.27, 14.4], "u": [3.735, 7.6], "z": [132.72, 127.98]},
+    {"name": "main north-west", "s": [9.3, 14.4], "u": [7.6, 8.1], "z": [127.98, 127.36]},
+    {"name": "west shed", "s": [0.12, 4.5], "u": [4.44, 7.75], "z": [131.82, 130.15]},
+    {"name": "west room", "s": [-0.3, 4.75], "u": [7.4, 11.9], "z": [126.26, 125.13]},
+    {"name": "north-west room", "s": [8.05, 13.9], "u": [10.25, 13.05], "z": [126.27, 124.95]},
+    {"name": "wing east", "s": [-3.78, 0.1], "u": [2.55, 6.144], "z": [125.34, 129.735]},
+    {"name": "wing west", "s": [-3.78, 0.1], "u": [6.144, 9.85], "z": [129.735, 125.2]}
+   ],
+   "cross": {"ridge": [9.267, 132.69], "fall": 1.03, "u": [3.7, 10.6], "eave_from": 7.62, "low": 127.5},
+   "bodies": [
+    {"s": [0.0, 14.08], "u": [0.0, 7.45], "top": 128.0},
+    {"s": [4.45, 14.08], "u": [7.45, 10.3], "joined": true, "top": 127.62},
+    {"s": [0.0, 4.6], "u": [7.45, 11.6], "joined": true, "top": 125.12},
+    {"s": [8.35, 13.6], "u": [10.3, 12.75], "joined": true, "top": 125.0},
+    {"s": [-3.5, 0.13], "u": [2.85, 9.55], "top": 125.55}
+   ],
+   "gables": [
+    {"face": "south", "at": 0.0, "ring": [[0.0, 128.0], [3.735, 132.66], [7.45, 128.1], [7.45, 128.0]], "deep": 0.3},
+    {"face": "north", "at": 14.08, "ring": [[0.0, 128.0], [3.735, 132.66], [7.45, 128.1], [7.45, 128.0]], "deep": 0.3},
+    {"face": "south", "at": 0.3, "ring": [[4.6, 131.5], [7.45, 128.0], [7.45, 130.23], [4.6, 131.67]], "deep": 4.0},
+    {"face": "south", "at": 0.0, "ring": [[7.4, 125.12], [7.4, 126.2], [11.6, 125.16], [11.6, 125.12]], "deep": 4.6},
+    {"face": "south", "at": 8.35, "ring": [[10.2, 125.0], [10.2, 126.22], [12.75, 125.03], [12.75, 125.0]], "deep": 5.25},
+    {"face": "south", "at": -3.5, "ring": [[2.85, 125.55], [2.85, 125.6], [6.144, 129.66], [9.55, 125.56], [9.55, 125.55]], "deep": 3.63},
+    {"face": "west", "at": 10.3, "ring": [[4.45, 127.62], [4.45, 127.67], [9.267, 132.62], [14.08, 127.67], [14.08, 127.62]], "deep": 2.85}
+   ],
+   "boards": [
+    {"face": "south", "at": 0.0, "apex": [3.735, 132.68], "fall": 1.23, "half": 4.10, "out": 0.25},
+    {"face": "north", "at": 14.08, "apex": [3.735, 132.68], "fall": 1.23, "half": 4.10, "out": 0.30},
+    {"face": "west", "at": 10.3, "apex": [9.267, 132.65], "fall": 1.03, "half": 5.02, "out": 0.28},
+    {"face": "south", "at": -3.5, "apex": [6.144, 129.695], "fall": 1.223, "half": 3.58, "out": 0.26}
+   ],
+   "eaves": [
+    {"face": "east", "at": 0.0, "from": -0.21, "to": 14.34, "z": 127.57, "out": 0.42},
+    {"face": "west", "at": 11.6, "from": -0.28, "to": 4.73, "z": 125.08, "out": 0.3},
+    {"face": "west", "at": 12.75, "from": 8.07, "to": 13.88, "z": 124.9, "out": 0.3},
+    {"face": "west", "at": 9.55, "from": -3.72, "to": -0.32, "z": 125.15, "out": 0.3},
+    {"face": "east", "at": 2.85, "from": -3.72, "to": -0.02, "z": 125.29, "out": 0.3}
+   ],
+   "dormers": {"at": [2.4, 11.4], "half": 0.95, "u": [-0.03, 2.0], "z": [127.4, 128.72], "ridge": 129.8, "fall": 0.95, "roof": 1.16, "front": -0.3, "back": 1.6},
+   "chimney": {"s": [-0.2, 0.5], "u": [3.3, 4.35], "z": [125.9, 133.8]},
+   "windows": [
+    {"face": "west", "at": 10.3, "s": [[8.08, 8.78], [9.65, 10.35]], "z": [128.75, 130.0], "lights": 1},
+    {"face": "west", "at": 10.3, "s": [[5.53, 6.38], [7.5, 8.35], [11.07, 11.92]], "z": [126.5, 127.95], "lights": 1},
+    {"face": "east", "at": 0.0, "s": [[1.1, 3.7], [10.1, 12.7]], "z": [123.3, 125.13], "lights": 3}
+   ],
+   "hood": {"s": [5.5, 8.5], "u": [-0.72, 0.02], "z": [125.44, 125.57]},
+   "doors": [
+    {"face": "east", "at": 0.0, "s": [6.2, 7.8], "z": [122.79, 124.95], "leaves": 2},
+    {"face": "west", "at": 10.3, "s": [5.75, 6.75], "z": [122.82, 124.9], "leaves": 1}
+   ],
+   "landing": [[[4.5, 8.45], [10.2, 11.55], 122.82], [[4.95, 6.3], [11.4, 11.95], 122.52]]
+  }
+ ]
+}

@@ -86,14 +86,6 @@
    "ring": [[-288.2, -126.9, 117.55], [-288.3, -132.1, 117.3], [-286.5, -132.7, 118.0], [-286.3, -133.4, 118.05], [-277.3, -133.4, 118.05], [-277.3, -136.6, 118.05], [-266.4, -138.7, 118.05], [-265.4, -138.2, 118.1], [-265.4, -133.5], [-266, -126.9], [-277, -126.4]]
   },
   {
-   "name": "Edge of the lawn along Memorial Auditorium's east side",
-   "why": "the lawn fell up to 1.5 m along the wall, a ragged trench 30 m long. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "2017 public LiDAR (NJ_NW6Co_2017): the lawn runs on level to the wall, 135.4 to 135.8 m",
-   "tile": "sw_t_0_0.glb",
-   "material": "SW_lawn_bank_edge",
-   "ring": [[91.96, 100.26, 135.5], [94.12, 109.3, 135.75], [96.27, 113.9, 135.75], [97.77, 117.2, 135.5], [98.87, 119.6, 135.35], [103.57, 130.05, 135.4], [105.16, 129.33, 135.4], [95.76, 108.72], [93.66, 99.86, 135.45]]
-  },
-  {
    "name": "Walk between Lot 38 and Lot 17",
    "why": "a route with no paving under it (#590). UNVERIFIED: its edges are read from the aerial to about 0.3 m",
    "source": "2020 aerial; 2017 public LiDAR (NJ_NW6Co_2017) shows a smooth hollow along it",

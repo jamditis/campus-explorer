@@ -1,0 +1,12 @@
+{
+ "zone": "presidentshouse",
+ "own_tiles": true,
+ "own_tiles_why": "The house stands on the ground of the area normal, whose tiles hold much more than the house. In tiles of its own it can be built and exported alone.",
+ "notes": "The President's House and its garage from outside, closed: a home, so there are no rooms and nothing is said about it. This area owns no ground, so there is no footprint; the volumes take the old blocks out of the area normal's tiles, and that area's step beside the house stays, as ground.",
+ "supersede": {
+  "volumes": [
+   {"name": "old_house", "ring": [[-151, -391], [-131, -391], [-131, -363], [-151, -363]], "drop": "all", "scripted": true, "keep": ["^(?!SW_(N_buildings_)?NB_)|side_step"], "why": "the plain blocks that the area normal built for the house stood where this house stands; the ring reaches a metre and more past them and takes only the parts of that area's buildings, which the export joins by material under the names of their neighbours, so the ground, walks, step and trees stay"},
+   {"name": "old_garage", "ring": [[-164, -362], [-150, -362], [-150, -349], [-164, -349]], "drop": "all", "scripted": true, "keep": ["^(?!SW_(N_buildings_)?NB_)|side_step"], "why": "the plain block that the area normal built for the small building beside the house stood where this garage stands"}
+  ]
+ }
+}
