@@ -16,7 +16,8 @@ def joints(n, places, z, at=lambda v: v):
     flat = [(tuple(places), (v - half, v + half)) for v in levels if z0 + clear < v < z1 - clear]
     upright = []
     for v in levels:
-        low, high = max(z0, v + half), min(z1, v + n["course"] - half)
+        low = z0 if v <= z0 + clear else v + half  # where the level joint is left out
+        high = z1 if v + n["course"] >= z1 - clear else v + n["course"] - half
         odd = round((v - n["z"]) / n["course"]) % 2
         for j in range(-60, 61):
             a = at(n["at"] + n["long"] * (j + odd / 2))

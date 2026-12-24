@@ -3,6 +3,8 @@ with a flat roof, on stone feet, with a round arch or a quatrefoil, glazed doors
 and two lanterns. Pure; the numbers are in portals.json, places count from each portal's middle.
 """
 
+import math
+
 from chapinhall import quatrefoil
 from facade import clip, moulding, unseen
 from facade.lines import Line
@@ -12,7 +14,7 @@ from facade.outline import Outline
 from facade.patchwork import Piece, around, box, skin
 from panzercenter.lantern import lantern
 
-from . import gable, glazing, lattice, letters, windows
+from . import coursing, gable, glazing, lattice, letters, windows
 
 IRON = {"amber": "lamp_glass", "iron": "black", "round iron": "round black"}
 
@@ -70,12 +72,22 @@ class Portal:
         pieces += [Piece(r, -n["medallion"]["out"], "wall") for r in around(relief, [inner])]
         pieces.append(Piece(inner, n["medallion"]["deep"], "wall"))
         ends = [-h, foot[0][0], foot[-1][0], h]
-        pieces += [Piece(box(*ends[k : k + 2], z0, low), 0.0, "stone") for k in (0, 2)]
+        for k in (0, 2):
+            pieces += self.stones(ends[k : k + 2], (z0, low))
         made = skin(self.line, pieces, p["thick"])
         d = n["medallion"]["deep"]
         one, two = (upright(self.line, r, (d - 0.045, d + 0.02)) for r in cross)
         made["wall"] = made["wall"] + one + deeper(two, self.line)
         return [*made.items(), *self.base(), *self.corners()]
+
+    def stones(self, places, z):
+        """The stone of a pier flush with the wall; where they show, in its courses."""
+        if not self.p["base"].get("coursed"):
+            return [Piece(box(*places, *z), 0.0, "stone")]
+        n, mid = self.n["courses"], sum(places) / 2
+        ground = n["ground"]  # no joints under it
+        pieces = coursing.filled(n, places, (ground, z[1]), lambda v: v + mid)
+        return [Piece(box(*places, z[0], ground), 0.0, "stone"), *pieces]
 
     def arch(self, o, low):
         """The bands of a round-headed opening that step back into it, and its outline over the
@@ -135,7 +147,8 @@ class Portal:
             for k in (-1, 1):
                 ends = tuple(sorted((k * a0, k * a1)))
                 if "year" in b and n == 0:
-                    stone += self.year(ends, d, (foot, low + 0.02))
+                    for key, faces in self.year(ends, d, (foot, low + 0.02)).items():
+                        (caps if key == "cap" else stone).extend(faces)
                 elif d:
                     stone += block(self.line, ends, (d, t), (foot, low + 0.02))
                 for e, z in ((0.05, (low, mid)), (0.1, (mid, high))):
@@ -143,11 +156,18 @@ class Portal:
         return [("stone", stone), ("cap", caps)] if stone else [("cap", caps)]
 
     def year(self, ends, d, z):
-        """A foot with the year cut into it."""
-        y = self.p["base"]["year"]
-        at = y["at"][ends[0] > 0]
-        pieces = letters.cut(box(*ends, *z), y["text"], at, y["z"], d, y["deep"], "stone")
-        return skin(self.line, pieces, self.p["thick"], "stone")["stone"]
+        """A foot in its courses, with the year cut into the stone that has room for it."""
+        y, right = self.p["base"]["year"], ends[0] > 0
+        n, a = self.n["courses"] | y["courses"], y["at"][right]
+        courses = coursing.filled(n, ends, (n["ground"], z[1]), lambda v: -v if right else v)
+        pieces = [Piece(box(*ends, z[0], n["ground"]), d, "stone")]
+        for p in courses:
+            (a0, z0), _, (a1, z1), _ = p.ring
+            if a0 < a < a1 and z0 < y["z"][0] < z1:
+                pieces += letters.cut(p.ring, y["text"], a, y["z"], d, y["deep"], "stone")
+            else:
+                pieces.append(Piece(p.ring, d, p.what))
+        return skin(self.line, pieces, self.p["thick"], "stone")
 
     def rose(self, whole):
         """The quatrefoil window: a square of lattice and a lobe on each side."""
@@ -219,10 +239,9 @@ class Portal:
         pieces = glazing.screen(outline, d, n, leaves, panes)
         made = skin(self.line, pieces, w["thick"], "frame")
         posts = []
-        for a0, a1, low, high in w.get("posts", ()):
-            ring = box(a0, a1, low, high)
-            ring = clip.between(inner, (a0, a1), (low, high)) if high > arch.spring else ring
-            posts += upright(self.line, ring, (d - w["post_out"], d + 0.02))
+        if "field" in w:
+            ring = field(w["field"], w["posts"], arch.spring, half - w["arch"]["edge"])
+            posts = upright(self.line, ring, (d - w["field"]["out"], d + 0.02))
         steel = []
         for a in w["pulls"]:
             z = w["pull"]
@@ -254,6 +273,20 @@ class Portal:
         for text, a, z in s["lines"]:
             out += letters.line_of(self.line, text, a, z, (0.01 - s["d"], 0.045 - s["d"]))
         return out
+
+
+def field(n, posts, spring, r):
+    """The red field that carries the name, in one plate with the broad posts under it and over it;
+    those over it end on the arch `r` round the wall's middle at the height `spring`."""
+    (z0, z1), h, foot = n["z"], n["half"], n["foot"]
+    ring = [(-h, z0)]
+    for a0, a1 in posts:
+        ring += [(a0, z0), (a0, foot), (a1, foot), (a1, z0)]
+    ring += [(h, z0), (h, z1)]
+    for a0, a1 in reversed(posts):
+        tops = [(a, spring + math.sqrt(r * r - a * a)) for a in (a1, (a0 + a1) / 2, a0)]
+        ring += [(a1, z1), *tops, (a0, z1)]
+    return [*ring, (-h, z1)]
 
 
 def deeper(faces, line, by=0.012):

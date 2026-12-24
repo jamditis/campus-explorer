@@ -5,7 +5,7 @@
    "name": "portals",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "East: a photograph of the front (June 2017, 125 px/m) and one from the air almost straight before it (2017), with the 2023 scan for the copings (148.71, 149.41, 150.28 m), the thickness of the gable and the plane of the wall. South: a photograph from the lawn (September 2021, 95 px/m) and the same scan (144.97, 145.57, 146.13 m), also for the curved parapet on its west side. North: one drone photograph in the snow (2017), to 0.5 m.",
+   "evidence": "East: a photograph of the front (June 2017, 44 px/m) and one from the air almost straight before it (June 2017, 34 px/m), with the 2023 scan for the copings (148.71, 149.41, 150.28 m), the thickness of the gable and the plane of the wall. South: a photograph from the lawn (September 2021, 50 px/m) and the same scan (144.97, 145.57, 146.13 m), also for the curved parapet on its west side. North: one drone photograph in the snow (January 2016), to 0.5 m.",
    "unverified": "Parts of their own: in the north portal the doors, which no photograph shows, the round relief and the eastern lantern, all three drawn after the southern ones, and the stone foot on the south portal's west side. In text only: the measures of the north portal's gable, the depth at which doors and letters stand.",
    "unseen": [
     {"name": "north_relief", "part": "_north_front", "key": "wall", "s": [3.0, 4.3], "z": [143.95, 145.25]},
@@ -23,6 +23,7 @@
    },
    "side_door": {"back": 0.1},
    "groove": 0.015,
+   "courses": {"z": 139.315, "course": 0.4075, "long": 0.82, "at": -0.06, "wide": 0.014, "ground": 134.0},
    "coping": {
     "rows": [[0.08, -0.02], [0.1, 0.09], [0.17, 0.11], [0.22, 0.15], [0.22, 0.25], [0.18, 0.3]],
     "over": 0.2,
@@ -70,8 +71,14 @@
      "bevel": {"wide": 0.28, "z": [141.1, 147.3, 147.85]},
      "base": {
       "cap": [140.98, 141.17],
-      "year": {"text": "2015", "at": [-4.02, 3.52], "z": [139.95, 140.12], "deep": 0.02},
-      "feet": [[2.96, 4.52, -0.1], [2.41, 2.98, 0.03]]
+      "year": {
+       "text": "2015",
+       "at": [-4.02, 3.52],
+       "z": [139.95, 140.12],
+       "deep": 0.02,
+       "courses": {"z": 139.83, "at": -3.47, "ground": 138.98}
+      },
+      "feet": [[3.06, 4.52, -0.1], [2.84, 3.08, -0.01], [2.41, 2.86, 0.05]]
      },
      "medallion": [0, 148.93],
      "grooves": [
@@ -119,19 +126,14 @@
         [[1.5, 2.36], [144.56, 147.36], 1, 5]
        ]
       },
-      "posts": [
-       [-1.45, -0.95, 139.0, 142.93],
-       [0.95, 1.45, 139.0, 142.93],
-       [-1.45, -0.95, 144.51, 147.2],
-       [0.95, 1.45, 144.51, 147.2]
-      ],
-      "post_out": 0.07,
+      "field": {"half": 2.42, "z": [142.95, 144.48], "foot": 139.0, "out": 0.03},
+      "posts": [[-1.43, -0.97], [0.97, 1.43]],
       "pulls": [-1.55, -0.09, 0.09, 1.55],
       "pull": [139.85, 140.13]
      },
      "lanterns": {"a": [-3.6, 3.6], "z": 142.4, "scale": 1.0},
      "sign": {
-      "d": 0.3,
+      "d": 0.27,
       "lines": [
        ["FELICIANO", [-0.87, 0.87], [143.83, 144.2]],
        ["SCHOOL OF BUSINESS", [-1.86, 1.86], [143.25, 143.63]]
@@ -145,7 +147,7 @@
      "thick": 0.35,
      "gable": {"half": 3.0, "low": 144.67, "step": 2.02, "high": 145.27, "arc": 1.27, "top": 145.84},
      "opening": {"a": [-2.02, 2.02], "head": 138.83},
-     "base": {"cap": [139.72, 139.88], "feet": [[2.02, 3.0, 0]]},
+     "base": {"cap": [139.72, 139.88], "feet": [[2.02, 3.0, 0]], "coursed": true},
      "medallion": [0, 144.6],
      "quatrefoil": true,
      "grooves": [

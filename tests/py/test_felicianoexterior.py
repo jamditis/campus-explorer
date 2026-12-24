@@ -14,9 +14,9 @@ sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 
 import geom  # noqa: E402
 import supersede  # noqa: E402
-from facade import unseen  # noqa: E402
+from facade import patchwork, unseen  # noqa: E402
 from facade.lines import frame  # noqa: E402
-from felicianoexterior import materials  # noqa: E402
+from felicianoexterior import coursing, materials  # noqa: E402
 from felicianoexterior.parts import PARTS as MODULES  # noqa: E402
 from solids import bounds, faces_of, islands, loose, middle, shared_planes, volume  # noqa: E402
 
@@ -90,9 +90,20 @@ class Solids(unittest.TestCase):
         self.assertLessEqual(max(map(len, names)), 63)
 
     def test_the_building_stays_light(self):
-        """About 125,000 triangles once the mesh step has joined what lies in one plane."""
+        """About 120,000 triangles once the mesh step has joined what lies in one plane."""
         rings = [f for parts in PARTS.values() for _, pieces, _ in parts for f in faces_of(pieces)]
         self.assertLess(sum(len(r) - 2 for r in rings), 130_000)
+
+
+class Stones(unittest.TestCase):
+    def test_the_stones_and_their_joints_fill_a_pier(self):
+        """Also where a level joint falls close to the ground or to the cap and is left out."""
+        n = PLANS["portals"]["courses"]
+        for low in (133.9, 134.0, 134.04, 134.1):
+            for high in (139.8, 139.75, 139.7):
+                made = coursing.filled(n, (0.0, 0.98), (low, high), lambda v: v + 0.49)
+                full = sum(patchwork.area(p.ring) for p in made)
+                self.assertAlmostEqual(full, 0.98 * (high - low), places=6)
 
 
 class Unseen(unittest.TestCase):

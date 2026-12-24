@@ -1,15 +1,17 @@
 """The gold letters over the south and east doors of the Feliciano School of Business, and the year
-cut into the stone beside the east ones. The shapes are those of yogistadium/figures.py; the F is
-drawn here. Pure."""
+cut into the stone beside the east ones. The shapes are those of yogistadium/figures.py, drawn
+with a finer pen; the F is drawn here. Pure."""
 
 import math
 
+from facade.lines import grown
 from facade.patchwork import Piece, around
 from facade.words import word
 from yogistadium import figures
 
 GAP = 0.13  # between two letters, in heights of a letter
 FINE = 0.022  # how far the simpler outlines may leave the drawn ones, in heights of a letter
+THIN = 0.02  # by how much every stroke loses on both sides, in heights of a letter
 
 
 def plain(ring, fine=FINE):
@@ -30,10 +32,17 @@ def plain(ring, fine=FINE):
     return held(ring[: far + 1])[:-1] + held([*ring[far:], ring[0]])[:-1]
 
 
-SHAPES = {c: tuple(plain(r) for r in figures.SHAPES[c]) for c in "ABCEHILNOSU0125"} | {
-    "F": ([(0, 0), (0.2, 0), (0.2, 0.41), (0.6, 0.41), (0.6, 0.58), (0.2, 0.58), (0.2, 0.83),
-           (0.66, 0.83), (0.66, 1), (0, 1)],),
-}  # fmt: skip
+def thinner(outline, *eyes):
+    """A letter drawn with a finer pen, as high as before."""
+    rings = [grown(outline, -THIN), *(grown(eye, THIN) for eye in eyes)]
+    k = 1 / (1 - 2 * THIN)
+    return tuple([(k * (x - THIN), k * (y - THIN)) for x, y in ring] for ring in rings)
+
+
+_F = [(0, 0), (0.2, 0), (0.2, 0.41), (0.6, 0.41), (0.6, 0.58), (0.2, 0.58), (0.2, 0.83),
+      (0.66, 0.83), (0.66, 1), (0, 1)]  # fmt: skip
+SHAPES = {c: thinner(*map(plain, figures.SHAPES[c])) for c in "ABCEHILNOSU0125"}
+SHAPES["F"] = thinner(_F)
 
 
 def line_of(line, text, a, z, off, space=0.36):
