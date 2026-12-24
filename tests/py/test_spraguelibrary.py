@@ -52,6 +52,8 @@ ALL = {(n, label): (a, b) for n, m in MODULES.items() for label, a, b in m.parts
 SOLID = {key: made for key, made in ALL.items() if key[0] != "screens"}
 WALLS = ALL["south", "_walls"][0]
 HIDDEN = {
+    ("front", "_raised_back_UNVERIFIED"),
+    ("front", "_west_wing_side_UNVERIFIED"),
     ("south", "_west_wall_UNVERIFIED"),
     ("south", "_west_part_north_side_UNVERIFIED"),
     ("north", "_north_side_behind_trees_UNVERIFIED"),
@@ -119,10 +121,26 @@ class Solids(unittest.TestCase):
         self.assertEqual({key for key in ALL if key[1].endswith("_UNVERIFIED")}, HIDDEN)
 
     def test_the_hidden_parts_fill_their_gaps(self):
-        for name in ("south", "north"):
+        for name in ("south", "north", "front"):
             full = MODULES[name].parts({**PLANS[name], "zones": []})[0][1]
-            held = [volume(faces_of(a), (0, 0, 138)) for (n, _), (a, _) in ALL.items() if n == name]
+            held = [
+                volume(faces_of(a), (0, 0, 138))
+                for (n, label), (a, _) in ALL.items()
+                if n == name and label not in ("_arch", "_bay")  # bodies of their own
+            ]
             self.assertAlmostEqual(sum(held), volume(faces_of(full), (0, 0, 138)), delta=0.02)
+
+    def test_the_unseen_walls_of_the_front_carry_it_in_their_names(self):
+        back = bounds(faces_of(ALL["front", "_raised_back_UNVERIFIED"][0]))
+        side = bounds(faces_of(ALL["front", "_west_wing_side_UNVERIFIED"][0]))
+        self.assertAlmostEqual(back[0][1], 3.73, delta=0.001)
+        self.assertAlmostEqual(side[1][1], 41.28, delta=0.001)
+        seen = faces_of(ALL["front", "_body"][0])
+        for axis, end in ((0, back[0][0]), (1, 41.25)):
+            found = [f for f in seen if all(p[axis] > end + 0.001 for p in f)]
+            if axis == 1:  # the wing's brick front, which the photographs show, goes on
+                found = [f for f in found if any(p[0] > -3.7 for p in f)]
+            self.assertEqual(found, [])
 
     def test_the_walls_stand_in_the_ground(self):
         """The lowest ground is 133.85 beside the north block, 134.3 beside the south block."""

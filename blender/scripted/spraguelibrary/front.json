@@ -5,7 +5,7 @@
   "style": "sprague_library",
   "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
   "evidence": "Ground photograph of October 2025 from the south-east and drone photographs of 2016, 2020 and 2021 from the south and south-west, solved together; levels of the roofs from the 2023 laser scan. +-5 cm along the front, +-10 cm in depth.",
-  "unverified": "In text only: how far the glass behind the round column stands back; the back of the raised block over the main roof repeats its sides; the west side of the west wing repeats the east side of the east wing.",
+  "unverified": "The back of the raised block over the main roof, which repeats its sides, and the west side of the west wing, which repeats the east side of the east wing: no photograph shows them, each is a part of its own. In text only: how far the glass behind the round column stands back.",
   "foot": 133.27,
   "s": -4.43,
   "return": -3.85,
@@ -33,6 +33,10 @@
    "coping": [142.15, 142.4], "roof": 141.85, "wall": 0.35,
    "window": {"z": [138.92, 141.16], "rail": 139.6, "bar": 0.05, "mullion": 0.09, "frame": 0.1, "pane": 0.14, "ledge": [138.82, 138.92]},
    "side": {"coping": [141.68, 141.95], "green": [140.97, 141.68], "glass": [138.5, 140.97], "mint": [137.65, 138.5], "belt": 137.65}
-  }
+  },
+  "zones": [
+   {"name": "raised_back", "s": [3.35, 3.73], "u": [22.17, 37.68], "z": [141.85, 147.26]},
+   {"name": "west_wing_side", "s": [-3.85, -0.6], "u": [40.9, 41.28], "z": [133.27, 141.95]}
+  ]
  }]
 }

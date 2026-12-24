@@ -10,7 +10,7 @@ from facade.lines import Line
 from facade.masonry import block, prism
 from facade.mass import upright
 
-from .plain import Front
+from .plain import Front, split
 
 SOUTH = Line((0.0, 0.0), 270)  # along it `a` is -u, `d` goes north
 
@@ -274,7 +274,7 @@ def wing(plan, w, south):
 def parts(plan):
     """[(label, [(material key, faces), ...], rods), ...]"""
     return [
-        ("_body", list(shell(body(plan)).items()), []),
+        *split(body(plan), plan["zones"], "_body"),
         ("_arch", list(arched(plan).items()), []),
         ("_bay", list(bay(plan).items()), []),
     ]

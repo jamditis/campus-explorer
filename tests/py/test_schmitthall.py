@@ -128,7 +128,7 @@ class Solids(unittest.TestCase):
     def test_what_no_photograph_shows_carries_it_in_its_name(self):
         named = {label for _, label in ALL if "UNVERIFIED" in label}
         inferred = ["west_bays", "west_bays_trim", "door", "letters", "passage", "hood"]
-        inferred += ["brackets", "downpipes"]
+        inferred += ["brackets", "downpipes", "east_wall"]
         self.assertEqual(named, {f"_{n}_UNVERIFIED" for n in inferred})
         (s0, s1), _, _ = bounds(faces_of(ALL["walls", "_west_bays_UNVERIFIED"][0]))
         self.assertAlmostEqual(s0, 9.935, delta=0.01)

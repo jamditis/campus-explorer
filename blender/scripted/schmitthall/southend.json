@@ -15,7 +15,7 @@
     ]
    },
    "evidence": "Outline and roof: laser scan of 2023. West wall: the photographs of November and December 2026 (+-3 cm); its two joints, taken for the south and east walls too: a photograph of 2025. South wall over the bridge to Finley Hall: an aerial photograph (+-10 cm). The door under that bridge, with its name and two lamps: the older model (ws443), after photographs of 1 December 2026; it opens level with the walk (laser scan 2023: 138.62).",
-   "unverified": "The place and size of the door under the bridge, its letters and lamps (parts named UNVERIFIED, +-20 cm): none of the photographs used here shows them. In text only: the east wall repeats the west wall without its pipe; the stone base beside the door.",
+   "unverified": "The place and size of the door under the bridge, its letters and lamps (parts named UNVERIFIED, +-20 cm): none of the photographs used here shows them. The east wall, a slab of its own that repeats the west wall without its pipe, with the stone base from the door round to it. In text only: the stone base on the other side of the door.",
    "ring": [
     [
      -6.5,
@@ -40,11 +40,7 @@
     "joint": 0.024,
     "groove": 0.018
    },
-   "jointed": [
-    0,
-    1,
-    3
-   ],
+   "slab": 0.3,
    "levels": [
     145.96,
     146.95
