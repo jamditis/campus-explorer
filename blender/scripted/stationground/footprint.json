@@ -1,0 +1,65 @@
+{
+ "zone": "stationground",
+ "notes": "The ground round the parking deck of Montclair State University station with its clock tower: the drive with the round island and the bus shelter, the plaza before the tower and the station's west hall, the basin with its stone walls, the lanes before the deck's south front and the banks round it. It ends at the back of the walks along Clove Road, at the stalls of the lots and clear of the railway.",
+ "footprint": [[-97.72, 1101.12], [-99.0, 1100.55], [-102.57, 1097.01], [-104.5, 1094.94], [-106.37, 1092.81], [-108.19, 1090.65], [-109.95, 1088.43], [-111.65, 1086.18], [-113.3, 1083.87], [-117.19, 1078.25], [-118.49, 1076.25], [-119.73, 1074.21], [-122.4, 1069.56], [-123.85, 1066.93], [-125.23, 1064.27], [-128.23, 1058.23], [-129.33, 1055.82], [-130.38, 1053.38], [-131.36, 1050.91], [-132.29, 1048.43], [-133.15, 1045.92], [-133.95, 1043.38], [-135.39, 1038.63], [-136.49, 1034.87], [-137.52, 1031.09], [-138.48, 1027.29], [-149.43, 982.3], [-150.06, 979.58], [-150.61, 976.84], [-151.85, 970.19], [-151.68, 969.0], [-151.57, 968.34], [-151.39, 967.7], [-151.16, 967.08], [-150.86, 966.48], [-150.79, 966.35], [-150.43, 965.78], [-150.02, 965.26], [-149.56, 964.79], [-149.05, 964.36], [-146.9, 962.85], [-144.4, 961.85], [-144.2, 960.42], [-142.3, 960.33], [-141.5, 948.0], [-64.75, 945.95], [-61.4, 945.95], [-60.9, 949.5], [-54.9, 949.5], [-54.25, 953.7], [-59.76, 953.7], [-53.61, 966.0], [-39.17, 1053.0], [-37.93, 1056.0], [-31.14, 1097.5], [-30.57, 1107.0], [-27.43, 1127.0], [-23.96, 1149.0], [-23.1, 1154.5], [-26.55, 1154.6], [-30.05, 1140.0], [-31.63, 1127.3], [-36.75, 1127.3], [-42.35, 1139.35], [-50.55, 1139.45], [-48.55, 1148.3], [-51.4, 1147.5], [-61.65, 1150.2], [-62.45, 1149.05], [-64.04, 1147.17], [-65.42, 1145.07], [-66.85, 1143.01], [-81.35, 1122.9], [-83.55, 1122.75], [-86.6, 1119.4], [-88.72, 1117.0], [-88.98, 1115.6], [-88.95, 1112.4], [-88.86, 1110.5]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes this ground over from the area village (claim), so its objects go in tiles of their own.",
+ "supersede": {
+  "notes": "clip: the other models' ground inside the footprint, as village's own rule has it. claim: the ground and curbs of village here. volumes: what other sources stood on the old ground.",
+  "clip": ["Context_skirt", "North_ground_ortho2020", "MH_ground_ortho2020", "BD_farfield_3DEP"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["village"],
+  "volumes": [
+   {
+    "name": "old_drive_and_walks",
+    "meshes": ["JR2 Crossing at OSM 287712280, moved onto the ortho 2020 cross", "JR2 Walk OSM 287712278 island edge, station NW, clipped at nor", "JS Walk joints on JR2 walk OSM 287712278 (5 ft, UNVERIFIED)", "JS curb", "JS3 asphalt", "JW asphalt feather"],
+    "drop": "all",
+    "why": "the old drive's asphalt, crossing, walk, joints and curb lie over the real ones"
+   },
+   {
+    "name": "old_trees",
+    "ring": [[-97.72, 1101.12], [-99.0, 1100.55], [-102.57, 1097.013], [-104.497, 1094.936], [-106.368, 1092.814], [-108.185, 1090.646], [-109.947, 1088.433], [-111.653, 1086.176], [-113.303, 1083.873], [-117.19, 1078.254], [-118.486, 1076.25], [-119.735, 1074.215], [-122.403, 1069.558], [-123.848, 1066.93], [-125.229, 1064.268], [-128.231, 1058.228], [-129.334, 1055.815], [-130.379, 1053.377], [-131.363, 1050.913], [-132.286, 1048.426], [-133.148, 1045.917], [-133.948, 1043.384], [-135.388, 1038.627], [-136.489, 1034.867], [-137.519, 1031.09], [-138.481, 1027.292], [-149.433, 982.298], [-150.056, 979.576], [-150.607, 976.838], [-151.85, 970.19], [-151.68, 969.001], [-151.567, 968.336], [-151.393, 967.7], [-151.159, 967.084], [-150.859, 966.48], [-150.788, 966.353], [-150.429, 965.783], [-150.023, 965.265], [-149.565, 964.793], [-149.048, 964.36], [-146.9, 962.85], [-144.4, 961.85], [-144.2, 960.42], [-142.3, 960.33], [-141.5, 948.0], [-64.75, 945.95], [-61.4, 945.95], [-60.9, 949.5], [-54.9, 949.5], [-54.25, 953.7], [-59.76, 953.7], [-53.613, 966.0], [-39.171, 1053.0], [-37.93, 1056.0], [-31.136, 1097.5], [-30.572, 1107.0], [-27.426, 1127.0], [-23.965, 1149.0], [-23.1, 1154.5], [-26.55, 1154.6], [-30.05, 1140.0], [-31.629, 1127.3], [-36.75, 1127.3], [-42.35, 1139.35], [-50.55, 1139.45], [-48.55, 1148.3], [-51.4, 1147.5], [-61.65, 1150.2], [-62.45, 1149.05], [-64.039, 1147.166], [-65.416, 1145.069], [-66.848, 1143.014], [-81.35, 1122.9], [-83.55, 1122.75], [-86.6, 1119.4], [-88.72, 1117.0], [-88.98, 1115.6], [-88.95, 1112.4], [-88.86, 1110.5]],
+    "keep": ["^(?!Tree_)"],
+    "scripted": true,
+    "why": "the trees that the old areas set here were peaks of the canopy, up to 3 m from their trunks; the trees are here again, each in the place the photographs and the LiDAR give it"
+   },
+   {
+    "name": "old_lamp_at_the_shelter",
+    "ring": [[-47.2, 1114.0], [-44.4, 1114.0], [-44.4, 1115.8], [-47.2, 1115.8]],
+    "keep": ["^(?!JM Platform canopy pendant)"],
+    "why": "lenses of an old lamp that lie on the drive: the platform they belonged to ends elsewhere"
+   },
+   {
+    "name": "old_catenary_pole_ramp",
+    "ring": [[-44.11, 959.34], [-40.2, 959.34], [-40.2, 962.5400000000001], [-44.11, 962.5400000000001]],
+    "keep": ["^(?!Catenary_Pole_WideFlange_NJT)"],
+    "why": "a pole of the overhead line that the old model set between the tracks, through the platform or its ramp: the photographs of 2016 to 2023 show poles only beside the tracks"
+   },
+   {
+    "name": "old_catenary_pole_south_platform",
+    "ring": [[-34.91, 1018.6899999999999], [-31.0, 1018.6899999999999], [-31.0, 1021.89], [-34.91, 1021.89]],
+    "keep": ["^(?!Catenary_Pole_WideFlange_NJT)"],
+    "why": "a pole of the overhead line that the old model set between the tracks, through the platform or its ramp: the photographs of 2016 to 2023 show poles only beside the tracks"
+   },
+   {
+    "name": "old_catenary_pole_bridge",
+    "ring": [[-25.3, 1077.91], [-21.4, 1077.91], [-21.4, 1081.11], [-25.3, 1081.11]],
+    "keep": ["^(?!Catenary_Pole_WideFlange_NJT)"],
+    "why": "a pole of the overhead line that the old model set between the tracks, through the platform or its ramp: the photographs of 2016 to 2023 show poles only beside the tracks"
+   },
+   {
+    "name": "old_catenary_pole_north_canopy",
+    "ring": [[-15.700000000000001, 1137.14], [-9.6, 1137.14], [-9.6, 1140.34], [-15.700000000000001, 1140.34]],
+    "keep": ["^(?!Catenary_Pole_WideFlange_NJT)"],
+    "why": "a pole of the overhead line that the old model set between the tracks, through the platform or its ramp: the photographs of 2016 to 2023 show poles only beside the tracks"
+   },
+   {
+    "name": "old_catenary_pole_north_end",
+    "ring": [[-7.1, 1196.2], [-0.9, 1196.2], [-0.9, 1199.3999999999999], [-7.1, 1199.3999999999999]],
+    "keep": ["^(?!Catenary_Pole_WideFlange_NJT)"],
+    "why": "a pole of the overhead line that the old model set between the tracks, through the platform or its ramp: the photographs of 2016 to 2023 show poles only beside the tracks"
+   }
+  ]
+ }
+}

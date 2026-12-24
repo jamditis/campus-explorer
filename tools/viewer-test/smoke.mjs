@@ -162,16 +162,22 @@ try {
         a.look.update(a.controls.target, true); a.look.render(false); const all = a.renderer.info.programs;
         return { all: all.length, lit: all.filter(p => /^Mesh(Standard|Physical)Material$/.test(p.type)).length }; // lit: the campus's own, not the drops and the height map
       };
-      const programs = [draw()];
+      const gl = a.renderer.getContext(), drain = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)), grown = () => window.__campus.trees.stats.grown;
+      const programs = [draw()], waits = {}; // seconds until each kind was ready, the longest of the two rounds
       for (let round = 0; round < 2; round++) {
         for (const name of w.names) {
           if (!w.set(name, { seconds: 0 })) return { bad: name };
           w.hold(5);
           // precip.js is in and compiled; before the first snow the trees' winter pictures are drawn and the bare trees in reach grow, which takes a software renderer minutes
-          for (const end = performance.now() + (name === 'snow' ? 240000 : 60000); !w.ready;) {
-            if (performance.now() > end) return { late: name, grown: window.__campus.trees.stats.grown };
+          // the pictures sent before stand in front of the compile, and a slow renderer needs a minute for them: so each turn ends them first, and the wait
+          // fails only when the time is up and ten turns with nothing in front did not bring it
+          const from = performance.now(), limit = name === 'snow' ? 240000 : 60000;
+          for (let turns = 0; !w.ready; turns++) {
+            drain();
+            if (performance.now() - from > limit && turns > 10) return { late: name, turns, seconds: Math.round((performance.now() - from) / 1000), grown: grown() };
             await new Promise(f => setTimeout(f, 200));
           }
+          waits[name] = Math.max(waits[name] ?? 0, Math.round((performance.now() - from) / 1000));
           draw();
         }
         programs.push(draw());
@@ -179,7 +185,6 @@ try {
       // rain with its clock held asks for no frame. What the rounds asked for ends first: pictures that a slow renderer has not drawn yet, and trees that still
       // grow. Each of these comes in with a new picture, which stands behind the ones already sent: so the wait fails when
       // nothing moves on over ten new pictures, not after a fixed time: a tree takes three or four to come in, and each can take the renderer half a minute
-      const gl = a.renderer.getContext(), drain = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)), grown = () => window.__campus.trees.stats.grown;
       w.set('rain', { seconds: 0 }); w.hold(5); drain();
       const began = performance.now(); let was = '', step = began, pictures = 0; const count = a.on('drawn', () => { pictures++; });
       while (grown()?.waiting) {
@@ -196,10 +201,10 @@ try {
       programs.push(draw());
       const heads = Object.values(a.manifest.lamps ?? {}).reduce((n, k) => n + k.glows.length / 3, 0), shine = a.scene.getObjectByName('lamp_glow'), shown = shine.visible ? shine.geometry.attributes.position.count : 0;
       a.resetTime();
-      return { programs, wet: w.state.wet, name: w.name, heads, shown };
+      return { programs, waits, wet: w.state.wet, name: w.name, heads, shown };
     });
     assert.ok(r.programs, `not drawn: ${JSON.stringify(r)}`);
-    console.log(`     programs: ${JSON.stringify(r.programs)}`);
+    console.log(`     programs: ${JSON.stringify(r.programs)}, waits in s: ${JSON.stringify(r.waits)}`);
     // three keeps every variant it compiled, so a weather that changes a light, a define or castShadow shows in the first round
     const [before, one, two, dark] = r.programs; assert.ok(before.lit > 20 && one.lit - before.lit <= 8, `the first round compiled ${one.lit - before.lit} of the campus's ${before.lit} materials again`);
     assert.equal(two.all, one.all, 'the weather compiled shaders again in its second round');

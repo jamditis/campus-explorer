@@ -1,0 +1,206 @@
+{
+ "zone": "se_planting",
+ "notes": "Trees and shrubs beside the walk east of the station.",
+ "points": [
+  {
+   "name": "evergreen 1",
+   "kind": "tree",
+   "at": [-3.4, 1037.4],
+   "height": 11.0,
+   "crown": 7.0,
+   "species": "white_pine",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "evergreen 2",
+   "kind": "tree",
+   "at": [-11.9, 1014.5],
+   "height": 8.9,
+   "crown": 4.4,
+   "species": "white_pine",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "evergreen 3",
+   "kind": "tree",
+   "at": [-10.5, 1017.5],
+   "height": 8.5,
+   "crown": 4.0,
+   "species": "white_pine",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "evergreen 4",
+   "kind": "tree",
+   "at": [-10.5, 1029.5],
+   "height": 8.3,
+   "crown": 4.2,
+   "species": "white_pine",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 1",
+   "kind": "tree",
+   "at": [8.6, 1033.2],
+   "height": 6.2,
+   "crown": 3.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 2",
+   "kind": "tree",
+   "at": [-5.0, 1051.6],
+   "height": 13.1,
+   "crown": 5.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 3",
+   "kind": "tree",
+   "at": [6.2, 1051.6],
+   "height": 11.8,
+   "crown": 5.0,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 4",
+   "kind": "tree",
+   "at": [3.0, 1054.8],
+   "height": 18.4,
+   "crown": 7.0,
+   "species": "pin_oak",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 5",
+   "kind": "tree",
+   "at": [7.4, 1056.2],
+   "height": 15.0,
+   "crown": 5.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 6",
+   "kind": "tree",
+   "at": [-6.6, 1058.4],
+   "height": 15.0,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 7",
+   "kind": "tree",
+   "at": [-0.2, 1060.4],
+   "height": 16.0,
+   "crown": 6.4,
+   "species": "pin_oak",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 8",
+   "kind": "tree",
+   "at": [4.6, 1061.4],
+   "height": 16.2,
+   "crown": 5.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 9",
+   "kind": "tree",
+   "at": [8.4, 1064.6],
+   "height": 16.4,
+   "crown": 5.6,
+   "species": "pin_oak",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 10",
+   "kind": "tree",
+   "at": [-4.2, 1066.0],
+   "height": 10.4,
+   "crown": 4.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "tree on the bank 11",
+   "kind": "tree",
+   "at": [-0.2, 1066.8],
+   "height": 14.3,
+   "crown": 5.6,
+   "species": "red_maple",
+   "evidence": "the tree stands in the LiDAR of 2017",
+   "unverified": "species"
+  },
+  {
+   "name": "young spruce at the hall",
+   "kind": "tree",
+   "at": [-16.7, 1040.7],
+   "height": 2.7,
+   "crown": 1.7,
+   "species": "white_pine",
+   "evidence": "LiDAR of 2017; ground photograph of the station's east side",
+   "unverified": "species; it has grown since"
+  },
+  {
+   "name": "young maple at the hall",
+   "kind": "tree",
+   "at": [-16.3, 1042.4],
+   "height": 4.5,
+   "crown": 2.0,
+   "species": "red_maple",
+   "evidence": "ground photograph of the station's east side",
+   "unverified": "whether it still stands"
+  },
+  {
+   "name": "red shrub before the east hall 1",
+   "kind": "clump",
+   "at": [-15.0, 1043.0],
+   "look": "red",
+   "height": 0.8,
+   "width": 1.1,
+   "evidence": "ground photograph of the station's east side",
+   "unverified": "species"
+  },
+  {
+   "name": "red shrub before the east hall 2",
+   "kind": "clump",
+   "at": [-15.9, 1041.4],
+   "look": "red",
+   "height": 0.8,
+   "width": 1.1,
+   "evidence": "ground photograph of the station's east side",
+   "unverified": "species"
+  },
+  {
+   "name": "red shrub before the east hall 3",
+   "kind": "clump",
+   "at": [-14.4, 1041.9],
+   "look": "red",
+   "height": 0.8,
+   "width": 1.1,
+   "evidence": "ground photograph of the station's east side",
+   "unverified": "species"
+  }
+ ]
+}
