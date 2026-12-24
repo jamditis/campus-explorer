@@ -392,6 +392,41 @@ def sheets(name, ring, max_len=100.0, margin=3.0, ppm=40.0, max_px=4096):
     return out
 
 
+def taper(line, start, end):
+    """For each point of an open line a factor from 0 at its first point to 1 `start` metres on, and
+    from 1 back to 0 over its last `end` metres (0: no taper at that end)."""
+    s = [0.0]
+    for a, b in zip(line, line[1:], strict=False):
+        s.append(s[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    out = []
+    for d in s:
+        k = min(1.0, d / start) if start else 1.0
+        out.append(min(k, (s[-1] - d) / end) if end else k)
+    return out
+
+
+def thin(line, off):
+    """The indices of the points of an open line ([x, y] or [x, y, z]) that keep it within `off`
+    metres: a straight, even stretch keeps its two ends."""
+    if len(line) < 3:
+        return list(range(len(line)))
+    keep, todo = {0, len(line) - 1}, [(0, len(line) - 1)]
+    while todo:
+        i, j = todo.pop()
+        a, d = line[i], [q - p for p, q in zip(line[i], line[j], strict=True)]
+        size, far, at = sum(v * v for v in d), off, None
+        for k in range(i + 1, j):
+            e = [q - p for p, q in zip(a, line[k], strict=True)]
+            t = min(max(sum(u * v for u, v in zip(d, e, strict=True)) / size, 0), 1) if size else 0
+            away = math.sqrt(sum((v - t * u) ** 2 for u, v in zip(d, e, strict=True)))
+            if away > far:
+                far, at = away, k
+        if at is not None:
+            keep.add(at)
+            todo += [(i, at), (at, j)]
+    return sorted(keep)
+
+
 def dashes(line, dash, gap):
     """Cut a dense polyline into dash pieces of length `dash` separated by `gap`."""
     out, cur, s, on = [], [line[0]], 0.0, True

@@ -78,6 +78,19 @@ class Geometry(unittest.TestCase):
         right = geom.stalls({**m, "side": "right"})
         self.assertAlmostEqual(right[0][1][1], -5.5)
 
+    def test_a_taper_rises_from_nothing_and_falls_back_to_it(self):
+        line = [(0, 0), (2, 0), (4, 0), (6, 0), (9, 0), (10, 0)]
+        self.assertEqual(geom.taper(line, 4, 2), [0, 0.5, 1, 1, 0.5, 0])
+        self.assertEqual(geom.taper(line, 0, 0), [1] * 6)
+        self.assertEqual(geom.taper(line, 0, 10)[0], 1)
+
+    def test_a_thinned_line_keeps_its_corners_and_its_humps(self):
+        line = [(0, 0, 0), (4, 0, 0), (8, 0, 0.2), (12, 0, 0), (16, 0, 0), (20, 4, 0)]
+        self.assertEqual(geom.thin(line, 0.01), [0, 1, 2, 3, 4, 5])
+        self.assertEqual(geom.thin(line, 0.3), [0, 4, 5])
+        self.assertEqual(geom.thin([(k, 0) for k in range(9)], 0.01), [0, 8])
+        self.assertEqual(geom.thin([(0, 0), (1, 0), (1, 1), (0, 0)], 0.01), [0, 1, 2, 3])
+
     def test_dashes(self):
         parts = geom.dashes([(0, 0), (10, 0)], 3, 2)
         self.assertEqual([(round(p[0][0], 6), round(p[-1][0], 6)) for p in parts], [(0, 3), (5, 8)])

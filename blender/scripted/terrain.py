@@ -90,24 +90,56 @@ def _inside(ring, px, py):
     hit = np.zeros(len(px), bool)
     ax, ay = r[:, 0], r[:, 1]
     bx, by = np.roll(ax, -1), np.roll(ay, -1)
-    for i in range(len(r)):
-        band = np.flatnonzero((ay[i] > py) != (by[i] > py))  # few points lie level with one edge
+    # few points lie level with one edge (from its lower end up to its higher): a slice of them all
+    # in order of y
+    order = np.argsort(py, kind="stable")
+    level = np.asarray(py)[order]
+    first = np.searchsorted(level, np.minimum(ay, by))
+    last = np.searchsorted(level, np.maximum(ay, by))
+    for i in np.flatnonzero(last > first):
+        band = order[first[i] : last[i]]
         x = ax[i] + (py[band] - ay[i]) * (bx[i] - ax[i]) / (by[i] - ay[i])
         hit[band] ^= px[band] < x
     return hit
 
 
+NEAR_CELL = 40.0  # metres: the squares `near_edges` sorts points into
+NEAR_WORTH = 200_000  # points times edges from which sorting them saves time
+
+
+def near_edges(a, b, px, py):
+    """Split points and edges (a[k] to b[k]) into parts [(point indices, edge indices)] so that
+    the nearest edge of every point is among its part's: a road of 1 km has a thousand edges, and a
+    point beside it needs a dozen. The edges keep their order."""
+    if len(px) * len(a) < NEAR_WORTH:
+        return [(slice(None), np.arange(len(a)))]
+    cell = np.floor(np.c_[px, py] / NEAR_CELL).astype(int)
+    order = np.lexsort((cell[:, 1], cell[:, 0]))
+    cut = np.nonzero(np.any(np.diff(cell[order], axis=0) != 0, axis=1))[0] + 1
+    d = b - a
+    ln = np.maximum((d * d).sum(1), 1e-12)
+    out = []
+    for part in np.split(order, cut):
+        mid = (cell[part[0]] + 0.5) * NEAR_CELL
+        t = np.clip(((mid - a) * d).sum(1) / ln, 0, 1)
+        far = np.hypot(*(a + t[:, None] * d - mid).T)
+        # no point of the square is further than half its diagonal from the middle
+        out.append((part, np.nonzero(far <= far.min() + NEAR_CELL * 1.4143)[0]))
+    return out
+
+
 def _edge_distance(ring, px, py):
     """Distance from each point to the nearest edge of a closed outline."""
-    r = np.asarray(ring)
-    best = np.full(len(px), np.inf)
-    for a, b in zip(r, np.roll(r, -1, 0), strict=True):
-        d = b - a
-        ln = float(d @ d) or 1e-12
-        x, y = px - a[0], py - a[1]
-        t = np.clip((x * d[0] + y * d[1]) / ln, 0, 1)
-        best = np.minimum(best, (x - t * d[0]) ** 2 + (y - t * d[1]) ** 2)
-    return np.sqrt(best)
+    r = np.asarray(ring, float)[:, :2]
+    d = np.roll(r, -1, 0) - r
+    ln = (d * d).sum(1)
+    ln[ln == 0] = 1e-12
+    out = np.empty(len(px))
+    for k, e in near_edges(r, np.roll(r, -1, 0), px, py):  # all at once
+        x, y = px[k][:, None] - r[e, 0], py[k][:, None] - r[e, 1]
+        t = np.clip((x * d[e, 0] + y * d[e, 1]) / ln[e], 0, 1)
+        out[k] = ((x - t * d[e, 0]) ** 2 + (y - t * d[e, 1]) ** 2).min(1)
+    return np.sqrt(out)
 
 
 def _normals(ring, px, py):

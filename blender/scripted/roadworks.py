@@ -4,9 +4,11 @@ A bridge is a deck between two joints: a slab, the steel girders under it (`gird
 deep as `thick` less the `slab`), an abutment wall below each joint, and a bent under it at each of
 its `piers`: round columns down to `foot` and a cap beam the girders lie on.
 Its edges and every other barrier are `barriers`: a wall along a line, from `down` metres below the
-road it stands on to `up` above it. `lines` are paint as thin strips just above the road: a highway
-is too long for painted sheets (ground.py), and the strips run on over the decks. Crosswalks are not
-among them: they are painted, on small patches with sheets of their own (network.py, `patch`).
+road it stands on to `up` above it; with `taper` its top comes down to the road over that many
+metres at its first and last end, and a line thins out the same way. `lines` are paint as thin
+strips just above the road: a highway is too long for painted sheets (ground.py), and the strips run
+on over the decks. Crosswalks are not among them: they are painted, on small patches with sheets of
+their own (network.py, `patch`).
 """
 
 import math
@@ -19,6 +21,7 @@ import numpy as np
 STEP = 8.0  # metres between the points of a strip or a wall along a road
 LINE_STEP = 2.0  # and of a lane line, as close as the ground's own points (ground.GRID)
 LIFT = 0.025  # metres: paint above the road
+FLAT = 0.005  # metres: a lane line keeps the points that hold it this close to its road
 DECK = 1.0  # metres: ground further than this below a line's road is what a bridge crosses
 PAINT = {"white": (0.80, 0.80, 0.78), "yellow": (0.75, 0.50, 0.08)}
 CONCRETE = (0.46, 0.45, 0.42)
@@ -32,7 +35,8 @@ COLUMN = (0.55, 6.0)  # metres: a column's radius, and the most two columns stan
 def _at(profile, pts, dz=0.0, ground=None):
     """The points at the profile's height, or with `ground` (grades.Grades) at that of the paving
     they stand on."""
-    z = grades.along(profile, [p[0] for p in pts], [p[1] for p in pts])
+    height = ground.height if ground else grades.along
+    z = height(profile, [p[0] for p in pts], [p[1] for p in pts])
     out = [(p[0], p[1], float(h)) for p, h in zip(pts, z, strict=True)]
     out = ground.settle(out) if ground else out
     return [(x, y, h + dz) for x, y, h in out]
@@ -42,7 +46,7 @@ def _on_road(profile, pts, terrain):
     """Points of a lane line, just above the ground as built (where two roads join, neither's own
     height), or above the road's own height on a bridge."""
     x, y = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
-    own, z = grades.along(profile, x, y), terrain.surface(x, y, True)
+    own, z = terrain.grades.height(profile, x, y), terrain.surface(x, y, True)
     z = np.where(np.abs(z - own) < DECK, z, own) + LIFT
     return [(p[0], p[1], float(h)) for p, h in zip(pts, z, strict=True)]
 
@@ -53,13 +57,16 @@ def _points(path, step=STEP):
     return [p[:2] for p in geom.resample([q[:2] for q in geom.expand(path, False)], step)]
 
 
-def wall(b, path, profile, up, down, width, material, bottom=False, ground=None):
+def wall(b, path, profile, up, down, width, material, bottom=False, ground=None, taper=(0, 0)):
     """A wall `width` thick along the path, open below unless `bottom` (a girder seen from under
-    its bridge). Builder.finish turns the faces outward."""
+    its bridge); `taper`: the metres at its first and last end over which its top comes down to the
+    road. Builder.finish turns the faces outward."""
     mid = _points(path)
+    tops = [up * k for k in geom.taper(mid, *taper)]
     left, right = geom.offset(mid, width / 2), geom.offset(mid, -width / 2)
     verts = []
-    for p, q, (_x, _y, z) in zip(left, right, _at(profile, mid, ground=ground), strict=True):
+    heights = _at(profile, mid, ground=ground)
+    for p, q, (_x, _y, z), up in zip(left, right, heights, tops, strict=True):
         verts += [(*p[:2], z - down), (*p[:2], z + up), (*q[:2], z + up), (*q[:2], z - down)]
     faces = []
     for i in range(len(mid) - 1):
@@ -156,16 +163,33 @@ def build(lay, terrain):
             w["width"],
             concrete,
             ground=ground,
+            taper=w.get("taper", (0, 0)),
         )
     paint = kit.Builder(f"SW_road_paint_{area}_UNVERIFIED")
     for m in works["lines"]:
         material = kit.mat("paint", f"road_{m['colour']}", PAINT[m["colour"]], 0.7)
         profile = profiles[m["on"]]
         line = _points(m["path"], LINE_STEP)
-        for part in geom.dashes(line, *m["dash"]) if m.get("dash") else [line]:
-            a, c = geom.offset(part, m["width"] / 2), geom.offset(part, -m["width"] / 2)
-            verts = _on_road(profile, a, terrain) + _on_road(profile, c, terrain)
+        # a line that ends with the plan thins out to nothing instead of being cut (`taper`)
+        half = [m["width"] / 2 * k for k in geom.taper(line, *m.get("taper", (0, 0)))]
+        parts = geom.dashes(line, *m["dash"]) if m.get("dash") else [line]
+        sides = []
+        for part in parts:
+            wide = half if part is line else [m["width"] / 2] * len(part)
+            sides += (
+                [
+                    (p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w)
+                    for p, q, w in zip(part, geom.offset(part, side), wide, strict=True)
+                ]
+                for side in (1, -1)
+            )
+        # the heights of a line's dashes all at once: each question to the terrain takes its time
+        high = iter(_on_road(profile, [p for side in sides for p in side], terrain))
+        for part in parts:
             k = len(part)
+            a, c = [next(high) for _ in range(k)], [next(high) for _ in range(k)]
+            keep = sorted({*geom.thin(a, FLAT), *geom.thin(c, FLAT)})
+            verts, k = [s[i] for s in (a, c) for i in keep], len(keep)
             quads = [(i, k + i, k + i + 1, i + 1) for i in range(k - 1)]
             paint.faces(verts, quads, material)
     out = []
