@@ -5,7 +5,7 @@
    "name": "eastfront",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "A photograph of the front on the north half (June 2017, 125 px/m): the arches, the stone feet and their caps, the windows behind, the round relief, the joints. A drone photograph straight before the front (2017): the same on the south half, and the terrace rail with its posts. A photograph from the lawn in the south (September 2021, 80 px/m): the end pier, which gives the front of the arcade and its thickness, the beam over the open end, the ceiling, the terrace wall with its coping, rail and pier. The 2023 scan: the terrace piers and the line of the rail.",
+   "evidence": "A photograph of the front on the north half (June 2017, 40 px/m): the arches, the stone feet and their caps, the windows behind, the round relief, the joints. A drone photograph straight before the front (June 2017, 34 px/m): the same on the south half, and the terrace rail with its posts. A photograph from the lawn in the south (September 2021, 45 px/m): the end pier, which gives the front of the arcade and its thickness, the beam over the open end, the ceiling, the terrace wall with its coping, rail and pier. The 2023 scan: the terrace piers and the line of the rail.",
    "unverified": "Parts of their own: the ceiling and the beam of the northern passage, which stands behind the arches as the southern one does, and the round relief in the southern arch beside the portal, which a tree hides. In text only: how deep the passage is (its wall is that of the storeys over it).",
    "arcade": {
     "face": 31.16,

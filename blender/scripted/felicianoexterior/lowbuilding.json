@@ -5,7 +5,7 @@
    "name": "lowbuilding",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "The airborne scan of 2023 for the eaves, crests, flat roofs, parapets and copings, for the ledge of the stone foot and the head of the door in the south annexe; one photograph from the southwest (2017, 0.3 m) for the south end: the walls, how far the eave reaches over them, the double door between two lamps, the dark coping and an arched opening on the west side.",
+   "evidence": "The airborne scan of 2023 for the eaves, crests, flat roofs, parapets and copings, for the ledge of the stone foot and the head of the door in the south annexe; one photograph from the south-west (undated, posted in October 2024, 0.3 m) for the south end: the walls, how far the eave reaches over them, the double door between two lamps, the dark coping and an arched opening on the west side.",
    "unverified": "Parts of their own: the west wall of the low building with its foot, its north wall and the foot of its south wall; the walls of the north annexe; the stone foot of the west wing's west wall, which the photograph shows only beside the corner; the arched opening of the south annexe, of which it shows only a dark edge. In text only: the joints of the west wall.",
    "unseen": [
     {"name": "west_wall", "part": "_hall", "s": [-36.0, -35.4]},

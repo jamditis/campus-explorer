@@ -5,7 +5,7 @@
    "name": "fittings",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "Lamps: photographs of the east front (2017) and from the south lawn (2021) for their form, size and places, a drone photograph (April 2024) for the flat ones on the south side, one in the snow (2017) for three on the north side. Pipes: the same drone photographs for those of the upper walls, the photograph of the east front for the two beside the portal, one from the southwest (2017, 0.3 m) for the one on the west wall.",
+   "evidence": "Lamps: photographs of the east front (June 2017) and from the south lawn (September 2021) for their form, size and places, a drone photograph (April 2023) for the flat ones on the south side, one in the snow (January 2016) for three on the north side. Pipes: the same drone photographs for those of the upper walls, the photograph of the east front for the two beside the portal, one from the south-west (undated, posted in October 2024, 0.3 m) for the one on the west wall.",
    "unverified": "A part of its own: the pipes on the north side, of which the snow picture shows only two, and those by their shade. In text only: how the pipes leave the gutters.",
    "lamp": {"r": 0.085, "band": 0.04, "parts": 6},
    "lamps": [
