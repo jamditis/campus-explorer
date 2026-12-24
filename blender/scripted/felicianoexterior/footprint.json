@@ -7,7 +7,7 @@
   "volumes": [
    {
     "name": "feliciano_old",
-    "ring": [[-262, 160], [-189.6, 160], [-189.6, 226], [-262, 226]],
+    "ring": [[-262, 154], [-189.6, 154], [-189.6, 226], [-262, 226]],
     "keep": ["^(?!Feliciano School of Business (?!North_Feliciano_paving_concrete)|fel_txt |fel_2015)"],
     "why": "The main model's school: walls, roofs, windows, trim, lanterns, letters and the year stones, one mesh and two of text. The building is built whole here. The paving in the same mesh is ground and stays."
    }

@@ -8,7 +8,7 @@ from facade import moulding
 from facade.patchwork import box
 
 
-def arc(half, low, high, parts=20):
+def arc(half, low, high, parts=14):
     """The arc that rises from `low` at both ends, `half` from the middle, to `high`."""
     rise = high - low
     r = (half**2 + rise**2) / (2 * rise)

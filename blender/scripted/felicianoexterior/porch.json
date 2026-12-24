@@ -1,0 +1,37 @@
+{
+ "zone": "felicianoexterior_porch",
+ "buildings": [
+  {
+   "name": "porch",
+   "style": "feliciano_exterior",
+   "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
+   "evidence": "A photograph from the lawn (September 2021, 80 px/m): posts, feet, caps, arms, planks, the shaped ends of the slats and the shadows that give their thickness. Two drone photographs (2017 and 2024): how far it reaches from the wall, ten slats and their pitch.",
+   "unverified": "In text only: the arms under the planks, of which the photograph shows the front half, are taken as alike to both sides, and the planks are taken to run to the wall.",
+   "posts": [16.97, 21.0, 22.6, 26.6],
+   "post": {
+    "u": -32.6,
+    "half": 0.35,
+    "z": [133.4, 135.31, 137.65],
+    "joint": [0.02, 0.012],
+    "foot": 0.45,
+    "cap": [[0.05, -0.17], [0.05, -0.13], [0.07, -0.12], [0.1, -0.09], [0.1, -0.03], [0.07, 0.0]]
+   },
+   "crown": {
+    "half": 0.545,
+    "high": 0.05,
+    "thick": 0.12,
+    "arm": [[0.09, 137.68], [0.09, 137.8], [0.13, 137.87], [0.24, 137.93], [0.45, 137.97], [0.6, 138.0], [0.6, 138.1]]
+   },
+   "beams": {"u": [-34.95, -28.5], "z": [137.95, 138.17], "apart": 0.1, "thick": 0.05, "cut": 0.12},
+   "slats": {
+    "s": [15.95, 27.65],
+    "first": -35.1,
+    "count": 10,
+    "pitch": 0.63,
+    "thick": 0.05,
+    "top": 138.355,
+    "end": [[0.0, 0.0], [0.0, 0.03], [0.07, 0.1], [0.17, 0.17], [0.25, 0.21]]
+   }
+  }
+ ]
+}

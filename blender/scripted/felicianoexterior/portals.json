@@ -6,7 +6,12 @@
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
    "evidence": "East: a photograph of the front (June 2017, 125 px/m) and one from the air almost straight before it (2017), with the 2023 scan for the copings (148.71, 149.41, 150.28 m), the thickness of the gable and the plane of the wall. South: a photograph from the lawn (September 2021, 95 px/m) and the same scan (144.97, 145.57, 146.13 m), also for the curved parapet on its west side. North: one drone photograph in the snow (2017), to 0.5 m.",
-   "unverified": "A part of its own: the doors in the north portal, which no photograph shows, drawn after the southern ones. In text only: the north portal's gable, relief and lanterns follow the south portal in their measures; the stone foot on the south portal's west side; the depth at which doors and letters stand.",
+   "unverified": "Parts of their own: in the north portal the doors, which no photograph shows, the round relief and the eastern lantern, all three drawn after the southern ones, and the stone foot on the south portal's west side. In text only: the measures of the north portal's gable, the depth at which doors and letters stand.",
+   "unseen": [
+    {"name": "north_relief", "part": "_north_front", "key": "wall", "s": [3.0, 4.3], "z": [143.95, 145.25]},
+    {"name": "north_east_lantern", "part": "_north_lanterns", "s": [5.8, 6.8]},
+    {"name": "south_side_foot", "part": "_south_block", "key": "stone"}
+   ],
    "glazing": {
     "stile": 0.115,
     "thin": 0.055,
@@ -16,6 +21,7 @@
     "upper": [1.13, 2.6],
     "lower": [0.28, 0.86]
    },
+   "side_door": {"back": 0.1},
    "groove": 0.015,
    "coping": {
     "rows": [[0.08, -0.02], [0.1, 0.09], [0.17, 0.11], [0.22, 0.15], [0.22, 0.25], [0.18, 0.3]],
@@ -83,7 +89,8 @@
        "ring": [[28.0, -4.54], [31.4, -4.54], [31.4, 4.22], [28.0, 4.22]],
        "top": 148.395,
        "roof": 148.2,
-       "inset": [0.3, 0, 0.3, 0]
+       "inset": [0.3, 0, 0.3, 0],
+       "doors": [{"side": "s", "at": [29.03, 29.97], "z": [138.9, 141.86], "plain": true}]
       }
      ],
      "side_copings": [

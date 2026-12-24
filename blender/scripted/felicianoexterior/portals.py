@@ -4,10 +4,11 @@ and two lanterns. Pure; the numbers are in portals.json, places count from each 
 """
 
 from chapinhall import quatrefoil
-from facade import blocks, clip, moulding
+from facade import clip, moulding, unseen
 from facade.lines import Line
 from facade.masonry import block
 from facade.mass import upright
+from facade.outline import Outline
 from facade.patchwork import Piece, around, box, skin
 from panzercenter.lantern import lantern
 
@@ -17,6 +18,11 @@ IRON = {"amber": "lamp_glass", "iron": "black", "round iron": "round black"}
 
 
 def parts(plan):
+    return unseen.apart(whole(plan), plan["unseen"])
+
+
+def whole(plan):
+    """The parts before what no photograph shows is taken out of them."""
     out = []
     for p in plan["portals"]:
         made = Portal(plan, p)
@@ -155,9 +161,13 @@ class Portal:
         out = {}
         for b in self.p["bodies"]:
             foot = b.get("foot", self.z0)
-            made = blocks.shell(b["ring"], foot, b["top"], None, b.get("inset", 0), b.get("roof"))
-            for key, name in (("wall", "wall"), ("dark", "roof")):
-                out.setdefault(name, []).extend(made[key])
+            body = Outline(
+                b["ring"], (foot, b["top"]), dict(zip("swne", (0, 3, 2, 1), strict=True))
+            )
+            for d in b.get("doors", ()):
+                windows.door(body, d, self.n["side_door"])
+            for key, faces in body.faces("wall", "roof", b.get("inset", 0), b.get("roof")).items():
+                out.setdefault(key, []).extend(faces)
         for w in self.p.get("side_walls", ()):
             line, (a0, a1), low = Line(*w["line"]), w["ends"], w["gable"]["low"]
             up = [(a, z) for a, z in gable.edge(w["gable"]) if a0 < a < a1]

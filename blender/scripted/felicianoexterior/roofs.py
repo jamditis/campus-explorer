@@ -9,7 +9,7 @@ out.
 import math
 from itertools import pairwise
 
-from facade import blocks, lowroof, tiled
+from facade import blocks, lowroof, tiled, unseen
 from facade.lines import Line
 from facade.mass import upright
 from facade.relief import merged
@@ -17,6 +17,11 @@ from schmitthall.roof import rail
 
 
 def parts(plan):
+    return unseen.apart(whole(plan), plan["unseen"])
+
+
+def whole(plan):
+    """The parts before what no photograph shows is taken out of them."""
     out = []
     for r in plan["roofs"]:
         roof = Roof(plan, r)

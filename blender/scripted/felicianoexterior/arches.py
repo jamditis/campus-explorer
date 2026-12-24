@@ -31,9 +31,13 @@ def under(arch, n, bay, d, line):
     sill, foot, (low, high) = bay["sill"], bay["foot"], bay["lower"]
     out = [
         Piece(box(a0, a1, sill, arch.foot), d - bay["out"], "wall"),
-        Piece(box(a0, a1, high, sill), d - bay["panel"], "wall"),
         Piece(box(a0, a1, low - 0.16, low), d - bay["out"], "cap"),
         Piece(box(a0, a1, foot, low - 0.16), d, "stone"),
     ]
+    z = high
+    for tall, back in bay.get("head", ()):  # the mouldings along the panel's lower edge
+        out.append(Piece(box(a0, a1, z, z + tall), d + back, "wall"))
+        z += tall
+    out.append(Piece(box(a0, a1, z, sill), d - bay["panel"], "wall"))
     pieces, bars = windows.square_head(line, (a0, a1), (low, high), n, d)
     return out + pieces, bars

@@ -4,8 +4,8 @@ The colours are medians of the photographs taken by day, set against the white w
 MATERIALS = {
     # the walls
     "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
-    "stone": ("concrete", "feliciano_base_stone", "#c4b498", 0.9, 0),
-    "cap": ("concrete", "feliciano_cast_stone", "#cdb994", 0.88, 0),
+    "stone": ("concrete", "feliciano_base_stone", "#c2b1a0", 0.9, 0),
+    "cap": ("concrete", "feliciano_cast_stone", "#cfbda3", 0.88, 0),
     # windows, doors and what is painted in the same dark red
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
     "frame": ("metal", "feliciano_frame", "#98463f", 0.5, 0.1),

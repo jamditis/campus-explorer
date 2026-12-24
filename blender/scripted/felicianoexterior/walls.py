@@ -9,7 +9,7 @@ from facade import blocks, courses, unseen
 from facade.outline import Outline
 from facade.patchwork import Piece, box
 
-from . import arches, windows
+from . import arches, coursing, windows
 
 
 def parts(plan):
@@ -39,7 +39,7 @@ class Block:
         for w in b["windows"]:
             self.windows(w)
         for d in b.get("doors", ()):
-            self.door(d)
+            windows.door(self.body, d, self.n)
         for a in b.get("arches", ()):
             self.arch(a)
         for r in b.get("recesses", ()):  # room for the windows in the arcade before this wall
@@ -58,6 +58,12 @@ class Block:
             if g and k in g["sides"]:
                 top = sum(g["cap"]) / 2
                 self.body.patch(side, self.ends(side), (g["foot"], top), 0.0, "stone")
+                if k in g.get("coursed", ()):
+                    z = g["foot"] + 1.0, g["cap"][0]  # the ground lies there
+                    p, q = self.ends(side)
+                    for more in coursing.joints(self.p["courses"], (p + 0.02, q - 0.02), z):
+                        for place, high in more:
+                            self.body.patch(side, place, high, 0.0, "cap")
 
     def joints(self, side, j):
         """Thin open joints in the stucco."""
@@ -79,22 +85,6 @@ class Block:
                 draw, more = getattr(windows, w["kind"]), [w["lights"][i]] if "lights" in w else []
                 for places in group:
                     self.loose += draw(self.body, w["side"], places, z, self.n, *more)
-
-    def door(self, d):
-        """A door leaf, or two, in a frame, in its raised surround."""
-        n, (a0, a1), (z0, z1) = self.n, d["at"], d["z"]
-        w, side, leaves = n["side"], d["side"], d.get("leaves", 1)
-        self.body.patch(side, (a0 - w, a1 + w), (z0, z1 + n["top"]), -n["proud"], "wall")
-        self.body.patch(side, d["at"], d["z"], n["back"], "frame")
-        long = (a1 - a0 - 0.12) / leaves
-        for i in range(leaves):
-            x = a0 + 0.06 + i * long
-            leaf = x + 0.01, x + long - 0.01
-            self.body.patch(side, leaf, (z0 + 0.02, z1 - 0.06), n["back"] + 0.02, "door")
-            if d.get("glazed"):
-                for z in ((z0 + 0.25, z0 + 1.0), (z0 + 1.15, z1 - 0.2)):
-                    light = leaf[0] + 0.13, leaf[1] - 0.13
-                    self.body.patch(side, light, z, n["back"] + 0.045, "glass")
 
     def arch(self, a):
         """A big round-headed window in the stone base, with the lower one under it."""
@@ -119,9 +109,17 @@ class Block:
             low = a["foot"] - 0.16
             pieces.append(Piece(box(mid - r, mid + r, low, a["foot"]), -0.08, "cap"))
             pieces.append(Piece(box(mid - r, mid + r, z0, low), 0.0, "stone"))
+        k = 0 if side in ("north", "south") else 1
+
+        def along(v):
+            return (v - line.start[k]) * line.w[k]
+
         for ends in ((wide[0], mid - r), (mid + r, wide[1])):
-            pieces.append(Piece(box(*ends, z0, top), 0.0, "stone"))
-        places = [line.at(x)[0 if side in ("north", "south") else 1] for x in wide]
+            if self.body.names[side] in g.get("coursed", ()):
+                pieces += coursing.filled(self.p["courses"], ends, (z0, top), along)
+            else:
+                pieces.append(Piece(box(*ends, z0, top), 0.0, "stone"))
+        places = [line.at(x)[k] for x in wide]
         self.body.panel(side, sorted(places), (z0, z1), pieces)
         self.loose += bars
         gap = mid - r - band, mid + r + band

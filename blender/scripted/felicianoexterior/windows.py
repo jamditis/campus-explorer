@@ -77,6 +77,39 @@ def wide(body, side, places, z, n):
     return crossed(body.line(side), bounds, None, n, n["back"], heavy, rails, middles, None)
 
 
+def panes(body, side, places, z, n):
+    """The window in the arcade's passage: panes alike in columns and rows in a thin frame."""
+    g, (a0, a1), (z0, z1), thin = n["panes"], body.a(side, *places), z, n["thin"]
+    b, back = g["bar"], g["back"]
+    body.patch(side, places, z, back, "frame")
+    body.patch(
+        side, (min(places) + b, max(places) - b), (z0 + b, z1 - b), back + n["deep"], "glass"
+    )
+    posts, rails = (
+        [(p + (q - p) * i / count, thin) for i in range(1, count)]
+        for p, q, count in ((a0, a1, g["columns"]), (z0, z1, g["rows"]))
+    )
+    bounds = (a0 + b / 2, a1 - b / 2), (z0 + b / 2, z1 - b / 2)
+    return crossed(body.line(side), bounds, None, n, back, posts, rails, [], None)
+
+
+def door(body, d, n):
+    """A door leaf, or two, in a frame; round it a raised band, if it is not `plain`."""
+    side, (a0, a1), (z0, z1), leaves = d["side"], d["at"], d["z"], d.get("leaves", 1)
+    if not d.get("plain"):
+        w = n["side"]
+        body.patch(side, (a0 - w, a1 + w), (z0, z1 + n["top"]), -n["proud"], "wall")
+    body.patch(side, d["at"], d["z"], n["back"], "frame")
+    long = (a1 - a0 - 0.12) / leaves
+    for i in range(leaves):
+        x = a0 + 0.06 + i * long
+        leaf = x + 0.01, x + long - 0.01
+        body.patch(side, leaf, (z0 + 0.02, z1 - 0.06), n["back"] + 0.02, "door")
+        if d.get("glazed"):
+            for z in ((z0 + 0.25, z0 + 1.0), (z0 + 1.15, z1 - 0.2)):
+                body.patch(side, (leaf[0] + 0.13, leaf[1] - 0.13), z, n["back"] + 0.045, "glass")
+
+
 def dressed(body, side, group, z, n, sill=True):
     """The flat raised bands round the windows of a group and their one sill. Windows that stand
     close have one band round them all."""
