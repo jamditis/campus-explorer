@@ -111,6 +111,7 @@ class Solids(unittest.TestCase):
                 "entrance_door_pulls_UNVERIFIED",
                 "upper_south_windows_UNVERIFIED",
                 "upper_north_arches_UNVERIFIED",
+                "upper_court_foot_UNVERIFIED",
                 "west_north_wall_UNVERIFIED",
                 "west_low_windows_UNVERIFIED",
                 "west_foot_UNVERIFIED",
