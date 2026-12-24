@@ -2,8 +2,8 @@
  "zone": "qp_quad",
  "notes": "The Student Center Quad between Partridge Hall and the Student Center: an upper level (139.27 m) and a lower court (138.32 m) with six broad steps between them on three sides. Outlines from the NJ 2020 ortho, heights from the 3DEP LiDAR ground returns (medians within 1 m of each listed point). Red brick: issue #565, from Joe's December 1, 2026 photo, which was not at hand; its tone is between that and the ortho's, and the bond is UNVERIFIED.",
  "footprint": [
-  [-65.4, 224.9],
-  [-74.8, 224.4],
+  [-65.73, 224.38],
+  [-74.8, 224.82],
   [-74.8, 219.3],
   [-71.7, 219.2],
   [-71.7, 215.3],
@@ -32,15 +32,29 @@
   [-27.0, 271.9],
   [-38.6, 266.8],
   [-40.0, 268.9],
-  [-54.8, 274.7],
-  [-60.2, 273.7],
-  [-60.2, 276.6],
-  [-65.2, 276.6]
+  [-49.95, 272.8],
+  [-54.74, 273.45],
+  [-59.68, 272.11],
+  [-59.98, 267.98],
+  [-60.83, 268.05],
+  [-61.27, 261.75],
+  [-60.47, 261.69],
+  [-61.5, 247.24],
+  [-62.31, 247.3],
+  [-62.77, 240.75],
+  [-62.41, 240.72],
+  [-62.84, 234.82],
+  [-63.56, 234.61],
+  [-64.05, 226.6]
  ],
  "own_tiles": true,
  "own_tiles_why": "The quad takes over the north edge of core's ground (claim), so its objects go in tiles of their own.",
  "supersede": {
   "notes": "clip: the main model's plaza (paving, rims, LiDAR patches, seam fills) inside the footprint. claim: core's narrow walks round the lower court. volumes: the wall that closed the torn edge at y 248.",
+  "earlier": [
+   {"mark": "rf1ae689c", "why": "the outline before it left the steps, beds and hedge planter at Partridge Hall to the quads: the quads' own outline, 0.1 m beside this one, takes the ground there"},
+   {"mark": "r6e0006c7", "why": "the claim with that outline"}
+  ],
   "clip": [
    "CM_Partridge_E_arcade_floor_and_walk",
    "Context_skirt",
