@@ -1,17 +1,10 @@
 {
  "zone": "ccom_adopt",
- "notes": "Objects of the main model's College of Communication and Media taken into the scripted build from the 20261118i release (objects changed on Joe's box after that release are not in it). as_is: sound and square to the shell: newsroom with its back offices, mezzanine and furniture (kept where the main model has them: the floor signs put the office stack about 2.5 m further east: open question for Joe), south corridor furniture, the ID sign's panel and posts. atrium: the atrium, hallway, stair, wood panel wall, glass guards, cube seats, lights, signs, N classroom and 2F lounge, which the main model drew square to the model axes: turned -13.7 deg about the model origin and moved (0.150, -2.764) so they stand square to the shell and the stair centre lands on the floor 1 sign's stair (checked: no moved vertex outside the shell). sign: the ID sign's lettering, text set to the college's name (UNVERIFIED: no photo of the real sign). Left out: east lounge window tables (dV): they stand in the east lounge, partly outside the walls: 14 objects; east lounge (dc, fa, el, em, en): its floor 134.85 and ceiling 138.95 cross the scripted floor 1 at 137.40 (open question for Joe): 145 objects; dd_EAST0 basement room under 1020: its ceiling (137.45..137.53) stands above the scripted floor 1 (137.40); the east basement is an open question: 58 objects; replaced by SW_CCOM_F1_slab_north (137.70): 3 objects; replaced by SW_CCOM_lobby_south_wall_white (Joe's photo: white): 1 objects; replaced by SW_CCOM_lobby_walkoff_mat at the doors (after T1 it would lie 2.7 m off): 4 objects. Dropped (not listed): the east band's low roof plates, eaves and facade pieces, the computer lab (its room is an open question; not modelled), the NG connector and link, the dd_SOUTH0 back wall, fill floors, window units, people placeholders. Full study: decisions per object with reasons (agent ccm's report of 2026-11-20). REVISED 2026-11-28 (Joe's photos of the east end): the main model's east bay and its chairs are moved to the east facade (groups east_bay, east_bay_furniture); the daylight card that stood for its window is dropped (the shell has the window: ccom_shell.json curtains). REBUILT 2026-11-28 (shell): the main model's facade groups (walls, windows, eave_course, soffit, downspouts) and 50 exterior objects (tower except its lettering, entry arch, glazing and gable, the newsroom's west bay and south windows, wall patches round the dock doors) are no longer adopted: ccom_shell.json builds them; the main entrance's door hardware (46 objects: pulls, push bars, closers, rails, transom panel) goes with it: the shell builds the doors (`doors`, leaves as DOOR_ccom_main_* objects); the LED sign on the floor 2 ledge is dropped (Joe: there is no bridge, the ledge is the floor 2 slab's edge; the sign is not confirmed). REVISED 2026-11-28 (Joe: the interior must match his floor signs): the newsroom's back offices, mezzanine and floor 2 office (45 objects) are dropped and the studio's east wall is clipped off (group newsroom_walls); the signs' office stack (1002A..1002B3 on floor 1, 2002..2012 on floor 2) is built in interior.json (the newsroom is open to below over the rest, floor 2 sign). REVISED 2026-11-28 (floor 1 rebuild): floor 1 is one level at 137.55 (Joe); the adopted floor 1 objects move onto it (groups *_floor1). The main model's lobby stair and its rails, and the red wall with its maroon doors on the lobby's south side, are dropped: interior.json builds the stair (oak treads, wood body, glass balustrade on steel posts), the two-storey red-mullion glass wall into the newsroom and the red feature wall with its screen and donor tiles, from Joe's ledge photo. The newsroom's north wall is clipped off for the glass wall. REVISED 2026-12-23: the loading dock's two doors (23 objects) are no longer adopted either: they stood 9 m too far east; front.json (south) builds both where the drone photographs and the scan of the dock have them.",
+ "notes": "Objects of the main model's College of Communication and Media taken into the scripted build from the 20261118i release (objects changed on Joe's box after that release are not in it). as_is: sound and square to the shell: newsroom with its back offices, mezzanine and furniture (kept where the main model has them: the floor signs put the office stack about 2.5 m further east: open question for Joe), south corridor furniture. atrium: the atrium, hallway, stair, wood panel wall, glass guards, cube seats, lights, signs, N classroom and 2F lounge, which the main model drew square to the model axes: turned -13.7 deg about the model origin and moved (0.150, -2.764) so they stand square to the shell and the stair centre lands on the floor 1 sign's stair (checked: no moved vertex outside the shell). Left out: east lounge window tables (dV): they stand in the east lounge, partly outside the walls: 14 objects; east lounge (dc, fa, el, em, en): its floor 134.85 and ceiling 138.95 cross the scripted floor 1 at 137.40 (open question for Joe): 145 objects; dd_EAST0 basement room under 1020: its ceiling (137.45..137.53) stands above the scripted floor 1 (137.40); the east basement is an open question: 58 objects; replaced by SW_CCOM_F1_slab_north (137.70): 3 objects; replaced by SW_CCOM_lobby_south_wall_white (Joe's photo: white): 1 objects; replaced by SW_CCOM_lobby_walkoff_mat at the doors (after T1 it would lie 2.7 m off): 4 objects. Dropped (not listed): the east band's low roof plates, eaves and facade pieces, the computer lab (its room is an open question; not modelled), the NG connector and link, the dd_SOUTH0 back wall, fill floors, window units, people placeholders. Full study: decisions per object with reasons (agent ccm's report of 2026-11-20). REVISED 2026-11-28 (Joe's photos of the east end): the main model's east bay and its chairs are moved to the east facade (groups east_bay, east_bay_furniture); the daylight card that stood for its window is dropped (the shell has the window: ccom_shell.json curtains). REBUILT 2026-11-28 (shell): the main model's facade groups (walls, windows, eave_course, soffit, downspouts) and 50 exterior objects (tower except its lettering, entry arch, glazing and gable, the newsroom's west bay and south windows, wall patches round the dock doors) are no longer adopted: ccom_shell.json builds them; the main entrance's door hardware (46 objects: pulls, push bars, closers, rails, transom panel) goes with it: the shell builds the doors (`doors`, leaves as DOOR_ccom_main_* objects); the LED sign on the floor 2 ledge is dropped (Joe: there is no bridge, the ledge is the floor 2 slab's edge; the sign is not confirmed). REVISED 2026-11-28 (Joe: the interior must match his floor signs): the newsroom's back offices, mezzanine and floor 2 office (45 objects) are dropped and the studio's east wall is clipped off (group newsroom_walls); the signs' office stack (1002A..1002B3 on floor 1, 2002..2012 on floor 2) is built in interior.json (the newsroom is open to below over the rest, floor 2 sign). REVISED 2026-11-28 (floor 1 rebuild): floor 1 is one level at 137.55 (Joe); the adopted floor 1 objects move onto it (groups *_floor1). The main model's lobby stair and its rails, and the red wall with its maroon doors on the lobby's south side, are dropped: interior.json builds the stair (oak treads, wood body, glass balustrade on steel posts), the two-storey red-mullion glass wall into the newsroom and the red feature wall with its screen and donor tiles, from Joe's ledge photo. The newsroom's north wall is clipped off for the glass wall. REVISED 2026-12-23: the loading dock's two doors (23 objects) are no longer adopted either: they stood 9 m too far east; front.json (south) builds both where the drone photographs and the scan of the dock have them. REVISED 2026-12-24: the college's sign on the walk west of it is no longer adopted (group sign, and the panel and posts of as_is): neither the 2023 LiDAR nor a photograph has one there.",
  "adopt": {
   "file": "montclair_state_20261118i.blend",
   "sha256": "4e6abcb4df8507be13677fc653e7643827a1dceac2ed8ebb8513902837aef67b",
   "groups": [
-   {
-    "name": "as_is",
-    "objects": [
-     "Campus building ID sign panel (UNVERIFIED)",
-     "Campus sign posts (UNVERIFIED position)"
-    ]
-   },
    {
     "name": "newsroom_floor1",
     "objects": [
@@ -1052,17 +1045,6 @@
     "unverified": "moved with the bay; the chairs' exact places are a guess"
    },
    {
-    "name": "sign",
-    "objects": [
-     "Campus sign lettering",
-     "Campus sign lettering.001"
-    ],
-    "text": {
-     "Campus sign lettering": "COLLEGE OF\nCOMMUNICATION AND MEDIA",
-     "Campus sign lettering.001": "COLLEGE OF\nCOMMUNICATION AND MEDIA"
-    }
-   },
-   {
     "name": "newsroom_walls",
     "objects": [
      "CCOM newsroom studio side + back walls (mw)"
@@ -1129,6 +1111,12 @@
   ]
  },
  "left_out": {
+  "the college's sign on the walk west of it (panel, posts and letters): neither the 2023 LiDAR nor a photograph has it": [
+   "Campus building ID sign panel (UNVERIFIED)",
+   "Campus sign posts (UNVERIFIED position)",
+   "Campus sign lettering",
+   "Campus sign lettering.001"
+  ],
   "east lounge window tables (dV): they stand in the east lounge, partly outside the walls": [
    "CCOM_east_window_infill_below_dW",
    "CCOM_east_window_spandrel_dU",

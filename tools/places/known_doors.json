@@ -504,6 +504,34 @@
       "x": 66.9,
       "z": -140.2,
       "source": "the model (blender/scripted/), after a photograph of 2026"
+    },
+    {
+      "osm": "way/233913261",
+      "name": "Center for Clinical Services, entrance",
+      "x": -115.08,
+      "z": -1418.27,
+      "source": "the model (blender/scripted/), after a photograph of 2019"
+    },
+    {
+      "osm": "way/232846896",
+      "name": "University Police, south door",
+      "x": -354.23,
+      "z": 9.79,
+      "source": "the model (blender/scripted/), UNVERIFIED"
+    },
+    {
+      "osm": "way/232850495",
+      "name": "Maintenance Building, north doors",
+      "x": -374.4,
+      "z": 49.19,
+      "source": "the model (blender/scripted/), UNVERIFIED"
+    },
+    {
+      "osm": "way/233913117",
+      "name": "Vehicle Maintenance, front door",
+      "x": -164.72,
+      "z": -1372.84,
+      "source": "the model (blender/scripted/), after a drone photograph of 2016"
     }
   ]
 }

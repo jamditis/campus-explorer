@@ -1,0 +1,40 @@
+{
+ "zone": "overlookground_yard",
+ "notes": "The service yard north-west of the tower, 4 m under the paved place, the retaining wall between them and the woods round the north side. Heights from the 2017 scan.",
+ "fields": {
+  "yard": [
+   [75.43, 1275.99, 115.175], [73.26, 1272.62, 115.58], [68.25, 1272.67, 115.421], [63.37, 1273.5, 115.1], [58.56, 1273.74, 114.777], [53.88, 1272.06, 114.83],
+   [49.7, 1269.3, 114.947], [46.41, 1271.49, 114.943], [47.21, 1274.83, 114.783], [51.29, 1277.7, 114.832], [55.51, 1280.33, 114.823], [60.11, 1282.24, 114.845],
+   [64.96, 1283.43, 114.951], [69.64, 1285.21, 114.992], [74.51, 1286.21, 115.086], [78.64, 1288.51, 114.97], [82.87, 1289.99, 115.393], [83.27, 1285.0, 115.378],
+   [87.5, 1283.86, 115.364], [86.85, 1279.93, 115.24], [85.1, 1275.25, 115.211], [80.4, 1275.4, 115.178], [67.5, 1276.05, 115.115], [67.5, 1281.05, 115.021],
+   [72.5, 1281.05, 115.067], [77.5, 1281.05, 115.104], [82.5, 1281.05, 115.171]
+  ]
+ },
+ "surfaces": [
+  {"name": "ov service yard", "kind": "asphalt", "ring": [[48.4, 1267.6], [54.9, 1271.9], [60.5, 1273.6], [66.0, 1272.0], [75.0, 1271.9], [75.35, 1275.3], [90.3, 1273.5], [92.0, 1284.5], [84.0, 1284.6], [83.5, 1290.9], [79.6, 1290.6], [76.5, 1287.2], [70.8, 1286.4], [64.5, 1284.0], [58.6, 1282.6], [52.6, 1279.7], [49.6, 1277.2], [44.0, 1273.6]], "road": true, "field": "yard", "evidence": "NJ 2020 ortho and LiDAR 2017"}
+ ],
+ "fences": [
+  {"name": "ov retaining wall 1", "path": [[60.9, 1265.6], [61.1, 1268.2]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 118.7, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"},
+  {"name": "ov retaining wall 2", "path": [[61.1, 1268.2], [63.4, 1270.4]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 118.75, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"},
+  {"name": "ov retaining wall 3", "path": [[63.4, 1270.4], [66.2, 1271.45]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 118.9, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"},
+  {"name": "ov retaining wall 4", "path": [[66.2, 1271.45], [75.55, 1271.35]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 119.05, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"},
+  {"name": "ov retaining wall 5", "path": [[75.55, 1271.35], [75.75, 1274.75]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 119.6, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"},
+  {"name": "ov retaining wall 6", "path": [[75.75, 1274.75], [90.7, 1273.0]], "kind": "wall_concrete", "thickness": 0.35, "foot": 114.6, "top": 119.75, "evidence": "LiDAR 2017, NJ 2020 ortho", "unverified": "its material and any railing on it: no photograph shows the wall"}
+ ],
+ "points": [
+  {"name": "ov green box 1", "kind": "equipment_box", "at": [69.9, 1273.45], "angle": 83, "length": 6.2, "width": 2.2, "height": 2.75, "colour": "#5f8f7c", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "what it is: a green box 2.8 m high"},
+  {"name": "ov green box 2", "kind": "equipment_box", "at": [75.6, 1287.7], "angle": 114, "length": 5.2, "width": 2.2, "height": 2.45, "colour": "#4f6f62", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "what it is: a green box 2.5 m high"},
+  {"name": "ov brown shed at the yard", "kind": "equipment_box", "at": [81.9, 1290.0], "angle": 207, "length": 3.6, "width": 2.8, "height": 2.9, "colour": "#5d463b", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "what it is: a box with a brown roof"},
+  {"name": "ov large machine at the yard", "kind": "equipment_box", "at": [87.6, 1288.7], "angle": 262, "length": 4.2, "width": 3.4, "height": 2.6, "colour": "#5f8f7c", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "what it is: a machine 2.6 m high, green on top"},
+  {"name": "ov machine at the yard", "kind": "equipment_box", "at": [86.0, 1282.6], "angle": 262, "length": 4.0, "width": 1.4, "height": 1.1, "colour": "#5b625d", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "what it is: a low grey box"},
+  {"name": "ov tree 167", "kind": "tree", "at": [148.2, 1280.2], "species": "american_beech", "height": 16.1, "crown": 10.0, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 170", "kind": "tree", "at": [148.2, 1277.2], "species": "pin_oak", "height": 16.0, "crown": 9.9, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 174", "kind": "tree", "at": [145.2, 1281.2], "species": "sweetgum", "height": 15.9, "crown": 9.9, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 214", "kind": "tree", "at": [206.2, 1241.8], "species": "tulip_poplar", "height": 14.2, "crown": 8.8, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 231", "kind": "tree", "at": [197.8, 1241.8], "species": "sugar_maple", "height": 13.8, "crown": 8.6, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 246", "kind": "tree", "at": [153.8, 1283.2], "species": "sweetgum", "height": 13.1, "crown": 8.1, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 257", "kind": "tree", "at": [68.2, 1290.8], "species": "american_beech", "height": 12.2, "crown": 7.6, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 278", "kind": "tree", "at": [91.2, 1297.2], "species": "pin_oak", "height": 10.5, "crown": 6.5, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"},
+  {"name": "ov tree 286", "kind": "tree", "at": [198.2, 1231.2], "species": "tulip_poplar", "height": 9.9, "crown": 6.1, "evidence": "LiDAR 2017 (canopy peak)", "unverified": "the kind of tree"}
+ ]
+}

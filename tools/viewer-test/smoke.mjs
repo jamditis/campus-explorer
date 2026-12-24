@@ -494,6 +494,10 @@ try {
       await p.waitForSelector('#welcome', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the welcome card did not show'));
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
       await p.tap('#welcome-above');
+      assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
+        const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
+        return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
+      }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
       await p.waitForSelector('#top', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the top bar did not show after the welcome tap'));
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');

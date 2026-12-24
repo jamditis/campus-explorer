@@ -176,8 +176,8 @@ class PlanFiles(unittest.TestCase):
                     "or volumes",
                 )
                 continue
-            # the smallest: the strip round the Yogi Berra Museum (1,334 m2, museumground)
-            self.assertGreater(abs(geom.area(lay["footprint"])), 1300)
+            # the smallest: the yard of the greenhouse (624 m2, greenhouseground)
+            self.assertGreater(abs(geom.area(lay["footprint"])), 600)
             names = set()
             for s in lay["surfaces"]:
                 self.assertIn(s["kind"], layout.LAYER, s["name"])

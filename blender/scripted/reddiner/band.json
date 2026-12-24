@@ -1,0 +1,32 @@
+{
+ "zone": "reddiner_band",
+ "buildings": [
+  {
+   "name": "band",
+   "style": "red_diner_exterior",
+   "frame": {"origin": [-42.0, 370.6], "toward": [1.0, 0.0]},
+   "evidence": "Two photographs of October 2021 and October 2024 with solved cameras: heights and depths of the red band, the chrome strip, the frieze with its tubes and diamonds, the places of the ribs. The laser scan gives the top of the barrel (145.44 to 145.49 m) and the coping (145.52 m). The aerials of 2020 and 2025 show how far the band runs back at both ends.",
+   "unverified": "Parts of their own (the list `unseen`): the panels of the frieze on the west end, of which only the one at the corner is seen (the others go on in the same breadth), and the upright band with its chrome strip on the north side, for the barrel is seen from above only there.",
+   "unseen": [
+    {"name": "west_frieze_panels", "part": "", "key": "chrome", "s": [0.3, 0.5], "u": [1.4, 8.8]},
+    {"name": "west_frieze_panels", "part": "", "key": "steel", "s": [0.3, 0.5], "u": [1.4, 8.8], "z": [143.5, 143.98]},
+    {"name": "north_band", "part": "", "key": "enamel", "s": [0.4, 3.1], "u": [7.4, 8.9]},
+    {"name": "north_band", "part": "", "key": "chrome", "s": [0.4, 3.1], "u": [7.4, 8.9], "z": [143.5, 144.56]}
+   ],
+   "front": 0.12,
+   "paths": [[[3.0, 8.72], [0.56, 8.72], [0.56, 0.12], [15.5, 0.12]], [[18.38, 0.12], [29.78, 0.12], [29.78, 2.4]]],
+   "barrel": {"band": [143.62, 144.50], "o": -0.045, "strip": [144.485, 144.545], "radius": 1.11, "centre": [-1.235, 144.335], "rib": 0.05,
+    "coping": {"o": [-1.225, -1.37], "z": [144.3, 145.52]}},
+   "ribs": [2.32, 4.72, 7.1, 9.46, 11.82, 14.18, 18.75, 21.15, 23.55, 25.95, 28.35],
+   "frieze": {
+    "path": [[0.38, 8.78], [0.38, -0.03], [13.58, -0.03], [13.58, -2.14], [13.97, -2.53], [19.91, -2.53], [20.30, -2.14], [20.30, -0.036], [30.002, -0.03], [30.002, 0.41]],
+    "z": [143.41, 144.04], "low": 143.53, "high": 143.95, "deep": 0.06, "trough": 143.62,
+    "blue": 143.91, "red": 143.55, "tube": 0.017, "tube_o": -0.012, "diamond": [143.6, 143.87],
+    "panels": [[0.0, 1.46, 2.92, 4.38, 5.84, 7.3, 8.75], [0.0, 1.57, 3.12, 4.67, 6.22, 7.77, 9.32, 10.87, 12.42, 13.2], [0.0, 1.05, 2.11], [], [0.05, 1.08, 1.47, 2.89, 4.2, 4.64, 5.89], [], [0.0, 1.06, 2.11], [0.0, 1.62, 3.23, 4.85, 6.47, 8.08, 9.7], []],
+    "plates": [[4, 1.09, 1.46], [4, 4.21, 4.63]],
+    "post": 0.075, "posts": [[0.40, -0.01], [13.6, -2.13], [13.98, -2.51], [19.90, -2.51], [20.28, -2.13], [29.98, -0.01]],
+    "orange": {"walls": [3, 5], "z": [143.59, 143.88], "o": -0.03}
+   }
+  }
+ ]
+}

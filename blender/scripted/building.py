@@ -20,11 +20,13 @@ from carparcdiem import model as carparc_diem
 from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
+from cloveroad import model as clove_road
 from coleexterior import model as cole_exterior
 from crossingsground import model as crossings_ground
 from dicksonhall import model as dickson_hall
 from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
+from energyplant import model as plant_exterior
 from facade import doorleaf
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
@@ -42,14 +44,18 @@ from moreheadhall import model as morehead_exterior
 from msustation import model as msu_station
 from museumground import model as museum_walk
 from northeast import energy_plant
+from overlookcenter import model as overlook_center
 from panzercenter import model as panzer_center
 from partridgehall import model as partridge_hall
 from presidentshouse import model as presidents_house
+from quadjunction import model as quad_junction
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
 from railbridge import model as railway_bridge
 from recreationexterior import model as recreation_exterior
+from redbulls import model as red_bulls
+from reddiner import model as red_diner
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
 from reidhall import model as reid_hall
@@ -57,6 +63,7 @@ from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
 from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
+from servicebuildings import model as service_buildings
 from sinatrahall import model as sinatra_hall
 from speechbuilding import model as speech_building
 from spraguelibrary import model as sprague_library
@@ -68,9 +75,12 @@ from streetcrossing import model as street_crossing
 from studentcenter import model as student_center
 from studentcenterannex import model as student_center_annex
 from studentcourt import model as student_court
+from tvmast import model as tv_mast
 from villagecourt import model as village_court
 from villagehalls import model as village_halls
 from webster import diner
+from yardhouse import model as yard_house
+from yardhouseground import model as yard_wall
 from yogimuseum import model as yogi_museum
 from yogistadium import model as yogi_stadium
 
@@ -81,6 +91,7 @@ EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "arch_fence": station_ground.build_arch_fence,
     "avenue_house": avenue_house.build,
+    "arched_shed": yard_wall.build_shed,
     "awning": shelters.build_awning,
     "bin_screens": station_ground.build_screens,
     "blanton_hall": blanton_hall.build,
@@ -91,6 +102,7 @@ EXTERIOR_MODELS = {
     "carparc_diem": carparc_diem.build,
     "ccom_exterior": ccom_exterior.build,
     "chapin_hall": chapin_hall.build,
+    "clove_road": clove_road.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
     "court_things": village_court.build_court_things,
@@ -99,6 +111,7 @@ EXTERIOR_MODELS = {
     "dinallo_heights": dinallo_heights.build,
     "district_energy_plant": energy_plant.build,
     "drop_in_center": drop_in_center.build,
+    "energy_plant_exterior": plant_exterior.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
     "flight": village_court.build_flight,
@@ -121,12 +134,17 @@ EXTERIOR_MODELS = {
     "morehead_exterior": morehead_exterior.build,
     "msu_station": msu_station.build,
     "name_board": crossings_ground.build_board,
+    "overlook_center": overlook_center.build,
+    "panel_joints": yard_wall.build,
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
     "picnic_tables": student_court.build_tables,
     "presidents_house": presidents_house.build,
+    "power_pole": quad_junction.build_pole,
     "railway_bridge": railway_bridge.build,
+    "red_bulls_house": red_bulls.build,
+    "red_diner_exterior": red_diner.build,
     "recreation_exterior": recreation_exterior.build,
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
@@ -134,12 +152,15 @@ EXTERIOR_MODELS = {
     "reid_hall": reid_hall.build,
     "richardson_hall": richardson_hall.build,
     "russ_hall": russ_hall.build,
+    "road_barrier": quad_junction.build_barrier,
+    "road_blocks": quad_junction.build_blocks,
     "round_seat": cast_seats.build_seat,
     "ring_bench": arena_porch.build_ring_bench,
     "picnic_table": arena_porch.build_picnic,
     "edging_blocks": arena_porch.build_blocks,
     "ash_urn": arena_porch.build_urn,
     "slat_bin": arena_porch.build_bin,
+    "solar_mast": quad_junction.build_mast,
     "ball_pole": arena_porch.build_pole,
     "sheet_bench": museum_walk.build_bench,
     "kerb_inlet": museum_walk.build_inlet,
@@ -152,6 +173,7 @@ EXTERIOR_MODELS = {
     "station_things": station_ground.build_station_things,
     "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
+    "service_building": service_buildings.build,
     "step_cheeks": crossings_ground.build_cheeks,
     "sinatra_hall": sinatra_hall.build,
     "sloped_slab": student_court.build_roof,
@@ -164,10 +186,12 @@ EXTERIOR_MODELS = {
     "timber_rail": cast_seats.build_timber_rail,
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
-    "yogi_museum": yogi_museum.build,
-    "wave_bench": cast_seats.build_bench,
-    "yogi_berra_stadium": yogi_stadium.build,
+    "tv_mast_exterior": tv_mast.build,
     "village_halls": village_halls.build,
+    "wave_bench": cast_seats.build_bench,
+    "yard_house": yard_house.build,
+    "yogi_museum": yogi_museum.build,
+    "yogi_berra_stadium": yogi_stadium.build,
 }
 
 

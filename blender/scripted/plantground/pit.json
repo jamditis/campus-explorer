@@ -1,0 +1,36 @@
+{
+ "zone": "pg_pit",
+ "notes": "The sunken yard at the Energy Plant's west wall, 6 m deep, with its walls and the stair in two flights. All levels from the public LiDAR of 2017, which looked into it; the walls also from the 2020 ortho. No photograph shows it.",
+ "fields": {
+  "floor of the sunken yard": [[-57.34, 469.07, 119.67], [-53.58, 470.72, 119.67], [-56.8, 478.04, 119.67], [-59.45, 476.88, 119.67], [-57.08, 471.48, 119.67], [-56.6, 473.87, 119.67]],
+  "landing in the sunken yard": [[-60.75, 474.12, 122.08], [-58.65, 475.05, 122.08], [-59.45, 476.88, 122.08], [-61.56, 475.95, 122.08]],
+  "head of the sunken stair": [[-57.98, 467.8, 125.52], [-56.97, 468.25, 125.52], [-57.46, 469.35, 125.45], [-58.46, 468.9, 125.45]]
+ },
+ "surfaces": [
+  {"name": "floor of the sunken yard", "kind": "concrete", "ring": [[-57.33, 469.02], [-53.42, 470.73], [-56.68, 478.15], [-59.47, 476.92], [-56.92, 471.11], [-58.04, 470.62]], "layer": 6, "colour": "#b3aea2", "field": "floor of the sunken yard", "evidence": "LiDAR 2017: 119.65 to 119.70", "unverified": "its paving: no photograph shows it"},
+  {"name": "landing in the sunken yard", "kind": "concrete", "ring": [[-60.8, 474.1], [-58.69, 475.03], [-59.52, 476.9], [-61.62, 475.98]], "layer": 6, "colour": "#b3aea2", "field": "landing in the sunken yard", "evidence": "LiDAR 2017: 122.08", "unverified": "its paving: no photograph shows it"},
+  {"name": "head of the sunken stair", "kind": "concrete", "ring": [[-58.03, 467.78], [-56.97, 468.25], [-57.46, 469.35], [-58.51, 468.88]], "layer": 6, "colour": "#b3aea2", "field": "head of the sunken stair", "evidence": "LiDAR 2017; NJ 2020 ortho: the south wall is open here", "unverified": "its paving: no photograph shows it"},
+  {"name": "upper flight of the sunken stair opening", "kind": "concrete", "ring": [[-58.46, 468.9], [-57.46, 469.35], [-59.75, 474.57], [-60.75, 474.12]], "opening": true, "layer": 9, "evidence": "the outline of the flight"},
+  {"name": "lower flight of the sunken stair opening", "kind": "concrete", "ring": [[-59.66, 474.61], [-58.65, 475.05], [-56.92, 471.11], [-57.93, 470.67]], "opening": true, "layer": 9, "evidence": "the outline of the flight"},
+  {"name": "no ground under the wall of the sunken yard", "kind": "concrete", "ring": [[-62.11, 476.17], [-56.99, 478.42], [-56.83, 478.06], [-61.59, 475.97], [-58.01, 467.79], [-58.37, 467.63]], "opening": true, "layer": 9.2, "evidence": "the wall stands here"},
+  {"name": "no ground under the south wall of the sunken yard", "kind": "concrete", "ring": [[-53.59, 470.68], [-53.43, 470.32], [-57.16, 468.69], [-57.32, 469.05]], "opening": true, "layer": 9.2, "evidence": "the wall stands here"},
+  {"name": "no ground under the wall under the stair", "kind": "concrete", "ring": [[-59.72, 474.55], [-59.68, 474.57], [-57.28, 469.1], [-57.32, 469.08]], "opening": true, "layer": 9.2, "evidence": "the wall stands here"},
+  {"name": "no ground under the wall under the landing", "kind": "concrete", "ring": [[-59.56, 476.83], [-59.48, 476.87], [-58.65, 474.99], [-58.73, 474.95]], "opening": true, "layer": 9.2, "evidence": "the wall stands here"}
+ ],
+ "fences": [
+  {"name": "wall of the sunken yard", "path": [[-58.19, 467.71], [-61.85, 476.07], [-56.91, 478.24]], "kind": "wall_concrete", "thickness": 0.45, "foot": 119.3, "top": 125.72, "colour": "#cfcabd", "closed": false, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "its thickness to 0.1 m; what it is made of"},
+  {"name": "south wall of the sunken yard", "path": [[-57.24, 468.87], [-53.51, 470.5]], "kind": "wall_concrete", "thickness": 0.45, "foot": 119.3, "top": 125.72, "colour": "#cfcabd", "closed": false, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "its thickness to 0.1 m; what it is made of"},
+  {"name": "wall under the stair", "path": [[-57.3, 469.09], [-59.7, 474.56]], "kind": "wall_concrete", "thickness": 0.1, "foot": 119.3, "top": 121.62, "colour": "#cfcabd", "closed": false, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "its thickness to 0.1 m; what it is made of"},
+  {"name": "wall under the landing", "path": [[-58.69, 474.97], [-59.52, 476.85]], "kind": "wall_concrete", "thickness": 0.15, "foot": 119.3, "top": 122.07, "colour": "#cfcabd", "closed": false, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "its thickness to 0.1 m; what it is made of"},
+  {"name": "guard of the sunken yard", "path": [[-58.21, 467.76], [-61.85, 476.07], [-56.98, 478.21]], "kind": "rail_pickets", "height": 1.07, "closed": false, "colour": "#1f2021", "foot": 125.72, "evidence": "the ortho and the scan show the wall's top only", "unverified": "that there is a guard, and its form: a drop of 6 m has one"},
+  {"name": "guard south of the sunken yard", "path": [[-57.15, 468.91], [-53.58, 470.47]], "kind": "rail_pickets", "height": 1.07, "closed": false, "colour": "#1f2021", "foot": 125.72, "evidence": "the ortho and the scan show the wall's top only", "unverified": "that there is a guard, and its form: a drop of 6 m has one"},
+  {"name": "guard of the landing", "path": [[-58.76, 475.05], [-59.52, 476.79]], "kind": "rail_pickets", "height": 1.07, "closed": false, "colour": "#1f2021", "foot": 122.08, "evidence": "the ortho and the scan show the wall's top only", "unverified": "that there is a guard, and its form: a drop of 6 m has one"}
+ ],
+ "buildings": [
+  {"name": "upper flight of the sunken stair", "style": "court_steps", "line": [[-58.6, 471.96], [-59.61, 471.51]], "run": 5.7, "risers": 19, "rise": 0.167, "upper": "head of the sunken stair", "lower": "landing in the sunken yard", "evidence": "LiDAR 2017: seven levels on it", "unverified": "the number of its steps within one, and its rails"},
+  {"name": "lower flight of the sunken stair", "style": "court_steps", "line": [[-58.79, 472.64], [-57.78, 473.08]], "run": 4.3, "risers": 14, "rise": 0.162, "upper": "landing in the sunken yard", "lower": "floor of the sunken yard", "evidence": "LiDAR 2017: six levels on it", "unverified": "the number of its steps within one, and its rails"}
+ ],
+ "points": [
+
+ ]
+}

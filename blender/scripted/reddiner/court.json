@@ -1,0 +1,16 @@
+{
+ "zone": "reddiner_court",
+ "buildings": [
+  {
+   "name": "court",
+   "style": "red_diner_exterior",
+   "frame": {"origin": [-42.0, 370.6], "toward": [1.0, 0.0]},
+   "evidence": "The aerial of 2025 (0.3 m per pixel) shows five red parasols of about 2.4 m in a row on the brick court beside the diner.",
+   "unverified": "A part of its own: the tables with their parasols. No photograph shows them from the ground: the round table with four seats under each parasol and all heights are assumed.",
+   "ground": 140.53,
+   "tables": [[-3.2, 12.0, 10], [-3.0, 9.3, 40], [-3.3, 6.4, 25], [-2.7, 4.3, 60], [-3.2, 1.7, 5]],
+   "table": {"high": 0.74, "radius": 0.53, "foot": 0.3, "seat": 0.46, "seat_at": 0.82, "seat_radius": 0.17},
+   "parasol": {"radius": 1.2, "rim": 2.05, "flap": 0.14, "top": 2.62}
+  }
+ ]
+}

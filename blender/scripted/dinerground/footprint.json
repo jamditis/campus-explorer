@@ -1,0 +1,21 @@
+{
+ "zone": "dinerground footprint",
+ "notes": "The ground round the Red Hawk Diner, up to its walls: the brick court, the walk along Quad Road with its kerb, the beds before the front, the yard behind and the asphalt east of it, the island west of the court with its two short walks, the concrete court and the walk to the car park in the east, and Quad Road between them with its crossings of 2023.",
+ "footprint": [[-42.25, 358.85], [-42.25, 359.4], [-67.3, 359.4], [-67.3, 365.19], [-67.75, 365.33], [-68.36, 365.58], [-68.94, 365.9], [-69.48, 366.29], [-69.97, 366.73], [-70.41, 367.22], [-70.8, 367.76], [-71.12, 368.34], [-71.37, 368.95], [-71.55, 369.59], [-71.67, 370.23], [-71.7, 370.89], [-71.7, 372.33], [-71.66, 373.07], [-71.54, 373.82], [-71.35, 374.55], [-71.09, 375.26], [-70.76, 375.93], [-70.36, 376.58], [-69.89, 377.17], [-69.37, 377.71], [-61.86, 384.75], [-55.6, 389.7], [-51.0, 388.6], [-44.5, 386.8], [-38.2, 385.6], [-0.4, 385.6], [2.6, 382.6], [8.9, 379.3], [10.2, 379.4], [11.0, 384.0], [11.2, 390.35], [15.1, 389.2], [15.0, 384.0], [14.4, 376.0], [14.6, 369.0], [14.9, 366.2], [18.4, 366.15], [18.4, 355.9], [-2.5, 355.9], [-4.44, 357.98], [-6.17, 358.7], [-15.49, 358.85]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of the ground of webster (claim), which cannot be built again: its objects go in tiles of their own.",
+ "free_edges": [{"ring": [[-41.44, 370.72], [-26.54, 370.72], [-26.54, 368.32], [-23.58, 368.32], [-23.58, 370.72], [-12.22, 370.67], [-12.22, 379.32], [-41.44, 379.32]], "why": "under the Red Hawk Diner: the ground ends inside its walls"}],
+ "supersede": {
+  "notes": "clip: the other models' terrain inside the outline. claim: webster's court, walks and beds round the diner, drawn to the old building, and the lawn that lay where the asphalt yard is.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["webster"],
+  "closes_gap_to": ["scterrace"],
+  "volumes": [
+   {"name": "rd_kerb_at_the_crossing_1", "ring": [[-41.3, 358.5], [-37.8, 358.5], [-37.8, 359.1], [-41.3, 359.1]], "keep": ["^(?!SW_curbs_scterrace)"], "scripted": true, "drop": "all", "why": "the crossing goes through the kerb south of Quad Road there: the aerials of 2023 and 2025 show the bars up to the walk, which lies level with the road"},
+   {"name": "rd_kerb_at_the_crossing_2", "ring": [[-8.7, 357.9], [-5.5, 357.9], [-5.5, 359.1], [-8.7, 359.1]], "keep": ["^(?!SW_curbs_scterrace)"], "scripted": true, "drop": "all", "why": "the crossing goes through the kerb south of Quad Road there: the aerials of 2023 and 2025 show the bars up to the walk, which lies level with the road"},
+   {"name": "rd_old_wood_behind_the_diner", "ring": [[-41.0, 386.0], [-41.0, 394.0], [-36.0, 397.5], [-14.5, 398.5], [-6.0, 394.5], [3.5, 391.5], [8.0, 388.0], [8.0, 380.8], [3.0, 383.2], [0.0, 386.0]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "webster's trees there, set from the crowns in the LiDAR of 2017: the aerials of 2020, 2023 and 2025 show a lawn with a few young trees"}
+  ]
+ }
+}

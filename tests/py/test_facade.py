@@ -36,6 +36,7 @@ from facade import (  # noqa: E402
     relief,
     seams,
     sheeting,
+    steelwork,
     surround,
     transoms,
     typed,
@@ -658,6 +659,28 @@ class FittedParts(unittest.TestCase):
     def test_bars_and_plates_close(self):
         self.closed(beams.box(self.AT, (0, 2), (-0.1, 0.1), (0, 0.2)))
         self.closed(beams.slab(self.AT, [(0, 0), (2, 0), (1, 1)], -0.1, 0.1))
+
+
+class Steelwork(unittest.TestCase):
+    def test_a_guard_follows_the_edge_of_its_floor(self):
+        rods = steelwork.guard([(0, 0, 5), (3, 0, 5), (3, 2, 5)], (0.5, 1.0), 1.5)
+        self.assertEqual(max(z for _, _, a, b in rods for _, _, z in (a, b)), 6.0)
+        posts = [r for r in rods if r[2][:2] == r[3][:2]]
+        self.assertEqual(len(posts), 5)
+
+    def test_a_ladder_has_a_rung_every_step(self):
+        rods = steelwork.ladder((0, 0, 0), 3.0, 0.4, (1, 0), step=0.3, over=1.0)
+        self.assertEqual(len(rods), 12)
+        self.assertEqual(max(r[3][2] for r in rods), 4.0)
+
+    def test_stairs_and_frames_close(self):
+        flight = steelwork.stairs((0, 0, 0), (2, 0, 1), 1.0, 5)
+        ring = steelwork.frame((0, 4), (0, 2), (0.8, 1.0), 0.1)
+        for faces in (flight, ring):
+            self.assertEqual(loose(faces), [])
+            for piece in islands(faces):
+                self.assertGreater(volume(piece, piece[0][0]), 0)
+        self.assertEqual(len(islands(flight)), 6)  # two strings and four treads
 
 
 class Typed(unittest.TestCase):

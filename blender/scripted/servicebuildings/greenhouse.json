@@ -1,0 +1,18 @@
+{
+ "zone": "service_greenhouse",
+ "buildings": [
+  {
+   "name": "Greenhouse", "style": "service_building",
+   "frame": {"origin": [-198.49, 714.10], "toward": [0.951164, -0.308684]},
+   "evidence": "The 2017 LiDAR gives the length of 24 m, the ridge at 116.82, the slopes (0.47 and 0.6 a metre), the eaves at 115.38 and the four boxes before the north wall with ducts at 114.4 to 115.1; the aerials of 2020, 2023 and 2025 give the panes between bars, the pale band under the ridge on the south slope and the white boxes with their ducts.",
+   "unverified": "Parts of their own: the bars, whose colour, width and number are inferred; and (the list `unseen`) the pale band under the ridge (white in the aerial of 2020, pale in that of 2025, not to be told from the panes in that of 2023, so it may be shade cloth or the sky in the glass; it has a tone between) and the base of concrete with its height. No picture shows a wall, so no door is drawn.",
+   "unseen": [
+    {"name": "pale_band", "part": "_glass", "key": "shade"},
+    {"name": "base", "part": "_glass", "key": "base"}
+   ],
+   "house": {"s": [0.0, 24.05], "u": [0.0, 5.8], "z": [111.2, 113.0, 115.38, 116.8], "shade": 0.45, "bar": 0.05, "pitch": 0.6, "gable": 6},
+   "fans": {"u": 8.2, "wide": 1.05, "deep": 1.15, "foot": 112.0, "top": 113.8, "eye": 113.15,
+    "at": [{"s": 2.9, "duct": 114.35}, {"s": 8.2, "duct": 115.0, "bend": 7.0, "along": 10.0}, {"s": 13.6, "duct": 115.0}, {"s": 20.9, "duct": 114.6, "bend": 7.05, "along": 18.6}]}
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "zone": "yardhouse",
+ "own_tiles": true,
+ "own_tiles_why": "The house stands beside the area lot60, on ground of the first model. In tiles of its own it can be built and exported alone.",
+ "notes": "The Great Notch Yard House (New Jersey Transit) beside the lots on Clove Road, from outside. This area owns no ground, so there is no footprint. The published model has a plain far block of twelve triangles here; the volume takes it out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_far_block",
+    "ring": [[-104.32, 1501.58], [-77.85, 1476.01], [-66.66, 1487.59], [-93.13, 1513.16]],
+    "drop": "all",
+    "keep": ["^(?!far_houses)"],
+    "why": "the far field's plain block of this house (far_houses_osm, twelve triangles, a flat box up to 105.5 m) stood where the house stands; the ring reaches a metre past it and takes nothing else: the ground stays"
+   }
+  ]
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "zone": "tvmast_antennas",
+ "buildings": [
+  {
+   "name": "antennas",
+   "style": "tv_mast_exterior",
+   "frame": {"origin": [-279.23, 542.09], "toward": [0.947768, -0.318959]},
+   "evidence": "Drums and panels from three photographs with solved cameras (a drone at the energy plant in August 2022, an aerial photograph from the southeast, a view from the northeast), each set to the three legs, which fixes the place of ten drums to about 0.3 m: all but one hang within 2.1 m of a leg, on its outside.",
+   "unverified": "Which way each drum looks is not seen from all sides; each is drawn looking straight out from the tower's axis. Small antennas of under 0.5 m are left out, and of the panels on the mounts at 195 m only the large ones stand here.",
+   "drums": [
+    {"leg": 0, "z": 166.4, "out": 0.5, "side": 1.5, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 0, "z": 167.7, "out": 0.5, "side": 1.5, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 1, "z": 167.4, "out": 1.09, "side": 0.18, "wide": 0.9, "deep": 0.5, "colour": "white", "sides": 8},
+    {"leg": 2, "z": 160.6, "out": 0.8, "side": 0.5, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 2, "z": 161.9, "out": 0.8, "side": 0.5, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 2, "z": 171.8, "out": 1.2, "side": 0.7, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 2, "z": 173.0, "out": 1.2, "side": 0.7, "wide": 0.7, "deep": 0.4, "colour": "white", "sides": 8},
+    {"leg": 2, "z": 178.5, "out": 1.44, "side": 0.36, "wide": 1.2, "deep": 0.8, "colour": "red"},
+    {"leg": 1, "z": 179.6, "out": 1.8, "side": -0.32, "wide": 1.75, "deep": 1.3, "colour": "drum"},
+    {"leg": 1, "z": 190.3, "out": 1.85, "side": 0.95, "wide": 2.2, "deep": 1.6, "colour": "drum"},
+    {"leg": 0, "z": 180.4, "out": 0.6, "side": 0.5, "wide": 0.5, "deep": 0.3, "colour": "white", "sides": 8},
+    {"leg": 0, "z": 182.5, "out": 0.6, "side": 0.5, "wide": 0.5, "deep": 0.3, "colour": "white", "sides": 8},
+    {"leg": 0, "z": 183.4, "out": 0.6, "side": 0.5, "wide": 0.6, "deep": 0.4, "colour": "drum", "sides": 8},
+    {"leg": 2, "z": 201.75, "out": 0.87, "side": -0.24, "wide": 1.1, "deep": 0.7, "colour": "red"},
+    {"leg": 0, "z": 201.7, "out": 0.65, "side": -0.87, "wide": 0.9, "deep": 0.6, "colour": "drum"},
+    {"leg": 2, "z": 209.8, "out": 0.75, "side": 0.7, "wide": 1.3, "deep": 0.9, "colour": "white"},
+    {"leg": 1, "z": 213.6, "out": -2.68, "side": -1.56, "wide": 1.3, "deep": 0.9, "colour": "white"},
+    {"leg": 0, "z": 249.7, "out": 1.22, "side": 0.44, "wide": 1.9, "deep": 1.0, "colour": "red"},
+    {"leg": 2, "z": 259.2, "out": 1.18, "side": -1.14, "wide": 1.9, "deep": 1.2, "colour": "drum"},
+    {"leg": 0, "z": 279.7, "out": 1.41, "side": -1.47, "wide": 1.7, "deep": 1.2, "colour": "white"}
+   ],
+   "mounts": [
+    {"leg": 0, "z": [193.6, 196.0], "out": 1.1, "panels": [[-0.7, 0.35, 194.3, 195.9], [1.5, 0.35, 194.1, 195.9], [2.45, 0.45, 193.6, 195.9]]},
+    {"leg": 2, "z": [193.6, 196.0], "out": 1.5, "panels": [[1.0, 0.35, 194.3, 195.8], [-0.7, 0.35, 194.2, 195.7], [-1.55, 0.45, 193.5, 195.9]]},
+    {"leg": 1, "z": [194.2, 196.8], "out": 2.1, "panels": [[-0.4, 0.45, 194.3, 196.8], [1.0, 0.45, 194.8, 196.9], [2.1, 0.35, 194.9, 195.9]]},
+    {"leg": 2, "z": [291.2, 294.2], "out": 0.6, "panels": [[-0.35, 0.3, 292.4, 294.4], [0.35, 0.3, 291.0, 292.8]]}
+   ],
+   "whips": [
+    {"leg": 1, "z": [182.6, 186.4], "out": -1.5, "side": 2.6, "radius": 0.04},
+    {"leg": 2, "z": [181.5, 183.8], "out": 1.0, "side": -0.6, "radius": 0.04},
+    {"leg": 0, "z": [268.5, 272.5], "out": 0.9, "side": 0.3, "radius": 0.05}
+   ]
+  }
+ ]
+}

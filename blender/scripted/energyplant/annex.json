@@ -1,0 +1,39 @@
+{
+ "zone": "energyplant_annex",
+ "buildings": [
+  {
+   "name": "annex",
+   "style": "energy_plant_exterior",
+   "frame": {"origin": [-11.166, 491.513], "toward": [0.926193, -0.377035]},
+   "evidence": "The annex of 2018 fitted as a box with its hood to the corners in the same three photographs (mostly within 3 pixels; the west eave 5). Door, lamp, white ribs, air conditioners and louvres: the photographs of the south and the west wall. Joints, shallow blind arches and the camera of the east wall: the photograph from the east, 0.2 m. Machines on the roof: photographs from the south-east and the north, 0.2 to 0.4 m.",
+   "unverified": "A part of its own: the north wall under its hood, plain, as no photograph shows it. The laser scan is older than the annex, so its heights come from photographs only.",
+   "s": [0.0, 12.0], "u": [0.0, 21.55], "foot": 125.3,
+   "roof": {"west": 131.15, "east": 131.95, "eave": 0.16, "seam": 0.45},
+   "hood": {"lip": 130.86, "fascia": 0.2, "out": 0.92, "ridge": 132.36, "face": 0.15, "cap": 0.55, "seam": 0.45, "past": 0.6},
+   "guards": {"s": 0.12, "step": 0.62},
+   "door": {"s": [2.33, 3.38], "z": [126.35, 128.53], "light": [2.5, 2.62]},
+   "lamp": {"s": 2.85, "z": 128.95}, "outlet": {"s": 3.62, "z": 126.62},
+   "ribs": {"s": [0.78, 5.7], "z": [126.2, 129.0], "wide": 0.16}, "joints_south": [8.3],
+   "joints_east": [6.95, 13.9, 20.7],
+   "blinds": {"u": [[1.4, 5.4], [8.4, 12.35], [15.35, 19.3]], "sill": 127.25, "spring": 129.3, "deep": 0.05, "top": 130.62},
+   "camera": {"u": 0.42, "z": 129.45}, "lamps_east": [[0.9, 129.0], [20.4, 128.25]],
+   "coolers": {"u": [2.3, 4.2], "z": [127.85, 129.15], "wide": 0.95, "deep": 0.38},
+   "louvres": {"u": [8.5, 9.6], "z": [128.5, 130.3], "slots": 3, "wide": 0.8},
+   "bollards": [[-0.55, 7.4], [-0.55, 9.4]], "bollard": [0.11, 127.35],
+   "north_wall": {"deep": 0.03, "top": 130.7},
+   "screens": {"u": [5.4, 19.9], "west": {"s": 2.65, "z": 134.0}, "east": {"s": 8.85, "z": 133.35}, "return": 1.6},
+   "tower": {"s": [4.05, 7.7], "u": [5.2, 8.6], "z": [133.5, 135.45]},
+   "boxes": [
+    {"s": [2.5, 5.0], "u": [1.0, 4.8], "z": [132.0, 133.7]},
+    {"s": [6.9, 9.4], "u": [1.0, 4.8], "z": [132.3, 133.75]}
+   ],
+   "silencers": [
+    {"s": 3.9, "z": 133.0, "radius": 0.72, "u": [9.5, 13.5], "to": 16.6},
+    {"s": 7.7, "z": 132.95, "radius": 0.55, "u": [9.4, 13.4], "to": 17.3}
+   ],
+   "stacks": [{"at": [4.35, 16.95], "radius": 0.33, "z": [132.4, 134.85]}, {"at": [8.0, 17.6], "radius": 0.33, "z": [131.6, 133.95]}],
+   "curb": {"s": [3.5, 6.4], "u": [15.5, 18.0], "z": 132.65},
+   "frames": {"u": [10.2, 12.8, 14.8], "s": [3.0, 8.5], "z": 132.25}
+  }
+ ]
+}

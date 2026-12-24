@@ -1,0 +1,24 @@
+{
+ "zone": "tvmast_station",
+ "buildings": [
+  {
+   "name": "station",
+   "style": "tv_mast_exterior",
+   "frame": {"origin": [-279.23, 542.09], "toward": [0.947768, -0.318959]},
+   "evidence": "Laser scan of 2017 (457 returns on the roof, 126.27 to 126.41 m; the outline 13.6 x 20.2 m) and aerials of 2012, 2020 and later: a pale flat roof with a narrow dark edge and a joint across it, three machines with their heights from the scan, a white dome from the newest aerial.",
+   "unverified": "Parts of their own: the walls, whose colour is inferred and which are drawn without windows, as no photograph shows one; and the door, which stands where the aerials show a pale pad at the east wall.",
+   "outline": [[0.0, 0.0], [13.61, 0.0], [13.61, 20.2], [0.006, 20.2]],
+   "foot": 119.8,
+   "roof": 126.36,
+   "edge": {"wide": 0.17, "deep": 0.3, "high": 0.07},
+   "joint": 11.4,
+   "units": [
+    [[5.95, 10.0], [3.4, 5.35], 128.76],
+    [[2.75, 5.1], [13.75, 17.0], 128.02],
+    [[3.2, 5.4], [18.9, 19.6], 127.2]
+   ],
+   "dome": {"at": [2.7, 7.7], "profile": [[0.65, -0.05], [0.65, 0.2], [0.55, 0.42], [0.3, 0.56]]},
+   "door": {"at": [3.55, 4.55], "sill": 121.12, "high": 2.13, "frame": 0.06, "step": [1.4, 120.4]}
+  }
+ ]
+}

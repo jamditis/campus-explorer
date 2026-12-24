@@ -164,6 +164,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     get name() { return name; }, get amount() { return amount; }, get by() { return by; }, get changing() { return k < 1; },
     get stopped() { return stopped(); }, // hold or step: the wall clock moves nothing
     sway: now => held ?? (own ?? now / 1000) + run.phase, // the trees' clock (s) at `now` (ms): gusts run it faster (app.js)
+    clock: now => (held !== null ? null : own ?? now / 1000), // seconds for what moves by itself (beacons.js); null while the clock is held for a still
     get ready() { return (!(to.rain || to.snow) || !!drops) && (!(to.white || g.white) || !trees || (!!twigs && !twigs.busy)); }, // false while what falls is still loading, or the trees growing
     show(on) { drops?.show(on); }, // the minimap's picture hides what falls (app.js renderPlain)
   };

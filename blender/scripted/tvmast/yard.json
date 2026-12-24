@@ -1,0 +1,46 @@
+{
+ "zone": "tvmast_yard",
+ "buildings": [
+  {
+   "name": "yard",
+   "style": "tv_mast_exterior",
+   "frame": {"origin": [-279.23, 542.09], "toward": [0.947768, -0.318959]},
+   "evidence": "Laser scan of 2017 (places and tops of every body to about 0.15 m; the dish as three rows of returns on its bowl, which give a rim of 9.8 m, its middle at 125.8 m and its open side to the south) and aerials of 2012, 2020 and later (which body is a hut, the container, a bridge or a fence, and their colours).",
+   "unverified": "Parts of their own: the open frame north of the building and the white cases, for what they are is not known; and (the list `unseen`) the posts under the cable bridges, which are of a usual size. Nobody has photographed the yard from the ground: the walls of the huts carry no doors here, and the fences are taken as 2.1 m high, a usual size.",
+   "unseen": [
+    {"name": "bridge_posts", "part": "_bridges", "key": "grey", "s": [17.2, 22.7], "u": [11.2, 23.5]},
+    {"name": "bridge_posts", "part": "_bridges", "key": "grey", "s": [26.7, 29.2], "u": [11.3, 15.0]},
+    {"name": "bridge_posts", "part": "_bridges", "key": "grey", "s": [13.4, 13.6], "u": [26.8, 27.0]},
+    {"name": "bridge_posts", "part": "_dish", "key": "grey", "s": [34.4, 34.8], "u": [-8.1, -7.7]}
+   ],
+   "huts": [
+    {"s": [11.55, 14.55], "u": [31.75, 38.35], "z": [119.9, 123.5]},
+    {"s": [43.0, 46.9], "u": [6.15, 15.6], "z": [116.6, 119.93]}
+   ],
+   "gabled": {"s": [21.35, 24.4], "u": [13.7, 16.5], "z": [119.4, 123.1, 123.52]},
+   "container": {"s": [39.75, 42.75], "u": [-8.4, 3.8], "z": [119.62, 122.25], "ground": 118.4, "pitch": 0.6},
+   "dish": {
+    "rim": [36.4, -16.2, 125.8], "toward": -90, "tilt": 7.6, "radius": 4.9, "deep": 1.75, "focus": 3.4, "ground": 119.5,
+    "bridge": {"way": [[37.2, -12.0], [34.4, -7.6]], "z": [124.72, 124.8], "posts": [[34.6, -7.9]], "foot": 119.0}
+   },
+   "bridges": [
+    {"wide": 0.65, "deep": 0.95, "way": [[13.5, 11.35, 124.88], [30.4, 11.5, 124.88]], "posts": [[17.5, 11.38, 120.2, 124.0], [22.5, 11.43, 119.8, 124.0], [29.0, 11.49, 119.2, 124.0]]},
+    {"wide": 0.5, "deep": 0.35, "way": [[13.1, 31.8, 123.1], [13.5, 26.9, 123.35], [24.9, 16.3, 123.35], [29.6, 12.9, 123.35]], "posts": [[13.5, 26.9, 119.9, 123.05], [17.3, 23.37, 119.8, 123.05], [21.1, 19.83, 119.6, 123.05], [26.9, 14.85, 119.2, 123.05]]}
+   ],
+   "cover": {"s": [14.6, 25.6], "u": [6.25, 10.35], "top": 123.49, "beams": [6.5, 10.1], "posts": [[14.9, 120.5], [18.4, 120.4], [21.9, 120.2], [25.3, 119.8]]},
+   "rack": {"s": [6.4, 12.7], "u": [23.9, 25.7], "z": [120.0, 123.5], "bays": 3, "rail": 124.8, "machine": {"s": [7.3, 11.8], "u": [24.25, 25.35], "z": [120.1, 122.0]}},
+   "cabinets": [
+    [[32.5, 36.6], [18.85, 20.75], [119.55, 123.06]],
+    [[0.95, 3.15], [-1.75, -1.15], [121.15, 122.27]]
+   ],
+   "fence": {
+    "high": 2.1, "bay": 3.0,
+    "runs": [
+     [[20.8, 1.63, 120.31], [21.2, -2.5, 120.21], [22.43, -15.76, 120.35]],
+     [[21.2, -2.5, 120.21], [27.4, -2.5, 120.02]],
+     [[28.4, -2.5, 119.98], [33.0, -2.5, 119.72], [39.55, -2.4, 119.33]]
+    ]
+   }
+  }
+ ]
+}

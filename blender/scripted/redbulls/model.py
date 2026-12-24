@@ -1,0 +1,15 @@
+"""The Red Bulls field house from outside as mesh objects."""
+
+from facade import mesh, unseen
+from facade.lines import frame
+
+from . import house
+from .materials import MATERIALS
+
+
+def build(plan, _name):
+    """The part that the plan entry names. A label ends in `_UNVERIFIED` where it is inferred."""
+    base = "SW_Red_Bulls_House"
+    parts = unseen.apart(house.parts(plan), plan.get("unseen", []))
+    made = [(base + label, pieces, rods) for label, pieces, rods in parts]
+    return mesh.objects(made, MATERIALS, frame(plan), "redbulls", join=True)

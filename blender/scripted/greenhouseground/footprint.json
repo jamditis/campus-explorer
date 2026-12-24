@@ -1,0 +1,15 @@
+{
+ "zone": "greenhouseground footprint",
+ "notes": "The ground round the small greenhouse north of Lot 28's southern part: its walled yard, the strips inside the fence, the track west of it and the lawn before the fans. South it ends at the yard's fence and east 0.3 m into the car park, whose asphalt stays with the first model; west and north it meets the village 0.1 m off.",
+ "footprint": [[-204.0, 707.9], [-207.279, 708.949], [-200.822, 725.484], [-187.145, 720.802], [-186.903, 721.576], [-173.0, 718.2], [-169.2, 717.3], [-168.75, 714.0], [-173.4, 700.5], [-174.4, 698.8], [-176.9, 699.55]],
+ "own_tiles": true,
+ "own_tiles_why": "No scripted area has ground here: its objects go in tiles of their own.",
+ "free_edges": [{"ring": [[-198.49, 714.1], [-175.61, 706.68], [-173.82, 712.19], [-196.7, 719.62]], "why": "under the greenhouse: the ground ends inside its walls"}],
+ "supersede": {
+  "notes": "clip: the other models' terrain inside the outline and the edge of the first car park, which ran up to 1.5 m into the yard.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020", "KQ Lot 28S asphalt", "KR Lot 28S stall stripes"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "closes_gap_to": ["village"]
+ }
+}

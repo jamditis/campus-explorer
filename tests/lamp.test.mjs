@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bodies, clusters, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
+import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -137,4 +137,38 @@ test('litSurface: a deck\'s tubes outshine what they light, and no other surface
   assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);
   for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', undefined]) assert.equal(litSurface(name), 0);
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
+});
+
+// the TV tower's red lamps (blender/scripted/tvmast/mast.json): three at each of four heights on its legs, one on its top
+const MAST = [[163, 8.2], [206, 4.7], [249, 3.1], [292.2, 1.6]].flatMap(([y, r]) => [0, 1, 2].map(k => [-270 + r * Math.cos(k * 2.0944), y, 549 + r * Math.sin(k * 2.0944)])).concat([[-270, 320.5, 549]]);
+
+test('a red obstruction lamp is a kind of its own: it glows red and throws no light on the ground', () => {
+  const kind = lampKind('SW_glass_lamp_beacon_red', 'SW_TV_Tower_mast_beacons_UNVERIFIED');
+  assert.ok(kind.beacon && kind.rgb[0] > 5 * kind.rgb[1] && kind.rgb[0] > 5 * kind.rgb[2]);
+  const rod = ([x, y, z]) => [0, 0.3].flatMap(h => [0, 1, 2].map(i => [x + 0.11 * Math.cos(i * 2.0944), y + h, z + 0.11 * Math.sin(i * 2.0944)])), xyz = [], index = [];
+  for (const at of MAST) { const b = xyz.length / 3; xyz.push(...rod(at).flat()); index.push(...[0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 2, 0, 3, 2, 3, 5].map(i => b + i)); }
+  const found = lampsOf([{ name: 'SW_TV_Tower_mast_beacons_UNVERIFIED', glass: 'SW_glass_lamp_beacon_red', xyz, index }]);
+  assert.equal(found.glows.length, 13, 'every lamp, though one leg has four of them nearly in a line'); assert.equal(found.lights.length, 0);
+  const back = unpackLamps(JSON.parse(JSON.stringify(packLamps(found))));
+  assert.equal(back.glows.length, 13); assert.ok(back.glows.every(g => g.kind === kind)); assert.equal(back.lights.length, 0);
+});
+test('flashing: the top and the middle of a tower flash, the lamps between and below burn steadily', () => {
+  const heights = (at, on = flashing(at)) => [...new Set(at.filter((_, i) => on[i]).map(p => p[1]))];
+  assert.deepEqual(heights(MAST), [249, 320.5]); assert.equal(flashing(MAST).filter(Boolean).length, 4, 'all three of the middle');
+  const other = MAST.filter(p => p[1] > 200).map(([x, y, z]) => [x + 900, y - 50, z]), both = flashing([...other, ...MAST]);
+  assert.deepEqual(both.slice(-13), flashing(MAST), 'each tower by itself, in whatever order'); assert.deepEqual(heights([...other, ...MAST], both.map((v, i) => v && i < other.length)), [199, 270.5]);
+  assert.deepEqual(flashing([[0, 60, 0]]), [true], 'one lamp is the top'); assert.deepEqual(flashing([[0, 60, 0], [0, 30, 0]]), [true, false]); assert.deepEqual(flashing([]), []);
+});
+test('flashAt: 20 to 40 times a minute, slowly on and off, in a few steps so that a still view needs few frames', () => {
+  assert.ok(60 / FLASH_S >= 20 && 60 / FLASH_S <= 40);
+  const at = Array.from({ length: 2000 }, (_, i) => flashAt(i / 2000 * FLASH_S)), changes = at.filter((v, i) => v !== at[(i + 1999) % 2000]).length;
+  assert.equal(Math.max(...at), 1); assert.equal(Math.min(...at), 0); assert.ok(changes >= 6 && changes <= 10, `${changes} steps in one flash`);
+  at.forEach((v, i) => assert.ok(Math.abs(v - at[(i + 1999) % 2000]) <= 0.4, 'no jump from dark to full'));
+  assert.equal(flashAt(12345 * FLASH_S + 0.3), flashAt(0.3)); assert.ok(at.filter(v => v === 1).length > 300 && at.filter(v => v === 0).length > 300);
+});
+test('beaconsUp: from sunset to sunrise, and by day in weather that hides the tower', async () => {
+  const { STATES } = await import('../viewer/weather-math.js');
+  for (const name of ['clear', 'cloudy', 'overcast']) assert.equal(beaconsUp(40, STATES[name]), 0, name);
+  for (const name of ['rain', 'storm', 'snow', 'fog']) assert.equal(beaconsUp(40, STATES[name]), 1, name);
+  assert.equal(beaconsUp(-5, STATES.clear), 1); assert.equal(beaconsUp(-1, STATES.clear), lampsUp(-1), 'with the campus lamps');
 });

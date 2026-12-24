@@ -49,6 +49,7 @@ const KINDS = [
   [/lamp_bulb/i, { id: 'bulb', size: 0.55, rgb: [1, 0.9, 0.75], light: 0.06, h: 3.6, strung: true }], // festoon lights: one bulb of a string
   [/lamp_slot/i, { id: 'slot', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.25, h: 0.9 }], // bollard
   [/lamp_uplight/i, { id: 'uplight', size: 0.7, rgb: [1, 0.92, 0.78], light: 0.15, h: 1.2 }], // let into a floor before a wall
+  [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
@@ -137,6 +138,40 @@ const apart = (xyz, r = 1) => xyz.filter((_, k) => {
  */
 export const lampsUp = elevation => { const t = Math.min(1, Math.max(0, (1.5 - elevation) / 3)); return t * t * (3 - 2 * t); };
 
+// A tall tower's red obstruction lamps, by a lamp maker's summaries of the FAA's circular AC 70/7460-1: the lamps on the
+// top and at the middle flash together, 30 times a minute (the rate in the edition of 2015); before that edition those
+// between burn steadily on a tower of this height, since then there need be none. Which edition the TV tower follows is
+// not known, and no photograph shows its lamps: UNVERIFIED.
+export const FLASH_S = 2; // seconds from one flash to the next
+const FADE_S = 0.5, STEPS = 4; // on and off again in half a second each, in so many steps: each step is one frame of a still view
+const LEVEL = 1.5, MAST_R = 20; // metres: lamps of one height, lamps of one tower
+
+/** How bright a flashing lamp is at `t` seconds, 0 to 1. */
+export function flashAt(t) {
+  const s = t - Math.floor(t / FLASH_S) * FLASH_S, up = s < FLASH_S / 2 ? s / FADE_S : (FLASH_S / 2 + FADE_S - s) / FADE_S;
+  return Math.round(Math.min(1, Math.max(0, up)) * STEPS) / STEPS;
+}
+
+/** Which of these lamps ([x, y, z] each) flash: on each tower those at the top, and those at the middle height of three or more. */
+export function flashing(places) {
+  const out = places.map(() => false), left = new Set(places.keys());
+  while (left.size) {
+    const [i] = left, mast = [...left].filter(j => Math.hypot(places[j][0] - places[i][0], places[j][2] - places[i][2]) < MAST_R).sort((a, b) => places[a][1] - places[b][1]), levels = [];
+    for (const j of mast) { left.delete(j); if (levels.length && places[j][1] - places[levels.at(-1)[0]][1] < LEVEL) levels.at(-1).push(j); else levels.push([j]); }
+    for (const j of [...levels.at(-1), ...(levels.length > 2 ? levels[Math.floor((levels.length - 1) / 2)] : [])]) out[j] = true;
+  }
+  return out;
+}
+
+/**
+ * How far a tower's red lamps are on, 0 to 1: a light sensor switches them, with the campus's lamps round sunset, and by
+ * day when the weather is as dark and thick as rain. `near` and `fog`: the haze of a weather state (weather-math.js).
+ */
+export function beaconsUp(elevation, { near, fog }) {
+  const t = Math.min(1, Math.max((near - 0.00034) / 0.0001, fog / 0.004, 0));
+  return Math.max(lampsUp(elevation), t * t * (3 - 2 * t));
+}
+
 /**
  * The lamps among a model's meshes: a tile's in the viewer, all tiles' in the site build (tools/web-export/lamps.mjs).
  * @param {{ name: string, glass?: string, xyz?: ArrayLike<number>, index?: ArrayLike<number> | null, posts?: number[] }[]} meshes
@@ -148,12 +183,12 @@ export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(); // strung: kind -> its bulbs
   for (const { name, glass, xyz, index = null } of meshes) {
     const kind = xyz && lampKind(glass, name); if (!kind) continue;
-    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp
+    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     if (kind.strung) strung.set(kind, (strung.get(kind) ?? []).concat(heads));
     for (let i = 0; i < each.length; i += 3) glows.push({ at: each.slice(i, i + 3), kind });
   }
   const own = onePerPost(posts); for (let i = 0; i < own.length; i += 3) glows.push({ at: own.slice(i, i + 3), kind: POST });
-  const lights = glows.filter(l => !l.kind.strung).map(l => ({ ...l, k: l.kind.light }));
+  const lights = glows.filter(l => !l.kind.strung && l.kind.light).map(l => ({ ...l, k: l.kind.light }));
   for (const [kind, bulbs] of strung) for (const c of clusters(bulbs, 1.6)) lights.push({ at: c.at, kind, k: Math.min(1, kind.light * c.n) });
   return { glows, lights };
 }

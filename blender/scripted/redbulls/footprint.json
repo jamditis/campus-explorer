@@ -1,0 +1,9 @@
+{
+ "zone": "redbulls",
+ "own_tiles": true,
+ "own_tiles_why": "The house stands on the ground of the area quads, whose tiles hold the whole heart of the campus. In a tile of its own it can be built and exported alone.",
+ "notes": "The field house of the Red Bulls' soccer park at Pittser Field from outside. This area owns no ground, so there is no footprint; the volume takes the first version out of the tiles of the area quads.",
+ "supersede": {"volumes": [
+  {"name": "field_house_first_version", "scripted": true, "ring": [[-290.0, 154.0], [-260.0, 154.0], [-260.0, 175.0], [-290.0, 175.0]], "keep": ["^(?!SW_Quads_(Pittser_field_house|field_house_awning))"], "why": "The low block that the area quads has for this house, with its screen and machines, and its three cloth awnings. The names say what goes: the goals, fences, lamps and boxes round the house stay."}
+ ]}
+}

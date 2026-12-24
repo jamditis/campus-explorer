@@ -1,0 +1,132 @@
+{
+ "zone": "yardhouse_house",
+ "buildings": [
+  {
+   "name": "Yard_House",
+   "style": "yard_house",
+   "evidence": "The airborne scan of 2023 (the roof's planes, eaves, ridge, gablets, the cross gable and the ground, to about 0.05 m). The drone photograph of 2016 from the south, its heights corrected on the scan's eaves (0.25 m lower than it shows them): the south-west wall and the south-east end with the band, the windows with their pale lintel, downspouts, cabinet and vents. The aerial photographs of 2020 and 2023: the roof's colour.",
+   "unverified": "Parts of their own: the north-east side (toward the tracks) and the north-west end, which no photograph shows, so the band runs on, and an entrance and windows like those of the south-east end are inferred; and (the list `unseen`) the plinth under the brick, which the planted ledge hides. The seams of the roof are drawn 0.41 m apart; their distance is not read.",
+   "unseen": [
+    {"name": "plinth", "part": "_foot"}
+   ],
+   "frame": {"origin": [-102.7, 1502.1], "toward": [0.71934, -0.694658]},
+   "kinds": {
+    "slot": {
+     "what": "window",
+     "z": [104.86, 105.18],
+     "back": 0.1,
+     "bar": 0.05,
+     "deep": 0.03,
+     "frame": "frame",
+     "pane": "glass",
+     "n": 1
+    },
+    "pane": {
+     "what": "window",
+     "z": [104.33, 105.31],
+     "back": 0.1,
+     "bar": 0.06,
+     "deep": 0.03,
+     "frame": "frame",
+     "pane": "glass",
+     "n": 2
+    },
+    "door": {"what": "door", "z": [102.12, 104.3], "back": 0.12, "count": 2}
+   },
+   "walls": [
+    {
+     "label": "_walls",
+     "s": [0.95, 34.35],
+     "u": [0, 6.0],
+     "z": [101.6, 105.75500000000001],
+     "bands": [104.68, 104.86],
+     "band": ["front"],
+     "lintels": [["right", [2.6, 5.98], [105.32, 105.56]]],
+     "openings": [
+      {"side": "front", "kind": "slot", "at": [[13.1, 14.2], [16.3, 17.0], [18.9, 20.0]]},
+      {"side": "right", "kind": "pane", "at": [[3.1, 4.1], [4.8, 5.8]]}
+     ]
+    },
+    {
+     "label": "_walls",
+     "s": [33.95, 34.35],
+     "u": [6.0, 12.15],
+     "z": [101.6, 105.75500000000001],
+     "bands": [104.68, 104.86],
+     "lintels": [["right", [6.02, 9.2], [105.32, 105.56]]],
+     "openings": [{"side": "right", "kind": "pane", "at": [[6.4, 7.4], [8.0, 9.0]]}]
+    },
+    {
+     "label": "_walls_rear_UNVERIFIED",
+     "s": [0.95, 33.95],
+     "u": [6.0, 12.15],
+     "z": [101.6, 105.75500000000001],
+     "bands": [104.68, 104.86],
+     "band": ["back", "left"],
+     "openings": [
+      {
+       "side": "back",
+       "kind": "pane",
+       "at": [[4.4, 5.4], [6.2, 7.2], [25.4, 26.4], [27.2, 28.2], [29.0, 30.0]]
+      }
+     ]
+    },
+    {
+     "label": "_walls_rear_UNVERIFIED",
+     "s": [9.94, 22.4],
+     "u": [12.15, 12.95],
+     "z": [101.6, 105.75500000000001],
+     "bands": [104.68, 104.86],
+     "band": ["back"],
+     "openings": [
+      {"side": "back", "kind": "door", "at": [[15.27, 17.27]]},
+      {
+       "side": "back",
+       "kind": "pane",
+       "at": [[11.4, 12.4], [13.2, 14.2], [18.3, 19.3], [20.1, 21.1]]
+      }
+     ]
+    }
+   ],
+   "roof": {
+    "lip": [0.55, 34.75, -0.4, 12.6],
+    "eave": 105.885,
+    "ridge": 6.07,
+    "top": 110.204,
+    "ends": [[4.15, 108.38], [31.0, 108.315]],
+    "deep": 0.16,
+    "sheet": {"pitch": 0.41, "rib": 0.035, "high": 0.035}
+   },
+   "cross": {"lip": [9.6, 22.94], "ridge": 16.27, "wall": 12.95, "front": 13.35},
+   "gutters": [
+    {"u": -0.4, "s": [0.5, 34.8], "z": [105.745, 105.915], "wide": 0.13, "way": -1},
+    {"u": 12.6, "s": [0.5, 9.5], "z": [105.745, 105.915], "wide": 0.13, "way": 1},
+    {"u": 12.6, "s": [23.0, 34.8], "z": [105.745, 105.915], "wide": 0.13, "way": 1}
+   ],
+   "boxes": [
+    ["trim", [1.55, 1.6500000000000001], [-0.11, 0.02], [102.7, 105.73]],
+    ["trim", [18.0, 18.1], [-0.11, 0.02], [102.7, 105.73]],
+    ["trim", [33.6, 33.7], [-0.11, 0.02], [102.7, 105.73]],
+    ["trim", [1.5650000000000002, 1.635], [-0.48, 0.02], [105.58500000000001, 105.655]],
+    ["trim", [18.015, 18.085], [-0.48, 0.02], [105.58500000000001, 105.655]],
+    ["trim", [33.615, 33.685], [-0.48, 0.02], [105.58500000000001, 105.655]],
+    ["trim", [1.55, 1.6500000000000001], [-0.5, -0.4], [105.57000000000001, 105.78500000000001]],
+    ["trim", [18.0, 18.1], [-0.5, -0.4], [105.57000000000001, 105.78500000000001]],
+    ["trim", [33.6, 33.7], [-0.5, -0.4], [105.57000000000001, 105.78500000000001]],
+    ["cabinet", [6.1, 7.2], [-0.52, 0.02], [102.4, 105.0]],
+    ["vent", [33.0, 33.5], [-0.22, 0.02], [105.38, 105.54]],
+    ["vent", [34.33, 34.57], [0.15, 0.75], [105.38, 105.54]]
+   ],
+   "pieces": [["_walls_rear_UNVERIFIED", "band", [0.938, 0.97], [0.02, 6.018], [104.68, 104.86]]],
+   "vents": [
+    [7.07, 1.75, 107.22, 107.67, 0.14],
+    [7.44, 2.32, 107.6, 108.05, 0.14],
+    [8.73, 2.64, 107.81, 108.26, 0.14],
+    [12.87, 3.26, 108.23, 108.78, 0.28],
+    [29.3, 5.5, 109.72, 110.37, 0.22],
+    [12.1, 12.0, 107.4, 107.9, 0.22]
+   ],
+   "foot": [[[0.99, 34.31], [0.04, 12.11], [98.1, 101.7]], [[9.98, 22.36], [12.0, 12.91], [98.05, 101.72]]]
+  }
+ ]
+}

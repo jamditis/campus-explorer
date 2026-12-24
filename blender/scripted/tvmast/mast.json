@@ -1,0 +1,28 @@
+{
+ "zone": "tvmast_mast",
+ "buildings": [
+  {
+   "name": "mast",
+   "style": "tv_mast_exterior",
+   "frame": {"origin": [-279.23, 542.09], "toward": [0.947768, -0.318959]},
+   "evidence": "Laser scan of 2017 in slices: three straight faces of one width, turned by 1.3 degrees against the building, their middle upright at one point within 0.1 m. A drone photograph of August 2022 from the energy plant with a solved camera (0.13 m per pixel on the tower) gives the width between the legs (13.75 m at 158 m, 12.75 at 165, 11.4 at 173, 10.1 at 181, 9.6 at 188, 8.95 at 196), so 19.7 m at the ground as between the footings in the aerials and a bend at the platform at 181 m, and the panels, the platforms and the ends of the paint from 141 to 198 m. An aerial photograph from the southeast with a solved camera shows the whole tower: its heights were fitted to the drone photograph and the scan's top, and give the panels above, the paint, the pole and the width at the top (2.4 m between the outer legs at 284 m, 3.4 at 270). Licence records as quoted by portal.radyn.com set the top: 172.7 m, with the antenna 200 m, over ground at 120.9 m.",
+   "unverified": "Parts of their own: the red lamps that a tower of this height carries, at heights that are usual, as no photograph shows them; and (the list `unseen`) the bars of the lowest three panels up to the level bars at 143.35 m, which trees hide and which repeat those above. The bars inside the tower that hold the cables are simplified.",
+   "unseen": [
+    {"name": "lowest_panels", "part": "", "key": "orange", "z": [120.3, 143.36]}
+   ],
+   "legs": [[25.37, 2.09], [42.62, 11.53], [25.82, 21.75]],
+   "centre": [31.27, 11.79],
+   "taper": [[121.0, 1.0], [181.1, 0.512], [293.6, 0.102]],
+   "foot": 119.9,
+   "bands": [149.6, 176.9, 205.1, 230.4, 263.6],
+   "levels": [120.4, 128.0, 135.7, 143.35, 150.95, 158.4, 166.05, 173.5, 181.1, 184.6, 188.3, 192.0, 195.8, 199.7, 203.5, 207.4, 211.7, 215.6, 219.3, 223.1, 226.9, 230.6, 234.6, 238.4, 242.4, 244.96, 247.52, 250.08, 252.64, 255.2, 257.76, 260.32, 262.88, 265.44, 268.0, 270.56, 273.12, 275.68, 278.24, 280.8, 283.36, 285.92, 288.48, 291.04, 293.6],
+   "tall": 6.0,
+   "radius": {"leg": [0.21, 0.09], "level": [0.115, 0.045], "brace": [0.125, 0.045], "small": [0.08, 0.04]},
+   "platforms": {"levels": [150.95, 166.05, 181.1, 195.8], "floor": 0.16, "rail": [0.55, 1.05], "step": 1.7},
+   "cables": {"z": [124.9, 291.7], "wide": 0.42},
+   "pole": {"profile": [[0.3, 291.6], [0.3, 293.6], [0.95, 293.62], [0.95, 293.82], [0.29, 293.84], [0.29, 308.6], [0.42, 308.62], [0.42, 309.5], [0.24, 309.52], [0.22, 320.5]]},
+   "beacons": {"levels": [163.0, 206.0, 249.0, 292.2], "top": 320.5},
+   "footings": {"wide": 1.6, "z": [[119.0, 120.35], [118.2, 120.1], [119.0, 120.35]]}
+  }
+ ]
+}

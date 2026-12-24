@@ -1,0 +1,27 @@
+{
+ "zone": "service_cogeneration",
+ "buildings": [
+  {
+   "name": "Cogeneration", "style": "service_building",
+   "frame": {"origin": [-321.01, -77.48], "toward": [0.973976, -0.226651]},
+   "evidence": "The 2023 LiDAR gives the roof plate (133.17, its edge falling 0.4 m over 0.4 m), the end walls 1.7 m behind that edge, the six piers before each end wall and the slab at 125.0 to 125.25 that joins each pair and ends 0.8 m before the wall, the ledge of the long walls at 131.05, the recesses of the south wall, the annex (deck 127.25, rim 127.67) and the slope of the dish on the roof, which looks up to the west-south-west. Two drone photographs of 19 July 2017, their cameras turned on the roof's corners, show the red band under the roof edge, the white piers and walls and the dark slots in the upper part of the north wall. The aerials of 2020, 2023 and 2025 give what stands on the roofs, with the flat white pads round the west unit.",
+   "unverified": "Parts of their own: the walls, which are hidden in every photograph below 128 m on the north and below 126 m on the east, so they are plain there and no door is drawn, though the plant must have some; the thing on the roof that is drawn as a dish, since the scan has one slope of it and the aerials a round shape 2 m wide; and the low pipes on the annex with the small dark thing on its east wall, which the aerial of 2023 alone shows. With the walls go the slots, which are drawn dark as nobody knows what fills them, and the recesses in the south wall, whose width is inferred where the scan touched only parts of them. The piers are drawn 0.42 m deep, for the scan met only their outer faces, and the underside of the slabs between them, read from one aerial, lies at 124.35 m.",
+   "walls": {"s": [1.73, 29.2], "u": [0.1, 17.35], "foot": 119.4, "ledge": 131.05, "top": 132.3, "back": 0.35, "deep": 0.3,
+    "slots": [["south", 3.65, 4.5, 126.0, 130.25], ["south", 6.1, 7.0, 126.0, 127.1], ["south", 16.0, 16.65, 121.75, 128.2], ["south", 18.4, 19.3, 124.75, 130.5], ["south", 27.0, 27.65, 124.7, 130.5], ["north", 26.6, 27.45, 127.9, 130.95], ["north", 23.9, 24.6, 130.2, 130.95], ["north", 17.7, 18.6, 127.9, 130.95], ["north", 15.6, 15.9, 127.9, 130.95]]},
+   "plate": {"s": [-0.08, 31.1], "u": [-0.08, 17.55], "in": 0.42, "z": [132.25, 132.76, 133.17]},
+   "piers": {"face": [0.07, 30.93], "wide": 0.42, "deep": 0.42, "u": [[0.47, 2.98, 7.28, 9.63, 14.65, 17.13], [0.4, 2.7, 7.6, 10.08, 14.85, 17.09]], "foot": 119.4, "top": 132.3,
+    "tie": {"out": 0.1, "deep": 0.95, "beside": 0.1, "z": [124.35, 125.02, 125.25]},
+    "beam": {"s": [0.14, 0.3], "u": [2.98, 7.28], "z": [124.28, 124.42]}},
+   "annex": {"s": [16.4, 26.95], "u": [17.2, 24.0], "foot": 122.2, "deck": 127.25, "rim": 127.65, "wide": 0.25},
+   "coping": {"wide": 0.3, "out": 0.04, "high": 0.14},
+   "units": [[[7.4, 9.8], [10.25, 11.85], 133.53], [[18.2, 20.6], [7.6, 9.85], 133.43]],
+   "hatches": [[[18.5, 20.4], [5.25, 6.95], 133.31], [[25.8, 27.3], [11.2, 12.9], 133.4], [[13.3, 14.75], [12.87, 13.47], 133.46], [[0.55, 1.45], [0.5, 1.2], 133.22], [[29.6, 30.4], [0.5, 1.3], 133.22], [[0.5, 1.5], [16.1, 16.9], 133.22]],
+   "pads": [[[6.8, 9.8], [9.55, 10.05]], [[6.8, 7.2], [10.06, 12.09]], [[6.0, 7.2], [12.1, 12.6]], [[7.8, 8.9], [12.1, 12.6]], [[9.7, 10.6], [12.1, 12.6]], [[9.86, 10.1], [10.2, 12.09]], [[10.6, 11.0], [9.55, 9.95]], [[5.7, 6.1], [9.55, 9.95]], [[8.4, 8.8], [7.95, 8.35]], [[17.5, 18.1], [9.4, 10.3]], [[18.11, 19.4], [9.95, 10.3]]],
+   "shafts": [[[13.0, 14.3], [10.45, 11.55], 133.3]],
+   "flues": [[21.75, 15.95, 133.17, 134.3, 0.13], [7.2, 3.1, 133.17, 134.9, 0.09]],
+   "dish": {"at": [22.8, 8.75, 134.67], "radius": 0.95, "deep": 0.22, "rise": 31, "toward": 180, "foot": 133.17},
+   "annex_lamp": [[26.93, 27.08], [22.45, 22.8], [124.7, 125.0]],
+   "annex_pipes": [[[18.0, 17.6, 127.42], [18.0, 21.8, 127.42], [21.5, 21.8, 127.42], [21.5, 19.0, 127.42]], [[23.2, 17.6, 127.42], [23.2, 21.4, 127.42], [25.2, 21.4, 127.42]]]
+  }
+ ]
+}

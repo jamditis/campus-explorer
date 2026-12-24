@@ -1,0 +1,44 @@
+{
+ "zone": "energyplant_hall",
+ "buildings": [
+  {
+   "name": "hall",
+   "style": "energy_plant_exterior",
+   "frame": {"origin": [-47.19, 456.16], "toward": [0.915663, 0.401948]},
+   "evidence": "Outline, piers, hoods, joints and arches: three drone photographs of 4 August 2022 whose cameras were solved together on the building's own corners (1 to 2 pixels, 4 to 8 cm on the walls) and with the laser scan (parapet 138.70, deck 134.61 and 135.79 m).",
+   "unverified": "Parts of their own: the stone and the arches of the west front and the wall under it in the pit, which no photograph shows (stone and arches repeat the south front; the piers stand where the scan has them, and the three hoods are on the aerials of 2020 and 2025); and (the list `unseen`) the undersides of all hoods, which are drawn closed. The sills of the two doors at the east end lie at 126.5 and 126.55 m, between the photographs (126.6 to 126.7 m) and the laser scan half a metre off (126.45 m).",
+   "unseen": [
+    {"name": "hood_undersides", "part": "", "key": "red", "z": [135.53, 135.55]}
+   ],
+   "s": [0.0, 41.1], "u": [0.0, 24.55],
+   "foot": 125.2, "pit": {"u": [14.7, 24.5], "foot": 119.2}, "coping": 138.7, "pier_top": 139.04, "deck": 134.61,
+   "parapet": 0.34, "strip": {"s": 8.7, "z": 135.79},
+   "joints": [128.76, 130.91, 133.02, 135.14, 137.265],
+   "pier": {"out": 0.11, "cap": 0.035, "corner": 1.05},
+   "piers": {
+    "south": [[7.4, 8.6], [15.0, 16.15], [22.4, 23.6], [29.87, 31.05]],
+    "east": [[7.64, 8.89], [15.28, 16.65]],
+    "west": [[7.64, 8.89], [15.28, 16.65]]
+   },
+   "hood": {"lip": 135.67, "fascia": 0.13, "out": 1.37, "top": 138.5, "at_top": 0.115, "seam": 0.415},
+   "hoods": {
+    "south": [[0.64, 7.7], [8.45, 15.35], [15.99, 22.84], [23.5, 30.14], [30.97, 40.0]],
+    "east": [[1.13, 7.8], [9.01, 15.62], [16.79, 23.52]],
+    "west": [[1.13, 7.8], [9.01, 15.62], [16.79, 23.52]]
+   },
+   "stone": {"top": 128.77, "out": 0.05, "cap": [0.1, 0.09]},
+   "arch": {"inner": 3.52, "band": 0.26, "out": 0.12, "crown": 134.29},
+   "arches": {"south": [4.3, 11.85, 19.32, 26.7, 35.4], "east": [4.4, 20.08], "west": [4.4, 12.1, 20.08]},
+   "louvre": {"foot": 128.86, "pitch": 0.105},
+   "east_openings": {
+    "door": {"u": [9.46, 10.47], "z": [126.55, 128.74], "deep": 0.12},
+    "roller": {"u": [11.32, 15.32], "z": [126.5, 130.97], "deep": 0.42, "frame": 0.1}
+   },
+   "north": {
+    "seams": [10.45, 25.4],
+    "scuppers": [35.2, 24.5, 13.7], "scupper": [134.55, 134.9],
+    "tray": {"s": [3.4, 39.0], "z": 131.62, "wide": 0.32}
+   }
+  }
+ ]
+}

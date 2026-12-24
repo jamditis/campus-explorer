@@ -1,0 +1,18 @@
+{
+ "zone": "tvmast",
+ "own_tiles": true,
+ "own_tiles_why": "The tower stood in a tile of the area tvtower, which holds the ground round it. In tiles of its own it can be built and exported alone.",
+ "notes": "The TV tower with its transmitter building, huts, dish, bridges and fences from outside. This area owns no ground, so there is no footprint; the volume takes the area tvtower's tower and building out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_tower",
+    "scripted": true,
+    "ring": [[-290, 500], [-222, 500], [-222, 585], [-290, 585]],
+    "drop": "all",
+    "keep": ["^(?!SW_TV_(mast|bldg))"],
+    "why": "The mast with four legs and the building with its roof units that the area tvtower has (TV_mast, TV_bldg_transmitter, TV_bldg_roof_unit_*) go whole. Its yard, walks, trees and road stay."
+   }
+  ]
+ }
+}

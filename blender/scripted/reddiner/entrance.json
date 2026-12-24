@@ -1,0 +1,23 @@
+{
+ "zone": "reddiner_entrance",
+ "buildings": [
+  {
+   "name": "entrance",
+   "style": "red_diner_exterior",
+   "frame": {"origin": [-42.0, 370.6], "toward": [1.0, 0.0]},
+   "evidence": "A photograph of October 2024 from the southwest and one of October 2021 from the southeast, whose cameras were solved together on about 60 corners (2 pixels, 1 cm on the tower): walls, seams, pillars, caps, canopy, glass blocks and the west door. The laser scan gives the canopy's roof (143.90 m) and the tower's coping (145.42 m).",
+   "unverified": "A part of its own: the east door, which a van hides. Only its frame and a field of glass blocks beside it show over the van's roof, so the leaf is that of the west door, mirrored.",
+   "front": 0.12, "s": [15.46, 18.42], "u": [-2.28, 1.3], "thick": 0.14,
+   "wall": [143.6, 145.29], "cap": 145.42, "seams": [-0.91, 0.27],
+   "pillar": {"s": [15.415, 18.465], "front": -2.39, "wide": 0.37, "flutes": 5, "z": [140.95, 145.45], "base": [0.42, 139.88, 141.0], "cap": [[0.46, 145.43, 145.48], [0.62, 145.46, 145.53]]},
+   "canopy": {"ring": [[13.66, 0.2], [13.66, -2.107], [14.003, -2.45], [19.877, -2.45], [20.22, -2.107], [20.22, 0.2]], "z": [143.43, 143.9], "lights": [[14.5, -0.45], [14.5, -1.75], [19.38, -0.45], [19.38, -1.75]]},
+   "screen": {"z": [142.2, 143.4], "blocks": [[15.62, 16.47], [17.41, 18.27]], "grid": [4, 6], "pane": [16.56, 17.34], "posts": [16.545, 17.355], "lamp": 17.04, "lamp_z": [143.265, 143.405]},
+   "door": {
+    "frame": [0.57, 1.54], "z": [141.23, 143.38], "stile": 0.12, "pane": [0.87, 1.30], "pane_z": [141.8, 143.08], "upper": [142.17, 143.23],
+    "stripes": [[141.54, 141.71]], "beads": [[141.745, 141.955], [141.315, 141.505]],
+    "bars": {"z": 141.78, "step": 0.075, "rise": 0.42},
+    "sidelights": [[0.12, 0.52], [1.67, 2.07]], "grids": [[2, 6], [2, 6]]
+   }
+  }
+ ]
+}

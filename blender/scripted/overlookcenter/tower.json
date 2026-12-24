@@ -1,0 +1,139 @@
+{
+ "zone": "overlookcenter_tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "overlook_center",
+   "evidence": "The airborne scan of 2023 (tiles and points in the building's frame; lips, slopes and decks to about 0.05 m): the octagon's eave, its slopes, slots and well, the slabs' fronts, decks and rims, the lift shaft. Storeys, bands, joints, panes and the lines of the mirror glass: the brochure photograph from the west-south-west (about 50 px/m at the corner); the roof's slots, the pale panes of the top storey and the band at the south slab's foot also from the aerial photograph from the south-south-west. The antennas on the roof's south and east edge: the photograph from the south.",
+   "unverified": "Parts of their own: the whole north half of the tower under its eave and the north and the east slab, which no photograph shows near (their windows repeat the south and the west side); what stands in the roof's well and the masts on its west, north and north-east edge (places and heights from the scan, their shape inferred); and (the list `unseen`) the slats at the back of the roof's slots, whose number and size are inferred. The antennas are read in width and height; they are drawn 0.18 to 0.6 m deep.",
+   "unseen": [
+    {"name": "roof_slats", "part": "_roof_louvres"}
+   ],
+   "frame": {"origin": [84.88, 1245.548], "toward": [0.99144, -0.13053]},
+   "centre": [28.25, 28.25],
+   "window": {
+    "band": 2.2,
+    "groove": 0.65,
+    "joint": 0.024,
+    "panel": 6.6,
+    "back": 0.55,
+    "deep": 0.08,
+    "pane": 1.28,
+    "post": 0.075,
+    "sill": 0.09,
+    "head": 0.25,
+    "corner": 0.28
+   },
+   "skirt": {"pitch": 0.61, "rib": 0.045, "high": 0.045},
+   "wall": [23.42, 23.575],
+   "sills": [116.65, 120.7, 124.75, 128.8, 132.86, 136.91, 140.96, 145.01, 149.06, 153.12, 157.17, 161.22],
+   "over": 149.06,
+   "heights": [111.4, 163.72, 164.4],
+   "last": {"pane": 1.56, "head": 0.08, "post": 0.13},
+   "blinds": [[1, [0.3, 18.8]], [3, [0.3, 6.35]], [3, [12.7, 18.8]]],
+   "gaps": [[1, [3.1, 4.0]], [1, [13.1, 13.9]]],
+   "vents": [
+    [1, [7.8, 8.75], [159.5, 160.15]],
+    [1, [9.35, 10.3], [159.5, 160.15]],
+    [3, [8.8, 9.75], [159.5, 160.15]],
+    [3, [10.35, 11.3], [159.5, 160.15]]
+   ],
+   "slab": {
+    "front": 28.25,
+    "half": 9.91,
+    "chamfer": 0.8,
+    "groove": 0.68,
+    "back": 21.0,
+    "rim": 0.25,
+    "deck": 160.42,
+    "top": 161.32,
+    "glass": 128.8,
+    "first": {"west": 120.7, "south": 149.06, "north": 116.65, "east": 116.65},
+    "rows": [
+     130.8,
+     133.0,
+     134.9,
+     137.1,
+     139.05,
+     141.2,
+     143.2,
+     145.25,
+     147.2,
+     149.35,
+     151.2,
+     153.4,
+     155.2,
+     157.45,
+     159.2
+    ],
+    "pane": 1.518,
+    "line": 0.07,
+    "gaps": [[2, [2.95, 3.85]], [2, [13.55, 14.4]]]
+   },
+   "feet": {"west": 114.6, "south": 147.9, "north": 111.3, "east": 113.4},
+   "lift": {
+    "front": 29.4,
+    "half": 3.35,
+    "chamfer": 1.0,
+    "back": 12.0,
+    "z": [127.5, 169.84],
+    "deck": 169.15,
+    "rows": [163.3, 165.3, 167.4]
+   },
+   "roof": {
+    "lip": [25.08, 25.25],
+    "z": 164.0,
+    "half": 10.63,
+    "top": 10.63,
+    "ridge": 172.3,
+    "fascia": 0.28,
+    "well": 8.8,
+    "floor": 169.16,
+    "slot": {"foot": 20.55, "back": 18.6, "half": 9.05, "slats": 5},
+    "panels": [
+     [-8.8, -8.9, 0.75, 0.3, 173.7, 175.6],
+     [-8.9, -8.7, 0.6, 0.35, 172.45, 173.1],
+     [-0.75, -9.0, 0.62, 0.18, 172.4, 174.15],
+     [0.45, -9.0, 0.62, 0.18, 172.4, 174.15],
+     [1.75, -8.9, 0.42, 0.18, 172.6, 173.7],
+     [7.65, -9.0, 0.8, 0.5, 174.2, 175.65],
+     [8.55, -9.0, 0.8, 0.5, 174.2, 175.65],
+     [7.4, -9.05, 0.55, 0.3, 172.5, 173.25],
+     [8.4, -9.05, 0.55, 0.3, 172.5, 173.25],
+     [9.15, -8.8, 0.3, 0.3, 172.9, 175.2],
+     [9.2, -7.6, 0.3, 0.6, 172.6, 174.0],
+     [9.2, -5.4, 0.3, 0.6, 172.8, 173.9],
+     [9.2, -3.3, 0.3, 0.6, 172.5, 173.9]
+    ],
+    "dishes": [
+     [-7.35, -9.0, 172.95, 0.3],
+     [-5.05, -9.0, 172.9, 0.32],
+     [3.5, -8.8, 173.25, 0.42],
+     [5.1, -8.8, 173.3, 0.42],
+     [6.3, -8.8, 173.1, 0.42]
+    ],
+    "masts": [
+     [1.8, 9.2, 176.1],
+     [-6.2, 9.2, 174.6],
+     [8.8, 9.1, 173.9],
+     [-9.3, -1.8, 174.9],
+     [-9.3, 0.8, 175.2],
+     [-9.3, -6.9, 174.3],
+     [9.5, 4.7, 174.7],
+     [3.9, 9.3, 174.9],
+     [-3.4, 9.1, 174.4]
+    ],
+    "plant": [
+     [-3.2, -6.6, 6.4, 2.4, 171.2],
+     [2.2, -7.2, 2.8, 2.0, 171.0],
+     [-3.4, -3.2, 2.8, 3.4, 170.8],
+     [-0.5, 0.6, 3.6, 2.8, 170.9],
+     [-3.0, 4.2, 3.6, 2.6, 171.0],
+     [0.6, 7.3, 4.2, 1.6, 171.3],
+     [7.4, 0.6, 1.6, 3.0, 171.2],
+     [-6.8, 0.2, 1.6, 3.6, 171.2]
+    ]
+   }
+  }
+ ]
+}

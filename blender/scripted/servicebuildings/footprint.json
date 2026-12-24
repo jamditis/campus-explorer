@@ -1,0 +1,13 @@
+{
+ "zone": "servicebuildings",
+ "own_tiles": true,
+ "own_tiles_why": "The five buildings stand far apart on the ground of the areas collegeave, northeast and the first model, whose tiles hold much more than the buildings. In tiles of their own they can be built and exported alone.",
+ "notes": "University Police, Maintenance, the Cogeneration plant, the Field House at Lot 28 and the small greenhouse south of it, from outside. This area owns no ground, so there is no footprint; the volumes take the old buildings out of the other tiles.",
+ "supersede": {"volumes": [
+  {"name": "police_old", "meshes": ["fp_police_body", "fp_police_foundation", "fp_police_roof_membrane", "fp_police_parapet_coping", "fp_police_windows", "fp_police_roof_units", "fp_police_outbuilding"], "why": "The first model of the building, whose outline and windows were guessed; the shed beside it is gone since 2025."},
+  {"name": "maintenance_old", "meshes": ["gp_maint_bldg_backdrop", "gp_maint_bldg_backdrop.001"], "why": "The first model of the building, a backdrop for the Panzer center. It is stored in two tile files (t_-3_-1 and n_t_-3_-1) at the same place; the mesh name takes it out of both."},
+  {"name": "cogeneration_old", "meshes": ["fo_cogen_body", "fo_cogen_body.001", "fo_cogen_facade", "fo_cogen_facade.001", "gb_cogen_coping_ring", "ga_cogen_east_fittings"], "why": "The first model of the plant with its guessed facade, and the later fittings at its east wall (a door, louvres, red rails), which no photograph or scan shows."},
+  {"name": "greenhouse_old", "meshes": ["Greenhouse_Gable_ShadeGlazed_MSU"], "why": "The first model of the small greenhouse. Only this mesh: the big greenhouse uses the same materials and stays."},
+  {"name": "field_house_old", "scripted": true, "ring": [[72.0, 755.0], [110.0, 755.0], [110.0, 793.0], [72.0, 793.0]], "keep": ["^(?!SW_NE_bldg_)"], "why": "The rough block that the area northeast has for the Field House (NE_bldg_Field_House) goes whole, and with it its windows, which the export keeps in one mesh with those of the parking deck's stair tower. No other building of that area stands in the ring. Ground, fences and trees stay."}
+ ]}
+}

@@ -1,6 +1,7 @@
 // Far-distance version of a campus tile: drops instanced nodes (trees, repeated assets: the viewer keeps the full
 // tile's instances), interiors and meshes smaller than MIN m, then simplifies what is left without tearing it. usage: node lod.mjs in.glb out.glb
-// A piece the simplifying cut down (a mast's antenna, goalposts) is put back whole (pack.mjs keepSkyline).
+// A piece the simplifying cut down (a mast's antenna, goalposts) is put back whole (pack.mjs keepSkyline), and a tall
+// lattice of thin bars (a TV tower) keeps its bars as prisms of three sides (pack.mjs latticeBars, barPrisms).
 // Its images are half size per side (pack.mjs farImageSize); normals are 8-bit octahedral, as in the full tile.
 // A far version that keeps 80 % or more of both the tile's plain triangles and its draw calls, or nothing at all, is
 // not written (and an old one is removed): the viewer then draws the full tile at every distance (pack.mjs farWorthIt).
@@ -12,7 +13,7 @@ import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer
 import sharp from 'sharp';
 import { basename } from 'node:path';
 import { meshoptFloatPositions } from './meshopt-float.mjs';
-import { farImageSize, farWorthIt, hasClock, isInside, keepSkyline, paneQuads } from './pack.mjs';
+import { barPrisms, farImageSize, farWorthIt, hasClock, isInside, keepSkyline, latticeBars, paneQuads } from './pack.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { writeFileSync, rmSync } from 'node:fs';
 const [inp, out] = process.argv.slice(2);
@@ -108,6 +109,21 @@ for (const mesh of root.listMeshes()) for (const p of keptInst.has(mesh) ? [] : 
 }
 for (const n of root.listNodes()) if (n.getMesh() && !n.getMesh().listPrimitives().length) n.setMesh(null);
 await doc.transform(prune(), dedup(), dequantize(), weld());
+// The bars of a tall lattice: too thin for the simplifier, which would leave the tower in crumbs. They leave their
+// meshes here and come back below as one mesh, a primitive for each of the tower's materials.
+const lattice = [];
+{
+  const own = new Map(); // a mesh -> its node; one that several nodes use, or a textured one, is no tower's
+  for (const node of root.listNodes()) { const m = node.getMesh(); if (m) own.set(m, own.has(m) ? null : node); }
+  const prims = [...own].filter(([mesh, node]) => node && !keptInst.has(mesh)).flatMap(([mesh, node]) => mesh.listPrimitives()
+    .filter(p => p.getMode() === 4 && p.getIndices() && p.getMaterial() && !p.getMaterial().getBaseColorTexture()).map(p => ({ mesh, p, m: node.getWorldMatrix() })));
+  const found = latticeBars(prims.map(({ p, m }) => ({ P: p.getAttribute('POSITION').getArray(), I: p.getIndices().getArray(), m })));
+  found.forEach(({ bars, rest }, k) => {
+    const { mesh, p } = prims[k], I = p.getIndices(); if (rest.length === I.getCount()) return;
+    if (bars.length) lattice.push({ mat: p.getMaterial(), bars });
+    if (rest.length) { I.setArray(rest); compactPrimitive(p); } else { mesh.removePrimitive(p); p.dispose(); }
+  });
+}
 // Ground primitives share edges with other materials and tiles. Keep those borders when reducing the mesh.
 // Elsewhere, prune small disconnected details that disappear at a few hundred metres.
 let before = 0, after = 0, restored = 0;
@@ -131,6 +147,17 @@ for (const mesh of root.listMeshes()) for (const prim of keptInst.has(mesh) ? []
   idx.setArray(J); compactPrimitive(prim);
 }
 for (const mesh of root.listMeshes()) if (!mesh.listPrimitives().length) mesh.dispose();
+if (lattice.length) {
+  const mesh = doc.createMesh('far_lattice'), buf = root.listBuffers()[0], acc = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buf);
+  const byMat = new Map(); for (const { mat, bars } of lattice) byMat.set(mat, (byMat.get(mat) ?? []).concat(bars));
+  for (const [mat, bars] of byMat) {
+    const { positions, normals, indices } = barPrisms(bars); after += indices.length / 3;
+    mesh.addPrimitive(doc.createPrimitive().setMaterial(mat).setIndices(acc('SCALAR', new Uint32Array(indices)))
+      .setAttribute('POSITION', acc('VEC3', new Float32Array(positions))).setAttribute('NORMAL', acc('VEC3', new Float32Array(normals))));
+  }
+  root.listScenes()[0].addChild(doc.createNode('far_lattice').setMesh(mesh));
+  console.log('far lattice', lattice.reduce((n, l) => n + l.bars.length, 0), 'bars');
+}
 const far = plain();
 if (!farWorthIt(full, far)) {
   rmSync(out, { force: true });

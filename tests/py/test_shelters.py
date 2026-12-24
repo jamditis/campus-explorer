@@ -80,8 +80,25 @@ class Round(unittest.TestCase):
 
 
 class Awning(unittest.TestCase):
-    AWNINGS = [p for p in PLANS if p.get("style") == "awning"]
-    HOUSE = next(p for p in PLANS if p["name"] == "Pittser field house")
+    HOUSE = {"at": (10.0, 20.0), "angle": 0.0, "length": 8.0, "depth": 6.0}
+    AWNINGS = [  # on its east, north and west walls, each line left to right as one faces it
+        {
+            "name": name,
+            "wall": wall,
+            "depth": depth,
+            "high": 136.6,
+            "edge": 136.2,
+            "valance": 0.2,
+            "arched": arched,
+            "colour": "#7d2f36",
+            "foot": 133.55,
+        }
+        for name, wall, depth, arched in (
+            ("east", [[14.0, 18.5], [14.0, 21.5]], 1.3, True),
+            ("north", [[11.0, 23.0], [9.0, 23.0]], 0.95, False),
+            ("west", [[6.0, 21.0], [6.0, 19.0]], 1.1, False),
+        )
+    ]
 
     def test_it_hangs_outside_its_house_and_starts_on_the_wall(self):
         self.assertEqual(len(self.AWNINGS), 3)

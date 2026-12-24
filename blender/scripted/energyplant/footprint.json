@@ -1,0 +1,64 @@
+{
+ "zone": "energyplant",
+ "own_tiles": true,
+ "own_tiles_why": "The plant stood in tiles of the area northeast, which holds the ground, the road and other buildings beside it. In tiles of its own it can be built and exported alone.",
+ "notes": "The Energy Plant with its annex, cooling towers and yard from outside. This area owns no ground, so there is no footprint; the volumes take the area northeast's plant out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_plant",
+    "scripted": true,
+    "ring": [
+     [
+      -49.24,
+      450.89
+     ],
+     [
+      -3.46,
+      470.99
+     ],
+     [
+      -21.95,
+      513.11
+     ],
+     [
+      -67.73,
+      493.01
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_NE_bldg_Energy_Plant)"
+    ],
+    "why": "The plant that the area northeast has (NE_bldg_Energy_Plant with _west_bay, _roof_box, _cooling_towers_west and _cooling_towers_east) goes whole. The ground round it stays."
+   },
+   {
+    "name": "old_enclosure",
+    "scripted": true,
+    "ring": [
+     [
+      -15,
+      484
+     ],
+     [
+      11,
+      484
+     ],
+     [
+      11,
+      513
+     ],
+     [
+      -15,
+      513
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_NE_plant_enclosure)"
+    ],
+    "why": "The brick walls of the open yard that stood here before 2018 (NE_plant_enclosure_walls, _N_wall and _cross_wall): the annex stands in their place. The gravel and mulch beds inside them are ground and stay, under the annex."
+   }
+  ]
+ }
+}
