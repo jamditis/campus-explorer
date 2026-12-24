@@ -1,0 +1,27 @@
+{
+  "zone": "Life Hall entrance tower",
+  "buildings": [
+    {
+      "name": "tower",
+      "style": "life_hall",
+      "frame": {"origin": [14.7, 106.2], "toward": [-0.23904, -0.97101]},
+      "walls": {"s": [35.56, 43.95], "u": [-1.81, 6.58], "z": [137.0, 147.75]},
+      "links": [3.96, 2.53],
+      "window": {"half": 1.79, "z": [145.11, 146.9], "posts": [-0.895, 0.0, 0.895], "rails": [146.01], "lintel": {"half": 1.955, "top": 147.225, "out": 0.035}, "sill": {"half": 1.81, "foot": 145.03, "out": 0.04}},
+      "frame_of_window": {"back": 0.07, "bar": 0.06, "deep": 0.035, "frame": "frame", "pane": "glass"},
+      "bands": [{"z": [144.36, 144.495], "out": 0.05}, {"z": [147.43, 147.8], "out": 0.05}],
+      "base": {"top": 138.76, "cap": 0.085, "out": 0.04, "cap_out": 0.06, "seam": 137.78},
+      "spouts": {"u": 5.9, "gutter": 0.86, "off": 0.07, "z": [147.95, 147.0, 144.6], "wide": 0.1},
+      "entrance": {
+        "u": -1.81,
+        "arch": {"at": 39.76, "spring": 141.45, "foot": 137.1, "outer": 2.43, "hole": 1.797, "out": 0.18, "orders": [[2.07, -0.0475], [1.98, 0.085], [1.89, 0.2175]], "joints": {"wide": 0.01, "z": [137.93, 139.99], "turn": [5.9, 45, 90, 135, 174.1], "spring": false}},
+        "glazing": {"front": 0.35, "deep": 0.035, "edge": 0.055, "bar": 0.05, "mullions": [-0.895, 0.0, 0.895], "transom": 141.47, "cap": 0.03, "fin": {"out": 0.11, "thick": 0.035, "over": 0.012}, "panel": {"z": [140.07, 140.555], "deep": 0.015}, "head": 140.02, "post": 0.05, "jamb": 0.03, "behind": 0.13},
+        "doors": {"z": [137.59, 140.02], "back": 0.045, "leaf": {"stile": 0.17, "top": 0.18, "foot": 0.33, "thick": 0.05, "bar": 0.99, "pull": [0.85, 1.095], "plate": 0.017, "bow": {"plate": [0.017, 0.113], "reach": 0.2, "out": 0.05, "rod": 0.0125, "bend": 0.03}}, "hinges": {"z": [137.755, 138.43, 139.115, 139.8], "off": 0.045, "half": 0.014, "high": 0.065}, "stop": [0.145, 137.84]},
+        "letters": {"text": "LIFE HALL", "s": [39.15, 40.43], "z": [140.185, 140.44], "out": 0.03},
+        "fittings": {"lamps": {"at": [36.975, 42.5], "z": [140.2, 140.38], "half": [0.205, 0.16], "out": 0.22}, "alarm": {"s": 36.95, "z": 139.65, "half": 0.08, "out": 0.07}, "reader": {"z": 138.63, "out": 0.05}}
+      },
+      "evidence": "Photographs of 2023 and 2026 laid on the walls by cameras solved together on the building's own corners (0.9 to 1.5 px, 1 to 3 cm); the roof's middle from the 2023 laser scan. Arch, stones, glazing, doors and their hardware, letters, lamps, bands and windows are read there; the east window in two aerial photographs of 2017.",
+      "unverified": "How far the door hardware stands out; the lower end of the downspouts."
+    }
+  ]
+}

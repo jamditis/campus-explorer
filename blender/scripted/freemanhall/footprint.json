@@ -1,0 +1,59 @@
+{
+  "zone": "freemanhall",
+  "own_tiles": true,
+  "own_tiles_why": "No other area owns the tile the hall stands in alone: in tiles of its own it can be built and exported without the ground round it.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "freeman_hall_old",
+        "meshes": [
+          "UC_Freeman_parapet_coping_UNVERIFIED",
+          "UV_Freeman_N_entrance_curtain_doors_canopy_UNVERIFIED",
+          "UV_Freeman_N_lettering_brick_wing_UNVERIFIED",
+          "UV_Freeman_N_screen_block_breezeway_UNVERIFIED",
+          "UV_Freeman_lettering_curve",
+          "UW_Freeman_globe_mesh",
+          "UY_Freeman_N_terracotta_3panel_window_bay_UNVERIFIED",
+          "UY_Freeman_roof_RTU_boxes_UNVERIFIED",
+          "VC_Freeman_N_entrance_glass_backplanes_UNVERIFIED",
+          "VE_Freeman_N_belt_midE_1_UNVERIFIED",
+          "VF_Freeman_N_belt_punch_midE_1_UNVERIFIED",
+          "VG_Freeman_N_shadow_deep_pierE_W_hi_UNVERIFIED",
+          "VH_Freeman_N_quoin_punch_Wtip_outer_UNVERIFIED",
+          "VI_Freeman_N_quoin_punch_Wtip_outer_UNVERIFIED",
+          "VJ_Freeman_N_quoin_punch_Wtip_outer_UNVERIFIED",
+          "VR_Freeman_N_belt_punch_pierE_0_UNVERIFIED",
+          "VR_Freeman_N_cream_lip_pierE_hi_UNVERIFIED",
+          "VT_Freeman_N_entrance_landing_UNVERIFIED",
+          "VT_Freeman_N_entrance_soffit_UNVERIFIED",
+          "VT_Freeman_N_rail_E_land",
+          "WS134_Balance_Kitchen_Freeman_dining_massing_LiDAR2023_OSM3128",
+          "WS134i_Balance_Kitchen_rooftop_units_LiDAR2023_clusters_UNVERIF",
+          "WS152_Freeman_E_facade_spandrel_bays_mirrorW_UNVERIFIED",
+          "WS152_Freeman_W_facade_spandrel_bays_UNVERIFIED",
+          "WS154_Freeman_roof_overhang_1m_soffit"
+        ],
+        "why": "The tower and its dining hall are built whole here from photographs of 2016 to 2026 and the 2023 LiDAR: the old walls, windows, roofs and machines go, and the canopy, letters, screen and steps of an entrance in the north end, where a photograph shows plain brick."
+      },
+      {
+        "name": "freeman_hall_in_shared_meshes",
+        "ring": [
+          [-93.82, -167.69],
+          [-107.78, -225.42],
+          [-107.39, -225.51],
+          [-109.91, -235.91],
+          [-111.56, -235.51],
+          [-118.12, -262.63],
+          [-78.08, -272.32],
+          [-70.98, -242.97],
+          [-77.49, -241.39],
+          [-71.07, -214.86],
+          [-86.82, -211.05],
+          [-77.29, -171.68]
+        ],
+        "keep": ["^(?!(?:1286 Valley Road|Roof_pent|Roof_parapet|Roof_vent|el_vent_hoods))"],
+        "why": "The old tower's plain walls and roof bear the name of a house on Valley Road, whose mesh they share, and the old penthouse, parapet and vents were joined with other buildings' meshes; the ring, 1 m outside the eaves, takes only the pieces that stand on Freeman Hall."
+      }
+    ]
+  }
+}

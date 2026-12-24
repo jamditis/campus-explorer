@@ -1,0 +1,21 @@
+{
+ "zone": "Drop-In Center fittings",
+ "buildings": [
+  {
+   "name": "fittings",
+   "style": "drop_in_center",
+   "frame": {"origin": [55.4456, 296.8966], "toward": [-0.44558, -0.89524]},
+   "evidence": "Photograph of 22 June 2016, laid on the west wall (2 to 3 cm).",
+   "unverified": "The metal of the letters; what the small round lamp at the north chimney hangs on (leaves hide it).",
+   "letters": [
+    {"text": "DROP IN CENTER", "at": [0.43, 1.87], "z": [140.01, 140.12]},
+    {"text": "HEALTH PROMOTION", "at": [0.54, 1.75], "z": [139.83, 139.91]}
+   ],
+   "off": [0.004, 0.014],
+   "meters": {"at": [10.0, 10.5], "out": 0.22, "z": [139.06, 139.555], "split": 10.23, "pipes": [10.08, 10.17], "radius": 0.028},
+   "conduits": [{"at": 10.82, "z": [138.5, 139.93], "wide": 0.07, "out": 0.06}, {"at": 10.77, "z": [140.23, 140.5], "wide": 0.03, "out": 0.03}],
+   "flood": {"at": [6.98, 7.3], "z": [140.2, 140.39], "u": [-0.32, -0.12], "arm": [7.12, 140.52], "box": [6.8, 140.46]},
+   "lamp": {"u": 3.0, "top": [-0.36, 142.68], "hood": [-0.315, 142.52], "foot": [-0.25, 142.3], "radius": 0.07}
+  }
+ ]
+}

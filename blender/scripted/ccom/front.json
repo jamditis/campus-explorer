@@ -5,8 +5,8 @@
     {
       "name": "west", "style": "ccom_exterior",
       "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
-      "evidence": "Wall, windows, blocks, string and downspouts: the drone photograph and two photographs from the ground, each laid on the wall's plane and on the frames' plane; they agree within 3 to 6 cm.",
-      "unverified": "The north end wall (no photograph shows it whole; it stands as far behind its eave as the west wall does), the walls beside Life Hall, how far the blinds hang down today, and what the plates beside the hose couplings say (one reads FDC).",
+      "evidence": "Wall, windows, blocks, string and downspouts: the drone photograph and two photographs from the ground, each laid on the wall's plane and on the frames' plane; they agree within 3 to 6 cm. The north end wall and its two downspouts: a photograph of 2026 from Life Hall's front and two aerial photographs of 2017, laid on that wall's plane (10 to 30 cm). Beside its eave the upper wall stands 1.7 m further south: 2023 laser scan (5 cm).",
+      "unverified": "The ground floor's walls beside Life Hall, under that building's roof (no photograph shows them), how far the blinds hang down today, and what the plates beside the hose couplings say (one reads FDC).",
       "ring": [[-9.9683, 39.463], [-22.4303, -12.6887], [-11.7199, -15.2481], [0.7422, 36.9036]],
       "wall": {"u": 3.388, "north": -29.2, "south": 24.42, "foot": 135.4, "top": 147.0, "thick": 0.66},
       "windows": {
@@ -25,7 +25,7 @@
         "signs": [[23.7, 24.14, 137.62, 137.8], [23.72, 24.23, 137.33, 137.47]], "couplings": [[23.82, 137.05], [24.08, 137.05]]
       },
       "spouts": {"wide": 0.1, "off": 0.03, "gutter": [2.15, 147.28], "bend": 146.45, "at": [[-22.6, 136.95], [-12.8, 137.0], [14.1, 136.45], [23.36, 135.9]]},
-      "north": {"free": 12.85, "back": 27.2, "jog": -30.95, "life": -28.3}
+      "north": {"free": 13.7, "back": 27.2, "jog": -30.95, "life": -28.3, "over": 141.9, "lid": {"s": [-28.5, -27.2], "u": [26.8, 32.35], "z": [144.855, 144.885]}, "gutter": [1.2, 147.28], "spouts": [[11.35, 136.95], [19.9, 144.62]]}
     },
     {
       "name": "tower", "style": "ccom_exterior",

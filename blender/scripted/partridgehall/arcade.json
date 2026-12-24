@@ -1,0 +1,38 @@
+{
+ "zone": "partridgehall_arcade",
+ "buildings": [
+  {
+   "name": "arcade",
+   "style": "partridge_hall",
+   "evidence": "Arches, tile roof, gutter, lanterns, doors, letters and benches: photographs of May 2022, April 2023, September 2024 and October 2026 taken from the ground. The south end of the roof, with its round end tiles, its gutter and pipe and a white box under it: the photograph of April 2023, within 0.05 m; the scan sees the eave 0.2 m farther out, as it blurs every edge. Floor level: laser scan of 2023.",
+   "unverified": "The shape of the lanterns' irons, the slats and feet of the benches, the round lights in the ceiling and what the white box is are drawn by eye. The north end of the roof repeats the south end.",
+   "frame": {"origin": [-70.0, 234.0], "toward": [0.073587, 0.997289]},
+   "ring": [[10.05, -0.6], [32.51, -0.6], [32.51, 1.39], [10.05, 1.39]],
+   "s": [10.26, 32.3],
+   "over": [10.05, 32.51], "front": -0.1, "back": 1.39, "floor": [138.5, 140.16],
+   "wall": {
+    "arches": {"at": [12.72, 17.0, 21.28, 25.56, 29.84], "half": 1.8, "spring": 142.22, "crown": 143.17},
+    "thick": 0.3, "z": [138.2, 141.15, 143.5],
+    "cap": {"z": [141.1, 141.265], "out": 0.06},
+    "courses": {"levels": [140.25, 140.55, 140.85], "joint": 0.012, "deep": 0.012}
+   },
+   "roof": {
+    "eave": -0.42, "level": 143.665, "fall": 0.53, "soffit": 143.4, "ceiling": 143.24,
+    "inside": 0.25, "back": 1.55, "wall": 1.49, "face": 0.05,
+    "tiles": {"pitch": 0.22, "out": 0.1, "low": 0.06, "reach": 0.32, "radius": 0.075},
+    "rake": {"length": 0.42, "radius": 0.12, "high": 0.11, "in": 0.05, "low": 0.04},
+    "gutter": [[-0.09, 143.42], [0.0, 143.42], [0.04, 143.46], [0.05, 143.55], [-0.09, 143.55]],
+    "guard": {"at": [0.12, 0.22], "over": [0.08, 0.13], "clamps": 1.05, "bar": 0.012}
+   },
+   "pipes": {"s": [10.1, 32.46], "wide": 0.11, "wall": 0.0, "from": 0.17, "out": 0.08, "bend": 142.98, "foot": 139.9, "clips": [142.6, 141.6]},
+   "lanterns": {"at": [10.62, 14.86, 19.14, 23.42, 27.7, 31.94], "z": 142.42, "out": 0.25, "tall": 0.74, "scale": 1.3},
+   "downlights": {"u": 0.75, "radius": 0.09},
+   "letters": {"z": [141.85, 142.04], "off": [0.004, 0.028], "words": [["THE GRADUATE SCHOOL", 24.67, 26.53], ["SCHOOL OF NURSING", 16.45, 18.2]]},
+   "benches": {"s": [[16.1, 17.95], [24.6, 26.45]], "u": 1.18, "seat": 140.58, "deep": 0.46, "top": 140.92},
+   "alarm": [16.2, 142.12, 0.12],
+   "white_box": [10.15, 143.27, 0.2],
+   "call_box": [12.12, 141.0, 0.1],
+   "door_lamps": [[11.48, 142.62], [31.08, 142.62]]
+  }
+ ]
+}

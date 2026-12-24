@@ -1,0 +1,142 @@
+{
+  "zone": "Freeman Hall dining hall roof",
+  "buildings": [
+    {
+      "name": "diningroof",
+      "style": "freeman_hall",
+      "frame": {"origin": [-92.268, -170.22], "toward": [-0.235142, -0.971961]},
+      "roofs": [
+        {
+          "plan": [
+            [[42.29, 63.2], [13.88, 30.07]],
+            [[60.0, 94.89], [14.45, 30.07]],
+            [[84.7, 94.89], [13.82, 30.07]],
+            [[66.7, 94.89], [20.0, 36.8]]
+          ],
+          "deck": 130.61,
+          "rim": 0.14,
+          "soffit": 0.05,
+          "bands": [[130.55, 130.65, 0.0, "white_edge"], [130.25, 130.55, 0.03, "fascia_light"]]
+        },
+        {
+          "plan": [[[69.0, 94.89], [-2.39, 15.1]]],
+          "deck": 129.68,
+          "rim": 0.12,
+          "bands": [
+            [129.66, 129.72, 0.0, "white_edge"],
+            [129.55, 129.66, 0.02, "fascia_light"],
+            [129.52, 129.55, 0.0, "white_edge"],
+            [129.36, 129.52, 0.03, "fascia"]
+          ]
+        }
+      ],
+      "link": {
+        "line": [[58.31, 129.9], [65.5, 128.88], [69.35, 128.88]],
+        "u": [-0.66, 14.96],
+        "bands": [
+          [-0.03, 0.0, 0.1, "white_roof"],
+          [-0.09, -0.03, 0.0, "white_edge"],
+          [-0.2, -0.09, 0.02, "fascia_light"],
+          [-0.23, -0.2, 0.0, "white_edge"],
+          [-0.36, -0.23, 0.03, "fascia"]
+        ]
+      },
+      "canopies": [
+        {
+          "plan": [[[94.06, 97.2], [13.75, 23.15]]],
+          "deck": 128.7,
+          "rim": 0.08,
+          "bands": [
+            [128.64999999999998, 128.73, 0.0, "white_edge"],
+            [128.47, 128.64999999999998, 0.02, "white_edge"]
+          ]
+        },
+        {
+          "plan": [[[94.06, 96.1], [-1.36, 4.65]]],
+          "deck": 128.60999999999999,
+          "rim": 0.08,
+          "bands": [
+            [128.55999999999997, 128.64, 0.0, "white_edge"],
+            [128.38, 128.55999999999997, 0.02, "white_edge"]
+          ]
+        }
+      ],
+      "on": [
+        {
+          "label": "_machines_and_skylights",
+          "deck": 129.68,
+          "skylights": [
+            {"at": [74.55, 3.4], "size": [1.25, 2.15], "top": 130.14},
+            {"at": [74.55, 7.95], "size": [1.25, 2.15], "top": 130.14},
+            {"at": [79.45, 3.4], "size": [1.25, 2.15], "top": 130.14},
+            {"at": [79.45, 7.95], "size": [1.25, 2.15], "top": 130.14},
+            {"at": [84.42, 3.4], "size": [1.25, 2.15], "top": 130.14},
+            {"at": [84.42, 7.95], "size": [1.25, 2.15], "top": 130.14}
+          ],
+          "ducts": [
+            {"s": [77.1, 85.2], "u": [3.35, 4.25], "z": [130.22, 130.98]},
+            {"s": [68.75, 74.0], "u": [6.1, 7.5], "z": [130.2, 131.3]},
+            {"s": [73.8, 82.2], "u": [6.4, 7.4], "z": [130.25, 131.01]}
+          ],
+          "cases": [{"s": [85.1, 89.2], "u": [3.25, 4.6], "top": 131.3, "key": "duct", "foot": 130.0}],
+          "fans": [
+            [[79.15, 5.95], 131.84, 0.68, "steel"],
+            [[80.12, 4.93], 131.84, 0.68, "steel"],
+            [[90.15, 4.95], 132.05, 0.6, "steel"]
+          ],
+          "vents": [[[73.1, 1.6], 0.12, 0.09], [[72.2, 2.0], 0.2, 0.05], [[83.0, 9.6], 0.3, 0.05]]
+        },
+        {
+          "label": "_machines_and_skylights",
+          "deck": 130.61,
+          "fans": [
+            [[79.1, 19.5], 132.7, 0.6, "steel"],
+            [[86.75, 19.15], 132.0, 0.55, "steel"],
+            [[77.0, 26.75], 131.9, 0.62, "steel"],
+            [[85.6, 26.9], 131.9, 0.58, "steel"],
+            [[61.15, 23.35], 131.7, 0.45, "steel"]
+          ],
+          "hoods": [[[57.6, 19.55], 1.2, 0.42, "white"]],
+          "cases": [{"s": [60.5, 61.9], "u": [18.2, 20.4], "top": 131.92, "key": "steel"}]
+        },
+        {
+          "label": "_machines_UNVERIFIED",
+          "deck": 129.68,
+          "cases": [
+            {
+              "s": [75.1, 77.85],
+              "u": [10.2, 15.0],
+              "top": 131.88,
+              "key": "white",
+              "grilles": 2,
+              "foot": 129.9
+            },
+            {"s": [72.9, 73.7], "u": [11.9, 14.0], "top": 131.0, "key": "steel"},
+            {"s": [74.3, 74.75], "u": [13.0, 13.6], "top": 130.95, "key": "steel"},
+            {"s": [87.1, 88.3], "u": [9.95, 11.35], "top": 131.8, "key": "white", "grilles": 1},
+            {"s": [87.1, 88.3], "u": [11.55, 12.95], "top": 131.8, "key": "white", "grilles": 1},
+            {"s": [91.4, 92.0], "u": [4.7, 5.3], "top": 130.0, "key": "steel"},
+            {"s": [91.5, 92.1], "u": [7.1000000000000005, 7.7], "top": 130.0, "key": "steel"},
+            {"s": [87.9, 88.5], "u": [5.15, 5.75], "top": 130.0, "key": "steel"}
+          ]
+        },
+        {
+          "label": "_machines_UNVERIFIED",
+          "deck": 130.61,
+          "fans": [[[83.3, 20.85], 131.9, 0.38, "steel"], [[45.55, 15.7], 131.65, 0.4, "steel"]],
+          "cases": [
+            {"s": [79.6, 81.6], "u": [27.6, 29.3], "top": 132.8, "key": "steel", "grilles": 1},
+            {"s": [81.8, 83.8], "u": [24.3, 26.1], "top": 132.07, "key": "steel"}
+          ]
+        },
+        {
+          "label": "_machines_UNVERIFIED",
+          "deck": 128.87,
+          "fans": [[[65.3, 7.3], 129.85, 0.24, "steel"], [[66.0, 12.0], 129.75, 0.24, "steel"]]
+        }
+      ],
+      "evidence": "Edges, heights and the slope of the link's roof: the laser scan of 2023 (3 to 10 cm). The bands of the edges, the skylights, both ducts and the fans: a photograph from the air of 2017, turned on the scan (0.2 to 0.4 m), and one of 2016.",
+      "unverified": "The two canopies on the south side, whose edges the scan shows and no photograph but one from the air. The cooling machines on the low roof, two of the high one and the small things on the link's roof, which came after those photographs or are too small in them: their boxes are the scan's."
+    }
+  ]
+}

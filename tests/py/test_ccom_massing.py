@@ -202,10 +202,12 @@ class CcomShellPlan(unittest.TestCase):
         ring = [tuple(p) for p in self.part["ring"]]
         self.assertGreater(geom.area(ring), 2000)
         ops = massing.edge_openings(ring, self.part["openings"])
-        # the loading dock's two doors on the south wall, and the edges behind the measured
-        # west and north walls, which are open from end to end
+        # the loading dock's two doors on the south wall, the edges behind the measured west and
+        # north walls, which are open from end to end, and two beside Life Hall, where the rooms
+        # reach on under that building's roof (z 144.7) and the upper wall stands further back
         n = len(ring)
-        self.assertEqual(sorted(ops), [2, *range(12, n)])
+        self.assertEqual(sorted(ops), [2, *range(10, n)])
+        self.assertEqual({o[3] for k in (10, 11) for o in ops[k]}, {144.87, 148.0})
         for k in range(12, n):
             long = math.dist(ring[k], ring[(k + 1) % n])
             self.assertAlmostEqual(ops[k][0][0], 0.0, 2)

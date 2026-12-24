@@ -4,7 +4,7 @@ east, gutters and boards along the eaves, cap tiles, snow guards. Pure."""
 
 import math
 
-from facade import blocks, lowroof
+from facade import blocks, eaves, lowroof
 from facade.lines import Line
 
 TILE = {"pitch": 0.2115, "radius": 0.082, "low": 0.02, "reach": 0.36}
@@ -26,20 +26,6 @@ def slab(tops, thick):
                 count[p, q] = True
     sides = [[(*p[:2], p[2] - thick), (*q[:2], q[2] - thick), q, p] for p, q in count]
     return sides, [ring[::-1] for ring in down]
-
-
-def gutter(lip, z0, z1, wide=0.17, t=0.014):
-    """The profile of a gutter with a bent front whose lip lies `lip` out."""
-    back = lip - wide
-    out = [(back, z0 + 0.02), (back + 0.02, z0), (lip - 0.05, z0), (lip, z0 + 0.06), (lip, z1)]
-    out += [(lip - t, z1), (lip - t, z0 + 0.06 + t / 2), (lip - 0.05 - t / 2, z0 + t)]
-    return [
-        *out,
-        (back + 0.02 + t / 2, z0 + t),
-        (back + t, z0 + 0.02 + t / 2),
-        (back + t, z1),
-        (back, z1),
-    ]
 
 
 def put(tile, clay, dark):
@@ -161,36 +147,10 @@ def _longer(path, more):
 
 def _eaves(o):
     """Gutters, boards and soffits along every eave, and the trim on the west and north walls."""
-    n, out = o.plan["eaves"], []
-    (d1, a0, a1), (d2, b0, b1) = n["boards"]
-    inner, wall = n["wall"]
-    box = [(inner, wall), (d2 - 0.034, b0 + 0.01), (d2 - 0.034, a1), (inner, a1)]
-    flat = [
-        (d2 - 0.04, a0 + 0.012),
-        (d1 - 0.034, a0 + 0.012),
-        (d1 - 0.034, a1 - 0.01),
-        (d2 - 0.04, a1 - 0.01),
-    ]
-    boards = [
-        [(d - 0.035, z0), (d, z0), (d, z1), (d - 0.035, z1)]
-        for d, z0, z1 in ((d1, a0, a1), (d2, b0, b1))
-    ]
-    z = o.plan["foot"]  # under the gutter and in the gap behind it the roof's white body is dark
-    under = [
-        (
-            "soffit",
-            [(d1 - 0.01, z - 0.02), (-0.13, z - 0.02), (-0.13, z + 0.01), (d1 - 0.01, z + 0.01)],
-        ),
-        ("frame", [(-0.13, z - 0.02), (0.015, z - 0.02), (0.015, z + 0.02), (-0.13, z + 0.02)]),
-    ]
-    pipe = gutter(0.02, *n["gutter"])
+    out, (*under, (key, more, pipe)) = [], eaves.boxed(o.plan["eaves"], o.plan["foot"])
     for path in o.eaves():
-        out.append(("soffit", blocks.strip(_longer(path, -0.02), box)))
-        out.append(("soffit", blocks.strip(_longer(path, -0.04), flat)))
-        out += [(key, blocks.strip(_longer(path, -0.03), ring)) for key, ring in under]
-        out += [("frame", blocks.strip(_longer(path, 0.02), ring)) for ring in boards]
-    out += [("frame", blocks.strip(_longer(path, 0.04), pipe)) for path in o.gutters()]
-    return out
+        out += [(k, blocks.strip(_longer(path, far), ring)) for k, far, ring in under]
+    return out + [(key, blocks.strip(_longer(path, more), pipe)) for path in o.gutters()]
 
 
 def _tiles(o):
@@ -261,7 +221,7 @@ def parts(plan):
         (trim["out"], trim["z"][1]),
         (-0.03, trim["z"][1]),
     ]
-    faces = blocks.strip([(-29.2, 12.8), (-29.2, 3.388), (plan["tower"], 3.388)], ring)
+    faces = blocks.strip([(-29.2, 26.9), (-29.2, 3.388), (plan["tower"], 3.388)], ring)
     faces += blocks.strip([(plan["gable"], 3.388), (24.42, 3.388), (24.42, 3.75)], ring)
     faces += blocks.strip([(27.33, 14.5), (27.33, 45.98), (19.7, 45.98)], ring)
     return [

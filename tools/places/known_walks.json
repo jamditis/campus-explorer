@@ -45,6 +45,12 @@
       "free_end": true,
       "points": [[-257.3, 47.4], [-255.9, 44.2]],
       "source": "the model (blender/scripted/redhawkdeck/towers.json, quads/): the door's sill stands 0.15 m over the bricks, from a photograph of 2016 and the 2023 LiDAR; whether that step is there today is UNVERIFIED"
+    },
+    {
+      "name": "Life Hall: over the brick forecourt to the entrance",
+      "free_end": true,
+      "points": [[-14.2, -73.1], [-8.0, -70.8], [-3.0, -69.4], [2.8, -68.3]],
+      "source": "the model (blender/scripted/quads/college_front.json): the walk and forecourt of brick, from the 2023 LiDAR, the NJ 2020 ortho and photographs"
     }
   ]
 }

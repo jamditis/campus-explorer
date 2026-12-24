@@ -46,12 +46,12 @@
      10.736
     ],
     [
-     17.571,
-     32.009
+     17.629,
+     30.917
     ],
     [
-     12.624,
-     33.081
+     12.366,
+     32.213
     ],
     [
      13.004,
@@ -118,6 +118,45 @@
     15
    ],
    "openings": [
+    {
+     "at": [
+      12.623,
+      33.128
+     ],
+     "to": [
+      13.004,
+      34.693
+     ],
+     "z0": 133.0,
+     "z1": 148.0,
+     "why": "the north wall's end stands in front.json (style ccom_exterior)"
+    },
+    {
+     "at": [
+      17.629,
+      30.917
+     ],
+     "to": [
+      12.366,
+      32.213
+     ],
+     "z0": 133.0,
+     "z1": 144.87,
+     "why": "the rooms reach on to the north here under Life Hall's roof, whose block closes them"
+    },
+    {
+     "at": [
+      12.366,
+      32.213
+     ],
+     "to": [
+      12.623,
+      33.127
+     ],
+     "z0": 133.0,
+     "z1": 144.87,
+     "why": "the rooms reach on to the north here under Life Hall's roof, whose block closes them"
+    },
     {
      "at": [
       -12.348,

@@ -147,6 +147,90 @@
       "x": -280.5,
       "z": 148.7,
       "source": "the model (blender/scripted/panzercenter/westblock.json), after photographs"
+    },
+    {
+      "osm": "way/313021866",
+      "name": "Life Hall: the entrance",
+      "x": 3.2,
+      "z": -68.1,
+      "source": "the model (blender/scripted/lifehall/), after photographs"
+    },
+    {
+      "osm": "way/313021868",
+      "name": "Memorial Auditorium: the lobby doors",
+      "x": 35.4,
+      "z": -107.6,
+      "source": "the model (blender/scripted/lifehall/), after photographs"
+    },
+    {
+      "osm": "way/313021868",
+      "name": "Memorial Auditorium: the north doors",
+      "x": 53.4,
+      "z": -121.3,
+      "source": "the model (blender/scripted/lifehall/), after photographs"
+    },
+    {
+      "osm": "way/312845860",
+      "name": "Freeman Hall: the entrance",
+      "x": -103.6,
+      "z": 217.6,
+      "source": "the model (blender/scripted/freemanhall/), after photographs"
+    },
+    {
+      "osm": "way/312845860",
+      "name": "Freeman Hall: the side door at the ramp",
+      "x": -101.0,
+      "z": 204.5,
+      "source": "the model (blender/scripted/freemanhall/), after photographs"
+    },
+    {
+      "osm": "way/313021863",
+      "name": "Harry A. Sprague Library: the entrance",
+      "x": -57.9,
+      "z": -35.5,
+      "source": "the model (blender/scripted/spraguelibrary/), after photographs"
+    },
+    {
+      "osm": "way/313021863",
+      "name": "Harry A. Sprague Library: Cafe Diem",
+      "x": -47.3,
+      "z": -56.3,
+      "source": "the model (blender/scripted/spraguelibrary/), after photographs"
+    },
+    {
+      "osm": "way/313023306",
+      "name": "Schmitt Hall: the entrance",
+      "x": 10.0,
+      "z": -140.8,
+      "source": "the model (blender/scripted/schmitthall/), after photographs"
+    },
+    {
+      "osm": "way/313026395",
+      "name": "Partridge Hall: the entrance",
+      "x": -69.2,
+      "z": -255.3,
+      "source": "the model (blender/scripted/partridgehall/), after photographs"
+    },
+    {
+      "osm": "way/313026395",
+      "name": "Partridge Hall: the north-west porch",
+      "x": -97.0,
+      "z": -266.0,
+      "source": "the model (blender/scripted/partridgehall/), after photographs"
+    },
+    {
+      "osm": "way/313027426",
+      "name": "Richardson Hall: the porch",
+      "x": 77.4,
+      "z": -245.8,
+      "source": "the model (blender/scripted/richardsonhall/), after photographs"
+    },
+    {
+      "osm": "way/313027427",
+      "name": "Health Drop-In Center: the door",
+      "x": 58.7,
+      "z": -285.3,
+      "source": "the model (blender/scripted/dropincenter/), after photographs"
     }
   ]
 }

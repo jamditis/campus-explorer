@@ -1,0 +1,23 @@
+{
+ "zone": "Drop-In Center roof",
+ "buildings": [
+  {
+   "name": "roof",
+   "style": "drop_in_center",
+   "frame": {"origin": [55.4456, 296.8966], "toward": [-0.44558, -0.89524]},
+   "evidence": "Ridge and slopes: laser scan of 2017 (3 cm, 313 points). Eave boards, the dark patch of shingles before the north chimney, the shingles that hide most of the west verge board, the deeper eave behind the west chimney and the verge: photograph of 22 June 2016 (3 cm). The east hood's ridge and slopes: the scan (5 cm).",
+   "unverified": "Thickness of the shingles and of the verge boards; the underside; what carries the east hood; the colour of its gable.",
+   "ridge": [3.75, 143.41], "slope": 0.6527, "course": 0.14, "butt": 0.014, "thick": 0.16,
+   "west": [
+    {"s": [-0.14, 13.6], "eave": -0.39, "board": -0.36, "z": [140.50, 140.655], "ends": [-0.10, 12.45]},
+    {"s": [13.6, 16.42], "eave": -1.12, "board": -1.08, "z": [140.045, 140.195], "ends": [13.57, 16.38], "panel": 13.585}
+   ],
+   "east": {"s": [-0.12, 16.4], "eave": 7.89, "board": 7.86, "z": [140.50, 140.655], "ends": [-0.10, 16.38]},
+   "board": 0.03, "wall": [0.05, 7.45],
+   "patch": {"s": [-0.115, 0.58], "u": [1.88, 2.77], "out": 0.012},
+   "verge": {"high": 0.175, "thick": 0.025, "s": [-0.12, 16.4], "west": [-0.09, 16.37]},
+   "hood": {"ridge": [8.95, 142.08], "slope": 0.62, "half": 2.0, "u": [5.2, 8.62], "thick": 0.1, "gable": [7.45, 8.5], "level": 140.92,
+    "brackets": [7.25, 10.65], "bracket": [140.0, 0.9, 0.08]}
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+  "zone": "Life Hall north pavilion",
+  "buildings": [
+    {
+      "name": "pavilion",
+      "style": "life_hall",
+      "frame": {"origin": [14.7, 106.2], "toward": [-0.23904, -0.97101]},
+      "walls": {"s": [2.25, 18.98], "u": [1.24, 18.3], "z": [137.0, 145.9]},
+      "link": 3.96,
+      "radii": {"band": 1.83, "ring": 1.745, "glass": 1.49},
+      "steps": {"count": 5, "deep": 0.35},
+      "band_out": 0.03,
+      "spring": 142.39,
+      "frame_of_window": {"edge": 0.055, "bar": 0.05, "deep": 0.035, "mullions": [-0.88, 0.0, 0.88]},
+      "fin": {"out": 0.11, "thick": 0.035, "over": 0.012},
+      "west": {"at": [6.06, 10.63, 15.2], "foot": 138.1, "frame": 138.2, "transoms": [139.45, 140.94, 142.4], "sill": {"low": 138.095, "d": [-0.05, 0.36], "z": [138.14, 138.2]}},
+      "north": {"at": [5.21, 9.78, 14.35], "foot": 137.3, "frame": 137.75, "transoms": [139.45, 140.94, 142.4], "sill": {"low": 137.2, "d": [0.12, 0.36], "z": [137.7, 137.75]}},
+      "pillars": {"half": 0.36, "out": 0.12, "foot": [[0.07, 138.0], [0.04, 138.12]]},
+      "string": {"z": [142.25, 142.39], "out": 0.05},
+      "eave_band": {"z": [145.42, 145.87], "out": 0.045},
+      "base": {"top": 138.76, "cap": 0.085, "out": 0.04, "cap_out": 0.06, "seam": 138.09, "blocks": [-1.85, -0.925, 0.0, 0.925, 1.85], "ends": [3.285, 17.975]},
+      "spouts": {"at": [["west", 2.78, 137.6], ["west", 18.3, 137.6], ["south", 2.05, 137.6]], "gutter": 1.09, "off": 0.07, "foot": 0.13, "z": [146.12, 145.1], "wide": 0.13, "shoe": 137.78, "straps": [143.6, 140.6]},
+      "evidence": "West front: photographs of 2023 and 2026 on solved cameras (1 to 3 cm). North front: the aerial photograph of 2016 (about 10 cm). East wall: the roof's edge in the 2023 laser scan less the depth of the eaves; two aerial photographs of 2017 show it plain.",
+      "unverified": "The five steps of the reveals (counted; their depths are equal parts of the measured 0.35 m), the feet of the pillars and the glazing below 138.2 on the north front."
+    }
+  ]
+}

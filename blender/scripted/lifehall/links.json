@@ -1,0 +1,19 @@
+{
+  "zone": "Life Hall links",
+  "buildings": [
+    {
+      "name": "links",
+      "style": "life_hall",
+      "frame": {"origin": [14.7, 106.2], "toward": [-0.23904, -0.97101]},
+      "foot": 137.0,
+      "window": {"half": 1.456, "z": [138.2, 142.37], "posts": [-0.725, 0.0, 0.725], "rails": [139.24, 140.285, 141.325], "lintel": {"half": 1.62, "top": 142.68, "out": 0.035}, "sill": {"half": 1.476, "foot": 138.095, "out": 0.05}},
+      "frame_of_window": {"back": 0.07, "bar": 0.055, "deep": 0.035, "frame": "frame", "pane": "glass"},
+      "coping": {"z": [144.375, 144.56, 144.735, 144.91], "out": [0.03, 0.05, 0.07], "wide": 0.35, "length": 3.05},
+      "base": {"top": 138.76, "cap": 0.085, "out": 0.04, "cap_out": 0.06, "seam": 138.09, "blocks": [-1.85, -0.925, 0.0, 0.925, 1.85]},
+      "north": {"s": [18.98, 35.56], "u": [3.93, 18.45], "windows": [22.28, 27.22, 32.16], "roof": 144.52, "curb": 0.3, "first": 21.55},
+      "south": {"s": [43.95, 70.66], "bend": 48.66, "centre": [60.03, 35.68], "radius": 35.1, "windows": [-11.15, -3.1, 4.97, 13.03], "first": {"at": 46.93, "half": 1.515, "lintel": 1.68}, "joint": 49.95, "behind": [[70.66, 2.62], [68.8, 2.62], [68.8, 15.8], [47.85, 15.8], [47.85, 6.58], [43.95, 6.58]], "college": {"s": 70.85, "u": 15.8, "thick": 0.3}, "curbs": [0, 0, 0, 0, 0, 0, 0], "roof": 144.6},
+      "evidence": "Walls, windows, lintels, base and coping: photographs of 2016 to 2026 on cameras solved together (1 to 3 cm in the north, about 5 cm on the round wall). The round wall is one circle through its four windows and the College's corner. Roof levels and back edges: 2023 laser scan; both roofs are white in the aerial photographs of 2020, 2023 and 2025 (the south one was black in 2017). The joints between the base's blocks have the pavilion's spacing.",
+      "unverified": "How far lintels, sills and the base stand out (3 to 6 cm, by their shadows); the joints in the base, which hedges hide."
+    }
+  ]
+}

@@ -105,5 +105,6 @@ def parts(plan):
         _extras(n, plan["deck"], out)
     for n in plan["ducts"]:
         _duct(n, plan["deck"], out)
-    _condenser(plan["condenser"], plan["deck"], out)
+    if "condenser" in plan:
+        _condenser(plan["condenser"], plan["deck"], out)
     return [("_roof_machines_UNVERIFIED", list(out.items()), [])]

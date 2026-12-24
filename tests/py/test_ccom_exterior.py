@@ -26,6 +26,7 @@ from ccom import (  # noqa: E402
     tower,
     west,
 )
+from facade import eaves  # noqa: E402
 from facade.lines import frame  # noqa: E402
 
 AREA = ROOT / "scripted" / "ccom"
@@ -41,7 +42,7 @@ PLANS = {
 FLOORS = json.loads((AREA / "interior.json").read_text())["interiors"]
 PARTS = {name: MODULES[name].parts(plan) for name, plan in PLANS.items()}
 UNVERIFIED = {
-    "_blinds_UNVERIFIED", "_north_end_UNVERIFIED", "_belfry_inside_UNVERIFIED",
+    "_blinds_UNVERIFIED", "_beside_life_hall_UNVERIFIED", "_belfry_inside_UNVERIFIED",
     "_roof_machines_UNVERIFIED", "_link_inside_UNVERIFIED", "_tower_blinds_UNVERIFIED",
     "_gable_downspout_UNVERIFIED", "_south_window_middle_UNVERIFIED", "_south_blinds_UNVERIFIED",
 }  # fmt: skip
@@ -350,7 +351,7 @@ class Roofs(unittest.TestCase):
                 self.assertAlmostEqual(math.hypot(nx, ny) / nz, plan["pitch"], 3)
 
     def test_the_gutter_is_a_trough(self):
-        ring = roofs.gutter(0.02, 147.31, 147.455)
+        ring = eaves.gutter(0.02, 147.31, 147.455)
         self.assertGreater(geom.area([(p[0], p[1]) for p in ring]), 0)
         self.assertFalse(crosses(ring))
         self.assertLess(geom.area([(p[0], p[1]) for p in ring]), 0.3 * 0.17 * 0.145)

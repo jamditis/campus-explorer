@@ -1,0 +1,266 @@
+{
+  "zone": "Freeman Hall dining hall",
+  "buildings": [
+    {
+      "name": "dining",
+      "style": "freeman_hall",
+      "frame": {"origin": [-92.268, -170.22], "toward": [-0.235142, -0.971961]},
+      "blocks": [
+        {
+          "label": "_walls",
+          "key": "brick",
+          "boxes": [
+            [[43.0, 50.0], [14.0, 29.35], [121.3, 130.35]],
+            [[50.0, 58.5], [15.95, 29.35], [121.3, 130.35]],
+            [[58.5, 94.2], [14.9, 29.35], [121.3, 130.35]],
+            [[63.4, 84.5], [14.52, 14.9], [128.5, 130.35]],
+            [[58.5, 59.1], [-0.4, 14.9], [124.7, 129.6]],
+            [[68.1, 94.2], [29.35, 36.1], [121.3, 130.35]]
+          ]
+        },
+        {
+          "label": "_walls",
+          "key": "brick",
+          "boxes": [[[69.25, 93.8], [-2.05, 14.95], [123.6, 129.45]]]
+        },
+        {
+          "label": "_low_south_wall_UNVERIFIED",
+          "key": "brick",
+          "boxes": [
+            [[93.8, 94.18], [-2.05, 14.95], [123.6, 129.45]],
+            [[94.2, 96.95], [17.0, 21.9], [121.9, 128.5]]
+          ]
+        },
+        {
+          "label": "_east_and_north_walls_UNVERIFIED",
+          "key": "brick",
+          "boxes": [
+            [[42.6, 43.0], [13.9, 29.75], [121.3, 130.35]],
+            [[43.0, 67.7], [29.35, 29.75], [121.3, 130.35]],
+            [[67.7, 68.1], [29.35, 36.5], [121.3, 130.35]],
+            [[68.1, 94.2], [36.1, 36.5], [121.3, 130.35]]
+          ]
+        }
+      ],
+      "glass": [
+        {
+          "label": "_walls",
+          "side": [15.95, 0],
+          "wall": [50.0, 50.84],
+          "z": [126.92, 129.95],
+          "face": 0.05,
+          "back": 0.4,
+          "post": 0.09,
+          "proud": 0.04,
+          "lights": 1,
+          "rows": [[126.98, 128.39, "glass"], [128.47, 129.37, "glass"], [129.45, 129.88, "blind"]]
+        },
+        {
+          "label": "_walls",
+          "side": [15.95, 0],
+          "wall": [50.84, 51.94],
+          "z": [126.92, 129.95],
+          "face": 0.05,
+          "back": 0.4,
+          "post": 0.09,
+          "proud": 0.04,
+          "lights": 1,
+          "rows": [
+            [126.98, 127.5, "panel"],
+            [127.55, 128.2, "glass"],
+            [128.28, 129.37, "glass"],
+            [129.45, 129.88, "blind"]
+          ]
+        },
+        {
+          "label": "_walls",
+          "side": [15.95, 0],
+          "wall": [52.9, 58.46],
+          "z": [126.92, 129.95],
+          "face": 0.05,
+          "back": 0.4,
+          "post": 0.09,
+          "proud": 0.04,
+          "lights": 5,
+          "rows": [
+            [126.98, 127.5, "panel"],
+            [127.55, 128.2, "glass"],
+            [128.28, 129.37, "glass"],
+            [129.45, 129.88, "blind"]
+          ]
+        },
+        {
+          "label": "_walls",
+          "side": [94.2, 90],
+          "wall": [23.4, 36.24],
+          "z": [125.95, 130.28],
+          "face": 0.12,
+          "back": 0.35,
+          "post": 0.09,
+          "proud": 0.06,
+          "lights": 11,
+          "rows": [[126.05, 127.05, "panel"], [127.13, 130.17, "glass"]]
+        },
+        {
+          "label": "_walls",
+          "side": [94.2, 90],
+          "wall": [15.9, 17.8],
+          "z": [129.15, 129.8],
+          "face": 0.1,
+          "back": 0.3,
+          "post": 0.08,
+          "proud": 0.02,
+          "lights": 2,
+          "rows": [[129.21, 129.74, "glass"]]
+        },
+        {
+          "label": "_walls",
+          "side": [94.2, 90],
+          "wall": [19.35, 22.2],
+          "z": [129.15, 129.8],
+          "face": 0.1,
+          "back": 0.3,
+          "post": 0.08,
+          "proud": 0.02,
+          "lights": 3,
+          "rows": [[129.21, 129.74, "glass"]]
+        },
+        {
+          "label": "_east_glass_UNVERIFIED",
+          "side": [36.5, 180],
+          "wall": [82.3, 93.9],
+          "z": [125.95, 130.28],
+          "face": 0.12,
+          "back": 0.35,
+          "post": 0.09,
+          "proud": 0.06,
+          "lights": 10,
+          "rows": [[126.05, 127.05, "panel"], [127.13, 130.17, "glass"]]
+        }
+      ],
+      "niches": [
+        {
+          "side": [58.5, 270],
+          "holes": [[[3.0, 6.0], 0.4, [126.38, 129.2]], [[7.62, 9.95], 0.4, [126.38, 129.2]]]
+        },
+        {"side": [29.75, 180], "holes": [[[65.1, 67.05], 0.3, [124.38, 127.15]]]}
+      ],
+      "link": {
+        "label": "_walls",
+        "s": [59.1, 66.4],
+        "u": [-0.4, 14.95],
+        "foot": 124.7,
+        "under": 0.2,
+        "top": [[59.1, 129.787], [65.5, 128.88], [66.4, 128.88]]
+      },
+      "fronts": [
+        {
+          "label": "_walls",
+          "side": [58.5, 270],
+          "wall": [3.0, 6.0],
+          "z": [126.38, 129.2],
+          "face": 0.14,
+          "back": 0.35,
+          "proud": 0.02,
+          "key": "frame",
+          "panes": [
+            [[3.1, 4.25], [126.45, 126.85], "panel"],
+            [[3.1, 4.25], [126.92, 127.37], "glass"],
+            [[3.1, 4.25], [127.46, 129.12], "glass"],
+            [[4.45, 5.2], [126.52, 127.6], "glass"],
+            [[4.45, 5.2], [127.7, 129.12], "glass"],
+            [[5.42, 5.93], [126.52, 127.6], "glass"],
+            [[5.42, 5.93], [127.7, 129.12], "glass"]
+          ]
+        },
+        {
+          "label": "_walls",
+          "side": [58.5, 270],
+          "wall": [7.62, 9.95],
+          "z": [126.38, 129.2],
+          "face": 0.14,
+          "back": 0.35,
+          "proud": 0.02,
+          "key": "frame",
+          "panes": [
+            [[8.05, 9.08], [126.45, 126.85], "panel"],
+            [[8.05, 9.08], [126.92, 127.37], "glass"],
+            [[8.05, 9.08], [127.46, 129.12], "glass"],
+            [[9.2, 9.86], [126.52, 127.6], "glass"],
+            [[9.2, 9.86], [127.7, 129.12], "glass"]
+          ]
+        },
+        {
+          "label": "_west_entrance_UNVERIFIED",
+          "side": [1.8, 0],
+          "wall": [66.4, 69.25],
+          "z": [125.1, 128.75],
+          "lap": [0.05, 0.05, 0.3, 0.0],
+          "face": 0.0,
+          "back": 0.5,
+          "proud": 0.04,
+          "key": "frame",
+          "panes": [
+            [[68.65, 69.17], [125.55, 127.5], "glass"],
+            [[66.48, 66.62], [125.55, 127.5], "glass"],
+            [[66.48, 69.17], [127.66, 128.6], "glass"]
+          ],
+          "leaves": [
+            {
+              "a": [66.75, 67.65],
+              "z": [125.4, 127.5],
+              "key": "silver",
+              "panes": [[[66.86, 67.54], [125.65, 127.38]]]
+            },
+            {
+              "a": [67.68, 68.52],
+              "z": [125.4, 127.5],
+              "key": "silver",
+              "panes": [[[67.79, 68.41], [125.65, 127.38]]]
+            }
+          ],
+          "pulls": [
+            {"a": 67.59, "z": [126.2, 126.6], "d": 0.03},
+            {"a": 67.74, "z": [126.2, 126.6], "d": 0.03}
+          ]
+        },
+        {
+          "label": "_east_and_north_walls_UNVERIFIED",
+          "side": [29.75, 180],
+          "wall": [65.1, 67.05],
+          "z": [124.38, 127.15],
+          "lap": [0.05, 0.05, 0.05, 0.05],
+          "face": 0.12,
+          "back": 0.28,
+          "proud": 0.02,
+          "key": "frame",
+          "panes": [[[65.2, 66.95], [126.62, 127.07], "glass"]],
+          "leaves": [
+            {
+              "a": [65.2, 66.06],
+              "z": [124.44, 126.52],
+              "key": "silver",
+              "panes": [[[65.32, 65.94], [125.4, 126.38]]]
+            },
+            {
+              "a": [66.09, 66.95],
+              "z": [124.44, 126.52],
+              "key": "silver",
+              "panes": [[[66.21, 66.83], [125.4, 126.38]]]
+            }
+          ],
+          "pulls": [
+            {"a": 66.0, "z": [125.3, 125.7], "d": 0.15},
+            {"a": 66.15, "z": [125.3, 125.7], "d": 0.15}
+          ]
+        }
+      ],
+      "boxes": [
+        ["_walls", "white_frame", [93.88, 94.23], [36.29, 36.53], [125.9, 130.33]],
+        ["_walls", "white", [94.52, 94.68], [36.42, 36.58], [121.4, 130.3]]
+      ],
+      "evidence": "The walls stand where the laser scan of 2023 sees the ground end under the eaves (0.1 to 0.2 m) and where photographs from the air of 2017 and 2016 show their corners. The glass of the link and of its north side: the west front's photograph of 2026, a photograph of 2026 at the south-west door and the air photograph of 2016. The glass by the patio stands 2 m behind the edge of the roof: its first two lights, their rows and the brick that runs up to them lie on the photograph at the south-west door to 1 to 2 cm; the lights behind the link repeat the second, as the air photograph of 2016 shows them. The south wall of glass over red panels, the two small windows over the canopy and the white post: the air photograph of 2016 (0.3 m).",
+      "unverified": "The east and north walls, behind trees in every photograph: plain brick, with a double door at the head of the steps that the scan and the ground's plan show. The glass on the east side: its red panels show at the south end only; how far it runs north is inferred. The low block's south wall and the block under the canopy. The west entrance, which lies in the shade of the eave: how deep it is and its doors. The strip of concrete between the ground's patio and the glass, and in text only the brick under the glass, hidden behind a bed: the patio runs to the wall there. In text only: the upper half of the glass on the link's north side."
+    }
+  ]
+}

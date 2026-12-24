@@ -163,3 +163,36 @@ def build_light_frame(plan, name):
     for u in (0.14 * n, 0.88 * n):
         _flood(b, P, u, 0, foot + (top - foot) * 0.58 + 0.2, plan["angle"], (0.2, 0.28, 0.3))
     return [b.finish(recalc=False)]
+
+
+def build_crescent(plan, name):
+    """A sculpture: a round slab on a narrower foot, and on its rim a blade that bends up and over
+    the slab. `at` the slab's centre, `radius`, `foot` the ground, `slab` the slab's top, `top` the
+    blade's tip; the blade stands toward `angle`, `reach` from the centre, `width` [foot, tip]."""
+    stone = kit.mat("stone", "crescent_slab", kit.srgb(plan["slab_colour"]), rough=0.85)
+    blade = kit.mat("metal", "crescent_blade", kit.srgb(plan["blade_colour"]), rough=0.5)
+    dark = kit.mat("metal", "crescent_hole", kit.srgb("#1d2122"), rough=0.9)
+    (x, y), r, z = plan["at"], plan["radius"], plan["slab"]
+    b, P = kit.Builder(name), kit.placer((x, y, 0.0), plan["angle"])
+    b.tube((x, y, plan["foot"] - 0.3), (x, y, z - 0.22), 0.62 * r, stone, sides=20, caps=False)
+    b.tube((x, y, z - 0.22), (x, y, z), r, stone, sides=28)
+    b.tube((x, y, z - 0.02), (x, y, z + 0.004), 0.24 * r, dark, sides=14)
+    # the blade: sections along a true arc, upright at the foot and leaning over the slab at the tip
+    n, high, lean = 9, plan["top"] - z, plan["lean"]
+    radius = (high**2 + lean**2) / (2 * lean)
+    span, verts = math.asin(min(1.0, high / radius)), []
+    for i in range(n):
+        t = i / (n - 1)
+        a, half = span * t, (1 - t) * plan["width"][0] / 2 + t * plan["width"][1] / 2
+        thick = 0.11 * (1 - t) + 0.03 * t
+        for d, v in ((thick, -half), (thick, half), (-thick, half), (-thick, -half)):
+            u = plan["reach"] - radius + (radius + d) * math.cos(a)
+            verts.append(P(u, v, z - 0.02 + (radius + d) * math.sin(a)))
+    rings = [[4 * i + k for k in range(4)] for i in range(n)]
+    faces = [
+        (p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k])
+        for p, q in zip(rings, rings[1:], strict=False)
+        for k in range(4)
+    ]
+    b.faces(verts, [*faces, tuple(rings[-1]), tuple(rings[0][::-1])], blade)
+    return [b.finish(weld=0)]

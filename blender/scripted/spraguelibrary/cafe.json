@@ -1,0 +1,29 @@
+{
+ "zone": "Sprague Library entrance court",
+ "buildings": [{
+  "name": "cafe",
+  "style": "sprague_library",
+  "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
+  "evidence": "The soffit falls evenly from the eave to the doors (8 readings on the court's brick wall in li_cafe, October 2025, +-2 cm); the opening in it is read in li_cafe and li_75 (+-10 cm) and its curb on the roof in the 2023 laser scan (60 points, +-5 cm) and in aerial photographs of 2020, 2023 and 2025. Ground photographs of October 2025 and July 2026, a night photograph of December 2024 square on the glass, a drone photograph of February 2020 solved on the east front (2 pixels), an aerial photograph of 2017, and the 2023 laser scan for the canopy's roof and edges. The glass wall and its posts are solved in three of the photographs together (25 readings, 0.7 pixels): one pitch of 1.226 m, +-3 cm; the columns in the same way, +-4 cm as far as s 62 and +-10 cm farther north, like the vestibule and the north end. Canopy +-3 cm.",
+  "unverified": "The north end of the cafe behind the shrubs and the wall behind it. The sheet that closes the canopy's north end over the soffit. In text only: the dark strip between the main entrance and the soffit, and the soffit's joints north of s 53.",
+  "floor": 137.88,
+  "canopy": {"s": [47.6, 85.84], "u": [4.03, 11.12], "roof": 141.72, "edge": [[141.62, 141.79, 0.0], [141.39, 141.62, 0.06]], "rim": 0.12, "lip": 0.1, "wall": 47.7, "upstand": 142.03},
+  "soffit": {"eave": 141.61, "fall": 0.1587, "u": [4.09, 11.15], "joint": [48.1, 0.4672], "gap": 0.012, "thick": 0.02},
+  "skylight": {"s": [49.3, 52.0], "u": [7.62, 9.75], "wall": 0.08, "top": 141.9, "pane": 141.86},
+  "glass": {
+   "u": 7.04, "s": [53.6, 85.04], "z": [137.8, 141.2], "first": 54.58, "pitch": 1.2262, "deep": 0.12, "pane": 0.06, "post": 0.06,
+   "rails": [[137.8, 137.97], [138.67, 138.73], [140.45, 140.51], [141.11, 141.2]],
+   "end_posts": [8.05, 9.05, 10.05]
+  },
+  "vestibule": {"s": [70.46, 73.02], "u": [5.82, 7.2], "z": [137.8, 140.42], "strip": [140.24, 140.38], "door": [70.86, 72.62], "head": 140.18, "stile": 0.07, "rail": 1.05, "side_posts": [6.46]},
+  "columns": {"at": [48.08, 54.58, 61.93, 69.25, 76.8, 84.28], "foot": [6.67, 137.8], "head": [6.14, 141.4], "radius": 0.11},
+  "entrance": {
+   "u": 11.1, "s": [48.14, 53.66], "z": [137.9, 140.13], "back": 0.24, "deep": 0.6, "header": [139.9, 140.0],
+   "posts": [[48.14, 48.3], [49.14, 49.23], [49.88, 49.97], [50.34, 50.48], [51.05, 51.21], [51.51, 51.59], [52.55, 52.63], [53.5, 53.66]], "rail": 138.84, "leaves": [[48.3, 49.14], [49.23, 49.88]], "threshold": 137.935
+  },
+  "over_doors": {"u": [10.98, 11.15], "s": [47.72, 53.62], "z": [140.15, 140.55]},
+  "side_door": {"face": 47.7, "u": [9.4, 10.36], "z": [137.88, 140.05], "frame": 0.05},
+  "zones": [{"name": "north_end", "s": [84.74, 86.0], "u": [7.3, 11.0], "z": [137.0, 141.165]},
+            {"name": "back_wall_north", "s": [80.4, 84.74], "u": [10.6, 11.6], "z": [137.0, 141.165]}]
+ }]
+}

@@ -85,8 +85,8 @@
    "name": "quad upper court west",
    "kind": "brick_pavers",
    "ring": [
-    [-65.3, 225.6],
-    [-65.29, 225.43],
+    [-64.3, 227.08],
+    [-63.99, 227.08],
     [-37.52, 260.65],
     [-36.7, 262.1],
     [-34.6, 265.2],
@@ -94,10 +94,10 @@
     [-40.0, 268.9],
     [-54.8, 274.7],
     [-60.2, 273.7],
-    [-60.7, 269.4],
-    [-62.4, 262],
-    [-62.6, 241],
-    [-65.3, 240.9]
+    [-60.9, 268.1],
+    [-62.4, 247.0],
+    [-62.9, 240.6],
+    [-63.6, 234.6]
    ],
    "field": "upper",
    "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
@@ -225,38 +225,26 @@
    "unverified": "planting: the ortho shows a dark bed in winter, not what grows there"
   },
   {
-   "name": "quad loggia walk",
+   "name": "quad riser at the end of the broad steps",
    "kind": "concrete",
    "ring": [
-    [-65.35, 255.1],
-    [-60.9, 255.1],
-    [-60.9, 258.0],
-    [-65.35, 258.0]
+    [-64.34, 226.7],
+    [-64.02, 226.7],
+    [-63.99, 227.08],
+    [-64.3, 227.08]
    ],
-   "evidence": "the main model (CM_Partridge_E_arcade_floor_and_walk): the walk from the loggia door",
-   "unverified": "position and slope: hidden by the building shadow in the ortho",
-   "layer": 7,
-   "grade": false
-  },
-  {
-   "name": "quad partridge bed",
-   "kind": "mulch",
-   "ring": [
-    [-65.3, 235.1],
-    [-63.1, 235.1],
-    [-62.9, 240.9],
-    [-65.3, 240.8]
-   ],
-   "evidence": "NJ 2020 ortho",
-   "unverified": "planting",
-   "layer": 7
+   "field": "lower",
+   "evidence": "3DEP 2014 LiDAR",
+   "unverified": "hidden between the two flights",
+   "layer": 5.05
   },
   {
    "name": "quad lower walk",
    "kind": "concrete",
    "ring": [
-    [-65.4, 224.9],
-    [-74.8, 224.4],
+    [-64.3, 227.04],
+    [-65.9, 224.9],
+    [-74.8, 224.9],
     [-74.8, 219.3],
     [-71.7, 219.2],
     [-71.7, 215.3],
@@ -273,7 +261,8 @@
     [-7.8, 232.12],
     [-14.21, 248.85],
     [-37.04, 258.75],
-    [-64.07, 224.47]
+    [-62.8, 226.08],
+    [-64.02, 227.04]
    ],
    "field": "lower",
    "evidence": "NJ 2020 ortho; 3DEP 2014 LiDAR",
@@ -313,14 +302,14 @@
    "name": "quad foot band",
    "kind": "brick_pavers",
    "ring": [
-    [-63.36, 223.91],
+    [-62.09, 225.52],
     [-36.76, 257.65],
     [-14.91, 248.17],
     [-8.64, 231.8],
     [-7.8, 232.12],
     [-14.21, 248.85],
     [-37.04, 258.75],
-    [-64.07, 224.47]
+    [-62.8, 226.08]
    ],
    "field": "lower",
    "unverified": "bond and tone: the photo notes in issue #565 say red brick, no more",
@@ -331,14 +320,14 @@
    "name": "quad steps opening",
    "kind": "concrete",
    "ring": [
-    [-65.29, 225.43],
+    [-64.02, 227.04],
     [-37.52, 260.65],
     [-12.99, 250.01],
     [-6.36, 232.68],
     [-7.8, 232.12],
     [-14.21, 248.85],
     [-37.04, 258.75],
-    [-64.07, 224.47]
+    [-62.8, 226.08]
    ],
    "opening": true,
    "layer": 9,
@@ -350,7 +339,7 @@
    "name": "broad steps",
    "style": "court_steps",
    "line": [
-    [-64.68, 224.95],
+    [-63.41, 226.56],
     [-37.28, 259.7],
     [-13.6, 249.43],
     [-7.08, 232.4]
@@ -363,5 +352,15 @@
    "evidence": "3DEP 2014 LiDAR (six risers of 0.15 m, 0.31 m treads: the slope of the band between the levels); NJ 2020 ortho (pale band on three sides)",
    "unverified": "riser count and tread depth are read from the slope of the LiDAR, not counted in a photo"
   }
+ ],
+ "points": [
+  {"name": "quad curved bench in the brick bay", "kind": "bench", "at": [-56.72, 271.97], "path": [[-53.56, 271.16], [-54.23, 271.7], [-55.02, 272.03], [-55.87, 272.12], [-56.72, 271.97], [-57.48, 271.59], [-58.11, 271.01], [-58.55, 270.27], [-58.76, 269.44], [-58.73, 268.58]], "evidence": "drone photo June 2017", "unverified": "black slats on a frame, without a back: its height and legs"},
+  {"name": "quad shoebox lamp 1", "kind": "street_lamp", "at": [-60.08, 237.31], "angle": 0, "height": 5.0, "arm": 0.3, "colour": "#2e2825", "evidence": "drone photo June 2017 and photo October 2026", "unverified": "height; dark bronze, square post"},
+  {"name": "quad shoebox lamp 2", "kind": "street_lamp", "at": [-53.48, 254.76], "angle": 0, "height": 5.0, "arm": 0.3, "colour": "#2e2825", "evidence": "drone photo June 2017 and photo October 2026", "unverified": "height; dark bronze, square post"},
+  {"name": "quad shoebox lamp 3", "kind": "street_lamp", "at": [-59.3, 271.55], "angle": 0, "height": 5.0, "arm": 0.3, "colour": "#2e2825", "evidence": "drone photo June 2017 and photo October 2026", "unverified": "height; dark bronze, square post"},
+  {"name": "quad bin 1", "kind": "litter_bin", "at": [-61.85, 236.6], "evidence": "drone photo June 2017 and photo October 2026", "unverified": "its place within half a metre"},
+  {"name": "quad bin 2", "kind": "litter_bin", "at": [-62.0, 237.6], "evidence": "drone photo June 2017 and photo October 2026", "unverified": "its place within half a metre"},
+  {"name": "quad bin 3", "kind": "litter_bin", "at": [-60.35, 267.2], "evidence": "drone photo June 2017 and photo October 2026", "unverified": "its place within half a metre"},
+  {"name": "quad bin 4", "kind": "litter_bin", "at": [-60.1, 266.4], "evidence": "drone photo June 2017 and photo October 2026", "unverified": "its place within half a metre"}
  ]
 }

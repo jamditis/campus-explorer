@@ -1,0 +1,110 @@
+{
+  "zone": "spraguelibrary",
+  "notes": "No ground of its own: the walks, beds and the entrance court are the quads' (library.json, promenade.json) and the green's.",
+  "own_tiles": true,
+  "own_tiles_why": "The building is exported whole into tiles of its own, so that no shared tile is written again for it.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "sprague_library_old",
+        "meshes": [
+          "CafeDiem floor slab (DTM~137.9 MEASURED; extent UNVERIFIED).001",
+          "CafeDiem roof slab top (white; cantilever UNVERIFIED).001",
+          "SW_CafeDiem_storefront_backing",
+          "Sprague Library exterior (photos; LiDAR outline)",
+          "Sprague roof L2_raised_0 (LiDAR 148.3 m; type UNVERIFIED).001",
+          "cz_CafeDiem interior ceiling lights",
+          "dI Sprague FDC glyph mid bar",
+          "dI Sprague FDC white plate",
+          "dI Sprague wall light base (photo 09)",
+          "dI Sprague wall light blue lens",
+          "da_CafeDiem soffit ribs out from wall (pitch 0.15 m UNVERIFIED)",
+          "da_live_CafeDiem columns (6 outward-slant; count/pos U",
+          "da_live_CafeDiem roof edge (UNVERIFIED)",
+          "da_live_CafeDiem roof soffit (light; UNVERIFIED)",
+          "da_live_cy_CafeDiem soffit downlights (183a; spacing U",
+          "db_CafeDiem vestibule door pull bars (photo 03)",
+          "db_CafeDiem vestibule floor threshold (UNVERIFIED)",
+          "db_CafeDiem vestibule frame (photo 03; 2.30x1.30x2.36 UNVERI",
+          "db_CafeDiem vestibule header strip light grey (photo 03)",
+          "db_live_CafeDiem mullions (pitch 1.35 m UNVERIFIED).001",
+          "db_live_da_CafeDiem sign \"Cafe Diem\" red script channe.001"
+        ],
+        "why": "The main model's library and the cafe in its court: walls by the map's outline, windows by eye, the cafe's canopy 0.4 m too high with most of its parts unverified. Both are built whole here from photographs of 2016 to 2026 and the 2023 laser scan. The things on the court's floor stay."
+      },
+      {
+        "name": "sprague_library_in_shared_meshes",
+        "ring": [
+          [
+            -58.51,
+            -16.65
+          ],
+          [
+            -46.58,
+            32.47
+          ],
+          [
+            -50.52,
+            33.43
+          ],
+          [
+            -41.54,
+            70.4
+          ],
+          [
+            -50.48,
+            72.58
+          ],
+          [
+            -51.77,
+            67.28
+          ],
+          [
+            -102.1,
+            79.5
+          ],
+          [
+            -113.95,
+            30.72
+          ],
+          [
+            -92.91,
+            25.61
+          ],
+          [
+            -98.26,
+            3.6
+          ],
+          [
+            -105.01,
+            5.24
+          ],
+          [
+            -107.44,
+            -4.77
+          ],
+          [
+            -100.83,
+            -6.37
+          ],
+          [
+            -101.72,
+            -10.02
+          ],
+          [
+            -77.23,
+            -15.96
+          ],
+          [
+            -76.34,
+            -12.32
+          ]
+        ],
+        "keep": [
+          "^(?!(?:CCOM atrium glass|Roof_vent|el_vent_hoods))"
+        ],
+        "why": "The cafe's old panes, the old vents and their hoods were joined with other buildings' meshes; the ring, 1 m outside the walls, takes only the pieces that stand on the library."
+      }
+    ]
+  }
+}
