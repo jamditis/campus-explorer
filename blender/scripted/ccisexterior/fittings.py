@@ -53,7 +53,7 @@ def spouts(plan):
     rows.append((bay(plan["bays"][v["bay"]]), v["at"], v["path"], False))
     for line, a, path, foot in rows:
         points = [(*line.at(a, -o), z) for o, z in path]
-        red += lowroof.square_pipe(points, p["wide"], line.w)
+        red += lowroof.square_pipe(points, p["wide"], line.w, p["deep"])
         red += straps(line, a, path, p)
         if foot:
             f = p["foot"]
@@ -66,15 +66,15 @@ def spouts(plan):
 
 def straps(line, a, path, p):
     """Bands that hold a downspout to the wall, on each of its long upright pieces."""
-    v, half, out = p["strap"], p["wide"] / 2, []
+    v, half, deep, out = p["strap"], p["wide"] / 2, p["deep"] / 2, []
     for (o, z1), (q, z0) in pairwise(path):
         if o == q and z1 - z0 > 1.5:
             n = max(1, round((z1 - z0) / v["every"]))
             for k in range(n):
                 z = z0 + (k + 0.5) * (z1 - z0) / n
-                e = half + v["over"]
+                e, f = half + v["over"], deep + v["over"]
                 out += masonry.block(
-                    line, (a - e, a + e), (-o - e, -o + half + 0.05), (z, z + v["tall"])
+                    line, (a - e, a + e), (-o - f, -o + deep + 0.05), (z, z + v["tall"])
                 )
     return out
 
@@ -93,7 +93,8 @@ def drum(line, a, z, radius, d, sides=12):
 
 
 def alarms(plan):
-    """The red alarms with a white flash light each: boxes, and round ones on the east front."""
+    """The red alarms with a white flash light each: a box in the north, round
+    ones on the long fronts."""
     v, red, white = plan["alarms"], [], []
     (w, deep, tall) = v["size"]
     for name, at, out, z in v["at"]:
@@ -103,7 +104,8 @@ def alarms(plan):
             line, (a - w / 2, a + w / 2), (-out - deep, -out + 0.02), (z - tall / 2, z + tall / 2)
         )
         d = -out - deep
-        white += masonry.block(line, (a - 0.045, a + 0.045), (d - 0.02, d + 0.02), (z, z + 0.045))
+        lens = (a - w / 2 - 0.02, a - w / 2 + 0.035), (d - 0.03, d + 0.02)
+        white += masonry.block(line, *lens, (z - 0.02, z + 0.035))
     r = v["round"]
     for name, at, out, z in r["at"]:
         line = wall(plan, name)

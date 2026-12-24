@@ -5,7 +5,7 @@
    "name": "fittings",
    "style": "ccis_exterior",
    "frame": {"origin": [8, 199], "toward": [0.39715, 0.91775]},
-   "evidence": "Brackets, downspouts with their jogs round the cornice and the mouldings, alarms, the lamps over the entrance and the door pulls: photographs of 2018, September 2023, January and September 2026 whose cameras were solved together (2 to 5 cm). The west front's brackets and downspouts are the east front's turned, where photographs of 2018, 2023 and 2026 show them; its north corner has no downspout.",
+   "evidence": "The alarms as in 2026: two of them were put up after the photographs of 2018. Brackets, downspouts with their jogs round the cornice and the mouldings, alarms, the lamps over the entrance and the door pulls: photographs of 2018, September 2023, January and September 2026 whose cameras were solved together (2 to 5 cm). The west front's brackets and downspouts are the east front's turned, where photographs of 2018, 2023 and 2026 show them; its north corner has no downspout.",
    "unverified": "The west brackets that no photograph shows (part named UNVERIFIED): one under the eave north of the middle and the southern pair of the north bay; they repeat those of the east front. In text only: how far apart the straps of the downspouts sit.",
    "turn": [24.29, -7.145],
    "walls": {
@@ -30,13 +30,13 @@
     "profile": [[-0.04, 153.12], [0.13, 153.12], [0.13, 153.22], [0.17, 153.23], [0.2, 153.33], [0.28, 153.4], [0.4, 153.46], [0.52, 153.5], [0.65, 153.59], [0.75, 153.66], [0.83, 153.73], [0.9, 153.81], [0.97, 153.89], [1.05, 153.92], [1.08, 153.94], [1.08, 154.03], [-0.04, 154.03]]
    },
    "pipes": {
-    "wide": 0.15,
-    "slab": [[1.93, 152.88], [1.93, 152.56], [0.11, 151.86], [0.11, 149.8], [0.58, 149.67], [0.58, 149.35], [0.405, 149.2], [0.405, 140.48], [0.535, 140.34], [0.535, 139.08]],
+    "wide": 0.08, "deep": 0.11,
+    "slab": [[1.93, 152.88], [1.93, 152.56], [0.11, 151.86], [0.11, 149.8], [0.58, 149.67], [0.58, 149.35], [0.405, 149.2], [0.405, 140.48], [0.52, 140.34], [0.52, 139.08]],
     "wall": [[1.93, 152.88], [1.93, 152.56], [0.11, 151.86], [0.11, 149.8], [0.56, 149.67], [0.56, 149.3], [0.4, 149.18], [0.4, 149.0], [0.11, 148.84], [0.11, 139.72], [0.2, 139.6], [0.2, 139.08]],
     "bridge": [[1.93, 152.88], [1.93, 152.56], [0.11, 151.86], [0.11, 149.8], [0.37, 149.67], [0.37, 149.35], [0.11, 149.15], [0.11, 145.7]],
-    "bay": [[1.46, 154.0], [1.46, 153.86], [0.125, 153.1], [0.125, 142.54], [0.29, 142.42], [0.29, 141.68], [-0.525, 141.2], [-0.525, 140.48], [-0.395, 140.34], [-0.395, 139.08]],
+    "bay": [[1.46, 154.0], [1.46, 153.86], [0.125, 153.1], [0.125, 142.54], [0.29, 142.42], [0.29, 141.68], [-0.525, 141.2], [-0.525, 140.48], [-0.41, 140.34], [-0.41, 139.08]],
     "at": {
-     "slab": [["east", 1.67], ["east", 20.08], ["east", 26.22], ["east_notch", 46.85], ["west", 28.5], ["west", 22.36], ["west_notch", 1.73]],
+     "slab": [["east", 1.67], ["east", 20.08], ["east", 26.22], ["east_notch", 46.94], ["west", 28.5], ["west", 22.36], ["west_notch", 1.61]],
      "wall": [["north", -2.62], ["north", -11.04]],
      "bridge": [["south", -8.55]]
     },
@@ -45,8 +45,8 @@
     "strap": {"every": 2.9, "tall": 0.035, "over": 0.018},
     "foot": {"radius": 0.095, "z": [138.05, 139.12]}
    },
-   "alarms": {"size": [0.17, 0.13, 0.2], "at": [["north", 2.02, 0.0, 140.87], ["west", 4.25, 0.295, 140.75]],
-              "round": {"radius": 0.1, "deep": 0.1, "at": [["east", 1.38, 0.295, 140.83], ["east", 38.34, 0.295, 140.66]]}},
+   "alarms": {"size": [0.15, 0.08, 0.152], "at": [["north", 2.64, 0.275, 140.82]],
+              "round": {"radius": 0.1, "deep": 0.1, "at": [["east", 1.38, 0.295, 140.83], ["east", 38.34, 0.295, 140.66], ["west", 4.25, 0.295, 140.73]]}},
    "lamps": {"radius": 0.17, "s": 48.0, "u": [-5.1, -6.48, -7.83, -9.18], "z": [141.63, 141.68]},
    "pulls": {"radius": 0.016, "out": 0.055, "leaf": 0.12, "long": {"u": [-7.254, -7.542], "z": [138.8, 140.65]}, "bow": {"u": [-9.68], "z": [139.5, 139.76]}},
    "lining": {"thick": 0.02, "d": [0.017, 0.135], "z": 141.54, "north": [[-10.38, -9.52], [-8.17, -6.4]]},

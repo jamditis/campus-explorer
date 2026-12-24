@@ -181,13 +181,29 @@ class Fronts(unittest.TestCase):
         self.assertEqual([h is None for h in inside], [True, True, False, False])
 
     def test_a_slit_of_glass_stands_in_each_cut_corner(self):
-        for line in (Line((44.617, -15.105), 0), Line((3.963, 0.815), 180)):
+        # two lights wide; solid bands part the storeys, not at quite the same heights in the two
+        # corners, and glass is the lowest of all
+        rows = {
+            Line((44.617, -15.105), 0): [139.71, 140.28, 140.72, 144.0, 144.44, 147.62, 148.04],
+            Line((3.963, 0.815), 180): [139.73, 140.17, 140.61, 143.94, 144.37, 147.48, 147.89],
+        }
+        for line, wanted in rows.items():
             found = openings(ALL["walls", ""][0], line, 0.4)
-            slit = [o for o in found if 0 < o[0] < 2.1 and o[2] < 149]
-            self.assertGreaterEqual(max(o[3] for o in slit), 148.9)
-            self.assertAlmostEqual(
-                max(o[1] for o in slit) - min(o[0] for o in slit), 1.5, delta=0.1
-            )
+            left = [o for o in found if 0 < o[0] < 0.9 and o[2] < 149]
+            for z, row in zip(
+                sorted(z for o in left for z in o[2:4]), [*wanted, 148.9], strict=True
+            ):
+                self.assertAlmostEqual(z, row, delta=0.025)
+            for o in left:
+                self.assertAlmostEqual(o[0], 0.46, delta=0.02)
+                self.assertAlmostEqual(o[1], 1.105, delta=0.02)
+
+    def test_wall_shows_between_the_slit_and_the_pier_beside_it(self):
+        slabs = [f for f in faces_of(ALL["walls", "_arches"][0]) if bounds([f])[2][0] < 138]
+        pier = min(s for f in slabs for s, u, _ in f if s > 45 and -15.6 < u < -15.3)
+        glazed = PLANS["walls"]["notch"]["slit"]["a"][1] + 44.617
+        self.assertAlmostEqual(pier, 46.79, delta=0.02)
+        self.assertAlmostEqual(pier - glazed, 0.19, delta=0.03)
 
 
 class Entrances(unittest.TestCase):
@@ -205,6 +221,12 @@ class Entrances(unittest.TestCase):
             with self.subTest((s, u)):
                 self.assertLess(math.dist(near[:2], (s, u)), 0.25)
                 self.assertAlmostEqual(near[2], SILL, delta=0.02)
+
+    def test_a_red_alarm_hangs_on_each_corner_pier_that_has_one(self):
+        # on the piers' faces: two in the east, one in the west, one round the corner in the north
+        made = islands(faces_of(ALL["fittings", "_alarms_and_lamps"][0], "alarm"))
+        found = sorted(tuple(round(v, 1) for v in middle(p)[:2]) for p in made)
+        self.assertEqual(found, [(1.4, -17.5), (4.2, 3.2), (38.3, -17.5), (47.7, 2.6)])
 
     def test_the_double_door_has_two_unequal_leaves(self):
         # the eastern leaf is the narrow one (photographed from the north)
@@ -262,6 +284,9 @@ class Roofs(unittest.TestCase):
         east = sorted(s for s, u in feet if u < -16.5)
         for a, b in zip(east, [1.67, 7.8, 20.08, 26.22, 38.0], strict=True):
             self.assertAlmostEqual(a, b, delta=0.1)
+        # flat ones, 3 by 4 inches, their narrow side out
+        self.assertEqual((PLANS["fittings"]["pipes"]["wide"], PLANS["fittings"]["pipes"]["deep"]),
+                         (0.08, 0.11))  # fmt: skip
         # the west front's north corner has none (photographs from the north and north-west)
         self.assertFalse([p for p in feet if p[1] > 2 and p[0] > 42])
 

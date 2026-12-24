@@ -5,6 +5,7 @@ windows. Pure: a part is (label, [(material key, faces), ...], rods); a face is 
 that looks out."""
 
 import math
+from itertools import pairwise
 
 from facade import blocks, masonry, patchwork
 from facade.lines import Line
@@ -152,18 +153,20 @@ def grilles(plan):
     return out
 
 
-def notch_pieces(plan):
+def notch_pieces(plan, side):
     """The long side of a notch: the window of the top floor and the slit of glass with its solid
-    bands, both beside the corner."""
+    bands, both beside the corner. The slits of the two notches differ in their rows."""
     n, g, z0, z1 = plan["notch"], plan["windows"], plan["foot"], plan["top"]
     long = plan["ring"][LONG + 1][0] - plan["ring"][LONG][0]
-    t, s, b = n["attic"], n["slit"], g["bars"]
+    t, s = n["attic"], n["slit"]
     holes = [box(*t["a"], *t["z"]), box(*s["a"], *s["z"])]
     out = [Piece(r, 0.0, "wall") for r in around(box(0, long, z0, z1), holes)]
     out += attic(g, t["a"], t["z"], t["rail"])
-    cols = windows.cells([(s["a"][0], 0), (sum(s["a"]) / 2, b["post"]), (s["a"][1], 0)], b["side"])
-    panes = [box(*c, *z) for c in cols for z in s["glass"]]
-    bands = [box(*c, *z) for c in cols for z in s["band"]]
+    middle = sum(s["a"]) / 2, s["post"]
+    cols = windows.cells([(s["a"][0], 0), middle, (s["a"][1], 0)], s["side"])
+    panes = [box(*c, *z) for c in cols for z in s[side]]
+    solid = [(z[1], y[0]) for z, y in pairwise(s[side]) if y[0] - z[1] > 0.2]
+    bands = [box(*c, z + s["band"], y - s["band"]) for c in cols for z, y in solid]
     out += [Piece(r, s["back"], "frame") for r in around(holes[1], [*panes, *bands])]
     out += [Piece(p, s["back"] + g["deep"], "glass", "frame") for p in panes]
     return out + [Piece(p, s["back"] + 0.02, "frame") for p in bands]
@@ -193,8 +196,9 @@ def skins(plan):
         EAST: patchwork.skin(face(plan), front_pieces(plan)),
         WEST: patchwork.skin(face(plan, True), front_pieces(plan, True)),
     }
-    out[LONG] = patchwork.skin(side[LONG][0], notch_pieces(plan))
-    out[SIDE] = {k: turned(f, plan) for k, f in out[LONG].items()}
+    out[LONG] = patchwork.skin(side[LONG][0], notch_pieces(plan, "east"))
+    other = patchwork.skin(side[LONG][0], notch_pieces(plan, "west"))
+    out[SIDE] = {k: turned(f, plan) for k, f in other.items()}
     north = flat_pieces(plan, plan["north"], lambda u: u - ring[NORTH][1], side[NORTH][1])
     south = flat_pieces(plan, plan["south"], lambda u: ring[SOUTH][1] - u, side[SOUTH][1])
     out[NORTH] = patchwork.skin(side[NORTH][0], north)
