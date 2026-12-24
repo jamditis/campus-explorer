@@ -1,11 +1,12 @@
 """The clock tower up to its cornice: stuccoed storeys with a tall recess in three faces, windows
-in deep splays, a sunk panel for each clock (the clocks themselves belong to `clocks/`), a base of
-stone blocks and a cornice of stones with a ball at each corner. Pure."""
+in deep splays, a sunk panel for each clock (the clocks themselves belong to `clocks/`) and a
+cornice of stones with a ball at each corner. Its base is one with that of the pavilion beside it
+(entrance.json). Pure."""
 
 import math
 from itertools import pairwise
 
-from facade import blocks, moulding, outline, relief
+from facade import blocks, moulding, outline
 from facade.lines import grown
 from recreationexterior.cover import merged
 from sinatrahall.common import ball
@@ -17,7 +18,6 @@ def parts(plan):
     return [
         ("_shaft", _shaft(plan), []),
         ("_clock_storey", _head(plan), []),
-        ("_base", _base(plan), []),
         ("_cornice", _cornice(plan), []),
         ("_balls", _balls(plan), []),
     ]
@@ -67,18 +67,41 @@ def _shaft(plan):
                 right = (a > middle) != (way == "north")
                 side = f"{way}_{'right' if right else 'left'}"
             rows.append({"side": side, "kind": "slit", "at": [a], "z": w["z"]})
-    g, foot = plan["grooves"], plan["base"]["cap"][1] - 0.15  # they begin and end behind the bands
+    g = plan["grooves"]  # they begin and end behind the bands
     lines = []
     for way, middle in (("south", s), ("east", u), ("north", s)):
         ends = (middle + g, middle - g) if way == "north" else (middle - g, middle + g)
         for a, hand in zip(ends, ("left", "right"), strict=True):
-            lines.append({"side": f"{way}_{hand}", "at": [a], "z": [foot, high]})
+            lines.append({"side": f"{way}_{hand}", "at": [a], "z": [low, high]})
         if way != "east":
-            lines.append({"side": way, "at": [middle], "z": [foot, high]})
+            lines.append({"side": way, "at": [middle], "z": [low, high]})
     made = walls.block(
         {"ring": ring, "z": [low, high], "joints": plan["joints"], "sides": names, "windows": rows,
          "lines": lines}, plan["kinds"])  # fmt: skip
-    return list(made.items())
+    turned = [_slant(f) for f in made["wall"]]  # the quarter rounds beside the recesses
+    made["round wall"] = [f for f, round_ in zip(made["wall"], turned, strict=True) if round_]
+    made["wall"] = [f for f, round_ in zip(made["wall"], turned, strict=True) if not round_]
+    core = blocks.shell(grown(_plinth(plan), -0.05), plan["foot"], low + 0.05)
+    return merged(made, {"wall": [*core["wall"], *core["dark"]]})
+
+
+def _slant(ring):
+    """Whether an upright face looks along neither axis of the building."""
+    (s0, s1), (u0, u1), (z0, z1) = ((min(v), max(v)) for v in zip(*ring, strict=True))
+    slim = min(s1 - s0, u1 - u0) / max(s1 - s0, u1 - u0, 1e-9)
+    return z1 - z0 > 3 and slim > 0.02
+
+
+def _plinth(plan):
+    """The shaft's outline behind the base, whose cap hides where the round edges of the recesses
+    end: there the recesses have square corners."""
+    (s, u), h, ring = plan["centre"], plan["half"], []
+    for way, (x, y) in (("south", (1, 0)), ("east", (0, 1)), ("north", (-1, 0))):
+        half, deep = plan["recess"][way][0], plan["recess"]["deep"]
+        for a, d in ((-h, 0), (-half, 0), (-half, deep), (half, deep), (half, 0)):
+            out = h - d
+            ring.append((s + a * x + out * y, u + a * y - out * x))
+    return [*ring, (s - h, u + h)]
 
 
 def _head(plan):
@@ -98,7 +121,9 @@ def _head(plan):
                 )
         for a in (-plan["grooves"], plan["grooves"]):
             z = c["z"][0] - 0.06, plan["cornice"]["profile"][0][1] + 0.1
-            body.patch(side, (m + a - 0.008, m + a + 0.008), z, 0.03, "joint")
+            body.patch(
+                side, (m + a - walls.SLIT[0], m + a + walls.SLIT[0]), z, walls.SLIT[1], "joint"
+            )
         more += _panel(body.line(side), body.a(side, m)[0], c)
     b, (low, high) = plan["band"], plan["band"]["z"]
     out = b["out"]
@@ -142,24 +167,6 @@ def stones(ring, profile, long, gap, sunk=0.03):
     squeeze = 1 - 2.4 * sunk / (high - low)
     core = [(o - sunk, low + sunk + squeeze * (z - low)) for o, z in profile]
     return {"trim": outline.course(ring, profile, gaps), "joint": blocks.loop(ring, core)}
-
-
-def _base(plan):
-    """Two courses of blocks under a moulded cap."""
-    b, ring = plan["base"], square(plan)
-    levels, out = [b["foot"], *b["z"]], []
-    for k, (low, high) in enumerate(pairwise(levels)):
-        o = b["out"]
-        profile = [(-0.2, low + 0.006), (o, low + 0.006), (o, high - 0.006), (-0.2, high - 0.006)]
-        shift = b["stone"] * (1.0 if k else 1.06)
-        out.append(stones(ring, profile, shift, 0.012))
-    (low, high), o, c = b["cap"], b["out"], b["cap_out"]
-    cap = [(-0.2, low), (o + 0.01, low), (c - 0.03, low + 0.06), (c, low + 0.1), (c, low + 0.2),
-           (c - 0.04, low + 0.25), (0.02, high), (-0.2, high)]  # fmt: skip
-    out.append({"trim": blocks.loop(ring, cap)})
-    core = blocks.shell(grown(ring, b["out"] - 0.02), b["foot"] + 0.13, b["z"][-1] + 0.05)
-    made = relief.merged(*out, {"joint": [*core["wall"], *core["dark"]]})
-    return [(("stone" if k == "trim" else k), v) for k, v in made.items()]
 
 
 def _cornice(plan):

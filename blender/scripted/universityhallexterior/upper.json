@@ -5,8 +5,8 @@
    "style": "university_hall_outside",
    "name": "upper",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023: every wall's place, the slopes (0.4165 on the south and north, 0.5565 on the east), the flat deck in the middle with its kerb (177.95), the sunk strip round the penthouse on the west (174.06) and the penthouse (178.02), the turrets' roofs (0.4125). University photographs with solved cameras: 080514_5159 (2014, the south-east corner of the glazed storey with its piers, panes, brackets, sill band and eave; the windows under it, the level metal gutter laid across the slopes), 093021_7314 and 062817_1675 (the south front, the south-west turret), mcx_2019_12_IMG_3397 (the north front: five rows of windows, the piers, the string course over the ground storey and the first of its blind round arches), 79nKRsF (the east side from above, the box gutter, the vents on the paved roof), 2j3ZqDc and 111119_6615 (the equipment on the deck, each piece where the rays of two photographs meet or where the scan has returns). ",
-   "unverified": "On the south the lowest row of windows lies behind the south wing's roof in every photograph and is built like the rows over it. The ground storey under it, in the light court, is in no photograph either and is a plain wall. On the north the first arch of the ground storey is seen, the other five are in no photograph and are built alike. All three are parts of their own. The openings on the west faces of the turrets and of the wall between them are read from far away, in 2024-10-31_ba-economics-aerial and fl_3368325529, to about half a metre. Which way each dish on the deck looks, and the feet of the masts. How deep the floor of the level gutter lies (0.18 m). Depths of frames, sills and mouldings.",
+   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023: every wall's place, the slopes (0.4165 on the south and north, 0.5565 on the east), the flat deck in the middle with its kerb (177.95), the sunk strip round the penthouse on the west (174.06) and the penthouse (178.02), the turrets' roofs (0.4125). University photographs with solved cameras: 080514_5159 (2014, the south-east corner of the glazed storey with its piers, panes, brackets, sill band and eave; the windows under it, the level metal gutter laid across the slopes), 093021_7314 and 062817_1675 (the south front, the south-west turret), mcx_2019_12_IMG_3397 (the north front: five rows of windows, the piers, the string course over the ground storey and the first of its blind round arches, 4.6 m wide and without a frame), 062117_3421 (the east side from above, the box gutter, the vents on the paved roof), 2j3ZqDc and 111119_6615 (the equipment on the deck, each piece where the rays of two photographs meet or where the scan has returns; the four black shafts, each as wide in one photograph as in the other). ",
+   "unverified": "On the south the lowest row of windows lies behind the south wing's roof in every photograph and is built like the rows over it. The ground storey under it, in the light court, is in no photograph either and is a plain wall. On the north the first arch of the ground storey is seen, the other five are in no photograph and are built alike. All three are parts of their own. The openings on the west faces of the turrets and of the wall between them are read from far away, in 2024-10-31_ba-economics-aerial and fl_3368325529, to about half a metre. What the four black shafts are. Which way each dish on the deck looks, and the feet of the masts. How deep the floor of the level gutter lies (0.18 m). Depths of frames, sills and mouldings.",
    "unseen": [
     {"name": "south_windows", "part": "_walls", "s": [-11.5, 19.0], "u": [-0.6, 0.5], "z": [145.9, 148.75]},
     {"name": "north_arches", "part": "_walls", "s": [-19.0, 19.2], "u": [37.4, 37.9], "z": [138.9, 144.5]},
@@ -250,7 +250,7 @@
        "caps": [["SE", "T6"], ["E3", "T4"], ["NE", "T3"], ["NW", "W1"], ["S9", "T6"], ["T6", "T5"], ["T5", "T4"], ["T4", "T3"], ["T3", "N9"]],
        "gutters": [{"along": ["S0", "SE", "V", "E3", "TS"], "eave": "high"}, {"along": ["TN", "NE", "NW", "W0"], "eave": "high"}],
        "channel": {
-        "what": "sheet",
+        "what": "gutter",
         "z": [173.55, 173.93],
         "along": [["S0", "S9"], ["SE", "T6"], ["V", "T5"], ["E3", "T4"], ["NE", "T3"], ["NW", "W1"], ["W0", "W1"]],
         "profile": [[173.52, 173.42], [173.52, 173.79], [173.575, 173.79], [173.575, 173.745], [173.955, 173.745], [173.955, 173.9], [173.98, 173.9], [173.98, 173.5]]
@@ -277,10 +277,6 @@
     },
     "_equipment": {
      "turned": [
-      {"what": "iron", "at": [-12.3, 12.3], "profile": [[0.26, 174.0], [0.26, 179.3]], "sides": 12},
-      {"what": "iron", "at": [-9.2, 12.3], "profile": [[0.26, 174.0], [0.26, 179.25]], "sides": 12},
-      {"what": "iron", "at": [-12.95, 24.3], "profile": [[0.26, 174.0], [0.26, 179.25]], "sides": 12},
-      {"what": "iron", "at": [-10.5, 25.9], "profile": [[0.26, 174.0], [0.26, 179.3]], "sides": 12},
       {"what": "dish", "at": [-12.85, 12.9], "profile": [[0.07, 174.0], [0.07, 179.15]], "sides": 8},
       {"what": "iron", "at": [23.05, 8.2], "profile": [[0.3, 160.7], [0.3, 161.27]], "sides": 12},
       {"what": "sheet", "at": [23.05, 8.2], "profile": [[0.22, 161.2], [0.22, 161.75], [0.3, 161.78], [0.3, 161.88]], "sides": 12},
@@ -399,6 +395,10 @@
       {"what": "sheet", "at": [[9.375, 18.201, 177.96], [9.75, 18.85, 178.99]], "size": [0.05, 0.05]}
      ],
      "boxes": [
+      {"what": "iron", "at": [[-12.45, -11.95], [12.2, 12.4], [174.0, 179.3]]},
+      {"what": "iron", "at": [[-9.45, -8.87], [12.0, 12.4], [174.0, 179.35]]},
+      {"what": "iron", "at": [[-13.33, -12.63], [25.16, 25.66], [174.0, 179.35]]},
+      {"what": "iron", "at": [[-10.74, -10.35], [25.68, 25.91], [174.0, 179.4]]},
       {"what": "sheet", "at": [[-1.635, -1.565], [21.565, 21.635], [177.89, 180.2]]},
       {"what": "roof", "at": [[-2.4, -0.8], [20.85, 22.35], [177.89, 178.01]]},
       {"what": "sheet", "at": [[0.865, 0.935], [22.165, 22.235], [177.89, 180.45]]},
