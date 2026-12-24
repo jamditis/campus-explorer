@@ -6,7 +6,7 @@ cornice of stones with a ball at each corner. Its base is one with that of the p
 import math
 from itertools import pairwise
 
-from facade import blocks, moulding, outline, relief
+from facade import blocks, moulding, outline
 from facade.lines import grown
 from recreationexterior.cover import merged
 from sinatrahall.common import ball
@@ -78,8 +78,18 @@ def _shaft(plan):
     made = walls.block(
         {"ring": ring, "z": [low, high], "joints": plan["joints"], "sides": names, "windows": rows,
          "lines": lines}, plan["kinds"])  # fmt: skip
+    turned = [_slant(f) for f in made["wall"]]  # the quarter rounds beside the recesses
+    made["round wall"] = [f for f, round_ in zip(made["wall"], turned, strict=True) if round_]
+    made["wall"] = [f for f, round_ in zip(made["wall"], turned, strict=True) if not round_]
     core = blocks.shell(grown(_plinth(plan), -0.05), plan["foot"], low + 0.05)
     return merged(made, {"wall": [*core["wall"], *core["dark"]]})
+
+
+def _slant(ring):
+    """Whether an upright face looks along neither axis of the building."""
+    (s0, s1), (u0, u1), (z0, z1) = ((min(v), max(v)) for v in zip(*ring, strict=True))
+    slim = min(s1 - s0, u1 - u0) / max(s1 - s0, u1 - u0, 1e-9)
+    return z1 - z0 > 3 and slim > 0.02
 
 
 def _plinth(plan):

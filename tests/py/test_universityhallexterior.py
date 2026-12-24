@@ -140,6 +140,15 @@ class Tower(unittest.TestCase):
         top = max(bounds(faces_of(p))[2][1] for (n, _), (p, _) in ALL.items() if n == "belfry")
         self.assertAlmostEqual(top, 190.28, delta=0.15)
 
+    def test_the_recesses_have_round_edges(self):
+        """Five faces to each quarter round, shaded as one; the splays of the windows stay flat."""
+        self.assertEqual(len(of("tower", "_shaft", "round wall")), 3 * 2 * 5 * 7)  # seven storeys
+        for way in of("tower", "_shaft", "round wall"):
+            s, u, _ = bounds([way])
+            near = min(abs(abs(v - c) - 5.85) for v, c in ((s[0], 32.05), (u[0], 31.0)))
+            self.assertLess(near, 0.3)
+            self.assertLess(max(s[1] - s[0], u[1] - u[0]), 0.1)
+
     def test_the_base_is_that_of_the_entrance_beside_it_and_follows_the_recesses(self):
         """Read in 040914_9312 and mcx_2019_12_IMG_3397: the cap from 140.95 to 141.17, and a step
         back where the tall recess of each face begins."""
@@ -200,6 +209,27 @@ def apart(name):
     for label, parts, *_ in unseen.apart(made, PLANS[name]["unseen"]):
         out[label] = [middle([f]) for k, faces in parts if k == "glass" for f in faces]
     return out
+
+
+class Belfry(unittest.TestCase):
+    def test_the_soffit_closes_the_eave_behind_its_board(self):
+        """In 111119_6615 no gap shows between the two, and the soffit reaches the slanted piers."""
+        plan, soffit = PLANS["belfry"], of("belfry", "_roof", "soffit")
+        (s, u), roof = plan["centre"], plan["roof"]
+        board = min(p[2] for f in of("belfry", "_roof", "frame") for p in f)
+        low = min(p[2] for f in soffit for p in f)
+        self.assertGreater(low, board)
+        self.assertLess(low, board + 0.05)
+        out = roof["half"] - 0.2
+        under = [[p[:2] for p in f] for f in soffit if max(p[2] for p in f) < low + 1e-6]
+        for x, y in ((3.9, 3.9), (3.75, 3.6), (4.5, 0.3), (-3.9, 3.7), (-out, -out)):
+            held = [ring for ring in under if geom.inside(ring, s + x, u + y)]
+            self.assertEqual(len(held), 1, (x, y))
+
+    def test_a_beam_end_stands_out_over_each_bracket(self):
+        s, u, z = bounds(of("belfry", "_brackets"))
+        self.assertAlmostEqual(s[1] - s[0], 2 * (4.0 + 0.74), delta=0.01)
+        self.assertAlmostEqual(z[0], 184.4, delta=0.01)
 
 
 class Wings(unittest.TestCase):
@@ -464,14 +494,15 @@ class Upper(unittest.TestCase):
         walls = bounds(of("upper", "_turrets", "wall"))[2][1]
         self.assertAlmostEqual(walls, 178.72, delta=0.02)
 
-    def test_the_black_drums_stand_where_two_photographs_agree(self):
-        iron = of("upper", "_equipment", "iron")
-        drums = {
-            (round(p[0], 1), round(p[2], 1))
-            for p in map(middle, zip(iron, strict=True))
-            if p[2] > 178
-        }
-        self.assertEqual(drums, {(-12.3, 179.3), (-9.2, 179.2), (-12.9, 179.2), (-10.5, 179.3)})
+    def test_the_black_shafts_stand_where_two_photographs_agree(self):
+        """In 111119_6615 and 2j3ZqDc: four of them, each as wide in both, in the sunk strip round
+        the penthouse."""
+        tops = [f for f in of("upper", "_equipment", "iron") if min(p[2] for p in f) > 178]
+        shafts = {tuple(round(v, 1) for v in middle([f])) for f in tops}
+        want = {(-12.2, 12.3), (-9.2, 12.2), (-13.0, 25.4), (-10.5, 25.8)}
+        self.assertEqual({p[:2] for p in shafts}, want)
+        for f in tops:
+            self.assertAlmostEqual(f[0][2], 179.35, delta=0.06)
 
 
 class West(unittest.TestCase):

@@ -119,7 +119,9 @@ def _brackets(plan):
     n, out = plan["bracket"], []
     for line in sides(plan):
         for a in n["at"]:
-            out += lowroof.bracket(line, plan["flat"] + a, n["wide"], [tuple(p) for p in n["ring"]])
+            # the bracket, and the beam end that it carries under the soffit
+            for ring, wide in ((n["ring"], n["wide"]), (n["beam"], n["wide"] - 0.04)):
+                out += lowroof.bracket(line, plan["flat"] + a, wide, [tuple(p) for p in ring])
     return [("frame", out)]
 
 
@@ -138,14 +140,32 @@ def _roof(plan):
         cover.eave_tiles([(p, q, (True, True)) for p, q in edges], r["slope"], r["tiles"]),
         cover.caps([(p, top) for p in at], r["tiles"]),
         eaves.round_all(ring, z, r["eave"]),
+        {"soffit": _corners(plan)},
     )
 
 
+def _corners(plan):
+    """The soffit over the slanted piers, where the walls stand back behind the square of the eave's
+    own soffit."""
+    e, (s, u) = plan["roof"]["eave"], plan["centre"]
+    low, out = plan["roof"]["edge"] - e["soffit"], plan["roof"]["half"] - e["over"] - 0.05
+    near, faces = plan["flat"] - 0.2, []
+    for x, y in ((1, -1), (1, 1), (-1, 1), (-1, -1)):
+        ring = [
+            (s + x * near, u + y * out),
+            (s + x * out, u + y * out),
+            (s + x * out, u + y * near),
+        ]
+        body = blocks.shell(ring if x * y < 0 else ring[::-1], low, low + 0.06)
+        faces += [*body["wall"], *body["dark"]]
+    return faces
+
+
 def _rods(plan):
-    """The lightning rods on the corners of the roof."""
-    z = plan["roof"]["edge"]
-    (s, u), h = plan["centre"], plan["roof"]["half"] - 0.12
-    return [("dark", 0.012, (s + x * h, u + y * h, z), (s + x * h, u + y * h, z + plan["rods"]))
+    """The lightning rods on the hips of the roof, a little in from its corners."""
+    (inset, high), r = plan["rods"], plan["roof"]
+    (s, u), h, z = plan["centre"], r["half"] - inset, r["edge"] + inset * r["slope"]
+    return [("dark", 0.012, (s + x * h, u + y * h, z), (s + x * h, u + y * h, z + high))
             for x in (-1, 1) for y in (-1, 1)]  # fmt: skip
 
 
