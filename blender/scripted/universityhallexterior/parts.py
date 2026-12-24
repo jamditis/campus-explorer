@@ -10,4 +10,5 @@ PARTS = {
     "gables": composed,
     "entrance": composed,
     "upper": composed,
+    "west": composed,
 }

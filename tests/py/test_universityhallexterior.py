@@ -92,6 +92,10 @@ class Solids(unittest.TestCase):
                 "gables_stops_UNVERIFIED",
                 "upper_south_windows_UNVERIFIED",
                 "upper_north_arches_UNVERIFIED",
+                "west_north_wall_UNVERIFIED",
+                "west_low_windows_UNVERIFIED",
+                "west_foot_UNVERIFIED",
+                "west_projection_UNVERIFIED",
             },
         )
         for plan in PLANS.values():
@@ -354,7 +358,36 @@ class Upper(unittest.TestCase):
             for p in map(middle, zip(iron, strict=True))
             if p[2] > 178
         }
-        self.assertEqual(drums, {(-12.3, 179.3), (-9.2, 179.2), (-13.2, 179.2), (-10.5, 179.3)})
+        self.assertEqual(drums, {(-12.3, 179.3), (-9.2, 179.2), (-12.9, 179.2), (-10.5, 179.3)})
+
+
+class West(unittest.TestCase):
+    """The west wing, the low block before it and the north-west projection."""
+
+    def test_the_flat_roofs_have_the_heights_of_the_scan(self):
+        """The scan's median height: the low block, its parapet, the well in the wing's roof with a
+        unit and a duct, the projection, its parapet and the yard that is left open in it."""
+        tops = [f for (n, _), (p, _) in ALL.items() if n == "west" for f in faces_of(p)]
+        for place, z in (
+            ((-32.0, -8.0), 145.75), ((-32.0, -18.75), 146.0), ((-30.7, 12.5), 159.2),
+            ((-27.9, 19.0), 160.5), ((-24.5, 19.1), 160.0), ((-33.0, 35.5), 145.55),
+            ((-33.7, 37.05), 146.0), ((-28.0, 34.8), 134.9),
+        ):  # fmt: skip
+            self.assertAlmostEqual(over(tops, *place), z, delta=0.1, msg=place)
+
+    def test_the_rows_have_the_windows_that_the_aerial_photograph_shows(self):
+        """Ten under the eave of the west wall, six and eight below; four, two and two on the south;
+        the low block has five on the south, and seven on the west of which two are inferred."""
+        glass = panes("west", "_walls")
+        for wall, counts in (
+            ([p for p in glass if p[0] < -39.3], (10, 6, 8)),
+            ([p for p in glass if p[1] < 3.9 and p[0] > -39.3], (4, 2, 2)),
+        ):
+            rows = [[p for p in wall if z < p[2] < z + 2] for z in (155.2, 150.8, 146.3)]
+            self.assertEqual(tuple(map(len, rows)), counts)
+        low = panes("west", "_low_block")
+        self.assertEqual(len([p for p in low if p[1] < -18.7]), 5)
+        self.assertEqual(len([p for p in low if p[0] < -39.3]), 7)
 
 
 def over(tops, s, u):
