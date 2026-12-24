@@ -82,18 +82,20 @@ def window(x, z, g, rail=None, post=None, top=None):
 
 
 def door(x, d, leaf):
-    """A steel door with glass over and under its middle rail, `d["leaves"]` side by side, and a
-    light over it, in one frame. `leaf` are the numbers of a leaf."""
-    (a0, a1), (z0, z1), bar, s = x, d["z"], leaf["bar"], leaf["stile"]
-    (r0, r1), (m0, m1), n = d["rail"], d["mid"], d.get("leaves", 1)
-    panes = [box(a0 + bar, a1 - bar, r1, z1 - bar)]
-    wide, joints = (a1 - a0 - 2 * bar) / n, []
-    for k in range(n):
-        e0, e1 = a0 + bar + k * wide + s, a0 + bar + (k + 1) * wide - s
-        panes += [box(e0, e1, z0 + leaf["foot"], m0), box(e0, e1, m1, r0 - 0.02)]
+    """A steel door with glass over and under its middle rail and a light over it, in one frame.
+    `d["leaves"]` are the shares of leaves side by side, `d["stiles"]` the breadths of the outer and
+    the inner stiles where they differ from those in `leaf`, the numbers of a leaf."""
+    (a0, a1), (z0, z1), bar = x, d["z"], leaf["bar"]
+    (r0, r1), (m0, m1), shares = d["rail"], d["mid"], d.get("leaves", [1])
+    outer, inner = d.get("stiles", [leaf["stile"]] * 2)
+    panes, joints, a = [box(a0 + bar, a1 - bar, r1, z1 - bar)], [], a0 + bar
+    for k, share in enumerate(shares):
+        b = a + share * (a1 - a0 - 2 * bar)
+        ends = a + (inner if k else outer), b - (outer if k == len(shares) - 1 else inner)
+        panes += [box(*ends, z0 + leaf["foot"], m0), box(*ends, m1, r0 - 0.02)]
         if k:
-            h = leaf["gap"] / 2
-            joints.append(box(a0 + bar + k * wide - h, a0 + bar + k * wide + h, z0 + 0.01, r0))
+            joints.append(box(a - leaf["gap"] / 2, a + leaf["gap"] / 2, z0 + 0.01, r0))
+        a = b
     ring = box(a0, a1, z0, z1)
     out = [Piece(r, leaf["back"], "frame") for r in around(ring, [*panes, *joints])]
     out += [Piece(p, leaf["back"] + leaf["deep"], "glass", "frame") for p in panes]

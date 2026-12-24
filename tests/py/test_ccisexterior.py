@@ -10,7 +10,16 @@ from pathlib import Path
 SCRIPTED = Path(__file__).resolve().parents[2] / "blender" / "scripted"
 sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 
-from ccisexterior import bays, fittings, materials, roof, walls  # noqa: E402
+from ccisexterior import (  # noqa: E402
+    bays,
+    block,
+    fittings,
+    letters,
+    materials,
+    roof,
+    rooftop,
+    walls,
+)
 from facade.lines import Line  # noqa: E402
 from solids import (  # noqa: E402
     bounds,
@@ -24,7 +33,15 @@ from solids import (  # noqa: E402
 )
 
 FOLDER = SCRIPTED / "ccisexterior"
-MODULES = {"walls": walls, "bays": bays, "roof": roof, "fittings": fittings}
+MODULES = {
+    "walls": walls,
+    "bays": bays,
+    "roof": roof,
+    "fittings": fittings,
+    "block": block,
+    "rooftop": rooftop,
+    "letters": letters,
+}
 PLANS = {n: json.loads((FOLDER / f"{n}.json").read_text())["buildings"][0] for n in MODULES}
 ALL = {(n, label): (a, b) for n, m in MODULES.items() for label, a, b in m.parts(PLANS[n])}
 E, W = 22.9, 25.68  # the middles of the east and the west front

@@ -109,6 +109,21 @@ def pulls(plan):
     return rods
 
 
+def linings(plan):
+    """The red metal that lines the sides and the head of the two north doorways."""
+    v, line, out = plan["lining"], wall(plan, "north"), []
+    t, z0, z1 = v["thick"], plan["sills"]["z"][1] - 0.01, v["z"]
+    for ends in v["north"]:
+        a, b = sorted(place(line, u) for u in ends)
+        for x, z in (
+            ((a - 0.01, a + t), (z0, z1 - t)),
+            ((b - t, b + 0.01), (z0, z1 - t)),
+            ((a - 0.01, b + 0.01), (z1 - t, z1 + 0.01)),
+        ):
+            out += masonry.block(line, x, v["d"], z)
+    return out
+
+
 def thresholds(plan):
     """The stone under the doors, between the ends of the walls' stone base."""
     v, out = plan["sills"], []
@@ -135,5 +150,5 @@ def parts(plan):
         ("_downspouts", [("red", pipes), ("white", feet)], []),
         ("_alarms_and_lamps",
          [("alarm", boxes), ("white", flashes), ("lamp", lamps(plan)), ("steel", grey)], []),
-        ("_doorways", [("cap", thresholds(plan))], pulls(plan)),
+        ("_doorways", [("cap", thresholds(plan)), ("frame", linings(plan))], pulls(plan)),
     ]  # fmt: skip

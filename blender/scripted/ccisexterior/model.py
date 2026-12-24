@@ -5,7 +5,7 @@ place."""
 from facade import mesh
 from facade.lines import frame
 
-from . import bays, fittings, roof, walls
+from . import bays, block, fittings, letters, roof, rooftop, walls
 from .materials import MATERIALS
 
 PARTS = {
@@ -13,6 +13,9 @@ PARTS = {
     "bays": bays,
     "roof": roof,
     "fittings": fittings,
+    "block": block,
+    "rooftop": rooftop,
+    "letters": letters,
 }
 
 
