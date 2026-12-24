@@ -1,0 +1,35 @@
+{
+ "zone": "Center for Computing and Information Science glazed bays",
+ "buildings": [
+  {
+   "name": "bays",
+   "style": "ccis_exterior",
+   "frame": {"origin": [8, 199], "toward": [0.39715, 0.91775]},
+   "evidence": "Photographs of 2018, 2023 and September 2026 whose cameras were solved together (2 to 4 cm): the two bays of the east front, the bay with the name over the north entrance, and the two bays of the west front.",
+   "unverified": "In text only: how deep the panes lie behind their bars.",
+   "bays": [
+    {"at": [10.545, -18.05], "way": 0, "kind": "long"},
+    {"at": [35.255, -18.05], "way": 0, "kind": "long"},
+    {"at": [38.035, 3.76], "way": 180, "kind": "long"},
+    {"at": [13.325, 3.76], "way": 180, "kind": "long"},
+    {"at": [48.27, -7.38], "way": 90, "kind": "north"}
+   ],
+   "z": [141.65, 154.05],
+   "rows": [[142.56, 144.045], [144.115, 145.49], [146.16, 147.645], [147.715, 149.03], [149.66, 151.105], [151.175, null]],
+   "panels": [[145.55, 146.1], [149.09, 149.6]],
+   "foot": 142.44,
+   "long": {"half": 3.255, "proud": 0.635, "deep": 1.18, "glass": 2.5, "posts": [[-1.235, 0.1], [0, 0.17], [1.235, 0.1]], "arch": {"crown": 153.0, "radius": 3.62}},
+   "north": {"half": 3.54, "proud": 0.88, "deep": 1.13, "glass": 2.83, "posts": [[-1.4, 0.17], [0, 0.1], [1.4, 0.17]], "arch": {"crown": 153.0, "radius": 4.5}},
+   "bar": 0.08,
+   "face": 0.02,
+   "pane": 0.12,
+   "panel": 0.045,
+   "roll": {"wide": 0.12, "out": 0.03},
+   "ledge": {"z": [142.09, 142.39], "out": 0.18},
+   "brackets": {
+    "in": 0.22, "wide": 0.2,
+    "profile": [[-0.05, 140.78], [0.233, 140.78], [0.242, 140.93], [0.283, 141.0], [0.35, 141.05], [0.4, 141.06], [0.45, 141.17], [0.55, 141.27], [0.667, 141.35], [0.75, 141.37], [0.833, 141.46], [0.933, 141.53], [1.0, 141.55], [1.0, 141.67], [-0.05, 141.67]]
+   }
+  }
+ ]
+}

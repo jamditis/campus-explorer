@@ -17,6 +17,7 @@ from bohnhall import model as bohn_hall
 from bondhouse import model as bond_house
 from calciahall import model as calcia_hall
 from carparcdiem import model as carparc_diem
+from ccisexterior import model as ccis_exterior
 from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
@@ -102,6 +103,7 @@ EXTERIOR_MODELS = {
     "bond_house": bond_house.build,
     "calcia_hall": calcia_hall.build,
     "carparc_diem": carparc_diem.build,
+    "ccis_exterior": ccis_exterior.build,
     "ccom_exterior": ccom_exterior.build,
     "chapin_hall": chapin_hall.build,
     "clove_road": clove_road.build,

@@ -1,0 +1,90 @@
+{
+ "zone": "Center for Computing and Information Science walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "ccis_exterior",
+   "frame": {"origin": [8, 199], "toward": [0.39715, 0.91775]},
+   "evidence": "Seven photographs of 2018, 2023, January and September 2026 whose cameras were solved together on the building's own edges (1 px in the middle, 2 to 4 cm): the east front, the north front with its entrance, the south side, both notches and the west front. The solution shows that the west front is the east front turned by half a circle about the building's middle. The west front's door and the higher sills over the white block: the photograph of September 2023.",
+   "unverified": "In text only: the feet of the doors under the bridge, the grilles beside the west door, and depths of a few centimetres.",
+   "turn": [24.29, -7.145],
+   "ring": [[1.19, -17.12], [44.617, -17.12], [44.617, -15.105], [47.39, -15.105], [47.39, 2.83], [3.963, 2.83], [3.963, 0.815], [1.19, 0.815]],
+   "foot": 137.65,
+   "top": 152.95,
+   "front": {
+    "middle": 22.9,
+    "recess": 0.11,
+    "slab": {"out": 0.295, "back": 0.13, "top": 149.52, "ends": [-21.985, 22.0]},
+    "corner": [-18.47, 18.47],
+    "arch": [-6.133, 0.0, 6.133],
+    "glazed": [-12.355, 12.355],
+    "half": {"corner": 2.64, "arch": 2.64, "glazed": 2.73},
+    "bow": {"crown": 149.05, "radius": 3.5, "haunch": 0.5},
+    "under": 141.9
+   },
+   "windows": {
+    "pairs": {"corner": [[-2.45, -0.27], [0.29, 2.45]], "arch": [[-2.45, -0.27], [0.27, 2.45]], "glazed": [[-2.47, -0.25], [0.25, 2.47]]},
+    "rows": [
+     {"z": [139.55, 141.87], "rail": 141.1},
+     {"z": [142.42, 145.5], "rail": 144.075},
+     {"z": [146.15, 148.89], "rail": 147.68, "radius": 3.1}
+    ],
+    "attic": {"pairs": [[-2.38, -0.3], [0.3, 2.38]], "z": [150.04, 152.05], "rail": 151.09, "at": ["corner", "arch"]},
+    "bars": {"side": 0.075, "post": 0.105, "rail": 0.075},
+    "back": 0.05,
+    "deep": 0.05,
+    "sill": {"over": 0.03, "tall": 0.05, "out": 0.035}
+   },
+   "west": {
+    "block": [0.33, 14.73],
+    "raised": 143.52,
+    "door": {
+     "at": [-2.45, -0.27], "z": [138.6, 141.87], "foot": 139.55, "rail": 140.85,
+     "leaf": [-2.45, -1.45], "lights": [-1.45, -0.98, -0.27], "grille": [139.6, 139.93]
+    }
+   },
+   "notch": {
+    "attic": {"a": [0.307, 1.943], "z": [150.04, 152.05], "rail": 151.09},
+    "slit": {
+     "a": [0.309, 1.985], "z": [139.59, 149.06], "back": 0.085,
+     "glass": [[140.59, 142.41], [142.48, 143.94], [144.34, 146.165], [146.235, 147.51], [147.93, 148.99]],
+     "band": [[139.65, 140.17]]
+    }
+   },
+   "piers": [
+    {"s": [0.915, 1.3], "u": [-16.994, -16.5], "z": [137.65, 149.52]},
+    {"s": [44.5, 44.9], "u": [-16.994, -16.5], "z": [137.65, 149.52]},
+    {"s": [44.5, 44.9], "u": [-16.5, -15.43], "z": [149.1, 149.52]},
+    {"s": [44.9, 46.58], "u": [-15.43, -15.0], "z": [149.1, 149.52]},
+    {"s": [46.58, 47.3], "u": [-15.43, -15.0], "z": [137.65, 149.52]},
+    {"s": [47.3, 47.665], "u": [-15.43, -14.5], "z": [137.65, 149.52]}
+   ],
+   "lintels": [
+    {"s": [47.3, 47.665], "u": [-14.5, -10.8], "z": [149.1, 149.52]},
+    {"s": [47.3, 47.665], "u": [-3.9, 2.21], "z": [149.1, 149.52]}
+   ],
+   "south": {
+    "windows": [
+     {"u": [-7.9, -5.79], "z": [150.04, 152.05], "rail": 151.09},
+     {"u": [-7.9, -5.79], "z": [146.15, 148.57], "rail": 147.68},
+     {"u": [-10.27, -9.52], "z": [139.52, 141.42], "rail": 140.7, "posts": false}
+    ],
+    "doors": [
+     {"u": [-4.8, -3.87], "z": [138.6, 141.5], "rail": [140.64, 140.84], "mid": [139.5, 139.72]},
+     {"u": [-8.02, -7.1], "z": [138.6, 141.5], "rail": [140.64, 140.84], "mid": [139.5, 139.72]}
+    ]
+   },
+   "north": {
+    "windows": [{"u": [-5.35, -4.4], "z": [139.52, 141.54], "rail": 140.8, "posts": false}],
+    "doors": [
+     {"u": [-10.38, -9.52], "z": [138.6, 141.54], "rail": [140.63, 140.84], "mid": [139.5, 139.7], "handle": 1},
+     {"u": [-8.17, -6.4], "z": [138.6, 141.54], "rail": [140.63, 140.84], "mid": [139.5, 139.7], "leaves": 2, "pulls": [138.8, 140.65]}
+    ]
+   },
+   "leaf": {"back": 0.12, "bar": 0.05, "stile": 0.11, "foot": 0.32, "gap": 0.012, "deep": 0.03},
+   "base": {"z": [137.65, 138.77, 139.37, 139.55], "out": 0.05, "over": 0.085, "clear": 0.02},
+   "roll": {"z": [140.1, 140.38], "out": 0.13, "flare": 0.105, "bend": 139.85},
+   "cornice": {"z": [149.39, 149.56], "out": 0.17, "south": 1.1}
+  }
+ ]
+}
