@@ -15,7 +15,7 @@ def half(ring, at, over):
         if f * g < -1e-15:
             t = f / (f - g)
             out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-    clean = [p for p, q in zip(out, [out[-1], *out[:-1]], strict=True) if math.dist(p, q) > 1e-6]
+    clean = [p for p, q in zip(out, out[-1:] + out[:-1], strict=True) if math.dist(p, q) > 1e-6]
     return clean if len(clean) > 2 else []
 
 

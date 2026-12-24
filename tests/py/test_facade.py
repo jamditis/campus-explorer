@@ -14,6 +14,7 @@ from facade import (  # noqa: E402
     bow,
     capitals,
     carved,
+    clip,
     doorleaf,
     drawn,
     eaves,
@@ -614,6 +615,22 @@ class Typed(unittest.TestCase):
             top = max(p[2] for ring in typed.word(c, (0, 0, 0), 0, 1, 1) for p in ring)
             with self.subTest(c):
                 self.assertAlmostEqual(top, typed.LOW, delta=0.03)
+
+
+class Clip(unittest.TestCase):
+    """facade/clip.py: a ring kept between straight limits."""
+
+    SQUARE = [(0, 0), (1, 0), (1, 1), (0, 1)]
+
+    def test_a_ring_outside_its_limits_leaves_nothing(self):
+        for limits in ({"a": (2, 3)}, {"a": (-3, -2)}, {"z": (2, 3)}, {"a": (0, 1), "z": (-2, -1)}):
+            with self.subTest(limits):
+                self.assertEqual(clip.between(self.SQUARE, **limits), [])
+
+    def test_a_ring_across_a_limit_keeps_the_part_inside(self):
+        got = clip.between(self.SQUARE, a=(0.25, 0.5))
+        self.assertEqual({p[0] for p in got}, {0.25, 0.5})
+        self.assertEqual({p[1] for p in got}, {0, 1})
 
 
 class Unseen(unittest.TestCase):
