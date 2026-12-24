@@ -6,6 +6,7 @@ import math
 import re
 import sys
 import unittest
+from itertools import combinations
 from pathlib import Path
 
 SCRIPTED = Path(__file__).resolve().parents[2] / "blender" / "scripted"
@@ -25,13 +26,18 @@ from solids import (  # noqa: E402
     shared_planes,
     volume,
 )
-from universityhallexterior import materials  # noqa: E402
+from universityhallexterior import eaves, materials  # noqa: E402
 from universityhallexterior.parts import PARTS  # noqa: E402
 
 FOLDER = SCRIPTED / "universityhallexterior"
 PLANS = {n: json.loads((FOLDER / f"{n}.json").read_text())["buildings"][0] for n in PARTS}
 ALL = {(n, label): (a, b) for n, m in PARTS.items() for label, a, b in m.parts(PLANS[n])}
 VOLUME = json.loads((FOLDER / "footprint.json").read_text())["supersede"]["volumes"][0]
+
+
+def turn(a, b, c):
+    """Above zero when c lies to the left of the way from a to b."""
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 
 def of(name, label, key=None):
@@ -61,6 +67,18 @@ class Solids(unittest.TestCase):
     def test_the_materials_are_those_in_use(self):
         used = {k.removeprefix("round ") for parts, _ in ALL.values() for k, f in parts if f}
         self.assertEqual(used, set(materials.MATERIALS))
+
+    def test_no_profile_of_an_eave_folds_over_itself(self):
+        """Two of its edges that cross would turn a strip of the gutter inside out."""
+        styles = json.loads((FOLDER / "styles.json").read_text())["styles"]
+        for name, eave in styles["eaves"].items():
+            for ring in (ring for some in eaves.profiles(eave, 0.0).values() for ring in some):
+                sides = list(zip(ring, [*ring[1:], ring[0]], strict=True))
+                for (a, b), (c, d) in combinations(sides, 2):
+                    crossed = (
+                        turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0
+                    )
+                    self.assertFalse(crossed, (name, a, b, c, d))
 
     def test_the_names_are_short_enough_for_blender(self):
         for name, label in ALL:

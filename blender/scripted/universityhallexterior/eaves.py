@@ -18,15 +18,15 @@ def profiles(e, z):
     if "fascia" in e:
         return _boarded(e, z)
     (deep, high), low, over = e["gutter"], z - e["soffit"], e["over"]
-    foot = z - high
+    foot, lip = z - high, z - 0.05  # the lip lies under the board that carries the tiles
     gutter = [
         (-deep, foot),
         (-0.45 * deep, foot),
-        (-0.3 * deep, foot + 0.3 * high),
-        (0.0, foot + 0.72 * high),
-        (0.02, foot + 0.8 * high),
-        (0.02, z - 0.05),
-        (-deep, z - 0.05),
+        (-0.3 * deep, foot + 0.3 * (lip - foot)),
+        (0.0, foot + 0.72 * (lip - foot)),
+        (0.02, foot + 0.8 * (lip - foot)),
+        (0.02, lip),
+        (-deep, lip),
     ]
     top = min(low + 0.06, foot)
     under, before = [(-over - 0.05, low)], 0.0
