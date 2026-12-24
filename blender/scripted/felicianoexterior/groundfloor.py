@@ -4,7 +4,7 @@ arched window over a white panel and a wide window. Pure; the numbers are in gro
 
 from facade.lines import Line
 from facade.masonry import block
-from facade.patchwork import Piece, arc, box, skin
+from facade.patchwork import Piece, arc, around, box, skin
 
 from . import arches, windows
 
@@ -37,11 +37,23 @@ def wall(plan, n):
         ring += [(m - r, low), *arc((m, spring), r, 180, 0, 32), (m + r, low)]
     ring += [(ends[1], low), (ends[1], z1), (ends[0], z1)]
     piers = list(zip(feet[::2], feet[1::2], strict=True))
-    pieces = [Piece(ring, 0.0, "wall"), *(Piece(box(*p, z0, low), 0.0, "stone") for p in piers)]
+    seams = [cross(on(a), piers, plan["joint"]) for a in n.get("joints", ())]
+    pieces = [Piece(p, 0.0, "wall") for p in around(ring, seams)]
+    pieces += [Piece(p, plan["joint"]["deep"], "wall") for p in seams]
+    pieces += [Piece(box(*p, z0, low), 0.0, "stone") for p in piers]
     e, caps = plan["cap_out"], []
     for a, b in piers:
         caps += block(line, (a - e, b + e), (-e, plan["thick"] - 0.02), plan["cap"])
     return [*skin(line, pieces, plan["thick"]).items(), ("cap", caps)]
+
+
+def cross(a, piers, n):
+    """The joints in the stucco of the pier at `a`: one up its middle, one across it."""
+    (p, q), h = min(piers, key=lambda pier: abs(sum(pier) / 2 - a)), n["wide"] / 2
+    (z0, z1), z, (p, q) = n["z"], n["level"], (p + 0.03, q - 0.03)
+    return [(a - h, z0), (a + h, z0), (a + h, z - h), (q, z - h), (q, z + h), (a + h, z + h),
+            (a + h, z1), (a - h, z1), (a - h, z + h), (p, z + h), (p, z - h),
+            (a - h, z - h)]  # fmt: skip
 
 
 def filling(plan, n, mid):

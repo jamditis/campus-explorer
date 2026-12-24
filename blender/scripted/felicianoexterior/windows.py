@@ -111,24 +111,30 @@ def door(body, d, n):
                 body.patch(side, (leaf[0] + 0.13, leaf[1] - 0.13), z, n["back"] + 0.045, "glass")
 
 
-def dressed(body, side, group, z, n, sill=True):
-    """The flat raised bands round the windows of a group and their one sill. Windows that stand
-    close have one band round them all."""
-    w, head = n["side"], n["top"]
+def dressed(body, side, group, z, n):
+    """The flat raised bands round the windows of a group and their one sill in steps. Windows
+    nearer to each other than `apart` have one band round them all; where it is broad between two
+    of them, a fine seam runs up its middle."""
+    w, s = n["side"], n["sill"]
     ends = [tuple(sorted(p)) for p in group]
-    runs = [list(ends[0])]
+    runs, seams = [list(ends[0])], []
     for a0, a1 in ends[1:]:
-        if a0 - runs[-1][1] < 2 * w + 0.1:
+        gap = a0 - runs[-1][1]
+        if gap < n["apart"]:
+            seams += [a0 - gap / 2] if gap > 2 * w else []
             runs[-1][1] = a1
         else:
             runs.append([a0, a1])
-    foot = z[0] - n["sill"]["under"]
+    foot = z[0] - s["under"]
     for a0, a1 in runs:
-        body.patch(side, (a0 - w, a1 + w), (foot, z[1] + head), -n["proud"], "wall")
-    if sill:
-        s = n["sill"]
-        reach = ends[0][0] - s["past"], ends[-1][1] + s["past"]
-        body.patch(side, reach, (foot - s["high"], foot), -s["out"], "wall")
+        body.patch(side, (a0 - w, a1 + w), (foot, z[1] + n["top"]), -n["proud"], "wall")
+    wide, deep = n["seam"]
+    for a in seams:
+        body.patch(side, (a - wide / 2, a + wide / 2), (foot, z[1] + n["top"]), deep, "wall")
+    for high, out, past in s["steps"]:  # from under the windows down
+        reach = ends[0][0] - past, ends[-1][1] + past
+        body.patch(side, reach, (foot - high, foot), -out, "wall")
+        foot -= high
 
 
 def bars(line, bounds, clip, posts, rails, d):

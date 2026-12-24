@@ -1,12 +1,18 @@
 """What was measured on the Feliciano School of Business stands so in the built faces: heights from
 the 2023 scan, the pattern of the sides from photographs, doors that one can walk up to."""
 
+import sys
 import unittest
 from itertools import pairwise
+from pathlib import Path
 
-from facade.lines import Line
-from solids import Mass, bounds, faces_of, height, islands, openings
-from test_felicianoexterior import PLANS, WHOLE, of
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "blender" / "scripted")]
+
+from facade.lines import Line  # noqa: E402
+from facade.outline import Outline  # noqa: E402
+from solids import Mass, bounds, faces_of, height, islands, openings  # noqa: E402
+from test_felicianoexterior import PLANS, WHOLE, of  # noqa: E402
 
 ALL = [f for parts in WHOLE.values() for _, pieces, _ in parts for f in faces_of(pieces)]
 MASS = Mass(ALL)
@@ -193,6 +199,38 @@ class Windows(unittest.TestCase):
                 strict=True,
             ):
                 self.assertAlmostEqual((a + b) / 2, want, delta=0.06)
+
+    def test_windows_in_threes_share_one_band_and_pairs_do_not(self):
+        """Seen in the photographs of the front: between the windows of three the band runs on, with
+        a seam up its middle; each window of a pair has its own. The sill has two steps."""
+        found = {True: 0, False: 0}
+        for b in PLANS["walls"]["blocks"]:
+            body = Outline(b["ring"], b["z"], b["names"])
+            for w in (w for w in b["windows"] if w["kind"] == "sash"):
+                line, (z, _) = body.line(w["side"]), w["z"][0]
+                for group in w["groups"]:
+                    ends = sorted(body.a(w["side"], *p) for p in group)
+
+                    def there(a, out, h, line=line, z=z):
+                        return MASS.hold((*line.at(a, -out), z + h))
+
+                    for (_, a), (c, _) in pairwise(ends):
+                        mid, three = (a + c) / 2, len(ends) == 3
+                        if c - a > 0.5:
+                            found[three] += 1
+                            self.assertEqual(there(mid + 0.06, 0.035, 0.9), three, (b["name"], a))
+                            self.assertFalse(there(mid, 0.035, 0.9), (b["name"], a))
+                    under = ends[0][0] + 0.3
+                    steps = [there(under, 0.1, h) for h in (-0.14, -0.22)]
+                    self.assertEqual([*steps, there(under, 0.05, -0.22)], [True, False, True])
+        self.assertEqual(found[True], 6)
+        self.assertGreater(found[False], 10)
+
+    def test_a_joint_runs_up_the_middle_of_the_southern_piers(self):
+        """And one crosses it at the sill of the arched windows."""
+        for s in (-28.36, -22.57, -16.79, -12.0, -6.26, -0.71, 4.86):
+            for ds, z, solid in ((0, 137, False), (0.1, 137, True), (0.3, 138.87, False)):
+                self.assertEqual(MASS.hold((s + ds, -22.054, z)), solid, (s, ds, z))
 
 
 class Pergolas(unittest.TestCase):
