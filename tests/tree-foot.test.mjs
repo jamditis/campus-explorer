@@ -14,8 +14,14 @@ function copies(places, off, material, turn = [0, 0, 0, 1]) {
   const { Document } = createRequire(new URL('package.json', tool))('@gltf-transform/core');
   const { EXTMeshGPUInstancing } = createRequire(new URL('package.json', tool))('@gltf-transform/extensions');
   const doc = new Document(), P = [], leaf = [];
-  for (const y of [0, 5]) for (const [a, b] of [[-0.2, 0], [0.2, 0], [0, 0.2]]) P.push(off[0] + a, y, off[1] + b);
-  leaf.push(off[0] - 4, -0.5, off[1], off[0] - 3, 6, off[1], off[0] - 3, 6, off[1] + 1); // a branch that hangs low
+  // the trunk's three sides, 5 m high, then a twig that hangs 1 m under the trunk's foot
+  const side = [[-0.2, 0], [0.2, 0], [0, 0.2]].map(([a, b]) => [off[0] + a, off[1] + b]);
+  side.forEach(([a, b], i) => {
+    const [c, d] = side[(i + 1) % 3];
+    P.push(a, 0, b, c, 0, d, c, 5, d, a, 0, b, c, 5, d, a, 5, b);
+  });
+  P.push(off[0] + 3, -1, off[1], off[0] + 3.1, -1, off[1], off[0] + 3, -0.5, off[1]);
+  leaf.push(off[0] - 4, -0.5, off[1], off[0] - 3, 6, off[1], off[0] - 3, 6, off[1] + 1); // a leaf that hangs low
   const prim = (name, a) => doc.createPrimitive().setMaterial(doc.createMaterial(name))
     .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(a)));
   const mesh = doc.createMesh('Tree').addPrimitive(prim(material, P)).addPrimitive(prim('Leaf_Oak', leaf));

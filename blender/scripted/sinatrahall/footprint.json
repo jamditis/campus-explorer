@@ -1,0 +1,25 @@
+{
+ "zone": "sinatrahall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands on the ground of the area village, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+ "notes": "Francis A. Sinatra Hall from outside, whole. This area owns no ground, so there is no footprint; the volume takes the old building out of the other areas' tiles. The apron before the entrance, the walks, the bank behind the south wing and the trees are the area village's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_sinatra",
+    "ring": [
+     [-192.34, 914.7],
+     [-174.6, 989.63],
+     [-203.79, 996.54],
+     [-221.53, 921.61]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the four plain blocks that the area village built (two wings, core and tower) stood where this hall stands; the ring reaches 3 m past the end walls, 4 m past the rear walls and 2 m past the entrance, no other block of the village comes near it, and the village's ground, lamps and trees stay"
+   }
+  ]
+ }
+}

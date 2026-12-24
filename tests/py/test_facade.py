@@ -11,6 +11,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "ble
 from facade import (  # noqa: E402
     blocks,
     bow,
+    capitals,
     carved,
     doorleaf,
     eaves,
@@ -20,6 +21,7 @@ from facade import (  # noqa: E402
     lowroof,
     masonry,
     mass,
+    metalroof,
     moulding,
     outline,
     patchwork,
@@ -27,6 +29,7 @@ from facade import (  # noqa: E402
     relief,
     seams,
     surround,
+    transoms,
 )
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
 from solids import bounds, islands, loose, volume  # noqa: E402
@@ -624,3 +627,129 @@ class Eaves(unittest.TestCase):
                 self.assertEqual(loose(blocks.loop([(0, 0), (6, 0), (6, 5), (0, 5)], ring)), [])
                 self.assertLessEqual(max(o for o, _ in ring), 0.02)
             self.assertAlmostEqual(min(z for _, _, r in made for _, z in r), 9.4)
+
+
+class MetalRoof(unittest.TestCase):
+    """The hipped sheet roof: planes that meet, seams, caps, rail and eave as closed bodies."""
+
+    SEAMS = {"pitch": 0.45, "rib": 0.03, "high": 0.04}
+    CAPS = {"ridge": (0.35, 0.1), "hip": (0.3, 0.1), "past": 0.2}
+
+    def test_the_planes_rise_at_the_pitch_to_one_ridge(self):
+        for rect, high in (((0, 20, 0, 30), 5.0), ((0, 12, 0, 8), 2.0), ((0, 8, 0, 8), 2.0)):
+            planes = metalroof.hip(rect, 1.0, 0.5)
+            self.assertAlmostEqual(max(p[2] for r in planes for p in r), 1.0 + high)
+            for ring in planes:
+                self.assertAlmostEqual(seams.fall(ring)[1], 0.5)
+            made = metalroof.sheet(planes, self.SEAMS)
+            self.assertEqual(loose(every(made)), [])
+            self.assertGreater(volume(every(made)), 0)
+            lines_ = metalroof.hips(planes)
+            self.assertEqual(len(lines_), 4 if rect[1] == rect[3] else 5)
+            for body in islands(metalroof.caps(planes, self.CAPS)):
+                self.assertEqual(loose(body), [])
+                self.assertGreater(volume(body), 0)
+
+    def test_a_plane_is_cut_at_a_line_in_plan(self):
+        ring = [(0, 0, 0), (4, 0, 0), (4, 4, 2), (0, 4, 2)]
+        kept = metalroof.clipped(ring, 0, 1.0, 1)
+        self.assertEqual(bounds([kept])[0], (1.0, 4))
+        self.assertEqual(metalroof.clipped(ring, 1, 5.0, 1), [])
+        self.assertEqual(metalroof.clipped([], 1, 5.0, 1), [])
+
+    def test_caps_lie_only_on_the_lines_that_are_left(self):
+        planes = metalroof.hip((0, 12, 0, 8), 2.0, 0.5)
+        some = metalroof.hips(planes)[:2]
+        self.assertEqual(len(islands(metalroof.caps(planes, self.CAPS, some))), 2)
+
+    def test_the_rail_stands_on_the_sheet_behind_the_lip(self):
+        n = {"back": 0.4, "bars": [0.08, 0.16], "bar": 0.03, "step": 0.9, "top": 0.18}
+        made = metalroof.rail((0, 0, 1.0), (6, 0, 1.0), 0.5, n)
+        self.assertEqual(loose(made), [])
+        (s0, s1), (u0, u1), (_, z1) = bounds(made)
+        self.assertTrue(0.3 < s0 < s1 < 5.7 and 0.38 < u0 < u1 < 0.45)
+        self.assertAlmostEqual(z1, 1.0 + 0.2 + 0.18)
+        for body in islands(made):
+            self.assertGreater(volume(body), 0)
+
+    def test_the_eave_closes_and_hangs_under_the_lip(self):
+        n = {"gutter": (0.14, 0.13), "drop": 0.24, "inner": 1.2}
+        for points, closed in (([(0, 0), (8, 0), (8, 6), (0, 6)], True), ([(0, 0), (8, 0)], False)):
+            for faces in metalroof.eave(points, 2.0, n, closed).values():
+                self.assertEqual(loose(faces), [])
+                for body in islands(faces):
+                    self.assertGreater(volume(body), 0)
+                self.assertGreaterEqual(bounds(faces)[2][0], 2.0 - 0.24 - 0.031)
+
+    def test_a_bracket_is_deep_at_the_eave_and_narrow_at_its_foot(self):
+        made = metalroof.arm(Line((0, 0), 0), (3.0, 2.0), 0.3, 1.2, 0.86)
+        self.assertEqual(loose(made), [])
+        self.assertGreater(volume(made), 0)
+        (s0, s1), (u0, _), (z0, z1) = bounds(made)
+        self.assertEqual(
+            tuple(round(v, 3) for v in (s0, s1, u0, z0, z1)), (2.85, 3.15, -0.86, 0.8, 2)
+        )
+
+
+class Capitals(unittest.TestCase):
+    def test_w_k_and_f_are_closed_plates_as_high_as_the_word(self):
+        made = capitals.word(Line((0, 0), 0), "FWK", (1.0, 2.0), (5.0, 5.3), (0.0, 0.02))
+        self.assertEqual(loose(made), [])
+        self.assertEqual(len(islands(made)), 3)
+        for body in islands(made):
+            self.assertGreater(volume(body), 0)
+        (left, right), _, (low, high) = bounds(made)
+        self.assertAlmostEqual(left, 1.0, delta=0.02)
+        self.assertAlmostEqual(right, 2.0, delta=0.02)
+        self.assertAlmostEqual(low, 5.0, delta=0.01)
+        self.assertAlmostEqual(high, 5.3, delta=0.01)
+
+
+class Transoms(unittest.TestCase):
+    """The metal window with a transom lite."""
+
+    UNIT = {
+        "back": 0.1,
+        "bar": 0.055,
+        "post": 0.12,
+        "rail": 0.1,
+        "transom": 0.5,
+        "deep": 0.03,
+        "sill": (0.08, 0.03, 0.02),
+        "surround": (0.17, 0.02),
+    }
+
+    def test_every_light_has_its_sash_and_its_transom(self):
+        wall = Line((0, 0), 0)
+        for lights, wide in ((1, 1.13), (2, 2.05)):
+            own = transoms.patches((2, 2 + wide), (1, 2.7), self.UNIT, lights, surround=True)
+            made = relief.skin(wall, (0, 6), (0, 4), own)
+            self.assertEqual(len([p for p in own if p.what == "glass"]), 2 * lights)
+            panes = [p for ring in made["glass"] for p in ring]
+            self.assertAlmostEqual(max(p[2] for p in panes), 2.7 - 0.055)
+            self.assertAlmostEqual(min(p[1] for ring in made["trim"] for p in ring), -0.02)
+
+    def test_blinds_hang_behind_the_lights_that_have_them(self):
+        """`panes` names what shows in the transom and the sash; the places stay the same."""
+        plain = transoms.patches((2, 4.05), (1, 2.7), self.UNIT, 2)
+        drawn = [("blind", "glass"), ("glass", "screened")]
+        own = transoms.patches((2, 4.05), (1, 2.7), self.UNIT, 2, panes=drawn)
+        places = [[(p.a, p.z, p.d) for p in patches] for patches in (own, plain)]
+        self.assertEqual(*places)
+        shown = sorted(p.what for p in own if p.what not in ("bronze", "trim"))
+        self.assertEqual(shown, ["blind", "glass", "glass", "screened"])
+
+    def test_a_broader_sash_leaves_the_transom_alone(self):
+        plain = transoms.patches((2, 3.13), (1, 2.7), self.UNIT, 1)
+        broad = transoms.patches((2, 3.13), (1, 2.7), {**self.UNIT, "sash": 0.105}, 1)
+        (low, high), (own, top) = ([p for p in v if p.what == "glass"] for v in (plain, broad))
+        self.assertEqual(high.a, top.a)
+        self.assertAlmostEqual(own.a[0] - low.a[0], 0.05)
+        self.assertAlmostEqual(low.a[1] - own.a[1], 0.05)
+
+    def test_the_corners_of_an_arched_head_close(self):
+        made = transoms.arched(Line((0, 0), 0), (1, 2), 3.0, 0.15, 0.1)
+        self.assertEqual(loose(made), [])
+        for body in islands(made):
+            self.assertGreater(volume(body), 0)
+        self.assertAlmostEqual(bounds(made)[2][0], 2.85)

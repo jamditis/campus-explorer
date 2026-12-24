@@ -1,0 +1,63 @@
+{
+ "zone": "sinatrahall_roofs",
+ "buildings": [
+  {
+   "name": "roofs",
+   "style": "sinatra_hall",
+   "evidence": "Slopes, ridge and gutter: planes fitted to the laser scan of 2017 (rms 1 to 3 cm). Caps, seams, snow rails, brackets, gutter, fascia and downpipes: two photographs from the air of 24 June 2017 (from the front and from the south-east), one of autumn from far in the south-east, one from the ground of 2023 and two from the air of 2016 (from the south and from the north). Their cameras were found together on 250 window corners and the planes of the roof in the laser scan of 2017; the edges agree to 1 to 3 cm on the front. The small saddles behind the parapets, the white vent pipes and the lightning rods: the two photographs of 2016 from the air.",
+   "unverified": "Parts of their own: brackets and downpipes on the rear walls, which no photograph shows. In text only: the bracket's profile (+-4 cm), what holds the snow rail, and how high the rods are.",
+   "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
+   "length": 70.79,
+   "shift": 3.32,
+   "wing": 31.35,
+   "deep": 16.2,
+   "lip": {"out": 1.35, "z": 134.64},
+   "ridge": {"z": 138.575, "at": 8.08, "end": 8.17},
+   "edge": 0.03,
+   "tower": {"front": 0.3, "back": 6.85, "to": 32.6},
+   "bay": {
+    "at": [13.62, 21.08],
+    "back": 0.3,
+    "saddle": {"z": 136.24, "at": 17.36, "half": 3.4, "foot": 0.33, "to": 2.5}
+   },
+   "sheet": {"pitch": 0.406, "rib": 0.03, "high": 0.045},
+   "caps": {"ridge": [0.26, 0.05], "hip": [0.26, 0.05], "past": 0.1},
+   "rail": {"back": 0.42, "bars": [0.07], "bar": 0.03, "top": 0.09, "step": 1.2},
+   "eave": {"gutter": [0.17, 0.14], "drop": 0.33, "inner": 1.4},
+   "edging": {"wide": [0.17, 0.06], "in": 0.015, "over": 0.03, "under": 0.39},
+   "bracket": {
+    "wide": 0.22,
+    "ring": [
+     [-0.035, -1.05],
+     [0.13, -1.05],
+     [0.21, -0.99],
+     [0.29, -0.86],
+     [0.335, -0.68],
+     [0.36, -0.53],
+     [0.42, -0.43],
+     [0.53, -0.36],
+     [0.72, -0.33],
+     [-0.035, -0.33]
+    ],
+    "front": [0.13, 3.71, 7.15, 10.52, 13.36, 21.34, 24.41, 27.92, 31.2],
+    "end": [0.13, 3.3, 6.6, 9.6, 12.9, 16.07]
+   },
+   "pipe": {
+    "wide": 0.13,
+    "gap": 0.1,
+    "front": [13.47, 21.23],
+    "end": [6.53, 9.63],
+    "drop": 1.1,
+    "bend": [133.82, 133.38],
+    "boot": [113.35, 114.4]
+   },
+   "vents": [[9.82, 10.35], [24.3, 9.6]],
+   "vents_north": [[10.0, 9.77], [25.8, 9.9]],
+   "rods": {
+    "ridge": 0.45,
+    "radius": 0.008,
+    "bay": [[14.0, 136.5], [17.36, 136.8], [20.72, 136.5]]
+   }
+  }
+ ]
+}

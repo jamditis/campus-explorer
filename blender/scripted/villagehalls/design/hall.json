@@ -1,0 +1,139 @@
+{
+ "evidence": "All numbers are metres in one frame that the four halls share: s runs along the front with the tower, to the right as seen from outside, u goes into the building toward the courtyard, z counts from the ridge of the wings' roofs. Roofs from the 2017 laser scan (87 to 95 % of the points of each roof within 6 cm). Windows, bands, gables and the courtyard entrance from a photograph of Count Basie Hall's courtyard whose camera stands on 40 window corners (0.35 pixels, about half a centimetre). The other sides and what stands on the roofs from two aerial photographs whose cameras stand on the window lattice of the halls (3 to 6 cm).",
+ "unverified": "What the plants before the base storey hide: its windows there repeat the columns above. How deep the doorways and the roof doors go. Which blinds are down: the photographs show most of them, the choice for each window is made up. The small boxes beside the front entrance are Williams Hall's, repeated on the others. The stucco's joints on the walls to the road, which the aerial photographs show only in part, follow those of the courtyard.",
+ "long": 65.611,
+ "ring": [
+  [1.11, 1.46], [6.6, 1.46], [6.6, 0.05], [15.9, 0.05], [15.9, 1.46], [20.95, 1.46],
+  [20.95, 0.05], [30.2, 0.05], [30.2, 1.15], [33.0, 1.15], [33.0, 1.46], [35.35, 1.46],
+  [35.35, 0.05], [44.65, 0.05], [44.65, 1.46], [49.7, 1.46], [49.7, 0.05], [59.0, 0.05],
+  [59.0, 1.46], [64.5, 1.46], [64.5, 27.42], [62.9, 27.42], [62.9, 30.27], [47.9, 30.27],
+  [47.9, 27.42], [46.4, 27.42], [46.4, 16.42], [44.6, 16.42], [44.6, 17.82], [35.35, 17.82],
+  [35.35, 16.42], [30.2, 16.42], [30.2, 17.82], [20.95, 17.82], [20.95, 16.42], [19.2, 16.42],
+  [19.2, 27.42], [17.7, 27.42], [17.7, 30.27], [2.7, 30.27], [2.7, 27.42], [1.11, 27.42]
+ ],
+ "sides": {
+  "front_a0": 0, "bay1": 2, "front_a1": 4, "bay2": 6, "tower": 8, "front_m": 10, "bay3": 12,
+  "front_b0": 14, "bay4": 16, "front_b1": 18, "end_b": 19, "back_b": 22, "court_b": 25, "corner_b": 26,
+  "yard2": 28, "middle": 30, "yard1": 32, "corner_a": 34, "court_a": 35, "back_a": 38, "end_a": 41
+ },
+ "split": -18.25,
+ "roof": -5.95,
+ "window": {
+  "back": 0.03, "bar": 0.05, "post": 0.17, "rail": 0.13, "transom": 0.535, "sash": 0.105,
+  "deep": 0.03, "sill": [0.08, 0.04, 0.02], "surround": [0.17, 0.02],
+  "tall": 1.695, "single": 1.13, "small": 0.8, "wide": 2.05,
+  "slit": [0.53, 1.15], "narrow": 0.6
+ },
+ "heads": [-6.892, -10.106, -13.32, -16.534, -19.95],
+ "slits": {"at": 31.5, "heads": [-4.98, -8.17, -11.39, -14.6], "tower": [28.25, 31.5], "head": -2.2},
+ "columns": [
+  {"side": "front_a0", "single": [5.47]},
+  {"side": "bay1", "single": [8.182, 14.278], "wide": [11.23]},
+  {"side": "front_a1", "single": [17.03]},
+  {"side": "bay2", "wide": [25.6], "rows": [0, 1, 2, 3]},
+  {"side": "front_m", "single": [34.26]},
+  {"side": "bay3", "single": [36.962, 43.058], "wide": [40.01]},
+  {"side": "front_b0", "single": [45.8, 48.6]},
+  {"side": "bay4", "single": [51.332, 57.428], "wide": [54.38]},
+  {"side": "front_b1", "single": [60.1]},
+  {"side": "end_a", "single": [4.82, 8.17, 10.92, 13.66, 23.11, 25.85], "wide": [16.71, 20.06]},
+  {"side": "end_b", "single": [4.82, 8.17, 10.92, 13.66, 23.11, 25.85], "wide": [16.71, 20.06]},
+  {"side": "back_a", "single": [3.97, 8.7, 11.6, 16.33]},
+  {"side": "back_b", "single": [49.28, 54.01, 56.91, 61.64]},
+  {"side": "court_a", "single": [23.14, 25.85], "wide": [20.1]},
+  {"side": "court_b", "single": [23.14, 25.85], "wide": [20.1]},
+  {"side": "corner_a", "small": [19.92], "rows": [0, 1, 2, 3]},
+  {"side": "corner_b", "small": [45.69], "rows": [0, 1, 2, 3]},
+  {"side": "yard2", "single": [36.944, 43.036], "wide": [39.99], "rows": [0, 1, 2, 3]},
+  {"side": "middle", "single": [31.4, 34.257], "rows": [0, 1, 2, 3]},
+  {"side": "yard1", "single": [22.529, 28.621], "rows": [0, 1, 2, 3], "surround": [1, 2]},
+  {"side": "yard1", "wide": [25.555], "rows": [0, 1, 2]},
+  {"side": "yard1", "narrow": [22.5, 28.6], "rows": [4], "arch": {"head": -19.86, "tall": 1.75, "rise": 0.12}},
+  {"side": "yard2", "single": [36.9, 43.08], "wide": [39.99], "rows": [4], "arch": {"head": -19.86, "tall": 1.9, "rise": 0.13}}
+ ],
+ "joints": {"wide": 0.02, "deep": 0.012, "level": [-11.76, -14.98],
+  "upright": {"yard1": [23.73, 27.42], "yard2": [38.13, 41.82], "middle": [32.83], "bay1": [9.38, 13.08], "bay2": [23.75, 27.45], "bay3": [38.16, 41.86], "bay4": [52.53, 56.23]}},
+ "tan": {"side": "yard1", "at": [24.36, 26.73], "z": [[-9.93, -8.7], [-13.15, -11.72]]},
+ "courses": {
+  "upper": [[-0.04, -8.9], [0.08, -8.9], [0.08, -8.69], [0.0, -8.53], [-0.04, -8.53]],
+  "lower": [[-0.04, -18.54], [0.08, -18.54], [0.08, -18.34], [0.0, -18.18], [-0.04, -18.18]]
+ },
+ "parapet": {
+  "coping": [[-0.42, -0.1], [0.03, -0.1], [0.03, -0.32], [0.05, -0.32], [0.05, -0.17], [0.09, -0.17], [0.09, 0.0], [-0.42, 0.0]],
+  "low": [[-0.3, -5.97], [0.05, -6.0], [0.05, -5.75], [-0.3, -5.75]],
+  "wall": 0.35, "apex": -3.47, "end": -5.0,
+  "bays": {
+   "bay2": {"middle": 25.575, "return": 30.2}, "bay3": {"middle": 40.0, "return": 35.35},
+   "yard1": {"middle": 25.575, "return": 30.2}, "yard2": {"middle": 39.975, "return": 35.35}
+  }
+ },
+ "frame": {
+  "out": 0.1, "outer": [24.05, 27.03], "inner": [24.36, 26.73], "foot": -14.95, "field": -6.722,
+  "crown": [-5.55, -5.8], "spring": [-5.72, -5.96],
+  "panel": {"at": [25.33, 25.77], "z": [-5.27, -4.36], "out": 0.04}
+ },
+ "portal": {
+  "at": [23.39, 27.75], "u": [17.25, 18.12], "arch": [-16.2, -15.32], "spring": -15.78,
+  "cornice": [[-0.04, -0.35], [0.08, -0.35], [0.08, -0.15], [0.0, 0.016], [-0.04, 0.016]],
+  "window": 25.555,
+  "letters": {"at": [24.35, 26.87], "z": [-18.62, -18.43]}
+ },
+ "doorway": {
+  "at": [24.17, 26.97], "head": -19.32, "back": 0.45,
+  "door": [24.49, 26.66], "door_head": -19.95, "bar": 0.11, "push": -21.27, "kick": 0.33
+ },
+ "canopy": {
+  "yard": {"at": [23.65, 27.5], "u": [18.12, 19.2], "z": [-19.24, -18.97], "flashing": [-18.97, -18.79]},
+  "front": {"at": [24.25, 26.78], "u": [0.05, -1.0], "z": [-19.6, -19.34], "flashing": [-19.24, -19.07]}
+ },
+ "front": {
+  "letters": {"z": [-18.93, -18.73]},
+  "doors": {"bay2": [[21.62, 23.4]], "tower": [[30.98, 31.85]]}, "door_head": -20.33,
+  "packs": {"bay2": [21.25, 28.3], "tower": [32.5]}, "pack_z": [-20.12, -19.78],
+  "boxes": [["alarm", [27.08, 27.3, -21.2, -20.95, 0.1]], ["alarm", [27.12, 27.26, -20.92, -20.82, 0.07]], ["white", [27.72, 28.08, -21.22, -20.62, 0.06]], ["bronze", [26.92, 26.99, -21.0, -20.9, 0.05]]]
+ },
+ "globes": {"at": [21.35, 29.5], "z": -19.55, "side": "yard1"},
+ "wing": {
+  "axis": [10.165, 55.446],
+  "rect": [-10.075, 10.075, 0.44, 31.45], "lip": -5.1, "slope": 0.5024,
+  "walls": {"s": [-9.055, 9.035], "u": [1.46, 27.42], "back": [-7.465, 7.535, 30.27]},
+  "gable": {"middle": [11.23, 54.38], "half": 4.65, "sheet": 4.8, "ridge": -2.21, "slope": 0.503, "u": [-0.05, 6.4], "louvre": [2.05, -5.75, -4.1]},
+  "brackets": {
+   "size": [0.3, 1.2, 0.86],
+   "inner": [21.5, 24.4, 27.0],
+   "outer": [1.75, 3.55, 6.4, 9.45, 12.2, 15.0, 18.35, 21.9, 24.5, 27.2],
+   "front": [-8.7, -6.1, 8.4], "back": [-7.2, -3.6, 0.0, 3.6, 7.2]
+  },
+  "pipes": {"front": [-3.72, 5.9], "outer": [14.95], "inner": [17.85], "box": [-8.56, -8.18], "back": [-6.98, 6.95]},
+  "dormer": {"way": [4.8, 9.55], "u": [12.7, 15.75], "lip": -3.25, "slope": 0.6, "wall": 0.2, "door": [0.8, -5.0, -3.5]},
+  "scoop": {"way": 1.8, "box": [17.1, 1.4, 0.48]},
+  "stacks": {"both": [[-2.2, 10.6], [-2.2, 18.4], [0.8, 25.1]], "left": [[4.25, 15.1], [8.27, 6.1], [8.27, 6.95], [8.27, 7.8]], "right": [[4.35, 13.2], [8.1, 6.35]]},
+  "goosenecks": {"t": [4.8, 5.55], "u": [10.95, 11.36, 11.77, 12.18, 12.59], "high": 1.1, "mouth": 0.65, "radius": 0.19}
+ },
+ "penthouse": {
+  "s": [26.55, 38.95], "u": [1.46, 16.42], "rect": [25.55, 40.05, 0.3, 17.62], "lip": -1.95, "slope": 0.331, "cut": [0.0, 32.98, 7.3],
+  "brackets": {"size": [0.3, 1.25, 0.86], "back": [27.35, 29.85, 32.75, 35.75, 38.25], "right": [3.0, 6.2, 9.4, 12.2, 15.8]},
+  "openings": [[3.72, 4.5, -4.75, -3.55], [12.9, 15.2, -4.95, -3.3]],
+  "pipes": {"right": [2.4, 15.87], "back": [26.75]},
+  "cowl": [35.7, 5.85], "stubs": [[38.35, 6.55], [38.35, 12.2], [31.96, 15.87], [28.3, 8.0]]
+ },
+ "tower": {
+  "s": [26.7, 33.0], "u": [1.15, 8.35], "rect": [25.62, 34.05, -0.05, 9.4], "lip": 2.95, "slope": 0.332,
+  "openings": {"front": [[27.67, 29.33], [30.5, 32.2]], "side": [[2.2, 3.95], [5.45, 7.2]], "z": [1.3, 2.45], "post": 0.1},
+  "brackets": {"size": [0.3, 1.2, 0.8], "front": [27.1, 30.05, 32.8], "side": [1.5, 4.75, 8.0]},
+  "mouldings": [[1.02, 1.2], [0.82, 0.92]], "pipe": 7.0
+ },
+ "rooftop": {
+  "box": {"s": [22.85, 26.55], "u": [2.28, 15.85], "top": -2.92, "band": 0.25, "opening": [3.1, 3.7, -4.5, -3.25], "louvre": [11.5, 14.2, -4.8, -3.2], "hoods": [8.0, 9.1, 10.2], "flues": [[24.75, 11.48], [24.77, 10.42], [24.53, 8.21]]},
+  "chiller": {"s": [41.32, 43.5], "u": [4.85, 11.85], "z": [-4.85, -3.2], "pitch": 0.93, "coils": 5},
+  "pads": [[[22.05, 5.6], [22.8, 5.6], [20.95, 14.9], [19.9, 14.9]], [[42.95, 13.2], [46.1, 13.65], [46.1, 14.6], [43.35, 14.15]]],
+  "fans": [[21.6, 2.95]], "case": [21.0, 6.5]
+ },
+ "eave": {
+  "gutter": [0.14, 0.13], "inner": 0.5,
+  "seams": {"pitch": 0.417, "rib": 0.025, "high": 0.04},
+  "caps": {"ridge": [0.5, 0.1], "hip": [0.42, 0.07], "past": 0.2},
+  "rail": {"back": 0.35, "bars": [0.07, 0.15], "bar": 0.035, "step": 1.35, "top": 0.17}
+ },
+ "pipe": 0.1
+}

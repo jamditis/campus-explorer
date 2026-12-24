@@ -19,4 +19,5 @@ def build(plan, name):
         concrete = kit.mat("concrete", f"steps_{hexc[1:]}", kit.srgb(hexc), rough=0.85)
     b.faces(verts, quads, concrete)
     b.faces(verts, ends, concrete)
-    return [b.finish(weld=0.0)]
+    # the faces are wound outward already; Blender's guess turns an open flight inside out
+    return [b.finish(weld=0.0, recalc=False)]

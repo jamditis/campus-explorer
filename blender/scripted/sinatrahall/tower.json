@@ -1,0 +1,166 @@
+{
+ "zone": "sinatrahall_tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "sinatra_hall",
+   "evidence": "Front, windows, cornice, stage, eave and lantern: two photographs from the air of 24 June 2017 (from the front and from the south-east), one of autumn from far in the south-east, one from the ground of 2023 and two from the air of 2016 (from the south and from the north). Their cameras were found together on 250 window corners and the planes of the roof in the laser scan of 2017; the edges agree to 1 to 3 cm on the front; the stage's corner pieces are found in three of them at once (+-4 cm). The tower's north side, the core's side walls and what stands on its roof: the two photographs of 2016. Roof planes and the core's roof: the laser scan of 2017.",
+   "unverified": "A part of its own: the core's rear wall below the wings' eaves, which no photograph shows; it is drawn plain with the bands of the wings. In text only: the foot of the glazed strip behind the entrance, what the white box under the cornice at the south wing's roof drains, the windows of the stage's rear side, which the roof plant hides, and where the pipes on the core's sides lead.",
+   "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
+   "bracket": {
+    "wide": 0.22,
+    "ring": [
+     [-0.035, -1.05],
+     [0.13, -1.05],
+     [0.21, -0.99],
+     [0.29, -0.86],
+     [0.335, -0.68],
+     [0.36, -0.53],
+     [0.42, -0.43],
+     [0.53, -0.36],
+     [0.72, -0.33],
+     [-0.035, -0.33]
+    ]
+   },
+   "axis": 35.395,
+   "z": [112.88, 136.0],
+   "half": 4.05,
+   "front": 0.0,
+   "back": 6.795,
+   "grey": 118.23,
+   "rows": [132.908, 129.657, 126.406, 123.154, 119.903],
+   "window": {
+    "side": 0.215,
+    "head": 0.215,
+    "sill": 0.23,
+    "proud": 0.025,
+    "back": 0.09,
+    "bar": 0.045,
+    "deep": 0.025,
+    "post": 0.07,
+    "trim": "wall",
+    "frame": "bronze",
+    "pane": "glass",
+    "tall": 0.749
+   },
+   "side": {"off": 2.661, "half": 0.44, "top": [131.53, 133.65]},
+   "middle": {
+    "half": 1.21,
+    "top": [131.53, 133.65],
+    "z": [118.75, 131.03],
+    "post": 0.16
+   },
+   "north": {"at": 1.9, "half": 0.43},
+   "belt": {"z": 131.22, "tall": 0.25, "out": 0.02},
+   "joint": {
+    "z": [128.02, 124.87, 121.45],
+    "wide": 0.014,
+    "deep": 0.012,
+    "over": [133.9, 135.4]
+   },
+   "flashing": {"u": [0.03, 1.6], "z": [134.7, 135.4]},
+   "cornice": {
+    "ring": [
+     [-0.05, 135.43],
+     [0.42, 135.43],
+     [0.42, 135.76],
+     [0.54, 135.79],
+     [0.54, 136.02],
+     [-0.05, 136.03]
+    ],
+    "south": 2.6,
+    "north": 6.8
+   },
+   "outlet": {"s": [30.83, 30.95], "u": [0.07, 0.25], "z": [135.27, 135.78]},
+   "deck": {"out": 0.5, "in": 0.5, "z": [136.0, 136.2]},
+   "stage": {
+    "s": [32.44, 38.35],
+    "u": [0.94, 6.82],
+    "z": [136.0, 140.7],
+    "half": 0.695,
+    "off": 1.27,
+    "crown": 139.73,
+    "foot": 136.35,
+    "side": [[2.6, 137.1], [5.15, 137.72]],
+    "bars": [[137.12, 0.11], [139.0, 0.06]],
+    "sash": 0.1,
+    "bar": 0.05,
+    "ring": 0.215,
+    "belts": [[138.89, 139.06], [137.01, 137.18]]
+   },
+   "scroll": {
+    "half": 0.33,
+    "ring": [
+     [-0.6, 136.08],
+     [0.53, 136.08],
+     [0.53, 136.21],
+     [0.42, 136.29],
+     [0.3, 136.43],
+     [0.19, 136.61],
+     [0.1, 136.83],
+     [0.04, 137.07],
+     [-0.6, 137.07]
+    ]
+   },
+   "roof": {
+    "middle": 3.88,
+    "half": 4.17,
+    "lip": 140.68,
+    "rise": 0.302,
+    "sheet": {"pitch": 0.406, "rib": 0.03, "high": 0.045},
+    "caps": {"ridge": [0.26, 0.05], "hip": [0.24, 0.05], "past": 0.0},
+    "rail": {
+     "back": 0.42,
+     "bars": [0.07],
+     "bar": 0.03,
+     "top": 0.09,
+     "step": 1.2
+    },
+    "eave": {"gutter": [0.15, 0.14], "drop": 0.26, "inner": 1.28},
+    "rods": [[-3.9, -3.9], [3.9, -3.9], [3.9, 3.9]],
+    "bracket": [-2.55, 0.0, 2.55]
+   },
+   "lantern": {
+    "foot": [141.4, 141.86, 0.645],
+    "half": 0.62,
+    "z": [141.8, 142.87],
+    "niche": {"half": 0.3, "z": [142.0, 142.73], "deep": 0.05},
+    "cap": [
+     [0.62, 142.84],
+     [0.66, 142.865],
+     [0.69, 142.89],
+     [0.69, 142.97],
+     [0.66, 143.04],
+     [0.57, 143.11],
+     [0.45, 143.15],
+     [0.38, 143.165],
+     [0.33, 143.23],
+     [0.23, 143.28],
+     [0.1, 143.3]
+    ],
+    "ball": [143.43, 0.155],
+    "cone": [
+     [0.075, 143.55],
+     [0.11, 143.6],
+     [0.1, 143.75],
+     [0.05, 144.1],
+     [0.03, 144.18]
+    ],
+    "rod": 144.75
+   },
+   "core": {
+    "u": [6.8, 21.47],
+    "top": 138.9,
+    "roof": 138.03,
+    "inset": 0.3,
+    "coping": {"tall": 0.06, "out": 0.04},
+    "rear": 0.3,
+    "band": [114.37, 114.71],
+    "pipes": {"south": [20.45, 134.5, 137.9], "north": [19.6, 134.5, 138.1]},
+    "hatch": [[35.99, 38.01], [13.05, 14.4], 138.45],
+    "domes": [[34.65, 13.85], [33.35, 13.9]],
+    "stack": [35.7, 17.85]
+   }
+  }
+ ]
+}

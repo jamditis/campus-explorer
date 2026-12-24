@@ -59,6 +59,18 @@ def own_level(surfaces):
     return height
 
 
+def beside(line, side, own, z, blend, reach=0.1):
+    """Heights of a curb's points: the level of the road beside it where the road has one of its own
+    (`own`, see own_level), met with the neighbours by `blend`; elsewhere `z`, the graded ground.
+    The curb's body stands `side` (1 left, -1 right) of its line, so the road is on the other."""
+    z = np.array(z, float)
+    for i, (x, y) in enumerate(geom.offset(line, -side * reach, False)):
+        level = own(x, y)
+        if level is not None:
+            z[i] = float(np.ravel(blend(np.array([x]), np.array([y]), np.array([level])))[0])
+    return z
+
+
 def lines(part, gap=2.0):
     """The flight's plan lines, from the top riser to the foot riser: one row of points per riser,
     the same number in each, corner to corner. `line` runs along the middle of the flight with the

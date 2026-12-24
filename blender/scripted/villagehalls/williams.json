@@ -1,0 +1,84 @@
+{
+ "zone": "Village at Little Falls, Williams Hall",
+ "buildings": [
+  {
+   "name": "williams",
+   "style": "village_halls",
+   "design": "hall",
+   "label": "Williams Hall",
+   "evidence": "The front to the road from an aerial photograph, the courtyard from another.",
+   "unverified": "The name over the courtyard entrance: only Count Basie Hall's can be read there.",
+   "frame": {
+    "origin": [
+     -185.71,
+     1054.111
+    ],
+    "toward": [
+     0.700996,
+     0.713165
+    ]
+   },
+   "mirrored": false,
+   "ridge": 136.65,
+   "foot": -28.15,
+   "floors": {
+    "yard": -22.4,
+    "bay2": -22.27,
+    "tower": -22.33
+   },
+   "spouts": {
+    "yard": 27.55,
+    "front": 24.36
+   },
+   "names": {
+    "front": {
+     "text": "WILLIAMS HALL",
+     "at": [
+      24.35,
+      26.85
+     ]
+    },
+    "yard": {
+     "text": "WILLIAMS HALL",
+     "at": [
+      24.35,
+      26.87
+     ]
+    }
+   },
+   "antennas": [
+    [
+     2.3,
+     2.6,
+     -1.6,
+     0.95,
+     0.35
+    ],
+    [
+     3.15,
+     3.4,
+     -0.2,
+     0.8,
+     0.3
+    ],
+    [
+     3.1,
+     3.45,
+     -1.5,
+     -0.55,
+     0.2
+    ],
+    [
+     2.75,
+     2.95,
+     -1.9,
+     0.3,
+     0.15
+    ]
+   ],
+   "inferred": [
+    "_yard_name"
+   ]
+  }
+ ]
+}

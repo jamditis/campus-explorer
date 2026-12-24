@@ -17,6 +17,7 @@ from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
+from crossingsground import model as crossings_ground
 from dicksonhall import model as dickson_hall
 from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
@@ -24,6 +25,7 @@ from facade import doorleaf
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
 from ground import sheet_material, sheet_uvs
+from hawkcrossings import model as hawk_crossings
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
@@ -43,6 +45,7 @@ from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
 from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
+from sinatrahall import model as sinatra_hall
 from spraguelibrary import model as sprague_library
 from stonebohn import model as cast_seats
 from stonehall import model as stone_hall
@@ -50,6 +53,8 @@ from streetcrossing import model as street_crossing
 from studentcenter import model as student_center
 from studentcenterannex import model as student_center_annex
 from studentcourt import model as student_court
+from villagecourt import model as village_court
+from villagehalls import model as village_halls
 from webster import diner
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
@@ -65,6 +70,7 @@ EXTERIOR_MODELS = {
     "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
+    "court_things": village_court.build_court_things,
     "crescent": quads.build_crescent,
     "dickson_hall": dickson_hall.build,
     "dinallo_heights": dinallo_heights.build,
@@ -72,7 +78,11 @@ EXTERIOR_MODELS = {
     "drop_in_center": drop_in_center.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
+    "flight": village_court.build_flight,
     "freeman_hall": freeman_hall.build,
+    "ground_box": crossings_ground.build,
+    "guard_rail": village_court.build_guard_rail,
+    "hawk_crossings": hawk_crossings.build,
     "kasser_access": kasser_access.build,
     "kasser_arcades": kasser_arcades.build,
     "kasser_house": kasser_house.build,
@@ -82,6 +92,7 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "machuga_heights": machuga_heights.build,
     "morehead_exterior": morehead_exterior.build,
+    "name_board": crossings_ground.build_board,
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
@@ -94,9 +105,11 @@ EXTERIOR_MODELS = {
     "russ_hall": russ_hall.build,
     "round_seat": cast_seats.build_seat,
     "round_shelter": shelters.build_round,
-    "sams_place_exterior": sams_place.build,
+    "step_cheeks": crossings_ground.build_cheeks,
     "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
+    "sinatra_hall": sinatra_hall.build,
+    "sams_place_exterior": sams_place.build,
     "sloped_slab": student_court.build_roof,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
@@ -106,6 +119,7 @@ EXTERIOR_MODELS = {
     "timber_rail": cast_seats.build_timber_rail,
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
+    "village_halls": village_halls.build,
     "wave_bench": cast_seats.build_bench,
 }
 

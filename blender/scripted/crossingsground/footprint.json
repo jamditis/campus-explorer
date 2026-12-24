@@ -1,0 +1,22 @@
+{
+ "zone": "crossingsground",
+ "notes": "The ground round the three rows of Hawk Crossings and round Sinatra Hall, up to their walls: the drive with its bays, the walks, the landings and stairs at the doors, the service yard and the steps to Clove Road. East it runs along the edge of Clove Road, whose asphalt stays the Village's; north it ends 0.25 m south of Lot 47; west in the woods, just inside the Village's own outline.",
+ "footprint": [[-278.39, 606.0], [-278.04, 607.0], [-273.86, 618.95], [-269.75, 630.93], [-265.7, 642.93], [-261.71, 654.95], [-257.77, 666.99], [-210.2, 813.9], [-208.04, 820.67], [-205.95, 827.46], [-203.93, 834.28], [-189.02, 885.58], [-188.9, 887.0], [-187.5, 891], [-186.4, 895.6], [-186.2, 898.2], [-186.8, 905], [-188.6, 912.9], [-190.47, 913.9], [-185.9, 933.3], [-174.4, 939.4], [-173.2, 941], [-171.9, 946], [-171.2, 949], [-169.7, 955], [-168.9, 962], [-167.2, 970], [-166.1, 975.2], [-162.2, 991.33], [-175.0, 994.64], [-176.2, 995.45], [-183.4, 997.31], [-184.6, 997.12], [-214.0, 1004.72], [-220.6, 999.5], [-226.6, 924.2], [-268.6, 883.2], [-350, 613.4], [-340, 612.5], [-327, 609.6], [-309.5, 606]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over a part of the Village ground (claim), so its objects go in tiles of their own.",
+ "supersede": {
+  "notes": "clip: the context skirt and the old ground of the north model inside the outline. claim: the Village ground (area village) round Hawk Crossings and Sinatra Hall with the drive, its curbs and its paint. volumes: single trees and a lamp of the Village plan that stood on walks or in entrances.",
+  "clip": ["Context_skirt", "North_ground_ortho2020", "MH_ground_ortho2020", "BD_farfield_3DEP"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["village"],
+  "volumes": [
+   {"name": "cg_old_tree_221", "ring": [[-185.91, 951.47], [-184.51, 951.47], [-184.51, 952.87], [-185.91, 952.87]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "a tree of the Village plan from the laser scan that stood in the entrance of Sinatra Hall: the scan hit the portal"},
+   {"name": "cg_old_tree_278", "ring": [[-196.5, 910.1], [-195.1, 910.1], [-195.1, 911.5], [-196.5, 911.5]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "the scan hit the pole of the power line and the red tree in the island; both stand here now"},
+   {"name": "cg_old_tree_286", "ring": [[-183.9, 964.5], [-182.5, 964.5], [-182.5, 965.9], [-183.9, 965.9]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "on the walk; the red trees of the photographs stand in its place"},
+   {"name": "cg_old_tree_302", "ring": [[-275.9, 732.5], [-274.5, 732.5], [-274.5, 733.9], [-275.9, 733.9]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "on the walk round the pad between Falco and Accipiter"},
+   {"name": "cg_old_tree_256", "ring": [[-266.5, 790.5], [-265.1, 790.5], [-265.1, 791.9], [-266.5, 791.9]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "in the lawn at the wall of Accipiter, where the photograph has cabinets"},
+   {"name": "cg_old_drive_lamp", "ring": [[-273.62, 658.73], [-271.82, 658.73], [-271.82, 660.53], [-273.62, 660.53]], "keep": ["^(?!SW_V_fix)"], "drop": "all", "scripted": true, "why": "the lamp of the old drive plan: the lamps stand here by the photographs"}
+  ]
+ }
+}

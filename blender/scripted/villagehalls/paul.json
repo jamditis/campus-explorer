@@ -1,0 +1,64 @@
+{
+ "zone": "Village at Little Falls, Alice Paul Hall",
+ "buildings": [
+  {
+   "name": "paul",
+   "style": "village_halls",
+   "design": "hall",
+   "label": "Alice Paul Hall",
+   "evidence": "The front to the ring road and the courtyard from two aerial photographs.",
+   "unverified": "The names over both entrances: the aerial photograph shows two words over the front one and no more, the words are the hall's own.",
+   "frame": {
+    "origin": [
+     -141.816,
+     1252.53
+    ],
+    "toward": [
+     -0.430921,
+     -0.90239
+    ]
+   },
+   "mirrored": false,
+   "ridge": 133.597,
+   "foot": -27.25,
+   "floors": {
+    "yard": -22.4,
+    "bay2": -22.27,
+    "tower": -22.33
+   },
+   "spouts": {
+    "yard": 23.45,
+    "front": 24.36
+   },
+   "names": {
+    "front": {
+     "text": "PAUL HALL",
+     "at": [
+      24.7,
+      26.5
+     ]
+    },
+    "yard": {
+     "text": "PAUL HALL",
+     "at": [
+      24.66,
+      26.46
+     ]
+    }
+   },
+   "tower_slits": [28.47, 31.5],
+   "moved": [
+    [
+     "front_m",
+     34.26,
+     2,
+     34.44
+    ]
+   ],
+   "inferred": [
+    "_front_name",
+    "_yard_name"
+   ]
+  }
+ ]
+}

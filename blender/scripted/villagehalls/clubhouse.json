@@ -1,0 +1,26 @@
+{
+ "zone": "Village at Little Falls, Abbott and Costello Center",
+ "buildings": [
+  {
+   "name": "clubhouse",
+   "style": "village_halls",
+   "design": "clubhouse",
+   "label": "Abbott and Costello Center",
+   "evidence": "The front and the south-west side from one aerial photograph, the side to the pool and the north-east side from another.",
+   "unverified": "The words over the entrance, which no photograph lets one read: the campus map's name stands there. The base storey behind the trees.",
+   "frame": {
+    "origin": [
+     -137.0,
+     1129.0
+    ],
+    "toward": [
+     0.586273,
+     0.810113
+    ]
+   },
+   "ridge": 122.356,
+   "foot": -15.3,
+   "name_text": "ABBOTT AND COSTELLO CENTER"
+  }
+ ]
+}
