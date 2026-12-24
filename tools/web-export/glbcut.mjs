@@ -25,6 +25,21 @@ export function rewrite(prim, n, added, keep) {
   compactPrimitive(prim);
 }
 
+/** Takes out the meshes that no node draws (a volume took their place in the scene), with the corners only they use;
+ *  returns how many went. Left in, a visitor loads them and never sees them. */
+export function dropUnused(doc) {
+  const held = x => x.listParents().some(p => p.propertyType !== 'Root');
+  let gone = 0;
+  for (const mesh of doc.getRoot().listMeshes()) {
+    if (mesh.listParents().some(p => p.propertyType === 'Node')) continue;
+    const prims = mesh.listPrimitives();
+    mesh.dispose(); gone++;
+    for (const p of prims) if (!held(p)) p.dispose();
+  }
+  if (gone) for (const a of doc.getRoot().listAccessors()) if (!held(a)) a.dispose();
+  return gone;
+}
+
 /** A point turned by a unit quaternion. */
 function turned([a, b, c, d], [x, y, z]) {
   const tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x);

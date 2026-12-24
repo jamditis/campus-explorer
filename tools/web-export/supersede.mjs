@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, appendFileSync } 
 import { crossings, cornersIn, edgesCross, outsidePart, ringDistance, snapQuantized, behind, planeLevel, splitEdge } from './cut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { pattern, region, cutVolume } from './volume.mjs';
-import { toModel, boxMeets, rewrite, dropInstances } from './glbcut.mjs';
+import { toModel, boxMeets, rewrite, dropInstances, dropUnused } from './glbcut.mjs';
 import { hashOf, claimRules, ownTile, tileRules, tileVolumes, activeVolumes } from './claim.mjs';
 
 const [rulesFile, dir] = process.argv.slice(2);
@@ -451,6 +451,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   if (!dirty) continue;
   joinEdges(doc);
   for (const m of doc.getRoot().listMeshes()) if (!m.listPrimitives().length) m.dispose();
+  dropUnused(doc);
   for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
   // same encoding as `gltf-transform optimize --compress meshopt` wrote
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
