@@ -1,0 +1,35 @@
+{
+ "zone": "speechbuilding",
+ "own_tiles": true,
+ "own_tiles_why": "The building stands on the ground of the core area, whose tiles cannot be exported again without everything else in them; in tiles of its own it can be built and exported alone.",
+ "notes": "The Speech Building with the L. Howard Fox Studio Theatre from outside, up to the annex of Memorial Auditorium (lifehall). No ground of its own.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_speech_building",
+    "ring": [
+     [
+      53.95,
+      122.4
+     ],
+     [
+      95.75,
+      104.44
+     ],
+     [
+      110.16,
+      137.98
+     ],
+     [
+      68.36,
+      155.94
+     ]
+    ],
+    "keep": [
+     "^(?!(?:Memorial Auditorium (?:roof|walls)|OR_base_Memorial|OR_skirt_win_Speech|MEMF_lobby|Life Hall (?:main entrance|roof)|OK_Schmitt_pavilion_plinth_cast_stone_cap|OS_skirt_sill|WS410_Speech|el_coping_Memorial|el_vent_hoods|Roof_|Downspout|Eave drip|School of Communication and Media roof))"
+    ],
+    "why": "The main model has the building as one mesh each with Memorial Auditorium (walls, base, roof, soffit, coping, lobby glass), and its small windows, vents and stains are joined with other halls'. The ring stands about two metres outside the new walls. To the south it runs on into the ring that lifehall takes out of the same meshes, so no strip of the old party wall is left between the two. No other building stands in it. Ground, trees and all that the scripted areas build stay."
+   }
+  ]
+ }
+}

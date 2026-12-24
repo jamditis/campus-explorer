@@ -1,0 +1,32 @@
+{
+ "zone": "President's House garage",
+ "buildings": [
+  {
+   "name": "garage",
+   "style": "presidents_house",
+   "frame": {"origin": [-154.7, -359.9], "toward": [0.40035, 0.91636]},
+   "evidence": "Ridge (127.46 m), slopes of 26 degrees and roof edges: laser scan of 2017 (3 cm; its north end stands under trees). The white south end with a small dark opening in it: aerials of 2007 and 2015.",
+   "unverified": "No photograph shows a wall. Parts of their own, marked UNVERIFIED: the walls, which stand where the roof's edges put them (10 to 20 cm) and are plain, the boards and gutters, and the vehicle door in the south end, where the drive passes.",
+   "foot": 122.1,
+   "stone": {"top": 122.85, "out": 0.03},
+   "sheet": 0.05,
+   "tops": [
+    {"name": "east", "s": [0.0, 7.0], "u": [-0.35, 3.895], "z": [125.36, 127.46]},
+    {"name": "west", "s": [0.0, 7.0], "u": [3.895, 8.14], "z": [127.46, 125.36]}
+   ],
+   "bodies": [{"s": [0.25, 6.75], "u": [0.0, 7.79], "top": 125.42}],
+   "gables": [
+    {"face": "south", "at": 0.25, "ring": [[0.0, 125.42], [0.0, 125.46], [3.895, 127.38], [7.79, 125.46], [7.79, 125.42]], "deep": 6.5}
+   ],
+   "boards": [
+    {"face": "south", "at": 0.25, "apex": [3.895, 127.42], "fall": 0.4947, "half": 4.2, "out": 0.23},
+    {"face": "north", "at": 6.75, "apex": [3.895, 127.42], "fall": 0.4947, "half": 4.2, "out": 0.23}
+   ],
+   "eaves": [
+    {"face": "east", "at": 0.0, "from": 0.06, "to": 6.94, "z": 125.32, "out": 0.35},
+    {"face": "west", "at": 7.79, "from": 0.06, "to": 6.94, "z": 125.32, "out": 0.35}
+   ],
+   "door": {"u": [2.45, 5.25], "z": [122.66, 124.75], "panels": 4, "case": 0.12}
+  }
+ ]
+}

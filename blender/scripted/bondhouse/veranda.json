@@ -1,0 +1,27 @@
+{
+ "zone": "Bond House veranda",
+ "buildings": [
+  {
+   "name": "veranda",
+   "style": "bond_house",
+   "frame": {"origin": [-185.988, -428.224], "toward": [0.45399, 0.89101]},
+   "evidence": "Roof edge (126.10 m, 2.82 m before the wall and 2.51 m beside it), its slope and the gable of the entrance bay: laser scan of 2017. Posts, heads, braces with their knobs, beam, cornice, pediment, post feet, stone blocks and the floor's edge: the front photograph of 1978 laid on the line of the posts (2 to 3 cm); the members of a post's head: the photograph of a head of 1978. The aerials of 2007, 2015 and 2023 show white posts and the veranda as far as the north corner.",
+   "unverified": "Parts of their own, marked UNVERIFIED: the posts of the south side, where the scan shows only the roof; the front steps, which run out of the photograph's lower edge, so that their number is taken as six (their part holds the stone blocks beside them too); and the floor with the skirt between it and the ground.",
+   "line": [[-2.11, 6.43], [-2.11, -2.41], [4.47, -2.41], [4.47, -3.85], [7.40, -3.85], [7.40, -2.41], [11.79, -2.41], [11.79, 0.05]],
+   "eave": 126.1,
+   "out": 0.41,
+   "roof": {"slope": 0.1, "front": -2.835, "south": -2.535, "north": 12.215, "end": 6.46},
+   "bay": {"ridge": [5.935, 126.48], "fall": 0.2, "half": 1.89, "front": -4.285, "back": -0.6},
+   "beam": {"z": [125.70, 125.94], "band": [125.63, 125.71], "wide": 0.16},
+   "posts": {"half": 0.09, "back": 0.09, "feet": 122.47, "front": [-2.025, 0.15, 2.345, 4.56, 7.31, 9.505, 11.7], "bay": [4.56, 7.31], "side": [-0.2, 2.0, 4.15]},
+   "head": [[0.105, 125.36], [0.108, 125.385], [0.12, 125.39], [0.12, 125.43], [0.135, 125.435], [0.14, 125.46], [0.155, 125.465], [0.155, 125.495], [0.165, 125.50], [0.18, 125.545], [0.185, 125.55], [0.185, 125.59], [0.2, 125.595], [0.2, 125.635]],
+   "foot": [[0.16, 122.47], [0.16, 122.68], [0.125, 122.76], [0.125, 123.2], [0.15, 123.24], [0.185, 123.28], [0.185, 123.32], [0.14, 123.345], [0.09, 123.36]],
+   "collar": [[0.09, 124.12], [0.14, 124.13], [0.14, 124.2], [0.09, 124.21]],
+   "brace": {"foot": 125.2, "cusp": 0.075, "spring": 125.4, "top": 125.585, "reach": 0.46, "thick": 0.045, "wide": 0.05, "knob": 0.06},
+   "floor": {"z": 122.47, "thick": 0.05, "out": 0.14, "nose": 0.03, "board": 0.14},
+   "steps": {"s": [5.0, 7.0], "u": [-2.88, -4.33], "count": 6, "low": 121.47, "foot": 121.1},
+   "blocks": {"s": [[4.35, 5.0], [7.0, 7.65]], "u": [-4.12, -2.65], "z": [121.1, 122.49], "cap": 0.09},
+   "skirt": {"foot": 121.1, "back": 0.1, "beat": 0.135, "slat": 0.1}
+  }
+ ]
+}

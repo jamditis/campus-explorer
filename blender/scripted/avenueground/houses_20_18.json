@@ -1,0 +1,320 @@
+{
+ "zone": "av_houses_20_18",
+ "notes": "The shared drive between 22 and 20, the gravel drive between 20 and 18, and the two landings.",
+ "surfaces": [
+  {
+   "name": "av drive between 22 and 20",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -228.3,
+     -283.5
+    ],
+    [
+     -223.4,
+     -284.7
+    ],
+    [
+     -225.0,
+     -289.0
+    ],
+    [
+     -227.0,
+     -296.2
+    ],
+    [
+     -230.6,
+     -304.0
+    ],
+    [
+     -233.0,
+     -311.0
+    ],
+    [
+     -236.3,
+     -321.6
+    ],
+    [
+     -239.4,
+     -331.2
+    ],
+    [
+     -243.0,
+     -330.5
+    ],
+    [
+     -240.0,
+     -318.0
+    ],
+    [
+     -236.6,
+     -304.0
+    ],
+    [
+     -233.6,
+     -296.6
+    ],
+    [
+     -229.6,
+     -289.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "av landing of number 20",
+   "kind": "concrete",
+   "ring": [
+    [
+     -224.9,
+     -296.0
+    ],
+    [
+     -228.0,
+     -294.9
+    ],
+    [
+     -229.2,
+     -297.9
+    ],
+    [
+     -226.2,
+     -299.2
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av landing of number 18",
+   "kind": "concrete",
+   "ring": [
+    [
+     -212.1,
+     -300.9
+    ],
+    [
+     -216.2,
+     -299.3
+    ],
+    [
+     -216.7,
+     -301.4
+    ],
+    [
+     -215.0,
+     -303.0
+    ],
+    [
+     -213.0,
+     -303.9
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av landing of the ramp of number 18",
+   "kind": "concrete",
+   "ring": [
+    [
+     -206.0,
+     -304.4
+    ],
+    [
+     -207.4,
+     -304.0
+    ],
+    [
+     -208.4,
+     -306.4
+    ],
+    [
+     -206.7,
+     -307.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "the ground at the head of the ramp"
+  },
+  {
+   "name": "av foot of the ramp of number 18",
+   "kind": "concrete",
+   "ring": [
+    [
+     -211.0,
+     -317.6
+    ],
+    [
+     -213.0,
+     -317.0
+    ],
+    [
+     -214.2,
+     -320.6
+    ],
+    [
+     -211.3,
+     -321.75
+    ],
+    [
+     -210.55,
+     -320.15
+    ],
+    [
+     -211.7,
+     -319.9
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "how the ramp meets Lot 2 is hidden by trees; a landing as wide as the ramp, on to the asphalt over a lowered kerb, since the campus map has this entrance as accessible"
+  }
+ ],
+ "strips": [
+  {
+   "name": "av kerb strip of the drive at number 22",
+   "kind": "concrete_worn",
+   "centre": [
+    [
+     -231.5,
+     -295.0
+    ],
+    [
+     -234.8,
+     -303.6
+    ]
+   ],
+   "width": 0.3,
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av gravel drive between 20 and 18",
+   "kind": "gravel",
+   "centre": [
+    [
+     -213.6,
+     -290.6
+    ],
+    [
+     -216.0,
+     -297.4
+    ],
+    [
+     -219.4,
+     -306.0
+    ],
+    [
+     -222.6,
+     -313.6
+    ],
+    [
+     -225.4,
+     -320.0
+    ]
+   ],
+   "width": 2.7,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  }
+ ],
+ "lifts": [
+  {
+   "name": "av foot of the front steps of number 18",
+   "ring": [
+    [
+     -212.65,
+     -302.72
+    ],
+    [
+     -214.8,
+     -301.88
+    ],
+    [
+     -214.43,
+     -300.95
+    ],
+    [
+     -212.29,
+     -301.79
+    ]
+   ],
+   "dz": 0.13,
+   "feather": 1.8,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  },
+  {
+   "name": "av foot of the front steps of number 20",
+   "ring": [
+    [
+     -225.02,
+     -297.55
+    ],
+    [
+     -226.8,
+     -296.86
+    ],
+    [
+     -226.43,
+     -295.93
+    ],
+    [
+     -224.66,
+     -296.62
+    ]
+   ],
+   "dz": 0.15,
+   "feather": 1.8,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  },
+  {
+   "name": "av foot of the back steps of number 20",
+   "ring": [
+    [
+     -230.57,
+     -312.95
+    ],
+    [
+     -232.16,
+     -312.33
+    ],
+    [
+     -232.6,
+     -313.44
+    ],
+    [
+     -231.02,
+     -314.07
+    ]
+   ],
+   "dz": 0.48,
+   "feather": 3.0,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  },
+  {
+   "name": "av ground at the end of the ramp of number 18",
+   "ring": [
+    [
+     -211.24,
+     -318.54
+    ],
+    [
+     -212.79,
+     -317.94
+    ],
+    [
+     -213.23,
+     -319.05
+    ],
+    [
+     -211.69,
+     -319.66
+    ]
+   ],
+   "dz": 0.1,
+   "feather": 2.2,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  }
+ ]
+}

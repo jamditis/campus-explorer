@@ -58,16 +58,18 @@ def dock(plan):
 
 
 def link(plan):
+    """Walls round a flat roof. The rim beside each stretch of the roof has its own height; a high
+    one carries the white coping that Reid Hall's piece has."""
     v = plan["link"]
-    (s0, s1), u, (z0, z1, z2), c = v["s"], v["u"], v["z"], v["coping"]
-    return shell(
-        [
-            (v["s"], u, (z0, z1), "brick"),
-            (v["s"], u, (z1, z2), "white"),
-            ((s0 + c, s1 - c), u, (z1, z2), None),
-            ((s0 + c, s1 - c), u, (z1 - 0.1, z1), "tar"),
-        ]
-    )
+    (s0, s1), u, (z0, z1), c = v["s"], v["u"], v["z"], v["rim"]
+    boxes = [(v["s"], u, (z0, z1), "brick")]
+    for r in v["rims"]:
+        cap = r["top"] - r["cap"]
+        if cap > z1:
+            boxes.append((v["s"], r["u"], (z1, cap), "brick"))
+        boxes.append((v["s"], r["u"], (cap, r["top"]), "white"))
+        boxes.append(((s0 + c, s1 - c), r["u"], (z1, r["top"]), None))
+    return shell([*boxes, ((s0 + c, s1 - c), u, (z1 - 0.1, z1), "tar")])
 
 
 def parts(plan):

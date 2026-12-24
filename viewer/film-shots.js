@@ -64,9 +64,9 @@ export const SHOTS = {
     pos: [[-223, 136.12, -52.2], [-217.4, 136.15, -54], [-210.8, 136.2, -55.2], [-206, 136.3, -58.2]], look: [[-163, 144, -124], [-163, 150.5, -124]] },
   sprague: { caption: 'Sprague Library', seconds: 18, fov: 38, light: ['set', -40], shadow: 110,
     pos: [[-158.5, 132.7, 44.3], [-150.4, 133.12, 40.1], [-143, 133.65, 34.2]], look: [[-90, 139.5, 10], [-91, 140.5, 10]] },
-  // on the sidewalk by the lawn: from the other side of Normal Avenue its asphalt was a black quarter of a phone's frame
+  // over the lot before its front: the big trees of the lawn by Normal Avenue hide it from the sidewalk there
   russ: { caption: 'Russ Hall', seconds: 24, fov: 34, light: ['set', -40], shadow: 110, still: 0.7,
-    pos: [[-222, 121.03, 271.6], [-208, 121.55, 276.4], [-194, 121.95, 280.6]], look: [[-150.8, 133.2, 242]] },
+    pos: [[-212, 122.6, 251], [-206.5, 122.8, 253.6], [-201, 123, 256.2]], look: [[-153.5, 132.6, 240]] },
   // in the sun: 37 minutes before sunset its terraces are one dark shade
   amphitheatre: { caption: 'Amphitheater', seconds: 18, fov: 46, light: ['set', -76], shadow: 110,
     pos: [[-183, 138.8, -3.5], [-186, 142, -2], [-190, 147, 0]], look: [[-170, 137, -20], [-171, 138, -22], [-172, 139, -26]] },

@@ -1,0 +1,37 @@
+{
+ "zone": "rg_east",
+ "notes": "The yard between Reid Hall and Richardson Hall, the sunken floor at the south-east corner and the paving toward Stone Street.",
+ "fields": {"corner floor": [[119.85, 286.29, 136.8], [120.64, 288.12, 136.83], [121.44, 286.69, 136.82], [122.4, 285.62, 136.79], [123.7, 286.37, 136.77], [123.93, 284.64, 136.71], [124.89, 284.33, 136.68], [125.52, 285.8, 136.72], [125.91, 286.94, 136.74]], "way to the steps": [[111.2, 289.7, 137.84], [112.27, 292.18, 137.85], [113.03, 288.91, 137.78], [113.94, 291.02, 137.79], [114.87, 288.11, 137.73], [115.78, 290.22, 137.73], [116.44, 287.22, 137.58], [117.43, 289.51, 137.6], [118.25, 286.87, 137.44], [119.08, 288.8, 137.44], [119.14, 286.27, 137.35], [120.05, 288.38, 137.35]]},
+ "surfaces": [
+  {"name": "rg way under the south-west block", "kind": "concrete_worn", "ring": [[69.74, 304.44], [71.85, 303.52], [74.34, 304.74], [80.31, 302.16], [81.77, 305.56], [74.34, 308.77], [72.18, 307.3], [70.01, 306.06]], "layer": 4.95, "evidence": "NJ 2020 ortho: a pale strip as far as the roof; LiDAR 2017: level ground under the block", "unverified": "that it is paved, and where it ends under the roof"},
+  {"name": "rg yard between the halls", "kind": "concrete", "ring": [[81.92, 291.77], [86.91, 303.34], [112.53, 292.28], [107.53, 280.71]], "layer": 5, "evidence": "NJ 2020 ortho and NAIP 2025", "unverified": "its joints; that the paving runs up to the wall"},
+  {"name": "rg bed in the yard 1", "kind": "mulch", "ring": [[90.93, 298.77], [91.01, 299.34], [90.8, 299.87], [90.36, 300.22], [89.79, 300.3], [89.27, 300.09], [88.91, 299.64], [88.83, 299.08], [89.04, 298.55], [89.49, 298.2], [90.05, 298.12], [90.58, 298.33]], "layer": 5.4, "colour": "#5a4536", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its edge"},
+  {"name": "rg bed in the yard 2", "kind": "mulch", "ring": [[95.39, 296.74], [95.5, 297.51], [95.22, 298.23], [94.61, 298.71], [93.84, 298.82], [93.12, 298.54], [92.64, 297.93], [92.52, 297.16], [92.81, 296.44], [93.42, 295.96], [94.19, 295.84], [94.91, 296.13]], "layer": 5.4, "colour": "#5a4536", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its edge"},
+  {"name": "rg bed in the yard 3", "kind": "mulch", "ring": [[98.05, 294.83], [98.13, 295.39], [97.92, 295.92], [97.48, 296.27], [96.91, 296.36], [96.39, 296.15], [96.03, 295.7], [95.95, 295.14], [96.16, 294.61], [96.61, 294.25], [97.17, 294.17], [97.7, 294.38]], "layer": 5.4, "colour": "#5a4536", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its edge"},
+  {"name": "rg bed in the yard 4", "kind": "mulch", "ring": [[103.74, 292.37], [103.83, 292.93], [103.62, 293.46], [103.17, 293.82], [102.61, 293.9], [102.08, 293.69], [101.72, 293.24], [101.64, 292.68], [101.85, 292.15], [102.3, 291.8], [102.86, 291.71], [103.39, 291.92]], "layer": 5.4, "colour": "#5a4536", "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its edge"},
+  {"name": "rg way under the south-east block", "kind": "concrete", "ring": [[111.2, 289.7], [112.34, 292.36], [120.29, 288.93], [119.14, 286.27]], "layer": 5.1, "field": "way to the steps", "evidence": "LiDAR 2017: the ground there, 137.75 to 137.4", "unverified": "no photograph shows it: that it is paved"},
+  {"name": "rg opening for the steps", "kind": "concrete", "ring": [[119.14, 286.27], [119.69, 286.03], [120.84, 288.69], [120.29, 288.93]], "opening": true, "layer": 9, "evidence": "the outline of the flight"},
+  {"name": "rg corner floor", "kind": "concrete", "ring": [[119.69, 286.03], [124.78, 283.83], [126.04, 286.88], [121.0, 289.06]], "layer": 5.1, "field": "corner floor", "evidence": "LiDAR 2017, NJ 2020 ortho and drone photo July 2017", "unverified": "its joints"},
+  {"name": "rg walk along the east wall", "kind": "concrete", "ring": [[124.03, 287.64], [126.01, 286.79], [128.17, 292.06], [134.7, 307.43], [132.91, 308.21]], "layer": 5, "evidence": "drone photo July 2017 and NJ 2020 ortho", "unverified": "its joints"},
+  {"name": "rg walk to Stone Street", "kind": "concrete", "ring": [[128.09, 292.26], [134.93, 288.93], [135.61, 290.49], [128.87, 294.05]], "layer": 5, "evidence": "drone photo July 2017 and NJ 2020 ortho", "unverified": "its joints"},
+  {"name": "rg lane at the loading dock", "kind": "asphalt", "ring": [[127.51, 294.69], [135.61, 290.49], [138.06, 296.18], [129.99, 300.43]], "layer": 3, "evidence": "drone photo July 2017 and NJ 2020 ortho"}
+ ],
+ "lifts": [
+  {"name": "rg lawn at the link, by the yard", "ring": [[113.13, 287.12], [114.42, 286.56], [114.97, 287.85], [113.69, 288.4]], "dz": 0.14, "feather": 0.8, "evidence": "LiDAR 2017: 137.7 at this place; the height grid dips under the roof"}
+ ],
+ "fences": [
+  {"name": "rg low wall of the corner floor", "path": [[118.96, 286.24], [120.89, 285.41], [122.72, 284.61], [124.74, 283.74]], "kind": "wall_concrete", "top": [137.44, 137.27, 137.14, 136.95], "foot": 136.4, "thickness": 0.2, "colour": "#c9c5ba", "closed": false, "evidence": "LiDAR 2017: the lawn stands 0.45 m over the floor along this line, at the street 0.2 m", "unverified": "what holds the edge: drawn as a low concrete wall"}
+ ],
+ "buildings": [
+  {"name": "rg steps to the corner floor", "style": "court_steps", "line": [[119.41, 286.15], [120.56, 288.81]], "run": 0.6, "risers": 3, "rise": 0.18, "upper": "way to the steps", "lower": "corner floor", "evidence": "LiDAR 2017: the ground falls 0.55 m within a metre here", "unverified": "that there are steps: the roof hides them from above; their number"}
+ ],
+ "points": [
+  {"name": "rg tree in the yard 1", "kind": "tree", "at": [89.92, 299.21], "evidence": "LiDAR 2017", "height": 3.5, "crown": 2.6, "species": "red_maple", "unverified": "species"},
+  {"name": "rg tree in the yard 2", "kind": "tree", "at": [94.01, 297.33], "evidence": "LiDAR 2017", "height": 7.2, "crown": 4.6, "species": "red_maple", "unverified": "species"},
+  {"name": "rg shrubs in the yard", "kind": "clump", "at": [97.04, 295.26], "evidence": "LiDAR 2017 and NJ 2020 ortho", "look": "green", "height": 0.55, "width": 1.6, "unverified": "species"},
+  {"name": "rg shrub in the yard", "kind": "clump", "at": [102.73, 292.81], "evidence": "LiDAR 2017 and NJ 2020 ortho", "look": "green", "height": 2.6, "width": 2.0, "unverified": "species"},
+  {"name": "rg lamp at Stone Street", "kind": "street_lamp", "at": [129.79, 284.83], "evidence": "drone photo July 2017", "height": 6.4, "arm": 3.4, "angle": 66, "colour": "#8d9094", "unverified": "its height within 0.4 m"},
+  {"name": "rg hydrant at the lane", "kind": "hydrant", "at": [134.17, 302.43], "evidence": "drone photo July 2017", "height": 0.95, "colour": "#d9a520", "unverified": "that it is a hydrant: yellow, 0.9 m high"},
+  {"name": "rg hydrant at the north corner", "kind": "hydrant", "at": [136.89, 307.47], "evidence": "drone photo July 2017", "height": 0.75, "colour": "#d9a520", "unverified": "that it is a hydrant: yellow, 0.7 m high"}
+ ]
+}

@@ -87,3 +87,9 @@ test('a scripted volume cuts a shared scripted tile where no area claims ground'
   cut([hall]);
   assert.ok(Math.abs(await area() - 65) < 0.5, `x 0 to 6.5 stays, 65 m2: ${await area()}`);
 }, 'sw_t_0_0.glb'));
+
+test('a volume that would empty another area\'s own tile stops the run, and the tile stays', { skip }, () => lawn(async (cut, area) => {
+  const quad = { name: 'quad', skip: false, volumes: [{ name: 'old walls', ring: square(-1, 11), drop: 'all', scripted: true }] };
+  assert.throws(() => cut([quad, { name: 'gates', skip: false }]), e => /sw_gatespapa_t_0_0\.glb by quad \(old walls\)/.test(e.stderr));
+  assert.ok(Math.abs(await area() - 100) < 0.5, `the tile is whole: ${await area()}`);
+}, 'sw_gatespapa_t_0_0.glb'));

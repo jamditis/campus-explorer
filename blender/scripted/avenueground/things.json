@@ -1,0 +1,568 @@
+{
+ "zone": "av_things",
+ "notes": "The lamps, signals, signs, hedges and shrubs along Normal Avenue between the gates and Valley Road and at number 30.",
+ "points": [
+  {
+   "name": "av walk lamp on the north side 2",
+   "kind": "post_lamp",
+   "at": [
+    -211.0,
+    -274.17
+   ],
+   "height": 4.6,
+   "banner": true,
+   "angle": -14,
+   "evidence": "aerial photograph of June 2016; the place by its foot and globe",
+   "unverified": "to about 0.5 m: the scan does not see the slim post"
+  },
+  {
+   "name": "av walk lamp on the north side 3",
+   "kind": "post_lamp",
+   "at": [
+    -196.0,
+    -278.36
+   ],
+   "height": 4.6,
+   "banner": true,
+   "angle": -14,
+   "evidence": "aerial photograph of June 2016; the place by its foot and globe",
+   "unverified": "to about 0.5 m: the scan does not see the slim post"
+  },
+  {
+   "name": "av walk lamp on the north side 4",
+   "kind": "post_lamp",
+   "at": [
+    -182.2,
+    -281.88
+   ],
+   "height": 4.6,
+   "banner": true,
+   "angle": -14,
+   "evidence": "aerial photograph of June 2016; the place by its foot and globe",
+   "unverified": "to about 0.5 m: the scan does not see the slim post"
+  },
+  {
+   "name": "av walk lamp on the north side 5",
+   "kind": "post_lamp",
+   "at": [
+    -160.8,
+    -287.04
+   ],
+   "height": 4.6,
+   "banner": true,
+   "angle": -14,
+   "evidence": "aerial photograph of June 2016; the place by its foot and globe",
+   "unverified": "to about 0.5 m: the scan does not see the slim post"
+  },
+  {
+   "name": "av post of the crossing sign at Lot 2, north",
+   "kind": "vent_pipe",
+   "at": [
+    -177.5,
+    -285.82
+   ],
+   "height": 4.6,
+   "thick": 0.09,
+   "bend": false,
+   "colour": "#b9bcbb",
+   "evidence": "aerial photograph of June 2016; 2023 scan (heights and laser intensity): returns 4.5 to 4.8 m up; aerial of 2023",
+   "unverified": "the solar panel on its top and its lamps are not modelled"
+  },
+  {
+   "name": "av crossing sign at Lot 2, north",
+   "kind": "post_sign",
+   "at": [
+    -177.43,
+    -285.83
+   ],
+   "angle": -14,
+   "width": 0.75,
+   "board": 1.2,
+   "height": 3.4,
+   "colour": "#dfe32a",
+   "evidence": "aerial photograph of June 2016; 2023 scan (heights and laser intensity): returns 4.5 to 4.8 m up; aerial of 2023",
+   "unverified": "what it says: a yellow board, read as the sign for people crossing"
+  },
+  {
+   "name": "av post of the crossing sign at Lot 2, south",
+   "kind": "vent_pipe",
+   "at": [
+    -177.7,
+    -296.95
+   ],
+   "height": 4.6,
+   "thick": 0.09,
+   "bend": false,
+   "colour": "#b9bcbb",
+   "evidence": "aerial photograph of June 2016; 2023 scan (heights and laser intensity): returns 4.5 to 4.8 m up; aerial of 2023",
+   "unverified": "the solar panel on its top and its lamps are not modelled"
+  },
+  {
+   "name": "av crossing sign at Lot 2, south",
+   "kind": "post_sign",
+   "at": [
+    -177.77,
+    -296.93
+   ],
+   "angle": 166,
+   "width": 0.75,
+   "board": 1.2,
+   "height": 3.4,
+   "colour": "#dfe32a",
+   "evidence": "aerial photograph of June 2016; 2023 scan (heights and laser intensity): returns 4.5 to 4.8 m up; aerial of 2023",
+   "unverified": "what it says: a yellow board, read as the sign for people crossing"
+  },
+  {
+   "name": "av post of the crossing sign ahead, west",
+   "kind": "vent_pipe",
+   "at": [
+    -216.4,
+    -289.05
+   ],
+   "height": 4.6,
+   "thick": 0.09,
+   "bend": false,
+   "colour": "#b9bcbb",
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "the solar panel on its top and its lamps are not modelled; it carries a second small box"
+  },
+  {
+   "name": "av crossing sign ahead, west",
+   "kind": "post_sign",
+   "at": [
+    -216.47,
+    -289.03
+   ],
+   "angle": 166,
+   "width": 0.75,
+   "board": 1.2,
+   "height": 3.4,
+   "colour": "#dfe32a",
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "what it says: a yellow board, read as the sign for people crossing"
+  },
+  {
+   "name": "av crossing sign ahead, east",
+   "kind": "post_sign",
+   "at": [
+    -125.1,
+    -297.99
+   ],
+   "angle": -14,
+   "width": 0.75,
+   "board": 0.75,
+   "height": 2.6,
+   "colour": "#dfe32a",
+   "evidence": "2023 scan (heights and laser intensity): returns 2.3 m up; aerial of 2023: a yellow board",
+   "unverified": "what it says: read as the sign before a crossing"
+  },
+  {
+   "name": "av small sign on the north verge 1",
+   "kind": "post_sign",
+   "at": [
+    -196.2,
+    -280.94
+   ],
+   "angle": 166,
+   "width": 0.3,
+   "board": 0.45,
+   "height": 2.2,
+   "colour": "#f1f1ee",
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "what it says and the side it faces"
+  },
+  {
+   "name": "av small sign on the north verge 2",
+   "kind": "post_sign",
+   "at": [
+    -160.4,
+    -289.76
+   ],
+   "angle": -14,
+   "width": 0.45,
+   "board": 0.3,
+   "height": 2.2,
+   "colour": "#2f5d4a",
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "what it says and the side it faces"
+  },
+  {
+   "name": "av street sign at Lot 2",
+   "kind": "post_sign",
+   "at": [
+    -203.35,
+    -292.4
+   ],
+   "angle": 76,
+   "width": 0.75,
+   "board": 0.2,
+   "height": 2.6,
+   "colour": "#2f5d4a",
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "what it says: green like a street name"
+  },
+  {
+   "name": "av board before number 18",
+   "kind": "post_sign",
+   "at": [
+    -211.2,
+    -292.5
+   ],
+   "angle": 76,
+   "width": 0.6,
+   "board": 0.5,
+   "height": 1.95,
+   "evidence": "aerial photograph of June 2016; 2023 scan (heights and laser intensity): a post 1.9 m high",
+   "unverified": "what it says: a white post with a small board"
+  },
+  {
+   "name": "av hydrant on the north verge",
+   "kind": "hydrant",
+   "at": [
+    -203.8,
+    -278.79
+   ],
+   "angle": -104,
+   "colour": "#e4e4e0",
+   "evidence": "aerial photograph of June 2016: a small white thing with a round top",
+   "unverified": "read as a hydrant"
+  },
+  {
+   "name": "av lamp of the lot south of the dining hall",
+   "kind": "lamp",
+   "at": [
+    -141.4,
+    -276.05
+   ],
+   "height": 6.4,
+   "angle": 74,
+   "evidence": "2023 scan (heights and laser intensity): returns 6.3 m up; ortho2020 (0.075 m)",
+   "unverified": "kind of the head; the foot behind the kerb"
+  },
+  {
+   "name": "av shrub at number 30, 1",
+   "kind": "clump",
+   "at": [
+    -279.5,
+    -282.55
+   ],
+   "look": "green",
+   "height": 1.9,
+   "width": 1.6,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub at number 30, 2",
+   "kind": "clump",
+   "at": [
+    -276.9,
+    -282.5
+   ],
+   "look": "green",
+   "height": 0.6,
+   "width": 1.0,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub at number 30, 3",
+   "kind": "clump",
+   "at": [
+    -275.3,
+    -282.8
+   ],
+   "look": "green",
+   "height": 0.55,
+   "width": 1.0,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub at number 30, 4",
+   "kind": "clump",
+   "at": [
+    -283.9,
+    -293.2
+   ],
+   "look": "green",
+   "height": 1.5,
+   "width": 1.6,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub at number 30, 5",
+   "kind": "clump",
+   "at": [
+    -282.6,
+    -293.3
+   ],
+   "look": "green",
+   "height": 1.4,
+   "width": 1.5,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub at number 30, 6",
+   "kind": "clump",
+   "at": [
+    -282.1,
+    -282.3
+   ],
+   "look": "green",
+   "height": 0.8,
+   "width": 1.0,
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "species"
+  },
+  {
+   "name": "av azalea on the bank 1",
+   "kind": "clump",
+   "at": [
+    -176.0,
+    -278.4
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 2",
+   "kind": "clump",
+   "at": [
+    -174.6,
+    -279.6
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 3",
+   "kind": "clump",
+   "at": [
+    -176.3,
+    -280.2
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 4",
+   "kind": "clump",
+   "at": [
+    -174.9,
+    -281.0
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 5",
+   "kind": "clump",
+   "at": [
+    -173.6,
+    -281.3
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 6",
+   "kind": "clump",
+   "at": [
+    -173.3,
+    -283.1
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 7",
+   "kind": "clump",
+   "at": [
+    -170.9,
+    -283.4
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 8",
+   "kind": "clump",
+   "at": [
+    -184.9,
+    -279.1
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 9",
+   "kind": "clump",
+   "at": [
+    -184.6,
+    -280.3
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av azalea on the bank 10",
+   "kind": "clump",
+   "at": [
+    -185.8,
+    -281.2
+   ],
+   "height": 1.0,
+   "width": 1.5,
+   "flower": "#c8325f",
+   "look": "green",
+   "evidence": "aerial photograph of June 2016: pink in flower",
+   "unverified": "species, read as azaleas; places to about 1 m"
+  },
+  {
+   "name": "av evergreen on the bank 1",
+   "kind": "clump",
+   "at": [
+    -176.6,
+    -282.0
+   ],
+   "look": "juniper",
+   "height": 0.9,
+   "width": 1.6,
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "species; places to about 1 m"
+  },
+  {
+   "name": "av evergreen on the bank 2",
+   "kind": "clump",
+   "at": [
+    -175.2,
+    -282.7
+   ],
+   "look": "juniper",
+   "height": 0.9,
+   "width": 1.6,
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "species; places to about 1 m"
+  },
+  {
+   "name": "av evergreen on the bank 3",
+   "kind": "clump",
+   "at": [
+    -176.7,
+    -283.1
+   ],
+   "look": "juniper",
+   "height": 0.9,
+   "width": 1.6,
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "species; places to about 1 m"
+  },
+  {
+   "name": "av evergreen on the bank 4",
+   "kind": "clump",
+   "at": [
+    -182.6,
+    -280.2
+   ],
+   "look": "juniper",
+   "height": 0.9,
+   "width": 1.6,
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "species; places to about 1 m"
+  },
+  {
+   "name": "av evergreen on the bank 5",
+   "kind": "clump",
+   "at": [
+    -181.8,
+    -279.0
+   ],
+   "look": "juniper",
+   "height": 0.9,
+   "width": 1.6,
+   "evidence": "aerial photograph of June 2016",
+   "unverified": "species; places to about 1 m"
+  }
+ ],
+ "fences": [
+  {
+   "name": "av hedge along the side street, north",
+   "path": [
+    [
+     -270.45,
+     -277.6
+    ],
+    [
+     -273.05,
+     -284.0
+    ]
+   ],
+   "kind": "hedge",
+   "height": 2.4,
+   "thickness": 1.1,
+   "evidence": "2023 scan (heights and laser intensity): a row of returns 2 to 3 m up; ortho2020 (0.075 m)",
+   "unverified": "species"
+  },
+  {
+   "name": "av hedge along the side street, south",
+   "path": [
+    [
+     -277.0,
+     -296.0
+    ],
+    [
+     -277.85,
+     -298.0
+    ],
+    [
+     -280.1,
+     -303.5
+    ]
+   ],
+   "kind": "hedge",
+   "height": 2.4,
+   "thickness": 1.1,
+   "evidence": "2023 scan (heights and laser intensity): a row of returns 2 to 3 m up; ortho2020 (0.075 m)",
+   "unverified": "species"
+  }
+ ]
+}

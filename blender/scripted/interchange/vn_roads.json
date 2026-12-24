@@ -3,7 +3,7 @@
  "made_by": "blender/scripted/network.py",
  "made_from": {
   "network.json": "73088b3e001fcc8adfd5736d7b237fe0545dfc8f08955adadda4f1b73618a64b",
-  "network.py": "c3519afc683e1f0bab28f7008f0ce6b3a49ec52b77642de3d50a3ac33f40d6a3"
+  "network.py": "648f4dc3d43783379749335af49fb12b777a690c52cebf9b845e4ed928fdb313"
  },
  "notes": "Valley Road from the descent area's cut (y 811) north to the roundabout at US 46 and 100 m past it, and the US 46 interchange as finished in 2025: the highway from the edge of the near landscape in the north-west (about 1,200 m from Valley Road) to 1,000 m east of it, its ramps and its bridges, Great Notch Road beside it, Notch Road and Clove Road over it with their roundabouts, and Clove Road's way under the railway to the campus. The last 25 m of the cut ends (45 m of Valley Road's) run to the height of the far ground, which is up to 1.1 m off the LiDAR there. The first 180 m are the `carriageway` group with painted sheets; the rest is the `highway` group, with heights of its own and raised paint (roadworks).",
  "surfaces": [

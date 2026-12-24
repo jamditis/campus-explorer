@@ -1,7 +1,7 @@
 {
  "zone": "sn_network",
  "prefix": "sn",
- "notes": "The public streets round the campus as one network (README: streets): Valley Road from 114 m south of the Normal Avenue junction to the foot of Yogi Berra Drive (the descent area), the junction with Normal Avenue west and east, the slip lane from Valley Road south-bound, the mouth of Skyline Way, and the first metres of each side street, driveway and lot entrance on Valley Road's east side. One carriageway outline (network.py), curb returns where two streets meet.",
+ "notes": "The public streets round the campus as one network (README: streets): Valley Road from 114 m south of the Normal Avenue junction to the foot of Yogi Berra Drive (the descent area), the junction with Normal Avenue west and east, the slip lane from Valley Road south-bound, the mouth of the side street between the gatehouse island and the dining hall, and the first metres of each side street, driveway and lot entrance on Valley Road's east side. One carriageway outline (network.py), curb returns where two streets meet.",
  "footprint_notes": "The ground the streets area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "own_tiles_why": "The streets cross the normal area (which they claim) and run past core and descent without sharing an edge with them; their objects go in tiles of their own, one per grid cell (sw_streets<cell>_t_<x>_<y>), so the export writes none of the shared sw_t tiles and needs only this area built.",
  "evidence": "ortho2020 (0.15 m), lidar2014, osm; normal n_roads.json south of the junction; Valley Road read in a frame along the road",
@@ -80,17 +80,17 @@
      -311.8
     ],
     [
-     -64.0,
-     -298.5,
+     -61.9,
+     -299.5,
      15.0
     ],
     [
-     -66.4,
-     -287.0,
-     40.0
+     -65.4,
+     -273.5,
+     60.0
     ],
     [
-     -66.6,
+     -65.4,
      -250.0
     ]
    ]
@@ -237,47 +237,71 @@
    "frame": "normal_w",
    "right": [
     [
-     "run",
-     64.80639667863879,
-     129.0827864330246,
-     5.0
+     "st",
+     88.88,
+     5.2
+    ],
+    [
+     -90.0,
+     -319.35,
+     60.0
+    ],
+    [
+     -80.5,
+     -323.9
+    ],
+    [
+     -62.0,
+     -334.6
     ]
    ],
    "left": [
     [
-     "run",
-     64.80639667863879,
-     93.83982778420027,
-     -7.0
+     "st",
+     88.88,
+     -6.9
     ],
     [
-     "run",
-     101.21039175179853,
-     129.0827864330246,
-     -8.5
+     -82.0,
+     -308.4,
+     30.0
+    ],
+    [
+     -60.0,
+     -301.45
     ]
-   ]
+   ],
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020",
+   "why_here": "begins at x -94.5: the avenue west of it is the area avenueground's"
   },
   {
    "name": "slip",
    "frame": "slip",
    "right": [
     [
-     "run",
+     "st",
      0.0,
-     35.07677986401423,
      8.5
     ],
     [
+     -48.5,
+     -285.9,
+     20.0
+    ],
+    [
+     -56.8,
+     -304.5
+    ],
+    [
      "st",
-     39.106795830458886,
-     3.0
+     40.0,
+     2.0
     ],
     [
      "run",
-     40.636387017275595,
+     42.0,
      63.58649804886021,
-     3.0
+     2.0
     ]
    ],
    "left": [
@@ -300,20 +324,42 @@
    "frame": "skyline",
    "right": [
     [
-     "run",
+     "st",
      0.0,
-     64.44501231658752,
      3.5
+    ],
+    [
+     -58.0,
+     -304.0
+    ],
+    [
+     -60.2,
+     -292.0,
+     60.0
+    ],
+    [
+     "st",
+     29.52,
+     2.75
     ]
    ],
    "left": [
     [
-     "run",
-     0.0,
-     64.44501231658752,
-     -3.5
+     -63.4,
+     -308.0
+    ],
+    [
+     -65.9,
+     -292.0,
+     60.0
+    ],
+    [
+     "st",
+     29.52,
+     -2.8
     ]
-   ]
+   ],
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs"
   },
   {
    "name": "normal_e",
@@ -381,18 +427,18 @@
    "name": "triangle_island",
    "ring": [
     [
-     -70.0,
-     -311.5,
+     -68.6,
+     -312.0,
      0.6
     ],
     [
-     -64.0,
-     -316.5,
+     -62.6,
+     -316.2,
      0.6
     ],
     [
-     -59.5,
-     -310.5,
+     -59.3,
+     -309.6,
      0.6
     ]
    ],
@@ -414,27 +460,27 @@
    },
    {
     "xy": [
-     -75.0,
-     -329.0
+     -70.0,
+     -330.0
     ],
-    "r": 7.0,
-    "why": "the corner round the planted bed (ortho)"
+    "r": 9.0,
+    "why": "the corner round the planted bed (2023 scan)"
    },
    {
     "xy": [
-     -70.5,
+     -65.0,
+     -303.4
+    ],
+    "r": 5.0,
+    "why": "Normal Avenue north curb into the side street (2023 scan)"
+   },
+   {
+    "xy": [
+     -57.5,
      -305.0
     ],
-    "r": 8.0,
-    "why": "Normal Avenue north curb into Skyline Way (ortho)"
-   },
-   {
-    "xy": [
-     -64.0,
-     -297.0
-    ],
-    "r": 4.0,
-    "why": "gatehouse island, south-west nose"
+    "r": 4.6,
+    "why": "nose of the island with the message sign (2023 scan)"
    },
    {
     "xy": [
@@ -500,33 +546,6 @@
    ],
    "evidence": "ortho2020 (0.15 m), lidar2014, osm (the pale band t 6.3..7.9 from the curb)",
    "unverified": "concrete; laid under the asphalt so the mouths and aprons cross it (dropped curbs not drawn)"
-  },
-  {
-   "name": "normal_w_N_walk",
-   "frame": "normal_w",
-   "s": [
-    64.80639667863879,
-    105.09108668782055
-   ],
-   "t": [
-    -9.0,
-    -6.8
-   ],
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm (the pale band north of the curb)"
-  },
-  {
-   "name": "skyline_W_walk",
-   "frame": "skyline",
-   "s": [
-    17.5,
-    64.44501231658752
-   ],
-   "t": [
-    -6.3,
-    -3.5
-   ],
-   "evidence": "osm (footway), the light strip west of the asphalt in the 2020 ortho",
-   "unverified": "width 2.8 m from the ortho"
   }
  ],
  "areas": [
@@ -567,12 +586,12 @@
      -425.378
     ],
     [
-     -69.427,
-     -330.363
+     -77.41,
+     -344.88
     ],
     [
-     -70.741,
-     -329.641
+     -79.04,
+     -344.88
     ],
     [
      -122.99,
@@ -580,7 +599,7 @@
     ]
    ],
    "evidence": "normal n_roads.json NR_valley_rd_W_walk (ortho2020)",
-   "unverified": "straight, as normal drew it"
+   "unverified": "straight, as normal drew it; north of y -345 the walk is avenueground's"
   },
   {
    "name": "apron_1",
@@ -791,6 +810,131 @@
    ],
    "evidence": "ortho2020 (0.15 m), lidar2014, osm (service entrance (OSM 901.6))",
    "unverified": "the first metres only; asphalt assumed, edges square to the road"
+  },
+  {
+   "name": "ramp_1",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -73.048,
+     -332.096
+    ],
+    [
+     -72.352,
+     -331.818
+    ],
+    [
+     -73.091,
+     -329.96
+    ],
+    [
+     -73.788,
+     -330.237
+    ]
+   ],
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate",
+   "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
+  },
+  {
+   "name": "ramp_2",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -73.326,
+     -335.013
+    ],
+    [
+     -72.576,
+     -334.991
+    ],
+    [
+     -72.624,
+     -333.391
+    ],
+    [
+     -73.374,
+     -333.414
+    ]
+   ],
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate",
+   "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
+  },
+  {
+   "name": "ramp_3",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -67.491,
+     -303.808
+    ],
+    [
+     -67.118,
+     -304.458
+    ],
+    [
+     -65.384,
+     -303.462
+    ],
+    [
+     -65.757,
+     -302.812
+    ]
+   ],
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate",
+   "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
+  },
+  {
+   "name": "ramp_4",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -64.082,
+     -310.379
+    ],
+    [
+     -63.902,
+     -311.107
+    ],
+    [
+     -62.154,
+     -310.675
+    ],
+    [
+     -62.334,
+     -309.947
+    ]
+   ],
+   "evidence": "ortho2020: the cut through the raised island",
+   "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
+  },
+  {
+   "name": "ramp_5",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -65.082,
+     -313.917
+    ],
+    [
+     -65.51,
+     -314.533
+    ],
+    [
+     -64.032,
+     -315.56
+    ],
+    [
+     -63.604,
+     -314.944
+    ]
+   ],
+   "evidence": "ortho2020: the cut through the raised island",
+   "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
   }
  ],
  "paint": [
@@ -1870,97 +2014,180 @@
    "type": "line",
    "path": [
     [
-     -72.6,
-     -310.6
+     -70.6,
+     -311.3
     ],
     [
-     -63.2,
-     -318.9
+     -61.5,
+     -317.0
     ],
     [
-     -56.8,
-     -307.2
+     -56.1,
+     -306.2
     ]
    ],
    "closed": true,
    "width": 0.2,
    "colour": "white",
-   "evidence": "ortho2020 (the painted border round the raised island)",
-   "unverified": "corners read to about 0.5 m"
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020"
   },
   {
    "name": "normal_ave_W_crosswalk",
    "type": "crosswalk",
    "line": [
     [
-     -74.6,
-     -330.1
+     -73.1,
+     -331.2
     ],
     [
-     -66.0,
-     -315.6
+     -65.0,
+     -316.8
     ]
    ],
    "width": 3.2,
    "style": "lines",
    "colour": "white",
-   "evidence": "ortho2020 (two lines from the corner bed to the island)",
-   "unverified": "ends read to about 0.5 m"
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020"
   },
   {
    "name": "normal_w_CL_N",
    "type": "line",
-   "frame": "normal_w",
    "path": [
     [
-     "run",
-     64.80639667863879,
-     100.065422304094,
-     -0.1
+     -94.98,
+     -310.6
+    ],
+    [
+     -86.0,
+     -313.6
+    ],
+    [
+     -73.3,
+     -319.1
     ]
    ],
    "width": 0.1,
    "colour": "yellow",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
-   "unverified": "double yellow assumed on the centre line"
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs",
+   "unverified": "double line as in the 2020 ortho; the scan shows one bright line"
   },
   {
    "name": "normal_w_CL_S",
    "type": "line",
-   "frame": "normal_w",
    "path": [
     [
-     "run",
-     64.80639667863879,
-     100.065422304094,
-     0.1
+     -95.03,
+     -310.79
+    ],
+    [
+     -86.07,
+     -313.79
+    ],
+    [
+     -73.38,
+     -319.28
     ]
    ],
    "width": 0.1,
    "colour": "yellow",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
-   "unverified": "double yellow assumed on the centre line"
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs",
+   "unverified": "double line as in the 2020 ortho; the scan shows one bright line"
   },
   {
    "name": "normal_w_stop_bar",
    "type": "line",
-   "frame": "normal_w",
    "path": [
     [
-     "st",
-     100.565422304094,
-     0.2
+     -71.9,
+     -320.0
     ],
     [
-     "st",
-     100.565422304094,
-     4.8
+     -74.7,
+     -326.1
     ]
    ],
    "width": 0.45,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
-   "unverified": "stop bar assumed at the end of the centre line"
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020"
+  },
+  {
+   "name": "normal_w_lane_line",
+   "type": "line",
+   "path": [
+    [
+     -90.2,
+     -315.4
+    ],
+    [
+     -75.0,
+     -322.7
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020"
+  },
+  {
+   "name": "normal_w_left_arrow",
+   "type": "arrow",
+   "at": [
+    -77.2,
+    -320.2
+   ],
+   "angle": -26.0,
+   "shape": "left",
+   "colour": "white",
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020",
+   "unverified": "kind of the head: a turn to the left in the ortho"
+  },
+  {
+   "name": "normal_w_right_arrow",
+   "type": "arrow",
+   "at": [
+    -78.4,
+    -323.0
+   ],
+   "angle": -26.0,
+   "shape": "right",
+   "colour": "white",
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020",
+   "unverified": "kind of the head: a turn to the right in the ortho"
+  },
+  {
+   "name": "side_street_stop",
+   "type": "line",
+   "path": [
+    [
+     -66.6,
+     -287.2
+    ],
+    [
+     -60.95,
+     -286.9
+    ]
+   ],
+   "width": 0.3,
+   "colour": "white",
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs",
+   "unverified": "worn: faint in the scan"
+  },
+  {
+   "name": "slip_crosswalk",
+   "type": "crosswalk",
+   "line": [
+    [
+     -66.2,
+     -304.4
+    ],
+    [
+     -63.4,
+     -310.2
+    ]
+   ],
+   "width": 2.8,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020 (two lines from the corner to the raised island)"
   }
  ],
  "outline": {
@@ -2508,21 +2735,21 @@
    {
     "frame": "normal_w",
     "s": [
-     64.80639667863879,
+     88.88,
      129.0827864330246
     ],
     "left": [
      [
-      64.80639667863879,
+      88.88,
       129.0827864330246,
       -10.0
      ]
     ],
     "right": [
      [
-      64.80639667863879,
+      88.88,
       129.0827864330246,
-      8.0
+      12.0
      ]
     ]
    },
@@ -2551,20 +2778,20 @@
     "frame": "skyline",
     "s": [
      0.0,
-     64.44501231658752
+     29.52
     ],
     "left": [
      [
       0.0,
-      64.44501231658752,
-      -6.8
+      29.52,
+      -3.05
      ]
     ],
     "right": [
      [
       0.0,
-      64.44501231658752,
-      7.0
+      29.52,
+      3.5
      ]
     ]
    },
@@ -2830,6 +3057,58 @@
   "tuck": 0.5,
   "claim": [
    "normal"
+  ],
+  "earlier": [
+   {
+    "mark": "r88e7a70",
+    "why": "the outline before Normal Avenue west of x -94.5 and the side street north of y -284 went to avenueground: it lies inside today's and avenueground's together"
+   },
+   {
+    "mark": "rd7418749",
+    "why": "the claim with that outline"
+   }
   ]
- }
+ },
+ "dropped": [
+  {
+   "at": [
+    -73.0,
+    -331.0
+   ],
+   "width": 2.0,
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate"
+  },
+  {
+   "at": [
+    -72.9,
+    -334.2
+   ],
+   "width": 1.6,
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate"
+  },
+  {
+   "at": [
+    -66.4,
+    -303.7
+   ],
+   "width": 2.0,
+   "evidence": "ortho2020: the ramp at the end of the crossing, its red plate"
+  },
+  {
+   "at": [
+    -63.1,
+    -310.6
+   ],
+   "width": 1.8,
+   "evidence": "ortho2020: the cut through the raised island"
+  },
+  {
+   "at": [
+    -64.6,
+    -314.8
+   ],
+   "width": 1.8,
+   "evidence": "ortho2020: the cut through the raised island"
+  }
+ ]
 }

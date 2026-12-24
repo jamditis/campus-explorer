@@ -25,6 +25,9 @@ class Area(unittest.TestCase):
             for name in ("t_0_0", "sw_t_-1_9", "sw_interchangepjph_t_9_7", "sw_x_t_-3_11"):
                 (main / f"{name}.glb").touch()
             self.assertEqual(build_places.load_tiles(Path(d)), [(-80.0, -1520.0), (80.0, -80.0)])
+            (main / "sw_interchangepdph_t_3_7.glb").touch()
+            self.assertEqual(len(build_places.load_tiles(Path(d))), 3)
+            self.assertEqual(len(build_places.load_tiles(Path(d), without=("interchange",))), 2)
 
 
 class Names(unittest.TestCase):
@@ -41,6 +44,10 @@ class Names(unittest.TestCase):
         by_osm = {p.get("osm"): p["name"] for p in items}
         for osm, name in build_places.NAMES.items():
             self.assertEqual(by_osm[osm], name)
+
+    def test_no_published_place_is_gone(self):
+        places = json.loads((ROOT / "viewer" / "places.json").read_text())["places"]
+        self.assertEqual({p["osm"] for p in places} & set(build_places.DEMOLISHED), set())
 
 
 if __name__ == "__main__":

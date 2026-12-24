@@ -1,0 +1,18 @@
+{
+ "zone": "bd_bond",
+ "notes": "The ground up to the walls of Bond House inside its loop: the brick path to the front steps, the terrace at the south-west corner, and the landing at the back door. Heights from the laser scans of 2017 and 2023.",
+ "fields": {
+  "brick path": [[-180.0, -425.75, 121.47], [-179.05, -423.9, 121.47], [-179.4, -426.0, 121.47], [-178.5, -424.1, 121.47], [-178.35, -426.2, 121.102], [-176.65, -422.9, 121.048], [-177.5, -424.6, 121.11]],
+  "terrace": [[-200.5, -426.5, 121.83], [-197.4, -426.5, 121.84], [-198.1, -430.4, 121.8], [-201.5, -428.4, 121.8], [-199.3, -428.3, 121.83]],
+  "landing at the back door": [[-199.2, -420.6, 122.075], [-198.4, -418.9, 122.075], [-200.55, -419.95, 122.07], [-199.75, -418.3, 122.07], [-201.4, -419.6, 122.008], [-200.5, -417.9, 122.102]]
+ },
+ "surfaces": [
+  {"name": "brick path to the front steps", "kind": "brick_pavers", "ring": [[-180.3, -425.6], [-179.3, -423.6], [-176.65, -422.9], [-177.54, -424.85, 4.8], [-178.38, -426.18]], "evidence": "NJ 2020 ortho and laser scan 2023: a red patch from the foot of the steps to the drive; foot of the steps 121.47", "layer": 6, "field": "brick path", "unverified": "its bond; its edge at the drive within 0.3 m"},
+  {"name": "terrace at the south-west corner", "kind": "pavers", "ring": [[-200.55, -424.95], [-200.2, -424.75], [-197.2, -426.25], [-196.75, -426.75], [-197.7, -430.4], [-200.4, -429.8], [-201.6, -428.7], [-201.75, -427.3]], "evidence": "NJ 2020 ortho and laser scans 2017 and 2023: level at 121.8 to 121.86", "layer": 6, "field": "terrace", "colour": "#b59a89", "unverified": "its paving; its edges within 0.3 m"},
+  {"name": "landing at the back door", "kind": "concrete", "ring": [[-199.0, -420.75], [-198.1, -418.95], [-200.1, -418.0], [-201.0, -419.8]], "evidence": "the house's own steps end here at 122.07", "layer": 5, "field": "landing at the back door", "unverified": "its size and paving; the ortho shows asphalt up to the wall"},
+  {"name": "strip along the rear wing", "kind": "mulch", "ring": [[-196.6, -417.1], [-195.65, -414.8], [-194.35, -412.4, 0.4], [-193.3, -412.21], [-192.6, -414.2], [-195.4, -417.7]], "evidence": "laser scans 2017 and 2023: a step of 0.1 m along the asphalt, 0.6 m before the wall; NJ 2020 ortho: a pale line there", "layer": 3.6, "unverified": "what fills it"}
+ ],
+ "points": [
+  {"name": "table on the terrace", "kind": "table_chairs", "at": [-199.9, -427.8], "evidence": "laser scan 2023: returns 0.74 to 0.80 m over the paving on 2 by 1.5 m; aerial 2015", "angle": 27, "chairs": 4, "unverified": "its shape and its seats"}
+ ]
+}

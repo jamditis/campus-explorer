@@ -1,0 +1,24 @@
+{
+ "zone": "reidhall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands on the ground of the webster and core areas, whose tiles cannot be exported again without everything else in them; in tiles of its own it can be built and exported alone.",
+ "notes": "Irvin D. Reid Hall (the former Science Hall) from outside. No ground of its own: the lawns and walks round it are webster's, core's and the first model's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_reid_hall",
+    "scripted": true,
+    "ring": [
+     [57.66, 297.89],
+     [121.92, 270.14],
+     [138.37, 308.25],
+     [74.11, 335.99]
+    ],
+    "keep": [
+     "^(?!SW_WB_bldg_Reid)"
+    ],
+    "why": "The rough blocks that the webster area has for the hall go whole, with the canopy on the east side and the link to Richardson Hall, which this hall builds up to the piece Richardson Hall has. Ground, trees and what other areas build in the ring stay."
+   }
+  ]
+ }
+}

@@ -1,0 +1,216 @@
+{
+  "zone": "Normal Avenue 18",
+  "buildings": [
+    {
+      "name": "18",
+      "style": "avenue_house",
+      "frame": {"origin": [-208.0, -305.1], "toward": [-0.930097, 0.367313]},
+      "evidence": "Heights, slopes, outlines, the wide dormers, the hipped back wing, the chimney, the ramp's slopes and the front stoop: the airborne laser scan of 2023 (its slopes fit within 0.03 m). The aerial of 2023 leans and shows the slate-blue east wall, the white chimney, white windows, the door at the ramp's head and the white rails (about 0.25 m sure).",
+      "unverified": "Parts of their own, marked UNVERIFIED: the walls that no photograph shows, with their windows and doors (_walls_UNVERIFIED): the front with its door, the west and south sides and the lower window of the east side; the corner boards, the foundation and the front steps. The spacing of the ramp rails' posts and bars is chosen. Downspouts are left out.",
+      "keys": {
+        "wall": "slate_blue",
+        "roof": "roof_warm_grey",
+        "door": "white_door",
+        "steps": "stone",
+        "brick": "white_brick",
+        "rail": "white_rail"
+      },
+      "foot": 120.1,
+      "shingles": {"course": 0.45, "butt": 0.006, "cap": 0.13, "barge": 0.14, "reach": 0.035},
+      "siding": {
+        "step": 0.25,
+        "lap": 0.012,
+        "thick": 0.08,
+        "corner": 0.11,
+        "window": {"casing": [0.09, 0.032], "sash": 0.03, "pane": 0.022, "bar": 0.05, "grille": 0.022, "back": 0.1}
+      },
+      "roofs": {
+        "main": {
+          "along": "east-west",
+          "ends": [-0.4, 8.09],
+          "edges": [-0.515, 11.735],
+          "ridge": [5.653, 130.061],
+          "pitch": [0.897, 0.912],
+          "verge": [true, true],
+          "walls": [0.1, 11.32],
+          "gutters": [true, true]
+        },
+        "dormers": {
+          "along": "east-west",
+          "ends": [0.4, 7.4],
+          "edges": [0.03, 11.27],
+          "ridge": [5.654, 129.791],
+          "pitch": [0.468, 0.468],
+          "verge": [true, true],
+          "walls": [0.1, 11.18],
+          "gutters": [true, true]
+        },
+        "back_east": {
+          "side": "east",
+          "edge": 0.23,
+          "ends": [11.03, 14.67],
+          "z": 124.632,
+          "pitch": 0.31,
+          "run": [0, 3.77],
+          "wall": 0.32,
+          "gutter": false,
+          "meets": ["back_south", "back_west"],
+          "verge": [false, false]
+        },
+        "back_west": {
+          "side": "west",
+          "edge": 8.17,
+          "ends": [11.03, 14.67],
+          "z": 124.632,
+          "pitch": 0.25,
+          "run": [0, 3.77],
+          "wall": 8.08,
+          "gutter": false,
+          "meets": ["back_south", "back_east"],
+          "verge": [false, false],
+          "barge": 0.132
+        },
+        "back_south": {
+          "side": "south",
+          "edge": 14.67,
+          "ends": [0.23, 8.17],
+          "z": 124.632,
+          "pitch": 0.253,
+          "run": [0, 3.64],
+          "wall": 14.56,
+          "gutter": false,
+          "barge": 0.155,
+          "meets": ["back_east", "back_west"],
+          "verge": [false, false]
+        }
+      },
+      "gutters": [{"path": [[8.17, 11.3], [8.17, 14.67], [0.23, 14.674], [0.23, 11.3]], "z": 124.632}],
+      "bodies": [
+        {
+          "s": [-0.12, 7.9],
+          "u": [0.1, 11.32],
+          "base": 121.4,
+          "under": ["main"],
+          "north": {
+            "windows": [
+              {"at": [1.7], "wide": 1.7, "z": [122.5, 123.75], "pair": 0.1},
+              {"at": [4.0], "wide": 0.85, "z": [122.5, 123.75]}
+            ],
+            "doors": [{"at": [5.9, 6.8], "z": [121.6, 123.65], "kind": "door"}]
+          },
+          "east": {
+            "windows": [
+              {"at": [3.8, 6.75], "wide": 0.85, "z": [125.35, 126.7], "seen": true},
+              {"at": [8.5], "wide": 1.7, "z": [122.45, 123.9], "pair": 0.1, "seen": true},
+              {"at": [3.8], "wide": 0.85, "z": [122.5, 123.75]}
+            ],
+            "doors": [
+              {
+                "at": [1.2, 2.15],
+                "z": [122.04, 124.1],
+                "kind": "door",
+                "seen": true,
+                "lights": [[0.2, 0.8, 0.55, 0.9]],
+                "panels": [[0.15, 0.85, 0.08, 0.45]]
+              }
+            ]
+          },
+          "west": {
+            "windows": [
+              {"at": [2.2, 5.6, 8.9], "wide": 0.85, "z": [122.5, 123.75]},
+              {"at": [4.2, 7.2], "wide": 0.85, "z": [125.35, 126.7]}
+            ]
+          },
+          "south": {}
+        },
+        {
+          "s": [0.6, 7.2],
+          "u": [0.12, 11.18],
+          "base": 121.4,
+          "under": ["dormers"],
+          "foot": null,
+          "post": {"ne": 124.3, "nw": 124.3, "se": 124.3, "sw": 124.3},
+          "east": null,
+          "west": null,
+          "north": {"from": 124.6, "windows": [{"at": [1.8, 3.9, 6.0], "wide": 0.9, "z": [125.7, 126.8]}]},
+          "south": {"windows": [{"at": [1.8, 3.9, 6.0], "wide": 0.9, "z": [125.9, 126.85]}]}
+        },
+        {
+          "s": [0.32, 8.08],
+          "u": [10.9, 14.56],
+          "base": 121.3,
+          "under": ["back_east", "back_west", "back_south"],
+          "corners": ["se", "sw"],
+          "north": null,
+          "east": {"windows": [{"at": [12.8], "wide": 1.5, "z": [122.3, 123.6], "pair": 0.1}]},
+          "west": {"windows": [{"at": [12.8], "wide": 1.5, "z": [122.3, 123.6], "pair": 0.1}]},
+          "south": {"windows": [{"at": [1.9, 3.6, 5.3, 7.0], "wide": 1.2, "z": [122.3, 123.6]}]}
+        }
+      ],
+      "chimneys": [
+        {
+          "key": "brick",
+          "s": [-0.46, 0.24],
+          "u": [5.0, 5.95],
+          "z": [120.6, 130.78],
+          "corbels": 1,
+          "flues": 2
+        }
+      ],
+      "porches": [
+        {
+          "part": "_east_ramp",
+          "kind": "deck",
+          "side": "east",
+          "wall": -0.14,
+          "profile": [[0.42, 122.0], [2.6, 122.0], [7.2, 121.55], [9.0, 121.53], [14.0, 121.07]],
+          "deep": [-1.58, -0.33],
+          "foot": 120.6,
+          "key": "steps"
+        },
+        {
+          "part": "_east_ramp_rails",
+          "kind": "rail",
+          "path": [
+            [-0.5, 0.5, 122.0],
+            [-1.6, 0.5, 122.0],
+            [-1.6, 2.6, 122.0],
+            [-1.6, 7.2, 121.55],
+            [-1.6, 9.0, 121.53],
+            [-1.6, 14.0, 121.07]
+          ],
+          "top": 1.05,
+          "step": 0.23,
+          "bar": 0.03,
+          "post": 0.09,
+          "posts": 2.2,
+          "key": "rail"
+        },
+        {
+          "part": "_east_ramp_rails",
+          "kind": "rail",
+          "path": [[-0.56, 2.6, 122.0], [-0.56, 7.2, 121.55], [-0.56, 9.0, 121.53], [-0.56, 14.0, 121.07]],
+          "top": 1.05,
+          "step": 0.23,
+          "bar": 0.03,
+          "post": 0.09,
+          "posts": 2.2,
+          "key": "rail"
+        },
+        {
+          "part": "_front_steps_UNVERIFIED",
+          "kind": "steps",
+          "side": "north",
+          "wall": 0.1,
+          "at": [5.4, 7.3],
+          "top": 121.4,
+          "ground": 121.18,
+          "rises": 1,
+          "landing": 0.9,
+          "tread": 0.3,
+          "key": "steps"
+        }
+      ]
+    }
+  ]
+}

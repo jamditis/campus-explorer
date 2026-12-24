@@ -105,6 +105,16 @@ class Heights(unittest.TestCase):
         for s, u in ((-0.33, 20), (48.8, 30), (24, 0.05), (24, 49.1)):
             self.assertAlmostEqual(height(BODY, s, u), 152.25, delta=0.02)
 
+    def test_the_link_meets_reid_halls_piece(self):
+        """Roof and rim as in the scan of 2023: the rim is high up to 2.4 m from the joint."""
+        link = faces_of(ALL["ground", "_link_to_Reid_Hall_UNVERIFIED"][0])
+        reid = json.loads((SCRIPTED / "reidhall" / "hall.json").read_text())["buildings"][0]
+        there = next(b for b in reid["blocks"] if b.get("why", "").startswith("link to Rich"))
+        self.assertAlmostEqual(height(link, 39.3, 51.5), there["roof"], delta=0.01)
+        self.assertAlmostEqual(height(link, 37.9, 51.5), there["z"][1], delta=0.04)
+        self.assertAlmostEqual(height(link, 40.8, 49.5), 152.8, delta=0.04)
+        self.assertAlmostEqual(height(link, 37.9, 48.0), 151.6, delta=0.03)
+
     def test_the_four_towers(self):
         for s in (4.9, 43.6):
             for u in (3.2, 46.0):

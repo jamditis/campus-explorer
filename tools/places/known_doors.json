@@ -469,6 +469,41 @@
       "x": -17.06,
       "z": -1045.6,
       "source": "the model (blender/scripted/msustation/), after photographs and the laser scan"
+    },
+    {
+      "osm": "way/232846668",
+      "name": "Bond House, front",
+      "x": -182.67,
+      "z": 423.31,
+      "source": "the model (blender/scripted/), after a photograph of 1978"
+    },
+    {
+      "osm": "way/232846651",
+      "name": "Center for Autism and Early Childhood Mental Health, front",
+      "x": -175.55,
+      "z": 311.37,
+      "source": "the model (blender/scripted/), after a photograph of 2016 that shows its ramp"
+    },
+    {
+      "osm": "way/232846649",
+      "name": "Coder House, back wing by the ramp",
+      "x": -157.94,
+      "z": 331.85,
+      "source": "the model (blender/scripted/), UNVERIFIED: after the ramp in the laser scan"
+    },
+    {
+      "osm": "way/313027434",
+      "name": "Irvin D. Reid Hall, west entrance",
+      "x": 73.5,
+      "z": -314.2,
+      "source": "the model (blender/scripted/), after photographs from the walk"
+    },
+    {
+      "osm": "way/313023807",
+      "name": "Speech Building, west doors to the Fox Studio Theatre",
+      "x": 66.9,
+      "z": -140.2,
+      "source": "the model (blender/scripted/), after a photograph of 2026"
     }
   ]
 }

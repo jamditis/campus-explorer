@@ -28,6 +28,8 @@ network.json, in model metres (x east, y north):
            curbed all round.
   returns  {"default": r, "at": [{"xy": [x, y], "r": r}]}: the curb-return radius where two
            streets' edges meet (the nearest "at" within 15 m, else the default); shrunk to fit.
+  dropped  [{at: [x, y], width, evidence}]: places where people cross (a ramp, a cut through an
+           island): the curb nearest `at`, within 1 m, is open for `width` metres there.
   walks    [{name, frame, s: [a, b], t: [t0, t1], ...}]: concrete under the carriageway (layer
            2.9), so a mouth or an apron crosses it.
   areas    [{name, kind, frame?, ring, ...}]: other surfaces as in a plan file (aprons).
@@ -49,6 +51,7 @@ arc of the centre it passes.
 """
 
 import hashlib
+import itertools
 import json
 import math
 import sys
@@ -62,6 +65,7 @@ import geom  # noqa: E402
 # metres of straight run left between two tangent points, so rounding cannot break a fit
 SLACK = 0.002
 REACH = 15.0  # metres: a return radius given "at" a point applies to returns this near it
+REACH_DROP = 1.0  # metres: a place to cross opens the curb that runs this near it
 
 
 class Frame:
@@ -482,6 +486,56 @@ def _patch(m, margin=0.3):
             for x, y, s, t in ((ax, ay, -1, -1), (bx, by, 1, -1), (bx, by, 1, 1), (ax, ay, -1, 1))]
 
 
+def opened(path, closed, gaps):
+    """The pieces of a curb's path with an opening of `width` metres round the place nearest each
+    of `gaps` ([(x, y, width)]) that lies within REACH_DROP of it; None where no gap touches it."""
+    line = [tuple(p[:2]) for p in geom.expand(path, closed)]
+    if closed:
+        line.append(line[0])
+    at = [0.0]
+    for a, b in itertools.pairwise(line):
+        at.append(at[-1] + math.dist(a, b))
+    size, holes = at[-1], []
+    for x, y, width in gaps:
+        best = (REACH_DROP, None)
+        for k, ((ax, ay), (bx, by)) in enumerate(itertools.pairwise(line)):
+            run = at[k + 1] - at[k]
+            if run < 1e-9:
+                continue
+            t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / run**2))
+            best = min(best, (math.dist((x, y), (ax + t * (bx - ax), ay + t * (by - ay))),
+                              at[k] + t * run))
+        if best[1] is not None:
+            holes.append((best[1] - width / 2, best[1] + width / 2))
+    if not holes:
+        return None
+    holes.sort()
+    if closed:  # start the path behind the first opening: it is an open path from there
+        turn = holes[0][1]
+        spans = [(b - turn, a - turn) for (_, b), (a, _) in
+                 zip(holes, [*holes[1:], (holes[0][0] + size, 0)], strict=True)]
+    else:
+        turn = 0.0
+        spans = list(zip([0.0, *[b for _, b in holes]], [*[a for a, _ in holes], size],
+                         strict=True))
+
+    def point(s):
+        s = s % size if closed else min(max(s, 0.0), size)
+        k = max(i for i in range(len(line) - 1) if at[i] <= s + 1e-9)
+        t = (s - at[k]) / ((at[k + 1] - at[k]) or 1.0)
+        return _r6([line[k][i] + t * (line[k + 1][i] - line[k][i]) for i in (0, 1)])
+
+    pieces = []
+    for a, b in spans:
+        if b - a < 0.3:
+            continue
+        a, b = a + turn, b + turn
+        marks = [s for lap in ((0, size) if closed else (0,)) for s in
+                 [v + lap for v in at[: len(at) - (1 if closed else 0)]] if a + 0.01 < s < b - 0.01]
+        pieces.append([point(s) for s in [a, *marks, b]])
+    return pieces
+
+
 def _curbs(outers, holes, ends, net):
     """A curb along every edge of the carriageway but the ends of a street at the area's edge
     (`ends`: an edge between the two end points of one ribbon), with the carriageway on its right
@@ -508,7 +562,19 @@ def _curbs(outers, holes, ends, net):
     for k, h in enumerate(holes):
         curbs.append(dict(name=f"{up}_island_curb_{k}", path=h[::-1], closed=True, evidence=ev,
                           unverified=unv))
-    return curbs
+    gaps = [(*g["at"], g["width"]) for g in net.get("dropped", [])]
+    if not gaps:
+        return curbs
+    out = []
+    for c in curbs:
+        pieces = opened(c["path"], c.get("closed", False), gaps)
+        if pieces is None:
+            out.append(c)
+            continue
+        said = "curb assumed all round the carriageway but where a ramp or a cut is seen"
+        for k, path in enumerate(pieces):
+            out.append(dict(name=f"{c['name']}_{k + 1}", path=path, evidence=ev, unverified=said))
+    return out
 
 
 def write(area):

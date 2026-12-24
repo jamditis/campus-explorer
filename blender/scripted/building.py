@@ -11,8 +11,10 @@ import geom
 import kit
 import massing
 from arenaground import model as arena_porch
+from avenuehouses import model as avenue_house
 from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
+from bondhouse import model as bond_house
 from calciahall import model as calcia_hall
 from carparcdiem import model as carparc_diem
 from ccom import model as ccom_exterior
@@ -35,12 +37,14 @@ from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from lifehall import model as life_hall
 from machugaheights import model as machuga_heights
+from maingates import model as main_gates
 from moreheadhall import model as morehead_exterior
 from msustation import model as msu_station
 from museumground import model as museum_walk
 from northeast import energy_plant
 from panzercenter import model as panzer_center
 from partridgehall import model as partridge_hall
+from presidentshouse import model as presidents_house
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
@@ -48,11 +52,13 @@ from railbridge import model as railway_bridge
 from recreationexterior import model as recreation_exterior
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
+from reidhall import model as reid_hall
 from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
 from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
 from sinatrahall import model as sinatra_hall
+from speechbuilding import model as speech_building
 from spraguelibrary import model as sprague_library
 from stationdeck import model as station_deck
 from stationground import model as station_ground
@@ -74,11 +80,13 @@ PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flic
 EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "arch_fence": station_ground.build_arch_fence,
+    "avenue_house": avenue_house.build,
     "awning": shelters.build_awning,
     "bin_screens": station_ground.build_screens,
     "blanton_hall": blanton_hall.build,
     "bohn_hall": bohn_hall.build,
     "bus_shelter": station_ground.build_shelter,
+    "bond_house": bond_house.build,
     "calcia_hall": calcia_hall.build,
     "carparc_diem": carparc_diem.build,
     "ccom_exterior": ccom_exterior.build,
@@ -109,6 +117,7 @@ EXTERIOR_MODELS = {
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
     "machuga_heights": machuga_heights.build,
+    "main_gates": main_gates.build,
     "morehead_exterior": morehead_exterior.build,
     "msu_station": msu_station.build,
     "name_board": crossings_ground.build_board,
@@ -116,11 +125,13 @@ EXTERIOR_MODELS = {
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
     "picnic_tables": student_court.build_tables,
+    "presidents_house": presidents_house.build,
     "railway_bridge": railway_bridge.build,
     "recreation_exterior": recreation_exterior.build,
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
+    "reid_hall": reid_hall.build,
     "richardson_hall": richardson_hall.build,
     "russ_hall": russ_hall.build,
     "round_seat": cast_seats.build_seat,
@@ -144,6 +155,7 @@ EXTERIOR_MODELS = {
     "step_cheeks": crossings_ground.build_cheeks,
     "sinatra_hall": sinatra_hall.build,
     "sloped_slab": student_court.build_roof,
+    "speech_building": speech_building.build,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
     "student_center": student_center.build,

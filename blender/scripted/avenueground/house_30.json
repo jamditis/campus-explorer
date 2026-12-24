@@ -1,0 +1,182 @@
+{
+ "zone": "av_house_30",
+ "notes": "The yard of 30 Normal Avenue: the L of walks from the avenue to the porch, the walk to the back door and the parking place at the east wall.",
+ "strips": [
+  {
+   "name": "av walk to the porch of number 30",
+   "kind": "concrete",
+   "centre": [
+    [
+     -283.6,
+     -271.0
+    ],
+    [
+     -284.95,
+     -281.4
+    ]
+   ],
+   "width": 1.2,
+   "evidence": "2023 scan (heights and laser intensity)"
+  },
+  {
+   "name": "av walk to the back of number 30",
+   "kind": "concrete",
+   "centre": [
+    [
+     -271.6,
+     -289.4
+    ],
+    [
+     -276.5,
+     -292.6
+    ],
+    [
+     -281.5,
+     -295.1,
+     8.0
+    ],
+    [
+     -287.0,
+     -297.4,
+     6.0
+    ],
+    [
+     -290.0,
+     -302.0
+    ]
+   ],
+   "width": 1.6,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  }
+ ],
+ "surfaces": [
+  {
+   "name": "av landing of number 30",
+   "kind": "concrete",
+   "ring": [
+    [
+     -283.0,
+     -279.6
+    ],
+    [
+     -286.6,
+     -278.7
+    ],
+    [
+     -287.1,
+     -281.2
+    ],
+    [
+     -283.6,
+     -282.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)",
+   "unverified": "foot of the porch steps"
+  },
+  {
+   "name": "av landing at the back door of number 30",
+   "kind": "concrete",
+   "ring": [
+    [
+     -284.4,
+     -292.6
+    ],
+    [
+     -287.6,
+     -291.8
+    ],
+    [
+     -288.7,
+     -297.6
+    ],
+    [
+     -285.4,
+     -297.0
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "av parking place of number 30",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -279.6,
+     -283.2
+    ],
+    [
+     -273.6,
+     -284.6
+    ],
+    [
+     -271.6,
+     -290.4
+    ],
+    [
+     -274.4,
+     -290.2
+    ],
+    [
+     -280.3,
+     -288.7
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity)"
+  },
+  {
+   "name": "av apron of the parking place of number 30",
+   "kind": "concrete",
+   "ring": [
+    [
+     -268.6,
+     -284.1
+    ],
+    [
+     -272.0,
+     -284.1
+    ],
+    [
+     -274.5,
+     -290.6
+    ],
+    [
+     -273.4,
+     -292.2
+    ],
+    [
+     -271.2,
+     -291.9
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  }
+ ],
+ "lifts": [
+  {
+   "name": "av foot of the front steps of number 30",
+   "ring": [
+    [
+     -283.03,
+     -281.61
+    ],
+    [
+     -286.81,
+     -280.64
+    ],
+    [
+     -286.56,
+     -279.67
+    ],
+    [
+     -282.78,
+     -280.64
+    ]
+   ],
+   "dz": 0.06,
+   "feather": 1.8,
+   "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
+   "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  }
+ ]
+}

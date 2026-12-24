@@ -1,0 +1,243 @@
+{
+  "zone": "Normal Avenue 38",
+  "buildings": [
+    {
+      "name": "38",
+      "style": "avenue_house",
+      "frame": {"origin": [-352.7, -266.4], "toward": [-0.970716, 0.240228]},
+      "evidence": "Photograph of 11 October 2025 over the field (as for 36): two upper windows with blue-grey shutters, the wide lower window, the upper window of the west part, the brick chimney on the east gable (0.25 m before the wall) with its tan cap, white bargeboards, the picket fence. Heights, slopes, the arched hood and outlines: the airborne laser scan of 2023 (its slopes fit within 0.03 m). The chimney's broader foot: the aerial of 2023, which leans and shows the east walls.",
+      "unverified": "Parts of their own, marked UNVERIFIED: the walls that no photograph shows, with their windows and doors (_walls_UNVERIFIED): the door under the hood, the garage door and the front below the west part's low roof, the west and south sides, the lower window of the east side and the rear wing; the posts that carry the hood, the front steps, the corner boards, the foundation and the downspouts. The right half of the wide window lies behind the scoreboard and is drawn like the left half.",
+      "keys": {
+        "wall": "pale_blue",
+        "roof": "roof_brown",
+        "door": "dark_door",
+        "leaf": "white_door",
+        "shutter": "blue_grey",
+        "steps": "stone"
+      },
+      "foot": 113.9,
+      "shingles": {"course": 0.3, "butt": 0.006, "cap": 0.13, "barge": 0.14, "reach": 0.035},
+      "siding": {
+        "step": 0.27,
+        "lap": 0.012,
+        "thick": 0.08,
+        "corner": 0.11,
+        "window": {"casing": [0.09, 0.032], "sash": 0.03, "pane": 0.022, "bar": 0.05, "grille": 0.022, "back": 0.1}
+      },
+      "roofs": {
+        "main": {
+          "along": "east-west",
+          "ends": [-0.15, 7.1],
+          "edges": [0.18, 8.37],
+          "ridge": [4.266, 123.232],
+          "pitch": [0.672, 0.657],
+          "verge": [true, true],
+          "walls": [0.38, 8.2],
+          "gutters": [true, true],
+          "pipes": [[0, 0, 0.4, 115.0], [1, 1, 0.4, 115.0]]
+        },
+        "west": {
+          "along": "east-west",
+          "ends": [7.096, 10.45],
+          "edges": [0.23, 6.07],
+          "ridge": [3.219, 122.283],
+          "pitch": [0.663, 0.651],
+          "verge": [false, true],
+          "walls": [0.38, 5.95],
+          "gutters": [true, true],
+          "barge": 0.125
+        },
+        "front": {
+          "side": "north",
+          "edge": -1.12,
+          "ends": [7.0, 10.4],
+          "z": 117.189,
+          "pitch": 0.559,
+          "run": [0, 1.62],
+          "wall": -1.02,
+          "gutter": true,
+          "barge": 0.116
+        },
+        "south_west": {
+          "side": "west",
+          "edge": 9.42,
+          "ends": [5.9, 8.25],
+          "z": 117.877,
+          "pitch": 0.49,
+          "run": [0, 2.42],
+          "wall": 9.35,
+          "gutter": true,
+          "verge": [false, true]
+        },
+        "rear": {
+          "side": "south",
+          "edge": 11.42,
+          "ends": [0.0, 3.4],
+          "z": 117.772,
+          "pitch": 0.279,
+          "run": [0, 3.32],
+          "wall": 11.32,
+          "gutter": true
+        }
+      },
+      "bodies": [
+        {
+          "s": [0.1, 6.9],
+          "u": [0.38, 8.2],
+          "base": 115.15,
+          "under": ["main"],
+          "corners": ["ne", "se", "sw"],
+          "north": {
+            "span": [0.1, 10.13],
+            "under": ["main", "west"],
+            "seen": true,
+            "windows": [
+              {"at": [2.52], "wide": 0.85, "z": [119.24, 120.265], "shutters": 0.34},
+              {"at": [4.375], "wide": 0.95, "z": [119.24, 120.265], "shutters": 0.34},
+              {"at": [2.6], "wide": 1.8, "z": [116.58, 117.62], "kind": "fixed", "grid": [4, 3]},
+              {"at": [8.32], "wide": 0.85, "z": [119.4, 120.02]}
+            ],
+            "doors": [{"at": [5.28, 6.17], "z": [115.53, 117.55], "kind": "door", "seen": false}]
+          },
+          "east": {
+            "windows": [
+              {"at": [6.15], "wide": 0.84, "z": [119.28, 120.3], "seen": true, "shutters": 0.34},
+              {"at": [5.9], "wide": 0.9, "z": [116.6, 117.85]}
+            ]
+          },
+          "south": {
+            "windows": [
+              {"at": [5.2], "wide": 0.84, "z": [119.24, 120.265]},
+              {"at": [5.4], "wide": 0.9, "z": [116.6, 117.8]}
+            ]
+          }
+        },
+        {
+          "s": [6.7, 10.13],
+          "u": [0.38, 5.95],
+          "base": 115.0,
+          "under": ["west"],
+          "corners": ["nw", "sw"],
+          "north": null,
+          "east": null,
+          "west": {
+            "windows": [
+              {"at": [3.1], "wide": 0.84, "z": [119.24, 120.265], "shutters": 0.34},
+              {"at": [3.1], "wide": 0.9, "z": [116.6, 117.85]}
+            ]
+          },
+          "south": {}
+        },
+        {
+          "s": [7.1, 10.05],
+          "u": [-1.02, 1.2],
+          "base": 114.78,
+          "under": ["front"],
+          "corners": ["ne", "nw"],
+          "south": null,
+          "north": {"doors": [{"at": [7.45, 9.7], "z": [114.82, 116.85], "kind": "garage", "sections": 4}]}
+        },
+        {
+          "s": [6.7, 9.35],
+          "u": [5.7, 7.95],
+          "base": 115.0,
+          "under": ["south_west"],
+          "corners": ["nw", "sw"],
+          "north": null,
+          "east": null,
+          "west": {"windows": [{"at": [7.0], "wide": 0.8, "z": [116.3, 117.3]}]},
+          "south": {"windows": [{"at": [8.4], "wide": 0.8, "z": [116.4, 117.5]}]}
+        },
+        {
+          "s": [0.28, 3.2],
+          "u": [8.0, 11.32],
+          "base": 115.15,
+          "under": ["rear"],
+          "corners": ["se", "sw"],
+          "north": null,
+          "west": {},
+          "south": {"windows": [{"at": [1.75], "wide": 1.2, "z": [116.3, 117.35]}]}
+        }
+      ],
+      "chimneys": [
+        {
+          "key": "red_brick",
+          "s": [-0.24, 0.24],
+          "u": [2.1, 3.12],
+          "z": [114.2, 123.95],
+          "broad": [[2.1, 3.9], 117.6, 118.6],
+          "corbels": 1,
+          "flues": 2,
+          "cap_key": "tan",
+          "cap": 0.24,
+          "pot_key": "white_cap",
+          "pot": 0.09
+        }
+      ],
+      "porches": [
+        {
+          "part": "_front_hood",
+          "kind": "arch",
+          "side": "north",
+          "wall": 0.38,
+          "middle": 5.72,
+          "half": 1.55,
+          "z": [118.0, 118.83],
+          "board": 0.2,
+          "deep": [-1.5, 0.02]
+        },
+        {
+          "part": "_hood_posts_UNVERIFIED",
+          "kind": "post",
+          "at": [[4.4, -0.92], [7.02, -1.0]],
+          "wide": 0.14,
+          "z": [115.2, 117.75],
+          "key": "trim"
+        },
+        {
+          "part": "_front_steps_UNVERIFIED",
+          "kind": "steps",
+          "side": "north",
+          "wall": 0.38,
+          "at": [4.0, 6.45],
+          "top": 115.43,
+          "ground": 114.8,
+          "rises": 3,
+          "landing": 2.4,
+          "tread": 0.23,
+          "key": "steps"
+        },
+        {
+          "part": "_picket_fence",
+          "kind": "fence",
+          "path": [
+            [-3.1, 0.2, 114.91],
+            [-3.1, -6, 114.85],
+            [-3.1, -11.6, 114.67],
+            [1, -11.6, 114.57],
+            [5.3, -11.6, 114.49]
+          ],
+          "picket": 0.09,
+          "gap": 0.16,
+          "top": 1.15,
+          "rails": [0.3, 0.85],
+          "posts": 2.4,
+          "post": 0.09,
+          "key": "white_rail"
+        },
+        {
+          "part": "_picket_fence",
+          "kind": "fence",
+          "path": [[11.5, -1, 114.65], [11.5, -5, 114.61], [11.5, -11.6, 114.31]],
+          "picket": 0.09,
+          "gap": 0.16,
+          "top": 1.15,
+          "rails": [0.3, 0.85],
+          "posts": 2.4,
+          "post": 0.09,
+          "key": "white_rail"
+        }
+      ]
+    }
+  ]
+}
