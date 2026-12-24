@@ -1,0 +1,70 @@
+{
+ "zone": "partridgehall_walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "partridge_hall",
+   "evidence": "Wall lines, window rows and mouldings: photographs of April 2023, September 2024, October and September 2026 from the ground and of July 2017 and later from the air, solved together with the laser scan of 2023; edges agree within 0.05 m on the east and the south front. Ground floor of the south front, its solid doors and the lamps over them: one photograph from the air of 2017 at 9 px/m, within 0.2 m along the wall; the shadows in it give the lower mouldings of the panels their depth. The dark sheet under the lowest windows over the arcade and the blocks of the base, 0.61 by 0.305 m with light joints: two photographs of April 2023 and September 2024. West front: one photograph from the air, within 0.3 m along the wall; its pavilions are drawn as the east ones, which they repeat.",
+   "unverified": "The ground floor of the north front, which no photograph shows, has the windows of the south front's pavilions, in a part of its own whose name says so. The doors in the north porch show only as a patch of dark red in the sun behind the arch: their width and leaves are those of the south front's doors. The three southern high windows of the west front's middle, which the eave hides, are the northern ones mirrored. Depths of reveals and mouldings, a few centimetres each, the shape of the door lamps and where the upright joints of the base stand are drawn by eye.",
+   "frame": {"origin": [-70.0, 234.0], "toward": [0.073587, 0.997289]},
+   "z": [138.2, 154.2],
+   "ring": [[0.94, -0.1], [10.26, -0.1], [10.26, 1.39], [32.3, 1.39], [32.3, -0.1], [41.62, -0.1], [41.62, 7.6], [41.4, 7.6], [41.4, 22.4], [41.62, 22.4], [41.62, 30.11], [32.3, 30.11], [32.3, 28.65], [10.26, 28.65], [10.26, 30.11], [0.94, 30.11], [0.94, 22.4], [1.16, 22.4], [1.16, 7.6], [0.94, 7.6]],
+   "sides": {"east_s": 0, "arcade_s": 1, "east": 2, "arcade_n": 3, "east_n": 4, "north_e": 5, "north": 7, "north_w": 9, "west_n": 10, "porch_n": 11, "west": 12, "porch_s": 13, "west_s": 14, "south_w": 15, "south": 17, "south_e": 19, "step_ne": 6, "step_nw": 8, "step_sw": 16, "step_se": 18},
+   "middle": {"s": 21.28, "u": 15.0},
+   "base": {"top": 141.15, "cap": [141.12, 141.24], "out": 0.06, "courses": [140.25, 140.55, 140.85], "block": 0.61, "joint": 0.012, "deep": 0.012},
+   "string": [151.7, 151.86],
+   "cornice": 153.42,
+   "window": {"back": 0.085, "bar": 0.055, "deep": 0.03, "frame": "maroon", "pane": "glass"},
+   "surround": {"wide": 0.1, "out": 0.025},
+   "sill": {"tall": 0.15, "out": 0.07, "over": 0.16, "sheet": 0.06},
+   "long": {
+    "pavilions": {"east": [1.55, 3.84, 6.15], "west": [23.84, 26.15, 28.44]},
+    "centre": [9.27, 11.34, 13.4, 16.6, 18.65, 20.72],
+    "top": {"z": [151.895, 153.26], "half": 0.366},
+    "rows": [[148.21, 149.56], [144.55, 145.89]],
+    "ground": [140.91, 142.22], "unseen": 0.3,
+    "half": 0.706,
+    "joint": 147.3,
+    "bay": {"half": 1.02, "z": [143.9, 150.12], "back": 0.04, "frame": [0.85, 144.35, 149.7], "head": [150.1, 150.25], "foot": [143.76, 143.92], "out": [0.05, 0.1], "lintel": [146.02, 146.1], "field": [0.63, 146.44, 147.89], "inner": 0.12}
+   },
+   "south_ground": {
+    "doors": [{"name": "east", "u": [7.95, 9.6]}, {"name": "west", "u": [19.75, 21.4]}],
+    "door_z": [140.15, 142.45],
+    "lamp": {"z": 142.8, "half": [0.17, 0.05]},
+    "wide": [[10.15, 13.6], [15.65, 19.0]],
+    "wide_z": [141.1, 142.5]
+   },
+   "gable": {
+    "middles": [5.59, 36.965],
+    "top": {"radius": 1.09, "z": 152.42, "sill": 151.5, "mullion": 0.1, "bar": 152.65, "groove": 1.15, "ring": 1.5, "half": 1.47, "foot": 151.18, "ear": [1.62, 152.35, 152.73], "out": 0.05},
+    "panel": {"half": 1.385, "z": [143.82, 150.45], "back": 0.045, "frame": [1.2, 144.38, 149.87], "head": [150.43, 150.5], "foot": [143.66, 143.84], "out": [0.05, 0.1], "line": 150.05, "sills": [[147.98, 148.07], [144.34, 144.43]], "lintel": [146.24, 146.31], "field": [0.12, 1.08, 146.38, 147.95], "inner": 0.13},
+    "pair": {"light": [0.105, 1.083], "rows": [[148.14, 149.775], [144.46, 146.09]]},
+    "arch": {"cut": 2.2, "half": 1.83, "spring": 142.25, "crown": 143.0, "back": 0.2, "band": [2.1, 143.28], "foot": 138.5, "sill": [140.7, 140.78], "window": {"half": 1.09, "crown": 142.87, "side": 142.6, "mullion": 0.1, "bars": [141.47, 142.5]}}
+   },
+   "east": {
+    "bay": {"half": 2.8, "z": [144.0, 154.16], "out": 0.03, "grooves": [2.47, 2.57], "groove_z": [144.75, 149.95]},
+    "arch": {"half": 2.275, "z": 147.4, "bar": 149.88, "spring": 149.92, "crown": 150.8, "posts": [-1.15, 0.0, 1.15], "sill": [147.2, 147.38]},
+    "wide": {"z": [144.9, 146.12], "sheet": [144.7, 144.82], "posts": [-1.15, 0.0, 1.15]},
+    "squares": [14.18, 28.38],
+    "square": {"half": 0.752, "rows": [[148.11, 149.57], [144.82, 146.29]]},
+    "high": [11.5, 14.19, 16.89, 25.67, 28.37, 31.06],
+    "joints": [16.15, 26.41],
+    "level_joint": 147.12,
+    "flower": {"half": 0.47, "z": 152.41, "square": 0.62, "lobe": 0.76, "chord": 0.36, "out": 0.04}
+   },
+   "west": {
+    "squares": [28.37],
+    "high": [25.67, 28.37, 31.06],
+    "hidden": {"places": [11.5, 14.19, 16.89], "s": [10.9, 17.5], "z": [151.87, 153.41], "deep": 0.3},
+    "louvres": {"s": [19.85, 22.75], "z": [[146.6, 146.85], [144.7, 144.95]]}
+   },
+   "arcade_doors": {
+    "singles": [[11.01, 11.95], [30.61, 31.55]],
+    "z": [140.13, 142.5],
+    "front": {"s": [18.81, 23.75], "z": [140.13, 142.45], "posts": [19.8, 20.79, 21.78, 22.77]}
+   },
+   "door": {"frame": 0.07, "stile": 0.12, "rail": [141.02, 141.2], "foot": 0.32, "head": 0.2},
+   "porch_doors": {"north": [28.95, 30.95], "south": [11.61, 13.61], "z": [140.15, 142.45], "deep": 0.35}
+  }
+ ]
+}

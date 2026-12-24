@@ -1,0 +1,32 @@
+"""What Partridge Hall is made of: {key: (kind, name, colour, roughness, metal)}. The colours are
+medians of the photographs taken by day, evened out for their light."""
+
+MATERIALS = {
+    "wall": ("plaster", "kasser_wall", "#e6dfd1", 0.91, 0),
+    "trim": ("plaster", "partridge_trim", "#e9e1d0", 0.9, 0),
+    "stone": ("concrete", "partridge_base_block", "#b9ab95", 0.9, 0),
+    "joint": ("concrete", "partridge_base_joint", "#cbbda8", 0.95, 0),
+    "cap": ("concrete", "partridge_base_cap", "#cdb48a", 0.88, 0),
+    "glass": ("glass", "window", "#2b3640", 0.15, 0),
+    "maroon": ("metal", "partridge_dark_red", "#5c2a28", 0.55, 0),
+    "gutter": ("metal", "partridge_gutter", "#84392f", 0.5, 0),
+    "louvre": ("metal", "partridge_louvre", "#6f6a62", 0.6, 0.1),
+    "tile": ("rooftile", "kasser_clay", "#b5583c", 0.75, 0),
+    "shade": ("concrete", "partridge_tile_mouth", "#4a2a20", 0.95, 0),
+    "soffit": ("metal", "partridge_soffit", "#70392e", 0.7, 0),
+    "sheet": ("metal", "partridge_flashing", "#43393a", 0.6, 0.3),
+    "iron": ("metal", "partridge_iron", "#1b1b1c", 0.6, 0.3),
+    "opal": ("glass", "lamp_lens", "#f0dcb0", 0.3, 0),
+    "letter": ("metal", "partridge_letter", "#3a3432", 0.5, 0.2),
+    "red": ("plastic", "partridge_alarm", "#a3231f", 0.5, 0),
+    "floor": ("concrete", "partridge_floor", "#b9ad9a", 0.92, 0),
+    "brick": ("brick", "partridge_porch_brick", "#b4765c", 0.9, 0),
+    "deck": ("rubber", "partridge_white_deck", "#e4e4de", 0.9, 0),
+    "unit": ("metal", "partridge_air_unit", "#a0a493", 0.55, 0.1),
+    "pad": ("rubber", "partridge_roof_pad", "#9b9d9a", 0.92, 0),
+    "duct": ("metal", "partridge_duct", "#b9bfc3", 0.45, 0.4),
+    "blue": ("rubber", "partridge_duct_cover", "#6f97b5", 0.7, 0),
+    "dark": ("metal", "partridge_dark", "#2a2b2c", 0.8, 0),
+    "white": ("metal", "partridge_antenna", "#e3e5e4", 0.5, 0),
+    "steel": ("metal", "partridge_galvanised", "#a7abad", 0.45, 0.5),
+}

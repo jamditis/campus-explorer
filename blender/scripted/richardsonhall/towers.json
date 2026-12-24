@@ -1,0 +1,23 @@
+{
+ "zone": "Richardson Hall corner towers",
+ "buildings": [
+  {
+   "name": "towers",
+   "style": "richardson_hall",
+   "frame": {"origin": [53.049, 250.605], "toward": [0.91636, -0.40035]},
+   "evidence": "Plan and tops: laser scan of 2017 (5 cm). South-east tower: four drone photographs (5 cm) and a ground photograph from the south-west, where the glass turns the corner without a post and stops at one level; south-west tower: south and east faces from two drone photographs, the foot of the west face from a ground photograph of 2017 (double joint, bare strip of grey concrete); north-west tower: the foot of its west face, the joint's height and the recess behind it from the ground photograph beside the Drop-In Center (3 cm); north-east tower: east face and roof side from two of them. Depth of the blank panel and of the brick recess: the edges of the shadows in the photograph of 19 July 2017, 11:13 (sun at 122.6 degrees, 59.4 high), 5 and 25 cm. The red of the doors over the roof: photographs of 2023 and 2024 (grey in 2017). All four are one tower turned about the hall's middle lines.",
+   "unverified": "The north-west tower over 142.5 m and its north and east faces; how deep the glass corners stand back (0.3 m at least, by the angle at which the far edge hides the glass); how far up the bare strip goes.",
+   "middle": [24.24, 24.575], "foot": 136.2,
+   "tower": {"s": [40.86, 46.28], "u": [-1.5, 7.9], "top": 157.18, "roof": 157.03, "rim": 0.25},
+   "joints": {"z": [154.65, 152.25], "outer": [140.65, 140.84], "wide": 0.024, "deep": 0.02},
+   "panel": {"u": [0.76, 6.42], "deep": 0.57, "top": 149.68},
+   "recess": {"u": [6.42, 7.9], "deep": 1.63, "top": 146.9, "base": 138.92},
+   "corner": {"deep": 0.3, "front": 41.6, "inner": 0.6,
+    "z": [140.85, 149.75], "bar": [145.0, 145.25], "thin": 147.05, "frame": 0.05},
+   "louvres": {"inner": {"u": [-1.15, 0.9], "z": [152.32, 154.4]}, "outer": {"u": [-1.17, 1.0], "z": [154.69, 156.15]},
+    "deep": 0.1, "pitch": 0.13, "slat": 0.05},
+   "panels": {"u": [[1.9, 3.93], [3.97, 6.0]], "z": [152.4, 154.4], "out": 0.035},
+   "flashing": {"z": [151.45, 152.08], "out": 0.03, "from_u": [2.1, 4.75]}
+  }
+ ]
+}

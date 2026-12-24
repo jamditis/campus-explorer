@@ -1,0 +1,160 @@
+{
+ "zone": "schmitthall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands between the quads' ground and Finley Hall, whose tiles are exported on their own; in tiles of its own it can be built and exported alone.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "schmitt_hall_old",
+    "meshes": [
+     "OG_Schmitt_mansard_coping_cap",
+     "OG_Schmitt_roof_membrane_deck",
+     "OH_Schmitt_downspouts_UNVERIFIED",
+     "OH_Schmitt_sconce_L",
+     "OI_Schmitt_lettering_CONRAD_J_SCHMITT_HALL",
+     "OI_Schmitt_pavilion_arch_window_doors_frame",
+     "OI_Schmitt_pavilion_door_pulls",
+     "OI_Schmitt_pavilion_eave_brackets",
+     "OI_Schmitt_pavilion_hip_roof_tile",
+     "OI_Schmitt_pavilion_lettering_band",
+     "OI_Schmitt_pavilion_pier_block_plinth",
+     "OI_Schmitt_pavilion_top_window_interior",
+     "OI_Schmitt_wing_arcade_head_band",
+     "OI_Schmitt_wing_window_room_interior_backing",
+     "OJ_Schmitt_pavilion_side_window_backing",
+     "OK_Schmitt_punched_window_cast_stone_sills",
+     "OM_Schmitt_sill_drip_grime",
+     "Schmitt Hall barrel tile eave course",
+     "Schmitt Hall roof (LiDAR)",
+     "Schmitt Hall walls",
+     "WS321_Schmitt_CCIS_link_glazing_PH10_UNVERIFIED",
+     "WS321_Schmitt_CCIS_link_interior_dark_UNVERIFIED",
+     "WS321_Schmitt_CCIS_link_passage_N_wall_UNVERIFIED",
+     "WS321_Schmitt_CCIS_link_spandrels_maroon_PH10_UNVERIFIED",
+     "WS321_Schmitt_N_door_grey_under_link_PH10_UNVERIFIED",
+     "WS321_Schmitt_N_wall_light_under_link_PH10_UNVERIFIED",
+     "WS323_Schmitt_N_block_base_under_link_PH10_UNVERIFIED",
+     "WS324_Schmitt_CCIS_link_roof_membrane_white_ORTHO",
+     "WS327_link_interior_ceiling_LED_strips_PH09",
+     "WS327_link_interior_room_UNVERIFIED",
+     "WS327_link_lounge_seats_tables_PH09_UNVERIFIED",
+     "WS327_passage_soffit_downlights_PH09_UNVERIFIED",
+     "WS328_link_E_bay4_forward_plane_PH09_UNVERIFIED_depth",
+     "WS443_Schmitt_S_door_letters_PH20261201",
+     "WS443_Schmitt_S_passage_door_PH20261201_UNVERIFIED",
+     "WS443_Schmitt_S_passage_frame_PH20261201_UNVERIFIED",
+     "WS443_Schmitt_S_passage_pipe_PH20261201_UNVERIFIED",
+     "WS443_Schmitt_S_passage_sconce_PH20261201_UNVERIFIED"
+    ],
+    "why": "The hall is built whole here from the 2023 LiDAR and photographs of 2015 to 2026: the old walls, roofs, windows, letters, downspouts and lamps go, with the old bridge to the Center for Computing and Information Science and its furniture, and the grey door with its pipe and lamps under the bridge to Finley Hall. The ground under both bridges stays."
+   },
+   {
+    "name": "schmitt_hall_in_shared_meshes",
+    "ring": [
+     [
+      -16.43,
+      112.71
+     ],
+     [
+      -12.81,
+      118.02
+     ],
+     [
+      -12.91,
+      117.78
+     ],
+     [
+      -4.78,
+      114.29
+     ],
+     [
+      5.02,
+      137.1
+     ],
+     [
+      9.62,
+      135.13
+     ],
+     [
+      13.84,
+      144.96
+     ],
+     [
+      9.24,
+      146.93
+     ],
+     [
+      24.96,
+      183.53
+     ],
+     [
+      4.98,
+      192.11
+     ],
+     [
+      0.25,
+      194.15
+     ],
+     [
+      -0.45,
+      192.53
+     ],
+     [
+      -2.44,
+      193.39
+     ],
+     [
+      -30.57,
+      127.92
+     ],
+     [
+      -28.57,
+      127.07
+     ],
+     [
+      -29.93,
+      123.9
+     ],
+     [
+      -25.75,
+      122.1
+     ],
+     [
+      -27.71,
+      117.55
+     ]
+    ],
+    "keep": [
+     "^(?!(?:CCOM entrance gable rake fascia N|CCOM_east_clear_CCOM_win_011|CCOM_Win_Wing_A_|CELS east side \\(plan|OK_Schmitt_pavilion_plinth_cast_stone_cap|Roof_hvac|Roof_vent|el_vent_hoods))"
+    ],
+    "why": "The old hall's fascias, window glass, rooftop boxes and vents are joined with other buildings' meshes. The ring, 1.5 m outside the eaves, takes only the pieces that stand on this hall. The old window units (CCOM_Win_Wing_A, 126 of each: frame, glass, sill, reveal and the room behind) go by the ring too: the name is the College's. So does the stone cap of the old pavilion, whose mesh also holds five window sills of the Memorial Auditorium."
+   },
+   {
+    "name": "schmitt_link_in_computing_and_information",
+    "ring": [
+     [
+      17.72,
+      182.76
+     ],
+     [
+      22.57,
+      194.05
+     ],
+     [
+      8.05,
+      200.28
+     ],
+     [
+      3.21,
+      189.0
+     ]
+    ],
+    "below": 146.3,
+    "keep": [
+     "^(?!(?:CCIS_building|CELS east side \\(plan))"
+    ],
+    "why": "The mesh of the Center for Computing and Information Science holds the old bridge with its glass and coping and a block before the Center's south wall that does not exist: the real bridge runs to the wall. Its eave above stays."
+   }
+  ]
+ }
+}

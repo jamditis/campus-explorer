@@ -1,0 +1,19 @@
+{
+  "zone": "dropincenter",
+  "own_tiles": true,
+  "own_tiles_why": "The cottage stands in the tile of the core and webster areas, which cannot be exported again without them; in tiles of its own it can be built and exported alone.",
+  "notes": "No ground of its own: the lawn and the walks round the cottage are the main model's.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "old_drop_in_center",
+        "meshes": [
+          "MO Health Drop-In Center walls+parapet+roof (best-effort; UN",
+          "MO Health Drop-In Center coping (UNVERIFIED)",
+          "MO Health Drop-In Center punched windows (style-matched; UNV"
+        ],
+        "why": "The white box with a flat roof, a red coping and guessed windows goes: the photograph of 2016 and the laser scan of 2017 show a cottage with a gable roof, two wide windows and two fieldstone chimneys."
+      }
+    ]
+  }
+}

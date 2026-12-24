@@ -1,0 +1,19 @@
+{
+ "zone": "Drop-In Center stonework",
+ "buildings": [
+  {
+   "name": "stonework",
+   "style": "drop_in_center",
+   "frame": {"origin": [55.4456, 296.8966], "toward": [-0.44558, -0.89524]},
+   "evidence": "Places and widths: photograph of 22 June 2016 (3 cm on the west sides). Top and width of the north chimney: laser scan of 2017 (5 points at 144.33 m); the west chimney fills a gap in the same scan.",
+   "unverified": "The top of the west chimney (leaves hide it; taken as high as the north one), the east sides of both, the east half of the north chimney's wide foot (taken as symmetric), the pattern of the stones.",
+   "stone": [0.4, 0.29], "low": [0.24, 0.17], "far": [0.8, 0.56],
+   "north": {"stack": {"s": [-0.15, 0.63], "u": [2.75, 4.5]}, "top": 144.33, "foot": 137.95,
+    "base": {"u": [2.25, 5.0], "front": -0.53, "wall": 0.36, "z": [139.79, 140.48]},
+    "flash": [142.76, 142.99]},
+   "block": {"s": [0.09, 0.36], "u": [-0.03, 2.25], "z": [138.9, 139.03]},
+   "west": {"stack": {"s": [12.35, 13.58], "u": [-0.69, -0.03]}, "top": 144.33, "foot": 138.3,
+    "base": {"s": [11.92, 13.66], "u": [-0.69, 0.05], "z": [140.12, 140.52]}}
+  }
+ ]
+}

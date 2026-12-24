@@ -17,6 +17,7 @@ from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
 from dicksonhall import model as dickson_hall
+from dropincenter import model as drop_in_center
 from facade import doorleaf
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
@@ -28,13 +29,16 @@ from lifehall import model as life_hall
 from moreheadhall import model as morehead_exterior
 from northeast import energy_plant
 from panzercenter import model as panzer_center
+from partridgehall import model as partridge_hall
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
 from railbridge import model as railway_bridge
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
+from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
+from schmitthall import model as schmitt_hall
 from spraguelibrary import model as sprague_library
 from streetcrossing import model as street_crossing
 from webster import diner
@@ -53,6 +57,7 @@ EXTERIOR_MODELS = {
     "court_steps": court_flight.build,
     "dickson_hall": dickson_hall.build,
     "district_energy_plant": energy_plant.build,
+    "drop_in_center": drop_in_center.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
     "freeman_hall": freeman_hall.build,
@@ -65,13 +70,16 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "morehead_exterior": morehead_exterior.build,
     "panzer_center": panzer_center.build,
+    "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
     "railway_bridge": railway_bridge.build,
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
+    "richardson_hall": richardson_hall.build,
     "russ_hall": russ_hall.build,
     "round_shelter": shelters.build_round,
+    "schmitt_hall": schmitt_hall.build,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
     "tower_clock": tower_clock.build,

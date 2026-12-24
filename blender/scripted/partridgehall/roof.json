@@ -1,0 +1,37 @@
+{
+ "zone": "partridgehall_roof",
+ "buildings": [
+  {
+   "name": "roof",
+   "style": "partridge_hall",
+   "evidence": "Slopes, eaves, crests and the deck of the well: planes fitted to the laser scan of 2023, 2 to 3 cm off it. Eaves, brackets, gutters, pipes and snow bars: photographs of April 2023, September 2024 and October 2026 from the ground, which agree with the scan. The square downpipes behind the pavilions' corners: photographs of April 2023 and September 2024 for the east front, one from the air of 2023 for the north one to the west. Three lightning rods on the east crest and one on the north-east ball: the photographs of September 2024 and October 2026; the dark sheet in the valleys: that of September 2024.",
+   "unverified": "How the crest is finished toward the well, the width of the tiles the brackets on the north and the west front, the pipes to the north and the one behind the south-west pavilion's corner, which are drawn as those that the photographs show, and where the straps of the pipes sit.",
+   "frame": {"origin": [-70.0, 234.0], "toward": [0.073587, 0.997289]},
+   "ring": [[-1.0, -2.2], [43.6, -2.2], [43.6, 32.2], [-1.0, 32.2]],
+   "levels": {"eave": 154.47, "crest": 158.72, "soffit": 154.1, "top": 158.66, "deck": 155.47},
+   "eave": [[-0.977, -2.11], [12.15, -2.11], [12.15, -0.684], [30.38, -0.684], [30.38, -2.11], [43.54, -2.11], [43.54, 9.75], [43.38, 9.75], [43.38, 20.3], [43.54, 20.3], [43.54, 32.13], [30.38, 32.13], [30.38, 30.73], [12.15, 30.73], [12.15, 32.13], [-0.977, 32.13], [-0.977, 20.3], [-0.845, 20.3], [-0.845, 9.75], [-0.977, 9.75]],
+   "crest": [[5.06, 3.92], [6.12, 3.92], [6.12, 5.35], [36.41, 5.35], [36.41, 3.92], [37.51, 3.92], [37.51, 4.05], [37.35, 4.05], [37.35, 25.97], [37.51, 25.97], [37.51, 26.1], [36.41, 26.1], [36.41, 24.7], [6.12, 24.7], [6.12, 26.1], [5.06, 26.1], [5.06, 25.97], [5.19, 25.97], [5.19, 4.05], [5.06, 4.05]],
+   "well": {"s": [5.4, 37.05], "u": [5.6, 24.4]},
+   "board": 0.09,
+   "gutter": [[-0.12, 154.27], [-0.03, 154.27], [0.012, 154.31], [0.03, 154.38], [0.03, 154.43], [-0.12, 154.43]],
+   "tiles": {"pitch": 0.22, "out": 0.035, "low": 0.02, "reach": 0.36, "radius": 0.08},
+   "caps": {"length": 0.42, "radius": 0.1, "high": 0.075},
+   "valley": {"wide": 0.08, "over": 0.025},
+   "rods": {"radius": 0.009, "tall": 0.44, "at": [[21.28, 5.35, 158.72], [26.3, 5.35, 158.72], [32.0, 5.35, 158.72], [37.51, 3.92, 158.8]]},
+   "guard": {"up": [1.02, 1.14], "over": [0.05, 0.12], "clamps": 1.06, "bar": 0.013, "hip": 0.45},
+   "bracket": {
+    "wide": 0.2,
+    "profile": [[-0.05, 153.06], [0.05, 153.06], [0.09, 153.12], [0.11, 153.24], [0.17, 153.38], [0.29, 153.49], [0.45, 153.56], [0.62, 153.61], [0.77, 153.7], [0.88, 153.82], [0.95, 153.96], [0.99, 154.14], [-0.05, 154.14]],
+    "s": [1.54, 2.04, 9.14, 9.65, 32.91, 33.42, 40.52, 41.02],
+    "u": [0.36, 0.82, 6.8, 7.33, 22.67, 23.2, 29.18, 29.65],
+    "seen": ["south", "east"]
+   },
+   "walls": {"south": 0.94, "north": 41.62, "east": -0.1, "west": 30.11},
+   "pipes": {"wide": 0.11, "strap": 0.1, "out": 0.085, "soffit": 154.02, "drop": 1.05, "clips": [152.6, 150.6, 148.3, 146.0, 143.4, 141.8],
+    "long": {"u": [7.7, 22.3], "south": 1.16, "north": 41.4, "reach": 2.16, "foot": 139.7},
+    "east": {"s": [10.345, 32.215], "u": 0.225, "reach": 2.365, "foot": 144.15, "toe": [-0.27, 144.03]},
+    "west": {"s": [32.215], "u": 29.785, "reach": 2.37, "foot": 144.32, "toe": [-0.27, 144.2]},
+    "hidden": {"s": [10.345], "u": 29.785, "reach": 2.37, "foot": 144.32, "toe": [-0.27, 144.2]}}
+  }
+ ]
+}
