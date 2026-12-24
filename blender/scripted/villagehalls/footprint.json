@@ -1,0 +1,145 @@
+{
+ "zone": "villagehalls",
+ "own_tiles": true,
+ "own_tiles_why": "The halls stand on the ground of the area village, whose tiles hold much more than the halls. In tiles of their own they can be built and exported alone.",
+ "notes": "The four halls of the Village at Little Falls and their clubhouse from outside, whole. This area owns no ground, so there is no footprint; the volumes take the old buildings out of the other areas' tiles. The stairs, ramps, block walls, walks and the pool are the area village's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_williams",
+    "ring": [
+     [
+      -185.63,
+      1052.63
+     ],
+     [
+      -138.17,
+      1100.91
+     ],
+     [
+      -162.49,
+      1124.81
+     ],
+     [
+      -209.95,
+      1076.53
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Williams Hall stand where this hall stands; the ring reaches a metre past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_paul",
+    "ring": [
+     [
+      -142.38,
+      1253.91
+     ],
+     [
+      -171.55,
+      1192.81
+     ],
+     [
+      -140.78,
+      1178.12
+     ],
+     [
+      -111.61,
+      1239.21
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Alice Paul Hall stand where this hall stands; the ring reaches a metre past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_basie",
+    "ring": [
+     [
+      -98.23,
+      1157.89
+     ],
+     [
+      -69.01,
+      1218.96
+     ],
+     [
+      -99.77,
+      1233.67
+     ],
+     [
+      -128.99,
+      1172.6
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Count Basie Hall stand where this hall stands; the ring reaches a metre past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_fenwick",
+    "ring": [
+     [
+      -196.13,
+      1157.86
+     ],
+     [
+      -243.57,
+      1109.57
+     ],
+     [
+      -219.25,
+      1085.67
+     ],
+     [
+      -171.8,
+      1133.96
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Fenwick Hall stand where this hall stands; the ring reaches a metre past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_clubhouse",
+    "ring": [
+     [
+      -135.29,
+      1127.27
+     ],
+     [
+      -122.51,
+      1144.93
+     ],
+     [
+      -142.68,
+      1159.53
+     ],
+     [
+      -155.46,
+      1141.87
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for the Abbott and Costello Center stand where the clubhouse stands; the ring reaches a metre past them and takes nothing else"
+   }
+  ]
+ }
+}

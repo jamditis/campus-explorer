@@ -1,0 +1,63 @@
+{
+ "zone": "Village at Little Falls, Count Basie Hall",
+ "buildings": [
+  {
+   "name": "basie",
+   "style": "village_halls",
+   "design": "hall",
+   "label": "Count Basie Hall",
+   "evidence": "The courtyard from a photograph taken there.",
+   "unverified": "The front to Clove Road: no photograph shows it; it is drawn after the same front of the other three halls, with its entrance and its name.",
+   "frame": {
+    "origin": [
+     -98.79,
+     1159.262
+    ],
+    "toward": [
+     0.431566,
+     0.902081
+    ]
+   },
+   "mirrored": true,
+   "ridge": 128.44,
+   "foot": -23.5,
+   "floors": {
+    "yard": -22.4,
+    "bay2": -22.27,
+    "tower": -22.33
+   },
+   "spouts": {
+    "yard": 23.45,
+    "front": 24.36
+   },
+   "names": {
+    "front": {
+     "text": "COUNT BASIE HALL",
+     "at": [
+      24.35,
+      26.87
+     ]
+    },
+    "yard": {
+     "text": "COUNT BASIE HALL",
+     "at": [
+      24.35,
+      26.87
+     ]
+    }
+   },
+   "inferred": [
+    "_front_entrance",
+    "_front_name"
+   ],
+   "moved": [
+    [
+     "middle",
+     34.257,
+     3,
+     34.484
+    ]
+   ]
+  }
+ ]
+}

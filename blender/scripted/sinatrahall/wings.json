@@ -1,0 +1,129 @@
+{
+ "zone": "sinatrahall_wings",
+ "buildings": [
+  {
+   "name": "wings",
+   "style": "sinatra_hall",
+   "evidence": "Walls, windows, bands and end walls: two photographs from the air of 24 June 2017 (from the front and from the south-east), one of autumn from far in the south-east, one from the ground of 2023 and two from the air of 2016 (from the south and from the north). Their cameras were found together on 250 window corners and the planes of the roof in the laser scan of 2017; the edges agree to 1 to 3 cm on the front. The south end wall: the photograph of 2016 from the south; the north end wall: the one from the north.",
+   "unverified": "Parts of their own: both rear walls with all their windows and doors, which no photograph shows; they repeat the front. And (the list `unseen`) the base windows of the south front that trees hide (columns 6 and 7), the louvres, whose slats may turn the other way, the narrow lights and pulls of the end doors (dark marks of a few pixels), the dark fittings on the south end wall (short pipes on plates, from spots of 30 pixels), and the small boxes low on the south front. The windows lie 9 cm deep by the shadows and one oblique view (+-3 cm).",
+   "unseen": [
+    {"name": "south_base_windows", "part": "_south", "s": [18.0, 23.8], "u": [-0.04, 0.3], "z": [114.2, 116.5]},
+    {"name": "south_louvres", "part": "_south", "s": [4.3, 13.4], "u": [-0.04, 0.3], "z": [114.2, 116.5]},
+    {"name": "south_end_lights", "part": "_south", "key": "glass", "s": [-0.04, 0.3], "z": [114.8, 116.0]},
+    {"name": "south_end_pulls", "part": "_south", "key": "steel"},
+    {"name": "north_end_lights", "part": "_north", "key": "glass", "s": [70.5, 70.83], "z": [114.6, 115.8]},
+    {"name": "north_end_pulls", "part": "_north", "key": "steel"},
+    {"name": "south_end_flues", "part": "_flues"},
+    {"name": "south_front_boxes", "part": "_south_fixtures", "z": [113.9, 116.3]}
+   ],
+   "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
+   "length": 70.79,
+   "shift": 3.32,
+   "wing": 31.35,
+   "deep": 16.2,
+   "rear": 0.3,
+   "z": [112.9, 134.588],
+   "footing": 113.62,
+   "grey": 118.23,
+   "rows": [132.908, 129.657, 126.406, 123.154, 119.903],
+   "columns": [1.954, 5.463, 8.837, 12.198, 15.556, 19.138, 22.66, 26.165, 29.667],
+   "window": {
+    "side": 0.215,
+    "head": 0.215,
+    "sill": 0.23,
+    "proud": 0.025,
+    "back": 0.09,
+    "bar": 0.045,
+    "deep": 0.025,
+    "post": 0.07,
+    "trim": "wall",
+    "frame": "bronze",
+    "pane": "glass",
+    "half": 0.889,
+    "tall": 0.749
+   },
+   "belt": {"z": [131.19, 118.19], "tall": 0.24, "out": 0.02},
+   "joint": {"z": [127.97, 124.84, 121.41], "wide": 0.014, "deep": 0.012},
+   "band": {"z": [114.37, 114.71], "out": 0.03, "foot": 0.34},
+   "base": {
+    "seen": 17.15,
+    "trim": "trim",
+    "window": [114.71, 116.1],
+    "half": 0.9,
+    "louvre": [5.463, 8.837, 12.198],
+    "south": [15.556, 19.138, 22.66, 29.667],
+    "north": [1.954, 5.463, 8.837, 12.198, 15.556],
+    "slats": 11,
+    "plaque": {
+     "half": 0.4,
+     "z": [116.78, 117.55],
+     "out": 0.03,
+     "rim": 0.09,
+     "plaques": [
+      5.463, 8.837, 12.198, 15.556, 19.138, 22.66, 26.165,
+      29.667
+     ]
+    },
+    "door": {
+     "at": [25.28, 27.06],
+     "z": [113.75, 116.1],
+     "post": 26.13,
+     "rails": [114.23, 114.7, 115.17, 115.64]
+    }
+   },
+   "end": {
+    "strip": {"at": [7.13, 8.87], "z": [118.8, 131.05]},
+    "top": {"at": [7.13, 8.87], "z": [132.27, 133.64]},
+    "south": {
+     "double": {"at": [7.07, 8.87], "z": [113.88, 115.93]},
+     "single": {"at": [14.25, 15.17], "z": [114.13, 116.0]},
+     "vent": {"at": [7.6, 8.3], "z": [117.1, 117.27]}
+    },
+    "north": {
+     "double": {"at": [7.0, 8.87], "z": [113.65, 115.78]},
+     "single": {"at": [14.52, 15.5], "z": [113.65, 115.85]}
+    }
+   },
+   "door": {
+    "stile": 0.1,
+    "frame": 0.05,
+    "back": 0.09,
+    "step": 0.03,
+    "deep": 0.02,
+    "light": {"at": [0.13, 0.29], "z": [1.1, 1.72]},
+    "pull": {"z": [0.88, 1.08]}
+   },
+   "fixtures": {
+    "dome": [15.56, 121.05],
+    "boxes": [
+     ["alarm", 0.07, 0.06, [2.77], [116.09, 116.25]],
+     ["bronze", 0.07, 0.1, [3.95], [116.02, 116.27]],
+     ["bronze", 0.045, 0.04, [24.97], [114.77, 114.89]],
+     ["bronze", 0.045, 0.04, [28.43], [113.99, 114.11]],
+     ["vent", 0.07, 0.06, [6.6], [114.0, 114.22]]
+    ]
+   },
+   "box": {"s": [27.93, 28.15], "out": 0.09, "z": [117.09, 117.33]},
+   "lamps": {"tall": 0.16, "wide": 0.3, "out": 0.16, "over": 0.28},
+   "flues": {
+    "dark": [[4.85, 117.25], [3.65, 117.25], [2.4, 117.25], [1.25, 117.25]],
+    "white": [[4.1, 116.4], [2.9, 116.4], [1.7, 116.4], [0.9, 116.4]]
+   },
+   "bay": {
+    "at": [13.62, 21.08],
+    "columns": [15.556, 19.138],
+    "back": 0.35,
+    "top": [136.36, 136.66],
+    "coping": {"tall": 0.14, "out": 0.045},
+    "louvre": {
+     "z": 135.24,
+     "hole": 0.44,
+     "ring": 0.64,
+     "out": 0.035,
+     "deep": 0.14,
+     "slats": 9
+    }
+   }
+  }
+ ]
+}

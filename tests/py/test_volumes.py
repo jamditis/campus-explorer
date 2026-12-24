@@ -284,6 +284,16 @@ class Volumes(unittest.TestCase):
                 vols = json.loads(f.read_text()).get("supersede", {}).get("volumes", [])
                 supersede.check_volumes(vols)
 
+    def test_no_volume_names_a_tree_by_its_number(self):
+        """The export makes copies of one mesh of the trees of a tile, and the copies carry the
+        name of the species: a rule for `Tree_221` finds nothing there. The ring chooses."""
+        for d in layout.areas():
+            f = d / "footprint.json"
+            if f.exists():
+                for v in json.loads(f.read_text()).get("supersede", {}).get("volumes", []):
+                    for rule in v.get("keep", []):
+                        self.assertNotRegex(rule, r"Tree_\d", f"{d.name}: {v['name']}")
+
 
 if __name__ == "__main__":
     unittest.main()

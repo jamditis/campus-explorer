@@ -1,0 +1,72 @@
+{
+ "zone": "sinatrahall_lowwing",
+ "buildings": [
+  {
+   "name": "lowwing",
+   "style": "sinatra_hall",
+   "evidence": "The low wing north of the entrance: the photographs of June 2017 from straight before it and from the south-east, the one of 2023 from the ground for its south half, the one of 2016 from the north for its roof and north end.",
+   "unverified": "Parts of their own (the list `unseen`): its third window and medallion, which a tree hides (they follow the even spacing of the others), the window in its north end, whose lower half a shrub hides, and its roof, which lies 25 cm under the top of its wall by one oblique view (+-5 cm).",
+   "unseen": [
+    {"name": "third_window", "part": "", "s": [46.8, 49.3], "u": [-0.08, 0.3], "z": [113.7, 117.6]},
+    {"name": "third_window_trim", "part": "_mouldings", "s": [46.8, 49.3], "u": [-0.08, 0.3], "z": [113.7, 117.6]},
+    {"name": "north_window", "part": "", "s": [53.2, 53.7], "u": [0.4, 3.0], "z": [113.7, 116.4]},
+    {"name": "roof", "part": "", "key": "roof"}
+   ],
+   "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
+   "s": [39.45, 53.57],
+   "u": [0.0, 3.32],
+   "z": [112.9, 118.2],
+   "grey": 118.2,
+   "footing": 113.62,
+   "window": {
+    "side": 0.215,
+    "head": 0.215,
+    "sill": 0.22,
+    "proud": 0.025,
+    "back": 0.09,
+    "bar": 0.045,
+    "deep": 0.025,
+    "post": 0.07,
+    "trim": "trim",
+    "frame": "bronze",
+    "pane": "glass",
+    "half": 0.9
+   },
+   "middles": [41.09, 44.58, 48.07, 51.6],
+   "light": [114.0, 116.07],
+   "end_window": 1.71,
+   "medallion": {"z": 117.12, "outer": 0.375, "inner": 0.25, "out": 0.03, "deep": 0.01},
+   "band": {"z": [114.37, 114.71], "out": 0.03},
+   "joint": {"wide": 0.014, "deep": 0.012},
+   "roof": {"z": 117.95, "up": 118.28},
+   "coping": {
+    "ring": [
+     [-0.32, 0.0],
+     [0.025, 0.0],
+     [0.025, 0.15],
+     [0.055, 0.165],
+     [0.055, 0.29],
+     [-0.32, 0.29]
+    ],
+    "wide": 0.32
+   },
+   "piers": {
+    "at": [42.82, 46.32, 49.82, 53.225],
+    "half": 0.42,
+    "top": 118.83,
+    "cap": [
+     [0.0, 118.82],
+     [0.04, 118.84],
+     [0.05, 118.9],
+     [0.08, 118.95],
+     [0.13, 118.98],
+     [0.13, 119.09],
+     [0.08, 119.13]
+    ],
+    "neck": [[0.25, 119.11], [0.25, 119.16], [0.19, 119.22], [0.19, 119.3]],
+    "z": 119.55,
+    "radius": 0.305
+   }
+  }
+ ]
+}

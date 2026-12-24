@@ -70,6 +70,22 @@
       "free_end": true,
       "points": [[151.5, -427.4], [150.8, -432.5], [147.4, -437.4]],
       "source": "the model (blender/scripted/blantonhall/, blanton/): level paving between the porch's columns, from the 2023 LiDAR and a photograph"
+    },
+    {
+      "name": "Sinatra Hall: from the front walk to the front door",
+      "free_end": true,
+      "points": [[-185.0, -942.9], [-188.6, -943.7], [-191.3, -944.45]],
+      "source": "the model (blender/scripted/crossingsground/), after the 2017 LiDAR and aerial photographs"
+    },
+    {
+      "name": "Abbott and Costello Center: along the pool side",
+      "points": [[-144.6, -1162.6], [-143.4, -1158.6], [-146.6, -1153.6], [-155.6, -1142.0], [-162.0, -1138.0], [-166.5, -1132.8]],
+      "source": "the model (blender/scripted/villagecourt/), after the 2017 LiDAR and aerial photographs"
+    },
+    {
+      "name": "Village at Little Falls: the walk along the ring road round the end of Williams Hall",
+      "points": [[-186.8, -1049.8], [-187.2, -1048.9], [-188.4, -1049.0], [-190.3, -1050.7], [-193.5, -1054.7]],
+      "source": "the model (blender/scripted/villagecourt/): OpenStreetMap cuts the corner through a garden wall; 2017 LiDAR and aerial photographs"
     }
   ]
 }

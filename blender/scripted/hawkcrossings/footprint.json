@@ -1,0 +1,91 @@
+{
+ "zone": "hawkcrossings",
+ "own_tiles": true,
+ "own_tiles_why": "The rows stand on the ground of the area village, whose tiles hold much more than the rows. In tiles of their own they can be built and exported alone.",
+ "notes": "Hawk Crossings from outside, whole: Buteo, Accipiter and Falco. This area owns no ground, so there is no footprint; the volumes take the old buildings out of the other areas' tiles. The walks, ramps and landings before the entrances are the area village's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_falco",
+    "ring": [
+     [
+      -303.23,
+      615.87
+     ],
+     [
+      -290.92,
+      705.92
+     ],
+     [
+      -317.5,
+      709.55
+     ],
+     [
+      -329.8,
+      619.5
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Falco stood where this row stands; the ring reaches 1.5 m past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_accipiter",
+    "ring": [
+     [
+      -274.43,
+      711.01
+     ],
+     [
+      -264.75,
+      785.11
+     ],
+     [
+      -288.69,
+      788.24
+     ],
+     [
+      -298.37,
+      714.14
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Accipiter stood where this row stands; the ring reaches 1.5 m past them and takes nothing else: the village's ground, lamps and trees stay"
+   },
+   {
+    "name": "old_buteo",
+    "ring": [
+     [
+      -246.25,
+      787.4
+     ],
+     [
+      -234.56,
+      871.41
+     ],
+     [
+      -261.2,
+      875.12
+     ],
+     [
+      -272.89,
+      791.11
+     ]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": [
+     "^(?!SW_V_bldg_)"
+    ],
+    "why": "the plain blocks that the area village built for Buteo stood where this row stands; the ring reaches 1.5 m past them and takes nothing else: the village's ground, lamps and trees stay"
+   }
+  ]
+ }
+}

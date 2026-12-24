@@ -4,6 +4,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -80,6 +81,41 @@ class Steps(unittest.TestCase):
                 if max(verts[i][0] for i in q) < 8:
                     self.assertLess(n[1], 0)
         self.assertGreater(area, 1.5 * 18)
+
+
+class CurbLevel(unittest.TestCase):
+    """A curb stands on the road beside it, also where that road has a level of its own."""
+
+    ROAD = {"ring": [[0, 0], [10, 0], [10, 4], [0, 4]], "holes": [], "kind": "asphalt"}
+
+    def test_a_curb_takes_the_level_of_the_road_beside_it(self):
+        own = court_steps.own_level(
+            [{**self.ROAD, "field": [[0, 0, 5], [10, 0, 6], [0, 4, 5], [10, 4, 6]]}]
+        )
+        line = [(0.5, 4.0), (5.0, 4.0), (9.5, 4.0), (14.0, 4.0)]
+        z = court_steps.beside(line, 1.0, own, [4.0] * 4, lambda x, y, z: z)
+        np.testing.assert_allclose(z, [5.05, 5.5, 5.95, 4.0], atol=1e-6)
+
+    def test_a_road_on_the_graded_ground_leaves_the_curb_as_it_is(self):
+        own = court_steps.own_level([self.ROAD])
+        z = court_steps.beside([(1.0, 4.0), (9.0, 4.0)], 1.0, own, [4.0, 4.2], None)
+        self.assertEqual(list(z), [4.0, 4.2])
+
+
+class Builder(unittest.TestCase):
+    def test_the_builder_keeps_the_winding_of_the_faces(self):
+        """court_steps.faces winds every face outward. Blender's own guess turned open flights
+        inside out: their treads looked down."""
+        fakes = {n: mock.MagicMock() for n in ("kit", "ground")}
+        with mock.patch.dict(sys.modules, fakes):
+            sys.modules.pop("quadplaza.model", None)
+            from quadplaza import model
+
+            level = [[0, 9, 1], [9, 0, 1], [-5, 0, 1], [5, 20, 1]]
+            low = [[x, y, 0.1] for x, y, _ in level]
+            model.build({**FLAT, "upper": level, "lower": low}, "x")
+            sys.modules.pop("quadplaza.model", None)
+        fakes["kit"].Builder.return_value.finish.assert_called_once_with(weld=0.0, recalc=False)
 
 
 class Kinds(unittest.TestCase):

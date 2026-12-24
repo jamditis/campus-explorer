@@ -1,0 +1,55 @@
+{
+ "evidence": "Metres in the clubhouse's own frame: s along the front with the tower to the right as seen from the road, u into the building toward the pool, z from the ridge. Roofs and walls from the 2017 laser scan (98 % of the main roof's points and 90 % of the tower's within 6 cm), openings from two aerial photographs (about 10 cm).",
+ "unverified": "What the trees hide on the front: how deep the arched entrance goes and the doors in it, and the second window of the base storey. The downpipe on the side to the north-east below its first metres.",
+ "main": {
+  "s": [1.63, 19.3], "u": [0.7, 20.5], "rect": [0.6, 20.32, -0.3, 21.5], "lip": -4.93, "slope": 0.5, "soffit": -5.2, "cut": [11.55, 17.35, 0.3],
+  "leader": {"from": 3.15, "to": 1.85, "z": [-5.95, -6.35]}, "pipes": {"right": [1.1]},
+  "chimney": {"s": [19.2, 20.05], "u": [11.95, 12.85], "top": -1.25},
+  "vents": [[14.24, 9.55], [12.11, 12.4], [16.54, 15.81], [18.45, 15.97], [18.1, 15.6]], "scoop": [14.55, 7.6, 1.4, 0.48]
+ },
+ "tower": {
+  "s": [11.5, 17.4], "u": [0.0, 6.15], "rect": [10.5, 18.5, -1.05, 7.2], "lip": 0.93, "slope": 0.333, "soffit": 0.62,
+  "openings": {"front": [[11.95, 13.25], [13.6, 15.3], [15.65, 16.95]], "side": [[0.45, 1.85], [2.2, 3.95], [4.3, 5.7]], "z": [-0.65, 0.5]},
+  "brackets": {"size": [0.3, 1.05, 0.85], "front": [11.72, 17.18], "side": [0.25, 5.9]},
+  "band": [-0.98, -0.82]
+ },
+ "window": {
+  "back": 0.03, "bar": 0.05, "post": 0.17, "rail": 0.13, "transom": 0.535, "sash": 0.105, "deep": 0.03,
+  "sill": [0.08, 0.04, 0.02], "surround": [0.17, 0.02]
+ },
+ "windows": [
+  {"side": "front", "at": [4.8, 8.2], "z": [-8.65, -6.85], "lights": 3},
+  {"side": "back", "at": [17.2, 18.3], "z": [-8.65, -7.0], "lights": 1},
+  {"side": "back", "at": [2.75, 3.85], "z": [-8.65, -7.0], "lights": 1},
+  {"side": "back", "at": [5.15, 8.75], "z": [-8.68, -7.0], "lights": 3},
+  {"side": "left", "at": [2.43, 4.83], "z": [-8.85, -7.0], "lights": 2},
+  {"side": "right", "at": [1.55, 2.45], "z": [-14.25, -12.6], "lights": 1, "sash": "glass"},
+  {"side": "front", "at": [8.6, 9.7], "z": [-14.2, -12.4], "lights": 1, "sash": "glass"},
+  {"side": "front", "at": [5.1, 6.2], "z": [-14.2, -12.4], "lights": 1, "sash": "glass"}
+ ],
+ "slot": {"at": [13.87, 14.87], "z": [-8.72, -6.5], "transom": 0.95, "rise": 0.3},
+ "split": -10.6,
+ "leaves": [
+  {"side": "front", "at": [3.3, 4.0], "z": [-9.12, -6.8]},
+  {"side": "front", "at": [8.8, 9.5], "z": [-9.12, -6.8]}
+ ],
+ "glazed": {"at": [12.65, 15.3], "z": [-9.58, -7.8], "posts": [13.55, 14.45], "rails": [-8.72]},
+ "porch": {"at": [12.75, 16.05], "crown": -11.3, "back": 0.35, "door": [13.55, 15.25], "head": -12.0, "sill": -14.75},
+ "band": {"z": [-9.3, -9.1], "out": 0.05, "from": 5.0},
+ "board": {"at": [9.57, 10.67], "z": [-8.5, -7.5]},
+ "balcony": {"at": [2.75, 9.55], "u": [-0.42, 0.7], "floor": [-9.52, -9.25], "rail": -8.12, "inset": 0.2, "step": 0.06, "arms": [3.1, 4.6, 6.12, 7.64, 9.17]},
+ "canopies": {
+  "front": {"at": [11.95, 16.6], "u": [0.0, -1.1], "z": [-10.7, -10.4], "flashing": [-10.08, -9.95]},
+  "back": {"at": [12.35, 15.85], "u": [20.5, 21.45], "z": [-6.78, -6.44], "flashing": [-6.44, -6.3], "lid": "bronze"}
+ },
+ "arms": [12.2, 16.35], "spout": 15.74, "plate": [16.4, 16.65, -12.85, -12.55],
+ "globes": {"tower": [12.2, 17.1], "front": [6.7], "back": [11.9, 16.1], "z": {"tower": -11.88, "front": -12.05, "back": -7.15}},
+ "letters": {"at": [11.95, 16.85], "z": [-9.35, -9.15]},
+ "eave": {
+  "gutter": [0.14, 0.13], "inner": 0.5,
+  "seams": {"pitch": 0.417, "rib": 0.025, "high": 0.04},
+  "caps": {"ridge": [0.5, 0.1], "hip": [0.42, 0.07], "past": 0.2},
+  "rail": {"back": 0.35, "bars": [0.07, 0.15], "bar": 0.035, "step": 1.35, "top": 0.17}
+ },
+ "pipe": 0.1
+}

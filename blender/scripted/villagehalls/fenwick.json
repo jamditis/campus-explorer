@@ -1,0 +1,55 @@
+{
+ "zone": "Village at Little Falls, Fenwick Hall",
+ "buildings": [
+  {
+   "name": "fenwick",
+   "style": "village_halls",
+   "design": "hall",
+   "label": "Fenwick Hall",
+   "evidence": "The front to the ring road and the courtyard from two aerial photographs.",
+   "unverified": "The name over the courtyard entrance, after Count Basie Hall's. The name over the front entrance: the aerial photograph shows a longer and a shorter word and no more, the words are the hall's own.",
+   "frame": {
+    "origin": [
+     -196.044,
+     1156.374
+    ],
+    "toward": [
+     -0.700835,
+     -0.713324
+    ]
+   },
+   "mirrored": true,
+   "ridge": 138.475,
+   "foot": -25.45,
+   "floors": {
+    "yard": -22.4,
+    "bay2": -22.27,
+    "tower": -22.33
+   },
+   "spouts": {
+    "yard": 23.45,
+    "front": 24.36
+   },
+   "names": {
+    "front": {
+     "text": "FENWICK HALL",
+     "at": [
+      24.45,
+      26.9
+     ]
+    },
+    "yard": {
+     "text": "FENWICK HALL",
+     "at": [
+      24.35,
+      26.87
+     ]
+    }
+   },
+   "inferred": [
+    "_front_name",
+    "_yard_name"
+   ]
+  }
+ ]
+}

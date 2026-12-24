@@ -419,6 +419,7 @@ def curbs(lay, terrain):
     def on_road(x, y):
         return any(geom.inside(s["ring"], x, y) for s in asphalt)
 
+    own = court_steps.own_level(lay["surfaces"])
     out = {}
     for c in lay["curbs"]:
         line = c["line"]
@@ -459,6 +460,7 @@ def curbs(lay, terrain):
             0.8,
         )
         zf = terrain.surface(np.array([p[0] for p in dense]), np.array([p[1] for p in dense]), True)
+        zf = court_steps.beside(dense, side, own, zf, terrain.blend)
         if lay["roadworks"]:  # long, straight and even: a face as long as the curb stays so
             at = [(*p, float(z)) for p, z in zip(dense, zf, strict=True)]
             keep = geom.thin(at, CURB_FLAT)

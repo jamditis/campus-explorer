@@ -46,17 +46,35 @@ function turned([a, b, c, d], [x, y, z]) {
   return [x + d * tx + b * tz - c * ty, y + d * ty + c * tx - a * tz, z + d * tz + a * ty - b * tx];
 }
 
-/** Where a copied mesh stands, in its own space: the middle of its bark's lowest hand's breadth. Packing puts a tree
- *  mesh's origin at a corner of its box, up to 9 m from the trunk. A mesh without bark stands at its origin. */
+/** The value that halves the weight of `list`, pairs of [value, weight]. */
+function halfway(list) {
+  list.sort((a, b) => a[0] - b[0]);
+  let rest = list.reduce((s, [, w]) => s + w, 0) / 2;
+  for (const [v, w] of list) if ((rest -= w) <= 0) return v;
+  return 0;
+}
+
+/** Where a copied mesh stands, in its own space: the foot of its trunk. Packing puts a tree mesh's origin at a corner
+ *  of its box, up to 9 m from the trunk. The trunk is where half of the bark's area lies to each side; the lowest bark
+ *  would not do, because a pin oak's lowest twigs hang 2.5 m under its foot. A mesh without bark stands at its origin. */
 function standOf(mesh) {
-  const bark = mesh.listPrimitives().filter(p => /bark/i.test(p.getMaterial()?.getName() ?? '')), e = [];
+  const faces = [];
   let low = Infinity, high = -Infinity;
-  const each = fn => { for (const p of bark) { const a = p.getAttribute('POSITION'); for (let i = 0; i < a.getCount(); i++) fn(a.getElement(i, e)); } };
-  each(q => { low = Math.min(low, q[1]); high = Math.max(high, q[1]); });
-  if (!bark.length) return [0, 0, 0];
-  let n = 0, x = 0, z = 0;
-  each(q => { if (q[1] < low + 0.01 * (high - low) + 1e-9) { n++; x += q[0]; z += q[2]; } });
-  return [x / n, low, z / n];
+  for (const p of mesh.listPrimitives()) {
+    if (!/bark/i.test(p.getMaterial()?.getName() ?? '')) continue;
+    const a = p.getAttribute('POSITION'), ix = p.getIndices(), n = ix?.getCount() ?? a.getCount();
+    for (let i = 0; i + 2 < n; i += 3) faces.push([0, 1, 2].map(k => a.getElement(ix ? ix.getScalar(i + k) : i + k, [])));
+  }
+  if (!faces.length) return [0, 0, 0];
+  const wide = faces.map(([a, b, c]) => {
+    const u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]);
+    return Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+  });
+  const [x, z] = [0, 2].map(k => halfway(faces.map((f, i) => [(f[0][k] + f[1][k] + f[2][k]) / 3, wide[i]])));
+  for (const f of faces) for (const q of f) { low = Math.min(low, q[1]); high = Math.max(high, q[1]); }
+  let foot = Infinity;
+  for (const f of faces) for (const q of f) if (Math.hypot(q[0] - x, q[2] - z) <= 0.06 * (high - low)) foot = Math.min(foot, q[1]);
+  return [x, foot < Infinity ? foot : low, z];
 }
 
 /** Instances of an instanced node that stand in a volume go; returns how many went. */
