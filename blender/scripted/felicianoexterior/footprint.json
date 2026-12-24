@@ -1,0 +1,16 @@
+{
+ "zone": "felicianoexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The school stands beside the ground of core and west, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone.",
+ "notes": "The Feliciano School of Business from outside, whole: a closed building without rooms. This area owns no ground, so there is no footprint. The outdoor stair and the retaining walls toward University Hall, the bench terrace and all paving are the ground's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "feliciano_old",
+    "ring": [[-262, 160], [-189.6, 160], [-189.6, 226], [-262, 226]],
+    "keep": ["^(?!Feliciano School of Business (?!North_Feliciano_paving_concrete)|fel_txt |fel_2015)"],
+    "why": "The main model's school: walls, roofs, windows, trim, lanterns, letters and the year stones, one mesh and two of text. The building is built whole here. The paving in the same mesh is ground and stays."
+   }
+  ]
+ }
+}

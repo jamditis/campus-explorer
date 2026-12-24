@@ -1,0 +1,161 @@
+"""The tiled roofs of the Feliciano School of Business: the strips that hide the flat roof, the two
+hipped pavilions, the lean-tos over the ground floor, with their boxed eaves, brackets and snow
+guards. Pure; roofs.json gives every slope as a polygon that begins with its eave.
+
+A part is (label, [(material key, faces), ...], rods); a face is a ring of (s, u, z) that looks
+out.
+"""
+
+import math
+from itertools import pairwise
+
+from facade import blocks, eaves, lowroof, tiled
+from facade.lines import Line
+from facade.mass import upright
+from facade.relief import merged
+from schmitthall.roof import rail
+
+
+def parts(plan):
+    out = []
+    for r in plan["roofs"]:
+        roof = Roof(plan, r)
+        out.append(("_" + r["name"], *roof.made()))
+    brackets = [f for b in plan["brackets"] for f in arms(plan, b)]
+    out.append(("_brackets", [("soffit", brackets)], []))
+    return out
+
+
+def arms(plan, b):
+    """The curved arms under an eave, along one wall."""
+    line, z = Line(b["wall"][0], b["wall"][1]), b["z"]
+    shape = plan["arms"][b["kind"]]
+    ring = [(o, z + h) for o, h in shape["ring"]]
+    k = 0 if abs(line.w[0]) > 0.5 else 1
+    places = [(v - line.start[k]) * line.w[k] for v in b["at"]]
+    return [f for a in places for f in lowroof.bracket(line, a, shape["wide"], ring)]
+
+
+class Roof:
+    def __init__(self, plan, r):
+        self.p, self.r = plan, r
+        self.slopes = [[tuple(p) for p in ring] for ring in r["slopes"]]
+        self.closed = self.slopes[0][0] == self.slopes[-1][1]
+        self.hips, self.ridges, self.tops = [], [], []
+        self.sort()
+
+    def sort(self):
+        """Which edges are hips, ridges or valleys, and which are free at the top."""
+        owner = {e: k for k, ring in enumerate(self.slopes) for e in _edges(ring)}
+        eave = {p for ring in self.slopes for p in ring[:2]}
+        for (p, q), k in owner.items():
+            other = owner.get((q, p))
+            if other is None:
+                if not {p, q} & eave:
+                    self.tops.append((p, q))
+            elif abs(p[2] - q[2]) < 1e-6:
+                if k < other:
+                    self.ridges.append((p, q))
+            elif p == self.slopes[k][1] and self.convex(k, other):
+                self.hips.append((p, q))
+
+    def convex(self, k, other):
+        (a, b), (c, d) = self.slopes[k][:2], self.slopes[other][:2]
+        turn = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+        return b == c and turn > 0
+
+    def path(self):
+        """The eave from left to right as seen from outside."""
+        points = [ring[0][:2] for ring in self.slopes]
+        return points if self.closed else [*points, self.slopes[-1][1][:2]]
+
+    def made(self):
+        t, r = self.p["tiles"], self.r
+        laid = tiled.laid(self.slopes, self.hips, t, bare=r.get("bare", ()))
+        crests = [*self.ridges, *(self.tops if r.get("back") else ())]
+        for p, q in crests:
+            laid += tiled.crown([p, q], t)
+        out = [dict([one]) for one in laid]
+        out += [dict([one]) for one in self.boards()]
+        out.append({"red": self.backs()})
+        plates, rods = self.guards()
+        out.append({"red": plates})
+        rods += self.points()
+        return [(key, faces) for key, faces in merged(*out).items() if faces], rods
+
+    def boards(self):
+        """The gutter, the board behind it and the soffit, from numbers that count from the lip of
+        the tiles."""
+        n, z = self.p["eaves"][self.r["eave"]], self.slopes[0][0][2]
+        whole = {
+            "gutter": [z + v for v in n["gutter"]],
+            "boards": [[d, z + z0, z + z1] for d, z0, z1 in n["boards"]],
+            "wall": [n["wall"][0], z + n["wall"][1]],
+        }
+        path, out = self.path(), []
+        for key, more, ring in eaves.boxed(whole, z - 0.06):
+            if self.closed:
+                faces = blocks.loop(path, ring)
+            else:
+                more = [0 if end in self.r.get("flush", ()) else more for end in (0, 1)]
+                faces = blocks.strip(_longer(path, more), ring)
+            out.append(("red" if key == "frame" else key, faces))
+        return out
+
+    def backs(self):
+        """The metal wall behind a crest, down to the flat roof."""
+        foot, out = self.r.get("back"), []
+        if foot is None:
+            return out
+        for p, q in self.tops:  # against the way the crest runs, so that `d` counts to the inside
+            line, long = blocks.side([q[:2], p[:2]], 0)
+            d = (-0.02, 0.05) if p[2] == q[2] else (-0.035, 0.035)  # where one passes the next
+            ring = [(-0.05, foot), (long + 0.05, foot), (long + 0.05, p[2] - 0.04)]
+            out += upright(line, [*ring, (-0.05, q[2] - 0.04)], d)
+        return out
+
+    def guards(self):
+        g, plates, rods = self.p["guards"], [], []
+        for ring in self.slopes:
+            line, long = blocks.side([ring[0][:2], ring[1][:2]], 0)
+            fall = tiled.fall(ring[0], ring[1], ring[-1])
+            flat = [line.reach(p[:2]) for p in ring]
+            for n, e in enumerate(self.r.get("guards", ()) if long > 3 else ()):
+                if e + 0.2 > max(d for _, d in flat):
+                    continue
+                a = _across(flat, e)
+                z, phase = ring[0][2] + fall * e, g["phase"] + n % 2 * g["pitch"] / 2
+                more, rails = rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
+                plates, rods = plates + more, rods + rails
+        return plates, rods
+
+    def points(self):
+        """Lightning rods at the given places on the crest."""
+        n = self.p["rods"]
+        return [
+            ("galvanised", n["radius"], (*p[:2], p[2]), (*p[:2], p[2] + n["high"]))
+            for p in self.r.get("rods", ())
+        ]
+
+
+def _edges(ring):
+    return pairwise([*ring, ring[0]])
+
+
+def _longer(path, more):
+    """A path with its ends moved on by the two values of `more`."""
+    out = list(path)
+    for i, j, far in ((0, 1, more[0]), (-1, -2, more[1])):
+        p, q = path[i], path[j]
+        k = far / math.dist(p, q)
+        out[i] = tuple(a + k * (a - b) for a, b in zip(p, q, strict=True))
+    return out
+
+
+def _across(ring, e):
+    """Where a level line `e` up a slope begins and ends; `ring` is the slope in (a, d)."""
+    found = []
+    for (a, d), (b, f) in _edges(ring):
+        if (d > e) != (f > e):
+            found.append(a + (e - d) / (f - d) * (b - a))
+    return min(found), max(found)

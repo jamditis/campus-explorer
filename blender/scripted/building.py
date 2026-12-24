@@ -28,6 +28,7 @@ from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
 from energyplant import model as plant_exterior
 from facade import doorleaf
+from felicianoexterior import model as feliciano_exterior
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
 from ground import sheet_material, sheet_uvs
@@ -113,6 +114,7 @@ EXTERIOR_MODELS = {
     "district_energy_plant": energy_plant.build,
     "drop_in_center": drop_in_center.build,
     "energy_plant_exterior": plant_exterior.build,
+    "feliciano_exterior": feliciano_exterior.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
     "flight": village_court.build_flight,
