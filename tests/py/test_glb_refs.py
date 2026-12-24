@@ -53,8 +53,9 @@ class GlbRefsTest(unittest.TestCase):
             self.assertEqual(glb_refs.image_files(d, "lod/t_0_0.glb"), ["tex/a.webp"])
 
     def test_the_box_of_a_tile_leaves_out_meshes_drawn_as_copies(self):
-        # Trees, shrubs and posts are one mesh at the world's origin and a list of places. Counted as it stands, the
-        # mesh drew the box of a tile 1.9 km away back to the origin, and a phone held that tile as "0 m away".
+        # Trees, shrubs and posts are one mesh at the world's origin and a list of places. Counted as
+        # it stands, the mesh drew the box of a tile 1.9 km away back to the origin, and a phone
+        # held that tile as "0 m away".
         gltf = {
             "accessors": [
                 {"componentType": 5126, "min": [-400, 40, -1900], "max": [-330, 45, -1800]},
