@@ -1,6 +1,6 @@
-"""The top storey of a gabled pavilion: walls over any outline, of which some run on through
-the eave as a curved gable that stands free over the roof, with their windows; and the coping of cast stone
-that follows the steps and curves of a gable. Pure; faces are rings of (s, u, z) that look out.
+"""The top storey of a gabled pavilion: walls over any outline, of which some run on through the
+eave as a curved gable that stands free over the roof, with their windows; and the coping of cast
+stone that follows the steps and curves of a gable. Pure; faces are rings of (s, u, z) looking out.
 """
 
 from itertools import pairwise
