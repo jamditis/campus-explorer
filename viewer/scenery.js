@@ -212,8 +212,9 @@ export function createScenery(app) {
     // trees entering the view need their shadows; the shadow map is only redrawn on request
     app.look.invalidateShadows(); app.invalidate();
   }
-  app.on('camera', () => { const now = performance.now(); if (now - last >= REFRESH_MS) refresh(now); else moved = true; });
+  app.on('camera', () => { if (app.away) return; const now = performance.now(); if (now - last >= REFRESH_MS) refresh(now); else moved = true; });
   app.on('frame', ({ time }) => {
+    if (app.away) return;
     trees.tick();
     if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(); }

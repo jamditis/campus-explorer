@@ -74,6 +74,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
+  let campusHeld = false, campusColliders = null, guest = null; // hidden NJ Transit ride: Newark uses guest collision
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -116,11 +117,13 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   function addColliders(root, tile) {
-    const from = colliders.length;
-    collect(root);
-    for (let i = from; i < colliders.length; i++) colliders[i].tile = tile;
+    // a tile that finishes while Newark is shown belongs on the saved campus index, not the guest's
+    const into = guest && campusColliders ? campusColliders : colliders;
+    const from = into.length;
+    collect(root, into);
+    for (let i = from; i < into.length; i++) into[i].tile = tile;
   }
-  function collect(root) {
+  function collect(root, into = colliders) {
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
@@ -134,8 +137,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
       const big = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 15 && box.max.y - box.min.y < 150;
-      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; colliders.push(part); }
-      else colliders.push({ mesh: o, box, tris, big, glass });
+      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; into.push(part); }
+      else into.push({ mesh: o, box, tris, big, glass });
     });
   }
 
@@ -443,7 +446,7 @@ export function createWorld(app, prepare, release = () => {}) {
     app.emit('tile:gone', { tile });
   }
   async function pump(my) {
-    if (pumping) return; pumping = true;
+    if (campusHeld || pumping) return; pumping = true;
     const worker = async () => { for (let t; my === token && (t = nextTile());) await loadTile(t, my); };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     pumping = false;
@@ -463,7 +466,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // until the asked tiles that are in hold twice the budget (asks no one waits on any more, such as cancelled
   // teleports, cannot pile up).
   function rebalance(my) {
-    if (my !== token || budget === Infinity || pumping) return;
+    if (campusHeld || my !== token || budget === Infinity || pumping) return;
     app.focus(_focus);
     const moved = _focus.distanceTo(_last) >= 30, held = [...urgent].filter(t => t.state === 'ready');
     const release = moved || held.length > 2 * budget;
@@ -662,6 +665,11 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The first surface from the sky down at (x, z): { y, ny, name (the object), mat (its material), cat } or null. */
   function topAt(x, z, opts) { return castDown(x, z, skyTop(), opts); }
   const skyTop = () => (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
+  const throughGlass = p => {
+    if (guest) return false;
+    const vols = app.rooms?.volumes ?? [];
+    return !vols.length || vols.some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
+  };
   function castDown(x, z, top, opts) {
     const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level
     if (!h) return null;
@@ -685,10 +693,6 @@ export function createWorld(app, prepare, release = () => {}) {
   const GLASS_DOOR_REACH = 2;
   // with no volumes (?interiors=0, a failed rooms.json, or before it arrives) no building is known to be a shell, so
   // glass stays open everywhere
-  const throughGlass = p => {
-    const vols = app.rooms?.volumes ?? [];
-    return !vols.length || vols.some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
-  };
   /**
    * Push a vertical capsule (world space, `a` bottom sphere centre, `b` top) out of steep surfaces.
    * Adds the horizontal correction to `out` and returns true if it touched a wall. Floors are left to the ground ray.
@@ -755,7 +759,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let warming = false;
   app.on('camera', () => warmIdle());
   function warmIdle() {
-    if (warming) return; warming = true;
+    if (campusHeld || warming) return; warming = true;
     const my = token;
     const tick = deadline => {
       if (my !== token) { warming = false; return; }
@@ -793,7 +797,7 @@ export function createWorld(app, prepare, release = () => {}) {
     resume() { resume?.(); resume = null; },
     // a square can hold more than one tile (the two source models overlap in places)
     // ready, or failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on
-    isLoaded(x, z) { return tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS); },
+    isLoaded(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS); },
     /**
      * The tiles the camera sees now and how far they are: { ready, loaded, total } (bytes). A tile counts as in when it
      * is ready, its far version is in (the lite profile keeps only the nearest tiles), or either has settled after its
@@ -814,13 +818,30 @@ export function createWorld(app, prepare, release = () => {}) {
       return { paused, pumping, urgent: urgent.size, tiles: waitingTiles(inView(), shown, t => urgent.has(t)) };
     },
     prioritize(x, z) {
+      if (guest) return;
       // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused)
       for (const t of tilesAt(x, z)) if (t.state !== 'ready') urgent.add(t);
       if (paused && urgent.size) pump(token); // nothing else is pumping while the download is on hold
     },
-    tileAt: (x, z) => tileAt(tiles, x, z),
+    tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
     /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
-    isReady(x, z) { return tilesAt(x, z).every(t => t.state === 'ready'); },
+    isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
+    /** Hide the campus and stop streaming while a guest world (Newark) is shown. */
+    holdCampus(on) {
+      campusHeld = !!on;
+      group.visible = !campusHeld;
+      if (floor) floor.visible = !campusHeld;
+      if (!campusHeld) { pump(token); retryLater(token); }
+    },
+    /** Collision, picks and ground height use `root` only, until clearGuest. */
+    useGuest(root) {
+      if (!campusColliders) campusColliders = colliders;
+      colliders = []; guest = root; collect(root);
+    },
+    clearGuest() {
+      if (campusColliders) colliders = campusColliders;
+      campusColliders = null; guest = null;
+    },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },
     removeSolid(mesh) { colliders = colliders.filter(c => c.mesh !== mesh); },

@@ -5,7 +5,7 @@ How the browser viewer is put together, and the contract its modules follow. Rea
 ## Rules
 
 - No build step. Plain ES modules. Libraries are vendored in `vendor/` and resolved by the import map in `index.html`. No CDN, no bundler, no npm dependency at run time.
-- One campus, one scene. The viewer loads every tile listed in `models/main/manifest.json` into a single world. There is no scene switch. The export merges the source `.blend` files (see "One campus" below).
+- One campus, one scene. The viewer loads every tile listed in `models/main/manifest.json` into a single world. There is no scene switch. The export merges the source `.blend` files (see "One campus" below). The owner's exception ([PR #686](https://github.com/jamditis/campus-explorer/pull/686)) is the hidden NJ Transit ride to downtown Newark (`viewer/ride.js`): same scene, `models/newark/newark.glb` fetched only on boarding, Montclair groups hidden while Newark is shown, Newark disposed on the ride back.
 - `models/` is generated. The viewer reads it and never changes it.
 - Modules in `viewer/` that do pure maths or data work must not import `three`, so `node --test` can run them without a browser.
 - Anything the viewer infers instead of reading from the model or from a cited source is marked as such in the interface, in plain words a visitor understands ("approximate", "read off a plan, may be a little off"); the word UNVERIFIED itself stays in object names, data notes and PR text, never on screen.
@@ -1244,6 +1244,7 @@ forever. A hidden tab stops it.
 - **Cost.** With no train on the line the module sleeps until the next one (at most 30 s at a time). With one, it asks for a frame (`app.redraw`) only when a train within 3.5 km (1.2 km on lite) is in the camera's frustum, is not hidden by buildings, and has moved half a pixel. Lite asks at most 30 times a second, 12 on a low battery. Trains cast shadows on the full profile; a moving train near the view redraws the shadow map at most 10 times a second. With reduced motion a train shows only while it stands at a platform.
 - **In a film** (`film(second, { held })`): the trains stand where they are at `second` of the timetable's day and run on with the frame's own time, or stay there with `held`; `film(null)` gives the clock back. Drawn frames are not held back while a film runs, and the lamps' glow grows with a long lens (`zoomOf`), as everything else in it does.
 - **Panel.** `#trains-row` gives the next train at the campus station (`trainRow`), looked at every 5 s and not read out by itself; Watch flies to a view of the platform and both tracks.
+- **Hidden ride.** `viewer/ride.js` loads after the trains. Nothing on the opening screen names it. In walk mode, standing within 14 m of a train stopped at Montclair State University station shows "Board the train to Newark". Boarding fetches `models/newark/newark.glb` (never on first load), plays a ride along the track with "Skip to Newark", hides Montclair's groups in the same scene, and stands the walker on Military Park facing the National Newark Building (`viewer/newark.json`). A return train stands on Broad Street; boarding it rides back, disposes Newark, and restores Montclair. `ride-math.js` is pure and tested.
 
 ## Ambient sound
 

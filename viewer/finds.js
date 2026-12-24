@@ -88,7 +88,8 @@ export async function createFinds(app) {
 
   // ---- the notebook ----
   // an icon beside the sound button, shown from the first find on: the notebook appears once there is something in it
-  const btn = el('button', { type: 'button', id: 'finds', className: 'icon', hidden: !found.size, 'aria-label': 'Field notebook', title: 'Field notebook: what you found on your walks' });
+  let rode = false; try { rode = localStorage.getItem('campus-newark-ride') === '1'; } catch { /* private mode */ }
+  const btn = el('button', { type: 'button', id: 'finds', className: 'icon', hidden: !found.size && !rode, 'aria-label': 'Field notebook', title: 'Field notebook: what you found on your walks' });
   btn.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3h9.5A1.5 1.5 0 0 1 16 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 3v14M8.5 7h4.5M8.5 10h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   document.getElementById('sound')?.after(btn);
   const dlg = el('dialog', { id: 'finds-notebook', className: 'finds-notebook', 'aria-labelledby': 'finds-title' });
@@ -103,7 +104,8 @@ export async function createFinds(app) {
 
   function fill() {
     const list = dlg.querySelector('.finds-list'), mine = finds.filter(f => found.has(f.id));
-    dlg.querySelector('.finds-intro').textContent = mine.length
+    let rodeNow = rode; try { rodeNow = localStorage.getItem('campus-newark-ride') === '1'; } catch { /* private mode */ }
+    dlg.querySelector('.finds-intro').textContent = mine.length || rodeNow
       ? 'Places that had something to tell you. Kept on this device only.'
       : 'Nothing yet. Walk the campus: a few places have something to tell you. What you find is kept on this device only.';
     list.replaceChildren(...mine.map(f => {
@@ -114,13 +116,20 @@ export async function createFinds(app) {
     const p = app.camera.position, hint = nextHint(finds, found, p.x, p.z);
     const hintEl = dlg.querySelector('.finds-hint');
     hintEl.hidden = !hint; hintEl.textContent = hint ? `Still out there: ${hint}` : '';
+    // the hidden train ride: listed only after the visitor has taken it
+    let rode = false; try { rode = localStorage.getItem('campus-newark-ride') === '1'; } catch { /* private mode */ }
+    if (rode) {
+      const li = el('li'), h = el('h3'), t = el('p'), a = el('a', { href: 'https://www.njtransit.com/station/newark-broad-street-station', target: '_blank', rel: 'noopener' });
+      h.textContent = 'The train to Newark'; t.textContent = 'A train standing at Montclair State University station can be boarded. It runs the Montclair-Boonton Line toward Newark Broad Street.';
+      a.textContent = 'Source'; li.append(h, t, a); list.append(li);
+    }
   }
 
   // ---- meeting a find ----
   let waitTimer = 0;
   function check() {
     // not walking, or between places: look again as soon as the walker stands somewhere (a teleport skips the wait)
-    if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { nextAt = 0; if (here) leave(); return; }
+    if (app.away || app.state.mode !== 'walk' || !app.player.placed || app.player.busy) { nextAt = 0; if (here) leave(); return; }
     const now = performance.now();
     if (now < nextAt && !here) return;
     // a first walk's controls hint (the toast) goes first: two cards at once, and the plaque would hide the hint
