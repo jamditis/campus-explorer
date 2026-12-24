@@ -1,0 +1,1307 @@
+{
+ "zone": "se_ground",
+ "notes": "What the science quad has of the ground at the Center for Computing and Information Science and the Center for Environmental and Life Sciences: the planting along the east front of the first with its cabinets, benches and sign, and the brick before the west entrance of the second.",
+ "fields": {
+  "west entrance": [
+   [
+    79.6,
+    191.2,
+    137.22
+   ],
+   [
+    80.9,
+    194.2,
+    137.22
+   ],
+   [
+    82.4,
+    197.5,
+    137.22
+   ],
+   [
+    78.6,
+    192.4,
+    137.24
+   ],
+   [
+    79.6,
+    195.2,
+    137.24
+   ],
+   [
+    80.6,
+    197.4,
+    137.24
+   ],
+   [
+    76.0,
+    191.6,
+    137.27
+   ],
+   [
+    77.4,
+    196.4,
+    137.27
+   ],
+   [
+    75.4,
+    192.2,
+    137.28
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "se planting along the hall",
+   "kind": "mulch",
+   "ring": [
+    [
+     24.2,
+     193.4
+    ],
+    [
+     42.7,
+     236.4
+    ],
+    [
+     46.0,
+     235.2
+    ],
+    [
+     57.6,
+     230.6
+    ],
+    [
+     56.0,
+     229.2
+    ],
+    [
+     48.6,
+     227.2
+    ],
+    [
+     47.0,
+     224.0
+    ],
+    [
+     48.3,
+     219.5
+    ],
+    [
+     47.2,
+     215.2
+    ],
+    [
+     44.2,
+     212.0
+    ],
+    [
+     40.2,
+     210.6
+    ],
+    [
+     38.2,
+     208.3
+    ],
+    [
+     38.3,
+     205.2
+    ],
+    [
+     36.4,
+     201.9
+    ],
+    [
+     33.4,
+     199.4
+    ],
+    [
+     31.5,
+     196.3
+    ],
+    [
+     31.2,
+     193.6
+    ],
+    [
+     32.2,
+     190.0
+    ],
+    [
+     28.0,
+     190.6
+    ]
+   ],
+   "layer": 5.2,
+   "evidence": "NJ 2020 ortho; photograph of October 2018",
+   "colour": "#4b3a30"
+  },
+  {
+   "name": "se bed at the tip of the lawn",
+   "kind": "mulch",
+   "ring": [
+    [
+     60.6,
+     227.8
+    ],
+    [
+     63.4,
+     227.25
+    ],
+    [
+     63.9,
+     225.2
+    ],
+    [
+     63.85,
+     222.7
+    ],
+    [
+     62.5,
+     219.6
+    ],
+    [
+     61.8,
+     221.6
+    ],
+    [
+     61.7,
+     224.6
+    ],
+    [
+     60.0,
+     226.4
+    ]
+   ],
+   "layer": 4.6,
+   "evidence": "photograph of October 2018; NJ 2020 ortho",
+   "colour": "#4b3a30",
+   "unverified": "its inner edge"
+  },
+  {
+   "name": "se flower bed before the west entrance",
+   "kind": "mulch",
+   "ring": [
+    [
+     68.9,
+     195.4
+    ],
+    [
+     73.0,
+     196.0,
+     0.6
+    ],
+    [
+     70.0,
+     200.1
+    ],
+    [
+     68.0,
+     198.4,
+     0.8
+    ]
+   ],
+   "layer": 4.6,
+   "evidence": "photograph of the entrance; NJ 2020 ortho",
+   "colour": "#4b3a30",
+   "unverified": "how far it goes to the north"
+  },
+  {
+   "name": "se brick at the west entrance",
+   "kind": "brick_pavers",
+   "ring": [
+    [
+     77.2,
+     196.9
+    ],
+    [
+     80.9,
+     197.9
+    ],
+    [
+     83.2,
+     198.4
+    ],
+    [
+     79.4,
+     190.6
+    ],
+    [
+     75.4,
+     190.9
+    ],
+    [
+     74.9,
+     191.6
+    ]
+   ],
+   "layer": 6.1,
+   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR; drone photos of July 19, 2017",
+   "field": "west entrance",
+   "unverified": "its bond"
+  }
+ ],
+ "points": [
+  {
+   "name": "se green cabinet 1",
+   "kind": "equipment_box",
+   "at": [
+    29.7,
+    196.2
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho; LiDAR 2023",
+   "angle": 336.6,
+   "length": 2.5,
+   "width": 1.7,
+   "height": 1.72,
+   "colour": "#33483a",
+   "unverified": "its length and width within 0.3 m; which side its doors are on"
+  },
+  {
+   "name": "se green cabinet 2",
+   "kind": "equipment_box",
+   "at": [
+    31.9,
+    200.4
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho; LiDAR 2023",
+   "angle": 336.6,
+   "length": 2.4,
+   "width": 1.6,
+   "height": 1.8,
+   "colour": "#33483a",
+   "unverified": "its length and width within 0.3 m; which side its doors are on"
+  },
+  {
+   "name": "se green cabinet 3",
+   "kind": "equipment_box",
+   "at": [
+    33.1,
+    204.3
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho; LiDAR 2023",
+   "angle": 336.6,
+   "length": 2.4,
+   "width": 1.7,
+   "height": 1.53,
+   "colour": "#33483a",
+   "unverified": "its length and width within 0.3 m; which side its doors are on"
+  },
+  {
+   "name": "se green cabinet 4",
+   "kind": "equipment_box",
+   "at": [
+    34.4,
+    207.3
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho; LiDAR 2023",
+   "angle": 336.6,
+   "length": 2.2,
+   "width": 1.6,
+   "height": 1.54,
+   "colour": "#33483a",
+   "unverified": "its length and width within 0.3 m; which side its doors are on"
+  },
+  {
+   "name": "se bench at the planting 1",
+   "kind": "strap_bench",
+   "at": [
+    34.6,
+    201.3
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho",
+   "angle": 325,
+   "length": 1.8,
+   "unverified": "place within half a metre"
+  },
+  {
+   "name": "se bench at the planting 2",
+   "kind": "strap_bench",
+   "at": [
+    40.0,
+    210.3
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho",
+   "angle": 325,
+   "length": 1.8,
+   "unverified": "place within half a metre"
+  },
+  {
+   "name": "se bench at the planting 3",
+   "kind": "strap_bench",
+   "at": [
+    47.0,
+    222.9
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho",
+   "angle": 345,
+   "length": 1.8,
+   "unverified": "place within half a metre"
+  },
+  {
+   "name": "se bench at the planting 4",
+   "kind": "strap_bench",
+   "at": [
+    47.2,
+    228.7
+   ],
+   "evidence": "photograph of October 2018; NJ 2020 ortho",
+   "angle": 325,
+   "length": 1.8,
+   "unverified": "place within half a metre"
+  },
+  {
+   "name": "se dark cabinet by the crab apple",
+   "kind": "equipment_box",
+   "at": [
+    40.9,
+    218.8
+   ],
+   "evidence": "photographs of October 2018 from the south and from the east, their sight lines crossed",
+   "angle": 336.6,
+   "length": 1.9,
+   "width": 1.6,
+   "height": 1.5,
+   "colour": "#26332c",
+   "unverified": "its size within 0.3 m"
+  },
+  {
+   "name": "se young tree at the seat garden 1",
+   "kind": "tree",
+   "at": [
+    38.5,
+    192.3
+   ],
+   "evidence": "photograph of October 2018; LiDAR 2023: its crown",
+   "height": 6.6,
+   "crown": 4.5,
+   "species": "american_beech",
+   "unverified": "species: a young birch in the photograph"
+  },
+  {
+   "name": "se young tree at the seat garden 2",
+   "kind": "tree",
+   "at": [
+    45.2,
+    185.9
+   ],
+   "evidence": "photograph of October 2018; LiDAR 2023: its crown",
+   "height": 7.0,
+   "crown": 5.0,
+   "species": "american_beech",
+   "unverified": "species: a young birch in the photograph"
+  },
+  {
+   "name": "se lamp at the corner of the lawn",
+   "kind": "post_lamp",
+   "at": [
+    32.5,
+    190.5
+   ],
+   "evidence": "photograph of October 2018",
+   "height": 4.6,
+   "unverified": "its place within half a metre"
+  },
+  {
+   "name": "se sign of the hall",
+   "kind": "hall_sign",
+   "at": [
+    26.2,
+    192.9
+   ],
+   "evidence": "photograph of October 2018: grey panel under a red band, Center for Computing & Information Science",
+   "angle": 308,
+   "width": 1.3,
+   "board": 1.1,
+   "clear": 0.3,
+   "colour": "#55585a",
+   "band": "#a5202c",
+   "unverified": "place within a metre; bars stand for its small lettering"
+  },
+  {
+   "name": "se red plants at the edge of the planting",
+   "kind": "clump",
+   "ring": [
+    [
+     31.16,
+     195.52
+    ],
+    [
+     30.99,
+     195.62
+    ],
+    [
+     30.86,
+     195.74
+    ],
+    [
+     30.77,
+     195.87
+    ],
+    [
+     30.7,
+     196.02
+    ],
+    [
+     30.65,
+     196.27
+    ],
+    [
+     30.66,
+     196.43
+    ],
+    [
+     30.7,
+     196.59
+    ],
+    [
+     30.78,
+     196.74
+    ],
+    [
+     32.68,
+     199.84
+    ],
+    [
+     32.73,
+     199.92
+    ],
+    [
+     32.86,
+     200.05
+    ],
+    [
+     35.74,
+     202.46
+    ],
+    [
+     37.44,
+     205.41
+    ],
+    [
+     37.35,
+     208.35
+    ],
+    [
+     37.4,
+     208.58
+    ],
+    [
+     37.51,
+     208.8
+    ],
+    [
+     39.56,
+     211.16
+    ],
+    [
+     39.76,
+     211.33
+    ],
+    [
+     39.92,
+     211.4
+    ],
+    [
+     43.72,
+     212.73
+    ],
+    [
+     46.43,
+     215.62
+    ],
+    [
+     47.42,
+     219.49
+    ],
+    [
+     46.18,
+     223.76
+    ],
+    [
+     46.15,
+     223.93
+    ],
+    [
+     46.16,
+     224.09
+    ],
+    [
+     46.19,
+     224.26
+    ],
+    [
+     46.26,
+     224.41
+    ],
+    [
+     46.35,
+     224.55
+    ],
+    [
+     46.47,
+     224.66
+    ],
+    [
+     46.61,
+     224.75
+    ],
+    [
+     46.76,
+     224.82
+    ],
+    [
+     46.93,
+     224.85
+    ],
+    [
+     47.14,
+     224.84
+    ],
+    [
+     46.77,
+     224.09
+    ],
+    [
+     46.75,
+     223.95
+    ],
+    [
+     48.04,
+     219.5
+    ],
+    [
+     46.97,
+     215.32
+    ],
+    [
+     44.06,
+     212.22
+    ],
+    [
+     40.07,
+     210.81
+    ],
+    [
+     40.01,
+     210.76
+    ],
+    [
+     38.01,
+     208.46
+    ],
+    [
+     37.96,
+     208.38
+    ],
+    [
+     37.95,
+     208.29
+    ],
+    [
+     38.05,
+     205.26
+    ],
+    [
+     36.21,
+     202.06
+    ],
+    [
+     33.2,
+     199.55
+    ],
+    [
+     31.27,
+     196.41
+    ],
+    [
+     31.25,
+     196.33
+    ]
+   ],
+   "spacing": 0.6,
+   "evidence": "photograph of October 2018",
+   "look": "red",
+   "colour": "#8e2f2c",
+   "height": 0.35,
+   "width": 0.55,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se tall grass before the cabinets",
+   "kind": "clump",
+   "ring": [
+    [
+     31.01,
+     194.16
+    ],
+    [
+     30.74,
+     194.24
+    ],
+    [
+     30.54,
+     194.32
+    ],
+    [
+     30.35,
+     194.42
+    ],
+    [
+     30.17,
+     194.55
+    ],
+    [
+     30.01,
+     194.68
+    ],
+    [
+     29.86,
+     194.84
+    ],
+    [
+     29.72,
+     195.01
+    ],
+    [
+     29.6,
+     195.19
+    ],
+    [
+     29.5,
+     195.38
+    ],
+    [
+     29.42,
+     195.58
+    ],
+    [
+     29.36,
+     195.79
+    ],
+    [
+     29.32,
+     196.0
+    ],
+    [
+     29.3,
+     196.21
+    ],
+    [
+     29.3,
+     196.43
+    ],
+    [
+     29.33,
+     196.64
+    ],
+    [
+     29.37,
+     196.86
+    ],
+    [
+     29.44,
+     197.06
+    ],
+    [
+     29.52,
+     197.26
+    ],
+    [
+     29.62,
+     197.45
+    ],
+    [
+     31.52,
+     200.55
+    ],
+    [
+     31.66,
+     200.75
+    ],
+    [
+     31.82,
+     200.93
+    ],
+    [
+     31.99,
+     201.09
+    ],
+    [
+     34.69,
+     203.34
+    ],
+    [
+     36.08,
+     205.75
+    ],
+    [
+     36.0,
+     208.23
+    ],
+    [
+     36.03,
+     208.64
+    ],
+    [
+     36.07,
+     208.84
+    ],
+    [
+     36.21,
+     209.23
+    ],
+    [
+     36.3,
+     209.41
+    ],
+    [
+     36.54,
+     209.74
+    ],
+    [
+     38.54,
+     212.04
+    ],
+    [
+     38.7,
+     212.21
+    ],
+    [
+     38.87,
+     212.35
+    ],
+    [
+     39.06,
+     212.48
+    ],
+    [
+     39.26,
+     212.59
+    ],
+    [
+     39.47,
+     212.68
+    ],
+    [
+     42.96,
+     213.9
+    ],
+    [
+     45.21,
+     216.29
+    ],
+    [
+     46.02,
+     219.46
+    ],
+    [
+     44.89,
+     223.39
+    ],
+    [
+     44.84,
+     223.6
+    ],
+    [
+     44.81,
+     223.81
+    ],
+    [
+     44.8,
+     224.03
+    ],
+    [
+     44.81,
+     224.24
+    ],
+    [
+     44.85,
+     224.46
+    ],
+    [
+     44.9,
+     224.67
+    ],
+    [
+     44.98,
+     224.87
+    ],
+    [
+     45.07,
+     225.06
+    ],
+    [
+     45.19,
+     225.25
+    ],
+    [
+     45.32,
+     225.42
+    ],
+    [
+     45.47,
+     225.58
+    ],
+    [
+     45.63,
+     225.72
+    ],
+    [
+     45.8,
+     225.85
+    ],
+    [
+     45.99,
+     225.95
+    ],
+    [
+     46.19,
+     226.04
+    ],
+    [
+     46.39,
+     226.11
+    ],
+    [
+     46.6,
+     226.16
+    ],
+    [
+     46.81,
+     226.19
+    ],
+    [
+     47.03,
+     226.2
+    ],
+    [
+     47.24,
+     226.19
+    ],
+    [
+     47.46,
+     226.15
+    ],
+    [
+     47.75,
+     226.06
+    ],
+    [
+     47.21,
+     224.98
+    ],
+    [
+     47.01,
+     225.0
+    ],
+    [
+     46.82,
+     224.98
+    ],
+    [
+     46.63,
+     224.93
+    ],
+    [
+     46.46,
+     224.84
+    ],
+    [
+     46.3,
+     224.72
+    ],
+    [
+     46.12,
+     224.48
+    ],
+    [
+     46.05,
+     224.3
+    ],
+    [
+     46.01,
+     224.11
+    ],
+    [
+     46.0,
+     223.92
+    ],
+    [
+     46.04,
+     223.72
+    ],
+    [
+     47.26,
+     219.48
+    ],
+    [
+     46.29,
+     215.7
+    ],
+    [
+     43.64,
+     212.86
+    ],
+    [
+     39.87,
+     211.54
+    ],
+    [
+     39.77,
+     211.5
+    ],
+    [
+     39.6,
+     211.4
+    ],
+    [
+     39.45,
+     211.26
+    ],
+    [
+     37.39,
+     208.88
+    ],
+    [
+     37.26,
+     208.64
+    ],
+    [
+     37.2,
+     208.36
+    ],
+    [
+     37.29,
+     205.45
+    ],
+    [
+     35.62,
+     202.55
+    ],
+    [
+     32.76,
+     200.17
+    ],
+    [
+     32.61,
+     200.01
+    ],
+    [
+     30.6,
+     196.74
+    ],
+    [
+     30.53,
+     196.55
+    ],
+    [
+     30.5,
+     196.36
+    ],
+    [
+     30.51,
+     196.16
+    ],
+    [
+     30.56,
+     195.97
+    ],
+    [
+     30.64,
+     195.79
+    ],
+    [
+     30.75,
+     195.64
+    ],
+    [
+     30.9,
+     195.5
+    ],
+    [
+     31.14,
+     195.37
+    ]
+   ],
+   "spacing": 0.8,
+   "evidence": "photograph of October 2018",
+   "look": "grass",
+   "height": 1.0,
+   "width": 0.85,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se low shrubs at the east wall",
+   "kind": "clump",
+   "ring": [
+    [
+     24.92,
+     192.77
+    ],
+    [
+     26.02,
+     192.29
+    ],
+    [
+     40.32,
+     225.33
+    ],
+    [
+     39.21,
+     225.81
+    ]
+   ],
+   "spacing": 1.1,
+   "evidence": "photograph of October 2018",
+   "look": "green",
+   "height": 0.7,
+   "width": 1.0,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se pale grass at the corner",
+   "kind": "clump",
+   "ring": [
+    [
+     24.6,
+     192.8
+    ],
+    [
+     27.8,
+     194.2
+    ],
+    [
+     31.0,
+     193.4
+    ],
+    [
+     31.8,
+     190.4
+    ],
+    [
+     28.0,
+     191.0
+    ]
+   ],
+   "spacing": 0.6,
+   "evidence": "photograph of October 2018",
+   "look": "grass",
+   "colour": "#b9c063",
+   "height": 0.45,
+   "width": 0.85,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se pale grass by the walk",
+   "kind": "clump",
+   "ring": [
+    [
+     44.5,
+     231.5
+    ],
+    [
+     47.3,
+     228.4
+    ],
+    [
+     55.0,
+     229.6
+    ],
+    [
+     56.8,
+     230.5
+    ],
+    [
+     46.2,
+     234.6
+    ]
+   ],
+   "spacing": 0.65,
+   "evidence": "photograph of October 2018",
+   "look": "grass",
+   "colour": "#b9c063",
+   "height": 0.45,
+   "width": 0.85,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se white roses at the tip of the lawn",
+   "kind": "clump",
+   "ring": [
+    [
+     61.4,
+     227.2
+    ],
+    [
+     62.9,
+     226.8
+    ],
+    [
+     63.2,
+     224.6
+    ],
+    [
+     62.6,
+     222.4
+    ],
+    [
+     62.2,
+     225.0
+    ]
+   ],
+   "spacing": 1.2,
+   "evidence": "photograph of October 2018",
+   "look": "bedding",
+   "flower": [
+    "white"
+   ],
+   "height": 0.5,
+   "width": 0.8,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se staked tree at the tip of the lawn",
+   "kind": "tree",
+   "at": [
+    62.9,
+    226.1
+   ],
+   "evidence": "photograph of October 2018",
+   "height": 3.4,
+   "crown": 1.4,
+   "species": "red_maple",
+   "unverified": "species; its place within half a metre"
+  },
+  {
+   "name": "se flowers before the west entrance",
+   "kind": "clump",
+   "ring": [
+    [
+     69.1,
+     195.9
+    ],
+    [
+     72.6,
+     196.4
+    ],
+    [
+     72.3,
+     197.0
+    ],
+    [
+     69.9,
+     199.5
+    ],
+    [
+     68.6,
+     198.2
+    ]
+   ],
+   "spacing": 0.42,
+   "evidence": "photograph of the entrance: white, pink, red and violet blossoms close together",
+   "look": "bedding",
+   "flower": [
+    "white",
+    "pink",
+    "red",
+    "purple",
+    "white",
+    "pink"
+   ],
+   "height": 0.38,
+   "width": 0.5,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "se big shrub at the west entrance 1",
+   "kind": "clump",
+   "at": [
+    81.7,
+    197.7
+   ],
+   "evidence": "photograph of the entrance",
+   "look": "green",
+   "colour": "#4f7a3a",
+   "height": 2.1,
+   "width": 2.4,
+   "unverified": "species; its place within half a metre"
+  },
+  {
+   "name": "se big shrub at the west entrance 2",
+   "kind": "clump",
+   "at": [
+    82.4,
+    199.3
+   ],
+   "evidence": "photograph of the entrance",
+   "look": "green",
+   "colour": "#4f7a3a",
+   "height": 1.6,
+   "width": 1.8,
+   "unverified": "species; its place within half a metre"
+  },
+  {
+   "name": "se big shrub at the west entrance 3",
+   "kind": "clump",
+   "at": [
+    77.6,
+    188.5
+   ],
+   "evidence": "photograph of the entrance",
+   "look": "green",
+   "colour": "#4f7a3a",
+   "height": 2.9,
+   "width": 2.2,
+   "unverified": "species; its place within half a metre"
+  },
+  {
+   "name": "se big shrub at the west entrance 4",
+   "kind": "clump",
+   "at": [
+    77.1,
+    186.9
+   ],
+   "evidence": "photograph of the entrance",
+   "look": "green",
+   "colour": "#4f7a3a",
+   "height": 2.0,
+   "width": 1.8,
+   "unverified": "species; its place within half a metre"
+  },
+  {
+   "name": "se post with the door button at the west entrance",
+   "kind": "bollard",
+   "at": [
+    78.6,
+    192.35
+   ],
+   "evidence": "photograph of the entrance",
+   "height": 1.1,
+   "colour": "#8f9496",
+   "unverified": "its form"
+  },
+  {
+   "name": "se litter bin at the west entrance 1",
+   "kind": "litter_bin",
+   "at": [
+    77.4,
+    191.45
+   ],
+   "evidence": "photograph of the entrance",
+   "colour": "#1f3f7a",
+   "unverified": "place within half a metre"
+  },
+  {
+   "name": "se litter bin at the west entrance 2",
+   "kind": "litter_bin",
+   "at": [
+    76.8,
+    191.55
+   ],
+   "evidence": "photograph of the entrance",
+   "colour": "#9c2430",
+   "unverified": "place within half a metre"
+  }
+ ]
+}
