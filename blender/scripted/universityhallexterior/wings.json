@@ -5,20 +5,29 @@
    "style": "university_hall_outside",
    "name": "wings",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for every slope (0.4125), the eaves, ridges and valleys, the lower strips of tiles and both flat canopies over the bay. The crickets behind both gables: 080514_5159. University photographs with solved cameras for the walls and windows: 093021_7314 and 062817_1675 (south front), 2j3ZqDc (south, 2023), 100526_32275, 040914_9312, 062117_3421 and 79nKRsF (east wing), 080514_5159 (both fronts of the south-east corner), fl_3368325529 (west side; its camera solved on this building's corners and windows, half of them within 2 px of 1024).",
-   "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. The joint under the top storey on the west wall, put at the height that the tower's has. The foot of the west wall, with its own ledge, pipes, door and a wide dark opening beside it, is in one photograph only: how far it stands out (1.2 m) is read from its corner there, and the panels of the door and the opening are plain because no more can be made out.",
+   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for every slope (0.4125), the eaves, ridges and valleys, the lower strips of tiles and both flat canopies over the bay. The crickets behind both gables: 080514_5159. University photographs with solved cameras for the walls and windows: 093021_7314 and 062817_1675 (south front), 2j3ZqDc (south, 2023), 100526_32275, 040914_9312, 062117_3421 and 79nKRsF (east wing), 080514_5159 (both fronts of the south-east corner), 79nKRsF and 062117_3421 (the walls to the light court), fl_3368325529 (west side; its camera solved on this building's corners and windows, half of them within 2 px of 1024).",
+   "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. The joint under the top storey on the west wall, put at the height that the tower's has. The foot of the west wall, with its own ledge, pipes, door and a wide dark opening beside it, is in one photograph only: how far it stands out (1.2 m) is read from its corner there, and the panels of the door and the opening are plain because no more can be made out. The windows of the light court that the upper block and the roofs hide: those of the two lower storeys of its west wall, the northern ones of both upper storeys there, the eastern ones under the southern eave and all under the eastern eave; they go on in the steps of those that are seen.",
+   "unseen": [
+    {"name": "court_windows", "part": "_west_wall", "s": [-10.3, -9.7], "u": [-20.6, 0.0], "z": [140.2, 149.7]},
+    {"name": "court_windows", "part": "_west_wall", "s": [-10.3, -9.7], "u": [-8.7, 0.0], "z": [150.2, 153.4]},
+    {"name": "court_windows", "part": "_top_storey", "s": [-11.2, -10.6], "u": [-10.9, 0.0], "z": [155.3, 157.4]},
+    {"name": "court_windows", "part": "_top_storey", "s": [12.8, 20.0], "u": [-25.0, -24.4], "z": [155.3, 157.4]},
+    {"name": "court_windows", "part": "_top_storey", "s": [21.1, 21.7], "u": [-23.3, 0.0], "z": [155.3, 157.4]}
+   ],
    "parts": {
     "_west_wall": {
      "blocks": [
-      {"ring": [[-25.2, -43.95], [-13.65, -43.95], [-13.65, -30.0], [-9.3, -30.0], [-9.3, 0.2], [-25.2, 0.2]], "z": [134.4, 154.32], "joints": [149.78],
-       "sides": {"south": 0, "west": 5},
+      {"ring": [[-25.2, -43.95], [-13.65, -43.95], [-13.65, -30.0], [-9.8, -30.0], [-9.8, 0.2], [-25.2, 0.2]], "z": [134.4, 154.32], "joints": [149.78],
+       "sides": {"south": 0, "court": 3, "west": 5},
        "windows": [
         {"side": "south", "kind": "wing", "at": [-22.33, -16.52], "z": [150.85]},
         {"side": "south", "kind": "wing", "at": [-22.33, -19.42, -16.52], "z": [146.38]},
         {"side": "south", "kind": "low", "at": [-22.33, -19.42, -16.52], "z": [140.9]},
         {"side": "west", "kind": "wing", "at": [[-4.32, -2.08], [-10.42, -8.18], [-16.52, -14.28], [-22.62, -20.38], [-28.72, -26.48], [-34.82, -32.58], [-38.65]],
          "z": [146.35, 150.85]},
-        {"side": "west", "kind": "low", "at": [-20.3, -29.2, -32.7, -38.65], "z": [140.75]}
+        {"side": "west", "kind": "low", "at": [-20.3, -29.2, -32.7, -38.65], "z": [140.75]},
+        {"side": "court", "kind": "court", "at": [[-19.2], [-16.0, -13.75], [-9.9, -7.65], [-3.8, -1.55]], "z": [146.35, 150.85]},
+        {"side": "court", "kind": "court", "high": 2.17, "at": [[-16.0, -13.75], [-9.9, -7.65], [-3.8, -1.55]], "z": [140.67]}
        ],
        "openings": [{"side": "south", "kind": "foil", "at": [-19.4], "z": [151.82]}],
        "patches": [
@@ -45,7 +54,8 @@
       {"on": [[-25.2, 0.0], [-25.2, -35.05]], "at": [-0.66], "z": [157.69, 145.7], "eave": "main"},
       {"on": [[-25.2, 0.0], [-25.2, -35.05]], "at": [-18.5], "z": [157.69, 145.7], "eave": "main"},
       {"on": [[-25.2, 0.0], [-25.2, -35.05]], "at": [-30.5], "z": [157.69, 140.1], "eave": "main"},
-      {"on": [[-25.2, -35.05], [-25.2, -43.95]], "at": [-37.1, -43.4], "z": [154.26, 140.1], "eave": "pavilion"}
+      {"on": [[-25.2, -35.05], [-25.2, -43.95]], "at": [-37.1, -43.4], "z": [154.26, 140.1], "eave": "pavilion"},
+      {"on": [[-9.8, -20.0], [-9.8, 0.0]], "at": [-18.29], "z": [154.25, 146.0], "eave": "strip_east"}
      ]
     },
     "_top_storey": {
@@ -55,7 +65,10 @@
        "windows": [
         {"side": "south", "kind": "top", "at": [-13.99, -11.74, -8.69, -5.62, -2.56, 0.49, 9.68, 12.75, 15.81, 18.83, 21.88], "z": [155.34]},
         {"side": "east", "kind": "top", "at": [-25.88, -22.81, -19.74, -16.67, -13.6, -10.53, -7.46, -4.39, -1.32, 1.75, 4.82, 7.89], "z": [155.37]},
-        {"side": "west", "kind": "top", "at": [-4.32, -2.08, -10.42, -8.18, -16.52, -14.28, -22.62, -20.38, -28.72, -26.48, -32.58], "z": [155.33]}
+        {"side": "west", "kind": "top", "at": [-4.32, -2.08, -10.42, -8.18, -16.52, -14.28, -22.62, -20.38, -28.72, -26.48, -32.58], "z": [155.33]},
+        {"side": "court_south", "kind": "top", "at": [-7.91, -4.83, -1.7, 1.34, 4.42, 7.47, 10.5, 13.55, 16.6], "z": [155.4]},
+        {"side": "court_west", "kind": "top", "at": [-22.35, -19.3, -16.2, -13.2, -10.15, -7.1, -4.05], "z": [155.4]},
+        {"side": "court_east", "kind": "top", "at": [-22.35, -19.3, -16.2, -13.2, -10.15, -7.1, -4.05], "z": [155.4]}
        ]},
       {"ring": [[1.2, -36.34], [8.7, -36.34], [8.7, -34.9], [1.2, -34.9]], "z": [154.5, 157.7], "sides": {"south": 0},
        "windows": [{"side": "south", "kind": "sill", "at": [3.55, 6.61], "z": [155.36]}]}
@@ -75,7 +88,9 @@
      ],
      "downpipes": [
       {"on": [[-14.0, -35.05], [24.0, -35.05]], "at": [-12.8, -3.9, 14.3, 23.35], "z": [157.69, 155.1], "eave": "arm_south"},
-      {"on": [[33.42, -29.0], [33.42, 11.0]], "at": [-28.98, -18.07, -0.2, 10.6], "z": [157.69, 155.2], "eave": "arm_side"}
+      {"on": [[33.42, -29.0], [33.42, 11.0]], "at": [-28.98, -18.07, -0.2, 10.6], "z": [157.69, 155.2], "eave": "arm_side"},
+      {"on": [[-10.7, -24.5], [-10.7, 0.0]], "at": [-20.78], "z": [157.69, 155.1], "eave": "court"},
+      {"on": [[21.2, -24.5], [-10.7, -24.5]], "at": [-3.33, 5.81], "z": [157.69, 154.75], "eave": "court"}
      ]
     },
     "_south_wall": {
@@ -149,7 +164,13 @@
        "slopes": [["A", "B", "C", "D", "E", "F"]], "gutters": [{"along": ["A", "B"], "eave": "strip"}]},
       {"edge": 154.25, "slope": 0.3678, "tiles": "clay",
        "points": {"A": [36.25, -31.64], "B": [36.25, 12.05], "C": [33.32, 12.05], "D": [33.32, -30.45], "E": [34.8, -30.45]},
-       "slopes": [["A", "B", "C", "D", "E"]], "gutters": [{"along": ["A", "B"], "eave": "strip_east"}]}
+       "slopes": [["A", "B", "C", "D", "E"]], "gutters": [{"along": ["A", "B"], "eave": "strip_east"}]},
+      {"edge": 154.25, "slope": 0.3678, "tiles": "clay",
+       "points": {"A": [-8.4, -24.6], "G": [-8.4, -19.6], "B": [-8.4, 0.16], "C": [-10.8, 0.16], "D": [-10.8, -24.6]},
+       "slopes": [["G", "B", "C", "D", "A"]], "bare": [["A", "G"]], "gutters": [{"along": ["G", "B"], "eave": "strip_east"}]},
+      {"edge": 154.2, "slope": 0.3678, "tiles": "clay",
+       "points": {"A": [18.55, 0.16], "G": [18.55, -19.6], "B": [18.55, -24.6], "C": [21.3, -24.6], "D": [21.3, 0.16]},
+       "slopes": [["A", "G", "B", "C", "D"]], "bare": [["G", "B"]], "gutters": [{"along": ["A", "G"], "eave": "strip_east"}]}
      ],
      "prisms": [
       {"what": "paver", "along": "z", "ring": [[19.4, 6.195], [27.475, 6.195], [27.475, 17.875], [27.1, 17.875], [27.1, 13.9], [19.4, 13.9]], "span": [160.3, 160.735]}

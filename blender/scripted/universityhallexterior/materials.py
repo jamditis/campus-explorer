@@ -12,7 +12,7 @@ MATERIALS = {
     "soffit": ("metal", "uhall_soffit", "#6f392f", 0.7, 0),
     "tile": ("rooftile", "uhall_clay", "#a2563c", 0.75, 0),
     "shade": ("metal", "uhall_shade", "#3a1c17", 0.9, 0),
-    "paver": ("pavers", "uhall_red_paving", "#8c5145", 0.9, 0),
+    "paver": ("pavers", "uhall_red_paving", "#9c5e4b", 0.9, 0),
     "sheet": ("metal", "uhall_grey_sheet", "#6f747a", 0.6, 0.2),
     "dark": ("metal", "uhall_dark_steel", "#3b3d40", 0.6, 0.2),
     "iron": ("metal", "uhall_black_iron", "#1d1e20", 0.55, 0.3),

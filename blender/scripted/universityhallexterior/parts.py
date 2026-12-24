@@ -11,4 +11,5 @@ PARTS = {
     "entrance": composed,
     "upper": composed,
     "west": composed,
+    "court": composed,
 }

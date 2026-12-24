@@ -1,0 +1,101 @@
+{
+ "zone": "universityhallexterior",
+ "buildings": [
+  {
+   "style": "university_hall_outside",
+   "name": "court",
+   "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
+   "evidence": "Heights are metres NAVD88. The light court between the wings. Airborne laser scan 2023: the terrace over the south side (154.75) with its lip, the low roof north of it (145.8) and that roof's parapet (146.05), the walls' places. 79nKRsF, a university photograph with a solved camera, looks into the court over the east wing: the terrace steps out in the middle, its edge has a strip of tiles, two windows stand in the wall under its western end and four dark squares lie on its paving. ",
+   "unverified": "The east wall of the court faces away from every camera, and the low storey under the terrace lies behind the east wing: their windows are laid out like those of the west wall. So are the windows under the terrace but the two that are seen. What the dark squares are, and the colour of the low roof.",
+   "unseen": [
+    {"name": "east_windows", "part": "_east_wall", "s": [19.8, 20.3]},
+    {"name": "strip_windows", "part": "_low_roof", "u": [-18.2, -17.6], "z": [140.2, 143.3]},
+    {"name": "terrace_windows", "part": "_terrace", "s": [1.6, 19.9], "u": [-21.2, -19.3], "z": [146.0, 153.4]},
+    {"name": "terrace_windows", "part": "_terrace", "s": [-9.75, -5.0], "u": [-21.2, -20.6], "z": [146.0, 148.6]}
+   ],
+   "parts": {
+    "_terrace": {
+     "blocks": [
+      {
+       "ring": [[-10.0, -24.6], [20.2, -24.6], [20.2, -20.75], [9.75, -20.75], [9.75, -19.45], [1.45, -19.45], [1.45, -20.75], [-10.0, -20.75]],
+       "z": [145.6, 154.3],
+       "joints": [149.78],
+       "sides": {"east": 2, "middle": 4, "west": 6},
+       "windows": [
+        {"side": "west", "kind": "court", "at": [-8.45, -6.1], "z": [150.85]},
+        {"side": "west", "kind": "court", "at": [-8.45, -6.1], "z": [146.35]},
+        {"side": "east", "kind": "court", "at": [17.3, 14.95], "z": [150.85, 146.35]},
+        {"side": "middle", "kind": "court", "at": [3.1, 5.6, 8.1], "z": [150.85, 146.35]}
+       ]
+      },
+      {
+       "ring": [[-10.1, -24.7], [20.3, -24.7], [20.3, -19.9], [10.4, -19.9], [10.4, -18.6], [0.8, -18.6], [0.8, -19.9], [-10.1, -19.9]],
+       "z": [154.2, 154.75],
+       "top": "paver",
+       "sides": {}
+      }
+     ],
+     "roofs": [
+      {
+       "edge": 154.35,
+       "slope": 1.0,
+       "tiles": "clay",
+       "points": {
+        "E0": [19.2, -19.5],
+        "E1": [10.8, -19.5],
+        "E2": [10.8, -18.2],
+        "E3": [0.4, -18.2],
+        "E4": [0.4, -19.5],
+        "E5": [-9.2, -19.5],
+        "T0": [19.2, -19.9],
+        "T1": [10.4, -19.9],
+        "T2": [10.4, -18.6],
+        "T3": [0.8, -18.6],
+        "T4": [0.8, -19.9],
+        "T5": [-9.2, -19.9]
+       },
+       "slopes": [["E0", "E1", "T1", "T0"], ["E1", "E2", "T2", "T1"], ["E2", "E3", "T3", "T2"], ["E3", "E4", "T4", "T3"], ["E4", "E5", "T5", "T4"]],
+       "hips": ["E2", "E3"],
+       "gutters": [{"along": ["E0", "E1", "E2", "E3", "E4", "E5"], "eave": "terrace"}]
+      }
+     ],
+     "boxes": [
+      {"what": "roof", "at": [[-5.95, -4.95], [-23.2, -22.2], [154.7, 154.8]]},
+      {"what": "roof", "at": [[-3.65, -2.65], [-23.1, -22.1], [154.7, 154.8]]},
+      {"what": "roof", "at": [[4.8, 5.8], [-22.05, -21.05], [154.7, 154.8]]},
+      {"what": "roof", "at": [[4.85, 5.85], [-20.15, -19.15], [154.7, 154.8]]}
+     ]
+    },
+    "_low_roof": {
+     "blocks": [
+      {
+       "ring": [[-10.3, -24.3], [20.4, -24.3], [20.4, -17.7], [-10.3, -17.7]],
+       "z": [139.45, 146.0],
+       "inset": 0.35,
+       "floor": 145.8,
+       "top": "paver",
+       "sides": {"north": 2},
+       "windows": [{"side": "north", "kind": "court", "at": [[-7.0, -4.9], [-1.0, 1.1], [4.55, 6.65], [10.1, 12.2], [15.2, 17.3]], "z": [140.67], "high": 2.17}]
+      }
+     ],
+     "bands": [{"what": "trim", "path": [[19.98, -17.7], [-9.85, -17.7]], "profile": [[-0.4, 145.9], [0.27, 145.9], [0.33, 145.95], [0.33, 146.05], [-0.4, 146.05]]}]
+    },
+    "_east_wall": {
+     "blocks": [
+      {
+       "ring": [[19.93, -24.3], [25.4, -24.3], [25.4, 0.1], [19.93, 0.1]],
+       "z": [139.5, 154.25],
+       "joints": [149.74],
+       "sides": {"west": 3},
+       "windows": [
+        {"side": "west", "kind": "court", "at": [[-19.2], [-16.0, -13.75], [-9.9, -7.65], [-3.8, -1.55]], "z": [150.85, 146.35]},
+        {"side": "west", "kind": "court", "at": [[-16.0, -13.75], [-9.9, -7.65], [-3.8, -1.55]], "z": [140.67], "high": 2.17}
+       ]
+      }
+     ],
+     "downpipes": [{"on": [[19.93, 0.0], [19.93, -24.0]], "at": [-18.29], "z": [154.2, 145.95], "eave": "strip_east"}]
+    }
+   }
+  }
+ ]
+}
