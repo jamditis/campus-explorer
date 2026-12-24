@@ -30,6 +30,7 @@ from facade import (  # noqa: E402
     seams,
     surround,
     transoms,
+    unseen,
 )
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
 from solids import bounds, islands, loose, volume  # noqa: E402
@@ -581,6 +582,29 @@ class StandingSeams(unittest.TestCase):
             for _, u, z in ring:
                 self.assertTrue(-0.03 < u < 3.0)
                 self.assertTrue(-0.02 < z - (1 + 0.5 * u) < 0.07)
+
+
+class Unseen(unittest.TestCase):
+    """facade/unseen.py: what no photograph shows gets an object of its own."""
+
+    LOW = [(0, 0, 0), (1, 0, 0), (1, 0, 1)]
+    HIGH = [(0, 0, 2), (1, 0, 2), (1, 0, 3)]
+    PARTS = [("", [("wall", [LOW, HIGH]), ("glass", [LOW])], [("steel", 0.1, LOW[0], LOW[2])])]
+
+    def test_faces_and_rods_whole_in_the_zone_move(self):
+        made = unseen.apart(self.PARTS, [{"name": "foot", "part": "", "z": [0, 1]}])
+        self.assertEqual(made[0], ("", [("wall", [self.HIGH])], []))
+        self.assertEqual(made[1][0], "_foot_UNVERIFIED")
+        self.assertEqual(made[1][1], [("wall", [self.LOW]), ("glass", [self.LOW])])
+        self.assertEqual(made[1][2], self.PARTS[0][2])
+
+    def test_a_key_takes_one_material(self):
+        made = unseen.apart(self.PARTS, [{"name": "pane", "part": "", "key": "glass"}])
+        self.assertEqual(made[1:], [("_pane_UNVERIFIED", [("glass", [self.LOW])], [])])
+
+    def test_an_empty_zone_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "foot"):
+            unseen.apart(self.PARTS, [{"name": "foot", "part": "", "z": [5, 6]}])
 
 
 if __name__ == "__main__":

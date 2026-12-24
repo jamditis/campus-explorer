@@ -5,7 +5,13 @@
    "name": "roofs",
    "style": "sinatra_hall",
    "evidence": "Slopes, ridge and gutter: planes fitted to the laser scan of 2017 (rms 1 to 3 cm). Caps, seams, snow rails, brackets, gutter, fascia and downpipes: two photographs from the air of 24 June 2017 (from the front and from the south-east), one of autumn from far in the south-east, one from the ground of 2023 and two from the air of 2016 (from the south and from the north). Their cameras were found together on 250 window corners and the planes of the roof in the laser scan of 2017; the edges agree to 1 to 3 cm on the front. The small saddles behind the parapets, the white vent pipes and the lightning rods: the two photographs of 2016 from the air.",
-   "unverified": "Parts of their own: brackets and downpipes on the rear walls, which no photograph shows. In text only: the bracket's profile (+-4 cm), what holds the snow rail, and how high the rods are.",
+   "unverified": "Parts of their own: brackets and downpipes on the rear walls, which no photograph shows; and (the list `unseen`) the clamps that hold the snow rail, and the rods, whose height is a guess. The bracket's profile is read to +-4 cm.",
+   "unseen": [
+    {"name": "south_snow_clamps", "part": "_south", "key": "clamp"},
+    {"name": "south_rods", "part": "_south", "key": "steel"},
+    {"name": "north_snow_clamps", "part": "_north", "key": "clamp"},
+    {"name": "north_rods", "part": "_north", "key": "steel"}
+   ],
    "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
    "length": 70.79,
    "shift": 3.32,

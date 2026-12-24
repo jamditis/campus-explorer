@@ -5,7 +5,13 @@
    "name": "portal",
    "style": "sinatra_hall",
    "evidence": "The portal: the photograph of 2023 from the ground (about 100 px/m) and the one of June 2017 from the south-east, which give its plane 3.67 m before the tower and the columns behind it; the outline of the gable also from the one straight before it. Letters, lanterns, coping, doors: the photograph of 2023. The passage behind it: the same and the two of 2016.",
-   "unverified": "In text only: what the glass sides of the passage are divided into below 114.5 m, the pattern of the door leaves' lower halves, which the grass hides in 2023, and the back of the gable's coping.",
+   "unverified": "Parts of their own (the list `unseen`): the glass sides of the passage and the doors below 114.5 m, which the grass hides in 2023, and the back of the gable's coping.",
+   "unseen": [
+    {"name": "north_glass_foot", "part": "_passage", "s": [39.0, 39.6], "u": [-2.95, -0.1], "z": [113.5, 114.56]},
+    {"name": "south_glass_foot", "part": "_passage", "s": [31.2, 31.8], "u": [-2.95, -0.1], "z": [113.5, 114.56]},
+    {"name": "door_foot", "part": "_passage", "s": [33.6, 37.1], "u": [-2.95, 0.0], "z": [112.9, 114.56]},
+    {"name": "gable_coping_back", "part": "_mouldings", "u": [-3.3, -2.7], "z": [119.9, 122.4]}
+   ],
    "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
    "axis": 35.335,
    "front": -3.67,

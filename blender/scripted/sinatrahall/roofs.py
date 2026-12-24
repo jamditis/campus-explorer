@@ -80,12 +80,13 @@ class Roof:
         n, planes = self.p["sheet"], self.planes()
         made = metalroof.sheet(planes, n)
         tops, bodies = self.saddles()
-        red = [*made["red"], *bodies, *self.caps(planes)]
+        red, clamps = [*made["red"], *bodies, *self.caps(planes)], []
         for ring in tops:
             red += seams.ribs(ring, n["pitch"], n["rib"], n["high"], 0.03)
         for p, q in self.lips(0.0, self.z(-self.o)):
-            red += metalroof.rail(p, q, self.q, self.p["rail"], 0.5)
-        return [("red", red), ("soffit", made["soffit"]), ("vent", self.vents())]
+            bars, held = metalroof.rail_apart(p, q, self.q, self.p["rail"], 0.5)
+            red, clamps = red + bars, clamps + held
+        return [("red", red), ("clamp", clamps), ("soffit", made["soffit"]), ("vent", self.vents())]
 
     def caps(self, planes):
         c, r = self.p["caps"], self.p["ridge"]

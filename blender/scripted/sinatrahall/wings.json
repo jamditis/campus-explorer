@@ -5,7 +5,17 @@
    "name": "wings",
    "style": "sinatra_hall",
    "evidence": "Walls, windows, bands and end walls: two photographs from the air of 24 June 2017 (from the front and from the south-east), one of autumn from far in the south-east, one from the ground of 2023 and two from the air of 2016 (from the south and from the north). Their cameras were found together on 250 window corners and the planes of the roof in the laser scan of 2017; the edges agree to 1 to 3 cm on the front. The south end wall: the photograph of 2016 from the south; the north end wall: the one from the north.",
-   "unverified": "Parts of their own: both rear walls with all their windows and doors, which no photograph shows; they repeat the front. In text only: how deep the windows lie (9 cm, from the shadows and one oblique view, +-3 cm), the base windows of the south front that trees hide (columns 6 and 7), which way the slats of the louvres turn, the narrow lights and pulls of the end doors (dark marks of a few pixels), what the four dark fittings on the south end wall are (short pipes on plates, from spots of 30 pixels), and what the small boxes low on the south front are.",
+   "unverified": "Parts of their own: both rear walls with all their windows and doors, which no photograph shows; they repeat the front. And (the list `unseen`) the base windows of the south front that trees hide (columns 6 and 7), the louvres, whose slats may turn the other way, the narrow lights and pulls of the end doors (dark marks of a few pixels), the dark fittings on the south end wall (short pipes on plates, from spots of 30 pixels), and the small boxes low on the south front. The windows lie 9 cm deep by the shadows and one oblique view (+-3 cm).",
+   "unseen": [
+    {"name": "south_base_windows", "part": "_south", "s": [18.0, 23.8], "u": [-0.04, 0.3], "z": [114.2, 116.5]},
+    {"name": "south_louvres", "part": "_south", "s": [4.3, 13.4], "u": [-0.04, 0.3], "z": [114.2, 116.5]},
+    {"name": "south_end_lights", "part": "_south", "key": "glass", "s": [-0.04, 0.3], "z": [114.8, 116.0]},
+    {"name": "south_end_pulls", "part": "_south", "key": "steel"},
+    {"name": "north_end_lights", "part": "_north", "key": "glass", "s": [70.5, 70.83], "z": [114.6, 115.8]},
+    {"name": "north_end_pulls", "part": "_north", "key": "steel"},
+    {"name": "south_end_flues", "part": "_flues"},
+    {"name": "south_front_boxes", "part": "_south_fixtures", "z": [113.9, 116.3]}
+   ],
    "frame": {"origin": [-197.4826, 919.002], "toward": [0.230384, 0.9731]},
    "length": 70.79,
    "shift": 3.32,

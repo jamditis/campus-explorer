@@ -15,6 +15,7 @@ MATERIALS = {
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
     "soffit": ("metal", "sinatra_soffit", "#262326", 0.7, 0),
     "red": ("metal", "sinatra_standing_seam", "#8e3b3e", 0.5, 0.1),
+    "clamp": ("metal", "sinatra_standing_seam", "#8e3b3e", 0.5, 0.1),
     "roof": ("rubber", "sinatra_membrane", "#46454a", 0.92, 0),
     "rust": ("metal", "sinatra_boot", "#6e4a33", 0.85, 0),
     "steel": ("metal", "sinatra_steel", "#b4b7b9", 0.45, 0.4),

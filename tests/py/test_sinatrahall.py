@@ -13,6 +13,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 
 import geom  # noqa: E402
 import supersede  # noqa: E402
+from facade import unseen  # noqa: E402
 from facade.lines import Line, frame  # noqa: E402
 from sinatrahall import letters, lowwing, materials, portal, roofs, tower, wings  # noqa: E402
 from solids import (  # noqa: E402
@@ -92,6 +93,19 @@ class Solids(unittest.TestCase):
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
         self.assertEqual({key for key in ALL if key[1].endswith("_UNVERIFIED")}, HIDDEN)
+
+    def test_each_unseen_zone_becomes_an_object_that_says_so(self):
+        for name, module in MODULES.items():
+            parts, zones = module.parts(PLANS[name]), PLANS[name]["unseen"]
+            apart = unseen.apart(parts, zones)
+            with self.subTest(name):
+                labels = {label for label, _, _ in apart}
+                self.assertLessEqual({f"_{z['name']}_UNVERIFIED" for z in zones}, labels)
+                before, after = (
+                    sorted(str(f) for _, pieces, _ in p for _, faces in pieces for f in faces)
+                    for p in (parts, apart)
+                )
+                self.assertEqual(before, after)
 
     def test_the_walls_stand_in_the_ground(self):
         """The lowest ground beside the hall lies at 113.26."""

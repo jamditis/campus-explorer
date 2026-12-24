@@ -204,12 +204,13 @@ def _roof(p):
     rect = (c - edge, c + edge, m - edge, m + edge)
     planes = metalroof.hip(rect, n["lip"] + 0.03 * n["rise"], n["rise"])
     made = metalroof.sheet(planes, n["sheet"])
-    red = made["red"] + metalroof.caps(planes, n["caps"])
+    red, clamps = made["red"] + metalroof.caps(planes, n["caps"]), []
     ring = [(c - h, m - h), (c + h, m - h), (c + h, m + h), (c - h, m + h)]
     for p0, p1 in zip(planes[0][:1] + planes[1][:1] + planes[2][:1] + planes[3][:1],
                       planes[1][:1] + planes[2][:1] + planes[3][:1] + planes[0][:1],
                       strict=True):  # fmt: skip
-        red += metalroof.rail(p0, p1, n["rise"], n["rail"], 0.5)
+        bars, held = metalroof.rail_apart(p0, p1, n["rise"], n["rail"], 0.5)
+        red, clamps = red + bars, clamps + held
     eave = metalroof.eave(ring, n["lip"], n["eave"], closed=True)
     arms, shape = [], [(o, n["lip"] + z) for o, z in p["bracket"]["ring"]]
     stage = Mass(p["stage"]["s"], p["stage"]["u"], p["stage"]["z"])
@@ -218,7 +219,7 @@ def _roof(p):
         for off in n["bracket"]:
             (a,) = stage.a(side, middle + off)
             arms += lowroof.bracket(stage.line(side), a, p["bracket"]["wide"], shape)
-    return [("red", red), ("soffit", made["soffit"] + eave["soffit"]),
+    return [("red", red), ("clamp", clamps), ("soffit", made["soffit"] + eave["soffit"]),
             ("bronze", eave["bronze"] + arms)]  # fmt: skip
 
 

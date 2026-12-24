@@ -117,11 +117,18 @@ def caps(planes, n, lines=None):
 
 
 def rail(p, q, up, n, short=0.35):
-    """A snow rail along a piece of the lip from p to q, to the right as seen from outside: bars on
-    small clamps. `up` is the roof's rise per metre; `n` has how far `back` from the lip the rail
-    stands, its `bars` as heights over the sheet, their thickness `bar` and the clamps' `step`."""
+    """A snow rail along a piece of the lip from p to q: its bars and the clamps that hold them."""
+    bars, clamps = rail_apart(p, q, up, n, short)
+    return bars + clamps
+
+
+def rail_apart(p, q, up, n, short=0.35):
+    """(bars, clamps) of a snow rail from p to q, to the right as seen from outside. `up` is the
+    roof's rise per metre; `n` has how far `back` from the lip the rail stands, its `bars` as
+    heights over the sheet, their thickness `bar` and the clamps' `step`."""
     long, (x, y) = math.dist(p[:2], q[:2]), blocks._right(p[:2], q[:2])
-    way, half, faces = ((q[0] - p[0]) / long, (q[1] - p[1]) / long), n["bar"] / 2, []
+    way, half = ((q[0] - p[0]) / long, (q[1] - p[1]) / long), n["bar"] / 2
+    bars, clamps = [], []
 
     def box(a, b, d, z):
         """A box along the lip between a and b, `d` in from it and `z` over the sheet there."""
@@ -140,12 +147,12 @@ def rail(p, q, up, n, short=0.35):
 
     d = n["back"]
     for h in n["bars"]:
-        faces += box(short, long - short, (d - half, d + half), (h - half, h + half))
+        bars += box(short, long - short, (d - half, d + half), (h - half, h + half))
     count = max(1, round((long - 2 * short) / n["step"]))
     for k in range(count):
         a = short + (k + 0.5) * (long - 2 * short) / count
-        faces += box(a - 0.012, a + 0.012, (d + half + 0.004, d + half + 0.03), (-0.05, n["top"]))
-    return faces
+        clamps += box(a - 0.012, a + 0.012, (d + half + 0.004, d + half + 0.03), (-0.05, n["top"]))
+    return bars, clamps
 
 
 def eave(points, z, n, closed=False):
