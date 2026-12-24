@@ -11,7 +11,7 @@ touches the wall at `a` and counts as it does.
 import math
 from itertools import accumulate, pairwise
 
-from facade import blocks, bow, patchwork
+from facade import blocks, bow, lowroof, patchwork
 from facade.lines import steps
 from facade.relief import merged
 from panzercenter.lantern import lantern
@@ -120,7 +120,20 @@ def window(wall, a, k):
         sides = [[p, q, t, r] for (p, r), (q, t) in zip(ring, [*ring[1:], ring[0]], strict=True)]
         # the foot and the two upright sides are flat, the head is round
         made.append({"wall": [*sides[:2], sides[-1]], "round wall": sides[2:-1]})
-    return merged(*made, patchwork.skin(flat, openings.opening(k, (a, 0))[0]))
+    bars = {"frame": _posts(flat, a, k)} if "proud" in k else {}
+    return merged(*made, patchwork.skin(flat, openings.opening(k, (a, 0))[0]), bars)
+
+
+def _posts(line, a, k):
+    """The posts of an arched window as bodies of their own, `proud` [how far before its rails, how
+    wide], from its foot up into the frame along the curve."""
+    made, r, back, (out, wide) = [], k["half"] - k["bar"], k["back"], k["proud"]
+    for middle, _ in k["posts"]:
+        top = k["spring"] + math.sqrt(r**2 - (abs(middle) + wide / 2) ** 2) + 0.03
+        ring = [(-back - 0.02, k["foot"]), (out - back, k["foot"])]
+        ring += [(o, top) for o, _ in ring[::-1]]
+        made += lowroof.bracket(line, a + middle, wide, ring)
+    return made
 
 
 def hole(a, k):
@@ -144,10 +157,9 @@ def base(wall, ends, turns, b):
     low, high = b["courses"][0][0], b["courses"][-1][1]
     strip(b["foot"], low - 2 * g, 0.054, "stone")
     strip(low - 3 * g, high + 2 * g, 0.027, "joint")
-    count = max(1, round((a1 - a0) / b["stone"]))
     for i, (z0, z1) in enumerate(b["courses"]):
-        cuts = [a0 + (k + 0.5 * (i % 2)) * (a1 - a0) / count for k in range(count + 1)]
-        cuts = [a0, *(c for c in cuts if a0 + 0.2 < c < a1 - 0.2), a1]
+        cuts = [c for c in _joints(wall, a0, a1, b["stone"], i % 2) if a0 + 0.2 < c < a1 - 0.2]
+        cuts = [a0, *cuts, a1]
         for p, q in pairwise(cuts):
             ends = p + g / 2 * (p != a0), q - g / 2 * (q != a1)
             strip(z0 + g / 2, z1 - g / 2, 0.0, "stone", *ends)
@@ -157,10 +169,28 @@ def base(wall, ends, turns, b):
     return merged(*made)
 
 
+def _joints(wall, a0, a1, stone, odd):
+    """Where the upright joints of a course stand: in every other course over the middle of a stone.
+    Where a wall turns, a stone runs round the corner."""
+    marks, out = [a0, *(c for c in getattr(wall, "corners", ()) if a0 < c < a1), a1], []
+    for p, q in pairwise(marks):
+        count = round((q - p) / stone)
+        shift = odd / 2 if len(marks) == 2 else (1 + odd) / 2
+        steps_ = (p + (k + shift) * (q - p) / count for k in range(count))
+        out += [c for c in steps_ if len(marks) == 2 or p + 0.1 < c < q - 0.1]
+    return out
+
+
+def lifted(b, by):
+    """The base `b` with all its heights `by` metres higher."""
+    up = {"foot": b["foot"] + by, "cap": [[o, z + by] for o, z in b["cap"]]}
+    return b | up | {"courses": [[z + by for z in course] for course in b["courses"]]}
+
+
 def bases(v, plan):
     """The base of the plan's kind `base` along a front between its two `ends`, with a gap at each
-    opening of `gaps`, [middle, half its width]."""
-    wall, b = front(v["front"]), plan["base"]
+    opening of `gaps`, [middle, half its width], and `lift` metres higher than the kind tells."""
+    wall, b = front(v["front"]), lifted(plan["base"], v.get("lift", 0.0))
     first, last = (wall.a(p) for p in v["ends"])
     gaps = [(wall.a(p), half + b["out"]) for p, half in v["gaps"]]
     cuts = [first, *(m + side * half for m, half in gaps for side in (-1, 1)), last]

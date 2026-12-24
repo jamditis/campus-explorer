@@ -105,6 +105,7 @@ class Solids(unittest.TestCase):
                 "arcade_end_window_UNVERIFIED",
                 "arcade_lantern_UNVERIFIED",
                 "gables_doors_UNVERIFIED",
+                "gables_door_leaves_UNVERIFIED",
                 "gables_column_feet_UNVERIFIED",
                 "gables_base_UNVERIFIED",
                 "gables_stops_UNVERIFIED",
@@ -138,6 +139,20 @@ class Tower(unittest.TestCase):
         self.assertAlmostEqual(bounds(of("tower", "_cornice"))[2][1], 179.2, delta=0.05)
         top = max(bounds(faces_of(p))[2][1] for (n, _), (p, _) in ALL.items() if n == "belfry")
         self.assertAlmostEqual(top, 190.28, delta=0.15)
+
+    def test_the_base_is_that_of_the_entrance_beside_it_and_follows_the_recesses(self):
+        """Read in 040914_9312 and mcx_2019_12_IMG_3397: the cap from 140.95 to 141.17, and a step
+        back where the tall recess of each face begins."""
+        cap = of("entrance", "_base", "trim")
+        self.assertAlmostEqual(bounds(cap)[2][1], 141.17, delta=0.03)
+        for k, places in (
+            (1, ((27.2, 38.02), (31.0, 37.75), (35.5, 38.02))),
+            (0, ((36.0, 36.97), (32.0, 36.7), (29.0, 36.97))),
+        ):
+            for at, wall in places:
+                past = [f for f in cap if min(p[k] for p in f) < at < max(p[k] for p in f)]
+                out = max(p[1 - k] for f in past for p in f)
+                self.assertAlmostEqual(out, wall + 0.2, delta=0.02, msg=at)
 
     def test_each_clock_hangs_on_the_floor_of_a_sunk_panel(self):
         """The hands and faces are the area clocks'; their middle lies on the panel's floor."""
@@ -246,6 +261,20 @@ class Arcade(unittest.TestCase):
             one = [p[1] for p in east if p[2] < 146.0 and abs(p[1] - u) < 2.2]
             self.assertAlmostEqual((min(one) + max(one)) / 2, u, delta=0.01)
 
+    def test_the_posts_of_the_arches_stand_before_their_rails(self):
+        """In 100526_32275 the three posts of an arch cast shadows on the rails."""
+        frame_ = [p for f in of("arcade", "_east_wall", "frame") for p in f if p[2] < 144.5]
+        for u in (-15.13, -8.98, -2.84):
+            for off in (-1.0, 0.0, 1.0):
+                near = [p[0] for p in frame_ if abs(p[1] - u - off) < 0.08]
+                self.assertAlmostEqual(max(near), 34.84 - 0.3 + 0.07, delta=0.005)
+
+    def test_the_base_has_the_heights_read_from_close_by(self):
+        """100526_32275 and 040914_9312: the cap of the east wing's base from 141.17 to 141.37."""
+        cap = bounds(of("arcade", "_east_base", "trim"))[2]
+        self.assertAlmostEqual(cap[0], 141.17, delta=0.03)
+        self.assertAlmostEqual(cap[1], 141.37, delta=0.03)
+
 
 class Gables(unittest.TestCase):
     """The south-east pavilion: two gables alike, on the south and on the east."""
@@ -278,6 +307,25 @@ class Gables(unittest.TestCase):
             self.assertAlmostEqual(min(at), radius, delta=0.01, msg=z)
         front = [p for f in of("gables", "_portals", "trim") for p in f if 149.7 < p[2] < 149.93]
         self.assertAlmostEqual(min(p[1] for p in front), -43.13, delta=0.02)
+
+    def test_both_entrances_have_doors_under_a_solid_panel(self):
+        """The panel shows between the trees in 2j3ZqDc and 101822_8907; the four leaves under it
+        are inferred from the main entrance."""
+        doors = apart("gables")["_doors_UNVERIFIED"]
+        self.assertEqual(len(doors), 2 * 8)
+        self.assertTrue(all(140.9 < p[2] < 142.8 for p in doors))
+        seen = [p[2] for p in apart("gables")["_walls"]]
+        self.assertAlmostEqual(min(seen), (143.76 + 144.24) / 2, delta=0.02)
+
+    def test_the_columns_stand_on_pedestals(self):
+        """In 101822_8907 the western edge and the foot of one shows, in 2j3ZqDc the eastern edge
+        of the other: 1.26 m wide about the column, as at the main entrance."""
+        foot = [p for f in of("gables", "_portals", "trim") for p in f if 139.9 < p[2] < 141.62]
+        south = [p for p in foot if p[1] < -42.2]
+        self.assertAlmostEqual(min(p[0] for p in south), 26.87, delta=0.05)
+        self.assertAlmostEqual(max(p[0] for p in south), 34.27, delta=0.05)
+        shaft = [p[2] for f in of("gables", "_portals", "round trim") for p in f]
+        self.assertGreater(min(shaft), 141.8)
 
     def test_the_letters_stand_over_the_triple_window(self):
         s, u, z = bounds(of("gables", "_walls", "iron"))
@@ -397,6 +445,20 @@ class Upper(unittest.TestCase):
             self.assertEqual(len([p for p in rows[side] if p[2] > 164.3]), top, side)
             self.assertEqual(len(rows[side]), all_, side)
         self.assertEqual(sum(map(len, rows.values())), len(glass))
+
+    def test_the_blind_arches_on_the_north_are_as_wide_as_the_photograph_shows(self):
+        """Read in mcx_2019_12_IMG_3397: 4.6 m wide about the middle window of the group over it,
+        the crown at 144.45."""
+        made = [(label, *held) for (n, label), held in ALL.items() if n == "upper"]
+        named = {label: f for label, f, _ in unseen.apart(made, PLANS["upper"]["unseen"])}
+        for label, at in (("_walls", 22.81), ("_north_arches_UNVERIFIED", -15.29)):
+            floor = [
+                p for f in faces_of(named[label]) for p in f
+                if abs(p[1] - 37.56) < 0.02 and p[2] < 145 and abs(p[0] - at) < 3
+            ]  # fmt: skip
+            s, _, z = ([f(p[k] for p in floor) for f in (min, max)] for k in range(3))
+            self.assertAlmostEqual(s[1] - s[0], 4.6, delta=0.05)
+            self.assertAlmostEqual(z[1], 144.45, delta=0.05)
 
     def test_the_turrets_reach_the_measured_height(self):
         walls = bounds(of("upper", "_turrets", "wall"))[2][1]
