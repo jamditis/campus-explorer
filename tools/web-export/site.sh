@@ -48,8 +48,8 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
-# the opening poster, our own render of the opening view, from its own Release, checked by the sha256 in poster.json;
-# any failure leaves it out with a warning and the page shows the plain loading overlay. Before sw.js takes its list:
+# the opening posters, our own renders of the opening view, from their own Release, checked by the sha256 in poster.json;
+# any failure leaves that one out with a warning and the page shows the plain loading overlay. Before sw.js takes its list:
 # every visit with no shared view opens on it, offline too
 python3 "$W/poster_fetch.py" "$W/poster.json" "$OUT"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),

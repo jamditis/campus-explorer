@@ -1,11 +1,13 @@
-"""Put the opening poster in a built site: our own renders of the opening view with the trees of summer, autumn and
-winter, each in a wide and a tall shape (tools/viewer-test/poster.mjs), from the Release named in poster.json, each checked against the sha256 pinned there.
+"""Put the opening posters in a built site: our own renders of the opening view (tools/viewer-test/poster.mjs) as
+poster-<trees>-wide.webp and poster-<trees>-tall.webp, <trees> summer, autumn or winter. poster.json names for each of
+these the Release they are in and the sha256 of both files, whose names there end in wide.webp and tall.webp.
 
     python3 poster_fetch.py POSTER_JSON SITE_DIR
 
-Any failure (no network, a missing file, a wrong hash) leaves the poster out with a warning line and exits 0: the
-page then shows the plain loading overlay, so a publish never fails on it. To renew the poster: render it with
-poster.mjs from a built site of current main, upload the files and their SHA256SUMS as a new Release (tag
+The page is marked data-poster="summer winter" with the trees that are there, and shows a still only on the days when
+the trees look like it. Any failure (no network, a missing file, a wrong hash) leaves that still out with a warning line
+and exits 0: the page then shows the plain loading overlay, so a publish never fails on it. To renew the posters: render
+them with poster.mjs from a built site of current main, upload the files and their SHA256SUMS as a new Release (tag
 poster-YYYYMMDD, not marked latest), and put the new tag and hashes in poster.json.
 """
 
@@ -18,40 +20,57 @@ import urllib.request
 URL = "https://github.com/jamditis/campus-explorer/releases/download/{tag}/{name}"
 
 
-def fetch(pin, site, get=None):
-    """Write each pinned file into site; returns (written, warnings). `get(url) -> bytes` is for tests."""
+def shape(name):
+    """wide or tall, of a file's name in its Release."""
+    return name.removesuffix(".webp").rsplit("-", 1)[1]
+
+
+def fetch(pins, site, get=None):
+    """Write each pinned still into site; returns (written, warnings). `get(url) -> bytes` is for tests."""
     get = get or (lambda url: urllib.request.urlopen(url, timeout=30).read())
-    got, warnings = {}, []
-    for name, want in pin["files"].items():
-        try:
-            data = get(URL.format(tag=pin["tag"], name=name))
-        except Exception as e:  # noqa: BLE001 (any fetch failure leaves the poster out)
-            warnings.append(f"{name}: not fetched ({e})")
+    written, warnings, there = [], [], []
+    for trees, pin in pins.items():
+        got = {}
+        for name, want in pin["files"].items():
+            try:
+                data = get(URL.format(tag=pin["tag"], name=name))
+            except Exception as e:  # noqa: BLE001 (any fetch failure leaves the still out)
+                warnings.append(f"{trees}: {name}: not fetched ({e})")
+                continue
+            have = hashlib.sha256(data).hexdigest()
+            if have != want:
+                warnings.append(
+                    f"{trees}: {name}: sha256 {have[:12]} is not the pinned {want[:12]}"
+                )
+                continue
+            got[f"poster-{trees}-{shape(name)}.webp"] = data
+        # both or neither: one shape alone would show no still on half the screens
+        if len(got) < len(pin["files"]):
             continue
-        have = hashlib.sha256(data).hexdigest()
-        if have != want:
-            warnings.append(f"{name}: sha256 {have[:12]} is not the pinned {want[:12]}")
-            continue
-        got[name] = data
-    if warnings:  # all or none: a missing one would show the plain overlay on some screens or days
-        return [], warnings
-    for name, data in got.items():
-        with open(os.path.join(site, name), "wb") as fh:
-            fh.write(data)
-    mark(site)
-    return sorted(got), []
+        for name, data in got.items():
+            with open(os.path.join(site, name), "wb") as fh:
+                fh.write(data)
+        written += got
+        there.append(trees)
+    if there:
+        mark(site, there)
+    return sorted(written), warnings
 
 
-def mark(site):
-    """Mark the built page data-poster, so the page asks for the poster only when the build placed it."""
+def mark(site, there):
+    """Mark the built page with the stills that are in place, so that it asks for no other."""
     page = os.path.join(site, "index.html")
     if not os.path.exists(page):
         return
     with open(page, encoding="utf-8") as fh:
         html = fh.read()
-    if "<html lang=\"en\">" in html:
+    if '<html lang="en">' in html:
         with open(page, "w", encoding="utf-8") as fh:
-            fh.write(html.replace("<html lang=\"en\">", "<html lang=\"en\" data-poster>", 1))
+            fh.write(
+                html.replace(
+                    '<html lang="en">', f'<html lang="en" data-poster="{" ".join(there)}">', 1
+                )
+            )
 
 
 def main():
@@ -66,7 +85,7 @@ def main():
     for w in warnings:
         print(f"site: warning: opening poster left out: {w}")
     if written:
-        print(f"site: opening poster {pin['tag']}: {', '.join(written)}")
+        print(f"site: opening posters: {', '.join(written)}")
     return 0
 
 
