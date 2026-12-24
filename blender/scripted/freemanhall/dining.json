@@ -32,11 +32,6 @@
           ]
         },
         {
-          "label": "_patio_edge_UNVERIFIED",
-          "key": "sill",
-          "boxes": [[[50.0, 58.5], [15.25, 16.0], [125.2, 126.215]]]
-        },
-        {
           "label": "_east_and_north_walls_UNVERIFIED",
           "key": "brick",
           "boxes": [

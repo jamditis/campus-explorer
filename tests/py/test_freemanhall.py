@@ -37,6 +37,7 @@ MODULES = {
 }
 PLANS = {n: json.loads((FOLDER / f"{n}.json").read_text())["buildings"][0] for n in MODULES}
 ALL = {(n, label): (a, b) for n, m in MODULES.items() for label, a, b in m.parts(PLANS[n])}
+PLACE = frame(PLANS["dining"])
 WEST, NORTH = Side(0.0, 0).line, Side(0.0, 270).line
 STRIPS = ALL["tower", "_west_strips"][0]
 HIDDEN = {
@@ -46,7 +47,6 @@ HIDDEN = {
     ("dining", "_east_and_north_walls_UNVERIFIED"),
     ("dining", "_east_glass_UNVERIFIED"),
     ("dining", "_west_entrance_UNVERIFIED"),
-    ("dining", "_patio_edge_UNVERIFIED"),
     ("diningroof", "_canopies_UNVERIFIED"),
     ("diningroof", "_machines_UNVERIFIED"),
     ("roof", "_fans_and_antennas_UNVERIFIED"),
@@ -290,11 +290,19 @@ class Dining(unittest.TestCase):
             self.assertAlmostEqual(at, u, delta=0.02)
 
     def test_the_patio_reaches_the_glass(self):
-        """The ground's patio (126.20) ends at u 15.3; the hall's own edge goes on to the wall."""
-        _, u, z = bounds(faces_of(ALL["dining", "_patio_edge_UNVERIFIED"][0]))
-        self.assertLess(u[0], 15.3)
-        self.assertGreater(u[1], 15.95)
-        self.assertTrue(126.2 < z[1] < 126.23)
+        """The quads' ground runs on under the glass (u 15.95), level with its foot at 126.20."""
+        quad = json.loads((SCRIPTED / "quads" / "chapin_quad.json").read_text())
+        ring = next(
+            s["ring"] for s in quad["surfaces"] if s["name"] == "ch terrace at the dining hall"
+        )
+        x0, y0, _ = PLACE(0, 0, 0)
+        (tx, ty), (nx, ny) = ((p[0] - x0, p[1] - y0) for p in (PLACE(1, 0, 0), PLACE(0, 1, 0)))
+        ends = [((x - x0) * tx + (y - y0) * ty, (x - x0) * nx + (y - y0) * ny) for x, y, *_ in ring]
+        inside = [s for s, u in ends if u > 15.95]
+        self.assertLess(min(inside), 50.0)
+        self.assertGreater(max(inside), 58.5)
+        for *_, z in quad["fields"]["ch dining terrace"][-2:]:
+            self.assertAlmostEqual(z, 126.2, delta=0.02)
 
 
 class Old(unittest.TestCase):
