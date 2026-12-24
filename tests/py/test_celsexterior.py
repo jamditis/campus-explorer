@@ -88,9 +88,9 @@ class Solids(unittest.TestCase):
     def test_the_building_stays_light(self):
         rings = [f for parts, _ in ALL.values() for f in faces_of(parts)]
         rods = sum(len(rods) for _, rods in ALL.values())
-        # Blender joins faces that lie in one plane: about 88,000 are left there, of a budget of
+        # Blender joins faces that lie in one plane: about 89,000 are left there, of a budget of
         # 90,000
-        self.assertLess(sum(len(r) - 2 for r in rings) + 12 * rods, 106_000)
+        self.assertLess(sum(len(r) - 2 for r in rings) + 12 * rods, 107_000)
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
         found = {
@@ -103,6 +103,7 @@ class Solids(unittest.TestCase):
             found,
             {
                 "_service_floor_UNVERIFIED",
+                "_service_door_UNVERIFIED",
                 "_north_porch_door_UNVERIFIED",
                 "_south_porch_floor_UNVERIFIED",
                 "_north_porch_floor_UNVERIFIED",
@@ -220,7 +221,7 @@ class Walls(unittest.TestCase):
             self.assertAlmostEqual(z[1], 147.97, delta=0.02)
 
     def test_the_attic_is_open_up_to_the_soffit(self):
-        board = bounds(of("walls", "", "soffit"))[2]
+        board = bounds([f for f in of("walls", "", "soffit") if f[0][2] > 150])[2]
         self.assertAlmostEqual(board[0], 158.2, delta=0.01)
         self.assertGreater(board[1], 158.62)  # the soffit's underside
         wide = {v["wide"] for v in PLANS["walls"]["attic"]["louvres"] if v["front"] == "west"}

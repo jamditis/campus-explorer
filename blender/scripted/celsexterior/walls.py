@@ -127,13 +127,14 @@ def arched(plan, body):
 
 
 def service(plan, body):
-    """The recess of the service entrance with its door."""
+    """The recess of the service entrance with its two-leaved door."""
     n, (z0, z1) = plan["service"], plan["service"]["z"]
-    d, door = n["deep"], n["door"]
-    add(body, n["front"], [
-        Patch(*body.a(n["front"], *n["at"]), z0, z1, d, "wall"),
-        Patch(*body.a(n["front"], *door["at"]), z0, door["head"], d + door["back"], "door"),
-    ])  # fmt: skip
+    d, door, front = n["deep"], n["door"], n["front"]
+    g = {**plan["door"], "back": d + door["back"]}
+    joint = [-door["joint"], door["joint"]], [z0, door["head"] - g["edge"]]
+    v = {"z": (z0, door["head"]), "bars": [("soffit", *joint, g["back"] + g["step"] + 0.02)]}
+    add(body, front, [Patch(*body.a(front, *n["at"]), z0, z1, d, "wall")])
+    add(body, front, leaf(body.a(front, *door["at"]), v, g))
 
 
 def service_floor(plan, body):
