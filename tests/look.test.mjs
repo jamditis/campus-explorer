@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers } from '../viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, asphaltGain, asphaltTone } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
@@ -177,4 +177,13 @@ test('a surface that stands many times takes its picture by the side that it has
   const src = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), from = src.indexOf('vec4 tpW = vec4(transformed, 1.0);'), shader = src.slice(from, src.indexOf('`', from));
   assert.match(shader, /tpW = instanceMatrix \* tpW;/); assert.match(shader, /tpN = mat3\(instanceMatrix\) \* /, 'a trunk that is turned by a quarter showed streaks across it');
   assert.match(shader, /vTpNrm = normalize\(mat3\(modelMatrix\) \* tpN\);/);
+});
+
+test('asphalt lies between the old roads and grey lots of the photographs, and keeps the order of its tones', () => {
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, of = v => lum(asphaltTone([v, v, v]));
+  assert.ok(Math.abs(of(0.02) - 0.11) < 0.001 && Math.abs(of(0.58) - 0.19) < 0.001);
+  assert.ok(of(0.3) < of(0.35) && of(0.35) < of(0.4));
+  assert.equal(asphaltGain({ r: 0, g: 0, b: 0 }), 1);
+  const [r, g, b] = asphaltTone([0.3, 0.3, 0.3]);
+  assert.ok(r > g && g > b, 'a little warm');
 });

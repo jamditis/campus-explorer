@@ -42,6 +42,24 @@ export const MEASURED = {
   'SPR_roof_membrane_grey': [0.73, 0.73, 0.701],
 };
 
+/** What the viewer makes of an asphalt's colour. Colours sampled from the ortho come out far too pale (up to linear
+ * 0.58, like fresh concrete): each surface keeps its relative tone, between the tones the photographs show, `low` (the
+ * old roads) and `high` (grey lots and the roads of the scripted build). Then WARM in look.js: channel gains, and the
+ * share of its hue it loses. */
+export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.19, warm: [1.04, 1, 0.92], desat: 0.55 };
+/** The factor on an asphalt's colour (linear r, g, b) that brings its light between those tones. */
+export function asphaltGain(color) {
+  const l = lum(color);
+  return l > 0 ? Math.min(ASPHALT.high, Math.max(ASPHALT.low, l * ASPHALT.gain)) / l : 1;
+}
+/** A linear [r, g, b] asphalt as it is drawn: the tone every road has whose picture is the plain asphalt texture (its mean is 1). */
+export function asphaltTone([r, g, b]) {
+  const k = asphaltGain({ r, g, b }), l = k * lum({ r, g, b });
+  return [r, g, b].map((v, i) => (k * v + (l - k * v) * ASPHALT.desat) * ASPHALT.warm[i]);
+}
+/** The road surface of the scripted build: COLOUR["asphalt"] in blender/scripted/ground.py. */
+export const ROAD_ASPHALT = [0.5, 0.5, 0.49];
+
 function setColor(color, rgb) {
   if (typeof color.setRGB === 'function') color.setRGB(rgb[0], rgb[1], rgb[2]);
   else { color.r = rgb[0]; color.g = rgb[1]; color.b = rgb[2]; }

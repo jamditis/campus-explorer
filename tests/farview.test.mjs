@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
 import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
@@ -65,11 +66,21 @@ test('a bed plant keeps the colour of its plan; trees and the older shrubs take 
   for (const n of ['Leaf_RedMaple', 'ShrubLeafCard_Boxwood', 'needle_WhitePine', 'SW_foliage_hedge', 'SW_foliage_blossom_ffffff', '', undefined]) assert.equal(ownLeaf(n), false, String(n));
 });
 
-test('open land and the old streets are as light as in the photographs, against walls of 0.6', () => {
+test('open land is as light as in the photographs, against walls of 0.6', () => {
   const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, lawn = LAND_BASE.map((v, i) => v * LAND_LIFT[i]), land = lum(lawn);
   assert.ok(land > 0.11 && land < 0.13, `lawn ${land}`); // about a seventh as light as a sunlit white wall, on screen
   assert.ok(lawn[0] / lawn[1] > 0.55 && lawn[0] / lawn[1] < 0.65, `green, not olive: ${lawn[0] / lawn[1]}`); // the summer photographs
-  assert.ok(lum(STREET.tone) > 0.1 && lum(STREET.tone) < 0.12); // the lowest tone look.js gives the modelled roads
+});
+
+test('a street on the far land has the tone of the modelled roads, so a road that goes on out there does not change', () => {
+  const read = f => readFileSync(new URL(`../blender/scripted/${f}`, import.meta.url), 'utf8');
+  const numbers = (s, re) => re.exec(s)[1].split(',').map(Number);
+  // the road as the build colours it, without a paint sheet and with one (the sheet's grey, sRGB)
+  assert.deepEqual(numbers(read('ground.py'), /"asphalt": \((0[^)]*)\)/), ROAD_ASPHALT);
+  const sheet = numbers(read('paint.py'), /"asphalt": \(([^)]*)\)/).map(v => ((v / 255 + 0.055) / 1.055) ** 2.4);
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  assert.deepEqual(STREET.tone, asphaltTone(ROAD_ASPHALT));
+  assert.ok(Math.abs(lum(STREET.tone) / lum(sheet) - 1) < 0.02, `${lum(STREET.tone)} and ${lum(sheet)}`);
 });
 
 test('the far ground starts in the tone of the lawns it meets and has its own a few kilometres on, without a step', () => {
