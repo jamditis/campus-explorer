@@ -1,0 +1,28 @@
+{
+ "zone": "Finley Hall walls",
+ "buildings": [{
+  "name": "walls",
+  "style": "finley_hall",
+  "frame": {"origin": [-15.148, 108.2], "toward": [-0.91754, 0.39764]},
+  "evidence": "Outline, roof levels and ground: laser scan of 2023 (+-3 cm). North front: photographs of summer 2025 and autumn 2026 from the quad, solved together with the scan (sub-pixel; +-2 cm along the wall and in height, +-8 cm in depth). East part of the north front and the bridge: a photograph of December 2026 (+-2 cm). West end: a photograph of November 2026 (+-3 cm). South front: a photograph of summer 2026 (+-3 cm along, +-6 cm in height). East wall and roof edges: aerial photographs of 2017 and 2022 (+-12 cm).",
+  "unverified": "Parts of their own: the west wall south of the low block, the low block's south side, and the foot of the south wall behind the hedges. In text only: where the gallery window begins behind a post of the bridge, the header over it, and the depth of the frames.",
+  "foot": 137.8,
+  "ends": {"east": [0.03, 0.43], "west": [43.1, 43.5], "u": {"east": [-0.12, 21.92], "west": [-0.03, 21.92]}, "concrete": 21.4, "parapet": 145.92},
+  "high": {"s": [0.0, 43.65], "u": [0.0, 13.55], "edge": [[146.12, 146.28, 0.0], [146.0, 146.12, 0.02]], "slab": [145.86, 146.0, 0.05], "rim": 0.12, "roof": 146.17, "south_edge": [145.98, 146.28], "white_edge": [145.93, 146.28]},
+  "clerestory": {"u": 13.3, "z": [145.62, 145.98], "post": 0.36, "bar": 0.05},
+  "low": {"s": [0.43, 43.1], "u": [13.3, 21.88], "edge": [[145.26, 145.42, 0.0], [145.15, 145.26, 0.02]], "slab": [145.03, 145.15, 0.05], "rim": 0.35, "roof": 145.33, "coping": [145.92, 145.97, 0.05]},
+  "block": {"s": [43.5, 46.68], "u": [8.8, 17.05], "edge": [[145.27, 145.42, 0.0], [145.16, 145.27, 0.02]], "slab": [145.07, 145.16, 0.05], "rim": 0.12, "roof": 145.35, "wall": [46.05, 46.4], "wall_u": [9.0, 16.9], "pier": [43.5, 43.98], "panel": [141.35, 145.02], "set_back": 0.12, "foot_top": 139.09, "foot_to": 12.03, "stub": [46.1, 46.34, 140.35]},
+  "north": {"pitch": 4.3, "bays": 7, "bay": [13.45, 17.35], "pier": [13.05, 13.45], "lights": [1.3, 2.6], "end": 43.1, "z": {"sill": 140.36, "foot": 140.43, "rails": [141.06, 142.14, 143.48, 144.06], "head": 145.69}, "d": {"pier": 0.3, "mullion": 0.38, "sill": 0.41, "frame": 0.45, "panel": 0.475, "glass": 0.49, "base": 0.46}, "kinds": [["ggpgg", "ggvgg", "ggpgg"], ["ggpgg", "glpgg", "ggpgg"], ["ggpgg", "ggvgg", "glpgg"], ["ggpgg", "glpgg", "ggpgg"], ["ggpgg", "ggvgg", "ggpgg"], ["ggpgg", "ggpgg", "ggpgg"], ["glpgg", "ggvgg", "ggpgg"]]},
+  "south": {"pitch": -4.3, "bays": 10, "bay": [39.2, 43.12], "pier": [38.82, 39.2], "lights": [1.32, 2.61], "z": {"sill": 140.82, "foot": 140.9, "rails": [141.54, 142.23, 143.6, 144.19], "head": 145.0}, "d": {"pier": 0.68, "mullion": 0.74, "sill": 0.77, "frame": 0.81, "panel": 0.835, "glass": 0.85, "base": 0.82}, "kinds": [["ggpbg", "ggpgg", "ggpgg"], ["ggsgg", "lgpbg", "wgpgg"], ["ggpgg", "ggpbg", "ggpgg"], ["wgpgg", "ggpbg", "ggpgg"], ["ggpgg", "wgpgg", "ggpbg"], ["lgpgg", "ggpbg", "ggpgg"], ["ggpgg", "ggpgg", "ggpbg"], ["ggpgg", "ggpgg", "ggpgg"], ["ggpbg", "ggpgg", "ggpbg"], ["ggpgg", "ggpgg", "ggpgg"]]},
+  "bar": {"rail": 0.055, "mullion": 0.11, "end": 0.09},
+  "entrance_wall": {"s": [0.43, 13.05], "d": 0.57, "piers": [[0.43, 1.25], [4.45, 4.85], [8.75, 9.15]], "joints": {"z": [141.08, 142.37, 143.49], "s": [11.26], "wide": 0.012, "deep": 0.01}, "header": [145.65, 145.84, 0.5], "block": {"top": 139.165, "bevel": 0.035, "d": 0.53, "courses": [139.005, 138.785, 138.6, 138.4], "from": 9.6, "long": 0.405, "joint": 0.01, "deep": 0.008}},
+  "slots": [{"s": [12.0, 13.05], "posts": []}, {"s": [1.25, 3.03], "posts": []}],
+  "slot": {"d": 0.53, "glass": 0.6, "z": [139.18, 145.65], "bar": 0.09, "rails": [[141.04, 141.11], [142.08, 142.37], [143.5, 143.57]]},
+  "door": {"s": [6.09, 8.2], "z": [138.62, 141.1], "d": 0.6, "leaves": [[6.12, 7.054], [7.06, 8.052]], "stile": 0.138, "rails": [139.585, 140.275], "rail": 0.06, "foot": 0.35, "handles": [6.985, 7.13], "sign": [141.12, 141.36, 0.53]},
+  "west": {"base": [0.16, 8.95, 140.1], "stub": [4.35, 4.8, 140.49], "panel": [2.1, 6.9, 143.5, 145.19], "louvre": [2.43, 2.97, 140.78, 141.44]},
+  "roll_up": {"s": [39.25, 43.02], "z": [138.58, 140.76], "d": 0.95, "pitch": 0.095, "frame": 0.08},
+  "white_door": {"s": [26.45, 28.7], "z": [138.6, 140.76], "d": 0.9, "panels": 4, "frame": 0.07},
+  "blue_door": {"s": [25.02, 25.94], "z": [138.61, 140.76], "d": 0.9, "frame": 0.06},
+  "zones": [{"name": "west_wall_south_end", "s": [43.2, 43.62], "u": [17.08, 21.36], "z": [137.0, 145.9]}, {"name": "low_block_south_side", "s": [43.52, 46.03], "u": [16.0, 16.99], "z": [137.0, 145.06]}, {"name": "south_foot_behind_hedges", "s": [0.52, 21.6], "u": [20.8, 21.3], "z": [137.0, 140.8]}]
+ }]
+}

@@ -1,0 +1,31 @@
+{
+  "zone": "Dickson Hall west entrance",
+  "buildings": [
+    {
+      "name": "entrance",
+      "style": "dickson_hall",
+      "frame": {"origin": [-176.03, 159.09], "toward": [-0.073762, -0.997276]},
+      "evidence": "Photograph of October 2022 from the south-west, camera solved to 0.3 px (1.2 cm). The entrance takes the place of bays 17 and 18 of the west front, below the arched windows.",
+      "unverified": "The depth of the recess (0.9, from the posts of the storefront, +-10 cm). The letters are the colour of the blocks and hard to read (+-5 cm): the end of the line and the gap between the words are seen, the start follows from the letters of the south-east portal. What stands behind the glass.",
+      "s": [50.505, 56.397],
+      "centre": 53.45,
+      "top": 148.80,
+      "foot": 136.4,
+      "group": [50.91, 55.99],
+      "openings": [[50.91, 53.05], [53.85, 55.99]],
+      "back": 0.26,
+      "third": {"head": 147.38, "meeting": [146.34, 146.42], "panel": [145.04, 145.38], "sill": [144.91, 144.96]},
+      "spandrel": [144.13, 144.91],
+      "second": {"head": 144.13, "panel": [143.75, 144.03], "meeting": [142.74, 142.81], "sill": [141.67, 141.73]},
+      "brick": [141.303, 141.67],
+      "band": [140.50, 141.303],
+      "letters": {"at": [["D", 52.1, 52.321], ["I", 52.354, 52.453], ["C", 52.494, 52.674], ["K", 52.715, 52.936], ["S", 52.953, 53.092], ["O", 53.1, 53.33], ["N", 53.355, 53.568], ["H", 53.822, 54.035], ["A", 54.051, 54.273], ["L", 54.297, 54.461], ["L", 54.486, 54.65]], "z": [140.80, 141.02], "out": 0.03},
+      "recess": {
+        "s": [50.91, 55.98], "middle": 53.45, "head": 140.50, "floor": 137.15, "cover": 137.20, "deep": 0.9,
+        "posts": [50.95, 51.60, 52.59, 53.45, 54.31, 55.30, 55.94], "post": 0.07, "tall": [51.60, 53.45, 55.30], "tall_to": 140.25,
+        "doors": [[52.59, 53.45], [53.45, 54.31]], "rail": 138.35, "header": [139.21, 139.64],
+        "bow": {"half": 1.815, "spring": 139.83, "crown": 140.17, "bar": 0.06}
+      }
+    }
+  ]
+}

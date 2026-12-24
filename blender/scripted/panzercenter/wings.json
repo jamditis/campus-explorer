@@ -1,0 +1,24 @@
+{
+  "zone": "Panzer center low side wings",
+  "buildings": [
+    {
+      "name": "wings",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "slope": 0.575,
+      "soffit": 125.28,
+      "eave_z": 125.56,
+      "top": 127.65,
+      "flat": 127.13,
+      "south": {"eave_s": -5.65, "eave_u": 0.95, "walls_s": [-4.95, 1.2], "walls_u": [1.75, 9.7], "foot": 119.5},
+      "north": {"eave_s": 23.5, "eave_u": 0.95, "walls_s": [16.7, 22.75], "walls_u": [1.65, 9.7], "foot": 120.0},
+      "gym": 8.75,
+      "seams": {"pitch": 0.42, "wide": 0.035, "high": 0.045, "short": 0.06},
+      "window": {"u": 0, "s_south": [-3.9, -0.3], "s_north": [18.2, 21.8], "z": [123.05, 124.55], "g": {"back": 0.08, "bar": 0.07, "deep": 0.045, "frame": "maroon", "pane": "glass"}, "bars": 3},
+      "grille": {"pitch": 0.16, "slope": 0.7, "wide": 0.022},
+      "sill": {"z": [122.92, 123.068], "out": 0.06, "wider": 0.05},
+      "evidence": "2023 laser scan: eaves, slopes, upper edges and the flat middle of both roofs (3 cm), the walls' planes by the ground in front (10 cm). The corner of a dark red framed window with a black slanted grille and a sill beside each end of the front in the photograph of 2026.",
+      "unverified": "Everything of the walls but those two window corners: the number and width of the windows, the plain end walls. The south wing's edge toward the gymnasium."
+    }
+  ]
+}

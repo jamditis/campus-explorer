@@ -1,0 +1,27 @@
+{
+  "zone": "Panzer center link, stair tower and west block",
+  "buildings": [
+    {
+      "name": "westblock",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "g": {"back": 0.02, "bar": 0.07, "deep": 0.045, "frame": "maroon", "pane": "glass", "step": 0.015, "leaf": "door", "stile": 0.12},
+      "block": {"s": [-6.6, 16.45], "u": [46.4, 53.76], "z": [117.6, 125.7]},
+      "fascia": {"z": [125.43, 125.79], "out": 0.07, "link_z": [125.33, 125.61]},
+      "sill": {"high": 0.09, "out": 0.04},
+      "window": {"u": [47.18, 49.3], "z": [123.22, 125.3], "posts": [48.15], "rails": [123.68]},
+      "door": {"u": [47.16, 49.1], "z": [118.35, 120.5], "posts": [48.145], "leaves": [[47.23, 48.13], [48.16, 49.03]], "frame": "unit", "lights": [[119.46, 120.28]], "stile": 0.15, "trim": [0.045, 0.026], "pulls": [[48.03, 48.105], [48.21, 48.285]], "pull_z": [[119.1, 119.45], [119.09, 119.44]]},
+      "lamp": {"u": [47.97, 48.29], "z": [120.64, 120.96], "out": 0.14},
+      "tower": {"high": {"s": [17.76, 20.72], "u": [49.39, 51.86], "z": [117.6, 127.05]}, "low": {"s": [16.47, 20.72], "u": [51.86, 53.84], "z": [117.6, 122.43]}, "coping": {"high": 0.1, "out": 0.03, "wide": 0.28, "over": 0.2}},
+      "fence": {"at": [[16.3, 50.65], [16.3, 53.46], [-6.4, 53.46]], "z": [125.72, 126.9], "rails": [126.1, 126.49, 126.9], "pitch": [1.405, 2.45]},
+      "west": {"s": [-2.1, 12.2], "u": [53.4, 53.95], "z": [117.6, 124.36], "window": [118.4, 124.3], "rails": [119.6, 121.9], "posts": 10, "hood": [[53.6, 124.33], [54.6, 124.33], [54.6, 124.43], [53.6, 125.45]]},
+      "platform": {"s": [-9.4, -6.5], "u": [46.95, 50.0], "z": [117.6, 119.18]},
+      "units": [{"s": [15.0, 16.3], "u": [48.1, 50.6], "top": 127.0}, {"s": [5.3, 8.5], "u": [48.0, 49.4], "top": 127.3}, {"s": [2.4, 4.2], "u": [48.2, 51.1], "top": 127.0}, {"s": [18.15, 19.2], "u": [47.8, 48.65], "top": 126.45}],
+      "link": {"s": [16.2, 19.9], "u": [46.4, 51.84], "z": [117.62, 125.5]},
+      "side_window": {"s": [13.85, 16.1], "z": [118.6, 125.36], "posts": [14.95], "rails": [120.9, 123.2]},
+      "flood": {"u": 50.46, "z": 126.23, "foot": [50.49, 125.74]},
+      "evidence": "North side, tower, copings, red fascia, door, windows and the fence over the north side from the photograph of the north-west corner, July 2026 (0.56 px, about 3 cm); roofs, their edges, the sloped glass and the loading platform from the 2023 laser scan (5 cm).",
+      "unverified": "The west side of the block: the scan has its foot and the glass that slopes out under the roof's edge, the photograph only the edge of the first window by the corner. The fence south of that corner. The platform and the units on the roof are plain boxes of the measured size."
+    }
+  ]
+}

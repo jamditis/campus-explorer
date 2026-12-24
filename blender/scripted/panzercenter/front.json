@@ -1,0 +1,20 @@
+{
+  "zone": "Panzer center front pavilion",
+  "buildings": [
+    {
+      "name": "front",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "walls": {"s": [1.06, 16.84], "u": [0.55, 9.15], "z": [121.7, 129.6]},
+      "pilasters": {"s": [[1.0, 1.78], [5.98, 6.84], [11.06, 11.89], [16.1, 16.9]], "face": 0.49, "back": 0.9, "piers": [[1.04, 2.035], [5.805, 7.035], [10.875, 12.095], [15.865, 16.86]], "plinth": {"z": [121.72, 122.42], "out": 0.1}, "band": {"z": [123.05, 123.2], "out": 0.035}, "string": {"z": [126.58, 126.72], "out": 0.05}, "collar": {"z": [129.3, 129.48], "out": 0.05}},
+      "windows": {"s": [[2.03, 5.8], [7.06, 10.85], [12.11, 15.91]], "z": [125.48, 128.69], "parts": 28, "back": 0.06, "deep": 0.045, "bar": 0.07, "rails": [126.55, 127.59], "ring": {"wide": 0.23, "out": 0.025}, "sill": {"z": [125.31, 125.47], "out": 0.07, "wider": 0.06}},
+      "lintel": {"z": [124.43, 124.66], "out": 0.03},
+      "door_walls": {"z": [122.24, 124.4], "glazing": {"back": 0.08, "bar": 0.08, "deep": 0.045, "frame": "maroon", "pane": "glass", "step": 0.015, "leaf": "door", "stile": 0.13}, "lights": [[122.48, 123.14], [123.37, 124.22]], "bays": [{"s": [2.05, 5.79], "posts": [3.06, 4.03], "rails": [123.33], "leaves": [[4.07, 4.84], [4.85, 5.71]], "frosted": [[0, 0], [1, 0]]}, {"s": [7.05, 10.86], "posts": [8.03, 9.87], "rails": [], "leaves": [[7.13, 7.99], [8.07, 8.945], [8.955, 9.83], [9.91, 10.78]], "frosted": []}, {"s": [12.11, 15.85], "posts": [13.87, 14.84], "rails": [123.39], "leaves": [[12.19, 13.005], [13.015, 13.83]], "frosted": [[1, 0], [2, 0]]}], "handle": {"z": [123.05, 123.37], "out": 0.075, "in": 0.055, "lean": 0.075, "radius": 0.015}, "hinges": {"s": [4.03, 5.735, 7.1, 8.03, 9.87, 10.815, 12.155, 13.87], "wide": 0.022, "d": [0.055, 0.1]}},
+      "letters": {"z": [124.82, 125.14], "out": [-0.01, 0.03], "gap": 0.2, "words": [["PANZER", [2.9, 4.85]], ["ATHLETIC", [7.7, 10.2]], ["CENTER", [12.98, 15.0]]]},
+      "lamps": {"s": [3.9, 8.95, 13.95], "z": [124.45, 124.645], "wide": 0.38, "out": 0.13},
+      "lanterns": {"s": [1.39, 6.41, 11.48, 16.5], "plate": {"z": [124.27, 124.69], "wide": 0.13}, "out": 0.61, "arm": [[0.0, 124.42], [0.2, 124.4], [0.45, 124.52], [0.61, 124.53], [0.61, 124.68]], "cup": [[0.015, 124.59], [0.05, 124.62], [0.05, 124.66], [0.1, 124.72], [0.12, 124.8], [0.12, 124.87], [0.15, 124.89]], "glass": [[0.135, 124.885], [0.195, 125.225]], "cap": [[0.215, 125.215], [0.215, 125.25], [0.06, 125.4], [0.03, 125.42], [0.045, 125.46], [0.02, 125.49], [0.03, 125.53], [0.006, 125.65]]},
+      "evidence": "Photograph of the front, July 2026, laid straight on the walls by a camera solved on the building's own corners (0.27 px, about 2 cm), and the 2023 laser scan for the wall's plane (u 0.49) and the ground (122.17). Pilasters, arches, sills, bands, letters and lanterns are read there.",
+      "unverified": "The depth of the reveals and of the ring round the arches: the photograph looks at them almost square, 2 to 8 cm. How the frosted lower panes and the pull handles are made."
+    }
+  ]
+}

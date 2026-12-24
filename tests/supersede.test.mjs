@@ -12,8 +12,8 @@ import { hashOf } from '../tools/web-export/claim.mjs';
 const tool = new URL('../tools/web-export/', import.meta.url);
 const installed = existsSync(new URL('node_modules/@gltf-transform/core', tool));
 
-/** A folder with a lawn 10 m square (x and y 0 to 10, in 1 m squares) as context.glb: `cut(rules)` runs the tool on it, `area()` measures what is left. */
-async function lawn(body) {
+/** A folder with a lawn 10 m square (x and y 0 to 10, in 1 m squares) as `tile`: `cut(rules)` runs the tool on it, `area()` measures what is left. */
+async function lawn(body, tile = 'context.glb') {
   const need = createRequire(new URL('package.json', tool));
   const { Document, NodeIO } = need('@gltf-transform/core');
   const { ALL_EXTENSIONS } = need('@gltf-transform/extensions');
@@ -28,7 +28,7 @@ async function lawn(body) {
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(P)).setBuffer(buf))
       .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint16Array(I)).setBuffer(buf));
     doc.createScene().addChild(doc.createNode('Terrain').setMesh(doc.createMesh('Terrain').addPrimitive(prim)));
-    await new NodeIO().write(join(dir, 'context.glb'), doc);
+    await new NodeIO().write(join(dir, tile), doc);
     const cut = areas => {
       writeFileSync(join(dir, 'rules.json'), JSON.stringify({ areas }));
       return execFileSync(process.execPath, ['supersede.mjs', join(dir, 'rules.json'), dir], { cwd: tool, encoding: 'utf8', stdio: 'pipe' });
@@ -37,7 +37,7 @@ async function lawn(body) {
       await MeshoptDecoder.ready;
       const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
       let sum = 0;
-      for (const node of (await io.read(join(dir, 'context.glb'))).getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
+      for (const node of (await io.read(join(dir, tile))).getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
         const pos = p.getAttribute('POSITION'), ix = p.getIndices().getArray(), w = node.getWorldMatrix();
         const q = i => { const v = pos.getElement(ix[i], []); return [w[0] * v[0] + w[4] * v[1] + w[8] * v[2] + w[12], w[2] * v[0] + w[6] * v[1] + w[10] * v[2] + w[14]]; };
         for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [q(i), q(i + 1), q(i + 2)]; sum += Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2; }
@@ -70,3 +70,9 @@ test('a grown outline cuts a tile again only when the area names its earlier rul
   cut([grown]);
   assert.ok(Math.abs(await area() - 35) < 0.5, `after a second run: ${await area()}`);
 }));
+
+test('a scripted volume cuts a shared scripted tile where no area claims ground', { skip }, () => lawn(async (cut, area) => {
+  const hall = { name: 'hall', skip: false, volumes: [{ name: 'old rooms', ring: square(6.5, 11), drop: 'all', scripted: true }] };
+  cut([hall]);
+  assert.ok(Math.abs(await area() - 65) < 0.5, `x 0 to 6.5 stays, 65 m2: ${await area()}`);
+}, 'sw_t_0_0.glb'));

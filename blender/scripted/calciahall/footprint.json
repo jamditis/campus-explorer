@@ -1,0 +1,57 @@
+{
+  "zone": "calciahall",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "calcia_hall_old",
+        "meshes": [
+          "Calcia Hall walls",
+          "Calcia Hall roof (LiDAR)",
+          "PS_Calcia_slot_reveals_glass_UNVERIFIED",
+          "OO_skirt_Calcia Hall walls",
+          "PR_Calcia_slot_surrounds_UNVERIFIED",
+          "OR_base_Calcia Hall walls",
+          "Calcia_coping.001",
+          "PT_Calcia_slot_glazing_UNVERIFIED",
+          "WS446_Calcia_entrance_UNVERIFIED"
+        ],
+        "why": "The hall is built whole here from photographs and the 2023 LiDAR: its old walls, roof, window slots, coping, skirt and the guessed entrance go."
+      },
+      {
+        "name": "calcia_hall_in_shared_meshes",
+        "ring": [
+          [-86.3, 141.25],
+          [-98.36, 142.18],
+          [-98.11, 145.47],
+          [-99.71, 145.59],
+          [-99.59, 147.19],
+          [-102.78, 147.43],
+          [-101.54, 163.58],
+          [-103.64, 166.25],
+          [-102.92, 175.62],
+          [-107.91, 176.01],
+          [-107.7, 178.8],
+          [-109.69, 178.95],
+          [-108.3, 197.1],
+          [-107.9, 197.07],
+          [-105.99, 221.99],
+          [-96.82, 221.29],
+          [-96.83, 219.89],
+          [-83.66, 218.88],
+          [-83.88, 216.09],
+          [-73.51, 215.29],
+          [-77.42, 164.24],
+          [-79.99, 160.83],
+          [-81.14, 145.77],
+          [-84.33, 146.02],
+          [-84.45, 144.42],
+          [-86.05, 144.55]
+        ],
+        "keep": [
+          "^(?!(?:Roof_hvac|Roof_vent|el_vent_hoods|Roof_coping))"
+        ],
+        "why": "The old boxes and vents on the hall's roofs and the campus-wide coping were joined with other buildings' meshes; the ring, 1 m outside the walls, takes only the pieces that stand on Calcia Hall. It stands for the area calciacoping too, which took the doubled Roof_coping off this hall: no published tile carries its mark or that mesh any more."
+      }
+    ]
+  }
+}

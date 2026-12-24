@@ -1,6 +1,6 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). Exterior walls, windows and roof: ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo and the walk-off mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: floor 1 is the lobby's terrazzo throughout (its slabs take the lobby's stone, so the hall, the corridor and the east bay read as one floor), floor 1 has a dark skirting (`skirting`), and the room doors on floor 1 are shut (`shut`: a wood leaf in a maroon frame), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
+ "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). The outer walls to the west and north stand where the photographs and the scan put them (front.json, 23 Dec 2026): the wings' inner face is 1.6 to 2 m further in than the rooms were first drawn, the entrance 1.3 m, so slabs, the mat, the hall's floor and tiers and the light strips end there. Exterior: front.json and roofs.json, the east and south walls ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo and the walk-off mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: floor 1 is the lobby's terrazzo throughout (its slabs take the lobby's stone, so the hall, the corridor and the east bay read as one floor), floor 1 has a dark skirting (`skirting`), and the room doors on floor 1 are shut (`shut`: a wood leaf in a maroon frame), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
  "interiors": [
   {
    "name": "CCOM_F1", "skirting": true,
@@ -11,56 +11,56 @@
    "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
    "outline": [
     [
-     -10.76,
-     41.65
+     -9.968,
+     39.463
     ],
     [
-     -14.7,
-     24.12
+     -14.088,
+     22.224
     ],
     [
-     -18.3,
-     25.03
+     -17.949,
+     23.147
     ],
     [
-     -20.0,
-     18.34
+     -19.198,
+     17.918
     ],
     [
-     -18.68,
-     17.56
+     -17.795,
+     17.583
     ],
     [
-     -20.92,
-     8.15
+     -20.052,
+     8.139
     ],
     [
-     -19.12,
-     7.6
+     -17.594,
+     7.551
     ],
     [
-     -26.21,
-     -21.4
+     -24.603,
+     -21.783
     ],
     [
      -13.88,
      -24.41
     ],
     [
-     -12.38,
-     -18.18
+     -12.358,
+     -18.088
     ],
     [
-     -10.59,
-     -18.61
+     -10.567,
+     -18.515
     ],
     [
-     18.99,
-     -25.82
+     18.319,
+     -25.418
     ],
     [
-     20.88,
-     -18.11
+     20.109,
+     -17.926
     ],
     [
      24.88,
@@ -91,74 +91,74 @@
      32.01
     ],
     [
-     12.62,
-     33.08
+     12.983,
+     33.053
     ],
     [
-     13.02,
-     35.04
+     13.598,
+     35.631
     ],
     [
-     -0.26,
-     39.39
+     -0.359,
+     38.966
+    ],
+    [
+     -0.765,
+     37.264
     ]
    ],
    "inside": [
     [
-     -10.49,
-     41.23
+     -9.407,
+     38.877
     ],
     [
-     -14.44,
-     23.69
+     -13.526,
+     21.642
     ],
     [
-     -18.05,
-     24.61
+     -17.62,
+     22.62
     ],
     [
-     -19.6,
-     18.51
+     -18.666,
+     18.243
     ],
     [
-     -18.28,
-     17.73
+     -16.945,
+     17.832
     ],
     [
-     -20.5,
-     8.39
+     -19.225,
+     8.291
     ],
     [
-     -18.7,
-     7.84
+     -16.851,
+     7.724
     ],
     [
-     -23.66,
-     -12.41
-    ],
-    [
-     -22.2,
-     -12.77
+     -21.769,
+     -12.857
     ],
     [
      -11.35,
      -15.43
     ],
     [
-     -11.96,
-     -17.92
+     -11.926,
+     -17.779
     ],
     [
-     -10.51,
-     -18.27
+     -10.476,
+     -18.126
     ],
     [
-     18.73,
-     -25.4
+     18.062,
+     -24.945
     ],
     [
-     20.62,
-     -17.69
+     19.84,
+     -17.504
     ],
     [
      24.62,
@@ -189,16 +189,20 @@
      31.74
     ],
     [
-     12.21,
-     32.81
+     12.496,
+     32.738
     ],
     [
-     12.61,
-     34.8
+     13.105,
+     35.286
     ],
     [
-     -0.35,
-     39.05
+     -0.22,
+     38.47
+    ],
+    [
+     -0.624,
+     36.778
     ]
    ],
    "keep_out": [
@@ -858,16 +862,16 @@
        -20.47
       ],
       [
-       14.34,
-       -24.57
+       14.393,
+       -24.346
       ],
       [
-       18.91,
-       -25.69
+       18.174,
+       -25.25
       ],
       [
-       20.78,
-       -18.03
+       19.947,
+       -17.831
       ],
       [
        24.8,
@@ -886,12 +890,12 @@
        -4.24
       ],
       [
-       -18.95,
-       8.17
+       -17.031,
+       7.705
       ],
       [
-       -19.33,
-       6.63
+       -17.398,
+       6.168
       ],
       [
        -5.24,
@@ -906,12 +910,12 @@
      "name": "SW_CCOM_F1_slab_notch_UNVERIFIED", "kind": "stone", "colour": "#dad7d0",
      "ring": [
       [
-       -12.29,
-       -18.08
+       -12.265,
+       -17.976
       ],
       [
-       -11.28,
-       -18.33
+       -11.253,
+       -18.218
       ],
       [
        -10.68,
@@ -930,8 +934,8 @@
      "name": "SW_CCOM_F1_slab_north_UNVERIFIED",
      "ring": [
       [
-       -20.73,
-       8.6
+       -19.202,
+       8.255
       ],
       [
        31.97,
@@ -950,32 +954,40 @@
        31.92
       ],
       [
-       12.5,
-       33.0
+       12.654,
+       32.967
       ],
       [
-       12.89,
-       34.94
+       13.225,
+       35.36
       ],
       [
-       -0.29,
-       39.28
+       -0.294,
+       38.591
       ],
       [
-       -10.67,
-       41.51
+       -0.689,
+       36.937
       ],
       [
-       -14.62,
-       24.05
+       -9.54,
+       39.052
       ],
       [
-       -16.34,
-       17.11
+       -13.631,
+       21.934
       ],
       [
-       -18.59,
-       17.45
+       -17.618,
+       22.887
+      ],
+      [
+       -18.757,
+       18.121
+      ],
+      [
+       -16.948,
+       17.689
       ]
      ],
      "z0": 137.15,
@@ -1329,20 +1341,20 @@
      "name": "SW_CCOM_lobby_entry_mat_UNVERIFIED",
      "ring": [
       [
-       -20.289,
-       9.253
+       -18.429,
+       11.103
       ],
       [
-       -17.082,
-       8.474
+       -15.657,
+       10.44
       ],
       [
-       -15.854,
-       13.527
+       -14.6,
+       14.866
       ],
       [
-       -19.061,
-       14.306
+       -17.372,
+       15.528
       ]
      ],
      "z0": 137.56,
@@ -4584,20 +4596,20 @@
      "name": "SW_CCOM_newsroom_led_strips_UNVERIFIED",
      "ring": [
       [
-       -21.783,
-       -10.657
+       -19.645,
+       -11.177
       ],
       [
-       -21.686,
-       -10.681
+       -19.548,
+       -11.201
       ],
       [
-       -17.907,
-       4.867
+       -15.769,
+       4.347
       ],
       [
-       -18.004,
-       4.89
+       -15.866,
+       4.37
       ]
      ],
      "z0": 145.82,
@@ -4606,7 +4618,7 @@
      "colour": "#f6f7fb",
      "unverified": "LED strips under the dark ceiling, by eye, Joe's newsroom photos",
      "repeat": {
-      "count": 5,
+      "count": 4,
       "step": [
        2.138,
        -0.52,
@@ -4930,8 +4942,8 @@
      "name": "SW_CCOM_hall_N_wall_UNVERIFIED",
      "ring": [
       [
-       -12.711,
-       29.846
+       -11.637,
+       29.589
       ],
       [
        4.78,
@@ -4942,8 +4954,8 @@
        25.79
       ],
       [
-       -12.664,
-       30.04
+       -11.59,
+       29.783
       ]
      ],
      "z0": 137.55,
@@ -4956,8 +4968,8 @@
      "name": "SW_CCOM_hall_floor_UNVERIFIED",
      "ring": [
       [
-       -15.51,
-       18.331
+       -14.449,
+       18.078
       ],
       [
        1.787,
@@ -4968,8 +4980,8 @@
        25.642
       ],
       [
-       -12.711,
-       29.846
+       -11.695,
+       29.603
       ]
      ],
      "z0": 137.55,
@@ -5008,8 +5020,8 @@
      "name": "SW_CCOM_hall_tiers_UNVERIFIED",
      "ring": [
       [
-       -14.565,
-       22.218
+       -13.442,
+       21.95
       ],
       [
        2.732,
@@ -5020,8 +5032,8 @@
        18.986
       ],
       [
-       -14.329,
-       23.19
+       -13.209,
+       22.922
       ]
      ],
      "z0": 137.55,
@@ -5654,56 +5666,56 @@
    "unverified": "Joe's floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn",
    "outline": [
     [
-     -10.76,
-     41.65
+     -9.968,
+     39.463
     ],
     [
-     -14.7,
-     24.12
+     -14.088,
+     22.224
     ],
     [
-     -18.3,
-     25.03
+     -17.949,
+     23.147
     ],
     [
-     -20.0,
-     18.34
+     -19.198,
+     17.918
     ],
     [
-     -18.68,
-     17.56
+     -17.795,
+     17.583
     ],
     [
-     -20.92,
-     8.15
+     -20.052,
+     8.139
     ],
     [
-     -19.12,
-     7.6
+     -17.594,
+     7.551
     ],
     [
-     -26.21,
-     -21.4
+     -24.603,
+     -21.783
     ],
     [
      -13.88,
      -24.41
     ],
     [
-     -12.38,
-     -18.18
+     -12.358,
+     -18.088
     ],
     [
-     -10.59,
-     -18.61
+     -10.567,
+     -18.515
     ],
     [
-     18.99,
-     -25.82
+     18.319,
+     -25.418
     ],
     [
-     20.88,
-     -18.11
+     20.109,
+     -17.926
     ],
     [
      24.88,
@@ -5734,74 +5746,74 @@
      32.01
     ],
     [
-     12.62,
-     33.08
+     12.983,
+     33.053
     ],
     [
-     13.02,
-     35.04
+     13.598,
+     35.631
     ],
     [
-     -0.26,
-     39.39
+     -0.359,
+     38.966
+    ],
+    [
+     -0.765,
+     37.264
     ]
    ],
    "inside": [
     [
-     -10.49,
-     41.23
+     -9.407,
+     38.877
     ],
     [
-     -14.44,
-     23.69
+     -13.526,
+     21.642
     ],
     [
-     -18.05,
-     24.61
+     -17.62,
+     22.62
     ],
     [
-     -19.6,
-     18.51
+     -18.666,
+     18.243
     ],
     [
-     -18.28,
-     17.73
+     -16.945,
+     17.832
     ],
     [
-     -20.5,
-     8.39
+     -19.225,
+     8.291
     ],
     [
-     -18.7,
-     7.84
+     -16.851,
+     7.724
     ],
     [
-     -23.66,
-     -12.41
-    ],
-    [
-     -22.2,
-     -12.77
+     -21.769,
+     -12.857
     ],
     [
      -11.35,
      -15.43
     ],
     [
-     -11.96,
-     -17.92
+     -11.926,
+     -17.779
     ],
     [
-     -10.51,
-     -18.27
+     -10.476,
+     -18.126
     ],
     [
-     18.73,
-     -25.4
+     18.062,
+     -24.945
     ],
     [
-     20.62,
-     -17.69
+     19.84,
+     -17.504
     ],
     [
      24.62,
@@ -5832,16 +5844,20 @@
      31.74
     ],
     [
-     12.21,
-     32.81
+     12.496,
+     32.738
     ],
     [
-     12.61,
-     34.8
+     13.105,
+     35.286
     ],
     [
-     -0.35,
-     39.05
+     -0.22,
+     38.47
+    ],
+    [
+     -0.624,
+     36.778
     ]
    ],
    "keep_out": [
@@ -6571,8 +6587,8 @@
      "name": "SW_CCOM_F2_2025_N_UNVERIFIED",
      "path": [
       [
-       15.975,
-       -18.959
+       16.151,
+       -19.001
       ],
       [
        20.172,
@@ -6589,8 +6605,8 @@
        -17.64
       ],
       [
-       15.219,
-       -22.068
+       15.407,
+       -22.113
       ]
      ],
      "thickness": 0.2,
@@ -6679,12 +6695,12 @@
      "name": "SW_CCOM_F2_2017_2019_UNVERIFIED",
      "path": [
       [
-       4.481,
-       -19.459
+       4.65,
+       -19.499
       ],
       [
-       3.737,
-       -22.52
+       3.918,
+       -22.563
       ]
      ],
      "thickness": 0.15
@@ -6721,24 +6737,24 @@
      "name": "SW_CCOM_F2_2023_2025_UNVERIFIED",
      "path": [
       [
-       15.975,
-       -18.959
+       16.151,
+       -19.001
       ],
       [
-       14.475,
-       -25.129
+       14.675,
+       -25.177
       ]
      ],
      "thickness": 0.2,
      "openings": [
       {
        "at": [
-        15.762,
-        -19.833
+        15.942,
+        -19.876
        ],
        "to": [
-        15.549,
-        -20.708
+        15.733,
+        -20.752
        ]
       }
      ]
@@ -6875,16 +6891,16 @@
      "name": "SW_CCOM_F2_slab_UNVERIFIED",
      "ring": [
       [
-       -10.53,
-       -18.51
+       -10.445,
+       -18.154
       ],
       [
-       18.91,
-       -25.69
+       18.232,
+       -25.007
       ],
       [
-       20.78,
-       -18.03
+       19.947,
+       -17.831
       ],
       [
        24.8,

@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender" / "scripted"))
 import court_steps
 import geom
@@ -52,7 +54,20 @@ class Plants(unittest.TestCase):
             tone, cover = leafcard.card(card, 128)
             self.assertTrue((tone == leafcard.card(card, 128)[0]).all(), card)
             self.assertEqual((cover[-1].max(), cover[:, 0].max(), cover[:, -1].max()), (0, 0, 0))
-            self.assertTrue(0.35 < (cover > 0.5).mean() < 0.65, card)
+            least = 0.18 if card in ("blades", "reeds") else 0.35  # grass is mostly gaps
+            self.assertTrue(least < (cover > 0.5).mean() < 0.65, card)
+
+    def test_a_blade_of_grass_is_narrow_and_its_foot_is_closed(self):
+        # a real blade is about 1 cm wide on a plant 1 m high; the old ones were 4 to 8 cm
+        for card in ("blades", "reeds"):
+            _tone, cover = leafcard.card(card)
+            n = len(cover)
+            row = np.flatnonzero(np.diff((cover[n // 2] > 0.5).astype(int)))
+            runs = row[1::2] - row[::2]
+            self.assertGreater(len(runs), 12, card)
+            self.assertLess(np.median(runs) / n, 0.02, card)
+            foot = cover[2 : n // 20, round(0.36 * n) : round(0.64 * n)]
+            self.assertGreater((foot > 0.5).mean(), 0.85, card)
 
     def test_the_first_cards_already_cover_the_whole_plant(self):
         # a far plant is drawn with the first part of its cards only
@@ -149,25 +164,30 @@ class Plants(unittest.TestCase):
             faces = {tuple(sorted(map(s.verts.__getitem__, f))) for f in s.faces}
             self.assertEqual(s.doubled, len(faces) < len(s.faces), look)
 
-    def test_no_ground_shows_through_a_tuft(self):
+    def test_a_grass_is_a_round_plant_from_every_side(self):
+        # its cards stand all round the foot: no side of it is a card seen on edge only
         for look in ("grass", "straw"):
             s = plants.shape(look)
-            core = [f for f in s.faces if max(s.verts[i][2] for i in f) < 0.6][:40]
-            wide = max(math.hypot(*s.verts[i][:2]) for f in core for i in f)
-            self.assertGreater(wide, 0.5 * plants.LOOKS[look]["wide"], look)
+            wide = plants.LOOKS[look]["wide"]
+            for k in range(12):
+                a = math.tau * k / 12
+                reach = max(v[0] * math.cos(a) + v[1] * math.sin(a) for v in s.verts)
+                self.assertGreater(reach, 0.75 * wide, look)
+                seen = 0.0
+                for f in s.faces:
+                    n = normal(*(s.verts[i] for i in f))
+                    seen += abs(n[0] * math.cos(a) + n[1] * math.sin(a)) / 2
+                self.assertGreater(seen, 1.5, look)
 
     def test_a_broad_plant_has_wide_leaves(self):
-        leaf = {}
+        # across the picture at half its height: how wide the covered runs are
+        wide = {}
         for look in ("grass", "broad"):
-            s = plants.shape(look)
-            sizes = {}
-            for f in s.faces:
-                sizes.setdefault(tuple(sorted(s.verts[i] for i in f)), []).append(
-                    math.hypot(*normal(*(s.verts[i] for i in f)))
-                )
-            twice = [v[0] for v in sizes.values() if len(v) == 2]
-            leaf[look] = sum(twice) / plants.LOOKS[look]["blades"]
-        self.assertGreater(leaf["broad"], 3 * leaf["grass"])
+            _tone, cover = leafcard.card(plants.LOOKS[look]["card"])
+            n = len(cover)
+            row = np.flatnonzero(np.diff((cover[n // 2] > 0.5).astype(int)))
+            wide[look] = np.mean(row[1::2] - row[::2]) / n
+        self.assertGreater(wide["broad"], 3 * wide["grass"])
 
 
 class Hedges(unittest.TestCase):
