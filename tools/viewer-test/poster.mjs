@@ -2,8 +2,10 @@
 // built site, in two shapes, -wide.webp (1280 x 800) and -tall.webp (390 x 844 at 2x), and with the trees of three days:
 // poster-summer, poster-autumn and poster-winter (index.html picks one by the date). A first visit
 // shows it from the first paint behind the welcome card (index.html, style.css html.poster) and cross-fades into the
-// live view once that view is in. It is a render, so it is not committed (AGENTS.md): the site build places it.
-//   node tools/viewer-test/poster.mjs [--url URL] [--out DIR] [--kb 90] [--only winter,tall]
+// live view once that view is in. The six files are
+// in viewer/, the only renders in git (AGENTS.md rule 9).
+// Render them anew when the opening view looks different, not with every change: each set stays in the history.
+//   node tools/viewer-test/poster.mjs --out viewer [--url URL] [--kb 90] [--only winter,tall]
 // Without --url it serves the built site (tools/web-export/site.sh) as the other checks do. Each file is webp at the
 // highest quality that keeps it under --kb.
 import { createHash } from 'node:crypto';
@@ -13,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { launch, serve, still } from './lib.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const out = arg('--out', '.'), KB = +arg('--kb', 90);
+const out = arg('--out', 'viewer'), KB = +arg('--kb', 90);
 const site = arg('--url') ? null : await serve();
 const url = arg('--url') ?? site.url;
 // the site must be built from this tree's tiles: models/main/sources.json (site.sh) against models/main/*.glb here

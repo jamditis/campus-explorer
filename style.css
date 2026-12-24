@@ -91,13 +91,13 @@ dialog form{margin-top:14px;text-align:right}
 /* a first visit: the still of the opening view under the overlay (today's gradient shows if it is missing), the
    welcome card over both, a small progress line at the top; the overlay cross-fades into the live view */
 html.poster #load{place-items:start center;transition:opacity 1s ease,visibility 0s 1s;
-  --still:url(poster-summer-wide.webp);background:var(--still) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}
-html.poster[data-trees=autumn] #load{--still:url(poster-autumn-wide.webp)}
-html.poster[data-trees=winter] #load{--still:url(poster-winter-wide.webp)}
+  --still:url(viewer/poster-summer-wide.webp);background:var(--still) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}
+html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-wide.webp)}
+html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
 @media (orientation:portrait){
-  html.poster #load{--still:url(poster-summer-tall.webp)}
-  html.poster[data-trees=autumn] #load{--still:url(poster-autumn-tall.webp)}
-  html.poster[data-trees=winter] #load{--still:url(poster-winter-tall.webp)}
+  html.poster #load{--still:url(viewer/poster-summer-tall.webp)}
+  html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-tall.webp)}
+  html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
 }
 html.poster :is(.load-floor,.load-mark,.load-title){display:none}
 html.poster .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}

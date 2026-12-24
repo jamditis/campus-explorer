@@ -9,7 +9,7 @@ Open 3D models of NJ college campuses (Blender 4.5 LTS, free public data) and a 
 ## Hard rules
 
 1. Follow every rule in `AGENTS.md`: designer mindset, UNVERIFIED labels, Joe's photos beat OSM/LiDAR/ortho, straight runs and true arcs, layered builds then unification, raise-only lot paving, markings painted into the asphalt, soft light and free data only.
-2. Never commit `.blend` files, `refs/` or any reference photo, ortho/aerial imagery, LiDAR rasters or point clouds, `.npz`/`.npy`, renders, exports or secrets. Run `python3 tools/ci/repo_guard.py` before pushing.
+2. Never commit `.blend` files, `refs/` or any reference photo, ortho/aerial imagery, LiDAR rasters or point clouds, `.npz`/`.npy`, renders (but the six opening stills, `viewer/poster-*.webp`), exports or secrets. Run `python3 tools/ci/repo_guard.py` before pushing.
 3. All changes go through a PR into `main`. The `lint`, `viewer` and `repo-guard` checks must pass and conversations must be resolved. Opening a PR does not authorize merging it.
 4. Before a visual PR, render the same view before and after and attach both.
 5. Don't refactor `blender/montclair-state/scripts/`; it's a historical record. New helpers go in `blender/` or `tools/`.
@@ -56,7 +56,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/indoor.json` | The walking graph inside each building with rooms (doors, corridors, stairs, lifts), built in the site build by `tools/places/build_indoor.py` from the same plans; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
-| `tools/viewer-test/poster.mjs`, `tools/web-export/poster_fetch.py`, `poster.json` | The opening posters: stills of the settled opening view with the trees of summer, autumn and winter, rendered from a built site (not committed), fetched by `site.sh` from its own Release and checked by the sha256 in `poster.json`; renew with a new render, a new `poster-YYYYMMDD` Release and new hashes |
+| `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. The only renders in git (AGENTS.md rule 9); render them anew when the opening view looks different |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
 
 ## Scripted builds index
