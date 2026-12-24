@@ -5,7 +5,7 @@
    "style": "university_hall_outside",
    "name": "court",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. The light court between the wings. Airborne laser scan 2023: the terrace over the south side (154.75) with its lip, the low roof north of it (145.8) and that roof's parapet (146.05), the walls' places. 79nKRsF and 062117_3421, university photographs with solved cameras, look into the court over the east wing: the terrace steps out in the middle, its edge slopes down to a gutter, two windows stand in the wall under its western end and four dark squares lie on its paving.",
+   "evidence": "Heights are metres NAVD88. The light court between the wings. Airborne laser scan 2023: the terrace over the south side (154.75) with its lip, the low roof north of it (145.8) and that roof's parapet (146.05), the walls' places. 062117_3421, a university photograph with a solved camera, looks into the court over the east wing: the terrace steps out in the middle, its edge slopes down to a gutter, two windows stand in the wall under its western end and four dark squares lie on its paving.",
    "unverified": "The east wall of the court faces away from every camera, and the low storey under the terrace lies behind the east wing: their windows are laid out like those of the west wall. So are the windows under the terrace but the two that are seen. Whether the sloping edge of the terrace is tiled like the roofs beside it. What the dark squares are, and the colour of the low roof.",
    "unseen": [
     {"name": "east_windows", "part": "_east_wall", "s": [19.8, 20.3]},

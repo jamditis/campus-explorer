@@ -1,5 +1,5 @@
 {
- "evidence": "What the plans of this building name: kinds of windows and openings (walls.py, openings.py), tiles, eaves, downpipes, the base of cut stones and the lanterns (fronts.py). Sizes in metres, read in the photographs that the plans name; the arched windows, the base and the lanterns of the ground storey in 062117_3460 (the middle of the bowed front) and 100526_32275 (the east front from close by).",
+ "evidence": "What the plans of this building name: kinds of windows and openings (walls.py, openings.py), tiles, eaves, downpipes, the base of cut stones and the lanterns (fronts.py). Sizes in metres, read in the photographs that the plans name; the arched windows, the base and the lanterns of the ground storey in 062117_3460 (the middle of the bowed front) and 100526_32275 (the east front from close by). The colour of the cut stone (materials.py) is the median of sunlit places in five photographs, measured against the plaster beside them.",
  "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. How the scrolls of the lanterns' brackets run is simplified to one bent arm.",
  "styles": {
   "kinds": {

@@ -423,7 +423,7 @@ class Entrance(unittest.TestCase):
             self.assertAlmostEqual(min(shaft), 0.42, delta=0.01)
 
     def test_the_wall_flares_out_at_the_foot_of_both_cut_corners(self):
-        """In 79nKRsF the corners are square under a curved stop."""
+        """In 062117_3421 the corners are square under a curved stop."""
         wall = [f for f in of("entrance", "_walls", "wall") for p in f if p[2] < 141.3]
         for corner in ((39.27, 12.0), (39.27, 26.0)):
             self.assertTrue(any(math.dist(p[:2], corner) < 0.01 for f in wall for p in f), corner)
