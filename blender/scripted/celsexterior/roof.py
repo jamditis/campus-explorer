@@ -65,7 +65,8 @@ def body(roof):
 
 
 def crossing(roof, g):
-    """The small roof behind a gable: it runs level into the slope behind it."""
+    """The small roof behind a gable, which runs level into the slope behind it, and the sheet metal
+    on its ridge and in its two valleys."""
     k, a = g["side"], roof.sides[g["side"]][0].reach(g["at"])[0]
     fall, z = roof.plan["fall"], g["ridge"]
     tip = (z - roof.plan["z"]) / fall
@@ -87,7 +88,18 @@ def crossing(roof, g):
     def over(p):
         return z - fall * abs(line.reach(p)[0] - a)
 
-    return up, rest, [f for p in (left, right) for f in valley(roof, p, end, k, over)]
+    n = roof.plan["ridge"]
+    sheet = folded([[at(x, d, z - fall * abs(x) + n["out"]) for x in (n["wide"], 0.0, -n["wide"])]
+                    for d in (front, tip)], n["out"] + 0.03)  # fmt: skip
+    return up, rest, sheet + [f for p in (left, right) for f in valley(roof, p, end, k, over)]
+
+
+def folded(rows, thick):
+    """A strip folded along its middle, from its near row of three points to its far one."""
+    (a0, a1, a2), (b0, b1, b2) = rows
+    up = [[a0, b0, b1, a1], [a1, b1, b2, a2]]
+    under, edges = slopes.slab(up, thick)
+    return [*up, *under, *edges]
 
 
 def valley(roof, foot, head, k, other):
@@ -104,10 +116,7 @@ def valley(roof, foot, head, k, other):
             q = p[0] + x * right[0], p[1] + x * right[1]
             row.append((*q, max(roof.z(k, q), other(q)) + n["out"]))
         rows.append(row)
-    (a0, a1, a2), (b0, b1, b2) = rows
-    up = [[a0, b0, b1, a1], [a1, b1, b2, a2]]
-    under, edges = slopes.slab(up, n["out"] + 0.03)
-    return [*up, *under, *edges]
+    return folded(rows, n["out"] + 0.03)
 
 
 def valleys(roof):

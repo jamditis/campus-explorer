@@ -321,6 +321,13 @@ class Roof(unittest.TestCase):
         for at in ((14.1, 0.0), (40.02, 0.0), (-1.7, -19.35), (55.5, -19.3)):
             self.assertAlmostEqual(height(tile, *at), 161.35, delta=0.05)
 
+    def test_sheet_metal_on_the_ridges_of_the_small_roofs(self):
+        found = islands(of("roof", "_metal"))
+        for g in PLANS["roof"]["gables"]:
+            near = [i for i in found if abs(bounds(i)[2][1] - g["ridge"] - 0.04) < 0.001]
+            gap = min(math.dist(p[:2], g["at"]) for i in near for f in i for p in f)
+            self.assertAlmostEqual(gap, g["deep"] - 0.05, delta=0.01)
+
     def test_the_snow_is_held_where_people_walk_below(self):
         clips = islands(of("roof", "_snow_guards"))
         rails = ALL["roof", "_snow_guards"][1]
