@@ -74,15 +74,17 @@ def _mul(a, b):
 
 
 def ground_box(path):
-    """[x0, z0, x1, z1] (viewer metres, three.js x and z) round every mesh of a GLB, from its accessors' min and
-    max and the node transforms; None for a tile with no mesh."""
+    """[x0, z0, x1, z1] (viewer metres, three.js x and z) round the meshes of a GLB, from its accessors' min and max
+    and the node transforms. A mesh drawn as copies (trees, shrubs, posts) is left out: it lies at the world's origin,
+    the list of its places has no min and max, and the copies stand on the tile's own ground. None for a tile with no
+    other mesh."""
     j = gltf_json(path)
     xs, zs = [], []
 
     def walk(i, parent):
         node = j["nodes"][i]
         m = _mul(parent, _matrix(node))
-        if "mesh" in node:
+        if "mesh" in node and "EXT_mesh_gpu_instancing" not in node.get("extensions", {}):
             for prim in j["meshes"][node["mesh"]]["primitives"]:
                 acc = j["accessors"][prim["attributes"]["POSITION"]]
                 d = _NORM.get(acc["componentType"], 1.0) if acc.get("normalized") else 1.0

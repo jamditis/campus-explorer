@@ -181,6 +181,16 @@ export function unreachableOnLite(tiles) {
 }
 
 /**
+ * The files whose list of squares goes on more than two squares past their own: no building is that long, so the list is
+ * wrong (manifest.py). squareDistance is 0 on every listed square, so such a tile takes one of a phone's few places for
+ * full detail wherever the visitor stands. CI holds this at none (tools/ci/phone_tiles.mjs).
+ */
+export function reachesTooFar(tiles) {
+  const far = 2.5 * TILE_SIZE;
+  return tiles.filter((t) => hasCentre(t) && squaresOf(t).some(([x, z]) => Math.max(Math.abs(x - t.center[0]), Math.abs(z - t.center[1])) > far)).map((t) => t.file);
+}
+
+/**
  * Tiles needed before the view is shown: every no-centre 'skirt.glb', then the `count`
  * nearest centred tiles to focus = { x, z } (viewer metres), the one containing it first,
  * with their detail tiles (nearestTiles). `stay`: what a walker at the start cannot see is kept in the batch: nothing loads
