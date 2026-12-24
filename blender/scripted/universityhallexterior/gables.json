@@ -5,12 +5,12 @@
    "style": "university_hall_outside",
    "name": "gables",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. The south-east pavilion with its two curved gables, read in photographs with solved cameras: 080514_5159 (2014, both gables from close by; every height, the south gable with its coping, its windows, the triple window, the entablature, the columns and their joints, the brackets), 2j3ZqDc (2023, the south gable with the black letters, the transom of the entrance, both corners) 79nKRsF (the east gable from above, the brackets round the corner) and 040914_9312 (the curved stop at the foot of the north-eastern corner). The east gable is built from the numbers of the south gable about its own axis: its balls, window, columns and entablature agree with 5159 within 0.1 m.",
-   "unverified": "Trees hide the entrances under the height 144.9 and the feet of the columns in every photograph: the doors are laid out like the glass over them, the feet of the columns are plain, the base of cut stones that both neighbouring fronts have is led round the pavilion, and the two southern corners get the curved stop that the north-eastern one has; these are parts of their own. The gold letters that stood on the south entablature in 2014 are not seen in 2023 and are left out. Depths of frames and sills are read from shadows.",
+   "evidence": "Heights are metres NAVD88. The south-east pavilion with its two curved gables, read in photographs with solved cameras: 080514_5159 (2014, both gables from close by; every height, the south gable with its coping, its windows, the triple window, the entablature, the columns and their joints, the brackets), 2j3ZqDc (2023, the south gable with the black letters, the transom of the entrance, both corners), 062117_3421 (2017, the east gable from above, the brackets round the corner) and 040914_9312 (the curved stop at the foot of the north-eastern corner). Between the trees before the south entrance 2j3ZqDc and 101822_8907 show the lowest rows of panes at one end, the closed panel under them (143.8 and lower) and one outer edge each of the two pedestals under the columns: 1.26 m wide, as at the main entrance. The east gable is built from the numbers of the south gable about its own axis: its balls, window, columns and entablature agree with 5159 within 0.1 m.",
+   "unverified": "Trees hide the lower half of both entrances in every photograph. The four doors under the closed panel and the pedestals of the columns with their mouldings are built like those of the main entrance; the base of cut stones that both neighbouring fronts have is led round the pavilion, and the two southern corners get the curved stop that the north-eastern one has. All these are parts of their own. The gold letters that stood on the south entablature in 2014 are not seen in 2023 and are left out. Depths of frames and sills are read from shadows.",
    "unseen": [
-    {"name": "doors", "part": "_walls", "key": "glass", "z": [139.0, 144.92]},
-    {"name": "doors", "part": "_walls", "key": "frame", "z": [139.0, 144.92]},
-    {"name": "column_feet", "part": "_portals", "z": [139.0, 140.5]}
+    {"name": "doors", "part": "_walls", "key": "glass", "z": [139.0, 142.81]},
+    {"name": "doors", "part": "_walls", "key": "frame", "z": [139.0, 142.81]},
+    {"name": "column_feet", "part": "_portals", "z": [139.0, 142.43]}
    ],
    "parts": {
     "_walls": {
@@ -51,8 +51,8 @@
          },
          "openings": [["tall", 0.0, 157.0], ["eye", -2.27, 156.07], ["eye", 2.27, 156.07]],
          "sunk": [
-          [-0.2, 0.2, 159.3, 160.08, 0.1, "wall"], [-1.5, 1.5, 159.03, 159.05, 0.05, "joint"], [-0.008, 0.008, 158.2, 159.0, 0.04, "joint"],
-          [-0.008, 0.008, 160.12, 160.75, 0.04, "joint"]
+          [-0.2, 0.2, 159.3, 160.08, 0.1, "wall"], [-1.5, 1.5, 159.03, 159.05, 0.05, "joint"], [-0.006, 0.006, 158.2, 159.0, 0.012, "joint"],
+          [-0.006, 0.006, 160.12, 160.75, 0.012, "joint"]
          ]
         },
         {
@@ -70,8 +70,8 @@
          },
          "openings": [["tall", 0.0, 157.0], ["eye", -2.27, 156.07], ["eye", 2.27, 156.07]],
          "sunk": [
-          [-0.2, 0.2, 159.3, 160.08, 0.1, "wall"], [-1.5, 1.5, 159.03, 159.05, 0.05, "joint"], [-0.008, 0.008, 158.2, 159.0, 0.04, "joint"],
-          [-0.008, 0.008, 160.12, 160.75, 0.04, "joint"]
+          [-0.2, 0.2, 159.3, 160.08, 0.1, "wall"], [-1.5, 1.5, 159.03, 159.05, 0.05, "joint"], [-0.006, 0.006, 158.2, 159.0, 0.012, "joint"],
+          [-0.006, 0.006, 160.12, 160.75, 0.012, "joint"]
          ]
         }
        ]
@@ -200,12 +200,12 @@
       {
        "at": [[30.57, -42.05, 0], [36.17, -36.15, 90]],
        "turned": [
-        {"what": "trim", "at": [-3.07, -0.61], "sides": 20, "profile": [[0.42, 139.7], [0.42, 146.69]]},
+        {"what": "trim", "at": [-3.07, -0.61], "sides": 20, "profile": [[0.42, 141.9], [0.42, 146.69]]},
         {"what": "trim", "at": [-3.07, -0.61], "sides": 20, "profile": [[0.42, 146.702], [0.42, 147.5], [0.416, 147.73]]},
         {
          "what": "trim",
          "at": [-3.07, -0.61],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.416, 147.742], [0.415, 147.78], [0.4, 148.07], [0.368, 148.35], [0.345, 148.54], [0.33, 148.81], [0.335, 148.85], [0.36, 148.87], [0.36, 148.91],
           [0.335, 148.93], [0.35, 148.955], [0.38, 148.97], [0.385, 149.03], [0.375, 149.055], [0.41, 149.07], [0.44, 149.1], [0.44, 149.14], [0.42, 149.19],
@@ -213,13 +213,21 @@
          ]
         },
         {"what": "joint", "at": [-3.07, -0.61], "sides": 12, "profile": [[0.38, 146.5], [0.38, 147.9]]},
-        {"what": "trim", "at": [-3.07, -0.61], "sides": 20, "profile": [[0.47, 140.2], [0.5, 140.24], [0.5, 140.32], [0.47, 140.36], [0.44, 140.4], [0.4, 140.42]]},
-        {"what": "trim", "at": [3.07, -0.61], "sides": 20, "profile": [[0.42, 139.7], [0.42, 146.69]]},
+        {
+         "what": "trim",
+         "at": [-3.07, -0.61],
+         "sides": 16,
+         "profile": [
+          [0.54, 141.95], [0.57, 142.02], [0.57, 142.09], [0.54, 142.15], [0.5, 142.17], [0.465, 142.21], [0.465, 142.26], [0.5, 142.29], [0.51, 142.33], [0.5, 142.38],
+          [0.46, 142.4], [0.41, 142.42]
+         ]
+        },
+        {"what": "trim", "at": [3.07, -0.61], "sides": 20, "profile": [[0.42, 141.9], [0.42, 146.69]]},
         {"what": "trim", "at": [3.07, -0.61], "sides": 20, "profile": [[0.42, 146.702], [0.42, 147.5], [0.416, 147.73]]},
         {
          "what": "trim",
          "at": [3.07, -0.61],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.416, 147.742], [0.415, 147.78], [0.4, 148.07], [0.368, 148.35], [0.345, 148.54], [0.33, 148.81], [0.335, 148.85], [0.36, 148.87], [0.36, 148.91],
           [0.335, 148.93], [0.35, 148.955], [0.38, 148.97], [0.385, 149.03], [0.375, 149.055], [0.41, 149.07], [0.44, 149.1], [0.44, 149.14], [0.42, 149.19],
@@ -227,7 +235,15 @@
          ]
         },
         {"what": "joint", "at": [3.07, -0.61], "sides": 12, "profile": [[0.38, 146.5], [0.38, 147.9]]},
-        {"what": "trim", "at": [3.07, -0.61], "sides": 20, "profile": [[0.47, 140.2], [0.5, 140.24], [0.5, 140.32], [0.47, 140.36], [0.44, 140.4], [0.4, 140.42]]}
+        {
+         "what": "trim",
+         "at": [3.07, -0.61],
+         "sides": 16,
+         "profile": [
+          [0.54, 141.95], [0.57, 142.02], [0.57, 142.09], [0.54, 142.15], [0.5, 142.17], [0.465, 142.21], [0.465, 142.26], [0.5, 142.29], [0.51, 142.33], [0.5, 142.38],
+          [0.46, 142.4], [0.41, 142.42]
+         ]
+        }
        ],
        "prisms": [
         {
@@ -301,6 +317,16 @@
         },
         {
          "what": "trim",
+         "ring": [[-3.67, -1.21], [-2.47, -1.21], [-2.47, -0.01], [-3.67, -0.01]],
+         "profile": [[-0.12, 141.55], [0.03, 141.55], [0.04, 141.6], [0.08, 141.64], [0.09, 141.67], [0.09, 141.73], [0.0, 141.77], [0.0, 141.985], [-0.12, 141.985]]
+        },
+        {
+         "what": "trim",
+         "ring": [[2.47, -1.21], [3.67, -1.21], [3.67, -0.01], [2.47, -0.01]],
+         "profile": [[-0.12, 141.55], [0.03, 141.55], [0.04, 141.6], [0.08, 141.64], [0.09, 141.67], [0.09, 141.73], [0.0, 141.77], [0.0, 141.985], [-0.12, 141.985]]
+        },
+        {
+         "what": "trim",
          "path": [[-2.47, 0.04], [-2.47, -0.1], [2.47, -0.1], [2.47, 0.04]],
          "profile": [
           [-0.12, 152.7], [0.0, 152.7], [0.0, 152.82], [0.025, 152.83], [0.025, 152.93], [0.05, 152.95], [0.05, 153.0], [0.08, 153.02], [0.1, 153.07], [0.2, 153.13],
@@ -320,7 +346,9 @@
         {"what": "trim", "at": [[-0.31, 0.31], [-0.17, 0.02], [149.08, 149.3]]},
         {"what": "trim", "at": [[-2.22, 2.22], [-0.05, 0.03], [152.41, 152.75]]},
         {"what": "trim", "at": [[-2.58, -2.2], [-0.17, 0.03], [152.6, 152.98]], "times": [2, 4.78, 0, 0]},
-        {"what": "trim", "at": [[-3.6, -2.54], [-1.14, 0.03], [139.5, 140.25]], "times": [2, 6.14, 0, 0]}
+        {"what": "trim", "at": [[-3.7, -2.44], [-1.24, 0.05], [140.0, 141.6]], "times": [2, 6.14, 0, 0]},
+        {"what": "trim", "at": [[-3.65, -2.49], [-1.19, -0.03], [141.5, 141.95]], "times": [2, 6.14, 0, 0]},
+        {"what": "weathered", "at": [[-3.725, -2.415], [-1.265, 0.05], [139.5, 140.17]], "times": [2, 6.14, 0, 0]}
        ],
        "balls": [
         {"what": "trim", "at": [-3.07, -0.61], "z": 151.21, "r": 0.2, "foot": [[0.13, 150.93], [0.11, 150.98], [0.09, 151.035]], "parts": [7, 14]},
@@ -391,6 +419,42 @@
       {"what": "soffit", "along": "u", "ring": [[37.09, 157.505], [37.09, 157.726], [36.07, 158.147], [36.07, 157.505]], "span": [-32.72, -32.66]},
       {"what": "soffit", "along": "z", "ring": [[24.75, -41.25], [25.4, -41.25], [24.75, -40.7]], "span": [157.495, 157.58]},
       {"what": "soffit", "along": "z", "ring": [[35.8, -31.3], [35.8, -30.2], [34.55, -30.2]], "span": [157.495, 157.58]}
+     ]
+    },
+    "_door_leaves_UNVERIFIED": {
+     "copies": [
+      {
+       "at": [[30.57, -42.05, 0], [36.17, -36.15, 90]],
+       "boxes": [
+        {"what": "frame", "at": [[-2.0, -1.07], [0.265, 0.33], [140.12, 141.01]]},
+        {"what": "frame", "at": [[-1.05, -0.12], [0.265, 0.33], [140.12, 141.01]]},
+        {"what": "frame", "at": [[0.12, 1.05], [0.265, 0.33], [140.12, 141.01]]},
+        {"what": "frame", "at": [[1.07, 2.0], [0.265, 0.33], [140.12, 141.01]]},
+        {"what": "frame", "at": [[-2.0, -1.07], [0.265, 0.33], [142.69, 142.785]]},
+        {"what": "frame", "at": [[-1.05, -0.12], [0.265, 0.33], [142.69, 142.785]]},
+        {"what": "frame", "at": [[0.12, 1.05], [0.265, 0.33], [142.69, 142.785]]},
+        {"what": "frame", "at": [[1.07, 2.0], [0.265, 0.33], [142.69, 142.785]]},
+        {"what": "frame", "at": [[-2.0, -1.84], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-1.23, -1.07], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-1.665, -1.405], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-1.05, -0.89], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-0.28, -0.12], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-0.715, -0.455], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[0.12, 0.28], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[0.89, 1.05], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[0.455, 0.715], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[1.07, 1.23], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[1.84, 2.0], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[1.405, 1.665], [0.265, 0.33], [141.01, 142.69]]},
+        {"what": "frame", "at": [[-0.095, 0.095], [0.27, 0.33], [139.6, 142.8]]},
+        {"what": "frame", "at": [[-2.3, -2.025], [0.27, 0.33], [139.6, 142.8]]},
+        {"what": "frame", "at": [[2.025, 2.3], [0.27, 0.33], [139.6, 142.8]]},
+        {"what": "iron", "at": [[-1.185, -1.155], [0.225, 0.28], [140.95, 141.35]]},
+        {"what": "iron", "at": [[-0.965, -0.935], [0.225, 0.28], [140.95, 141.35]]},
+        {"what": "iron", "at": [[0.935, 0.965], [0.225, 0.28], [140.95, 141.35]]},
+        {"what": "iron", "at": [[1.155, 1.185], [0.225, 0.28], [140.95, 141.35]]}
+       ]
+      }
      ]
     },
     "_stops_UNVERIFIED": {

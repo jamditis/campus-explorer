@@ -5,7 +5,7 @@
    "style": "university_hall_outside",
    "name": "entrance",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. The north-east pavilion with the main entrance, read in photographs with solved cameras: 040914_9312 (2014, the whole front from close by: gable, niche, quatrefoils, entablature, columns, the glazed entrance with its panes, the gold letters, the eave with its brackets and the downpipe on the tower), 79nKRsF (the same from above: the roof, the coping's top, the doors, the curved stops under both cut corners) and 080514_5159 (the gable's profile, the cricket behind it and the south side with its eave). Slopes, ridge and the flat roof before the tower: airborne laser scan 2023.",
+   "evidence": "Heights are metres NAVD88. The north-east pavilion with the main entrance, read in photographs with solved cameras: 040914_9312 (2014, the whole front from close by: gable, niche, quatrefoils, entablature, columns, the glazed entrance with its panes, the gold letters, the eave with its brackets and the downpipe on the tower), 062117_3421 (2017, the same from above: the roof, the coping's top, the doors, the curved stops under both cut corners) and 080514_5159 (the gable's profile, the cricket behind it and the south side with its eave). The base of cut stones runs on round the tower to the high block, steps back into the tower's tall recesses and has one height all along: 040914_9312 on the east side, mcx_2019_12_IMG_3397 on the north side. Slopes, ridge and the flat roof before the tower: airborne laser scan 2023.",
    "unverified": "How deep the panels of the doors lie. The door pulls, behind people in both photographs, are a part of their own. The carved ornament on the pedestals of the columns is left out. One leaf of the doors stands open in both photographs and is built shut. The slope between the hip and the tower is a plane through the scan's heights.",
    "unseen": [{"name": "door_pulls", "part": "_doors", "key": "iron"}],
    "parts": {
@@ -108,7 +108,7 @@
         {
          "what": "trim",
          "at": [-3.63, -0.7],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.417, 149.106], [0.415, 149.195], [0.4, 149.485], [0.368, 149.765], [0.345, 149.955], [0.33, 150.225], [0.335, 150.265], [0.36, 150.285], [0.36, 150.325],
           [0.335, 150.345], [0.35, 150.37], [0.38, 150.385], [0.385, 150.445], [0.375, 150.47], [0.41, 150.485], [0.44, 150.515], [0.44, 150.555], [0.42, 150.605],
@@ -119,7 +119,7 @@
         {
          "what": "trim",
          "at": [-3.63, -0.7],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.54, 141.95], [0.57, 142.02], [0.57, 142.09], [0.54, 142.15], [0.5, 142.17], [0.465, 142.21], [0.465, 142.26], [0.5, 142.29], [0.51, 142.33], [0.5, 142.38],
           [0.46, 142.4], [0.41, 142.42]
@@ -131,7 +131,7 @@
         {
          "what": "trim",
          "at": [3.63, -0.7],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.417, 149.106], [0.415, 149.195], [0.4, 149.485], [0.368, 149.765], [0.345, 149.955], [0.33, 150.225], [0.335, 150.265], [0.36, 150.285], [0.36, 150.325],
           [0.335, 150.345], [0.35, 150.37], [0.38, 150.385], [0.385, 150.445], [0.375, 150.47], [0.41, 150.485], [0.44, 150.515], [0.44, 150.555], [0.42, 150.605],
@@ -142,7 +142,7 @@
         {
          "what": "trim",
          "at": [3.63, -0.7],
-         "sides": 20,
+         "sides": 16,
          "profile": [
           [0.54, 141.95], [0.57, 142.02], [0.57, 142.09], [0.54, 142.15], [0.5, 142.17], [0.465, 142.21], [0.465, 142.26], [0.5, 142.29], [0.51, 142.33], [0.5, 142.38],
           [0.46, 142.4], [0.41, 142.42]
@@ -156,9 +156,9 @@
          "path": [[-4.07, 0.05], [-4.07, -1.28], [-3.19, -1.28], [-3.19, -1.08], [3.19, -1.08], [3.19, -1.28], [4.07, -1.28], [4.07, 0.05]],
          "cut": [3.473, 4.537, 5.6, 6.663, 7.727],
          "profile": [
-          [-0.5, 150.615], [-0.13, 150.595], [-0.12, 150.635], [-0.04, 150.725], [-0.01, 150.775], [0.055, 150.785], [0.055, 150.845], [0.02, 150.865], [0.0, 150.875],
+          [-0.438, 150.615], [-0.13, 150.595], [-0.12, 150.635], [-0.04, 150.725], [-0.01, 150.775], [0.055, 150.785], [0.055, 150.845], [0.02, 150.865], [0.0, 150.875],
           [0.0, 150.985], [0.03, 150.995], [0.03, 151.06], [0.0, 151.075], [0.0, 151.34], [0.03, 151.355], [0.04, 151.38], [0.04, 151.405], [0.02, 151.425],
-          [0.06, 151.465], [0.07, 151.505], [0.13, 151.545], [0.15, 151.575], [0.15, 151.63], [-0.5, 151.65]
+          [0.06, 151.465], [0.07, 151.505], [0.13, 151.545], [0.15, 151.575], [0.15, 151.63], [-0.438, 151.65]
          ]
         },
         {
@@ -345,9 +345,23 @@
       {"what": "soffit", "along": "z", "ring": [[39.25, 24.6], [39.25, 25.85], [37.95, 25.85]], "span": [157.495, 157.58]}
      ]
     },
-    "_pipe": {"downpipes": [{"on": [[38.02, 25.1], [38.02, 36.9]], "at": [27.06], "z": [157.69, 139.7], "eave": "flush", "wide": 0.17, "jog": [141.6, 0.17]}]},
+    "_pipe": {"downpipes": [{"on": [[38.02, 25.1], [38.02, 36.9]], "at": [27.06], "z": [157.69, 139.7], "eave": "flush", "wide": 0.17, "jog": [141.25, 0.17]}]},
     "_lanterns": {"lanterns": [{"front": {"on": [[39.27, 13.1], [39.27, 24.72]]}, "at": [14.05, 23.69]}]},
-    "_base": {"bases": [{"front": {"path": [[34.84, 11.6], [34.84, 12.0], [39.27, 12.0], [39.27, 26.0], [37.95, 26.0]]}, "gaps": [[11.75, 3.9]], "ends": [0.0, 20.15]}]}
+    "_base": {
+     "bases": [
+      {
+       "front": {
+        "path": [
+         [34.7, 12.0], [39.27, 12.0], [39.27, 26.0], [38.02, 26.0], [38.02, 28.27], [37.75, 28.27], [37.75, 33.73], [38.02, 33.73], [38.02, 36.97], [33.58, 36.97],
+         [33.58, 36.7], [30.52, 36.7], [30.52, 36.97], [27.1, 36.97]
+        ]
+       },
+       "lift": -0.19,
+       "gaps": [[11.49, 3.9]],
+       "ends": [0.0, 42.79]
+      }
+     ]
+    }
    }
   }
  ]

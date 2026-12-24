@@ -9,7 +9,7 @@
    "unverified": "Depths: how far the clock's panel and the tall recess lie back (from shadows and from how much of a jamb two photographs see), the splays of the windows and the grooves of the joints. The upright grooves are placed to 10 cm. The west face, which only shows over the roof, is seen plain in one aerial photograph from far away (2024-10-31).",
    "centre": [32.05, 31.0],
    "half": 5.97,
-   "z": [139.6, 172.32, 179.1],
+   "z": [141.1, 172.32, 179.1],
    "joints": [145.2, 149.75, 154.33, 158.8, 163.28, 167.72],
    "recess": {"deep": 0.27, "south": [1.53, 1.27], "east": [2.73, 2.46], "north": [1.53, 1.27]},
    "kinds": {
@@ -27,9 +27,7 @@
     "outer": 2.73, "inner": 2.43, "deep": 0.25, "z": [172.5, 177.95], "ledge": 172.82,
     "studs": {"at": 2.2, "z": [173.1, 177.33], "wide": 0.34, "out": 0.03}
    },
-   "base": {
-    "foot": 139.5, "z": [140.5, 141.09], "cap": [141.09, 141.45], "out": 0.05, "cap_out": 0.13, "stone": 0.92
-   },
+   "foot": 139.3,
    "cornice": {
     "profile": [[-0.5, 178.0], [0.07, 178.0], [0.07, 178.32], [0.1, 178.4], [0.13, 178.55], [0.2, 178.7],
      [0.3, 178.8], [0.33, 178.85], [0.33, 178.98], [0.37, 179.03], [0.37, 179.2], [-0.5, 179.22]],

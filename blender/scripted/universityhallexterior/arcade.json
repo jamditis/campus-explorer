@@ -5,7 +5,7 @@
    "style": "university_hall_outside",
    "name": "arcade",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. The bowed front: the cap round its terrace in the airborne laser scan 2023 lies on one circle (outer edge 24.58 m from the middle, inner 24.0 m) between two straight ends at u -39.9; its top is 146.04 and the terrace 145.81. On that circle three arches with their panes, the lanterns, the base and the cornice are read in photographs with solved cameras, 062117_3460 and 062817_1675; they stand 15.3 degrees apart, and the edge of a fourth shows in 2j3ZqDc. The window in the western straight end is in 062817_1675. The east front: 100526_32275 from close by (the first and the third arch, the middle one in part, base, lanterns, string course, both downpipes), 2j3ZqDc and 080514_5159.",
+   "evidence": "Heights are metres NAVD88. The bowed front: the cap round its terrace in the airborne laser scan 2023 lies on one circle (outer edge 24.58 m from the middle, inner 24.0 m) between two straight ends at u -39.9; its top is 146.04 and the terrace 145.81. On that circle three arches with their panes, the lanterns, the base and the cornice are read in photographs with solved cameras, 062117_3460 and 062817_1675; they stand 15.3 degrees apart, and the edge of a fourth shows in 2j3ZqDc. The window in the western straight end is in 062817_1675. The east front: 100526_32275 from close by (the first and the third arch, the middle one in part, with posts that stand out before the rails, the base with the heights of its courses, lanterns, string course, both downpipes), 2j3ZqDc and 080514_5159.",
    "unverified": "The eastmost arch of the bow, the window in its eastern straight end and the lantern in the middle of the east front stand behind trees in every photograph: they are built like their neighbours and are parts of their own. Trees also hide the feet of the arches. How deep the frames lie in their splayed openings (0.3 m) is read from how much of both sides one photograph shows.",
    "unseen": [
     {"name": "arch", "part": "_bow", "s": [15.2, 19.7], "u": [-44.5, -39.0], "z": [139.8, 144.7]},
@@ -45,7 +45,7 @@
       {"on": [[34.84, -30.0], [34.84, 12.0]], "at": [-28.88, -17.95, -0.11, 10.4], "z": [154.25, 139.7], "eave": "strip_east", "jog": [141.45, 0.17]}
      ]
     },
-    "_east_base": {"bases": [{"front": {"on": [[34.84, -30.0], [34.84, 11.6]]}, "gaps": [[-15.13, 2.2], [-8.98, 2.2], [-2.84, 2.2]], "ends": [-30.0, 11.6]}]},
+    "_east_base": {"bases": [{"front": {"on": [[34.84, -30.0], [34.84, 12.05]]}, "gaps": [[-15.13, 2.2], [-8.98, 2.2], [-2.84, 2.2]], "ends": [-30.0, 12.05]}]},
     "_lanterns": {"lanterns": [
      {"front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "at": [-21.68, -6.35, 8.63, 23.75]},
      {"front": {"on": [[34.84, -30.4], [34.84, 11.6]]}, "at": [-19.77, -12.05, -5.91, 1.82]}

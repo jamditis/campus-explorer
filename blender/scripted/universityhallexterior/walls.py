@@ -18,6 +18,7 @@ from . import fronts, openings
 
 GAP = 0.02  # m: how high a joint between two storeys is
 SUNK = 0.05  # m: how deep a joint is
+SLIT = 0.006, 0.012  # m: half the width of an upright joint, and its depth
 
 
 def storeys(b):
@@ -74,7 +75,7 @@ def upright(body, v, z):
     low, high = max(z[0] + 0.004, v["z"][0]), min(z[1] - 0.004, v["z"][1])
     if high - low > 0.1:
         for a in v["at"]:
-            body.patch(v["side"], (a - 0.008, a + 0.008), (low, high), 0.03, "joint")
+            body.patch(v["side"], (a - SLIT[0], a + SLIT[0]), (low, high), SLIT[1], "joint")
 
 
 def row(body, v, z, kinds):

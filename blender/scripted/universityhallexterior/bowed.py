@@ -10,7 +10,7 @@ from facade.relief import merged, rim, walk
 
 from . import fronts, walls
 
-HALF, SUNK = 0.008, 0.03  # m: half the width of an upright joint, and its depth
+HALF, SUNK = walls.SLIT
 
 
 def body(v, plan):

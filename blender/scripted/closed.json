@@ -19,7 +19,7 @@
   "universityhall": {
    "building": "University Hall",
    "door": [-113.5, 283.0, 140.25],
-   "why": "Dec. 19, 2026 eye-level survey: a maze of blank angled walls with a gap under the ceiling. The door is in front of the main entrance in the north-east pavilion (universityhallexterior/entrance.json, four shut glass doors)."
+   "why": "Dec. 19, 2026 eye-level survey: a maze of blank angled walls with a gap under the ceiling. The door is in front of the main entrance in the north-east pavilion (universityhallexterior/entrance.json, four shut doors with narrow panes)."
   }
  }
 }
