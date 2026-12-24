@@ -76,6 +76,7 @@ from studentcenter import model as student_center
 from studentcenterannex import model as student_center_annex
 from studentcourt import model as student_court
 from tvmast import model as tv_mast
+from universityhallexterior import model as university_hall
 from villagecourt import model as village_court
 from villagehalls import model as village_halls
 from webster import diner
@@ -187,6 +188,7 @@ EXTERIOR_MODELS = {
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
     "tv_mast_exterior": tv_mast.build,
+    "university_hall_outside": university_hall.build,
     "village_halls": village_halls.build,
     "wave_bench": cast_seats.build_bench,
     "yard_house": yard_house.build,

@@ -8,18 +8,18 @@
       "name": "uh_north",
       "style": "tower_clock",
       "dial": "roman",
-      "centre": [-123.401, 302.179, 176.175],
-      "facing": 3.67,
+      "centre": [-123.347, 301.274, 175.1],
+      "facing": 4.2,
       "radius": 1.524,
       "evidence": "Two drone photographs in the university's photo archive: 030820_32745, which sees this dial almost squarely (the style roman was measured on it), and 111119_6615, from the north-east (it checks where the letters stand).",
-      "unverified": "The radius is that of a 10 ft dial; 111119_6615 gives 1.55 m here and 1.57 m for uh_east, good to 2 %. The height is the middle of the panel that the published tower has. The real dial hangs 1.3 m lower, at 174.88 m, where the published tower has its belt course."
+      "unverified": "The radius is that of a 10 ft dial; 111119_6615 gives 1.55 m here and 1.57 m for uh_east, good to 2 %. The middle of the dials, 175.1 m, comes from ten photographs whose cameras were solved together (175.09 m, standard deviation 3 cm). The dial hangs on the back of the sunk panel that universityhallexterior/ builds for it, 0.25 m behind the wall; the same solve puts its face 0.14 m behind the wall, standard deviation 3 cm, before the thickness of the dial."
     },
     {
       "name": "uh_east",
       "style": "tower_clock",
       "dial": "roman",
-      "centre": [-117.767, 295.344, 176.175],
-      "facing": 93.67,
+      "centre": [-118.061, 295.151, 175.1],
+      "facing": 94.2,
       "radius": 1.524,
       "evidence": "111119_6615, and 040914_9312 from the walk below: with the time set to 11:24, both hands lie on the photographed ones.",
       "unverified": "As uh_north."
@@ -28,8 +28,8 @@
       "name": "uh_south",
       "style": "tower_clock",
       "dial": "roman",
-      "centre": [-124.229, 289.285, 176.175],
-      "facing": 183.67,
+      "centre": [-124.185, 289.865, 175.1],
+      "facing": 184.2,
       "radius": 1.524,
       "evidence": "A photograph from the ground in the same archive, 080514_5159. The shadows on the wall behind this dial, and how far beside the middle of the dial the photographs of uh_north see the hands, give the distances of dial and hands from the wall. With the time set to 12:16, both hands lie on those of 100526_32275.",
       "unverified": "As uh_north."
@@ -46,48 +46,8 @@
     }
   ],
   "supersede": {
-    "notes": "volumes: the old clocks, which had fixed hands: on all four sides of both towers. University Hall has none in the west, where the roof's ridge stands before the tower, and the deck's tower only the one in the north: njt_station_4819 shows its east side without a clock, park_5814_big its south and west sides. Each volume takes only the old clocks' materials.",
+    "notes": "volumes: the old clocks of the deck's tower, which had fixed hands, on all four sides; it has a clock only in the north: njt_station_4819 shows its east side without one, park_5814_big its south and west sides. University Hall's old clocks go with the whole old building (universityhallexterior/footprint.json).",
     "volumes": [
-      {
-        "name": "uh_old_clocks_black",
-        "ring": [[-130.637, 289.356], [-117.864, 288.536], [-116.992, 302.108], [-129.766, 302.928]],
-        "above": 174.6,
-        "below": 177.7,
-        "keep": ["^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? North_lantern_black_metal$)"],
-        "why": "The black rims, minute marks and hands of the four old clocks on University Hall's tower."
-      },
-      {
-        "name": "uh_old_clock_white_north",
-        "ring": [[-121.949, 302.156], [-124.844, 302.341], [-124.836, 302.461], [-121.942, 302.275]],
-        "above": 174.7,
-        "below": 177.6,
-        "keep": ["^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? North_Feliciano_stucco_white$)"],
-        "why": "The white discs of the old clock on the north side, in front of the wall of the same material."
-      },
-      {
-        "name": "uh_old_clock_white_east",
-        "ring": [[-117.79, 293.892], [-117.604, 296.786], [-117.485, 296.779], [-117.67, 293.885]],
-        "above": 174.7,
-        "below": 177.6,
-        "keep": ["^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? North_Feliciano_stucco_white$)"],
-        "why": "The white discs of the old clock on the east side, in front of the wall of the same material."
-      },
-      {
-        "name": "uh_old_clock_white_south",
-        "ring": [[-125.68, 289.308], [-122.786, 289.122], [-122.794, 289.003], [-125.688, 289.188]],
-        "above": 174.7,
-        "below": 177.6,
-        "keep": ["^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? North_Feliciano_stucco_white$)"],
-        "why": "The white discs of the old clock on the south side, in front of the wall of the same material."
-      },
-      {
-        "name": "uh_old_clock_white_west",
-        "ring": [[-129.839, 297.572], [-130.025, 294.678], [-130.145, 294.685], [-129.959, 297.579]],
-        "above": 174.7,
-        "below": 177.6,
-        "keep": ["^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? North_Feliciano_stucco_white$)"],
-        "why": "The white discs of the old clock on the west side, in front of the wall of the same material."
-      },
       {
         "name": "njt_old_clocks",
         "ring": [[-55.2, 1055.343], [-45.994, 1053.824], [-43.627, 1068.17], [-52.833, 1069.689]],

@@ -1,0 +1,29 @@
+{
+ "zone": "universityhallexterior",
+ "buildings": [
+  {
+   "style": "university_hall_outside",
+   "name": "belfry",
+   "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
+   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for the roof's four slopes (all 0.417) and its edge; the photographs named in tower.json for the walls, the arches, the impost, the flared feet, the brackets, the lantern on the roof and its finial, each read in at least two of them.",
+   "unverified": "How thick the walls are (0.7 to 0.75 m, from how much of a pier two photographs see), the curve of the brackets, and the steel inside: four photographs show level bars at the arches' spring and posts in the middle, not where they are fixed.",
+   "centre": [32.05, 31.0],
+   "half": 4.0, "flat": 3.03, "thick": 0.72,
+   "z": [179.1, 185.52],
+   "arch": {"at": 1.01, "half": 0.815, "sill": 180.38, "spring": 183.24},
+   "sill": {"half": 1.97, "z": [180.27, 180.4], "out": 0.1},
+   "impost": [[-0.1, 183.0], [0.04, 183.0], [0.04, 183.09], [0.07, 183.12], [0.1, 183.2], [0.1, 183.27], [0.02, 183.3], [-0.1, 183.3]],
+   "foot": {"wide": 1.372, "curve": [[0.0, 181.1], [0.68, 180.27], [1.97, 179.42]], "low": 179.1, "roll": [181.06, 181.16, 0.05]},
+   "bracket": {"at": [-2.92, -1.02, 1.02, 2.92], "wide": 0.33, "ring": [
+    [-0.05, 184.4], [0.13, 184.4], [0.16, 184.5], [0.17, 184.7], [0.22, 184.9], [0.33, 185.06], [0.5, 185.16], [0.7, 185.21], [0.75, 185.24], [0.75, 185.42], [-0.05, 185.42]]},
+   "roof": {"half": 4.97, "edge": 185.95, "slope": 0.4167, "thick": 0.05,
+    "eave": {"over": 0.97, "gutter": [0.16, 0.36], "soffit": 0.52, "board": [0.03, 0.02]},
+    "tiles": {"pitch": 0.22, "out": 0.03, "low": 0.02, "reach": 0.34, "radius": 0.08, "cap": {"length": 0.42, "radius": 0.1, "high": 0.07}}},
+   "lantern": {"half": 0.6, "z": [187.95, 188.53], "flashing": [0.62, 187.6, 188.05], "cap": [[0.62, 188.5], [0.66, 188.55], [0.72, 188.62], [0.72, 188.78], [0.66, 188.81], [0.24, 189.06], [0.24, 189.1]],
+    "finial": [[0.13, 189.08], [0.11, 189.16], [0.14, 189.2], [0.19, 189.28], [0.215, 189.4], [0.19, 189.52], [0.12, 189.6], [0.09, 189.64], [0.13, 189.68], [0.13, 189.74], [0.09, 189.95], [0.02, 190.29]],
+    "rod": 190.75},
+   "rods": 0.55,
+   "steel": {"z": [182.75, 183.2], "at": [-1.35, 1.35], "wide": 0.1, "post": 0.16}
+  }
+ ]
+}

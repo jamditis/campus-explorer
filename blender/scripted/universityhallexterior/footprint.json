@@ -1,0 +1,36 @@
+{
+ "zone": "universityhallexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The building stands on the ground of the area quads, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone.",
+ "notes": "University Hall from outside, whole. This area owns no ground, so there is no footprint; the volume takes the old building out of the main model's tiles. The walks, beds, steps and lamps round it are the areas quads', quadjunction's and studentcourt's, the hands and faces of the three clocks the area clocks'.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_university_hall",
+    "ring": [
+     [
+      -205.43,
+      221.85
+     ],
+     [
+      -120.16,
+      215.59
+     ],
+     [
+      -113.61,
+      304.85
+     ],
+     [
+      -198.88,
+      311.11
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!UH_exterior_photo_lidar_UNVERIFIED(?:_[0-9]+)? )"
+    ],
+    "why": "The old building was one mesh in two halves, UH_exterior_photo_lidar_UNVERIFIED and its _2, and nothing else was part of them. The ring reaches at least 2 m past them on every side; Feliciano's north-east corner and the court's paving inside it keep their own names and stay."
+   }
+  ]
+ }
+}

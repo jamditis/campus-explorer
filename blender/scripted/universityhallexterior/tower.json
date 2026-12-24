@@ -1,0 +1,42 @@
+{
+ "zone": "universityhallexterior",
+ "buildings": [
+  {
+   "style": "university_hall_outside",
+   "name": "tower",
+   "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
+   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for the walls' planes, the cornice and the deck behind it. University photographs, their cameras solved together with those of the whole building against the scan's ridges and corners (half the points agree to 2 px or better): 080514_5159 (south and east faces, the clock's panel), 030820_32745 (north face, nearly square on), 111119_6615 (north and east faces from above), 040914_9312 (the whole east face down to the base with all seven windows and the joints of the storeys), 062817_1675 and 093021_7314 (from the south), 2j3ZqDc (south, 2023), mcx_2019_12_IMG_3397 (north face's lower windows).",
+   "unverified": "Depths: how far the clock's panel and the tall recess lie back (from shadows and from how much of a jamb two photographs see), the splays of the windows and the grooves of the joints. The upright grooves are placed to 10 cm. The west face, which only shows over the roof, is seen plain in one aerial photograph from far away (2024-10-31).",
+   "centre": [32.05, 31.0],
+   "half": 5.97,
+   "z": [139.6, 172.32, 179.1],
+   "joints": [145.2, 149.75, 154.33, 158.8, 163.28, 167.72],
+   "recess": {"deep": 0.27, "south": [1.53, 1.27], "east": [2.73, 2.46], "north": [1.53, 1.27]},
+   "kinds": {
+    "slit": {"wide": 0.8, "high": 1.82, "lites": [1, 4], "bar": 0.05, "back": 0.2, "set": 0.02, "deep": 0.03,
+     "splay": [0.23, 0.25, 0.27], "sill": [0.34, [-0.4, -0.27], 0.07]}
+   },
+   "windows": {
+    "east": {"at": [31.0], "z": [142.21, 146.69, 151.25, 155.79, 160.24, 164.75, 169.2]},
+    "south": {"at": [28.85, 35.27], "z": [164.75, 169.2]},
+    "north": {"at": [28.81], "z": [142.21, 146.69, 151.25, 155.79, 160.24, 164.75, 169.2]}
+   },
+   "grooves": 5.3,
+   "band": {"z": [172.15, 172.5], "out": 0.12},
+   "clock": {
+    "outer": 2.73, "inner": 2.43, "deep": 0.25, "z": [172.5, 177.95], "ledge": 172.82,
+    "studs": {"at": 2.2, "z": [173.1, 177.33], "wide": 0.34, "out": 0.03}
+   },
+   "base": {
+    "foot": 139.5, "z": [140.5, 141.09], "cap": [141.09, 141.45], "out": 0.05, "cap_out": 0.13, "stone": 0.92
+   },
+   "cornice": {
+    "profile": [[-0.5, 178.0], [0.07, 178.0], [0.07, 178.32], [0.1, 178.4], [0.13, 178.55], [0.2, 178.7],
+     [0.3, 178.8], [0.33, 178.85], [0.33, 178.98], [0.37, 179.03], [0.37, 179.2], [-0.5, 179.22]],
+    "stone": 1.22, "joint": 0.008, "inner": -0.97
+   },
+   "deck": 179.17,
+   "balls": {"at": 5.49, "z": 179.76, "radius": 0.385, "foot": [[0.2, 179.15], [0.2, 179.33], [0.15, 179.36], [0.15, 179.42]]}
+  }
+ ]
+}
