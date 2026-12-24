@@ -29,6 +29,12 @@ export const sheds = name => !/Pine|Spruce|Fir|Hemlock|Cedar/i.test(name);
 
 /** How much darker and browner the wood of a tree is beside its leaves, against its tones on a day of snow (leaves.js woodShade). */
 export const JULY = [0.42, 0.37, 0.31];
+/** The same for a tree that the season has left bare, with no snow about it: darker and browner than beside snow. UNVERIFIED, by eye beside the photographs of 10 December 2020. */
+export const BARE = [0.6, 0.51, 0.42];
+/** So many leaves lie behind one another in a crown: where one has come down the next still closes the gap, until few are left. By measure on a grown red maple with 0 to 85 % of its leaves down: card and meshes cover the same within 4 points (UNVERIFIED against real crowns). */
+export const LAYERS = 2;
+/** The share of a crown that one can see through, or sees as bare wood, when `down` of its leaves have come down. */
+export const gapsOf = down => (Math.exp(LAYERS * down) - 1) / (Math.exp(LAYERS) - 1);
 const light = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** The colour of a trunk on a card: `wood`, the mean of what wood the picture shows, is mostly twigs. The colour of the `bark`, as light as that mean, so that what the bake measured still holds. */
 export function trunkTone(bark, wood, leafy = true) { const c = bark.map((v, i) => (leafy ? v * JULY[i] : v)), k = light(wood) / light(c); return c.map(v => v * k); }

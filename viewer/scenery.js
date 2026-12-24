@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { createTrees } from '../trees.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
+import { dayOf, seasonAt } from './season-math.js';
 
 const REFRESH_MS = 250;            // tree and far-version updates while the camera moves
 const GRASS_N = 6000, GRASS_R = 15; // tufts, and the radius they cover around the camera (m); they shrink away from 9 m
@@ -157,13 +158,11 @@ export function createScenery(app) {
     app.invalidate();
   }
 
-  // ---- the season (viewer/season-math.js), while app.season is on: by the day that the Explorer shows ----
-  let day = null; // the day the trees are dressed for; null: their summer green
+  /** The trees and the woods beyond on the day that the Explorer shows (viewer/season-math.js), or in summer when `app.season` is off. */
   async function followSeason() {
-    const p = app.season ? zonedParts(app.time.date) : null, want = p && `${p.month}-${p.day}`; if (want === day) return; day = want;
-    const { seasonAt, dayOf } = p ? await import('./season-math.js') : {}; if (want === day) await trees.setSeason(p && seasonAt(dayOf(p.month, p.day)));
+    const p = app.season ? zonedParts(app.time.date) : null, day = p && dayOf(p.month, p.day); if (day !== trees.day) await trees.setSeason(p && seasonAt(day));
   }
-  app.on('sun', () => { if (app.season || day) followSeason().catch(e => { day = null; console.warn('season:', e); }); });
+  app.on('sun', followSeason);
 
   // ---- wiring ----
   app.on('scene:start', e => {

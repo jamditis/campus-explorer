@@ -30,17 +30,21 @@
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
 <link rel="stylesheet" href="./style.css">
 <script>
-// a visit with no shared view opens on a still of the finished opening view (poster-wide.webp, poster-tall.webp,
-// placed by the site build, which then marks the page data-poster) with the welcome card over it, from the first
-// paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
-// Montclair: under a sun lower than 12 degrees (a short form of viewer/sun.js) the plain loading screen shows instead
+// a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
+// -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
+// Montclair: under a sun lower than 12 degrees (a short form of viewer/sun.js) the plain loading screen shows instead. Its trees
+// are those of the day (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
 try {
   const sunHeight = t => {
     const r = Math.PI / 180, d = (t - Date.UTC(2026, 0, 1)) / 864e5, b = 2 * Math.PI * (d - 80) / 365.24, dec = Math.asin(0.3978 * Math.sin(b + 0.0334 * Math.sin(b + 77 * r) - 0.01));
     const h = (360 * (d % 1) - 180 - 74.2 + 2.47 * Math.sin(2 * b) - 1.88 * Math.cos(b) - 0.38 * Math.sin(b)) * r;
     return Math.asin(Math.sin(40.86 * r) * Math.sin(dec) + Math.cos(40.86 * r) * Math.cos(dec) * Math.cos(h)) / r;
   };
-  if (document.documentElement.hasAttribute('data-poster') && !location.hash.slice(1) && (sunHeight(Date.now()) > 12 || /[?&]live=0/.test(location.search)) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) document.documentElement.classList.add('poster');
+  const page = document.documentElement, still = /[?&]live=0/.test(location.search), asked = /[?&]season=([01])/.exec(location.search)?.[1];
+  let saved = null; try { saved = localStorage.getItem('campus-trees'); } catch { /* storage is off */ }
+  const day = (Date.now() - Date.UTC(2026, 0, 1)) / 864e5 % 365.24, summer = still || (asked ? asked === '0' : saved === 'summer');
+  const trees = summer ? 'summer' : day < 114 || day > 320 ? 'winter' : day > 282 ? 'autumn' : 'summer';
+  if (!location.hash.slice(1) && (still || sunHeight(Date.now()) > 12) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) { page.dataset.trees = trees; page.classList.add('poster'); }
 } catch { /* no still: the plain loading screen */ }
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
@@ -108,6 +112,13 @@ try {
           <button type="button" id="sun-reset" aria-pressed="false" title="A bright afternoon: 22 September 2026, 2:45 pm">Afternoon</button>
         </div>
         <p id="sun-readout" role="status" aria-live="off"></p>
+      </fieldset>
+      <fieldset class="sun">
+        <legend>Trees</legend>
+        <div class="row">
+          <button type="button" id="trees-date" aria-pressed="true" title="Bare in winter, young leaves in spring, colours in autumn">By the date</button>
+          <button type="button" id="trees-summer" aria-pressed="false" title="Green on every day of the year">Summer</button>
+        </div>
       </fieldset>
     </details>
     <details id="more">

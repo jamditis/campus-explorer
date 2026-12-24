@@ -7,7 +7,7 @@ import { GROUND, SOAKED, BOUGH_SNOW } from './weather-glsl.js';
 import { SURFACE } from './weather-math.js';
 import { loadInto } from './bitmap.js';
 import { habitOf } from './tree-grow-math.js';
-import { sheds, trunkTone } from './treecards-math.js';
+import { sheds, trunkTone, JULY, BARE, LAYERS } from './treecards-math.js';
 
 /**
  * What is drawn into, read before each draw that asks (three.js onBeforeRender, onBeforeShadow): x half the least width of a line in it (its height is 2), y its samples in a pixel.
@@ -137,7 +137,7 @@ vec4 wxRow; // the leaves' row of SURFACE or the needles' (weather-math.js)
  * `cardSp` is its picture's row in the atlas and how closely other trees stand round it (0: alone), its colour that of its leaves, and `cardIn` how much of it its meshes draw: its leaves, its bare wood (0: the card
  * stands alone), and the share of its leaves that the season has taken. The vertex shader stands a square at the tree's middle, facing the eye, and picks the picture whose
  * view is nearest. The shadow pass runs the same sums from the light: the card then shows the tree as the sun sees it.
- * `bare`: { atlas, tones }, the pictures of the same trees without leaves (growntrees.js), for the days when they fall. A texel keeps its leaf until the share
+ * `bare`: the picture of the same trees without leaves (loadBare), for the days when they fall. A texel keeps its leaf until the share
  * that is down reaches its hash; then it shows the wood (red the share of the texel that wood covers, green that times how much of it is bark and not twig).
  */
 export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {}) {
@@ -148,9 +148,9 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
   // the share of a pixel that a tree covers goes to its samples; the page's own alpha stays 1
   if (!depth) Object.assign(m, { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   m.onBeforeCompile = sh => {
-    const u = sh.uniforms; u.cardRow = { value: rows.map(s => new THREE.Vector4(s.r, s.through, bare?.tones[rows.indexOf(s)]?.level ?? 0, s.sunny ?? 1)) }; u.cardMap = { value: maps.cover }; u.cardSun = sun;
+    const u = sh.uniforms; u.cardRow = { value: rows.map(s => new THREE.Vector4(s.r, s.through, (bare && s.level) || 0, s.sunny ?? 1)) }; u.cardMap = { value: maps.cover }; u.cardSun = sun;
     if (depth) u.wxGround = GROUND; else { u.cardOpen = { value: maps.open }; u.cardTone = { value: maps.tone }; u.cardWoodTone = { value: rows.map(s => new THREE.Vector3(...s.wood)) }; u.cardTrunkTone = { value: rows.map(s => new THREE.Vector3(...trunkTone(habitOf(s.name, s.age).bark, s.wood, sheds(s.name)))) }; u.treeTarget = TARGET; u.wxMat = { value: new THREE.Vector4(...SURFACE.crown) }; }
-    if (bare) { u.cardWood = { value: bare.atlas }; if (!depth) { const list = k => ({ value: bare.tones.map(t => new THREE.Vector3(...(t?.[k] ?? [0, 0, 0]))) }); u.cardBark = list('bark'); u.cardTwig = list('twigs'); } }
+    if (bare) { u.cardWood = { value: bare }; if (!depth) { const list = k => ({ value: rows.map(s => new THREE.Vector3(...(s.level ? habitOf(s.name, s.age)[k] : [0, 0, 0]))) }); u.cardBark = list('bark'); u.cardTwig = list('twigs'); } }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 cardSp; attribute vec3 cardIn; uniform vec4 cardRow[${n}]; uniform vec3 cardSun; uniform vec4 wxGround;
@@ -171,7 +171,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
         float cardK = mod(floor(atan(dot(cardTo, cardA) + 1e-7, cardTo.z * cardA.x - cardTo.x * cardA.z) * cardN.x * ${(1 / (2 * Math.PI)).toFixed(7)} + 0.5), cardN.x); // (1e-7: some GPUs give atan(0, x) as half a turn)
         vec2 cardF = position.xy * 0.5 + 0.5, cardE = ${by(el.map(e => `vec2(${vec([Math.cos(e * Math.PI / 180), Math.sin(e * Math.PI / 180)])})`))};
         vCardUv = vec2((cardN.y + cardK + cardF.x) / ${cols.toFixed(1)}, 1.0 - (cardSp.x + 1.0 - cardF.y) / ${high.toFixed(1)});
-        float cardDown = cardS.z > 0.0 ? max(wxGround.w, cardIn.z) : 0.0;${depth ? '' : ` vCardAt = vec4(position.xy * cardS.x, cardE.y, treeCrowd(cardSp.y, cardM, wxGround.w));`}${depth ? `
+        float cardDown = cardS.z > 0.0 ? max(wxGround.w, cardIn.z) : 0.0;${depth ? '' : ` vCardAt = vec4(position.xy * cardS.x, cardE.y, treeCrowd(cardSp.y, cardM, max(wxGround.w, cardIn.z)));`}${depth ? `
         vCardShare = vec4(step(cardIn.x, 0.0), step(cardIn.y, 0.0), cardDown, 0.0); // what its meshes draw throws their shadow` : `
         vec3 cardBy = cameraPosition - cardM[3].xyz; float cardWide = cardS.x * cardH * cardWf; // half as wide as the crown and a little
         float cardIsBy = smoothstep(0.9, 1.5, length(vec2(length(cardBy.xz), max(0.0, cardBy.y - cardH))) / cardWide); // an eye in or under the crown sees no flat picture of it
@@ -186,9 +186,15 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
         // radius toward the sun, in front of its own shadow card, so its lower half is not shaded along that line. Other shadows on it move as little.
         : 'vec4 worldPosition = vec4(cardW + cardSun * cardS.x * cardH, 1.0);');
     const bareAt = bare ? `
-        bool cardIsBare(float leaf) { // in steps of the picture's level, so that a small card loses its leaves as evenly
-          vec2 t = vCardUv * vec2(${size}); float l = exp2(max(0.0, floor(log2(max(length(dFdx(t)), length(dFdy(t)))) + 0.5)));
-          return vCardLeaf.y > 0.0 && (leaf < 0.05 || fract(sin(dot(floor(t / l), vec2(12.9898, 78.233))) * 43758.5453) < vCardShare.z);
+        bool cardIsBare(float leaf) { // patches of no regular shape, in steps of the picture's level, so that a small card loses its leaves as evenly
+          vec2 t = vCardUv * vec2(${size}); t /= 1.8 * exp2(max(0.0, floor(log2(max(length(dFdx(t)), length(dFdy(t)))) + 0.5)));
+          if (vCardLeaf.y <= 0.0 || vCardShare.z <= 0.0) return false; if (leaf < 0.05 || vCardShare.z >= 1.0) return true;
+          vec2 here = floor(t); float best = 9.0, mine = 0.0;
+          for (int i = 0; i < 9; i ++) {
+            vec2 at = here + vec2(i % 3, i / 3) - 1.0; vec3 h = fract(at.xyx * vec3(0.1031, 0.1030, 0.0973)); h += dot(h, h.yxz + 33.33); h = fract((h.xxy + h.yzz) * h.zyx);
+            vec2 d = t - at - h.xy; float far = dot(d, d); if (far < best) { best = far; mine = h.z; }
+          }
+          return mine < (exp(${LAYERS.toFixed(4)} * vCardShare.z) - 1.0) / ${(Math.exp(LAYERS) - 1).toFixed(4)}; // treecards-math.js gapsOf
         }` : '';
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         #define WX_LEAF
@@ -214,11 +220,10 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${LIGHT}`)
       .replace('#include <map_fragment>', `cardIsNeedle = vCardLeaf.x < 0.6; float cardA = texture2D(cardMap, vCardUv).r, cardHas = vCardShare.x;
         wxRow = cardIsNeedle ? vec4(${vec(SURFACE.needle)}) : vec4(${vec(SURFACE.crown)});${bare ? `
-        vec2 cardB = texture2D(cardWood, vCardUv).rg; cardBare = cardIsBare(cardA); if (cardBare) { cardA = cardB.r; cardHas = vCardShare.y; }` : ''}
+        cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rg; cardT.x = pow(max(cardT.x, 0.001), 1.0 - vCardShare.z); /* the leaves that are left shade each other less, leaves.js */ vec2 cardB = texture2D(cardWood, vCardUv).rg; cardBare = cardIsBare(cardA) || (vCardShare.z > 0.0 && vCardLeaf.y > 0.0 && cardT.y > 0.6); if (cardBare) { cardA = cardB.r; cardHas = vCardShare.y; }` : ''}
         if (cardHas < 1.0 && treeDither() >= cardHas) discard;
         // nearer than its picture is fine, a card shows leaves and not a blur: as much of each place is one as the picture says is covered, some lighter and some darker
-        cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rg;
-        cardStem = ${bare ? 'cardBare ? 0.0 : ' : ''}smoothstep(0.6, 0.9, cardT.y); vec2 cardQ = vCardUv * vec2(${vec([cols, high], 1)}) * vCardLeaf.z; float cardPx = max(length(dFdx(cardQ)), length(dFdy(cardQ))), cardRim = max(fwidth(cardA), 0.01), cardSpeck = 1.0;
+        ${bare ? '' : 'cardT = texture2D(cardOpen, vCardUv * vec2(1.0, 0.5)).rg; '}cardStem = ${bare ? 'cardBare ? 0.0 : ' : ''}smoothstep(0.6, 0.9, cardT.y); vec2 cardQ = vCardUv * vec2(${vec([cols, high], 1)}) * vCardLeaf.z; float cardPx = max(length(dFdx(cardQ)), length(dFdy(cardQ))), cardRim = max(fwidth(cardA), 0.01), cardSpeck = 1.0;
         // further off it shows tufts of leaves, 2 and ${TUFT} times as large, and less of light and dark among them: each spot of the crown goes over to them at a distance of its own
         float cardFar = max(0.0, log2(cardPx / 0.35)), cardBig = exp2(min(${Math.log2(TUFT).toFixed(1)}, floor(cardFar + fract(sin(dot(floor(cardQ / exp2(floor(cardFar) + 1.0)), vec2(12.9898, 78.233))) * 43758.5453)))); cardQ /= cardBig; cardPx /= cardBig;
         float cardClose = ${bare ? 'cardBare ? 0.0 : ' : ''}1.0 - smoothstep(0.35, 0.9, cardPx);
@@ -237,7 +242,7 @@ export function cardMaterial(meta, maps, sun, { depth = false, bare = null } = {
         if (cardIsNeedle) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.62, 0.66, 0.70), 0.7 * wxGround.y); // beside snow their green is dark and grey${bare ? `
         if (cardBare) { // wet and white as the branches are (weather-glsl.js WX_LIMB), on the whole
           float thick = clamp(cardB.g / max(cardB.r, 0.01), 0.0, 1.0); // 1: the trunk and the thickest limbs
-          diffuseColor.rgb = mix(vCardTwig, vCardBark, thick) * 0.89 * (1.0 - 0.2 * wxGround.y) * (1.0 - ${SOAKED} * wxGround.w);
+          diffuseColor.rgb = mix(vCardTwig, vCardBark, thick) * 0.89 * (1.0 - 0.2 * wxGround.y) * mix(vec3(${vec(JULY.map(v => 0.7 * v))}), mix(vec3(${vec(BARE)}), vec3(1.0 - ${SOAKED}), wxGround.w), vCardShare.z); // among the leaves that are left it stands in their shade, as on the grown trees (leaves.js woodShade)
           float top = max(0.0, 0.65 + 0.72 * dot(normalize(vViewPosition), viewMatrix[1].xyz)); // the higher the eye, the more of it is seen
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.85, 0.90), min(1.0, top * wxOnLimb(vCardLeaf.y * 1.1 * (1.0 - thick * thick * thick)))); // none on the trunk
           wxHold = 0.0;
@@ -274,12 +279,14 @@ export function cardGeometry() {
  * `cover`: the share of a texel that the tree covers. `tone`: see TONE. `open`, at half the size: in its upper half the way the crown is open (x, y, z in the picture's axes), in its
  * lower half how open it is (red) and the share that is wood (green). See-through and size grow alike in small pictures: each has its own smaller ones.
  */
-let assets = null;
+let assets = null, wood = null;
+const url = f => new URL(f, import.meta.url).href, tex = (f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), true);
 export function loadCards() {
   if (assets) return assets;
-  const url = f => new URL(f, import.meta.url).href, tex = (f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), true);
   assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tex('treecards.webp', THREE.RedFormat, 4), tex('treecards-tone.webp', THREE.RedFormat, 2), tex('treecards-n.webp', THREE.RGBAFormat, 1)])
     .then(([meta, cover, tone, open]) => ({ meta, maps: { cover, tone, open } }))
     .catch(e => { assets = null; throw e; });
   return assets;
 }
+/** The picture of the same trees without leaves, asked for when the season or a snow takes them, and kept. Red: the share of a texel that the wood covers; green: that times how much of it is bark and not twig. */
+export function loadBare() { return wood ??= tex('treecards-bare.webp', THREE.RGFormat, 4).catch(e => { wood = null; throw e; }); }

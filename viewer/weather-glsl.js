@@ -4,11 +4,29 @@
 
 import { MAP, BOUGH } from './weather-math.js';
 import { cellDiceGLSL } from './noise-math.js';
+import { SORTS, woodsOn } from './season-math.js';
 
 const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bottom
 
 /** wxGround { wet, white, 1 / environmentIntensity, bare }: shared by reference with every Standard material and with the tree cards' depth. */
 export const GROUND = { value: { x: 0, y: 0, z: 1 / 0.34, w: 0 } };
+/** season-math.js woodsOn: the crowns that are painted on the land, the far ground's (look.js canopy), the rows before New York (skyline-glsl.js) and the model's own far crowns (trees.js crownLook), all in one season. look.js setWoods fills it. */
+export const WOODS = { value: woodsOn(null) };
+/** A wood without its leaves from above (linear albedo): twigs, and between them the litter on its floor. UNVERIFIED, by eye beside the photographs of 10 December 2020 and the bare trees before it. */
+export const BARE_WOOD = [0.135, 0.108, 0.082];
+/** The floor of a wood under open crowns: last year's leaves. UNVERIFIED, as BARE_WOOD. */
+export const LITTER = [0.115, 0.088, 0.056];
+/**
+ * wxCrown: a crown of the sort `h` (0 to 1) on the day shown: its `green` as the season has it, and the share of its leaves that is down, by the season or the snow, whichever took more. `one`: how much of a single
+ * crown a pixel still shows (0: many of them, and their mean).
+ */
+export const WOOD = `
+uniform vec4 wxWoods[ ${(SORTS.length + 1) * 2} ];
+vec4 wxCrown( vec3 green, float h, float one ) {
+  int i = 2 * int( min( h, 0.9999 ) * ${SORTS.length}.0 );
+  vec4 a = mix( wxWoods[ ${SORTS.length * 2} ], wxWoods[ i ], one ), b = mix( wxWoods[ ${SORTS.length * 2 + 1} ], wxWoods[ i + 1 ], one );
+  return vec4( green * b.rgb + a.rgb, max( a.a, b.a * wxGround.w ) );
+}`;
 /** How much darker a bare tree's branches are once the snow has soaked them: no leaves keep it off. UNVERIFIED, by eye. */
 export const SOAKED = 0.3;
 /** weather-math.js boughSnow in a fragment shader, for the needles of the grown trees and of their cards. */

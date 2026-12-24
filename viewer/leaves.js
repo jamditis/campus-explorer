@@ -6,7 +6,7 @@ import { CELLS, CUT } from './leaf-math.js';
 import { SPAN, REACH, FEW, GROWN } from './crown-math.js';
 import { SURFACE } from './weather-math.js';
 import { GROUND, BOUGH_SNOW } from './weather-glsl.js';
-import { JULY } from './treecards-math.js';
+import { JULY, BARE } from './treecards-math.js';
 import { TARGET, AMONG, AMONG_DEEP, AMONG_EYE, AMONG_SUN, AMONG_SKY } from './treecards.js';
 
 /**
@@ -125,6 +125,7 @@ export function woodSway(m, sway) {
  * The light on leaves. A corner of a card knows how open the crown is there (crown-math.js opening): the sky reaches it by that share, and so does the sun
  * where no shadow map speaks, so the masses have a lit and a shaded side and it is dark between them on every quality level. Leaves lie more level than
  * the crown's own shape and each leans as its picture says. The sun and the sky light a leaf from above: from below one sees what comes through it, a clearer green.
+ * The fewer leaves are left (stand z), the less they shade each other: the crown is as open there as that share of its leaves leaves it.
  * Needles stand every way and have no face: such a spray is as light as a rough ball is, by the angle between the sun and the eye.
  * UNVERIFIED: the numbers are set by eye and by measuring crowns beside photographs of the campus (tones and hue of a maple before Chapin Hall, percentile by percentile).
  */
@@ -135,7 +136,7 @@ export function leafLight(m) {
     sh.vertexShader = into(sh.vertexShader, [
       ['#include <common>', `#include <common>\nattribute float open; varying vec4 vLeafOpen, vLeafTint;${AMONG_EYE}`],
       ['transformed = leafAt(leafM);', `transformed = leafAt(leafM);
-  vLeafOpen = vec4((viewMatrix * vec4(mat3(leafM) * (normal / vec3(length(leafM[0].xyz), length(leafM[1].xyz), length(leafM[2].xyz))), 0.0)).xyz, open); vLeafTint = vec4(spray.w, mod(leaf.w, 128.0) / 96.0, ${AMONG_DEEP('leafMid.y')}, treeCrowd(stand.w, leafM, wxGround.w));`],
+  vLeafOpen = vec4((viewMatrix * vec4(mat3(leafM) * (normal / vec3(length(leafM[0].xyz), length(leafM[1].xyz), length(leafM[2].xyz))), 0.0)).xyz, pow(max(open, 0.001), 1.0 - clamp(stand.z, 0.0, 1.0))); vLeafTint = vec4(spray.w, mod(leaf.w, 128.0) / 96.0, ${AMONG_DEEP('leafMid.y')}, treeCrowd(stand.w, leafM, max(wxGround.w, stand.z)));`],
     ]);
     sh.fragmentShader = into(sh.fragmentShader, [
       ['#include <common>', `#include <common>
@@ -219,7 +220,7 @@ export function woodShade(m) {
     sh.fragmentShader = into(sh.fragmentShader, [['#include <common>', '#include <common>\nvarying float vWoodOpen, vWoodAmong; flat varying float vWoodSeason;'], ['#include <lights_fragment_end>', `#include <lights_fragment_end>
   {
     float bare = vWoodSeason < 0.0 ? 0.0 : max(wxGround.w, vWoodSeason), sunny = mix(vWoodOpen * vWoodOpen * (2.0 - vWoodOpen), 1.0, bare), airy = mix(vWoodOpen, 1.0, bare) * vWoodAmong;
-    vec3 tone = vWoodSeason < 0.0 ? vec3(1.0) : mix(vec3(${JULY.map(NUM).join(', ')}), vec3(1.0), bare);
+    vec3 tone = vWoodSeason < 0.0 ? vec3(1.0) : mix(vec3(${JULY.map(NUM).join(', ')}), mix(vec3(${BARE.map(NUM).join(', ')}), vec3(1.0), wxGround.w), bare);
     reflectedLight.directDiffuse *= sunny * tone; reflectedLight.directSpecular *= sunny; reflectedLight.indirectDiffuse *= airy * tone; reflectedLight.indirectSpecular *= airy;
   }`]]);
   });

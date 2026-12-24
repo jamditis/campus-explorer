@@ -20,8 +20,11 @@ export const SWAP = { low: { at: 110, half: 3 }, medium: { at: 180, half: 5 }, h
 export const BARE_SWAP = { at: 150, half: 4 };
 /** Past this distance (m) a tree in leaf draws its middle version: the shader has closed most of its sprays by then (leaves.js LEAF_FAR). */
 export const TREE_NEAR = 58;
-/** The same for a bare tree, by quality level: it has no leaves that hide the change. */
+/** The same for a bare tree up to BARE_TALL m high, by quality level: it has no leaves that hide the change. */
 export const BARE_NEAR = { low: 50, medium: 70, high: 100 };
+export const BARE_TALL = 15;
+/** `near` for a bare tree `h` metres high: its twigs are thicker as it is taller, and the middle version's fewer and wider ones show so much farther off. UNVERIFIED, by eye. */
+export const nearFor = (near, h) => near * Math.min(1.6, Math.max(1, h / BARE_TALL));
 /** That for a level (or `lite`), and for the bare wood: on lite it moves out as the share `bare` of the leaves that is down grows, so that they hide the move. */
 export function swapBand(level, bare = 0) {
   const s = SWAP[level] ?? SWAP.medium; if (level !== 'lite' || !(bare > 0)) return s;
