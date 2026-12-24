@@ -88,7 +88,8 @@ class Solids(unittest.TestCase):
     def test_the_building_stays_light(self):
         rings = [f for parts, _ in ALL.values() for f in faces_of(parts)]
         rods = sum(len(rods) for _, rods in ALL.values())
-        # Blender joins faces that lie in one plane; about 86,300 of these are left there, and the budget is 90,000
+        # Blender joins faces that lie in one plane: about 86,300 are left there, of a budget of
+        # 90,000
         self.assertLess(sum(len(r) - 2 for r in rings) + 12 * rods, 104_000)
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
