@@ -22,10 +22,14 @@ def parts(plan):
 
 def whole(plan):
     """The parts before what no photograph shows is taken out of them."""
-    out = []
+    out, plates, rails, points = [], [], [], []
     for r in plan["roofs"]:
         roof = Roof(plan, r)
         out.append(("_" + r["name"], *roof.made()))
+        more = roof.guards(seen=False)
+        plates, rails, points = plates + more[0], rails + more[1], points + roof.points()
+    out.append(("_guards_north_and_west_UNVERIFIED", [("red", plates)], rails))
+    out.append(("_lightning_rods_UNVERIFIED", [], points))
     brackets = [f for b in plan["brackets"] for f in arms(plan, b)]
     out.append(("_brackets", [("soffit", brackets)], []))
     return out
@@ -84,9 +88,8 @@ class Roof:
         out = [dict([one]) for one in laid]
         out += [dict([one]) for one in self.boards()]
         out.append({"red": self.backs()})
-        plates, rods = self.guards()
+        plates, rods = self.guards(seen=True)
         out.append({"red": plates})
-        rods += self.points()
         return [(key, faces) for key, faces in merged(*out).items() if faces], rods
 
     def boards(self):
@@ -116,17 +119,21 @@ class Roof:
             out += upright(line, [*ring, (-0.05, q[2] - 0.04)], d)
         return out
 
-    def guards(self):
+    def guards(self, seen):
+        """The snow guards on the slopes that photographs show, east and south, or on the others."""
         g, plates, rods = self.p["guards"], [], []
         for ring in self.slopes:
-            line, long = blocks.side([ring[0][:2], ring[1][:2]], 0)
+            (p, q), z0 = (p[:2] for p in ring[:2]), ring[0][2]
+            line, long = blocks.side([p, q], 0)
+            if seen != (q[1] - p[1] + q[0] - p[0] > 0):  # an eave runs with the wall on its left
+                continue
             fall = tiled.fall(ring[0], ring[1], ring[-1])
             flat = [line.reach(p[:2]) for p in ring]
             for n, e in enumerate(self.r.get("guards", ()) if long > 3 else ()):
                 if e + 0.2 > max(d for _, d in flat):
                     continue
                 a = _across(flat, e)
-                z, phase = ring[0][2] + fall * e, g["phase"] + 2 * n % 3 * g["pitch"] / 3
+                z, phase = z0 + fall * e, g["phase"] + 2 * n % 3 * g["pitch"] / 3
                 more, rails = rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
                 plates, rods = plates + more, rods + rails
         return plates, rods

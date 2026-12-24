@@ -41,9 +41,14 @@ UNSEEN = {
         "_west_wall", "_north_wall", "_south_foot", "_wing_foot",
         "_north_annexe_walls", "_south_annexe_arch",
     },
-    "roofs": {"_west_lean_to_north", "_north_small_brackets"},
+    "roofs": {
+        "_west_lean_to_north", "_north_small_brackets", "_guards_north_and_west",
+        "_lightning_rods",
+    },
     "fittings": {"_north_pipes"},
-    "rooftop": {"_court_skylights", "_north_terrace_feet"},
+    "rooftop": {
+        "_court_skylights", "_north_terrace_feet", "_screen_posts", "_machine_ribs",
+    },
 }  # fmt: skip
 
 
@@ -146,8 +151,8 @@ class Place(unittest.TestCase):
     def test_the_new_building_stands_inside_the_volume(self):
         ring, line = self.PLAN["supersede"]["volumes"][0]["ring"], frame(PLANS["walls"])
         for name, parts in PARTS.items():
-            for label, pieces, _ in parts:
-                (s0, s1), (u0, u1), _ = bounds(faces_of(pieces))
+            for label, pieces, rods in parts:
+                (s0, s1), (u0, u1), _ = bounds([*faces_of(pieces), *(r[2:4] for r in rods)])
                 for s, u in ((s0, u0), (s1, u0), (s1, u1), (s0, u1)):
                     self.assertTrue(geom.inside(ring, *line(s, u, 0)[:2]), name + label)
 

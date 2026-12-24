@@ -20,8 +20,12 @@ def band(ring, inner, outer, z0, z1):
 def parts(plan):
     out = [("_light_court", court(plan), [])]
     out.append(("_court_skylights_UNVERIFIED", skylights(plan["skylights"]), []))
-    out.append(("_screen", *screen(plan["screen"])))
+    fence, posts = screen(plan["screen"])
+    out.append(("_screen", fence, []))
+    out.append(("_screen_posts_UNVERIFIED", posts, []))
     out.append(("_machines", machines(plan), []))
+    ribs = [f for m in plan["units"] for f in panel_ribs(plan["unit"], m)]
+    out.append(("_machine_ribs_UNVERIFIED", [("unit", ribs)], []))
     for p in plan["pergolas"]:
         out += pergola(plan["pergola"], p)
     return out
@@ -56,8 +60,8 @@ def skylights(n):
 
 
 def screen(n):
-    """The louvred fence round the machines, open on the court's side, with posts and rails behind
-    its blades. (pieces, rods)"""
+    """The louvred fence round the machines, open on the court's side, and the posts and rails
+    behind its blades."""
     path, (z0, z1), out = [tuple(p) for p in n["path"]], n["z"], n["out"]
     count = round((z1 - z0) / n["blade"])
     front = []
@@ -75,7 +79,7 @@ def screen(n):
     ring = [(-0.2, 0.0), (-0.1, 0.0), (-0.1, 0.1), (-0.2, 0.1)]
     for z in n["rails"]:
         posts += blocks.strip(path, [(o, z + h) for o, h in ring])
-    return [("screen", red), ("galvanised", posts)], []
+    return [("screen", red)], [("galvanised", posts)]
 
 
 def machines(plan):
@@ -85,9 +89,6 @@ def machines(plan):
         unit += blocks.box((s0, s1), (u0, u1), (z0, z1 - n["lid"]))
         e = 0.05
         unit += blocks.box((s0 - e, s1 + e), (u0 - e, u1 + e), (z1 - n["lid"], z1))
-        for a in n["joints"]:  # the ribs between the panels
-            unit += blocks.box((s0 + a - 0.03, s0 + a + 0.03), (u0 - 0.03, u1 + 0.03),
-                               (z0 + 0.05, z1 - n["lid"] + 0.02))  # fmt: skip
         c = n["curb"]
         curb += blocks.box((s0 + c, s1 - c), (u0 + c, u1 - c), (161.3, z0 + 0.02))
     small = [f for s, u, z in plan["boxes"] for f in blocks.box(s, u, z)]
@@ -96,6 +97,13 @@ def machines(plan):
         skin, ends = blocks.turned((s, u), [(0.09, 161.3), (0.09, 161.85)], 8)
         vents += [*skin, *ends]
     return [("unit", unit), ("galvanised", [*curb, *small]), ("black", vents)]
+
+
+def panel_ribs(n, m):
+    """The ribs between the panels of a machine's housing."""
+    (s, _), (u0, u1), (z0, z1) = m["s"], m["u"], m["z"]
+    u, z = (u0 - 0.03, u1 + 0.03), (z0 + 0.05, z1 - n["lid"] + 0.02)
+    return [f for a in n["joints"] for f in blocks.box((s + a - 0.03, s + a + 0.03), u, z)]
 
 
 def pergola(n, p):
