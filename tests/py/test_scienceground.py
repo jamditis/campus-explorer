@@ -121,12 +121,12 @@ class ScienceGround(unittest.TestCase):
             self.assertTrue(1.4 < q["height"] < 1.9)
 
     def test_the_old_trees_of_the_garden_go(self):
-        """The scan has two trunks at the seat garden; the main model had four trees there."""
+        """The photograph of October 2018 has two trunks at the seat garden and no pin oak; core had
+        five trees there, read from the scan of 2017."""
         rules = json.loads((SCRIPTED / "computingground/footprint.json").read_text())["supersede"]
         ring = next(v for v in rules["volumes"] if v["name"] == "old_trees_at_the_garden")["ring"]
-        for x, y in ((10.2, 231.8), (10.8, 236.2), (5.8, 232.2), (6.8, 229.8)):
+        for x, y in ((10.2, 231.8), (10.8, 236.2), (5.8, 232.2), (6.8, 229.8), (15.2, 238.2)):
             self.assertTrue(geom.inside(ring, x, y), (x, y))
-        self.assertFalse(geom.inside(ring, 15.2, 238.2), "the pin oak stays")
 
 
 if __name__ == "__main__":

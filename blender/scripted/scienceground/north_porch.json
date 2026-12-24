@@ -456,111 +456,44 @@
  ],
  "points": [
   {
-   "name": "en shrub in the corner bed 1",
+   "name": "en shrubs in the corner bed",
    "kind": "clump",
-   "at": [
-    94.2,
-    220.6
+   "ring": [
+    [
+     92.9,
+     220.3
+    ],
+    [
+     95.6,
+     222.8
+    ],
+    [
+     102.0,
+     223.2
+    ],
+    [
+     102.3,
+     221.7
+    ],
+    [
+     100.4,
+     217.3
+    ],
+    [
+     96.8,
+     218.9
+    ]
    ],
+   "spacing": 1.05,
    "evidence": "drone photos of July 19, 2017",
    "look": "green",
+   "colour": "#55753a",
    "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
+   "width": 1.3,
+   "unverified": "species and exact places"
   },
   {
-   "name": "en shrub in the corner bed 2",
-   "kind": "clump",
-   "at": [
-    96.3,
-    221.9
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 3",
-   "kind": "clump",
-   "at": [
-    98.6,
-    222.6
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 4",
-   "kind": "clump",
-   "at": [
-    100.9,
-    222.9
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 5",
-   "kind": "clump",
-   "at": [
-    102.0,
-    221.2
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 6",
-   "kind": "clump",
-   "at": [
-    100.9,
-    218.9
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 7",
-   "kind": "clump",
-   "at": [
-    98.0,
-    219.8
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en shrub in the corner bed 8",
-   "kind": "clump",
-   "at": [
-    95.9,
-    219.6
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "height": 0.9,
-   "width": 1.2,
-   "unverified": "species and exact place"
-  },
-  {
-   "name": "en low plants in the round bed",
+   "name": "en shrubs in the round bed",
    "kind": "clump",
    "ring": [
     [
@@ -588,11 +521,12 @@
      221.8
     ]
    ],
-   "spacing": 0.8,
+   "spacing": 0.9,
    "evidence": "drone photos of July 19, 2017",
-   "look": "bedding",
-   "height": 0.4,
-   "width": 0.7,
+   "look": "green",
+   "colour": "#5b7d3c",
+   "height": 0.7,
+   "width": 1.1,
    "unverified": "species and exact places"
   },
   {

@@ -207,7 +207,7 @@
      167.72
     ]
    ],
-   "layer": 1.2,
+   "layer": 3.6,
    "evidence": "drone photos of July 19, 2017; NJ 2020 ortho",
    "colour": "#4b3a30"
   }
@@ -247,6 +247,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -260,6 +261,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -273,6 +275,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -286,6 +289,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -299,6 +303,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -312,6 +317,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -325,6 +331,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -338,6 +345,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -351,6 +359,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -364,6 +373,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -377,6 +387,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -390,6 +401,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -403,6 +415,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -416,6 +429,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -429,6 +443,7 @@
    ],
    "evidence": "drone photos of July 19, 2017",
    "look": "cushion",
+   "colour": "#97a334",
    "height": 1.0,
    "width": 1.15,
    "unverified": "species"
@@ -437,8 +452,8 @@
    "name": "pa table with an umbrella 1",
    "kind": "table_chairs",
    "at": [
-    118.7,
-    175.0
+    119.7,
+    174.45
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 66,
@@ -450,8 +465,8 @@
    "name": "pa table with an umbrella 2",
    "kind": "table_chairs",
    "at": [
-    120.4,
-    177.2
+    120.3,
+    176.45
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 66,
@@ -463,8 +478,8 @@
    "name": "pa table with an umbrella 3",
    "kind": "table_chairs",
    "at": [
-    114.9,
-    174.6
+    114.55,
+    174.3
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 66,
@@ -476,8 +491,8 @@
    "name": "pa table with an umbrella 4",
    "kind": "table_chairs",
    "at": [
-    116.4,
-    169.3
+    116.65,
+    169.0
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 66,
@@ -489,8 +504,8 @@
    "name": "pa bench at the wall 1",
    "kind": "strap_bench",
    "at": [
-    122.75,
-    183.0
+    123.3,
+    181.95
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 156,
@@ -501,8 +516,8 @@
    "name": "pa bench at the wall 2",
    "kind": "strap_bench",
    "at": [
-    122.1,
-    181.6
+    122.35,
+    180.0
    ],
    "evidence": "drone photos of July 19, 2017",
    "angle": 156,
@@ -537,22 +552,22 @@
    "name": "pa litter bin 1",
    "kind": "litter_bin",
    "at": [
-    116.8,
-    182.6
+    116.85,
+    181.95
    ],
    "evidence": "drone photos of July 19, 2017",
-   "colour": "#1f3f7a",
+   "colour": "#2d3033",
    "unverified": "which stream each takes"
   },
   {
    "name": "pa litter bin 2",
    "kind": "litter_bin",
    "at": [
-    116.3,
-    181.5
+    116.4,
+    181.1
    ],
    "evidence": "drone photos of July 19, 2017",
-   "colour": "#9c2430",
+   "colour": "#2d3033",
    "unverified": "which stream each takes"
   },
   {
@@ -604,27 +619,28 @@
    "kind": "clump",
    "ring": [
     [
-     110.58,
-     171.14
+     110.77,
+     171.06
     ],
     [
-     117.02,
-     186.01
+     117.2,
+     185.93
     ],
     [
-     118.03,
-     185.57
+     118.12,
+     185.53
     ],
     [
-     111.59,
-     170.7
+     111.69,
+     170.66
     ]
    ],
-   "spacing": 1.1,
+   "spacing": 0.8,
    "evidence": "drone photos of July 19, 2017",
    "look": "green",
-   "height": 0.8,
-   "width": 1.05,
+   "colour": "#8b9c62",
+   "height": 0.7,
+   "width": 1.0,
    "unverified": "species and exact places"
   }
  ]

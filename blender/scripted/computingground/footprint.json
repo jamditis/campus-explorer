@@ -689,6 +689,13 @@
   ],
   "volumes": [
    {
+    "name": "old_north_walk",
+    "meshes": [
+     "CCIS_north_walk"
+    ],
+    "why": "the walk of the main model before the north doors: this plan and its neighbours hold all of its ground, the clips leave slivers of it along their edges"
+   },
+   {
     "name": "old_trees_at_the_garden",
     "ring": [
      [
@@ -704,8 +711,20 @@
       231.0
      ],
      [
-      12.6,
+      16.4,
       237.2
+     ],
+     [
+      16.4,
+      239.4
+     ],
+     [
+      14.2,
+      239.4
+     ],
+     [
+      12.2,
+      237.4
      ],
      [
       9.6,
@@ -720,10 +739,11 @@
       232.6
      ]
     ],
+    "scripted": true,
     "keep": [
      "^(?!Tree_)"
     ],
-    "why": "four trees of the main model; the laser scan shows two trunks here, which the plan plants"
+    "why": "five trees of core read from the scan of 2017: the photograph of October 2018 shows two trunks here, which the plan plants, and nothing where the pin oak stood; the 2020 ortho has bare mulch there"
    }
   ]
  }

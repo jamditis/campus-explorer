@@ -778,32 +778,6 @@
    ],
    "layer": 5,
    "evidence": "NJ 2020 ortho"
-  },
-  {
-   "name": "wg stones beside the walk",
-   "kind": "river_stone",
-   "ring": [
-    [
-     21.6,
-     247.0
-    ],
-    [
-     24.0,
-     245.6
-    ],
-    [
-     24.4,
-     246.3
-    ],
-    [
-     22.0,
-     247.7
-    ]
-   ],
-   "layer": 5.1,
-   "evidence": "photograph of September 9, 2026",
-   "colour": "#b9b0a0",
-   "unverified": "its ends"
   }
  ],
  "points": [
@@ -847,25 +821,15 @@
    "unverified": "place within half a metre; facing"
   },
   {
-   "name": "wg lamp at the north west bed",
-   "kind": "post_lamp",
-   "at": [
-    16.2,
-    245.3
-   ],
-   "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR",
-   "height": 4.2,
-   "unverified": "its height"
-  },
-  {
    "name": "wg staked tree 1",
    "kind": "tree",
    "at": [
     21.0,
-    241.6
+    241.2
    ],
    "evidence": "photograph of October 2018",
-   "height": 4.2,
+   "height": 3.2,
+   "crown": 1.4,
    "species": "red_maple",
    "unverified": "species"
   },
@@ -873,11 +837,12 @@
    "name": "wg staked tree 2",
    "kind": "tree",
    "at": [
-    17.0,
-    239.0
+    16.05,
+    234.0
    ],
    "evidence": "photograph of October 2018",
-   "height": 3.6,
+   "height": 3.4,
+   "crown": 1.4,
    "species": "red_maple",
    "unverified": "species"
   },
@@ -885,11 +850,12 @@
    "name": "wg staked tree 3",
    "kind": "tree",
    "at": [
-    16.4,
-    239.4
+    15.4,
+    234.2
    ],
    "evidence": "photograph of October 2018",
    "height": 3.4,
+   "crown": 1.4,
    "species": "red_maple",
    "unverified": "species"
   },
@@ -918,41 +884,30 @@
    "unverified": "species"
   },
   {
-   "name": "wg evergreen 1",
+   "name": "wg low spreading tree",
    "kind": "tree",
    "at": [
-    10.9,
-    240.8
+    12.7,
+    240.6
    ],
-   "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho",
-   "height": 6.5,
-   "species": "white_pine",
-   "unverified": "species"
-  },
-  {
-   "name": "wg evergreen 2",
-   "kind": "tree",
-   "at": [
-    12.2,
-    242.3
-   ],
-   "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho",
-   "height": 6.5,
-   "species": "white_pine",
+   "evidence": "3DEP 2017 LiDAR: a crown 6 m high over 8 m; photograph of October 2018",
+   "height": 6.2,
+   "crown": 6.5,
+   "species": "red_maple",
    "unverified": "species"
   },
   {
    "name": "wg boulder 1",
    "kind": "boulder",
    "at": [
-    12.7,
-    242.0
+    10.7,
+    235.8
    ],
    "evidence": "photograph of October 2018",
-   "length": 1.5,
-   "width": 0.9,
-   "height": 0.7,
-   "colour": "#a4765a",
+   "length": 1.6,
+   "width": 1.1,
+   "height": 0.8,
+   "colour": "#a5836a",
    "unverified": "place within a metre"
   },
   {
@@ -960,55 +915,41 @@
    "kind": "boulder",
    "at": [
     10.7,
-    236.2
+    233.4
    ],
    "evidence": "photograph of October 2018",
-   "length": 1.6,
-   "width": 1.1,
-   "height": 0.8,
-   "colour": "#a4765a",
+   "length": 1.5,
+   "width": 0.9,
+   "height": 0.7,
+   "colour": "#a5836a",
    "unverified": "place within a metre"
   },
   {
    "name": "wg boulder 3",
    "kind": "boulder",
    "at": [
-    9.0,
-    234.3
+    13.5,
+    241.9
    ],
    "evidence": "photograph of October 2018",
-   "length": 1.5,
-   "width": 0.9,
-   "height": 0.7,
-   "colour": "#a4765a",
+   "length": 0.9,
+   "width": 0.7,
+   "height": 0.55,
+   "colour": "#a5836a",
    "unverified": "place within a metre"
   },
   {
    "name": "wg boulder 4",
    "kind": "boulder",
    "at": [
-    14.9,
-    242.2
+    17.4,
+    243.3
    ],
    "evidence": "photograph of October 2018",
    "length": 0.9,
    "width": 0.7,
-   "height": 0.6,
+   "height": 0.55,
    "colour": "#a87c62",
-   "unverified": "place within a metre"
-  },
-  {
-   "name": "wg boulder 5",
-   "kind": "boulder",
-   "at": [
-    12.4,
-    239.9
-   ],
-   "evidence": "photograph of October 2018",
-   "length": 0.9,
-   "width": 0.7,
-   "height": 0.6,
-   "colour": "#c9c6be",
    "unverified": "place within a metre"
   },
   {
@@ -1016,57 +957,124 @@
    "kind": "clump",
    "ring": [
     [
-     9.6,
-     240.6
-    ],
-    [
-     10.6,
-     244.3
-    ],
-    [
-     12.2,
-     246.0
-    ],
-    [
-     15.4,
-     245.7
-    ],
-    [
-     18.6,
-     246.7
-    ],
-    [
-     21.8,
-     245.0
-    ],
-    [
-     23.2,
-     243.6
-    ],
-    [
-     22.4,
-     241.6
-    ],
-    [
-     18.0,
-     243.5
-    ],
-    [
-     13.0,
-     243.6
+     9.9,
+     240.8
     ],
     [
      10.9,
-     239.9
+     244.0
+    ],
+    [
+     12.3,
+     245.4
+    ],
+    [
+     15.2,
+     245.2
+    ],
+    [
+     16.6,
+     245.6
+    ],
+    [
+     16.6,
+     243.6
+    ],
+    [
+     13.0,
+     243.4
+    ],
+    [
+     11.2,
+     240.2
     ]
    ],
-   "spacing": 0.85,
+   "spacing": 0.9,
    "evidence": "photograph of October 2018; photograph of September 9, 2026",
    "look": "green",
-   "colour": "#a3a63c",
-   "height": 0.45,
-   "width": 0.85,
+   "colour": "#8f9a45",
+   "height": 0.35,
+   "width": 0.7,
    "unverified": "species and exact places"
+  },
+  {
+   "name": "wg shrubs at the north west corner",
+   "kind": "clump",
+   "ring": [
+    [
+     17.4,
+     245.5
+    ],
+    [
+     18.6,
+     245.9
+    ],
+    [
+     21.0,
+     244.5
+    ],
+    [
+     22.6,
+     243.4
+    ],
+    [
+     22.0,
+     241.8
+    ],
+    [
+     18.6,
+     243.2
+    ]
+   ],
+   "spacing": 1.0,
+   "evidence": "photograph of September 9, 2026",
+   "look": "green",
+   "colour": "#65813f",
+   "height": 0.85,
+   "width": 1.15,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "wg silver shrub at the corner 1",
+   "kind": "clump",
+   "at": [
+    19.4,
+    246.25
+   ],
+   "evidence": "photograph of September 9, 2026",
+   "look": "green",
+   "colour": "#93a08c",
+   "height": 0.8,
+   "width": 1.2,
+   "unverified": "species; place within half a metre"
+  },
+  {
+   "name": "wg silver shrub at the corner 2",
+   "kind": "clump",
+   "at": [
+    18.4,
+    246.35
+   ],
+   "evidence": "photograph of September 9, 2026",
+   "look": "green",
+   "colour": "#93a08c",
+   "height": 0.8,
+   "width": 1.2,
+   "unverified": "species; place within half a metre"
+  },
+  {
+   "name": "wg silver shrub at the corner 3",
+   "kind": "clump",
+   "at": [
+    20.5,
+    245.6
+   ],
+   "evidence": "photograph of September 9, 2026",
+   "look": "green",
+   "colour": "#93a08c",
+   "height": 0.8,
+   "width": 1.2,
+   "unverified": "species; place within half a metre"
   },
   {
    "name": "wg low shrubs at the wall",
@@ -1128,8 +1136,8 @@
    "name": "wg silver shrub",
    "kind": "clump",
    "at": [
-    17.9,
-    245.3
+    15.8,
+    245.0
    ],
    "evidence": "photograph of October 2018",
    "look": "green",
