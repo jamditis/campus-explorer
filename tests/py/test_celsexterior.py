@@ -314,6 +314,8 @@ class Terrace(unittest.TestCase):
             height(of("terrace", "_low_block", "deck"), 6, -39), 143.05, delta=0.01
         )
         self.assertLess(z[0], 136.1)  # the ground dips at its south-east corner
+        stone = bounds(of("terrace", "_low_courses", "base"))
+        self.assertLessEqual(stone[2][0], z[0])
         heads = [f for f in of("terrace", "_low_block", "glass") if bounds([f])[2][1] > 140.5]
         middles = sorted(sum(bounds([f])[0]) / 2 for f in heads)
         for at, want in zip(middles, (1.48, 6.17, 10.8), strict=True):
