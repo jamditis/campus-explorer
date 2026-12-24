@@ -1,0 +1,24 @@
+{
+ "zone": "recground footprint",
+ "notes": "The ground round the Student Recreation Center, up to its walls. West it ends 0.35 m before the kerb of Webster Road, whose asphalt stays northeast's; south it takes the accessible stalls of Lot 19 beside the walk, whose other stalls stay northeast's; east it runs along the wood edge, 0.1 m to 1 m west of the pylon's plinth; north it ends 0.1 m before the ground of heightsground, at the kerb of the service drive.",
+ "footprint": [[150.98, 597.9], [154.45, 602.3], [155.45, 606.0], [156.85, 616.0], [157.8, 624.0], [158.3, 627.2], [157.2, 629.8], [156.3, 634.0], [157.2, 637.3], [159.2, 640.2], [159.75, 642.3], [160.95, 654.4], [159.85, 657.0], [160.05, 660.3], [160.847, 662.203], [162.532, 661.956], [168.696, 662.35], [182.986, 660.301], [185.987, 659.901], [198.587, 658.401], [204.47, 657.503], [209.127, 655.225], [211.14, 651.4], [219.675, 651.4], [221.092, 656.159], [222.876, 659.132], [225.639, 661.204], [228.589, 661.598], [231.97, 660.404], [237.982, 658.801], [248.997, 657.8], [257.017, 658.0], [262.6, 659.83], [262.6, 652.0], [263.4, 630.0], [263.7, 616.0], [263.2, 606.0], [260.6, 598.2], [253.6, 591.6], [247.2, 584.4], [243.7, 580.0], [240.2, 574.0], [231.2, 572.9], [223.6, 570.4], [194.4, 561.2], [176.7, 553.6], [167.3, 549.7], [161.3, 547.6], [155.6, 549.9], [153.0, 562.0], [150.6, 565.7], [146.45, 566.3]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of northeast's ground (claim), which cannot be built again: its objects go in tiles of their own.",
+ "build_after": ["heightsground"],
+ "free_edges": [{"ring": [[192.47, 595.15], [189.97, 601.03], [190.41, 601.35], [174.27, 603.32], [180.12, 651.28], [193.83, 649.61], [194.22, 652.78], [204.84, 651.48], [204.45, 648.31], [210.2, 647.61], [209.45, 641.45], [220.47, 640.1], [224.52, 650.14], [224.44, 650.17], [227.8, 658.51], [237.1, 654.76], [237.84, 656.6], [248.96, 652.11], [248.22, 650.28], [257.88, 646.37], [254.16, 637.17], [254.09, 637.21], [252.23, 632.62], [257.77, 630.39], [252.05, 616.23], [254.21, 615.35], [254.03, 615.28], [252.25, 610.86], [244.68, 613.91], [240.72, 604.09], [237.77, 605.28], [233.41, 594.55], [198.96, 579.9], [195.01, 589.17], [192.12, 587.94], [189.57, 593.92]], "why": "under the Student Recreation Center: the ground ends inside its walls"}],
+ "supersede": {
+  "notes": "clip: the other models' terrain and ground inside the outline. claim: northeast's walks, lawns, kerbs and stalls round the building, which lay up to 2 m beside the real ones and had no wall, steps or plaza.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["northeast"],
+  "closes_gap_to": ["heightsground"],
+  "volumes": [
+   {"name": "rg_old_trees_west_bank", "ring": [[158.6, 610.0], [175.6, 610.0], [177.2, 625.0], [166.8, 641.0], [161.5, 641.0]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "northeast set this tree from its crown in the LiDAR of 2017: the trees of this area stand where the photographs and the 2020 ortho show them, clear of the walls and the paving"},
+   {"name": "rg_old_tree_wall", "ring": [[181.0, 594.6], [187.0, 594.6], [187.0, 600.0], [181.0, 600.0]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "northeast set this tree from its crown in the LiDAR of 2017: the trees of this area stand where the photographs and the 2020 ortho show them, clear of the walls and the paving"},
+   {"name": "rg_old_tree_pergola", "ring": [[190.4, 574.6], [195.6, 574.6], [195.6, 580.0], [190.4, 580.0]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "northeast set this tree from its crown in the LiDAR of 2017: the trees of this area stand where the photographs and the 2020 ortho show them, clear of the walls and the paving"},
+   {"name": "rg_old_tree_boulders", "ring": [[254.6, 591.6], [259.8, 591.6], [259.8, 596.6], [254.6, 596.6]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "northeast set this tree from its crown in the LiDAR of 2017: the trees of this area stand where the photographs and the 2020 ortho show them, clear of the walls and the paving"},
+   {"name": "rg_old_tree_shelter", "ring": [[259.6, 611.4], [263.2, 611.4], [263.2, 616.6], [259.6, 616.6]], "keep": ["^(?!Tree_)"], "scripted": true, "drop": "all", "why": "northeast set this tree from its crown in the LiDAR of 2017: the trees of this area stand where the photographs and the 2020 ortho show them, clear of the walls and the paving"}
+  ]
+ }
+}

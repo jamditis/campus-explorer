@@ -1,0 +1,322 @@
+{
+ "zone": "CarParc Diem towers",
+ "buildings": [
+  {
+   "name": "tower_south",
+   "style": "carparc_diem",
+   "frame": {"origin": [9.434, 529.511], "toward": [0.3691, 0.92939]},
+   "ring": [[10.905, 525.208], [14.899, 535.265], [7.998, 538.006], [4.004, 527.949]],
+   "s": [-3.456, 7.365],
+   "u": [-2.955, 4.47],
+   "thick": 0.3,
+   "foot": 118.5,
+   "shoulder": 144.02,
+   "joints": [133.48, 141.52],
+   "lobby": [2, 125.65],
+   "strips": {
+    "east": {
+     "axis": 1.95,
+     "outer": 2.435,
+     "inner": 2.02,
+     "crown": 144.0,
+     "foot": 125.65,
+     "mullions": [-1.0, 0.0, 1.0],
+     "spandrels": [[131.48, 132.2], [138.18, 138.93]],
+     "door": {"half": 0.9, "head": 128.05, "rails": [126.9, 127.25]},
+     "beams": [129.01, 135.72, 142.42],
+     "balconies": [
+      {"half": 2.545, "z": [132.31, 133.5]},
+      {"half": 2.545, "z": [138.99, 140.22]}
+     ],
+     "gable": {
+      "at": 1.93,
+      "ring": [
+       [3.07, 144.65], [2.6, 144.7], [2.2, 144.82], [1.85, 144.98],
+       [1.5, 145.22], [1.0, 145.55], [0.6, 145.76], [0.35, 145.82],
+       [0, 145.84]
+      ]
+     }
+    },
+    "south": {
+     "axis": 0.775,
+     "outer": 1.92,
+     "inner": 1.5,
+     "crown": 144.0,
+     "foot": 125.6,
+     "mullions": [-0.75, 0.0, 0.75],
+     "spandrels": [[131.48, 132.2], [138.18, 138.93]],
+     "balconies": [
+      {"half": 2.05, "z": [132.31, 133.5]},
+      {"half": 2.05, "z": [138.99, 140.22]}
+     ],
+     "gable": {
+      "at": 0.775,
+      "ring": [
+       [2.2, 145.03], [1.7, 145.1], [1.2, 145.35], [0.8, 145.65],
+       [0.4, 145.85], [0, 145.9]
+      ]
+     }
+    }
+   },
+   "windows": {
+    "east": [
+     {"at": [-2.72, -1.31], "z": [140.13, 141.55], "bar": 0.18},
+     {"at": [-2.72, -1.31], "z": [136.777, 138.197], "bar": 0.18},
+     {"at": [-2.72, -1.31], "z": [133.424, 134.844], "bar": 0.18},
+     {"at": [-2.72, -1.31], "z": [130.071, 131.491], "bar": 0.18},
+     {"at": [-2.72, -1.31], "z": [126.718, 128.138], "bar": 0.18},
+     {"at": [5.17, 6.58], "z": [140.13, 141.55], "bar": -0.18},
+     {"at": [5.17, 6.58], "z": [136.777, 138.197], "bar": -0.18},
+     {"at": [5.17, 6.58], "z": [133.424, 134.844], "bar": -0.18},
+     {"at": [5.17, 6.58], "z": [130.071, 131.491], "bar": -0.18},
+     {"at": [5.17, 6.58], "z": [126.718, 128.138], "bar": -0.18}
+    ]
+   },
+   "niches": {
+    "north": [
+     {"at": [-2.1, -0.7], "z": [140.13, 141.55]},
+     {"at": [-2.1, -0.7], "z": [136.777, 138.197]},
+     {"at": [-2.1, -0.7], "z": [133.424, 134.844]},
+     {"at": [-2.1, -0.7], "z": [130.071, 131.491]},
+     {"at": [-2.1, -0.7], "z": [126.718, 128.138]}
+    ]
+   },
+   "deck": {"floor": 142.42, "rails": [143.25], "spans": {"north": [0.9, 4.47], "west": [0.7, 7.365]}},
+   "vents": {"at": [-0.2, 2.05], "half": 0.52, "foot": 7.05, "peak": 6.2},
+   "lantern": {
+    "inset": 0.13,
+    "lamps": [0.35, 0.65],
+    "top": 146.6,
+    "rails": {
+     "east": [144.69, 145.63],
+     "west": [144.69, 145.63],
+     "south": [145.02, 145.67],
+     "north": [145.02, 145.67]
+    },
+    "lites": {"east": 10, "west": 10, "south": 6, "north": 6}
+   },
+   "roof": {
+    "place": [-4.556, 8.465, -4.055, 5.57],
+    "z": 147.03,
+    "fall": 0.567,
+    "pitch": 0.42,
+    "wide": 0.035,
+    "high": 0.045,
+    "cap": {"wide": 0.24, "high": 0.05},
+    "snow": {"up": 0.55, "over": 0.05, "bar": 0.045},
+    "gutter": {"reach": 0.15, "z": [146.69, 147.0]},
+    "soffit": 146.55
+   },
+   "fittings": {
+    "east": [
+     {"what": "dome", "at": -0.97, "half": 0.17, "z": [127.53, 127.87], "out": 0.12},
+     {"what": "dome", "at": 4.73, "half": 0.17, "z": [127.53, 127.87], "out": 0.12},
+     {"what": "flood", "at": -2.3, "half": 0.18, "z": [129.2, 129.64], "out": 0.42},
+     {"what": "flood", "at": 5.7, "half": 0.18, "z": [129.2, 129.64], "out": 0.42},
+     {"what": "box", "at": -0.8, "half": 0.17, "z": [126.94, 127.34], "out": 0.12},
+     {"what": "sign", "at": -0.66, "half": 0.17, "z": [126.38, 126.68], "out": 0.02},
+     {"what": "hose", "at": -0.3, "half": 0.13, "z": [126.32, 126.58], "out": 0.18},
+     {"what": "strobe", "at": -0.3, "half": 0.06, "z": [127.52, 127.68], "out": 0.06}
+    ],
+    "south": [
+     {"what": "flood", "at": 3.75, "half": 0.18, "z": [129.0, 129.44], "out": 0.42},
+     {"what": "flood", "at": -1.85, "half": 0.18, "z": [129.0, 129.44], "out": 0.42}
+    ]
+   },
+   "inside_doors": {"side": "west", "at": [1.2, 3.0], "high": 2.13},
+   "doors": {
+    "z0": 125.67,
+    "z1": 128.14,
+    "glass_back": 0.19,
+    "frame": "#6e2223",
+    "leaf": {
+     "stile": 0.12,
+     "top": 0.12,
+     "foot": 0.28,
+     "thick": 0.05,
+     "bar": 0.96,
+     "pull": [0.86, 1.12],
+     "plate": 0.017,
+     "bow": {
+      "plate": [0.017, 0.1],
+      "reach": 0.2,
+      "out": 0.05,
+      "rod": 0.014,
+      "bend": 0.03
+     }
+    },
+    "building": "CarParc_Diem",
+    "leaves": [
+     {
+      "name": "DOOR_CarParc_Diem_southeast_a",
+      "at": [12.568, 529.396],
+      "to": [12.9, 530.233],
+      "hinge": "at",
+      "pair": "southeast"
+     },
+     {
+      "name": "DOOR_CarParc_Diem_southeast_b",
+      "at": [12.9, 530.233],
+      "to": [13.232, 531.069],
+      "hinge": "to",
+      "pair": "southeast"
+     }
+    ]
+   },
+   "evidence": "East face: photographs of August 2010 from the ground and from a neighbouring roof, laid straight (3 to 5 cm); south face from the same roof. Roof, eaves and shoulder: laser scan of 2017 and the photographs. The photographs of 2010 show the sky through the glazed storey, pale floor edges behind three rows of the east strip's panes, and a guard for snow along the roof's foot.",
+   "unverified": "Parts of their own: the lobby behind the door with its way into the deck and the doors to the levels; the posts, lamps and floor inside the glazed storey; and (the list `unseen`) the west face with the glazed storey's west side. How far the wall fittings stand out is not read.",
+   "unseen": [
+    {"name": "west_face", "part": "_walls", "u": [4.1, 4.6]},
+    {"name": "west_face", "part": "_lantern", "u": [4.1, 4.6]}
+   ]
+  },
+  {
+   "name": "tower_north",
+   "style": "carparc_diem",
+   "frame": {"origin": [9.434, 529.511], "toward": [0.3691, 0.92939]},
+   "ring": [[46.603, 620.97], [49.829, 629.093], [41.309, 632.476], [38.083, 624.353]],
+   "s": [98.72, 107.46],
+   "u": [-0.787, 8.38],
+   "thick": 0.3,
+   "foot": 118.5,
+   "shoulder": 143.15,
+   "joints": [131.5, 140.2],
+   "lobby": [1, 122.29],
+   "strips": {
+    "north": {
+     "axis": 3.8,
+     "outer": 2.3,
+     "inner": 1.94,
+     "crown": 143.1,
+     "foot": 123.25,
+     "mullions": [-1.0, 0.0, 1.0],
+     "spandrels": [[129.3, 130.0], [136.0, 136.75]],
+     "balconies": [
+      {"half": 2.55, "z": [130.05, 131.25]},
+      {"half": 2.55, "z": [136.85, 138.0]}
+     ],
+     "kerb": 0.12,
+     "gable": {
+      "at": 3.8,
+      "ring": [
+       [3.07, 143.8], [2.6, 143.85], [2.2, 143.97], [1.85, 144.13],
+       [1.5, 144.37], [1.0, 144.7], [0.6, 144.91], [0.35, 144.97],
+       [0, 144.99]
+      ]
+     }
+    },
+    "east": {
+     "axis": 103.09,
+     "outer": 2.3,
+     "inner": 1.94,
+     "crown": 143.1,
+     "foot": 122.29,
+     "mullions": [-1.0, 0.0, 1.0],
+     "spandrels": [[129.3, 130.0], [136.0, 136.75]],
+     "door": {"half": 0.9, "head": 124.86, "rails": [123.55, 123.9]},
+     "balconies": [
+      {"half": 2.55, "z": [130.05, 131.25]},
+      {"half": 2.55, "z": [136.85, 138.0]}
+     ],
+     "gable": {
+      "at": 103.09,
+      "ring": [
+       [3.07, 143.8], [2.6, 143.85], [2.2, 143.97], [1.85, 144.13],
+       [1.5, 144.37], [1.0, 144.7], [0.6, 144.91], [0.35, 144.97],
+       [0, 144.99]
+      ]
+     }
+    }
+   },
+   "windows": {},
+   "niches": {},
+   "deck": {"floor": 142.42, "rails": [], "spans": {"south": [0.9, 8.38], "west": [98.72, 106.6]}},
+   "lantern": {
+    "inset": 0.13,
+    "lamps": [0.35, 0.65],
+    "top": 145.45,
+    "rails": {
+     "east": [143.9, 144.8],
+     "west": [143.9, 144.8],
+     "south": [143.9, 144.8],
+     "north": [143.9, 144.8]
+    },
+    "lites": {"east": 8, "west": 8, "south": 8, "north": 8}
+   },
+   "roof": {
+    "place": [97.67, 108.56, -1.85, 9.48],
+    "z": 145.93,
+    "fall": 0.575,
+    "pitch": 0.42,
+    "wide": 0.035,
+    "high": 0.045,
+    "cap": {"wide": 0.24, "high": 0.05},
+    "snow": {"up": 0.55, "over": 0.05, "bar": 0.045},
+    "gutter": {"reach": 0.15, "z": [145.59, 145.9]},
+    "soffit": 145.42
+   },
+   "fittings": {
+    "north": [
+     {"what": "flood", "at": 0.15, "half": 0.18, "z": [125.4, 125.84], "out": 0.42},
+     {"what": "flood", "at": 7.15, "half": 0.18, "z": [125.4, 125.84], "out": 0.42}
+    ],
+    "east": [
+     {"what": "flood", "at": 99.6, "half": 0.18, "z": [125.4, 125.84], "out": 0.42},
+     {"what": "flood", "at": 106.6, "half": 0.18, "z": [125.4, 125.84], "out": 0.42},
+     {"what": "dome", "at": 100.3, "half": 0.17, "z": [124.03, 124.37], "out": 0.12},
+     {"what": "dome", "at": 105.9, "half": 0.17, "z": [124.03, 124.37], "out": 0.12}
+    ]
+   },
+   "inside_doors": {"side": "west", "at": [102.1, 104.1], "high": 2.13},
+   "doors": {
+    "z0": 122.31,
+    "z1": 124.95,
+    "glass_back": 0.19,
+    "frame": "#6e2223",
+    "leaf": {
+     "stile": 0.12,
+     "top": 0.12,
+     "foot": 0.28,
+     "thick": 0.05,
+     "bar": 0.96,
+     "pull": [0.86, 1.12],
+     "plate": 0.017,
+     "bow": {
+      "plate": [0.017, 0.1],
+      "reach": 0.2,
+      "out": 0.05,
+      "rod": 0.014,
+      "bend": 0.03
+     }
+    },
+    "building": "CarParc_Diem",
+    "leaves": [
+     {
+      "name": "DOOR_CarParc_Diem_northeast_a",
+      "at": [47.884, 624.195],
+      "to": [48.216, 625.031],
+      "hinge": "at",
+      "pair": "northeast"
+     },
+     {
+      "name": "DOOR_CarParc_Diem_northeast_b",
+      "at": [48.216, 625.031],
+      "to": [48.548, 625.868],
+      "hinge": "to",
+      "pair": "northeast"
+     }
+    ]
+   },
+   "evidence": "North face: the photograph of 2016 laid straight (5 cm); east face: the photograph of August 2010 at a steep angle (its axis, balconies and door within 0.15 m). Roof and shoulder: laser scan of 2017; the snow guard: both photographs of 2016.",
+   "unverified": "Parts of their own: the lobby with the doors to the levels; what stands inside the glazed storey; and (the list `unseen`) the west and south faces with the glazed storey's sides there, and the glazing of the east face, which repeats the north face's. The size of the wall lamps is not read.",
+   "unseen": [
+    {"name": "west_south_faces", "part": "_walls", "u": [8.0, 8.5]},
+    {"name": "west_south_faces", "part": "_walls", "s": [98.6, 99.1]},
+    {"name": "west_south_faces", "part": "_lantern", "u": [8.0, 8.5]},
+    {"name": "west_south_faces", "part": "_lantern", "s": [98.6, 99.1]},
+    {"name": "east_glazing", "part": "_walls", "key": "glass", "u": [-0.8, -0.4]},
+    {"name": "east_glazing", "part": "_walls", "key": "maroon", "u": [-0.8, -0.4]}
+   ]
+  }
+ ]
+}

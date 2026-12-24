@@ -1,6 +1,6 @@
 {
  "zone": "st_trees",
- "notes": "Written by tools/evidence/trees.py from the LiDAR canopy: positions and heights are measured, species are not (see that file). Do not edit by hand; run the tool again.",
+ "notes": "Written by tools/evidence/trees.py from the LiDAR canopy: positions and heights are measured, species are not (see that file). Do not edit by hand; run the tool again. Five of its peaks were the ballpark's light masts (yogistadium/masts.json, 31 to 33 m high) and one the tree in the bed beside the gate, which st_stadium.json now has as it stands today; all six are taken out here. Take them out again after a new run.",
  "points": [
   {
    "name": "Tree_001",
@@ -27,54 +27,6 @@
    "unverified": "species; crown shape"
   },
   {
-   "name": "Tree_003",
-   "kind": "tree",
-   "at": [
-    138.2,
-    1074.2
-   ],
-   "height": 32.5,
-   "species": "sugar_maple",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
-   "name": "Tree_004",
-   "kind": "tree",
-   "at": [
-    194.2,
-    1075.2
-   ],
-   "height": 32.4,
-   "species": "tulip_poplar",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
-   "name": "Tree_005",
-   "kind": "tree",
-   "at": [
-    106.2,
-    1044.8
-   ],
-   "height": 32.3,
-   "species": "american_beech",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
-   "name": "Tree_006",
-   "kind": "tree",
-   "at": [
-    227.8,
-    1046.8
-   ],
-   "height": 32.0,
-   "species": "sweetgum",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
    "name": "Tree_007",
    "kind": "tree",
    "at": [
@@ -83,18 +35,6 @@
    ],
    "height": 31.4,
    "species": "red_maple",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
-   "name": "Tree_008",
-   "kind": "tree",
-   "at": [
-    120.2,
-    934.2
-   ],
-   "height": 31.2,
-   "species": "pin_oak",
    "evidence": "lidar canopy peak",
    "unverified": "species; crown shape"
   },
@@ -4943,18 +4883,6 @@
    ],
    "height": 5.6,
    "species": "tulip_poplar",
-   "evidence": "lidar canopy peak",
-   "unverified": "species; crown shape"
-  },
-  {
-   "name": "Tree_413",
-   "kind": "tree",
-   "at": [
-    180.2,
-    902.8
-   ],
-   "height": 5.0,
-   "species": "american_beech",
    "evidence": "lidar canopy peak",
    "unverified": "species; crown shape"
   }

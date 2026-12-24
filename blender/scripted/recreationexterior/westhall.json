@@ -1,0 +1,131 @@
+{
+ "zone": "recreationexterior_west_hall",
+ "buildings": [
+  {
+   "name": "west_hall",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, west hall",
+   "frame": {"origin": [192.234, 625.467], "toward": [0.992629, -0.121189]},
+   "half": [15.1, 24.11],
+   "foot": 130.8,
+   "top": 148.5,
+   "walls_from": 138.8,
+   "base": {"top": 139.0, "out": 0.06},
+   "string": {"z": [145.95, 146.15], "out": 0.035},
+   "windows": {
+    "half": 1.484,
+    "z": [144.238, 146.873],
+    "surround": [[1.797, 143.932, 147.183, -0.05], [1.69, 144.04, 147.08, -0.03]],
+    "post": 0.35,
+    "bar": 0.05,
+    "rim": 0.07,
+    "rails": [[146.15, 0.09], [145.2, 0.05]],
+    "deep": 0.03,
+    "at": [
+     ["west", [14.663, 9.791, 4.919, 0.047, -4.825, -9.697, -14.569, -19.441], 1.38],
+     ["south", [-9.175, -4.303], 0.12]
+    ]
+   },
+   "arches": {
+    "half": 1.469,
+    "spring": 141.171,
+    "sill": 139.15,
+    "foot": 138.9,
+    "trim": [[1.893, -0.05], [1.77, -0.03]],
+    "deep": 0.03,
+    "post": 0.35,
+    "bar": 0.06,
+    "rails": [140.1],
+    "bar_at": 0.8,
+    "at": [["west", [14.663, 9.791, 4.919, 0.047, -4.825, -9.697, -14.569, -19.441], 1.38], ["south", [-9.175, -4.303], 0.12]]
+   },
+   "joints": {
+    "upright": {"west": [22.9, 17.05, 7.85, -2.4, -12.1, -22.75], "south": [-13.77, -6.82, -2.3]},
+    "level": {"sides": ["west"], "z": 143.2}
+   },
+   "roof": {
+    "crest": 155.386,
+    "ridge": 9.016,
+    "half": 16.174,
+    "thick": 0.06,
+    "eave": {"fall": 0.4167, "foot": [-0.255, -0.553], "top": [-0.073, -0.15], "inner": 1.3},
+    "tiles": {
+     "pitch": 0.25,
+     "radius": 0.085,
+     "low": 0.02,
+     "out": 0.05,
+     "reach": 0.35,
+     "cap": {"length": 0.5, "radius": 0.13, "high": 0.1}
+    },
+    "brackets": {
+     "wide": 0.36,
+     "deep": 0.25,
+     "stop": 0.4,
+     "at": {
+      "west": [[23.56, 18.11, 4], [16.287, -21.07, 24], [-22.95, -22.95, 1]],
+      "south": [[-14.046, 13.562, 18]],
+      "east": [[-22.95, -22.95, 1], [-21.07, 16.287, 24], [18.11, 23.56, 4]],
+      "north": [[-14.57, 14.57, 17]],
+      "bay": [[-1.14, 2.64, 3], [5.38, 9.16, 3]]
+     }
+    }
+   },
+   "bay": {
+    "kind": "columns",
+    "s": [-1.29, 9.31],
+    "u": 27.3,
+    "edge": 28.396,
+    "verge": [-2.44, 10.47],
+    "top": 147.12,
+    "columns": [[-0.93, 1.957], [2.467, 5.54], [6.05, 8.94]],
+    "glass": [133.5, 146.1],
+    "back": 0.2,
+    "frame": 0.08,
+    "post": 0.35,
+    "bar": 0.05,
+    "rim": 0.08,
+    "rails": [134.9, 136.7, 140.9, 141.8, 144.25, 145.2],
+    "bands": [[142.9, 143.6], [138.5, 139.2]]
+   },
+   "pipes": {
+    "wide": 0.12,
+    "off": 0.09,
+    "at": [
+     ["west", 23.9, 131.0],
+     ["west", -7.2, 134.0],
+     ["west", -23.75, 137.6],
+     ["south", -14.75, 138.5],
+     ["south", 0.15, 138.5],
+     ["north", -14.75, 131.0],
+     ["north", 14.75, 130.6],
+     ["bay", -1.1, 130.9],
+     ["bay", 9.1, 130.8],
+     ["east", 23.75, 130.8]
+    ]
+   },
+   "evidence": "Drone photographs from the north-west (January 2025), from the west and from the east, each with a camera solved on the building's own corners together with photographs from the ground (median error 5 to 7 cm): the west front from the first, the north bay from the second and third. The south side: a photograph from the ground at the south-west. Roof, walls and eaves: the 2023 laser scan (hip roof fitted to 3 cm).",
+   "unverified": "Parts of their own (the list `unseen`): the second arch of the south side, which trees hide (it repeats the first); the panes under the spring of the west front's arches, which stand behind the roof of Machuga Heights in the photograph (they repeat those of the east hall); the brackets on the east, drawn as those on the west; and the inside of the louvre: its blades and the posts of the half that only the photograph from the north-west shows are drawn after the usual pattern. The louvre's outline is measured, its right end in the photograph from the east and its left end in the one from the north-west. The level joint between the rows of windows is drawn on the west front only, where it shows.",
+   "unseen": [
+    {"name": "s_arch_2", "part": "_walls", "s": [-6.25, -2.35], "u": [-24.2, -23.9], "z": [138.88, 143.1]},
+    {"name": "low_panes", "part": "_walls", "key": "glass", "s": [-13.8, -13.5], "z": [139.1, 141.2]},
+    {"name": "brackets", "part": "_brackets", "s": [14.9, 16.4]},
+    {"name": "louvre", "part": "_walls", "key": "louvre"}
+   ],
+   "louvre": {
+    "side": "north",
+    "s": [-14.05, -2.25],
+    "z": [135.48, 138.18],
+    "panels": 8,
+    "post": 0.06,
+    "pitch": 0.27,
+    "back": 0.05,
+    "deep": 0.025
+   },
+   "wall_boxes": [
+    ["north", -13.07, 0.34, [135.0, 135.18], 0.22, "lens"],
+    ["north", -14.3, 0.4, [132.9, 133.5], 0.3, "machine"]
+   ],
+   "vent": {"at": [2.8, 9.1], "radius": 0.2, "flange": [0.36, 0.25], "cap": [0.45, 1.17]}
+  }
+ ]
+}

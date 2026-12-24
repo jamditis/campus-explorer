@@ -79,12 +79,18 @@ def _box(b, at, angle, u, v, w, material):
     b.box(mid, (u[1] - u[0], v[1] - v[0], w[1] - w[0]), material, angle=angle)
 
 
-def post_lamp(name, at, angle, height=4.6, *, banner=False, unverified=True):
+def post_lamp(name, at, angle, height=4.6, *, banner=False, footing=0.0, unverified=True):
     """The campus walk lamp: a black post with a round pedestal 1.2 m high and a slim shaft, and a
     white acorn globe 0.55 m high in a black cup. `banner`: the red cloth banner that hangs beside
-    the shaft on the side `angle` looks to."""
+    the shaft on the side `angle` looks to. `footing`: the height of the round concrete base, 0.6 m
+    wide, that carries the post where it stands in a lawn or a bank; the whole lamp stands on it."""
     b, H = kit.Builder(_name(name, unverified)), height
     blk = _m("black")
+    if footing:
+        base = ((0.3, -0.15), (0.3, footing - 0.02), (0.28, footing), (0.0, footing))
+        grey = kit.mat("concrete", "wall_b5b2a9", kit.srgb("#b5b2a9"), rough=0.85)
+        _lathe(b, at, base, grey, sides=16)
+        at = (at[0], at[1], at[2] + footing)
     post = (
         (0.23, -0.05), (0.23, 0.05), (0.17, 0.10), (0.13, 0.24), (0.11, 0.36), (0.11, 1.12),
         (0.135, 1.15), (0.135, 1.22), (0.08, 1.3), (0.055, 1.42), (0.042, H - 0.92),
@@ -383,8 +389,9 @@ def _chair(b, P, blk):
     b.beam(P(-0.3, -0.25, 0.86), P(-0.3, 0.25, 0.86), 0.025, 0.03, blk)
 
 
-def table_chairs(name, at, angle, chairs=4, *, unverified=True):
-    """A round black café table, 1.1 m wide, with `chairs` loose strap chairs drawn up to it."""
+def table_chairs(name, at, angle, chairs=4, *, umbrella=None, unverified=True):
+    """A round black café table, 1.1 m wide, with `chairs` loose strap chairs drawn up to it.
+    `umbrella`: the colour of the cloth of an open umbrella, 2.4 m wide, on a pole through it."""
     b, blk = kit.Builder(_name(name, unverified)), _m("black")
     top = ((0.0, 0.7), (0.55, 0.7), (0.55, 0.74), (0.0, 0.74))
     _lathe(b, at, top, blk, sides=16, smooth=False)
@@ -399,18 +406,28 @@ def table_chairs(name, at, angle, chairs=4, *, unverified=True):
         r = 0.82 + 0.07 * math.sin(3.7 * k + angle)
         x, y = at[0] + r * math.cos(math.radians(a)), at[1] + r * math.sin(math.radians(a))
         _chair(b, kit.placer((x, y, at[2]), a + 180 + 8 * math.sin(5.3 * k)), blk)
+    if umbrella:
+        cloth = kit.mat("paint", "umbrella_" + umbrella.lstrip("#"), kit.srgb(umbrella), rough=0.9)
+        _lathe(b, at, ((0.025, 0.7), (0.025, 2.62), (0.0, 2.64)), blk, sides=8)
+        for up in (1, -1):  # the cloth from above and from below, wound to look outward
+            tip, rim = P(0, 0, 2.55 + 0.005 * up), []
+            for k in range(8):
+                a = math.radians(45 * k)
+                rim.append(P(1.2 * math.cos(a), 1.2 * math.sin(a), 2.05 + 0.005 * up))
+            face = [(k, (k + 1) % 8, 8)[::up] for k in range(8)]
+            b.faces([*rim, tip], face, cloth)
     return b.finish(weld=0, recalc=False)
 
 
 # point kind of a plan -> its builder and the plan fields it takes
 KINDS = {
-    "post_lamp": (post_lamp, ("height", "banner")),
+    "post_lamp": (post_lamp, ("height", "banner", "footing")),
     "bollard": (bollard, ("height",)),
     "strap_bench": (strap_bench, ("length",)),
     "directory": (directory, ("height", "width")),
     "blue_light": (blue_light, ("height",)),
     "flagpole": (flagpole, ("height", "flags")),
-    "table_chairs": (table_chairs, ("chairs",)),
+    "table_chairs": (table_chairs, ("chairs", "umbrella")),
     "string_lights": (string_lights, ("height", "sag", "step", "posts")),
 }
 

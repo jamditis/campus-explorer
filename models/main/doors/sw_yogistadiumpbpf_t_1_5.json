@@ -1,0 +1,24 @@
+{
+ "doors": [
+  {
+   "id": "yogi_stadium_gate",
+   "building": "yogi_stadium",
+   "kind": "swing",
+   "at": [
+    194.789,
+    901.592,
+    119.79
+   ],
+   "facing": 152.8,
+   "width": 4.77,
+   "height": 2.46,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_yogi_stadium_gate_E",
+    "DOOR_yogi_stadium_gate_W"
+   ],
+   "entrance": null
+  }
+ ]
+}

@@ -6,26 +6,26 @@
    "name": "ST_yogi_foul_pole_left",
    "kind": "foul_pole",
    "at": [
-    99.84,
-    1020.63
+    100.257,
+    1022.271
    ],
-   "angle": 135.217,
+   "angle": 135.25,
    "side": "right",
    "height": 12.3,
-   "evidence": "lidar2017 points; foul line frame of st_stadium",
+   "evidence": "where the foul lines of 2024 meet the wall; yellow pole at the left one in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photograph from the stands of 2024",
    "unverified": "wing size; the 2024 renovation may have replaced it"
   },
   {
    "name": "ST_yogi_foul_pole_right",
    "kind": "foul_pole",
    "at": [
-    231.93,
-    1020.63
+    231.474,
+    1022.947
    ],
-   "angle": 45.217,
+   "angle": 45.25,
    "side": "left",
    "height": 12.3,
-   "evidence": "foul line frame of st_stadium",
+   "evidence": "where the foul lines of 2024 meet the wall; yellow pole at the left one in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photograph from the stands of 2024",
    "unverified": "height (no LiDAR returns: taken from the left pole), wing size"
   },
   {

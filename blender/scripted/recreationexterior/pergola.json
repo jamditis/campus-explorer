@@ -1,0 +1,21 @@
+{
+ "zone": "recreationexterior_pergola",
+ "buildings": [
+  {
+   "name": "pergola",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, pergola along the south glass",
+   "frame": {"origin": [193.872, 592.218], "toward": [0.391329, -0.920251]},
+   "piers": {
+    "s": 14.623, "u": [-6.184, -0.63, 1.25, 7.115, 8.995, 14.86, 16.74, 22.605, 24.485, 30.35, 32.23, 38.095],
+    "foot": 138.4, "plinth": [0.595, 140.066], "shaft": 0.498, "cap": [0.54, 143.886, 144.29]
+   },
+   "post": {"half": [0.231, 0.13], "z": [144.27, 145.7]},
+   "beam": {"foot": [13.723, 16.763], "top": [13.571, 16.954], "off": [0.13, 0.21], "z": [145.295, 145.727]},
+   "rafters": {"s": [13.76, 16.8], "count": 9, "wide": 0.07, "z": [145.71, 146.01], "foot": [-7.5, 39.25], "top": [-7.75, 39.5]},
+   "boards": {"s": [13.55, 17.2], "u": [-6.9, 39.0], "pitch": 0.6, "wide": 0.05, "z": [145.995, 146.16]},
+   "evidence": "Piers: the 2023 laser scan and the photograph from the south-west (median error 2 cm). Post, beams (two planks bolted to each post) and rafters: the same photograph.",
+   "unverified": "The boards on top are counted from below at the near end and go on with the same distance to the far end; the section of the rafters is read to 2 cm."
+  }
+ ]
+}

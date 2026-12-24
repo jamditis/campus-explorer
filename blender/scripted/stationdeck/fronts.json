@@ -1,0 +1,78 @@
+{
+ "zone": "station deck fronts",
+ "buildings": [
+  {
+   "name": "fronts",
+   "style": "station_deck",
+   "frame": {"origin": [-128.856, 974.673], "toward": [0.98755, -0.15730]},
+   "ring": [[-128.856, 974.673], [-60.597, 963.8], [-45.016, 1061.616], [-107.914, 1071.632], [-109.586, 1061.137], [-114.948, 1061.992]],
+   "thick": 0.45,
+   "foot": 106.5,
+   "top": 127.72,
+   "heads": [125.72, 122.515, 119.3, 116.12, 112.93],
+   "high": 1.12,
+   "coping_joint": 127.57,
+   "sill_joint": 0.18,
+   "groove": [0.03, 0.03, "joint"],
+   "arch": {"over": 0.145, "rise": 0.77, "wide": 0.05, "deep": 0.035, "parts": 16},
+   "tiles": {"size": 0.13, "apart": 0.36, "under": [0.38, 0.74], "beside": 0.47, "joint": 0.95},
+   "fronts": [
+    {
+     "name": "south", "heading": 0, "face": 0.0, "from": 6.27, "to": 69.12,
+     "openings": [[7.18, 13.63], [21.09, 30.74], [38.24, 47.85], [55.34, 64.92]],
+     "ways": {"row": 4, "columns": [0, 1], "sill": 110.45},
+     "no_arch": [0],
+     "mitres": [69.12],
+     "groups": [17.3, 34.4, 51.55, 68.7]
+    },
+    {
+     "name": "east", "heading": 90, "face": 69.12, "from": 0.0, "to": 91.66,
+     "openings": [[1.05, 10.62], [11.68, 23.42], [24.48, 36.22], [37.28, 49.02], [50.08, 61.82], [62.88, 74.62], [75.68, 87.42]],
+     "small": {"at": [88.59, 90.87], "rows": [0, 1], "groups": [88.85, 90.6]},
+     "closed": [[6, 2]],
+     "arch_legs": true,
+     "corner_post": 0.36,
+     "groups": [0.46],
+     "mitres": [0.0],
+     "patches": [[81.1, 82.2, 118.21, 118.6, "vent"]],
+     "low": [[1.05, 10.62, [108.85, 109.74]], [11.68, 23.42, [108.85, 109.74]], [24.48, 36.22, [108.6, 109.74]], [37.28, 48.5, [108.6, 109.74]], [50.0, 61.4, [108.6, 109.74]], [62.9, 74.1, [108.6, 109.74]], [75.6, 87.1, [108.6, 109.74]]]
+    },
+    {
+     "name": "north", "heading": 180, "face": 99.05, "from": 5.43, "to": 60.69,
+     "openings": [[6.42, 13.75], [21.21, 30.95], [38.37, 48.1], [52.14, 59.75]],
+     "closed": [[3, 2]],
+     "patches": [[58.45, 59.5, 118.21, 118.64, "patch"], [52.45, 53.52, 118.23, 118.66, "patch"]],
+     "no_head_line": 60.69,
+     "mitres": [5.43],
+     "gates": {"head": 109.78, "sill": 107.05, "at": [[38.37, 48.1], [52.14, 59.83]]},
+     "groups": [17.3, 34.6]
+    },
+    {
+     "name": "notch_west", "heading": 270, "face": 5.43, "from": 87.97, "to": 99.05,
+     "openings": [[89.47, 98.14]],
+     "mitres": [99.05]
+    },
+    {
+     "name": "notch_north", "heading": 180, "face": 88.42, "from": 0.0, "to": 5.43,
+     "openings": [[0.925, 5.32]], "no_arch": [0],
+     "mitres": [0.0]
+    },
+    {
+     "name": "west", "heading": 270, "face": 0.0, "from": 3.5, "to": 88.42,
+     "openings": [[4.85, 10.7], [12.01, 23.42], [24.48, 36.22], [37.28, 49.02], [50.08, 61.82], [62.88, 74.62], [75.68, 87.36]],
+     "arch_legs": true,
+     "mitres": [88.42]
+    }
+   ],
+   "evidence": "cch_rg6 (the whole east front and the corner with the south front, about 2005), cch_rg5 (north front beside the tower, about 2005), park_5814_big (south), park_5850_big (north, west, the notch), cm_msu_2008 (north), cm_alp45_4518_msu and njt_station_4819 (east): openings, arch lines, joints and tiles read on each front laid flat, good to 0.05 to 0.1 m. Outline and parapet from the laser scan.",
+   "unverified": "Parts of their own (the list `unseen`): the scores and arch lines of the west front and the notch, which are seen from far and follow those of the east and north fronts, and the tiles of the notch, placed by the south-east corner. The heads of the lowest row of the east front are measured; its feet are measured from u 1 to 36 and beside the tower, and taken 1.14 m under the heads between them, where a train and plants hide them.",
+   "unseen": [
+    {"name": "repeated_trim", "part": "_west", "key": "joint"},
+    {"name": "repeated_trim", "part": "_notch_west", "key": "joint"},
+    {"name": "repeated_trim", "part": "_notch_north", "key": "joint"},
+    {"name": "repeated_trim", "part": "_notch_west", "key": "tile"},
+    {"name": "repeated_trim", "part": "_notch_north", "key": "tile"}
+   ]
+  }
+ ]
+}

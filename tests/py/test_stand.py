@@ -41,6 +41,15 @@ class BowlProfile(unittest.TestCase):
         flats = stand.bowl_profile(WALK, TIERS, AISLES, back=115.5, depth=depth, tread=0.85)
         self.assertEqual(flats[-1]["kind"], "row")
 
+    def test_a_tier_may_have_treads_of_its_own(self):
+        """An aisle's five steps, right behind them the rows' own depth (Yogi Berra Stadium)."""
+        steps = {"rows": 5, "first": 1.0, "rise": 0.2, "tread": 0.27}
+        rows = {"rows": 2, "first": 2.0, "rise": 0.2}
+        flats = stand.bowl_profile([1.0, 0.8], [steps, rows], [{"width": 0, "level": 0}], 3.0, 5.0)
+        self.assertEqual([f["kind"] for f in flats], ["walk"] + ["row"] * 7 + ["back"])
+        self.assertAlmostEqual(flats[5]["v"][1], 1.0 + 5 * 0.27)
+        self.assertAlmostEqual(flats[7]["v"][1] - flats[7]["v"][0], stand.BOWL_TREAD)
+
     def test_refuses_rows_past_the_depth_and_a_missing_aisle(self):
         with self.assertRaises(ValueError):
             stand.bowl_profile(WALK, TIERS, AISLES, back=115.5, depth=14.0, tread=0.85)
@@ -131,6 +140,12 @@ class SideSlopes(unittest.TestCase):
         sl, sr = stand.side_slopes(ring, (10, 0), 90.0, 8.0)
         self.assertAlmostEqual(sl, -0.3)
         self.assertAlmostEqual(sr, 0.2)
+
+    def test_slopes_of_a_narrow_wedge_whose_back_lies_past_its_front(self):
+        """An aisle beside a corner: both back corners lie to the left of the front edge."""
+        sl, sr = stand.side_slopes([(0, 0), (1, 0), (-1, 10), (-4, 10)], (0, 0), 0.0, 1.0)
+        self.assertAlmostEqual(sl, -0.4)
+        self.assertAlmostEqual(sr, -0.2)
 
 
 class SeatRows(unittest.TestCase):

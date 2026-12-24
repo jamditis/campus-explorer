@@ -1,0 +1,252 @@
+{
+ "zone": "yogistadium_masts",
+ "notes": "The seven light masts of the field. The two behind home plate carry two heads of three rows of four lamps, the five others one head of 6, 6 and 7. A mast's frame has u away from the field.",
+ "lamp": {
+  "r": 0.27,
+  "deep": 0.3,
+  "fan": 46,
+  "dip": 24,
+  "more": 6
+ },
+ "buildings": [
+  {
+   "name": "Mast_Home_3B",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [120.1, 934.28],
+    "toward": [-0.737277, 0.67559]
+   },
+   "foot": 112.0,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.8,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 140.5,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 141.2,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     }
+    ],
+    [
+     {
+      "z": 142.0,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 142.7,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 143.4,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "The form of a single lamp is read on the one mast photographed near by and used on all masts."
+  },
+  {
+   "name": "Mast_Home_1B",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [219.73, 929.28],
+    "toward": [-0.71934, -0.694658]
+   },
+   "foot": 119.4,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 140.8,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 141.5,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 142.2,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     }
+    ],
+    [
+     {
+      "z": 143.0,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 143.7,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     },
+     {
+      "z": 144.4,
+      "s": [-1.125, -0.375, 0.375, 1.125]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "The form of a single lamp is read on the one mast photographed near by and used on all masts."
+  },
+  {
+   "name": "Mast_3B",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [101.69, 986.86],
+    "toward": [0.034899, 0.999391]
+   },
+   "foot": 112.8,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.7,
+      "s": [-1.92, -1.28, -0.64, 0.0, 0.64, 1.28, 1.92]
+     },
+     {
+      "z": 140.5,
+      "s": [-1.8, -1.08, -0.36, 0.36, 1.08, 1.8]
+     },
+     {
+      "z": 141.3,
+      "s": [-1.7, -1.02, -0.34, 0.34, 1.02, 1.7]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "A part of its own (the list `unseen`): the lamps with their arms, whose rows are not counted here but taken from the mast photographed near by.",
+   "unseen": [
+    {"name": "lamps", "part": "", "key": "lamp_bowl"},
+    {"name": "lamps", "part": "", "key": "flood"},
+    {"name": "lamps", "part": "", "key": "pole", "u": [-0.2, 0.1], "z": [139.6, 142.0]}
+   ]
+  },
+  {
+   "name": "Mast_LF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [106.86, 1045.35],
+    "toward": [0.714473, 0.699663]
+   },
+   "foot": 108.7,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.3,
+      "s": [-1.92, -1.28, -0.64, 0.0, 0.64, 1.28, 1.92]
+     },
+     {
+      "z": 140.1,
+      "s": [-1.8, -1.08, -0.36, 0.36, 1.08, 1.8]
+     },
+     {
+      "z": 140.9,
+      "s": [-1.7, -1.02, -0.34, 0.34, 1.02, 1.7]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "The form of a single lamp is read on the one mast photographed near by and used on all masts."
+  },
+  {
+   "name": "Mast_LCF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [139.58, 1075.1],
+    "toward": [0.959314, 0.282341]
+   },
+   "foot": 108.6,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.4,
+      "s": [-1.92, -1.28, -0.64, 0.0, 0.64, 1.28, 1.92]
+     },
+     {
+      "z": 140.2,
+      "s": [-1.8, -1.08, -0.36, 0.36, 1.08, 1.8]
+     },
+     {
+      "z": 141.0,
+      "s": [-1.7, -1.02, -0.34, 0.34, 1.02, 1.7]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "The form of a single lamp is read on the one mast photographed near by and used on all masts."
+  },
+  {
+   "name": "Mast_RCF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [194.65, 1075.22],
+    "toward": [0.95424, -0.299041]
+   },
+   "foot": 108.7,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.4,
+      "s": [-1.92, -1.28, -0.64, 0.0, 0.64, 1.28, 1.92]
+     },
+     {
+      "z": 140.2,
+      "s": [-1.8, -1.08, -0.36, 0.36, 1.08, 1.8]
+     },
+     {
+      "z": 141.0,
+      "s": [-1.7, -1.02, -0.34, 0.34, 1.02, 1.7]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "A part of its own (the list `unseen`): the lamps with their arms, whose rows are not counted here but taken from the mast photographed near by.",
+   "unseen": [
+    {"name": "lamps", "part": "", "key": "lamp_bowl"},
+    {"name": "lamps", "part": "", "key": "flood"},
+    {"name": "lamps", "part": "", "key": "pole", "u": [-0.2, 0.1], "z": [139.3, 142.0]}
+   ]
+  },
+  {
+   "name": "Mast_RF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [228.59, 1046.1],
+    "toward": [0.702153, -0.712026]
+   },
+   "foot": 109.0,
+   "r": [0.31, 0.12],
+   "heads": [
+    [
+     {
+      "z": 139.5,
+      "s": [-1.92, -1.28, -0.64, 0.0, 0.64, 1.28, 1.92]
+     },
+     {
+      "z": 140.3,
+      "s": [-1.8, -1.08, -0.36, 0.36, 1.08, 1.8]
+     },
+     {
+      "z": 141.1,
+      "s": [-1.7, -1.02, -0.34, 0.34, 1.02, 1.7]
+     }
+    ]
+   ],
+   "evidence": "Places and tops: the scan of 2017 (0.2 m). Heads: photographs of November 2023 (a mast in the outfield) and 2024 (both behind home).",
+   "unverified": "A part of its own (the list `unseen`): the lamps with their arms, whose rows are not counted here but taken from the mast photographed near by.",
+   "unseen": [
+    {"name": "lamps", "part": "", "key": "lamp_bowl"},
+    {"name": "lamps", "part": "", "key": "flood"},
+    {"name": "lamps", "part": "", "key": "pole", "u": [-0.2, 0.1], "z": [139.4, 142.0]}
+   ]
+  }
+ ]
+}

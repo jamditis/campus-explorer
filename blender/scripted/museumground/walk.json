@@ -1,0 +1,1278 @@
+{
+ "zone": "museumground walk",
+ "notes": "The road side of the Yogi Berra Museum: the concrete walk from the glass to the band of pavers, the kerb with its drain, four street trees in their pits, the forecourt at the south door, the walk and grass along the clubhouse. Outlines from the 2020 ortho and an aerial photograph of 2024 in the building's own frame, heights from the public LiDAR of 2017 and the doors' sills (yogimuseum/), things from photographs of 2016.",
+ "fields": {
+  "walk": [
+   [
+    202.73,
+    900.96,
+    119.58
+   ],
+   [
+    204.45,
+    903.42,
+    119.52
+   ],
+   [
+    206.16,
+    905.88,
+    119.62
+   ],
+   [
+    207.88,
+    908.34,
+    119.69
+   ],
+   [
+    209.59,
+    910.8,
+    119.69
+   ],
+   [
+    211.31,
+    913.26,
+    119.67
+   ],
+   [
+    213.03,
+    915.72,
+    119.68
+   ],
+   [
+    214.74,
+    918.18,
+    119.65
+   ],
+   [
+    216.46,
+    920.64,
+    119.64
+   ],
+   [
+    218.18,
+    923.1,
+    119.65
+   ],
+   [
+    219.89,
+    925.56,
+    119.64
+   ],
+   [
+    221.61,
+    928.02,
+    119.62
+   ],
+   [
+    223.33,
+    930.48,
+    119.57
+   ],
+   [
+    205.1,
+    906.62,
+    119.69
+   ],
+   [
+    206.81,
+    909.08,
+    119.74
+   ],
+   [
+    208.53,
+    911.55,
+    119.73
+   ],
+   [
+    210.25,
+    914.01,
+    119.71
+   ],
+   [
+    211.96,
+    916.47,
+    119.71
+   ],
+   [
+    213.68,
+    918.93,
+    119.72
+   ],
+   [
+    215.39,
+    921.39,
+    119.69
+   ],
+   [
+    217.11,
+    923.85,
+    119.71
+   ],
+   [
+    218.83,
+    926.31,
+    119.7
+   ],
+   [
+    220.54,
+    928.77,
+    119.67
+   ],
+   [
+    222.26,
+    931.23,
+    119.65
+   ],
+   [
+    203.9,
+    907.7,
+    119.72
+   ],
+   [
+    202.26,
+    908.85,
+    119.74
+   ],
+   [
+    200.62,
+    909.99,
+    119.77
+   ],
+   [
+    204.81,
+    909.02,
+    119.76
+   ],
+   [
+    203.17,
+    910.16,
+    119.8
+   ],
+   [
+    201.53,
+    911.3,
+    119.75
+   ],
+   [
+    226.51,
+    936.8,
+    119.64
+   ],
+   [
+    228.8,
+    940.08,
+    119.62
+   ],
+   [
+    231.09,
+    943.36,
+    119.67
+   ],
+   [
+    236.29,
+    946.44,
+    119.61
+   ],
+   [
+    236.63,
+    944.13,
+    119.53
+   ],
+   [
+    235.92,
+    943.65,
+    119.53
+   ],
+   [
+    236.83,
+    943.38,
+    119.5
+   ],
+   [
+    237.07,
+    944.07,
+    119.54
+   ],
+   [
+    237.06,
+    946.51,
+    119.62
+   ],
+   [
+    236.62,
+    949.01,
+    119.66
+   ],
+   [
+    236.83,
+    949.84,
+    119.7
+   ],
+   [
+    205.35,
+    910.66,
+    119.78
+   ],
+   [
+    204.12,
+    911.51,
+    119.78
+   ],
+   [
+    204.29,
+    910.36,
+    119.77
+   ],
+   [
+    236.76,
+    952.45,
+    119.69
+   ],
+   [
+    237.22,
+    953.11,
+    119.69
+   ]
+  ],
+  "road": [
+   [
+    203.26,
+    899.37,
+    119.5
+   ],
+   [
+    205.59,
+    902.62,
+    119.49
+   ],
+   [
+    207.93,
+    905.87,
+    119.48
+   ],
+   [
+    210.27,
+    909.11,
+    119.47
+   ],
+   [
+    212.63,
+    912.34,
+    119.46
+   ],
+   [
+    214.99,
+    915.57,
+    119.44
+   ],
+   [
+    217.36,
+    918.79,
+    119.42
+   ],
+   [
+    219.74,
+    922.02,
+    119.4
+   ],
+   [
+    222.09,
+    925.25,
+    119.37
+   ],
+   [
+    224.44,
+    928.49,
+    119.33
+   ],
+   [
+    226.79,
+    931.73,
+    119.31
+   ],
+   [
+    229.18,
+    934.94,
+    119.31
+   ],
+   [
+    231.77,
+    938.01,
+    119.32
+   ],
+   [
+    234.59,
+    940.91,
+    119.34
+   ],
+   [
+    237.99,
+    943.42,
+    119.38
+   ],
+   [
+    241.78,
+    945.65,
+    119.5
+   ],
+   [
+    204.33,
+    898.62,
+    119.48
+   ],
+   [
+    208.99,
+    905.13,
+    119.46000000000001
+   ],
+   [
+    213.7,
+    911.6,
+    119.44
+   ],
+   [
+    218.43,
+    918.05,
+    119.4
+   ],
+   [
+    223.16,
+    924.51,
+    119.35000000000001
+   ],
+   [
+    227.86,
+    930.98,
+    119.29
+   ],
+   [
+    232.83,
+    937.27,
+    119.3
+   ],
+   [
+    239.06,
+    942.68,
+    119.36
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "ym inside the pavilion",
+   "kind": "concrete",
+   "ring": [
+    [
+     206.11,
+     910.38
+    ],
+    [
+     219.44,
+     929.5
+    ],
+    [
+     217.08,
+     931.15
+    ],
+    [
+     208.57,
+     918.95
+    ],
+    [
+     206.16,
+     920.63
+    ],
+    [
+     201.33,
+     913.71
+    ]
+   ],
+   "evidence": "the new walls (yogimuseum)",
+   "opening": true,
+   "layer": 9
+  },
+  {
+   "name": "ym inside the box",
+   "kind": "concrete",
+   "ring": [
+    [
+     208.94,
+     918.33
+    ],
+    [
+     218.95,
+     932.69
+    ],
+    [
+     207.93,
+     940.37
+    ],
+    [
+     197.92,
+     926.02
+    ]
+   ],
+   "evidence": "the new walls (yogimuseum)",
+   "opening": true,
+   "layer": 9.1
+  },
+  {
+   "name": "ym inside the clubhouse",
+   "kind": "concrete",
+   "ring": [
+    [
+     223.05,
+     933.02
+    ],
+    [
+     238.19,
+     954.73
+    ],
+    [
+     203.45,
+     949.01
+    ],
+    [
+     199.64,
+     943.55
+    ],
+    [
+     207.18,
+     938.28
+    ],
+    [
+     208.24,
+     939.79
+    ],
+    [
+     218.33,
+     932.75
+    ]
+   ],
+   "evidence": "the new walls (yogimuseum)",
+   "opening": true,
+   "layer": 9.2
+  },
+  {
+   "name": "ym edge of the road",
+   "kind": "asphalt",
+   "ring": [
+    [
+     204.38,
+     896.15
+    ],
+    [
+     203.22,
+     899.76
+    ],
+    [
+     208.88,
+     907.64
+    ],
+    [
+     214.78,
+     915.72
+    ],
+    [
+     220.71,
+     923.78
+    ],
+    [
+     225.98,
+     931.07
+    ],
+    [
+     228.96,
+     935.09
+    ],
+    [
+     232.85,
+     939.69
+    ],
+    [
+     235.92,
+     942.43
+    ],
+    [
+     239.64,
+     944.71
+    ],
+    [
+     241.96,
+     946.02
+    ],
+    [
+     245.09,
+     945.78
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "road": true,
+   "field": "road"
+  },
+  {
+   "name": "ym walk along the glass",
+   "kind": "concrete",
+   "ring": [
+    [
+     203.07,
+     899.87
+    ],
+    [
+     208.72,
+     907.75
+    ],
+    [
+     214.63,
+     915.83
+    ],
+    [
+     220.55,
+     923.89
+    ],
+    [
+     225.65,
+     930.94
+    ],
+    [
+     223.93,
+     932.32
+    ],
+    [
+     222.74,
+     933.15
+    ],
+    [
+     218.23,
+     933.31
+    ],
+    [
+     208.21,
+     918.96
+    ],
+    [
+     205.84,
+     920.62
+    ],
+    [
+     200.51,
+     912.99
+    ],
+    [
+     199.25,
+     909.6
+    ],
+    [
+     201.74,
+     904.09
+    ],
+    [
+     202.89,
+     903.29
+    ],
+    [
+     201.34,
+     901.07
+    ]
+   ],
+   "evidence": "NJ 2020 ortho, photographs of the front, 2016 and LiDAR 2017",
+   "field": "walk",
+   "colour": "#bcb8af",
+   "unverified": "at the foot of the light mast the ortho is in shade"
+  },
+  {
+   "name": "ym footing of the kerb",
+   "kind": "concrete",
+   "ring": [
+    [
+     203.19,
+     899.78
+    ],
+    [
+     208.85,
+     907.67
+    ],
+    [
+     214.75,
+     915.74
+    ],
+    [
+     220.67,
+     923.8
+    ],
+    [
+     225.95,
+     931.1
+    ],
+    [
+     228.93,
+     935.11
+    ],
+    [
+     232.81,
+     939.72
+    ],
+    [
+     235.88,
+     942.45
+    ],
+    [
+     239.61,
+     944.73
+    ],
+    [
+     241.92,
+     946.04
+    ],
+    [
+     241.8,
+     946.13
+    ],
+    [
+     239.48,
+     944.82
+    ],
+    [
+     235.76,
+     942.54
+    ],
+    [
+     232.69,
+     939.8
+    ],
+    [
+     228.81,
+     935.2
+    ],
+    [
+     225.82,
+     931.18
+    ],
+    [
+     220.55,
+     923.89
+    ],
+    [
+     214.63,
+     915.83
+    ],
+    [
+     208.72,
+     907.75
+    ],
+    [
+     203.07,
+     899.87
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "layer": 2.9
+  },
+  {
+   "name": "ym toe of the kerb",
+   "kind": "concrete",
+   "ring": [
+    [
+     203.22,
+     899.76
+    ],
+    [
+     208.88,
+     907.64
+    ],
+    [
+     214.78,
+     915.72
+    ],
+    [
+     220.71,
+     923.78
+    ],
+    [
+     225.98,
+     931.07
+    ],
+    [
+     228.96,
+     935.09
+    ],
+    [
+     232.85,
+     939.69
+    ],
+    [
+     235.92,
+     942.43
+    ],
+    [
+     239.64,
+     944.71
+    ],
+    [
+     241.96,
+     946.02
+    ],
+    [
+     241.92,
+     946.04
+    ],
+    [
+     239.61,
+     944.73
+    ],
+    [
+     235.88,
+     942.45
+    ],
+    [
+     232.81,
+     939.72
+    ],
+    [
+     228.93,
+     935.11
+    ],
+    [
+     225.95,
+     931.1
+    ],
+    [
+     220.67,
+     923.8
+    ],
+    [
+     214.75,
+     915.74
+    ],
+    [
+     208.85,
+     907.67
+    ],
+    [
+     203.19,
+     899.78
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "layer": 2.8
+  },
+  {
+   "name": "ym band of pavers",
+   "kind": "pavers",
+   "ring": [
+    [
+     206.1,
+     904.1
+    ],
+    [
+     208.72,
+     907.75
+    ],
+    [
+     214.63,
+     915.83
+    ],
+    [
+     220.55,
+     923.89
+    ],
+    [
+     225.65,
+     930.94
+    ],
+    [
+     224.79,
+     931.54
+    ],
+    [
+     219.69,
+     924.49
+    ],
+    [
+     213.76,
+     916.43
+    ],
+    [
+     207.86,
+     908.35
+    ],
+    [
+     205.24,
+     904.7
+    ]
+   ],
+   "evidence": "photographs of the front, 2016 and NJ 2020 ortho",
+   "field": "walk",
+   "colour": "#9c9180",
+   "unverified": "its south end"
+  },
+  {
+   "name": "ym walk along the clubhouse",
+   "kind": "concrete",
+   "ring": [
+    [
+     223.85,
+     932.19
+    ],
+    [
+     235.5,
+     948.81
+    ],
+    [
+     236.06,
+     942.64
+    ],
+    [
+     237.59,
+     943.58
+    ],
+    [
+     236.99,
+     950.95
+    ],
+    [
+     239.22,
+     954.15
+    ],
+    [
+     237.99,
+     955.0
+    ],
+    [
+     222.66,
+     933.02
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "field": "walk",
+   "layer": 2.7
+  },
+  {
+   "name": "ym tree pit 1",
+   "kind": "mulch",
+   "ring": [
+    [
+     208.46,
+     907.87
+    ],
+    [
+     208.87,
+     908.44
+    ],
+    [
+     208.29,
+     908.85
+    ],
+    [
+     207.89,
+     908.27
+    ]
+   ],
+   "evidence": "photographs of the front, 2016 and NJ 2020 ortho",
+   "layer": 7,
+   "field": "walk",
+   "colour": "#2f2620"
+  },
+  {
+   "name": "ym tree pit 2",
+   "kind": "mulch",
+   "ring": [
+    [
+     213.52,
+     914.59
+    ],
+    [
+     213.92,
+     915.16
+    ],
+    [
+     213.34,
+     915.56
+    ],
+    [
+     212.94,
+     914.99
+    ]
+   ],
+   "evidence": "photographs of the front, 2016 and NJ 2020 ortho",
+   "layer": 7,
+   "field": "walk",
+   "colour": "#2f2620"
+  },
+  {
+   "name": "ym tree pit 3",
+   "kind": "mulch",
+   "ring": [
+    [
+     217.73,
+     920.19
+    ],
+    [
+     218.13,
+     920.76
+    ],
+    [
+     217.55,
+     921.16
+    ],
+    [
+     217.15,
+     920.59
+    ]
+   ],
+   "evidence": "photographs of the front, 2016 and NJ 2020 ortho",
+   "layer": 7,
+   "field": "walk",
+   "colour": "#2f2620"
+  },
+  {
+   "name": "ym tree pit 4",
+   "kind": "mulch",
+   "ring": [
+    [
+     222.55,
+     926.76
+    ],
+    [
+     222.95,
+     927.33
+    ],
+    [
+     222.38,
+     927.73
+    ],
+    [
+     221.98,
+     927.16
+    ]
+   ],
+   "evidence": "photographs of the front, 2016 and NJ 2020 ortho",
+   "layer": 7,
+   "field": "walk",
+   "colour": "#2f2620"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "ym kerb of the walk 1",
+   "path": [
+    [
+     203.19,
+     899.78
+    ],
+    [
+     208.85,
+     907.67
+    ],
+    [
+     212.53,
+     912.71
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and aerial photograph, 2024"
+  },
+  {
+   "name": "ym kerb of the walk 2",
+   "path": [
+    [
+     213.36,
+     913.84
+    ],
+    [
+     214.75,
+     915.74
+    ],
+    [
+     220.67,
+     923.8
+    ],
+    [
+     225.95,
+     931.1
+    ],
+    [
+     228.1,
+     933.99
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and aerial photograph, 2024"
+  },
+  {
+   "name": "ym kerb of the walk 3",
+   "path": [
+    [
+     228.93,
+     935.11
+    ],
+    [
+     232.81,
+     939.72
+    ],
+    [
+     235.88,
+     942.45
+    ],
+    [
+     239.61,
+     944.73
+    ],
+    [
+     241.92,
+     946.04
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and aerial photograph, 2024"
+  }
+ ],
+ "buildings": [
+  {
+   "name": "ym drain in the kerb 1",
+   "style": "kerb_inlet",
+   "at": [
+    212.95,
+    913.28
+   ],
+   "angle": 53.8,
+   "foot": 119.45,
+   "width": 1.4,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym drain in the kerb 2",
+   "style": "kerb_inlet",
+   "at": [
+    228.51,
+    934.55
+   ],
+   "angle": 53.4,
+   "foot": 119.31,
+   "width": 1.4,
+   "evidence": "NJ 2020 ortho and aerial photograph, 2024",
+   "unverified": "the slots in its face, taken from the first one"
+  },
+  {
+   "name": "ym bench 1",
+   "style": "sheet_bench",
+   "at": [
+    209.12,
+    913.93
+   ],
+   "angle": 55.1,
+   "foot": 119.75,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym bench 2",
+   "style": "sheet_bench",
+   "at": [
+    217.19,
+    925.5
+   ],
+   "angle": 55.1,
+   "foot": 119.7,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym kneeling catcher",
+   "style": "kneeling_catcher",
+   "at": [
+    214.01,
+    918.82
+   ],
+   "angle": 340.1,
+   "foot": 119.68,
+   "evidence": "photographs of the front, 2016 and aerial photograph, 2024",
+   "unverified": "the figure is made simple"
+  },
+  {
+   "name": "ym tree stakes 1",
+   "style": "tree_stakes",
+   "at": [
+    208.38,
+    908.36
+   ],
+   "angle": 55.1,
+   "foot": 119.6,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym tree stakes 2",
+   "style": "tree_stakes",
+   "at": [
+    213.43,
+    915.08
+   ],
+   "angle": 55.1,
+   "foot": 119.6,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym tree stakes 3",
+   "style": "tree_stakes",
+   "at": [
+    217.64,
+    920.67
+   ],
+   "angle": 55.1,
+   "foot": 119.6,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym tree stakes 4",
+   "style": "tree_stakes",
+   "at": [
+    222.47,
+    927.24
+   ],
+   "angle": 55.1,
+   "foot": 119.6,
+   "evidence": "photographs of the front, 2016"
+  },
+  {
+   "name": "ym sign at the road",
+   "style": "no_entry_sign",
+   "at": [
+    205.89,
+    904.61
+   ],
+   "angle": 235.1,
+   "foot": 119.72,
+   "height": 2.4,
+   "evidence": "photographs of the front, 2016 and aerial photograph, 2024",
+   "unverified": "its height"
+  }
+ ],
+ "points": [
+  {
+   "name": "ym street tree 1",
+   "kind": "tree",
+   "at": [
+    208.38,
+    908.36
+   ],
+   "species": "red_maple",
+   "height": 6.4,
+   "crown": 3.2,
+   "evidence": "photographs of the front, 2016 and LiDAR 2017",
+   "unverified": "the kind: honey locusts by their leaves, shown with the nearest kind there is"
+  },
+  {
+   "name": "ym street tree 2",
+   "kind": "tree",
+   "at": [
+    213.43,
+    915.08
+   ],
+   "species": "red_maple",
+   "height": 6.2,
+   "crown": 3.0,
+   "evidence": "photographs of the front, 2016 and LiDAR 2017",
+   "unverified": "the kind: honey locusts by their leaves, shown with the nearest kind there is"
+  },
+  {
+   "name": "ym street tree 3",
+   "kind": "tree",
+   "at": [
+    217.64,
+    920.67
+   ],
+   "species": "red_maple",
+   "height": 5.9,
+   "crown": 3.0,
+   "evidence": "photographs of the front, 2016 and LiDAR 2017",
+   "unverified": "the kind: honey locusts by their leaves, shown with the nearest kind there is"
+  },
+  {
+   "name": "ym street tree 4",
+   "kind": "tree",
+   "at": [
+    222.47,
+    927.24
+   ],
+   "species": "red_maple",
+   "height": 5.8,
+   "crown": 3.0,
+   "evidence": "photographs of the front, 2016 and LiDAR 2017",
+   "unverified": "the kind: honey locusts by their leaves, shown with the nearest kind there is"
+  },
+  {
+   "name": "ym lawn tree 1",
+   "kind": "tree",
+   "at": [
+    226.82,
+    933.66
+   ],
+   "species": "red_maple",
+   "height": 6.2,
+   "crown": 3.0,
+   "evidence": "LiDAR 2017 and aerial photograph, 2024",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ym lawn tree 2",
+   "kind": "tree",
+   "at": [
+    231.03,
+    939.25
+   ],
+   "species": "red_maple",
+   "height": 6.3,
+   "crown": 3.0,
+   "evidence": "LiDAR 2017 and aerial photograph, 2024",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ym lawn tree 3",
+   "kind": "tree",
+   "at": [
+    235.17,
+    944.84
+   ],
+   "species": "red_maple",
+   "height": 4.0,
+   "crown": 2.6,
+   "evidence": "LiDAR 2017 and aerial photograph, 2024",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ym post before the south door",
+   "kind": "bollard",
+   "at": [
+    204.3,
+    910.1
+   ],
+   "height": 1.15,
+   "evidence": "LiDAR 2017",
+   "unverified": "its form: a slim thing 1.2 m high in the LiDAR"
+  },
+  {
+   "name": "ym terracotta pot",
+   "kind": "planter",
+   "at": [
+    200.8,
+    911.86
+   ],
+   "width": 0.55,
+   "height": 0.45,
+   "colour": "#a2583c",
+   "evidence": "aerial photograph, 2024",
+   "unverified": "its height and what grows in it"
+  },
+  {
+   "name": "ym tactile plate at the crossing",
+   "kind": "cover",
+   "at": [
+    204.06,
+    902.35
+   ],
+   "length": 1.3,
+   "width": 0.6,
+   "colour": "#9a4436",
+   "angle": 55.1,
+   "evidence": "NJ 2020 ortho"
+  }
+ ]
+}

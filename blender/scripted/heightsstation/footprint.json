@@ -1,0 +1,35 @@
+{
+ "zone": "heightsstation",
+ "own_tiles": true,
+ "own_tiles_why": "The station stands in the area southwest. In tiles of its own it can be built and exported alone.",
+ "notes": "Montclair Heights station: platforms, house, canopies, fences, signs and lamps. This area owns no ground, so there is no footprint; the volumes take out what the first model and the area southwest put there. Rails, ties, ballast, wires, catenary posts, ground and the lamps of the lot stay.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_station",
+    "meshes": [
+     "MH Black picket fence behind west platform (photos).001",
+     "MH Chain-link fence behind east platform (photos).001",
+     "MH Name sign (photo).004",
+     "MH Name sign (photo).005",
+     "MH Platform east (low-level, OSM 313715859) yellow line.001",
+     "MH Platform east (low-level, OSM 313715859).001",
+     "MH Platform light poles (photos).001",
+     "MH West shelter hipped roof (standing seam).001",
+     "MH West shelter walls+canopy (OSM 313715858; photos).001",
+     "mh_sign_txt.008",
+     "mh_sign_txt.009",
+     "mh_sign_txt.010"
+    ],
+    "why": "Meshes that hold nothing but the old platform, fences, signs, lamps and house."
+   },
+   {
+    "name": "old_fittings",
+    "scripted": true,
+    "ring": [[-449.881, -381.382], [-434.519, -242.228], [-456.386, -239.814], [-471.749, -378.968]],
+    "keep": ["^(?!(?:SW_Roads_Crossing_gate_NE_UNVERIFIED SW_metal_black_steel|SW_Station_Canopy_east|SW_Station_TVM_west|SW_Station_Mini_high|Bench_canopy|SW_Station_Bench))"],
+    "why": "What southwest/station.json put on the platforms: a canopy, a ticket machine, raised ends and benches. The export joins the rails and benches with the black steel of the gates at the level crossing, which stand outside the ring."
+   }
+  ]
+ }
+}

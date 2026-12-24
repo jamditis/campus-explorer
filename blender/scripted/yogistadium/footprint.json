@@ -1,0 +1,370 @@
+{
+ "zone": "yogistadium",
+ "own_tiles": true,
+ "own_tiles_why": "The ballpark's ground and seating steps lie in the shared tiles of the area stadium. In tiles of its own what stands on them can be built and exported alone.",
+ "notes": "Yogi Berra Stadium from outside. No ground of its own: field, concourse and the concrete steps of the seats are the area stadium's, whose plan no longer has the parts made here. The volumes take those parts out of tiles of that area exported before.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_buildings",
+    "scripted": true,
+    "ring": [
+     [
+      117.0,
+      896.5
+     ],
+     [
+      176.8,
+      896.5
+     ],
+     [
+      176.8,
+      928.0
+     ],
+     [
+      157.0,
+      928.0
+     ],
+     [
+      141.0,
+      935.0
+     ],
+     [
+      117.0,
+      935.0
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:yogi_(?:museum_flat_roof|stadium_|press_box)))"
+    ],
+    "why": "The ticket block, the west wing and the press box as the area stadium had them. Their walls lie joined in the mesh named after the museum's flat roof; the museum itself lies east of the ring."
+   },
+   {
+    "name": "old_dugout_3B",
+    "scripted": true,
+    "ring": [
+     [
+      148.642,
+      953.067
+     ],
+     [
+      136.884,
+      969.86
+     ],
+     [
+      130.74,
+      965.558
+     ],
+     [
+      142.499,
+      948.766
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:yogi_dugout_3B))"
+    ],
+    "why": "The plain block of the third-base dugout."
+   },
+   {
+    "name": "old_dugout_1B",
+    "scripted": true,
+    "ring": [
+     [
+      190.101,
+      948.566
+     ],
+     [
+      201.86,
+      965.358
+     ],
+     [
+      195.716,
+      969.66
+     ],
+     [
+      183.958,
+      952.867
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:yogi_dugout_1B))"
+    ],
+    "why": "The plain block of the first-base dugout. The museum's roofs in the same mesh lie outside the ring."
+   },
+   {
+    "name": "old_seats",
+    "scripted": true,
+    "ring": [
+     [
+      118,
+      999
+     ],
+     [
+      101,
+      984
+     ],
+     [
+      143,
+      922
+     ],
+     [
+      190,
+      922
+     ],
+     [
+      219,
+      966
+     ],
+     [
+      203.5,
+      979
+     ],
+     [
+      180,
+      945
+     ],
+     [
+      153,
+      945
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:yogi_stand_\\w+_seats|track_bleacher)))"
+    ],
+    "why": "The bars that stood for the rows of seats and benches. The concrete steps under them stay the area stadium's."
+   },
+   {
+    "name": "old_outfield",
+    "scripted": true,
+    "ring": [
+     [
+      108,
+      1054
+     ],
+     [
+      122,
+      1050
+     ],
+     [
+      133,
+      1050
+     ],
+     [
+      158,
+      1076.9
+     ],
+     [
+      187,
+      1076.9
+     ],
+     [
+      187,
+      1090
+     ],
+     [
+      150,
+      1090
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_(?:scoreboard|container|shed|storage))))"
+    ],
+    "why": "The old scoreboard and its footings (in the mesh of the running track's lights) and three huts behind the outfield wall that are gone since the field was rebuilt in 2024."
+   },
+   {
+    "name": "old_mast_home_3B",
+    "scripted": true,
+    "ring": [
+     [
+      116.9,
+      931.08
+     ],
+     [
+      123.3,
+      931.08
+     ],
+     [
+      123.3,
+      937.48
+     ],
+     [
+      116.9,
+      937.48
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_home_1B",
+    "scripted": true,
+    "ring": [
+     [
+      216.53,
+      926.08
+     ],
+     [
+      222.93,
+      926.08
+     ],
+     [
+      222.93,
+      932.48
+     ],
+     [
+      216.53,
+      932.48
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_3B",
+    "scripted": true,
+    "ring": [
+     [
+      98.49,
+      983.66
+     ],
+     [
+      104.89,
+      983.66
+     ],
+     [
+      104.89,
+      990.06
+     ],
+     [
+      98.49,
+      990.06
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_LF",
+    "scripted": true,
+    "ring": [
+     [
+      103.66,
+      1042.15
+     ],
+     [
+      110.06,
+      1042.15
+     ],
+     [
+      110.06,
+      1048.55
+     ],
+     [
+      103.66,
+      1048.55
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_LCF",
+    "scripted": true,
+    "ring": [
+     [
+      136.38,
+      1071.9
+     ],
+     [
+      142.78,
+      1071.9
+     ],
+     [
+      142.78,
+      1078.3
+     ],
+     [
+      136.38,
+      1078.3
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_RCF",
+    "scripted": true,
+    "ring": [
+     [
+      191.45,
+      1072.02
+     ],
+     [
+      197.85,
+      1072.02
+     ],
+     [
+      197.85,
+      1078.42
+     ],
+     [
+      191.45,
+      1078.42
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   },
+   {
+    "name": "old_mast_RF",
+    "scripted": true,
+    "ring": [
+     [
+      225.39,
+      1042.9
+     ],
+     [
+      231.79,
+      1042.9
+     ],
+     [
+      231.79,
+      1049.3
+     ],
+     [
+      225.39,
+      1049.3
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_(?:(?:track_light|yogi_light_pole)))"
+    ],
+    "why": "A light mast; those on the west side lie in the mesh of the running track's lights."
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+"""What the Yogi Berra Museum is made of: {key: (kind, name, colour, roughness, metal)}."""
+
+# colours: read in the photographs against the white signature, the white lines of the road and the
+# cream wall in the same light; what stands behind glass has the tone that the glass leaves it
+MATERIALS = {
+    "cream": ("plaster", "yogi_museum_cream_stucco", "#e4dacb", 0.93, 0),
+    "joint": ("plaster", "yogi_museum_stucco_joint", "#b3aa9a", 0.95, 0),
+    "coping": ("metal", "yogi_museum_red_coping", "#832a2d", 0.5, 0.2),
+    "roof": ("metal", "yogi_museum_red_standing_seam", "#9c2e30", 0.5, 0.2),
+    "verge": ("metal", "yogi_museum_dark_verge", "#5c2a2b", 0.55, 0.2),
+    "gutter": ("metal", "yogi_museum_dark_gutter", "#33292a", 0.5, 0.2),
+    "frame": ("metal", "yogi_museum_dark_steel", "#2c3235", 0.45, 0.3),
+    "fascia": ("metal", "yogi_museum_eave_fascia", "#474e52", 0.5, 0.3),
+    "lip": ("metal", "yogi_museum_eave_lip", "#9c9c97", 0.45, 0.4),
+    "gravel": ("rubber", "yogi_museum_low_roof", "#b7b0a2", 0.95, 0),
+    "deck": ("rubber", "yogi_museum_high_roof", "#c2bbac", 0.95, 0),
+    "sump": ("rubber", "yogi_museum_roof_sump", "#8e8370", 0.95, 0),
+    "drain": ("metal", "yogi_museum_roof_drain", "#4a443c", 0.8, 0.1),
+    "glass": ("glass", "window", "#2b3640", 0.15, 0),
+    "blind": ("plaster", "yogi_museum_blind_behind_glass", "#8d9694", 0.6, 0),
+    "column": ("plaster", "yogi_museum_column_behind_glass", "#a3aaa6", 0.6, 0),
+    "light": ("metal", "yogi_museum_light_door_frame", "#c8c5b4", 0.5, 0.2),
+    "letter": ("sign", "yogi_museum_white_letters", "#dfe3e3", 0.5, 0),
+    "player": ("sign", "yogi_museum_white_player", "#b7c1c1", 0.5, 0),
+    "number": ("sign", "yogi_museum_number_behind_glass", "#707b7b", 0.6, 0),
+    "curb": ("concrete", "yogi_museum_curb", "#b0aea6", 0.9, 0),
+    "door": ("metal", "yogi_museum_grey_door", "#74777a", 0.5, 0.2),
+    "red": ("metal", "yogi_museum_red_door", "#86282a", 0.5, 0.1),
+    "awning": ("metal", "yogi_museum_red_awning", "#a83a2b", 0.7, 0),
+    "shutter": ("metal", "yogi_museum_blue_shutter", "#7f8b9b", 0.6, 0.2),
+    "tan": ("metal", "yogi_museum_tan_shutter", "#aca48c", 0.7, 0.1),
+    "unit": ("metal", "yogi_museum_roof_unit", "#aeb1a6", 0.6, 0.1),
+    "black": ("metal", "yogi_museum_black", "#262627", 0.6, 0.1),
+    "rail": ("metal", "yogi_museum_balcony_rail", "#4b4446", 0.5, 0.2),
+    "seat": ("plastic", "yogi_museum_stadium_seat", "#94405a", 0.6, 0),
+    "white": ("metal", "yogi_museum_white_pipe", "#dcdad2", 0.5, 0.1),
+}

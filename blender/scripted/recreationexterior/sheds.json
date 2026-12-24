@@ -1,0 +1,20 @@
+{
+ "zone": "recreationexterior_sheds",
+ "buildings": [
+  {
+   "name": "sheds",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, low roofs against the east wall",
+   "frame": {"origin": [234.287, 631.242], "toward": [0.927328, -0.374249]},
+   "wall": 16.075, "over": 0.9, "thick": 0.06, "base": {"top": 138.98, "out": 0.06},
+   "tiles": {"pitch": 0.25, "radius": 0.085, "low": 0.02, "out": 0.05, "reach": 0.35, "cap": {"length": 0.5, "radius": 0.13, "high": 0.1}},
+   "eave": {"foot": [-0.17, -0.42], "top": [-0.06, -0.12], "inner": 1.1},
+   "roofs": [
+    {"name": "_high_shed_UNVERIFIED", "u": [-13.0, -6.52], "walls": [-12.1, -7.42], "to": 25.1, "at_0": 151.172, "fall": 0.2491, "foot": 137.0},
+    {"name": "_low_shed_UNVERIFIED", "u": [-7.6, 8.75], "walls": [-7.7, 7.85], "to": 22.85, "at_0": 147.681, "fall": 0.2488, "foot": 135.6}
+   ],
+   "evidence": "The two slopes: the 2023 laser scan (fitted to 1.5 cm) and the 2020 aerial. That the walls stand well behind the eaves: the scan has the ground 0.8 m behind the south eave and 0.4 m behind the east one.",
+   "unverified": "Both sheds are parts of their own. Trees hide the walls under both roofs in every photograph: they are drawn plain, 0.9 m behind the eaves, on the tan base of the halls, and that the low roof runs on under the high one's eave to its wall is assumed. Doors and windows in them are left out."
+  }
+ ]
+}

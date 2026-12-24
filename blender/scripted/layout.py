@@ -365,7 +365,7 @@ FLAGS = {"us", "nj", "msu", "seal"}
 FENCE_KINDS = {
     "chain_link_black", "chain_link", "chain_link_galvanised", "netting_black", "hedge",
     "wall_padded", "wall_brick", "wall_concrete", "wall_stone", "rail_tubes", "rail_pickets",
-    "rail_panels", "chain",
+    "rail_panels", "rail_beam", "chain",
 }  # fmt: skip
 
 

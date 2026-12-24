@@ -1,0 +1,14 @@
+{
+ "zone": "Montclair State University station, how its halls are made",
+ "evidence": "Window bars, panes and wall levels: photographs from the plaza in front of the lantern and from the ground at the east end, cameras solved to 1.2 pixels (1 to 2 cm), and a photograph through a window of the parking deck solved to 3 pixels (3 cm). Roof widths, drops and ridges: the laser scan of 2017, plane fits within 2 to 5 cm. Risers and treads: the levels of the landings divided by the steps counted.",
+ "unverified": "The thickness of the walls, how deep the frames sit in them and how the handrails run inside are read through the glass.",
+ "make": {
+  "wall": {"thick": 0.12, "back": 0.02, "deep": 0.1, "bar": 0.09, "post": 0.17, "rail": 0.08, "pane": 0.012},
+  "rows": {"foot": -0.42, "sill": 0.05, "rail": 0.68, "head": 2.34, "open": 0.0},
+  "roof": {"half": 1.28, "drop": 0.83, "sheet": 0.05, "cap": [0.14, 0.03], "seam": 0.035, "pitch": 0.4,
+   "gutter": [0.14, 0.15], "board": 0.3, "ceiling": 0.24},
+  "rail": {"off": 0.09, "high": 0.9, "radius": 0.02},
+  "going": 0.2794,
+  "hip": {"pitch": 0.4, "rib": 0.04, "high": 0.035, "ridge": [0.26, 0.03], "hip": [0.26, 0.03], "past": 0.0}
+ }
+}

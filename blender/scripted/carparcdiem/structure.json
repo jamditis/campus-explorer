@@ -1,0 +1,39 @@
+{
+ "zone": "CarParc Diem structure",
+ "structure": {
+  "levels": [118.95, 122.31, 125.66, 129.01, 132.37, 135.72, 139.07, 142.42],
+  "inside": {"s": [0.41, 106.66], "u": [0.41, 55.59]},
+  "grid": [4.157, 15.13, 26.103, 37.076, 48.049, 59.022, 69.995, 80.968, 91.941, 102.914],
+  "bays": [7.92, 15.365, 22.05, 33.93, 40.6, 48.05],
+  "crest": [3.0, 52.5],
+  "valleys": [18.75, 37.4],
+  "valley": [
+   [0.41, 0.05], [7.0, 0.13], [17.0, 0.25], [22.0, 0.2], [27.0, 0.16], [37.0, 0.29],
+   [47.0, 0.25], [59.5, 0.2], [67.0, 0.27], [82.0, 0.13], [92.0, 0.27], [102.0, 0.13],
+   [106.66, 0.09]
+  ],
+  "ramp": {"south": 14.95, "north": 80.75, "head": 0.235, "foot": 0.14},
+  "ramp_walls": {
+   "wide": 0.34,
+   "s": [14.95, 80.95],
+   "top": 143.35,
+   "opening": {
+    "first": 17.4,
+    "pitch": 1.8288,
+    "wide": 1.1,
+    "count": 34,
+    "sill": 0.35,
+    "head": 0.62
+   }
+  },
+  "end_wall": {"s": [80.61, 80.95], "u": [18.92, 37.23]},
+  "towers": {"south": {"s": 7.365, "u": 4.47}, "north": {"s": 98.72, "u": 8.38}},
+  "stair": {"s": 102.6, "u": 47.4},
+  "way_out": {"u": 37.57, "slab": 0.6, "foot": [[0.41, 118.87], [8.0, 118.87], [106.66, 116.02]]},
+  "tees": {"first": 1.6, "pitch": 1.8288, "wide": 0.16, "deep": 0.72, "slab": 0.13},
+  "girders": {"wide": 0.5, "deep": 0.95, "s": [[0.45, 14.93], [81.0, 106.6]]},
+  "columns": {"half": 0.3, "deep": 0.54}
+ },
+ "evidence": "The roof's heights from the state's laser scan of 2017 on a grid of 5 m along the deck and 1.5 m across it: level at 142.42 along the outer walls (2 cm), falling to a line beside each ramp wall whose height goes up and down along the deck (13 knots, right to 3 cm); one ramp in the middle bay falls evenly from 142.17 at s 15 to 138.93 at s 80.7 (2 cm). So the storeys are 3.353 m (11 feet) high: the sills of the slots in the photographs of 2010 and 2016 repeat with 3.35 m. Ramp walls 0.34 m thick with a top at 143.35, the end wall over the ramp's foot at s 80.6 to 80.95: scan and the photographs of 2016. The ramp walls' openings show in the photograph of 2016 beside the last ramp, about 1.8 m apart. The lowest storey is open to the west; its floor falls from 118.9 in the south to 116.0 in the north (foot of the openings in the photograph of 2016).",
+ "unverified": "All storeys under the roof are drawn like the roof, with one ramp a storey in the middle bay. Stems, girders, columns and the floors under the roof are inferred and stand in objects that say so (levels.py); how high the sills of the openings in the ramp walls stand is not read (0.35 m are drawn); the close photograph of 2010 shows the stems under the ceilings and lamps between them."
+}

@@ -1,0 +1,48 @@
+{
+ "zone": "recreationexterior_tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, entrance tower",
+   "frame": {"origin": [193.872, 592.218], "toward": [0.391329, -0.920251]},
+   "body": {"half": 3.128, "field": 2.988, "strip": 3.0, "z": [138.36, 148.3]},
+   "cornice": {"half": 3.171, "z": [148.12, 148.544]},
+   "clerestory": {
+    "half": 2.952, "z": [148.5, 149.75], "lights": [[-2.666, -1.472], [-1.289, -0.091], [0.091, 1.289], [1.472, 2.666]],
+    "open": [148.56, 149.66], "bar_at": 149.13, "bar": 0.035, "rim": 0.04, "back": 0.04, "deep": 0.03
+   },
+   "beam": {"half": 3.115, "z": [149.689, 150.1]},
+   "roof": {
+    "half": 4.265, "apex": 151.893, "thick": 0.06,
+    "eave": {"fall": 0.4167, "foot": [-0.255, -0.553], "top": [-0.073, -0.15], "inner": 1.25},
+    "tiles": {"pitch": 0.25, "radius": 0.085, "low": 0.02, "out": 0.05, "reach": 0.35, "cap": {"length": 0.42, "radius": 0.12, "high": 0.1}}
+   },
+   "spire": {
+    "ball": [152.03, 0.25], "half": [0.09, 0.09, 0.045], "z": [152.0, 153.23, 154.78], "top": [154.862, 0.085]
+   },
+   "front": {
+    "a": [-2.62, 2.62], "z": [138.82, 147.4], "spring": 144.69, "sill": 138.925, "half": 2.1, "foot": 141.3,
+    "trim": [[2.519, -0.03], [2.432, 0.0], [2.418, -0.03]], "back": 0.08, "deep": 0.035, "rim": 0.075, "bar": 0.075, "hub": 1.026,
+    "ups": [1.026], "rails": [142.26, 143.226], "panel": [144.155, 144.69], "head": 141.393
+   },
+   "doors": {
+    "z": [138.945, 141.34], "post": 0.05, "back": 0.1, "void": 0.22,
+    "leaf": {"stile": 0.13, "top": 0.14, "foot": 0.19, "thick": 0.045, "bar": 0.99, "plate": 0.016, "pull": [0.82, 1.06]},
+    "hinge": 0.022,
+    "lever": {"at": 0.894, "wide": 0.062, "plate": [0.87, 1.12], "z": 0.948, "long": 0.12, "rod": 0.011, "out": 0.045}
+   },
+   "base": {"half": 3.193, "out": 0.11, "inner": 2.077, "z": [138.34, 141.335]},
+   "impost": {"half": 3.225, "out": 0.165, "inner": 2.519, "z": [144.121, 144.51], "lip": 0.05},
+   "letters": {"text": "STUDENT RECREATION CENTER", "at": [-2.55, 2.52], "z": [147.55, 147.78], "off": [0.0, 0.03]},
+   "lanterns": {"at": [-2.81, 2.83], "z": 141.9, "out": 0.24},
+   "alarm": {"at": -2.7, "z": [140.39, 140.6], "wide": 0.2, "out": 0.07},
+   "evidence": "Three photographs from the ground, solved together with five others on the building's own corners and tied to the hip roofs of the 2023 laser scan (median error 1 to 2 cm): the front from the plaza, the front from the west behind the fence, and the front with the pergola from the south-west. The shaft and the ball of the spire: the second of them; the ball at its foot and the clerestory's north side: a drone photograph of January 2025. Doors, sills and heights in NAVD88.",
+   "unverified": "A part of its own (the list `unseen`): the back of the tower over the flat roof, wall, cornice and clerestory, which repeats the front. The frames lie behind the wall as read to 3 cm. The ball at the foot of the spire is read at 25 pixels to the metre. The levers of the doors stand out by the usual measure.",
+   "unseen": [
+    {"name": "back", "part": "_walls", "u": [2.9, 3.2]},
+    {"name": "back", "part": "_clerestory", "u": [2.85, 2.96]}
+   ]
+  }
+ ]
+}

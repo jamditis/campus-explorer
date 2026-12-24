@@ -1,0 +1,11 @@
+{
+ "zone": "recreationexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands on the ground of the area northeast, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+ "notes": "The Student Recreation Center from outside, whole: the entrance tower, both halls, the glass between them, the pergola and the two sheds on the east side. This area owns no ground, so there is no footprint; the volume takes the old buildings out of the other areas' tiles. The rooms are the area recreationcenter, which closed.json keeps out of the build.",
+ "supersede": {
+  "volumes": [
+   {"name": "old_center", "ring": [[170, 572], [262, 572], [262, 664], [170, 664]], "drop": "all", "scripted": true, "keep": ["^(?!SW_NE_bldg_Rec_Center)"], "why": "the four plain blocks that the area northeast built for the Student Recreation Center stood where this building stands; the ring takes only them (ground, curbs, paint, trees and the power line's tower stay) and stops short of Machuga Heights to the north"}
+  ]
+ }
+}

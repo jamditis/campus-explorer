@@ -1,0 +1,110 @@
+{
+ "zone": "recreationexterior_east_hall",
+ "buildings": [
+  {
+   "name": "east_hall",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, east hall",
+   "frame": {"origin": [234.287, 631.242], "toward": [0.927328, -0.374249]},
+   "half": [16.075, 22.72],
+   "foot": 130.1,
+   "top": 148.5,
+   "walls_from": 138.8,
+   "base": {"top": 139.0, "out": 0.06},
+   "string": {"z": [145.95, 146.15], "out": 0.035},
+   "windows": {
+    "half": 1.484,
+    "z": [144.238, 146.873],
+    "surround": [[1.797, 143.932, 147.183, -0.05], [1.69, 144.04, 147.08, -0.03]],
+    "post": 0.35,
+    "bar": 0.05,
+    "rim": 0.07,
+    "rails": [[146.15, 0.09], [145.2, 0.05]],
+    "deep": 0.03,
+    "at": [["west", [17.12, 12.207, 7.294], 0.12], ["north", [-10.505], 0.12]],
+    "small": [["east", [[-16.9, -14.4], [-13.65, -12.75]]]]
+   },
+   "guessed": {"side": "east", "at": [-2.3, 2.25, 6.8, 11.35, 15.9], "out": 0.075, "back": 0.025, "deep": 0.025},
+   "arches": {
+    "half": 1.469,
+    "spring": 141.171,
+    "sill": 139.15,
+    "foot": 138.9,
+    "trim": [[1.893, -0.05], [1.77, -0.03]],
+    "deep": 0.03,
+    "post": 0.35,
+    "bar": 0.06,
+    "rails": [140.1],
+    "bar_at": 0.8,
+    "at": [["west", [17.12, 12.207, 7.294], 0.12], ["north", [-10.505], 0.12]]
+   },
+   "joints": {"upright": {"west": [14.6, 5.05]}, "level": {"sides": ["west"], "z": 143.2}},
+   "roof": {
+    "crest": 155.779,
+    "ridge": 6.687,
+    "half": 17.247,
+    "thick": 0.06,
+    "eave": {"fall": 0.4167, "foot": [-0.255, -0.553], "top": [-0.073, -0.15], "inner": 1.3},
+    "tiles": {
+     "pitch": 0.25,
+     "radius": 0.085,
+     "low": 0.02,
+     "out": 0.05,
+     "reach": 0.35,
+     "cap": {"length": 0.5, "radius": 0.13, "high": 0.1}
+    },
+    "brackets": {
+     "wide": 0.36,
+     "deep": 0.25,
+     "stop": 0.4,
+     "at": {
+      "west": [[22.25, 20.5, 2], [18.758, -22.19, 26]],
+      "south": [[-15.4, 15.4, 18]],
+      "east": [[-22.19, 18.758, 26], [20.5, 22.25, 2]],
+      "north": [[-15.76, 14.96, 18]],
+      "bay": [[-4.34, 3.94, 5]]
+     }
+    }
+   },
+   "bay": {
+    "kind": "groups",
+    "s": [-6.05, 5.65],
+    "u": 24.7,
+    "edge": 25.749,
+    "verge": [-7.22, 6.81],
+    "top": 147.68,
+    "columns": [[-5.81, -2.97], [2.39, 5.33]],
+    "glass": [139.03, 147.3],
+    "back": 0.14,
+    "deep": 0.03,
+    "post": 0.35,
+    "bar": 0.05,
+    "rim": 0.08,
+    "rails": [139.95, 140.9, 141.8, 144.25, 145.15, 146.05],
+    "bands": [[142.65, 143.4]]
+   },
+   "pipes": {
+    "wide": 0.12,
+    "off": 0.09,
+    "at": [
+     ["west", 22.4, 130.2],
+     ["north", -15.75, 130.5],
+     ["bay", -5.93, 130.6],
+     ["bay", 5.53, 130.6],
+     ["south", 15.75, 138.5],
+     ["east", -22.4, 138.0], ["east", -4.7, 143.6], ["east", 22.4, 132.6]
+    ]
+   },
+   "snow_guards": {"s": 16.12, "u": [-15.0, 10.0], "count": 30, "size": [0.24, 0.12]},
+   "evidence": "Drone photographs from the north-west (January 2025), from the west and from the east, each with a camera solved on the building's own corners together with photographs from the ground (median error 5 to 7 cm): the west side from the second, the north side with its bay from the third, the south-east corner from a drone photograph from the south-east. Roof, walls and eaves: the 2023 laser scan (hip roof fitted to 3 cm). The row of snow guards over the sheds: the 2020 aerial, its place corrected for the lean of the roof in it.",
+   "unverified": "A part of its own: the windows of the east side over the low shed. The photograph from the south-east shows dark windows there through the lattice of the power line's tower, their top and foot level with the other windows and the southmost beginning at u -3.9; their number and width are not to be read, so five of the hall's usual windows stand there. And (the list `unseen`) the northmost arch of the west side, which Machuga Heights hides (it repeats its neighbours), and the brackets on the south and the east, drawn as those on the north and the west, with the two before the glass of the bay, which are dark on dark and follow those between the groups. The two windows south of the sheds are read at 3 pixels to the metre. How high the snow guards stand is not to be read: 12 cm are drawn. The north side east of the bay is in no photograph and is left plain.",
+   "unseen": [
+    {"name": "w_arch_1", "part": "_walls", "s": [-16.2, -15.8], "u": [15.2, 19.05], "z": [138.88, 143.1]},
+    {"name": "brackets", "part": "_brackets", "s": [15.9, 17.4]},
+    {"name": "brackets", "part": "_brackets", "u": [-24.1, -22.6]},
+    {"name": "brackets", "part": "_brackets", "s": [-4.6, -4.1], "u": [24.6, 25.9]},
+    {"name": "brackets", "part": "_brackets", "s": [3.7, 4.2], "u": [24.6, 25.9]}
+   ]
+  }
+ ]
+}

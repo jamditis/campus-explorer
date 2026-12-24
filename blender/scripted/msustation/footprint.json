@@ -1,0 +1,41 @@
+{
+ "zone": "msustation",
+ "own_tiles": true,
+ "own_tiles_why": "The station stands between the areas village, stadium and overlook. In tiles of its own it can be built and exported alone.",
+ "notes": "Montclair State University station: footbridge, stairs, lifts, island platform and canopy. This area owns no ground, so there is no footprint; the volumes take the first model's station out. Rails, ballast, wires and catenary posts stay, and so do the walks and the ground.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_station",
+    "meshes": [
+     "JM Platform canopy columns (dark steel; spacing ~8.9 m UNVERI",
+     "JM Platform canopy pendant dome lamps (mref_00/02 photos; spa",
+     "JM Platform canopy shed roof (pref_station_train_01/mref_00/m",
+     "JM2 Station sign text main (mref_02)",
+     "JM2 sign",
+     "JM2 tactile west",
+     "JO3 pad.001",
+     "JP Tower elevator door bridge level N face (no photo; 1.1 x 2.1",
+     "JR Steps 1433339917 tread nosings (dark metal, 55 x 45 mm; UNVE",
+     "JS2 Steps 1433339917 downpipe 80x80 east side to grade (UNVERI",
+     "JU streaks.001",
+     "Platform glass windscreen centreline",
+     "Station platform (high-level, 1.22 m above rail; NJT standard)"
+    ],
+    "why": "Meshes that hold nothing but the old platform, its canopy, sign and screen, and the lift door, steps, streaks, pad and downpipe of the old stairs."
+   },
+   {
+    "name": "old_bridge_and_stairs",
+    "ring": [[-14.062, 1036.113], [-6.53, 1083.518], [-41.689, 1089.105], [-44.592, 1070.834], [-43.357, 1070.638], [-47.986, 1041.503]],
+    "keep": ["^(?!(?:JN Platform stair|JO3 door glass|JP East stair|JM Platform canopy pendant lamp lenses))"],
+    "why": "The old stairs share these meshes with the parking deck and its clock tower, which the area stationdeck takes out (the ring ends 0.2 m in front of the tower's wall), and their glass with lamps elsewhere."
+   },
+   {
+    "name": "old_platform_lamps",
+    "ring": [[-36.293, 975.855], [2.937, 1222.758], [-7.927, 1224.484], [-47.156, 977.581]],
+    "keep": ["^(?!(?:JM Platform canopy pendant lamp lenses))"],
+    "why": "The lenses of the old pendant lamps are joined with those of lamps elsewhere."
+   }
+  ]
+ }
+}

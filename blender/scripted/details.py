@@ -17,7 +17,7 @@ import plants
 from fixtures import _m, _name, _panel, _post, _resample, _sweep
 from furniture import _box, _lathe
 
-RAILS = ("rail_tubes", "rail_pickets", "rail_panels")  # plan fence kinds that are railings
+RAILS = ("rail_tubes", "rail_pickets", "rail_panels", "rail_beam")  # railings
 
 
 def _paint(name, colour, rough=0.5, metal=0.3):
@@ -97,6 +97,29 @@ def _loop(b, end, back, height, material, reach=0.3):
     pipe(b, [(x, y, hi), (*out, hi), (*out, lo), (x, y, lo)], material, bend=0.09)
 
 
+# a road's guard rail, seen from its end: (out from the post's middle, under the upper edge), metres
+BEAM = ((0.11, 0.0), (0.17, 0.05), (0.17, 0.09), (0.09, 0.13), (0.09, 0.18), (0.17, 0.22),
+        (0.17, 0.26), (0.11, 0.31))  # fmt: skip
+
+
+def _guard_rail(b, line, zs, height, material):
+    """A road's guard rail: a pressed steel beam `BEAM` whose upper edge runs `height` over the
+    ground, on the left of `line`, on posts that stand on it."""
+    n, rows = len(line), []
+    for i, ((x, y), z) in enumerate(zip(line, zs, strict=True)):
+        p, q = line[max(i - 1, 0)], line[min(i + 1, n - 1)]
+        d = math.dist(p, q)
+        side = (p[1] - q[1]) / d, (q[0] - p[0]) / d
+        rows += [(x + side[0] * o, y + side[1] * o, z + height - low) for o, low in BEAM]
+        head = math.degrees(math.atan2(-side[0], side[1]))
+        _post(b, x, y, z - 0.05, z + height - 0.03, 0.13, head, material)
+    k = len(BEAM)
+    out = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)
+           for i in range(n - 1) for j in range(k - 1)]  # fmt: skip
+    b.faces(rows, out, material)
+    b.faces([(x, y, z) for x, y, z in rows], [f[::-1] for f in out], material)  # its back
+
+
 def rail(name, path, height=1.0, *, ground=None, kind="rail_tubes", colour=None, foot=None,
          middle=True, loops=False, unverified=True):  # fmt: skip
     """A railing along a dense polyline [(x, y), ...], its top rail `height` above the ground under
@@ -104,7 +127,8 @@ def rail(name, path, height=1.0, *, ground=None, kind="rail_tubes", colour=None,
     wall, the slope of a stair). `rail_tubes`: a handrail of round tubes, top and middle rail (or
     without the `middle` one, and with `loops` where its ends turn down and back to the posts),
     grey steel; `rail_pickets`: square posts, two rails and upright pickets (one see-through panel
-    per span), black; `rail_panels`: the Kasser Theater's, see panelrail.py, maroon."""
+    per span), black; `rail_panels`: the Kasser Theater's, see panelrail.py, maroon; `rail_beam`: a
+    road's guard rail of pressed steel, its beam on the left of the path."""
     g = ground or (lambda x, y: 0.0)
     pickets, panels = kind == "rail_pickets", kind == "rail_panels"
     hexc = colour or {"rail_pickets": "#1e1f21", "rail_panels": "#7a3c42"}.get(kind, "#b4b7ba")
@@ -113,6 +137,9 @@ def rail(name, path, height=1.0, *, ground=None, kind="rail_tubes", colour=None,
     line = [(p.x, p.y) for p in pts]
     zs = [g(x, y) for x, y in line] if foot is None else geom.graded(line, foot)
     b = kit.Builder(_name(name, unverified))
+    if kind == "rail_beam":
+        _guard_rail(b, line, zs, height, m)
+        return b.finish(weld=0, recalc=False)
     closed = len(line) > 2 and math.dist(line[0], line[-1]) < 1e-6
     for i, ((x, y), z) in enumerate(zip(line, zs, strict=True)):
         if closed and i == len(line) - 1:

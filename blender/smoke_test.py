@@ -113,6 +113,12 @@ for i, (kind, top) in enumerate(extent.items()):
     layout.check_point(p)
     at = (-18 + 4 * i, 12, LEVEL)
     made[kind] = (furniture.make(p, f"SW_smoke_{kind}", at, 30, lambda x, y: LEVEL), top)
+p = {"name": "high lamp", "kind": "post_lamp", "footing": 0.15, "unverified": "test"}
+layout.check_point(p)
+made["lamp on a footing"] = (furniture.make(p, "SW_smoke_high", (18, 12, LEVEL), 0, None), 4.75)
+p = {"name": "shade", "kind": "table_chairs", "umbrella": "#a8323a", "unverified": "test"}
+layout.check_point(p)
+made["umbrella"] = (furniture.make(p, "SW_smoke_shade", (22, 12, LEVEL), 0, None), 2.64)
 detail = {"equipment_box": 1.3, "cover": 0.012, "post_sign": 2.3, "hall_sign": 1.53}
 detail |= {"planter": 0.7, "hydrant": 0.76, "vent_pipe": 0.9, "street_lamp": 6.7}
 detail |= {"garden_chair": 1.0, "shelter": 2.5, "flood_pole": 8.1}
@@ -130,6 +136,9 @@ for kind, top in (("rail_tubes", 1.02), ("rail_pickets", 1.03), ("rail_panels", 
     line = [(0, 28), (4, 28), (4, 31)]
     rail = details.rail(f"SW_smoke_{kind}", line, ground=lambda x, y: LEVEL, kind=kind)
     made[kind] = (rail, top)
+beam = details.rail("SW_smoke_beam", [(12, 28), (16, 28)], 0.75, kind="rail_beam", foot=LEVEL)
+zs = [v.co.z - LEVEL for v in beam.data.vertices if v.co.y > 28.08]  # the beam, left of its posts
+check(abs(max(zs) - 0.75) < 1e-6 and abs(min(zs) - 0.44) < 1e-6, "a guard rail carries its beam")
 own = {"style": "wave", "length": 2.15}
 made["wave rack"] = (fixtures.bike_rack("SW_smoke_wave", (12, 31, LEVEL), 20, 4, **own), 0.85)
 own = {"colour": "#e8e8e3", "lid": "#2459a6"}

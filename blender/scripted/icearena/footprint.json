@@ -1,0 +1,34 @@
+{
+ "zone": "icearena",
+ "own_tiles": true,
+ "own_tiles_why": "The arena stood in the tiles of the first model and on ground of the areas northeast and webster, whose tiles hold much more. In tiles of its own it can be built and exported alone.",
+ "notes": "The Ice Arena from outside, whole. This area owns no ground, so there is no footprint; the volume takes the first model's arena out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_arena",
+    "ring": [
+     [-125.383, 628.561],
+     [-131.206, 615.282],
+     [-110.143, 606.045],
+     [-108.938, 608.792],
+     [-92.454, 601.563],
+     [-91.048, 604.768],
+     [-86.011, 602.559],
+     [-82.798, 609.885],
+     [-54.408, 597.435],
+     [-24.888, 664.746],
+     [-47.326, 674.586],
+     [-44.715, 680.539],
+     [-104.7, 706.845],
+     [-136.83, 633.582]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!(Ice Arena|K[MNOT] |ice_ru_))"
+    ],
+    "why": "The first model's arena (Ice Arena L0 and L1, KM machines, seams and copings, KN red roof and walls, KO glass and precast joints, KT grime, ice_ru roof units) goes whole, 3 m past its walls: the old south wall stood 2.2 m further out. The walk and the drive aisle beside it (KP IceArena ...), the ground, the rails and the trees stay."
+   }
+  ]
+ }
+}

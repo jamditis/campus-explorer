@@ -1,0 +1,82 @@
+{
+ "zone": "yogistadium_bullpens",
+ "notes": "The roofs at the ends of the two bullpens and the red one behind the left one. Built with the new field in 2024.",
+ "buildings": [
+  {
+   "name": "Bullpen_LCF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [141.7, 1077.3],
+    "toward": [0.0, 1.0]
+   },
+   "roofs": [
+    {
+     "s": [0, 7.7],
+     "u": [0.05, 2.3],
+     "z": [111.1, 111.5],
+     "thick": 0.08,
+     "foot": 108.35,
+     "colour": "roof"
+    },
+    {
+     "s": [0, 7.7],
+     "u": [-26.35, -24.05],
+     "z": [111.5, 111.1],
+     "thick": 0.08,
+     "foot": 108.35,
+     "colour": "roof"
+    }
+   ],
+   "evidence": "Outlines in the 2025 NAIP (0.3 m).",
+   "unverified": "The whole is a part marked UNVERIFIED: its outline is seen from above, but no photograph shows its height, slope, posts and bench from the side."
+  },
+  {
+   "name": "Bullpen_RCF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [192.2, 1069.4],
+    "toward": [0.519817, 0.854277]
+   },
+   "roofs": [
+    {
+     "s": [0, 6.4],
+     "u": [0.05, 2.3],
+     "z": [111.35, 111.75],
+     "thick": 0.08,
+     "foot": 108.6,
+     "colour": "roof"
+    },
+    {
+     "s": [0, 6.4],
+     "u": [-26.5, -24.25],
+     "z": [111.75, 111.35],
+     "thick": 0.08,
+     "foot": 108.6,
+     "colour": "roof"
+    }
+   ],
+   "evidence": "Outlines in the 2025 NAIP (0.3 m).",
+   "unverified": "The whole is a part marked UNVERIFIED: its outline is seen from above, but no photograph shows its height, slope, posts and bench from the side."
+  },
+  {
+   "name": "Shed_CF",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [162.7, 1085.3],
+    "toward": [-1.0, 0.0]
+   },
+   "roofs": [
+    {
+     "s": [0, 13.0],
+     "u": [-2.8, 0],
+     "z": [111.95, 111.65],
+     "thick": 0.08,
+     "foot": 108.35,
+     "colour": "shed"
+    }
+   ],
+   "evidence": "Outlines in the 2025 NAIP (0.3 m).",
+   "unverified": "The whole is a part marked UNVERIFIED: its outline is seen from above, but no photograph shows its height, slope, posts and bench from the side."
+  }
+ ]
+}

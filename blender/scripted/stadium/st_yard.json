@@ -5,6 +5,7 @@
   {
    "name": "ST_yard_gravel",
    "kind": "gravel",
+   "paint": false,
    "ring": [
     [
      146.1,
@@ -63,6 +64,7 @@
   {
    "name": "ST_yard_track_LF",
    "kind": "gravel",
+   "paint": false,
    "centre": [
     [
      100.5,

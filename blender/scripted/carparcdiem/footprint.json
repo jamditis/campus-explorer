@@ -1,0 +1,28 @@
+{
+ "zone": "carparcdiem",
+ "own_tiles": true,
+ "own_tiles_why": "The deck stands on the ground of the areas northeast and blanton, whose tiles hold much more than the deck. In tiles of its own it can be built and exported alone.",
+ "notes": "CarParc Diem whole, open floors and all. This area owns no ground, so there is no footprint; the volumes take the old deck out of the other areas' tiles, and their ground out of its inside.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_deck",
+    "scripted": true,
+    "ring": [[12.348, 522.759], [54.572, 629.081], [-4.072, 652.371], [-46.297, 546.049]],
+    "keep": ["^(?!SW_NE_bldg_)"],
+    "why": "The plain blocks that the area northeast has for the deck, its ramp and its three stair roofs (NE_bldg_CarParc_Diem_...) go whole, 1.2 m past their eaves; no other building of that area stands in the ring. Ground, curbs, trees and lamps stay."
+   },
+   {
+    "name": "ground_in_the_deck",
+    "scripted": true,
+    "ring": [
+     [10.815, 525.416], [14.691, 535.176], [11.945, 536.266], [45.782, 621.468],
+     [46.513, 621.178], [49.621, 629.003], [41.399, 632.269], [41.255, 631.906],
+     [-3.003, 649.483], [-42.404, 550.27], [5.487, 531.251], [4.212, 528.039]
+    ],
+    "keep": ["^(?!SW_ground_)"],
+    "why": "The lawns of northeast and blanton run on inside the walls and stand up to 7 m over the lowest floors, which one sees through the openings. The ring runs inside the thickness of the outer walls, 0.16 m behind their faces."
+   }
+  ]
+ }
+}

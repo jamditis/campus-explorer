@@ -1,0 +1,62 @@
+{
+ "zone": "stationdeck",
+ "own_tiles": true,
+ "own_tiles_why": "The deck stands on the ground of the areas village and stadium, whose tiles hold much more than the deck. In tiles of its own it can be built and exported alone.",
+ "notes": "The station's parking deck with its clock tower and stair tower whole, open storeys and all. This area owns no ground, so there is no footprint; the volumes take the old deck out of the other tiles, and the ground out of its inside. The dial on the tower is in clocks/.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_deck",
+    "ring": [[-130.037, 974.254], [-60.316, 963.148], [-43.547, 1068.421], [-113.269, 1079.526]],
+    "keep": [
+     "^(?!(?:JN Platform stair|JO3 door glass|JP East stair|JQ Deck ramp|KH_NJT_clock_tower|KL_deck_N_closure))"
+    ],
+    "why": "The main model's deck, tower, windows and railings. The old names speak of a platform stair and of ramps because the meshes are joined: inside the ring every part of these meshes is the deck or its tower; the platform's own stair begins 0.3 m east of it and stays. Trees, ground, curbs and the railway stay."
+   },
+   {
+    "name": "old_tower_roof",
+    "ring": [[-56.173, 1054.635], [-45.31, 1052.905], [-42.762, 1068.903], [-53.625, 1070.634]],
+    "above": 133.0,
+    "keep": [
+     "^(?!(?:JN Platform stair|JO3 door glass|JP East stair|JQ Deck ramp|KH_NJT_clock_tower|KL_deck_N_closure))"
+    ],
+    "why": "The old tower's roof reaches 0.5 m past the first ring; the platform's stair ends far lower."
+   },
+   {
+    "name": "ground_in_the_deck",
+    "scripted": true,
+    "ring": [
+     [-128.627, 974.839],
+     [-60.763, 964.029],
+     [-44.243, 1067.742],
+     [-52.173, 1069.005],
+     [-53.175, 1062.714],
+     [-107.727, 1071.404],
+     [-109.402, 1060.886],
+     [-114.785, 1061.743]
+    ],
+    "keep": [
+     "^(?!SW_(?:ground|curbs)_)"
+    ],
+    "why": "The lawn of stadium and the asphalt of village run on inside the walls and stand up to 4 m over the lowest storey, which one sees through the openings and can walk into. The ring runs inside the thickness of the outer walls."
+   },
+   {
+    "name": "terrain_in_the_deck",
+    "ring": [
+     [-128.627, 974.839],
+     [-60.763, 964.029],
+     [-44.243, 1067.742],
+     [-52.173, 1069.005],
+     [-53.175, 1062.714],
+     [-107.727, 1071.404],
+     [-109.402, 1060.886],
+     [-114.785, 1061.743]
+    ],
+    "keep": [
+     "^(?!(?:North_terrain|M3a_north_LiDAR|Context_skirt))"
+    ],
+    "why": "The same for the laser scan's terrain and the far ground of the other sources."
+   }
+  ]
+ }
+}

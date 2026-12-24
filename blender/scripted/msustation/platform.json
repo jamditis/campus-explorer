@@ -1,0 +1,34 @@
+{
+ "zone": "Montclair State University station platform",
+ "buildings": [
+  {
+   "name": "platform",
+   "style": "msu_station",
+   "frame": {"origin": [-42.012, 981.826], "toward": [0.160863, 0.986977]},
+   "evidence": "Length, height over the rails and both ends: the laser scan of 2017 (3 to 5 cm). Yellow strips, benches, bins and the box at the north end: photographs from the platform.",
+   "unverified": "A part of its own (the list `unseen`): the benches and bins, which are set where such ones stand in the photographs, without their number. The rails of the model lie up to 1 m west of the real ones and 0.29 m higher. The platform stands between the rails of the model, for the trains to stop at it: its edges 1.70 m from the middle of each track and its top 1.21 m over the rails. In place it was measured from 109.62 m at the south end, 1.036 cm lower each metre to the north, between 3.25 m east and 3.50 m west of the line through the bridge.",
+   "unseen": [
+    {"name": "benches_and_bins", "part": "_furniture", "s": [50.0, 205.0]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "top": [[-2.0, 109.92], [20.0, 109.70], [60.0, 109.31], [100.0, 108.87], [140.0, 108.49], [180.0, 108.08], [200.0, 107.87], [220.0, 107.66], [244.0, 107.45]],
+   "east": [[-2.0, -3.73], [10.0, -3.64], [100.0, -3.56], [180.0, -3.48], [200.0, -3.2], [210.0, -2.84], [220.0, -2.46], [230.0, -2.09], [240.0, -1.66], [244.0, -1.47]],
+   "west": [[-2.0, 3.66], [10.0, 3.62], [100.0, 3.55], [230.0, 3.48], [244.0, 3.48]],
+   "lip": 0.05, "strip": 0.61, "thick": 0.28,
+   "skirt": {"back": 0.3, "deep": 2.1},
+   "piers": {"wide": 0.4, "step": 6.096, "deep": 1.8},
+   "ramp": {"head": [-1.99, 109.9], "foot": [-21.5, 108.48], "low": 107.6, "u": [-2.03, 0.21]},
+   "rail": {"high": 1.07, "middle": 0.55, "radius": 0.022, "post": 0.026, "step": 1.6},
+   "rails": [
+    [[-21.4, -1.95, 108.49], [-1.9, -1.95, 109.91], [-1.9, -3.6, 109.92]],
+    [[-21.4, 0.13, 108.49], [-1.9, 0.13, 109.91], [-1.9, 3.55, 109.92]],
+    [[243.85, -1.35, 107.45], [243.85, 3.38, 107.45]]
+   ],
+   "bench": {"long": 1.83, "seat": [[0.12, 0.42], [0.2, 0.42], [0.28, 0.42], [0.36, 0.42], [0.44, 0.42]], "back": [[0.05, 0.52], [0.04, 0.61], [0.03, 0.7], [0.02, 0.79]]},
+   "benches": [[193.91, 0.12, 1], [193.91, -0.12, -1], [157.33, 0.12, 1], [157.33, -0.12, -1], [139.04, 0.12, 1], [139.04, -0.12, -1], [120.76, 0.12, 1], [120.76, -0.12, -1]],
+   "bin": {"foot": 0.27, "lip": 0.35, "high": 0.95},
+   "bins": [[202.3, 0.05], [175.9, 0.05], [145.8, 0.05], [115.0, 0.05], [53.8, 0.05]],
+   "plate_boxes": [[241.5, 2.6]]
+  }
+ ]
+}

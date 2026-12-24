@@ -1,0 +1,54 @@
+{
+ "zone": "Montclair Heights station, the brick house",
+ "buildings": [
+  {
+   "name": "house",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Roof: the laser scan of 2023 (3 to 5 cm) (south slope 1.4 cm). South side, seams, window and boards: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "Parts of their own (the list `unseen`): the north slope of the roof with its eaves and the north wall, which a tree covers in the scan and which mirror the south side, and the east and the west wall, which no photograph shows; the east one is dark under the roof, and whether it has a door is not known. The box and the pipe on the west wall are seen edge on. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "unseen": [
+    {"name": "north_side", "part": "", "s": [33.2, 37.2]},
+    {"name": "side_walls", "part": "", "key": "brick", "u": [-0.5, -0.5]},
+    {"name": "side_walls", "part": "", "key": "brick", "u": [3.82, 3.82]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "walls": {"s": [30.2, 36.2], "u": [-0.5, 3.82], "z": [113.4, 118.48]},
+   "window": {
+    "u": [1.36, 2.36],
+    "z": [115.83, 117.0],
+    "thick": 0.16,
+    "back": 0.1,
+    "deep": 0.06,
+    "bar": 0.05,
+    "post": 0.04,
+    "rail": 0.04,
+    "pane": 0.02,
+    "lites": 1,
+    "lintel": [[[1.32, 2.37], [1.23, 2.46], 116.98, 117.21, 0.02], [[1.72, 1.97], [1.7, 1.99], 116.96, 117.25, 0.04]],
+    "sill": [[1.35, 2.4], [115.73, 115.85]]
+   },
+   "roof": {
+    "s": [29.42, 36.98],
+    "u": [-3.05, 4.42],
+    "z": [118.72, 120.32],
+    "soffit": 118.48,
+    "foot": 118.41,
+    "pitch": 0.44,
+    "rib": 0.03,
+    "high": 0.035,
+    "ridge": [0.22, 0.03],
+    "hip": [0.1, 0.03],
+    "past": 0.0,
+    "board": 0.05,
+    "gutter": 0.11
+   },
+   "boxes": [
+    ["cabinet", [30.4, 30.9], [3.81, 4.3], [115.7, 116.65]],
+    ["cabinet", [30.45, 30.75], [-0.62, -0.49], [116.87, 117.14]]
+   ],
+   "pipes": [["cabinet", 0.04, [30.65, 3.9, 115.72], [30.65, 3.9, 113.5]]]
+  }
+ ]
+}

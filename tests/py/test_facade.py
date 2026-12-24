@@ -10,11 +10,14 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[2] / "ble
 
 from facade import (  # noqa: E402
     blocks,
+    blockwork,
     bow,
     capitals,
     carved,
     doorleaf,
+    drawn,
     eaves,
+    fanlight,
     grilles,
     inlay,
     lines,
@@ -28,8 +31,10 @@ from facade import (  # noqa: E402
     plates,
     relief,
     seams,
+    sheeting,
     surround,
     transoms,
+    typed,
     unseen,
 )
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
@@ -584,6 +589,33 @@ class StandingSeams(unittest.TestCase):
                 self.assertTrue(-0.02 < z - (1 + 0.5 * u) < 0.07)
 
 
+class Typed(unittest.TestCase):
+    def test_a_word_is_as_long_as_the_plan_says(self):
+        faces = typed.word("Montclair State", (10, 5, 100), 180, 0.2, 1.6)
+        s, u, z = ([p[i] for ring in faces for p in ring] for i in range(3))
+        self.assertAlmostEqual(max(s), 10.8, places=6)
+        self.assertAlmostEqual(min(s), 9.2, places=6)
+        self.assertLess(max(u) - min(u), 1e-9)
+        self.assertAlmostEqual(max(z), 100.2, delta=0.005)
+        self.assertAlmostEqual(min(z), 100, delta=0.005)
+
+    def test_every_letter_faces_the_reader(self):
+        for c in "ACFHIJLMNOPRSTUYabcefghiklmnorstvwxy/":
+            for ring in typed.word(c, (0, 0, 0), 0, 1, 1):
+                turn = sum(
+                    a[0] * b[2] - a[2] * b[0]
+                    for a, b in zip(ring, [*ring[1:], ring[0]], strict=True)
+                )
+                with self.subTest(c):
+                    self.assertGreater(turn, 1e-4)
+
+    def test_small_letters_are_lower(self):
+        for c in "acemnorsvwx":
+            top = max(p[2] for ring in typed.word(c, (0, 0, 0), 0, 1, 1) for p in ring)
+            with self.subTest(c):
+                self.assertAlmostEqual(top, typed.LOW, delta=0.03)
+
+
 class Unseen(unittest.TestCase):
     """facade/unseen.py: what no photograph shows gets an object of its own."""
 
@@ -651,6 +683,75 @@ class Eaves(unittest.TestCase):
                 self.assertEqual(loose(blocks.loop([(0, 0), (6, 0), (6, 5), (0, 5)], ring)), [])
                 self.assertLessEqual(max(o for o, _ in ring), 0.02)
             self.assertAlmostEqual(min(z for _, _, r in made for _, z in r), 9.4)
+
+
+class Blockwork(unittest.TestCase):
+    n = {"course": 0.2, "long": 0.4, "joint": 0.01, "deep": 0.015, "z": 0.0, "a": 0.0}
+
+    def test_the_blocks_lie_in_running_bond_round_an_opening(self):
+        hole = (1.0, 2.0, 0.6, 1.4)
+        made = islands(blockwork.bond(Line((0, 0), 0), (0, 4), (0, 2), self.n, [hole]))
+        for block in made:
+            self.assertEqual(loose(block), [])
+            self.assertGreater(volume(block, block[0][0]), 0)
+            (a0, a1), _, (z0, z1) = bounds(block)
+            self.assertTrue(a1 < 1.0 or a0 > 2.0 or z1 < 0.6 or z0 > 1.4)
+        first = {round(bounds(b)[0][1], 3) for b in made if bounds(b)[2][1] < 0.2}
+        second = {round(bounds(b)[0][1], 3) for b in made if 0.2 < bounds(b)[2][1] < 0.4}
+        self.assertIn(0.395, first)
+        self.assertIn(0.595, second)
+
+    def test_the_wall_behind_them_closes(self):
+        line = Line((0, 0), 0)
+        for patches in (
+            [blockwork.bed((0, 4), (0, 2), self.n)],
+            blockwork.joints((0, 4), (0, 2), self.n),
+        ):
+            made = relief.skin(line, (0, 4), (0, 2), patches, face="block")
+            depths = {round(p[1], 3) for f in made["mortar"] for p in f}
+            self.assertIn(0.015, depths)
+        self.assertEqual(len(patches), 9)  # nine level joints between ten courses
+
+
+class Sheeting(unittest.TestCase):
+    def test_the_ribs_stand_out_and_follow_the_slope(self):
+        made = sheeting.ribs(
+            Line((0, 0), 0), (0, 3), lambda a: (0.0, 2 + a), 0.3, 0.05, 0.03, keep=lambda a: a > 1
+        )
+        found = islands(made)
+        self.assertEqual(len(found), 7)
+        for rib in found:
+            self.assertEqual(loose(rib), [])
+            self.assertGreater(volume(rib, rib[0][0]), 0)
+            (a0, a1), u, z = bounds(rib)
+            self.assertAlmostEqual(u[0], -0.03)
+            self.assertAlmostEqual(z[1], 2 + a1)
+
+
+class Drawn(unittest.TestCase):
+    def test_a_shape_with_a_hole_stands_off_its_wall_where_it_was_read(self):
+        ring = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        hole = [(0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6)]
+        made = drawn.drawn(Line((5, 0), 0), [[ring, hole]], (0.01, 0.03), (2.0, 3.0))
+        self.assertEqual(loose(made), [])
+        self.assertAlmostEqual(volume(made, (0, 0, 0)), 0.96 * 0.02)
+        s, u, z = bounds(made)
+        self.assertEqual([round(v, 3) for v in (*s, *u, *z)], [7, 8, -0.03, -0.01, 3, 4])
+
+
+class Fanlights(unittest.TestCase):
+    def test_bars_and_panes_fill_the_half_circle(self):
+        n = {"frame": 0.1, "bar": 0.08, "inner": 1.2, "rays": [45, 90, 135], "deep": 0.05}
+        panes = fanlight.lights((0, 0), 2.0, n)
+        self.assertEqual(len(panes), 8)
+        for ring in panes:
+            self.assertGreater(patchwork.area(ring), 0)
+            self.assertLessEqual(max(math.hypot(*p) for p in ring), 1.901)
+            self.assertGreaterEqual(min(z for _, z in ring), 0.09)
+        made = fanlight.pieces((0, 0), 2.0, n, 0.0, "bar", "glass")
+        whole = sum(patchwork.area(p.ring) for p in made)
+        self.assertAlmostEqual(whole, patchwork.area(fanlight.hole((0, 0), 2.0)), places=6)
+        self.assertEqual(loose(every(patchwork.skin(Line((0, 0), 0), made, 0.3))), [])
 
 
 class MetalRoof(unittest.TestCase):

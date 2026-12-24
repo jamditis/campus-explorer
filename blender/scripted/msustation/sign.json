@@ -1,0 +1,26 @@
+{
+ "zone": "Montclair State University station, the sign at the east side",
+ "buildings": [
+  {
+   "name": "sign_UNVERIFIED",
+   "style": "msu_station",
+   "frame": {"origin": [-3.945, 1067.606], "toward": [0.948979, -0.315338]},
+   "evidence": "Size, boards and letters: the photograph from the running track, camera solved (1 to 2 cm across the board).",
+   "unverified": "The whole sign and its words are marked UNVERIFIED: the photograph is from about 2004, and no later picture shows whether it still stands. Its place is where the rays to the feet of its posts meet the ground of the 2017 scan, good to a few metres along the view. The three coloured stripes on the white band are left out.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "boxes": [
+    ["black", [0.0, 0.17], [-0.09, 0.09], [106.6, 110.6]],
+    ["black", [8.4, 8.57], [-0.09, 0.09], [106.6, 110.6]],
+    ["black", [0.17, 8.4], [-0.06, 0.06], [108.2, 110.6]],
+    ["white", [-0.02, 8.71], [-0.11, 0.11], [110.6, 110.81]],
+    ["white", [0.17, 8.4], [-0.085, -0.06], [110.18, 110.58]]
+   ],
+   "words": [
+    {"text": "NJ TRANSIT", "at": [1.36, -0.0865, 110.4], "toward": 0, "high": 0.17, "long": 1.55, "what": "black"},
+    {"text": "Montclair State University", "at": [4.28, -0.0615, 109.64], "toward": 0, "high": 0.4, "long": 7.24, "what": "white"},
+    {"text": "Station", "at": [4.25, -0.0615, 108.97], "toward": 0, "high": 0.41, "long": 1.99, "what": "white"},
+    {"text": "at Little Falls", "at": [4.23, -0.0615, 108.5], "toward": 0, "high": 0.23, "long": 2.28, "what": "white"}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "zone": "CarParc Diem fronts",
+ "buildings": [
+  {
+   "name": "fronts",
+   "style": "carparc_diem",
+   "frame": {"origin": [9.434, 529.511], "toward": [0.3691, 0.92939]},
+   "ring": [[10.106, 527.953], [50.523, 629.721], [-3.754, 651.276], [-44.17, 549.508]],
+   "wall": {
+    "thick": 0.41,
+    "pier": 0.325,
+    "joint_pier": 0.65,
+    "cornice": 142.85,
+    "tops": {"arch": 143.62, "wide": 143.62, "plain": 143.58, "blank": 144.07, "pier": 144.07}
+   },
+   "strings": [
+    [139.07, 139.36, 0.05], [132.37, 132.65, 0.05], [125.52, 125.8, 0.05],
+    [138.455, 138.485, 0.015]
+   ],
+   "top": {
+    "z": [139.98, 141.85],
+    "between": 0.64,
+    "bands": [[139.98, 140.24, 0.15], [141.56, 141.85, 0.18]]
+   },
+   "arch": {
+    "foot": 133.25,
+    "crown": 138.22,
+    "inset": 0.625,
+    "wide_radius": 3.1,
+    "bands": [
+     [133.25, 133.54, 0.15], [134.86, 135.02, 0.18], [135.02, 135.76, 0.15],
+     [135.76, 135.9, 0.18], [135.9, 136.71, 0.15]
+    ]
+   },
+   "middle": {
+    "z": [126.48, 131.79],
+    "bands": [
+     [126.48, 126.74, 0.15], [128.17, 128.34, 0.18], [128.34, 129.1, 0.15],
+     [129.1, 129.24, 0.18], [129.24, 130.0, 0.15], [131.52, 131.79, 0.18]
+    ]
+   },
+   "low": {
+    "slot": {
+     "top": 124.88,
+     "bands": [
+      [null, 122.1, 0.15], [122.1, 122.25, 0.18], [122.25, 123.3, 0.15],
+      [124.7, 124.88, 0.18]
+     ]
+    },
+    "slots": {
+     "top": 124.88,
+     "bands": [
+      [null, 119.95, 0.15], [121.2, 121.37, 0.18], [121.37, 122.1, 0.15],
+      [122.1, 122.25, 0.18], [122.25, 123.3, 0.15], [124.7, 124.88, 0.18]
+     ]
+    },
+    "yard": {
+     "top": 124.88,
+     "floor": [118.95, -0.029],
+     "bands": [[121.4, 121.55, 0.18], [121.55, 123.5, 0.15], [124.75, 124.88, 0.18]]
+    }
+   },
+   "blank": {
+    "d": 0.04,
+    "groove": 0.075,
+    "wide": 0.045,
+    "between": 1.3,
+    "lines": [
+     136.75, 135.9, 135.0, 133.54, 131.5, 130.05, 129.25, 128.3, 126.74, 124.7, 123.3,
+     122.2
+    ]
+   },
+   "plain": {
+    "arch": {
+     "z": [133.25, 138.25],
+     "bands": [[133.25, 133.55, 0.15], [134.9, 135.05, 0.18], [135.05, 136.85, 0.15]]
+    },
+    "middle": {
+     "z": [126.48, 131.79],
+     "bands": [
+      [126.48, 126.85, 0.15], [128.19, 128.34, 0.18], [128.34, 130.2, 0.15],
+      [131.54, 131.79, 0.18]
+     ]
+    }
+   },
+   "tiles": {
+    "d": 0.012,
+    "gap": 0.03,
+    "plain": 0.3,
+    "rows": [[0, 0.95], [1, 0.65], [2, 0.65]],
+    "joint": [0.6, 0.33],
+    "upright": [136.87, 138.05, 0.3],
+    "flank": [130.2, 131.4, 0.3],
+    "square": [143.25, 143.55, 0.3],
+    "side": 0.35
+   },
+   "cornice": [[142.33, 0.04], [142.56, 0.08], [142.73, 0.12]],
+   "pent": {
+    "eave": [0.88, 142.74],
+    "thick": 0.1,
+    "ridge": 143.74,
+    "cap": 0.1,
+    "under": 143.6,
+    "pitch": 0.4,
+    "wide": 0.035,
+    "high": 0.04,
+    "brackets": {
+     "pitch": 1.67,
+     "wide": 0.06,
+     "high": 0.08,
+     "from": 142.99,
+     "to": 142.7,
+     "reach": 0.82
+    }
+   },
+   "guard": {
+    "d": 0.3,
+    "rails": [0.05, 0.3],
+    "post": 1.04,
+    "bar": 0.045,
+    "sills": [133.54, 136.71, 130.0],
+    "slot": {"z": [123.3, 124.7], "rail": 0.64, "post": 3.55}
+   },
+   "fence": {"rails": [142.68, 142.98, 143.32, 143.9], "d": 0.2, "bar": 0.13},
+   "sides": {
+    "east": {
+     "face": 0,
+     "sills": [136.71, 130.0],
+     "heading": 0,
+     "run": [7.1, 99.0],
+     "foot": 118.2,
+     "joint": 48.049,
+     "squares": false,
+     "flank_tiles": true,
+     "bays": [
+      {
+       "at": [4.157, 15.13],
+       "kind": "arch",
+       "low": "slot",
+       "clip": [7.7, 20],
+       "rails": true
+      },
+      {"at": [15.13, 26.103], "kind": "arch", "low": "slot"},
+      {"at": [26.103, 37.076], "kind": "arch", "low": "slot"},
+      {"at": [37.076, 48.049], "kind": "arch", "low": "slot"},
+      {"at": [48.049, 59.022], "kind": "arch", "low": "slots"},
+      {"at": [59.022, 69.995], "kind": "arch", "low": "slots"},
+      {"at": [69.995, 80.968], "kind": "arch", "low": "slots", "guard": true},
+      {"at": [80.968, 91.941], "kind": "arch", "low": "slot", "guard": true},
+      {
+       "at": [91.941, 102.914],
+       "kind": "arch",
+       "low": "slot",
+       "clip": [90, 98.42],
+       "guard": true
+      }
+     ]
+    },
+    "north": {
+     "face": 107.07,
+     "heading": 90,
+     "run": [8.27, 56.0],
+     "foot": 114.7,
+     "squares": true,
+     "bays": [
+      {"at": [7.92, 15.365], "kind": "arch", "low": "slot", "clip": [8.5, 20]},
+      {"at": [15.365, 22.05], "kind": "blank", "low": "blank"},
+      {"at": [22.05, 33.93], "kind": "wide", "low": null},
+      {"at": [33.93, 40.6], "kind": "blank", "low": "blank"},
+      {"at": [40.6, 48.05], "kind": "arch", "low": null},
+      {"at": [48.05, 55.425], "kind": "arch", "low": null}
+     ],
+     "more": [
+      {
+       "at": [22.375, 33.605],
+       "z": [115.2, 124.88],
+       "bands": [[124.7, 124.88, 0.18], [115.2, 122.2, 0.15]],
+       "solids": [
+        [22.375, 22.4, 122.2, 124.7, 0.15],
+        [23.7, 24.4, 122.2, 124.7, 0.15],
+        [31.6, 32.25, 122.2, 124.7, 0.15],
+        [33.55, 33.605, 122.2, 124.7, 0.15],
+        [22.4, 23.7, 122.2, 123.3, 0.15],
+        [32.25, 33.55, 122.2, 123.3, 0.15]
+       ]
+      },
+      {
+       "at": [40.925, 55.1],
+       "z": [115.2, 124.88],
+       "bands": [
+        [124.7, 124.88, 0.18], [121.35, 123.42, 0.15],
+        [121.2, 121.35, 0.18], [115.2, 115.75, 0.15]
+       ]
+      }
+     ]
+    },
+    "south": {
+     "face": 0,
+     "heading": 270,
+     "run": [4.2, 56.0],
+     "foot": 118.0,
+     "squares": true,
+     "notch": [35.8, 38.7, 142.6],
+     "bays": [
+      {"at": [0.475, 7.92], "kind": "arch", "low": null, "clip": [4.77, 9]},
+      {"at": [7.92, 15.365], "kind": "arch", "low": null},
+      {"at": [15.365, 22.05], "kind": "blank", "low": null},
+      {
+       "at": [22.05, 33.93],
+       "kind": "wide",
+       "low": null,
+       "rows": ["top", "arch"]
+      },
+      {"at": [33.93, 40.6], "kind": "blank", "low": "blank"},
+      {"at": [40.6, 48.05], "kind": "arch", "low": "slots"},
+      {"at": [48.05, 55.425], "kind": "arch", "low": "slots"}
+     ],
+     "more": [
+      {
+       "at": [22.375, 33.605],
+       "z": [118.0, 131.79],
+       "bands": [
+        [131.52, 131.79, 0.18], [129.24, 130.0, 0.15],
+        [129.1, 129.24, 0.18], [128.34, 129.1, 0.15],
+        [128.17, 128.34, 0.18], [118.0, 125.45, 0.15]
+       ],
+       "solids": [
+        [23.45, 24.2, 125.45, 128.17, 0.15],
+        [31.4, 32.1, 125.45, 128.17, 0.15],
+        [33.45, 33.605, 125.45, 128.17, 0.15],
+        [32.1, 33.45, 125.45, 126.75, 0.15]
+       ]
+      }
+     ]
+    },
+    "west": {
+     "face": 56.0,
+     "heading": 180,
+     "run": [0.41, 106.66],
+     "foot": 114.7,
+     "joint": 48.049,
+     "squares": true,
+     "bays": [
+      {"at": [0.525, 15.13], "kind": "plain", "low": "yard", "count": 5},
+      {"at": [15.13, 26.103], "kind": "plain", "low": "yard"},
+      {"at": [26.103, 37.076], "kind": "plain", "low": "yard"},
+      {"at": [37.076, 48.049], "kind": "plain", "low": "yard"},
+      {"at": [48.049, 59.022], "kind": "plain", "low": "yard"},
+      {"at": [59.022, 69.995], "kind": "plain", "low": "yard"},
+      {"at": [69.995, 80.968], "kind": "plain", "low": "yard"},
+      {"at": [80.968, 91.941], "kind": "plain", "low": "yard"},
+      {"at": [91.941, 106.525], "kind": "plain", "low": "yard", "count": 5}
+     ]
+    }
+   },
+   "evidence": "All four fronts are read off photographs laid straight by cameras that were solved together (August 2010 from the east and from the ground, 2016 from the north and north-west; median error 0.6 to 1.2 px, 3 to 6 cm on the fronts), the walls' planes from the laser scan of 2017. North and south agree within 5 cm where both show the same bay.",
+   "unverified": "Parts of their own (the list `unseen`): the two bays of the south front next to the south-east tower, which stand behind it in the photographs and repeat the next bay, with their roofs and guards; and the lowest storey of the west front in its four southern bays, which repeats the north half. Below the lawns nothing shows. The recesses are 15 to 18 cm deep by the shadows.",
+   "unseen": [
+    {"name": "south_bays_by_tower", "part": "_south", "u": [4.1, 15.37]},
+    {"name": "south_bays_by_tower", "part": "_pent_roofs", "s": [-1.0, 0.3], "u": [4.1, 15.37]},
+    {"name": "south_bays_by_tower", "part": "_guards", "s": [-0.1, 0.5], "u": [4.1, 15.37]},
+    {"name": "west_low_south_half", "part": "_west", "s": [0.3, 48.06], "z": [114.6, 125.53]}
+   ]
+  }
+ ]
+}

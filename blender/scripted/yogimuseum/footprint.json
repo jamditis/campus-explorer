@@ -1,0 +1,49 @@
+{
+ "zone": "yogimuseum",
+ "own_tiles": true,
+ "own_tiles_why": "The museum stood in a tile of the area stadium, which holds the ballpark beside it. In tiles of its own it can be built and exported alone.",
+ "notes": "The Yogi Berra Museum from outside, whole. This area owns no ground, so there is no footprint; the volumes take the area stadium's plain blocks out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_museum",
+    "scripted": true,
+    "ring": [
+     [
+      207.884,
+      904.679
+     ],
+     [
+      243.93,
+      956.348
+     ],
+     [
+      236.548,
+      961.498
+     ],
+     [
+      200.596,
+      953.657
+     ],
+     [
+      193.159,
+      942.995
+     ],
+     [
+      194.17,
+      925.22
+     ],
+     [
+      195.582,
+      913.261
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!SW_ST_yogi_museum)"
+    ],
+    "why": "The plain blocks that the area stadium had for the museum until it was exported without them (SW_ST_yogi_museum_…) go whole. The seating bowl, the seats, the dugout, the light pole, the ground and the trees beside it stay."
+   }
+  ]
+ }
+}

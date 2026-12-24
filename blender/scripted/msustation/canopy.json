@@ -1,0 +1,32 @@
+{
+ "zone": "Montclair State University station canopy",
+ "buildings": [
+  {
+   "name": "canopy",
+   "style": "msu_station",
+   "frame": {"origin": [-42.012, 981.826], "toward": [0.160863, 0.986977]},
+   "evidence": "Length, width, slope and valley: the laser scan of 2017 (2 to 4 cm). Column spacing, arms, arches, purlins, lamps and windbreaks: photographs from the platform, one with its camera solved. The four windbreaks from the north end are counted in the photograph from the parking deck.",
+   "unverified": "Parts of their own: the two windbreaks south of the bridge, whose place is a guess, and (the list `unseen`) the columns south of the bridge with their arms and arches, whose number follows the spacing of the others. The canopy stands over the platform where the model has its rails: 0.29 m higher and up to 0.8 m west of its measured place (valley 112.788 m at the bridge's zero, 1.01 cm lower each metre to the north). The seams on its sheet are set 0.8 m apart, and the ribs under it go with them.",
+   "unseen": [
+    {"name": "columns_south", "part": "", "key": "brown", "s": [4.05, 58.6]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "s": [4.0, 204.95], "valley": [[4.0, 113.04], [204.95, 111.01]],
+   "half": 2.5, "rise": 0.248, "thick": 0.07, "fascia": [0.02, -0.38], "purlins": [0.62, 1.24, 1.86],
+   "seams": {"pitch": 0.8, "wide": 0.05, "high": 0.035, "under": 0.03},
+   "top": [[-2.0, 109.92], [20.0, 109.70], [60.0, 109.31], [100.0, 108.87], [140.0, 108.49], [180.0, 108.08], [200.0, 107.87], [220.0, 107.66], [244.0, 107.45]],
+   "holes": [
+    {"s": [59.1, 69.9], "west": [0.15, 0.195], "east": [1.75, 1.705]},
+    {"s": [77.6, 79.85], "west": [0.725, 0.734], "east": [2.175, 2.166]},
+    {"s": [90.85, 102.3], "west": [0.278, 0.324], "east": [1.622, 1.576]}
+   ],
+   "columns": {"first": 203.05, "pitch": 6.096, "count": 33, "wide": 0.254, "flange": 0.018, "web": 0.014, "parts": 8, "reach": 2.38, "drop": 0.74, "tip": 0.13},
+   "gaps": [[58.5, 70.5], [76.8, 80.6], [90.2, 102.9]],
+   "arch": [0.57, 0.17],
+   "windbreaks": [1, 7, 10, 13], "windbreaks_unverified": [25, 28],
+   "windbreak": {"thick": 0.14, "back": 0.02, "deep": 0.1, "bar": 0.08, "post": 0.1, "rail": 0.06, "pane": 0.012, "lites": 6, "foot": 0.13, "band": [1.66, 2.16], "crown": 2.99,
+    "name": [["Montclair State University Station", 0.24, 0.16, 2.23], ["at Little Falls", 0.08, 0.085, 0.49]]},
+   "lamp": {"out": 1.45, "drop": 0.42, "radius": 0.2}
+  }
+ ]
+}

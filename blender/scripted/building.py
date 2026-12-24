@@ -10,9 +10,11 @@ import math
 import geom
 import kit
 import massing
+from arenaground import model as arena_porch
 from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
 from calciahall import model as calcia_hall
+from carparcdiem import model as carparc_diem
 from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
@@ -26,12 +28,16 @@ from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
 from ground import sheet_material, sheet_uvs
 from hawkcrossings import model as hawk_crossings
+from heightsstation import model as heights_station
+from icearena import model as ice_arena
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from lifehall import model as life_hall
 from machugaheights import model as machuga_heights
 from moreheadhall import model as morehead_exterior
+from msustation import model as msu_station
+from museumground import model as museum_walk
 from northeast import energy_plant
 from panzercenter import model as panzer_center
 from partridgehall import model as partridge_hall
@@ -39,6 +45,7 @@ from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
 from railbridge import model as railway_bridge
+from recreationexterior import model as recreation_exterior
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
 from richardsonhall import model as richardson_hall
@@ -47,6 +54,7 @@ from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
 from sinatrahall import model as sinatra_hall
 from spraguelibrary import model as sprague_library
+from stationdeck import model as station_deck
 from stonebohn import model as cast_seats
 from stonehall import model as stone_hall
 from streetcrossing import model as street_crossing
@@ -56,6 +64,8 @@ from studentcourt import model as student_court
 from villagecourt import model as village_court
 from villagehalls import model as village_halls
 from webster import diner
+from yogimuseum import model as yogi_museum
+from yogistadium import model as yogi_stadium
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
 PARAPET = massing.PARAPET
@@ -66,6 +76,7 @@ EXTERIOR_MODELS = {
     "blanton_hall": blanton_hall.build,
     "bohn_hall": bohn_hall.build,
     "calcia_hall": calcia_hall.build,
+    "carparc_diem": carparc_diem.build,
     "ccom_exterior": ccom_exterior.build,
     "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
@@ -80,6 +91,8 @@ EXTERIOR_MODELS = {
     "finley_hall": finley_hall.build,
     "flight": village_court.build_flight,
     "freeman_hall": freeman_hall.build,
+    "ice_arena": ice_arena.build,
+    "heights_station": heights_station.build,
     "ground_box": crossings_ground.build,
     "guard_rail": village_court.build_guard_rail,
     "hawk_crossings": hawk_crossings.build,
@@ -92,24 +105,38 @@ EXTERIOR_MODELS = {
     "low_house": lowhouse.build,
     "machuga_heights": machuga_heights.build,
     "morehead_exterior": morehead_exterior.build,
+    "msu_station": msu_station.build,
     "name_board": crossings_ground.build_board,
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
     "picnic_tables": student_court.build_tables,
     "railway_bridge": railway_bridge.build,
+    "recreation_exterior": recreation_exterior.build,
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
     "richardson_hall": richardson_hall.build,
     "russ_hall": russ_hall.build,
     "round_seat": cast_seats.build_seat,
+    "ring_bench": arena_porch.build_ring_bench,
+    "picnic_table": arena_porch.build_picnic,
+    "edging_blocks": arena_porch.build_blocks,
+    "ash_urn": arena_porch.build_urn,
+    "slat_bin": arena_porch.build_bin,
+    "ball_pole": arena_porch.build_pole,
+    "sheet_bench": museum_walk.build_bench,
+    "kerb_inlet": museum_walk.build_inlet,
+    "tree_stakes": museum_walk.build_stakes,
+    "no_entry_sign": museum_walk.build_no_entry,
+    "kneeling_catcher": museum_walk.build_catcher,
     "round_shelter": shelters.build_round,
-    "step_cheeks": crossings_ground.build_cheeks,
+    "sams_place_exterior": sams_place.build,
+    "station_deck": station_deck.build,
     "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
+    "step_cheeks": crossings_ground.build_cheeks,
     "sinatra_hall": sinatra_hall.build,
-    "sams_place_exterior": sams_place.build,
     "sloped_slab": student_court.build_roof,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
@@ -119,8 +146,10 @@ EXTERIOR_MODELS = {
     "timber_rail": cast_seats.build_timber_rail,
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
-    "village_halls": village_halls.build,
+    "yogi_museum": yogi_museum.build,
     "wave_bench": cast_seats.build_bench,
+    "yogi_berra_stadium": yogi_stadium.build,
+    "village_halls": village_halls.build,
 }
 
 

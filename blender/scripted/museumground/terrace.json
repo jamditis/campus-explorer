@@ -1,0 +1,372 @@
+{
+ "zone": "museumground terrace",
+ "notes": "The field side of the Yogi Berra Museum: the concrete terrace up to the walls of the box and along the slanting wall of the clubhouse to the red door, and the planted bank between the pavilion and the terrace. Outlines from the 2020 ortho and an aerial photograph of 2024, heights from the public LiDAR of 2017 and the doors' sills (yogimuseum/).",
+ "fields": {
+  "terrace": [
+   [
+    197.0,
+    925.08,
+    115.55
+   ],
+   [
+    193.8,
+    927.31,
+    115.55
+   ],
+   [
+    190.76,
+    929.42,
+    115.55
+   ],
+   [
+    199.57,
+    928.77,
+    115.55
+   ],
+   [
+    196.37,
+    931.0,
+    115.55
+   ],
+   [
+    193.34,
+    933.12,
+    115.55
+   ],
+   [
+    203.0,
+    933.69,
+    115.55
+   ],
+   [
+    199.81,
+    935.92,
+    115.55
+   ],
+   [
+    196.77,
+    938.04,
+    115.55
+   ],
+   [
+    206.44,
+    938.61,
+    115.55
+   ],
+   [
+    203.24,
+    940.84,
+    115.55
+   ],
+   [
+    200.2,
+    942.96,
+    115.55
+   ],
+   [
+    199.74,
+    923.77,
+    115.56
+   ],
+   [
+    206.99,
+    951.64,
+    115.56
+   ],
+   [
+    216.0,
+    952.67,
+    115.57
+   ],
+   [
+    222.9,
+    953.46,
+    115.58
+   ],
+   [
+    224.52,
+    954.04,
+    115.58
+   ],
+   [
+    225.7,
+    955.04,
+    115.58
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "ym terrace",
+   "kind": "concrete",
+   "ring": [
+    [
+     198.03,
+     917.65
+    ],
+    [
+     202.04,
+     923.39
+    ],
+    [
+     198.18,
+     926.08
+    ],
+    [
+     206.99,
+     938.71
+    ],
+    [
+     199.94,
+     943.63
+    ],
+    [
+     189.99,
+     929.36
+    ],
+    [
+     200.07,
+     922.32
+    ],
+    [
+     197.21,
+     918.22
+    ]
+   ],
+   "evidence": "NJ 2020 ortho, aerial photograph, 2024 and LiDAR 2017",
+   "field": "terrace"
+  },
+  {
+   "name": "ym terrace along the slanting wall",
+   "kind": "concrete",
+   "ring": [
+    [
+     202.57,
+     948.62
+    ],
+    [
+     203.21,
+     948.66
+    ],
+    [
+     228.63,
+     953.12
+    ],
+    [
+     227.24,
+     955.67
+    ],
+    [
+     204.16,
+     951.78
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "field": "terrace",
+   "unverified": "it lies in the shade of the building in the ortho: that the concrete reaches the wall and the red door"
+  },
+  {
+   "name": "ym planted bank behind the pavilion",
+   "kind": "mulch",
+   "ring": [
+    [
+     200.55,
+     911.99
+    ],
+    [
+     199.87,
+     915.39
+    ],
+    [
+     198.1,
+     917.85
+    ],
+    [
+     201.99,
+     923.42
+    ],
+    [
+     206.3,
+     920.41
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and aerial photograph, 2024",
+   "colour": "#41342b"
+  },
+  {
+   "name": "ym bank at the clubhouse end",
+   "kind": "mulch",
+   "ring": [
+    [
+     228.63,
+     953.12
+    ],
+    [
+     227.24,
+     955.67
+    ],
+    [
+     237.58,
+     957.73
+    ],
+    [
+     239.22,
+     956.59
+    ],
+    [
+     238.21,
+     954.61
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "colour": "#54483a",
+   "unverified": "planting or bare earth: dark in the ortho"
+  }
+ ],
+ "fences": [
+  {
+   "name": "ym low wall under the bank",
+   "path": [
+    [
+     198.36,
+     918.33
+    ],
+    [
+     201.8,
+     923.25
+    ]
+   ],
+   "kind": "wall_concrete",
+   "thickness": 0.25,
+   "foot": 115.4,
+   "top": 116.4,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "its height is the step in the LiDAR"
+  }
+ ],
+ "points": [
+  {
+   "name": "ym bank shrubs",
+   "kind": "clump",
+   "ring": [
+    [
+     203.19,
+     917.71
+    ],
+    [
+     205.2,
+     920.58
+    ],
+    [
+     202.08,
+     922.75
+    ],
+    [
+     200.02,
+     919.8
+    ]
+   ],
+   "spacing": 1.0,
+   "look": "green",
+   "height": 0.45,
+   "width": 0.6,
+   "evidence": "photograph from the field, 2025 and aerial photograph, 2024",
+   "unverified": "the kinds of shrubs, and each one's place"
+  },
+  {
+   "name": "ym large shrub 1",
+   "kind": "clump",
+   "at": [
+    200.92,
+    917.77
+   ],
+   "look": "green",
+   "height": 2.3,
+   "width": 2.3,
+   "colour": "#5d7336",
+   "evidence": "photograph from the field, 2025 and LiDAR 2017",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "ym large shrub 2",
+   "kind": "clump",
+   "at": [
+    199.38,
+    917.13
+   ],
+   "look": "green",
+   "height": 2.2,
+   "width": 2.1,
+   "colour": "#5d7336",
+   "evidence": "photograph from the field, 2025 and LiDAR 2017",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "ym low shrub 1",
+   "kind": "clump",
+   "at": [
+    199.09,
+    918.37
+   ],
+   "look": "green",
+   "height": 0.55,
+   "width": 0.75,
+   "evidence": "photograph from the field, 2025",
+   "unverified": "the kind of shrub, and its place"
+  },
+  {
+   "name": "ym low shrub 2",
+   "kind": "clump",
+   "at": [
+    200.03,
+    918.94
+   ],
+   "look": "green",
+   "height": 0.55,
+   "width": 0.75,
+   "evidence": "photograph from the field, 2025",
+   "unverified": "the kind of shrub, and its place"
+  },
+  {
+   "name": "ym low shrub 3",
+   "kind": "clump",
+   "at": [
+    201.06,
+    919.19
+   ],
+   "look": "green",
+   "height": 0.55,
+   "width": 0.75,
+   "evidence": "photograph from the field, 2025",
+   "unverified": "the kind of shrub, and its place"
+  },
+  {
+   "name": "ym end shrubs",
+   "kind": "clump",
+   "ring": [
+    [
+     230.53,
+     954.97
+    ],
+    [
+     236.57,
+     956.12
+    ],
+    [
+     237.06,
+     956.99
+    ],
+    [
+     230.66,
+     955.85
+    ]
+   ],
+   "spacing": 1.2,
+   "look": "green",
+   "height": 0.7,
+   "width": 1.0,
+   "evidence": "LiDAR 2017",
+   "unverified": "the kinds of shrubs"
+  }
+ ]
+}

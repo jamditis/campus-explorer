@@ -1,0 +1,121 @@
+{
+ "zone": "arenaground footprint",
+ "notes": "The ground round the Ice Arena up to its walls: the drive and the wooded verge up to the railway's ballast, the yard and the bank behind, the lawn along the east wall, and the strip of Lot 60 at the south wall and the front. It overlaps webster's Lot 60 and northeast's wood edge by about 0.5 m where it only meets them.",
+ "footprint": [
+  [
+   -167.64,
+   611.39
+  ],
+  [
+   -140.7,
+   599.35
+  ],
+  [
+   -126.24,
+   606.44
+  ],
+  [
+   -113.48,
+   602.16
+  ],
+  [
+   -107.61,
+   599.37
+  ],
+  [
+   -103.78,
+   594.41
+  ],
+  [
+   -102.44,
+   586.51
+  ],
+  [
+   -97.35,
+   584.17
+  ],
+  [
+   -91.7,
+   582.12
+  ],
+  [
+   -81.11,
+   605.76
+  ],
+  [
+   -54.74,
+   594.19
+  ],
+  [
+   -32.11,
+   645.53
+  ],
+  [
+   -22.53,
+   648.97
+  ],
+  [
+   -16.88,
+   656.87
+  ],
+  [
+   -10.32,
+   664.36
+  ],
+  [
+   -11.67,
+   691.16
+  ],
+  [
+   -20.47,
+   693.49
+  ],
+  [
+   -56.65,
+   709.36
+  ],
+  [
+   -69.81,
+   706.72
+  ],
+  [
+   -87.81,
+   712.49
+  ],
+  [
+   -92.28,
+   717.23
+  ],
+  [
+   -99.93,
+   724.95
+  ],
+  [
+   -114.94,
+   731.54
+  ]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over parts of webster's and northeast's ground (claim): its objects go in tiles of their own.",
+ "supersede": {
+  "notes": "clip: the other models' terrain and ground inside the outline, with the old walk, entry apron and drive aisle beside the arena, which lay 0.2 to 0.4 m too low and up to 2 m beside the real ones. claim: webster's strip of Lot 60 along the arena and northeast's edge behind it.",
+  "clip": [
+   "Context_skirt",
+   "BD_farfield_3DEP",
+   "M3a_north_LiDAR_DTM",
+   "North_terrain",
+   "North_ground_ortho2020",
+   "KP IceArena",
+   "WF_east_dorm_LiDAR_terrain_patch"
+  ],
+  "drop": [
+   "far_houses"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "webster",
+   "northeast"
+  ],
+  "volumes": []
+ }
+}

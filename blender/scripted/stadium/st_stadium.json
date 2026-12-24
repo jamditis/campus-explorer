@@ -1,11 +1,169 @@
 {
  "zone": "st_stadium",
- "notes": "Yogi Berra Stadium and the Yogi Berra Museum. Field frame (fitted): apex of home plate at (166.379, 954.587), the intersection of the 3B and 1B base-path centre lines, each fitted as a tan stripe on 25 profiles of the 2020 ortho (rms 0.06 and 0.03 m; 135.01 and 45.42 deg, 89.6 deg apart); axis to second base at 90.217 deg (bisector), foul lines at 135.217 (3B) and 45.217 deg (1B). Checks: the home-circle tarp centroid is 0.19 m from the apex, the mound tarp centroid 0.43 m beyond the rule-book mound centre; the skin edge reads R 29.25 m about the front of the pitcher's plate (rule 28.96); the LiDAR outfield wall meets the foul lines at 93.75 m (LF, 307.6 ft) and 93.05 m (RF), against 308 ft published. Everything of the diamond is generated from the rule book in that frame (90 ft bases, 60 ft 6 in to the pitcher's plate, 18 ft mound centred 59 ft out, 26 ft home circle, 95 ft infield arc, 3 ft base-path half width, 4 x 6 ft batter's boxes, 43 in catcher's box, coach's boxes 15 ft out, 3 in chalk) by /tmp/claude-0/st/st_stadium/gen.py; the grass edge (27.0 m) and its notches at the bases are measured. Surface: the 2017 LiDAR and the 2020 ortho show natural grass and a clay infield, but the field was converted to synthetic turf for the 2024 season (sources in the turf surface), with a brown turf infield arc, home circle and mound and green base paths (aerial photo of Feb 2024), so the playing field is turf with the brown parts and the warning track as paint. Stands: the bowl is read in the foul-line frames; the front runs straight from home to the left-field deck at 9.7 deg to the 3B line and at 8 deg to the 1B line; sections split at the dugouts and where seat types change. Bullpens in the foul corners (2020) were removed in 2024 and the new bullpens, batting cages and storage building are not seen in any source used, so not drawn. Fix-up pass (edited by hand): the paved plaza between the first-base stand, the museum and the right-field lawn is added (ST_yogi_plaza_1B). The right-field lawn seating hill (Wikipedia: grass seating in right field) is checked: no surface covers it, so it is soft ground on the LiDAR, rising from 109.6 m at the lawn wall to 115.4 m at the plaza over about 20 m. Esri World Imagery of 11 May 2025 (reference only) shows a sunken two-lane bullpen with pitching rubbers just behind the centre-field wall where the 2020 storage building, container and shed stand, a dark netted box in the yard north-east of it (read as the three-lane hitting facility) and a red-roofed building behind; its registration to this frame is off by several metres (non-affine), so none of them is drawn. Heights NAVD88 from the 2017 LiDAR.",
+ "notes": "Yogi Berra Stadium and the Yogi Berra Museum. Field frame (fitted): apex of home plate at (166.379, 954.587), the intersection of the 3B and 1B base-path centre lines, each fitted as a tan stripe on 25 profiles of the 2020 ortho (rms 0.06 and 0.03 m; 135.01 and 45.42 deg, 89.6 deg apart); axis to second base at 90.217 deg (bisector), foul lines at 135.217 (3B) and 45.217 deg (1B). Checks: the home-circle tarp centroid is 0.19 m from the apex, the mound tarp centroid 0.43 m beyond the rule-book mound centre; the skin edge reads R 29.25 m about the front of the pitcher's plate (rule 28.96); the LiDAR outfield wall meets the foul lines at 93.75 m (LF, 307.6 ft) and 93.05 m (RF), against 308 ft published. Since the conversion to synthetic turf in 2024 the diamond lies 2.4 m farther out: apex of home plate at (166.1, 957.0), axis 90.25 deg, read on the 2025 NAIP. Everything of the diamond is generated from the rule book in that frame (90 ft bases, 60 ft 6 in to the pitcher's plate, 18 ft mound centred 59 ft out, 26 ft home circle, 95 ft infield arc, 3 ft base-path half width, 4 x 6 ft batter's boxes, 43 in catcher's box, coach's boxes 15 ft out, 3 in chalk) by /tmp/claude-0/st/st_stadium/gen.py; the grass edge (27.0 m) and its notches at the bases are measured. Surface: the 2017 LiDAR and the 2020 ortho show natural grass and a clay infield, but the field was converted to synthetic turf for the 2024 season (sources in the turf surface), with a brown turf infield arc, home circle and mound and green base paths (aerial photo of Feb 2024), so the playing field is turf with the brown parts and the warning track as paint. Stands: the bowl is read in the foul-line frames; the front runs straight from home to the left-field deck at 9.7 deg to the 3B line and at 8 deg to the 1B line; sections split at the dugouts and where seat types change. Bullpens in the foul corners (2020) were removed in 2024 and the new bullpens, batting cages and storage building are not seen in any source used, so not drawn. Fix-up pass (edited by hand): the paved plaza between the first-base stand, the museum and the right-field lawn is added (ST_yogi_plaza_1B). The right-field lawn seating hill (Wikipedia: grass seating in right field) is checked: no surface covers it, so it is soft ground on the LiDAR, rising from 109.6 m at the lawn wall to 115.4 m at the plaza over about 20 m. Esri World Imagery of 11 May 2025 (reference only) shows a sunken two-lane bullpen with pitching rubbers just behind the centre-field wall where the 2020 storage building, container and shed stand, a dark netted box in the yard north-east of it (read as the three-lane hitting facility) and a red-roofed building behind; its registration to this frame is off by several metres (non-affine), so none of them is drawn. Heights NAVD88 from the 2017 LiDAR.",
+ "fields": {
+  "bank_1B": [
+   [
+    202.7,
+    975.88,
+    109.51
+   ],
+   [
+    204.07,
+    977.85,
+    109.55
+   ],
+   [
+    203.35,
+    975.42,
+    109.91
+   ],
+   [
+    204.73,
+    977.39,
+    109.95
+   ],
+   [
+    204.33,
+    974.73,
+    110.56
+   ],
+   [
+    205.71,
+    976.7,
+    110.6
+   ],
+   [
+    205.32,
+    974.04,
+    111.08
+   ],
+   [
+    206.69,
+    976.01,
+    111.12
+   ],
+   [
+    206.3,
+    973.35,
+    111.56
+   ],
+   [
+    207.67,
+    975.32,
+    111.6
+   ],
+   [
+    207.28,
+    972.66,
+    111.91
+   ],
+   [
+    208.66,
+    974.63,
+    111.95
+   ],
+   [
+    208.26,
+    971.97,
+    112.16
+   ],
+   [
+    209.64,
+    973.94,
+    112.2
+   ],
+   [
+    209.24,
+    971.28,
+    112.46
+   ],
+   [
+    210.62,
+    973.25,
+    112.5
+   ],
+   [
+    210.23,
+    970.59,
+    112.94
+   ],
+   [
+    211.6,
+    972.56,
+    112.98
+   ],
+   [
+    211.21,
+    969.91,
+    113.38
+   ],
+   [
+    212.58,
+    971.87,
+    113.42
+   ],
+   [
+    212.19,
+    969.22,
+    113.74
+   ],
+   [
+    213.57,
+    971.18,
+    113.78
+   ],
+   [
+    213.17,
+    968.53,
+    114.06
+   ],
+   [
+    214.55,
+    970.49,
+    114.1
+   ],
+   [
+    214.15,
+    967.84,
+    114.34
+   ],
+   [
+    215.53,
+    969.8,
+    114.38
+   ],
+   [
+    215.14,
+    967.15,
+    114.68
+   ],
+   [
+    216.51,
+    969.11,
+    114.72
+   ],
+   [
+    216.12,
+    966.46,
+    115.01
+   ],
+   [
+    217.49,
+    968.42,
+    115.05
+   ]
+  ]
+ },
  "surfaces": [
   {
    "name": "ST_yogi_field_turf",
    "kind": "turf",
    "ring": [
+    [
+     99.7,
+     1018.9
+    ],
     [
      100.0,
      1020.8
@@ -15,84 +173,88 @@
      1040.7
     ],
     [
-     141.55,
-     1076.86
+     143.6,
+     1075.4
     ],
     [
-     165.916,
-     1076.941
+     180.1,
+     1075.1
     ],
     [
-     189.74,
-     1077.02
+     227.6,
+     1046.2
     ],
     [
-     229.097,
-     1041.018
+     228.3,
+     1044.9
     ],
     [
-     231.414,
-     1030.606
+     231.9,
+     1020.0
     ],
     [
-     231.928,
-     1020.635
+     231.9,
+     1019.2
     ],
     [
-     232.657,
-     1006.5
+     226.9,
+     1011.6
     ],
     [
-     206.5,
-     979.0
+     214.6,
+     994.0
     ],
     [
-     202.222,
-     975.37
+     202.369,
+     976.111
     ],
     [
-     174.714,
-     938.618
+     196.232,
+     967.346
     ],
     [
-     166.44,
-     938.587
+     186.596,
+     953.584
     ],
     [
-     157.843,
-     938.555
+     178.712,
+     942.325
     ],
     [
-     116.722,
-     996.117
+     171.265,
+     938.6
     ],
     [
-     110.566,
-     997.722
+     161.874,
+     938.6
     ],
     [
-     105.37,
-     1006.682
+     154.988,
+     942.174
     ],
     [
-     99.908,
-     1016.102
+     146.75,
+     953.94
+    ],
+    [
+     136.941,
+     967.947
+    ],
+    [
+     117.497,
+     995.716
     ]
    ],
-   "evidence": "lidar2017 (outfield wall line: wall-top returns, 5 runs fitted, rms 0.15-0.3 m); ortho2020 and lidar2017 (front of the stands); https://montclairathletics.com/news/2023/9/27/baseball-yogi-berra-stadium-to-get-upgraded-renovated.aspx (full synthetic turf in the infield and outfield, 2024); https://www.landtekgroup.com/portfolio/yogi-berra-stadium/ (grass field converted to synthetic turf); https://www.montclair.edu/news-media/news-stories/yogi-berra-stadium-its-brand-new-ball-game (aerial photo of the new turf field, Feb 2024)",
-   "unverified": "the field was natural grass in the 2020 ortho and 2017 LiDAR; since 2024 it is synthetic turf (sources), drawn as turf with the 2020 layout; the edge is the foot of the walls (outfield wall centre line, stand front, lawn wall)"
+   "evidence": "lidar2017 (outfield wall line: wall-top returns, 5 runs fitted, rms 0.15-0.3 m); ortho2020 and lidar2017 (front of the stands); https://montclairathletics.com/news/2023/9/27/baseball-yogi-berra-stadium-to-get-upgraded-renovated.aspx (full synthetic turf in the infield and outfield, 2024); https://www.landtekgroup.com/portfolio/yogi-berra-stadium/ (grass field converted to synthetic turf); https://www.montclair.edu/news-media/news-stories/yogi-berra-stadium-its-brand-new-ball-game (aerial photo of the new turf field, Feb 2024); NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (outfield wall between left-centre and right-centre field as it stands since 2024)",
+   "unverified": "the field was natural grass in the 2020 ortho and 2017 LiDAR; since 2024 it is synthetic turf (sources); the edge is the foot of the walls"
   },
   {
    "name": "ST_yogi_bowl_concourse",
    "kind": "concrete",
    "ring": [
     [
-     202.827,
-     976.179
-    ],
-    [
-     215.134,
-     963.964
+     216.172,
+     966.446
     ],
     [
      225.071,
@@ -183,12 +345,28 @@
      978.54
     ],
     [
-     102.3,
-     983.8
+     103.121,
+     985.65
     ],
     [
-     116.722,
-     996.117
+     117.497,
+     995.716
+    ],
+    [
+     136.941,
+     967.947
+    ],
+    [
+     146.75,
+     953.94
+    ],
+    [
+     154.988,
+     942.174
+    ],
+    [
+     155.462,
+     941.928
     ],
     [
      157.843,
@@ -199,8 +377,40 @@
      938.587
     ],
     [
+     169.91,
+     938.6
+    ],
+    [
+     171.265,
+     938.6
+    ],
+    [
+     171.275,
+     938.605
+    ],
+    [
      174.714,
      938.618
+    ],
+    [
+     176.709,
+     941.323
+    ],
+    [
+     178.712,
+     942.325
+    ],
+    [
+     186.596,
+     953.584
+    ],
+    [
+     196.232,
+     967.346
+    ],
+    [
+     202.369,
+     976.111
     ]
    ],
    "evidence": "ortho2020 (concrete concourse behind the stands and between the stands and the stadium building and museum); osm 291712746 (pedestrian area); lidar2017 (concourse level 115.5 m)",
@@ -211,72 +421,131 @@
    "kind": "concrete",
    "ring": [
     [
-     116.722,
-     996.117
+     113.25,
+     992.73
     ],
     [
-     102.3,
-     983.8
+     108.5,
+     998.5
     ],
     [
-     95.0,
-     984.7
+     105.3,
+     1001.6
     ],
     [
-     93.5,
-     1000.8
+     100.8,
+     1004.2
+    ],
+    [
+     97.9,
+     1003.9
+    ],
+    [
+     93.9,
+     1000.3
+    ],
+    [
+     95.3,
+     985.3
     ],
     [
      98.4,
-     1004.0
+     985.7
     ],
     [
-     99.908,
-     1016.102
+     99.8,
+     988.6
     ],
     [
-     105.37,
-     1006.682
+     101.5,
+     990.75
     ],
     [
-     110.566,
-     997.722
+     110.45,
+     990.75
     ]
    ],
-   "evidence": "ortho2020 (paved deck with tables in left field foul ground); osm 265888029 (walls); lidar2017 (deck 112.2 m)",
-   "unverified": "surface material (grey-brown in the ortho)"
+   "evidence": "2020 ortho, drone photograph of 2024 and photograph from the field: a paved terrace in the left-field foul ground, round towards the outfield; lidar2017 (level at 112.2 m)",
+   "unverified": "surface material (grey-brown in the ortho)",
+   "level": 112.22
+  },
+  {
+   "name": "ST_yogi_corridor_3B",
+   "kind": "gravel",
+   "colour": "#8b7a66",
+   "ring": [
+    [
+     115.2,
+     997.4
+    ],
+    [
+     111.9,
+     995.55
+    ],
+    [
+     110.9,
+     997.1
+    ],
+    [
+     108.9,
+     1000.1
+    ],
+    [
+     106.7,
+     1003.3
+    ],
+    [
+     104.9,
+     1006.1
+    ],
+    [
+     103.3,
+     1007.7
+    ],
+    [
+     102.0,
+     1009.5
+    ],
+    [
+     100.8,
+     1011.7
+    ],
+    [
+     99.9,
+     1018.6
+    ],
+    [
+     110.6,
+     1004.3
+    ]
+   ],
+   "evidence": "2020 ortho: bare earth behind the line of the padded wall, between it and the wall below the terrace",
+   "unverified": "its floor today: batting cages stand on it in the photograph from the field"
   },
   {
    "name": "ST_yogi_entry_steps",
    "kind": "concrete",
    "ring": [
     [
-     179.4,
-     909.5
+     185.77,
+     902.303
     ],
     [
-     188.2,
-     913.7
+     199.383,
+     909.287
     ],
     [
-     195.3,
-     917.2
+     195.001,
+     917.829
     ],
     [
-     199.2,
-     909.4
-    ],
-    [
-     192.5,
-     905.7
-    ],
-    [
-     185.4,
-     901.8
+     181.388,
+     910.845
     ]
    ],
-   "evidence": "osm 291712743 (highway=steps, area); ortho2020 (stepped band); lidar2017 (119.7 m at the plaza, 115.5 m at the concourse)",
-   "unverified": "the steps are drawn as a sloping concrete surface"
+   "evidence": "drone photograph of 2024 with a solved camera, 2020 ortho: 26 risers in two flights, 119.79 m at the top and 115.56 m on the concourse. The stair itself is the area yogistadium's.",
+   "opening": true,
+   "layer": 9
   },
   {
    "name": "ST_yogi_garden_W",
@@ -284,19 +553,27 @@
    "layer": 5.5,
    "ring": [
     [
-     185.4,
-     901.8
+     185.75,
+     902.0
+    ],
+    [
+     181.36,
+     910.9
     ],
     [
      179.4,
-     909.5
+     909.95
     ],
     [
-     174.3,
-     912.6
+     174.0,
+     913.2
     ],
     [
-     174.3,
+     173.0,
+     913.2
+    ],
+    [
+     173.0,
      902.5
     ],
     [
@@ -367,1584 +644,50 @@
    ],
    "evidence": "ortho2020 (pale paving with three round planters between the first-base stand, the museum and the grass; its north-west and north edges as osm 265888032 (landuse grass) has them); lidar2017 (flat at 115.5 m, the concourse level; the ground rises east of the line (236.3, 971.4)-(228.6, 953.9))",
    "unverified": "south part hidden by the museum roof and its shadow; east edge from the LiDAR break of slope (+-0.7 m); planters not drawn"
-  }
- ],
- "markings": [
+  },
   {
-   "type": "area",
-   "name": "ST_yogi_infield_skin",
+   "name": "ST_yogi_concourse_floor",
+   "kind": "concrete",
    "ring": [
     [
-     148.274,
-     971.267
+     205.3,
+     938.0
     ],
     [
-     138.471,
-     980.996
+     197.6,
+     926.3
     ],
     [
-     139.765,
-     985.517,
-     28.906
+     201.4,
+     922.6
     ],
     [
-     145.084,
-     993.277,
-     28.906
+     198.4,
+     918.3
     ],
     [
-     152.584,
-     998.954,
-     28.906
+     195.32,
+     917.207
     ],
     [
-     161.496,
-     1001.965,
-     28.906
+     195.001,
+     917.829
     ],
     [
-     170.903,
-     1002.001,
-     28.906
+     181.388,
+     910.845
     ],
     [
-     179.837,
-     999.057,
-     28.906
+     181.551,
+     910.527
     ],
     [
-     187.381,
-     993.437,
-     28.906
+     179.4,
+     909.5
     ],
     [
-     192.758,
-     985.718,
-     28.906
-    ],
-    [
-     194.086,
-     981.206
-    ],
-    [
-     184.357,
-     971.403
-    ],
-    [
-     183.059,
-     972.692
-    ],
-    [
-     180.828,
-     976.244
-    ],
-    [
-     179.72,
-     979.386
-    ],
-    [
-     166.234,
-     992.77,
-     6.0
-    ],
-    [
-     152.85,
-     979.285
-    ],
-    [
-     151.766,
-     976.134
-    ],
-    [
-     149.563,
-     972.565
-    ]
-   ],
-   "colour": "#7a5641",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book; ortho2020 (skin edge R 29.25 m measured, grass edge 27.0 m from the plate with notches at the bases); aerial photo (2024 turf: brown infield arc, green base paths)",
-   "unverified": "brown infield turf drawn as paint on the turf; arc from the rule book (R 95 ft about the front of the pitcher's plate; the 2020 edge reads 0.3 m wider); grass edge and notches measured on the 2020 grass layout"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_home_circle",
-   "ring": [
-    [
-     170.954,
-     954.587,
-     3.912
-    ],
-    [
-     168.667,
-     958.549,
-     3.912
-    ],
-    [
-     164.091,
-     958.549,
-     3.912
-    ],
-    [
-     161.804,
-     954.587,
-     3.912
-    ],
-    [
-     164.091,
-     950.625,
-     3.912
-    ],
-    [
-     168.667,
-     950.625,
-     3.912
-    ]
-   ],
-   "colour": "#7a5641",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "unverified": "circle centred on the apex of the plate (the 2020 tarp centroid is 0.19 m ahead of it)"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_mound",
-   "ring": [
-    [
-     169.478,
-     972.57,
-     2.693
-    ],
-    [
-     167.895,
-     975.313,
-     2.693
-    ],
-    [
-     164.727,
-     975.313,
-     2.693
-    ],
-    [
-     163.143,
-     972.57,
-     2.693
-    ],
-    [
-     164.727,
-     969.827,
-     2.693
-    ],
-    [
-     167.895,
-     969.827,
-     2.693
-    ]
-   ],
-   "colour": "#7a5641",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book (mound centre 59 ft from the apex; tarp centroid 0.43 m beyond)"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_warning_track_3B",
-   "ring": [
-    [
-     166.44,
-     938.587
-    ],
-    [
-     157.843,
-     938.555
-    ],
-    [
-     116.722,
-     996.117
-    ],
-    [
-     110.566,
-     997.722
-    ],
-    [
-     105.37,
-     1006.682
-    ],
-    [
-     99.908,
-     1016.102
-    ],
-    [
-     100.0,
-     1020.8
-    ],
-    [
-     103.48,
-     1040.7
-    ],
-    [
-     141.55,
-     1076.86
-    ],
-    [
-     165.916,
-     1076.941
-    ],
-    [
-     165.931,
-     1072.341
-    ],
-    [
-     143.393,
-     1072.266
-    ],
-    [
-     107.75,
-     1038.411
-    ],
-    [
-     104.592,
-     1020.356
-    ],
-    [
-     104.547,
-     1018.068
-    ],
-    [
-     109.696,
-     1009.19
-    ],
-    [
-     113.845,
-     1002.034
-    ],
-    [
-     119.737,
-     1000.498
-    ],
-    [
-     160.409,
-     943.564
-    ],
-    [
-     166.421,
-     943.587
-    ]
-   ],
-   "colour": "#5a463a",
-   "evidence": "ortho2020 (dark brown band: 4.6 m inside the wall line in the outfield, about 5 m in front of the stands)",
-   "unverified": "the 2024 track material and colour (drawn as dark brown paint on the turf); widths from the 2020 grass layout"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_warning_track_1B",
-   "ring": [
-    [
-     165.916,
-     1076.941
-    ],
-    [
-     189.74,
-     1077.02
-    ],
-    [
-     229.097,
-     1041.018
-    ],
-    [
-     231.414,
-     1030.606
-    ],
-    [
-     231.928,
-     1020.635
-    ],
-    [
-     232.657,
-     1006.5
-    ],
-    [
-     206.5,
-     979.0
-    ],
-    [
-     202.222,
-     975.37
-    ],
-    [
-     174.714,
-     938.618
-    ],
-    [
-     166.44,
-     938.587
-    ],
-    [
-     166.421,
-     943.587
-    ],
-    [
-     172.204,
-     943.609
-    ],
-    [
-     198.557,
-     978.818
-    ],
-    [
-     203.061,
-     982.64
-    ],
-    [
-     227.933,
-     1008.788
-    ],
-    [
-     227.334,
-     1020.398
-    ],
-    [
-     226.84,
-     1029.984
-    ],
-    [
-     224.922,
-     1038.603
-    ],
-    [
-     187.96,
-     1072.414
-    ],
-    [
-     165.931,
-     1072.341
-    ]
-   ],
-   "colour": "#5a463a",
-   "evidence": "ortho2020 (dark brown band: 4.6 m inside the wall line in the outfield, about 5 m in front of the stands)",
-   "unverified": "the 2024 track material and colour (drawn as dark brown paint on the turf); widths from the 2020 grass layout"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_foul_line_3B",
-   "path": [
-    [
-     166.406,
-     954.614
-    ],
-    [
-     99.859,
-     1020.658
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_foul_line_1B",
-   "path": [
-    [
-     166.352,
-     954.614
-    ],
-    [
-     231.901,
-     1020.661
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_home_plate",
-   "ring": [
-    [
-     166.379,
-     954.587
-    ],
-    [
-     166.594,
-     954.804
-    ],
-    [
-     166.593,
-     955.02
-    ],
-    [
-     166.161,
-     955.018
-    ],
-    [
-     166.162,
-     954.802
-    ]
-   ],
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_first_base",
-   "ring": [
-    [
-     185.434,
-     973.787
-    ],
-    [
-     185.703,
-     974.058
-    ],
-    [
-     185.432,
-     974.326
-    ],
-    [
-     185.164,
-     974.056
-    ]
-   ],
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_third_base",
-   "ring": [
-    [
-     147.179,
-     973.642
-    ],
-    [
-     146.908,
-     973.911
-    ],
-    [
-     147.177,
-     974.181
-    ],
-    [
-     147.447,
-     973.913
-    ]
-   ],
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_second_base",
-   "ring": [
-    [
-     166.233,
-     993.112
-    ],
-    [
-     166.501,
-     993.382
-    ],
-    [
-     166.231,
-     993.651
-    ],
-    [
-     165.963,
-     993.38
-    ]
-   ],
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "area",
-   "name": "ST_yogi_pitchers_plate",
-   "ring": [
-    [
-     166.614,
-     973.028
-    ],
-    [
-     166.613,
-     973.181
-    ],
-    [
-     166.004,
-     973.179
-    ],
-    [
-     166.004,
-     973.026
-    ]
-   ],
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_batters_box_1B",
-   "path": [
-    [
-     166.75,
-     953.89
-    ],
-    [
-     166.743,
-     955.719
-    ],
-    [
-     167.962,
-     955.723
-    ],
-    [
-     167.969,
-     953.895
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "closed": true
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_batters_box_3B",
-   "path": [
-    [
-     166.013,
-     953.887
-    ],
-    [
-     166.006,
-     955.716
-    ],
-    [
-     164.787,
-     955.711
-    ],
-    [
-     164.794,
-     953.882
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "closed": true
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_catchers_box",
-   "path": [
-    [
-     165.836,
-     953.886
-    ],
-    [
-     165.845,
-     951.448
-    ],
-    [
-     166.937,
-     951.452
-    ],
-    [
-     166.928,
-     953.891
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "unverified": "length behind the batter's boxes (8 ft) as drawn in the rule book diagram"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_coach_box_1B",
-   "path": [
-    [
-     188.948,
-     970.837
-    ],
-    [
-     184.654,
-     966.51
-    ],
-    [
-     182.49,
-     968.657
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "unverified": "placement along the line: the outfield end level with the base"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_coach_box_3B",
-   "path": [
-    [
-     143.688,
-     970.666
-    ],
-    [
-     148.015,
-     966.371
-    ],
-    [
-     150.162,
-     968.535
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "unverified": "placement along the line: the outfield end level with the base"
-  },
-  {
-   "type": "line",
-   "name": "ST_yogi_running_lane",
-   "path": [
-    [
-     176.041,
-     964.322
-    ],
-    [
-     176.69,
-     963.678
-    ],
-    [
-     186.352,
-     973.414
-    ]
-   ],
-   "width": 0.07619999999999999,
-   "colour": "white",
-   "evidence": "ortho2020 (base-path centre lines fitted as tan stripes on 25 profiles each, rms 0.03-0.06 m, 89.6 deg apart; home circle and mound tarps); NCAA/MLB rule book",
-   "unverified": "3 ft running lane in the second half of the 1B line"
-  }
- ],
- "fences": [
-  {
-   "name": "ST_yogi_outfield_wall",
-   "kind": "wall_padded",
-   "height": 2.45,
-   "thickness": 0.3,
-   "path": [
-    [
-     99.681,
-     1004.5
-    ],
-    [
-     99.908,
-     1016.102
-    ],
-    [
-     100.0,
-     1020.8
-    ],
-    [
-     103.48,
-     1040.7
-    ],
-    [
-     141.55,
-     1076.86
-    ],
-    [
-     189.74,
-     1077.02
-    ],
-    [
-     229.097,
-     1041.018
-    ],
-    [
-     231.414,
-     1030.606
-    ],
-    [
-     231.928,
-     1020.635
-    ],
-    [
-     232.657,
-     1006.5
-    ]
-   ],
-   "closed": false,
-   "evidence": "lidar2017 (wall-top returns 2.4-2.5 m above the warning track along five straight runs; corners by intersection; foul poles where the foul lines meet it: LF 93.75 m, RF 93.05 m); ortho2020; https://montclairathletics.com/news/2023/9/27/baseball-yogi-berra-stadium-to-get-upgraded-renovated.aspx (new padded outfield wall, 2024); aerial photo 2024 (dark green padding)",
-   "unverified": "the 2024 wall is assumed on the 2017 line at the 2017 height; padding colour; foul poles and the yellow line not drawn"
-  },
-  {
-   "name": "ST_yogi_lawn_wall_1B",
-   "kind": "wall_padded",
-   "height": 1.2,
-   "path": [
-    [
-     232.657,
-     1006.5
-    ],
-    [
-     206.5,
-     979.0
-    ],
-    [
-     202.222,
-     975.37
-    ]
-   ],
-   "closed": false,
-   "evidence": "osm 265888028 (barrier=wall); lidar2017 (faint returns along the line, field side of the right-field lawn)",
-   "unverified": "kind and height (the LiDAR hardly shows it); 1.2 m as the stand front wall"
-  },
-  {
-   "name": "ST_yogi_field_wall_3B",
-   "kind": "wall_padded",
-   "height": 1.2,
-   "path": [
-    [
-     116.722,
-     996.117
-    ],
-    [
-     137.066,
-     967.639
-    ]
-   ],
-   "evidence": "lidar2017 (the front of the seating deck is 1.1-1.2 m above the field in the LiDAR); ortho2020",
-   "unverified": "padded like the outfield wall (2024 photos show a dark wall)"
-  },
-  {
-   "name": "ST_yogi_field_wall_home",
-   "kind": "wall_padded",
-   "height": 1.2,
-   "path": [
-    [
-     146.795,
-     954.019
-    ],
-    [
-     157.843,
-     938.555
-    ],
-    [
-     166.44,
-     938.587
-    ],
-    [
-     174.714,
-     938.618
-    ],
-    [
-     186.188,
-     953.948
-    ]
-   ],
-   "evidence": "lidar2017 (the front of the seating deck is 1.1-1.2 m above the field in the LiDAR); ortho2020",
-   "unverified": "padded like the outfield wall (2024 photos show a dark wall)"
-  },
-  {
-   "name": "ST_yogi_field_wall_1B",
-   "kind": "wall_padded",
-   "height": 1.2,
-   "path": [
-    [
-     196.171,
-     967.286
-    ],
-    [
-     202.222,
-     975.37
-    ]
-   ],
-   "evidence": "lidar2017 (the front of the seating deck is 1.1-1.2 m above the field in the LiDAR); ortho2020",
-   "unverified": "padded like the outfield wall"
-  },
-  {
-   "name": "ST_yogi_backstop_net",
-   "kind": "netting_black",
-   "height": 8.2,
-   "path": [
-    [
-     155.025,
-     942.5
-    ],
-    [
-     157.843,
-     938.555
-    ],
-    [
-     166.44,
-     938.587
-    ],
-    [
-     174.714,
-     938.618
-    ],
-    [
-     177.824,
-     942.773
-    ]
-   ],
-   "evidence": "lidar2017 (net and post returns up to 117.9 m along the stand front behind home, field 109.7 m)",
-   "unverified": "ends taken symmetric at 11.4 m either side of the axis (returns seen from -11.4 to +3 m); posts not placed"
-  },
-  {
-   "name": "ST_yogi_deck_wall",
-   "kind": "wall_concrete",
-   "height": 1.1,
-   "path": [
-    [
-     102.3,
-     983.8
-    ],
-    [
-     95.0,
-     984.7
-    ],
-    [
-     93.5,
-     1000.8
-    ],
-    [
-     98.4,
-     1004.0
-    ]
-   ],
-   "closed": false,
-   "evidence": "osm 265888029 (barrier=wall); ortho2020 (light wall round the left-field picnic deck)",
-   "unverified": "height and material"
-  },
-  {
-   "name": "ST_yogi_deck_front_wall",
-   "kind": "wall_concrete",
-   "height": 2.4,
-   "path": [
-    [
-     116.722,
-     996.117
-    ],
-    [
-     110.566,
-     997.722
-    ],
-    [
-     105.37,
-     1006.682
-    ],
-    [
-     99.908,
-     1016.102
-    ]
-   ],
-   "evidence": "lidar2017 (deck 112.2 m, field 109.3 m: a 2.9 m retaining wall)",
-   "unverified": "a retaining wall with a railing assumed; height is to about 1 m above the deck from the middle of the bank"
-  }
- ],
- "stands": [
-  {
-   "name": "ST_yogi_stand_3B_home",
-   "ring": [
-    [
-     157.843,
-     938.555
-    ],
-    [
-     146.795,
-     954.019
-    ],
-    [
-     135.027,
-     942.161
-    ],
-    [
-     146.144,
-     926.767
-    ]
-   ],
-   "front": [
-    [
-     157.843,
-     938.555
-    ],
-    [
-     146.795,
-     954.019
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red seats, a lower and an upper tier with a cross aisle (ortho); LiDAR deck 111.08 m behind the front walkway, 115.16 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.09 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    1.22,
-    110.8
-   ],
-   "tiers": [
-    {
-     "rows": 5,
-     "first": 111.0,
-     "rise": 0.199
-    },
-    {
-     "rows": 10,
-     "first": 113.13,
-     "rise": 0.19
-    }
-   ],
-   "aisles": [
-    {
-     "width": 2.2,
-     "level": 112.22
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      4
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      5,
-      14
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    }
-   ],
-   "inset": 0.13
-  },
-  {
-   "name": "ST_yogi_stand_3B_dugout",
-   "ring": [
-    [
-     144.259,
-     951.464
-    ],
-    [
-     134.53,
-     965.084
-    ],
-    [
-     125.362,
-     955.846
-    ],
-    [
-     135.027,
-     942.161
-    ]
-   ],
-   "front": [
-    [
-     144.259,
-     951.464
-    ],
-    [
-     134.53,
-     965.084
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red seats behind the 3B dugout, upper part aluminium bleachers; LiDAR deck 112.16 m behind the front walkway, 115.06 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.09 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.9,
-    111.53
-   ],
-   "tiers": [
-    {
-     "rows": 1,
-     "first": 111.74,
-     "rise": 0.2
-    },
-    {
-     "rows": 10,
-     "first": 113.15,
-     "rise": 0.201
-    }
-   ],
-   "aisles": [
-    {
-     "width": 2.4,
-     "level": 112.22
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      0
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      1,
-      10
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    }
-   ]
-  },
-  {
-   "name": "ST_yogi_stand_3B_mid",
-   "ring": [
-    [
-     137.066,
-     967.639
-    ],
-    [
-     127.041,
-     981.671
-    ],
-    [
-     115.972,
-     970.518
-    ],
-    [
-     125.362,
-     955.846
-    ]
-   ],
-   "front": [
-    [
-     137.066,
-     967.639
-    ],
-    [
-     127.041,
-     981.671
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red box seats below, aluminium bleachers above (ortho 2020; red seats in 2024); LiDAR deck 111.30 m behind the front walkway, 115.20 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.11 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.47,
-    110.8
-   ],
-   "tiers": [
-    {
-     "rows": 5,
-     "first": 110.97,
-     "rise": 0.191
-    },
-    {
-     "rows": 10,
-     "first": 113.08,
-     "rise": 0.201
-    }
-   ],
-   "aisles": [
-    {
-     "width": 2.5,
-     "level": 112.19
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      4
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      5,
-      14
-     ],
-     "type": "bench"
-    }
-   ],
-   "inset": 0.13
-  },
-  {
-   "name": "ST_yogi_stand_3B_left",
-   "ring": [
-    [
-     127.041,
-     981.671
-    ],
-    [
-     116.722,
-     996.117
-    ],
-    [
-     104.749,
-     984.052
-    ],
-    [
-     115.972,
-     970.518
-    ]
-   ],
-   "front": [
-    [
-     127.041,
-     981.671
-    ],
-    [
-     116.722,
-     996.117
-    ]
-   ],
-   "sections": 2,
-   "count_note": "aluminium bleachers, two tiers (ortho 2020; red seats in 2024); LiDAR deck 111.42 m behind the front walkway, 114.98 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.11 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.47,
-    110.84
-   ],
-   "tiers": [
-    {
-     "rows": 6,
-     "first": 111.0,
-     "rise": 0.231
-    },
-    {
-     "rows": 11,
-     "first": 112.98,
-     "rise": 0.207
-    }
-   ],
-   "aisles": [
-    {
-     "width": 1.4,
-     "level": 112.18
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      5
-     ],
-     "type": "bench"
-    },
-    {
-     "rows": [
-      6,
-      16
-     ],
-     "type": "bench"
-    }
-   ],
-   "inset": 0.13
-  },
-  {
-   "name": "ST_yogi_stand_1B_home",
-   "ring": [
-    [
-     174.714,
-     938.618
-    ],
-    [
-     186.188,
-     953.948
-    ],
-    [
-     198.73,
-     941.5
-    ],
-    [
-     187.256,
-     926.17
-    ]
-   ],
-   "front": [
-    [
-     174.714,
-     938.618
-    ],
-    [
-     186.188,
-     953.948
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red seats, lower and upper tier; LiDAR deck 110.90 m behind the front walkway, 115.10 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.12 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections); back edge moved to where the LiDAR shows the top row ending (median profile: concourse level from 17.55 m)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    1.22,
-    110.81
-   ],
-   "tiers": [
-    {
-     "rows": 5,
-     "first": 111.0,
-     "rise": 0.19
-    },
-    {
-     "rows": 11,
-     "first": 113.11,
-     "rise": 0.193
-    }
-   ],
-   "aisles": [
-    {
-     "width": 2.5,
-     "level": 112.23
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      4
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      5,
-      14
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    }
-   ],
-   "inset": 0.13
-  },
-  {
-   "name": "ST_yogi_stand_1B_dugout",
-   "ring": [
-    [
-     188.672,
-     951.482
-    ],
-    [
-     198.655,
-     964.821
-    ],
-    [
-     208.38,
-     955.169
-    ],
-    [
-     198.397,
-     941.83
-    ]
-   ],
-   "front": [
-    [
-     188.672,
-     951.482
-    ],
-    [
-     198.655,
-     964.821
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red seats behind the 1B dugout, aluminium bleachers above; LiDAR deck 111.80 m behind the front walkway, 115.10 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.11 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections); back edge moved to where the LiDAR shows the top row ending (median profile: concourse level from 13.50 m)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.6,
-    111.5
-   ],
-   "tiers": [
-    {
-     "rows": 2,
-     "first": 111.68,
-     "rise": 0.282
-    },
-    {
-     "rows": 11,
-     "first": 113.1,
-     "rise": 0.216
-    }
-   ],
-   "aisles": [
-    {
-     "width": 1.9,
-     "level": 112.25
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      1
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      2,
-      11
-     ],
-     "type": "bench"
-    }
-   ]
-  },
-  {
-   "name": "ST_yogi_stand_1B_end",
-   "ring": [
-    [
-     196.171,
-     967.286
-    ],
-    [
-     202.827,
-     976.179
-    ],
-    [
-     215.134,
-     963.964
-    ],
-    [
-     208.095,
-     955.452
-    ]
-   ],
-   "front": [
-    [
-     196.171,
-     967.286
-    ],
-    [
-     202.827,
-     976.179
-    ]
-   ],
-   "sections": 1,
-   "count_note": "red box seats below, aluminium bleachers above; LiDAR deck 111.30 m behind the front walkway, 115.35 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.10 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.67,
-    110.82
-   ],
-   "tiers": [
-    {
-     "rows": 5,
-     "first": 110.99,
-     "rise": 0.191
-    },
-    {
-     "rows": 11,
-     "first": 113.19,
-     "rise": 0.203
-    }
-   ],
-   "aisles": [
-    {
-     "width": 2.2,
-     "level": 112.23
-    }
-   ],
-   "back": 115.5,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      4
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      5,
-      15
-     ],
-     "type": "bench"
-    }
-   ],
-   "inset": 0.13
-  },
-  {
-   "name": "ST_yogi_stand_home",
-   "ring": [
-    [
-     157.843,
-     938.555
-    ],
-    [
-     174.714,
-     938.618
-    ],
-    [
-     174.762,
-     926.019
-    ],
-    [
-     157.891,
-     925.955
-    ]
-   ],
-   "front": [
-    [
-     157.843,
-     938.555
-    ],
-    [
-     174.714,
-     938.618
-    ]
-   ],
-   "sections": 2,
-   "count_note": "red seats behind home plate, 13 rows between the front wall and the press box; LiDAR deck 111.22 m behind the front walkway, 114.07 m at the back row, field 109.7 m",
-   "evidence": "ortho2020 (outline: front on the stand front wall, back on the concourse edge, read in the foul-line frame); lidar2017 dsm (seat deck heights); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (3,784 seats); aerial photo 2024 (red seats); lidar2017 bowl profile (ground returns across the whole deck: solid concrete on fill) fitted as walkway, tiers of 0.85 m rows and a cross aisle by least squares on median profiles along the stand, rms 0.15 m; concourse 115.5 m; Esri World Imagery 11 May 2025 (reference only: red seats, aluminium benches in the upper rows of the outer sections)",
-   "unverified": "seats drawn as one low strip per row and section (not single chairs); seat colour and which rows are benches from the 2025 image; stair aisles as gaps in the seat rows; no handrails; the bowl starts 0.13 m behind the front line, behind the padded field wall (0.25 m thick, centred on the line), whose top is level with the walkway in the LiDAR: no rail is seen",
-   "style": "bowl",
-   "tread": 0.85,
-   "walk": [
-    0.77,
-    110.79
-   ],
-   "tiers": [
-    {
-     "rows": 6,
-     "first": 110.92,
-     "rise": 0.239
-    },
-    {
-     "rows": 6,
-     "first": 113.13,
-     "rise": 0.181
-    }
-   ],
-   "aisles": [
-    {
-     "width": 1.5,
-     "level": 112.24
-    }
-   ],
-   "back": 114.1,
-   "base": 109.3,
-   "aisle_width": 1.2,
-   "seats": [
-    {
-     "rows": [
-      0,
-      5
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    },
-    {
-     "rows": [
-      6,
-      11
-     ],
-     "type": "chairs",
-     "colour": "#9c3a32"
-    }
-   ],
-   "inset": 0.13
-  }
- ],
- "buildings": [
-  {
-   "name": "ST_yogi_stadium_west_wing",
-   "roof": "flat",
-   "top": 119.35,
-   "style": "hall",
-   "floors": 1,
-   "ring": [
-    [
-     159.3,
-     911.87
-    ],
-    [
-     137.8,
-     923.02
-    ],
-    [
-     131.31,
-     932.17
-    ],
-    [
-     121.67,
-     927.96
-    ],
-    [
-     130.17,
-     915.37
-    ],
-    [
-     152.98,
-     903.6
-    ],
-    [
-     159.3,
-     903.58
-    ]
-   ],
-   "wall": "#e9e4d8",
-   "trim": "#c9c2b2",
-   "roof_colour": "#e8e8e4",
-   "windows": {
-    "width": 1.2,
-    "height": 1.0,
-    "spacing": 6.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm); osm 313032761; ortho2020 (white roof); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (white stucco walls); aerial photo 2024",
-   "unverified": "one storey on the concourse side (concourse 115.5 m, roof 119.3 m), more toward the lower ground on the west; windows and colours guessed"
-  },
-  {
-   "name": "ST_yogi_stadium_south_block",
-   "roof": "flat",
-   "top": 124.1,
-   "style": "hall",
-   "floors": 2,
-   "ring": [
-    [
-     159.3,
-     898.0
-    ],
-    [
-     173.6,
-     898.2
+     174.1,
+     912.722
     ],
     [
      174.1,
@@ -1953,448 +696,5421 @@
     [
      159.4,
      913.5
+    ],
+    [
+     159.5,
+     913.05
+    ],
+    [
+     155.45,
+     913.05
+    ],
+    [
+     136.92,
+     922.8
+    ],
+    [
+     130.88,
+     931.97
+    ],
+    [
+     131.094,
+     936.068
+    ],
+    [
+     125.063,
+     941.349
+    ],
+    [
+     121.628,
+     952.084
+    ],
+    [
+     116.855,
+     961.471
+    ],
+    [
+     112.011,
+     970.786
+    ],
+    [
+     105.618,
+     978.54
+    ],
+    [
+     103.278,
+     985.203
+    ],
+    [
+     103.375,
+     985.253
+    ],
+    [
+     110.563,
+     974.988
+    ],
+    [
+     111.392,
+     975.547
+    ],
+    [
+     116.932,
+     967.634
+    ],
+    [
+     116.125,
+     967.044
+    ],
+    [
+     129.26,
+     948.286
+    ],
+    [
+     130.09,
+     948.842
+    ],
+    [
+     143.548,
+     929.623
+    ],
+    [
+     143.457,
+     929.492
+    ],
+    [
+     158.212,
+     921.832
+    ],
+    [
+     158.35,
+     921.4
+    ],
+    [
+     159.3,
+     925.1
+    ],
+    [
+     172.9,
+     925.1
+    ],
+    [
+     174.1,
+     921.4
+    ],
+    [
+     174.968,
+     922.15
+    ],
+    [
+     189.969,
+     929.651
+    ],
+    [
+     190.232,
+     929.369
+    ],
+    [
+     199.763,
+     942.977
     ]
    ],
-   "wall": "#e9e4d8",
-   "trim": "#c46a2c",
-   "roof_colour": "#e8e8e4",
-   "windows": {
-    "width": 1.4,
-    "height": 1.2,
-    "spacing": 5.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (roof 124.0 m, a 125.8 m band along the south face); osm 313032761; ortho2020 (white roof, orange band on the south face)",
-   "unverified": "two storeys over the south plaza (119.7 m); the higher south band is not drawn; windows and colours guessed"
+   "level": 115.54,
+   "evidence": "LiDAR 2017: 115.54 m over the whole concourse, 5 cm either way; level up to the foot of the stair"
   },
   {
-   "name": "ST_yogi_press_box",
-   "roof": "shed",
-   "top": 119.8,
-   "eave": 118.8,
-   "ridge_angle": 180.2,
-   "style": "hall",
-   "floors": 1,
+   "name": "ST_yogi_forecourt",
+   "kind": "asphalt",
    "ring": [
     [
-     157.887,
-     925.955
+     201.8,
+     900.75
     ],
     [
-     175.087,
-     926.02
+     200.77,
+     903.9
     ],
     [
-     175.108,
-     920.62
+     185.4,
+     901.95
     ],
     [
-     157.908,
-     920.555
+     181.9,
+     902.6
+    ],
+    [
+     173.2,
+     902.6
+    ],
+    [
+     173.2,
+     899.6
+    ],
+    [
+     159.0,
+     899.6
+    ],
+    [
+     159.0,
+     895.0
+    ],
+    [
+     161.5,
+     890.5
+    ],
+    [
+     166.5,
+     887.3
+    ],
+    [
+     171.5,
+     883.5
+    ],
+    [
+     174.8,
+     878.5
+    ],
+    [
+     176.6,
+     875.2
+    ],
+    [
+     180.6,
+     871.9
+    ],
+    [
+     186.0,
+     878.6
+    ],
+    [
+     189.0,
+     882.6
     ]
    ],
-   "wall": "#e9e4d8",
-   "trim": "#2b3a55",
-   "roof_colour": "#2b3a55",
-   "windows": {
-    "width": 2.0,
-    "height": 1.2,
-    "spacing": 2.4
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (roof 118.8 m at the field side rising to 119.8 m); osm 313032762; ortho2020 (dark blue roof); aerial photo 2024 (glazed press box over the seats behind home)",
-   "unverified": "outline squared to the axis (LiDAR edges at u -28.6 and -34.0 m, v +-8.6 m); glazing and colours guessed"
+   "evidence": "photograph from the forecourt, drone photograph of 2024, 2020 ortho and NAIP 2025: worn asphalt from the road to the gate, the pylons and the ticket windows",
+   "unverified": "its edge under the trees in the south-west"
   },
   {
-   "name": "ST_yogi_museum_roof_NW",
-   "roof": "shed",
-   "top": 129.6,
-   "eave": 124.45,
-   "ridge_angle": 233.1,
-   "style": "hall",
-   "floors": 2,
+   "name": "ST_yogi_forecourt_strip",
+   "kind": "concrete",
+   "layer": 5.5,
    "ring": [
     [
-     211.092,
-     934.806
+     202.2,
+     900.45
     ],
     [
-     224.324,
-     952.429
+     192.27,
+     886.28
     ],
     [
-     203.896,
-     949.129
+     188.16,
+     880.88
     ],
     [
-     199.625,
-     943.416
+     180.45,
+     871.75
+    ],
+    [
+     180.14,
+     872.01
+    ],
+    [
+     187.84,
+     881.12
+    ],
+    [
+     191.93,
+     886.52
+    ],
+    [
+     201.88,
+     900.7
     ]
    ],
-   "wall": "#d9d4c8",
-   "trim": "#b9b2a4",
-   "roof_colour": "#8f3b2e",
-   "windows": {
-    "width": 3.0,
-    "height": 2.0,
-    "spacing": 8.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (ridge 129.6 m along 53 deg, eaves 123.4-123.6 m, 17 m to the north-west and 11 m to the south-east of the ridge); osm 265888018; ortho2020 (red-brown standing-seam roof); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (museum adjoins the first-base side); aerial photo 2024 (grey stucco gable end, red roof)",
-   "unverified": "the gable drawn as two shed halves meeting on the ridge (its slopes differ); the north-east end follows the LiDAR edge, not square to the ridge; window band guessed; walls set back 2.65 m to the back of the first-base seating bowl: the roof overhangs the top rows (LiDAR returns at seat level, 114.5-115.5 m, under its north-west edge), the overhang is not drawn; eave raised so the roof plane is unchanged"
+   "evidence": "drone photograph of 2024, 2020 ortho and NAIP 2025: a light strip, flush with the asphalt, between the forecourt and the road"
   },
   {
-   "name": "ST_yogi_museum_roof_SE",
-   "roof": "shed",
-   "top": 129.6,
-   "eave": 123.5,
-   "ridge_angle": 53.1,
-   "style": "hall",
-   "floors": 2,
+   "name": "ST_yogi_entry_landing",
+   "kind": "asphalt",
    "ring": [
     [
-     222.591,
-     931.801
+     188.08,
+     897.363
     ],
     [
-     239.978,
-     954.958
+     202.138,
+     904.575
     ],
     [
-     224.324,
-     952.429
+     199.755,
+     909.22
     ],
     [
-     211.092,
-     934.806
-    ],
-    [
-     217.49,
-     930.003
+     185.697,
+     902.007
     ]
    ],
-   "wall": "#d9d4c8",
-   "trim": "#b9b2a4",
-   "roof_colour": "#8f3b2e",
-   "windows": {
-    "width": 3.0,
-    "height": 2.0,
-    "spacing": 8.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (ridge 129.6 m along 53 deg, eaves 123.4-123.6 m, 17 m to the north-west and 11 m to the south-east of the ridge); osm 265888018; ortho2020 (red-brown standing-seam roof); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (museum adjoins the first-base side); aerial photo 2024 (grey stucco gable end, red roof)",
-   "unverified": "the gable drawn as two shed halves meeting on the ridge (its slopes differ); the north-east end follows the LiDAR edge, not square to the ridge; window band guessed; south corner cut back (4.5 m along the south-east eave, 3 m along the gable): the LiDAR shows plaza level there round the light pole"
+   "level": 119.79,
+   "evidence": "drone photograph and the photograph from the forecourt: the forecourt's worn asphalt runs in through the gate to the light head of the stair; level by the scan"
   },
   {
-   "name": "ST_yogi_museum_flat_roof",
-   "roof": "flat",
-   "top": 125.95,
-   "style": "hall",
-   "floors": 2,
+   "name": "ST_yogi_entry_stair_head",
+   "kind": "concrete",
    "ring": [
     [
-     197.6,
-     926.3
+     185.697,
+     902.007
     ],
     [
-     206.8,
-     918.8
+     199.755,
+     909.22
     ],
     [
-     218.3,
-     929.6
+     199.627,
+     909.469
     ],
     [
-     205.3,
-     938.0
+     185.569,
+     902.257
     ]
    ],
-   "wall": "#e9e4d8",
-   "trim": "#b9b2a4",
-   "roof_colour": "#e6e6e2",
-   "windows": {
-    "width": 1.5,
-    "height": 1.4,
-    "spacing": 4.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (flat roof 125.8-126.1 m with rooftop units); osm 265888018; ortho2020 (white roof)",
-   "unverified": "corners read on the LiDAR height map to about 0.5 m; windows and colours guessed"
+   "level": 119.79,
+   "evidence": "drone photograph: a light band before the first riser",
+   "unverified": "its breadth"
   },
   {
-   "name": "ST_yogi_museum_south_wing",
-   "roof": "flat",
-   "top": 123.85,
-   "style": "hall",
-   "floors": 1,
+   "name": "ST_yogi_dugout_floor_3B",
+   "kind": "concrete",
    "ring": [
     [
-     200.6,
-     915.9
+     146.75,
+     953.94
     ],
     [
-     206.2,
-     909.6
+     137.056,
+     967.783
     ],
     [
-     214.2,
-     917.6
+     135.418,
+     966.636
     ],
     [
-     208.6,
-     922.2
+     145.111,
+     952.792
     ]
    ],
-   "wall": "#e9e4d8",
-   "trim": "#b9b2a4",
-   "roof_colour": "#e6e6e2",
-   "windows": {
-    "width": 1.5,
-    "height": 1.4,
-    "spacing": 4.0
-   },
-   "evidence": "lidar2017 (outline: wall lines fitted to the roof-edge returns; heights from the dsm) (flat roof 123.7-123.9 m); osm 265888018; ortho2020 (white roof)",
-   "unverified": "corners read on the LiDAR height map to about 0.5 m; windows guessed"
+   "level": 109.65,
+   "evidence": "photograph from the outfield of 2024; LiDAR (field before it 109.65 m)",
+   "unverified": "level with the field: no step down is seen in the photograph"
   },
   {
-   "name": "ST_yogi_dugout_3B",
-   "roof": "flat",
-   "top": 111.85,
-   "style": "shed",
-   "floors": 1,
+   "name": "ST_yogi_dugout_floor_1B",
+   "kind": "concrete",
    "ring": [
     [
-     146.795,
-     954.019
+     186.655,
+     953.616
     ],
     [
-     137.066,
-     967.639
+     196.199,
+     967.246
     ],
     [
-     134.53,
-     965.084
+     197.854,
+     966.088
     ],
     [
-     144.259,
-     951.464
+     188.31,
+     952.457
     ]
    ],
-   "wall": "#8c8a84",
-   "roof_colour": "#e6e6e2",
-   "evidence": "ortho2020 (white roof in front of the seats, 16.5 m long); lidar2017 (roof 111.8-111.9 m, field 109.7 m); https://www.montclair.edu/news-media/news-stories/yogi-berra-stadium-its-brand-new-ball-game (upgraded dugouts)",
-   "unverified": "sunken floor and open front not modelled; depth 3.5 m from the ortho"
+   "level": 109.68,
+   "evidence": "photograph from the outfield of 2024; LiDAR (field before it 109.68 m)",
+   "unverified": "level with the field: no step down is seen in the photograph"
   },
   {
-   "name": "ST_yogi_dugout_1B",
-   "roof": "flat",
-   "top": 111.9,
-   "style": "shed",
-   "floors": 1,
+   "name": "ST_yogi_field_passage",
+   "kind": "concrete",
    "ring": [
     [
-     186.188,
-     953.948
+     159.465,
+     939.907
     ],
     [
-     196.171,
-     967.286
+     158.223,
+     940.552
     ],
     [
-     198.655,
-     964.821
+     156.633,
+     937.489
     ],
     [
-     188.672,
-     951.482
+     157.876,
+     936.845
     ]
    ],
-   "wall": "#8c8a84",
-   "roof_colour": "#e6e6e2",
-   "evidence": "ortho2020 (white roof in front of the seats, 16.5 m long); lidar2017 (roof 111.8-111.9 m, field 109.7 m); https://www.montclair.edu/news-media/news-stories/yogi-berra-stadium-its-brand-new-ball-game (upgraded dugouts)",
-   "unverified": "sunken floor and open front not modelled; depth 3.5 m from the ortho"
+   "level": 109.6,
+   "evidence": "2024 photograph of the stands: a way through the front row from the field to under the cross aisle, behind a door in the wall; LiDAR 109.56 to 109.6 m"
   },
   {
-   "name": "ST_yogi_storage_CF",
-   "roof": "flat",
-   "top": 111.5,
-   "style": "shed",
-   "floors": 1,
+   "name": "ST_yogi_bullpen_LCF",
+   "kind": "turf",
    "ring": [
     [
-     160.0,
-     1079.0
+     141.7,
+     1077.0
     ],
     [
-     172.5,
-     1079.0
+     165.7,
+     1077.0
     ],
     [
-     172.5,
-     1087.2
+     165.7,
+     1085.1
     ],
     [
-     160.0,
-     1087.2
+     141.7,
+     1085.1
     ]
    ],
-   "wall": "#b8b4aa",
-   "roof_colour": "#b8b4aa",
-   "evidence": "ortho2020 (grey roof with a pale trailer), lidar2017 (roof 111.5 m, ground 108.7)",
-   "unverified": "2017-2020 state behind the centre-field wall; the 2024 renovation added a storage building and moved the bullpens beyond the outfield wall, where is not known"
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): bullpen behind the outfield wall, green mat between two brown ends",
+   "unverified": "levels are the ground of 2017"
   },
   {
-   "name": "ST_yogi_container_CF",
-   "roof": "flat",
-   "top": 111.25,
-   "style": "shed",
-   "floors": 1,
+   "name": "ST_yogi_bullpen_RCF",
+   "kind": "turf",
    "ring": [
     [
-     174.7,
-     1079.0
+     192.2,
+     1069.4
     ],
     [
-     177.9,
-     1079.0
+     212.874,
+     1056.82
     ],
     [
-     177.9,
-     1084.8
+     216.2,
+     1062.288
     ],
     [
-     174.7,
-     1084.8
+     195.527,
+     1074.867
     ]
    ],
-   "wall": "#b0503a",
-   "roof_colour": "#b0503a",
-   "evidence": "ortho2020 (red container), lidar2017 (111.2 m)",
-   "unverified": "2017-2020 state behind the centre-field wall; the 2024 renovation added a storage building and moved the bullpens beyond the outfield wall, where is not known"
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): bullpen behind the outfield wall, green mat between two brown ends",
+   "unverified": "levels are the ground of 2017"
   },
   {
-   "name": "ST_yogi_shed_CF",
-   "roof": "flat",
-   "top": 111.5,
-   "style": "shed",
-   "floors": 1,
+   "name": "ST_yogi_bullpen_walk",
+   "kind": "concrete",
    "ring": [
     [
-     179.6,
-     1079.0
+     194.271,
+     1075.69
     ],
     [
-     184.8,
-     1079.0
+     216.568,
+     1062.123
     ],
     [
-     184.8,
-     1083.6
+     217.374,
+     1063.447
     ],
     [
-     179.6,
-     1083.6
+     195.077,
+     1077.014
     ]
    ],
-   "wall": "#8e9088",
-   "roof_colour": "#8e9088",
-   "evidence": "ortho2020 (grey roof), lidar2017 (111.5 m)",
-   "unverified": "2017-2020 state behind the centre-field wall; the 2024 renovation added a storage building and moved the bullpens beyond the outfield wall, where is not known"
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): pale strip along the far side of the right-centre bullpen",
+   "unverified": "material"
+  },
+  {
+   "name": "ST_yogi_corner_pad_1B",
+   "kind": "concrete",
+   "ring": [
+    [
+     216.0,
+     994.4
+    ],
+    [
+     231.6,
+     1017.2
+    ],
+    [
+     236.2,
+     1013.4
+    ],
+    [
+     222.6,
+     989.4
+    ]
+   ],
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): pale paved terrace behind the right-field side wall",
+   "unverified": "material and use"
+  },
+  {
+   "name": "ST_yogi_bank_1B",
+   "kind": "lawn",
+   "ring": [
+    [
+     202.696,
+     975.881
+    ],
+    [
+     216.118,
+     966.457
+    ],
+    [
+     217.495,
+     968.423
+    ],
+    [
+     204.073,
+     977.847
+    ]
+   ],
+   "field": "bank_1B",
+   "evidence": "photograph from the field: a smooth grass bank along the end of the first-base stand, below the ends of its steps; lidar2017 (0.1 m)"
+  }
+ ],
+ "markings": [
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_plates",
+   "ring": [
+    [
+     141.7,
+     1077.0
+    ],
+    [
+     149.3,
+     1077.0
+    ],
+    [
+     149.3,
+     1085.1
+    ],
+    [
+     141.7,
+     1085.1
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_mounds",
+   "ring": [
+    [
+     161.3,
+     1077.0
+    ],
+    [
+     165.7,
+     1077.0
+    ],
+    [
+     165.7,
+     1085.1
+    ],
+    [
+     161.3,
+     1085.1
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_bullpen_LCF_box_1",
+   "path": [
+    [
+     144.7,
+     1078.33
+    ],
+    [
+     146.7,
+     1078.33
+    ],
+    [
+     146.7,
+     1080.53
+    ],
+    [
+     144.7,
+     1080.53
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (white lines round the plates)",
+   "closed": true
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_plate_1",
+   "ring": [
+    [
+     145.5,
+     1079.215
+    ],
+    [
+     145.93,
+     1079.215
+    ],
+    [
+     145.93,
+     1079.645
+    ],
+    [
+     145.5,
+     1079.645
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_rubber_1",
+   "ring": [
+    [
+     163.8,
+     1079.13
+    ],
+    [
+     163.95,
+     1079.13
+    ],
+    [
+     163.95,
+     1079.73
+    ],
+    [
+     163.8,
+     1079.73
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_bullpen_LCF_box_2",
+   "path": [
+    [
+     144.7,
+     1081.408
+    ],
+    [
+     146.7,
+     1081.408
+    ],
+    [
+     146.7,
+     1083.608
+    ],
+    [
+     144.7,
+     1083.608
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (white lines round the plates)",
+   "closed": true
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_plate_2",
+   "ring": [
+    [
+     145.5,
+     1082.293
+    ],
+    [
+     145.93,
+     1082.293
+    ],
+    [
+     145.93,
+     1082.723
+    ],
+    [
+     145.5,
+     1082.723
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_LCF_rubber_2",
+   "ring": [
+    [
+     163.8,
+     1082.208
+    ],
+    [
+     163.95,
+     1082.208
+    ],
+    [
+     163.95,
+     1082.808
+    ],
+    [
+     163.8,
+     1082.808
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_plates",
+   "ring": [
+    [
+     192.2,
+     1069.4
+    ],
+    [
+     198.693,
+     1065.449
+    ],
+    [
+     202.019,
+     1070.917
+    ],
+    [
+     195.527,
+     1074.867
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_mounds",
+   "ring": [
+    [
+     209.115,
+     1059.108
+    ],
+    [
+     212.874,
+     1056.82
+    ],
+    [
+     216.2,
+     1062.288
+    ],
+    [
+     212.442,
+     1064.575
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_bullpen_RCF_box_1",
+   "path": [
+    [
+     195.189,
+     1068.541
+    ],
+    [
+     196.898,
+     1067.501
+    ],
+    [
+     198.041,
+     1069.381
+    ],
+    [
+     196.333,
+     1070.42
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (white lines round the plates)",
+   "closed": true
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_plate_1",
+   "ring": [
+    [
+     196.333,
+     1068.881
+    ],
+    [
+     196.7,
+     1068.658
+    ],
+    [
+     196.923,
+     1069.025
+    ],
+    [
+     196.556,
+     1069.249
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_rubber_1",
+   "ring": [
+    [
+     212.092,
+     1059.192
+    ],
+    [
+     212.221,
+     1059.114
+    ],
+    [
+     212.533,
+     1059.627
+    ],
+    [
+     212.404,
+     1059.705
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_bullpen_RCF_box_2",
+   "path": [
+    [
+     196.453,
+     1070.619
+    ],
+    [
+     198.162,
+     1069.579
+    ],
+    [
+     199.305,
+     1071.458
+    ],
+    [
+     197.597,
+     1072.498
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (white lines round the plates)",
+   "closed": true
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_plate_2",
+   "ring": [
+    [
+     197.597,
+     1070.959
+    ],
+    [
+     197.964,
+     1070.735
+    ],
+    [
+     198.188,
+     1071.103
+    ],
+    [
+     197.82,
+     1071.326
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_bullpen_RCF_rubber_2",
+   "ring": [
+    [
+     213.357,
+     1061.27
+    ],
+    [
+     213.485,
+     1061.192
+    ],
+    [
+     213.797,
+     1061.704
+    ],
+    [
+     213.669,
+     1061.782
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_turf_tone",
+   "ring": [
+    [
+     99.7,
+     1018.9
+    ],
+    [
+     100.0,
+     1020.8
+    ],
+    [
+     103.48,
+     1040.7
+    ],
+    [
+     143.6,
+     1075.4
+    ],
+    [
+     180.1,
+     1075.1
+    ],
+    [
+     227.6,
+     1046.2
+    ],
+    [
+     228.3,
+     1044.9
+    ],
+    [
+     231.9,
+     1020.0
+    ],
+    [
+     231.9,
+     1019.2
+    ],
+    [
+     226.9,
+     1011.6
+    ],
+    [
+     214.6,
+     994.0
+    ],
+    [
+     202.369,
+     976.111
+    ],
+    [
+     196.232,
+     967.346
+    ],
+    [
+     186.596,
+     953.584
+    ],
+    [
+     178.712,
+     942.325
+    ],
+    [
+     171.265,
+     938.6
+    ],
+    [
+     161.874,
+     938.6
+    ],
+    [
+     154.988,
+     942.174
+    ],
+    [
+     146.75,
+     953.94
+    ],
+    [
+     136.941,
+     967.947
+    ],
+    [
+     117.497,
+     995.716
+    ]
+   ],
+   "colour": "#326434",
+   "evidence": "photographs from the stands of 2024 and from the field: the darker turf between the stripes and in foul ground, against the white lines"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_1",
+   "ring": [
+    [
+     107.0,
+     1037.5
+    ],
+    [
+     108.57,
+     1039.07
+    ],
+    [
+     108.57,
+     1016.32
+    ],
+    [
+     104.5,
+     1021.8
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_2",
+   "ring": [
+    [
+     117.71,
+     1047.146
+    ],
+    [
+     117.71,
+     1004.97
+    ],
+    [
+     114.931,
+     1007.724
+    ],
+    [
+     113.14,
+     1010.166
+    ],
+    [
+     113.14,
+     1043.168
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_3",
+   "ring": [
+    [
+     126.85,
+     1055.102
+    ],
+    [
+     126.85,
+     995.909
+    ],
+    [
+     122.28,
+     1000.439
+    ],
+    [
+     122.28,
+     1051.124
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_4",
+   "ring": [
+    [
+     135.99,
+     1063.057
+    ],
+    [
+     135.99,
+     986.848
+    ],
+    [
+     131.42,
+     991.379
+    ],
+    [
+     131.42,
+     1059.08
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_5",
+   "ring": [
+    [
+     145.0,
+     1070.9
+    ],
+    [
+     145.13,
+     1070.9
+    ],
+    [
+     145.13,
+     977.788
+    ],
+    [
+     140.56,
+     982.318
+    ],
+    [
+     140.56,
+     1067.035
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_6",
+   "ring": [
+    [
+     154.27,
+     1070.9
+    ],
+    [
+     154.27,
+     983.435
+    ],
+    [
+     149.7,
+     979.181
+    ],
+    [
+     149.7,
+     1070.9
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_7",
+   "ring": [
+    [
+     163.41,
+     1070.9
+    ],
+    [
+     163.41,
+     991.942
+    ],
+    [
+     158.84,
+     987.688
+    ],
+    [
+     158.84,
+     1070.9
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_8",
+   "ring": [
+    [
+     172.55,
+     1070.9
+    ],
+    [
+     172.55,
+     988.246
+    ],
+    [
+     167.98,
+     992.426
+    ],
+    [
+     167.98,
+     1070.9
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_9",
+   "ring": [
+    [
+     179.2,
+     1070.9
+    ],
+    [
+     181.69,
+     1069.34
+    ],
+    [
+     181.69,
+     979.887
+    ],
+    [
+     177.12,
+     984.066
+    ],
+    [
+     177.12,
+     1070.9
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_10",
+   "ring": [
+    [
+     190.83,
+     1063.615
+    ],
+    [
+     190.83,
+     981.947
+    ],
+    [
+     186.26,
+     977.337
+    ],
+    [
+     186.26,
+     1066.478
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_11",
+   "ring": [
+    [
+     199.97,
+     1057.89
+    ],
+    [
+     199.97,
+     991.167
+    ],
+    [
+     195.4,
+     986.557
+    ],
+    [
+     195.4,
+     1060.752
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_12",
+   "ring": [
+    [
+     209.11,
+     1052.164
+    ],
+    [
+     209.11,
+     1000.387
+    ],
+    [
+     204.54,
+     995.777
+    ],
+    [
+     204.54,
+     1055.027
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_13",
+   "ring": [
+    [
+     218.25,
+     1046.439
+    ],
+    [
+     218.25,
+     1009.607
+    ],
+    [
+     213.68,
+     1004.997
+    ],
+    [
+     213.68,
+     1049.302
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_stripe_14",
+   "ring": [
+    [
+     223.9,
+     1042.9
+    ],
+    [
+     227.39,
+     1024.684
+    ],
+    [
+     227.39,
+     1019.849
+    ],
+    [
+     226.788,
+     1018.22
+    ],
+    [
+     222.82,
+     1014.217
+    ],
+    [
+     222.82,
+     1043.577
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) and the photograph from the outfield of 2024: stripes 4.57 m (5 yards) wide, north to south"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_1",
+   "ring": [
+    [
+     150.4,
+     978.4
+    ],
+    [
+     151.245,
+     979.251
+    ],
+    [
+     151.245,
+     974.058
+    ],
+    [
+     150.4,
+     975.0
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_2",
+   "ring": [
+    [
+     155.815,
+     983.855
+    ],
+    [
+     155.815,
+     968.964
+    ],
+    [
+     153.53,
+     971.511
+    ],
+    [
+     153.53,
+     981.553
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_3",
+   "ring": [
+    [
+     160.385,
+     988.459
+    ],
+    [
+     160.385,
+     963.869
+    ],
+    [
+     158.1,
+     966.417
+    ],
+    [
+     158.1,
+     986.157
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_4",
+   "ring": [
+    [
+     163.9,
+     992.0
+    ],
+    [
+     164.955,
+     992.487
+    ],
+    [
+     164.955,
+     960.195
+    ],
+    [
+     163.686,
+     960.189
+    ],
+    [
+     162.67,
+     961.322
+    ],
+    [
+     162.67,
+     990.761
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_5",
+   "ring": [
+    [
+     168.4,
+     992.0
+    ],
+    [
+     169.525,
+     990.858
+    ],
+    [
+     169.525,
+     961.365
+    ],
+    [
+     168.486,
+     960.21
+    ],
+    [
+     167.24,
+     960.205
+    ],
+    [
+     167.24,
+     992.497
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_6",
+   "ring": [
+    [
+     174.095,
+     986.22
+    ],
+    [
+     174.095,
+     966.441
+    ],
+    [
+     171.81,
+     963.903
+    ],
+    [
+     171.81,
+     988.539
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_7",
+   "ring": [
+    [
+     178.665,
+     981.582
+    ],
+    [
+     178.665,
+     971.518
+    ],
+    [
+     176.38,
+     968.979
+    ],
+    [
+     176.38,
+     983.901
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_stripe_8",
+   "ring": [
+    [
+     181.8,
+     978.4
+    ],
+    [
+     181.8,
+     975.0
+    ],
+    [
+     180.95,
+     974.056
+    ],
+    [
+     180.95,
+     979.263
+    ]
+   ],
+   "colour": "#4f8238",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): stripes half as wide in the infield"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_warning_track_3B",
+   "ring": [
+    [
+     103.203,
+     1040.857
+    ],
+    [
+     143.489,
+     1075.701
+    ],
+    [
+     166.1,
+     1075.515
+    ],
+    [
+     166.1,
+     1070.9
+    ],
+    [
+     145.0,
+     1070.9
+    ],
+    [
+     109.5,
+     1040.0
+    ],
+    [
+     107.0,
+     1037.5
+    ],
+    [
+     104.5,
+     1021.8
+    ],
+    [
+     114.6,
+     1008.2
+    ],
+    [
+     124.9,
+     993.4
+    ],
+    [
+     136.0,
+     977.0
+    ],
+    [
+     145.5,
+     963.0
+    ],
+    [
+     157.2,
+     946.3
+    ],
+    [
+     159.8,
+     944.0
+    ],
+    [
+     162.8,
+     942.9
+    ],
+    [
+     166.1,
+     942.943
+    ],
+    [
+     166.1,
+     938.3
+    ],
+    [
+     161.801,
+     938.3
+    ],
+    [
+     154.784,
+     941.942
+    ],
+    [
+     146.504,
+     953.768
+    ],
+    [
+     136.695,
+     967.775
+    ],
+    [
+     117.255,
+     995.539
+    ],
+    [
+     99.384,
+     1018.82
+    ],
+    [
+     99.704,
+     1020.849
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photographs of 2024 (dark brown)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_warning_track_1B",
+   "ring": [
+    [
+     180.185,
+     1075.399
+    ],
+    [
+     227.826,
+     1046.414
+    ],
+    [
+     228.589,
+     1044.995
+    ],
+    [
+     232.2,
+     1020.022
+    ],
+    [
+     232.2,
+     1019.11
+    ],
+    [
+     227.148,
+     1011.432
+    ],
+    [
+     214.847,
+     993.829
+    ],
+    [
+     202.616,
+     975.94
+    ],
+    [
+     196.478,
+     967.174
+    ],
+    [
+     186.842,
+     953.412
+    ],
+    [
+     178.914,
+     942.091
+    ],
+    [
+     171.336,
+     938.3
+    ],
+    [
+     166.1,
+     938.3
+    ],
+    [
+     166.1,
+     942.943
+    ],
+    [
+     170.4,
+     943.0
+    ],
+    [
+     173.3,
+     943.9
+    ],
+    [
+     175.7,
+     945.9
+    ],
+    [
+     183.5,
+     957.4
+    ],
+    [
+     197.0,
+     976.1
+    ],
+    [
+     212.0,
+     997.2
+    ],
+    [
+     226.3,
+     1016.9
+    ],
+    [
+     228.0,
+     1021.5
+    ],
+    [
+     223.9,
+     1042.9
+    ],
+    [
+     179.2,
+     1070.9
+    ],
+    [
+     166.1,
+     1070.9
+    ],
+    [
+     166.1,
+     1075.515
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photographs of 2024 (dark brown)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_infield_skin",
+   "ring": [
+    [
+     139.567,
+     987.217
+    ],
+    [
+     140.943,
+     989.918
+    ],
+    [
+     142.594,
+     992.46
+    ],
+    [
+     144.501,
+     994.815
+    ],
+    [
+     146.644,
+     996.958
+    ],
+    [
+     149.0,
+     998.866
+    ],
+    [
+     151.542,
+     1000.516
+    ],
+    [
+     154.242,
+     1001.892
+    ],
+    [
+     157.072,
+     1002.979
+    ],
+    [
+     159.999,
+     1003.763
+    ],
+    [
+     162.993,
+     1004.237
+    ],
+    [
+     166.02,
+     1004.396
+    ],
+    [
+     169.046,
+     1004.237
+    ],
+    [
+     172.04,
+     1003.763
+    ],
+    [
+     174.967,
+     1002.979
+    ],
+    [
+     177.797,
+     1001.892
+    ],
+    [
+     180.498,
+     1000.516
+    ],
+    [
+     183.039,
+     998.866
+    ],
+    [
+     185.395,
+     996.958
+    ],
+    [
+     187.538,
+     994.815
+    ],
+    [
+     189.445,
+     992.46
+    ],
+    [
+     191.096,
+     989.918
+    ],
+    [
+     192.472,
+     987.217
+    ],
+    [
+     193.558,
+     984.388
+    ],
+    [
+     193.672,
+     983.962
+    ],
+    [
+     183.104,
+     973.301
+    ],
+    [
+     181.8,
+     975.0
+    ],
+    [
+     181.8,
+     978.4
+    ],
+    [
+     168.4,
+     992.0
+    ],
+    [
+     167.0,
+     992.6
+    ],
+    [
+     165.2,
+     992.6
+    ],
+    [
+     163.9,
+     992.0
+    ],
+    [
+     150.4,
+     978.4
+    ],
+    [
+     150.4,
+     975.0
+    ],
+    [
+     148.955,
+     973.151
+    ],
+    [
+     138.3,
+     983.714
+    ],
+    [
+     138.481,
+     984.388
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m); photographs of 2024 (dark brown)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_base_path_1B",
+   "ring": [
+    [
+     165.6,
+     956.998
+    ],
+    [
+     184.706,
+     976.479
+    ],
+    [
+     185.711,
+     976.783
+    ],
+    [
+     185.915,
+     975.984
+    ],
+    [
+     166.602,
+     956.502
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): narrow brown edge on both sides of the foul line",
+   "unverified": "its width, 0.35 m a side"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_base_path_3B",
+   "ring": [
+    [
+     166.6,
+     957.002
+    ],
+    [
+     147.325,
+     976.316
+    ],
+    [
+     146.317,
+     976.611
+    ],
+    [
+     146.12,
+     975.81
+    ],
+    [
+     165.602,
+     956.498
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it): narrow brown edge on both sides of the foul line",
+   "unverified": "its width, 0.35 m a side"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_home_circle",
+   "ring": [
+    [
+     170.049,
+     957.2
+    ],
+    [
+     169.915,
+     958.222
+    ],
+    [
+     169.52,
+     959.175
+    ],
+    [
+     168.892,
+     959.993
+    ],
+    [
+     168.074,
+     960.621
+    ],
+    [
+     167.121,
+     961.015
+    ],
+    [
+     166.099,
+     961.15
+    ],
+    [
+     165.077,
+     961.015
+    ],
+    [
+     164.124,
+     960.621
+    ],
+    [
+     163.306,
+     959.993
+    ],
+    [
+     162.678,
+     959.175
+    ],
+    [
+     162.284,
+     958.222
+    ],
+    [
+     162.149,
+     957.2
+    ],
+    [
+     162.284,
+     956.178
+    ],
+    [
+     162.678,
+     955.225
+    ],
+    [
+     163.306,
+     954.407
+    ],
+    [
+     164.124,
+     953.779
+    ],
+    [
+     165.077,
+     953.385
+    ],
+    [
+     166.099,
+     953.25
+    ],
+    [
+     167.121,
+     953.385
+    ],
+    [
+     168.074,
+     953.779
+    ],
+    [
+     168.892,
+     954.407
+    ],
+    [
+     169.52,
+     955.225
+    ],
+    [
+     169.915,
+     956.178
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_mound",
+   "ring": [
+    [
+     168.77,
+     975.3
+    ],
+    [
+     168.676,
+     976.012
+    ],
+    [
+     168.402,
+     976.675
+    ],
+    [
+     167.965,
+     977.244
+    ],
+    [
+     167.395,
+     977.681
+    ],
+    [
+     166.732,
+     977.956
+    ],
+    [
+     166.02,
+     978.05
+    ],
+    [
+     165.308,
+     977.956
+    ],
+    [
+     164.645,
+     977.681
+    ],
+    [
+     164.076,
+     977.244
+    ],
+    [
+     163.639,
+     976.675
+    ],
+    [
+     163.364,
+     976.012
+    ],
+    [
+     163.27,
+     975.3
+    ],
+    [
+     163.364,
+     974.588
+    ],
+    [
+     163.639,
+     973.925
+    ],
+    [
+     164.076,
+     973.355
+    ],
+    [
+     164.645,
+     972.918
+    ],
+    [
+     165.308,
+     972.644
+    ],
+    [
+     166.02,
+     972.55
+    ],
+    [
+     166.732,
+     972.644
+    ],
+    [
+     167.395,
+     972.918
+    ],
+    [
+     167.965,
+     973.355
+    ],
+    [
+     168.402,
+     973.925
+    ],
+    [
+     168.676,
+     974.588
+    ]
+   ],
+   "colour": "#54443a",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_foul_line_3B",
+   "path": [
+    [
+     165.799,
+     957.299
+    ],
+    [
+     100.257,
+     1022.271
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_foul_line_1B",
+   "path": [
+    [
+     166.399,
+     957.301
+    ],
+    [
+     231.474,
+     1022.947
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_home_plate",
+   "ring": [
+    [
+     166.1,
+     957.0
+    ],
+    [
+     166.315,
+     957.217
+    ],
+    [
+     166.314,
+     957.433
+    ],
+    [
+     165.882,
+     957.431
+    ],
+    [
+     165.883,
+     957.215
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_first_base",
+   "ring": [
+    [
+     185.144,
+     976.211
+    ],
+    [
+     185.413,
+     976.482
+    ],
+    [
+     185.141,
+     976.751
+    ],
+    [
+     184.873,
+     976.479
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_third_base",
+   "ring": [
+    [
+     146.889,
+     976.044
+    ],
+    [
+     147.158,
+     976.315
+    ],
+    [
+     146.887,
+     976.584
+    ],
+    [
+     146.618,
+     976.313
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_second_base",
+   "ring": [
+    [
+     165.932,
+     995.524
+    ],
+    [
+     166.201,
+     995.796
+    ],
+    [
+     165.93,
+     996.064
+    ],
+    [
+     165.661,
+     995.793
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "area",
+   "name": "ST_yogi_pitchers_plate",
+   "ring": [
+    [
+     166.325,
+     975.441
+    ],
+    [
+     166.324,
+     975.591
+    ],
+    [
+     165.714,
+     975.588
+    ],
+    [
+     165.715,
+     975.438
+    ]
+   ],
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_batters_box_1B",
+   "path": [
+    [
+     166.471,
+     956.304
+    ],
+    [
+     166.463,
+     958.132
+    ],
+    [
+     167.682,
+     958.137
+    ],
+    [
+     167.69,
+     956.309
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)",
+   "closed": true
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_batters_box_3B",
+   "path": [
+    [
+     165.735,
+     956.3
+    ],
+    [
+     165.727,
+     958.128
+    ],
+    [
+     164.508,
+     958.123
+    ],
+    [
+     164.516,
+     956.295
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)",
+   "closed": true
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_catchers_box",
+   "path": [
+    [
+     165.557,
+     956.298
+    ],
+    [
+     165.565,
+     954.558
+    ],
+    [
+     166.657,
+     954.562
+    ],
+    [
+     166.649,
+     956.302
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_coach_box_1B",
+   "path": [
+    [
+     188.7,
+     972.4
+    ],
+    [
+     187.6,
+     973.5
+    ],
+    [
+     183.9,
+     969.6
+    ],
+    [
+     185.0,
+     968.3
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_coach_box_3B",
+   "path": [
+    [
+     142.2,
+     972.3
+    ],
+    [
+     143.4,
+     973.4
+    ],
+    [
+     147.4,
+     969.1
+    ],
+    [
+     146.1,
+     967.9
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it)"
+  },
+  {
+   "type": "line",
+   "name": "ST_yogi_running_lane",
+   "path": [
+    [
+     175.756,
+     966.741
+    ],
+    [
+     176.409,
+     966.094
+    ],
+    [
+     186.065,
+     975.835
+    ]
+   ],
+   "width": 0.0762,
+   "colour": "white",
+   "evidence": "NCAA/MLB rule book, set out from the plate and the second base read in NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (0.2 m)"
+  }
+ ],
+ "fences": [
+  {
+   "name": "ST_yogi_outfield_wall",
+   "kind": "wall_padded",
+   "height": 2.45,
+   "thickness": 0.3,
+   "colour": "#233a31",
+   "cap": "#e0b62c",
+   "cap_depth": 0.09,
+   "path": [
+    [
+     100.0,
+     1020.8
+    ],
+    [
+     103.48,
+     1040.7
+    ],
+    [
+     143.6,
+     1075.4
+    ],
+    [
+     180.1,
+     1075.1
+    ],
+    [
+     227.6,
+     1046.2
+    ],
+    [
+     228.3,
+     1044.9
+    ],
+    [
+     231.9,
+     1020.0
+    ]
+   ],
+   "closed": false,
+   "evidence": "lidar2017 (2.4 to 2.5 m above the warning track); NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photographs of 2024 (dark green pads, a yellow top on the outfield wall)",
+   "unverified": "the height of the wall between left-centre and right-centre field, new in 2024, is that of the old wall"
+  },
+  {
+   "name": "ST_yogi_terrace_bank_wall",
+   "kind": "wall_concrete",
+   "height": 0.8,
+   "thickness": 0.3,
+   "colour": "#5a5046",
+   "path": [
+    [
+     99.7,
+     990.75
+    ],
+    [
+     111.2,
+     990.75
+    ]
+   ],
+   "foot": 111.9,
+   "top": 113.0,
+   "closed": false,
+   "evidence": "photograph from the field: a low dark wall between the terrace and the bank below the stand, its top at 113.0 m; lidar2017 (the step stands at y 990.7)",
+   "unverified": "its material"
+  },
+  {
+   "name": "ST_yogi_corridor_wall_3B",
+   "kind": "wall_concrete",
+   "height": 3.0,
+   "thickness": 0.25,
+   "path": [
+    [
+     115.2,
+     997.3
+    ],
+    [
+     111.9,
+     995.4
+    ],
+    [
+     110.8,
+     997.0
+    ],
+    [
+     108.8,
+     1000.0
+    ],
+    [
+     106.6,
+     1003.2
+    ],
+    [
+     104.8,
+     1006.0
+    ],
+    [
+     103.2,
+     1007.6
+    ],
+    [
+     101.9,
+     1009.4
+    ],
+    [
+     100.7,
+     1011.6
+    ]
+   ],
+   "foot": 108.8,
+   "top": [
+    112.1,
+    112.2,
+    112.1,
+    111.7,
+    111.0,
+    110.4
+   ],
+   "closed": false,
+   "evidence": "lidar2017 (the ground drops from 112.1 to 109.1 m on this line, 4 m behind the padded wall) and 2020 ortho (the light line of its top); photograph from the field: a grey face and its light top over the padded wall",
+   "unverified": "its material; that it runs on to the outfield wall"
+  },
+  {
+   "name": "ST_yogi_side_wall_3B",
+   "kind": "wall_padded",
+   "height": 2.35,
+   "thickness": 0.3,
+   "colour": "#233a31",
+   "path": [
+    [
+     115.806,
+     997.821
+    ],
+    [
+     110.6,
+     1004.3
+    ],
+    [
+     99.7,
+     1018.9
+    ],
+    [
+     100.0,
+     1020.8
+    ]
+   ],
+   "closed": false,
+   "evidence": "photograph from the outfield of 2024: dark pads without the yellow, the high part begins 2.7 m past the stands, its top at 111.95 m"
+  },
+  {
+   "name": "ST_yogi_side_wall_3B_low",
+   "kind": "wall_padded",
+   "height": 0.95,
+   "colour": "#233a31",
+   "path": [
+    [
+     117.497,
+     995.716
+    ],
+    [
+     115.806,
+     997.821
+    ]
+   ],
+   "closed": false,
+   "evidence": "photograph from the outfield of 2024: top at 110.5 to 110.7 m"
+  },
+  {
+   "name": "ST_yogi_side_wall_1B",
+   "kind": "wall_padded",
+   "height": 2.45,
+   "thickness": 0.3,
+   "colour": "#233a31",
+   "path": [
+    [
+     224.0,
+     1007.5
+    ],
+    [
+     226.9,
+     1011.6
+    ],
+    [
+     231.9,
+     1019.2
+    ],
+    [
+     231.9,
+     1020.0
+    ]
+   ],
+   "closed": false,
+   "evidence": "photograph from the stands of 2024: a dark board by the foul pole",
+   "unverified": "where the high part ends"
+  },
+  {
+   "name": "ST_yogi_side_wall_1B_low",
+   "kind": "wall_padded",
+   "height": 1.2,
+   "colour": "#233a31",
+   "path": [
+    [
+     202.369,
+     976.111
+    ],
+    [
+     214.6,
+     994.0
+    ],
+    [
+     224.0,
+     1007.5
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it); photograph from the outfield of 2024 (a low dark wall)",
+   "unverified": "height"
+  },
+  {
+   "name": "ST_yogi_field_wall_3B",
+   "kind": "wall_padded",
+   "height": 1.6,
+   "colour": "#233a31",
+   "path": [
+    [
+     117.497,
+     995.716
+    ],
+    [
+     136.97,
+     967.906
+    ]
+   ],
+   "closed": false,
+   "evidence": "photograph from the outfield of 2024: the top at 111.2 m, 0.4 m above the walk behind it; photographs of 2024 (dark green pads, a yellow top on the outfield wall)"
+  },
+  {
+   "name": "ST_yogi_field_wall_home",
+   "kind": "wall_padded",
+   "height": 1.4,
+   "colour": "#233a31",
+   "path": [
+    [
+     146.75,
+     953.94
+    ],
+    [
+     154.988,
+     942.174
+    ],
+    [
+     161.874,
+     938.6
+    ],
+    [
+     171.265,
+     938.6
+    ],
+    [
+     178.712,
+     942.325
+    ],
+    [
+     186.596,
+     953.584
+    ]
+   ],
+   "closed": false,
+   "evidence": "photograph from the outfield of 2024: the top at 111.0 m, 0.2 m above the walk behind it; photographs of 2024 (dark green pads, a yellow top on the outfield wall)"
+  },
+  {
+   "name": "ST_yogi_field_wall_1B",
+   "kind": "wall_padded",
+   "height": 1.2,
+   "colour": "#233a31",
+   "path": [
+    [
+     196.232,
+     967.346
+    ],
+    [
+     202.369,
+     976.111
+    ]
+   ],
+   "closed": false,
+   "evidence": "lidar2017 (the front of the seating deck is 1.1 to 1.2 m above the field); photographs of 2024 (dark green pads, a yellow top on the outfield wall)"
+  },
+  {
+   "name": "ST_yogi_bullpen_fence_LCF",
+   "kind": "chain_link_black",
+   "height": 1.8,
+   "path": [
+    [
+     165.7,
+     1076.95
+    ],
+    [
+     165.7,
+     1085.1
+    ],
+    [
+     141.7,
+     1085.1
+    ],
+    [
+     141.7,
+     1076.95
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (a dark line round the pen)",
+   "unverified": "kind and height"
+  },
+  {
+   "name": "ST_yogi_bullpen_fence_RCF",
+   "kind": "chain_link_black",
+   "height": 1.8,
+   "path": [
+    [
+     212.848,
+     1056.778
+    ],
+    [
+     216.2,
+     1062.288
+    ],
+    [
+     195.527,
+     1074.867
+    ],
+    [
+     192.174,
+     1069.357
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP 2025 (0.3 m, laid on the 2020 ortho by the stands; high things lean 0.7 m east in it) (a dark line round the pen)",
+   "unverified": "kind and height"
+  }
+ ],
+ "stands": [
+  {
+   "name": "ST_yogi_stand_3B_left",
+   "ring": [
+    [
+     124.036,
+     986.378
+    ],
+    [
+     117.497,
+     995.716
+    ],
+    [
+     103.121,
+     985.65
+    ],
+    [
+     109.66,
+     976.312
+    ]
+   ],
+   "front": [
+    [
+     124.036,
+     986.378
+    ],
+    [
+     117.497,
+     995.716
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 12,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_left_aisle",
+   "ring": [
+    [
+     124.954,
+     985.067
+    ],
+    [
+     124.036,
+     986.378
+    ],
+    [
+     109.66,
+     976.312
+    ],
+    [
+     110.578,
+     975.001
+    ]
+   ],
+   "front": [
+    [
+     124.954,
+     985.067
+    ],
+    [
+     124.036,
+     986.378
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 10,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 1,
+     "first": 115.367,
+     "rise": 0.133,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_mid_far",
+   "ring": [
+    [
+     130.517,
+     977.122
+    ],
+    [
+     124.954,
+     985.067
+    ],
+    [
+     111.397,
+     975.575
+    ],
+    [
+     116.96,
+     967.629
+    ]
+   ],
+   "front": [
+    [
+     130.517,
+     977.122
+    ],
+    [
+     124.954,
+     985.067
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 11,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_mid_aisle",
+   "ring": [
+    [
+     131.492,
+     975.729
+    ],
+    [
+     130.517,
+     977.122
+    ],
+    [
+     116.141,
+     967.055
+    ],
+    [
+     117.116,
+     965.663
+    ]
+   ],
+   "front": [
+    [
+     131.492,
+     975.729
+    ],
+    [
+     130.517,
+     977.122
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 10,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 1,
+     "first": 115.367,
+     "rise": 0.133,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_mid",
+   "ring": [
+    [
+     136.941,
+     967.947
+    ],
+    [
+     131.492,
+     975.729
+    ],
+    [
+     117.116,
+     965.663
+    ],
+    [
+     122.565,
+     957.881
+    ]
+   ],
+   "front": [
+    [
+     136.941,
+     967.947
+    ],
+    [
+     131.492,
+     975.729
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 12,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_dugout_aisle_far",
+   "ring": [
+    [
+     136.377,
+     965.354
+    ],
+    [
+     135.344,
+     966.829
+    ],
+    [
+     122.565,
+     957.881
+    ],
+    [
+     123.598,
+     956.406
+    ]
+   ],
+   "front": [
+    [
+     136.377,
+     965.354
+    ],
+    [
+     135.344,
+     966.829
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.48,
+    111.15
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.36,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 10,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 1,
+     "first": 115.367,
+     "rise": 0.133,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.1,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_dugout",
+   "ring": [
+    [
+     142.055,
+     957.245
+    ],
+    [
+     136.377,
+     965.354
+    ],
+    [
+     123.598,
+     956.406
+    ],
+    [
+     129.276,
+     948.297
+    ]
+   ],
+   "front": [
+    [
+     142.055,
+     957.245
+    ],
+    [
+     136.377,
+     965.354
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.48,
+    111.15
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.36,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 12,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.1,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_dugout_aisle",
+   "ring": [
+    [
+     142.915,
+     956.016
+    ],
+    [
+     142.055,
+     957.245
+    ],
+    [
+     130.095,
+     948.87
+    ],
+    [
+     130.956,
+     947.642
+    ]
+   ],
+   "front": [
+    [
+     142.915,
+     956.016
+    ],
+    [
+     142.055,
+     957.245
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.48,
+    111.15
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.36,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 8,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 2,
+     "first": 115.065,
+     "rise": 0.218,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.1,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_dugout_home",
+   "ring": [
+    [
+     145.324,
+     952.575
+    ],
+    [
+     142.915,
+     956.016
+    ],
+    [
+     130.956,
+     947.642
+    ],
+    [
+     133.365,
+     944.201
+    ]
+   ],
+   "front": [
+    [
+     145.324,
+     952.575
+    ],
+    [
+     142.915,
+     956.016
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.48,
+    111.15
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.36,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.1,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_home",
+   "ring": [
+    [
+     150.134,
+     949.107
+    ],
+    [
+     146.922,
+     953.694
+    ],
+    [
+     133.365,
+     944.201
+    ],
+    [
+     136.577,
+     939.614
+    ]
+   ],
+   "front": [
+    [
+     150.134,
+     949.107
+    ],
+    [
+     146.922,
+     953.694
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_home_aisle",
+   "ring": [
+    [
+     151.051,
+     947.796
+    ],
+    [
+     150.134,
+     949.107
+    ],
+    [
+     136.577,
+     939.614
+    ],
+    [
+     137.494,
+     938.303
+    ]
+   ],
+   "front": [
+    [
+     151.051,
+     947.796
+    ],
+    [
+     150.134,
+     949.107
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 8,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 2,
+     "first": 115.065,
+     "rise": 0.218,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_3B_home_corner",
+   "ring": [
+    [
+     154.254,
+     943.223
+    ],
+    [
+     151.051,
+     947.796
+    ],
+    [
+     137.494,
+     938.303
+    ],
+    [
+     143.334,
+     929.963
+    ]
+   ],
+   "front": [
+    [
+     154.254,
+     943.223
+    ],
+    [
+     151.051,
+     947.796
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.11,
+     "rise": 0.193,
+     "tread": 0.83
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_aisle_3B",
+   "ring": [
+    [
+     154.802,
+     942.44
+    ],
+    [
+     154.254,
+     943.223
+    ],
+    [
+     143.334,
+     929.963
+    ],
+    [
+     143.574,
+     929.621
+    ]
+   ],
+   "front": [
+    [
+     154.802,
+     942.44
+    ],
+    [
+     154.254,
+     943.223
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.8
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.303,
+     "rise": 0.0,
+     "tread": 0.31
+    },
+    {
+     "rows": 8,
+     "first": 113.496,
+     "rise": 0.193,
+     "tread": 0.83
+    },
+    {
+     "rows": 2,
+     "first": 115.065,
+     "rise": 0.218,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.05,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.5,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_aisle",
+   "ring": [
+    [
+     155.487,
+     941.915
+    ],
+    [
+     154.7,
+     942.324
+    ],
+    [
+     143.472,
+     929.505
+    ],
+    [
+     143.812,
+     929.328
+    ]
+   ],
+   "front": [
+    [
+     155.487,
+     941.915
+    ],
+    [
+     154.7,
+     942.324
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.293,
+     "rise": 0.0,
+     "tread": 0.27
+    },
+    {
+     "rows": 8,
+     "first": 113.486,
+     "rise": 0.193,
+     "tread": 0.81
+    },
+    {
+     "rows": 2,
+     "first": 115.065,
+     "rise": 0.228,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.66,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W",
+   "ring": [
+    [
+     156.425,
+     941.429
+    ],
+    [
+     155.487,
+     941.915
+    ],
+    [
+     143.812,
+     929.328
+    ],
+    [
+     148.801,
+     926.739
+    ]
+   ],
+   "front": [
+    [
+     156.425,
+     941.429
+    ],
+    [
+     155.487,
+     941.915
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.1,
+     "rise": 0.193,
+     "tread": 0.81
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.66,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_portal",
+   "ring": [
+    [
+     158.022,
+     940.599
+    ],
+    [
+     156.425,
+     941.429
+    ],
+    [
+     148.801,
+     926.739
+    ],
+    [
+     150.398,
+     925.91
+    ]
+   ],
+   "front": [
+    [
+     158.022,
+     940.599
+    ],
+    [
+     156.425,
+     941.429
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 0,
+     "first": 112.22,
+     "rise": 0.0
+    }
+   ],
+   "aisles": [
+    {
+     "width": 11.41,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_mid",
+   "ring": [
+    [
+     158.2,
+     940.507
+    ],
+    [
+     158.022,
+     940.599
+    ],
+    [
+     150.398,
+     925.91
+    ],
+    [
+     150.576,
+     925.818
+    ]
+   ],
+   "front": [
+    [
+     158.2,
+     940.507
+    ],
+    [
+     158.022,
+     940.599
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.1,
+     "rise": 0.193,
+     "tread": 0.81
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.66,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_passage",
+   "ring": [
+    [
+     157.899,
+     936.889
+    ],
+    [
+     156.656,
+     937.534
+    ],
+    [
+     150.576,
+     925.818
+    ],
+    [
+     151.818,
+     925.173
+    ]
+   ],
+   "front": [
+    [
+     157.899,
+     936.889
+    ],
+    [
+     156.656,
+     937.534
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    3.65,
+    112.22
+   ],
+   "tiers": [
+    {
+     "rows": 10,
+     "first": 113.1,
+     "rise": 0.193,
+     "tread": 0.81
+    }
+   ],
+   "aisles": [],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_east",
+   "ring": [
+    [
+     160.035,
+     939.555
+    ],
+    [
+     159.442,
+     939.862
+    ],
+    [
+     151.818,
+     925.173
+    ],
+    [
+     156.849,
+     922.562
+    ]
+   ],
+   "front": [
+    [
+     160.035,
+     939.555
+    ],
+    [
+     159.442,
+     939.862
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.1,
+     "rise": 0.193,
+     "tread": 0.81
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.66,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_W_aisle_H",
+   "ring": [
+    [
+     162.26,
+     938.4
+    ],
+    [
+     160.035,
+     939.555
+    ],
+    [
+     156.849,
+     922.562
+    ],
+    [
+     158.221,
+     921.85
+    ]
+   ],
+   "front": [
+    [
+     162.26,
+     938.4
+    ],
+    [
+     160.035,
+     939.555
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.72,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.293,
+     "rise": 0.0,
+     "tread": 0.27
+    },
+    {
+     "rows": 8,
+     "first": 113.486,
+     "rise": 0.193,
+     "tread": 0.81
+    },
+    {
+     "rows": 2,
+     "first": 115.065,
+     "rise": 0.228,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.66,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home",
+   "ring": [
+    [
+     162.301,
+     938.6
+    ],
+    [
+     171.094,
+     938.6
+    ],
+    [
+     174.234,
+     925.3
+    ],
+    [
+     159.055,
+     925.3
+    ]
+   ],
+   "front": [
+    [
+     162.301,
+     938.6
+    ],
+    [
+     171.094,
+     938.6
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.79,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.19,
+     "tread": 0.85
+    },
+    {
+     "rows": 6,
+     "first": 113.14,
+     "rise": 0.185,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.03,
+     "level": 112.22
+    }
+   ],
+   "back": 114.15,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_E_aisle_H",
+   "ring": [
+    [
+     171.105,
+     938.52
+    ],
+    [
+     173.979,
+     939.958
+    ],
+    [
+     176.264,
+     922.82
+    ],
+    [
+     174.965,
+     922.17
+    ]
+   ],
+   "front": [
+    [
+     171.105,
+     938.52
+    ],
+    [
+     173.979,
+     939.958
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.32,
+     "rise": 0.0,
+     "tread": 0.25
+    },
+    {
+     "rows": 8,
+     "first": 113.51,
+     "rise": 0.19,
+     "tread": 0.8
+    },
+    {
+     "rows": 2,
+     "first": 115.07,
+     "rise": 0.23,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.68,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.53,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_E_wedge",
+   "ring": [
+    [
+     173.112,
+     925.301
+    ],
+    [
+     174.107,
+     925.799
+    ],
+    [
+     174.965,
+     922.169
+    ],
+    [
+     174.173,
+     921.773
+    ]
+   ],
+   "front": [
+    [
+     173.112,
+     925.301
+    ],
+    [
+     174.107,
+     925.799
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.8,
+    114.46
+   ],
+   "tiers": [
+    {
+     "rows": 2,
+     "first": 114.65,
+     "rise": 0.19,
+     "tread": 0.8
+    },
+    {
+     "rows": 2,
+     "first": 115.07,
+     "rise": 0.23,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 0.0,
+     "level": 115.07
+    }
+   ],
+   "back": 115.53,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "evidence": "Levels of the aisle beside it; the photograph from the field of 2024: the steps go up to the side wall of the press box.",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_E",
+   "ring": [
+    [
+     173.979,
+     939.958
+    ],
+    [
+     178.08,
+     942.008
+    ],
+    [
+     187.414,
+     928.396
+    ],
+    [
+     176.264,
+     922.82
+    ]
+   ],
+   "front": [
+    [
+     173.979,
+     939.958
+    ],
+    [
+     178.08,
+     942.008
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 10,
+     "first": 113.13,
+     "rise": 0.19,
+     "tread": 0.8
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.68,
+     "level": 112.22
+    }
+   ],
+   "back": 115.53,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_home_E_aisle",
+   "ring": [
+    [
+     178.08,
+     942.008
+    ],
+    [
+     178.956,
+     942.447
+    ],
+    [
+     189.974,
+     929.676
+    ],
+    [
+     187.414,
+     928.396
+    ]
+   ],
+   "front": [
+    [
+     178.08,
+     942.008
+    ],
+    [
+     178.956,
+     942.447
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.82,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 110.99,
+     "rise": 0.19,
+     "tread": 0.83
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.32,
+     "rise": 0.0,
+     "tread": 0.25
+    },
+    {
+     "rows": 8,
+     "first": 113.51,
+     "rise": 0.19,
+     "tread": 0.8
+    },
+    {
+     "rows": 2,
+     "first": 115.07,
+     "rise": 0.23,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 3.68,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.53,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_home",
+   "ring": [
+    [
+     178.869,
+     942.548
+    ],
+    [
+     182.065,
+     947.113
+    ],
+    [
+     195.867,
+     937.448
+    ],
+    [
+     190.223,
+     929.387
+    ]
+   ],
+   "front": [
+    [
+     178.869,
+     942.548
+    ],
+    [
+     182.065,
+     947.113
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.87,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 10,
+     "first": 113.14,
+     "rise": 0.195,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_home_aisle",
+   "ring": [
+    [
+     182.065,
+     947.113
+    ],
+    [
+     183.04,
+     948.505
+    ],
+    [
+     196.842,
+     938.84
+    ],
+    [
+     195.867,
+     937.448
+    ]
+   ],
+   "front": [
+    [
+     182.065,
+     947.113
+    ],
+    [
+     183.04,
+     948.505
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.87,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.335,
+     "rise": 0.0,
+     "tread": 0.35
+    },
+    {
+     "rows": 8,
+     "first": 113.53,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 2,
+     "first": 115.103,
+     "rise": 0.208,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_home_far",
+   "ring": [
+    [
+     183.04,
+     948.505
+    ],
+    [
+     186.596,
+     953.584
+    ],
+    [
+     200.399,
+     943.919
+    ],
+    [
+     196.842,
+     938.84
+    ]
+   ],
+   "front": [
+    [
+     183.04,
+     948.505
+    ],
+    [
+     186.596,
+     953.584
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.87,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 10,
+     "first": 113.14,
+     "rise": 0.195,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_dugout_home",
+   "ring": [
+    [
+     188.234,
+     952.437
+    ],
+    [
+     190.299,
+     955.386
+    ],
+    [
+     202.463,
+     946.868
+    ],
+    [
+     200.399,
+     943.919
+    ]
+   ],
+   "front": [
+    [
+     188.234,
+     952.437
+    ],
+    [
+     190.299,
+     955.386
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.57,
+    111.2
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.39,
+     "rise": 0.2,
+     "tread": 0.85
+    },
+    {
+     "rows": 10,
+     "first": 113.14,
+     "rise": 0.195,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_dugout_aisle",
+   "ring": [
+    [
+     190.299,
+     955.386
+    ],
+    [
+     191.389,
+     956.942
+    ],
+    [
+     203.553,
+     948.424
+    ],
+    [
+     202.463,
+     946.868
+    ]
+   ],
+   "front": [
+    [
+     190.299,
+     955.386
+    ],
+    [
+     191.389,
+     956.942
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.57,
+    111.2
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.39,
+     "rise": 0.2,
+     "tread": 0.85
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.335,
+     "rise": 0.0,
+     "tread": 0.35
+    },
+    {
+     "rows": 8,
+     "first": 113.53,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 2,
+     "first": 115.103,
+     "rise": 0.208,
+     "tread": 0.3
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_dugout",
+   "ring": [
+    [
+     191.389,
+     956.942
+    ],
+    [
+     196.895,
+     964.806
+    ],
+    [
+     209.06,
+     956.288
+    ],
+    [
+     203.553,
+     948.424
+    ]
+   ],
+   "front": [
+    [
+     191.389,
+     956.942
+    ],
+    [
+     196.895,
+     964.806
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.57,
+    111.2
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.39,
+     "rise": 0.2,
+     "tread": 0.85
+    },
+    {
+     "rows": 11,
+     "first": 113.14,
+     "rise": 0.195,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_dugout_aisle_far",
+   "ring": [
+    [
+     196.895,
+     964.806
+    ],
+    [
+     197.87,
+     966.198
+    ],
+    [
+     210.035,
+     957.681
+    ],
+    [
+     209.06,
+     956.288
+    ]
+   ],
+   "front": [
+    [
+     196.895,
+     964.806
+    ],
+    [
+     197.87,
+     966.198
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.57,
+    111.2
+   ],
+   "tiers": [
+    {
+     "rows": 3,
+     "first": 111.39,
+     "rise": 0.2,
+     "tread": 0.85
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.335,
+     "rise": 0.0,
+     "tread": 0.35
+    },
+    {
+     "rows": 9,
+     "first": 113.53,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 1,
+     "first": 115.305,
+     "rise": 0.215,
+     "tread": 0.2
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_end",
+   "ring": [
+    [
+     196.232,
+     967.346
+    ],
+    [
+     201.451,
+     974.8
+    ],
+    [
+     215.254,
+     965.135
+    ],
+    [
+     210.035,
+     957.681
+    ]
+   ],
+   "front": [
+    [
+     196.232,
+     967.346
+    ],
+    [
+     201.451,
+     974.8
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.87,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 11,
+     "first": 113.14,
+     "rise": 0.195,
+     "tread": 0.85
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
+  },
+  {
+   "name": "ST_yogi_stand_1B_end_aisle",
+   "ring": [
+    [
+     201.451,
+     974.8
+    ],
+    [
+     202.369,
+     976.111
+    ],
+    [
+     216.172,
+     966.446
+    ],
+    [
+     215.254,
+     965.135
+    ]
+   ],
+   "front": [
+    [
+     201.451,
+     974.8
+    ],
+    [
+     202.369,
+     976.111
+    ]
+   ],
+   "sections": 1,
+   "style": "bowl",
+   "walk": [
+    0.87,
+    110.82
+   ],
+   "tiers": [
+    {
+     "rows": 5,
+     "first": 111.0,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 5,
+     "first": 112.4,
+     "rise": 0.18,
+     "tread": 0.27
+    },
+    {
+     "rows": 1,
+     "first": 113.335,
+     "rise": 0.0,
+     "tread": 0.35
+    },
+    {
+     "rows": 9,
+     "first": 113.53,
+     "rise": 0.195,
+     "tread": 0.85
+    },
+    {
+     "rows": 1,
+     "first": 115.305,
+     "rise": 0.215,
+     "tread": 0.2
+    }
+   ],
+   "aisles": [
+    {
+     "width": 2.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    },
+    {
+     "width": 0.0,
+     "level": 112.22
+    }
+   ],
+   "back": 115.52,
+   "base": 109.3,
+   "aisle_width": 1.2,
+   "inset": 0.13,
+   "evidence": "LiDAR 2017 (levels of walk, rows, cross aisle and concourse on sections square to the rows, 5 cm); 2020 ortho (aisles, ends); photographs of 2024 (five steps from the cross aisle up to the upper tier, the two ways through on the third base side of home).",
+   "unverified": "The rise of single rows inside a tier is a line through the measured levels (3 cm). The one or two steps of an aisle from the last row up to the concourse are not seen in any photograph. The chairs, benches and guards on it are the area yogistadium's."
   }
  ],
  "points": [
   {
-   "name": "ST_yogi_light_pole_home_3B",
-   "kind": "light_pole",
+   "name": "ST_yogi_terrace_evergreen",
+   "kind": "tree",
    "at": [
-    120.18,
-    934.26
+    104.4,
+    1004.6
    ],
-   "height": 31.4,
-   "angle": 47.5,
-   "evidence": "lidar2017 (head returns up to 144.00 m, ground 112.61 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
+   "height": 4.4,
+   "crown": 4.2,
+   "species": "white_pine",
+   "evidence": "photograph from the field and drone photograph of 2024: an evergreen on the bank below the terrace, its top at 116 m",
+   "unverified": "its species; its place along the bank to 0.7 m"
   },
   {
-   "name": "ST_yogi_light_pole_home_1B",
-   "kind": "light_pole",
+   "name": "ST_yogi_garden_tree",
+   "kind": "tree",
    "at": [
-    219.72,
-    929.27
+    180.2,
+    904.6
    ],
-   "height": 25.8,
-   "angle": 134.0,
-   "evidence": "lidar2017 (head returns up to 145.44 m, ground 119.64 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
+   "height": 6.2,
+   "crown": 5.0,
+   "species": "american_beech",
+   "evidence": "photograph of 2024 from the outfield: a weeping tree in the bed between the gate and the ticket block, its top 1.4 m over the pylons; lidar2017 (its place)",
+   "unverified": "its species"
   },
   {
-   "name": "ST_yogi_light_pole_3B",
-   "kind": "light_pole",
-   "at": [
-    101.69,
-    986.86
+   "name": "ST_yogi_garden_shrubs",
+   "kind": "clump",
+   "ring": [
+    [
+     176.0,
+     904.2
+    ],
+    [
+     178.4,
+     904.2
+    ],
+    [
+     178.4,
+     908.2
+    ],
+    [
+     176.0,
+     909.8
+    ]
    ],
-   "height": 29.0,
-   "angle": -2.0,
-   "evidence": "lidar2017 (head returns up to 141.80 m, ground 112.83 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
-  },
-  {
-   "name": "ST_yogi_light_pole_LF",
-   "kind": "light_pole",
-   "at": [
-    106.86,
-    1045.35
-   ],
-   "height": 32.3,
-   "angle": -45.6,
-   "evidence": "lidar2017 (head returns up to 141.23 m, ground 108.89 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
-  },
-  {
-   "name": "ST_yogi_light_pole_LCF",
-   "kind": "light_pole",
-   "at": [
-    139.58,
-    1075.1
-   ],
-   "height": 32.5,
-   "angle": -73.6,
-   "evidence": "lidar2017 (head returns up to 141.29 m, ground 108.81 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
-  },
-  {
-   "name": "ST_yogi_light_pole_RCF",
-   "kind": "light_pole",
-   "at": [
-    194.65,
-    1075.22
-   ],
-   "height": 32.4,
-   "angle": -107.4,
-   "evidence": "lidar2017 (head returns up to 141.26 m, ground 108.85 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
-  },
-  {
-   "name": "ST_yogi_light_pole_RF",
-   "kind": "light_pole",
-   "at": [
-    228.59,
-    1046.1
-   ],
-   "height": 32.0,
-   "angle": -135.4,
-   "evidence": "lidar2017 (head returns up to 141.38 m, ground 109.35 m; position = centre of the head returns); aerial photo 2024",
-   "unverified": "2024 LED fixtures assumed on the old poles; pole drawn under the centre of the heads"
-  },
-  {
-   "name": "ST_yogi_scoreboard",
-   "kind": "scoreboard",
-   "at": [
-    123.28,
-    1060.15
-   ],
-   "angle": -47.4,
-   "width": 16.5,
-   "board_height": 4.5,
-   "evidence": "lidar2017 (a 16.5 m straight band of single returns at 42.6 deg behind the left-field wall, top 119.1 m, ground 108.9 m); https://en.wikipedia.org/wiki/Yogi_Berra_Stadium (720 sq ft video board in left field, 2018; new scoreboard 2024)",
-   "unverified": "face height (about 4.5 m, from public descriptions); the 2024 board assumed in the same place; faces home plate",
-   "clear": 5.7
+   "spacing": 1.1,
+   "look": "green",
+   "height": 1.0,
+   "width": 1.2,
+   "evidence": "photograph of 2024 from the outfield: bushes fill the bed up to the stair",
+   "unverified": "their kinds, and each one's place"
   }
  ]
 }
