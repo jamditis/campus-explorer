@@ -27,7 +27,8 @@ def whole(plan):
         roof = Roof(plan, r)
         out.append(("_" + r["name"], *roof.made()))
         more = roof.guards(seen=False)
-        plates, rails, points = plates + more[0], rails + more[1], points + roof.points()
+        plates, rails = plates + more[0], rails + more[1]
+        points += roof.points("rods_unseen")
     out.append(("_guards_north_and_west_UNVERIFIED", [("red", plates)], rails))
     out.append(("_lightning_rods_UNVERIFIED", [], points))
     brackets = [f for b in plan["brackets"] for f in arms(plan, b)]
@@ -36,13 +37,18 @@ def whole(plan):
 
 
 def arms(plan, b):
-    """The curved arms under an eave, along one wall."""
+    """The curved arms under an eave, along one wall; the high ones carry a beam of their own."""
     line, z = Line(b["wall"][0], b["wall"][1]), b["z"]
     shape = plan["arms"][b["kind"]]
     ring = [(o, z + h) for o, h in shape["ring"]]
     k = 0 if abs(line.w[0]) > 0.5 else 1
     places = [(v - line.start[k]) * line.w[k] for v in b["at"]]
-    return [f for a in places for f in lowroof.bracket(line, a, shape["wide"], ring)]
+    out = [f for a in places for f in lowroof.bracket(line, a, shape["wide"], ring)]
+    if "beam" in shape:
+        (far, low, high), wide = shape["beam"], shape["wide"] + 0.04
+        ring = [(-0.03, z + low), (far, z + low), (far, z + high), (-0.03, z + high)]
+        out += [f for a in places for f in lowroof.bracket(line, a, wide, ring)]
+    return out
 
 
 class Roof:
@@ -90,6 +96,9 @@ class Roof:
         out.append({"red": self.backs()})
         plates, rods = self.guards(seen=True)
         out.append({"red": plates})
+        if r.get("flashing"):
+            out.append({"soffit": self.flashing()})
+        rods += self.points("rods")
         return [(key, faces) for key, faces in merged(*out).items() if faces], rods
 
     def boards(self):
@@ -119,6 +128,17 @@ class Roof:
             out += upright(line, [*ring, (-0.05, q[2] - 0.04)], d)
         return out
 
+    def flashing(self):
+        """The metal strip over the tiles where a roof ends at a wall."""
+        n, out = self.p["flashing"], []
+        for p, q in self.tops:
+            line, long = blocks.side([q[:2], p[:2]], 0)
+            if long > 0.5 and p[2] == q[2]:
+                z0, z1 = (p[2] + z for z in n["z"])
+                ring = [(0.0, z0), (long, z0), (long, z1), (0.0, z1)]
+                out += upright(line, ring, (-n["out"] - 0.02 * (len(out) > 0), 0.03))
+        return out
+
     def guards(self, seen):
         """The snow guards on the slopes that photographs show, east and south, or on the others."""
         g, plates, rods = self.p["guards"], [], []
@@ -133,25 +153,26 @@ class Roof:
                 if e + 0.2 > max(d for _, d in flat):
                     continue
                 a = _across(flat, e)
-                z, phase = z0 + fall * e, g["phase"] + 2 * n % 3 * g["pitch"] / 3
+                z, phase = z0 + fall * e, self.r.get("phase", g["phase"]) + n % 2 * g["pitch"] / 2
                 more, rails = rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
                 plates, rods = plates + more, rods + rails
         return plates, rods
 
-    def points(self):
-        """Lightning rods at the given places on the crest."""
+    def points(self, key):
+        """Lightning rods at the given places on the roof."""
         n = self.p["rods"]
         return [
             ("galvanised", n["radius"], (*p[:2], p[2]), (*p[:2], p[2] + n["high"]))
-            for p in self.r.get("rods", ())
+            for p in self.r.get(key, ())
         ]
 
 
 def eave(n):
     """The closed bars along an eave: [(material, how much longer than the path, profile)]."""
-    back, (low, rim), (d, foot) = n["back"], n["gutter"], n["board"]
-    front = [(d, low), (-0.07, low), (-0.05, low + 0.05), (-0.005, low + 0.1), (0.02, low + 0.12)]
-    trough = [*front, (0.02, rim), (0.0, rim), (-0.02, rim - 0.06), (back + 0.05, rim - 0.06)]
+    back, (low, rim), (d, foot), e = n["back"], n["gutter"], n["board"], -n["lip"]
+    front = [(d, low), (e - 0.07, low), (e - 0.05, low + 0.05), (e - 0.005, low + 0.1)]
+    trough = [*front, (e + 0.02, low + 0.12), (e + 0.02, rim), (e, rim), (e - 0.02, rim - 0.06)]
+    trough.append((back + 0.05, rim - 0.06))
     trough += [(back + 0.05, n["behind"]), (back, n["behind"])]  # up into the tiles' board
     inner, wall = n["wall"]
     return [

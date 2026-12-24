@@ -43,7 +43,7 @@ UNSEEN = {
     },
     "roofs": {
         "_west_lean_to_north", "_north_small_brackets", "_guards_north_and_west",
-        "_lightning_rods",
+        "_lightning_rods", "_north_pavilion_brackets",
     },
     "fittings": {"_north_pipes"},
     "rooftop": {

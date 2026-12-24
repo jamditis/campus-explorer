@@ -13,10 +13,6 @@ MASS = Mass(ALL)
 MIDDLE = -0.155  # u: the axis of the east front
 
 
-def top(name, *labels):
-    return bounds([f for at in labels for f in of(name, at)])[2][1]
-
-
 def panes(line, deep=0.3, parts=("walls",), wide=0.6):
     """The windows of a side, as (from, to, low, high), one for each pane between thick bars."""
     pieces = [p for n in parts for _, more, _ in WHOLE[n] for p in more]
@@ -37,7 +33,20 @@ class Heights(unittest.TestCase):
             "_low_building": 145.72,
         }.items():
             with self.subTest(label):
-                self.assertAlmostEqual(top("roofs", label), z + 0.08, delta=0.09)
+                high = bounds(of("roofs", label, "tile"))[2][1]
+                self.assertAlmostEqual(high, z + 0.08, delta=0.09)
+
+    def test_the_eaves_reach_as_far_as_the_photographs_show(self):
+        """The lip of the gutter and the foot of the board under it, on the east side."""
+        for label, axis, lip, foot in (
+            ("_south_pavilion", 0, 30.88, 162.83),
+            ("_east_front", 0, 30.02, 160.14),
+            ("_stair_bay", 0, 28.99, 160.07),
+        ):
+            with self.subTest(label):
+                red = [f for i in islands(of("roofs", label, "red")) for f in i if len(i) < 60]
+                self.assertAlmostEqual(bounds(red)[axis][1], lip, delta=0.05)
+                self.assertAlmostEqual(bounds(red)[2][0], foot, delta=0.05)
 
     def test_the_copings_of_the_portals(self):
         for label, z in (
