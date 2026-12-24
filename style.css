@@ -65,7 +65,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #weather-note{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0 0}
 .sun{min-width:0;border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
 .sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
-.sun .row{flex-wrap:wrap}.sun .row>input{flex-basis:100%} /* the date over its two buttons: beside them it cut "Afternoon" off */
+.sun .row{flex-wrap:wrap;clear:left}.sun .row>input{flex-basis:100%} /* the date over its two buttons: beside them it cut "Afternoon" off */
 #sun-readout{margin-bottom:0;font-variant-numeric:tabular-nums}
 
 /* ---- loading, errors, toast, help ---- */
@@ -91,8 +91,14 @@ dialog form{margin-top:14px;text-align:right}
 /* a first visit: the still of the opening view under the overlay (today's gradient shows if it is missing), the
    welcome card over both, a small progress line at the top; the overlay cross-fades into the live view */
 html.poster #load{place-items:start center;transition:opacity 1s ease,visibility 0s 1s;
-  background:url(poster-wide.webp) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}
-@media (orientation:portrait){html.poster #load{background-image:url(poster-tall.webp),radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}}
+  --still:url(viewer/poster-summer-wide.webp);background:var(--still) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}
+html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-wide.webp)}
+html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
+@media (orientation:portrait){
+  html.poster #load{--still:url(viewer/poster-summer-tall.webp)}
+  html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-tall.webp)}
+  html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
+}
 html.poster :is(.load-floor,.load-mark,.load-title){display:none}
 html.poster .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.poster #load-text{font-size:12px}

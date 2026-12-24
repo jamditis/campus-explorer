@@ -2,15 +2,17 @@
 // (viewer/growntrees.js): near the eye and in the middle distance as meshes, past the swap (viewer/treelod-math.js SWAP) as cards, squares with a picture of the
 // same tree (viewer/treecards.js). Until a kind has grown its trees are cards at every distance, so the first view waits for none. The trees of the land
 // beyond, from the land cover, are always cards. This module knows which tree stands where, and picks what draws of it, at most every PICK_MS.
-// While leaves lie on the ground or snow does (viewer/weather.js setBare), what sheds stands bare, in the same three versions.
+// When the season (viewer/season-math.js) or a snow (viewer/weather.js setBare) has taken the leaves, what sheds stands bare, in the same three versions.
 // Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have levels of their own (viewer/plants.js).
 import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
+import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
+import { woodsBare, woodsOn } from './viewer/season-math.js';
 import { farCells, crowdBook, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees, standInTrees } from './viewer/trees-find.js';
 import { borrowRow, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
-import { loadCards, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
 const FAR = 2600; // no tree of the campus is drawn past this, m
@@ -29,18 +31,19 @@ const PICK_MS = 250;
  */
 export function crownLook(m) {
   m.onBeforeCompile = sh => {
-    sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.crown) };
+    sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.crown) }; sh.uniforms.wxWoods = WOODS;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrP;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCrP; flat varying float vCrSort;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vCrP = position * 2.6;
+        vCrP = position * 2.6; vCrSort = 0.5;
         #ifdef USE_INSTANCING
-          vCrP += instanceMatrix[3].xyz * 0.37; // a seed per tree
+          vCrP += instanceMatrix[3].xyz * 0.37; vCrSort = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); // a seed per tree
         #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vCrP;
+        varying vec3 vCrP; flat varying float vCrSort;
         vec3 crClump(vec3 p) { return sin(p.yzx * 1.7 + sin(p.zxy * 2.3)); }`)
+      .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WOOD}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 crG = crClump(vCrP);
         float crFace = abs(dot(normal, normalize(vViewPosition)));
@@ -48,8 +51,9 @@ export function crownLook(m) {
         // bent toward the eye at the rim, so the leaves there are lit as the crown's side and not as its edge
         normal = normalize(normal + 0.5 * mat3(viewMatrix) * (crG * vec3(1.0, 0.6, 1.0)) + (1.0 - crFace) * 0.6 * normalize(vViewPosition));
         float crUp = (vec4(normal, 0.0) * viewMatrix).y; // the bent normal in the world: up is the sky side
-        diffuseColor.rgb *= 1.25 * (0.92 + 0.16 * crG.z) * (0.82 + 0.3 * max(crUp, 0.0)) * (1.0 + 0.25 * (1.0 - crFace));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.12) * (0.8 + 0.4 * crG.z), 0.8 * wxGround.w); // leafless`);
+        vec4 crWood = wxCrown(diffuseColor.rgb, vCrSort, 1.0); // in the season of the woods round it
+        diffuseColor.rgb = crWood.rgb * 1.25 * (0.92 + 0.16 * crG.z) * (0.82 + 0.3 * max(crUp, 0.0)) * (1.0 + 0.25 * (1.0 - crFace));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${BARE_WOOD.join(', ')}) * (0.8 + 0.4 * crG.z), 0.8 * crWood.a); // leafless`);
   };
   m.customProgramCacheKey = () => 'crownLook';
   m.needsUpdate = true;
@@ -74,7 +78,7 @@ export function createTrees(app, onChange = () => {}) {
     do { jobs[0](); jobs.shift(); } while (jobs.length && (deadline ? deadline.timeRemaining() > 2 : performance.now() - t0 < 8));
     if (jobs.length) idle(pump); else { update(true); onChange(true); }
   }
-  let bare = 0, picked = 0, cold = false, fallen = false; // the share of the leaves that is down, and at the last pick; it is or will be white; the season has taken leaves
+  let bare = 0, picked = 0, cold = false; // the share of the leaves that the snow has taken, and at the last pick; it is or will be white
   const im4 = new THREE.Matrix4(), cq = new THREE.Quaternion(), cs = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 
   // ---- the cards of the campus's trees: one instanced mesh ----
@@ -88,8 +92,8 @@ export function createTrees(app, onChange = () => {}) {
     imp.geometry.setAttribute('cardSp', pool.row = make(2)); imp.geometry.setAttribute('cardIn', pool.in = make(3));
   }
   room(1);
-  function setCard(i, t, leafIn, woodIn, down) {
-    pool.matrix.array.set(t.m, i * 16); pool.colour.array.set(t.colour, i * 3); pool.row.array[i * 2] = t.row; pool.row.array[i * 2 + 1] = t.crowd;
+  function setCard(i, t, leafIn, woodIn, down, colour = t.colour) {
+    pool.matrix.array.set(t.m, i * 16); pool.colour.array.set(colour, i * 3); pool.row.array[i * 2] = t.row; pool.row.array[i * 2 + 1] = t.crowd * open;
     pool.in.array[i * 3] = leafIn; pool.in.array[i * 3 + 1] = woodIn; pool.in.array[i * 3 + 2] = down;
   }
   function sendCards(n) {
@@ -105,12 +109,18 @@ export function createTrees(app, onChange = () => {}) {
     readTarget(...draw);
   }
   // { meta, maps, mat, depth } once the pictures are in; they come with the tiles, for the first view shows them. Until then no tree is
-  // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the same with the trees without leaves
+  // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the materials that can lose their leaves,
+  // once the picture of the trees without them is in (`bareIn`): with the first view when the season has taken leaves, else before the first snow
   let cards = null, winter = null, coming = null, dressed = false;
+  const bareIn = async () => { const bare = await loadBare(), { meta, maps } = await loadCards(); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
+  const fallen = () => (season?.most ?? 0) > 0; // the season has taken leaves
+  const picturesIn = async () => { // the day may change meanwhile; without the picture of the bare trees all stand in summer green, and the day is asked for again (`day`)
+    const [a] = await Promise.all([loadCards(), fallen() && !winter && loadBare().then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
+  };
   function cardsIn() {
-    return coming ??= loadCards().then(a => {
+    return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
-      wear(cards); imp.visible = true; for (const e of tiles.values()) for (const t of e.trees) t.row = rowOf(rows, t);
+      wear(dressed && winter ? winter : cards); imp.visible = true; for (const e of tiles.values()) for (const t of e.trees) t.row = rowOf(rows, t);
       if (farPending) addFar(farPending); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); throw e; });
   }
@@ -147,7 +157,7 @@ export function createTrees(app, onChange = () => {}) {
     const was = list, come = []; list = []; for (const e of tiles.values()) if (e.full || e.far) for (const t of e.trees) list.push(t);
     const now = new Set(list), go = was.filter(t => !now.has(t));
     for (const t of list) if (!t.beside) { t.beside = [t.c.x, t.c.z, (t.s.x + t.s.z) / 2, t.c.y, t.base.y + t.h]; come.push(t); }
-    crowd.put(come, go); for (const t of go) t.beside = null; if (season) reckon();
+    crowd.put(come, go); for (const t of go) t.beside = null;
   }
   /** `key` names the tile (its file), here and in addFarVersion. */
   function add(root, key) {
@@ -195,11 +205,11 @@ export function createTrees(app, onChange = () => {}) {
   let grown = null, asked = null, unloaded = 0;
   /** Load what grows the trees (viewer/growntrees.js), once; scenery.js asks after the first view, the snow at once. A failed load is tried again with the next call. */
   function grow() {
-    return asked ??= Promise.all([cardsIn(), import(unloaded ? `./viewer/growntrees.js?${unloaded}` : './viewer/growntrees.js')]).then(([{ meta }, m]) => {
-      grown = m.createGrownTrees(app, meta, fresh => { update(true); onChange(fresh); }); setGrown(); update(true); return grown;
+    return asked ??= Promise.all([import(unloaded ? `./viewer/growntrees.js?${unloaded}` : './viewer/growntrees.js'), cardsIn()]).then(([m]) => {
+      grown = m.createGrownTrees(app, fresh => { update(true); onChange(fresh); }); setGrown(); update(true); return grown;
     }).catch(e => { asked = null; unloaded++; throw e; });
   }
-  function setGrown() { if (!grown) return; grown.set({ lite, bareNear: BARE_NEAR[lite ? 'low' : quality] }); grown.setBare(bare, cold); }
+  function setGrown() { if (!grown) return; grown.set({ lite, bareNear: BARE_NEAR[lite ? 'low' : quality] }); grown.setBare(bare, cold); grown.setSeason(season?.reach ?? null, open); }
   /** The next frame: trees that go over from meshes to card or back, and shapes that have just grown, which come in over their cards. */
   function tick() {
     const n = grown?.tick(onCard); if (!n) return;
@@ -217,44 +227,51 @@ export function createTrees(app, onChange = () => {}) {
     if (k === bare && on === cold) return; const turned = (k > 0) !== (bare > 0); bare = k; cold = on; grown?.setBare(k, on);
     if (turned || Math.abs(k - picked) > 0.04 || (k === 1 && picked < 1)) { update(true); if (turned) onChange(true); }
   }
-  /** Ready for trees without leaves: their pictures for the cards, and the wood of those in reach. Resolves with { warm(), busy }, for weather.js. */
-  async function bareTrees(snow = true) { // `snow`: it comes; else the season has taken leaves
-    if (snow) cold = true; await grow(); setGrown(); update(true);
-    const pictures = await grown.winterCards(), as = (o, material) => Object.assign(Object.create(o), { material });
-    const warm = () => Promise.all([app.look.warm([as(imp, winter.mat)]), app.look.warm([as(imp, winter.depth)], true)]);
-    if (winter?.pictures !== pictures) winter = { pictures, mat: cardMaterial(cards.meta, cards.maps, sun, { bare: pictures }), depth: cardMaterial(cards.meta, cards.maps, sun, { depth: true, bare: pictures }) };
-    await warm(); update(true);
-    for (const end = performance.now() + 20000; snow && grown.busy && performance.now() < end;) await new Promise(f => setTimeout(f, 50)); // the leaves stay till the bare trees in reach are there: behind them these cost no picture
+  const as = (o, material) => Object.assign(Object.create(o), { material });
+  const warm = () => Promise.all([app.look.warm([as(imp, winter.mat)]), app.look.warm([as(imp, winter.depth)], true)]); // compiled before they draw: no still picture on the way
+  /** Ready for a snow: the picture of the trees without leaves for the cards, and the wood of those in reach. Resolves with { warm(), busy }, for weather.js. */
+  async function bareTrees() {
+    cold = true; await Promise.all([bareIn(), grow()]); setGrown(); update(true); await warm(); update(true);
+    for (const end = performance.now() + 20000; grown.busy && performance.now() < end;) await new Promise(f => setTimeout(f, 50)); // the leaves stay till the bare trees in reach are there: behind them these cost no picture
     return { warm, get busy() { return grown.busy; } };
   }
   /** Into the cards that can stand bare, or back into the summer's. */
   function dress(on) { if (on === dressed || (on && !winter)) return; dressed = on; wear(on ? winter : cards); }
 
-  // ---- the season (viewer/season-math.js), when someone asks for one ----
-  let season = null; // (name, a, b, green) -> { down, colour }: by its species and two numbers of its own, the share of a tree's leaves that is down and their colour
-  function dressTree(t) { const { down, colour } = season(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; }
-  /** How far the season has taken the leaves of the trees that stand: what has to grow for it does. */
-  function reckon() {
-    let least = 1, most = 0; if (season) for (const t of list) if (t.sheds) { least = Math.min(least, t.down); most = Math.max(most, t.down); }
-    fallen = most > 0; grown?.setSeason(Math.min(least, most), most); if (fallen && !winter) bareTrees(false).then(() => { grown.setSeason(Math.min(least, most), most); update(true); onChange(true); }, e => console.warn('season:', e));
+  // ---- the season (viewer/season-math.js seasonAt) ----
+  let season = null, wanted = null; // the day that is worn and the one asked for; null: summer
+  let open = 1; // so much of the shade that crowns throw on each other is left: when the leaves are down a wood is open
+  function dressTree(t) { const { down, colour } = season.of(t.name, hash2(t.base.x, t.base.z), hash2(t.base.z, t.base.x), t.green); t.down = t.sheds ? down : 0; t.colour = colour; }
+  /**
+   * The trees of a day (`S`), or null: as they are in summer. All change at once, from what is there: a tree near the eye whose leaves or bare wood has not grown is its card till then. The picture of the trees
+   * without leaves may have to come first: the old day stays until it is in, and when it does not come. Then `day` is the old one still, so that scenery.js asks again.
+   */
+  async function setSeason(S) {
+    wanted = S;
+    if (S?.most > 0 && cards && !winter) {
+      try { await bareIn(); await warm(); } catch (e) { if (S === wanted) wanted = season; console.warn('trees without leaves:', e); return; }
+      if (S !== wanted) return; // another day was asked for meanwhile
+    }
+    wearSeason(S);
   }
-  /** The trees of a day of the year (viewer/season-math.js seasonAt), or null: as they are in summer. */
-  function setSeason(of) {
-    season = of; for (const e of tiles.values()) for (const t of e.trees) if (of) dressTree(t); else { t.down = 0; t.colour = t.green; }
-    reckon(); if (farOf) addFar(farOf); update(true); onChange(true);
+  /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
+  function wearSeason(S) {
+    season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0);
+    for (const e of tiles.values()) for (const t of e.trees) if (S) dressTree(t); else { t.down = 0; t.colour = t.green; }
+    grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null)); update(true); onChange(true);
   }
 
   // ---- a pick of what draws ----
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(), seen = [];
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
-    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++;
+    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (mapped) { mapped = false; dressFar(); }
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
     const cp = camera.position; let ni = 0;
-    const name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, fallen ? 1 : bare), reach = Math.max(leaf.at, wood.at) + leaf.half + 30;
+    const name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
     const cut = still || !eye || eye.distanceTo(cp) > 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; // cut: a jump to another place, and no way there
     if (cards) {
-      dress(bare > 0 || fallen); grown?.begin({ leaf, wood }); seen.length = 0;
+      dress(bare > 0 || fallen()); grown?.begin({ leaf, wood }); seen.length = 0;
       for (const t of list) {
         const d = t.base.distanceTo(cp); if (d > FAR) continue;
         sph.center.copy(t.c); sph.radius = t.rad * 1.3; const inView = frustum.intersectsSphere(sph); t.d = d; t.card = -1;
@@ -272,32 +289,44 @@ export function createTrees(app, onChange = () => {}) {
     for (const sh of shrubs) { const d = sh.box.distanceToPoint(cp); sh.o.visible = d < SHRUB_REACH[quality]; sh.t.visible = d >= SHRUB_REACH[quality] && d < FAR; }
   }
   /** Draw every tree of the campus as a card in leaf, whatever the camera sees (for a map, from another camera). `update(true)` undoes it. */
-  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); room(list.length); let ni = 0; for (const t of list) setCard(ni++, t, 0, 0, 0); sendCards(ni); }
+  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); if (season) { dressFar(null); mapped = true; } room(list.length); let ni = 0; for (const t of list) setCard(ni++, t, 0, 0, 0, t.green); sendCards(ni); }
 
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
   // out of view in the view and in the shadow map. Built once the pictures are in.
-  let far = null, farPending = null, farOf = null;
+  let far = null, farPending = null, mapped = false; // mapped: the town's trees are green for a map (showAll)
   function addFar(a) {
     if (!cards) { farPending = a; ensureCards(); return; }
-    farPending = null; farOf = a; const { rows } = cards.meta, look = dressed ? winter : cards;
+    farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
     if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
     far = new THREE.Group(); far.name = 'far_trees_cells'; const base = new THREE.Vector3(), rgb = [0, 0, 0];
     const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => { const r = a[i * 5 + 3] * CROWN_FILL, y = a[i * 5 + 1], h = Math.min(a[i * 5 + 4], 2.8 * r); return { beside: [a[i * 5], a[i * 5 + 2], r, y + 0.62 * h, y + h], crowd: 0 }; });
     crowdBook().put(beside);
     for (const [key, ids] of farCells(a)) {
-      const n = ids.length, geo = cardGeometry(), row = new Float32Array(n * 2), down = season && new Float32Array(n * 3), mesh = new THREE.InstancedMesh(geo, look.mat, n);
+      const n = ids.length, geo = cardGeometry(), row = new Float32Array(n * 2), green = new Float32Array(n * 3), mesh = new THREE.InstancedMesh(geo, look.mat, n);
       mesh.customDepthMaterial = look.depth; mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.renderOrder = 3; mesh.onBeforeRender = readSun; mesh.castShadow = mesh.receiveShadow = true;
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       ids.forEach((i, k) => {
         const x = a[i * 5], y = a[i * 5 + 1], z = a[i * 5 + 2], r = a[i * 5 + 3], sp = borrowRow(rows, hash2(x, z)), { name, width } = rows[sp], h = Math.min(a[i * 5 + 4], 2 * r * CROWN_FILL / width);
-        let colour = leafColour(name, hash2(z, x), hash2(x + 1, z), rgb); if (season) { const s = season(name, hash2(x, z), hash2(z, x), colour); colour = s.colour; down[k * 3 + 2] = s.down; }
-        row[k * 2] = sp; row[k * 2 + 1] = beside[i].crowd; mesh.instanceColor.setXYZ(k, ...colour); mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, (i * 2.399) % 6.283), cs.set(h, h, h)));
+        green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, (i * 2.399) % 6.283), cs.set(h, h, h)));
       });
-      geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); if (down) geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(down, 3));
+      geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
+      mesh.userData.stands = { green, crowd: Float32Array.from(ids, i => beside[i].crowd), at: Float32Array.from(ids.flatMap(i => [a[i * 5], a[i * 5 + 2]])) };
       mesh.computeBoundingSphere(); far.add(mesh);
     }
-    scene.add(far);
+    dressFar(); scene.add(far);
+  }
+  /** The town's trees on the day `S`, where they stand. */
+  function dressFar(S = season) {
+    const { rows } = cards?.meta ?? {};
+    for (const mesh of far?.children ?? []) {
+      const { green, crowd, at } = mesh.userData.stands, { cardSp, cardIn } = mesh.geometry.attributes, colour = mesh.instanceColor;
+      for (let k = 0; k < mesh.count; k++) {
+        const x = at[k * 2], z = at[k * 2 + 1], g = green.subarray(k * 3, k * 3 + 3), s = S ? S.of(rows[cardSp.array[k * 2]].name, hash2(x, z), hash2(z, x), [g[0], g[1], g[2]]) : null;
+        colour.array.set(s?.colour ?? g, k * 3); cardIn.array[k * 3 + 2] = s?.down ?? 0; cardSp.array[k * 2 + 1] = crowd[k] * open;
+      }
+      upload(app.renderer, [colour, cardSp, cardIn], mesh.count);
+    }
   }
 
   /**
@@ -323,9 +352,11 @@ export function createTrees(app, onChange = () => {}) {
 
   return {
     prepare, load: ensureCards, add, addFarVersion, remove, settle, showAll, addFar, update, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    /** The day of the year that the trees wear or wait for; null: summer. */
+    get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
     get cardsSettled() { return !!cards || failedCards; },
     /** Trees that stand, cards drawn, shrub batches thinned, and what has grown (growntrees.js). */
-    get stats() { return { trees: list.length, impostors: imp.count, shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
+    get stats() { return { trees: list.length, impostors: imp.count, down: list.reduce((a, t) => a + t.down, 0) / (list.length || 1), shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
   };
 }

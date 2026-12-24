@@ -1,13 +1,14 @@
 // The page that bake.mjs opens: pictures of the grown trees for their cards (viewer/treecards.js), taken of the same meshes with the same
 // materials that the campus draws, in their middle version, as they are where a tree goes over to its card. Each texel is the mean of SIDE x SIDE points.
-// It measures, and draws nothing that anyone sees: `window.bakeCards()` gives the list of the pictures and the numbers of their texels.
+// It measures, and draws nothing that anyone sees: `window.bakeCards()` gives the list of the pictures and the numbers of their texels,
+// `window.bakeBare()` those of a tree without leaves.
 import * as THREE from 'three';
 import { createLook } from '../../look.js';
 import { habitOf, whole, grow, mesh } from '../../viewer/tree-grow-math.js';
 import { leavesOf, cards, REACH, SPAN, FEW, GROWN } from '../../viewer/crown-math.js';
 import { leafAtlas } from '../../viewer/leaf-math.js';
 import { leafTexture, leafGeometry, leafMaterial, leafDepth, LEAF_FAR } from '../../viewer/leaves.js';
-import { woodMaterial, woodDepth, geometryOf } from '../../viewer/growntrees.js';
+import { woodMaterial, woodDepth, geometryOf, LIMB } from '../../viewer/growntrees.js';
 import { cardMaterial, cardGeometry, TARGET, TONE } from '../../viewer/treecards.js';
 import { JULY, leafColour, sheds, viewsOf, TREE_AZ, TREE_EL, TREE_FRAME } from '../../viewer/treecards-math.js';
 
@@ -129,5 +130,34 @@ window.bakeCards = rows => {
     const bias = SUNS.map((_, s) => VIEWS.map((_, f) => { let m = 0, c = 0; for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) { const i = y * W + f * F + x; m += lit[s][i]; c += flat[s][i] * cover[i] * raw[i]; } return +(c / m).toFixed(3); }));
     return { row, bias, cover: text(cover), tone: text(tone), open: text(open) };
   });
+};
+
+// ---- the same trees without leaves ----
+const TIMES = 4; // a picture is drawn this many times larger, with four samples, and averaged down, so that a twig thinner than a texel leaves its share
+/** What a texel is of a bare tree: red the share that its wood covers, green that times how much of it is bark and not twig (viewer/treecards.js has the colours). Every twig is as thin as it is. */
+const tone = { value: new THREE.Vector3() }, twig = { value: new THREE.Vector3() }, bareWood = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, defaultAttributeValues: { stand: [0, 1, 0, 0] }, uniforms: { tone, twig, treeTarget: { value: new THREE.Vector2(0, 1) } },
+  vertexShader: `${LIMB}\nuniform vec3 tone, twig; varying float vTone;
+    void main() { vec3 n = normal; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(limbAt(modelMatrix, n), 1.0); vTone = dot(color.rgb - twig, tone); }`,
+  fragmentShader: 'varying float vTone; void main() { gl_FragColor = vec4(1.0, clamp(vTone, 0.0, 1.0), 0.0, 1.0); }',
+});
+/** Row `s` of treecards.json as a tree without leaves: { level, how level its branches run; data, W x F texels of red and green as bytes, the lowest line first }; null for an evergreen. */
+window.bakeBare = s => {
+  if (!sheds(s.name)) return null;
+  const tree = whole(grow(s.name, s.seed, s.age)), open = whole(leavesOf(tree)).open, S = habitOf(s.name, s.age), d = S.bark.map((v, i) => v - S.twigs[i]), l = d.reduce((a, v) => a + v * v, 0);
+  tone.value.fromArray(d).divideScalar(l); twig.value.fromArray(S.twigs);
+  const o = new THREE.Mesh(geometryOf(whole(mesh(tree, { mid: false, open, leafy: false }))), bareWood), from = new THREE.Scene().add(o), cam = new THREE.OrthographicCamera(-s.r, s.r, s.r, -s.r, 0.1, 4 * s.r); o.frustumCulled = false;
+  const n = F * TIMES, large = new THREE.WebGLRenderTarget(n, n, { samples: 4, colorSpace: THREE.NoColorSpace }), px = new Uint8Array(n * n * 4), out = new Uint8Array(W * F * 2); renderer.setClearColor(0, 0);
+  for (const [col, { a, e }] of VIEWS.entries()) {
+    cam.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(2 * s.r); cam.position.y += 0.5; cam.lookAt(0, 0.5, 0); cam.updateMatrixWorld();
+    renderer.setRenderTarget(large); renderer.clear(); renderer.render(from, cam); renderer.readRenderTargetPixels(large, 0, 0, n, n, px);
+    for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) for (let k = 0; k < 2; k++) {
+      let sum = 0; for (let j = 0; j < TIMES; j++) for (let i = 0; i < TIMES; i++) sum += px[((y * TIMES + j) * n + x * TIMES + i) * 4 + k];
+      out[(y * W + col * F + x) * 2 + k] = Math.round(sum / (TIMES * TIMES));
+    }
+  }
+  renderer.setRenderTarget(null); large.dispose(); o.geometry.dispose();
+  let text = ''; for (let i = 0; i < out.length; i += 32768) text += String.fromCharCode(...out.subarray(i, i + 32768));
+  return { level: +tree.level.toFixed(4), data: btoa(text) };
 };
 window.ready = true;

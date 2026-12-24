@@ -1,0 +1,35 @@
+// The trees of a page through the season (trees.js), with the pictures' files served from the repository and no browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
+
+register('./three-hook.mjs', import.meta.url);
+let broken = true; // whether the picture of the trees without leaves fails to load
+globalThis.fetch = async url => { const f = String(url).split('/').at(-1); if (broken && f === 'treecards-bare.webp') return new Response('', { status: 503 }); return new Response(readFileSync(new URL(url))); };
+globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = () => 0; console.warn = () => {};
+const THREE = await import('three'), { createTrees } = await import('../trees.js'), { seasonAt, dayOf, woodsOn, woodsBare } = await import('../viewer/season-math.js');
+const wait = ms => new Promise(f => setTimeout(f, ms)), december = () => seasonAt(dayOf(12, 23)), until = async f => { for (let i = 0; i < 400 && !f(); i++) await wait(5); assert.ok(f()); };
+function page() {
+  const look = { woods: woodsOn(null), setWoods(w) { this.woods = w; }, warm: () => Promise.resolve() }, scene = new THREE.Scene(), renderer = { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } };
+  const trees = createTrees({ scene, camera: new THREE.PerspectiveCamera(), renderer, look }), far = () => scene.getObjectByName('far_trees'), cards = () => scene.getObjectByName('tree_impostors');
+  trees.addFar(Float32Array.from([...Array(40)].flatMap((_, i) => [i * 20, 0, -30, 4, 9]))); // the town's trees: x, y, z, crown radius, height
+  return { trees, look, cards, far, renderer, down: () => [...far().geometry.attributes.cardIn.array].filter((_, i) => i % 3 === 2).reduce((a, v) => a + v, 0) / 40 };
+}
+
+test('without the picture of the bare trees a page in December still shows its trees, near and far in summer green, and they turn bare when the picture comes', async () => {
+  broken = true; const p = page(); p.trees.setSeason(december()); await until(() => p.trees.cardsSettled && p.far());
+  assert.equal(p.cards().visible, true, 'the trees stand'); assert.equal(p.down(), 0); assert.equal(woodsBare(p.look.woods), 0, 'the woods beyond with them'); assert.equal(p.trees.day, null, 'so the next step of the clock asks again');
+  await p.trees.setSeason(december()); assert.equal(p.down(), 0); assert.equal(p.trees.day, null);
+  broken = false; const frame = p.renderer.info.render.frame; await p.trees.setSeason(december()); assert.ok(p.down() > 0.6); assert.ok(woodsBare(p.look.woods) > 0.6); assert.equal(p.trees.day, dayOf(12, 23));
+  assert.ok(p.renderer.info.render.frame > frame, 'their places are sent (treecards.js upload)'); assert.equal(p.far().geometry.attributes.cardIn.updateRanges.length, 1);
+  await p.trees.setSeason(null); assert.equal(p.down(), 0); assert.equal(woodsBare(p.look.woods), 0); assert.equal(p.trees.day, null);
+});
+test('of several days asked for one after the other the last one stays', async () => {
+  broken = false; const p = page(); await until(() => p.far()); p.trees.setSeason(december()); p.trees.setSeason(seasonAt(dayOf(6, 21))); await wait(40);
+  assert.equal(p.down(), 0); assert.equal(p.trees.day, dayOf(6, 21)); assert.equal(woodsBare(p.look.woods), 0);
+});
+test('the map\'s picture has all its trees in summer green, the town\'s too, and the view after it has the day again', async () => {
+  broken = false; const p = page(); await until(() => p.far()); await p.trees.setSeason(december()); assert.ok(p.down() > 0.6);
+  p.trees.showAll(); assert.equal(p.down(), 0); p.trees.update(true); assert.ok(p.down() > 0.6); assert.equal(p.trees.day, dayOf(12, 23));
+});

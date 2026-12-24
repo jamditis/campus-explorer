@@ -68,6 +68,13 @@ function shown({ position: P, limb: L, index: I }, { axes, S }) {
 test('the middle version shows as much wood as the near one, so that a tree keeps its shade when they swap', () => {
   for (const n of ALL) near(shown(MESHES[n].mid, TREES[n]) / shown(MESHES[n].near, TREES[n]), 1, 0.05, n);
 });
+test('no twig hangs loose: what the middle version keeps grows on wood that it keeps as well', () => {
+  for (const { name, age, axes, ...rest } of [...Object.values(TREES), ...OTHERS]) {
+    const { position: P } = whole(mesh({ name, age, axes, ...rest }, { mid: true })), at = new Set(); for (let i = 0; i < P.length; i += 4) at.add(P.subarray(i, i + 3).join());
+    const drawn = a => at.has([a.x, a.y, a.z].map(q => Math.round(Math.max(-1, Math.min(1, q.at(-1))) * 32767)).join()), twigs = axes.filter(a => a.lv > 4 && drawn(a));
+    assert.ok(twigs.length > 100, `${age} ${name}: ${twigs.length} twigs`); assert.equal(twigs.filter(a => !drawn(a.parent)).length, 0, `${age} ${name}: loose twigs`);
+  }
+});
 test('the wood of a tree in leaf: the same limbs, no last twigs, half the triangles', () => {
   for (const n of ALL) for (const mid of [false, true]) {
     const bare = MESHES[n][mid ? 'mid' : 'near'], leafy = whole(mesh(TREES[n], { mid, leafy: true })), at = new Set(); assert.ok(leafy.index.length < (mid ? 0.6 : 0.58) * bare.index.length, `${n}: ${leafy.index.length / 3} of ${bare.index.length / 3}`);

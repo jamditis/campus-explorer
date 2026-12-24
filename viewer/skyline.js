@@ -8,8 +8,9 @@
 import * as THREE from 'three';
 import { TOWERS, LAMPS, WINDOWS, windowPixels, rowPixels, litAt, sunUp, smooth, gather, covers } from './skyline-math.js';
 import * as SK from './skyline-glsl.js';
+import { WOOD } from './weather-glsl.js';
 
-/** `through`: the weather's uniforms the lamps read as well (look.js): hazeShape, wxFog. `layer`: weather-glsl.js LAYER. */
+/** `through`: the weather's uniforms the lamps read as well (look.js): hazeShape, wxFog, and the season of the woods (wxWoods). `layer`: weather-glsl.js LAYER. */
 export function createSkyline(renderer, { through, layer }) {
   const U = {
     skNight: { value: new THREE.Vector4(0, 1, 1, 1) }, skSun: { value: new THREE.Vector3(0, 1, 0) }, skMirror: { value: new THREE.Color(0, 0, 0) },
@@ -29,7 +30,7 @@ export function createSkyline(renderer, { through, layer }) {
   const rows = () => { const { data, wide, high } = rowPixels(); return picture(data, wide, high, THREE.ClampToEdgeWrapping); };
   const wall = new THREE.MeshStandardMaterial({ name: TOWERS, flatShading: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
   wall.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { skNight, skSun, skMirror, skTall, skGather, skWindows, skRows });
+    Object.assign(sh.uniforms, { skNight, skSun, skMirror, skTall, skGather, skWindows, skRows, wxWoods: through.wxWoods });
     const put = (text, at, what, before = false) => {
       if (!text.includes(at)) throw new Error(`skyline: three.js changed, no place for ${at}`);
       return text.replace(at, () => (before ? what + '\n' + at : at + what));
@@ -37,6 +38,7 @@ export function createSkyline(renderer, { through, layer }) {
     sh.vertexShader = put(put(sh.vertexShader, '#include <common>', SK.VERTEX_PARS), '#include <begin_vertex>', SK.VERTEX_MAIN);
     let f = sh.fragmentShader;
     f = put(f, '#include <fog_pars_fragment>', SK.FRAGMENT_PARS + SK.LAMP_PARS);
+    f = put(f, '#include <lights_physical_pars_fragment>', WOOD); // after wxGround
     f = put(f, '#include <color_fragment>', SK.COLOUR);
     f = put(f, '#include <roughnessmap_fragment>', SK.ROUGHNESS);
     f = put(f, '#include <normal_fragment_maps>', SK.NORMAL);

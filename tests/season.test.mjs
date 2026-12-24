@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { YEAR, dayOf, seasonOf, seasonAt } from '../viewer/season-math.js';
+import { YEAR, SORTS, dayOf, seasonOf, seasonAt, reachOf, woodsOn, woodsBare, followsDate } from '../viewer/season-math.js';
 import { HABIT } from '../viewer/tree-grow-math.js';
-import { GREEN, sheds } from '../viewer/treecards-math.js';
+import { GREEN, gapsOf, sheds } from '../viewer/treecards-math.js';
+import { CROWN_GREEN } from '../viewer/farview-math.js';
 
 const KINDS = Object.keys(YEAR), lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** Every kind on a day, 25 trees of each. */
@@ -33,7 +34,35 @@ test('maples turn red and orange, locusts and tulip trees yellow, oaks and beech
 });
 test('no tree jumps from one day to the next, nor over the new year', () => {
   for (const name of KINDS) for (const a of [0, 0.5, 1]) for (let day = 1; day <= 366; day++) {
-    const [p, q] = [seasonOf(day, name, a, 0.5, GREEN[name]), seasonAt(day === 366 ? 1 : day + 1)(name, a, 0.5, GREEN[name])];
+    const [p, q] = [seasonOf(day, name, a, 0.5, GREEN[name]), seasonAt(day === 366 ? 1 : day + 1).of(name, a, 0.5, GREEN[name])];
     assert.ok(Math.abs(p.down - q.down) < 0.09, `${name} ${day}`); p.colour.forEach((v, i) => { if (p.down < 1 || q.down < 1) assert.ok(Math.abs(v - q.colour[i]) < 0.03, `${name} ${day}: ${v} ${q.colour[i]}`); });
   }
+});
+test('a kind says how far its trees are, so that nothing grows that none of them wears', () => {
+  for (const name of KINDS) for (let day = 1; day <= 366; day += 3) {
+    const [least, most] = reachOf(day, name), S = seasonAt(day); assert.ok(least <= most); assert.deepEqual(S.reach(name), [least, most]); assert.ok(S.most >= most);
+    for (const a of [0, 0.3, 0.7, 1]) { const { down } = S.of(name, a, 0.5, GREEN[name]); assert.ok(down >= least - 1e-9 && down <= most + 1e-9, `${name} ${day}`); }
+  }
+  assert.deepEqual(seasonAt(dayOf(12, 23)).reach('RedMaple'), [1, 1]); assert.equal(seasonAt(dayOf(6, 21)).most, 0); assert.deepEqual(seasonAt(dayOf(12, 23)).reach('WhitePine'), [0, 0]);
+});
+/** A row of woodsOn. */
+const wood = (list, i) => { const [r, g, b, down, x, y, z, sheds] = list.slice(i * 8, i * 8 + 8), green = CROWN_GREEN[0]; return { colour: [r + green[0] * x, g + green[1] * y, b + green[2] * z], down, sheds }; };
+test('the woods beyond stand in summer as they are painted, and on every day as the trees before them do', () => {
+  const N = SORTS.length, summer = woodsOn(null); assert.equal(summer.length, (N + 1) * 8);
+  for (const list of [summer, woodsOn(dayOf(6, 21)), woodsOn(dayOf(9, 22))]) for (let i = 0; i <= N; i++) { const w = wood(list, i); assert.equal(w.down, 0); w.colour.forEach((v, k) => assert.ok(Math.abs(v - CROWN_GREEN[0][k]) < 1e-6)); }
+  assert.ok(woodsBare(summer) === 0); near(woodsBare(woodsOn(dayOf(12, 23))), wood(summer, N).sheds, 1e-6); // only the needles are left
+  const pines = wood(summer, N).sheds; assert.ok(pines > 0.8 && pines < 0.98, 'a few evergreens');
+  for (const [m, d] of [[4, 28], [5, 6], [10, 8], [10, 24], [11, 8], [11, 20]]) {
+    const list = woodsOn(dayOf(m, d)), leaves = on(m, d), down = mean(leaves.map(t => gapsOf(t.down))), all = wood(list, N); near(all.down, down * all.sheds, 0.09, `${m}/${d} down`);
+    if (all.down > 0.45) continue; const red = t => t.colour[0] / t.colour[1], trees = [...leaves, ...Array(25).fill({ down: 0, colour: GREEN.WhitePine })], seen = trees.map(t => 1 - gapsOf(t.down)); near(red(all), red({ colour: [0, 1].map(k => mean(trees.map((t, i) => t.colour[k] * seen[i]))) }), 0.25, `${m}/${d} colour`);
+  }
+  const height = woodsOn(dayOf(10, 24)), hues = Array.from({ length: N }, (_, i) => wood(height, i)).map(w => w.colour[0] / w.colour[1]); assert.ok(Math.max(...hues) > 2.2 && Math.min(...hues) < 0.9, 'some red, some still green');
+});
+const near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m ?? ''} ${a} is not ${b}`);
+test('a crown that has lost a third of its leaves still hides most of what is behind it, and all leaves down is all bare', () => {
+  assert.equal(gapsOf(0), 0); near(gapsOf(1), 1, 1e-9); assert.ok(gapsOf(0.33) < 0.16 && gapsOf(0.7) < 0.5); for (let d = 0; d < 1; d += 0.05) assert.ok(gapsOf(d + 0.05) > gapsOf(d));
+});
+test('the trees follow the date unless someone wants summer; the address goes over a link, and a link over what was chosen before', () => {
+  assert.equal(followsDate(null, null, true), false); assert.equal(followsDate(null, 'summer', false), true); assert.equal(followsDate('1', null, true), true); assert.equal(followsDate('0', null, false), false); assert.equal(followsDate(null, 'summer', undefined), false);
+  assert.equal(followsDate(null, null), true); assert.equal(followsDate(null, 'summer'), false); assert.equal(followsDate(null, 'date'), true); assert.equal(followsDate('1', 'summer'), true); assert.equal(followsDate('0', 'date'), false); assert.equal(followsDate('x', null), true);
 });

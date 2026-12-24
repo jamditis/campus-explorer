@@ -60,7 +60,8 @@ function isTime(value) {
  * Encode a view as a URL hash body (no leading '#').
  * position and target are three.js viewer metres (x east, y up, -z grid north), rounded to 0.1 m.
  * time is local wall-clock 'YYYY-MM-DDTHH:MM' or null. Invalid or missing fields are left out.
- * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null}} view
+ * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null, summer?: boolean}} view
+ *   summer: the trees stand in summer green, not by the date (left out when they follow it)
  * @returns {string}
  */
 export function encodeView(view) {
@@ -72,6 +73,7 @@ export function encodeView(view) {
   if (isTime(v.time)) parts.push(`d=${v.time}`);
   if (v.labels === true) parts.push('l=1');
   if (WEATHER.includes(v.weather)) parts.push(`w=${v.weather}`);
+  if (v.summer === true) parts.push('s=1');
   return parts.join('&');
 }
 
@@ -81,7 +83,7 @@ export function encodeView(view) {
  * time null and an absent 'l' means labels false, matching what encodeView leaves out.
  * Coordinates are three.js viewer metres, each within +-20000.
  * @param {string} hash
- * @returns {{mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean} | null}
+ * @returns {{mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean, summer?: boolean} | null}
  *   null when no field was usable.
  */
 export function decodeView(hash) {
@@ -125,6 +127,8 @@ export function decodeView(hash) {
   }
   const l = get('l');
   if (l === '1' || l === '0') { view.labels = l === '1'; usable++; }
+  const s = get('s');
+  if (s === '1' || s === '0') { view.summer = s === '1'; usable++; } // absent: the trees stay as this visitor has them
   const w = get('w');
   if (WEATHER.includes(w)) { view.weather = w; usable++; } // absent: lightIn says what it means
 

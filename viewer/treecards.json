@@ -12,7 +12,8 @@
    "width": 0.554,
    "through": 1.05,
    "wood": [0.1669, 0.1391, 0.1064],
-   "sunny": 1.113
+   "sunny": 1.113,
+   "level": 0.6262
   },
   {
    "name": "HoneyLocust",
@@ -22,7 +23,8 @@
    "width": 0.694,
    "through": 0.9,
    "wood": [0.1091, 0.0843, 0.0632],
-   "sunny": 1.152
+   "sunny": 1.152,
+   "level": 0.594
   },
   {
    "name": "LondonPlane",
@@ -32,7 +34,8 @@
    "width": 0.8,
    "through": 1,
    "wood": [0.1783, 0.1463, 0.1043],
-   "sunny": 1.059
+   "sunny": 1.059,
+   "level": 0.5178
   },
   {
    "name": "NorwaySpruce",
@@ -52,7 +55,8 @@
    "width": 0.652,
    "through": 0.8,
    "wood": [0.1247, 0.0996, 0.075],
-   "sunny": 1.114
+   "sunny": 1.114,
+   "level": 0.7859
   },
   {
    "name": "RedMaple",
@@ -62,7 +66,8 @@
    "width": 0.919,
    "through": 1,
    "wood": [0.1315, 0.0962, 0.0731],
-   "sunny": 1.12
+   "sunny": 1.12,
+   "level": 0.5002
   },
   {
    "name": "SugarMaple",
@@ -72,7 +77,8 @@
    "width": 0.954,
    "through": 1,
    "wood": [0.1305, 0.1027, 0.0772],
-   "sunny": 1.113
+   "sunny": 1.113,
+   "level": 0.5292
   },
   {
    "name": "Sweetgum",
@@ -82,7 +88,8 @@
    "width": 0.875,
    "through": 1,
    "wood": [0.1171, 0.0893, 0.0646],
-   "sunny": 1.106
+   "sunny": 1.106,
+   "level": 0.5825
   },
   {
    "name": "TulipPoplar",
@@ -92,7 +99,8 @@
    "width": 0.789,
    "through": 1.05,
    "wood": [0.1294, 0.0953, 0.0652],
-   "sunny": 1.055
+   "sunny": 1.055,
+   "level": 0.4953
   },
   {
    "name": "WhitePine",
@@ -122,7 +130,8 @@
    "width": 0.652,
    "through": 0.8,
    "wood": [0.1338, 0.108, 0.0821],
-   "sunny": 1.135
+   "sunny": 1.135,
+   "level": 0.5939
   },
   {
    "name": "TulipPoplar",
@@ -132,7 +141,8 @@
    "width": 0.789,
    "through": 1.05,
    "wood": [0.1333, 0.098, 0.0669],
-   "sunny": 1.102
+   "sunny": 1.102,
+   "level": 0.4603
   },
   {
    "name": "WhitePine",

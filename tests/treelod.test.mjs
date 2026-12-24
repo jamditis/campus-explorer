@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withFullRange, thinPick, scaleLinear, pixels, swapBand, swapTo, swapStep, SWAP, SWAP_S, BARE_SWAP, TREE_NEAR, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from '../viewer/treelod-math.js';
+import { withFullRange, thinPick, scaleLinear, pixels, swapBand, swapTo, swapStep, SWAP, SWAP_S, BARE_SWAP, TREE_NEAR, BARE_NEAR, BARE_TALL, nearFor, SHRUB_REACH, SHRUB_THIN } from '../viewer/treelod-math.js';
 import { TREE_FRAME } from '../viewer/treecards-math.js';
 const LEVELS = ['low', 'medium', 'high'];
 
@@ -50,6 +50,11 @@ test('the distances grow with quality, and the change to the middle version come
   assert.ok(SWAP.lite.at < SWAP.low.at && SWAP.low.at < SWAP.medium.at && SWAP.medium.at < SWAP.high.at); assert.ok(BARE_NEAR.low < BARE_NEAR.medium && BARE_NEAR.medium < BARE_NEAR.high);
   for (const q of LEVELS) { assert.ok(TREE_NEAR < SWAP[q].at - SWAP[q].half, q); assert.ok(BARE_NEAR[q] < SWAP[q].at - SWAP[q].half, q); }
   assert.ok(BARE_NEAR.medium < BARE_SWAP.at - BARE_SWAP.half);
+});
+
+test('a tall bare tree keeps all its twigs farther out, for they are as much thicker, and still changes before its card', () => {
+  assert.equal(nearFor(70, 6), 70); assert.equal(nearFor(70, BARE_TALL), 70); assert.equal(nearFor(70, 1.4 * BARE_TALL), 70 * 1.4); assert.equal(nearFor(70, 60), 70 * 1.6);
+  for (const q of LEVELS) assert.ok(nearFor(BARE_NEAR[q], 60) < swapBand(q, 1).at - swapBand(q, 1).half, q); assert.ok(nearFor(BARE_NEAR.low, 60) < swapBand('lite', 1).at);
 });
 
 // In CSS pixels of a 1280 x 800 window. A picture is about 1.1 tree heights wide and high. The orbit view's 50 degrees is the narrowest field of
