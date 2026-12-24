@@ -113,6 +113,8 @@ viewer/indoor-math.js Pure. The indoor graphs, the walk inside a building, the r
 viewer/ground-math.js Pure. What counts as walkable ground, and the scan down to it (world.groundAt)
 viewer/follow-math.js Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271)
 viewer/camera.js    Eased camera moves (flyTo)
+viewer/pace.js      Pure. The loop's pace: the screen's refresh, even rates, the resolution of a moving picture, sleep when nothing is due
+viewer/glide-math.js Pure. How a drag runs out at any frame rate, and how far the picture moved between two camera poses, in pixels
 viewer/view-owner.js Pure. Who drives the view: one owner at a time (tour, measure, film, follow me), take and release
 viewer/offline.js   Registers the offline cache (sw.js) after the first view, sends it the model budget; ?sw=0 removes it
 sw.js               Service worker: app shell per version, model files up to a budget (docs/STATE-MACHINES.md "Offline cache")
@@ -159,7 +161,6 @@ app = {
   openTime(), openWeather(opts), // the time and the weather the campus opens with
   setLens(deg, { near, ease }), // a lens and near plane of the film's own, at once; null gives the mode's back
   refreshView(),     // trees, far versions, grass and shadows for the camera as it is now, not at the next refresh (a cut)
-  frameSkip,         // the film: run the loop for one display frame in this many (1; 2 on a 120 Hz screen)
   on(type, fn), off(type, fn), emit(type, detail),
   invalidate(),      // ask for a redraw; the loop draws only when something changed
   redraw(),          // ask for one plain frame (no forced cull, no new shadow map): something that moves by itself, a train. False on a slow GPU that needs a rest first: ask again
@@ -198,8 +199,8 @@ app = {
 
 | Event | Detail | When |
 |---|---|---|
-| `frame` | `{ dt, time }` | Every animation frame, before drawing. Keep handlers cheap. |
-| `camera` | none | The camera pose changed since the last frame. |
+| `frame` | `{ dt, time }` | Every run of the loop, before drawing: about 60 a second, 15 when nothing has asked for a picture for a while (see "Drawing on demand"). Keep handlers cheap. `dt` in seconds, at most 0.1. |
+| `camera` | none | The picture has moved since the last frame, by 0.05 pixel or more. |
 | `fly` | `{ by }` | A module asked for a camera move (`app.flyTo`, or a jump to a share link). `by` is the asking module's name or null. The tour stops on a move that is not its own. |
 | `drawn` | none | A frame was drawn. |
 | `scene:start` | `{ manifest, focus, base }` | The campus began loading. |
@@ -227,8 +228,10 @@ app = {
 
 ### Drawing on demand
 
+How often and how sharp a moving view is drawn is `viewer/pace.js` (docs/STATE-MACHINES.md "Frame loop"): an even 60 pictures a second on 60 and 120 Hz screens; on a device that cannot hold them first a lower resolution, if that makes its frames shorter, then an even slower rate down to 30. A hitch now and then changes neither. A still view is always sharp. `window.__campus.pace` shows the measured `refresh`, the `interval` from picture to picture (ms) and the `step` of the resolution.
+
 The loop does not draw when nothing changed, with three exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), and in a storm the idle tree sway (see "Tree sway"), which redraws a
-still view 14 times a second (8 on the lite profile) for 2 minutes after the last input. If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
+still view 14 times a second (8 on the lite profile) for 2 minutes after the last input. If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. That also wakes the loop, which sleeps between two looks when a view has stood still for 15 s: a handler of `frame` is then called about 15 times a second, so whatever must start at once calls `app.invalidate()` or `app.redraw()` from its own event or timer. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
 While `app.covered` is set (the loading overlay is up, `viewer/ui.js`, or the film's still hides the next shot as it loads, `viewer/cinema.js`) nothing is drawn.
 
 ## `world`
@@ -1170,8 +1173,7 @@ once a film and within the same 8 s. A shot of one place whose tiles are not in,
 on an interior's storey go with it. What came to the campus since the
 last compile is compiled behind the copy too, in parallel (`compileReady`, `viewer/compile.js`, no longer than its 30 s
 limit): else the first frame that shows it does so in one go, with nothing drawn and no input handled. A place name fades in at the lower left and
-out again. On a 120 Hz screen the film draws every second frame, on a faster one fewer still
-(`app.frameSkip`): it looks the same and costs half the power.
+out again.
 
 **With reduced motion** each shot holds one pose (`still`, the share of the move that stands for it) with its train
 standing and its weather's sky and ground, and only the cross-fades move. The film plays in orbit mode with orbit's polar

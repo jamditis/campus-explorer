@@ -203,7 +203,6 @@ const INTERIOR_LIGHT = 0.6;
 // walls cast no shadow it can trust), the sky's share left deep inside and the metres in from its walls over which it
 // falls to that, and the share of the electric light (see interiorLight)
 const IN_DAY = 0.25, IN_FALL = 2.5, IN_LAMP = 0.5;
-const MIN_SCALE = 0.5; // lowest resolution scale the governor may use while the view moves
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const FILLER = /^(WS62_crown_|MID_street_trunk|Icosphere\.?001$)/; // far-field filler; glTF names drop the dot
 // the night sky's light dome is strongest toward Midtown Manhattan (40.754 N, 73.984 W): bearing 124 degrees
@@ -1348,7 +1347,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function applyQuality(name) {
     qName = name; q = QUALITY[name];
-    scale = 1; applyScale(1);
+    applyScale(1);
     if (q.shadows) { sun.shadow.mapSize.set(shadowPx(), shadowPx()); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     applyShadows(); shadowDirty = true;
     cullK = q.cull; macroUniform.value = q.macro ? 1 : 0; placePools(null);
@@ -1364,25 +1363,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
   }
 
-  // --- adaptive resolution: lower it while the view moves on a slow GPU, full resolution when still ---
-  let scale = 1, applied = 1, ema = 16, slow = 0, fast = 0, lastDraw = 0, wasMoving = false;
+  // --- adaptive resolution: a share of the full one while the view moves on a slow GPU (viewer/pace.js says which and when) ---
+  let applied = 1;
   function applyScale(s) {
     applied = s;
     // phone screens are dense: one device pixel per CSS pixel looks soft, so Low still gets 1.5 there
     const cap = COARSE && qName === 'low' ? 1.5 : q.pixelRatio;
     renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * s);
     resize();
-  }
-  function govern(moving, now) {
-    if (moving && wasMoving) {
-      const ms = Math.min(250, now - lastDraw); ema = ema * 0.85 + ms * 0.15;
-      if (ema > 34) { slow += ms; fast = 0; } else if (ema < 20) { fast += ms; slow = 0; } else slow = fast = 0;
-      if (slow > 500 && scale > MIN_SCALE) { scale = Math.max(MIN_SCALE, scale * 0.8); slow = 0; }
-      if (fast > 2500 && scale < 1) { scale = Math.min(1, scale * 1.15); fast = 0; }
-    }
-    wasMoving = moving; lastDraw = now;
-    const want = moving ? scale : 1;
-    if (want !== applied) applyScale(want);
   }
 
   const focus = new THREE.Vector3(), lastFocus = new THREE.Vector3(Infinity, 0, 0); let lastHalf = 0, fixedHalf = null;
@@ -1447,9 +1435,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** What the scene is drawn into: null for the page's canvas, on High the composer's first target. A compile must know (compile.js `into`). */
   const drawTarget = () => (q.ao && composer ? composer.renderTarget1 : null);
-  /** Draw one frame. `moving` tells the governor whether this is part of continuous motion. */
-  function render(moving = false) {
-    govern(moving, performance.now());
+  /** Draw one frame, at the full resolution or at `share` of it. Another share than the last frame's makes the drawing surface anew. */
+  function render(share = 1) {
+    if ((+share || 1) !== applied) applyScale(+share || 1);
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
   // A map is read at every hour and in every weather, and its picture is kept for a long time. So it is always drawn in the

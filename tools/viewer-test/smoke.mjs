@@ -328,15 +328,15 @@ try {
   await step('nothing is drawn while the view is still', async () => {
     // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames
     // already sent, and the frame loop does not tick until it is done. A window counts only once the loop runs freely
-    // (30 ticks in 3 s), so a stalled loop cannot pass.
+    // (20 ticks in 3 s: while nothing is due it looks about 15 times a second), so a stalled loop cannot pass.
     const window3s = () => app(() => new Promise(done => {
       const a = window.__campus.app; let drawn = 0, ticks = 0;
       const offs = [a.on('drawn', () => drawn++), a.on('frame', () => ticks++)];
       setTimeout(() => { offs.forEach(off => off()); done({ drawn, ticks }); }, 3000);
     }));
     let w = { ticks: 0 };
-    for (let i = 0; i < 70 && w.ticks < 30; i++) w = await window3s();
-    assert.ok(w.ticks >= 30, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
+    for (let i = 0; i < 70 && w.ticks < 20; i++) w = await window3s();
+    assert.ok(w.ticks >= 20, `the frame loop ticked ${w.ticks} times in 3 s after 210 s: it never ran freely`);
     w = await window3s(); // a whole window after the loop is free, so no frame from before is counted
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
   });
@@ -428,7 +428,7 @@ try {
       const { app: a, camera: c, controls: o } = window.__campus, r = (v, k = 100) => Math.round(v * k) / k;
       // whole degrees: a lens on its way back to the mode's (app.js loop) rests anywhere within 0.05 of it
       return { mode: a.state.mode, position: c.position.toArray().map(v => r(v)), target: o.target.toArray().map(v => r(v)), fov: Math.round(c.fov), near: c.near, polar: r(o.maxPolarAngle),
-        time: +a.time.date, preset: a.time.preset, weather: [a.weather.name, a.weather.by], trains: a.trains.now.length, skip: a.frameSkip, covered: a.covered };
+        time: +a.time.date, preset: a.time.preset, weather: [a.weather.name, a.weather.by], trains: a.trains.now.length, covered: a.covered };
     });
     // a user's own view, time and weather. The rain asks for the weather front, whose first shot has a lens, a near plane, a light and a sky of its own
     await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' });
