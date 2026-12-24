@@ -1,0 +1,21 @@
+{
+ "zone": "sv footprint",
+ "notes": "The ground that no area held between College Avenue (collegeave), the stadium field (southwest) and the entry of Lot 7 (quads): round the Maintenance Building and the cogeneration plant (servicebuildings/) up to their walls, the drive south of the plant, the bank over the field with the wall at its foot, and the fenced way down to the field. Of southwest it takes the north end of the yard with the basketball court and the strip between the wall and 1.4 m beside the turf.",
+ "footprint": [[-292.55, -131.15], [-292.75, -126.0], [-292.67, -120.29], [-293.12, -116.61], [-293.95, -113.0], [-295.16, -109.49], [-296.72, -106.14], [-298.63, -102.96], [-300.86, -100.0], [-303.39, -97.29], [-306.18, -94.86], [-309.22, -92.73], [-312.46, -90.94], [-315.87, -89.49], [-319.41, -88.41], [-323.05, -87.7], [-326.74, -87.38], [-330.45, -87.44], [-335.5, -88.3], [-340.2, -88.6], [-349.0, -86.5], [-357.0, -84.6], [-365.0, -82.6], [-372.0, -81.0], [-381.1, -81.0], [-383.0, -79.1], [-390.6, -78.0], [-392.35, -77.9], [-392.35, -72.0], [-396.25, -72.0], [-396.25, -57.6], [-392.67, -57.6], [-389.56, -45.0], [-388.47, -45.0], [-387.08, -39.02], [-376.12, -41.77], [-377.42, -46.57], [-373.92, -47.45], [-327.37, -59.05], [-318.49, -61.31], [-316.99, -60.66], [-288.47, -67.7], [-287.15, -67.84], [-285.37, -70.02], [-284.09, -71.01], [-283.68, -72.23], [-266.1, -77.0], [-266.3, -83.55], [-276.09, -91.94], [-283.1, -119.98], [-283.6, -123.58], [-285.37, -133.0], [-285.48, -133.44]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of southwest's ground (claim), which cannot be built again: its objects go in tiles of their own.",
+ "free_edges": [
+  {"ring": [[-391.03, -55.36], [-386.81, -38.27], [-375.32, -41.1], [-377.11, -48.4], [-371.09, -49.88], [-373.13, -58.12], [-373.44, -58.05], [-373.82, -59.6]], "why": "The west block of the Maintenance Building: the outline runs under its walls."},
+  {"ring": [[-372.24, -66.12], [-370.51, -59.07], [-373.76, -58.27], [-371.3, -48.28], [-326.82, -59.25], [-329.01, -68.13], [-324.85, -69.16], [-326.86, -77.31]], "why": "The east block of the Maintenance Building: the outline runs under its walls."},
+  {"ring": [[-319.54, -77.92], [-315.54, -60.73], [-288.4, -67.05], [-292.4, -84.24]], "why": "The cogeneration plant: the outline runs under its north wall."}
+ ],
+ "supersede": {
+  "notes": "clip: the other models' terrain, asphalt and patches inside the outline. claim: southwest's yard, whose asphalt stopped at a slanting line through the pads and the court, and its asphalt beside the wall, which climbed 1 m up the bank.",
+  "clip": ["Context_skirt", "M3a_north_LiDAR", "M3b_north_LiDAR", "WS60_terrain_edge_apron", "MH_ground_ortho2020", "North_ground_ortho2020", "by2_stitch_cover_mh", "bz_mh_cover_ground", "bz_terrain_1m_ext_rhd_south", "gb_panzer_footprint_underpatch", "gb_under_ground", "KY_college_ave_asphalt", "WS68_RHD_ground_northDTM", "WS74_cogen_lot_asphalt", "gb_cogen_paving", "SF north cap", "WS268_W72"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["southwest"],
+  "closes_gap_to": ["collegeave", "quads", "west"],
+  "volumes": [{"name": "sv_old_wall_at_the_field", "meshes": ["gq_SF_NE_retaining_wall.001", "gq_SF_NE_wall_bankfill.001"], "why": "The north model's wall and its fill: the wall stood up to 1 m beside the measured one and 0.4 m too high."}, {"name": "sv_old_shed", "meshes": ["gl_cogen_shed_roof", "gl_cogen_shed_walls"], "why": "The first model of the shed at the drive."}, {"name": "sv_old_pines", "ring": [[-270.0, -85.0], [-264.8, -85.0], [-264.8, -76.4], [-270.0, -76.4]], "keep": ["^(?!Tree_)"], "drop": "all", "why": "The two old pines stood 1.7 and 2.5 m beside the stems that the photographs of 2024 show."}, {"name": "sv_old_tree_on_the_pad", "scripted": true, "ring": [[-388.8, -75.2], [-384.8, -75.2], [-384.8, -71.2], [-388.8, -71.2]], "keep": ["^(?!Tree_)"], "drop": "all", "why": "southwest's tree stood 5 m beside its stem, on the concrete pad."}]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "zone": "reddiner",
+ "own_tiles": true,
+ "own_tiles_why": "The diner stood in tiles of the area webster, which holds the ground and other buildings beside it. In tiles of its own it can be built and exported alone.",
+ "notes": "The Red Hawk Diner from outside, with its ramp, steps and rails and the tables on the court. This area owns no ground, so there is no footprint; the volume takes the area webster's diner out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_diner",
+    "scripted": true,
+    "ring": [[-47, 364.5], [-6, 364.5], [-6, 385.5], [-47, 385.5]],
+    "drop": "all",
+    "keep": ["^(?!SW_WB_bldg_Red_Hawk_Diner)"],
+    "why": "The diner that the area webster has (WB_bldg_Red_Hawk_Diner, with its old ramp and rail) goes whole. The brick court, the walks and the beds round it stay."
+   }
+  ]
+ }
+}

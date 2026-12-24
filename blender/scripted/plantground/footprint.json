@@ -1,0 +1,16 @@
+{
+ "zone": "plantground footprint",
+ "notes": "The ground round the Energy Plant and its annex, up to their walls. South and east it ends 0.3 m outside the kerb of Yogi Berra Drive, whose asphalt stays with northeast; north it meets deckground 0.1 m off and closes that gap; west it ends just outside the yard's edge, at the top of the wooded bank, which stays with northeast and webster.",
+ "footprint": [[-59.6, 440.9], [-60.6, 443.4], [-66.2, 442.3], [-67.6, 443.0], [-69.0, 446.6], [-70.9, 452.0], [-69.92, 456.41], [-69.95, 456.4], [-69.4, 459.0], [-69.45, 462.6], [-68.0, 470.0], [-66.45, 477.2], [-65.604, 478.632], [-64.4, 487.38], [-64.28, 488.03], [-64.09, 488.7], [-63.84, 489.33], [-62.71, 491.7], [-61.97, 493.05], [-61.16, 494.36], [-60.29, 495.63], [-59.35, 496.86], [-58.35, 498.02], [-57.3, 499.14], [-56.19, 500.22], [-55.02, 501.21], [-53.82, 502.17], [-52.56, 503.06], [-51.25, 503.87], [-49.91, 504.63], [-48.55, 505.31], [-43.87, 507.5], [-43.0, 507.88], [-42.13, 508.22], [-21.31, 515.75], [-21.4, 516.1], [-20.2, 516.22], [-19.474, 515.532], [-17.078, 512.537], [-15.744, 510.896], [-4.766, 511.848], [6.948, 506.993], [10.198, 508.193], [13.254, 506.911], [12.27, 501.82], [11.96, 500.43], [11.57, 499.05], [11.11, 497.69], [6.55, 485.41], [5.84, 483.61], [5.05, 481.83], [4.21, 480.08], [3.29, 478.38], [1.1, 474.6], [-5.0, 466.4], [-7.85, 468.47], [-7.38, 467.31], [-7.21, 466.84], [-6.99, 465.97], [-6.95, 465.58], [-6.98, 465.17], [-7.12, 464.79], [-7.32, 464.43], [-7.57, 464.14], [-8.8, 463.05], [-14.09, 459.03], [-15.73, 457.84], [-17.39, 456.69], [-19.11, 455.61], [-20.86, 454.58], [-31.84, 448.37], [-42.0, 442.75], [-44.6, 442.1], [-54.5, 437.3], [-54.75, 436.4], [-56.0, 435.3], [-57.45, 435.1]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of the ground of northeast and webster (claim), which cannot be built again: its objects go in tiles of their own.",
+ "free_edges": [{"ring": [[-47.19, 456.16], [-9.56, 472.68], [-19.42, 495.16], [-57.06, 478.64]], "why": "under the Energy Plant: the ground ends inside its walls"}, {"ring": [[-11.17, 491.51], [-0.05, 486.99], [8.07, 506.95], [-3.04, 511.47]], "why": "under the plant's annex: the ground ends inside its walls"}],
+ "supersede": {
+  "notes": "clip: the other models' terrain and ground inside the outline. claim: northeast's and webster's drives, walks, kerbs and lawns round the plant, which lay as lawn and mulch where the photographs show asphalt and gravel, with walks up to 1 m off and no sunken yard.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["northeast", "webster"],
+  "closes_gap_to": ["deckground"]
+ }
+}

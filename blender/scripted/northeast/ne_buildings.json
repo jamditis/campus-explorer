@@ -1576,41 +1576,6 @@
    "wall": "#7d8580",
    "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; ortho2020 (fan decks of cooling-tower cells)",
    "unverified": "modelled as a closed box to the fan deck; the cells are open louvred units and the top is the fan deck, not a roof; ct1 lies up to 5 m outside the footprint edge x = -56"
-  },
-  {
-   "name": "NE_bldg_Field_House",
-   "ring": [
-    [
-     76.83,
-     767.84
-    ],
-    [
-     93.76,
-     758.84
-    ],
-    [
-     104.88,
-     779.76
-    ],
-    [
-     87.96,
-     788.76
-    ]
-   ],
-   "roof": "flat",
-   "top": 122.26,
-   "style": "hall",
-   "floors": 1,
-   "wall": "#b9a58c",
-   "trim": "#e4ddcd",
-   "roof_colour": "#6f766a",
-   "windows": {
-    "width": 1.5,
-    "height": 1.5,
-    "spacing": 6.0
-   },
-   "evidence": "lidar2017 outline (wall lines fitted to roof-edge returns) and heights; osm (Field House); ortho2020 (grey flat roof)",
-   "unverified": "the low strip on the east side (120-122 m, equipment or lean-to) is left out; floors, colours and windows guessed"
   }
  ],
  "fences": [

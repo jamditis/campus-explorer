@@ -1,0 +1,99 @@
+{
+ "zone": "overlookcenter_tiers",
+ "buildings": [
+  {
+   "name": "tiers",
+   "style": "overlook_center",
+   "evidence": "The airborne scan of 2023 (tiles and points in the building's frame; lips, slopes and decks to about 0.05 m): the lips, the slopes, the rims and the roofs. Bands, joints, windows, soffits and the seams: the brochure photograph from the west-south-west (about 50 px/m at the corner) and the photograph from the south.",
+   "unverified": "Parts of their own: the north block of the tiers 5 and 7, the sides that look to the courts beside the link, whose windows repeat the south side; and (the list `unseen`) the trim where the metal of a skirt meets the glass over it on the west and south-west side. The metal itself is in the photographs.",
+   "unseen": [
+    {"name": "trim_over_skirts", "part": "_tier_7_ledge"},
+    {"name": "trim_over_skirts", "part": "_tier_9_ledge"}
+   ],
+   "frame": {"origin": [84.88, 1245.548], "toward": [0.99144, -0.13053]},
+   "window": {
+    "band": 2.2,
+    "groove": 0.65,
+    "joint": 0.024,
+    "panel": 6.6,
+    "starts": {"0": 8.35},
+    "back": 0.55,
+    "deep": 0.08,
+    "pane": 1.28,
+    "post": 0.075,
+    "sill": 0.09,
+    "head": 0.25,
+    "corner": 0.28
+   },
+   "skirt": {
+    "run": 1.83,
+    "rise": 1.17,
+    "fascia": 0.28,
+    "inner": 1.25,
+    "rim": 0.3,
+    "down": 1.1,
+    "pitch": 0.61,
+    "rib": 0.045,
+    "high": 0.045
+   },
+   "foot": {"sunk": 0.75, "ledge": [[0.44, 0.6], [-0.28, -0.03]]},
+   "tiers": [
+    {
+     "name": "5",
+     "on": false,
+     "lip": [
+      [180, -3.41],
+      [225, -5.645],
+      [270, 28.57],
+      [315, 66.59],
+      [0, 80.49],
+      [45, 58.13],
+      [90, 7.4],
+      [0, 53.03],
+      [90, 18.9]
+     ],
+     "inset": [1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 0.56],
+     "south": 5,
+     "z": 130.85,
+     "sills": [120.7, 124.75, 128.8],
+     "heights": [116.4, 130.57, 132.0]
+    },
+    {
+     "name": "7",
+     "on": true,
+     "lip": [
+      [180, -3.41],
+      [225, -5.645],
+      [270, 19.46],
+      [315, 50.42],
+      [0, 66.83],
+      [90, 7.43],
+      [0, 53.03],
+      [90, 18.9]
+     ],
+     "inset": [1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 0.56],
+     "south": 5,
+     "z": 138.95,
+     "sills": [132.86, 136.91],
+     "heights": [131.997, 138.67, 140.1],
+     "vents": [
+      [0, [2.45, 3.43], [135.07, 135.65]],
+      [0, [4.0, 4.98], [135.07, 135.65]],
+      [1, [16.5, 17.45], [135.07, 135.6]],
+      [1, [18.05, 19.0], [135.07, 135.6]]
+     ]
+    },
+    {
+     "name": "9",
+     "on": true,
+     "lip": [[180, -3.41], [225, -5.645], [270, 10.36], [315, 34.29], [0, 53.03], [90, 18.9]],
+     "inset": [1.12, 1.12, 1.12, 1.12, 1.12, 0.56],
+     "south": 5,
+     "z": 147.08,
+     "sills": [140.96, 145.01],
+     "heights": [140.097, 146.8, 148.22]
+    }
+   ]
+  }
+ ]
+}

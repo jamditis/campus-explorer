@@ -1,0 +1,48 @@
+{
+ "zone": "cloveroad",
+ "own_tiles": true,
+ "own_tiles_why": "The three buildings stand on the ground of the area lot60, whose tiles hold much more than they. In tiles of their own they can be built and exported alone.",
+ "notes": "The Center for Clinical Services with its head building, Vehicle Maintenance and University Facilities (all on Clove Road) from outside. This area owns no ground, so there is no footprint; the volumes take the old buildings out of the other areas' tiles. The lots, walks, beds, the shed, the tanks and the solar canopies are lot60's and village's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_clinical_services",
+    "ring": [
+     [-166.47, 1452.1],
+     [-151.62, 1437.83],
+     [-144.9, 1444.83],
+     [-86.34, 1388.57],
+     [-62.99, 1412.88],
+     [-136.41, 1483.4]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": ["^(?!SW_L60_(north|south)_L6[NS]_)"],
+    "why": "the plain blocks that the area lot60 built for Clinical Services (hall, head building, its strip behind and its vestibule) stood where this building stands; the ring reaches a metre past the walls. The export joins the blocks of one material of a tile under the first block's name, so the rule takes every block of lot60 inside the ring, whatever its name; its ground, lamps and trees stay, and no other block of lot60 stands inside"
+   },
+   {
+    "name": "old_university_facilities",
+    "ring": [[-227.21, 1543.11], [-148.63, 1467.57], [-132.76, 1484.08], [-211.34, 1559.62]],
+    "drop": "all",
+    "scripted": true,
+    "keep": ["^(?!SW_L60_(north|south)_L6[NS]_)"],
+    "why": "the plain block that the area lot60 built for University Facilities stood where this building stands; the ring reaches a metre past the walls. The export joins the blocks of one material of a tile under the first block's name, so the rule takes every block of lot60 inside the ring, whatever its name; its ground, lamps and trees stay, and no other block of lot60 stands inside"
+   },
+   {
+    "name": "old_vehicle_maintenance",
+    "ring": [
+     [-166.2, 1369.57],
+     [-142.64, 1394.09],
+     [-162.55, 1413.21],
+     [-179.59, 1395.47],
+     [-184.35, 1400.04],
+     [-190.86, 1393.27]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": ["^(?!SW_L60_(north|south)_L6[NS]_)"],
+    "why": "the two plain blocks that the area lot60 built for Vehicle Maintenance stood where this building stands; the ring reaches a metre past the walls. The export joins the blocks of one material of a tile under the first block's name, so the rule takes every block of lot60 inside the ring, whatever its name; its ground, lamps and trees stay, and no other block of lot60 stands inside"
+   }
+  ]
+ }
+}

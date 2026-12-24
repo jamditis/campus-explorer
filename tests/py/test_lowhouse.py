@@ -1,7 +1,6 @@
-"""The low houses of the quads: the field house and a porch (blender/scripted/quads/lowhouse.py)."""
+"""The low houses with a flat roof behind a rim (blender/scripted/quads/lowhouse.py)."""
 
 import json
-import math
 import sys
 import unittest
 from collections import Counter
@@ -14,16 +13,41 @@ from quads import lowhouse  # noqa: E402
 
 PLANS = json.loads((ROOT / "blender/scripted/quads/structures.json").read_text())["buildings"]
 HOUSES = [p for p in PLANS if p.get("style") == "low_house"]
-PLAN = next(p for p in HOUSES if p["name"] == "Pittser field house")
+# a house with every part the plan format knows: the porch of the quads has neither arches nor units
+PLAN = {
+    "at": [-275.4, 164.6],
+    "angle": -10.9,
+    "length": 20.9,
+    "depth": 11.15,
+    "foot": 133.45,
+    "base": 134.45,
+    "top": 137.82,
+    "rim": 0.12,
+    "arches": {
+        "count": 7,
+        "first": -9.75,
+        "pitch": 2.85,
+        "width": 2.4,
+        "spring": 136.0,
+        "crown": 136.55,
+    },
+    "lamps": {"at": [-9.98, -4.28, 4.28, 9.98], "level": 136.25},
+    "screen": [-2.75, 4.6, -0.28, 3.72, 139.13],
+    "units": [[-1.5, 0.85, 0.7, 2.15, 139.32], [1.6, 3.3, 0.55, 2.55, 139.05]],
+    "doors": [
+        {"side": "east", "at": 1.42, "width": 1.6, "head": 135.75},
+        {"side": "north", "at": -3.46, "width": 1.0, "head": 135.7},
+    ],
+}
 
 
-class FieldHouse(unittest.TestCase):
+class LowHouse(unittest.TestCase):
     def setUp(self):
         self.boxes = lowhouse.boxes(PLAN)
         self.a, self.d = PLAN["length"] / 2, PLAN["depth"] / 2
 
     def test_every_box_of_every_house_has_a_body(self):
-        self.assertGreater(len(HOUSES), 1)
+        self.assertGreater(len(HOUSES), 0)
         for p in HOUSES:
             for kind, s0, s1, u0, u1, z0, z1 in lowhouse.boxes(p):
                 self.assertTrue(s0 < s1 and u0 < u1 and z0 < z1, (p["name"], kind))
@@ -59,24 +83,16 @@ class FieldHouse(unittest.TestCase):
         edges = Counter((f[i], f[(i + 1) % len(f)]) for f in faces for i in range(len(f)))
         self.assertTrue(all(n == 1 and edges[(b, a)] == 1 for (a, b), n in edges.items()))
 
-    def test_a_door_stands_under_every_awning(self):
-        c, k = math.cos(math.radians(PLAN["angle"])), math.sin(math.radians(PLAN["angle"]))
-        x0, y0 = PLAN["at"]
-        awnings = [p for p in PLANS if p["name"].startswith("field house awning")]
-        self.assertEqual(len(awnings), len(PLAN["doors"]))
-        for p in awnings:
-            line = [
-                ((x - x0) * c + (y - y0) * k, (y - y0) * c - (x - x0) * k) for x, y in p["wall"]
-            ]
-            side = p["name"].rsplit(" ", 1)[1]
-            door = next(d for d in PLAN["doors"] if d["side"] == side)
-            along = 0 if side in ("north", "south") else 1
-            lo, hi = sorted(q[along] for q in line)
-            self.assertLess(lo, door["at"] - door["width"] / 2)
-            self.assertGreater(hi, door["at"] + door["width"] / 2)
-            wall = self.d if along == 0 else self.a
-            for q in line:
-                self.assertAlmostEqual(abs(q[1 - along]), wall, delta=0.08)
+    def test_a_door_stands_in_the_wall_of_its_side(self):
+        doors = [b for b in self.boxes if b[0] == "door"]
+        self.assertEqual(len(doors), 2)
+        (_, s0, s1, *_), (_, _, _, u0, u1, *_) = doors
+        self.assertTrue(s0 < self.a < s1)
+        self.assertTrue(u0 < self.d < u1)
+
+    def test_the_field_house_of_the_red_bulls_is_drawn_once(self):
+        """Its measured model is the area redbulls: nothing of it is left in this plan."""
+        self.assertEqual([p["name"] for p in PLANS if "field house" in p["name"]], [])
 
 
 if __name__ == "__main__":

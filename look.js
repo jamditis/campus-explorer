@@ -19,9 +19,10 @@ import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_O
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
-import { lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
+import { beaconsUp, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLightsOf, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
+import { beaconGlow } from './viewer/beacons.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
@@ -499,6 +500,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
+    beacons.light(beaconsUp(elevation, wx.s));
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
@@ -699,8 +701,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   glowTex.colorSpace = THREE.SRGBColorSpace;
   const glowMat = new THREE.PointsMaterial({ map: glowTex, size: 1, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
   // a lamp close by would fill half the view: no sprite larger than 6% of the view's height (scale is half of it)
-  /** A light drawn without haze still dims in weather, and swells into a ball in fog (campus lamps; trains.js). `cap`: its largest size, as a share of half the view's height; `sized`: each point has a size of its own in metres (attribute glowSize). */
-  function throughWeather(m, cap = 8, sized = false) {
+  /** A light drawn without haze still dims in weather, and swells into a ball in fog (campus lamps; trains.js). `cap`: its largest size, as a share of half the view's height; `sized`: each point has a size of its own in metres (attribute glowSize); `over`: it is drawn over what is behind it, not added to it. */
+  function throughWeather(m, cap = 8, sized = false, over = false) {
     m.onBeforeCompile = sh => {
       sh.uniforms.wxFog = WX.fog;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', () => `#include <common>\nvarying float vThrough;${sized ? '\nattribute float glowSize;' : ''}${WXG.LAYER}`)
@@ -711,18 +713,24 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         float wxHalo = 1.0 + min( 2.5, 260.0 * wxFog.x * exp( - max( 0.0, ( ( modelMatrix * vec4( transformed, 1.0 ) ).y - wxFog.y ) * wxFog.z ) ) + 700.0 * sqrt( wxFog.w ) );
         gl_PointSize = min( gl_PointSize * ( wxHalo + 1.5 - 1.5 * vThrough ), scale * ${cap.toFixed(2)} * wxHalo * wxHalo );\n#include <logdepthbuf_vertex>`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vThrough;')
-        .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.rgb *= vThrough;');
+        .replace('#include <map_particle_fragment>', `#include <map_particle_fragment>\n\tdiffuseColor.${over ? 'a' : 'rgb'} *= vThrough;`);
     };
     m.customProgramCacheKey = () => `through_weather${cap}${sized}`;
     return m;
   }
   throughWeather(glowMat, 0.12, true);
   const glow = new THREE.Points(new THREE.BufferGeometry(), glowMat); glow.frustumCulled = false; glow.visible = false; glow.name = 'lamp_glow'; scene.add(glow);
+  const beacons = beaconGlow({ scene, map: canvasTexture(64, g => { // the red lamps of a tall tower; their colour is the points' own
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  }), dress: m => throughWeather(m, 0.12, true, true) });
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
   let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
   function showLamps() {
-    const all = [...lamps.values()], glows = all.flatMap(l => l.glows), g = glow.geometry;
+    const all = [...lamps.values()], heads = all.flatMap(l => l.glows), glows = heads.filter(l => !l.kind.beacon), g = glow.geometry;
+    beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
@@ -788,7 +796,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       }
       const mat = o.isMesh && !Array.isArray(o.material) ? o.material : null;
       const kind = lampKind(mat?.name, o.name); if (!kind && !litSurface(mat?.name)) return;
-      if (mat.emissive) {
+      if (mat.emissive && !kind?.beacon) { // a beacon's glass stays red glass: its light is the glow, which can flash
         if (mat.userData.lampDay === undefined) {
           const dark = !mat.emissive.getHex();
           mat.userData.lampDay = dark ? 0 : mat.emissiveIntensity;
@@ -1469,7 +1477,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const auto = sun.shadow.needsUpdate, giveBack = lendDaylight();
     skyline.show(false);
     const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x, woods = WXG.WOODS.value.slice(); G.x = G.y = G.w = WX.shade.value.x = 0; WXG.WOODS.value.set(woodsOn(null)); // the minimap keeps its lawns, roads and leaves
-    scene.fog = null; sky.visible = false; glow.visible = false;
+    scene.fog = null; sky.visible = false; glow.visible = false; beacons.show(false);
     // screen-size culling was decided for the main camera: show everything for this one, then cull again
     for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
     // a render that throws (a lost WebGL context) must not leave the scene without its fog, sky or glow: the
@@ -1478,7 +1486,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       renderer.setRenderTarget(target); renderer.render(scene, cam);
     } finally {
       renderer.setRenderTarget(null);
-      scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); sun.shadow.needsUpdate = auto;
+      scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); beacons.show(true); sun.shadow.needsUpdate = auto;
       skyline.show(true);
       Object.assign(G, was); WX.shade.value.x = shade; WXG.WOODS.value.set(woods); giveBack();
       cull(true);
@@ -1781,7 +1789,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // lamp heads often reuse a building's clear window glass, which the window treatment turns near-black:
   // give lamp meshes their own frosted (opal) globe with a faint warm glow instead
   const LAMP_RE = /lamp|acorn|lantern|bollard_light|light_pole|streetlight/i;
-  const OWN_GLASS = /lamp_(globe|slot|bulb|blue)/i; // glass made for its lamp (furniture.py): it keeps its colour
+  const OWN_GLASS = /lamp_(globe|slot|bulb|blue|beacon)/i; // glass made for its lamp (furniture.py): it keeps its colour
   const opals = new Map();
   function opalFor(m) {
     if (!opals.has(m)) {
@@ -1913,7 +1921,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     invalidateShadows() { shadowDirty = true; },
     /** What stands on the campus has changed: a tile or a far version came, went or was swapped (viewer/weather.js, viewer/scenery.js). */
     mapChanged() { mapDirty = true; },
-    throughWeather,
+    throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

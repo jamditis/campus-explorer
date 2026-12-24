@@ -31,7 +31,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
 .brand h1{font-size:15px;margin:0}
 button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0}
 #mode-slot:empty{display:none}#mode-slot .mode{margin:0}
-.brand-mark{flex:none;width:30px;height:30px;border-radius:7px;background:var(--accent);color:#fff;font:700 18px Georgia,serif;display:grid;place-items:center}
+.brand-mark{flex:none;width:30px;height:30px;border-radius:7px}
 .search{position:relative}
 #search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:50vh;overflow:auto;z-index:5}
 #search-results li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer}
@@ -85,60 +85,61 @@ dialog form{margin-top:14px;text-align:right}
 
 
 /* ---- loading overlay: covers the model until the first view is drawn, then fades (viewer/ui.js); carries the credits ---- */
-#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:#f4efe9;
-  background:radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);transition:opacity .45s ease,visibility 0s .45s}
-#load.lift{opacity:0;visibility:hidden;pointer-events:none}
-/* a first visit: the still of the opening view under the overlay (today's gradient shows if it is missing), the
-   welcome card over both, a small progress line at the top; the overlay cross-fades into the live view */
-html.poster #load{place-items:start center;transition:opacity 1s ease,visibility 0s 1s;
-  --still:url(viewer/poster-summer-wide.webp);background:var(--still) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%)}
-html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-wide.webp)}
-html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:#f4efe9;background:#140708;
+  --still:url(viewer/poster-summer-wide.webp);transition:opacity .45s ease,visibility 0s .45s}
+html[data-trees=autumn] #load{--still:url(viewer/poster-autumn-wide.webp)}
+html[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
 @media (orientation:portrait){
-  html.poster #load{--still:url(viewer/poster-summer-tall.webp)}
-  html.poster[data-trees=autumn] #load{--still:url(viewer/poster-autumn-tall.webp)}
-  html.poster[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
+  #load{--still:url(viewer/poster-summer-tall.webp)}
+  html[data-trees=autumn] #load{--still:url(viewer/poster-autumn-tall.webp)}
+  html[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
 }
-html.poster :is(.load-floor,.load-mark,.load-title){display:none}
+/* the campus behind the loading bar: a still of the opening view, blurred and dimmed because another view comes (its red
+   gradient shows if the file is missing); darker after sunset */
+#load::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);filter:blur(5px) brightness(.5)}
+html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
+#load.lift{opacity:0;visibility:hidden;pointer-events:none}
+/* a visit by day with no shared view: the still as it is, the welcome card over it and a small progress line at the top;
+   the overlay cross-fades into the live view, which is the same picture. A tap on the card ends this look (viewer/ui.js) */
+html.poster #load{place-items:start center;transition:opacity 1s ease,visibility 0s 1s}
+html.poster #load::before{inset:0;filter:none}
+html.poster :is(.load-mark,.load-title){display:none}
 html.poster .load-body{margin:calc(10px + env(safe-area-inset-top)) 0 0;gap:4px;width:min(260px,70vw);padding:6px 12px;border-radius:10px;background:rgba(20,7,8,.55)}
 html.poster #load-text{font-size:12px}
-html.poster #load.walkable .load-body{visibility:hidden}
 html.poster .load-credit{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:rgba(20,7,8,.55);padding:3px 8px;border-radius:8px}
 html.poster #welcome{z-index:60}
 @media (prefers-reduced-motion:reduce){html.poster #load{transition:opacity .15s ease,visibility 0s .15s}}
-.load-floor{position:absolute;left:-60%;right:-60%;bottom:0;height:60%;transform:perspective(360px) rotateX(55deg);transform-origin:50% 100%;
-  overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent 100%);mask-image:linear-gradient(to top,#000 20%,transparent 100%)}
-/* the grid moves by a transform, so the compositor runs it with no repaint while tiles load */
-.load-floor::before{content:"";position:absolute;inset:-48px 0 0;will-change:transform;
-  background-image:linear-gradient(rgba(255,120,120,.7) 2px,transparent 2px),linear-gradient(90deg,rgba(255,120,120,.7) 2px,transparent 2px);background-size:48px 48px;
-  animation:load-floor 1.6s linear infinite}
-@keyframes load-floor{to{transform:translateY(48px)}}
 .load-body{position:relative;display:grid;justify-items:center;gap:14px;width:min(420px,84vw);margin-bottom:8vh;text-align:center;transition:transform .45s ease}
 #load.lift .load-body{transform:scale(1.06)}
-.load-mark{width:64px;height:64px;border-radius:14px;background:var(--accent);color:#fff;font:700 40px Georgia,serif;display:grid;place-items:center;
+.load-mark{width:72px;height:72px;border-radius:14px;
   position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 12px 40px rgba(179,40,45,.55)}
+.load-mark img{display:block;width:100%;height:100%;border-radius:inherit}
 /* the glow pulses by opacity (compositor only), not by animating the shadow */
 .load-mark::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;will-change:opacity;
   box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 64px rgba(230,70,75,.85);animation:load-mark 2.4s ease-in-out infinite}
 @keyframes load-mark{50%{opacity:1}}
 .load-title{margin:0;font-size:clamp(20px,4vw,28px);font-weight:650;letter-spacing:.01em}
-#load-bar{-webkit-appearance:none;appearance:none;width:100%;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
-#load-bar::-webkit-progress-bar{background:rgba(255,255,255,.14)}
+#load-bar{-webkit-appearance:none;appearance:none;width:100%;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#load-bar::-webkit-progress-bar{background:rgba(255,255,255,.3)}
 #load-bar::-webkit-progress-value{background:linear-gradient(90deg,#e0474d,#ff9a8a);transition:width .25s ease}
 #load-bar::-moz-progress-bar{background:linear-gradient(90deg,#e0474d,#ff9a8a)}
 #load-text{margin:0;min-height:1.4em;font-size:13px;color:rgba(244,239,233,.82);font-variant-numeric:tabular-nums}
 .load-credit{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font-size:12px;color:rgba(244,239,233,.85);text-shadow:0 1px 3px #000,0 0 8px #000}
 .load-credit a{color:inherit}
-#load.failed .load-floor::before,#load.failed .load-mark::after{animation:none}
+#load.failed .load-mark::after{animation:none}
 #load.failed #load-bar{display:none}
 @media (prefers-reduced-motion:reduce){
-  .load-floor::before,.load-mark::after{animation:none}
+  .load-mark::after{animation:none}
   #load{transition-duration:.15s,0s;transition-delay:0s,.15s}
   #load.lift .load-body{transform:none}
 }
 
 /* ---- welcome: the first visit's card over the settling overview (viewer/ui.js) ---- */
-#welcome{position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 2*var(--gap)));padding:18px 20px 16px;text-align:center;animation:welcome-in .9s ease-out .25s both}
+/* opaque, unlike the other panels: the crest's file has a white ground, which would show as a square */
+#welcome{background:#fff;position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 2*var(--gap)));padding:18px 20px 16px;text-align:center;animation:welcome-in .9s ease-out .25s both}
+#welcome .welcome-crest{display:block;margin:-4px auto 4px}
+/* a low window (a phone held sideways): the crest beside the name, so the card leaves the middle of the picture free */
+@media (max-height:560px){#welcome .welcome-crest{position:absolute;left:18px;top:14px;width:36px;height:36px;margin:0}}
 #welcome h2{margin:0;font-size:22px;font-weight:650;letter-spacing:.01em}
 #welcome p{margin:4px 0 14px;min-height:2.9em;color:var(--muted);font-size:14px} /* two lines: the time and the weather come with the scripts */
 .welcome-actions{display:flex;gap:8px}

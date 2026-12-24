@@ -1,6 +1,7 @@
 // How a visit opens: the page's own first script (index.html), before any module has loaded.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { sunPosition } from '../viewer/sun.js';
 import { CAMPUS } from '../viewer/geo.js';
@@ -9,9 +10,10 @@ import { SORTS, woodsBare, woodsOn } from '../viewer/season-math.js';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
 /** Run the script at `now` on a page: does it show the still of the afternoon? */
-function poster(now, { hash = '', search = '', home = false, chose = null, trees = false } = {}) {
+function poster(now, { hash = '', search = '', home = false, chose = null, trees = false, dark = false } = {}) {
   const seen = [], page = { documentElement: { dataset: {}, classList: { add: c => seen.push(c) } } }, D = class extends Date { static now() { return now; } };
   new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: home }), {}, D, { getItem: k => { if (chose === 'shut') throw new Error('storage is off'); return k === 'campus-trees' ? chose : null; } });
+  if (dark) return 'dark' in page.documentElement.dataset;
   return trees ? page.documentElement.dataset.trees : seen.includes('poster');
 }
 const height = t => sunPosition(new Date(t), CAMPUS.lat, CAMPUS.lon).elevation;
@@ -28,6 +30,35 @@ test('no still over a shared view, or on the home screen; the checks\' fixed aft
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
   assert.equal(poster(noon), true); assert.equal(poster(night), false); assert.equal(poster(night, { search: '?lite=0&live=0' }), true);
   assert.equal(poster(noon, { hash: '#v=1' }), false); assert.equal(poster(noon, { home: true }), false);
+});
+test('every visit has the campus picture behind its loading bar, darker once the sun is down', () => {
+  const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
+  for (const o of [{}, { hash: '#v=1' }, { home: true }]) {
+    for (const t of [noon, night]) assert.equal(poster(t, { ...o, trees: true }), 'winter');
+    assert.equal(poster(noon, { ...o, dark: true }), false); assert.equal(poster(night, { ...o, dark: true }), true);
+  }
+  assert.equal(poster(night, { search: '?live=0', dark: true }), false, 'the checks open in an afternoon');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(css, /#load::before\{[^}]*background:var\(--still\)[^}]*filter:blur/); assert.match(css, /html\.poster #load::before\{[^}]*filter:none/, 'the first visit fades into the same picture: it stays sharp');
+  assert.ok(!/load-floor/.test(css + page), 'the red grid is gone');
+});
+test('both opening screens name the university under its crest, whose file stays as the university made it', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), crest = readFileSync(new URL('../viewer/crest.svg', import.meta.url));
+  for (const id of ['load', 'welcome']) {
+    const part = page.slice(page.indexOf(`id="${id}"`)); const head = part.slice(0, part.indexOf('</h2>'));
+    assert.match(head, /src="\.\/viewer\/crest\.svg"/, id); assert.match(head, />Montclair State University$/, id);
+  }
+  assert.deepEqual(readFileSync(new URL('../favicon.svg', import.meta.url)), crest, 'the tab shows the same crest');
+  assert.equal(createHash('sha256').update(crest).digest('hex'), 'b64d6666c3c7c8a3a61ae32ce5d8e19d5ba39352a6e21d011a9d965790b23a36');
+});
+test('a tap on the welcome card shows the loading bar until the campus is there', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = /if \(document\.documentElement\.classList\.contains\('poster'\)\) \{\n([\s\S]*?)\n\}\n<\/script>/.exec(page)[1];
+  for (const way of ['walk', 'above']) {
+    const names = new Set(['poster']), at = { welcome: { hidden: true }, 'welcome-walk': {}, 'welcome-above': {} }, window = {};
+    new Function('document', 'window', src)({ documentElement: { classList: { remove: c => names.delete(c) } }, getElementById: id => at[id] }, window);
+    assert.equal(at.welcome.hidden, false); at[`welcome-${way}`].onclick();
+    assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.has('poster'), false, 'the plain look, with the bar');
+  }
 });
 test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then, and green for who chose summer', () => {
   for (let day = 1; day <= 365; day++) {

@@ -70,6 +70,16 @@ class Names(unittest.TestCase):
         self.assertEqual(adopt.adopt_name(a, set()), adopt.adopt_name(a, set()))
 
 
+class CollegePlan(unittest.TestCase):
+    def test_no_sign_stands_on_the_walk_before_the_college(self):
+        """The 2023 scan and the photographs show none. The ground of the quads took the old sign's
+        panel and posts away, and its letters hung in the air on their own."""
+        root = Path(__file__).resolve().parents[2]
+        plan = json.loads((root / "blender/scripted/ccom/adopt.json").read_text())
+        taken = [n for g in plan["adopt"]["groups"] for n in g["objects"]]
+        self.assertEqual([n for n in taken if n.startswith("Campus ")], [])
+
+
 class Transform(unittest.TestCase):
     def apply(self, m, p):
         return [sum(m[i][j] * v for j, v in enumerate([*p, 1.0])) for i in range(3)]

@@ -1,0 +1,21 @@
+{
+ "zone": "service_fieldhouse",
+ "buildings": [
+  {
+   "name": "Field_House", "style": "service_building",
+   "frame": {"origin": [94.79, 759.20], "toward": [0.398268, 0.917269]},
+   "evidence": "The 2017 LiDAR gives the rectangle of 23.65 by 18.95 m (turned about 2 degrees more than the outline used before), the deck at 122.15 with a rim of 0.1 m, the tops of the vents, the low buildings along the south-east wall and the canopy at the north-east wall; the aerials of 2023 and 2025 give the grey-green roof with its pale rim, the white vents and the white south-east wall.",
+   "unverified": "Parts of their own: the walls with their two doors, for no picture shows the other three walls (they are plain and white like the seen one; one door stands under the canopy, one where a small pale pad lies at the wall in both aerials); and the low buildings along the south-east wall, whose roofs alone are seen, with the white box before that wall, 3 m high with a pale top in the scan and both aerials, whose use is not known.",
+   "blocks": [
+    {"ring": [[0.0, 0.0], [23.65, 0.0], [23.65, 18.95], [0.0, 18.95]],
+     "foot": 114.6, "rim": 122.26, "deck": [122.15, "field_deck"], "widths": 0.25,
+     "names": {"east": 1, "west": 3},
+     "doors": [{"side": "east", "at": [5.8, 6.9], "z": [118.22, 120.35], "leaves": 1}, {"side": "west", "at": [5.3, 6.35], "z": [118.48, 120.6], "leaves": 1}]}
+   ],
+   "coping": {"wide": 0.33, "out": 0.05, "high": 0.14},
+   "slabs": [[[23.6, 24.75], [4.9, 7.8], [120.72, 120.88]]],
+   "vents": [[4.2, 13.6, 122.15, 123.05, 0.38], [7.3, 15.8, 122.15, 123.05, 0.38], [7.4, 13.7, 122.15, 123.05, 0.38], [20.1, 13.1, 122.15, 123.05, 0.38], [20.2, 10.3, 122.15, 123.05, 0.38], [18.1, 7.05, 122.15, 123.08, 0.38], [11.2, 6.0, 122.15, 123.1, 0.38], [6.2, 4.75, 122.15, 123.12, 0.38], [4.7, 2.6, 122.15, 123.14, 0.38], [6.6, 11.1, 122.15, 122.7, 0.3], [5.9, 7.6, 122.15, 122.45, 0.3], [2.1, 9.0, 122.15, 122.5, 0.3]],
+   "lean_to": {"s": [6.75, 9.7], "u": [-4.0, 0.05], "z": [120.95, 121.25], "foot": 117.7, "eave": 0.15, "thick": 0.14, "box": [[3.0, 4.6], [-3.6, -1.6], [117.7, 120.75]], "stores": [[[9.87, 16.9], [-3.6, 0.05], 120.93], [[11.4, 13.3], [-3.2, 0.05], 121.75], [[14.6, 16.8], [-2.9, 0.05], 121.79]]}
+  }
+ ]
+}

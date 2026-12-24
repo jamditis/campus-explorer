@@ -1,0 +1,37 @@
+{
+ "zone": "redbulls_house",
+ "buildings": [
+  {
+   "name": "Red_Bulls_field_house", "style": "red_bulls_house",
+   "frame": {"origin": [-286.66, 161.21], "toward": [0.982287, -0.187381]},
+   "evidence": "The 2023 LiDAR gives the outline, the roof (137.62), its edge (137.82), the screen (139.25), the machines and the three hoods. Five drone photographs (December 2020, April 2023, October 2024), their cameras turned on the house's own roof corners (1 px, 0.1 m), give the seven blind arches of the south wall, the eighth in the east wall, the base of beige blocks up to 134.36, the flat band from 137.15 up, the dark red-brown edge, the five lamps, the door under the east hood with its posts, the louvred screen with its corner covers, the vents, the low box and the small dark drains in the sunk places of the roof.",
+   "unverified": "Parts of their own: the doors and the hoods of the west and the north side, seen on no photograph (a door stands under each hood that the scan has there, and these two hoods look like the one in the east); and (the list `unseen`) the west and north walls themselves with their base and band, which are plain. The hoods' dark red cover is drawn as tile, for at 5 cm a pixel it shows ribs down the slope. The arches lie 5 cm deep in the wall, from the width of their shadow.",
+   "unseen": [
+    {"name": "north_and_west_walls", "part": "_walls", "s": [-0.04, 0.2]},
+    {"name": "north_and_west_walls", "part": "_walls", "u": [10.8, 11.0]}
+   ],
+   "walls": {"s": [0.0, 20.86], "u": [0.0, 10.95], "foot": 133.0, "rim": 137.76, "deck": 137.62, "wide": 0.24},
+   "base": {"top": 134.36, "out": 0.03},
+   "band": {"z": [137.15, 137.7], "out": 0.022},
+   "edge": {"wide": 0.08, "out": 0.05, "z": [137.72, 137.82]},
+   "arches": {"count": 7, "first": 0.71, "pitch": 2.84, "wide": 2.4, "spring": 135.92, "crown": 136.4, "deep": 0.05, "east": 0.48},
+   "lamps": {"wide": 0.15, "level": 136.1, "at": [["south", 0.45], ["south", 6.2], ["south", 14.7], ["south", 20.45], ["east", 4.75]]},
+   "doors": [
+    {"side": "east", "at": [6.2, 7.7], "z": [133.6, 135.75], "leaves": 2, "glazed": true, "seen": true},
+    {"side": "north", "at": [6.45, 7.45], "z": [133.5, 135.65], "leaves": 1, "seen": false},
+    {"side": "west", "at": [6.85, 7.85], "z": [133.52, 135.7], "leaves": 1, "seen": false}
+   ],
+   "hoods": [
+    {"side": "east", "seen": true, "eave": [5.18, 8.6], "crest": [6.2, 7.8], "edge": 0.12, "fall": [[0.0, 137.0], [0.1, 136.68], [0.3, 136.5], [0.55, 136.33], [0.85, 136.23], [1.22, 136.17]], "ends": [0.0, 0.3, 0.55, 0.82, 0.95, 1.0], "posts": {"at": [5.65, 8.15], "out": 1.12, "foot": 133.2}},
+    {"side": "north", "seen": false, "eave": [12.46, 15.37], "crest": [13.2, 14.6], "edge": 0.12, "fall": [[0.0, 136.42], [0.3, 136.31], [0.6, 136.24], [0.95, 136.2]], "ends": [0.0, 0.5, 0.82, 1.0]},
+    {"side": "west", "seen": false, "eave": [1.86, 5.31], "crest": [2.8, 4.4], "edge": 0.12, "fall": [[0.0, 136.56], [0.3, 136.38], [0.6, 136.28], [1.1, 136.23]], "ends": [0.0, 0.5, 0.82, 1.0]}
+   ],
+   "screen": {"s": [7.68, 15.14], "u": [5.2, 9.06], "z": [137.8, 139.25], "blades": 8, "cover": 0.2},
+   "units": [[[8.95, 11.3], [6.0, 7.45], 139.3], [[12.05, 13.75], [6.0, 8.0], 139.05]],
+   "vents": [[15.65, 10.0, 138.55, 0.24], [10.1, 3.3, 138.25, 0.17]],
+   "boxes": [[[5.5, 6.7], [8.45, 9.0], 137.99]],
+   "drains": [[4.6, 6.7], [4.4, 8.0], [16.45, 6.6], [16.2, 7.8]],
+   "bends": [[5.3, 8.2, 138.8], [6.6, 7.5, 138.9]]
+  }
+ ]
+}

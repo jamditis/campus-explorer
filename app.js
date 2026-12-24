@@ -1,4 +1,4 @@
-// Montclair State campus: static three.js viewer (no build step).
+// Montclair State University campus: static three.js viewer (no build step).
 // Entry point: builds the renderer and the shared `app` object, runs the frame loop and wires the
 // modules in viewer/. The contract between modules is in docs/VIEWER.md.
 import * as THREE from 'three';
@@ -15,6 +15,7 @@ import { createInput } from './viewer/input.js';
 import { createPlayer } from './viewer/player.js';
 import { createDoors } from './viewer/doors.js';
 import { createClocks } from './viewer/clocks.js';
+import { createBeacons } from './viewer/beacons.js';
 import { createCamera } from './viewer/camera.js';
 import { createUI } from './viewer/ui.js';
 import { startTips } from './viewer/tips.js';
@@ -32,6 +33,7 @@ import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
+import { counted } from './viewer/draw-count.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -168,6 +170,7 @@ app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVi
 
 /** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
 app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
+createBeacons(app); // the red lamps of the TV tower flash
 /** The weather in Montclair now (viewer/weather-now.js): follow() until someone sets another; event 'weather:now'. */
 app.weatherNow = createWeatherNow(app);
 
@@ -437,7 +440,7 @@ app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 app.swayIdle = () => app.look.swaying && !app.weather.stopped && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
 
 // ---- frame loop: draw only when something changed ----
-const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0, tick = 0;
+const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0, tick = 0, triangles = 0;
 function cameraChanged() {
   camera.updateMatrixWorld();
   const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let changed = false;
@@ -472,13 +475,13 @@ function loop(now) {
   if (!app.covered && (changed || settle || dirty > 0)) {
     app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
     swayFrame = false;
-    app.look.render(changed);
+    triangles = counted(renderer.info, () => app.look.render(changed));
     if (dirty > 0) dirty--;
     drew = true; drawnAt = performance.now(); lazyAt = 0; // this draw shows whatever a lazy request was waiting for
     frames++; app.emit('drawn');
   }
   acc += dt;
-  if (acc >= 1) { app.emit('stats', { fps: Math.round(frames / acc), triangles: renderer.info.render.triangles, scale: app.look.scale }); frames = 0; acc = 0; }
+  if (acc >= 1) { app.emit('stats', { fps: Math.round(frames / acc), triangles, scale: app.look.scale }); frames = 0; acc = 0; }
 }
 
 // ---- start ----

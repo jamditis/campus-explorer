@@ -1,0 +1,55 @@
+{
+ "zone": "overlookground_porch",
+ "notes": "The approach to the main entrance: the paved way up from the drive, the steps to the terrace under the porch, the raised planted bank along the tier's wall, the bed and the lawn before the terrace. Heights from the 2017 scan.",
+ "fields": {
+  "approach": [
+   [151.46, 1207.19, 116.414], [153.44, 1209.65, 116.499], [156.24, 1211.01, 116.572], [158.6, 1212.8, 116.75], [161.67, 1213.42, 116.928], [164.68, 1213.82, 116.988],
+   [167.14, 1213.81, 117.128], [166.83, 1211.92, 116.934], [163.76, 1211.3, 116.724], [161.35, 1209.28, 116.28], [160.08, 1206.57, 115.701], [157.75, 1206.48, 115.846],
+   [154.61, 1206.83, 116.134], [159.46, 1210.78, 116.483], [166.5, 1215.03, 117.12], [166.97, 1214.42, 117.12], [167.49, 1213.74, 117.12], [151.38, 1206.69, 116.334],
+   [153.36, 1206.42, 116.099], [155.34, 1206.16, 115.935], [157.33, 1205.9, 115.743], [159.31, 1205.64, 115.56], [160.6, 1205.47, 115.377], [163.32, 1215.45, 117.18],
+   [164.17, 1216.55, 117.2], [165.4, 1215.18, 117.15]
+  ],
+  "bank": [
+   [160.81, 1220.12, 118.55], [160.55, 1218.14, 118.6], [162.32, 1217.8, 118.5], [164.24, 1217.85, 118.4], [163.65, 1216.42, 117.35], [162.63, 1216.35, 118.35],
+   [161.5, 1215.39, 118.42], [160.28, 1216.05, 118.6], [158.85, 1217.45, 118.62], [159.78, 1214.61, 118.4], [157.7, 1214.88, 118.45], [156.71, 1213.5, 118.35],
+   [156.03, 1216.01, 118.45], [154.66, 1214.78, 118.45], [154.81, 1212.84, 118.3], [152.96, 1214.09, 118.45], [152.02, 1211.59, 118.05], [150.75, 1212.67, 118.35],
+   [150.02, 1210.14, 117.9], [147.46, 1210.68, 118.0], [146.1, 1209.55, 117.5], [144.66, 1209.33, 117.3], [149.0, 1208.56, 117.2], [148.73, 1207.29, 116.58],
+   [146.77, 1207.7, 116.75], [163.1, 1214.52, 117.15], [161.81, 1213.94, 117.05], [160.34, 1213.47, 116.93], [158.29, 1213.24, 116.88], [157.84, 1212.14, 116.72],
+   [155.29, 1211.11, 116.68], [153.48, 1210.39, 116.62], [151.82, 1208.49, 116.45], [150.7, 1206.88, 116.33]
+  ],
+  "terrace": [
+   [166.67, 1215.62, 118.22], [167.96, 1213.93, 118.22], [168.36, 1216.91, 118.22], [169.65, 1215.22, 118.22]
+  ]
+ },
+ "surfaces": [
+  {"name": "ov opening of the steps", "kind": "concrete", "ring": [[166.57, 1215.29], [167.74, 1213.78], [169.24, 1214.93], [168.08, 1216.44]], "opening": true, "layer": 8.9, "evidence": "LiDAR 2017"},
+  {"name": "ov way to the entrance", "kind": "concrete", "ring": [[150.7, 1206.88], [151.82, 1208.49], [153.48, 1210.39], [155.29, 1211.11], [157.84, 1212.14], [158.29, 1213.24], [160.34, 1213.47], [161.81, 1213.94], [163.1, 1214.52], [163.87, 1214.27], [165.39, 1214.27], [166.57, 1215.29], [167.75, 1213.76], [168.32, 1212.83], [168.46, 1211.6], [167.04, 1211.48], [165.1, 1211.33], [163.93, 1210.88], [162.93, 1210.21], [162.0, 1209.27], [160.86, 1208.21, 1.5], [160.4, 1207.06, 1.0], [160.89, 1205.38], [158.0, 1206.0], [150.0, 1206.9]], "field": "approach", "colour": "#a9a496", "unverified": "whether it is poured concrete or paving", "evidence": "NJ 2020 ortho and LiDAR 2017"},
+  {"name": "ov planted bank along the wall", "kind": "mulch", "ring": [[161.33, 1221.77], [161.33, 1218.34], [164.36, 1217.94], [163.65, 1216.42], [163.1, 1214.52], [161.81, 1213.94], [160.34, 1213.47], [158.29, 1213.24], [157.84, 1212.14], [155.29, 1211.11], [153.48, 1210.39], [151.82, 1208.49], [150.7, 1206.88], [146.71, 1207.65], [145.49, 1207.92], [145.47, 1209.33], [144.24, 1209.19]], "field": "bank", "colour": "#4a372b", "layer": 1.2, "evidence": "LiDAR 2017", "unverified": "what grows on it: a dark red tree and shrubs show, the ground under them does not"},
+  {"name": "ov bed beside the steps", "kind": "mulch", "ring": [[163.65, 1216.42], [164.36, 1217.94], [166.44, 1215.22], [166.57, 1215.29], [165.39, 1214.27], [163.87, 1214.27], [163.1, 1214.52]], "field": "approach", "colour": "#4a372b", "layer": 1.3, "evidence": "LiDAR 2017", "unverified": "what grows in it besides the evergreen"},
+  {"name": "ov bed before the terrace", "kind": "mulch", "ring": [[169.07, 1212.02], [188.23, 1226.5], [188.8, 1230.86], [192.65, 1232.87], [193.16, 1225.24], [192.61, 1217.24], [189.97, 1212.55], [185.54, 1209.5], [181.41, 1208.03, 1], [178.62, 1206.78, 1], [176.57, 1208.06, 1], [175.23, 1211.67, 2]], "colour": "#4a372b", "evidence": "NJ 2020 ortho and LiDAR 2017"},
+  {"name": "ov lawn before the porch", "kind": "lawn", "ring": [[169.07, 1212.02], [168.32, 1212.83], [168.46, 1211.6], [167.04, 1211.48], [165.1, 1211.33], [163.93, 1210.88], [162.93, 1210.21], [162.0, 1209.27], [160.86, 1208.21, 1.5], [160.4, 1207.06, 1.0], [160.97, 1205.27], [163.4, 1204.75], [172.9, 1203.6], [184.1, 1202.0], [194.2, 1200.6], [199.7, 1200.2], [204.2, 1201.0, 3], [207.9, 1204.2, 3], [209.0, 1208.4], [209.4, 1213.0], [209.2, 1218.0], [207.4, 1219.0], [211.2, 1249.6], [193.7, 1252.2], [192.0, 1246.0], [192.65, 1232.87]], "evidence": "NJ 2020 ortho and LiDAR 2017"}
+ ],
+ "buildings": [
+  {"name": "ov steps to the terrace", "style": "court_steps", "line": [[167.33, 1215.86], [168.48, 1214.36]], "run": 1.88, "risers": 7, "rise": 0.1, "upper": "terrace", "lower": "approach", "evidence": "LiDAR 2017", "unverified": "the number of steps, from the climb of 1.1 m over 1.8 m in the scan; no photograph shows whether a rail stands beside them"}
+ ],
+ "fences": [
+  {"name": "ov parapet of the terrace", "path": [[170.32, 1213.31], [187.75, 1226.68]], "kind": "wall_concrete", "thickness": 0.3, "foot": 118.0, "top": 118.62, "evidence": "LiDAR 2017", "unverified": "its material: the scan shows its height and width"},
+  {"name": "ov planter on the terrace", "path": [[169.21, 1214.75], [170.33, 1213.29], [169.02, 1212.3], [167.91, 1213.75], [169.21, 1214.75]], "kind": "wall_concrete", "thickness": 0.2, "foot": 118.0, "top": 118.72, "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its material"},
+  {"name": "ov wall beside the steps", "path": [[164.54, 1217.81], [166.48, 1215.4], [168.17, 1216.69]], "kind": "wall_concrete", "thickness": 0.24, "foot": 116.6, "top": 118.6, "evidence": "LiDAR 2017", "unverified": "its material"}
+ ],
+ "points": [
+  {"name": "ov tree porch 1", "kind": "tree", "at": [159.3, 1213.6], "species": "red_maple", "height": 5.4, "crown": 5.6, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree porch 2", "kind": "tree", "at": [176.7, 1216.2], "species": "tulip_poplar", "height": 8.9, "crown": 8.0, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree porch 3", "kind": "tree", "at": [183.6, 1220.7], "species": "sweetgum", "height": 8.9, "crown": 7.0, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree porch 4", "kind": "tree", "at": [189.6, 1224.6], "species": "red_maple", "height": 5.8, "crown": 6.4, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree porch 5", "kind": "tree", "at": [189.5, 1216.3], "species": "white_pine", "height": 11.6, "crown": 5.2, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree porch 6", "kind": "tree", "at": [179.6, 1209.2], "species": "white_pine", "height": 11.5, "crown": 3.6, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree garage 1", "kind": "tree", "at": [197.6, 1230.0], "species": "tulip_poplar", "height": 9.3, "crown": 7.0, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree garage 2", "kind": "tree", "at": [204.5, 1228.5], "species": "sweetgum", "height": 10.4, "crown": 7.0, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov tree garage 3", "kind": "tree", "at": [194.8, 1238.0], "species": "red_maple", "height": 10.0, "crown": 6.4, "evidence": "LiDAR 2017 and NJ 2020 ortho", "unverified": "the kind of tree"},
+  {"name": "ov evergreen at the steps", "kind": "clump", "evidence": "NJ 2020 ortho and LiDAR 2017", "at": [164.68, 1215.42], "look": "cone", "height": 2.9, "width": 1.6, "unverified": "the kind of shrub: something dark three metres high in the scan"},
+  {"name": "ov shrub in the planter", "kind": "clump", "evidence": "NJ 2020 ortho and LiDAR 2017", "at": [169.12, 1213.53], "base": 118.55, "look": "green", "height": 0.6, "width": 1.3, "unverified": "the kind of shrub"},
+  {"name": "ov shrubs on the bank", "kind": "clump", "evidence": "NJ 2020 ortho and LiDAR 2017", "ring": [[162.24, 1217.21], [161.31, 1214.71], [158.98, 1213.9], [157.28, 1213.22], [154.69, 1211.95], [152.53, 1210.82], [150.6, 1208.45], [147.56, 1208.35], [148.43, 1210.35], [154.51, 1215.2]], "spacing": 1.35, "look": "green", "height": 0.9, "width": 1.1, "unverified": "the kind of shrubs and each one's place"},
+  {"name": "ov shrubs at the terrace", "kind": "clump", "evidence": "NJ 2020 ortho and LiDAR 2017", "ring": [[173.04, 1214.17], [186.6, 1224.49], [189.0, 1222.76], [185.09, 1217.63], [178.36, 1212.46]], "spacing": 1.9, "look": "green", "height": 0.8, "width": 1.1, "unverified": "the kind of shrubs and each one's place"}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "zone": "clinicalground footprint",
+ "notes": "The ground before the Center for Clinical Services and its head building up to their walls, and the place at the south-east end of University Facilities. The road and the lots beyond stay the area lot60's; so does the ground round Vehicle Maintenance, which agrees with the scan.",
+ "footprint": [[-185.88, 1458.75], [-102.08, 1378.25], [-97.58, 1382.94], [-93.51, 1379.52], [-83.36, 1374.06], [-80.02, 1376.61], [-76.17, 1382.27], [-66.67, 1398.94], [-73.38, 1405.38], [-86.27, 1391.97], [-144.75, 1448.15], [-148.84, 1443.9], [-160.67, 1455.26], [-146.05, 1470.48], [-164.44, 1488.14], [-173.86, 1478.33], [-170.33, 1474.94]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of the area lot60 (claim): its objects go in tiles of their own.",
+ "supersede": {"notes": "clip: the other models' terrain inside the outline. claim: the area lot60's ground there, and at the corner of the drive 25 square metres of the area village's asphalt, drawn before the buildings were measured, without the ramps and steps.", "clip": ["Context_skirt", "BD_farfield_3DEP"], "drop": ["far_houses"], "tuck": 0.5, "claim": ["lot60", "village"], "volumes": [{"name": "cs_old_trees", "scripted": true, "ring": [[-185.81, 1458.75], [-170.26, 1474.94], [-173.79, 1478.33], [-164.44, 1488.07], [-146.12, 1470.48], [-160.74, 1455.26], [-148.84, 1443.83], [-144.75, 1448.08], [-86.27, 1391.9], [-73.38, 1405.31], [-66.73, 1398.93], [-76.21, 1382.3], [-80.06, 1376.64], [-83.36, 1374.12], [-93.48, 1379.56], [-97.58, 1383.01], [-102.08, 1378.32]], "drop": "all", "keep": ["^(?!Tree_)"], "why": "the trees that the area lot60 set from the LiDAR before the front was laid out anew: the beds along the wall hold shrubs since 2016"}]}
+}

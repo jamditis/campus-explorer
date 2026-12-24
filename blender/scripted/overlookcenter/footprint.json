@@ -1,0 +1,26 @@
+{
+ "zone": "overlookcenter",
+ "own_tiles": true,
+ "own_tiles_why": "The office building stands on the ground of the area overlook, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone.",
+ "notes": "The Overlook Corporate Center (150 Clove Road, 1988) from outside, whole. This area owns no ground, so there is no footprint; the volume takes the old building out of the other areas' tiles. The garage with its ramp, the bus shelter, the gate booth, the paving and the trees are the area overlook's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_overlook_center",
+    "ring": [
+     [76.22, 1210.38],
+     [141.65, 1201.76],
+     [191.33, 1211.36],
+     [196.42, 1250.03],
+     [206.33, 1248.72],
+     [211.68, 1289.37],
+     [88.75, 1305.56]
+    ],
+    "drop": "all",
+    "scripted": true,
+    "keep": ["^(?!SW_OV_bldg_OCC_(?!parking))"],
+    "why": "the plain blocks that the area overlook built (tower, tiers, east wing, glazed link, the two deck links) stood where this building stands; the ring reaches at least 2 m past the walls and holds nothing else but a strip of the garage and the ground, which stay"
+   }
+  ]
+ }
+}

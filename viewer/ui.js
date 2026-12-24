@@ -44,8 +44,10 @@ export function createUI(app) {
   let viaKeys = false;
   addEventListener('keydown', () => { viaKeys = true; }, true);
   addEventListener('pointerdown', () => { viaKeys = false; }, true);
-  // poster: a visit with no shared view opens on a still of the opening view with the welcome over it (index.html sets the class)
-  let poster = document.documentElement.classList.contains('poster');
+  // poster: a visit by day with no shared view opens on a still of the opening view with the welcome over it (index.html
+  // sets the class). A tap on the card while the campus loads ends it: the still goes behind the loading bar, and `asked`
+  // ('walk' or 'above') comes as soon as the campus is there
+  let asked = window.campusAsked ?? null, poster = document.documentElement.classList.contains('poster');
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
@@ -66,7 +68,7 @@ export function createUI(app) {
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
-    waiting = false; clearInterval(stallTimer);
+    waiting = false; asked = null; clearInterval(stallTimer);
     if (poster && !welcomeDue()) endWelcome(); // a returning visitor: the card was the way to walk while the campus loaded
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     if (load.contains(document.activeElement)) canvas.focus({ focusVisible: viaKeys }); // a credit link had focus
@@ -107,7 +109,7 @@ export function createUI(app) {
     if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
   });
   app.on('scene:start', ({ manifest }) => {
-    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed', 'walkable'); $('error').hidden = true; $('load-bar').value = 0;
+    clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
     const saved = Object.values(manifest.sources ?? {}).map(s => String(s.saved ?? '').split(', ').slice(0, 2).join(', ')).filter(d => Date.parse(d));
@@ -121,21 +123,19 @@ export function createUI(app) {
     // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
     // in the browser gets the welcome
     // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
-    if (poster && (chose || start0 || installed())) dropPoster();
+    if (chose || start0 || installed()) { dropPoster(); asked = null; }
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.walkIn(); }
-      else if (poster) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
+      else if (poster || asked) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
       else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
     app.hold.run(loadTools);
     waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
-    // under the poster the visitor can walk from here (the welcome's Walk): no bar or percentage left to wait on
-    if (poster) load.classList.add('walkable');
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
     // walker stands; any other view needs it now
-    if (walkAsked) walkNow(); else app.hold.open();
+    if (asked === 'walk') walkNow(); else app.hold.open();
   });
   app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
@@ -176,12 +176,13 @@ export function createUI(app) {
     if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
     $('welcome-walk').focus({ preventScroll: true });
   }
+  function keepWelcome() { try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ } }
   function endWelcome() {
     greet = null; // a choice made while the overlay was still up: the card never shows
     if (welcome.hidden) return;
     const had = welcome.contains(document.activeElement);
     welcome.hidden = true;
-    try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ }
+    keepWelcome();
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
   // the card says what light the view is in, and after dark offers the day
@@ -193,26 +194,26 @@ export function createUI(app) {
   }
   app.on('sun', welcomeNow); app.on('weather:now', welcomeNow);
   $('welcome-day').onclick = () => { app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
-  // Walk works once the start squares are in (scene:ready); a tap before that says so and starts by itself
-  let walkAsked = !!window.campusWalkAsked;
-  const walkBtn = $('welcome-walk');
+  // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
-    walkAsked = false; walkBtn.textContent = 'Walk around campus'; walkBtn.removeAttribute('aria-busy');
-    endWelcome();
-    if (!waiting || !poster) { app.walkIn().finally(app.hold.open); return; }
-    // under the poster: straight to eye level at the plaza, then the overlay lifts on the first frame of the walker
+    if (!waiting) { app.walkIn().finally(app.hold.open); return; }
+    // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
     app.walkIn({ glide: false }).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
-  walkBtn.onclick = () => {
-    if (app.state.ready) { walkNow(); return; }
-    walkAsked = true; walkBtn.textContent = 'Getting ready…'; walkBtn.setAttribute('aria-busy', 'true');
-  };
+  function enter(way) {
+    endWelcome();
+    if (!app.covered) { if (way === 'walk') walkNow(); return; } // the settle goes on into the arrival view
+    asked = way; dropPoster(); // from here the bar is what the visitor sees
+    if (way === 'walk' && app.state.ready) walkNow();
+  }
+  $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
   function dropPoster() {
+    if (!poster) return;
     poster = false; document.documentElement.classList.remove('poster');
-    welcome.hidden = true; walkAsked = false; // the page showed it early; this visit gets no welcome under the poster
+    welcome.hidden = true; // the page showed it early; this visit gets no welcome under the poster
     cover(app.covered);
   }
-  $('welcome-above').onclick = () => endWelcome(); // the settle goes on into the arrival view
+  if (asked) keepWelcome();
   canvas.addEventListener('pointerdown', endWelcome);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !welcome.hidden) { endWelcome(); e.stopPropagation(); } }, { capture: true });
   app.on('mode', ({ mode }) => { if (mode !== 'orbit') endWelcome(); });
@@ -404,7 +405,7 @@ export function createUI(app) {
     app.look.update(app.state.mode === 'orbit' ? controls.target : null, true); app.look.render(false);
     const w = canvas.width, h = canvas.height, out = document.createElement('canvas'); out.width = w; out.height = h;
     const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); // same task as the draw, so the buffer is still there
-    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State campus · Map data © OpenStreetMap contributors';
+    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State University · Map data © OpenStreetMap contributors';
     g.font = `${size}px system-ui, sans-serif`; g.textBaseline = 'bottom';
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - size * 1.9, g.measureText(text).width + size * 1.6, size * 1.9);
     g.fillStyle = '#fff'; g.fillText(text, size * 0.8, h - size * 0.45);

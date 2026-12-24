@@ -1,0 +1,31 @@
+{
+ "zone": "service_maintenance",
+ "buildings": [
+  {
+   "name": "Maintenance", "style": "service_building",
+   "frame": {"origin": [-390.88, -55.27], "toward": [0.970926, -0.239380]},
+   "evidence": "The 2023 LiDAR gives both blocks (decks at 124.97 and 125.77, rims at 125.27 and 126.1), the white canopy between them (124.76, open to the north over ground at 119.2), the round canopy in the east notch (sides 123.77, crown 124.08) and the machines and vents on the roofs; the aerials of 2020, 2023 and 2025 give the colours and the pale lines on the west roof; the lean of the 2023 aerial shows a pale strip of the south walls.",
+   "unverified": "Parts of their own: the walls with their doors, of which only the pale colour is seen: windows, vehicle doors and signs are on no picture, so the walls are plain (a door stands under each of the two canopies; the round one runs out from the wall that looks north, so its door is drawn in that wall); the round canopy, whose colour is dark with a bright line along its crown in the aerial of 2023; and (the list `unseen`) the small vent at s 27.6, u 8.5, which only the aerial of 2025 shows and whose height is guessed.",
+   "unseen": [
+    {"name": "small_vent", "part": "_roof", "key": "white", "s": [26.9, 28.3], "u": [7.8, 9.2]}
+   ],
+   "blocks": [
+    {"ring": [[0.0, 0.0], [17.48, 0.0], [17.48, 1.6], [17.8, 1.6], [17.8, 9.85], [11.6, 9.85], [11.6, 17.36], [0.0, 17.36]],
+     "foot": 115.4, "rim": 125.25, "deck": [124.97, "maintenance_deck"], "widths": [0.25, 0.25, 0, 0, 0.25, 0.25, 0.25, 0.25],
+     "open": [[17.5, 9.85], [11.6, 9.85], [11.6, 17.36], [0.0, 17.36], [0.0, 0.0], [17.48, 0.0], [17.48, 1.35]],
+     "names": {"north": 4},
+     "doors": [{"side": "north", "at": [13.6, 15.5], "z": [119.25, 121.4], "leaves": 2}]},
+    {"ring": [[20.81, -5.95], [67.31, -5.95], [67.31, 2.2], [63.03, 2.2], [63.03, 11.35], [17.46, 11.35], [17.46, 1.31], [20.81, 1.31]],
+     "foot": 115.35, "rim": 126.08, "deck": [125.77, "maintenance_deck"], "widths": 0.25,
+     "names": {"notch": 2},
+     "doors": [{"side": "notch", "at": [63.65, 64.75], "z": [120.68, 122.8], "leaves": 1}]}
+   ],
+   "awnings": [{"s": [63.05, 65.35], "u": [2.15, 4.5], "z": [123.7, 124.08], "thick": 0.06}],
+   "coping": {"wide": 0.31, "out": 0.04, "high": 0.14},
+   "seams": {"wide": 0.14, "high": 0.02, "deck": 124.97, "lines": [[0.3, 1.22, 17.1, 1.22], [0.3, 2.44, 17.1, 2.44], [0.3, 3.66, 17.1, 3.66], [0.3, 4.88, 17.1, 4.88], [0.3, 6.1, 17.1, 6.1], [0.3, 7.32, 17.1, 7.32], [0.3, 8.54, 17.1, 8.54], [0.3, 9.76, 11.3, 9.76], [0.3, 10.98, 11.3, 10.98], [0.3, 12.2, 11.3, 12.2], [0.3, 13.42, 11.3, 13.42], [0.3, 14.64, 11.3, 14.64], [0.3, 15.86, 11.3, 15.86]]},
+   "slabs": [[[11.55, 17.5], [9.8, 12.35], [124.46, 124.76]]],
+   "units": [[[5.25, 6.93], [2.03, 5.05], [124.97, 126.62]], [[5.45, 6.54], [7.1, 7.93], [124.97, 125.6]], [[51.6, 54.1], [-0.15, 2.28], [125.77, 127.68]], [[54.06, 56.5], [4.15, 5.81], [125.77, 127.22]]],
+   "vents": [[5.2, 13.65, 124.97, 125.6, 0.35], [13.0, 3.9, 124.97, 125.48, 0.42], [11.0, 9.05, 124.97, 125.2, 0.16], [27.6, 8.5, 125.77, 126.15, 0.32], [52.45, 3.85, 125.77, 126.74, 0.42], [58.05, 3.65, 125.77, 126.78, 0.42], [37.25, -1.5, 125.77, 126.12, 0.5], [34.92, -4.45, 125.77, 126.5, 0.35], [42.85, -1.2, 125.77, 126.12, 0.28]]
+  }
+ ]
+}

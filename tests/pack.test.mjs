@@ -157,3 +157,74 @@ test('the far versions leave out rooms, not the floors that lie outdoors', () =>
     '',
   ]) assert.ok(!isInside(name), name);
 });
+
+/** A thin round bar with six sides and both ends closed, as blender/scripted/kit.py `tube` makes it, added to `to` ({ P, I }). */
+function rod(to, a, b, r) {
+  const d = b.map((v, k) => v - a[k]), l = Math.hypot(...d), w = d.map(v => v / l), h = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  let u = cross(w, h); const n = Math.hypot(...u); u = u.map(v => v / n); const v = cross(w, u), base = to.P.length / 3;
+  for (const end of [a, b]) for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; to.P.push(...end.map((c, k) => c + r * (Math.cos(t) * u[k] + Math.sin(t) * v[k]))); }
+  for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; to.I.push(base + i, base + j, base + 6 + j, base + i, base + 6 + j, base + 6 + i); }
+  for (let i = 1; i < 5; i++) to.I.push(base, base + i + 1, base + i, base + 6, base + 6 + i, base + 7 + i);
+}
+/** A lattice mast `tall` metres high in panels of 4 m: three legs, the level bars and two braces a face, painted in two colours by turns, with small rails. */
+function mast(tall, { x = 0, wide = 5 } = {}) {
+  const one = { P: [], I: [] }, two = { P: [], I: [] }, leg = (k, y) => { const s = (1 - 0.8 * y / tall) * wide, t = k * 2 * Math.PI / 3; return [x + s * Math.cos(t), y, s * Math.sin(t)]; };
+  const add = (y, ...bar) => rod(Math.floor(y / 20) % 2 ? two : one, ...bar);
+  for (let y = 0; y < tall; y += 4) for (let k = 0; k < 3; k++) {
+    const [a, b, c, d] = [leg(k, y), leg((k + 1) % 3, y), leg((k + 1) % 3, y + 4), leg(k, y + 4)], top = c.map((v, i) => (v + d[i]) / 2);
+    add(y, a, d, 0.15); add(y, d, c, 0.06); add(y, a, top, 0.07); add(y, b, top, 0.07);
+    rod(one, top, [top[0], top[1] + 1, top[2]], 0.03); // a rail's post
+  }
+  return { prims: [one, two].map(p => ({ P: new Float32Array(p.P), I: new Uint32Array(p.I) })) };
+}
+const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const area = l => l.reduce((s, b) => s + 2 * b.r * Math.hypot(...b.a.map((v, k) => v - b.b[k])), 0);
+
+test('a mast of thin bars is known by what it is: bars that touch and together stand tall and slender', async () => {
+  const { latticeBars } = await import('../tools/web-export/pack.mjs');
+  const of = parts => latticeBars(parts.map(p => ({ ...p, m: ID })));
+  const { prims } = mast(60), got = of(prims), kept = got.flatMap(g => g.bars), near = r => kept.filter(b => Math.abs(b.r / r - 1.05) < 0.05).length;
+  assert.equal(near(0.15), 9, 'the three legs, each a bar in each of its three bands of paint: pieces that meet end to end are one');
+  assert.equal(near(0.07), 90, 'all braces'); assert.ok(near(0.06) >= 25 && near(0.06) <= 45, 'most of the 45 level bars'); assert.equal(near(0.03), 0, 'no post of a rail');
+  assert.ok(got.every((g, i) => g.rest.length === 0 && g.bars.length > 20), 'nothing of it is left to the simplifier, and each bar keeps its colour');
+  assert.ok(Math.max(...kept.flatMap(b => [b.a[1], b.b[1]])) > 59.9 && Math.min(...kept.flatMap(b => [b.a[1], b.b[1]])) < 0.1, 'to its top and its foot');
+  // what is lower, wider or thicker is no such mast, and stays with the simplifier
+  const fence = { P: [], I: [] }; for (let x = 0; x < 150; x += 3) { rod(fence, [x, 0, 0], [x, 2, 0], 0.04); rod(fence, [x, 2, 0], [x + 3, 2, 0], 0.04); }
+  const front = { P: [], I: [] }; for (let x = 0; x <= 60; x += 3) for (let y = 0; y < 48; y += 4) { rod(front, [x, y, 0], [x, y + 4, 0], 0.05); if (x < 60) rod(front, [x, y, 0], [x + 3, y, 0], 0.05); }
+  const pole = { P: [], I: [] }; rod(pole, [0, 0, 0], [0, 50, 0], 0.3);
+  const chimney = { P: [], I: [] }; for (let y = 0; y < 60; y += 5) for (let k = 0; k < 3; k++) rod(chimney, [k, y, 0], [k, y + 5, 0], 0.8);
+  for (const [name, p] of Object.entries({ fence, 'the mullions of a wide front': front, 'one pole': pole, chimney, 'a goal frame': mast(12, { wide: 1 }).prims[0] })) {
+    const [g] = of([{ P: new Float32Array(p.P), I: new Uint32Array(p.I) }]); assert.equal(g.bars.length, 0, name); assert.equal(g.rest.length, p.I.length, name);
+  }
+});
+test('the pole on top of a mast is a bar of it, collar and all', async () => {
+  const { latticeBars } = await import('../tools/web-export/pack.mjs'), { P, I } = mast(60).prims[0], two = mast(60).prims[1], top = { P: [...P], I: [...I] };
+  // one closed body of rings, as the plan's `profile` turns it: a wide collar at its foot and a thin pole of 20 m above
+  const rings = [[0.3, 59], [0.3, 60], [0.95, 60.02], [0.95, 60.2], [0.29, 60.22], [0.24, 80]], base = P.length / 3;
+  for (const [r, y] of rings) for (let i = 0; i < 6; i++) top.P.push(r * Math.cos(i * Math.PI / 3), y, r * Math.sin(i * Math.PI / 3));
+  for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < 6; i++) { const a = base + 6 * k + i, b = base + 6 * k + (i + 1) % 6; top.I.push(a, a + 6, b, b, a + 6, b + 6); }
+  const got = latticeBars([{ P: new Float32Array(top.P), I: new Uint32Array(top.I), m: ID }, { ...two, m: ID }]), pole = got[0].bars.find(b => Math.max(b.a[1], b.b[1]) > 79.9);
+  assert.ok(pole, 'to its tip'); assert.ok(pole.r > 0.24 && pole.r < 0.35, `as thick as most of it is: ${pole.r}`);
+});
+test('a wall beside the mast stays with the simplifier, triangle for triangle', async () => {
+  const { latticeBars } = await import('../tools/web-export/pack.mjs'), { P, I } = mast(60).prims[0], base = P.length / 3;
+  const wall = [30, 0, 0, 40, 0, 0, 40, 8, 0, 30, 8, 0], quad = [0, 1, 2, 0, 2, 3].map(i => base + i);
+  const [g] = latticeBars([{ P: new Float32Array([...P, ...wall]), I: new Uint32Array([...I, ...quad]), m: ID }]); // a mast in one colour's bands alone does not touch itself
+  assert.deepEqual([...g.rest.slice(-6)], quad);
+});
+test('the bars that stay cover as much sky as all did, and each is a prism of three sides', async () => {
+  const { latticeBars, barPrisms } = await import('../tools/web-export/pack.mjs'), { prims } = mast(60), got = latticeBars(prims.map(p => ({ ...p, m: ID })));
+  const all = []; for (const { P, I } of prims) for (let v = 0; v < P.length / 3; v += 12) { const mid = o => [0, 1, 2].map(k => [0, 1, 2, 3, 4, 5].reduce((s, i) => s + P[3 * (v + o + i) + k], 0) / 6), a = mid(0); all.push({ a, b: mid(6), r: Math.hypot(...a.map((c, k) => c - P[3 * v + k])) }); }
+  assert.ok(Math.abs(area(got.flatMap(g => g.bars)) / area(all) - 1) < 0.02, `${area(got.flatMap(g => g.bars))} for ${area(all)} m2`);
+  const bars = got[0].bars, { positions, normals, indices } = barPrisms(bars);
+  assert.equal(indices.length, bars.length * 18); assert.equal(positions.length, normals.length); assert.ok(Math.max(...indices) < positions.length / 3);
+  for (let t = 0; t < indices.length; t += 3) { // every face looks away from its bar's middle line
+    const [p, q, s] = [0, 1, 2].map(k => positions.slice(3 * indices[t + k], 3 * indices[t + k] + 3)), u = q.map((v, k) => v - p[k]), w = s.map((v, k) => v - p[k]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], bar = bars[Math.floor(t / 18)], mid = bar.a.map((v, k) => (v + bar.b[k]) / 2), c = p.map((v, k) => (v + q[k] + s[k]) / 3 - mid[k]);
+    const d = bar.b.map((v, k) => v - bar.a[k]), l = Math.hypot(...d), along = c.reduce((sum, v, k) => sum + v * d[k] / l, 0), out = c.map((v, k) => v - along * d[k] / l);
+    assert.ok(n.reduce((sum, v, k) => sum + v * out[k], 0) > 0 && n.reduce((sum, v, k) => sum + v * normals[3 * indices[t] + k], 0) > 0);
+  }
+  // its width, seen from all sides in the mean, is the round bar's: the prism's girth is pi times that
+  const [a, b] = [positions.slice(0, 3), positions.slice(3, 6)]; assert.ok(Math.abs(3 * Math.hypot(...a.map((v, k) => v - b[k])) / (2 * Math.PI * bars[0].r) - 1) < 0.01 || Math.abs(3 * Math.hypot(...a.map((v, k) => v - positions[6 + k])) / (2 * Math.PI * bars[0].r) - 1) < 0.01);
+});

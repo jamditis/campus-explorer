@@ -1,6 +1,6 @@
-"""Low houses with a flat roof behind a rim: the field house of Pittser Field (a base of beige
-blocks, blind arches and lamps on the wall toward the field, a screen round its roof units; its
-awnings are parts of their own, `shelters.py`) and the porch of the School of Business. The plan
+"""Low houses with a flat roof behind a rim: the porch of the School of Business. A house can have a
+base of its own colour, blind arches and lamps on its south wall, and a screen and units on the roof
+(the field house of Pittser Field had them until its measured model, the area `redbulls`). The plan
 holds measured numbers only, in the house's own frame: s along its south side to the east, u to the
 north, from its middle. Pure geometry (tests/py/test_lowhouse.py); `build` writes the mesh."""
 

@@ -1,0 +1,69 @@
+{
+ "zone": "energyplant_yard",
+ "buildings": [
+  {
+   "name": "yard",
+   "style": "energy_plant_exterior",
+   "frame": {"origin": [-47.19, 456.16], "toward": [0.915663, 0.401948]},
+   "evidence": "Cooling towers, platforms, steel beams, pipes and generator: the photograph from the north (45 pixels a metre there) and the one from the east; the fan deck at 134.8 m also from the laser scan. Fence, gate and transformer east of the plant: both photographs, 0.2 to 0.5 m. The tall black fence along the drive, its open leaf, the bins and the box at the generator: the photograph from the east, 0.3 m. The sign in the lawn: its words in the photograph from the south-east, its place and height from two photographs whose rays pass each other by 3 cm.",
+   "unverified": "Parts of their own: what the towers stand on, which lies in shadow in every photograph (round piers in the rows of those that can be seen beside the platforms); and (the list `unseen`) the feet of the green and the pale pipes, which go down into the ground, and the back of the sign, which is plain. The tall fence is drawn up to where trees begin to cover it.",
+   "unseen": [
+    {"name": "pipe_feet", "part": "", "key": "round green", "z": [125.2, 126.95]},
+    {"name": "pipe_feet", "part": "", "key": "green", "z": [125.2, 126.95]},
+    {"name": "pipe_feet", "part": "", "key": "round pale", "z": [125.2, 126.5]},
+    {"name": "pipe_feet", "part": "", "key": "pale", "z": [125.2, 126.5]},
+    {"name": "sign_back", "part": "", "key": "board", "s": [19.03, 19.07]}
+   ],
+   "ground": 125.3,
+   "towers": {
+    "sets": [{"s": [1.1, 18.5], "fans": [3.3, 7.65, 12.0, 16.35]}, {"s": [22.2, 30.8], "fans": [24.35, 28.85]}],
+    "u": [30.0, 37.5], "z": [128.45, 134.8], "base": 128.0, "band": [131.7, 131.86],
+    "seams": [129.3, 130.15, 131.0, 132.75, 133.7],
+    "hatch": {"u": [33.2, 34.34], "z": [129.14, 130.52]}, "label": {"u": 33.6, "z": 134.0},
+    "fan": {"u": 33.94, "radius": 2.1, "ring": 0.33, "hub": 0.42, "blades": 8}
+   },
+   "tower_piers": {"radius": 0.45, "s": [3.2, 10.0, 16.6, 24.3, 29.0], "u": [31.5, 36.1]},
+   "platforms": [
+    {"s": [30.95, 35.1], "u": [29.2, 36.1], "z": 128.55, "open": []},
+    {"s": [39.05, 41.3], "u": [31.0, 36.0], "z": 128.5, "open": []}
+   ],
+   "platform_piers": {"radius": 0.42, "top": 128.02, "at": [[35.4, 36.2], [35.4, 31.5], [40.6, 31.8], [40.7, 36.4]]},
+   "beams": {"z": [128.05, 128.25], "wide": 0.16, "s": [35.1, 39.05], "u": [31.5, 33.0, 34.7, 35.9], "cross": {"s": 36.2, "u": [29.9, 37.8]}},
+   "pipes": [
+    {"key": "green", "radius": 0.3, "bend": 0.6, "points": [[34.0, 30.5, 125.3], [34.0, 30.5, 127.5], [40.8, 30.5, 127.5]]},
+    {"key": "green", "radius": 0.3, "bend": 0.6, "points": [[34.0, 33.85, 125.3], [34.0, 33.85, 127.5], [38.1, 33.85, 127.5]]},
+    {"key": "green", "radius": 0.36, "points": [[40.72, 30.5, 127.5], [40.9, 30.5, 127.5]]},
+    {"key": "pale", "radius": 0.27, "bend": 0.5, "points": [[30.4, 37.1, 128.0], [40.3, 37.1, 128.0], [40.3, 37.1, 126.9], [41.85, 37.1, 126.9], [41.85, 37.1, 125.3]]},
+    {"key": "steel", "radius": 0.1, "points": [[1.2, 37.95, 128.3], [32.3, 37.95, 128.3]]},
+    {"key": "steel", "radius": 0.1, "points": [[1.2, 38.25, 128.3], [32.0, 38.25, 128.3]]}
+   ],
+   "generator": {"s": [42.4, 44.95], "u": [29.9, 36.2], "z": [126.0, 126.95, 129.47],
+    "grilles": [35.05, 36.05], "landing": {"s": [45.15, 46.45], "u": [30.95, 32.55], "z": 127.6}, "stair": {"u": 34.45, "z": 126.0}},
+   "tall_fence": {
+    "leaf": {"points": [[41.8, 24.05], [41.82, 25.2]], "z": [126.2, 129.7]},
+    "post": {"at": [41.8, 23.87], "radius": 0.13, "top": 130.23},
+    "line": {"points": [[42.5, 25.2], [44.05, 26.9], [47.3, 30.0], [49.25, 32.25], [52.15, 35.45]], "z": [125.72, 129.75]},
+    "posts": 3.0, "foot": 125.3
+   },
+   "bins": {"ring": [[42.45, 26.0], [42.85, 26.1], [43.8, 27.15], [43.8, 27.8], [42.45, 27.8]], "z": 126.8, "caps": [[42.8, 26.55], [43.0, 27.35]]},
+   "cabinet": {"s": [43.6, 45.1], "u": [29.15, 29.5], "z": [127.5, 127.95]},
+   "wall": {"from": [46.86, 3.2], "to": [54.55, 10.4], "z": [125.5, 127.38], "thick": 0.25, "fence": 1.15, "back": [46.95, 4.75]},
+   "gates": [
+    {"from": [46.46, 3.1], "to": [48.6, 1.36], "z": 126.42},
+    {"from": [41.36, 1.62], "to": [41.3, -1.12], "z": 126.45}
+   ],
+   "fence": {"top": 2.1, "foot": 0.1, "step": 0.125, "bar": 0.018, "post": 0.095, "rail": [0.064, 0.05], "posts": 2.2},
+   "plate": {"at": 0.8, "size": [0.48, 0.36], "z": 128.05},
+   "transformer": {"ring": [[50.6, 9.45], [51.28, 8.65], [52.42, 9.62], [51.74, 10.42]], "z": [125.8, 127.55]},
+   "bollards": [[50.0, 9.66], [50.74, 8.05], [51.4, 10.95]], "bollard": [0.13, 127.93],
+   "hydrant": {"at": [39.8, -1.15], "z": 126.35},
+   "sign": {"s": 19.1, "u": [-7.26, -5.92], "z": [127.65, 128.27], "foot": 126.2, "band": 0.145,
+    "words": [
+     {"text": "MONTCLAIR STATE UNIVERSITY", "a": [0.05, 0.92], "z": [0.885, 0.94]},
+     {"text": "MONTCLAIR DISTRICT", "a": [0.04, 0.96], "z": [0.45, 0.61]},
+     {"text": "ENERGY PLANT", "a": [0.18, 0.83], "z": [0.25, 0.41]}
+    ],
+    "number": {"at": 0.45, "z": [0.66, 0.82]}}
+  }
+ ]
+}

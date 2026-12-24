@@ -1,0 +1,31 @@
+{
+ "zone": "service_police",
+ "buildings": [
+  {
+   "name": "Police", "style": "service_building",
+   "frame": {"origin": [-364.95, -7.10], "toward": [0.969872, -0.243615]},
+   "evidence": "The 2023 LiDAR gives the outline with the round bay in the south wall, the deck at 126.05 to 126.4 (built level at 126.24), the rim at 126.4, both machines on the roof and the two tall pipes; the aerials of 2020, 2023 and 2025 give the dark roof, its pale rim, the white vents, the pale lines 2.95 m apart (new between 2020 and 2023; the scan has their places) and the white strip that turns a corner. The sheds stand in the scan and in the aerials of 2020 and 2023.",
+   "unverified": "Parts of their own: the walls with their door, for no photograph shows them (their colour is the campus's white stucco, they have no window, the round bay follows the scan, and the door stands where a walk leads in every aerial); and (the list `unseen`) the pale lines and the white strip on the roof, which are seen from above only and whose use is not known.",
+   "unseen": [
+    {"name": "roof_lines", "part": "_roof", "key": "seam"},
+    {"name": "roof_lines", "part": "_roof", "key": "white", "s": [12.7, 15.35], "u": [6.1, 9.05], "z": [126.2, 126.31]}
+   ],
+   "blocks": [
+    {"ring": [[-2.6, 2.2], [0.0, 2.2], [0.0, 0.05], {"centre": [4.9, -0.15], "radius": 2.35, "turn": [175.1, 364.9], "parts": 18}, [9.92, 0.05], [9.92, 2.38], [21.5, 2.38], [21.5, 14.35], [8.67, 14.35], [8.67, 23.93], [-2.6, 23.93]],
+     "foot": 119.2, "rim": 126.38, "deck": [126.24, "police_deck"], "widths": 0.25,
+     "names": {"south": 23},
+     "doors": [{"side": "south", "at": [10.5, 11.6], "z": [122.55, 124.7], "leaves": 1}]}
+   ],
+   "coping": {"wide": 0.31, "out": 0.04, "high": 0.14},
+   "seams": {"wide": 0.26, "high": 0.025, "deck": 126.24, "lines": [[-2.3, 14.25, 8.4, 14.25], [-2.3, 11.22, 21.2, 11.22], [-2.3, 8.28, 21.2, 8.28], [-2.3, 5.35, 21.2, 5.35], [-2.3, 2.45, 21.2, 2.45], [0.42, 14.4, 0.42, 23.6], [3.42, 14.4, 3.42, 23.6], [6.47, 14.4, 6.47, 23.6]]},
+   "slabs": [[[12.7, 15.35], [8.72, 9.05], [126.2, 126.31]], [[15.0, 15.35], [6.1, 8.71], [126.2, 126.31]], [[8.35, 9.6], [6.4, 7.6], [126.2, 126.55]]],
+   "units": [[[0.79, 3.22], [17.31, 21.08], [126.24, 128.28]], [[3.98, 5.46], [6.01, 8.1], [126.24, 127.3]]],
+   "vents": [[5.65, 19.3, 126.24, 127.05, 0.25], [8.97, 7.0, 126.5, 126.72, 0.36]],
+   "pipes": [[-0.55, 18.45, 126.24, 129.42, 0.1], [6.85, 19.55, 126.24, 129.45, 0.1]],
+   "sheds": [
+    {"s": [11.15, 14.3], "u": [14.6, 17.2], "z": [122.9, 125.4, 126.12], "gone": "no longer in the aerial of 4 July 2025: bare earth"},
+    {"s": [14.4, 17.6], "u": [14.6, 17.2], "z": [122.9, 125.5, 126.12], "gone": "no longer in the aerial of 4 July 2025: bare earth"}
+   ]
+  }
+ ]
+}
