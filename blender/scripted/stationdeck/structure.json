@@ -1,0 +1,37 @@
+{
+ "zone": "station deck structure",
+ "buildings": [
+  {
+   "name": "levels",
+   "style": "station_deck",
+   "frame": {"origin": [-128.856, 974.673], "toward": [0.98755, -0.15730]},
+   "ring": [[-128.856, 974.673], [-60.597, 963.8], [-45.016, 1061.616], [-107.914, 1071.632], [-109.586, 1061.137], [-114.948, 1061.992]],
+   "wall": 0.45,
+   "inside": {"s": [0.45, 68.67], "u": [0.45, 98.6], "notch": [5.88, 87.97], "stair": [6.27, 3.5], "tower": [60.69, 91.66]},
+   "levels": [107.1, 110.5, 113.7, 116.9, 120.1, 123.3, 126.5],
+   "lines": [17.5, 34.55, 51.65],
+   "ends": {"south": 11.35, "over_south": 19.2, "over_north": 79.5, "north": 88.1},
+   "ramp": [[11.35, 0.0], [20.0, 0.08], [30.0, 0.215], [40.0, 0.365], [45.0, 0.45], [54.5, 0.45], [60.0, 0.535], [70.0, 0.68], [80.0, 0.834], [85.0, 0.906], [88.1, 0.96]],
+   "roof": {"edge": 0.08, "crest": 0.12, "rise": 0.3, "valley": [[0.45, 0.13], [11.35, 0.25], [24.0, 0.12], [37.5, 0.25], [50.0, 0.13], [60.0, 0.23], [77.5, 0.12], [87.5, 0.24], [98.6, 0.09]]},
+   "slab": 0.16,
+   "tees": {"first": 0.7, "pitch": 1.6, "wide": 0.14, "deep": 0.6},
+   "ramp_walls": {
+    "sides": {"west": [17.15, 17.85], "east": [51.3, 52.0]},
+    "u": [11.32, 88.13],
+    "foot": 106.7,
+    "top": [[11.32, 127.55], [15.0, 127.67], [19.2, 127.82], [20.6, 127.6], [78.0, 127.6], [79.5, 127.82], [83.5, 127.65], [88.13, 127.55]],
+    "opening": {"wide": 1.05, "pitch": 2.05, "count": 5, "middles": [17.55, 30.35, 43.15, 55.95, 68.75, 81.55], "head": 0.5, "sill": 0.4}
+   },
+   "middle_wall": {
+    "s": [34.25, 34.85],
+    "south": [[11.32, 127.68], [18.8, 128.08], [19.4, 127.32], [28.0, 126.88], [45.0, 126.17]],
+    "north": [[54.5, 126.17], [66.0, 126.8], [79.1, 127.32], [79.7, 128.08], [88.13, 127.68]],
+    "opening": {"head": 0.75, "sill": 0.55}
+   },
+   "end_walls": {"south": [19.0, 19.4], "north": [79.3, 79.7], "top": 128.08, "low": 0.75},
+   "columns": {"half": 0.3, "deep": 0.55, "u": [11.15, 23.95, 36.75, 49.55, 62.35, 75.15, 87.95], "s": [17.5, 34.55, 51.65]},
+   "evidence": "Heights of the roof, both ramps, the crossing between them and every wall on the roof from the laser scan (0.02 m); the storeys from the openings' heads (3.20 m, 10 feet 6 inches) in six photographs whose cameras were solved together. The openings in the east wall beside its ramp are read in park_5850_big (14 November 2016), five in a group between two columns.",
+   "unverified": "Parts of their own: the slabs with the lower ramps, the tees and the columns, inferred from the roof, which each storey repeats, and the west ramp wall, whose openings follow the east one by symmetry. Only the roof has its real slopes to drains; the closed storeys are level."
+  }
+ ]
+}

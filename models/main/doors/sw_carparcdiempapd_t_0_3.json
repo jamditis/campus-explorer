@@ -1,0 +1,44 @@
+{
+ "doors": [
+  {
+   "id": "CarParc_Diem_northeast",
+   "building": "CarParc_Diem",
+   "kind": "swing",
+   "at": [
+    48.216,
+    625.032,
+    122.31
+   ],
+   "facing": 111.7,
+   "width": 1.8,
+   "height": 2.64,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_CarParc_Diem_northeast_a",
+    "DOOR_CarParc_Diem_northeast_b"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "CarParc_Diem_southeast",
+   "building": "CarParc_Diem",
+   "kind": "swing",
+   "at": [
+    12.901,
+    530.232,
+    125.67
+   ],
+   "facing": 111.7,
+   "width": 1.8,
+   "height": 2.47,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_CarParc_Diem_southeast_a",
+    "DOOR_CarParc_Diem_southeast_b"
+   ],
+   "entrance": null
+  }
+ ]
+}

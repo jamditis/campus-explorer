@@ -1,0 +1,65 @@
+{
+ "zone": "yogistadium_yard",
+ "notes": "What stands round the seats of the ballpark: along [s, u] east and north of the frame's origin. The terrace itself, a paved floor at the outfield end of the third-base side, is the area stadium's.",
+ "buildings": [
+  {
+   "name": "Terrace",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [110.0, 960.0],
+    "toward": [1.0, 0.0]
+   },
+   "sizes": {
+    "post": 0.13,
+    "thick": 0.04,
+    "open": 0.3,
+    "step": 0.15
+   },
+   "fence": [
+    [-6.94, 24.55, 115.8, 113.7], [-8.54, 24.66, 115.05, 113.0], [-10.14, 24.77, 114.4, 112.3],
+    [-11.75, 24.88, 113.9, 111.8], [-13.35, 24.99, 113.6, 111.4], [-14.95, 25.1, 113.6, 111.3],
+    [-15.12, 27.02, 113.6, 111.3], [-15.3, 28.95, 113.6, 111.3], [-15.47, 30.88, 113.6, 111.3],
+    [-15.65, 32.8, 113.6, 111.3], [-15.83, 34.73, 113.6, 111.3], [-16.0, 36.65, 113.6, 111.3],
+    [-16.17, 38.58, 113.6, 111.3], [-16.35, 40.5, 113.65, 111.3], [-15.0, 41.73, 113.65, 111.3],
+    [-13.65, 42.97, 113.65, 111.3], [-12.3, 44.2, 113.7, 111.5], [-11.82, 45.82, 113.6, 111.3],
+    [-11.34, 47.44, 113.4, 110.9], [-10.86, 49.06, 113.0, 110.4], [-10.38, 50.68, 112.6, 109.5],
+    [-9.9, 52.3, 112.6, 109.5]
+   ],
+   "inferred": [5, 13],
+   "guards": [
+    [
+     [3.2, 32.95, 112.22], [-1.6, 38.35, 112.22], [-4.8, 41.45, 112.22], [-9.3, 44.05, 112.22],
+     [-11.8, 43.75, 112.22]
+    ],
+    [[-6.7, 25.55, 115.54], [-6.9, 24.7, 115.54]]
+   ],
+   "evidence": "Photograph from the field: a white fence that steps down beside the bank, the black rail on the field side of the terrace; drone photograph of 2024: the fence runs round the terrace and down to the outfield wall; its line and the tops of its panels in the LiDAR of 2017 (0.1 m).",
+   "unverified": "A part of its own: the fence on the west side (from the first to the last point that `inferred` names), where no photograph shows its posts one by one."
+  },
+  {
+   "name": "Concourse",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [110.0, 960.0],
+    "toward": [1.0, 0.0]
+   },
+   "level": 115.54,
+   "lanterns": [
+    [27.41, -19.92], [19.58, -11.63], [13.0, -2.23], [6.96, 7.84], [-0.1, 16.48],
+    [34.87, -30.09], [47.14, -36.12], [76.89, -30.66], [91.61, -12.69], [99.1, -3.48],
+    [105.06, 5.03]
+   ],
+   "lantern": {
+    "z": [-0.05, 2.28, 2.5, 2.72],
+    "radius": [0.045, 0.26, 0.07]
+   },
+   "pole": [4.6, 3.62, 113.5, 133.9, 0.17, 0.1],
+   "edge": [[11.75, -7.85], [6.98, 1.53], [2.12, 10.87], [-4.28, 18.58], [-6.7, 25.0]],
+   "evidence": "Photograph from the field: eleven black lanterns at the heads of the aisles, 2.7 m high, each at the end of a rail (0.5 m), and a black rail along the concourse's outer edge at third base; the tall dark pole behind it stands where that photograph and the drone's cross (0.05 m).",
+   "unverified": "A part of its own (the list `unseen`): the rail half way up. The lanterns are read from afar, without the detail of their form. What the pole carried is left out, and so is a second pole like it beyond the museum, which shows in one photograph only.",
+   "unseen": [
+    {"name": "rail_between", "part": "", "key": "black", "z": [116.12, 116.12]}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "zone": "yogistadium_stair",
+ "buildings": [
+  {
+   "name": "Stair",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [194.835, 901.503],
+    "toward": [0.88974, 0.45646]
+   },
+   "evidence": "The drone photograph laid flat at the top step, the landing and the foot; the photographs from the field and from the press box; the scan's levels of 119.79 at the gate and 115.54 at the foot. Thirteen risers in each flight, counted on the upper one.",
+   "unverified": "Parts of their own (the list `unseen`): the hoops at the upper ends of the lower flight's rails, drawn after the ones seen through the gate, and the curbs beside the steps: the drone photograph shows a light edge along the east bed, not how high it is. The lower flight has as many risers as the upper one, at the same rise.",
+   "unseen": [
+    {"name": "lower_hoops", "part": "", "key": "black", "u": [9.94, 10.26]}
+   ],
+   "s": [-7.7, 7.6],
+   "head": [4.85, 119.79],
+   "rise": 0.16346,
+   "tread": 0.35,
+   "risers": [13, 13],
+   "landing": 1.2,
+   "nosing": 0.12,
+   "back": 0.02,
+   "toe": 0.02,
+   "foot": 115.0,
+   "rail": {
+    "count": 13,
+    "s": [-7.58, 7.48],
+    "top": 0.9,
+    "r": 0.021,
+    "hoop": 0.3,
+    "flights": [[4.85, 119.79, 9.05, 117.828], [10.25, 117.665, 14.45, 115.703]]
+   },
+   "curb": {
+    "wide": 0.18,
+    "top": [
+     [4.7, 119.95], [4.85, 119.95], [9.05, 117.99], [9.6, 117.825], [10.25, 117.825],
+     [14.45, 115.863], [14.6, 115.793]
+    ],
+    "foot": [[14.6, 115.0], [13.4, 115.0], [4.7, 118.8]]
+   }
+  }
+ ]
+}

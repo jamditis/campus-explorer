@@ -1,0 +1,542 @@
+{
+ "zone": "arenaground lot",
+ "notes": "The strip of Lot 60 at the arena's front and east side: the asphalt along the kerb with its line, the lawn island with the hedge at the end of the front, the stalls against the apron and along the south wall. Outlines from the 2020 ortho, heights from the public LiDAR of 2017.",
+ "surfaces": [
+  {
+   "name": "ia lot along the arena",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -101.89,
+     584.41
+    ],
+    [
+     -100.8,
+     586.88
+    ],
+    [
+     -96.96,
+     585.19
+    ],
+    [
+     -92.68,
+     595.44
+    ],
+    [
+     -84.49,
+     614.12
+    ],
+    [
+     -55.69,
+     601.49
+    ],
+    [
+     -58.41,
+     594.28
+    ],
+    [
+     -44.51,
+     587.63
+    ],
+    [
+     -57.36,
+     558.33
+    ],
+    [
+     -104.3,
+     578.91
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "field": "drive",
+   "layer": 3
+  },
+  {
+   "name": "ia lawn island at the front",
+   "kind": "lawn",
+   "ring": [
+    [
+     -102.37,
+     600.12
+    ],
+    [
+     -92.16,
+     595.64
+    ],
+    [
+     -96.73,
+     585.09
+    ],
+    [
+     -100.8,
+     586.88
+    ],
+    [
+     -100.61,
+     586.96
+    ],
+    [
+     -99.89,
+     594.98
+    ],
+    [
+     -100.57,
+     596.35
+    ],
+    [
+     -101.09,
+     597.33
+    ],
+    [
+     -101.66,
+     598.27
+    ],
+    [
+     -102.29,
+     599.18
+    ]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "layer": 4
+  }
+ ],
+ "curbs": [
+  {
+   "name": "ia kerb of the lawn island, east",
+   "path": [
+    [
+     -92.15,
+     595.53
+    ],
+    [
+     -96.69,
+     585.18
+    ],
+    [
+     -100.69,
+     586.89
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho"
+  }
+ ],
+ "markings": [
+  {
+   "name": "ia line along the kerb",
+   "type": "line",
+   "path": [
+    [
+     -140.57,
+     624.3
+    ],
+    [
+     -142.26,
+     617.71,
+     6.0
+    ],
+    [
+     -129.81,
+     612.24
+    ],
+    [
+     -110.13,
+     603.58
+    ],
+    [
+     -103.78,
+     598.89,
+     14.0
+    ],
+    [
+     -101.46,
+     593.72,
+     8.0
+    ],
+    [
+     -101.32,
+     587.44
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 1",
+   "type": "line",
+   "path": [
+    [
+     -86.38,
+     608.18
+    ],
+    [
+     -81.8,
+     606.17
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 2",
+   "type": "line",
+   "path": [
+    [
+     -87.49,
+     605.66
+    ],
+    [
+     -82.91,
+     603.66
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 3",
+   "type": "line",
+   "path": [
+    [
+     -88.59,
+     603.15
+    ],
+    [
+     -84.01,
+     601.14
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 4",
+   "type": "line",
+   "path": [
+    [
+     -89.7,
+     600.63
+    ],
+    [
+     -85.12,
+     598.62
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 5",
+   "type": "line",
+   "path": [
+    [
+     -90.8,
+     598.11
+    ],
+    [
+     -86.22,
+     596.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 6",
+   "type": "line",
+   "path": [
+    [
+     -91.91,
+     595.59
+    ],
+    [
+     -87.33,
+     593.58
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 7",
+   "type": "line",
+   "path": [
+    [
+     -93.01,
+     593.07
+    ],
+    [
+     -88.43,
+     591.06
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 8",
+   "type": "line",
+   "path": [
+    [
+     -94.12,
+     590.55
+    ],
+    [
+     -89.54,
+     588.54
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 9",
+   "type": "line",
+   "path": [
+    [
+     -95.22,
+     588.03
+    ],
+    [
+     -90.64,
+     586.03
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the apron 10",
+   "type": "line",
+   "path": [
+    [
+     -96.32,
+     585.52
+    ],
+    [
+     -91.75,
+     583.51
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia box at the corner",
+   "type": "line",
+   "path": [
+    [
+     -81.8,
+     606.17
+    ],
+    [
+     -79.6,
+     611.21
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 1",
+   "type": "line",
+   "path": [
+    [
+     -77.08,
+     610.22
+    ],
+    [
+     -79.17,
+     605.46
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 2",
+   "type": "line",
+   "path": [
+    [
+     -74.61,
+     609.13
+    ],
+    [
+     -76.7,
+     604.37
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 3",
+   "type": "line",
+   "path": [
+    [
+     -72.05,
+     608.01
+    ],
+    [
+     -74.13,
+     603.25
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 4",
+   "type": "line",
+   "path": [
+    [
+     -69.57,
+     606.92
+    ],
+    [
+     -71.66,
+     602.16
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 5",
+   "type": "line",
+   "path": [
+    [
+     -67.1,
+     605.84
+    ],
+    [
+     -69.19,
+     601.08
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 6",
+   "type": "line",
+   "path": [
+    [
+     -64.54,
+     604.72
+    ],
+    [
+     -66.63,
+     599.95
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia stall line at the south wall 7",
+   "type": "line",
+   "path": [
+    [
+     -62.06,
+     603.63
+    ],
+    [
+     -64.15,
+     598.87
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "ia line at the end of the stalls",
+   "type": "line",
+   "path": [
+    [
+     -64.15,
+     598.87
+    ],
+    [
+     -62.11,
+     598.3,
+     4.0
+    ],
+    [
+     -56.35,
+     600.47
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  }
+ ],
+ "fences": [
+  {
+   "name": "ia hedge",
+   "path": [
+    [
+     -99.12,
+     595.32
+    ],
+    [
+     -98.72,
+     591.75
+    ],
+    [
+     -99.23,
+     587.61
+    ]
+   ],
+   "kind": "hedge",
+   "height": 1.4,
+   "width": 2.1,
+   "colour": "#3c4a2e",
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of plant"
+  }
+ ],
+ "points": [
+  {
+   "name": "ia post on the apron",
+   "kind": "bollard",
+   "at": [
+    -95.07,
+    598.34
+   ],
+   "height": 1.2,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "a thing 1.3 m high on the apron, dark in the ortho"
+  },
+  {
+   "name": "ia lamp at the south wall",
+   "kind": "lamp",
+   "at": [
+    -82.96,
+    610.5
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "a pale round thing in the painted box, read as a lamp"
+  }
+ ]
+}

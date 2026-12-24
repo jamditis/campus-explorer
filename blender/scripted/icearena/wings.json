@@ -1,0 +1,79 @@
+{
+ "zone": "Ice Arena wings",
+ "buildings": [
+  {
+   "name": "wings",
+   "style": "ice_arena",
+   "frame": {"origin": [-132.878, 635.124], "toward": [0.915802, -0.401630]},
+   "evidence": "Walls, band, moulding, coping, columns, windows and block courses: the photograph of the front of 2025, camera solved to 1.2 pixels (1 to 3 cm). Roof levels, outlines east of s 33 m, the bay's red roof and the machines: laser scan of 2023 (5 cm).",
+   "unverified": "Parts of their own: everything east of the corner at s 41, the walls of the recess and the bay with its red roof (the scan and the aerial picture of 2020 show roofs only, and a concrete apron five metres wide that leads to the bay, for which a pair of red doors like those of the entrance is assumed), and the machines, boxes at the scan's places. And (the list `unseen`) the front wall from s 33, where the photograph ends, to its corner at s 41, which goes on as it begins, the joints of the band too, and the west window of the shop, which shows its right end only and has the width of the other one.",
+   "unseen": [
+    {"name": "front_wall_east", "part": "", "s": [33.03, 41.6], "u": [-11.45, 0.05], "z": [110.3, 115.6]},
+    {"name": "west_window", "part": "", "s": [14.14, 16.81], "u": [-10.32, -10.1], "z": [111.49, 113.31]}
+   ],
+   "foot": 110.4, "block_top": 114.11, "roof": 115.4,
+   "bond": {"course": 0.2032, "long": 0.4064, "joint": 0.01, "deep": 0.015, "z": 114.1, "a": 30.01},
+   "joint": {"wide": 0.014, "deep": 0.012},
+   "moulding": {"z": [115.175, 115.336], "out": 0.13},
+   "coping": [[-0.32, 115.38], [0.0, 115.33], [0.145, 115.336], [0.147, 115.516], [-0.2, 115.516], [-0.32, 115.45]],
+   "tile": {"pitch": 0.21, "radius": 0.06, "low": 0.03},
+   "east": {
+    "ring": [[28.65, -11.245], [41.35, -11.245], [41.35, 0.02], [28.65, 0.02]],
+    "bonded": [0, 1, 3],
+    "windows": [{"s": [30.01, 32.66], "z": [111.43, 113.29], "frame": 0.06, "back": 0.05, "posts": [30.95, 31.8], "post": 0.016}],
+    "band": {
+     "z0": 114.103, "ring": [[28.7, -11.265], [41.37, -11.265], [41.37, 0.02], [28.7, 0.02]],
+     "joints": [{"side": 0, "s": [30.30, 31.84, 32.92, 34.46, 35.54, 37.08, 38.16, 39.70, 40.78]}],
+     "path": [[28.7, -11.265], [41.37, -11.265], [41.37, -7.87]]
+    }
+   },
+   "east_end": {
+    "ring": [[41.35, -7.85], [53.05, -7.85], [53.05, 0.02], [41.35, 0.02]],
+    "bonded": [0, 1],
+    "windows": [],
+    "doors": {"s": [49.9, 52.0], "z": [110.7, 113.25], "back": 0.06, "frame": 0.07, "stile": 0.11, "lights": [[111.39, 112.04], [112.26, 113.09]]},
+    "band": {
+     "z0": 114.103, "ring": [[41.37, -7.87], [48.9, -7.87], [48.9, 0.02], [41.37, 0.02]],
+     "joints": [{"side": 0, "s": [43.0, 44.5, 46.0, 47.5]}],
+     "path": [[41.38, -7.87], [48.9, -7.87]], "coping_path": [[41.517, -7.87], [48.9, -7.87]]
+    }
+   },
+   "west": {
+    "top": 114.15,
+    "ring": [[12.5, -10.3], [22.17, -10.3], [22.17, 0.02], [12.5, 0.02]],
+    "bonded": [0, 3],
+    "windows": [
+     {"s": [14.15, 16.80], "z": [111.50, 113.30], "frame": 0.055, "back": 0.05},
+     {"s": [18.27, 20.92], "z": [111.50, 113.30], "frame": 0.055, "back": 0.05}
+    ],
+    "band": {
+     "z0": 114.14, "ring": [[12.295, -12.98], [21.4, -12.98], [21.4, 0.02], [12.295, 0.02]],
+     "joints": [{"side": 0, "s": [13.33, 16.76, 17.83, 20.6]}],
+     "path": [[12.295, 0.02], [12.295, -12.98], [21.4, -12.98]]
+    }
+   },
+   "columns": [
+    {"at": [12.75, -12.4], "profile": [[0.36, 110.6], [0.36, 111.07], [0.387, 111.07], [0.387, 113.86], [0.351, 113.86], [0.351, 114.16]]},
+    {"at": [17.45, -12.5], "profile": [[0.36, 110.6], [0.36, 111.07], [0.387, 111.07], [0.387, 113.86], [0.351, 113.86], [0.351, 114.16]]}
+   ],
+   "bay_back": 0.02,
+   "bay": {"s": [48.75, 53.12], "front": -7.92, "roof": [120.05, 0.5286], "thick": 0.1, "over": 0.08,
+           "flat": {"s": [46.4, 48.77], "u": -2.05, "z": 118.98}},
+   "fittings": [
+    {"what": "black", "s": [21.38, 21.7], "u": [-10.42, -10.28], "z": [112.15, 112.48]},
+    {"what": "black", "s": [21.84, 22.05], "u": [-10.36, -10.28], "z": [112.57, 112.67]},
+    {"what": "grey", "s": [32.9, 33.02], "u": [-11.33, -11.22], "z": [111.5, 111.7]},
+    {"what": "cabinet", "s": [13.1, 13.45], "u": [-13.18, -12.95], "z": [114.7, 114.8]}
+   ],
+   "machines": [
+    {"s": [38.0, 40.3], "u": [-5.05, -2.8], "z": [115.36, 116.84], "fans": [[38.6, -3.9], [39.7, -3.9]], "grille": true},
+    {"s": [41.1, 43.25], "u": [-4.65, -1.0], "z": [115.36, 117.46], "fans": [[42.2, -4.0], [42.2, -2.9]], "grille": true},
+    {"s": [44.6, 48.2], "u": [-5.35, -3.4], "z": [115.36, 116.95], "fans": [[45.3, -4.4], [46.4, -4.4], [47.5, -4.4]], "grille": true},
+    {"s": [44.7, 45.8], "u": [-3.5, 0.0], "z": [115.7, 116.31]},
+    {"s": [41.6, 42.6], "u": [-1.1, 0.0], "z": [115.7, 116.9]},
+    {"s": [35.8, 36.4], "u": [-1.4, -1.1], "z": [115.36, 115.95]},
+    {"s": [15.9, 17.4], "u": [-2.9, -1.3], "z": [115.36, 116.53], "fans": [[16.6, -2.1]]}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "zone": "CarParc Diem levels",
+ "buildings": [
+  {
+   "name": "levels",
+   "style": "carparc_diem",
+   "frame": {"origin": [9.434, 529.511], "toward": [0.3691, 0.92939]},
+   "ring": [[9.204, 530.043], [48.421, 628.791], [-2.863, 649.158], [-42.079, 550.41]],
+   "roof_colour": "#a19a8e",
+   "markings": [
+    {
+     "type": "stalls",
+     "line": [[-34.647, 554.388], [-1.974, 636.656]],
+     "count": 34,
+     "side": "left",
+     "depth": 5.4,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[-24.587, 560.076], [2.32, 627.827]],
+     "count": 28,
+     "side": "right",
+     "depth": 5.3,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[3.016, 549.114], [29.923, 616.865]],
+     "count": 28,
+     "side": "left",
+     "depth": 5.35,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[8.27, 542.293], [39.02, 619.723]],
+     "count": 32,
+     "side": "right",
+     "depth": 5.35,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[3.461, 538.124], [-35.752, 553.697]],
+     "count": 16,
+     "side": "left",
+     "depth": 5.3,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[35.271, 628.462], [6.451, 639.907]],
+     "count": 12,
+     "side": "right",
+     "depth": 5.0,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[-14.549, 556.09], [8.514, 614.162]],
+     "count": 24,
+     "side": "left",
+     "depth": 5.1,
+     "width": 0.1
+    },
+    {
+     "type": "stalls",
+     "line": [[-7.207, 553.174], [15.856, 611.246]],
+     "count": 24,
+     "side": "right",
+     "depth": 5.25,
+     "width": 0.1
+    }
+   ],
+   "lamps": {
+    "rows": [9.5, 28.1, 46.4],
+    "first": 8.0,
+    "pitch": 5.4864,
+    "long": 1.22,
+    "wide": 0.14,
+    "high": 0.09
+   },
+   "retaining": {"s": [80.95, 106.66], "u": [37.23, 37.57], "z": [115.6, 120.05]},
+   "stair": {
+    "s": [103.2, 106.2],
+    "u": [50.3, 53.5],
+    "landings": [49.05, 55.4],
+    "wide": 1.35,
+    "stringer": 0.3,
+    "rail": 1.0,
+    "ground": [48.2, 116.0]
+   },
+   "stair_wall": {"s": [102.32, 102.57], "u": [54.4, 55.59], "z": [121.85, 141.6]},
+   "pipes": {"s": 105.9, "u": [9.5, 46.3], "radius": 0.09, "z": [122.0, 142.1]},
+   "evidence": "The levels follow structure.json. Lamps hang between the stems in the close photograph of 2010; a stair of white steel stands in the open bay at the north-west corner (photograph of 2016: behind each opening of the north front a flight falls to the west, to a landing at the level's height; the lowest falls east to the ground; a tan wall ends the landings); a yellow pipe stands behind two bays of the north front.",
+   "unverified": "All but the ramp walls are parts of their own: slabs, columns and girders, ceiling stems, lamps in even rows, pipes, the wall at the way out and the stair. Seen are the heights at the walls. How the stair is held (no post shows before its flights, so those stand behind), its second flights and the pipes' distance from the wall are guesses; the stalls repeat those of the roof."
+  }
+ ]
+}

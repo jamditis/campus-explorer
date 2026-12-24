@@ -1,0 +1,43 @@
+{
+ "zone": "yogistadium_net",
+ "notes": "The net behind home plate. It hangs on a rope and has no posts of its own: ropes hold it from the posts of the press box. A point of the net is [s, u, top, foot], east and north of the middle of the wall behind home plate.",
+ "buildings": [
+  {
+   "name": "Backstop",
+   "style": "yogi_berra_stadium",
+   "frame": {
+    "origin": [166.2, 938.6],
+    "toward": [1.0, 0.0]
+   },
+   "thick": 0.012,
+   "rope": 0.014,
+   "net": [
+    [-11.212, 3.574, 117.95, 111.02], [-5.25, 0.0, 118.38, 111.02], [-2.03, 0.0, 118.4, 111.02],
+    [4.7, 0.0, 118.45, 111.02], [5.065, 0.0, 118.43, 111.02], [12.512, 3.725, 118.2, 111.02]
+   ],
+   "east": [
+    [12.512, 3.725, 118.2, 111.02], [14.52, 6.592, 116.8, 111.02],
+    [15.151, 7.493, 116.4, 111.02], [16.269, 9.091, 115.85, 111.02],
+    [17.273, 10.524, 115.1, 111.02], [18.363, 12.081, 114.4, 111.02],
+    [19.28, 13.392, 114.0, 111.02], [20.915, 15.726, 113.5, 111.95],
+    [24.099, 20.273, 112.8, 111.95]
+   ],
+   "west": [
+    [-11.212, 3.574, 117.95, 111.02], [-13.22, 6.441, 116.8, 111.02],
+    [-13.851, 7.342, 116.4, 111.02], [-14.969, 8.94, 115.85, 111.02],
+    [-15.973, 10.373, 115.1, 111.02], [-17.063, 11.93, 114.4, 111.02],
+    [-17.98, 13.241, 114.0, 111.02], [-19.615, 15.575, 113.5, 111.95],
+    [-22.799, 20.122, 112.8, 111.95]
+   ],
+   "seams": [[0.0, 0.0, 118.41, 111.02], [12.512, 3.725, 118.2, 111.02]],
+   "stays": [[[8.52, -17.3, 124.05], [4.7, 0.0, 118.45]]],
+   "stays_inferred": [
+    [[-8.48, -17.3, 124.05], [-4.7, 0.0, 118.38]],
+    [[12.512, 3.725, 118.2], [53.53, -9.32, 123.4]]
+   ],
+   "seams_inferred": [[-11.212, 3.574, 117.95, 111.02]],
+   "evidence": "The photographs from the stands of 2024 and from the field, each laid on the upright plane over the wall: they agree within 0.2 m on the rope and on where the rope from the east post meets it. The east end with its slope, the seams and the rope to the east post: the one from the stands.",
+   "unverified": "A part of its own: the west end, the same as the east one, with the rope to the west post and the rope from the east corner, which points to the light mast but whose end no photograph shows."
+  }
+ ]
+}

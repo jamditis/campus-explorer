@@ -1,0 +1,76 @@
+{
+ "zone": "CarParc Diem entrances",
+ "buildings": [
+  {
+   "name": "entrance",
+   "style": "carparc_diem",
+   "frame": {"origin": [9.434, 529.511], "toward": [0.3691, 0.92939]},
+   "ring": [[-10.261, 534.105], [31.447, 639.126], [-2.94, 652.783], [-44.649, 547.761]],
+   "ways": [
+    {
+     "face": 107.07,
+     "out": 1,
+     "arms": [24.9, 27.05, 28.7, 30.85],
+     "z": 125.66,
+     "reach": 1.85,
+     "bars": [[24.45, 27.55], [28.2, 31.35]],
+     "bar": [124.68, 124.95],
+     "off": 1.75
+    },
+    {
+     "face": 0.0,
+     "out": -1,
+     "arms": [24.9, 27.05, 28.7, 30.85],
+     "z": 129.05,
+     "reach": 1.85,
+     "bars": [[24.45, 27.55], [28.2, 31.35]],
+     "bar": [127.75, 128.0],
+     "off": 1.75
+    }
+   ],
+   "bollards": {
+    "radius": 0.09,
+    "high": 1.1,
+    "at": [
+     [-0.35, 32.3, 125.5], [-0.35, 31.65, 125.5], [-0.35, 28.86, 125.5],
+     [-0.35, 28.44, 125.5], [-0.35, 27.81, 125.5], [-0.35, 25.1, 125.5],
+     [1.0, 31.2, 125.6], [1.8, 31.2, 125.6], [1.9, 28.0, 125.6], [2.1, 27.6, 125.6],
+     [3.1, 27.85, 125.6], [3.3, 27.5, 125.6]
+    ]
+   },
+   "stations": [
+    [[-0.5, -0.15], [27.97, 28.27], [125.3, 126.6]],
+    [[-0.5, -0.15], [27.3, 27.6], [125.3, 126.65]],
+    [[-0.6, -0.1], [24.1, 24.75], [125.3, 126.65]],
+    [[2.3, 2.6], [27.85, 28.1], [125.6, 126.8]],
+    [[105.75, 106.05], [27.8, 28.2], [122.05, 122.6]],
+    [[105.7, 106.1], [27.7, 28.3], [123.0, 123.55]]
+   ],
+   "yellow": [[[105.72, 106.08], [27.72, 28.28], [122.55, 123.02]]],
+   "tubes": [
+    [[-1.75, 27.5, 127.87], [-0.33, 28.42, 127.7], [-0.33, 28.12, 126.5]],
+    [[-1.75, 24.5, 127.87], [-0.35, 24.5, 127.75], [-0.35, 24.5, 126.5]]
+   ],
+   "sign": {
+    "s": [-0.07, 0.03],
+    "u": [25.56, 28.75],
+    "z": [127.95, 128.19],
+    "studs": [26.42, 28.03],
+    "stud": [128.03, 128.15]
+   },
+   "lamp": {"u": 21.95, "z": 127.64},
+   "door": {"u": [22.4, 23.45], "z": [125.45, 128.17], "s": [0.2, 0.26]},
+   "yard": {
+    "s": 106.86,
+    "wall": {"s": [102.25, 102.5], "u": [43.1, 55.56], "z": [115.5, 121.9]},
+    "gate": [43.1, 45.3, 47.7],
+    "fence": [49.4, 52.0, 55.1],
+    "rails": [115.95, 117.15, 118.4],
+    "foot": 115.4,
+    "top": 118.45
+   },
+   "evidence": "Photographs of August 2010 (south) and 2016 (north): four dark arms over each way in, a white clearance bar hanging from each pair, yellow bollards and white pay stations; a black gate and fence before the open bay at the north-west corner with a way in between them. The pale board on the edge over the south way in, the posts inside it and the round lamp beside the door: the photograph of August 2010. Their places along the fronts are right to about 0.1 m.",
+   "unverified": "Parts of their own: the bollards, the pay stations and the bent white tubes, whose distance from the wall is a guess, and the tan wall at the end of the stair's landings in the yard. The words on the bars and on the board are left out."
+  }
+ ]
+}

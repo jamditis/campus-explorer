@@ -1,0 +1,44 @@
+{
+ "doors": [
+  {
+   "id": "MSU_Station_east",
+   "building": "MSU_Station",
+   "kind": "swing",
+   "at": [
+    -17.06,
+    1045.601,
+    107.29
+   ],
+   "facing": 99.0,
+   "width": 2.08,
+   "height": 2.43,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_MSU_Station_east_a",
+    "DOOR_MSU_Station_east_b"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "MSU_Station_west",
+   "building": "MSU_Station",
+   "kind": "swing",
+   "at": [
+    -39.364,
+    1078.691,
+    107.29
+   ],
+   "facing": 279.0,
+   "width": 2.08,
+   "height": 2.43,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_MSU_Station_west_a",
+    "DOOR_MSU_Station_west_b"
+   ],
+   "entrance": null
+  }
+ ]
+}

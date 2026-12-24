@@ -344,7 +344,7 @@ class Points(unittest.TestCase):
 
     def test_an_unknown_fence_stops_the_build(self):
         # it was built as chain link before, without a word
-        for kind in ("rail_tubes", "rail_pickets", "wall_stone", "hedge", "chain_link_black"):
+        for kind in ("rail_tubes", "rail_beam", "wall_stone", "hedge", "chain_link_black"):
             layout.check_fence({"name": "f", "kind": kind})
         layout.check_fence({"name": "a fence without a kind is chain link"})
         with self.assertRaisesRegex(ValueError, "fence 'f': unknown kind 'handrail'"):

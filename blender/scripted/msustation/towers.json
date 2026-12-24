@@ -1,0 +1,121 @@
+{
+ "zone": "Montclair State University station lantern and lift towers",
+ "buildings": [
+  {
+   "name": "lantern",
+   "style": "msu_station",
+   "frame": {"origin": [-40.94, 981.656], "toward": [0.156917, 0.987612]},
+   "evidence": "South front: a photograph from the platform, camera solved to 1.2 pixels (1 to 2 cm). Upper windows of the north side and the vent: a photograph from the plaza, 2 pixels (5 cm). Roof: the laser scan of 2017 (2 to 5 cm).",
+   "unverified": "The windows of the east and west sides are read in photographs that see them at a slant. The room inside is open up to its roof, as the sky behind the upper windows shows.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "rooms": [
+    {"rect": [75.48, 79.58, -3.2, 3.3], "sides": {
+     "south": {"foot": 116.50, "top": 122.93,
+      "windows": [[0.97, 3.045, 3, 117.17, 119.53, [117.93]], [-2.98, -0.905, 3, 117.17, 119.53, [117.93]], [0.97, 3.045, 3, 119.95, 122.58, [121.17]], [-2.98, -0.905, 3, 119.95, 122.58, [121.17]], [-0.70, 0.78, 2, 121.05, 122.53, []]],
+      "open": [[-0.83, 0.93, 117.07, 119.41]]},
+     "east": {"foot": 116.50, "top": 122.93, "windows": [[75.72, 77.42, 2, 117.17, 119.53, [117.93]], [77.64, 79.34, 2, 117.17, 119.53, [117.93]], [75.72, 77.42, 2, 119.95, 122.58, [121.17]], [77.64, 79.34, 2, 119.95, 122.58, [121.17]]]},
+     "west": {"foot": 116.50, "top": 122.93, "windows": [[75.72, 77.42, 2, 117.17, 119.53, [117.93]], [77.64, 79.34, 2, 117.17, 119.53, [117.93]], [75.72, 77.42, 2, 119.95, 122.58, [121.17]], [77.64, 79.34, 2, 119.95, 122.58, [121.17]]]},
+     "north": {"foot": 120.0, "top": 122.93, "windows": [[-2.98, -1.55, 2, 121.25, 122.58, []], [-1.15, 1.25, 3, 121.25, 122.58, []], [1.6, 3.04, 2, 121.25, 122.58, []]]}}}
+   ],
+   "roofs": [
+    {"rect": [75.05, 80.01, -3.63, 3.73], "eave": 123.17, "ridge": 124.72, "ceilings": [[75.52, 79.54, -3.16, 3.26]],
+     "snow": [[[75.05, 3.0], [75.05, -2.9]], [[80.01, -2.9], [80.01, 3.0]]]}
+   ],
+   "slabs": [[[75.60, 79.555, -3.08, 3.18], [116.50, 117.07], "tread", "soffit"]],
+   "boxes": [
+    ["gutter", [78.35, 78.95], [-0.42, 0.4], [123.6, 124.55]],
+    ["column", [75.62, 75.9], [-2.35, -2.07], [108.7, 116.5]], ["column", [75.62, 75.9], [2.75, 3.03], [108.7, 116.5]]
+   ],
+   "profiles": [
+    ["gutter", [[78.24, 124.5], [79.06, 124.5], [79.06, 124.57], [78.94, 124.83], [78.8, 124.95], [78.5, 124.95], [78.36, 124.83], [78.24, 124.57]], [-0.54, 0.52]],
+    ["gutter", [[78.222, 124.482], [79.078, 124.482], [79.078, 124.579], [78.958, 124.839], [78.809, 124.968], [78.491, 124.968], [78.342, 124.839], [78.222, 124.579]], [-0.21, -0.17]],
+    ["gutter", [[78.222, 124.482], [79.078, 124.482], [79.078, 124.579], [78.958, 124.839], [78.809, 124.968], [78.491, 124.968], [78.342, 124.839], [78.222, 124.579]], [0.15, 0.19]]
+   ]
+  },
+  {
+   "name": "platform_lift",
+   "style": "msu_station",
+   "frame": {"origin": [-40.94, 981.656], "toward": [0.156917, 0.987612]},
+   "evidence": "The glazed storeys between canopy and bridge: a photograph from the plaza, camera solved to 2 pixels (10 cm here).",
+   "unverified": "Parts of their own (the list `unseen`): the lift's doors, whose side is a guess, and the closed walls at the platform and within the lantern, which no photograph shows.",
+   "unseen": [
+    {"name": "lift_doors", "part": "", "key": "steel"},
+    {"name": "lift_doors", "part": "", "key": "lift"},
+    {"name": "lift_doors", "part": "", "key": "black"},
+    {"name": "closed_walls", "part": "", "key": "block"},
+    {"name": "closed_walls", "part": "", "key": "panel", "z": [116.35, 120.05]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "rooms": [
+    {"rect": [77.6, 79.85, -1.45, 1.55], "sides": {
+     "south": {"foot": 107.6, "top": 119.95, "bands": [[-1.33, 1.43, 107.6, 112.3, "block"]], "windows": [[-1.2, 1.3, 2, 114.15, 116.35, [114.75]], [-1.2, 1.3, 2, 112.5, 113.85, []]]},
+     "east": {"foot": 107.6, "top": 119.95, "bands": [[77.6, 79.85, 107.6, 112.3, "block"]], "windows": [[77.75, 79.7, 2, 114.15, 116.35, [114.75]], [77.75, 79.7, 2, 112.5, 113.85, []]]},
+     "west": {"foot": 107.6, "top": 119.95, "bands": [[77.6, 79.85, 107.6, 112.3, "block"]], "windows": [[77.75, 79.7, 2, 114.15, 116.35, [114.75]], [77.75, 79.7, 2, 112.5, 113.85, []]]},
+     "north": {"foot": 107.6, "top": 119.95, "bands": [[-1.33, 1.43, 107.6, 112.3, "block"]], "windows": [[-1.2, 1.3, 2, 114.15, 116.35, [114.75]], [-1.2, 1.3, 2, 112.5, 113.85, []]]}}}
+   ],
+   "boxes": [["panel", [77.6, 79.85], [-1.45, 1.55], [119.95, 120.05]]],
+   "lift_doors": [
+    {"faces": "north", "at": 79.85, "wide": [-0.45, 0.55], "z": [117.07, 119.17]},
+    {"faces": "north", "at": 79.85, "wide": [-0.45, 0.55], "z": [109.1, 111.2]}
+   ]
+  },
+  {
+   "name": "lift_tower",
+   "style": "msu_station",
+   "frame": {"origin": [-40.94, 981.656], "toward": [0.156917, 0.987612]},
+   "evidence": "Walls and the storey under the bridge: a photograph from the ground at the east end, camera solved to 1.1 pixels (1 cm), and one from the plaza, 2 pixels (5 cm), which also shows the tall top storey of the north and west sides and, with the scan, the vent (photographs from before it do not have it). Door at the ground, its glass and the short top window of the south side: photographs from the running track and the parking deck, 3.8 and 2.7 pixels (9 and 7 cm). Roof: the laser scan of 2017 (2 to 5 cm).",
+   "unverified": "A part of its own (the list `unseen`): the windows of the north side's lower storeys, drawn after the south side, and of the east side's top storey, drawn after the north side.",
+   "unseen": [
+    {"name": "repeated_windows", "part": "", "key": "frame", "s": [85.62, 85.76], "z": [111.93, 119.63]},
+    {"name": "repeated_windows", "part": "", "key": "clear", "s": [85.62, 85.76], "z": [111.93, 119.63]},
+    {"name": "repeated_windows", "part": "", "key": "frame", "u": [-13.88, -13.74], "z": [119.95, 122.7]},
+    {"name": "repeated_windows", "part": "", "key": "clear", "u": [-13.88, -13.74], "z": [119.95, 122.7]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "rooms": [
+    {"rect": [83.42, 85.75, -13.87, -11.07], "sides": {
+     "south": {"foot": 107.2, "top": 123.1, "bands": [[-13.75, -11.19, 107.2, 111.84, "block"]], "windows": [[-13.47, -11.47, 2, 114.45, 116.6, [115.19]], [-13.47, -11.47, 2, 111.93, 114.05, [112.5]], [-13.57, -11.37, 2, 121.95, 122.9, []]]},
+     "east": {"foot": 107.2, "top": 123.1, "windows": [[83.62, 85.55, 2, 117.21, 119.63, [118.01]], [83.62, 85.55, 2, 114.45, 116.6, [115.19]], [83.62, 85.55, 2, 111.93, 114.05, [112.5]], [83.62, 85.55, 2, 108.0, 111.45, [108.83, 110.68]], [83.62, 85.55, 2, 119.95, 122.7, [120.8]]]},
+     "west": {"foot": 107.2, "top": 123.1, "bands": [[83.42, 85.75, 107.2, 111.84, "block"]], "windows": [[83.62, 85.55, 2, 117.21, 119.63, [118.01]], [83.62, 85.55, 2, 114.45, 116.6, [115.19]], [83.62, 85.55, 2, 111.93, 114.05, [112.5]], [83.62, 85.55, 2, 119.95, 122.7, [120.8]]]},
+     "north": {"foot": 107.2, "top": 123.1, "bands": [[-13.75, -11.19, 107.2, 111.84, "block"]], "windows": [[-13.47, -11.47, 2, 117.21, 119.63, [118.01]], [-13.47, -11.47, 2, 114.45, 116.6, [115.19]], [-13.47, -11.47, 2, 111.93, 114.05, [112.5]], [-13.47, -11.47, 2, 119.95, 122.7, [120.8]]]}}}
+   ],
+   "roofs": [{"rect": [82.90, 86.22, -14.43, -10.71], "eave": 123.27, "ridge": 124.15, "board": 0.42, "ceilings": [[83.46, 85.71, -13.83, -11.11]],
+     "snow": [[[82.90, -11.2], [82.90, -13.95]], [[83.4, -14.43], [85.75, -14.43]], [[86.22, -13.95], [86.22, -11.2]], [[85.75, -10.71], [83.4, -10.71]]]}],
+   "slabs": [[[83.54, 85.63, -13.75, -11.19], [107.3, 107.95]]],
+   "boxes": [
+    ["gutter", [83.27, 83.83], [-12.96, -12.22], [123.3, 124.24]],
+    ["black", [83.385, 83.419], [-13.25, -12.83], [109.45, 109.99]]
+   ],
+   "profiles": [
+    ["gutter", [[83.14, 124.17], [83.96, 124.17], [83.96, 124.24], [83.84, 124.48], [83.7, 124.6], [83.4, 124.6], [83.26, 124.48], [83.14, 124.24]], [-13.08, -12.1]],
+    ["gutter", [[83.122, 124.152], [83.978, 124.152], [83.978, 124.249], [83.858, 124.489], [83.709, 124.618], [83.391, 124.618], [83.242, 124.489], [83.122, 124.249]], [-12.78, -12.74]],
+    ["gutter", [[83.122, 124.152], [83.978, 124.152], [83.978, 124.249], [83.858, 124.489], [83.709, 124.618], [83.391, 124.618], [83.242, 124.489], [83.122, 124.249]], [-12.44, -12.4]]
+   ],
+   "lift_doors": [
+    {"faces": "south", "at": 83.30, "wide": [-12.92, -11.92], "z": [117.07, 119.17]},
+    {"faces": "south", "at": 83.42, "wide": [-12.32, -11.45], "z": [107.95, 110.04], "glazed": 0.72}
+   ],
+   "pipes": [["gutter", 0.04, [82.98, -13.8, 123.1], [83.36, -13.68, 122.75], [83.36, -13.68, 120.7]]]
+  },
+  {
+   "name": "lift_house",
+   "style": "msu_station",
+   "frame": {"origin": [-40.94, 981.656], "toward": [0.156917, 0.987612]},
+   "evidence": "The low house behind the lift tower. Roof: the slopes of the laser scan of 2017 (3 to 5 cm). Its corners: photographs from the running track, the parking deck and a drone, cameras solved to 3 to 4 pixels (10 to 20 cm). The vents low in its east wall and high in its west wall stand in the first two.",
+   "unverified": "No photograph shows a door, so none is made. Its walls stand in the planes of the tower's walls, within 0.2 m.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "rooms": [
+    {"rect": [85.75, 87.97, -13.87, -11.07], "sides": {
+     "east": {"foot": 107.0, "top": 110.51, "what": "block"},
+     "north": {"foot": 107.0, "top": 110.51, "what": "block"},
+     "west": {"foot": 107.0, "top": 110.51, "what": "block"}}}
+   ],
+   "roofs": [{"rect": [80.0, 88.45, -14.28, -10.52], "eave": 110.68, "ridge": 111.58, "clip": [0, 85.75, 1], "runs": [[[85.76, -14.28], [88.45, -14.28], [88.45, -10.52], [85.76, -10.52]]], "ceilings": [[85.76, 87.93, -13.83, -11.11]],
+     "snow": [[[85.95, -14.28], [88.05, -14.28]], [[88.45, -13.85], [88.45, -10.95]], [[88.05, -10.52], [85.95, -10.52]]]}],
+   "boxes": [
+    ["dark", [86.0, 86.5], [-13.885, -13.77], [108.28, 108.36]], ["dark", [86.0, 86.5], [-13.885, -13.77], [108.44, 108.52]],
+    ["dark", [87.2, 87.75], [-11.17, -11.055], [109.75, 109.83]], ["dark", [87.2, 87.75], [-11.17, -11.055], [109.92, 110.0]]
+   ]
+  }
+ ]
+}

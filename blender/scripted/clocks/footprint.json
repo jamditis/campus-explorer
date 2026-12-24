@@ -38,10 +38,10 @@
       "name": "njt_north",
       "style": "tower_clock",
       "dial": "bars",
-      "centre": [-48.287, 1068.584, 133.24],
-      "facing": 9.37,
+      "centre": [-48.152, 1068.567, 133.38],
+      "facing": 9.05,
       "radius": 1.186,
-      "evidence": "A photograph from the station (njt_station_4819, 30 August 2013), its camera fitted to the tower's corners and soffit: a white face in a black drum, a bar for each hour, over the middle window.",
+      "evidence": "A photograph from the station (njt_station_4819, 30 August 2013), its camera fitted to the tower's corners and soffit: a white face in a black drum, a bar for each hour, over the middle window. It hangs on the wall of the tower as `stationdeck/` has it from the laser scan (north, 9.05 degrees east of grid north).",
       "unverified": "The size is good to 3 %. The maker's name on the face cannot be read and is left out."
     }
   ],

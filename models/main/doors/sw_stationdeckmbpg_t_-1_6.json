@@ -1,0 +1,101 @@
+{
+ "doors": [
+  {
+   "id": "Station_Deck_stair_roof_UNVERIFIED",
+   "building": "Station_Deck",
+   "kind": "swing",
+   "at": [
+    -122.452,
+    975.02,
+    126.62
+   ],
+   "facing": 99.1,
+   "width": 1.001,
+   "height": 2.365,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Station_Deck_stair_roof_UNVERIFIED"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "Station_Deck_stair_south",
+   "building": "Station_Deck",
+   "kind": "swing",
+   "at": [
+    -124.684,
+    974.008,
+    110.62
+   ],
+   "facing": 189.0,
+   "width": 0.95,
+   "height": 2.415,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Station_Deck_stair_south"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "Station_Deck_tower_east",
+   "building": "Station_Deck",
+   "kind": "swing",
+   "at": [
+    -45.836,
+    1068.198,
+    107.1
+   ],
+   "facing": 9.1,
+   "width": 1.651,
+   "height": 2.355,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Station_Deck_tower_east_a",
+    "DOOR_Station_Deck_tower_east_b"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "Station_Deck_tower_roof",
+   "building": "Station_Deck",
+   "kind": "swing",
+   "at": [
+    -50.287,
+    1054.974,
+    126.62
+   ],
+   "facing": 189.0,
+   "width": 0.98,
+   "height": 2.405,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Station_Deck_tower_roof"
+   ],
+   "entrance": null
+  },
+  {
+   "id": "Station_Deck_tower_west",
+   "building": "Station_Deck",
+   "kind": "swing",
+   "at": [
+    -48.058,
+    1068.552,
+    107.1
+   ],
+   "facing": 9.1,
+   "width": 1.651,
+   "height": 2.355,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_Station_Deck_tower_west_a",
+    "DOOR_Station_Deck_tower_west_b"
+   ],
+   "entrance": null
+  }
+ ]
+}

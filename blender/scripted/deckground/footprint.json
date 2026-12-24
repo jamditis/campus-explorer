@@ -1,0 +1,15 @@
+{
+ "zone": "deckground footprint",
+ "notes": "The ground round the parking deck CarParc Diem, up to its walls. East it ends 0.3 m outside the kerb of Yogi Berra Drive, whose asphalt stays northeast's; north it takes the drive to the north way in with its wall, the mouth of Lot 24 and the south end of the yard at the north-west corner; west it is a strip of 4 m at the foot of the wall, the wood beyond stays northeast's; south it takes the drive to the south way in with its wall, up to the planted bed of the walled plant.",
+ "footprint": [[-15.7, 511.0], [-17.0, 512.6], [-19.4, 515.6], [-23.2, 519.2], [-26.2, 524.0], [-27.4, 530.0], [-28.0, 537.5], [-30.0, 542.0], [-47.4, 548.9], [-47.0, 552.2], [-7.6, 651.9], [-7.4, 656.0], [-4.9, 660.95], [15.4, 661.4], [20.0, 659.6], [27.0, 657.4], [34.0, 657.7], [41.5, 657.0], [50.9, 656.1], [59.65, 655.4], [57.95, 648.0], [64.5, 648.2], [64.0, 645.6], [63.0, 643.4], [61.0, 640.0], [59.6, 636.2], [58.5, 631.4], [57.8, 629.0], [57.0, 626.4], [56.3, 624.6], [57.5, 622.7], [56.45, 619.6], [54.3, 620.3], [40.85, 585.59], [38.44, 579.3], [36.1, 573.0], [33.82, 566.67], [31.61, 560.31], [29.46, 553.94], [27.38, 547.54], [25.35, 541.12], [23.39, 534.68], [21.49, 528.23], [19.75, 522.2], [18.6, 519.4], [17.6, 517.9], [16.6, 515.0], [13.3, 507.0], [10.2, 508.3], [6.95, 507.1], [-4.75, 511.95]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of northeast's ground (claim), which cannot be built again: its objects go in tiles of their own.",
+ "free_edges": [{"ring": [[14.96, 535.29], [10.93, 525.14], [3.94, 527.92], [5.22, 531.13], [-42.68, 550.15], [-3.12, 649.75], [41.14, 632.18], [41.26, 632.49], [49.87, 629.07], [46.37, 620.24], [45.63, 620.53], [12.22, 536.38]], "why": "under the parking deck CarParc Diem: the ground ends inside its walls"}],
+ "supersede": {
+  "notes": "clip: the other models' terrain and ground inside the outline. claim: northeast's drives, pads, lot edge and lawns round the deck, which met neither the ways in nor the doors and had no block walls.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["northeast"]
+ }
+}

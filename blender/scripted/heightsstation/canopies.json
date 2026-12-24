@@ -1,0 +1,89 @@
+{
+ "zone": "Montclair Heights station, the canopies",
+ "buildings": [
+  {
+   "name": "canopy_south",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Plate, slope, fascia and the post at the south end: the laser scan of 2023 (3 to 5 cm) and photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "A part of its own (the list `unseen`): the second post, which is hidden behind the first, and the beams that carry the plate from the posts, which are inferred. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "unseen": [
+    {"name": "north_post", "part": "", "key": "trim", "s": [28.5, 28.9]},
+    {"name": "north_post", "part": "", "key": "steel", "s": [24.12, 24.28]},
+    {"name": "north_post", "part": "", "key": "steel", "s": [28.62, 28.78]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "canopies": [
+    {
+     "fascia": [0.13, 0.31],
+     "edge": 0.08,
+     "ribs": 0.3,
+     "post": 0.25,
+     "s": [23.5, 29.35],
+     "u": [-3.0, 0.9],
+     "z": [118.176, 117.63],
+     "foot": 113.9,
+     "posts": [{"s": 24.2, "u": 0.175}, {"s": 28.7, "u": 0.175}]
+    }
+   ]
+  },
+  {
+   "name": "canopy_north_UNVERIFIED",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "The photograph of 2014 with the train shows its edge behind the south one, and the scan of 2023 a few returns at the same height and slope up to s 43.",
+   "unverified": "The whole canopy is marked UNVERIFIED: it mirrors the south one. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "canopies": [
+    {
+     "fascia": [0.13, 0.31],
+     "edge": 0.08,
+     "ribs": 0.3,
+     "post": 0.25,
+     "s": [37.05, 42.9],
+     "u": [-3.0, 0.9],
+     "z": [118.176, 117.63],
+     "foot": 113.9,
+     "posts": [{"s": 37.7, "u": 0.175}, {"s": 42.2, "u": 0.175}]
+    }
+   ]
+  },
+  {
+   "name": "canopy_east",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Plate, slope, fascia, posts and the hanging sign: the laser scan of 2023 (3 to 5 cm) and photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "Parts of their own (the list `unseen`): the beams that carry the plate, which are inferred, and the words on the hanging sign, which are read at the edge of what the picture holds. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "unseen": [
+    {"name": "beams", "part": "", "key": "steel", "s": [39.32, 39.48]},
+    {"name": "beams", "part": "", "key": "steel", "s": [44.52, 44.68]},
+    {"name": "words", "part": "_words"}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "canopies": [
+    {
+     "fascia": [0.13, 0.34],
+     "edge": 0.08,
+     "ribs": 0.3,
+     "post": 0.25,
+     "s": [38.95, 45.2],
+     "u": [-15.8, -11.8],
+     "z": [117.77, 118.33],
+     "foot": 113.6,
+     "posts": [{"s": 39.4, "u": -15.25}, {"s": 44.6, "u": -15.25}]
+    }
+   ],
+   "boxes": [
+    ["sign", [39.47, 39.53], [-14.4, -13.2], [117.08, 117.27]],
+    ["bar", [39.49, 39.51], [-14.2, -14.18], [117.26, 117.76]],
+    ["bar", [39.49, 39.51], [-13.42, -13.4], [117.26, 117.88]]
+   ],
+   "words": [
+    {"text": "To Street", "at": [39.466, -13.8, 117.12], "toward": -90, "high": 0.1, "long": 0.51, "what": "white"}
+   ]
+  }
+ ]
+}

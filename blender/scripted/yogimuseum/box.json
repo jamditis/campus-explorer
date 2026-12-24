@@ -1,0 +1,49 @@
+{
+ "zone": "Yogi Berra Museum block",
+ "buildings": [
+  {
+   "name": "box",
+   "style": "yogi_museum",
+   "frame": {"origin": [205.5, 910.0], "toward": [0.572146, 0.820152]},
+   "evidence": "Outline, coping, south wall and roof: an aerial photograph solved to 0.7 pixel (5 to 10 cm) and the photographs from the road; heights of roof and machines: the laser scan of 2017. The field side with the joints of its stucco: two photographs from the field, 5 to 10 cm on the wall; the second shows the two hoods of the southern machine against the sky.",
+   "unverified": "Parts of their own (the list `unseen`): the red panel in the south wall, which the pavilion's roof cuts off in the photograph (its width is assumed, and whether it is a door is not known); the field wall north of s 19, which stands behind the clubhouse in the photograph (its joints go on at the spacing of the rest); and the hoods of the second machine, which repeat those of the first. The north sides of the machines are left plain.",
+   "unseen": [
+    {"name": "red_panel", "part": "", "s": [8.7, 8.95], "u": [10.02, 11.11], "z": [115.7, 118.77]},
+    {"name": "field_wall_north", "part": "", "s": [18.95, 26.3], "u": [15.3, 15.4]},
+    {"name": "second_hoods", "part": "", "key": "unit", "s": [17.5, 18.1], "u": [9.4, 10.75]}
+   ],
+   "ring": [[8.8, 1.9], [22.1, 1.9], [22.1, 2.15], [26.3, 2.15], [26.3, 15.38], [8.8, 15.38]],
+   "foot": 115.1, "top": 125.86, "roof": 125.74, "terrace": 115.56,
+   "deep": 0.15, "bar": 0.07,
+   "bays": [
+    {"a": [8.05, 10.4], "z": [115.7, 118.78], "posts": [9.22], "rails": []},
+    {"a": [11.1, 13.45], "z": [115.57, 118.78], "door": {"a": [11.38, 13.26], "head": 117.75, "lights": [[115.85, 116.5], [116.65, 117.62]]}},
+    {"a": [14.2, 16.55], "z": [115.7, 118.78], "posts": [], "rails": [116.12]}
+   ],
+   "joints": {
+    "0": {"a": [3.37, 6.7, 10.0], "z": [123.7, 125.7]},
+    "4": {"levels": [120.7, 123.75], "from": 2.2, "tiers": [
+     {"a": [7.3, 10.4, 13.55, 16.65], "z": [123.76, 125.7]}, {"a": [5.95, 9.0, 12.05, 15.05], "z": [120.71, 123.74]}, {"a": [7.3, 10.45, 13.55, 16.65], "z": [119.0, 120.69]}]},
+    "5": {"a": [8.73], "z": [118.9, 125.7]}
+   },
+   "south": {"a": [0.95, 3.32], "z": [115.72, 118.76], "posts": [2.2], "rails": [], "bar": 0.1, "panel": [4.28, 5.35]},
+   "box": {"a": [3.59, 4.11], "z": [118.38, 118.76], "out": 0.42},
+   "clear": [24.3, 26.1],
+   "coping": [-0.16, 0.05, 125.8, 125.957],
+   "awning": {"s": [8.75, 24.0], "out": 0.6, "low": 118.92, "edge": 119.06, "high": 119.28},
+   "scuppers": {"s": [16.6, 21.15], "z": [125.46, 125.74]},
+   "lamps": [[18.65, 118.45], [15.55, 118.68], [9.25, 118.68]],
+   "units": [
+    {"s": [13.35, 16.0], "u": [8.85, 10.35], "z": 127.5, "hood": 0.5, "fans": [[15.4, 9.6]]},
+    {"s": [18.05, 21.0], "u": [9.35, 10.8], "z": 127.6, "hood": 0.5, "fans": [[19.9, 10.05], [20.6, 10.05]]},
+    {"s": [20.75, 22.2], "u": [5.25, 7.2], "z": 127.2, "fans": [[21.5, 6.7]]},
+    {"s": [21.6, 22.85], "u": [11.25, 12.45], "z": 127.3, "fans": [[22.2, 11.9]]},
+    {"s": [23.4, 24.5], "u": [10.55, 12.55], "z": 127.35, "fans": [[23.95, 12.0]]},
+    {"s": [24.05, 25.85], "u": [4.95, 7.55], "z": 127.6, "fans": [[24.9, 5.6], [24.9, 6.8]]}
+   ],
+   "vent": {"at": [17.15, 5.35], "radius": 0.2, "z": 126.75},
+   "drains": [[16.4, 3.4], [21.2, 13.6]],
+   "rail": {"s": [19.5, 25.6], "u": 3.7, "z": [0.55, 1.07]}
+  }
+ ]
+}

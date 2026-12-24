@@ -1,0 +1,123 @@
+{
+ "zone": "Montclair Heights station, signs and advertisements",
+ "buildings": [
+  {
+   "name": "signs_west",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Place, size and letters: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels (3 to 5 cm on the near signs); tops: the laser scan of 2023 (3 to 5 cm).",
+   "unverified": "Parts of their own (the list `unseen`): the small second line on the southernmost sign, which is hard to read: its words follow from the like line at the station of the university and are partly a guess, and the ring before it stands for a small emblem; and the two northern signs, which are known from the scan only. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "unseen": [
+    {"name": "small_line", "part": "_words", "s": [11.9, 14.5], "z": [116.6, 116.75]},
+    {"name": "north_signs", "part": "", "s": [51.0, 60.6]},
+    {"name": "north_signs", "part": "_words", "s": [51.0, 60.6]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "make": {"name": {"post": 0.1, "cap": true}},
+   "boards": [
+    {"like": "name", "s": [11.85, 14.6], "u": -0.45, "foot": 114.59, "boards": [["sign", 116.55, 117.08]]},
+    {"like": "name", "s": [20.4, 23.4], "u": -0.4, "foot": 114.65, "boards": [["sign", 115.94, 116.63], ["sign", 116.63, 116.95, 0.037]]},
+    {"like": "name", "s": [51.1, 53.0], "u": -0.55, "foot": 114.87, "boards": [["sign", 116.82, 117.35]]},
+    {"like": "name", "s": [58.7, 60.5], "u": -0.55, "foot": 114.92, "boards": [["sign", 116.72, 117.25]]}
+   ],
+   "words": [
+    {"text": "Montclair Heights", "at": [13.21, -0.4815, 116.8], "toward": 0, "high": 0.16, "long": 1.98, "what": "white"},
+    {"text": "O", "at": [12.26, -0.4815, 116.63], "toward": 0, "high": 0.11, "long": 0.11, "what": "white"},
+    {"text": "Newark/Hoboken/NY Penn Station", "at": [13.28, -0.4815, 116.65], "toward": 0, "high": 0.075, "long": 1.87, "what": "white"},
+    {"text": "Montclair Heights", "at": [22.2, -0.4385, 116.68], "toward": 0, "high": 0.15, "long": 1.95, "what": "white"},
+    {"text": "Home Of", "at": [21.9, -0.4315, 116.48], "toward": 0, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [21.9, -0.4315, 116.27], "toward": 0, "high": 0.15, "long": 1.7, "what": "white"},
+    {"text": "University", "at": [21.9, -0.4315, 116.08], "toward": 0, "high": 0.15, "long": 1.1, "what": "white"},
+    {"text": "Montclair Heights", "at": [52.05, -0.5815, 117.05], "toward": 0, "high": 0.15, "long": 1.55, "what": "white"},
+    {"text": "Montclair Heights", "at": [59.6, -0.5815, 116.95], "toward": 0, "high": 0.15, "long": 1.5, "what": "white"}
+   ]
+  },
+  {
+   "name": "sign_east",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Place, size and letters: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels; top: the laser scan of 2023 (3 to 5 cm).",
+   "unverified": "Its back is blank here. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "make": {"name": {"post": 0.1, "cap": true}},
+   "boards": [
+    {"like": "name", "s": [11.25, 13.43], "u": -13.92, "foot": 114.53, "boards": [["sign", 115.85, 116.54], ["sign", 116.54, 116.81, 0.037]]}
+   ],
+   "words": [
+    {"text": "Montclair Heights", "at": [12.34, -13.8815, 116.63], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [12.26, -13.8885, 116.4], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [12.26, -13.8885, 116.18], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [12.26, -13.8885, 115.99], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"}
+   ]
+  },
+  {
+   "name": "signs_east_UNVERIFIED",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Places and tops: the laser scan of 2023 (3 to 5 cm); one of them, and that they are alike, in photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "The whole signs and their words are marked UNVERIFIED: what stands on them is a guess. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "make": {"name": {"post": 0.1, "cap": true}},
+   "boards": [
+    {"like": "name", "s": [-44.9, -42.6], "u": -13.92, "foot": 114.13, "boards": [["sign", 115.55, 116.24], ["sign", 116.24, 116.51, 0.037]]},
+    {"like": "name", "s": [-26.5, -24.2], "u": -13.92, "foot": 114.26, "boards": [["sign", 115.65, 116.34], ["sign", 116.34, 116.61, 0.037]]},
+    {"like": "name", "s": [-8.2, -5.9], "u": -13.92, "foot": 114.39, "boards": [["sign", 115.68, 116.37], ["sign", 116.37, 116.64, 0.037]]},
+    {"like": "name", "s": [30.95, 33.5], "u": -13.92, "foot": 114.67, "boards": [["sign", 115.84, 116.53], ["sign", 116.53, 116.8, 0.037]]},
+    {"like": "name", "s": [45.8, 48.0], "u": -13.92, "foot": 114.78, "boards": [["sign", 116.04, 116.73], ["sign", 116.73, 117.0, 0.037]]}
+   ],
+   "words": [
+    {"text": "Montclair Heights", "at": [-43.75, -13.8815, 116.33], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [-43.75, -13.8885, 116.1], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [-43.75, -13.8885, 115.88], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [-43.75, -13.8885, 115.69], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"},
+    {"text": "Montclair Heights", "at": [-25.35, -13.8815, 116.43], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [-25.35, -13.8885, 116.2], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [-25.35, -13.8885, 115.98], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [-25.35, -13.8885, 115.79], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"},
+    {"text": "Montclair Heights", "at": [-7.05, -13.8815, 116.46], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [-7.05, -13.8885, 116.23], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [-7.05, -13.8885, 116.01], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [-7.05, -13.8885, 115.82], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"},
+    {"text": "Montclair Heights", "at": [32.225, -13.8815, 116.62], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [32.225, -13.8885, 116.39], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [32.225, -13.8885, 116.17], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [32.225, -13.8885, 115.98], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"},
+    {"text": "Montclair Heights", "at": [46.9, -13.8815, 116.82], "toward": 180, "high": 0.15, "long": 1.79, "what": "white"},
+    {"text": "Home Of", "at": [46.9, -13.8885, 116.59], "toward": 180, "high": 0.095, "long": 0.45, "what": "white"},
+    {"text": "Montclair State", "at": [46.9, -13.8885, 116.37], "toward": 180, "high": 0.15, "long": 1.56, "what": "white"},
+    {"text": "University", "at": [46.9, -13.8885, 116.18], "toward": 180, "high": 0.15, "long": 1.01, "what": "white"}
+   ]
+  },
+  {
+   "name": "adverts",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Place, size and the colours of the posters: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "A part of its own (the list `unseen`): the posters on the southern board of the east platform and on the backs of all boards, which are made up from the others. Posters change: the fields of colour stand for those of the photographs, without their pictures and words. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "unseen": [
+    {"name": "made_up_posters", "part": "", "s": [7.0, 19.3], "u": [-0.425, -0.4]},
+    {"name": "made_up_posters", "part": "", "s": [0.2, 22.4], "u": [-14.05, -14.025]},
+    {"name": "made_up_posters", "part": "", "s": [0.2, 2.6], "u": [-13.975, -13.95]}
+   ],
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "make": {"advert": {"post": 0.08},
+    "designs": {
+     "picture": [["photo", 0, 1, 0.24, 0.55], ["photo", 0.62, 1, 0.55, 0.66], ["red", 0, 0.62, 0.55, 0.66], ["photo", 0, 1, 0.66, 1], ["white", 0, 1, 0, 0.24]],
+     "red_foot": [["warm", 0, 1, 0.62, 1], ["white", 0, 1, 0.29, 0.62], ["red", 0, 1, 0, 0.29]],
+     "blue": [["blue", 0, 1, 0, 0.12], ["blue", 0, 0.6, 0.12, 0.7], ["red", 0.6, 0.85, 0.12, 0.7], ["blue", 0.85, 1, 0.12, 0.7], ["blue", 0, 1, 0.7, 1]],
+     "green_corner": [["leaf", 0, 0.5, 0.8, 1], ["white", 0.5, 1, 0.8, 1], ["white", 0.5, 1, 0.2, 0.8], ["warm", 0, 0.5, 0.2, 0.8], ["warm", 0, 0.5, 0, 0.2], ["blue", 0.5, 1, 0, 0.2]]
+    }},
+   "boards": [
+    {"like": "advert", "s": [7.0, 10.0], "u": -0.45, "foot": 114.5, "boards": [["sign", 115.3, 116.5]], "posters": [[7.14, 8.47, "picture"], [8.53, 9.86, "red_foot"]]},
+    {"like": "advert", "s": [16.05, 19.2], "u": -0.45, "foot": 114.6, "boards": [["sign", 115.2, 116.48]], "posters": [[16.19, 17.59, "blue"], [17.66, 19.06, "green_corner"]]},
+    {"like": "advert", "s": [0.2, 2.6], "u": -14.0, "foot": 114.4, "boards": [["sign", 115.2, 116.4]], "posters": [[0.34, 1.37, "red_foot"], [1.43, 2.46, "picture"]]},
+    {"like": "advert", "s": [13.65, 16.85], "u": -14.0, "foot": 114.5, "boards": [["sign", 115.17, 116.45]], "posters": [[13.79, 15.22, "green_corner"], [15.28, 16.71, "blue"]]},
+    {"like": "advert", "s": [19.5, 22.4], "u": -14.0, "foot": 114.55, "boards": [["sign", 115.17, 116.45]], "posters": [[19.64, 20.92, "green_corner"], [20.98, 22.26, "picture"]]}
+   ]
+  }
+ ]
+}

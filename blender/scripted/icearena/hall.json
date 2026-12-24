@@ -1,0 +1,44 @@
+{
+ "zone": "Ice Arena hall",
+ "buildings": [
+  {
+   "name": "hall",
+   "style": "ice_arena",
+   "frame": {"origin": [-132.878, 635.124], "toward": [0.915802, -0.401630]},
+   "evidence": "Walls, ridge and slopes: laser scan of 2023 (2 to 5 cm). White ribbed sheet, pitch of the ribs and the steps of the gable trim: a photograph of the front of 2025, camera solved to 1.2 pixels. Block wall, louvres, doors, pipes and the small lean-to of the north wall: a photograph of the plant of 2026, camera solved on the roof line (0.5 m along the wall, 0.2 m up). Seams and the brown edge of the roof: a photograph from the air of 2016.",
+   "unverified": "The walls stand where the scan has them, but no photograph shows the east and west sides or the south wall east of s 53: the ribs and gutters there, a part of their own, repeat what the front and the north wall show. What closes the big opening in the north wall, open and boarded in the photograph, is assumed: a grey double door, a part of its own. The machines on the roof, a part of their own, are boxes at the places and heights of the scan; the aerial picture of 2020 shows them white.",
+   "size": [84.0, 67.55], "foot": 110.3, "block_top": 114.55, "sheet_out": 0.03,
+   "bond": {"course": 0.2032, "long": 0.4064, "joint": 0.01, "deep": 0.015, "z": 114.1, "a": 0.0},
+   "roof": {"ridge": [42.15, 120.2], "slope": 0.0425, "over": 0.06, "thick": 0.05, "pitch": 0.61},
+   "ribs": {"pitch": 0.305, "wide": 0.06, "out": 0.032},
+   "rake": [[0.05, 0.035], [-0.16, 0.035], [-0.16, -0.075], [-0.135, -0.085], [-0.135, -0.16], [-0.11, -0.17], [-0.11, -0.23], [-0.085, -0.24], [-0.085, -0.28], [-0.06, -0.29], [-0.06, -0.36], [0.05, -0.36]],
+   "gutter": {"profile": [[-0.03, -0.17], [0.13, -0.17], [0.15, -0.13], [0.15, 0.0], [0.135, 0.0], [0.135, -0.12], [0.075, -0.13], [0.075, -0.06], [-0.03, -0.06]]},
+   "porch_ridge": 25.427, "seen": 53.0, "south_hidden": [[[12.3, 21.6], 115.45, 0], [[21.6, 29.25], 118.5, 0.51], [[29.25, 46.4], 115.45, 0], [[46.4, 53.25], 119.02, 0]],
+   "louvres": {"s": [[35.7, 38.45], [45.7, 48.9]], "z": [[116.5, 117.7], [117.78, 119.0]], "pitch": 0.13},
+   "north_doors": [
+    {"s": [38.6, 40.6], "z": [110.7, 113.4], "deep": 0.12, "leaf": "grey", "leaves": 2}
+   ],
+   "big_door": {"s": [23.8, 27.0], "z": [110.7, 114.3], "deep": 0.15},
+   "lean_to": {"s": [38.1, 45.35], "out": 1.2, "eave": 114.4, "top": 115.13, "foot": 114.15, "pier": {"s": [41.45, 45.2], "out": 0.93}},
+   "pipes": [
+    {"s": 34.75, "z": [111.2, 119.6], "wide": 0.1, "what": "trim"}, {"s": 49.2, "z": [111.2, 120.85], "wide": 0.2, "what": "trim", "cap": 0.05},
+    {"s": 36.65, "z": [111.2, 115.2], "wide": 0.1, "what": "black", "cap": 0.06},
+    {"s": 33.0, "z": [113.98, 114.14], "wide": 0.4, "what": "black"}, {"s": 2.7, "z": [113.98, 114.16], "wide": 0.35, "what": "black"}
+   ],
+   "machines": [
+    {"s": [35.1, 37.1], "u": [62.5, 64.5], "z": [119.88, 120.89], "grille": true},
+    {"s": [38.2, 40.4], "u": [61.9, 64.6], "z": [120.01, 120.98], "grille": true},
+    {"s": [43.7, 46.0], "u": [62.0, 64.7], "z": [120.02, 120.99], "grille": true},
+    {"s": [38.4, 40.0], "u": [53.4, 54.9], "z": [120.02, 120.87], "grille": true},
+    {"s": [43.7, 45.5], "u": [52.5, 54.7], "z": [120.04, 120.93], "grille": true},
+    {"s": [46.7, 48.4], "u": [53.2, 55.1], "z": [119.91, 120.92], "grille": true},
+    {"s": [47.68, 47.92], "u": [30.08, 30.32], "z": [119.93, 121.01]},
+    {"s": [40.53, 40.77], "u": [53.58, 53.82], "z": [120.11, 121.54]},
+    {"s": [38.18, 38.42], "u": [55.28, 55.52], "z": [120.01, 121.34]},
+    {"s": [37.78, 38.02], "u": [57.28, 57.52], "z": [119.99, 121.22]},
+    {"s": [44.38, 44.62], "u": [58.38, 58.62], "z": [120.07, 120.70]},
+    {"s": [36.08, 36.32], "u": [53.38, 53.62], "z": [119.92, 120.55]}
+   ]
+  }
+ ]
+}

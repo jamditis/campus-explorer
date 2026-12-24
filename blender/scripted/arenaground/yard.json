@@ -1,0 +1,1938 @@
+{
+ "zone": "arenaground yard",
+ "notes": "The drive along the arena's west side, the yard behind it with the lawn island and the stored containers, the wooded banks behind it and toward the railway, and the lawn along the east wall. Outlines from the 2020 ortho, heights from the public LiDAR of 2017.",
+ "fields": {
+  "drive": [
+   [
+    -155.05,
+    607.72,
+    110.93
+   ],
+   [
+    -151.84,
+    615.05,
+    110.69
+   ],
+   [
+    -148.62,
+    622.37,
+    110.63
+   ],
+   [
+    -145.41,
+    629.7,
+    110.59
+   ],
+   [
+    -142.2,
+    637.03,
+    110.54
+   ],
+   [
+    -138.99,
+    644.35,
+    110.6
+   ],
+   [
+    -135.77,
+    651.68,
+    110.64
+   ],
+   [
+    -132.56,
+    659.01,
+    110.69
+   ],
+   [
+    -129.35,
+    666.33,
+    110.73
+   ],
+   [
+    -126.13,
+    673.66,
+    110.75
+   ],
+   [
+    -122.92,
+    680.99,
+    110.68
+   ],
+   [
+    -119.71,
+    688.31,
+    110.7
+   ],
+   [
+    -116.49,
+    695.64,
+    110.73
+   ],
+   [
+    -113.28,
+    702.97,
+    110.8
+   ],
+   [
+    -110.07,
+    710.29,
+    110.78
+   ],
+   [
+    -106.85,
+    717.62,
+    110.74
+   ],
+   [
+    -103.64,
+    724.94,
+    110.76
+   ],
+   [
+    -152.58,
+    606.64,
+    110.91
+   ],
+   [
+    -149.36,
+    613.96,
+    110.76
+   ],
+   [
+    -146.15,
+    621.29,
+    110.69
+   ],
+   [
+    -142.94,
+    628.62,
+    110.63
+   ],
+   [
+    -139.73,
+    635.94,
+    110.59
+   ],
+   [
+    -136.51,
+    643.27,
+    110.61
+   ],
+   [
+    -133.3,
+    650.6,
+    110.68
+   ],
+   [
+    -130.09,
+    657.92,
+    110.74
+   ],
+   [
+    -126.87,
+    665.25,
+    110.74
+   ],
+   [
+    -123.66,
+    672.58,
+    110.76
+   ],
+   [
+    -120.45,
+    679.9,
+    110.71
+   ],
+   [
+    -117.23,
+    687.23,
+    110.76
+   ],
+   [
+    -114.02,
+    694.55,
+    110.79
+   ],
+   [
+    -110.81,
+    701.88,
+    110.78
+   ],
+   [
+    -107.6,
+    709.21,
+    110.76
+   ],
+   [
+    -104.38,
+    716.53,
+    110.75
+   ],
+   [
+    -101.17,
+    723.86,
+    110.78
+   ],
+   [
+    -149.92,
+    605.47,
+    110.85
+   ],
+   [
+    -146.71,
+    612.8,
+    110.71
+   ],
+   [
+    -143.5,
+    620.13,
+    110.75
+   ],
+   [
+    -140.28,
+    627.45,
+    110.73
+   ],
+   [
+    -137.07,
+    634.78,
+    110.61
+   ],
+   [
+    -133.86,
+    642.1,
+    110.64
+   ],
+   [
+    -130.64,
+    649.43,
+    110.7
+   ],
+   [
+    -127.43,
+    656.76,
+    110.75
+   ],
+   [
+    -124.22,
+    664.08,
+    110.74
+   ],
+   [
+    -121.0,
+    671.41,
+    110.77
+   ],
+   [
+    -117.79,
+    678.74,
+    110.76
+   ],
+   [
+    -114.58,
+    686.06,
+    110.79
+   ],
+   [
+    -111.37,
+    693.39,
+    110.81
+   ],
+   [
+    -108.15,
+    700.72,
+    110.83
+   ],
+   [
+    -104.94,
+    708.04,
+    110.77
+   ],
+   [
+    -101.73,
+    715.37,
+    110.78
+   ],
+   [
+    -98.51,
+    722.7,
+    110.9
+   ],
+   [
+    -100.57,
+    701.32,
+    110.82
+   ],
+   [
+    -99.21,
+    704.44,
+    110.8
+   ],
+   [
+    -97.6,
+    708.1,
+    110.91
+   ],
+   [
+    -95.08,
+    698.91,
+    110.86
+   ],
+   [
+    -93.71,
+    702.03,
+    110.83
+   ],
+   [
+    -92.1,
+    705.69,
+    110.81
+   ],
+   [
+    -89.58,
+    696.5,
+    110.86
+   ],
+   [
+    -88.22,
+    699.62,
+    110.8
+   ],
+   [
+    -86.61,
+    703.28,
+    110.8
+   ],
+   [
+    -84.09,
+    694.09,
+    110.88
+   ],
+   [
+    -82.72,
+    697.21,
+    110.82
+   ],
+   [
+    -81.11,
+    700.87,
+    110.78
+   ],
+   [
+    -78.59,
+    691.68,
+    110.86
+   ],
+   [
+    -77.23,
+    694.8,
+    110.88
+   ],
+   [
+    -75.62,
+    698.46,
+    110.85
+   ],
+   [
+    -73.1,
+    689.27,
+    110.88
+   ],
+   [
+    -71.73,
+    692.39,
+    110.89
+   ],
+   [
+    -70.12,
+    696.05,
+    110.86
+   ],
+   [
+    -67.6,
+    686.86,
+    110.93
+   ],
+   [
+    -66.24,
+    689.98,
+    110.9
+   ],
+   [
+    -64.63,
+    693.64,
+    110.86
+   ],
+   [
+    -62.11,
+    684.45,
+    110.89
+   ],
+   [
+    -60.74,
+    687.57,
+    110.86
+   ],
+   [
+    -56.61,
+    682.04,
+    110.86
+   ],
+   [
+    -55.25,
+    685.16,
+    110.82
+   ],
+   [
+    -142.58,
+    617.98,
+    110.74
+   ],
+   [
+    -143.55,
+    615.78,
+    110.72
+   ],
+   [
+    -137.09,
+    615.57,
+    110.75
+   ],
+   [
+    -138.05,
+    613.37,
+    110.71
+   ],
+   [
+    -131.59,
+    613.16,
+    110.77
+   ],
+   [
+    -132.56,
+    610.96,
+    110.73
+   ],
+   [
+    -126.1,
+    610.75,
+    110.77
+   ],
+   [
+    -127.06,
+    608.55,
+    110.73
+   ],
+   [
+    -120.6,
+    608.34,
+    110.77
+   ],
+   [
+    -121.57,
+    606.14,
+    110.69
+   ],
+   [
+    -115.11,
+    605.93,
+    110.75
+   ],
+   [
+    -116.07,
+    603.73,
+    110.7
+   ],
+   [
+    -109.61,
+    603.52,
+    110.76
+   ],
+   [
+    -110.58,
+    601.32,
+    110.69
+   ],
+   [
+    -104.12,
+    601.11,
+    110.76
+   ],
+   [
+    -105.08,
+    598.91,
+    110.72
+   ],
+   [
+    -98.62,
+    598.7,
+    111.0
+   ],
+   [
+    -99.59,
+    596.5,
+    110.8
+   ],
+   [
+    -100.17,
+    590.2,
+    110.58
+   ],
+   [
+    -100.91,
+    586.27,
+    110.54
+   ],
+   [
+    -101.52,
+    594.08,
+    110.66
+   ],
+   [
+    -95.88,
+    585.05,
+    110.66
+   ],
+   [
+    -94.27,
+    588.71,
+    110.75
+   ],
+   [
+    -92.66,
+    592.37,
+    110.87
+   ],
+   [
+    -91.06,
+    596.04,
+    110.92
+   ],
+   [
+    -89.45,
+    599.7,
+    110.96
+   ],
+   [
+    -87.84,
+    603.36,
+    111.04
+   ],
+   [
+    -84.63,
+    610.69,
+    111.08
+   ],
+   [
+    -93.59,
+    584.04,
+    110.67
+   ],
+   [
+    -91.98,
+    587.71,
+    110.75
+   ],
+   [
+    -90.37,
+    591.37,
+    110.82
+   ],
+   [
+    -88.77,
+    595.03,
+    110.93
+   ],
+   [
+    -87.16,
+    598.69,
+    110.98
+   ],
+   [
+    -85.55,
+    602.36,
+    111.02
+   ],
+   [
+    -83.95,
+    606.02,
+    111.04
+   ],
+   [
+    -82.34,
+    609.68,
+    111.04
+   ],
+   [
+    -91.48,
+    583.12,
+    110.66
+   ],
+   [
+    -89.87,
+    586.78,
+    110.75
+   ],
+   [
+    -88.27,
+    590.44,
+    110.81
+   ],
+   [
+    -86.66,
+    594.11,
+    110.89
+   ],
+   [
+    -85.05,
+    597.77,
+    110.93
+   ],
+   [
+    -83.45,
+    601.43,
+    111.01
+   ],
+   [
+    -81.84,
+    605.1,
+    111.01
+   ],
+   [
+    -80.23,
+    608.76,
+    111.03
+   ],
+   [
+    -76.5,
+    609.31,
+    111.04
+   ],
+   [
+    -77.5,
+    607.02,
+    111.03
+   ],
+   [
+    -78.43,
+    604.91,
+    111.04
+   ],
+   [
+    -71.92,
+    607.3,
+    111.03
+   ],
+   [
+    -72.92,
+    605.01,
+    110.99
+   ],
+   [
+    -73.85,
+    602.9,
+    110.98
+   ],
+   [
+    -67.34,
+    605.29,
+    111.0
+   ],
+   [
+    -68.35,
+    603.0,
+    110.94
+   ],
+   [
+    -69.27,
+    600.89,
+    110.92
+   ],
+   [
+    -62.76,
+    603.28,
+    110.94
+   ],
+   [
+    -63.77,
+    600.99,
+    110.9
+   ],
+   [
+    -64.69,
+    598.89,
+    110.86
+   ],
+   [
+    -58.18,
+    601.27,
+    110.93
+   ],
+   [
+    -59.19,
+    598.99,
+    110.84
+   ],
+   [
+    -60.11,
+    596.88,
+    110.77
+   ],
+   [
+    -53.6,
+    599.27,
+    110.82
+   ],
+   [
+    -54.61,
+    596.98,
+    110.78
+   ],
+   [
+    -55.53,
+    594.87,
+    110.69
+   ]
+  ],
+  "gravel": [
+   [
+    -105.99,
+    696.93,
+    110.95
+   ],
+   [
+    -104.47,
+    700.41,
+    110.95
+   ],
+   [
+    -103.26,
+    703.16,
+    110.81
+   ],
+   [
+    -102.94,
+    703.89,
+    110.79
+   ],
+   [
+    -101.23,
+    694.84,
+    111.0
+   ],
+   [
+    -99.7,
+    698.32,
+    111.0
+   ],
+   [
+    -98.5,
+    701.07,
+    110.83
+   ],
+   [
+    -98.18,
+    701.8,
+    110.81
+   ],
+   [
+    -95.46,
+    692.31,
+    111.01
+   ],
+   [
+    -93.93,
+    695.79,
+    111.01
+   ],
+   [
+    -92.73,
+    698.54,
+    110.85
+   ],
+   [
+    -92.41,
+    699.27,
+    110.83
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "ia wood floor behind the arena",
+   "kind": "mulch",
+   "ring": [
+    [
+     -55.42,
+     679.78
+    ],
+    [
+     -26.64,
+     666.72
+    ],
+    [
+     -27.34,
+     660.91
+    ],
+    [
+     -32.61,
+     644.65
+    ],
+    [
+     -12.46,
+     635.82
+    ],
+    [
+     12.04,
+     691.68
+    ],
+    [
+     -61.22,
+     723.81
+    ],
+    [
+     -73.5,
+     700.81
+    ],
+    [
+     -64.12,
+     696.04
+    ],
+    [
+     -56.82,
+     691.53
+    ],
+    [
+     -52.82,
+     686.71
+    ]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "layer": 0.5,
+   "colour": "#5d5040",
+   "unverified": "the litter under the trees"
+  },
+  {
+   "name": "ia wood floor toward the railway",
+   "kind": "mulch",
+   "ring": [
+    [
+     -176.42,
+     610.54
+    ],
+    [
+     -164.33,
+     605.24
+    ],
+    [
+     -151.91,
+     632.55
+    ],
+    [
+     -135.67,
+     669.1
+    ],
+    [
+     -121.02,
+     701.99
+    ],
+    [
+     -116.32,
+     715.22
+    ],
+    [
+     -128.22,
+     720.44
+    ]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "layer": 0.5,
+   "colour": "#5d5040",
+   "unverified": "the litter under the trees"
+  },
+  {
+   "name": "ia drive and yard",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -157.35,
+     607.2
+    ],
+    [
+     -150.58,
+     622.14
+    ],
+    [
+     -146.64,
+     629.15
+    ],
+    [
+     -142.13,
+     639.18
+    ],
+    [
+     -117.18,
+     695.94
+    ],
+    [
+     -110.49,
+     711.57
+    ],
+    [
+     -109.31,
+     716.51
+    ],
+    [
+     -106.98,
+     728.05
+    ],
+    [
+     -100.11,
+     725.03
+    ],
+    [
+     -100.11,
+     725.03
+    ],
+    [
+     -101.02,
+     719.21
+    ],
+    [
+     -102.32,
+     708.53,
+     5.6
+    ],
+    [
+     -97.41,
+     706.05
+    ],
+    [
+     -96.48,
+     707.17
+    ],
+    [
+     -94.22,
+     710.33
+    ],
+    [
+     -68.78,
+     699.12
+    ],
+    [
+     -64.12,
+     696.04
+    ],
+    [
+     -56.82,
+     691.53
+    ],
+    [
+     -52.82,
+     686.71
+    ],
+    [
+     -52.5,
+     683.95
+    ],
+    [
+     -54.29,
+     679.88
+    ],
+    [
+     -51.52,
+     678.71
+    ],
+    [
+     -100.81,
+     700.32
+    ],
+    [
+     -106.53,
+     698.12
+    ],
+    [
+     -107.11,
+     697.86
+    ],
+    [
+     -107.66,
+     697.53
+    ],
+    [
+     -108.16,
+     697.15
+    ],
+    [
+     -108.62,
+     696.71
+    ],
+    [
+     -109.03,
+     696.22
+    ],
+    [
+     -109.38,
+     695.69
+    ],
+    [
+     -109.67,
+     695.12
+    ],
+    [
+     -139.68,
+     626.69
+    ],
+    [
+     -139.94,
+     626.0
+    ],
+    [
+     -140.13,
+     625.29
+    ],
+    [
+     -140.26,
+     624.56
+    ],
+    [
+     -140.31,
+     623.82
+    ],
+    [
+     -140.29,
+     623.08
+    ],
+    [
+     -140.19,
+     622.35
+    ],
+    [
+     -140.03,
+     621.63
+    ],
+    [
+     -139.79,
+     620.92
+    ],
+    [
+     -139.49,
+     620.25
+    ],
+    [
+     -139.13,
+     619.61
+    ],
+    [
+     -138.7,
+     619.0
+    ],
+    [
+     -138.21,
+     618.45
+    ],
+    [
+     -137.67,
+     617.94
+    ],
+    [
+     -137.09,
+     617.48
+    ],
+    [
+     -136.46,
+     617.09
+    ],
+    [
+     -135.8,
+     616.76
+    ],
+    [
+     -109.7,
+     605.32
+    ],
+    [
+     -107.15,
+     603.6
+    ],
+    [
+     -106.26,
+     602.96
+    ],
+    [
+     -105.41,
+     602.27
+    ],
+    [
+     -104.6,
+     601.54
+    ],
+    [
+     -103.83,
+     600.76
+    ],
+    [
+     -103.11,
+     599.93
+    ],
+    [
+     -102.44,
+     599.07
+    ],
+    [
+     -101.82,
+     598.17
+    ],
+    [
+     -101.25,
+     597.23
+    ],
+    [
+     -100.74,
+     596.27
+    ],
+    [
+     -100.09,
+     594.95
+    ],
+    [
+     -100.8,
+     586.98
+    ],
+    [
+     -100.69,
+     586.77
+    ],
+    [
+     -103.36,
+     580.68
+    ],
+    [
+     -158.4,
+     604.82
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "road": true,
+   "field": "drive"
+  },
+  {
+   "name": "ia gravel under the condenser",
+   "kind": "gravel",
+   "ring": [
+    [
+     -105.99,
+     696.93
+    ],
+    [
+     -95.46,
+     692.31
+    ],
+    [
+     -92.41,
+     699.27
+    ],
+    [
+     -102.94,
+     703.89
+    ]
+   ],
+   "evidence": "photograph of the yard, summer 2026",
+   "layer": 7,
+   "field": "gravel",
+   "colour": "#4a4a4c",
+   "unverified": "its outer edge to about 0.5 m; its slope from the walk to the yard"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "ia kerb of the drive, west",
+   "path": [
+    [
+     -157.35,
+     607.2
+    ],
+    [
+     -150.58,
+     622.14
+    ],
+    [
+     -146.64,
+     629.15
+    ],
+    [
+     -142.13,
+     639.18
+    ],
+    [
+     -117.18,
+     695.94
+    ],
+    [
+     -110.49,
+     711.57
+    ],
+    [
+     -109.31,
+     716.51
+    ],
+    [
+     -106.98,
+     728.05
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the edge is a pale line in the ortho: kerb or paint"
+  },
+  {
+   "name": "ia kerb of the lawn island",
+   "path": [
+    [
+     -100.11,
+     725.03
+    ],
+    [
+     -101.02,
+     719.21
+    ],
+    [
+     -102.32,
+     708.53,
+     5.6
+    ],
+    [
+     -97.41,
+     706.05
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho"
+  }
+ ],
+ "points": [
+  {
+   "name": "ia sign no parking",
+   "kind": "post_sign",
+   "at": [
+    -100.41,
+    709.66
+   ],
+   "width": 0.42,
+   "board": 0.6,
+   "height": 1.35,
+   "angle": 148.3,
+   "evidence": "photograph of the yard, summer 2026",
+   "unverified": "its place to about 1 m"
+  },
+  {
+   "name": "ia container along the yard",
+   "kind": "equipment_box",
+   "at": [
+    -86.8,
+    708.82
+   ],
+   "length": 12.2,
+   "width": 2.44,
+   "height": 2.6,
+   "colour": "#a8564a",
+   "angle": 66.3,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "stored things change; height by the size containers have"
+  },
+  {
+   "name": "ia container across",
+   "kind": "equipment_box",
+   "at": [
+    -75.69,
+    706.02
+   ],
+   "length": 6.1,
+   "width": 2.44,
+   "height": 2.6,
+   "colour": "#a8564a",
+   "angle": 336.3,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "stored things change; height by the size containers have"
+  },
+  {
+   "name": "ia wood tree 1",
+   "kind": "tree",
+   "at": [
+    -28.13,
+    684.73
+   ],
+   "species": "red_maple",
+   "height": 20.2,
+   "crown": 9.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 2",
+   "kind": "tree",
+   "at": [
+    -32.75,
+    678.68
+   ],
+   "species": "pin_oak",
+   "height": 18.9,
+   "crown": 9.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 3",
+   "kind": "tree",
+   "at": [
+    -36.21,
+    686.74
+   ],
+   "species": "tulip_poplar",
+   "height": 18.1,
+   "crown": 9.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 4",
+   "kind": "tree",
+   "at": [
+    -36.65,
+    693.71
+   ],
+   "species": "red_maple",
+   "height": 17.3,
+   "crown": 8.5,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 5",
+   "kind": "tree",
+   "at": [
+    -41.95,
+    685.11
+   ],
+   "species": "pin_oak",
+   "height": 16.9,
+   "crown": 8.8,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 6",
+   "kind": "tree",
+   "at": [
+    -40.53,
+    676.63
+   ],
+   "species": "tulip_poplar",
+   "height": 16.5,
+   "crown": 8.8,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 7",
+   "kind": "tree",
+   "at": [
+    -28.27,
+    671.47
+   ],
+   "species": "red_maple",
+   "height": 15.2,
+   "crown": 8.1,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 8",
+   "kind": "tree",
+   "at": [
+    -53.48,
+    695.41
+   ],
+   "species": "pin_oak",
+   "height": 13.4,
+   "crown": 7.2,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 9",
+   "kind": "tree",
+   "at": [
+    -26.23,
+    678.11
+   ],
+   "species": "tulip_poplar",
+   "height": 12.5,
+   "crown": 6.8,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 10",
+   "kind": "tree",
+   "at": [
+    -45.39,
+    696.67
+   ],
+   "species": "red_maple",
+   "height": 12.3,
+   "crown": 6.7,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 11",
+   "kind": "tree",
+   "at": [
+    -68.83,
+    703.24
+   ],
+   "species": "pin_oak",
+   "height": 11.5,
+   "crown": 6.2,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 12",
+   "kind": "tree",
+   "at": [
+    -22.45,
+    667.06
+   ],
+   "species": "tulip_poplar",
+   "height": 11.3,
+   "crown": 6.2,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 13",
+   "kind": "tree",
+   "at": [
+    -26.1,
+    655.01
+   ],
+   "species": "red_maple",
+   "height": 10.9,
+   "crown": 6.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 14",
+   "kind": "tree",
+   "at": [
+    -66.02,
+    706.91
+   ],
+   "species": "pin_oak",
+   "height": 9.8,
+   "crown": 5.4,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia wood tree 15",
+   "kind": "tree",
+   "at": [
+    -23.02,
+    673.97
+   ],
+   "species": "tulip_poplar",
+   "height": 8.3,
+   "crown": 4.7,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia verge tree 1",
+   "kind": "tree",
+   "at": [
+    -121.57,
+    693.28
+   ],
+   "species": "red_maple",
+   "height": 5.4,
+   "crown": 3.6,
+   "evidence": "LiDAR 2017",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia verge tree 2",
+   "kind": "tree",
+   "at": [
+    -122.79,
+    689.01
+   ],
+   "species": "pin_oak",
+   "height": 5.5,
+   "crown": 3.4,
+   "evidence": "LiDAR 2017",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia verge tree 3",
+   "kind": "tree",
+   "at": [
+    -127.83,
+    678.99
+   ],
+   "species": "red_maple",
+   "height": 4.6,
+   "crown": 3.2,
+   "evidence": "LiDAR 2017",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia verge tree 4",
+   "kind": "tree",
+   "at": [
+    -129.16,
+    674.99
+   ],
+   "species": "pin_oak",
+   "height": 5.6,
+   "crown": 3.6,
+   "evidence": "LiDAR 2017",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia evergreen in the row 1",
+   "kind": "clump",
+   "at": [
+    -113.93,
+    715.92
+   ],
+   "look": "cone",
+   "height": 3.0,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 2",
+   "kind": "clump",
+   "at": [
+    -113.48,
+    716.95
+   ],
+   "look": "cone",
+   "height": 2.81,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 3",
+   "kind": "clump",
+   "at": [
+    -113.03,
+    717.99
+   ],
+   "look": "cone",
+   "height": 2.89,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 4",
+   "kind": "clump",
+   "at": [
+    -112.57,
+    719.02
+   ],
+   "look": "cone",
+   "height": 3.13,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 5",
+   "kind": "clump",
+   "at": [
+    -112.12,
+    720.06
+   ],
+   "look": "cone",
+   "height": 3.18,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 6",
+   "kind": "clump",
+   "at": [
+    -111.66,
+    721.09
+   ],
+   "look": "cone",
+   "height": 2.97,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 7",
+   "kind": "clump",
+   "at": [
+    -111.21,
+    722.13
+   ],
+   "look": "cone",
+   "height": 2.8,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 8",
+   "kind": "clump",
+   "at": [
+    -110.76,
+    723.16
+   ],
+   "look": "cone",
+   "height": 2.91,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 9",
+   "kind": "clump",
+   "at": [
+    -110.3,
+    724.2
+   ],
+   "look": "cone",
+   "height": 3.15,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 10",
+   "kind": "clump",
+   "at": [
+    -109.85,
+    725.23
+   ],
+   "look": "cone",
+   "height": 3.17,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 11",
+   "kind": "clump",
+   "at": [
+    -109.4,
+    726.27
+   ],
+   "look": "cone",
+   "height": 2.95,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 12",
+   "kind": "clump",
+   "at": [
+    -108.94,
+    727.3
+   ],
+   "look": "cone",
+   "height": 2.8,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia evergreen in the row 13",
+   "kind": "clump",
+   "at": [
+    -108.49,
+    728.34
+   ],
+   "look": "cone",
+   "height": 2.94,
+   "width": 1.5,
+   "evidence": "NJ 2020 ortho and LiDAR 2017",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "ia railway tree 1",
+   "kind": "tree",
+   "at": [
+    -155.79,
+    631.19
+   ],
+   "species": "tulip_poplar",
+   "height": 17.3,
+   "crown": 9.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 2",
+   "kind": "tree",
+   "at": [
+    -146.7,
+    648.17
+   ],
+   "species": "red_maple",
+   "height": 17.0,
+   "crown": 8.9,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 3",
+   "kind": "tree",
+   "at": [
+    -150.81,
+    641.79
+   ],
+   "species": "pin_oak",
+   "height": 15.7,
+   "crown": 8.3,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 4",
+   "kind": "tree",
+   "at": [
+    -131.13,
+    691.9
+   ],
+   "species": "tulip_poplar",
+   "height": 14.9,
+   "crown": 7.9,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 5",
+   "kind": "tree",
+   "at": [
+    -125.84,
+    696.24
+   ],
+   "species": "red_maple",
+   "height": 14.6,
+   "crown": 7.8,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 6",
+   "kind": "tree",
+   "at": [
+    -133.5,
+    679.51
+   ],
+   "species": "pin_oak",
+   "height": 13.2,
+   "crown": 7.2,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 7",
+   "kind": "tree",
+   "at": [
+    -131.84,
+    683.81
+   ],
+   "species": "tulip_poplar",
+   "height": 12.9,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 8",
+   "kind": "tree",
+   "at": [
+    -136.0,
+    675.8
+   ],
+   "species": "red_maple",
+   "height": 10.9,
+   "crown": 6.1,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 9",
+   "kind": "tree",
+   "at": [
+    -161.23,
+    618.29
+   ],
+   "species": "pin_oak",
+   "height": 10.2,
+   "crown": 5.8,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 10",
+   "kind": "tree",
+   "at": [
+    -158.43,
+    620.67
+   ],
+   "species": "tulip_poplar",
+   "height": 5.4,
+   "crown": 3.6,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia railway tree 11",
+   "kind": "tree",
+   "at": [
+    -160.21,
+    622.1
+   ],
+   "species": "red_maple",
+   "height": 5.0,
+   "crown": 3.4,
+   "evidence": "LiDAR 2017 and NJ 2020 ortho",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "ia brush by the railway 1",
+   "kind": "clump",
+   "ring": [
+    [
+     -141.32,
+     669.4
+    ],
+    [
+     -136.56,
+     667.31
+    ],
+    [
+     -122.5,
+     699.37
+    ],
+    [
+     -127.27,
+     701.45
+    ]
+   ],
+   "spacing": 2.6,
+   "look": "green",
+   "height": 2.0,
+   "width": 2.4,
+   "evidence": "NJ 2020 ortho and LiDAR 2017; photograph of the front, May 2026",
+   "unverified": "the kinds and places of the plants"
+  },
+  {
+   "name": "ia brush by the railway 2",
+   "kind": "clump",
+   "ring": [
+    [
+     -158.19,
+     630.94
+    ],
+    [
+     -153.7,
+     628.97
+    ],
+    [
+     -143.26,
+     652.78
+    ],
+    [
+     -147.75,
+     654.75
+    ]
+   ],
+   "spacing": 2.6,
+   "look": "green",
+   "height": 2.0,
+   "width": 2.4,
+   "evidence": "NJ 2020 ortho and LiDAR 2017; photograph of the front, May 2026",
+   "unverified": "the kinds and places of the plants"
+  },
+  {
+   "name": "ia verge brush",
+   "kind": "clump",
+   "ring": [
+    [
+     -135.95,
+     665.96
+    ],
+    [
+     -134.31,
+     665.23
+    ],
+    [
+     -130.69,
+     673.47
+    ],
+    [
+     -129.96,
+     673.15
+    ],
+    [
+     -120.32,
+     695.13
+    ],
+    [
+     -122.7,
+     696.18
+    ]
+   ],
+   "spacing": 1.9,
+   "look": "green",
+   "height": 1.7,
+   "width": 1.9,
+   "evidence": "NJ 2020 ortho and LiDAR 2017; photograph of the front, May 2026",
+   "unverified": "the kinds and places of the plants"
+  },
+  {
+   "name": "ia verge brush north",
+   "kind": "clump",
+   "ring": [
+    [
+     -117.48,
+     708.08
+    ],
+    [
+     -116.38,
+     707.6
+    ],
+    [
+     -113.57,
+     714.01
+    ],
+    [
+     -114.67,
+     714.49
+    ]
+   ],
+   "spacing": 1.9,
+   "look": "green",
+   "height": 1.7,
+   "width": 1.9,
+   "evidence": "NJ 2020 ortho and LiDAR 2017; photograph of the front, May 2026",
+   "unverified": "the kinds and places of the plants"
+  }
+ ]
+}

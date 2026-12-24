@@ -1,0 +1,96 @@
+{
+ "zone": "Montclair Heights station, the two platforms",
+ "buildings": [
+  {
+   "name": "platform_west",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Heights, length and back: the laser scan of 2023 (3 to 5 cm). Domed strip, yellow line and joint: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "A part of its own: the apron, for how one gets from the ramp of the raised end to the platform is a guess. The edge stands 1.65 m from the middle of the modelled track, for the trains to stop at it; measured it lies 0.1 to 0.4 m nearer the house. The raised end is timber with a yellow edge and black rails, as southwest/station.json read it in a photograph this survey did not have; its outline is the scan's. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "edge": [[0, -3.71], [4, -3.72], [16, -3.66], [36, -3.43], [68, -3.04]],
+   "back": [[0, -0.35], [68, -0.35]],
+   "top": [
+    [0, 114.5],
+    [10, 114.58],
+    [20, 114.65],
+    [30, 114.71],
+    [40, 114.79],
+    [50, 114.84],
+    [60, 114.92],
+    [66, 114.8],
+    [68, 114.79]
+   ],
+   "deep": 1.1,
+   "across": {"domes": 0.61, "line": 0.1, "joint": 0.02},
+   "raised": [
+    ["timber", [[-5.0, 115.6], [-0.2, 115.6]], [-3.65, -0.75], 113.6],
+    ["timber", [[-12.4, 115.26], [-5.0, 115.6]], [-2.55, -1.3], 113.4],
+    ["timber", [[-13.4, 115.25], [-12.4, 115.25]], [-2.6, 0.95], 113.4],
+    ["timber", [[-12.4, 115.25], [-1.0, 114.44]], [-0.55, 0.95], 113.4],
+    ["line", [[-4.98, 115.615], [-0.22, 115.615]], [-3.665, -3.35], 115.5]
+   ],
+   "apron": [["concrete", [[-1.0, 114.43], [1.6, 114.5]], [-0.35, 0.95], 113.6]],
+   "rail": {"top": 0.97, "foot": 0.1, "step": 0.13, "bar": 0.018, "post": 0.05, "rail": [0.045, 0.04], "posts": 1.6},
+   "rails": [
+    [[-0.3, -3.45, 115.6], [-0.3, -0.85, 115.6], [-5.0, -0.85, 115.6], [-5.0, -1.38, 115.6], [-12.3, -1.38, 115.265]],
+    [
+     [-4.9, -3.45, 115.6],
+     [-4.9, -2.47, 115.595],
+     [-12.4, -2.5, 115.26],
+     [-13.3, -2.5, 115.25],
+     [-13.3, 0.85, 115.25],
+     [-12.4, 0.87, 115.25],
+     [-1.05, 0.87, 114.44]
+    ],
+    [[-12.3, -0.47, 115.24], [-1.05, -0.47, 114.44]]
+   ]
+  },
+  {
+   "name": "platform_east",
+   "style": "heights_station",
+   "frame": {"origin": [-458.0, -300.0], "toward": [0.109734, 0.993961]},
+   "lift": 0.55,
+   "evidence": "Heights, length and back: the laser scan of 2023 (3 to 5 cm). Domed strip and yellow line: photographs of 2014 and 2015 from the south end of the west platform, cameras solved to 1 to 4 pixels.",
+   "unverified": "A part of its own: the apron, for how one gets from the ramp of the raised end to the platform is a guess. The edge stands 1.65 m from the middle of the modelled track, for the trains to stop at it; measured it lies 0.7 to 0.9 m nearer the other platform, because the model's tracks lie further apart, so the platform is that much narrower here. The raised end: as on the west platform. Its heights are the scan's; `lift` raises them with the modelled railway, which lies 0.5 to 0.65 m over the real one.",
+   "ring": [[0, 0], [1, 0], [1, 1]],
+   "edge": [[-55.2, -11.67], [-44, -11.7], [-12, -11.78], [4, -11.74], [48, -11.41], [64.8, -11.39]],
+   "back": [[-55.2, -14.5], [33.9, -14.5], [34.05, -14.15], [64.8, -14.15]],
+   "top": [
+    [-55.2, 114.17],
+    [-48, 114.22],
+    [-20, 114.4],
+    [10, 114.59],
+    [30, 114.7],
+    [45, 114.8],
+    [55, 114.88],
+    [60, 114.93],
+    [64.8, 114.82]
+   ],
+   "deep": 1.1,
+   "across": {"domes": 0.61, "line": 0.1, "joint": 0.02},
+   "raised": [
+    ["timber", [[-60.3, 115.25], [-55.2, 115.25]], [-12.9, -11.72], 113.2],
+    ["timber", [[-65.5, 114.97], [-60.3, 115.25]], [-12.88, -11.74], 113.1],
+    ["timber", [[-67.7, 114.96], [-65.5, 114.96]], [-14.45, -11.72], 113.1],
+    ["timber", [[-65.5, 114.96], [-56.5, 114.17]], [-14.43, -13.1], 113.1],
+    ["line", [[-60.28, 115.265], [-55.22, 115.265]], [-12.02, -11.705], 115.15]
+   ],
+   "apron": [["concrete", [[-56.5, 114.17], [-55.2, 114.17]], [-14.5, -12.95], 113.2]],
+   "rail": {"top": 0.97, "foot": 0.1, "step": 0.13, "bar": 0.018, "post": 0.05, "rail": [0.045, 0.04], "posts": 1.6},
+   "rails": [
+    [[-55.3, -11.9, 115.25], [-55.3, -12.8, 115.25], [-60.3, -12.8, 115.25], [-65.4, -12.8, 114.975]],
+    [
+     [-60.3, -11.82, 115.25],
+     [-65.5, -11.82, 114.97],
+     [-67.6, -11.82, 114.96],
+     [-67.6, -14.35, 114.96],
+     [-65.5, -14.35, 114.96],
+     [-56.6, -14.35, 114.17]
+    ],
+    [[-65.4, -13.18, 114.95], [-56.6, -13.18, 114.17]]
+   ]
+  }
+ ]
+}

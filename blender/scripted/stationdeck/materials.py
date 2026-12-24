@@ -1,0 +1,30 @@
+"""What the station's parking deck is made of: {key: (kind, name, colour, roughness, metal)}. A name
+that begins with `deck_lit` is a surface that the deck's own lamps light at night."""
+
+MATERIALS = {
+    "wall": ("concrete", "station_deck_cream", "#ebdfc2", 0.88, 0),
+    "inner": ("concrete", "deck_lit_wall_cream", "#c9bfa9", 0.9, 0),
+    "patch": ("concrete", "station_deck_patch", "#c9c3ae", 0.9, 0),
+    "tile": ("plaster", "station_deck_red_tile", "#983a2d", 0.6, 0),
+    "ramp_wall": ("concrete", "station_deck_ramp_wall", "#d3c59f", 0.9, 0),
+    "slab": ("concrete", "deck_lit_slab", "#96938c", 0.92, 0),
+    "tee": ("concrete", "deck_lit_tee", "#b7b2a7", 0.9, 0),
+    "roof": ("metal", "station_deck_red_roof", "#a2352e", 0.5, 0.15),
+    "gutter": ("metal", "station_deck_gutter", "#842a28", 0.5, 0.15),
+    "soffit": ("metal", "station_deck_soffit", "#6b3030", 0.7, 0.05),
+    "pipe": ("metal", "station_deck_downpipe", "#6e2226", 0.5, 0.15),
+    "glass": ("glass", "window", "#2b3640", 0.15, 0),
+    "frame": ("metal", "station_deck_window_bar", "#d8d9d3", 0.5, 0.1),
+    "vent": ("metal", "station_deck_vent", "#77716a", 0.6, 0.1),
+    "white": ("metal", "station_deck_white", "#e9e8e2", 0.5, 0),
+    "plaque": ("metal", "station_deck_plaque", "#3b3a37", 0.5, 0.2),
+    "joint": ("concrete", "station_deck_joint", "#a99d84", 0.95, 0),
+    "seal": ("concrete", "station_deck_seal", "#4a433d", 0.95, 0),
+    "steel": ("metal", "station_deck_steel", "#b9bab6", 0.55, 0.2),
+    "lamp": ("metal", "station_deck_lamp_black", "#232426", 0.5, 0.3),
+    "lens": ("glass", "lamp_lens", "#d8dcdf", 0.15, 0),
+    "post": ("metal", "station_deck_bollard_cream", "#dcc885", 0.6, 0),
+    "bollard": ("metal", "station_deck_bollard_yellow", "#e2bb1f", 0.6, 0),
+    "blue": ("metal", "station_deck_gate_blue", "#1c5fae", 0.5, 0.05),
+    "grey": ("metal", "station_deck_machine_grey", "#a3a6a6", 0.6, 0.1),
+}

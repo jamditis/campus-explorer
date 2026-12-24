@@ -1,0 +1,42 @@
+{
+ "zone": "Ice Arena cooling plant",
+ "buildings": [
+  {
+   "name": "plant",
+   "style": "ice_arena",
+   "frame": {"origin": [-132.878, 635.124], "toward": [0.915802, -0.401630]},
+   "evidence": "A photograph from the ground of the summer of 2026 (512 pixels wide), camera solved on the hall's roof line, the ground at the walls and the garage behind (2 pixels): 0.3 m near the platform's west end, more to the east. Older towers: laser scan of 2023 and the same photograph.",
+   "unverified": "Parts of their own: the older towers, plain boxes with seams at the scan's places on a frame of guessed posts; and (the list `unseen`) the wall side of the platform with its rail and its posts there but the first, and the back of the condenser (coil, fans and legs), which repeats its front. How deep the condenser is cannot be read: 2.3 m are drawn. What stands behind it at the wall is left out.",
+   "unseen": [
+    {"name": "wall_side_frame", "part": "", "s": [3.4, 10.6], "u": [68.2, 68.5], "z": [110.4, 115.25]},
+    {"name": "wall_side_frame", "part": "", "u": [68.2, 68.45], "z": [115.15, 116.7]},
+    {"name": "condenser_back", "part": "", "key": "coil", "u": [70.4, 71.4]},
+    {"name": "condenser_back", "part": "", "key": "black", "u": [70.7, 71.6], "z": [117.65, 117.95]},
+    {"name": "condenser_back", "part": "", "key": "steel", "s": [2.5, 8.2], "u": [71.1, 71.3], "z": [115.45, 115.65]}
+   ],
+   "platform": {
+    "s": [1.14, 10.55], "u": [68.2, 73.6], "deck": 115.51, "beam": 0.33, "post": 0.2, "foot": 110.5, "brace": 0.85, "joists": [70.05, 71.8],
+    "posts": {"s": [1.26, 4.42, 7.28, 10.4], "u": [68.34, 73.46]},
+    "guard": {"rails": [0.46, 0.78, 1.09], "step": 1.25},
+    "ladder": {"s": 4.95, "wide": 0.42, "foot": 110.9, "cage": 0.35, "cage_z": [113.2, 116.6]},
+    "condenser": {"s": [2.45, 8.25], "u": [70.5, 72.8], "z": [115.72, 117.55], "top": 117.72, "foot": [1.08, 0.5], "fields": 5, "fans": 5,
+                  "box": {"s": [2.0, 2.36], "u": [70.75, 72.15], "z": [116.95, 118.05]}}
+   },
+   "cabinets": {"s": [1.6, 10.9], "u": [69.9, 72.4], "z": [110.95, 113.5],
+    "seams": [2.0, 3.63, 5.4, 8.04, 9.77], "hinges": [2.78, 4.68, 7.1, 8.95, 10.6], "handles": [3.4, 5.1, 7.8, 9.55]},
+   "switch": {"s": [0.9, 1.52], "u": [70.25, 72.1], "z": [111.1, 113.15], "levers": [112.3, 112.6], "pad": [[0.55, 1.58], [70.1, 72.25], [110.6, 111.11]]},
+   "pipes": [
+    {"radius": 0.15, "from": [2.7, 70.9, 114.35], "to": [10.6, 70.9, 114.35]},
+    {"radius": 0.12, "from": [2.9, 71.6, 114.1], "to": [10.2, 71.6, 114.1]},
+    {"radius": 0.12, "from": [3.0, 70.9, 114.35], "to": [3.0, 70.9, 115.6]},
+    {"radius": 0.15, "from": [2.7, 70.98, 114.35], "to": [2.7, 69.6, 114.35]},
+    {"radius": 0.15, "from": [2.7, 69.6, 114.45], "to": [2.7, 69.6, 110.9]}
+   ],
+   "towers": {
+    "stand": {"s": [47.8, 59.0], "u": [68.0, 71.4], "deck": 117.0, "beam": 0.25, "post": 0.18, "foot": 110.4, "brace": 1.6,
+     "posts": {"s": [47.95, 51.6, 55.2, 58.85], "u": [68.12, 71.28]}, "guard": {"rails": [0.55, 1.07], "step": 1.8}},
+    "boxes": [{"s": [54.0, 58.0], "u": [68.3, 71.2], "z": [116.98, 122.8]}, {"s": [48.5, 52.5], "u": [68.3, 71.0], "z": [116.98, 118.05]}]
+   }
+  }
+ ]
+}

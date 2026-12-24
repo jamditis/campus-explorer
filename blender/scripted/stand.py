@@ -290,9 +290,10 @@ def bowl_profile(walk, tiers, aisles, back, depth, tread=BOWL_TREAD):
     """The flats of a bowl from the front edge back: a front walkway, rows in tiers with a cross
     aisle between each pair of tiers, then a back walkway at `back` up to `depth` if room is left.
 
-    `walk` = [depth, level]; a tier = {"rows", "first" (level of its first row), "rise"}; an aisle
-    = {"width", "level"}. Returns [{"kind", "v": (v0, v1), "level", "row", "tier"}]; rows are
-    numbered from 0 through all tiers.
+    `walk` = [depth, level]; a tier = {"rows", "first" (level of its first row), "rise"}, with its
+    own "tread" where its steps have another depth (steps up an aisle); an aisle = {"width",
+    "level"}, width 0 where one tier starts right behind another. Returns [{"kind", "v": (v0, v1),
+    "level", "row", "tier"}]; rows are numbered from 0 through all tiers.
     """
     if len(aisles) != len(tiers) - 1:
         raise ValueError("a bowl needs one cross aisle between each pair of tiers")
@@ -304,9 +305,10 @@ def bowl_profile(walk, tiers, aisles, back, depth, tread=BOWL_TREAD):
     v, row = walk[0], 0
     for k, t in enumerate(tiers):
         for i in range(t["rows"]):
-            flats.append(flat("row", v, v + tread, t["first"] + i * t["rise"], row, k))
-            v, row = v + tread, row + 1
-        if k < len(aisles):
+            deep = t.get("tread", tread)
+            flats.append(flat("row", v, v + deep, t["first"] + i * t["rise"], row, k))
+            v, row = v + deep, row + 1
+        if k < len(aisles) and aisles[k]["width"] > 0:
             flats.append(flat("aisle", v, v + aisles[k]["width"], aisles[k]["level"]))
             v += aisles[k]["width"]
     if v > depth + 1e-6:
@@ -361,11 +363,15 @@ def bowl_block(length, flats, base, slopes=(0.0, 0.0), inset=0.0):
 
 def side_slopes(ring, at, angle, length):
     """du/dv of a section's left and right sides in its front frame (`at` the front-left corner,
-    `angle` the front edge's direction): from the ring corner farthest back on each half."""
+    `angle` the front edge's direction): from the ring corner farthest back on each half; with two
+    corners at the back, the left one and the right one (both may lie past one end)."""
     c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     rel = [(p[0] - at[0], p[1] - at[1]) for p in ring]
     loc = [(dx * c + dy * s, dy * c - dx * s) for dx, dy in rel]
-    back = [p for p in loc if p[1] > 0.5]
+    back = sorted(p for p in loc if p[1] > 0.5)
+    if len(back) == 2:
+        (u0, v0), (u1, v1) = back
+        return u0 / v0, (u1 - length) / v1
     left = max((p for p in back if p[0] < length / 2), key=lambda p: p[1], default=None)
     right = max((p for p in back if p[0] >= length / 2), key=lambda p: p[1], default=None)
     return (
@@ -431,8 +437,10 @@ def step_lines(ring, at, angle, steps):
     of the line v = const (front frame `at`, `angle`) between its first and last crossing of the
     outline. Returns [[(x, y), (x, y)], ...]; a line that misses the outline is left out."""
     c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-    loc = [((p[0] - at[0]) * c + (p[1] - at[1]) * s, (p[1] - at[1]) * c - (p[0] - at[0]) * s)
-           for p in ring]
+    loc = [
+        ((p[0] - at[0]) * c + (p[1] - at[1]) * s, (p[1] - at[1]) * c - (p[0] - at[0]) * s)
+        for p in ring
+    ]
     out = []
     for v in steps:
         us = []

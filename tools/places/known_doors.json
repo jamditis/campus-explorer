@@ -399,6 +399,62 @@
       "x": -192.1,
       "z": -990.9,
       "source": "the model (blender/scripted/sinatrahall/), after photographs"
+    },
+    {
+      "osm": "way/233324743",
+      "name": "Ice Arena: the front doors",
+      "x": -113.67,
+      "z": -615.6,
+      "source": "the model (blender/scripted/icearena/), after photographs"
+    },
+    {
+      "osm": "way/313029984",
+      "name": "Student Recreation Center: the main doors",
+      "x": 191.05,
+      "z": -591.02,
+      "source": "the model (blender/scripted/recreationexterior/), after photographs"
+    },
+    {
+      "osm": "way/232853476",
+      "name": "CarParc Diem: the south-east stair tower",
+      "x": 12.9,
+      "z": -530.23,
+      "source": "the model (blender/scripted/carparcdiem/), after photographs"
+    },
+    {
+      "osm": "way/232853476",
+      "name": "CarParc Diem: the north-east stair tower",
+      "x": 48.22,
+      "z": -625.03,
+      "source": "the model (blender/scripted/carparcdiem/), after photographs"
+    },
+    {
+      "osm": "way/265888018",
+      "name": "Yogi Berra Museum: the public entrance",
+      "x": 204.84,
+      "z": -911.27,
+      "source": "the model (blender/scripted/yogimuseum/), after photographs"
+    },
+    {
+      "osm": "way/265888018",
+      "name": "Yogi Berra Museum: the door on the field side",
+      "x": 200.88,
+      "z": -930.27,
+      "source": "the model (blender/scripted/yogimuseum/), after photographs"
+    },
+    {
+      "osm": "way/233913197",
+      "name": "NJ Transit Deck: the clock tower",
+      "x": -46.95,
+      "z": -1068.38,
+      "source": "the model (blender/scripted/stationdeck/), after photographs"
+    },
+    {
+      "osm": "way/233913197",
+      "name": "NJ Transit Deck: the south-west stair tower",
+      "x": -124.68,
+      "z": -974.01,
+      "source": "the model (blender/scripted/stationdeck/), after photographs"
     }
   ]
 }

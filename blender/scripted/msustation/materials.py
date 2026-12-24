@@ -1,0 +1,33 @@
+"""What Montclair State University station is made of: {key: (kind, name, colour, roughness,
+metal)}, and how much one sees of a pane."""
+
+# colours: read in the photographs against the white window frames in the same light
+MATERIALS = {
+    "panel": ("metal", "msu_station_silver_panel", "#b9babd", 0.55, 0.1),
+    "frame": ("metal", "msu_station_white_frame", "#e4e5e4", 0.5, 0.1),
+    "clear": ("metal", "msu_station_clear_pane", "#7b8a8f", 0.15, 0, 0.28),
+    "red": ("metal", "msu_station_red_standing_seam", "#8d2e29", 0.5, 0.2),
+    "gutter": ("metal", "msu_station_red_gutter", "#7c2924", 0.5, 0.2),
+    "ceiling": ("metal", "msu_station_white_ceiling", "#d3d3cf", 0.7, 0),
+    "soffit": ("metal", "msu_station_grey_soffit", "#86868a", 0.7, 0.1),
+    "tread": ("concrete", "msu_station_floor", "#a5a39c", 0.9, 0),
+    "block": ("concrete", "msu_station_white_block", "#d6d2c8", 0.92, 0),
+    "column": ("metal", "msu_station_pale_column", "#c9c6c1", 0.5, 0.1),
+    "rail": ("metal", "msu_station_steel_rail", "#a9acae", 0.35, 0.6),
+    "steel": ("metal", "msu_station_steel_surround", "#a3a6a8", 0.4, 0.6),
+    "lift": ("metal", "msu_station_lift_door", "#b4b6b7", 0.35, 0.6),
+    "white": ("sign", "msu_station_white_letters", "#dfe1e0", 0.6, 0),
+    "concrete": ("concrete", "msu_station_platform", "#b3b0a8", 0.92, 0),
+    "tactile": ("plastic", "msu_station_yellow_strip", "#d9a21f", 0.8, 0),
+    "skirt": ("metal", "msu_station_dark_mesh", "#34332f", 0.8, 0.1),
+    "bar": ("metal", "msu_station_galvanised_rail", "#9da1a2", 0.45, 0.5),
+    "dark": ("metal", "msu_station_dark_box", "#26272a", 0.6, 0.1),
+    "yellow": ("metal", "msu_station_yellow_lid", "#c99a2a", 0.6, 0),
+    "deck": ("metal", "msu_station_pale_deck", "#b1aea6", 0.7, 0),
+    "fascia": ("metal", "msu_station_canopy_fascia", "#6e2a25", 0.5, 0.2),
+    "brown": ("metal", "msu_station_brown_steel", "#554844", 0.55, 0.2),
+    "grey": ("metal", "msu_station_windbreak_frame", "#9b9fa1", 0.5, 0.3),
+    "hood": ("metal", "msu_station_lamp_hood", "#8d9093", 0.5, 0.4),
+    "bowl": ("glass", "lamp_frosted_msu_station", "#e6e6df", 0.3, 0),
+    "black": ("sign", "msu_station_black_sign", "#17181a", 0.6, 0),
+}

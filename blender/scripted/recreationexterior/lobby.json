@@ -1,0 +1,38 @@
+{
+ "zone": "recreationexterior_lobby",
+ "buildings": [
+  {
+   "name": "lobby",
+   "style": "recreation_exterior",
+   "label": "Student Recreation Center, glass walls between the tower and the halls",
+   "frame": {"origin": [193.872, 592.218], "toward": [0.391329, -0.920251]},
+   "ring": [[13.276, -0.09], [13.276, 37.323], [4.792, 45.811], [-15.436, 25.592], [-33.399, 43.563], [-39.341, 33.271], [-3.227, 12.422], [-10.45, -0.09]],
+   "z": [138.4, 147.94], "roof": 147.75,
+   "edge": [0.16, 0.16, 0, 0, 0.16, 0, 0, 0.16],
+   "levels": [[138.725, 0.65], [140.065, 0.08], [142.285, 0.08], [143.261, 0.08], [146.057, 0.1], [147.87, 0.14]],
+   "rows": ["glass", "pale", "pale", "glass", "pale"],
+   "deep": 0.05, "bar": 0.13, "ends": 0.13,
+   "glass": {
+    "west": {"side": 7, "at": [1.092, 3.45, 5.712, 15.3, 17.567, 19.926, 21.584]},
+    "south": {"side": 0, "at": [1.936, 3.872, 5.808, 7.744, 9.68, 11.616, 13.552, 15.488, 17.424, 19.36, 21.296, 23.232, 25.168, 27.104, 29.04, 30.976, 32.912, 34.848, 36.784]},
+    "east": {"side": 1, "at": [2.1, 4.2, 6.3, 8.4, 10.5]},
+    "link": {"side": 4, "at": [1.8, 3.8, 5.8, 7.8, 9.8]}
+   },
+   "link_base": {"side": 4, "z": [130.4, 139.0], "out": 0.06, "deep": 0.9},
+   "lamp": {"at": 9.45, "z": [142.72, 142.92], "wide": 0.32, "out": 0.12},
+   "pads": {
+    "size": [0.6, 0.45], "high": 0.08,
+    "at": [
+     [-0.6, 6.4], [-0.6, 7.3], [-0.6, 8.2], [-0.6, 9.1], [-0.6, 10.0], [-0.4, 11.0], [-0.6, 13.2], [-0.6, 14.1],
+     [-0.6, 18.7], [-0.6, 22.5], [-0.6, 23.4], [-0.6, 24.4], [-0.6, 27.6], [-8.95, 26.9], [-8.25, 27.4],
+     [-5.3, 32.1], [-4.8, 30.6], [-3.95, 31.0], [-6.4, 29.6], [-6.3, 30.6], [-0.2, 33.7], [0.5, 33.0], [-13.9, 21.9]
+    ]
+   },
+   "evidence": "The west glass and the corner: two photographs from the ground (median error 1 cm). The south glass: the photograph from the south-west and a drone photograph from the south-east, its mullions four to every pair of the pergola's piers. The link to the north: drone photographs from the west and from the east. The roof: the 2023 laser scan (147.55 to 147.83). The places of the dark pads on it: the 2020 aerial, corrected for the lean of the roof in it.",
+   "unverified": "Parts of their own: the dark pads on the roof, seen from straight above only, whose use is not known (the scan finds nothing over 0.12 m there); and (the list `unseen`) the east glass, seen at 5 pixels to the metre: its five mullions repeat the width read there. A door from it to the patio is left out, as no photograph shows one.",
+   "unseen": [
+    {"name": "east_glass", "part": "_glass", "s": [4.7, 13.4], "u": [37.23, 45.9]}
+   ]
+  }
+ ]
+}
