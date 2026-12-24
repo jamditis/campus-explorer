@@ -15,7 +15,7 @@
   {"name": "sc chips under the oaks", "kind": "mulch", "ring": [[32.86, 271.12, 1.2], [37.23, 270.64, 1.5], [39.71, 267.06, 1.5], [40.73, 261.61, 1.2], [36.97, 259.96, 1.5], [30.86, 263.48, 1.2]], "evidence": "photo March 2016", "unverified": "its outline"},
   {"name": "sc pale slab on the lawn", "kind": "concrete", "ring": [[29.87, 253.88], [34.23, 252.65], [33.88, 251.82], [29.55, 253.15]], "evidence": "NJ 2020 ortho", "unverified": "what it is: the ortho shows a pale strip level with the lawn"},
   {"name": "sc branch to the pale slab", "kind": "concrete", "ring": [[27.6, 246.8], [29.3, 251.5], [29.7, 253.4], [31.0, 253.0], [30.4, 250.7], [29.2, 246.4]], "evidence": "NJ 2020 ortho, its shade opened", "unverified": "its last metre before the slab"},
-  {"name": "sc stones beside the walk", "kind": "river_stone", "ring": [[27.45, 247.3], [22.3, 249.7], [22.6, 250.8], [25.3, 249.5], [27.45, 248.4]], "colour": "#b9b0a0", "evidence": "photograph of September 9, 2026: round stones between the walk along the science hall and the lawn", "layer": 5.1, "unverified": "its width within 0.3 m"},
+  {"name": "sc stones beside the walk", "kind": "river_stone", "ring": [[28.0, 246.7], [21.5, 249.3], [22.2, 251.4], [25.3, 249.5], [27.9, 248.3]], "colour": "#b9b0a0", "evidence": "photograph of September 9, 2026: round stones between the walk along the science hall and the lawn", "layer": 4.9, "unverified": "its width within 0.3 m"},
   {"name": "sc branch to the science hall", "kind": "concrete", "ring": [[40.5, 246.5], [41.6, 248.9], [43.2, 250.0], [44.8, 249.3], [46.6, 249.0], [46.6, 246.8], [44.4, 246.8], [44.2, 248.2], [42.9, 248.3], [42.2, 246.5]], "evidence": "NJ 2020 ortho, its shade opened"}
  ],
  "buildings": [
