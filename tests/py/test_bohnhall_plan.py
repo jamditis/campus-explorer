@@ -48,6 +48,8 @@ class Parts(unittest.TestCase):
             {label.removesuffix(end) for label in labels if label.endswith(end)},
             {
                 "dining_block",
+                "entrance_corner_column",
+                "entrance_south_run",
                 "northwing_east_wall_south",
                 "northwing_lower_walls",
                 "northwing_north_wall",

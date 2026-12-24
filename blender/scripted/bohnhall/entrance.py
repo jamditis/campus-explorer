@@ -29,11 +29,16 @@ def dome(line, a, z, radius, rows=4, sides=16):
     return skin, [rims[0][::-1]]
 
 
+def run(q, name):
+    """One of the planter's two runs. They meet on the corner's mitre, where neither has a rim."""
+    n, top = q[name], q["z"][1]
+    made = blocks.shell(n["ring"], *q["z"], None, n["inset"], top - q["soil"])
+    return [("white", made["wall"]), ("soil", made["dark"])]
+
+
 def parts(p):
     c = p["columns"]
     posts = [f for s, u in c["at"] for f in blocks.box(s, u, c["z"])]
-    q = p["planter"]
-    made = blocks.shell(q["ring"], *q["z"], None, q["inset"], q["z"][1] - q["soil"])
     n, face, text = p["lamps"], p["west"], []
     line = Line((face["s"], face["u"]), -90)
     round_, back = [], []
@@ -47,7 +52,9 @@ def parts(p):
         text += word(line, a, p["letters"]["z"], p["letters"]["off"], w["text"], w["gap"])
     return [
         ("_columns", [("white", posts)], []),
-        ("_planter", [("white", made["wall"]), ("soil", made["dark"])], []),
+        ("_corner_column_UNVERIFIED", [("white", blocks.box(*c["corner"], c["z"]))], []),
+        ("_planter", run(p["planter"], "west"), []),
+        ("_south_run_UNVERIFIED", run(p["planter"], "south"), []),
         ("_lights", [("round globe", round_ + skin), ("globe", back + flat)], []),
         ("_letters", [("letter", text)], []),
     ]
