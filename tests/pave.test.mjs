@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, overPaving, Points, reach, refine, settle, TopIndex, topsOnly, under } from '../tools/web-export/pave.mjs';
+import { DEPTH, DROP, FEATHER, FLUSH, REACH, SLOPE, sinksAsTerrain, TERRAIN_REACH, inBand, kind, lowered, lowPoints, normals, OUTWARD, overPaving, Points, reach, refine, settle, TopIndex, topsOnly, under } from '../tools/web-export/pave.mjs';
 
 // a 2 m wide walk along x at height 10, as two triangles
 const walk = () => {
@@ -75,8 +75,14 @@ test("a building part's underside is not paving; a slab keeps its top, and a mes
   const turned = [...flip(slab), ...flip(under)];
   assert.deepEqual(topsOnly(turned), turned, 'a closed slab wound inside out');
   assert.deepEqual(topsOnly(flip(slab)), flip(slab), 'a sheet wound downward');
+  // a band of stone whose top is another material, at the foot of a scripted building's wall: its underside alone went for
+  // paving, and the ramp beside Memorial Auditorium was pushed 0.8 m down to it
+  assert.deepEqual(topsOnly(under), under);
+  assert.deepEqual(topsOnly(under, true), [], 'an underside where every face is known to look out');
+  assert.deepEqual(topsOnly([...slab, ...under], true), slab);
   const side = [[0, 0, 0], [1, 0, 0], [1, 0, 1]];
   assert.deepEqual(topsOnly([side, ...slab]), [side, ...slab]);
+  assert.ok(OUTWARD.test('SW_Life_Hall_links_north') && !OUTWARD.test('QXP_footway_313026396_UNVERIFIED'));
 });
 
 test('the index gives the top paving under a point', () => {

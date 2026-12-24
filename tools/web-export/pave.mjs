@@ -82,11 +82,15 @@ export function upness(a, b, c) {
   return l ? Math.abs(n[2]) / l : 0;
 }
 
+// the scripted builds (blender/scripted/) wind every face outward
+export const OUTWARD = /^SW_/;
+
 /** The triangles of one paving primitive without its undersides: a building's stone base closes about 1 m down, and the
  * brick before Life Hall's doors went under that floor as if it were the paving. A flat triangle wound downward is an
  * underside where the primitive's flat faces look up as a whole. A mesh wound the other way round (more of it looks
- * down, or its upper faces do) stays whole. */
-export function topsOnly(tris) {
+ * down, or its upper faces do) stays whole, unless `outward` says that every face is known to look out: then each
+ * downward one is an underside, also where the top is another material and so another primitive. */
+export function topsOnly(tris, outward = false) {
   const area = [0, 0], height = [0, 0], down = new Set();
   tris.forEach(([a, b, c], i) => {
     if (upness(a, b, c) < FLAT) return;
@@ -95,6 +99,7 @@ export function topsOnly(tris) {
     area[k] += Math.abs(s);
     height[k] += Math.abs(s) * (a[2] + b[2] + c[2]) / 3;
   });
+  if (outward) return tris.filter((_, i) => !down.has(i));
   const [up, under] = area;
   return !down.size || up < 0.99 * under || height[0] / up < height[1] / under ? tris : tris.filter((_, i) => !down.has(i));
 }
