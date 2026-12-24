@@ -1,0 +1,133 @@
+"""The ground round the two science halls: blender/scripted/scienceground (Center for Environmental and
+Life Sciences), computingground (Center for Computing and Information Science) and the quads' piece."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTED = ROOT / "blender/scripted"
+sys.path.insert(0, str(SCRIPTED))
+
+import geom  # noqa: E402
+import layout  # noqa: E402
+
+C, S = 0.39715, 0.91775  # both halls stand in the same turn: s along the wing to the north, u west
+
+
+def cels(s, u):
+    return 70 + C * s - S * u, 168 + S * s + C * u
+
+
+def ccis(s, u):
+    return 8 + C * s - S * u, 199 + S * s + C * u
+
+
+class ScienceGround(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cels = layout.load(SCRIPTED / "scienceground")
+        cls.ccis = layout.load(SCRIPTED / "computingground")
+        cls.quads = layout.load(SCRIPTED / "quads")
+
+    @staticmethod
+    def on(lay, x, y):
+        """The kind of surface that shows at a place, and its name."""
+        hit = [q for q in lay["surfaces"] if geom.inside(q["ring"], x, y)]
+        hit = [q for q in hit if not any(geom.inside(h, x, y) for h in q.get("holes", ()))]
+        top = max(hit, key=lambda q: q["layer"])
+        return top["kind"], top["name"]
+
+    def test_the_doors_are_reached_on_paving(self):
+        """The photographs show no step at any of these doors; each stands on paving of its own area."""
+        for lay, (x, y), kind in (
+            (self.cels, cels(53.6, -10.8), "concrete"),  # north porch
+            (self.cels, cels(0.2, -10.9), "concrete"),  # south porch
+            (self.cels, cels(56.0, -26.0), "concrete"),  # service doors
+            (self.cels, cels(16.0, -36.0), "brick_pavers"),  # the low block's door to the patio
+            (self.quads, (79.9, 194.0), "brick_pavers"),  # west entrance
+            (self.ccis, (16.0, 225.7), "concrete"),  # west door
+            (self.ccis, (33.8, 240.1), "concrete"),  # north doors
+            (self.ccis, (36.3, 239.1), "concrete"),
+            (self.ccis, (12.3, 198.0), "concrete"),  # south doors under the bridge
+            (self.ccis, (3.9, 220.4), "concrete"),  # the low block's steel door
+        ):
+            self.assertEqual(self.on(lay, x, y)[0], kind, (x, y))
+
+    def test_the_floors_at_the_doors_are_the_sills(self):
+        """Sills of celsexterior and ccisexterior: the level before each door is the same height."""
+        for lay, field, n, sill in (
+            (self.cels, "north porch", 2, 137.40),
+            (self.cels, "south porch", 2, 137.34),
+            (self.cels, "service door", 2, 137.31),
+            (self.cels, "patio", 1, 137.40),
+            (self.quads, "west entrance", 3, 137.22),
+            (self.ccis, "west door", 3, 138.60),
+            (self.ccis, "north doors", 7, 138.60),
+            (self.ccis, "south doors", 6, 138.60),
+        ):
+            for *_, z in lay["fields"][field][:n]:
+                self.assertAlmostEqual(z, sill, delta=0.005, msg=field)
+
+    def test_no_way_to_a_door_is_steep(self):
+        """1 in 20 at most between the measured heights that lie on one paving."""
+        for lay, field in (
+            (self.cels, "north porch"),
+            (self.cels, "patio"),
+            (self.cels, "service door"),
+            (self.quads, "west entrance"),
+            (self.ccis, "west door"),
+            (self.ccis, "north doors"),
+            (self.ccis, "south doors"),
+        ):
+            pts = lay["fields"][field]
+            for i, (x, y, z) in enumerate(pts):
+                for a, b, c in pts[:i]:
+                    d = max(((x - a) ** 2 + (y - b) ** 2) ** 0.5, 0.5)
+                    self.assertLess(abs(z - c) / d, 0.055, f"{field}: {x}, {y}")
+
+    def test_the_low_wall_of_the_patio(self):
+        """Scan of 2023: 18.9 m long, its top at 137.80 to 137.83 m, about half a metre over the brick."""
+        wall = next(q for q in self.cels["fences"] if q["name"] == "pa low wall")
+        self.assertAlmostEqual(wall["top"], 137.82, delta=0.02)
+        (a, b), (c, d) = wall["path"][-2:]
+        self.assertAlmostEqual(((a - c) ** 2 + (b - d) ** 2) ** 0.5, 18.85, delta=0.1)
+
+    def test_nothing_stands_on_the_ways(self):
+        """No plant or thing of the plans stands on the path, the walks to the doors or the patio's exit."""
+        rings = [
+            q["ring"]
+            for lay in (self.cels, self.ccis)
+            for q in lay["surfaces"]
+            if "walk" in q["name"] or q["name"] == "pt path" or "branch" in q["name"]
+        ]
+        free = ("cover", "post_lamp", "bollard", "strap_bench")
+        for lay, keys in ((self.cels, "en sv pa pt so"), (self.ccis, "wg nw ub")):
+            for q in lay["points"]:
+                if q["kind"] in free or q["name"].split()[0] not in keys.split():
+                    continue
+                x, y = q["at"][:2]
+                on = [r for r in rings if geom.inside(r, x, y)]
+                top = self.on(lay, x, y)[0] if on else "mulch"
+                self.assertIn(top, ("mulch", "lawn", "river_stone"), q["name"])
+
+    def test_the_four_cabinets_stand_in_the_planting(self):
+        """Photograph of October 2018: four dark green cabinets in a row before the east front."""
+        boxes = [q for q in self.quads["points"] if q["name"].startswith("se green cabinet")]
+        self.assertEqual(len(boxes), 4)
+        for q in boxes:
+            self.assertEqual(self.on(self.quads, *q["at"][:2])[1], "se planting along the hall")
+            self.assertTrue(1.4 < q["height"] < 1.9)
+
+    def test_the_old_trees_of_the_garden_go(self):
+        """The scan has two trunks at the seat garden; the main model had four trees there."""
+        rules = json.loads((SCRIPTED / "computingground/footprint.json").read_text())["supersede"]
+        ring = next(v for v in rules["volumes"] if v["name"] == "old_trees_at_the_garden")["ring"]
+        for x, y in ((10.2, 231.8), (10.8, 236.2), (5.8, 232.2), (6.8, 229.8)):
+            self.assertTrue(geom.inside(ring, x, y), (x, y))
+        self.assertFalse(geom.inside(ring, 15.2, 238.2), "the pin oak stays")
+
+
+if __name__ == "__main__":
+    unittest.main()

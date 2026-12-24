@@ -1,0 +1,332 @@
+{
+ "zone": "nw_north",
+ "notes": "The north side of the Center for Computing and Information Science: the walk along the hall to its two north doors, three branches over the lawn toward the Student Center, the planting along the wall.",
+ "fields": {
+  "north doors": [
+   [
+    33.6,
+    239.6,
+    138.6
+   ],
+   [
+    36.04,
+    238.55,
+    138.6
+   ],
+   [
+    32.6,
+    240.0,
+    138.6
+   ],
+   [
+    37.1,
+    238.1,
+    138.6
+   ],
+   [
+    33.9,
+    240.4,
+    138.6
+   ],
+   [
+    36.4,
+    239.4,
+    138.6
+   ],
+   [
+    35.0,
+    239.1,
+    138.6
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "nw lawn north of the hall",
+   "kind": "lawn",
+   "ring": [
+    [
+     24.0,
+     250.0
+    ],
+    [
+     48.0,
+     250.0
+    ],
+    [
+     48.0,
+     235.0
+    ],
+    [
+     40.0,
+     233.0
+    ],
+    [
+     22.0,
+     246.0
+    ]
+   ],
+   "layer": 0.1,
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "nw walk along the hall",
+   "kind": "concrete",
+   "ring": [
+    [
+     20.2,
+     249.6
+    ],
+    [
+     22.1,
+     249.6
+    ],
+    [
+     27.3,
+     247.2
+    ],
+    [
+     29.0,
+     246.3
+    ],
+    [
+     38.8,
+     242.1
+    ],
+    [
+     44.8,
+     239.6
+    ],
+    [
+     47.2,
+     238.7
+    ],
+    [
+     47.2,
+     234.4
+    ],
+    [
+     45.3,
+     235.2
+    ],
+    [
+     41.6,
+     236.7
+    ],
+    [
+     39.6,
+     237.0
+    ],
+    [
+     31.0,
+     240.7
+    ],
+    [
+     31.4,
+     241.7
+    ],
+    [
+     24.3,
+     244.9
+    ],
+    [
+     21.9,
+     246.6
+    ]
+   ],
+   "layer": 5,
+   "evidence": "NJ 2020 ortho; photograph of October 2018; photograph of September 9, 2026",
+   "field": "north doors"
+  },
+  {
+   "name": "nw planting along the wall",
+   "kind": "mulch",
+   "ring": [
+    [
+     23.4,
+     244.3
+    ],
+    [
+     24.3,
+     244.9
+    ],
+    [
+     31.4,
+     241.7
+    ],
+    [
+     31.0,
+     240.7
+    ],
+    [
+     30.6,
+     239.8
+    ],
+    [
+     23.0,
+     243.0
+    ]
+   ],
+   "layer": 5.1,
+   "evidence": "photograph of October 2018; photograph of September 9, 2026",
+   "colour": "#4b3a30"
+  },
+  {
+   "name": "nw bed at the corner",
+   "kind": "mulch",
+   "ring": [
+    [
+     39.2,
+     234.0
+    ],
+    [
+     41.2,
+     233.2
+    ],
+    [
+     42.8,
+     236.2
+    ],
+    [
+     41.4,
+     236.9
+    ],
+    [
+     39.9,
+     237.0
+    ]
+   ],
+   "layer": 1,
+   "evidence": "NJ 2020 ortho",
+   "colour": "#4b3a30"
+  },
+  {
+   "name": "nw branch to the lawn slab",
+   "kind": "concrete",
+   "ring": [
+    [
+     27.6,
+     246.6
+    ],
+    [
+     27.6,
+     247.0
+    ],
+    [
+     29.3,
+     251.5
+    ],
+    [
+     30.4,
+     250.7
+    ],
+    [
+     29.2,
+     246.4
+    ],
+    [
+     28.8,
+     245.6
+    ]
+   ],
+   "layer": 5.05,
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "nw branch to the lawn walk",
+   "kind": "concrete",
+   "ring": [
+    [
+     38.6,
+     241.6
+    ],
+    [
+     41.0,
+     248.4
+    ],
+    [
+     42.9,
+     248.4
+    ],
+    [
+     40.5,
+     240.8
+    ]
+   ],
+   "layer": 5.05,
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "nw walk beside the quad",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.6,
+     239.3
+    ],
+    [
+     44.6,
+     250.0
+    ],
+    [
+     47.0,
+     250.0
+    ],
+    [
+     47.6,
+     240.2
+    ],
+    [
+     46.4,
+     238.2
+    ]
+   ],
+   "layer": 5.05,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "its west edge"
+  }
+ ],
+ "points": [
+  {
+   "name": "nw low plants along the wall",
+   "kind": "clump",
+   "ring": [
+    [
+     24.4,
+     243.9
+    ],
+    [
+     30.5,
+     241.3
+    ],
+    [
+     30.8,
+     241.6
+    ],
+    [
+     24.8,
+     244.3
+    ]
+   ],
+   "spacing": 0.6,
+   "evidence": "photograph of October 2018",
+   "look": "green",
+   "colour": "#8fa14a",
+   "height": 0.35,
+   "width": 0.6,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "nw post with the door button",
+   "kind": "bollard",
+   "at": [
+    35.0,
+    239.35
+   ],
+   "evidence": "photograph; 3DEP 2017 LiDAR",
+   "height": 1.15,
+   "colour": "#8f9496",
+   "unverified": "its form"
+  }
+ ]
+}

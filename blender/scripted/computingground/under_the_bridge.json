@@ -1,0 +1,73 @@
+{
+ "zone": "ub_bridge",
+ "notes": "The passage between the Center for Computing and Information Science and Schmitt Hall, under the bridge: paving up to the two south doors.",
+ "fields": {
+  "south doors": [
+   [
+    12.48,
+    198.5,
+    138.6
+   ],
+   [
+    15.53,
+    197.15,
+    138.6
+   ],
+   [
+    12.1,
+    197.6,
+    138.6
+   ],
+   [
+    15.1,
+    196.3,
+    138.6
+   ],
+   [
+    9.6,
+    199.3,
+    138.6
+   ],
+   [
+    18.0,
+    195.9,
+    138.6
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "ub paving at the south doors",
+   "kind": "concrete",
+   "ring": [
+    [
+     4.0,
+     204.0
+    ],
+    [
+     4.0,
+     190.0
+    ],
+    [
+     28.0,
+     190.0
+    ],
+    [
+     24.6,
+     196.0
+    ],
+    [
+     20.0,
+     200.0
+    ],
+    [
+     10.0,
+     206.0
+    ]
+   ],
+   "layer": 5,
+   "evidence": "3DEP 2017 LiDAR; photograph of October 2018",
+   "field": "south doors"
+  }
+ ]
+}

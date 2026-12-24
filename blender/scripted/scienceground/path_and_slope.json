@@ -1,0 +1,1053 @@
+{
+ "zone": "pt_path",
+ "notes": "The asphalt path from the yard of the Speech Building north to the service road at Stone Hall, its stone seats, the row of golden grass and the channel of white stones beyond it, the head of the wooded slope.",
+ "surfaces": [
+  {
+   "name": "pt floor of the brush",
+   "kind": "mulch",
+   "ring": [
+    [
+     113.81,
+     153.4
+    ],
+    [
+     128.49,
+     147.05
+    ],
+    [
+     140.0,
+     186.0
+    ],
+    [
+     141.0,
+     193.0
+    ],
+    [
+     131.0,
+     196.0
+    ],
+    [
+     130.83,
+     184.17
+    ]
+   ],
+   "layer": 0.05,
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023",
+   "colour": "#54483a",
+   "unverified": "the plants on it hide it"
+  },
+  {
+   "name": "pt path",
+   "kind": "asphalt",
+   "ring": [
+    [
+     113.79,
+     151.23
+    ],
+    [
+     127.49,
+     182.89
+    ],
+    [
+     127.21,
+     183.88
+    ],
+    [
+     126.0,
+     185.1
+    ],
+    [
+     128.4,
+     184.9
+    ],
+    [
+     132.06,
+     193.45
+    ],
+    [
+     131.5,
+     194.7
+    ],
+    [
+     131.9,
+     196.0
+    ],
+    [
+     136.5,
+     194.0
+    ],
+    [
+     135.9,
+     192.9
+    ],
+    [
+     134.0,
+     191.52
+    ],
+    [
+     116.13,
+     150.22
+    ]
+   ],
+   "layer": 3,
+   "evidence": "drone photos of July 19, 2017; NJ 2020 ortho"
+  },
+  {
+   "name": "pt reddish patch in the path",
+   "kind": "asphalt",
+   "ring": [
+    [
+     130.5,
+     187.1
+    ],
+    [
+     131.2,
+     187.8
+    ],
+    [
+     131.75,
+     186.75
+    ],
+    [
+     131.0,
+     186.3
+    ]
+   ],
+   "layer": 3.1,
+   "evidence": "drone photos of July 19, 2017",
+   "unverified": "what it is"
+  },
+  {
+   "name": "pt channel of white stones",
+   "kind": "river_stone",
+   "ring": [
+    [
+     133.25,
+     183.88
+    ],
+    [
+     132.06,
+     181.01
+    ],
+    [
+     130.97,
+     178.44
+    ],
+    [
+     130.47,
+     176.52
+    ],
+    [
+     129.25,
+     174.08
+    ],
+    [
+     128.46,
+     172.4
+    ],
+    [
+     127.86,
+     170.91
+    ],
+    [
+     125.86,
+     166.11
+    ],
+    [
+     122.86,
+     159.3
+    ],
+    [
+     121.94,
+     159.7
+    ],
+    [
+     124.94,
+     166.5
+    ],
+    [
+     126.94,
+     171.29
+    ],
+    [
+     127.55,
+     172.81
+    ],
+    [
+     128.35,
+     174.52
+    ],
+    [
+     129.53,
+     176.88
+    ],
+    [
+     130.04,
+     178.79
+    ],
+    [
+     131.14,
+     181.39
+    ],
+    [
+     132.34,
+     184.29
+    ],
+    [
+     133.96,
+     187.24
+    ],
+    [
+     134.84,
+     186.76
+    ]
+   ],
+   "layer": 2,
+   "evidence": "drone photos of July 19, 2017",
+   "colour": "#cfcabd",
+   "unverified": "its southern end"
+  },
+  {
+   "name": "pt bed between wing and path",
+   "kind": "mulch",
+   "ring": [
+    [
+     115.41,
+     189.1
+    ],
+    [
+     122.48,
+     186.04
+    ],
+    [
+     124.3,
+     185.85
+    ],
+    [
+     126.0,
+     185.1
+    ],
+    [
+     128.4,
+     184.9
+    ],
+    [
+     132.06,
+     193.45
+    ],
+    [
+     131.5,
+     195.5
+    ],
+    [
+     124.0,
+     196.0
+    ],
+    [
+     120.0,
+     190.0
+    ]
+   ],
+   "layer": 1.1,
+   "evidence": "drone photos of July 19, 2017",
+   "colour": "#4b3a30"
+  },
+  {
+   "name": "pt bed west of the path",
+   "kind": "mulch",
+   "ring": [
+    [
+     108.42,
+     153.55
+    ],
+    [
+     113.79,
+     151.23
+    ],
+    [
+     118.91,
+     163.07
+    ],
+    [
+     113.55,
+     165.39
+    ]
+   ],
+   "layer": 1.1,
+   "evidence": "drone photos of July 19, 2017",
+   "colour": "#4b3a30"
+  }
+ ],
+ "fences": [
+  {
+   "name": "pt stone seat 1",
+   "path": [
+    [
+     127.64,
+     185.1
+    ],
+    [
+     128.16,
+     186.3
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.7,
+   "top": 137.82,
+   "thickness": 0.6,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 1 foot 1",
+   "path": [
+    [
+     127.68,
+     185.19
+    ],
+    [
+     127.74,
+     185.33
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.1,
+   "top": 137.7,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 1 foot 2",
+   "path": [
+    [
+     128.06,
+     186.07
+    ],
+    [
+     128.12,
+     186.21
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.1,
+   "top": 137.7,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 2",
+   "path": [
+    [
+     129.44,
+     189.1
+    ],
+    [
+     129.96,
+     190.3
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.73,
+   "top": 137.85,
+   "thickness": 0.6,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 2 foot 1",
+   "path": [
+    [
+     129.48,
+     189.19
+    ],
+    [
+     129.54,
+     189.33
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.13,
+   "top": 137.73,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 2 foot 2",
+   "path": [
+    [
+     129.86,
+     190.07
+    ],
+    [
+     129.92,
+     190.21
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.13,
+   "top": 137.73,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 3",
+   "path": [
+    [
+     131.29,
+     192.9
+    ],
+    [
+     131.81,
+     194.1
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.68,
+   "top": 137.8,
+   "thickness": 0.6,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 3 foot 1",
+   "path": [
+    [
+     131.33,
+     192.99
+    ],
+    [
+     131.39,
+     193.13
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.08,
+   "top": 137.68,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  },
+  {
+   "name": "pt stone seat 3 foot 2",
+   "path": [
+    [
+     131.71,
+     193.87
+    ],
+    [
+     131.77,
+     194.01
+    ]
+   ],
+   "kind": "wall_concrete",
+   "evidence": "drone photos of July 19, 2017",
+   "foot": 137.08,
+   "top": 137.68,
+   "thickness": 0.5,
+   "colour": "#d6d0c3",
+   "closed": false,
+   "unverified": "its height"
+  }
+ ],
+ "points": [
+  {
+   "name": "pt pale bin by the path",
+   "kind": "litter_bin",
+   "at": [
+    130.3,
+    192.4
+   ],
+   "evidence": "drone photos of July 19, 2017",
+   "colour": "#d9d4c8",
+   "unverified": "what it is"
+  },
+  {
+   "name": "pt dark bin by the path",
+   "kind": "litter_bin",
+   "at": [
+    130.6,
+    193.35
+   ],
+   "evidence": "drone photos of July 19, 2017",
+   "colour": "#33363a",
+   "unverified": "what it is"
+  },
+  {
+   "name": "pt short black post",
+   "kind": "bollard",
+   "at": [
+    118.05,
+    165.6
+   ],
+   "evidence": "drone photos of July 19, 2017",
+   "height": 0.9,
+   "unverified": "what it carries"
+  },
+  {
+   "name": "pt golden grass along the path",
+   "kind": "clump",
+   "ring": [
+    [
+     116.8,
+     151.01
+    ],
+    [
+     117.63,
+     150.66
+    ],
+    [
+     131.73,
+     183.24
+    ],
+    [
+     130.9,
+     183.6
+    ]
+   ],
+   "spacing": 0.62,
+   "evidence": "drone photos of July 19, 2017",
+   "look": "straw",
+   "height": 0.85,
+   "width": 0.85,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "pt tall grass between wing and path",
+   "kind": "clump",
+   "ring": [
+    [
+     125.9,
+     186.5
+    ],
+    [
+     127.1,
+     186.0
+    ],
+    [
+     128.8,
+     189.7
+    ],
+    [
+     129.9,
+     192.4
+    ],
+    [
+     130.0,
+     194.2
+    ],
+    [
+     129.0,
+     194.4
+    ],
+    [
+     128.4,
+     192.0
+    ],
+    [
+     126.6,
+     187.8
+    ]
+   ],
+   "spacing": 0.75,
+   "evidence": "drone photos of July 19, 2017",
+   "look": "straw",
+   "height": 1.1,
+   "width": 0.9,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "pt shrubs at the wing",
+   "kind": "clump",
+   "ring": [
+    [
+     124.6,
+     186.7
+    ],
+    [
+     125.3,
+     186.4
+    ],
+    [
+     127.8,
+     192.2
+    ],
+    [
+     128.3,
+     193.4
+    ],
+    [
+     127.6,
+     193.7
+    ]
+   ],
+   "spacing": 1.1,
+   "evidence": "drone photos of July 19, 2017",
+   "look": "green",
+   "height": 0.9,
+   "width": 1.05,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "pt grass west of the path",
+   "kind": "clump",
+   "ring": [
+    [
+     112.32,
+     153.5
+    ],
+    [
+     113.97,
+     152.78
+    ],
+    [
+     118.06,
+     162.24
+    ],
+    [
+     116.41,
+     162.95
+    ]
+   ],
+   "spacing": 0.7,
+   "evidence": "drone photos of July 19, 2017",
+   "look": "straw",
+   "height": 0.8,
+   "width": 0.8,
+   "unverified": "species and exact places"
+  },
+  {
+   "name": "pt young tree west of the path",
+   "kind": "tree",
+   "at": [
+    116.9,
+    162.1
+   ],
+   "evidence": "LiDAR 2023",
+   "height": 7.3,
+   "species": "red_maple",
+   "unverified": "species"
+  },
+  {
+   "name": "pt tree on the slope",
+   "kind": "tree",
+   "at": [
+    128.6,
+    165.1
+   ],
+   "evidence": "LiDAR 2023",
+   "height": 3.0,
+   "species": "red_maple",
+   "unverified": "species"
+  },
+  {
+   "name": "pt brush on the slope 1",
+   "kind": "clump",
+   "at": [
+    125.93,
+    164.55
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 2.4,
+   "width": 2.4,
+   "angle": 104,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 2",
+   "kind": "clump",
+   "at": [
+    125.35,
+    162.44
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.3,
+   "width": 1.9,
+   "angle": 217,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 3",
+   "kind": "clump",
+   "at": [
+    127.65,
+    167.4
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 2.2,
+   "width": 2.0,
+   "angle": 114,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 4",
+   "kind": "clump",
+   "at": [
+    127.31,
+    167.6
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.4,
+   "width": 1.7,
+   "angle": 54,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 5",
+   "kind": "clump",
+   "at": [
+    129.22,
+    170.77
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.3,
+   "width": 2.4,
+   "angle": 12,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 6",
+   "kind": "clump",
+   "at": [
+    133.64,
+    181.41
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 2.0,
+   "width": 2.2,
+   "angle": 273,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 7",
+   "kind": "clump",
+   "at": [
+    136.19,
+    186.89
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.8,
+   "width": 2.1,
+   "angle": 60,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 8",
+   "kind": "clump",
+   "at": [
+    132.76,
+    180.07
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.4,
+   "width": 2.3,
+   "angle": 209,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 9",
+   "kind": "clump",
+   "at": [
+    131.31,
+    175.84
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.5,
+   "width": 2.4,
+   "angle": 0,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 10",
+   "kind": "clump",
+   "at": [
+    127.62,
+    167.0
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.8,
+   "width": 2.0,
+   "angle": 130,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 11",
+   "kind": "clump",
+   "at": [
+    128.29,
+    169.87
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 2.2,
+   "width": 1.8,
+   "angle": 107,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 12",
+   "kind": "clump",
+   "at": [
+    130.47,
+    173.06
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.6,
+   "width": 1.7,
+   "angle": 211,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 13",
+   "kind": "clump",
+   "at": [
+    124.09,
+    159.79
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.9,
+   "width": 2.3,
+   "angle": 316,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 14",
+   "kind": "clump",
+   "at": [
+    126.97,
+    165.14
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.8,
+   "width": 1.6,
+   "angle": 333,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 15",
+   "kind": "clump",
+   "at": [
+    132.33,
+    178.37
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.8,
+   "width": 2.5,
+   "angle": 42,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 16",
+   "kind": "clump",
+   "at": [
+    123.81,
+    159.19
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 2.4,
+   "width": 1.8,
+   "angle": 183,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 17",
+   "kind": "clump",
+   "at": [
+    124.86,
+    160.52
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.5,
+   "width": 1.7,
+   "angle": 154,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 18",
+   "kind": "clump",
+   "at": [
+    124.87,
+    160.04
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.4,
+   "width": 1.8,
+   "angle": 243,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 19",
+   "kind": "clump",
+   "at": [
+    128.87,
+    168.98
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.6,
+   "width": 1.6,
+   "angle": 210,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 20",
+   "kind": "clump",
+   "at": [
+    129.3,
+    171.14
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.7,
+   "width": 2.3,
+   "angle": 337,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 21",
+   "kind": "clump",
+   "at": [
+    126.83,
+    164.12
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.9,
+   "width": 1.9,
+   "angle": 270,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 22",
+   "kind": "clump",
+   "at": [
+    134.37,
+    183.67
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.9,
+   "width": 2.0,
+   "angle": 51,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 23",
+   "kind": "clump",
+   "at": [
+    132.4,
+    178.26
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.8,
+   "width": 2.3,
+   "angle": 131,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 24",
+   "kind": "clump",
+   "at": [
+    124.17,
+    160.68
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#5f7a3a",
+   "height": 1.6,
+   "width": 2.1,
+   "angle": 273,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 25",
+   "kind": "clump",
+   "at": [
+    127.22,
+    166.12
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#6a7d3a",
+   "height": 1.9,
+   "width": 2.4,
+   "angle": 60,
+   "unverified": "species; the single plants of a thicket"
+  },
+  {
+   "name": "pt brush on the slope 26",
+   "kind": "clump",
+   "at": [
+    128.7,
+    170.88
+   ],
+   "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green",
+   "look": "green",
+   "colour": "#55702f",
+   "height": 1.8,
+   "width": 2.4,
+   "angle": 109,
+   "unverified": "species; the single plants of a thicket"
+  }
+ ]
+}

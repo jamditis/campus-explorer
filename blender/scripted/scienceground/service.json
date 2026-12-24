@@ -1,0 +1,108 @@
+{
+ "zone": "sv_service",
+ "notes": "The service side of the Center for Environmental and Life Sciences: the concrete apron from the recess with the service doors to the walk along Stone Hall.",
+ "fields": {
+  "service door": [
+   [
+    114.14,
+    208.56,
+    137.31
+   ],
+   [
+    117.07,
+    207.29,
+    137.31
+   ],
+   [
+    114.79,
+    210.07,
+    137.3
+   ],
+   [
+    117.73,
+    208.8,
+    137.3
+   ],
+   [
+    116.66,
+    210.35,
+    137.29
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "sv service apron",
+   "kind": "concrete",
+   "ring": [
+    [
+     113.55,
+     208.32
+    ],
+    [
+     114.38,
+     210.25
+    ],
+    [
+     114.3,
+     211.4
+    ],
+    [
+     116.75,
+     214.7
+    ],
+    [
+     117.6,
+     215.3
+    ],
+    [
+     122.4,
+     211.2
+    ],
+    [
+     120.59,
+     207.35
+    ],
+    [
+     117.54,
+     206.59
+    ]
+   ],
+   "layer": 5,
+   "evidence": "NJ 2020 ortho; drone photos of July 19, 2017",
+   "field": "service door"
+  },
+  {
+   "name": "sv lawn north east of the wing",
+   "kind": "lawn",
+   "ring": [
+    [
+     116.0,
+     206.0
+    ],
+    [
+     124.0,
+     212.0
+    ],
+    [
+     133.0,
+     206.0
+    ],
+    [
+     131.0,
+     196.0
+    ],
+    [
+     124.0,
+     190.0
+    ],
+    [
+     116.0,
+     200.0
+    ]
+   ],
+   "layer": 0.1,
+   "evidence": "NJ 2020 ortho; drone photos of July 19, 2017"
+  }
+ ]
+}
