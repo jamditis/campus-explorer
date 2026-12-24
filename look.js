@@ -20,7 +20,7 @@ import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FA
 import { createSkyline } from './viewer/skyline.js';
 import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
 import { lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
-import { roomLights, litShare } from './viewer/window-math.js';
+import { roomLightsOf, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
@@ -1872,11 +1872,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
+    const panes = new Map(); // by geometry: the glass that asks window-math.js for the light behind it, all of the tile together
     root.traverse(o => {
       if (!o.isMesh) return;
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
-      if (!o.isInstancedMesh && !o.geometry.attributes.room && [].concat(o.material).some(m => m?.userData.gi)) o.geometry.setAttribute('room', new THREE.BufferAttribute(roomLights(worldXyz(o), o.geometry.index?.array ?? null), 4, true));
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
     });
+    const lights = roomLightsOf([...panes.values()]);
+    [...panes.keys()].forEach((g, i) => g.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
     register(root);
     decorated.add(root); claim(root);
     if (!/^lod_/.test(root.name)) addLamps(root); // a far version repeats the lamps of its tile
