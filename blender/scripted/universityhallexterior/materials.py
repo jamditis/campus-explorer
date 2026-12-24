@@ -18,5 +18,7 @@ MATERIALS = {
     "iron": ("metal", "uhall_black_iron", "#1d1e20", 0.55, 0.3),
     "gold": ("metal", "uhall_gold_letter", "#c9a227", 0.4, 0.6),
     "lens": ("glass", "lamp_frosted", "#e4e2da", 0.3, 0),
+    "dish": ("metal", "uhall_white_paint", "#dcdedd", 0.5, 0),
+    "white": ("rubber", "uhall_white_membrane", "#c9cccd", 0.85, 0),
     "roof": ("rubber", "uhall_membrane", "#3c3d3f", 0.9, 0),
 }

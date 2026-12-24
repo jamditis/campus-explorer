@@ -6,6 +6,7 @@ An eave is a dict: `over`, how far the tiles' edge lies out from the wall, the `
 height, how far the `soffit` lies under the edge, the `board` (its thickness and height) if it has
 one, the `arms`: their width, their height, how far they stop behind the gutter, their pitch, and
 the `steps` in which the soffit comes down toward its edge: [how far from the edge, how much].
+An eave with a `fascia` has a flat board of that depth and height instead of the gutter.
 """
 
 from facade import blocks, lowroof
@@ -14,6 +15,8 @@ from facade.lines import steps
 
 def profiles(e, z):
     """{material: the ring of (out from the edge of the tiles, z)} for an edge at the height z."""
+    if "fascia" in e:
+        return _boarded(e, z)
     (deep, high), low, over = e["gutter"], z - e["soffit"], e["over"]
     foot = z - high
     gutter = [
@@ -37,6 +40,22 @@ def profiles(e, z):
     board = [(-over - 0.08, low - tall), (-over + thick, low - tall), (-over + thick, low + 0.03),
              (-over - 0.08, low + 0.03)]  # fmt: skip
     return {"frame": [gutter, board], "soffit": [soffit]}
+
+
+def _boarded(e, z):
+    """An eave closed by a board with a small lip under the tiles, and a level soffit behind it."""
+    (deep, high), over, low = e["fascia"], e["over"], z - e["soffit"]
+    foot = z - high
+    board = [
+        (-deep, foot),
+        (0.0, foot),
+        (0.0, z - 0.16),
+        (0.03, z - 0.14),
+        (0.03, z - 0.05),
+        (-deep, z - 0.05),
+    ]
+    soffit = [(-over - 0.05, low), (-deep, low), (-deep, low + 0.06)]
+    return {"frame": [board], "soffit": [[*soffit, (-over - 0.05, low + 0.06)]]}
 
 
 def round_all(ring, z, e):

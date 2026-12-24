@@ -9,4 +9,5 @@ PARTS = {
     "arcade": composed,
     "gables": composed,
     "entrance": composed,
+    "upper": composed,
 }

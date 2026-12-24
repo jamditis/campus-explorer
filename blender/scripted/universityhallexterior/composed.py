@@ -1,8 +1,8 @@
 """The parts of University Hall that a plan file tells whole by lists: storeyed blocks with their
-windows (walls.py), gabled top storeys (gabled.py), tiled roofs with their eaves (roofs.py), beam
-ends, downpipes, mouldings along a path, the arcaded ground storey (bowed.py, fronts.py), letters
-(lettering.py, facade/serifs.py), the stops of cut corners (stops.py), balls of stone and plain
-things (facade/fittings.py). Pure.
+windows (walls.py), gabled and glazed top storeys (gabled.py, glazing.py), tiled roofs with their
+eaves (roofs.py), beam ends, downpipes, mouldings along a path, the arcaded ground storey (bowed.py,
+fronts.py), letters (lettering.py, facade/serifs.py), the stops of cut corners (stops.py), balls of
+stone and plain things (facade/fittings.py). Pure.
 
 A plan has `parts`, {label: {what: [entries]}}. The styles its entries name are those of styles.json
 for the whole building: window `kinds`, `tiles`, `eaves` and `pipes`, one `base` and one `lantern`.
@@ -17,7 +17,7 @@ from facade import blocks, fittings, serifs
 from recreationexterior import cover
 from sinatrahall.common import ball
 
-from . import bowed, eaves, fronts, gabled, lettering, roofs, stops, walls
+from . import bowed, eaves, fronts, gabled, glazing, lettering, roofs, stops, walls
 
 CUT = 0.006  # m: half a joint between two stones of a moulding
 STYLES = json.loads(Path(__file__).with_name("styles.json").read_text(encoding="utf-8"))["styles"]
@@ -74,6 +74,7 @@ def _word(v, _plan):
 MAKES = {
     "blocks": lambda v, plan: walls.block(v, plan["kinds"]),
     "gabled": gabled.storey,
+    "glazed": glazing.storey,
     "roofs": lambda v, plan: roofs.roof(v, plan["tiles"], plan["eaves"]),
     "downpipes": _pipe,
     "arms": _arms,

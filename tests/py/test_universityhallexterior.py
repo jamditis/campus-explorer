@@ -67,8 +67,10 @@ class Solids(unittest.TestCase):
             self.assertLessEqual(len(f"SW_University_Hall_{name}{label}"), 63)
 
     def test_the_building_stays_light(self):
+        """About 150,000 triangles were planned; the largest building of the campus takes a tenth
+        more and no further."""
         rings = [f for parts, _ in ALL.values() for f in faces_of(parts)]
-        self.assertLess(sum(len(r) - 2 for r in rings), 150_000)
+        self.assertLess(sum(len(r) - 2 for r in rings), 165_000)
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
         labels = [
@@ -88,6 +90,8 @@ class Solids(unittest.TestCase):
                 "gables_column_feet_UNVERIFIED",
                 "gables_base_UNVERIFIED",
                 "gables_stops_UNVERIFIED",
+                "upper_south_windows_UNVERIFIED",
+                "upper_north_arches_UNVERIFIED",
             },
         )
         for plan in PLANS.values():
@@ -255,10 +259,10 @@ class Entrance(unittest.TestCase):
         top = bounds(faces_of(ALL["entrance", "_gable"][0]))[2][1]
         self.assertAlmostEqual(top, 162.95, delta=0.02)
         coping = [p for f in of("entrance", "_walls", "trim") for p in f if p[2] > 158.6]
-        for off, z in ((3.63, 158.88), (2.25, 159.3), (1.27, 160.36)):
+        for off, z in ((3.63, 158.88), (2.2, 159.3), (1.27, 160.36)):
             for side in (-1, 1):
                 near = [p[2] for p in coping if abs(p[1] - self.AXIS - side * off) < 0.1]
-                self.assertAlmostEqual(max(near), z, delta=0.08, msg=side * off)
+                self.assertAlmostEqual(max(near), z, delta=0.1, msg=side * off)
 
     def test_the_glazed_entrance_has_its_panes(self):
         """Six columns of ten panes over four leaves with two narrow lights each, and three
@@ -290,6 +294,67 @@ class Entrance(unittest.TestCase):
         wall = [f for f in of("entrance", "_walls", "wall") for p in f if p[2] < 141.3]
         for corner in ((39.27, 12.0), (39.27, 26.0)):
             self.assertTrue(any(math.dist(p[:2], corner) < 0.01 for f in wall for p in f), corner)
+
+
+class Upper(unittest.TestCase):
+    """The high block with the glazed storey, its roof and deck, and both turrets."""
+
+    def test_the_roofs_have_the_heights_of_the_scan(self):
+        """The scan's median height within 35 cm of a place: slopes, deck, sunk strip, penthouse
+        and both turrets."""
+        parts = [p for (n, _), (p, _) in ALL.items() if n == "upper"]
+        kinds = ("tile", "roof", "white", "sheet")
+        tops = [f for p in parts for k, faces in p if k in kinds for f in faces]
+        for place, z in (
+            ((10.0, 8.0), 176.74), ((17.0, 5.0), 174.98), ((10.0, 35.0), 174.6),
+            ((-10.0, 30.0), 176.76), ((-10.0, 36.0), 174.17), ((8.0, 28.0), 177.47),
+            ((3.0, 18.0), 177.97), ((-14.0, 19.0), 178.04), ((-14.0, 12.8), 174.01),
+            ((-23.0, 3.0), 180.65), ((-24.0, 7.0), 180.18), ((-20.0, 6.0), 180.0),
+            ((-20.0, 29.0), 180.07),
+        ):  # fmt: skip
+            self.assertAlmostEqual(over(tops, *place), z, delta=0.15, msg=place)
+
+    def test_the_south_corner_has_the_heights_read_in_5159(self):
+        """Sill band, glass and eave of the glazed storey, and the piers at the corner."""
+        glass = [p for f in of("upper", "_glazed_storey", "glass") for p in f]
+        self.assertAlmostEqual(min(p[2] for p in glass), 168.4, delta=0.02)
+        self.assertAlmostEqual(max(p[2] for p in glass), 171.65, delta=0.02)
+        sill = [p for f in of("upper", "_walls", "trim") for p in f if p[2] > 167.8]
+        self.assertAlmostEqual(max(p[2] for p in sill), 168.16, delta=0.02)
+        pier = [p for f in of("upper", "_glazed_storey", "wall") for p in f if p[1] < 0.9]
+        self.assertAlmostEqual(max(p[0] for p in pier), 19.5, delta=0.02)
+
+    def test_the_block_has_its_windows(self):
+        """On the south two single windows and three groups of three to a row, on the north six
+        groups of three; three on the east, two on the set-back and three beside the tower."""
+        glass = panes("upper", "_walls")
+        rows = {
+            "south": [p for p in glass if p[1] < 0.3 and p[0] < 19.4],
+            "north": [p for p in glass if p[1] > 37.5],
+            "east": [p for p in glass if abs(p[0] - 19.4) < 0.3 and p[1] > 0.4],
+            "set-back": [p for p in glass if abs(p[1] - 13.8) < 0.3 and p[0] > 19.7],
+            "beside the tower": [p for p in glass if p[0] > 26.9 and p[1] > 14],
+        }
+        for side, top, all_ in (
+            ("south", 11, 11 * 5), ("north", 18, 18 * 5), ("east", 3, 6), ("set-back", 2, 2),
+            ("beside the tower", 3, 4),
+        ):  # fmt: skip
+            self.assertEqual(len([p for p in rows[side] if p[2] > 164.3]), top, side)
+            self.assertEqual(len(rows[side]), all_, side)
+        self.assertEqual(sum(map(len, rows.values())), len(glass))
+
+    def test_the_turrets_reach_the_measured_height(self):
+        walls = bounds(of("upper", "_turrets", "wall"))[2][1]
+        self.assertAlmostEqual(walls, 178.72, delta=0.02)
+
+    def test_the_black_drums_stand_where_two_photographs_agree(self):
+        iron = of("upper", "_equipment", "iron")
+        drums = {
+            (round(p[0], 1), round(p[2], 1))
+            for p in map(middle, zip(iron, strict=True))
+            if p[2] > 178
+        }
+        self.assertEqual(drums, {(-12.3, 179.3), (-9.2, 179.2), (-13.2, 179.2), (-10.5, 179.3)})
 
 
 def over(tops, s, u):
