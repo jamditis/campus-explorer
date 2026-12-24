@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials } from '../viewer/texshare.js';
-import { Texture, SRGBColorSpace, MirroredRepeatWrapping } from '../vendor/three.module.js';
+import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, materialKey, createMaterialShare, shareMaterials } from '../viewer/texshare.js';
+import { Texture, SRGBColorSpace, MirroredRepeatWrapping, MeshStandardMaterial, Mesh, InstancedMesh, Group, BufferGeometry, Float32BufferAttribute } from '../vendor/three.module.js';
 
 test('a tile resolves image URIs against its own folder, as the glTF spec says', () => {
   assert.equal(dirOf('t_0_0.glb'), '');
@@ -68,4 +68,48 @@ test('shared image bytes count once in the total, and once when they arrive', ()
   assert.equal(newBytes(tiles[0], seen, sizes), 7);
   assert.equal(newBytes(tiles[0], seen, sizes), 0);
   assert.equal(newBytes({ tex: ['tex/missing.webp'] }, seen, sizes), 0); // an older manifest without sizes
+});
+
+const brick = (more = {}) => Object.assign(new MeshStandardMaterial({ name: 'Brick', color: '#884433', roughness: 0.8 }), { userData: { cat: 'brick', tp: 'brick' }, onBeforeCompile() {}, customProgramCacheKey: () => 'tp_n' }, more);
+
+test('two materials are one when all that they say of their look, their shader and their pictures is the same', () => {
+  const map = new Texture(), same = materialKey(brick({ map })); assert.equal(materialKey(brick({ map })), same);
+  const drawn = brick({ map }); drawn.addEventListener('dispose', () => {}); drawn.needsUpdate = true; assert.equal(materialKey(drawn), same, 'one that the renderer has drawn is still the same');
+  for (const [what, m] of Object.entries({
+    name: brick({ map, name: 'Brick_old' }), number: brick({ map, roughness: 0.81 }), side: brick({ map, side: 2 }), picture: brick({ map: new Texture() }), 'no picture': brick(),
+    category: brick({ map, userData: { cat: 'brick', tp: 'stone' } }), shader: brick({ map, customProgramCacheKey: () => 'tp_n_in' }), offset: brick({ map, polygonOffset: true, polygonOffsetUnits: -4 }),
+  })) assert.notEqual(materialKey(m), same, what);
+  const red = brick({ map }); red.color.r += 1e-4; assert.notEqual(materialKey(red), same, 'colour'); const pushed = brick({ map }); pushed.normalScale.y = -1; assert.notEqual(materialKey(pushed), same, 'relief');
+});
+
+test('a material that look.js changes later, or whose shader holds a number of its tile, stays on its own', () => {
+  assert.equal(materialKey(brick({ userData: { lampDay: 0 } })), null, 'the glass of a lamp: look.js lights those of the tiles it knows');
+  assert.equal(materialKey(brick({ userData: { sway: true } })), null, 'leaves: the foot they sway from is in the shader');
+  assert.equal(materialKey(brick({ userData: { shared: true } })), null, 'one for all tiles already');
+  assert.equal(materialKey(brick({ onBeforeRender() {} })), null, 'a hook that the key of the program does not tell');
+});
+
+test('tiles wear one material where theirs are equal, and it goes with the last of them', () => {
+  const freed = [], share = createMaterialShare(), tile = (...mats) => { const g = new Group(); for (const m of mats) { m.addEventListener('dispose', () => freed.push(m)); g.add(new Mesh(new BufferGeometry(), m)); } return g; };
+  const [a, b, c] = [tile(brick(), brick()), tile(brick(), brick({ roughness: 0.5 })), tile(brick())], worn = g => g.children.map(o => o.material), first = worn(a)[0];
+  for (const g of [a, b]) shareMaterials(g, share);
+  assert.deepEqual(worn(a), [first, first]); assert.equal(worn(b)[0], first); assert.notEqual(worn(b)[1], first); assert.equal(share.size, 2); assert.equal(first.userData.common, true);
+  assert.deepEqual(share.release(a), [], 'the other tile wears it still'); shareMaterials(c, share); assert.equal(worn(c)[0], first);
+  assert.deepEqual(share.release(b), [worn(b)[1]]); assert.deepEqual(share.release(c), [first]); assert.equal(share.size, 0); assert.deepEqual(share.release(c), []); assert.equal(first.userData.common, undefined, 'its own again: freeMaterials frees it');
+  shareMaterials(a, share); assert.deepEqual(share.clear(), [first]); assert.equal(share.size, 0); assert.deepEqual(freed, [], 'who asks frees them');
+});
+
+test('a mesh that needs another program does not wear the same material: it would be compiled anew at each change', () => {
+  const share = createMaterialShare(), geo = (size = 0) => { const g = new BufferGeometry(); if (size) g.setAttribute('color', new Float32BufferAttribute(new Float32Array(size), size)); return g; };
+  const all = [new Mesh(geo(), brick()), new InstancedMesh(geo(), brick(), 1), new Mesh(geo(3), brick({ vertexColors: true })), new Mesh(geo(4), brick({ vertexColors: true })), new Mesh(geo(4), brick())], root = new Group().add(...all);
+  shareMaterials(root, share); assert.equal(new Set(all.map(o => o.material)).size, 4); assert.equal(all[4].material, all[0].material, 'colours that it does not read are no difference');
+  const other = new Group().add(new Mesh(geo(), brick())); shareMaterials(other, share, 'sw_'); assert.notEqual(other.children[0].material, all[0].material, 'nor do tiles of another kind (look.js seeThrough)');
+  const both = brick(), one = new Group().add(new Mesh(geo(), both), new InstancedMesh(geo(), both, 1)), two = new Group().add(new InstancedMesh(geo(), brick(), 1)), again = createMaterialShare();
+  shareMaterials(one, again); shareMaterials(two, again); assert.equal(two.children[0].material, both); assert.deepEqual(again.release(one), [], 'worn in two ways, it goes with the last of either'); assert.deepEqual(again.release(two), [both]);
+});
+
+test('a copy that look.js made of a common material stays when a tile leaves', () => {
+  const share = createMaterialShare(), a = new Group().add(new Mesh(new BufferGeometry(), brick())), b = new Group().add(new Mesh(new BufferGeometry(), brick())), freed = [];
+  shareMaterials(a, share); shareMaterials(b, share); const lit = a.children[0].material.clone(); assert.equal(lit.userData.common, true); lit.dispose = () => freed.push('lit');
+  a.children[0].material = b.children[0].material = lit; freeMaterials([lit, ...share.release(a)], ['map'], createTextureShare()); assert.deepEqual(freed, []);
 });

@@ -162,9 +162,9 @@ export function installStage() {
     look.setSway(s.sway);
   }
   /**
-   * The shadows of a whole shot. The viewer lets only trees in view cast one, so a map drawn at one frame lacks the trees that
-   * come into view later, and a capture that begins again in the middle of a shot would change the light there. So every
-   * tree round the shot stands while the map is drawn, in a picture of one pixel. Shots whose light or train moves draw the map at each frame.
+   * The shadows of a whole shot. The viewer draws its map again when something near changes, and a capture that begins again
+   * in the middle of a shot would change the light there. So the map is drawn once, for the shot's first place and with every
+   * tree round it, in a picture of one pixel. Shots whose light or train moves draw the map at each frame.
    */
   const dot = new THREE.WebGLRenderTarget(1, 1);
   async function shade(s) {

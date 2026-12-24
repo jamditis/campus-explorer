@@ -23,9 +23,10 @@ export function readTarget(renderer, scene, camera, geometry, material) {
 /**
  * Send the first `n` places of these instanced attributes to the GPU before the next picture. three.js uploads a mesh once per frame number, and it counts the number up between the look at the scene and the
  * shadow pass: so a picture right after one with shadows finds its number used and draws with the old places, or, if the list has outgrown its buffers, with none, and it keeps that. A new number: it looks again.
+ * What an earlier call sent and no picture has fetched yet goes with it.
  */
 export function upload(renderer, attributes, n) {
-  for (const a of attributes) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+  for (const a of attributes) { const count = Math.max(n * a.itemSize, ...a.updateRanges.map(r => r.count)); a.clearUpdateRanges(); a.addUpdateRange(0, count); a.needsUpdate = true; }
   if (renderer?.info) renderer.info.render.frame++;
 }
 

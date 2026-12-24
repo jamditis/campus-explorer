@@ -1,15 +1,20 @@
 // Scenery the export leaves to the viewer: the trees (trees.js), far-field trees and land
 // cover on the 4 km ground (full or light), trees lowered onto the ground, grass tufts near the camera, and the swap
 // between full tiles and their far versions. Everything here runs only when the camera moved, so a still
-// view costs nothing.
+// view costs nothing, and nothing goes to the GPU, nor is a shadow map asked for, that is as it was.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
+import { upload } from './treecards.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
 import { dayOf, seasonAt } from './season-math.js';
+import { evenGround } from './shadow-math.js';
+import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
 
-const REFRESH_MS = 250;            // tree and far-version updates while the camera moves
-const GRASS_N = 6000, GRASS_R = 15; // tufts, and the radius they cover around the camera (m); they shrink away from 9 m
+const REFRESH_MS = 250;            // far versions, grass and the ground under the eye while the camera moves
+const JUMP = 100;                  // m between two looks down: another place, not the way there
+const GRASS_FAST = 4;              // no new tufts while the camera goes farther than this between two looks (m): 16 m/s
+const GRASS_MS = 7, GRASS_STEP_MS = 3, GRASS_SHOW_MS = 250; // a frame's time for the first tufts of a place, for those of a step on, and how often the first ones show
 const GRASS_MAX_HEIGHT = 14;       // no tufts when the camera is higher than this above the ground
 const GRASS_RETRIES = 30, GRASS_RETRY_MS = 1000; // asking again while the ground under the camera has no collision yet
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -22,7 +27,7 @@ export function createScenery(app) {
   const { scene, camera } = app;
   // trees that have just grown come in over their cards: the view draws again, and the shadows with it
   const trees = createTrees(app, fresh => { if (fresh) app.look.invalidateShadows(); app.invalidate(); });
-  let manifest = null, base = '', moved = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
+  let manifest = null, base = '', moved = true, fresh = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
   let farWant = '', farIn = false; // the run and the file of the town's trees asked for; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
@@ -81,14 +86,14 @@ export function createScenery(app) {
       }
       if (i < pending.length) { idle(slice); return; }
       const n = trees.settle(b => gaps.get(b) ?? 0);
-      if (n) { app.look.invalidateShadows(); app.invalidate(); }
+      if (n) app.invalidate();
       window.__campusSnapped = n;
     };
     if (pending.length) idle(slice);
   }
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
 
-  // ---- grass tufts near the camera on lawn surfaces (Medium and High), scattered again as you move ----
+  // ---- grass tufts near the camera on lawn surfaces (Medium and High): each at its place in the world (viewer/tuft-math.js), so a step on asks only for the ground that is new ----
   const grass = (() => {
     const pos = [], col = [], nrm = [];
     for (let i = 0; i < 7; i++) {
@@ -105,18 +110,33 @@ export function createScenery(app) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     // drawn by the same land shader as the lawn under it, so a blade has the ground's tone wherever it stands
-    const mesh = new THREE.InstancedMesh(g, app.look.lawnGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 })), GRASS_N);
+    const mesh = new THREE.InstancedMesh(g, app.look.lawnGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.3 })), MOST);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3); // from the start, or the first tuft would ask for a new shader
     mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'grass_tufts'; scene.add(mesh); return mesh;
   })();
-  let grassAt = null, grassJob = null, grassRetry = 0, grassTries = 0;
-  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _col = new THREE.Color(), _from = new THREE.Vector3();
+  let grassAt = null, grassJob = null, grassRetry = 0, grassTries = 0, groundY = null; const groundAt = new THREE.Vector3(Infinity, 0, 0); // of the last look down in flight
+  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _from = new THREE.Vector3(), eye = new THREE.Vector3(Infinity, 0, 0);
+  let hidden = false; // some lawn lies under a mesh whose collision is not built yet
+  // Only ground whose collision is already built is asked, so this never stalls. The ray passes the other meshes, so the lawn that it finds may lie under a plaza's paving (the site
+  // build lowers lawn there, #295), and what it finds instead of lawn may have lawn over it: nobody knows until they are built.
+  const tufts = createTufts((x, z, top) => {
+    const hit = app.world.raycast(_from.set(x, top, z), DOWN, 800, { builtOnly: true }), m = hit && [].concat(hit.object.material)[0], lawn = m?.userData.tp === 'grass' && hit.normal.y >= 0.7;
+    if (app.world.unbuiltOver(hit?.point ?? _p.set(x, -Infinity, z))) { hidden ||= lawn; return undefined; }
+    return lawn ? hit.point.y : null;
+  });
   const hideGrass = () => { if (grass.visible) { grass.visible = false; app.invalidate(); } };
-  // Decide whether to scatter again. Only ground whose collision is already built is asked, so this never stalls.
-  function checkGrass() {
+  /** The height of the built ground straight under the camera, or null. In flight the shadows stand round it (look.js), evened out over the roofs on the way. */
+  function lookDown() {
+    const c = camera.position, fly = app.state.mode === 'fly', jump = !(Math.hypot(c.x - groundAt.x, c.z - groundAt.z) < JUMP); let under = null;
+    if (app.state.ready && app.world.profile !== 'lite' && app.look.quality !== 'low' && (fly || c.y < app.bounds.max.y + GRASS_MAX_HEIGHT)) under = app.world.raycast(_from.set(c.x, c.y + 2, c.z), DOWN, 800, { builtOnly: true })?.point.y ?? null;
+    if (fly) { groundAt.copy(c); if (under !== null) groundY = evenGround(jump ? null : groundY, under); }
+    app.look.setShadowGround?.(!fly ? null : groundY ?? (isFinite(app.bounds.min.y) ? Math.min(c.y, app.bounds.min.y + 20) : c.y)); return under;
+  }
+  // Decide whether to lay the tufts anew.
+  function checkGrass(under) {
+    const c = camera.position, gone = eye.distanceTo(c); eye.copy(c);
     if (app.world.profile === 'lite' || app.look.quality === 'low' || !app.state.ready) { hideGrass(); return; }
-    const c = camera.position;
-    const under = app.world.raycast(_from.set(c.x, c.y + 2, c.z), DOWN, 800, { builtOnly: true });
-    if (!under) {
+    if (under === null) {
       // The collision under a still camera is built in idle time. Look again shortly, a few times, when the
       // camera is low enough for tufts to matter.
       hideGrass();
@@ -125,37 +145,30 @@ export function createScenery(app) {
       return;
     }
     grassRetry = 0; grassTries = 0;
-    if (c.y - under.point.y > GRASS_MAX_HEIGHT) { hideGrass(); return; }
+    if (c.y - under > GRASS_MAX_HEIGHT) { hideGrass(); return; }
     if (!grass.visible) { grass.visible = true; app.invalidate(); }
-    if (grassAt && Math.hypot(c.x - grassAt.x, c.z - grassAt.z) < 5) return;
-    grassAt = c.clone();
-    grassJob = { c: c.clone(), top: under.point.y + 25, i: 0, n: 0 };
+    const way = grassAt ? Math.hypot(c.x - grassAt.x, c.z - grassAt.z) : Infinity; if (way < STEP) return;
+    if (gone > GRASS_FAST && isFinite(gone) && way < Infinity) { grassRetry = performance.now() + REFRESH_MS; return; }
+    grassAt = c.clone(); hidden = false; tufts.start(c.x, c.z, under + 25);
+    grassJob = { first: way > 2 * STEP, shown: performance.now() };
   }
-  // Scattering is spread over frames, up to 7 ms each.
+  /** The tufts whose ground is known go to the GPU, all in one. */
+  function layGrass() {
+    let n = 0; const tone = grass.instanceColor.array;
+    tufts.each((t, y, size) => {
+      const k = t.wide * size; _q.setFromAxisAngle(DOWN, t.turn); _m4.compose(_p.set(t.x, y, t.z), _q, _s.set(k, k * t.tall, k)).toArray(grass.instanceMatrix.array, n * 16);
+      tone[n * 3] = tone[n * 3 + 1] = tone[n * 3 + 2] = t.tone; n++;
+    });
+    if (n || grass.count) app.invalidate(); grass.count = n; if (n) upload(app.renderer, [grass.instanceMatrix, grass.instanceColor], n);
+  }
+  // Asking the ground is spread over frames.
   function grassStep() {
-    const j = grassJob, t0 = performance.now();
-    while (j.i < GRASS_N * 1.6 && j.n < GRASS_N && performance.now() - t0 < 7) {
-      j.i++;
-      const r = GRASS_R * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
-      const hit = app.world.raycast(_from.set(j.c.x + Math.cos(a) * r, j.top, j.c.z + Math.sin(a) * r), DOWN, 800, { builtOnly: true });
-      const m = hit && [].concat(hit.object.material)[0];
-      if (!m || m.userData.tp !== 'grass' || hit.normal.y < 0.7) continue;
-      // the ray passes meshes whose collision is not built yet, so the lawn it found may lie under a plaza's paving
-      // (the site build lowers lawn there, #295): no tuft until that collision is built
-      if (app.world.unbuiltOver(hit.point)) { j.unbuilt = true; continue; }
-      // full size to 9 m, none by GRASS_R: the tufts thin out into the lawn texture, no ring where they stop
-      const fade = 1 - THREE.MathUtils.smoothstep(r, 9, GRASS_R);
-      _q.setFromAxisAngle(DOWN, Math.random() * Math.PI * 2); const k = (0.8 + Math.random() * 0.4) * fade; _s.set(k, k * (0.8 + Math.random() * 0.5), k);
-      _m4.compose(hit.point, _q, _s); grass.setMatrixAt(j.n, _m4);
-      _col.setScalar(0.9 + Math.random() * 0.2); grass.setColorAt(j.n, _col); j.n++;
-    }
-    grass.count = Math.max(grass.count, j.n); grass.instanceMatrix.needsUpdate = true; if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
-    if (j.i >= GRASS_N * 1.6 || j.n >= GRASS_N) {
-      grass.count = j.n; grassJob = null;
-      // some ground was skipped under meshes with no collision yet: build it near the camera, then scatter again
-      if (j.unbuilt) { const at = grassAt; app.world.warm(j.c.x, j.c.z, GRASS_R + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); app.invalidate(); } }); }
-    }
-    app.invalidate();
+    const j = grassJob, t0 = performance.now(), end = t0 + (j.first ? GRASS_MS : GRASS_STEP_MS), done = tufts.step(() => performance.now() < end);
+    if (!done && !(j.first && t0 - j.shown > GRASS_SHOW_MS)) return;
+    layGrass(); j.shown = t0; if (!done) return;
+    grassJob = null;
+    // some ground was skipped under meshes with no collision yet: build it near the camera, then ask for that again
+    if (hidden) { const at = grassAt; app.world.warm(at.x, at.z, REACH + 2).then(() => { if (grassAt === at) { grassAt = null; grassRetry = performance.now(); } }); }
   }
 
   /** The trees and the woods beyond on the day that the Explorer shows (viewer/season-math.js), or in summer when `app.season` is off. */
@@ -168,7 +181,7 @@ export function createScenery(app) {
   app.on('scene:start', e => {
     manifest = e.manifest; base = e.base; run++; farIn = false;
     if (manifest?.landcover) app.look.setLand(base + manifest.landcover.file, manifest.landcover.half, manifest.landcover.streets && base + manifest.landcover.streets);
-    trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; moved = true;
+    trees.reset(); trees.setLite(app.world.profile === 'lite'); trees.load(); grass.count = 0; tufts.forget(); grassAt = null; grassJob = null; grassRetry = 0; grassTries = 0; groundY = null; moved = fresh = true;
   });
   // trees.add refreshes the tree instances itself. No redraw is asked for here: the world asks for a lazy one,
   // and an immediate redraw (with a fresh shadow map) for every arriving tile holds up loading on a slow GPU.
@@ -176,8 +189,8 @@ export function createScenery(app) {
     trees.add(tile.root, tile.file);
     if (app.world.townIn) loadFarTrees();
     if (settled === run) settleTrees(run); // a tile that came after the campus was in (a retry): its trees only
-    // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw)
-    grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
+    // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw), and the next tufts all of theirs
+    tufts.forget(); grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
   /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite one in four of them (`far_trees_lite`), after the first view; Load everything brings the rest. */
   function loadFarTrees() {
@@ -191,7 +204,7 @@ export function createScenery(app) {
     if (lite) app.hold.run(load); else load();
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
-  app.on('tile:gone', () => { app.look.invalidateShadows(); app.invalidate(); });
+  app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   app.on('scene:ready', () => app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e)))); // nothing in the first view waits for it: the trees are cards till then
   app.on('scene:complete', () => {
     const my = run;
@@ -199,26 +212,25 @@ export function createScenery(app) {
     // and sends scene:complete again
     settled = my; settleTrees(my); if (app.world.profile !== 'lite') loadFarTrees();
   });
-  app.on('quality', ({ name }) => { trees.setQuality(name); moved = true; grassAt = null; });
+  app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
-  // Refresh in the same frame as the camera change (the `camera` event comes before the draw), at most every
-  // REFRESH_MS; a change that came too soon after the last refresh is picked up on a later frame.
-  function refresh(time) {
-    moved = false; last = time;
-    trees.update(true);
-    if (app.world.updateLods(true)) app.look.mapChanged();
-    grassTries = 0;
-    if (!grassJob) checkGrass();
-    // trees entering the view need their shadows; the shadow map is only redrawn on request
-    app.look.invalidateShadows(); app.invalidate();
+  /** What waits for no picture: far versions, grass, the ground under the eye. */
+  function lookRound(time) {
+    last = time; if (app.world.updateLods(true)) { app.look.mapChanged(true); app.invalidate(); }
+    grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
-  app.on('camera', () => { if (app.away) return; const now = performance.now(); if (now - last >= REFRESH_MS) refresh(now); else moved = true; });
+  /** Trees, far versions, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
+  function refresh(time) { moved = fresh = false; trees.update(true); lookRound(time); app.look.invalidateShadows(); app.invalidate(); }
+  // The `camera` event comes before the draw, so the trees of a picture are picked for that picture. The rest follows every REFRESH_MS; a change that came too soon after the last
+  // look round is picked up on a later frame.
+  app.on('camera', () => { if (app.away) return; const now = performance.now(); trees.follow(); if (now - last >= REFRESH_MS) lookRound(now); moved = true; });
+  app.on('mode', () => { groundY = null; lookDown(); moved = true; });
   app.on('frame', ({ time }) => {
     if (app.away) return;
     trees.tick();
     if (grassJob) grassStep();
-    else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(); }
-    if (moved && time - last >= REFRESH_MS) refresh(time);
+    else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
+    if (moved && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }
   });
 
   return { prepare, release, trees, refresh, followSeason, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };

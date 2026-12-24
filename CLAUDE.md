@@ -25,6 +25,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, swaps far versions; collision (BVH on demand), ray casts |
+| `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, decoded once and let go when the GPU has them; the solids by ground cell and big meshes in parts, so collision is built where someone is |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in the page after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |

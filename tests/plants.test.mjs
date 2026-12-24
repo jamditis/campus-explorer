@@ -32,10 +32,20 @@ test('each plant draws once, as whole as its distance asks', () => {
   assert.equal(o.parent.children[1].geometry.attributes.uv.count, one);
 });
 
-test('plants out of the picture are left out, but not those whose shadow falls into it', () => {
-  const o = plant([0, 10, 30]), plants = createPlants(THREE);
-  plants.add([o]); plants.update(new THREE.Vector3(), { intersectsSphere: s => s.center.x - s.radius < 8 });
-  assert.deepEqual(drawn(o), [2, 0, 0]);
+test('plants out of the picture are left out, and still throw their shadow: the box of the shadow map picks its own', () => {
+  const o = plant([0, 10, 30, 60]), plants = createPlants(THREE), seen = { intersectsSphere: s => s.center.x - s.radius < 8 }, box = { intersectsSphere: s => s.center.x + s.radius > 8 }, out = [];
+  plants.add([o]); plants.update(new THREE.Vector3(), seen); assert.deepEqual(drawn(o), [1, 0, 0]);
+  plants.cast(box, out); assert.deepEqual(out.map(c => [c.count, c.castShadow, c.parent]), [[2, true, null], [1, true, null]], 'two whole ones, a lighter one, and no place in the scene');
+  assert.deepEqual([12, 28].map(i => out[0].instanceMatrix.array[i]), [10, 30]); assert.deepEqual(drawn(o), [1, 0, 0]); assert.ok(o.parent.children.every(c => !c.castShadow), 'what the picture shows throws none');
+  out.length = 0; plants.cast({ intersectsSphere: () => false }, out); assert.deepEqual(out, []);
+});
+
+test('nothing goes to the GPU while the same plants draw', () => {
+  const o = plant(xs), sent = [], plants = createPlants(THREE, fn => fn(), (a, n) => sent.push([a, n])), left = { intersectsSphere: s => s.center.x - s.radius < 80 };
+  plants.add([o]); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(sent.map(([, n]) => n), [1, 2, 1]); sent.length = 0;
+  plants.update(new THREE.Vector3(1, 0, 0), everywhere); assert.equal(sent.length, 0);
+  plants.update(new THREE.Vector3(), left); assert.deepEqual(sent.map(([, n]) => n), [1], 'one version changed'); assert.deepEqual(drawn(o), [1, 1, 0]); sent.length = 0;
+  plants.showAll(); assert.deepEqual(sent.map(([, n]) => n), [5]); plants.update(new THREE.Vector3(), everywhere); assert.deepEqual(drawn(o), [1, 2, 1]);
 });
 
 test('until the lighter versions are made every plant in view draws whole', () => {

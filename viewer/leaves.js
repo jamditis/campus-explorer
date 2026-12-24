@@ -185,7 +185,7 @@ void RE_IndirectSpecular_Leaf(const in vec3 radiance, const in vec3 irradiance, 
   vec2 leafLean = (leafT.rg * 255.0 - 128.0) / 127.0;
   leafWay = leafLean.x * viewMatrix[0].xyz + leafLean.y * viewMatrix[2].xyz; leafIsNeedle = vLeafTint.y < ${NEEDLES.toFixed(1)};
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-    vec2 leafBox = vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w; leafBox = min(leafBox, 1.0 - leafBox); // it ends as look.js lets it end
+    vec2 leafBox = shadowSpot(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w); leafBox = min(leafBox, 1.0 - leafBox); // it ends as look.js lets it end
     if (receiveShadow) leafMapped = directionalLightShadows[0].shadowIntensity * smoothstep(0.0, 0.05, min(leafBox.x, leafBox.y));
   #endif
   normal = normalize(0.9 * vLeafOpen.xyz + 0.7 * viewMatrix[1].xyz + 1.3 * leafWay);
