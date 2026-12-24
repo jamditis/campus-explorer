@@ -5,7 +5,7 @@ two pergolas. Pure; the numbers are in rooftop.json."""
 from facade import blocks
 from facade.lines import steps
 
-from . import slats
+from . import porch
 
 
 def rect(s, u):
@@ -99,17 +99,18 @@ def machines(plan):
 
 
 def pergola(n, p):
-    b, (u0, u1) = n["beam"], p["u"]
-    top = slats.slats(n["s"], p["u"], n["slat"])
-    ends = p["rows"][0] - b["past"], p["rows"][1] + b["past"]
-    for s in n["piers"]:
-        top += slats.beam(s, (max(u0, ends[0]), min(u1, ends[1])), b)
-    piers = [
-        f
-        for s in n["piers"]
-        for u in p["rows"]
-        for f in slats.pier(s, u, n["foot"], n["pier"], b["z"][0])
-    ]
-    if "piers" in p:
-        return [("_" + p["name"], [("white", top)], []), ("_" + p["piers"], [("wall", piers)], [])]
-    return [("_" + p["name"], [("white", top), ("wall", piers)], [])]
+    """A pergola of the pieces of the one on the ground (porch.py): two rows of posts, planks from
+    row to row, slats across them."""
+    z, white = n["post"]["z"][2], []
+    for s in n["posts"]:
+        for u in p["rows"]:
+            white += porch.crown(n["crown"], s, u, z)
+        white += porch.planks({**n["beams"], "u": p["beams"]}, s)
+    white += porch.slats({**n["slats"], "first": p["first"]})
+    (shafts, *feet), label = (
+        porch.posts(n["post"], [(s, u) for u in p["rows"] for s in n["posts"]]),
+        "_" + p["name"],
+    )
+    if "feet" in p:
+        return [(label, [("white", white), shafts], []), ("_" + p["feet"], feet, [])]
+    return [(label, [("white", white), shafts, *feet], [])]

@@ -5,13 +5,13 @@
    "name": "rooftop",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "The airborne scan of 2023: the light court's floor, rim and the box on its west side, the louvred screen with the two machines, the terraces' pergolas with their slats 0.6 m apart (to 0.05 m). Colours, the gap in the screen and the pergolas' piers: drone photographs of 2015, 2017 (snow) and 2024.",
-   "unverified": "Parts of their own: the skylights on the floor of the light court (their glass stands where the scan sees through it; their form is inferred) and the northern terrace's piers, drawn after the southern ones. In text only: the machines' panels, the screen's posts and the small pipes on the roof.",
+   "evidence": "The airborne scan of 2023: the light court's floor, rim and the box on its west side, the louvred screen with the two machines, the terraces' pergolas with the crowns of their posts and their slats 0.61 m apart (to 0.05 m). Colours and the gap in the screen: drone photographs of 2015, 2017 (snow) and 2024. The pergolas: the drone photograph of 2024 (150 px/m) shows the southern one with its six posts, their joints, feet and lamps; the one of 2015 two posts of the northern one.",
+   "unverified": "Parts of their own: the skylights on the floor of the light court (their glass stands where the scan sees through it; their form is inferred) and the feet of the northern terrace's posts, which stand behind its parapet and are drawn after the southern ones. In text only: the machines' panels, the screen's posts and the small pipes on the roof.",
    "court": {
     "s": [4.35, 18.9],
     "u": [-7.55, 7.35],
     "floor": [148.0, 148.59],
-    "rim": {"thick": 0.24, "z": [161.35, 162.28], "cap": [-0.05, 0.3, 162.26, 162.4]}
+    "rim": {"thick": 0.24, "z": [161.35, 162.28], "cap": [-0.04, 0.27, 162.26, 162.4]}
    },
    "skylights": {
     "at": [[8.2, -5.3, 149.95], [8.2, -0.3, 149.95], [8.2, 4.5, 149.95], [11.8, -5.3, 150.72], [11.8, -0.3, 150.78], [11.8, 4.5, 150.72], [15.4, -5.3, 149.95], [15.4, -0.3, 149.95], [15.4, 4.5, 149.95]],
@@ -19,7 +19,7 @@
     "curb": [148.55, 149.55],
     "bar": 0.05
    },
-   "box": {"s": [3.8, 7.1], "u": [-3.4, 3.1], "z": [148.3, 162.98], "cap": [-0.3, 0.06, 162.96, 163.08]},
+   "box": {"s": [3.8, 7.05], "u": [-3.4, 2.97], "z": [148.3, 162.98], "cap": [-0.3, 0.06, 162.96, 163.08]},
    "screen": {
     "path": [[2.4, 1.39], [2.4, 8.05], [-12.4, 8.05], [-12.4, -8.2], [2.4, -8.2], [2.4, -1.55]],
     "z": [161.62, 165.2],
@@ -34,18 +34,42 @@
    ],
    "unit": {"joints": [1.5, 3.0, 4.5, 6.0], "lid": 0.12, "curb": 0.12},
    "boxes": [[[0.1, 0.8], [-1.1, -0.4], [161.3, 162.3]], [[0.1, 0.8], [0.0, 0.7], [161.3, 162.3]], [[1.1, 1.8], [-1.1, -0.4], [161.3, 162.1]], [[1.1, 1.8], [0.0, 0.7], [161.3, 162.1]]],
-   "vents": [[23.4, 1.0], [23.4, -1.0], [12.5, -11.9], [14.2, -11.9], [13.6, 11.7], [11.4, 11.9]],
+   "vents": [[23.8, 0.8], [23.8, -0.9], [12.5, -11.9], [14.2, -11.9], [14.0, 11.6], [9.3, 12.8]],
    "pergolas": [
-    {"name": "south_terrace_pergola", "u": [-21.35, -12.55], "rows": [-20.55, -13.35]},
-    {"name": "north_terrace_pergola", "u": [12.25, 20.9], "rows": [13.05, 20.1], "piers": "north_terrace_piers_UNVERIFIED"}
+    {"name": "south_terrace_pergola", "rows": [-20.71, -13.0], "beams": [-21.28, -12.43], "first": -21.43},
+    {
+     "name": "north_terrace_pergola",
+     "rows": [12.7, 20.31],
+     "beams": [11.88, 20.73],
+     "first": 11.73,
+     "feet": "north_terrace_feet_UNVERIFIED"
+    }
    ],
    "pergola": {
-    "s": [-29.35, -16.1],
-    "piers": [-28.3, -22.6, -16.9],
-    "foot": 152.6,
-    "slat": {"wide": 0.24, "high": 0.07, "top": 156.33, "pitch": 0.6},
-    "beam": {"wide": 0.2, "z": [156.0, 156.27], "past": 0.35},
-    "pier": {"wide": 0.75, "top": 155.25, "cap": [1.1, 0.14], "neck": 0.3}
+    "posts": [-28.5, -22.8, -17.1],
+    "post": {
+     "half": 0.335,
+     "z": [152.55, 153.73, 155.31],
+     "joint": [0.02, 0.012],
+     "foot": 0.41,
+     "band": [0.035, 0.2],
+     "cap": [[0.05, -0.17], [0.1, -0.1], [0.1, -0.03], [0.07, 0.0]]
+    },
+    "crown": {
+     "half": 0.53,
+     "high": 0.05,
+     "thick": 0.12,
+     "arm": [[0.09, 155.34], [0.09, 155.765], [0.13, 155.835], [0.24, 155.895], [0.45, 155.935], [0.6, 155.965], [0.6, 156.065]]
+    },
+    "beams": {"z": [155.915, 156.135], "apart": 0.1, "thick": 0.05, "cut": 0.12, "both": true},
+    "slats": {
+     "s": [-29.52, -16.1],
+     "count": 16,
+     "pitch": 0.61,
+     "thick": 0.05,
+     "top": 156.32,
+     "end": [[0.0, 0.0], [0.05, 0.1], [0.25, 0.21]]
+    }
    }
   }
  ]

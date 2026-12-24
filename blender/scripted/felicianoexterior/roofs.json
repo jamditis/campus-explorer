@@ -13,7 +13,7 @@
     "low": 0.03,
     "out": 0.02,
     "reach": 0.4,
-    "cap": {"length": 0.42, "radius": 0.12, "high": 0.11, "parts": 4}
+    "cap": {"length": 0.42, "radius": 0.12, "high": 0.11, "parts": 3}
    },
    "eaves": {
     "high": {

@@ -9,6 +9,7 @@ from facade.mass import upright
 from facade.patchwork import Piece, around, box
 
 STEP = 0.013  # m: how far bars that cross lie behind each other
+THIN = 0.065  # m: up to this width a bar is a wedge
 
 
 def light(body, side, places, z, n, b):
@@ -131,9 +132,9 @@ def dressed(body, side, group, z, n, sill=True):
 
 
 def bars(line, bounds, clip, posts, rails, d):
-    """Glazing bars as closed boxes between two depths `d`: `posts` and `rails` are (middle, width)
-    within `bounds` ((a0, a1), (z0, z1)). With `clip`, a circle (centre, radius), the bars end on
-    it."""
+    """Glazing bars as closed bodies between two depths `d`: `posts` and `rails` are (middle,
+    width) within `bounds` ((a0, a1), (z0, z1)). With `clip`, a circle (centre, radius), the bars
+    end on it. The thin ones narrow to an edge behind the glass."""
     (a0, a1), (z0, z1) = bounds
     out = []
     for mid, w in posts:
@@ -142,7 +143,7 @@ def bars(line, bounds, clip, posts, rails, d):
         if clip:
             (c, m), r = clip
             tops = [(a, m + math.sqrt(r * r - (a - c) ** 2)) for a in (q, p)]
-        out += upright(line, [(p, z0), (q, z0), *tops], d)
+        out += (upright if w > THIN else wedge)(line, [(p, z0), (q, z0), *tops], d)
     for mid, w in rails:
         low, high = mid - w / 2, mid + w / 2
         ring = [(a0, low), (a1, low), (a1, high), (a0, high)]
@@ -150,8 +151,18 @@ def bars(line, bounds, clip, posts, rails, d):
             (c, m), r = clip
             e, f = (math.sqrt(r * r - max(0.0, h - m) ** 2) for h in (low, high))
             ring = [(c - e, low), (c + e, low), (c + f, high), (c - f, high)]
-        out += upright(line, ring, d)
+        out += upright(line, ring, d) if w > THIN else wedge(line, [*ring[1:], ring[0]], d)
     return out
+
+
+def wedge(line, ring, d):
+    """A bar whose front is `ring`, with its ends at the first and the third side, and whose back
+    is one edge."""
+    p, q, r, s = ((*line.at(a, d[0]), z) for a, z in ring)
+    low, high = (
+        (*line.at((a + b) / 2, d[1]), (y + z) / 2) for (a, y), (b, z) in (ring[:2], ring[2:])
+    )
+    return [[p, q, r, s], [p, low, q], [q, low, high, r], [r, high, s], [s, high, low, p]]
 
 
 def crossed(line, bounds, clip, n, d, heavy, rails, thin, foot):

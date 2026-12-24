@@ -43,7 +43,7 @@ UNSEEN = {
     },
     "roofs": {"_west_lean_to_north", "_north_small_brackets"},
     "fittings": {"_north_pipes"},
-    "rooftop": {"_court_skylights", "_north_terrace_piers"},
+    "rooftop": {"_court_skylights", "_north_terrace_feet"},
 }  # fmt: skip
 
 
