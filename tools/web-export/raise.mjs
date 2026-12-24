@@ -106,3 +106,15 @@ export function sheet(corners, rim, side = SIDE) {
   }
   return { P: pts.X.map((x, i) => [x, pts.Y[i], pts.Z[i]]), tris };
 }
+
+export const CLIMB = 1.2; // metres up between two neighbouring corners of a sheet, steeper than 2 in 1: no lawn or walk does that
+/** Where a sheet climbs a wall, { rise, at: [x, y] } at its steepest side, or null. A rim point that meets a building's part over
+ * the ring (a tiled eave, a base stone) instead of the ground makes the sheet a spike as high as that part. */
+export function climb({ P, tris }) {
+  let worst = null;
+  for (let t = 0; t < tris.length; t += 3) for (const [i, j] of [[t, t + 1], [t + 1, t + 2], [t + 2, t]]) {
+    const [a, b, c] = P[tris[i]], [u, v, w] = P[tris[j]], rise = Math.abs(w - c);
+    if (rise > CLIMB && rise > 2 * Math.hypot(u - a, v - b) && rise > (worst?.rise ?? 0)) worst = { rise, at: [(a + u) / 2, (b + v) / 2] };
+  }
+  return worst;
+}

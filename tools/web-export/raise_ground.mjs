@@ -13,7 +13,7 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEPTH, FLAT, kind, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { OUT, STEP } from './edges.mjs';
-import { meshName, sheet } from './raise.mjs';
+import { climb, meshName, sheet } from './raise.mjs';
 import { cutVolume, inset, region } from './volume.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -75,6 +75,8 @@ const rim = (x, y) => {
 };
 for (const p of places) {
   p.sheet = sheet(p.ring, rim);
+  const up = climb(p.sheet);
+  if (up) throw new Error(`${p.name}: the sheet climbs ${up.rise.toFixed(1)} m at ${up.at.map(v => v.toFixed(1)).join(', ')}: its rim meets a building there, not the ground`);
   // the step from the old ground, where it is cut, down to the sheet beside it, read as ground_edges.mjs reads it:
   // it hangs a dark face on a step over STEP
   const over = new TopIndex(0.3), { P, tris } = p.sheet, r = p.hole.ring;
