@@ -186,8 +186,10 @@ class StreetsOutput(unittest.TestCase):
 
 class InterchangeOutput(StreetsOutput):
     area = "interchange"
-    # between the westbound exit and the service road, and either side of Valley Road's ramps
-    INFIELDS = (654, 13701, 8871)
+    # between the westbound exit and the service road, either side of Valley Road's ramps, between
+    # US 46 and Great Notch Road, inside the eastbound ramp to Clove Road, and north-east of Notch
+    # Road's bridge
+    INFIELDS = (654, 13701, 8871, 19510, 1362, 2472)
 
 
 if __name__ == "__main__":
