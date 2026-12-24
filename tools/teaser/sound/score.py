@@ -125,21 +125,31 @@ def off_pitch(x, f0, partials=(1, 2, 3, 4)):
     return float(np.average(cents, weights=weight))
 
 
+def finer(x, up=4):
+    """The same sound with `up` times the samples: the low-pass of scipy's resample_poly, in numpy
+    alone, because the check machine that runs the tests has no scipy."""
+    half = 10 * up
+    h = np.sinc(np.arange(-half, half + 1) / up) * np.kaiser(2 * half + 1, 5.0)
+    h *= up / h.sum()
+    spread = np.zeros((len(x) * up, x.shape[1]))
+    spread[::up] = x
+    return np.stack([np.convolve(c, h)[half:half + len(c)] for c in spread.T], 1)
+
+
 def steady(x, f0, step=0.1, win=0.4):
     """Take the slow drift out of a held note (a player who starts flat and slides up), and leave
     its vibrato, which is faster than the window."""
-    from scipy.ndimage import median_filter
-    from scipy.signal import resample_poly
     w = int(win * SR)
     at = np.arange(0, max(len(x) - w, 1), int(step * SR))
     if len(x) < 2 * w:
         return x
     mono = x.mean(1)
-    cents = median_filter([off_pitch(mono[a:a + w], f0, (1, 2)) for a in at], 3)
+    cents = np.pad([off_pitch(mono[a:a + w], f0, (1, 2)) for a in at], 1, "edge")
+    cents = np.median([cents[:-2], cents[1:-1], cents[2:]], axis=0)  # one bad reading is left out
     rate = 2 ** (-np.interp(np.arange(len(x)), at + w / 2, np.clip(cents, -50, 50)) / 1200)
     where = np.concatenate([[0], np.cumsum(rate)])
     where = where[where < len(x) - 1] * 4
-    fine = resample_poly(x, 4, 1, axis=0)
+    fine = finer(x)
     return np.stack([np.interp(where, np.arange(len(fine)), fine[:, c]) for c in (0, 1)],
                     1).astype(np.float32)
 
