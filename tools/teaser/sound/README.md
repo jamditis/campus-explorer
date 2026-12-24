@@ -70,7 +70,7 @@ music from the last run's stems and mixes only the real sounds anew (half a minu
 the same samples: small differences in time and touch come from a fixed seed.
 
 The master is set to -16 LUFS integrated with true peak at most -1.5 dBTP (measured with ffmpeg's
-`ebur128`; `OUT_DIR/<cut>.json` has the numbers for the WAV and the AAC, and the second of every cue).
+`ebur128`; `OUT_DIR/<cut>-sound.json` has the numbers for the WAV and the AAC, and the second of every cue).
 The loudness rises from about -25 LUFS at the start to about -10 in the reveal.
 
 ## Cue sheet

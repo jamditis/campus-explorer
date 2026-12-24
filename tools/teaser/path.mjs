@@ -110,5 +110,15 @@ export function framesToFilm(shots, fps, { step = 1, only = null, from = 0, to =
   return list.slice(a, b);
 }
 
+/**
+ * What the frames of shot `i` are made from: every tenth frame's stage and states, and where the shot stands in the film,
+ * because its files are named by the frame of the film. capture.mjs films a shot anew when this changes.
+ */
+export function madeOf(cut, i, fps) {
+  const { starts, frames } = timeline(cut.shots, fps), end = starts[i + 1] ?? frames, made = [starts[i], end];
+  for (let f = starts[i]; f < end; f += 10) { const { stage, state, more } = filmFrame(cut, f, fps); made.push(stage, state, more); }
+  return made;
+}
+
 /** How much of a title shows at `sec`: comes and goes softly inside [from, to] (seconds). */
 export const titleShare = (title, sec) => smooth((sec - title.from) / title.fade) * smooth((title.to - sec) / (title.fadeOut ?? title.fade));

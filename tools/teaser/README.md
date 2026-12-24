@@ -90,7 +90,7 @@ asked for more: use `lite` on a machine that does other work. A page that dies i
 The capture also looks at the free memory itself: it waits with a browser until `--need` MB are free (5500 on `lite`), and
 closes it and waits when less than `--spare` MB are left (1500).
 
-A run stops and says so when a shot, the site's models or the size has changed since its frames were filmed, so old and new
+A run stops and says so when a shot, its place in the film, the site's models or the size has changed since its frames were filmed, so old and new
 frames never mix; `--again` films those shots anew.
 
 Two processes share a cut with `--part 1/2` and `--part 2/2` (4 GB each more on `lite`; two on `full` do not fit in

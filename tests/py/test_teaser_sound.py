@@ -18,6 +18,30 @@ SCORE = json.loads((SOUND / "score.json").read_text())
 CUES = json.loads((SOUND / "cues.json").read_text())
 
 
+class Master(unittest.TestCase):
+    def run_master(self, loudness):
+        """master() with a meter that reads what it is told, and a limiter that only counts."""
+        limited, kept = [], (mix.limit, mix.measure, mix.write_wav, mix.os.remove)
+        reads = iter(loudness)
+        mix.limit = lambda x, tp: (limited.append((float(x[0, 0]), tp)), (x, 0.0))[1]
+        mix.measure = lambda path: {"integrated_lufs": next(reads)}
+        mix.write_wav, mix.os.remove = (lambda *a, **k: None), (lambda path: None)
+        try:
+            return mix.master(np.ones((4, 2), np.float32), ".", -16.0, -1.5)[1], limited
+        finally:
+            mix.limit, mix.measure, mix.write_wav, mix.os.remove = kept
+
+    def test_the_limiter_works_even_when_the_loudness_is_right_at_once(self):
+        notes, limited = self.run_master([-16.0])
+        self.assertEqual(limited, [(1.0, -1.85)])
+        self.assertEqual(notes["gain_db"], 0)
+
+    def test_gain_until_the_loudness_is_met(self):
+        notes, limited = self.run_master([-22.0, -16.5, -16.02])
+        self.assertEqual(len(limited), 3)
+        self.assertAlmostEqual(notes["gain_db"], 6.5)
+
+
 class Notes(unittest.TestCase):
     def test_note_names(self):
         self.assertEqual(score.midi("C4"), 60)

@@ -541,6 +541,32 @@ stateDiagram-v2
 - **GPU (the default on WSL with Windows interop; `--software` turns it off):** without `--gpu`, a GPU browser that cannot start (one trial launch before the run) falls back to software; with `--gpu`, the run fails. From WSL on Legion or a4000, `shots-run.mjs` runs under Windows `node.exe` and drives the Windows Chrome (else Edge) on the GPU through Direct3D 11, sandbox on; the job and the messages travel on its stdin and stdout (WSL's NAT network lets Windows reach the WSL server, not the reverse). On Linux with a GPU render node (`/dev/dri/renderD*`) and no Windows interop, `--gpu` (named, never the default) starts `shots-run.mjs` over IPC as on the software path and launches the local Chrome through ANGLE on Vulkan, sandbox on. Windows programs start through the WSL session socket in `WSL_INTEROP`; when that socket is closed (a detached `jawn-ops fleet run --detach --wsl-held` job inherits the socket of the session that started it), the run uses the first open socket under `/run/WSL`, or fails naming the fix. Before the first page, `gpuSettled` waits until Chrome's GPU keeps a context, because Chrome on a Windows GPU loses the first ones. Each page reports its WebGL renderer once its tiles are in; a software renderer fails the run. A time limit or a signal runs `taskkill /F /T` on that `node.exe` before the lock is released. A pose with `frametime` is timed after it settles (still frames, `look.update` and `look.render` waited for with a one-pixel `readPixels`, within a `seconds` budget); results go to `frametime.json` as they arrive and into `progress.json` (`frametime`).
 - **Done means pictures:** after `shots-run.mjs` ends (`close`, so the IPC channel is drained), `shots.mjs` checks that every pose wrote its picture (`<name>.png`, `<name>-strip.png` or `<name>.compare.png`) and fails the run, naming the missing ones, if not.
 
+### Trailer (`tools/teaser/`)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  planning --> stopped: a shot's frames on disk were made from something else (its stamp differs) and there is no --again
+  planning --> waiting: old frames of changed shots removed (--again), stamps and the plan <cut>.json written
+  waiting --> opening: --need MB of memory free
+  opening --> staging: the viewer has loaded, its own loop draws nothing
+  staging --> filming: light, weather, tiles, trees, grass and shadows of the shot stand
+  filming --> filming: one frame, written under a temporary name and renamed
+  filming --> staging: the next frame belongs to another shot
+  filming --> waiting: less than --spare MB free, or --fresh frames since the browser opened: browser closed
+  opening --> waiting: the page failed
+  staging --> waiting: the page failed
+  filming --> waiting: the page failed or died; the frame is filmed again
+  waiting --> failed: four failures in a row
+  filming --> filmed: every frame of this part is on disk
+  filmed --> finished: finish.py grades, sets the words, encodes with the mix
+```
+
+- **Capture (`capture.mjs`, `stage.mjs`, `page.mjs`):** the plan is `storyboard.mjs`; `path.mjs` turns a frame's number into camera, light, weather, trains and clock, so no frame needs the one before it. A frame on disk is skipped, so the same command carries on after a stop, and `--part 1/2` and `2/2` share a cut. `--check` films nothing: it tests each camera path against walls and trees.
+- **Stamp of a shot:** `<cut>-shots.json` holds one hash a shot of the models' manifest, size, quality, profile, the shot's first and last frame in the film (its files are named by them) and the state of every tenth frame (`madeOf`). A shot whose frames carry another stamp is never mixed with new ones: the run stops with code 2, or removes and films them with `--again`.
+- **Finish (`finish.py`):** each picture stays until the next one of its shot or the cut (`holds`), so a preview filmed with `--step` is as long as the film. A missing frame is named and the last picture before it stands in. The crest comes from `OUT/crest.png`, which the capture takes from the filmed site; without it the end title fails.
+- **Sound (`sound/`):** `score.py` plays `score.json` from recorded instruments, `mix.py` adds the sounds of `cues.json` and masters: limiter, then loudness, repeated until both are met. It writes `<cut>.wav`, `<cut>.m4a` and `<cut>-sound.json`; `<cut>.json` is the capture's plan.
+
 ### Review, merge and deploy
 
 ```mermaid

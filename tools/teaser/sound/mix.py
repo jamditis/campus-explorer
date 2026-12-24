@@ -5,9 +5,10 @@
 
 SRC_DIR holds the instruments (see score.py) and `fx/`, the recordings named by their key in
 cues.json, any audio format ffmpeg reads. Writes OUT_DIR/<cut>.wav (48 kHz, 24-bit, stereo),
-<cut>.m4a (AAC), the stems, <cut>.json (loudness, true peak, clipping, the second of every cue) and,
-with --video, <cut>_with_sound.mp4 (video copied). --again takes the music from the stems already in
-OUT_DIR, to work on the real sounds alone. The result is exactly as long as the picture.
+<cut>.m4a (AAC), the stems, <cut>-sound.json (loudness, true peak, clipping, the second of every
+cue; <cut>.json is the capture's plan) and, with --video, <cut>_with_sound.mp4 (video copied).
+--again takes the music from the stems already in OUT_DIR, to work on the real sounds alone. The
+result is exactly as long as the picture.
 """
 
 import json
@@ -179,10 +180,10 @@ def master(mix, tmp, lufs, tp):
     """Gain to the loudness target and the limiter, repeated until both numbers are met."""
     raw, gain, cut = os.path.join(tmp, f"_master{os.getpid()}.wav"), 0.0, 0.0
     for _ in range(8):
-        y, cut = limit(mix * 10 ** (gain / 20), tp - 0.35) if gain else (mix, 0.0)
+        y, cut = limit(mix * 10 ** (gain / 20), tp - 0.35)  # peaks count at any loudness
         write_wav(raw, y, bits=32)
         off = lufs - measure(raw)["integrated_lufs"]
-        if gain and abs(off) < 0.1:
+        if abs(off) < 0.1:
             break
         gain += off
     os.remove(raw)
@@ -239,7 +240,7 @@ def main(argv):
                         "-map", "0:v:0", "-map", "1:a:0",
                         "-c", "copy", "-movflags", "+faststart", film], check=True)
         report["film"] = film
-    json.dump(report, open(os.path.join(out_dir, f"{cut}.json"), "w"), indent=1)
+    json.dump(report, open(os.path.join(out_dir, f"{cut}-sound.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in report.items() if k != "cues"}, indent=1))
     return 0
 

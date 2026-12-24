@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cameraAt, filmFrame, flashLight, frameAt, framesToFilm, horizonAt, smooth, stageOf, stateOf, timeline, titleShare, toViewer } from '../tools/teaser/path.mjs';
+import { cameraAt, filmFrame, flashLight, frameAt, framesToFilm, horizonAt, madeOf, smooth, stageOf, stateOf, timeline, titleShare, toViewer } from '../tools/teaser/path.mjs';
 import { storyboard, at, BAR, BEAT, FPS } from '../tools/teaser/storyboard.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -120,6 +120,16 @@ test('framesToFilm: steps from each shot\'s first frame, one shot, a range, and 
   for (const s of timeline(shots, FPS).starts) assert.ok(some.includes(s));
   assert.deepEqual(framesToFilm(shots, FPS, { only: ['storm'], step: 40 }), [240, 280]);
   assert.deepEqual(framesToFilm(shots, FPS, { from: 5, to: 8 }), [5, 6, 7]);
+});
+
+test('a shot is filmed anew when it changes and when it only moves: its files are named by the frame of the film', () => {
+  const [, cut] = cuts[0], made = c => c.shots.map((_, i) => JSON.stringify(madeOf(c, i, FPS)));
+  const before = made(cut), change = (i, more) => ({ ...cut, shots: cut.shots.map((s, j) => (j === i ? { ...s, ...more } : s)) });
+  assert.deepEqual(made(cut), before);
+  const longer = made(change(1, { duration: cut.shots[1].duration + 80 / FPS })); // a bar more: every later shot moves by 80 frames
+  assert.deepEqual(longer.map((m, i) => m === before[i]), before.map((_, i) => i < 1));
+  const later = made(change(2, { time: '2026-04-01T12:00:00Z', time2: undefined })); // only the light of one shot
+  assert.deepEqual(later.map((m, i) => m === before[i]), before.map((_, i) => i !== 2));
 });
 
 test('titles: come and go inside their time, stay long enough to read, and stay in the picture', () => {

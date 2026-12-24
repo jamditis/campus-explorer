@@ -19,7 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openStage } from './stage.mjs';
-import { filmFrame, framesToFilm, stateOf, timeline } from './path.mjs';
+import { filmFrame, framesToFilm, madeOf, stateOf, timeline } from './path.mjs';
 import { storyboard } from './storyboard.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), argv = process.argv.slice(2), out = resolve(argv[0] ?? '');
@@ -57,8 +57,8 @@ const file = (f, type = jpeg ? 'jpg' : 'png') => join(dir, `${String(f).padStart
 const manifest = 'models/main/manifest.json', models = settings.url ? await fetch(new URL(manifest, settings.url)).then(r => (r.ok ? r.text() : Promise.reject(new Error(`no ${manifest} at ${settings.url}`)))) : readFileSync(join(settings.site, manifest), 'utf8');
 const stampFile = join(out, `${cutName}-shots.json`), before = existsSync(stampFile) ? JSON.parse(readFileSync(stampFile, 'utf8')) : {}, stamps = {}, old = [];
 cut.shots.forEach((s, i) => {
-  const made = [models, width, height, settings.over, settings.quality, settings.profile], there = [];
-  for (let f = starts[i]; f < endOf(i); f++) { if ((f - starts[i]) % 10 === 0) { const { stage, state, more } = filmFrame(cut, f, fps); made.push(stage, state, more); } there.push(...onDisk(f)); }
+  const made = [models, width, height, settings.over, settings.quality, settings.profile, ...madeOf(cut, i, fps)], there = [];
+  for (let f = starts[i]; f < endOf(i); f++) there.push(...onDisk(f));
   stamps[s.name] = createHash('sha256').update(JSON.stringify(made)).digest('hex').slice(0, 16);
   if (there.length && before[s.name] !== stamps[s.name]) old.push([s.name, there]);
 });

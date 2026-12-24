@@ -7,7 +7,7 @@
 Reads what capture.mjs wrote (OUT/<cut>/NNNNN.png or .jpg, OUT/<cut>.json, OUT/crest.png) and
 writes OUT/<cut>.mp4; --sheet also OUT/<cut>-sheet.jpg with three frames of each shot. Frames go
 from here to ffmpeg through a pipe, so nothing else lands on disk. A cut filmed with --step N plays
-each picture N frames long. Needs numpy, Pillow, scipy and ffmpeg.
+each picture N frames long, the last of a shot up to its cut. Needs numpy, Pillow, scipy and ffmpeg.
 """
 
 import argparse
@@ -20,7 +20,6 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from scipy.ndimage import gaussian_filter
 
 FONTS = '/usr/share/fonts/opentype/inter'
 # One entry a look, gentle. gain: stops of light; fill: how far the shadows open; lift: how far
@@ -53,6 +52,8 @@ def grade(rgb, look, frame):
     h, w, _ = rgb.shape
     lin = np.power(rgb, 2.2)
     if g['bloom']:
+        from scipy.ndimage import gaussian_filter  # here: the tests run on a machine without scipy
+
         # the lights spill a little: only what is bright, in two sizes, at a quarter of the size
         small = lin[::4, ::4]
         bright = small * np.clip((small @ LUMA - 0.55) / 0.35, 0, 1)[..., None]
@@ -208,6 +209,16 @@ def sheet(plan, jobs, target):
     im.save(target, quality=88)
 
 
+def holds(plan):
+    """(frame, number of frames it stays) of each picture. A shot's last one may be shorter than
+    the step, so a preview is as long as the film and its words and cuts stay with the sound."""
+    return [
+        (f, min(plan['step'], s['end'] - f))
+        for s in plan['shots']
+        for f in range(s['start'], s['end'], plan['step'])
+    ]
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -226,10 +237,11 @@ def main():
     ap.add_argument('--crest', type=Path, help='the crest as a picture (OUT/crest.png)')
     a = ap.parse_args()
     plan = json.loads((a.out / f'{a.cut}.json').read_text())
-    fps, step = plan['fps'], plan['step']
+    fps = plan['fps']
     look = {f: look_of(s, f) for s in plan['shots'] for f in range(s['start'], s['end'])}
     files = {int(p.stem): p for p in sorted((a.out / a.cut).glob('[0-9]*.[pj][np]g'))}
-    want = [f for s in plan['shots'] for f in range(s['start'], s['end'], step)]
+    stay = holds(plan)
+    want = [f for f, _ in stay]
     missing = [f for f in want if f not in files]
     if missing:
         print(f'{len(missing)} of {len(want)} frames are missing, from {missing[0]} on:')
@@ -258,7 +270,7 @@ def main():
         '-s',
         f'{plan["width"]}x{plan["height"]}',
         '-r',
-        f'{fps}/{step}',
+        str(fps),
         '-i',
         '-',
     ]
@@ -302,8 +314,10 @@ def main():
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with ProcessPoolExecutor(a.workers) as pool:
         for i in range(0, len(jobs), 64):  # in small lots: a full-size frame is several megabytes
-            for im in pool.map(picture, jobs[i : i + 64]):
-                ff.stdin.write(im.tobytes())
+            pictures = pool.map(picture, jobs[i : i + 64])
+            for im, (_, n) in zip(pictures, stay[i : i + 64], strict=True):
+                for _ in range(n):
+                    ff.stdin.write(im.tobytes())
     ff.stdin.close()
     if ff.wait():
         raise SystemExit('ffmpeg failed')
