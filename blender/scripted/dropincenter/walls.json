@@ -1,0 +1,31 @@
+{
+ "zone": "Drop-In Center walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "drop_in_center",
+   "frame": {"origin": [55.4456, 296.8966], "toward": [-0.44558, -0.89524]},
+   "evidence": "Direction, ridge, slopes and ground: laser scan of 2017 (3 to 5 cm; the scan of 2023 ends south of here). West front, its windows and the north corner: a photograph from the ground of 22 June 2016, its camera solved on the scan's roof lines (2 to 4 cm, 10 cm at the south end).",
+   "unverified": "No photograph shows the east and south sides: they are plain, a part of their own, and so are the lean-to on the south gable, whose roof the scan shows, and the door under the east hood. The depth of the frames (+-2 cm).",
+   "foot": 138.05,
+   "body": {"s": [0.34, 15.7], "u": [0.0, 7.5], "middle": 3.75, "top": 140.6},
+   "outshot": {"s": [13.65, 15.7], "u": [-0.82, 0.0], "top": 140.09},
+   "gable": {"ridge": [3.75, 143.24], "eave": [0.0, 140.79]},
+   "reveal": 0.03, "groove": [0.008, 0.02], "frame_depth": 0.13, "pane": 0.05,
+   "windows": [
+    {"side": [0.0, 0], "at": [1.97, 4.62], "z": [139.10, 140.43], "gaps": {"at": [2.48, 4.07], "z": [139.145, 140.395]},
+     "wide": {"at": [[2.56, 3.0], [3.02, 3.48], [3.5, 3.96]], "z": [139.24, 140.32]},
+     "narrow": {"at": [[2.05, 2.40], [4.13, 4.47]], "z": [[139.24, 139.5], [139.525, 139.765], [139.79, 140.03], [140.055, 140.31]]}},
+    {"side": [0.0, 0], "at": [7.33, 9.90], "z": [139.13, 140.44], "gaps": {"at": [7.8, 9.35], "z": [139.175, 140.405]},
+     "wide": {"at": [[7.87, 8.32], [8.34, 8.79], [8.81, 9.27]], "z": [139.26, 140.34]},
+     "narrow": {"at": [[7.38, 7.72], [9.42, 9.75]], "z": [[139.26, 139.52], [139.545, 139.79], [139.815, 140.06], [140.085, 140.34]]}},
+    {"side": [0.34, 270], "at": [0.78, 1.68], "z": [139.45, 140.45], "reveal": 0.12,
+     "wide": {"at": [[0.86, 1.6]], "z": [139.53, 139.85]},
+     "narrow": {"at": [[0.86, 1.6]], "z": [[139.9, 140.38]]}}
+   ],
+   "sills": {"high": 0.09, "out": 0.04, "in": 0.03, "brick": 0.075, "over": 0.01},
+   "lean_to": {"s": [15.68, 17.55], "u": [1.7, 5.9], "high": [141.38, 140.82], "roof_s": [15.8, 17.65], "roof_u": [1.6, 6.0], "thick": 0.1},
+   "door": {"side": [7.5, 180], "at": [8.45, 9.45], "z": [138.45, 140.5], "deep": 0.1}
+  }
+ ]
+}

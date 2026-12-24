@@ -1,0 +1,125 @@
+{
+ "zone": "Schmitt Hall bridge to Computing and Information Science",
+ "buildings": [
+  {
+   "name": "link",
+   "style": "schmitt_hall",
+   "frame": {
+    "origin": [
+     -4,
+     117
+    ],
+    "toward": [
+     0.39474,
+     0.91879
+    ]
+   },
+   "evidence": "East side: a photograph of 2018, its camera set on this hall's corner and eaves (+-4 cm); roof: laser scan of 2023; west side: a photograph of March 2023 (+-15 cm, half hidden by trees).",
+   "unverified": "The piers in the middle of the passage and the lamps in its ceiling (part named UNVERIFIED). In text only: two of the five windows of the west side, which repeats the east side (the photograph shows three of them).",
+   "s": [
+    69.2,
+    81.36
+   ],
+   "u": [
+    7.05,
+    21.25
+   ],
+   "z": [
+    141.63,
+    145.7
+   ],
+   "windows": {
+    "s": [
+     [
+      69.46,
+      71.2
+     ],
+     [
+      71.98,
+      73.7
+     ],
+     [
+      74.22,
+      75.97
+     ],
+     [
+      76.5,
+      78.2
+     ],
+     [
+      79.05,
+      80.75
+     ]
+    ],
+    "z": [
+     142.53,
+     145.14
+    ],
+    "rail": 144.13,
+    "g": {
+     "back": 0.13,
+     "bar": 0.06,
+     "deep": 0.035
+    }
+   },
+   "piers": {
+    "s": [
+     [
+      71.3,
+      71.86
+     ],
+     [
+      78.26,
+      78.95
+     ]
+    ],
+    "deep": 0.56,
+    "proud": 0.06,
+    "middle": 14.15,
+    "z": [
+     138.0,
+     145.62
+    ]
+   },
+   "base": {
+    "z": [
+     138.0,
+     139.56,
+     139.72
+    ],
+    "out": 0.05,
+    "over": 0.09
+   },
+   "coping": {
+    "z": [
+     145.62,
+     145.79,
+     145.95
+    ],
+    "out": [
+     0.07,
+     0.1
+    ],
+    "rim": 0.28,
+    "roof": 145.79
+   },
+   "lamps": {
+    "s": [
+     73.6,
+     76.6
+    ],
+    "u": [
+     8.6,
+     11.4,
+     16.9,
+     19.7
+    ],
+    "size": [
+     0.6,
+     0.22
+    ],
+    "proud": 0.02
+   }
+  }
+ ]
+}
