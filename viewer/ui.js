@@ -352,7 +352,7 @@ export function createUI(app) {
   // while the walker stands where follow me put them, the view is the user's real position: the address holds no view
   // nor while the film plays: its poses and clock are not the user's view (stopping it restores the view, which writes)
   const writeHash = ({ shared = false } = {}) => {
-    if (!app.state.ready || tools.cinema?.running) return;
+    if (!app.state.ready || tools.cinema?.running || app.away) return;
     const v = currentView(), home = app.arrivalPose();
     // nor at the opening view in the light it opens in, so a reload opens on the poster again; a shared link always holds it
     const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
@@ -458,6 +458,7 @@ export function createUI(app) {
       ready: app.state.ready, hidden: document.hidden, owner: app.view.owner, route: !!app.route?.current || app.nav?.active,
       search: !!document.activeElement?.matches('input[type=search], input[type=text], textarea') || !list.hidden || !!document.querySelector('.route-pick:not([hidden])'),
       dialog: !!document.querySelector('dialog[open]') || !$('info').hidden || !welcome.hidden || waiting, sheet: narrow.matches && !$('panel').hidden, lowBattery: app.batteryLow,
+      away: !!app.away,
     }));
     // ?film=<programme> (viewer/film-shots.js) opens on the film, once the cover has lifted. The address loses it, so a
     // reload or a link shared later opens the view

@@ -13,7 +13,7 @@ Open 3D models of NJ college campuses (Blender 4.5 LTS, free public data) and a 
 3. All changes go through a PR into `main`. The `lint`, `viewer` and `repo-guard` checks must pass and conversations must be resolved. Opening a PR does not authorize merging it.
 4. Before a visual PR, render the same view before and after and attach both.
 5. Don't refactor `blender/montclair-state/scripts/`; it's a historical record. New helpers go in `blender/` or `tools/`.
-6. Viewer: no build step, no CDN, no bundler. Regenerate `models/` with `tools/web-export/`; don't hand-edit tiles. One campus, one scene: no scene switch. Exception, from the owner: a hidden NJ Transit ride from Montclair State University station to downtown Newark stays in the same Three.js scene, loads `models/newark/newark.glb` only when the visitor boards, and hides Montclair's groups while Newark is shown.
+6. Viewer: no build step, no CDN, no bundler. Regenerate `models/` with `tools/web-export/`; don't hand-edit tiles. One campus, one scene: no scene switch. Exception, from the owner ([PR #686](https://github.com/jamditis/campus-explorer/pull/686)): a hidden NJ Transit ride from Montclair State University station to downtown Newark stays in the same Three.js scene, loads `models/newark/newark.glb` only when the visitor boards, and hides Montclair's groups while Newark is shown.
 
 ## Viewer index
 

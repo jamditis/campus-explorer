@@ -477,7 +477,7 @@ export function createCinema(app) {
 
   /** Start. `programme`: a name in film-shots.js PROGRAMMES to begin with (?film=); without it they take turns. */
   async function start({ programme = null } = {}) {
-    if (phase !== 'off') return;
+    if (phase !== 'off' || app.away) return;
     wanted = Object.hasOwn(PROGRAMMES, programme ?? '') ? programme : null;
     const my = ++asked;
     phase = 'starting';

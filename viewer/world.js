@@ -117,11 +117,13 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   function addColliders(root, tile) {
-    const from = colliders.length;
-    collect(root);
-    for (let i = from; i < colliders.length; i++) colliders[i].tile = tile;
+    // a tile that finishes while Newark is shown belongs on the saved campus index, not the guest's
+    const into = guest && campusColliders ? campusColliders : colliders;
+    const from = into.length;
+    collect(root, into);
+    for (let i = from; i < into.length; i++) into[i].tile = tile;
   }
-  function collect(root) {
+  function collect(root, into = colliders) {
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
@@ -135,8 +137,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
       const big = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 15 && box.max.y - box.min.y < 150;
-      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; colliders.push(part); }
-      else colliders.push({ mesh: o, box, tris, big, glass });
+      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; into.push(part); }
+      else into.push({ mesh: o, box, tris, big, glass });
     });
   }
 

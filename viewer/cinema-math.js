@@ -368,6 +368,7 @@ export function idleBlock(f) {
   if (f.dialog) return 'dialog';
   if (f.sheet) return 'panel';
   if (f.lowBattery) return 'low battery';
+  if (f.away) return 'away';
   return null;
 }
 

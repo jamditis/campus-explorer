@@ -5,7 +5,7 @@ How the browser viewer is put together, and the contract its modules follow. Rea
 ## Rules
 
 - No build step. Plain ES modules. Libraries are vendored in `vendor/` and resolved by the import map in `index.html`. No CDN, no bundler, no npm dependency at run time.
-- One campus, one scene. The viewer loads every tile listed in `models/main/manifest.json` into a single world. There is no scene switch. The export merges the source `.blend` files (see "One campus" below). The owner's exception is the hidden NJ Transit ride to downtown Newark (`viewer/ride.js`): same scene, `models/newark/newark.glb` fetched only on boarding, Montclair groups hidden while Newark is shown, Newark disposed on the ride back.
+- One campus, one scene. The viewer loads every tile listed in `models/main/manifest.json` into a single world. There is no scene switch. The export merges the source `.blend` files (see "One campus" below). The owner's exception ([PR #686](https://github.com/jamditis/campus-explorer/pull/686)) is the hidden NJ Transit ride to downtown Newark (`viewer/ride.js`): same scene, `models/newark/newark.glb` fetched only on boarding, Montclair groups hidden while Newark is shown, Newark disposed on the ride back.
 - `models/` is generated. The viewer reads it and never changes it.
 - Modules in `viewer/` that do pure maths or data work must not import `three`, so `node --test` can run them without a browser.
 - Anything the viewer infers instead of reading from the model or from a cited source is marked as such in the interface, in plain words a visitor understands ("approximate", "read off a plan, may be a little off"); the word UNVERIFIED itself stays in object names, data notes and PR text, never on screen.

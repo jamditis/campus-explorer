@@ -405,7 +405,7 @@ stateDiagram-v2
 - **Reduced motion:** trains show only while `standing`, with the doors open. A film's still shot holds its train (`held`), and shows it wherever it stands.
 - **Minimap:** `app.renderPlain` hides the trains while it draws the pictures from above.
 - **Watch** (`#trains-watch`) changes to orbit mode if needed, then `app.flyTo` with `by: 'trains'`, so the tour stops as for any other move.
-- **Hidden ride** (`viewer/ride.js`, after the trains): idle until a walker is near a train standing at Montclair State (`boardingTrain`, `ride-math.js`). Boarding fetches Newark if needed, runs the ride (`riding`), then `app.away` is `'newark'`: campus groups hidden, world collision on the Newark root, Newark spawn. Near the Broad Street return train, boarding rides back, Newark is disposed, `app.away` is null, Montclair shown again. Skip ends the ride animation at once.
+- **Hidden ride** (`viewer/ride.js`, after the trains): idle until a walker is near a train standing at Montclair State (`boardingTrain`, `ride-math.js`). Boarding fetches Newark if needed, runs the ride (`riding`), then `app.away` is `'newark'`: campus groups hidden, world collision on the Newark root, Newark spawn. Campus tiles that finish loading while away join the saved campus collision index, not Newark's. The address bar is not rewritten from Newark poses, and the campus film does not start. Near the Broad Street return train, boarding rides back, Newark is disposed, `app.away` is null, Montclair shown again. Skip ends the ride animation at once.
 
 ### Ambient sound
 
