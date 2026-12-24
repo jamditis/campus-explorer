@@ -47,6 +47,7 @@ viewer/leaves.js    How those leaves are drawn: texture, geometry, and the shade
 viewer/growntrees.js The trees near the eye: grown in idle time after the first view, their meshes in leaf and bare, both by what the day asks for
 viewer/season-math.js Pure. For a day of the year and a species: the share of the leaves that is down, and the colour of the rest; the same for the woods beyond (see "Trees and shrubs")
 viewer/haze-math.js Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky
+viewer/triplanar-math.js Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from
 viewer/lamp-math.js Pure. Which glass is a lamp and how high it hangs, one point per post, the map of the light they throw, which of a tower's red lamps flash and when
 viewer/beacons.js   The red obstruction lamps of the TV tower: their glow, and the clock that makes some of them flash (see "Night sky")
 viewer/lamp-glsl.js The shader text that lights every material from that map
@@ -126,6 +127,7 @@ viewer/film-shots.js Plain data. The film's own shots and its programmes: which 
 viewer/cinema-math.js Pure. The film's plan (rows of a programme, shots made from the campus data), poses, the train, idle gate, restore
 viewer/shot-math.js Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too
 viewer/hud.js       Compass, scale bar, minimap; the position readout in the info panel
+viewer/map-picture.js The minimap's pictures: the model from above, toned as the canvas is, its pixels read back without a wait
 viewer/labels.js    Place labels drawn over the 3D view
 viewer/measure.js   Distance and height measuring tool
 viewer/sound.js     Ambient sound: opt-in loops of birds, insects, traffic and wind, mixed by the sun, height and streets
@@ -171,7 +173,8 @@ app = {
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
-  renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap), always in the light of a clear day; undoes view culling for it
+  renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap), always in the light of a clear day; undoes view culling for it.
+                               // The fog stays in the scene with no strength, and a target marked `isXRRenderTarget` gets the canvas's tone and encoding, so the view's own programs draw it
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
   isIdle(),          // true when the camera has been still for a moment
@@ -271,6 +274,8 @@ The scripted build (`blender/scripted/`) ships as `sw_` tiles. It has one folder
 Material categories come from the export as the `cat` extra on each material. Two rules were added for the southwest build and apply to every source: `turf` (artificial turf: the grass texture at a finer scale, no lawn tint, no grass tufts), and a see-through material whose category is not `glass` (chain-link, netting) stays see-through instead of becoming window glass.
 
 Relief comes from normal maps: ambientCG's for the photographed textures, and for the pictures drawn in code (pavers, brick, flagstones, octagons, ribs) one made of the picture's own heights by `viewer/relief-math.js`; `relief` in the picture's table says how deep its joints are in metres (UNVERIFIED). Cut stone and metal have none. A shader must not take relief from how a texture changes between two screen pixels: near the camera that gave every pixel of a rail or a stone a light of its own.
+
+The colour picture and its relief lie on a surface along the three axes of the world, each side weighed by the fourth power of how much the surface faces it (`viewer/triplanar-math.js`, used by `texturize` in `look.js`). A side with less than 2 % (`CUT`) is not read, and the others lose as much, so a side comes in from nothing and a slope shows no line: level ground, a lawn up to 20 degrees and a wall within 20 degrees of an axis read one side, a wall at an angle two. The relief fades out over 120 m (`RELIEF_END`) and past that it is not read. So level ground reads three pictures near the camera and two farther off (the colour, the same at a larger scale, the relief) where all sides would be nine. A read inside a branch takes the detail level from the pixel steps of the place, worked out before the branch (`textureGrad`): a plain `texture2D` there is undefined where a neighbour pixel skips it. Against nine reads at every pixel a picture of the campus differs by 1 of 255 levels in under 1 % of its pixels and by at most 5 in single ones; `tests/triplanar.test.mjs` holds the formula in JavaScript to it.
 
 For an untextured `Roof_tile_or_membrane` export, the viewer uses the surface normal to choose terracotta on slopes, grey membrane on level roof runs, and stucco on near-vertical risers. Only the sloped faces take the clay tiles. Explicit clay materials take one clay, `CLAY_ROOF_TONE` in `viewer/tone.js`, whatever red, pale peach or grey the exported surface has: the tone is measured on the roofs of eight drone photographs (see "Daylight against the photographs"). The roofs differ a little from building to building; the viewer has one clay for all.
 
@@ -466,6 +471,10 @@ python3 tools/skyline/check.py DATA                      # the 60 highest known 
   see "Flight limit". The model's far ground ends 23.3 km east, 17.9 km south and 3.3 km north of the campus and the city
   goes on: what would hang in the air past that end as seen from the campus is left out (`shows`), and the viewer fades
   the rest as the eye rises and a gap opens under it (`grounded`), so from high up the city keeps to its ground.
+- **The sky comes after the solids.** Its box lies at the far end of the depth buffer and writes no depth, and `look.js`
+  draws it last of all that is solid (`sky.renderOrder`), so its shader runs only where nothing stands before it: solids
+  cover more than half of most pictures. What is seen through (stars, moon, skyline, rain, glass, glows) is drawn after all solids,
+  so after the sky too. A new solid thing takes a `renderOrder` under the sky's (`tests/look.test.mjs`).
 - **Order of drawing.** 17 km away the depth buffer has steps of 170 m in walk mode and cannot tell one tower from the
   next. The faces are stored far to near and drawn in that order without writing depth, after the ground and before
   glass and labels; ridges, houses and trees hide them by the depth test. No tool may sort or merge this file:
@@ -501,7 +510,7 @@ and Metropolitan Life, and others. Which windows are lit is a pattern, not data.
 **Lamps** are one mesh of points in each of the two files (`lights.py`): street lamps along the real streets, where no
 ridge hides them; the lamps on the bridge's cables; and a red light on every top that the FAA lists as lit and on every
 tower of 200 m or more, pulsing once in 2.5 seconds on the sway clock (`look.setSway`), so it pulses only while frames are
-drawn. A lit mast over 46 m has a second one, steady, at half its height. In a wide view the lamps at the towers' feet
+drawn: under drifting cloud a still view toward them is drawn often enough for it (`look.pulses`, see "Weather"). A lit mast over 46 m has a second one, steady, at half its height. In a wide view the lamps at the towers' feet
 share pixels, so they fade with the lens (`lampGain`) and only the highest red lights show (`redGain`); within 3 km a lamp
 keeps its strength and grows a little (`lampSize`). Spacing and colours of the lamps UNVERIFIED, set by a night photograph
 from the campus.
@@ -1046,9 +1055,11 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   the eye each: a small one with drops you can follow, and behind it a wide one that makes the curtain; splashes have a third.
   The shader keeps each drop at its place in the world while the box moves with the eye. In a lens longer than the usual
   50 degrees the boxes move ahead into the narrow view (`fallAhead`), so that about as many drops show.
-- **Drawing.** Rain and snow draw a still view 30 times a second (15 on the lite profile) and drifting cloud 8 (4), for 2
+- **Drawing.** Rain and snow draw a still view 30 times a second (15 on the lite profile) and drifting cloud 4, for 2
   minutes after the last input (45 s on lite; as long as a film or the tour runs); a drying or melting ground draws 2 until
-  it is done. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still
+  it is done. A closed sheet of cloud, but for a storm's, draws 1: it drifts so slowly and is so soft that no pixel changes by more
+  than 2 of 255 in a second (`drawRate`). The film draws its clouds 8 times a second (4), and so does a night view toward New
+  York, whose red lights pulse with the frames that are drawn. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still
   change. Lightning is left out with reduced motion; its flashes are 7 s or more apart, two pulses at most.
 - **Sound** (`viewer/weather-sound.js`): rain and thunder made in the browser, through the ambient sound's gain, so silent until
   that is on, and as loud as the weather is then. Thunder comes with the speed of sound, up to 50 s after its flash; a cut to other weather, or the speaker going off,

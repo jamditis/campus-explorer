@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
 import { AIR, airPower, smooth, melt, litAt, WINDOWS, windowPixels, mixFor, pane, LIT_PANE, litPane, mastWidth, mirrored, MIRROR, aureole, sunUp, gather, lampSize, lampGain, redGain, pulse, GROUND, aloft, grounded } from '../viewer/skyline-math.js';
 import { HAZE_CUT, HAZE_AT, towerFog } from '../viewer/skyline-glsl.js';
 import { transmittance, transmittanceRgb, HAZE_RGB, HAZE_END } from '../viewer/haze-math.js';
@@ -174,4 +175,14 @@ test('the end of the ground is where the model\'s far ground ends', () => {
   const { min, max } = gltf.accessors[prim.attributes.POSITION];
   const at = (v, k) => node.translation[k] + node.scale[k] * v[k] / 32767; // the frame of the file: x, up, south
   near(-at(min, 0), GROUND.west, 1); near(at(max, 0), GROUND.east, 1); near(at(max, 2), GROUND.south, 1); near(-at(min, 2), GROUND.north, 1);
+});
+
+test('the red lights pulse in a night view that is not turned away from the city', async () => {
+  register('./three-hook.mjs', import.meta.url);
+  const THREE = await import('three'), { createSkyline } = await import('../viewer/skyline.js'), sky = createSkyline({}, { through: {}, layer: '' }), camera = new THREE.PerspectiveCamera();
+  const at = bearing => { const b = bearing * Math.PI / 180; camera.lookAt(Math.sin(b), 0, -Math.cos(b)); return sky.pulses(camera); };
+  const night = city => sky.light({ sun: new THREE.Vector3(0, 1, 0), el: 40, color: new THREE.Color(), clear: 1, city, hour: 21 });
+  night(0); assert.equal(at(124), false, 'by day they are off'); night(1);
+  for (const b of [30, 75, 124, 180, 225]) assert.equal(at(b), true, `bearing ${b}: one stands within 50 degrees of the middle of the view`);
+  for (const b of [260, 307, 350]) assert.equal(at(b), false, `bearing ${b}`);
 });

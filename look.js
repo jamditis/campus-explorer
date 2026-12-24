@@ -35,6 +35,7 @@ import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
 import { reliefPixels } from './viewer/relief-math.js';
+import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 export { fixTone, fixCat };
 
@@ -226,6 +227,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- sky and sun. setSun() moves the sun; the caller supplies a real solar position ---
   const sky = new Sky(); sky.scale.setScalar(18000); sky.material.fog = false;
+  // the last of the solids: it lies at the far end of the depth buffer and writes none, so only the pixels nothing covers
+  // pay for its shader. Stars, moon, skyline and all that is seen through come after the solids anyway, over it
+  sky.renderOrder = 100;
   sky.rotation.set(0.3, 0.5, 0.7); // its shader reads directions only. Unturned, a view along whole numbers can have a corner of the box in the camera's plane, and that side is not drawn
   const u = sky.material.uniforms;
   u.turbidity.value = 2.2; u.rayleigh.value = 2.2; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; // a clear blue zenith over a paler horizon (UNVERIFIED, set by eye)
@@ -234,8 +238,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const HORIZON = new THREE.Color('#c6d4e1');
   // aerial perspective: on a clear day about 6 % haze at 2 km, 10 % at 3 km and a third (of the red light) at New York, as in
   // clear-day photographs; the far term (HAZE.shape) takes over at about 2.7 km. Its colour is read off the sky (sampleHorizon)
-  // the look's own fog: renderPlain lends the scene's slot out, so the haze is always set on this object and the
-  // slot is given it back, whatever happened while it was lent
+  // it stays in the scene (three makes other programs for a scene without fog): renderPlain only takes its strength away
   const FOG = new THREE.FogExp2(HORIZON, STATES.clear.near);
   scene.fog = FOG;
   scene.background = HORIZON;
@@ -1038,7 +1041,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
             float cover = caIn ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            if (wxWoods[${2 * SORTS.length}].a > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
@@ -1174,12 +1177,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
           ${roof ? ROOF_GLSL : ''}
-          vec4 tpSample(vec3 p, vec3 w) {
-            return texture2D(tpMap, p.zy) * w.x + texture2D(tpMap, p.xz) * w.y + texture2D(tpMap, p.xy) * w.z;
-          }`)
+          ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
-            vec3 w = pow(abs(normalize(vTpNrm)), vec3(4.0)); w /= (w.x + w.y + w.z);
             if (tpMixedRoof > 0.5) {
               // The Blender roof material uses terracotta on slopes, membrane on flat runs and stucco on risers.
               // The flattened glTF has one material, so select each finish from the world normal.
@@ -1196,10 +1196,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec2 rq = vRoof.xy * ROOF_TILE; vec4 t4 = texture2D(tpMap, rq);
             tpH = mix(0.5, t4.a, lay * tpTile);
             vec3 t = mix(vec3(1.0), t4.rgb * 2.7, lay) * clayTone(mix(vTpPos.xz * 4.0, rq, lay), lay);` : `
-            vec4 t4 = tpSample(vTpPos * tpScale, w);
+            vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p); tpW = tpShares(normalize(vTpNrm));
+            vec4 t4 = tpSample(p, tpW, dx, dy);
             tpH = mix(0.5, t4.a, tpTile);
             vec3 t = t4.rgb;
-            if (tpMacro > 0.5) t = mix(t, tpSample(vTpPos * tpScale * 0.13 + 0.37, w).rgb, 0.35);
+            if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
             {
@@ -1228,27 +1229,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           { float tpS = mix( tpSpec/*caWet*/, 1.0, wxGloss ); reflectedLight.directSpecular *= tpS; reflectedLight.indirectSpecular *= tpS; }`)
         .replace('#include <normal_fragment_maps>', roof ? `#include <normal_fragment_maps>
-          if (vRoof.z > 0.5) {
-            // the tile's relief in the slope's own frame: along the eave, down the slope, out of the roof
-            float fade = clamp(1.0 - length(vViewPosition) / 120.0, 0.0, 1.0);
-            vec3 Nw = normalize(vTpNrm), Tw = normalize(vec3(Nw.z + 1e-6, 0.0, -Nw.x)), tn = texture2D(tpNMap, vRoof.xy * ROOF_TILE).xyz * 2.0 - 1.0;
-            vec3 Nb = normalize(Tw * tn.x + cross(Tw, Nw) * tn.y + Nw * tn.z);
-            normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade * tpTile);
+          {
+            float fade = ${FADE} * tpTile; vec2 p = vRoof.xy * ROOF_TILE, dx = dFdx(p), dy = dFdy(p);
+            if (vRoof.z > 0.5 && fade > 0.0) {
+              // the tile's relief in the slope's own frame: along the eave, down the slope, out of the roof
+              vec3 Nw = normalize(vTpNrm), Tw = normalize(vec3(Nw.z + 1e-6, 0.0, -Nw.x)), tn = textureGrad(tpNMap, p, dx, dy).xyz * 2.0 - 1.0;
+              vec3 Nb = normalize(Tw * tn.x + cross(Tw, Nw) * tn.y + Nw * tn.z);
+              normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade);
+            }
           }` : hasN ? `#include <normal_fragment_maps>
           {
-            // triplanar normal map, whiteout blend (world space), added to the view-space normal
-            float fade = clamp(1.0 - length(vViewPosition) / 120.0, 0.0, 1.0);
-            vec3 Nw = normalize(vTpNrm);
-            vec3 w = pow(abs(Nw), vec3(4.0)); w /= (w.x + w.y + w.z);
-            vec3 p = vTpPos * tpScale;
-            vec3 tx = texture2D(tpNMap, p.zy).xyz * 2.0 - 1.0;
-            vec3 ty = texture2D(tpNMap, p.xz).xyz * 2.0 - 1.0;
-            vec3 tz = texture2D(tpNMap, p.xy).xyz * 2.0 - 1.0;
-            vec3 nx = vec3(tx.xy + Nw.zy, abs(tx.z) * Nw.x);
-            vec3 ny = vec3(ty.xy + Nw.xz, abs(ty.z) * Nw.y);
-            vec3 nz = vec3(tz.xy + Nw.xy, abs(tz.z) * Nw.z);
-            vec3 Nb = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
-            normal = normalize(normal + mat3(viewMatrix) * (Nb - Nw) * tpNStr * fade * tpTile);
+            float fade = ${FADE}; vec3 p = vTpPos * tpScale, dx = dFdx(p), dy = dFdy(p);
+            if (fade > 0.0) { // no relief is left past it: nothing to read
+              vec3 Nw = normalize(vTpNrm);
+              normal = normalize(normal + mat3(viewMatrix) * (tpRelief(Nw, p, tpW, dx, dy) - Nw) * tpNStr * fade * tpTile);
+            }
           }` : '#include <normal_fragment_maps>');
     };
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
@@ -1460,24 +1455,33 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
   function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
-  /** Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day. */
+  /**
+   * Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day.
+   * A target with `isXRRenderTarget` gets the canvas's tone and encoding (viewer/map-picture.js), any other linear light.
+   */
   function renderPlain(cam, target) {
-    const auto = sun.shadow.needsUpdate, giveBack = lendDaylight();
+    const auto = sun.shadow.needsUpdate, giveBack = lendDaylight(), day = exposureAt(90);
     skyline.show(false);
     const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x, woods = WXG.WOODS.value.slice(); G.x = G.y = G.w = WX.shade.value.x = 0; WXG.WOODS.value.set(woodsOn(null)); // the minimap keeps its lawns, roads and leaves
-    scene.fog = null; sky.visible = false; glow.visible = false; beacons.show(false);
-    // screen-size culling was decided for the main camera: show everything for this one, then cull again
-    for (const it of items) if (!it.o.userData.treeLod) it.o.visible = true;
+    // the fog stays in the scene with no strength, and the tone stays on: with either gone three checks the program of
+    // every material again, here and for the next picture of the view, and links those it does not have
+    const thick = FOG.density, layer = WX.fog.value.x, out = HAZE.sun.value.y, tone = renderer.toneMappingExposure;
+    FOG.density = WX.fog.value.x = 0; renderer.toneMappingExposure = day;
+    HAZE.sun.value.y = target && !target.isXRRenderTarget ? day : 0; // linear light: the haze shader tones, mixes and undoes it as on High
+    sky.visible = false; glow.visible = false; beacons.show(false);
+    // screen-size culling was decided for the main camera: show everything for this one, then hide the same again
+    const hidden = []; for (const { o } of items) if (!o.visible && !o.userData.treeLod) { hidden.push(o); o.visible = true; }
     // a render that throws (a lost WebGL context) must not leave the scene without its fog, sky or glow: the
-    // restored context draws the scene as it is left, and the haze writes to the fog (#295)
+    // restored context draws the scene as it is left (#295)
     try {
       renderer.setRenderTarget(target); renderer.render(scene, cam);
     } finally {
       renderer.setRenderTarget(null);
-      scene.fog = FOG; sky.visible = true; glow.visible = lampsOn(); beacons.show(true); sun.shadow.needsUpdate = auto;
+      FOG.density = thick; WX.fog.value.x = layer; HAZE.sun.value.y = out; renderer.toneMappingExposure = tone;
+      sky.visible = true; glow.visible = lampsOn(); beacons.show(true); sun.shadow.needsUpdate = auto;
       skyline.show(true);
       Object.assign(G, was); WX.shade.value.x = shade; WXG.WOODS.value.set(woods); giveBack();
-      cull(true);
+      for (const o of hidden) o.visible = false;
     }
   }
   function fixMaterials(root) {
@@ -1888,6 +1892,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   return {
     applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
+    get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
     haze: HAZE, nightSky: NIGHT_SKY, // tests and tuning
     lampLights: pools, // the lamps nearest the view: place, colour, candela (precip.js: what falls shines in them)

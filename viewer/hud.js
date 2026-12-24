@@ -1,19 +1,18 @@
 // Heads-up display over the 3D view: compass, scale bar and a top-down minimap, and the position readout in the
 // info panel (#info-position).
-// DOM only, except the minimap picture, which is the model itself drawn once from above into a
-// render target and kept as a static image until tiles change.
+// DOM only, except the minimap picture, which is the model itself drawn once from above
+// (map-picture.js) and kept as a static image until a tile comes in that it does not show.
 import * as THREE from 'three';
 import { CAMPUS, compassPoint, convergenceDeg, formatLatLon, localToLatLon } from './geo.js';
 import {
   metresPerPixel, niceScale, formatScale, formatElevation, mapExtent, mapToWorld,
-  northOffset, northYaw, horizontalFov, headingLabel, toneMapToSrgb, mapSpan, centredExtent,
+  northOffset, northYaw, horizontalFov, headingLabel, heldBy, addsToMap, mapGap, mapSpan, centredExtent,
 } from './hud-math.js';
 import { standY, outsideRoof, isDeck } from './rooms-math.js';
-import { exposureAt } from './haze-math.js';
+import { createMapPicture } from './map-picture.js';
 
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
-const MAP_GAP_MS = 2000;       // re-render the map picture at most every 2 s while tiles arrive
 const NEAR_M = 400;            // the close picture round the focus, in metres: a walk's 220 m map at 1.3 to 2.6 px a metre
 const NEAR_SPAN = 280;          // the map uses and refreshes the close picture when it shows this many metres or fewer
 const NEAR_MOVE = 50;          // redraw the close picture once the focus is this far from its middle
@@ -47,7 +46,7 @@ function save(on) {
  * Emits `hud:map` { on } whenever the minimap is shown or hidden.
  */
 export function createHud(app) {
-  const { camera, controls, renderer } = app;
+  const { camera, controls } = app;
   const overlay = document.getElementById('overlay');
   // the whole campus from above: about 2 m a pixel, 4 on the lite profile, where graphics memory is short
   const MAP_PX = app.world.profile === 'lite' ? 512 : 1024;
@@ -175,12 +174,14 @@ export function createHud(app) {
   }
 
   // ---- minimap picture ----
-  let ext = null, target = null, buffer = null, stale = true, timer = 0, lastMap = -Infinity, rush = false;
-  let mapCost = 0; // milliseconds the last map picture took: it draws the whole campus and reads the pixels back
+  let ext = null, stale = true, timer = 0, lastMap = -Infinity, rush = false;
+  let mapCost = 0; // milliseconds from asking for the last map picture to its pixels: it draws the whole campus
   let nearCost = 0; // the same for the close picture, which draws far less
-  const canFloat = renderer.extensions.has('EXT_color_buffer_float');
+  const picture = createMapPicture(app, MAP_PX, PAPER);
+  let busy = false, gone = false; // a picture is on its way from the graphics card; the HUD was taken down
   const ctx = pic.getContext('2d'), nctx = nearPic.getContext('2d'), sctx = screen.getContext('2d');
-  let near = null, nearStale = true; // the close picture's extent; tiles changed since it was drawn
+  let near = null, nearStale = true; // the close picture's extent; a tile came in since that it does not show
+  let held = heldBy([]), nearHeld = held, nearFor = null; // what each picture shows of every tile; where the close one was asked for
   let shownExt = null, drawDue = true, lastDraw = -Infinity, walks = null, streets = null;
   // the walking paths and streets from OpenStreetMap (viewer/paths.json), in world metres
   fetch('./viewer/paths.json').then(r => r.json()).then(j => {
@@ -198,22 +199,24 @@ export function createHud(app) {
   }
   new ResizeObserver(fitScreen).observe(view);
 
-  /** Draw the campus from straight above into the picture. Returns false if there is nothing to draw. */
-  function renderMap() {
+  /** Draw the campus from straight above into the picture. Resolves to false if there is nothing to draw. */
+  async function renderMap() {
     const b = app.bounds;
     if (b.isEmpty() || !isFinite(b.min.x) || !isFinite(b.max.y)) return false;
     const e = mapExtent(b.min.x, b.min.z, b.max.x, b.max.z);
-    mapCost = render(e, ctx);
-    ext = e; stale = false;
+    stale = false; held = heldBy(app.world.tiles); // now: what comes in while the pixels are on their way counts again
+    mapCost = await render(e, ctx);
+    ext = e;
     return true;
   }
   /** The close picture, centred on the focus. */
-  function renderNear() {
+  async function renderNear() {
     if (app.bounds.isEmpty() || !isFinite(app.bounds.max.y)) return false;
     app.focus(_f);
-    const e = centredExtent(_f.x, _f.z, NEAR_M);
-    nearCost = render(e, nctx);
-    near = e; nearStale = false;
+    const e = nearFor = centredExtent(_f.x, _f.z, NEAR_M);
+    nearStale = false; nearHeld = heldBy(app.world.tiles);
+    nearCost = await render(e, nctx);
+    near = e;
     return true;
   }
   /**
@@ -227,7 +230,8 @@ export function createHud(app) {
     if (Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE) return 'moved';
     return nearStale ? 'stale' : false;
   }
-  function render(e, into) {
+  /** Resolves to the milliseconds it took. Nothing waits for the graphics card: the pixels come some frames later. */
+  async function render(e, into) {
     const b = app.bounds, half = e.size / 2;
     const cx = e.x0 + half, cz = e.z0 + half, top = b.max.y + 100;
     const began = performance.now();
@@ -235,44 +239,9 @@ export function createHud(app) {
     cam.up.set(0, 0, -1); // north (-Z) at the top of the picture, east to the right
     cam.position.set(cx, top, cz); cam.lookAt(cx, b.min.y, cz);
     cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-    if (!target) {
-      // render targets skip tone mapping and sRGB output in three.js; read linear floats and do both here
-      target = new THREE.WebGLRenderTarget(MAP_PX, MAP_PX, { type: canFloat ? THREE.FloatType : THREE.UnsignedByteType });
-      buffer = canFloat ? new Float32Array(MAP_PX * MAP_PX * 4) : new Uint8Array(MAP_PX * MAP_PX * 4);
-    }
-    // keep the background clear so empty ground shows as paper, then put everything back as it was
-    const prevTarget = renderer.getRenderTarget(), prevColor = renderer.getClearColor(new THREE.Color());
-    const prevAlpha = renderer.getClearAlpha(), prevBg = app.scene.background;
-    app.scene.background = null; renderer.setClearColor(0x000000, 0);
-    try {
-      app.renderPlain(cam, target);
-      renderer.readRenderTargetPixels(target, 0, 0, MAP_PX, MAP_PX, buffer);
-    } finally {
-      app.scene.background = prevBg; renderer.setClearColor(prevColor, prevAlpha); renderer.setRenderTarget(prevTarget);
-    }
-    paint(buffer, canFloat ? 1 : 1 / 255, into);
+    into.putImageData(new ImageData(await picture.take(cam), MAP_PX, MAP_PX), 0, 0);
     lastMap = performance.now();
-    drawDue = true; // a new picture under the map
     return lastMap - began;
-  }
-  function paint(src, k, into) {
-    const img = ctx.createImageData(MAP_PX, MAP_PX), dst = img.data, rgb = [0, 0, 0];
-    const exposure = exposureAt(90); // the picture is of a clear day at every hour (look.js renderPlain)
-    for (let y = 0; y < MAP_PX; y++) {
-      const from = (MAP_PX - 1 - y) * MAP_PX * 4, to = y * MAP_PX * 4; // GL rows run bottom up
-      for (let x = 0; x < MAP_PX * 4; x += 4) {
-        const i = from + x, o = to + x;
-        // nothing drawn: the cleared colour exactly. Alpha alone is no test: the ground's shaders write low alpha, which
-        // turned the whole campus ground into blank paper
-        if (src[i + 3] === 0 && src[i] === 0 && src[i + 1] === 0 && src[i + 2] === 0) { dst[o] = PAPER[0]; dst[o + 1] = PAPER[1]; dst[o + 2] = PAPER[2]; }
-        else {
-          toneMapToSrgb(src[i] * k, src[i + 1] * k, src[i + 2] * k, exposure, rgb);
-          dst[o] = rgb[0]; dst[o + 1] = rgb[1]; dst[o + 2] = rgb[2];
-        }
-        dst[o + 3] = 255;
-      }
-    }
-    into.putImageData(img, 0, 0);
   }
   let timerAt = 0;
   /** Try for a picture in `delay` ms, or sooner if one is already due later (a close picture must not wait out the
@@ -283,22 +252,30 @@ export function createHud(app) {
     clearTimeout(timer);
     timer = setTimeout(tryMap, delay); timerAt = at;
   }
-  function tryMap() {
+  async function tryMap() {
     timer = 0;
     const due = mapOn && nearDue();
-    if (!mapOn || !(stale || due)) return;
-    if (!app.isIdle() || app.view.owner === 'film') return schedule(500); // never stall a moving camera, nor a film between two shots
-    // a slow GPU spends at most about 5% of the loading time on map pictures; a walker who stopped where the map has
-    // no close picture gets one after a short gap (it draws only 400 m, and only once the view rests)
-    const gap = due === 'moved' ? Math.max(300, nearCost * 4) : Math.max(MAP_GAP_MS, mapCost * 20);
-    const wait = rush ? 0 : gap - (performance.now() - lastMap);
+    if (busy || !mapOn || !(stale || due)) return; // busy: the picture under way asks again when it is there
+    if (!app.isIdle() || app.view.owner === 'film' || !picture.ready) return schedule(500); // never stall a moving camera, nor a film between two shots
+    const wait = rush ? 0 : mapGap(due === 'moved', due === 'moved' ? nearCost : mapCost) - (performance.now() - lastMap);
     if (wait > 0) return schedule(wait);
-    rush = false;
+    rush = false; busy = true;
+    let there = false;
     // the close picture first whenever the map shows it: a fresh whole-campus picture under a stale close one would not show
-    if (!(due ? renderNear() : renderMap())) schedule(1000);
+    try { there = await (due ? renderNear() : renderMap()); } catch (e) { console.warn('the map picture did not come', e); if (due) nearStale = true; else stale = true; } // a lost WebGL context
+    busy = false;
+    if (gone) return;
+    drawDue = true; if (mapOn) drawMap(); // now: the view may be still, with no frame to come
+    if (!there) schedule(1000);
     else if (stale || nearDue()) schedule(0); // the other picture, after its gap
   }
-  function onTile() { stale = true; nearStale = true; schedule(250); }
+  /** A tile or its far version came in: the pictures that do not show it yet are old. */
+  function onTile({ tile }) {
+    const whole = addsToMap(tile, held, 1), close = !!nearFor && addsToMap(tile, nearHeld, 2, nearFor);
+    if (whole) stale = true;
+    if (close) nearStale = true;
+    if (whole || close) schedule(250);
+  }
   function onComplete() { stale = true; nearStale = true; rush = true; schedule(0); }
 
   // ---- the minimap: centred on the focus, north up, zoomed by mode (mapSpan) ----
@@ -413,8 +390,9 @@ export function createHud(app) {
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
     app.on('tile', onTile),
+    app.on('far', onTile),
     app.on('scene:complete', onComplete),
-    app.on('scene:start', () => { stale = true; }),
+    app.on('scene:start', () => { stale = nearStale = true; held = nearHeld = heldBy([]); }),
   ];
   updateMarks(updateCompass());
   if (app.state.ready) schedule(0);
@@ -426,7 +404,7 @@ export function createHud(app) {
     dispose() {
       for (const off of offs) off();
       clearTimeout(timer); timer = 0;
-      target?.dispose(); target = null;
+      gone = true; picture.dispose();
       root.remove(); readout.remove();
     },
   };

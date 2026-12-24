@@ -90,6 +90,16 @@ test('nothing is drawn for ever', () => {
   assert.equal(W.drawRate(o), 30); assert.equal(W.drawRate({ ...o, lite: true }), 15); assert.equal(W.drawRate({ ...o, still: 121 }), 2); assert.equal(W.drawRate({ ...o, still: 121, owner: 'film' }), 30);
   assert.equal(W.drawRate({ ...o, still: 121, ground: false }), 0); assert.equal(W.drawRate({ ...o, reduced: true, ground: false }), 0); assert.equal(W.drawRate({ ...o, battery: true, ground: false }), 0);
 });
+test('clouds are drawn as often as one can tell: a closed sheet drifts by under a step of the screen a second', () => {
+  assert.deepEqual(W.NAMES.filter(n => W.closedSheet(W.STATES[n])).sort(), ['fog', 'overcast', 'rain', 'snow'], 'not the storm: its underside is torn, and fast');
+  assert.equal(W.closedSheet({ ...W.STATES.overcast, cover: 0.9 }), false, 'its edge is in the sky');
+  const o = { falls: false, clouds: true, sheet: false, ground: false, still: 0, lite: false, reduced: false, battery: false, owner: null };
+  assert.equal(W.drawRate(o), 4); assert.equal(W.drawRate({ ...o, lite: true }), 4); assert.equal(W.drawRate({ ...o, sheet: true }), 1); assert.equal(W.drawRate({ ...o, sheet: true, lite: true }), 1);
+  assert.equal(W.drawRate({ ...o, sheet: true, ground: true }), 2, 'a wet ground dries under it'); assert.equal(W.drawRate({ ...o, sheet: true, still: 121 }), 0);
+  assert.equal(W.drawRate({ ...o, sheet: true, owner: 'film', still: 999 }), 8, 'the film keeps its own'); assert.equal(W.drawRate({ ...o, falls: true, sheet: true }), 30);
+  assert.equal(W.drawRate({ ...o, pulses: true }), 8); assert.equal(W.drawRate({ ...o, sheet: true, pulses: true }), 8); assert.equal(W.drawRate({ ...o, sheet: true, pulses: true, lite: true }), 4);
+  assert.equal(W.drawRate({ ...o, clouds: false, pulses: true }), 0, 'under a clear sky they ask for nothing'); assert.equal(W.drawRate({ ...o, pulses: true, still: 121 }), 0);
+});
 test('rainbow: a low sun after rain, none at night, at noon in June or in falling rain', () => {
   const S = W.STATES; assert.ok(W.bowOf(S.clear, 1, 9.3) > 0.9); assert.equal(W.bowOf(S.clear, 1, 60), 0); assert.equal(W.bowOf(S.clear, 1, -3), 0); assert.equal(W.bowOf(S.rain, 1, 9.3), 0); assert.equal(W.bowOf(S.clear, 0, 9.3), 0);
 });
