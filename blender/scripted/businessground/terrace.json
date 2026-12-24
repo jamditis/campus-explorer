@@ -29,7 +29,7 @@
  ],
  "strips": [
   {"name": "bg walk at the north annexe", "kind": "concrete", "centre": [[-255.85, 210.9], [-255.85, 222.6]], "width": 1.85, "evidence": "2023 LiDAR intensity"},
-  {"name": "bg walk east of the east stand", "kind": "concrete", "centre": [[-227.4, 47.01], [-212.92, 122.7, 89.58], [-213.65, 152.6]], "width": 3.4, "evidence": "LiDAR 2023 intensity; NAIP August 2023; NJ 2020 ortho; drone photos October 2024", "layer": 5.1},
+  {"name": "bg walk east of the east stand", "kind": "concrete", "centre": [[-213.38, 141.54], [-213.65, 152.6]], "width": 3.4, "evidence": "LiDAR 2023 intensity; NAIP August 2023; NJ 2020 ortho; drone photos October 2024", "layer": 5.1},
   {"name": "bg walk to the stair down to the road", "kind": "concrete", "centre": [[-256.78, 170.34], [-271.5, 180.72], [-272.66, 181.67]], "width": 2.35, "evidence": "LiDAR 2023 intensity; NAIP August 2023; NJ 2020 ortho", "layer": 5}
  ],
  "curbs": [
