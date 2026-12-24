@@ -10,6 +10,9 @@
   {"name": "sb road between the quads and webster", "kind": "asphalt", "ring": [[131.0, 278.0], [124.4, 252.0], [125.2, 248.6], [125.63, 249.64], [138.36, 280.76], [162.15, 336.09], [163.6, 338.6], [168.4, 337.2], [168.1, 347.4], [168.14, 353.0], [161.21, 353.0], [159.15, 349.0], [155.25, 342.45], [153.85, 339.95], [145.8, 326.4], [144.9, 324.25], [142.0, 322.45], [139.37, 323.3], [133.53, 325.8], [130.68, 319.19], [137.84, 316.1, 4.0], [139.6, 313.75], [141.2, 310.6], [140.85, 308.55], [137.4, 298.5], [134.2, 290.2]], "road": true, "layer": 3, "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "the south kerb of the arm toward Quad Road lies in shadow on the ortho: from the LiDAR"},
   {"name": "sb walk along the street", "kind": "concrete", "ring": [[118.9, 234.6], [119.2, 236.2], [125.2, 250.0], [125.63, 249.64], [138.36, 280.76], [162.15, 336.09], [163.2, 338.0], [164.6, 337.3], [164.4, 336.9], [152.45, 309.0], [139.9, 280.1], [131.05, 259.9], [127.35, 250.1], [121.55, 236.3], [121.2, 234.3], [121.6, 232.6], [122.7, 231.3], [124.2, 230.6], [129.35, 228.35], [126.95, 222.0], [124.9, 222.8], [127.3, 226.9], [122.6, 228.7], [120.9, 230.1], [119.4, 232.2]], "layer": 5, "evidence": "NJ 2020 ortho", "unverified": "its joints"},
   {"name": "sb walk toward Richardson Hall", "kind": "concrete", "ring": [[126.95, 222.0], [122.3, 210.9], [121.2, 210.9], [116.9, 214.6], [119.2, 224.9], [124.9, 222.8]], "layer": 4.95, "evidence": "NAIP August 2023", "unverified": "its west edge lies under the hall in the ortho and is read from the 2023 picture to about 0.5 m"},
+  {"name": "sb hatched corner of the turning place", "kind": "asphalt", "ring": [[111.85, 225.76], [114.56, 224.55], [119.72, 222.21], [124.05, 220.38], [125.3, 222.75], [111.6, 228.5]], "layer": 5.1, "evidence": "drone photo July 2017; NJ 2020 ortho: yellow stripes"},
+  {"name": "sb warning strip at the apron", "kind": "brick", "ring": [[119.96, 221.19], [120.21, 221.76], [122.7, 220.76], [122.45, 220.16]], "layer": 6, "evidence": "drone photo July 2017: a red brown strip where the apron meets the asphalt", "unverified": "brick or plates with studs"},
+  {"name": "sb walk beside the turning place", "kind": "concrete", "ring": [[112.7, 226.05], [119.4, 223.5], [119.6, 221.0], [118.9, 220.7], [112.7, 223.35]], "layer": 4.96, "evidence": "NJ 2020 ortho, its shade opened"},
   {"name": "sb brick strip beside the turning place", "kind": "brick_pavers", "ring": [[129.35, 228.35], [131.3, 227.55], [128.6, 220.9], [125.6, 213.9], [123.75, 214.5], [126.95, 222.0]], "layer": 6, "evidence": "NJ 2020 ortho and NAIP August 2023", "unverified": "its bond; its south end is read from the 2023 picture only"},
   {"name": "sb service road", "kind": "asphalt", "ring": [[161.0, 318.2], [170.5, 314.0], [177.2, 310.0], [181.9, 306.0], [184.1, 301.5], [183.9, 297.2], [182.6, 290.5], [178.6, 281.5], [174.6, 270.5], [171.9, 260.5], [169.8, 254.5], [167.2, 248.3], [160.4, 239.7], [151.4, 223.8], [143.3, 210.2], [136.4, 194.0], [134.5, 190.0], [129.0, 192.0], [131.9, 194.9], [134.3, 200.0], [136.3, 205.4], [133.6, 208.0], [128.9, 210.0], [122.2, 212.6], [124.3, 215.0], [129.0, 213.6], [134.2, 211.1, 2.0], [137.6, 207.6], [141.0, 211.4], [146.9, 221.4], [151.4, 229.0], [154.6, 234.6], [157.3, 240.2], [160.4, 244.2, 3.0], [164.3, 246.6], [168.95, 257.6], [170.0, 262.5], [171.3, 270.0], [175.2, 281.5], [178.3, 289.5], [180.3, 296.6], [180.4, 299.4, 1.5], [178.3, 303.0], [171.6, 307.0], [164.9, 310.9], [159.5, 315.05]], "road": true, "layer": 3, "evidence": "NJ 2020 ortho and LiDAR 2017", "unverified": "its edges under the trees and its link to the turning place, south of the hall, are read to about 0.5 m"},
   {"name": "sb brick at the mouth of the service road", "kind": "brick_pavers", "ring": [[155.66, 316.7], [157.02, 319.9], [161.1, 318.2], [159.6, 314.95]], "layer": 6, "evidence": "NJ 2020 ortho", "unverified": "its bond"},
@@ -41,6 +44,18 @@
   {"name": "sb basement stair", "kind": "concrete", "ring": [[165.7, 266.95], [163.02, 260.72], [165.15, 259.78], [167.86, 266.02]], "opening": true, "layer": 9, "evidence": "LiDAR 2017"},
   {"name": "sb bed at the south walk", "kind": "mulch", "ring": [[124.0, 242.7], [126.1, 247.6], [128.2, 246.9], [127.4, 244.6, 0.6], [125.2, 242.6, 0.6]], "layer": 1, "colour": "#4b3a30", "evidence": "road photo 2016"}
  ],
+ "markings": [
+  {"type": "line", "path": [[116.12, 223.87], [115.35, 226.08]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[117.3, 223.33], [116.44, 225.82]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[118.49, 222.79], [117.59, 225.39]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[119.68, 222.25], [118.74, 224.95]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[120.85, 221.76], [119.87, 224.56]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[122.02, 221.26], [121.02, 224.13]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[123.19, 220.77], [122.17, 223.7]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[124.23, 220.65], [123.32, 223.27]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[124.91, 221.57], [124.47, 222.84]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[114.6, 224.55], [115.41, 226.2]], "width": 0.15, "colour": "yellow"}
+ ],
  "curbs": [
   {"name": "sb kerb along College Avenue and Stone Street", "path": [[163.0, 337.7], [162.15, 336.09], [138.36, 280.76], [125.63, 249.64], [119.8, 236.03], [119.53, 234.6], [120.08, 232.67], [121.47, 230.58], [123.01, 229.26], [127.8, 226.8]], "closed": false, "evidence": "NJ 2020 ortho"},
   {"name": "sb kerb along Stone Street, west", "path": [[155.25, 342.45], [153.85, 339.95], [145.8, 326.4], [144.9, 324.25], [142.0, 322.45], [139.37, 323.3]], "closed": false, "evidence": "NJ 2020 ortho"},
@@ -52,6 +67,9 @@
   {"name": "sb large wavy bench", "style": "wave_bench", "at": [157.8, 289.35], "angle": 16, "width": 2.05, "row": 2, "foot": 136.57, "evidence": "NJ 2020 ortho, court photo May 2020 and LiDAR 2017 (height)", "unverified": "the exact waves"},
   {"name": "sb wavy bench at the west bed", "style": "wave_bench", "at": [151.9, 287.55], "angle": 17, "width": 2.05, "row": 1, "foot": 136.57, "evidence": "NJ 2020 ortho, court photo May 2020 and LiDAR 2017 (height)", "unverified": "the exact waves"},
   {"name": "sb wavy bench at the north bed", "style": "wave_bench", "at": [154.3, 293.95], "angle": 47, "width": 2.05, "row": 1, "foot": 136.45, "evidence": "NJ 2020 ortho, court photo May 2020 and LiDAR 2017 (height)", "unverified": "the exact waves"}
+ ],
+ "fences": [
+  {"name": "sb low fence at the turning place", "path": [[135.95, 192.65], [136.75, 193.85], [141.9, 205.95]], "kind": "chain_link_black", "height": 1.0, "closed": false, "evidence": "drone photo July 2017: the fence along the science hall's path goes on beside the road, a black rail on black posts with a dark net", "unverified": "its height; how far it goes on to the north; net or cables"}
  ],
  "points": [
   {"name": "sb lamp at the south walk", "kind": "post_lamp", "at": [124.5, 242.3], "height": 4.5, "evidence": "road photo 2016", "unverified": "height"},
@@ -103,7 +121,8 @@
   {"name": "sb stone tree 04", "kind": "tree", "at": [181.8, 286.2], "height": 20.4, "crown": 12.0, "species": "american_beech", "evidence": "LiDAR 2017", "unverified": "species; the trunk to 2 m"},
   {"name": "sb stone tree 05", "kind": "tree", "at": [179.99, 279.82], "height": 20.0, "crown": 12.0, "species": "pin_oak", "evidence": "LiDAR 2017", "unverified": "species; the trunk to 2 m"},
   {"name": "sb stone tree 06", "kind": "tree", "at": [148.44, 294.02], "height": 16.8, "crown": 10.4, "species": "tulip_poplar", "evidence": "LiDAR 2017", "unverified": "species; the trunk to 2 m"},
-  {"name": "sb stone tree 07", "kind": "tree", "at": [137.8, 194.2], "height": 16.1, "crown": 6.1, "species": "pin_oak", "evidence": "LiDAR 2017", "unverified": "species; the trunk to 2 m"},
+  {"name": "sb lamp at the apron", "kind": "post_lamp", "at": [117.7, 220.2], "height": 4.4, "evidence": "drone photo July 2017", "unverified": "its height"},
+  {"name": "sb hydrant at the turning place", "kind": "hydrant", "at": [114.2, 222.2], "angle": 0, "evidence": "drone photo July 2017"},
   {"name": "sb stone tree 08", "kind": "tree", "at": [137.1, 241.9], "height": 10.6, "crown": 6.0, "species": "american_beech", "evidence": "LiDAR 2017", "unverified": "species; the trunk to 2 m"}
  ]
 }
