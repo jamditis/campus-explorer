@@ -38,6 +38,7 @@ from facade import (  # noqa: E402
     sheeting,
     steelwork,
     surround,
+    tiled,
     transoms,
     typed,
     unseen,
@@ -862,6 +863,37 @@ class Fanlights(unittest.TestCase):
         whole = sum(patchwork.area(p.ring) for p in made)
         self.assertAlmostEqual(whole, patchwork.area(fanlight.hole((0, 0), 2.0)), places=6)
         self.assertEqual(loose(every(patchwork.skin(Line((0, 0), 0), made, 0.3))), [])
+
+
+class LaidTiles(unittest.TestCase):
+    """facade/tiled.py: slopes of any outline, and roofs between an eave and a crest."""
+
+    T = {
+        "pitch": 0.24, "radius": 0.09, "low": 0.03, "out": 0.02, "reach": 0.4,
+        "cap": {"length": 0.42, "radius": 0.12, "high": 0.11},
+    }  # fmt: skip
+    EAVE = [(0, 0, 1), (6, 0, 1), (6, 4, 1), (0, 4, 1), (0, 0, 1)]
+    CREST = [(2, 2, 2), (4, 2, 2), (4, 2, 2), (2, 2, 2), (2, 2, 2)]
+
+    def test_a_hipped_roof_is_the_same_from_its_points_and_from_its_slopes(self):
+        tops = tiled.planes(self.EAVE, self.CREST)
+        hips = list(zip(self.EAVE, self.CREST, strict=True))[:4]
+        plain = tiled.roof(self.EAVE, self.CREST, self.T, range(4))
+        self.assertEqual(tiled.laid(tops, hips, self.T), plain)
+
+    def test_slopes_that_meet_in_a_valley_close(self):
+        north = [(5, 3, 1), (1, 3, 1), (0, 2, 2), (5, 2, 2)]
+        east = [(1, 3, 1), (1, 6, 1), (0, 6, 2), (0, 2, 2)]
+        made = tiled.laid([north, east], [], self.T)
+        self.assertEqual(loose([f for _, faces in made for f in faces]), [])
+
+    def test_caps_far_up_have_fewer_parts(self):
+        plain, far = (
+            tiled.crown([(0, 0, 1), (4.2, 0, 1)], {**self.T, "cap": {**self.T["cap"], **more}})
+            for more in ({}, {"parts": 4})
+        )
+        self.assertEqual([len(dict(made)["round tile"]) for made in (plain, far)], [60, 40])
+        self.assertEqual(loose([f for _, faces in far for f in faces]), [])
 
 
 class MetalRoof(unittest.TestCase):
