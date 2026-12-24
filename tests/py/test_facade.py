@@ -21,6 +21,7 @@ from facade import (  # noqa: E402
     masonry,
     mass,
     moulding,
+    outline,
     patchwork,
     plates,
     relief,
@@ -495,6 +496,34 @@ class Masses(unittest.TestCase):
         self.assertEqual((len(sides), len(ends)), (3, 2))
         self.assertEqual(loose([*sides, *ends]), [])
         self.assertAlmostEqual(volume([*sides, *ends]), 3.0)
+
+
+class Outlines(unittest.TestCase):
+    """What mass.py does for four walls, for an outline with an inner corner."""
+
+    def test_patches_stand_where_the_frame_says_on_every_side(self):
+        m = outline.Outline(ELL, (0.0, 5.0), {"south": 0, "notch": 2, "west": 5})
+        for side, places in (("south", (1.0, 3.0)), ("notch", (5.0, 7.0)), ("west", (2.0, 6.0))):
+            cut = relief.Patch(*m.a(side, *places), 1.0, 2.0, 0.25, side)
+            m.patches[side] = [cut]
+        made = m.faces("brick", "membrane")
+        self.assertEqual(loose(every(made)), [])
+        self.assertGreater(volume(every(made)), 0)
+        bounds = {"south": (0, 1.0, 3.0), "notch": (0, 5.0, 7.0), "west": (1, 2.0, 6.0)}
+        depth = {"south": 0.25, "notch": 2.75, "west": 0.25}
+        for side, (k, low, high) in bounds.items():
+            points = [p for ring in made[side] for p in ring]
+            self.assertAlmostEqual(min(p[k] for p in points), low)
+            self.assertAlmostEqual(max(p[k] for p in points), high)
+            self.assertEqual({round(p[1 - k], 3) for p in points}, {depth[side]})
+        self.assertNotIn("wall", made)
+
+    def test_a_course_stops_at_its_gaps(self):
+        profile = [(0.0, 4.0), (0.1, 4.0), (0.1, 4.2), (0.0, 4.2)]
+        whole = outline.course(ELL, profile)
+        parted = outline.course(ELL, profile, [(0, 2.0, 5.0)])
+        self.assertEqual((loose(whole), loose(parted)), ([], []))
+        self.assertAlmostEqual(volume(whole) - volume(parted), 3.0 * 0.1 * 0.2, places=5)
 
 
 class DoorLeaf(unittest.TestCase):

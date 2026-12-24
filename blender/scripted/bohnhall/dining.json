@@ -1,0 +1,99 @@
+{
+ "zone": "bohn_dining",
+ "buildings": [
+  {
+   "name": "dining",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The cameras of four photographs were solved together on the building's corners and on the LiDAR of 2023 (median error 0.3 to 1.3 px): a drone view from the north-west (September 2017), one from the south-east (September 2017), a street view from the south-west (August 2026) and a view up the west end (July 2023). All corners fall on a module of 3.657 m (12 ft), with piers 0.331 m wide and storeys of 2.606 m. The west front (2017 and the task's list of the photographs of 2018 to 2026): four bays of the same module; three have big dark windows in two rows, the fourth is the recess with the dark door and the sign. Two white walls of level height stand out from the front on both sides of the sunken bed. Roof 139.66 m, coping 139.86 m, its outline, the plant in its white screen and the vent: 2017 and LiDAR.",
+   "unverified": "block (the wing behind its west front): no photograph shows its walls to the court and to the north; they are plain. The sign's text is not drawn. How far the two walls and the wall across their ends reach down is not seen. The top of the wall across their ends (136.15) is where the scan of 2017 meets it, 136.0 to 136.18.",
+   "g": {
+    "window": 1.395,
+    "high": 2.247,
+    "back": 0.283,
+    "deep": 0.05,
+    "bar": 0.05,
+    "head": 0.065,
+    "foot": 0.095,
+    "sill": 0.03,
+    "frame": "frame"
+   },
+   "rows": {
+    "high": {"top": 138.73, "step": 3, "count": 1},
+    "low": {"top": 134.87, "step": 3, "count": 1}
+   },
+   "shells": [
+    {
+     "label": "_block_UNVERIFIED",
+     "ring": [
+      [6.5, 23.21],
+      [12.9, 23.21],
+      [12.9, 24.87],
+      [23.82, 24.87],
+      [23.82, 35.72],
+      [27.5, 35.72],
+      [27.5, 38.17],
+      [6.5, 38.17]
+     ],
+     "z": [130.5, 139.86],
+     "roof": 139.66,
+     "inset": [0.3, 0.3, 0.3, 0, 0, 0.3, 0.3, 0],
+     "names": {}
+    },
+    {
+     "label": "_west_front",
+     "ring": [[5.87, 23.21], [6.5, 23.21], [6.5, 38.17], [5.87, 38.17]],
+     "z": [130.5, 139.86],
+     "roof": 139.66,
+     "inset": [0.3, 0, 0.3, 0.3],
+     "names": {"west": 3},
+     "windows": [
+      {
+       "side": "west",
+       "rows": "high",
+       "at": [[34.513, 37.839], [30.856, 34.182], [27.199, 30.525]],
+       "mullions": [0.09, 0.09, 0.09],
+       "shares": [0.6, 1, 1, 0.6],
+       "g": {"window": 1.73, "high": 2.58, "frame": "black"}
+      },
+      {
+       "side": "west",
+       "rows": "low",
+       "at": [[34.513, 37.839], [30.856, 34.182], [27.199, 30.525]],
+       "mullions": [0.09],
+       "g": {"window": 1.77, "high": 1.78, "frame": "black"}
+      }
+     ],
+     "patches": [
+      {"side": "west", "at": [23.541, 26.871], "z": [136.02, 138.7], "d": 0.3, "what": "white"},
+      {"side": "west", "at": [25.88, 26.83], "z": [136.02, 138.4], "d": 0.36, "what": "door"},
+      {"side": "west", "at": [24.35, 25.1], "z": [137.54, 137.9], "d": 0.275, "what": "sign"},
+      {"side": "west", "at": [24.35, 25.1], "z": [137.9, 138.0], "d": 0.275, "what": "red_sign"}
+     ],
+     "grooves": [["west", 139.5], ["west", 135.65]]
+    }
+   ],
+   "wing_walls": {"s": [0.62, 5.87], "u": [[26.87, 27.2], [37.84, 38.17]], "z": [131.5, 136.88]},
+   "cross_wall": {"s": [0.36, 0.62], "u": [26.87, 38.17], "z": [131.5, 136.15]},
+   "roof_unit": {
+    "screen": {"s": [18.05, 23.15], "u": [33.75, 38.25], "z": [140.85, 142.22], "rib": 0.26},
+    "boxes": [
+     {"s": [18.8, 22.8], "u": [34.9, 37.0], "z": [139.6, 140.35]},
+     {"s": [18.7, 23.0], "u": [34.65, 37.25], "z": [140.35, 142.1]},
+     {"s": [22.6, 22.95], "u": [32.45, 33.4], "z": [139.75, 140.6]},
+     {"s": [9.3, 9.76], "u": [26.2, 26.68], "z": [139.6, 140.0]}
+    ],
+    "fans": {
+     "at": [[20.85, 35.15], [21.7, 35.15], [22.55, 35.15]],
+     "radius": 0.36,
+     "z": [142.05, 142.17]
+    },
+    "posts": {"s": [18.9, 22.6], "u": [34.4, 37.5], "radius": 0.05, "z": [139.6, 141.0]},
+    "vent": {
+     "at": [9.53, 26.44],
+     "profile": [[0.15, 139.95], [0.15, 140.13], [0.22, 140.18], [0.22, 140.36], [0.06, 140.46]]
+    }
+   }
+  }
+ ]
+}

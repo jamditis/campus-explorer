@@ -1,0 +1,42 @@
+{
+  "zone": "Stone Hall east block",
+  "buildings": [
+    {
+      "name": "eastblock",
+      "style": "stone_hall",
+      "frame": {"origin": [167.13, 302.603], "toward": [-0.395386, -0.918515]},
+      "g": {
+        "back": 0.08,
+        "bar": 0.07,
+        "deep": 0.04,
+        "frame": "frame",
+        "pane": "glass",
+        "step": 0.02,
+        "leaf": "door",
+        "stile": 0.13,
+        "sill": {"out": 0.03, "high": 0.06, "over": 0.02}
+      },
+      "ring": [[40.3, 12.2], [52.7, 12.2], [52.7, 15.6], [40.3, 15.6]],
+      "z": [135.4, 140.17],
+      "names": {"east": 2},
+      "front": {"s": [40.5, 52.32], "z": [136.95, 140.05], "posts": [42.47, 44.44, 46.41, 48.38, 50.35], "rails": [138.3, 139.0]},
+      "fins": {"s": [[39.97, 40.4], [52.42, 53.14]], "u": [12.2, 16.65], "z": [135.4, 141.22]},
+      "roof": {
+        "ring": [[40.3, 12.2], [52.7, 12.2], [52.7, 16.2], [40.3, 16.2]],
+        "z": [140.17, 140.6],
+        "rim": 0.1,
+        "sheet": 140.5,
+        "back": 0.03,
+        "board": [140.12, 140.25],
+        "flush": [0, 1, 3]
+      },
+      "terrace": {"s": [40.32, 52.4], "u": [15.5, 18.95], "z": [135.4, 136.83]},
+      "guard": {
+        "rail": {"low": 0.1, "high": 1.05, "rod": 0.02, "bar": 0.009, "pitch": 0.13},
+        "rails": [{"way": [[40.4, 18.87, 136.83], [52.32, 18.87, 136.83]], "posts": [40.4, 41.89, 43.38, 44.87, 46.36, 47.85, 49.34, 50.83, 52.32]}, {"way": [[40.4, 16.6, 136.83], [40.4, 18.87, 136.83]], "posts": []}, {"way": [[52.32, 18.87, 136.83], [52.32, 16.6, 136.83]], "posts": []}]
+      },
+      "evidence": "The 2023 laser scan gives the roof (140.5) and its edge, the two end walls' tops (141.27) and places, the terrace between them (136.83, 0.85 m over the ground) and the top of its guard (137.88), all to about 10 cm; the aerial photographs of 2020 and 2025 show the terrace brown.",
+      "unverified": "The front under the roof shows in no photograph: its glass is drawn after the lounge's north front on the other side of the slab. The terrace guard's bars and posts are drawn after those of the landings; that the terrace is of wood is read from its colour alone."
+    }
+  ]
+}

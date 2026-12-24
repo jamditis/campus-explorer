@@ -231,6 +231,76 @@
       "x": 58.7,
       "z": -285.3,
       "source": "the model (blender/scripted/dropincenter/), after photographs"
+    },
+    {
+      "osm": "way/313026743",
+      "name": "Student Center: the front doors",
+      "x": -9.4,
+      "z": -292.9,
+      "source": "the model (blender/scripted/studentcenter/), after photographs"
+    },
+    {
+      "osm": "way/313026743",
+      "name": "Student Center: the south door of the glass box",
+      "x": 24.1,
+      "z": -276.3,
+      "source": "the model (blender/scripted/studentcenter/), after photographs"
+    },
+    {
+      "osm": "way/313026743",
+      "name": "Student Center: the north door of the glass box",
+      "x": 31.9,
+      "z": -294.4,
+      "source": "the model (blender/scripted/studentcenter/), after photographs"
+    },
+    {
+      "osm": "way/313026743",
+      "name": "Student Center: the north door",
+      "x": -8.6,
+      "z": -331.6,
+      "source": "the model (blender/scripted/studentcenter/), after photographs"
+    },
+    {
+      "osm": "way/313026744",
+      "name": "Student Center Annex: the red door",
+      "x": -78.0,
+      "z": -293.4,
+      "source": "the model (blender/scripted/studentcenterannex/), after photographs"
+    },
+    {
+      "osm": "way/313026744",
+      "name": "Student Center Annex: the north door",
+      "x": -78.0,
+      "z": -331.0,
+      "source": "the model (blender/scripted/studentcenterannex/), after photographs"
+    },
+    {
+      "osm": "way/313028565",
+      "name": "Stone Hall: the entrance",
+      "x": 144.7,
+      "z": -257.4,
+      "source": "the model (blender/scripted/stonehall/), after photographs"
+    },
+    {
+      "osm": "way/313028565",
+      "name": "Stone Hall: the door of the north-west block",
+      "x": 148.2,
+      "z": -279.8,
+      "source": "the model (blender/scripted/stonehall/), after photographs"
+    },
+    {
+      "osm": "way/232853538",
+      "name": "Bohn Hall: the entrance under the tower",
+      "x": 208.6,
+      "z": -386.7,
+      "source": "the model (blender/scripted/bohnhall/), after photographs"
+    },
+    {
+      "osm": "way/232853538",
+      "name": "Bohn Hall: the dining door",
+      "x": 216.9,
+      "z": -402.4,
+      "source": "the model (blender/scripted/bohnhall/), after photographs"
     }
   ]
 }

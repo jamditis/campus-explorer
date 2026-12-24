@@ -1,0 +1,71 @@
+{
+  "zone": "Stone Hall lounge and entrance",
+  "buildings": [
+    {
+      "name": "lounge",
+      "style": "stone_hall",
+      "frame": {"origin": [167.13, 302.603], "toward": [-0.395386, -0.918515]},
+      "g": {
+        "back": 0.08,
+        "bar": 0.07,
+        "deep": 0.04,
+        "frame": "frame",
+        "pane": "glass",
+        "step": 0.02,
+        "leaf": "door",
+        "stile": 0.13,
+        "sill": {"out": 0.03, "high": 0.06, "over": 0.02}
+      },
+      "ring": [[37.0, -12.2], [49.35, -12.2], [49.35, -2.76], [52.13, -2.76], [52.13, -3.0], [60.75, -3.0], [60.75, 1.3], [39.75, 1.3], [39.75, -9.0], [37.0, -9.0]],
+      "z": [135.4, 140.4],
+      "names": {"west": 0, "south": 1, "entrance": 2, "front": 4, "window": 5, "north": 7},
+      "band": {
+        "u": [-11.83, -2.8],
+        "z": [139.0, 140.28],
+        "count": 8,
+        "post": 0.09,
+        "corner": {"s": [49.24, 49.387], "u": [-2.88, -2.75], "z": [139.021, 140.262]},
+        "panel": 139.53,
+        "vents": {"at": [-11.34, -5.51, -4.44], "wide": 0.37, "z": [139.75, 140.02]}
+      },
+      "entrance": {
+        "g": {"back": 0.03},
+        "s": [49.36, 52.1],
+        "z": [136.86, 139.92],
+        "posts": [50.33, 51.38],
+        "rail": 139.06,
+        "leaves": [[49.45, 50.31], [50.35, 51.34]],
+        "lights": [[137.1, 137.92], [138.04, 138.84]],
+        "pulls": {"s": [50.25, 50.47], "third": 51.47, "z": [137.3, 138.93], "out": 0.07},
+        "hoods": {"s": [49.88, 51.48], "z": 140.08, "wide": 0.4, "high": 0.14, "deep": 0.18}
+      },
+      "south_window": {
+        "u": [-2.57, 0.8],
+        "z": [138.15, 140.22],
+        "columns": [[-2.49, -1.79], [-1.63, -0.56], [-0.4, 0.72]],
+        "rows": [[138.22, 138.665], [138.735, 139.145], [139.215, 140.1]]
+      },
+      "north": {
+        "wall": {"u": [-8.85, -1.12], "z": [137.68, 140.17], "posts": [-7.15, -5.98, -4.78, -3.6, -2.42], "rails": [138.3, 138.97]},
+        "doors": {"u": [-1.12, 1.05], "z": [136.88, 140.17], "posts": [-0.17], "rails": [139.05], "leaf": [-1.06, -0.22], "lights": [[137.15, 138.95]]}
+      },
+      "side_door": {"s": [38.6, 39.55], "z": [136.86, 139.14]},
+      "slits": {"s": [55.79, 56.06], "z": [139.46, 139.52, 139.58], "high": 0.024, "deep": 0.03},
+      "lights": [{"on": "west", "at": 47.6, "z": 139.8, "radius": 0.11, "deep": 0.13, "drum": 0.05}],
+      "meter": {"u": [-4.37, -4.04], "z": [138.05, 138.5], "out": 0.15, "top": 138.95, "outlet": {"u": [-4.93, -4.79], "z": [137.84, 137.98]}},
+      "letters": {"text": "STONE HALL", "s": [52.56, 54.27], "z": [139.42, 139.69], "off": [0.005, 0.03], "thin": 0.022, "gap": 0.15, "space": 0.44},
+      "screen": {"s": [39.37, 39.63], "u": [-12.3, -10.2], "z": [140.45, 141.21]},
+      "roof": {
+        "ring": [[37.0, -12.4], [49.45, -12.4], [49.45, -3.05], [60.83, -3.05], [60.83, 1.3], [39.65, 1.3], [39.65, -8.9], [37.0, -8.9]],
+        "z": [140.35, 140.65],
+        "rim": 0.1,
+        "sheet": 140.51,
+        "back": [0.25, 0.03, 0.07, 0.25, 0.03, 0.03, 0.03, 0.25],
+        "board": [140.24, 140.35],
+        "flush": [4, 7]
+      },
+      "evidence": "Two ground photographs, one from the road (autumn 2016; its lower part is cut off, so its middle was solved too) and one from the court (April 2020), whose cameras were solved together on the 2023 laser scan's roof edges, on upright edges, on the brick of the wall and on the corners of the next building; residual 1.6 px. South wall, entrance, name, south window and glazed north front to about 5 cm; roof edges and heights from the scan (3 to 10 cm).",
+      "unverified": "The door in the west wall behind the hedge is seen as a dark leaf only. The third bar, at the post right of the entrance's right leaf, stands in the photograph like the two pulls; what it is was not to be seen. The two lights nearest the slab in the north front stand behind bins."
+    }
+  ]
+}

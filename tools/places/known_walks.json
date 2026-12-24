@@ -51,6 +51,12 @@
       "free_end": true,
       "points": [[-14.2, -73.1], [-8.0, -70.8], [-3.0, -69.4], [2.8, -68.3]],
       "source": "the model (blender/scripted/quads/college_front.json): the walk and forecourt of brick, from the 2023 LiDAR, the NJ 2020 ortho and photographs"
+    },
+    {
+      "name": "Bohn Hall: over the forecourt to the entrance under the tower",
+      "free_end": true,
+      "points": [[189.8, -391.3], [199.0, -387.3], [203.5, -384.4], [208.6, -386.7]],
+      "source": "the model (blender/scripted/stonebohn/): the concrete forecourt round the bed, level within 0.1 m, from the 2017 LiDAR, the NJ 2020 ortho and photographs"
     }
   ]
 }

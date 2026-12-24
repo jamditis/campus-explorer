@@ -1,0 +1,161 @@
+{
+ "zone": "Canopy of the Student Center Annex",
+ "buildings": [
+  {
+   "name": "canopy",
+   "style": "student_center_annex",
+   "frame": {
+    "origin": [
+     -43.57,
+     307.02
+    ],
+    "toward": [
+     0.917755,
+     -0.397148
+    ]
+   },
+   "hip": [
+    -4.3,
+    -22.25
+   ],
+   "turn": 19.5,
+   "eave": 139.7,
+   "rise": 0.248,
+   "foot": 137.2,
+   "west": {
+    "long": 26.62,
+    "deep": 2.78,
+    "first": 0.72
+   },
+   "east": {
+    "wing": 8.45,
+    "end": 25.15,
+    "deep": 2.63,
+    "first": 0.83,
+    "strip": [
+     7.8,
+     8.45
+    ],
+    "narrow": [
+     7.8,
+     8.22
+    ],
+    "turns": 3.83
+   },
+   "bars": {
+    "pitch": 1.22,
+    "rows": [
+     1.33,
+     2.73,
+     3.65,
+     4.48
+    ],
+    "wide": 0.07,
+    "thin": 0.045,
+    "broad": 0.13,
+    "high": 0.06
+   },
+   "kerb": {
+    "wide": 0.3,
+    "z": [
+     -0.7,
+     0.45
+    ]
+   },
+   "ledge": {
+    "section": [
+     [
+      -19.66,
+      140.1
+     ],
+     [
+      -19.42,
+      140.1
+     ],
+     [
+      -19.42,
+      140.79
+     ],
+     [
+      -19.6,
+      140.76
+     ],
+     [
+      -19.66,
+      140.72
+     ]
+    ],
+    "s": [
+     4.1,
+     20.87
+    ]
+   },
+   "steps": {
+    "section": [
+     [
+      -18.75,
+      140.3
+     ],
+     [
+      -16.2,
+      140.3
+     ],
+     [
+      -16.2,
+      141.65
+     ],
+     [
+      -17.6,
+      141.65
+     ],
+     [
+      -17.6,
+      141.44
+     ],
+     [
+      -18.2,
+      141.44
+     ],
+     [
+      -18.2,
+      141.24
+     ],
+     [
+      -18.75,
+      141.24
+     ]
+    ],
+    "s": [
+     4.08,
+     4.32
+    ]
+   },
+   "gable": {
+    "wide": 0.14,
+    "edge": [
+     -0.12,
+     0.1
+    ],
+    "tie": [
+     139.55,
+     139.68
+    ]
+   },
+   "front": {
+    "post": 0.08,
+    "proud": 0.04,
+    "broad": 0.14,
+    "beam": [
+     139.48,
+     139.76
+    ],
+    "kerb": [
+     137.25,
+     137.85
+    ]
+   },
+   "evidence": "Eave, slopes, the hip and the upper edge from the 2023 laser scan (139.70 at the eave, 1 in 4); bars and posts every 1.22 m from the drone photographs of 2017 and of the quad 2023; the white ledge at the wing and the framed open end from that of 2017; dark panes between the posts from the photograph of September 2026.",
+   "unverified": "The foot of the front behind the plants. The gallery inside is not built."
+  }
+ ]
+}

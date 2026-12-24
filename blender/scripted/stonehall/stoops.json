@@ -1,0 +1,17 @@
+{
+  "zone": "Stone Hall landings",
+  "buildings": [
+    {
+      "name": "stoops",
+      "style": "stone_hall",
+      "frame": {"origin": [167.13, 302.603], "toward": [-0.395386, -0.918515]},
+      "rail": {"low": 0.09, "high": 0.97, "rod": 0.02, "bar": 0.009, "pitch": 0.13, "grip": 0.16, "loop": [0.11, 0.5]},
+      "stoops": [
+        {"label": "_north", "landing": [31.75, 34.2], "u": [-0.24, 1.28], "top": 137.69, "ground": 136.78, "foot": 135.4, "risers": 5, "tread": 0.3, "rail": {"low": 0.13, "high": 1.06}, "rails": [{"way": [[31.82, 1.18, 137.69], [31.82, -0.16, 137.69]], "posts": []}, {"way": [[31.82, -0.16, 137.69], [34.2, -0.16, 137.69], [35.4, -0.16, 136.96]], "posts": [31.82, 32.95, 34.09, 35.4], "grip": 34.09}], "hand": {"way": [[33.5, 1.1, 137.69], [34.2, 1.1, 137.69], [35.4, 1.1, 136.96]], "grip": 34.17, "wall": 1.22}},
+        {"label": "_south", "landing": [60.77, 63.05], "u": [-0.11, 1.25], "top": 137.6, "ground": 136.9, "foot": 135.4, "risers": 4, "tread": 0.3, "inner": {"s": [60.8, 61.5], "u": [1.25, 1.77], "z": [137.4, 137.6]}, "rails": [{"way": [[60.82, -0.03, 137.6], [63.05, -0.03, 137.6], [63.95, -0.03, 137.075]], "posts": [60.82, 61.86, 62.91, 63.95], "grip": 62.91}], "hand": {"way": [[62.5, 1.1, 137.6], [63.05, 1.1, 137.6], [63.95, 1.1, 137.075]], "grip": 62.98, "wall": 1.22}}
+      ],
+      "evidence": "Two ground photographs, one from the road (autumn 2016; its lower part is cut off, so its middle was solved too) and one from the court (April 2020), whose cameras were solved together on the 2023 laser scan's roof edges, on upright edges, on the brick of the wall and on the corners of the next building; residual 1.6 px. South landing: guard with its posts, its bend and the lower handrail with its loop, and the landing's top from the road, 2016. North landing: its top (137.69) from the scan, the guard on its north side, its corner post and the handrail at the wall with its loop from the court, 2020.",
+      "unverified": "The handrail at the wall of the south landing is drawn after the one in the north. The number of steps follows from the height over the ground in the scan; the far ends of both flights stand behind plants or outside the pictures. The scan of 2023 has ground at 136.9 where the photograph of 2016 has the south landing, so that landing may since have been changed; the photograph is followed."
+    }
+  ]
+}

@@ -25,7 +25,7 @@ import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
-import { BLOCK, BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
+import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
@@ -140,6 +140,7 @@ const CATS = {
   // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
   herringbone: { ...inRelief(HERRING, herringbonePixels), k: 0.85 },
   flagstone: { ...inRelief(FLAG, flagstonePixels), k: 0.85 }, // named so too: the amphitheatre's stage
+  octagon: { ...inRelief(OCTAGON, octagonPixels), k: 0.85 }, // and so: the court before the Student Center
   ribbed: { ...inRelief(RIB, ribPixels), k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
@@ -1113,7 +1114,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Wood that the viewer grows itself (viewer/growntrees.js): the bark texture and the snow of the model's own trunks. */
   function barkWood(m) { texturize(m, 'bark'); return m; }
   function texturize(m, cat) {
-    const named = { pavers: /herringbone|flagstone/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
+    const named = { pavers: /herringbone|flagstone|octagon/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
     const pattern = named?.exec(m.name)?.[0].toLowerCase() ?? cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;

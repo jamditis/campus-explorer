@@ -1,0 +1,32 @@
+{
+ "zone": "sc_west",
+ "notes": "The upper walk from the Alumni Green's side to the court, the white parapet along it with its flower bed, and the lawn that lies lower, before the canopy of dark glass.",
+ "fields": {
+  "upper_walk": [[-59.26, 285.86, 139.88], [-61.19, 281.41, 139.88], [-53.76, 283.48, 139.77], [-55.68, 279.03, 139.77], [-50.09, 281.89, 139.68], [-52.01, 277.44, 139.68], [-44.58, 279.51, 139.53], [-46.51, 275.06, 139.53], [-39.07, 277.12, 139.43], [-41.0, 272.67, 139.43], [-33.57, 274.74, 139.34], [-35.49, 270.29, 139.34], [-26.22, 271.56, 139.27], [-28.15, 267.11, 139.27]],
+  "low_lawn": [[-60.44, 288.17, 137.7], [-54.94, 285.79, 137.8], [-49.43, 283.4, 137.73], [-43.92, 281.02, 137.66], [-38.42, 278.64, 137.63], [-31.07, 275.46, 137.59], [-59.77, 289.73, 137.85], [-52.43, 286.55, 137.81], [-45.08, 283.38, 137.7], [-34.07, 278.61, 137.62], [-31.71, 273.99, 137.6], [-42.72, 278.76, 137.66], [-53.74, 283.52, 137.85]]
+ },
+ "surfaces": [
+  {"name": "sc low lawn", "kind": "lawn", "ring": [[-55.48, 288.31], [-30.24, 277.39], [-31.76, 273.88], [-57.73, 285.12]], "evidence": "3DEP 2017 LiDAR (137.6 to 137.9 m); photo September 2026", "field": "low_lawn", "layer": 0.5},
+  {"name": "sc flower bed along the parapet", "kind": "mulch", "ring": [[-57.73, 285.12], [-31.8, 273.9], [-31.93, 273.6], [-27.39, 271.63], [-27.71, 270.9], [-44.14, 278.01], [-46.95, 279.06], [-50.11, 279.45], [-57.34, 278.98], [-61.65, 280.85]], "evidence": "NJ 2020 ortho; photo September 2026", "field": "upper_walk", "layer": 1.2},
+  {"name": "sc upper walk", "kind": "concrete", "ring": [[-57.34, 278.98], [-50.11, 279.45], [-46.95, 279.06], [-44.14, 278.01], [-26.98, 270.58], [-29.42, 264.94], [-39.51, 266.04], [-37.13, 271.54], [-44.43, 274.81], [-48.68, 276.32], [-52.99, 276.44], [-56.0, 275.79], [-62.42, 278.57], [-61.47, 280.77]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR", "field": "upper_walk"},
+  {"name": "sc kerb of pebble concrete", "kind": "concrete_worn", "ring": [[-37.13, 271.54], [-37.25, 271.27], [-44.55, 274.54], [-48.71, 276.01], [-53.02, 276.13], [-52.99, 276.44], [-48.68, 276.32], [-44.43, 274.81]], "evidence": "NJ 2020 ortho", "field": "upper_walk", "layer": 5.4},
+  {"name": "sc bed south of the walk", "kind": "mulch", "ring": [[-52.98, 276.22], [-48.67, 276.1], [-44.51, 274.63], [-41.43, 273.19], [-45.12, 264.65], [-55.95, 269.34]], "evidence": "NJ 2020 ortho"},
+  {"name": "sc bicycle pad", "kind": "concrete_worn", "ring": [[-41.43, 273.19], [-36.21, 271.15], [-37.16, 268.94], [-42.3, 271.17]], "evidence": "NJ 2020 ortho"},
+  {"name": "sc bed behind the bicycle pad", "kind": "mulch", "ring": [[-42.3, 271.17], [-37.16, 268.94], [-39.98, 262.43], [-45.12, 264.65]], "evidence": "NJ 2020 ortho"},
+  {"name": "sc west parapet foot opening", "kind": "concrete", "ring": [[-57.739, 285.179], [-51.93, 282.666], [-46.42, 280.286], [-40.92, 277.906], [-38.16, 276.706], [-34.03, 274.926], [-31.88, 273.986], [-31.92, 273.894], [-34.07, 274.834], [-38.2, 276.614], [-40.96, 277.814], [-46.46, 280.194], [-51.97, 282.574], [-57.721, 285.061], [-60.887, 282.243], [-60.953, 282.317]], "evidence": "3DEP 2017 LiDAR", "opening": true, "layer": 9}
+ ],
+ "fences": [
+  {"name": "sc cross wall on the low lawn", "kind": "wall_concrete", "path": [[-48.84, 284.78], [-50.07, 281.94]], "height": 1.0, "top": 139.1, "foot": 137.3, "thickness": 0.2, "colour": "#d9d6cc", "evidence": "3DEP 2017 LiDAR (top 139.1 m); photo September 2026"}
+ ],
+ "buildings": [
+  {"name": "sc west parapet", "style": "stub_parapet", "evidence": "3DEP 2017 LiDAR (top 140.98 to 140.15 m); photo September 2026", "crest": [[-60.92, 282.28, 140.98, 140.98], [-57.73, 285.12, 140.86, 140.86], [-51.95, 282.62, 140.68, 140.68], [-46.44, 280.24, 140.55, 140.55], [-40.94, 277.86, 140.42, 140.42], [-38.18, 276.66, 140.31, 140.31], [-34.05, 274.88, 140.22, 140.22], [-31.9, 273.94, 140.15, 140.15]], "foot": [138.6, 137.3, 137.3, 137.3, 137.3, 137.3, 137.3], "every": 2.4, "wall": 0.3, "thick": 0.24, "unverified": "depth of the beam and distance of the posts within a tenth and half a metre"}
+ ],
+ "points": [
+  {"name": "sc flowers along the parapet", "kind": "clump", "ring": [[-57.73, 284.87], [-32.12, 273.79], [-32.42, 273.1], [-44.08, 278.15], [-46.89, 279.2], [-50.09, 279.61], [-57.35, 279.2], [-58.36, 279.64], [-57.47, 282.2], [-59.49, 283.07]], "evidence": "photo September 2026 (orange, with some red, yellow and white between green leaves; the bed is full of them)", "look": "green", "colour": "#4f7a35", "height": 0.3, "width": 0.6, "spacing": 0.46, "flower": ["orange", "orange", "red", "orange", "yellow", "orange", "orange", "white"], "unverified": "species, by their look lantana"},
+  {"name": "sc feather grass south of the walk", "kind": "clump", "ring": [[-51.15, 275.65], [-44.75, 274.08], [-42.09, 272.93], [-43.08, 270.63], [-51.57, 273.43]], "evidence": "NJ 2020 ortho; photo September 2026", "look": "straw", "height": 0.8, "spacing": 1.0, "unverified": "species and places"},
+  {"name": "sc bench by the parapet", "kind": "strap_bench", "at": [-58.84, 281.81], "evidence": "photo September 2026", "angle": -10, "length": 1.8, "unverified": "its place within half a metre"},
+  {"name": "sc bicycle rack 1", "kind": "bike_rack", "at": [-40.4, 271.54], "evidence": "NJ 2020 ortho", "angle": -23.4, "hoops": 3, "unverified": "the number of its hoops"},
+  {"name": "sc bicycle rack 2", "kind": "bike_rack", "at": [-38.2, 270.59], "evidence": "NJ 2020 ortho", "angle": -23.4, "hoops": 3, "unverified": "the number of its hoops"},
+  {"name": "sc acorn lamp by the upper walk", "kind": "post_lamp", "at": [-47.12, 274.89], "evidence": "photo September 2026", "height": 4.0, "unverified": "its place within a metre"}
+ ]
+}

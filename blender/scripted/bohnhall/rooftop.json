@@ -1,0 +1,242 @@
+{
+ "zone": "bohn_rooftop",
+ "buildings": [
+  {
+   "name": "rooftop",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The cameras of four photographs were solved together on the building's corners and on the LiDAR of 2023 (median error 0.3 to 1.3 px): a drone view from the north-west (September 2017), one from the south-east (September 2017), a street view from the south-west (August 2026) and a view up the west end (July 2023). All corners fall on a module of 3.657 m (12 ft), with piers 0.331 m wide and storeys of 2.606 m. The plant screen of corrugated sheet with its louvred door, the pipe rails, the skylights and the windscreen on the north wing: 2017 and LiDAR. The dishes round the screen, the mast with four dishes and the aerials on the stair shaft: 2026, each placed on its sight line. The long low box on the west part: LiDAR and the aerial of 2020.",
+   "unverified": "How deep each dish stands on its sight line is judged. plant: what stands inside the screen and on the stack is drawn as boxes at the LiDAR's heights. The three dishes behind the south parapet stand as in 2017 and 2020. The box at the foot of the stair shaft is new since the LiDAR of 2023 and shows its west side only (2026). The aerial east of the screen, the thick lead on the screen and those on the shaft stand as in 2017.",
+   "screen": {
+    "s": [25.55, 35.05],
+    "u": [1.9, 9.25],
+    "z": [166.0, 170.62],
+    "wave": 0.035,
+    "waves": 22,
+    "thick": 0.14,
+    "door": {"s": [29.95, 33.1], "z": [166.32, 168.35], "rim": 0.1}
+   },
+   "cable": {"radius": 0.05, "path": [[34.9, 7.2, 170.7], [35.12, 7.2, 170.66], [35.14, 7.05, 166.1]]},
+   "plant": [
+    {"s": [26.2, 29.6], "u": [3.0, 8.4], "z": [166.0, 168.4]},
+    {"s": [30.2, 33.8], "u": [2.9, 5.6], "z": [166.0, 169.6]},
+    {"s": [30.4, 33.6], "u": [6.2, 8.5], "z": [166.0, 168.8]},
+    {"s": [38.6, 41.0], "u": [7.5, 11.6], "z": [166.0, 167.9]}
+   ],
+   "boxes": [
+    {"s": [15.3, 24.0], "u": [6.5, 8.1], "z": [166.0, 167.65]},
+    {"s": [6.3, 7.9], "u": [4.4, 6.79], "z": [166.0, 168.5]},
+    {"s": [38.0, 41.5], "u": [6.8, 7.0], "z": [166.0, 168.62]},
+    {"s": [38.0, 41.5], "u": [12.0, 12.2], "z": [166.0, 168.62]},
+    {"s": [38.0, 38.2], "u": [7.0, 12.0], "z": [166.0, 168.62]},
+    {"s": [41.3, 41.5], "u": [7.0, 12.0], "z": [166.0, 168.62]}
+   ],
+   "dishes": [
+    {"at": [7.4, 8.42, 172.5], "heading": 160, "radius": 0.5, "deep": 0.18, "pole": [7.6, 7.82]},
+    {
+     "at": [7.4, 8.42, 171.07],
+     "heading": 160,
+     "radius": 0.48,
+     "deep": 0.18,
+     "pole": [7.6, 7.82]
+    },
+    {
+     "at": [8.2, 6.45, 172.35],
+     "heading": -60,
+     "radius": 0.5,
+     "deep": 0.18,
+     "pole": [8.0, 6.95]
+    },
+    {
+     "at": [8.2, 6.45, 171.15],
+     "heading": -60,
+     "radius": 0.49,
+     "deep": 0.18,
+     "pole": [8.0, 6.95]
+    },
+    {
+     "at": [7.2, 6.2, 169.35],
+     "heading": -97,
+     "radius": 0.66,
+     "deep": 0.12,
+     "pole": [7.3, 6.75],
+     "tilt": 20
+    },
+    {
+     "at": [25.25, 8.67, 171.43],
+     "heading": 200,
+     "radius": 0.36,
+     "deep": 0.35,
+     "pole": [25.6, 8.67]
+    },
+    {
+     "at": [25.05, 7.85, 170.49],
+     "heading": 205,
+     "radius": 0.46,
+     "deep": 0.15,
+     "pole": [25.45, 7.85]
+    },
+    {
+     "at": [25.2, 6.04, 171.72],
+     "heading": 205,
+     "radius": 0.64,
+     "deep": 0.4,
+     "pole": [25.9, 6.04]
+    },
+    {
+     "at": [26.3, 6.4, 171.8],
+     "heading": 205,
+     "radius": 0.62,
+     "deep": 0.35,
+     "pole": [26.7, 6.4]
+    },
+    {
+     "at": [29.0, 1.8, 171.87],
+     "heading": 200,
+     "radius": 0.36,
+     "deep": 0.3,
+     "pole": [29.3, 1.72]
+    },
+    {
+     "at": [30.6, 1.5, 171.8],
+     "heading": 205,
+     "radius": 0.65,
+     "deep": 0.45,
+     "pole": [31.1, 1.75]
+    },
+    {
+     "at": [32.6, 1.55, 171.86],
+     "heading": 205,
+     "radius": 0.65,
+     "deep": 0.45,
+     "pole": [33.1, 1.75]
+    },
+    {
+     "at": [29.1, 1.45, 170.21],
+     "heading": 235,
+     "radius": 0.46,
+     "deep": 0.18,
+     "pole": [29.3, 1.72]
+    },
+    {
+     "at": [35.05, 1.5, 172.29],
+     "heading": -35,
+     "radius": 0.48,
+     "deep": 0.2,
+     "pole": [34.75, 1.75]
+    },
+    {
+     "at": [35.05, 1.5, 170.95],
+     "heading": -35,
+     "radius": 0.46,
+     "deep": 0.2,
+     "pole": [34.75, 1.75]
+    },
+    {
+     "at": [35.05, 1.5, 169.79],
+     "heading": -35,
+     "radius": 0.46,
+     "deep": 0.2,
+     "pole": [34.75, 1.75]
+    },
+    {
+     "at": [18.3, 0.6, 166.95],
+     "heading": -75,
+     "radius": 0.5,
+     "deep": 0.1,
+     "pole": [18.3, 0.75],
+     "tilt": 25
+    },
+    {
+     "at": [19.85, 0.6, 166.95],
+     "heading": -75,
+     "radius": 0.5,
+     "deep": 0.1,
+     "pole": [19.85, 0.75],
+     "tilt": 25
+    },
+    {
+     "at": [21.4, 0.6, 166.95],
+     "heading": -75,
+     "radius": 0.5,
+     "deep": 0.1,
+     "pole": [21.4, 0.75],
+     "tilt": 25
+    },
+    {
+     "at": [36.55, 3.3, 169.3],
+     "heading": -20,
+     "radius": 0.3,
+     "deep": 0.15,
+     "pole": [36.3, 3.95]
+    },
+    {
+     "at": [36.55, 4.4, 169.4],
+     "heading": -20,
+     "radius": 0.3,
+     "deep": 0.15,
+     "pole": [36.3, 3.95]
+    }
+   ],
+   "masts": [
+    {"at": [7.6, 7.82], "radius": 0.06, "z": [168.55, 173.3]},
+    {"at": [8.0, 6.95], "radius": 0.05, "z": [168.55, 173.3]},
+    {"at": [7.6, 7.82], "radius": 0.015, "z": [173.3, 173.9]},
+    {"at": [7.3, 6.4], "radius": 0.04, "z": [168.45, 169.3]},
+    {"at": [34.75, 1.75], "radius": 0.06, "z": [166.06, 173.0]},
+    {"at": [29.3, 1.72], "radius": 0.045, "z": [166.06, 171.95]},
+    {"at": [30.9, 2.48], "radius": 0.045, "z": [166.06, 172.92]},
+    {"at": [31.1, 1.75], "radius": 0.045, "z": [166.06, 171.9]},
+    {"at": [33.1, 1.75], "radius": 0.045, "z": [166.06, 171.95]},
+    {"at": [25.25, 8.67], "radius": 0.04, "z": [166.06, 171.2]},
+    {"at": [25.25, 7.85], "radius": 0.04, "z": [166.06, 170.4]},
+    {"at": [25.25, 6.04], "radius": 0.05, "z": [166.06, 171.4]},
+    {"at": [18.3, 0.75], "radius": 0.04, "z": [166.06, 166.95]},
+    {"at": [19.85, 0.75], "radius": 0.04, "z": [166.06, 166.95]},
+    {"at": [21.4, 0.75], "radius": 0.04, "z": [166.06, 166.95]},
+    {"at": [36.3, 3.95], "radius": 0.05, "z": [166.06, 170.1]}
+   ],
+   "lattice": {"legs": [[7.6, 7.82], [8.0, 6.95]], "z": [169.4, 172.9], "pitch": 0.7},
+   "panels": [
+    {"s": [6.05, 6.3], "u": [9.4, 9.7], "z": [167.45, 168.2]},
+    {"s": [6.06, 6.17], "u": [8.05, 8.25], "z": [167.9, 169.89]},
+    {"s": [6.15, 6.43], "u": [14.18, 14.46], "z": [167.65, 169.4]}
+   ],
+   "boom": [[30.2, 2.7, 172.92], [31.6, 2.26, 172.92]],
+   "leads": [
+    [[6.6, 9.55, 169.24], [6.2, 9.55, 169.24], [6.2, 9.55, 168.2]],
+    [[6.5, 13.88, 168.9], [6.3, 14.2, 168.9]],
+    [[6.5, 13.88, 168.0], [6.3, 14.2, 168.0]]
+   ],
+   "rungs": {"s": 6.15, "u": [7.38, 7.88], "z": [166.95, 167.72, 168.62], "back": 6.3},
+   "skylights": [
+    {"s": [6.75, 8.52], "u": [9.0, 12.6], "z": [168.45, 169.3], "along": "u"},
+    {"s": [32.9, 37.2], "u": [27.85, 29.75], "z": [160.65, 161.5], "along": "s"},
+    {"s": [28.5, 31.8], "u": [-17.4, -15.6], "z": [152.9, 153.68], "along": "s"}
+   ],
+   "bars": {"pitch": 0.5, "radius": 0.022},
+   "windscreen": {
+    "z": [158.26, 160.7],
+    "net": 159.5,
+    "rails": [158.9, 159.38],
+    "sides": [
+     {
+      "path": [[29.3, 12.9], [29.3, 27.1]],
+      "posts": [0, 2.85, 6.0, 9.1, 12.2, 14.2],
+      "short": [1.35, 4.4, 7.55, 10.65, 13.6]
+     },
+     {"path": [[30.4, 27.45], [30.4, 28.9]], "posts": [0, 1.45]},
+     {"path": [[24.4, 12.9], [29.3, 12.9]], "posts": [0, 2.45], "short": [1.2, 3.7]}
+    ]
+   },
+   "rails": {
+    "z": 166.06,
+    "levels": [0.5, 0.95],
+    "pitch": 2.0,
+    "rail": 0.02,
+    "post": 0.022,
+    "paths": [[[9.3, 3.6], [25.2, 3.6]], [[9.3, 5.2], [25.2, 5.2]]]
+   }
+  }
+ ]
+}

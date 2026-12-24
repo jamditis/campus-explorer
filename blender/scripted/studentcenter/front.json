@@ -1,0 +1,166 @@
+{
+ "zone": "Student Center south front fittings",
+ "buildings": [
+  {
+   "name": "front",
+   "style": "student_center",
+   "frame": {
+    "origin": [
+     -43.57,
+     307.02
+    ],
+    "toward": [
+     0.917755,
+     -0.397148
+    ]
+   },
+   "middle": [
+    37.0,
+    8.65
+   ],
+   "steps": {
+    "s": [
+     28.4,
+     45.6
+    ],
+    "u": [
+     -13.13,
+     -10.08
+    ],
+    "z": [
+     139.29,
+     140.77
+    ],
+    "risers": 10,
+    "nose": 0.05,
+    "back": -9.6,
+    "foot": 138.8
+   },
+   "rails": [
+    28.55,
+    33.3,
+    33.8,
+    40.2,
+    40.7,
+    45.45
+   ],
+   "rail": {
+    "high": 0.92,
+    "low": 0.5,
+    "pitch": 1.5,
+    "rail": 0.022,
+    "post": 0.022,
+    "thin": 0.02
+   },
+   "name_band": {
+    "z": [
+     147.75,
+     148.33
+    ],
+    "off": [
+     -0.01,
+     0.035
+    ],
+    "words": [
+     {
+      "text": "STUDENT",
+      "s": [
+       31.62,
+       36.6
+      ],
+      "gap": 0.55
+     },
+     {
+      "text": "CENTER",
+      "s": [
+       37.92,
+       42.27
+      ],
+      "gap": 0.55
+     }
+    ]
+   },
+   "banners": {
+    "s": [
+     28.355,
+     45.645
+    ],
+    "u": -6.1,
+    "pole": 1.8,
+    "poles": [
+     144.52,
+     148.92
+    ],
+    "cloth": [
+     0.205,
+     1.565
+    ],
+    "z": [
+     144.87,
+     147.965,
+     148.64
+    ]
+   },
+   "soffit_lamps": {
+    "s": [
+     30.85,
+     33.2,
+     35.55,
+     38.4,
+     40.8,
+     43.1
+    ],
+    "u": [
+     0.2,
+     0.34
+    ],
+    "z": [
+     146.93,
+     147.28
+    ]
+   },
+   "floods": {
+    "s": [
+     29.7,
+     44.3
+    ],
+    "u": 0.35,
+    "z": 154.03,
+    "high": 0.6,
+    "wide": 0.62,
+    "deep": 0.45,
+    "turn": 40,
+    "down": 25,
+    "foot": 153.6
+   },
+   "watch_lamp": {
+    "s": [
+     36.94,
+     37.06
+    ],
+    "u": [
+     0.55,
+     0.79
+    ],
+    "z": [
+     151.0,
+     151.16
+    ]
+   },
+   "doors": {
+    "half": 2.33,
+    "u": [
+     0.72,
+     0.95
+    ],
+    "z": [
+     140.72,
+     143.42
+    ],
+    "stile": 0.1
+   },
+   "evidence": "Steps from the 2023 laser scan (139.28 to 140.78, foot u -13.1, edge u -10.1) and the drone photograph of June 2017, which shows ten risers, two pairs of rails in the middle and one rail at each end. Letters, lamps and banners from the group photograph of September 2026.",
+   "unverified": "The doors: a crowd hides them in the one near photograph and a tree in the other, so two pairs stand in the middle bays, which have no thin post. What is printed on the banners is in prints.json."
+  }
+ ]
+}

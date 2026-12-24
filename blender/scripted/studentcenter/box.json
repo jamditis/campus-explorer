@@ -1,0 +1,204 @@
+{
+ "zone": "Student Center glass box and east stairs",
+ "buildings": [
+  {
+   "name": "box",
+   "style": "student_center",
+   "frame": {
+    "origin": [
+     -43.57,
+     307.02
+    ],
+    "toward": [
+     0.917755,
+     -0.397148
+    ]
+   },
+   "mirror": 8.5,
+   "glass": {
+    "s": [
+     73.8,
+     77.09
+    ],
+    "u": [
+     0.1,
+     16.97
+    ],
+    "z": [
+     140.88,
+     147.32
+    ],
+    "middle": 8.49,
+    "bay": 1.462,
+    "corner": [
+     0.38,
+     0.38
+    ],
+    "side_corner": 0.09,
+    "side_post": 75.5,
+    "rows": [
+     [
+      141.33,
+      141.765
+     ],
+     [
+      141.83,
+      144.28
+     ],
+     [
+      144.345,
+      147.18
+     ]
+    ],
+    "red": [
+     [
+      140.985,
+      141.19
+     ],
+     [
+      141.25,
+      141.33
+     ]
+    ],
+    "g": {
+     "bar": 0.07,
+     "deep": 0.045
+    },
+    "clear": [
+     [
+      141.19,
+      141.25
+     ]
+    ]
+   },
+   "base": {
+    "s": [
+     70.0,
+     76.86
+    ],
+    "u": [
+     0.0,
+     17.0
+    ],
+    "face": [
+     76.86,
+     77.12
+    ],
+    "along": [
+     -2.85,
+     19.85
+    ],
+    "lower": [
+     -2.5,
+     19.5
+    ],
+    "z": [
+     138.1,
+     140.91
+    ],
+    "course": 140.0,
+    "pitch": 2.46,
+    "middle": 9.75,
+    "wide": 0.025,
+    "deep": 0.015,
+    "plinth": {
+     "face": [
+      77.0,
+      77.15
+     ],
+     "z": [
+      138.1,
+      138.61
+     ]
+    }
+   },
+   "stair": {
+    "door_s": 74.3,
+    "s": [
+     75.0,
+     76.86
+    ],
+    "u": [
+     -2.85,
+     -5.15,
+     -6.65,
+     -9.0
+    ],
+    "back": 0.0,
+    "foot": 138.1,
+    "levels": [
+     140.84,
+     139.61,
+     138.53
+    ],
+    "risers": [
+     7,
+     6
+    ],
+    "cheek": 0.07,
+    "wide": 0.26,
+    "inner": 0.2
+   },
+   "rail": {
+    "high": 1.07,
+    "low": 0.12,
+    "pitch": 0.13,
+    "rail": 0.022,
+    "post": 0.022,
+    "thin": 0.009,
+    "grip": 0.72,
+    "loop": [
+     0.3,
+     0.24
+    ]
+   },
+   "door": {
+    "s": [
+     69.75,
+     74.4
+    ],
+    "u": [
+     -2.81,
+     -0.05
+    ],
+    "z": [
+     140.3,
+     144.27
+    ],
+    "deck": 144.2,
+    "open": [
+     -2.5,
+     -0.14
+    ],
+    "opening": [
+     140.86,
+     143.92
+    ],
+    "back": 0.12,
+    "leaves": [
+     -2.27,
+     -0.43
+    ],
+    "head": 143.21,
+    "stile": 0.13,
+    "push": 0.925,
+    "g": {
+     "bar": 0.08,
+     "deep": 0.05
+    },
+    "lamp": {
+     "u": [
+      -1.91,
+      -0.8
+     ],
+     "z": [
+      144.08,
+      144.19
+     ]
+    }
+   },
+   "evidence": "Eleven bays of 1.462 m with the letters' bay in the middle, rows of 2.8, 2.4 and 0.85 m, the two lines of red film, and the wall's courses and joints from the photograph square to the box of November 2016; heights, places, stairs, railings and the south door's portal from the evening photograph of March 2016 (13 points within 7 pixels, posts within 3 cm) and the 2023 laser scan (landings 140.84 and 139.61, walk 138.53).",
+   "unverified": "The door at the north end repeats the one at the south end; the evening photograph shows only its stair and railing. The shops' stickers on the glass are left out; the hawk and the building's name are in prints.json."
+  }
+ ]
+}

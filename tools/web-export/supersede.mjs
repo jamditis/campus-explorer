@@ -78,7 +78,7 @@ const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map
 // ---------- volumes: an area that owns no ground (a building the scripted build rebuilds) ----------
 // Per volume, in order: a `ring` takes out the other sources' triangles inside it (at any height, or only above
 // `above` and at or below `below`, model metres: a door through another model's wall), cut exactly at the ring's walls and at the level (volume.mjs), except primitives whose
-// 'mesh name material name' matches `keep`; instanced nodes whose origin lies inside lose those instances. `meshes`
+// 'mesh name material name' matches `keep`; instanced nodes lose the instances that stand inside (a tree by its trunk). `meshes`
 // drops meshes of exactly those names, wherever they are. Done primitives and nodes carry the area's hash in their
 // extras `superseded`, and so does the tile's scene, so a changed volume stops the run like a changed footprint.
 const volumeAreas = AREAS.map(rules => ({

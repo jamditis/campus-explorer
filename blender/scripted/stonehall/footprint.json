@@ -1,0 +1,32 @@
+{
+  "zone": "stonehall",
+  "own_tiles": true,
+  "own_tiles_why": "The hall stands beside the ground of core and quads and of the main model, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+  "notes": "Stone Hall from outside, whole: a closed building without rooms (housing). This area owns no ground, so there is no footprint: the lawns, patios and walks round the hall are still the main model's, core's in the south.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "stone_hall_old",
+        "meshes": [
+          "TI_Stone_Hall_313028565_lower_UNVERIFIED",
+          "TQ_Stone_fascia_lower_UNVERIFIED",
+          "WM_Stone_foundation_reveal_UNVERIFIED",
+          "WS446_Stone_Hall_name_north_UNVERIFIED",
+          "WS446_Stone_Hall_windows_entrance_UNVERIFIED"
+        ],
+        "why": "The main model's Stone Hall: one outline from the map with one storey's height, a band of glass, a canopy over the door and a window beside the letters that the real hall does not have. The building is built whole here from photographs of 2016 to 2020 and the 2023 laser scan."
+      },
+      {
+        "name": "stone_hall_old_windows",
+        "ring": [[151.65, 310.9], [113.3, 221.8], [147.74, 206.98], [186.09, 296.07]],
+        "keep": ["^(?!CELS east side)"],
+        "why": "The old hall's glass and red frames lie in a mesh that carries the name of the science building's east side. That building stands 11 m away from the hall, outside the ring."
+      },
+      {
+        "name": "stone_hall_basement_stair",
+        "ring": [[165.73, 266.97], [163.02, 260.69], [165.18, 259.76], [167.89, 266.04]],
+        "why": "The ground runs level over the open stair to the basement beside the hall's east wall, 2.9 m deep in the 2023 laser scan. The ring ends inside the stair's walls and under its top."
+      }
+    ]
+  }
+}

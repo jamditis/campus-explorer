@@ -1,0 +1,32 @@
+{
+ "zone": "bohnhall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands beside the ground of webster and blanton, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+ "notes": "Bohn Hall from outside, whole: a closed building without rooms (housing). This area owns no ground, so there is no footprint. Webster's ground ends 0.5 m inside the hall's west walls, its court and its north side (free_edges there), and blanton's lawn lies in the court. The terrace north of the dining wing is part of the building: its slab hung over the slope in the old model's walls too.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "bohn_hall_old",
+    "meshes": [
+     "TK_Bohn_Hall_232853538_base_UNVERIFIED",
+     "TK_Bohn_canopy_N_steps_UNVERIFIED",
+     "TK_Bohn_door_glass_N_steps_UNVERIFIED",
+     "TP_Bohn_shaft_0_L2_UNVERIFIED",
+     "TP_Bohn_shaft_0_L2_coping_UNVERIFIED",
+     "VW_Bohn_W_glass_UNVERIFIED",
+     "VW_Bohn_W_piers_bands_UNVERIFIED",
+     "VW_Bohn_W_reveals_UNVERIFIED",
+     "WD_Bohn_N_landing_wall_east_UNVERIFIED",
+     "WD_Bohn_N_steps_rails_UNVERIFIED"
+    ],
+    "why": "The main model's Bohn Hall: one outline from the map with bands of glass, a canopy with steps, walls and rails before the dining wing where the photographs show a sunken bed between two white walls. The building is built whole here."
+   },
+   {
+    "name": "bohn_hall_old_joint",
+    "ring": [[212.9, 403.5], [214.9, 403.5], [214.9, 407.3], [212.9, 407.3]],
+    "keep": ["^(?!WI_joint)"],
+    "why": "A strip of sealant that lay on the old landing. The name is used for joints elsewhere, so it goes by its place."
+   }
+  ]
+ }
+}

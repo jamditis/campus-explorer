@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reliefPixels } from '../viewer/relief-math.js';
-import { PAVER, BRICK, HERRING, FLAG, paverPixels, herringbonePixels, flagstonePixels } from '../viewer/pavers-math.js';
+import { PAVER, BRICK, HERRING, FLAG, OCTAGON, paverPixels, herringbonePixels, flagstonePixels, octagonPixels } from '../viewer/pavers-math.js';
 import { RIB, ribPixels } from '../viewer/ribs-math.js';
 
 const normal = (n, i) => [0, 1, 2].map(k => n[4 * i + k] / 127.5 - 1);
@@ -20,7 +20,7 @@ test('a slope of the heights is the same slope in the normal map, in metres', ()
   assert.ok(Math.abs(b / c + 0.5) < 0.02 && Math.abs(a) < 0.01, 'a row further is further along v');
 });
 
-const DRAWN = { pavers: [PAVER, paverPixels], brick: [BRICK, paverPixels], herringbone: [HERRING, herringbonePixels], flagstone: [FLAG, flagstonePixels], ribbed: [RIB, ribPixels] };
+const DRAWN = { pavers: [PAVER, paverPixels], brick: [BRICK, paverPixels], herringbone: [HERRING, herringbonePixels], flagstone: [FLAG, flagstonePixels], octagon: [OCTAGON, octagonPixels], ribbed: [RIB, ribPixels] };
 
 test('the relief of drawn stones: flat faces, edges that lean both ways alike, no seam where the picture repeats', () => {
   for (const [name, [def, pixels]] of Object.entries(DRAWN)) {

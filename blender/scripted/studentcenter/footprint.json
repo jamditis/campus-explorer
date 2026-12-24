@@ -1,0 +1,63 @@
+{
+  "zone": "studentcenter",
+  "own_tiles": true,
+  "own_tiles_why": "It stands beside the ground of quads, webster and scterrace, whose tiles hold much more than this building. In tiles of its own it can be built and exported alone.",
+  "notes": "No ground of its own. The front steps, the stairs of the glass box and the loading dock belong to the building; the courts, planters, seat walls and the terrace do not.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "student_center_old",
+        "meshes": [
+          "DOOR_studentcenter_north_L",
+          "DOOR_studentcenter_north_R",
+          "SC_N_entry_door_pane_UNVERIFIED",
+          "SE_SC_roof_penthouses x2 (DSM ~155.5; use/type UNVERIFIED).001",
+          "SE_SC_roof_units AHU+RTU+fans (DSM blobs; types UNVERIFIED).001",
+          "StudentCenter L0_low (LiDAR 145.55 m flat; outline UNVERIFIED +",
+          "StudentCenter court steps.001",
+          "WS314_SC_Annex_door_frame_PH05_UNVERIFIED",
+          "WS314_SC_Annex_door_glass_PH05_UNVERIFIED",
+          "WS314_SC_Annex_entry_canopy_PH06_UNVERIFIED",
+          "WS314_SC_Annex_sign_lettering_PH06_UNVERIFIED",
+          "WS314_SC_Annex_sign_plaque_PH06_UNVERIFIED",
+          "WS317_SC_front_stair_handrail_C_black_PH08_UNVERIFIED_pos",
+          "WS318_SC_front_stair_E_cheek_wall_PH08_UNVERIFIED",
+          "WS339_SC_north_entrance_door_pair_UNVERIFIED.001",
+          "n28_sc_sign",
+          "sc_av_SC_wing_rhythm_L0_piers+recessed_ribbon_",
+          "sc_av_SC_wing_rhythm_L1_piers+recessed_ribbon_",
+          "sc_t_SC ENV glass corner addition (joe_202610",
+          "sc_t_SC entry: piers + recessed glass + band ",
+          "sc_t_SC facade banners x2 (joe_20261014 front"
+        ],
+        "why": "The main model's Student Center: one block of 145.55 m and one of 152.8 m by the map's outline with ribbons, banners and a dark name by eye, no wings' bands, no pylons' ribs, a glass corner of another shape, a front stair that runs askew, and a sign of the Annex over a door of the south-east wing, whose place there was only inferred (the notes of ws314 record photographs of the sign itself, 3 December 2026; none was at hand here). The building is built whole here from photographs of 2016 to 2026 and the 2023 LiDAR."
+      },
+      {
+        "name": "lower_windows",
+        "ring": [
+          [
+            -2.646,
+            268.39
+          ],
+          [
+            13.874,
+            261.241
+          ],
+          [
+            14.469,
+            262.618
+          ],
+          [
+            -2.05,
+            269.767
+          ]
+        ],
+        "drop": "all",
+        "keep": [
+          "^(?!WS314_SC_Annex_S_retaining_wall)"
+        ],
+        "why": "The north side of the main model's sunken stair and ramp stood 0.3 m before the south-east wing's lowest storey and hid its windows, which show as a dark band under the white one in the photograph of the quad. The wing's own wall closes the court there."
+      }
+    ]
+  }
+}

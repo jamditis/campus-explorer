@@ -450,9 +450,12 @@ def check_surface(s):
             raise ValueError(f"{name}: {s['kind']} takes no colour of its own")
         if plants.colour(s["colour"]) is None:
             raise ValueError(f"{name}: colour {s['colour']!r} is not #rrggbb")
-    if "bond" in s and (s["kind"] not in ("pavers", "brick_pavers") or s["bond"] != "herringbone"):
-        raise ValueError(f"{name}: only pavers have a bond, and only herringbone needs a word")
+    if "bond" in s and s["bond"] not in BONDS.get(s["kind"], ()):
+        raise ValueError(f"{name}: {s['kind']} is not laid in {s['bond']!r}")
 
+
+# patterns of paving that need a word (viewer/pavers-math.js draws them); without one, running bond
+BONDS = {"pavers": ("herringbone", "octagon"), "brick_pavers": ("herringbone",)}
 
 # kinds that show the colour of their plan. The viewer gives lawns and water theirs by place, and
 # asphalt and turf carry the tone of the paint sheets

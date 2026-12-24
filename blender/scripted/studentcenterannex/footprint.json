@@ -1,0 +1,104 @@
+{
+  "zone": "studentcenterannex",
+  "own_tiles": true,
+  "own_tiles_why": "It stands beside the ground of quads, webster and scterrace, whose tiles hold much more than the Annex. In tiles of its own it can be built and exported alone.",
+  "notes": "No ground of its own. The canopy of dark glass along the lower walk belongs to the Annex; the walk, the terrace and its railing do not.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "student_center_annex_old",
+        "meshes": [
+          "MG Annex parapet coping (profile UNVERIFIED)",
+          "MG Annex roof units (DSM/ortho blobs; types UNVERIFIED)",
+          "MG Annex west bar walls+parapet+deck (DSM 144.20/145.15; OSM",
+          "MG Annex west door (OSM footway 313028547; style UNVERIFIED)",
+          "MI Annex RED HAWK COUNTRY 3D letters (west wall; font/size U_sd",
+          "MI Annex RED HAWK COUNTRY arch niches",
+          "ML deck frame + guardrail OSM 313026745 (white steel; UNVERI",
+          "ML deck slats OSM 313026745 (open; pitch UNVERIFIED)",
+          "MM deck bearing retaining wall 313026745 (UNVERIFIED)",
+          "MN under-deck gravel fill 313026745 (UNVERIFIED)",
+          "SD_RedHawk_W_N_outline_rebuild_UNVERIFIED"
+        ],
+        "why": "The main model's Annex: walls by the map's outline without windows, red letters and painted arches of RED HAWK COUNTRY on its west side, 0.25 m before the wall that the scan gives, a door by eye; and the white deck along the lower walk, which is in truth the white frame of a canopy of dark glass. By the owner's statement of 8 November 2026 (notes/BOUNDARY.md) the letters and arches are painted on a flat wall: mural.json puts them on the new wall at the same place as flat paint. Its roof units also lay on the Student Center, which has its own now."
+      },
+      {
+        "name": "canopy_inside",
+        "ring": [
+          [
+            -82.858,
+            290.165
+          ],
+          [
+            -56.341,
+            288.357
+          ],
+          [
+            -33.297,
+            278.385
+          ],
+          [
+            -32.293,
+            280.707
+          ],
+          [
+            -47.619,
+            287.339
+          ],
+          [
+            -46.312,
+            290.36
+          ],
+          [
+            -55.712,
+            290.991
+          ],
+          [
+            -82.676,
+            292.839
+          ]
+        ],
+        "drop": "all",
+        "why": "The body of the canopy, 5 cm inside its walls: the coarse ground patches of the main model stand up to 0.2 m over its glass near the eave."
+      },
+      {
+        "name": "old_deck_wall_marks",
+        "ring": [
+          [
+            -83.585,
+            289.062
+          ],
+          [
+            -56.328,
+            287.203
+          ],
+          [
+            -48.622,
+            283.764
+          ],
+          [
+            -48.066,
+            285.048
+          ],
+          [
+            -56.188,
+            288.563
+          ],
+          [
+            -56.382,
+            288.61
+          ],
+          [
+            -83.489,
+            290.458
+          ]
+        ],
+        "drop": "all",
+        "keep": [
+          "^(?!MR wall 313026746)"
+        ],
+        "why": "Joints and a stain that the main model drew on the wall under its white deck. The wall goes with the deck; the marks lie in one mesh with those of another wall, so a strip along the canopy's front takes them out by their place."
+      }
+    ]
+  }
+}

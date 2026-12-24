@@ -1,0 +1,348 @@
+{
+ "zone": "bohn_tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The cameras of four photographs were solved together on the building's corners and on the LiDAR of 2023 (median error 0.3 to 1.3 px): a drone view from the north-west (September 2017), one from the south-east (September 2017), a street view from the south-west (August 2026) and a view up the west end (July 2023). All corners fall on a module of 3.657 m (12 ft), with piers 0.331 m wide and storeys of 2.606 m. West end: three bays of ten rows; windows of two and two lights with a thick post between them (2023), frames dark red on every side in 2026, white panels under the windows since 2023. South: the ribbed bay with a joint at every storey, the slot, the four bays of ten rows, the recess and the block of three bays and five rows that hangs over the south wing from 151.55 m (2026 and both views of 2017). East (2017): the ribbed bay with its slot, the stack with one ribbon of nine lights a storey. The three slits a storey in the north wall and the stair shaft of painted brick: the view from the north-west. Roof 166.06 m and parapet 166.78 m: LiDAR.",
+   "unverified": "north_bay (the tower's north side over the court, 9 to 20 m from the west end): no photograph shows it; its outline is the LiDAR's and the aerial's, its three bays are the south side's. ground_floor: the view of 2026 shows two dark openings in its west wall between trees and shrubs, and posts 1.22 m apart in its south wall from 16 m on; that the glazing goes on to the west, that the narrow opening is the door, and the north wall are inferred. lower_walls: trees hide the east side under 140 m; it is drawn plain. The east side's frames are black in 2017 and drawn in the red of 2026, which the south wing's have. The ribs' depth and the slots' (0.35 m) are judged from their shadows.",
+   "g": {
+    "window": 1.395,
+    "high": 2.247,
+    "back": 0.283,
+    "deep": 0.05,
+    "bar": 0.05,
+    "head": 0.065,
+    "foot": 0.095,
+    "sill": 0.03,
+    "frame": "frame"
+   },
+   "rows": {"main": {"top": 165.538, "step": 2.606, "count": 10}},
+   "shells": [
+    {
+     "label": "_high_body",
+     "ring": [
+      [0.52, -0.53],
+      [6.27, -0.53],
+      [6.27, -0.18],
+      [9.11, -0.18],
+      [9.11, -2.27],
+      [24.07, -2.27],
+      [24.07, -0.55],
+      [25.55, -0.55],
+      [25.55, -0.93],
+      [27.24, -0.93],
+      [27.24, -2.25],
+      [38.54, -2.25],
+      [38.54, 4.88],
+      [42.6, 4.88],
+      [42.6, 12.55],
+      [23.52, 12.55],
+      [23.52, 8.9],
+      [20.51, 8.9],
+      [20.51, 8.5],
+      [8.95, 8.5],
+      [8.95, 10.77],
+      [0.52, 10.77]
+     ],
+     "z": [152.69, 166.78],
+     "roof": 166.06,
+     "inset": [
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0,
+      0,
+      0,
+      0.3,
+      0.3
+     ],
+     "names": {
+      "south": 0,
+      "slot": 2,
+      "grid_west": 3,
+      "grid": 4,
+      "grid_east": 5,
+      "recess": 8,
+      "block_west": 9,
+      "block": 10,
+      "block_east": 11,
+      "stack_south": 12,
+      "stack": 13,
+      "slits": 14,
+      "end": 15,
+      "notch": 16,
+      "north": 20,
+      "west": 21
+     },
+     "windows": [
+      {
+       "side": "west",
+       "rows": "main",
+       "at": [[-0.199, 3.127], [3.458, 6.784], [7.115, 10.441]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {
+       "side": "grid",
+       "rows": "main",
+       "at": [[9.441, 12.767], [13.098, 16.424], [16.755, 20.081], [20.412, 23.738]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {"side": "slot", "rows": "main", "at": [[6.33, 9.05]], "mullions": [0.06]},
+      {
+       "side": "block_east",
+       "rows": "main",
+       "at": [[3.5, 4.82]],
+       "mullions": [],
+       "g": {"back": 0.06}
+      },
+      {
+       "side": "stack",
+       "rows": "main",
+       "at": [[5.23, 12.2]],
+       "mullions": [0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06],
+       "g": {"window": 1.96, "high": 1.96, "back": 0.5}
+      },
+      {
+       "side": "block",
+       "rows": "main",
+       "at": [[27.571, 30.897], [31.228, 34.554], [34.885, 38.211]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {
+       "side": "slits",
+       "rows": "main",
+       "at": [[28.25, 29.5], [32.9, 34.15], [36.9, 38.15]],
+       "mullions": []
+      }
+     ],
+     "panels": [
+      {"side": "south", "rows": "main", "at": [1.05, 5.78], "ribs": 0.24},
+      {"side": "north", "rows": "main", "at": [1.0, 5.9], "ribs": 0},
+      {"side": "grid_west", "rows": "main", "at": [-1.75, -0.3], "ribs": 0.24},
+      {"side": "grid_east", "rows": "main", "at": [-2.0, -0.75], "ribs": 0.24},
+      {"side": "recess", "rows": "main", "at": [25.8, 27.0], "ribs": 0},
+      {"side": "block_east", "rows": "main", "at": [-1.25, 2.9], "ribs": 0.24},
+      {"side": "stack_south", "rows": "main", "at": [38.95, 42.1], "ribs": 0.24},
+      {"side": "end", "rows": "main", "at": [9.4, 12.1], "ribs": 0.24},
+      {"side": "block_west", "rows": "main", "at": [-2.0, -1.15], "ribs": 0.24}
+     ],
+     "grooves": [
+      ["south", 165.93],
+      ["slot", 165.93],
+      ["grid_west", 165.93],
+      ["grid", 165.93],
+      ["grid_east", 165.93],
+      ["recess", 165.93],
+      ["block_west", 165.93],
+      ["block", 165.93],
+      ["block_east", 165.93],
+      ["stack_south", 165.93],
+      ["stack", 165.93],
+      ["slits", 165.93],
+      ["end", 165.93],
+      ["notch", 165.93],
+      ["north", 165.93],
+      ["west", 165.93]
+     ]
+    },
+    {
+     "label": "_low_body",
+     "ring": [
+      [0.52, -0.53],
+      [6.27, -0.53],
+      [6.27, -0.18],
+      [9.11, -0.18],
+      [9.11, -2.27],
+      [24.07, -2.27],
+      [24.07, -0.55],
+      [25.55, -0.55],
+      [25.55, -0.93],
+      [27.24, -0.93],
+      [27.24, -0.41],
+      [38.54, -0.41],
+      [38.54, 4.88],
+      [42.6, 4.88],
+      [42.6, 12.55],
+      [23.52, 12.55],
+      [23.52, 8.9],
+      [20.51, 8.9],
+      [20.51, 8.5],
+      [8.95, 8.5],
+      [8.95, 10.77],
+      [0.52, 10.77]
+     ],
+     "z": [138.62, 152.69],
+     "names": {
+      "south": 0,
+      "slot": 2,
+      "grid_west": 3,
+      "grid": 4,
+      "grid_east": 5,
+      "recess": 8,
+      "block_west": 9,
+      "block": 10,
+      "block_east": 11,
+      "stack_south": 12,
+      "stack": 13,
+      "slits": 14,
+      "end": 15,
+      "notch": 16,
+      "north": 20,
+      "west": 21
+     },
+     "windows": [
+      {
+       "side": "west",
+       "rows": "main",
+       "at": [[-0.199, 3.127], [3.458, 6.784], [7.115, 10.441]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {
+       "side": "grid",
+       "rows": "main",
+       "at": [[9.441, 12.767], [13.098, 16.424], [16.755, 20.081], [20.412, 23.738]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {"side": "slot", "rows": "main", "at": [[6.33, 9.05]], "mullions": [0.06]},
+      {
+       "side": "block_east",
+       "rows": "main",
+       "at": [[3.5, 4.82]],
+       "mullions": [],
+       "g": {"back": 0.06}
+      },
+      {
+       "side": "stack",
+       "rows": "main",
+       "at": [[5.23, 12.2]],
+       "mullions": [0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06],
+       "g": {"window": 1.96, "high": 1.96, "back": 0.5}
+      }
+     ],
+     "panels": [
+      {"side": "south", "rows": "main", "at": [1.05, 5.78], "ribs": 0.24},
+      {"side": "north", "rows": "main", "at": [1.0, 5.9], "ribs": 0},
+      {"side": "grid_west", "rows": "main", "at": [-1.75, -0.3], "ribs": 0.24},
+      {"side": "grid_east", "rows": "main", "at": [-2.0, -0.75], "ribs": 0.24},
+      {"side": "recess", "rows": "main", "at": [25.8, 27.0], "ribs": 0},
+      {"side": "block_east", "rows": "main", "at": [0.0, 2.9], "ribs": 0.24},
+      {"side": "stack_south", "rows": "main", "at": [38.95, 42.1], "ribs": 0.24},
+      {"side": "end", "rows": "main", "at": [9.4, 12.1], "ribs": 0.24}
+     ],
+     "grooves": [["south", 139.465], ["grid", 139.465], ["north", 139.465], ["west", 139.465]]
+    },
+    {
+     "label": "_hanging_band",
+     "ring": [[27.24, -2.25], [38.54, -2.25], [38.54, -0.41], [27.24, -0.41]],
+     "z": [151.55, 152.69],
+     "names": {}
+    },
+    {
+     "label": "_stair_shaft",
+     "ring": [[6.27, 6.79], [9.0, 6.79], [9.0, 13.93], [6.27, 13.93]],
+     "z": [131.4, 169.2],
+     "roof": 168.55,
+     "inset": 0.25,
+     "wall": "brick",
+     "names": {"south": 0, "north": 2, "west": 3},
+     "patches": [{"side": "south", "at": [8.0, 8.86], "z": [166.1, 168.25], "d": 0.06, "what": "door"}],
+     "grooves": [
+      ["south", 165.905],
+      ["south", 168.33],
+      ["north", 165.905],
+      ["north", 168.33],
+      ["west", 165.905],
+      ["west", 168.33]
+     ]
+    },
+    {
+     "label": "_north_bay_UNVERIFIED",
+     "ring": [[8.9, 8.5], [20.51, 8.5], [20.51, 10.77], [8.9, 10.77]],
+     "z": [138.62, 166.78],
+     "roof": 166.06,
+     "inset": [0, 0.3, 0.3, 0],
+     "names": {"north": 2},
+     "windows": [
+      {
+       "side": "north",
+       "rows": "main",
+       "at": [[9.529, 12.855], [13.186, 16.512], [16.843, 20.169]],
+       "mullions": [0.045, 0.1, 0.045]
+      }
+     ],
+     "grooves": [["north", 165.93], ["north", 139.465]]
+    },
+    {
+     "label": "_ground_floor_UNVERIFIED",
+     "ring": [[6.3, -0.12], [23.55, -0.12], [23.55, 8.87], [20.47, 8.87], [20.47, 10.74], [6.3, 10.74]],
+     "z": [126.0, 138.65],
+     "names": {"south": 0, "north": 4, "west": 5},
+     "glazing": [
+      {
+       "side": "south",
+       "at": [[9.38, 22.89]],
+       "z": [136.1, 138.45],
+       "mullions": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08],
+       "g": {"back": 0.08, "frame": "black"}
+      },
+      {
+       "side": "north",
+       "at": [[9.4, 12.9], [13.2, 16.5], [16.8, 20.1]],
+       "z": [136.0, 138.45],
+       "mullions": [0.06, 0.06, 0.06],
+       "g": {"back": 0.08, "frame": "black"}
+      },
+      {
+       "side": "west",
+       "at": [[0.1, 2.4]],
+       "z": [136.05, 138.45],
+       "mullions": [0.08, 0.08],
+       "shares": [2, 3.6, 3.4],
+       "g": {"back": 0.08, "frame": "black"}
+      },
+      {
+       "side": "west",
+       "at": [[3.72, 5.12]],
+       "z": [136.03, 138.45],
+       "mullions": [0.12],
+       "g": {"back": 0.08, "bar": 0.09, "frame": "black"}
+      }
+     ]
+    },
+    {
+     "label": "_lower_walls_UNVERIFIED",
+     "ring": [
+      [23.52, -0.55],
+      [25.55, -0.55],
+      [25.55, -0.93],
+      [27.24, -0.93],
+      [27.24, -0.41],
+      [38.54, -0.41],
+      [38.54, 4.88],
+      [42.6, 4.88],
+      [42.6, 12.55],
+      [23.52, 12.55]
+     ],
+     "z": [118.2, 138.62],
+     "names": {}
+    }
+   ]
+  }
+ ]
+}

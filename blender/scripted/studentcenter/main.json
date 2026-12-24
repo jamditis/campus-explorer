@@ -1,0 +1,460 @@
+{
+ "zone": "Student Center main block",
+ "buildings": [
+  {
+   "name": "main",
+   "style": "student_center",
+   "frame": {
+    "origin": [
+     -43.57,
+     307.02
+    ],
+    "toward": [
+     0.917755,
+     -0.397148
+    ]
+   },
+   "middle": [
+    37.0,
+    8.65
+   ],
+   "bands": {
+    "s": [
+     -0.57,
+     74.57
+    ],
+    "u": [
+     0.0,
+     17.3
+    ],
+    "upper": [
+     151.2,
+     152.85
+    ],
+    "upper_joint": 151.49,
+    "deck": 152.7,
+    "rim": 0.3,
+    "lower": [
+     147.27,
+     148.51
+    ],
+    "lower_joint": 147.6,
+    "lower_east": 74.0,
+    "box": {
+     "s": 77.17,
+     "rim": 0.3,
+     "deck": 147.6
+    },
+    "g": {
+     "pitch": 2.42,
+     "wide": 0.022,
+     "deep": 0.015
+    },
+    "hidden": [
+     [
+      24.8,
+      25.0
+     ],
+     [
+      49.0,
+      49.2
+     ]
+    ]
+   },
+   "ribbon": {
+    "s": [
+     0.21,
+     73.79
+    ],
+    "u": [
+     0.78,
+     16.52
+    ],
+    "z": [
+     148.4,
+     151.3
+    ],
+    "panes": [
+     148.62,
+     151.12
+    ],
+    "rails": [
+     [
+      148.79,
+      0.06
+     ]
+    ],
+    "corner": 0.27,
+    "end_pitch": 1.2,
+    "g": {
+     "bar": 0.07,
+     "deep": 0.05
+    },
+    "runs": [
+     {
+      "both": false,
+      "ends": [
+       -7.0,
+       7.0
+      ],
+      "posts": [
+       [
+        -4.78,
+        0.07
+       ],
+       [
+        -3.585,
+        0.07
+       ],
+       [
+        -2.39,
+        0.07
+       ],
+       [
+        -1.195,
+        0.07
+       ],
+       [
+        0.0,
+        0.07
+       ],
+       [
+        1.195,
+        0.07
+       ],
+       [
+        2.39,
+        0.07
+       ],
+       [
+        3.585,
+        0.07
+       ],
+       [
+        4.78,
+        0.07
+       ],
+       [
+        -5.975,
+        0.16
+       ],
+       [
+        5.975,
+        0.16
+       ]
+      ]
+     },
+     {
+      "both": true,
+      "ends": [
+       12.2,
+       15.66
+      ],
+      "posts": [
+       [
+        13.35,
+        0.07
+       ],
+       [
+        14.55,
+        0.16
+       ]
+      ]
+     },
+     {
+      "both": true,
+      "ends": [
+       17.09,
+       31.41
+      ],
+      "posts": [
+       [
+        18.208,
+        0.16
+       ],
+       [
+        19.417,
+        0.07
+       ],
+       [
+        20.625,
+        0.07
+       ],
+       [
+        21.833,
+        0.07
+       ],
+       [
+        23.041,
+        0.07
+       ],
+       [
+        24.25,
+        0.07
+       ],
+       [
+        25.458,
+        0.07
+       ],
+       [
+        26.666,
+        0.07
+       ],
+       [
+        27.875,
+        0.07
+       ],
+       [
+        29.083,
+        0.07
+       ],
+       [
+        30.291,
+        0.16
+       ]
+      ]
+     },
+     {
+      "both": true,
+      "ends": [
+       32.79,
+       36.52
+      ],
+      "posts": [
+       [
+        33.9,
+        0.16
+       ],
+       [
+        35.1,
+        0.07
+       ],
+       [
+        36.2,
+        0.07
+       ]
+      ]
+     }
+    ]
+   },
+   "lower": {
+    "s": [
+     8.55,
+     71.0
+    ],
+    "u": [
+     0.63,
+     16.67
+    ],
+    "z": [
+     138.2,
+     147.4
+    ]
+   },
+   "low_ribbon": {
+    "runs": [
+     {
+      "ways": [
+       -1
+      ],
+      "ends": [
+       17.05,
+       28.3
+      ],
+      "z": [
+       146.05,
+       147.3
+      ],
+      "posts": [
+       17.6,
+       20.1,
+       22.6,
+       25.1,
+       27.6
+      ]
+     },
+     {
+      "ways": [
+       1
+      ],
+      "ends": [
+       17.05,
+       31.4
+      ],
+      "z": [
+       146.05,
+       147.3
+      ],
+      "posts": [
+       17.6,
+       20.1,
+       22.6,
+       25.1,
+       27.6,
+       30.1
+      ]
+     },
+     {
+      "south": true,
+      "ways": [
+       -1,
+       1
+      ],
+      "ends": [
+       12.2,
+       15.7
+      ],
+      "z": [
+       145.38,
+       147.3
+      ],
+      "posts": [
+       14.0
+      ]
+     },
+     {
+      "north": true,
+      "ways": [
+       -1,
+       1
+      ],
+      "ends": [
+       12.2,
+       15.7
+      ],
+      "z": [
+       146.05,
+       147.3
+      ],
+      "posts": [
+       14.0
+      ]
+     },
+     {
+      "north": true,
+      "ways": [
+       1
+      ],
+      "ends": [
+       -7.15,
+       7.15
+      ],
+      "z": [
+       146.05,
+       147.3
+      ],
+      "posts": [
+       -4.8,
+       -2.4,
+       0.0,
+       2.4,
+       4.8
+      ]
+     }
+    ]
+   },
+   "court": {
+    "half": 7.15,
+    "z": [
+     140.3,
+     147.3
+    ],
+    "beam": [
+     143.4,
+     143.72
+    ],
+    "transom": 145.46,
+    "main": [
+     2.4,
+     4.8
+    ],
+    "post": 0.11,
+    "thin": 0.05,
+    "edge": 0.12,
+    "porch": 0.35
+   },
+   "sills": {
+    "s": [
+     [
+      8.6,
+      19.95
+     ],
+     [
+      54.05,
+      68.45
+     ]
+    ],
+    "section": [
+     [
+      0.2,
+      145.4
+     ],
+     [
+      0.7,
+      145.4
+     ],
+     [
+      0.7,
+      146.02
+     ],
+     [
+      0.6,
+      146.02
+     ],
+     [
+      0.2,
+      145.9
+     ]
+    ],
+    "links": [
+     [
+      21.3,
+      24.85
+     ],
+     [
+      49.15,
+      52.7
+     ]
+    ],
+    "link_u": [
+     0.2,
+     0.7
+    ],
+    "link_z": [
+     144.5,
+     145.35
+    ]
+   },
+   "knobs": {
+    "first": 1.21,
+    "pitch": 2.42,
+    "count": 15,
+    "wide": 0.12,
+    "u": [
+     0.1,
+     0.22
+    ],
+    "z": [
+     148.5,
+     148.61
+    ]
+   },
+   "east_end": {
+    "s": [
+     69.5,
+     73.85
+    ],
+    "u": [
+     0.03,
+     17.27
+    ],
+    "z": [
+     138.2,
+     147.35
+    ]
+   },
+   "evidence": "Lines from four photographs solved together with the 2023 laser scan (group photograph of September 2026, drone photographs of the quad 2023 and of June 2017, evening photograph of March 2016; 0.5 to 1 pixel). Roof 152.70 and rims from the scan. Panel joints every 2.42 m and window posts every 1.2 m read on the south front; the drone photograph of the quad looks through under the west end, so the lower storey begins at s 8.5 there.",
+   "unverified": "The north front repeats the south front: a photograph from the north (2016, 6 pixels a metre) shows the same piers, bands and ribbons but not the posts. The posts of the two ends are set at the same pitch."
+  }
+ ]
+}
