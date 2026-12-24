@@ -5,13 +5,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { sunPosition } from '../viewer/sun.js';
 import { CAMPUS } from '../viewer/geo.js';
 import { still } from '../tools/viewer-test/lib.mjs';
+import { SORTS, woodsBare, woodsOn } from '../viewer/season-math.js';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
 /** Run the script at `now` on a page: does it show the still of the afternoon? */
-function poster(now, { hash = '', search = '', still = true, home = false } = {}) {
-  const seen = [], page = { documentElement: { hasAttribute: () => still, classList: { add: c => seen.push(c) } } }, D = class extends Date { static now() { return now; } };
-  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', script)(page, { hash, search }, () => ({ matches: home }), {}, D);
-  return seen.includes('poster');
+function poster(now, { hash = '', search = '', still = true, home = false, chose = null, trees = false } = {}) {
+  const seen = [], page = { documentElement: { dataset: {}, hasAttribute: () => still, classList: { add: c => seen.push(c) } } }, D = class extends Date { static now() { return now; } };
+  new Function('document', 'location', 'matchMedia', 'navigator', 'Date', 'localStorage', script)(page, { hash, search }, () => ({ matches: home }), {}, D, { getItem: k => { if (chose === 'shut') throw new Error('storage is off'); return k === 'campus-trees' ? chose : null; } });
+  return trees ? page.documentElement.dataset.trees ?? 'summer' : seen.includes('poster');
 }
 const height = t => sunPosition(new Date(t), CAMPUS.lat, CAMPUS.lon).elevation;
 
@@ -27,6 +28,19 @@ test('no still over a shared view, on the home screen or without one; the checks
   const noon = Date.UTC(2026, 11, 22, 17), night = Date.UTC(2026, 11, 23, 2);
   assert.equal(poster(noon), true); assert.equal(poster(night), false); assert.equal(poster(night, { search: '?lite=0&live=0' }), true);
   assert.equal(poster(noon, { hash: '#v=1' }), false); assert.equal(poster(noon, { still: false }), false); assert.equal(poster(noon, { home: true }), false);
+});
+test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then, and green for who chose summer', () => {
+  for (let day = 1; day <= 365; day++) {
+    const t = Date.UTC(2027, 0, day, 17), at = poster(t, { trees: true }), woods = woodsOn(day), down = woodsBare(woods), red = woods[SORTS.length * 8] / woodsOn(290)[SORTS.length * 8];
+    if (down > 0.75) assert.equal(at, 'winter', `day ${day}`); if (down < 0.2 && red < 0.2) assert.equal(at, 'summer', `day ${day}`); if (down < 0.6 && red > 0.8) assert.equal(at, 'autumn', `day ${day}`);
+  }
+  const winter = Date.UTC(2026, 11, 24, 17); for (const chose of [null, 'date', 'shut']) assert.equal(poster(winter, { trees: true, chose }), 'winter', `${chose}`);
+  assert.equal(poster(winter, { trees: true, chose: 'summer' }), 'summer'); assert.equal(poster(winter, { trees: true, chose: 'summer', search: '?season=1' }), 'winter');
+  assert.equal(poster(winter, { trees: true, search: '?season=0' }), 'summer'); assert.equal(poster(winter, { trees: true, search: '?live=0' }), 'summer', 'the checks\' day is in September'); assert.equal(poster(winter, { chose: 'shut' }), true);
+});
+test('every still that the page can ask for is one that the build fetches', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), pin = JSON.parse(readFileSync(new URL('../tools/web-export/poster.json', import.meta.url), 'utf8'));
+  assert.deepEqual([...new Set(css.match(/poster-[a-z-]+\.webp/g))].sort(), Object.keys(pin.files).sort());
 });
 test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather', () => {
   const tools = new URL('../tools/', import.meta.url), files = readdirSync(tools, { recursive: true }).filter(f => f.endsWith('.mjs') && !f.includes('node_modules'));

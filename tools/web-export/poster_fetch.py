@@ -1,11 +1,11 @@
-"""Put the opening poster in a built site: poster-wide.webp and poster-tall.webp, our own render of the opening view
-(tools/viewer-test/poster.mjs), from the Release named in poster.json, each checked against the sha256 pinned there.
+"""Put the opening poster in a built site: our own renders of the opening view with the trees of summer, autumn and
+winter, each in a wide and a tall shape (tools/viewer-test/poster.mjs), from the Release named in poster.json, each checked against the sha256 pinned there.
 
     python3 poster_fetch.py POSTER_JSON SITE_DIR
 
 Any failure (no network, a missing file, a wrong hash) leaves the poster out with a warning line and exits 0: the
 page then shows the plain loading overlay, so a publish never fails on it. To renew the poster: render it with
-poster.mjs from a built site of current main, upload both files and their SHA256SUMS as a new Release (tag
+poster.mjs from a built site of current main, upload the files and their SHA256SUMS as a new Release (tag
 poster-YYYYMMDD, not marked latest), and put the new tag and hashes in poster.json.
 """
 
@@ -33,7 +33,7 @@ def fetch(pin, site, get=None):
             warnings.append(f"{name}: sha256 {have[:12]} is not the pinned {want[:12]}")
             continue
         got[name] = data
-    if warnings:  # both or neither: one shape alone would show the plain overlay on half the screens
+    if warnings:  # all or none: a missing one would show the plain overlay on some screens or days
         return [], warnings
     for name, data in got.items():
         with open(os.path.join(site, name), "wb") as fh:
