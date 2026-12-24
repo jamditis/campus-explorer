@@ -135,8 +135,11 @@ html.poster #welcome{z-index:60}
 }
 
 /* ---- welcome: the first visit's card over the settling overview (viewer/ui.js) ---- */
-#welcome{position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 2*var(--gap)));padding:18px 20px 16px;text-align:center;animation:welcome-in .9s ease-out .25s both}
-#welcome .welcome-crest{display:block;margin:-4px auto 4px;mix-blend-mode:multiply} /* its white ground sinks into the card */
+/* opaque, unlike the other panels: the crest's file has a white ground, which would show as a square */
+#welcome{background:#fff;position:fixed;z-index:15;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 2*var(--gap)));padding:18px 20px 16px;text-align:center;animation:welcome-in .9s ease-out .25s both}
+#welcome .welcome-crest{display:block;margin:-4px auto 4px}
+/* a low window (a phone held sideways): the crest beside the name, so the card leaves the middle of the picture free */
+@media (max-height:560px){#welcome .welcome-crest{position:absolute;left:18px;top:14px;width:36px;height:36px;margin:0}}
 #welcome h2{margin:0;font-size:22px;font-weight:650;letter-spacing:.01em}
 #welcome p{margin:4px 0 14px;min-height:2.9em;color:var(--muted);font-size:14px} /* two lines: the time and the weather come with the scripts */
 .welcome-actions{display:flex;gap:8px}
