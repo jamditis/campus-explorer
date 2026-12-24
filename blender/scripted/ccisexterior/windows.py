@@ -96,19 +96,23 @@ def door(x, d, leaf):
     those in `leaf`, the numbers of a leaf."""
     (a0, a1), (z0, z1), bar = x, d["z"], leaf["bar"]
     (r0, r1), (m0, m1), stiles = d["rail"], d["mid"], d.get("stiles", [[leaf["stile"]] * 2])
-    over, panes, joints, a = box(a0 + bar, a1 - bar, r1, z1 - bar), [], [], a0 + bar
+    over, panes, a = box(a0 + bar, a1 - bar, r1, z1 - bar), [], a0 + bar
+    top, half = r1 - bar, leaf["gap"] / 2  # the dark joint over the leaves, with one between two
+    joint = [(a0 + bar, top - 2 * half)]
     for k, (left, right) in enumerate(stiles):
         b = a + (a1 - a0 - 2 * bar) / len(stiles)
         ends = a + left, b - right
         panes += [box(*ends, z0 + leaf["foot"], m0), box(*ends, m1, r0 - 0.02)]
         if k:
-            joints.append(box(a - leaf["gap"] / 2, a + leaf["gap"] / 2, z0 + 0.01, r0))
+            leg = [(a - half, top - 2 * half), (a - half, z0 + 0.01)]
+            joint += [*leg, *((2 * a - x, z) for x, z in reversed(leg))]
         a = b
+    joint += [(a1 - bar, top - 2 * half), (a1 - bar, top), (a0 + bar, top)]
     ring = box(a0, a1, z0, z1)
-    out = [Piece(r, leaf["back"], "frame") for r in around(ring, [over, *panes, *joints])]
+    out = [Piece(r, leaf["back"], "frame") for r in around(ring, [over, *panes, joint])]
     out += [Piece(p, leaf["back"] + leaf["deep"], "glass", "frame") for p in panes]
     out.append(Piece(over, leaf["back"] + leaf["light"], "glass", "frame"))
-    return out + [Piece(j, leaf["back"] + 0.04, "black", "frame") for j in joints]
+    return [*out, Piece(joint, leaf["back"] + 0.04, "black", "frame")]
 
 
 def moved(pieces, a=0.0, d=0.0):

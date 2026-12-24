@@ -125,12 +125,13 @@ def lamps(plan):
 
 
 def pulls(plan):
-    """The steel pulls of the entrance doors, as rods: the long ones of the pair and the bow of the
-    single leaf."""
-    v, line, rods = plan["pulls"], wall(plan, "north"), []
+    """The steel pulls of the doors, as rods: long ones on the pair and on one door under the
+    bridge, a bow on the other two."""
+    v, rods = plan["pulls"], []
     for row in (v["long"], v["bow"]):
         z0, z1 = row["z"]
-        for u in row["u"]:
+        for name, u in row["at"]:
+            line = wall(plan, name)
             a, d = place(line, u), v["leaf"] - row["out"]
             rods.append(("steel", v["radius"], (*line.at(a, d), z0), (*line.at(a, d), z1)))
             for z in (z0 + 0.04, z1 - 0.04):

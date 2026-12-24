@@ -23,6 +23,7 @@ MATERIALS = {
     "soffit": ("metal", "ccis_soffit", "#742526", 0.6, 0),
     "well": ("metal", "ccis_well_wall", "#a5544f", 0.6, 0),
     "roof": ("rubber", "ccis_roof", "#d6d6d0", 0.95, 0),
+    "mat": ("rubber", "ccis_mat", "#97968a", 0.95, 0),
     "unit": ("metal", "ccis_unit", "#bdb8a6", 0.6, 0.1),
     "galvanised": ("metal", "ccis_galvanised", "#c4c9cb", 0.45, 0.4),
 }

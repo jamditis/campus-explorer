@@ -257,9 +257,21 @@ class Entrances(unittest.TestCase):
         self.assertEqual(len(wide), 2)
         self.assertAlmostEqual(wide[1][1] - wide[1][0], wide[0][1] - wide[0][0], delta=0.01)
         rods = [r for r in ALL["fittings", "_doorways"][1] if abs(r[2][2] - r[3][2]) > 1]
-        self.assertEqual(len(rods), 2)  # a long pull on the inner stile of each
+        rods = [r for r in rods if r[2][0] > 40]
+        self.assertEqual(len(rods), 2)  # a long pull on each
         for rod, u in zip(sorted(rods, key=lambda r: r[2][1]), (-7.55, -7.255), strict=True):
             self.assertAlmostEqual(rod[2][1], u, delta=0.02)
+
+    def test_every_steel_door_has_a_pull_before_its_leaf(self):
+        upright = [r for r in ALL["fittings", "_doorways"][1] if abs(r[2][2] - r[3][2]) > 0.1]
+        for name, line in (("north", NORTH), ("south", SOUTH)):
+            here = [line.reach(r[2][:2]) for r in upright]
+            here = [a for a, d in here if -0.2 < d < 0.2]
+            for door in PLANS["walls"][name]["doors"]:
+                a0, a1 = sorted(line.reach((line.start[0], u))[0] for u in door["u"])
+                leaves = len(door.get("stiles", [0]))
+                with self.subTest((name, a0)):
+                    self.assertEqual(len([a for a in here if a0 + 0.1 < a < a1 - 0.1]), leaves)
 
     def test_beside_the_doors_a_light_comes_down_to_a_low_foot(self):
         # one each in the north and the south front: no stone base under it, one rail
@@ -319,6 +331,13 @@ class Roofs(unittest.TestCase):
         for ring in made:
             for s, u, _ in ring:
                 self.assertTrue(s0 < s < s1 and u0 < u < u1, (s, u))
+
+    def test_the_walkway_mats_run_between_the_machines(self):
+        roof = PLANS["rooftop"]
+        for s, u in roof["mats"]["at"]:
+            for *_, (s0, s1), (u0, u1), _top in roof["boxes"]:
+                apart = s[1] < s0 or s1 < s[0] or u[1] < u0 or u1 < u[0]
+                self.assertTrue(apart, (s, u, s0, u0))
 
     def test_the_downspouts(self):
         feet = [

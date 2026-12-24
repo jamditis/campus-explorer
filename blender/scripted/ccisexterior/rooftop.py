@@ -1,6 +1,7 @@
 """The machines on the sunk roof of the Center for Computing and Information Science: beige units
-with ribbed tops and the ducts between them, made as those on Schmitt Hall. Pure: a part is
-(label, [(material key, faces), ...], rods); a face is a ring of (s, u, z) that looks out."""
+with ribbed tops and the ducts between them, made as those on Schmitt Hall, and the walkway mats.
+Pure: a part is (label, [(material key, faces), ...], rods); a face is a ring of (s, u, z) that
+looks out."""
 
 from facade import blocks
 from schmitthall.rooftop import SEAM, machines
@@ -23,8 +24,15 @@ def ribs(plan):
     return out
 
 
+def mats(plan):
+    """The grey mats that people walk on, flat on the roof."""
+    z, v = plan["floor"], plan["mats"]
+    return [f for s, u in v["at"] for f in blocks.box(s, u, (z - 0.02, z + v["top"]))]
+
+
 def parts(plan):
     """[(label, [(material key, faces), ...], rods), ...]"""
     made = machines(plan)
     made["unit"] += ribs(plan)
+    made["mat"] = mats(plan)
     return [("", list(made.items()), [])]
