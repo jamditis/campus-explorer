@@ -1,15 +1,25 @@
 """The parts of University Hall that a plan file tells whole by lists: storeyed blocks with their
-windows (walls.py), tiled roofs with their eaves (roofs.py), beam ends, downpipes, mouldings along a
-path and plain things (facade/fittings.py). Pure.
+windows (walls.py), gabled top storeys (gabled.py), tiled roofs with their eaves (roofs.py), beam
+ends, downpipes, mouldings along a path, the arcaded ground storey (bowed.py, fronts.py), letters
+(lettering.py), balls of stone and plain things (facade/fittings.py). Pure.
 
-A plan has `parts`, {label: {what: [entries]}}, and the styles its entries name: window `kinds`,
-`tiles`, `eaves` and `pipes`.
+A plan has `parts`, {label: {what: [entries]}}. The styles its entries name are those of styles.json
+for the whole building: window `kinds`, `tiles`, `eaves` and `pipes`, one `base` and one `lantern`.
+A part may hold `copies`: what stands alike in several places, told about a middle of its own.
 """
+
+import json
+import math
+from pathlib import Path
 
 from facade import blocks, fittings
 from recreationexterior import cover
+from sinatrahall.common import ball
 
-from . import eaves, roofs, walls
+from . import bowed, eaves, fronts, gabled, lettering, roofs, walls
+
+CUT = 0.006  # m: half a joint between two stones of a moulding
+STYLES = json.loads(Path(__file__).with_name("styles.json").read_text(encoding="utf-8"))["styles"]
 
 
 def _pipe(v, plan):
@@ -19,7 +29,8 @@ def _pipe(v, plan):
     out = []
     for place in v["at"]:
         a = (place - line.start[k]) * line.w[k]
-        out += eaves.downpipe(line, a, v["z"], plan["eaves"][v["eave"]], plan["pipes"])
+        style = plan["pipes"] | {k: v[k] for k in ("jog", "wide") if k in v}
+        out += eaves.downpipe(line, a, v["z"], plan["eaves"][v["eave"]], style)
     return {"frame": out}
 
 
@@ -30,27 +41,70 @@ def _arms(v, plan):
 
 
 def _band(v, _plan):
-    """A moulding with a `profile` of (out, z) round a `ring` or along a `path`."""
+    """A moulding with a `profile` of (out, z) round a `ring`, along a `path` or along a `front`
+    between its two `ends`; a path may be `cut` into stones at distances along it."""
     profile = [tuple(p) for p in v["profile"]]
+    if "cut" in v:
+        wall = fronts.Bent(v["path"])
+        cuts = [0.0, *(c + side * CUT for c in v["cut"] for side in (-1, 1)), wall.corners[-1]]
+        ways = [fronts.path(wall, *ends) for ends in zip(cuts[::2], cuts[1::2], strict=True)]
+        return {v["what"]: [f for way in ways for f in blocks.strip(way, profile)]}
     if "ring" in v:
         return {v["what"]: blocks.loop(v["ring"], profile)}
+    if "front" in v:
+        wall = fronts.front(v["front"])
+        return {v["what"]: blocks.strip(fronts.path(wall, *map(wall.a, v["ends"])), profile)}
     return {v["what"]: blocks.strip(v["path"], profile)}
+
+
+def _ball(v, _plan):
+    """A ball of the radius `r` round the level `z` on its turned `foot`, (radius, z) going up."""
+    foot = [tuple(p) for p in v["foot"]]
+    skin, ends = ball(v["at"], v["z"], v["r"], foot, *v.get("parts", (8, 16)))
+    return {"round " + v["what"]: skin, v["what"]: ends}
 
 
 MAKES = {
     "blocks": lambda v, plan: walls.block(v, plan["kinds"]),
+    "gabled": gabled.storey,
     "roofs": lambda v, plan: roofs.roof(v, plan["tiles"], plan["eaves"]),
     "downpipes": _pipe,
     "arms": _arms,
     "bands": _band,
+    "bows": bowed.body,
+    "bases": fronts.bases,
+    "balls": _ball,
+    "names": lettering.name,
 }
 
 
 def parts(plan):
     """[(label, [(material, faces)], rods)]."""
-    out = []
-    for label, told in plan["parts"].items():
-        pieces = [MAKES[what](v, plan) for what in MAKES for v in told.get(what, ())]
-        things, rods = fittings.part({k: v for k, v in told.items() if k not in MAKES})
-        out.append((label, cover.merged(*pieces, things), rods))
-    return out
+    plan = {**STYLES, **plan}
+    return [(label, *_part(told, plan)) for label, told in plan["parts"].items()]
+
+
+def _part(told, plan):
+    """(pieces, rods) of one part, or of what it holds as `copies`."""
+    pieces = [MAKES[what](v, plan) for what in MAKES for v in told.get(what, ())]
+    lamps = [fronts.lanterns(v, plan) for v in told.get("lanterns", ())]
+    lamps += [_copied(v, place, plan) for v in told.get("copies", ()) for place in v["at"]]
+    things, rods = fittings.part(
+        {k: v for k, v in told.items() if k not in {*MAKES, "lanterns", "copies"}}
+    )
+    pieces += [faces for faces, _ in lamps]
+    return cover.merged(*pieces, things), [*rods, *(bar for _, bars in lamps for bar in bars)]
+
+
+def _copied(v, place, plan):
+    """What a plan entry tells about a middle of its own, set down at `place`: s, u and by how many
+    degrees it is turned, against the clock. Outward in it is toward -u before it is turned."""
+    s, u, turn = place
+    x, y = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+
+    def put(p):
+        return s + p[0] * x - p[1] * y, u + p[0] * y + p[1] * x, p[2]
+
+    pieces, rods = _part({k: some for k, some in v.items() if k != "at"}, plan)
+    made = [(key, [[put(p) for p in ring] for ring in faces]) for key, faces in pieces]
+    return made, [(*rod[:2], *map(put, rod[2:4]), *rod[4:]) for rod in rods]

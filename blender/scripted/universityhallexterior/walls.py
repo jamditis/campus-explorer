@@ -11,7 +11,7 @@ from facade.lines import grown
 from facade.outline import Outline
 from facade.relief import merged
 
-from . import openings
+from . import fronts, openings
 
 GAP = 0.02  # m: how high a joint between two storeys is
 SUNK = 0.05  # m: how deep a joint is
@@ -38,7 +38,7 @@ def block(b, kinds, more=None):
             if z[0] < (z0 + z1) / 2 < z[1]:
                 body.patch(side, places, (z0, z1), d, what)
         for v in b.get("openings", ()):
-            pierce(body, v, z, kinds)
+            made += pierce(body, v, z, kinds)
         for v in b.get("lines", ()):
             upright(body, v, z)
         if more:
@@ -51,12 +51,18 @@ def block(b, kinds, more=None):
 
 
 def pierce(body, v, z, kinds):
-    """The curved openings (openings.py) of a side whose middle lies between the heights `z`."""
-    k = kinds[v["kind"]]
+    """The curved openings (openings.py) of a side whose middle lies between the heights `z`.
+    Returns the splayed windows in them, for which they leave only a hole."""
+    k, side, loose = kinds[v["kind"]], v["side"], []
+    line = body.line(side)
     for h in [k["spring"]] if k["shape"] == "arch" else v["z"]:
-        if z[0] < h < z[1]:
-            for place in v["at"]:
-                body.inlay(v["side"], *openings.opening(k, (*body.a(v["side"], place), h)), 0.03)
+        for a in (body.a(side, place)[0] for place in v["at"] if z[0] < h < z[1]):
+            if "splay" in k:
+                body.inlay(side, [], fronts.hole(a, k), 0.03)
+                loose.append(fronts.window(fronts.Straight(line.at(0), line.at(1)), a, k))
+            else:
+                body.inlay(side, *openings.opening(k, (a, h)), 0.03)
+    return loose
 
 
 def upright(body, v, z):

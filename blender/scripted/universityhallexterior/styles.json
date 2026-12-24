@@ -1,0 +1,55 @@
+{
+ "evidence": "What the plans of this building name: kinds of windows and openings (walls.py, openings.py), tiles, eaves, downpipes, the base of cut stones and the lanterns (fronts.py). Sizes in metres, read in the photographs that the plans name; the arched windows, the base and the lanterns of the ground storey in 062117_3460 (the middle of the bowed front) and 100526_32275 (the east front from close by).",
+ "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. How the scrolls of the lanterns' brackets run is simplified to one bent arm.",
+ "styles": {
+  "kinds": {
+   "wing": {"wide": 1.15, "high": 1.9, "lites": [2, 4], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
+    "surround": [0.29, 0.25, 0.03], "sill": [0.35, [-0.2, 0.0], 0.09]},
+   "low": {"wide": 1.2, "high": 2.4, "lites": [2, 5], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
+    "surround": [0.29, 0.25, 0.03], "sill": [0.35, [-0.2, 0.0], 0.09]},
+   "bow": {"wide": 1.2, "high": 2.1, "lites": [2, 4], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
+    "surround": [0.23, 0.23, 0.03]},
+   "top": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.03},
+   "sill": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.03,
+    "sill": [0.08, [-0.12, 0.0], 0.05]},
+   "round": {"shape": "round", "half": 0.7, "bar": 0.05, "back": 0.13, "deep": 0.03, "posts": [[0, 0.06]], "rails": [[0, 0.05]], "trim": [[0.17, -0.03]]},
+   "arch": {"shape": "arch", "half": 2.17, "splay": [[0.24, 0.0], [0.1, 0.15], [0.1, 0.18], [0.0, 0.3]], "foot": 139.9, "spring": 142.2, "bar": 0.13, "back": 0.3, "deep": 0.05,
+    "posts": [[-1.0, 0.11], [0.0, 0.11], [1.0, 0.11]], "rails": [[140.33, 0.07], [140.97, 0.07], [141.61, 0.07], [142.25, 0.07], [142.9, 0.07], [143.55, 0.07]]},
+   "foil": {"shape": "foil", "half": 0.55, "lobe": 0.3, "off": 0.25, "corner": 0.37, "bar": 0.05, "back": 0.13, "deep": 0.03, "of": "trim", "parts": 6,
+    "trim": [[0.09, -0.03], [0.09, -0.07], [0.09, -0.02]]},
+   "eye": {"shape": "foil", "half": 0.53, "lobe": 0.29, "off": 0.24, "corner": 0.355, "bar": 0.05, "back": 0.13, "deep": 0.03, "of": "trim", "parts": 6,
+    "trim": [[0.07, -0.03], [0.07, -0.07], [0.06, -0.02]]},
+   "tall": {"shape": "arch", "half": 0.74, "foot": 154.65, "spring": 156.97, "drop": 1.24, "bar": 0.06, "back": 0.15, "deep": 0.03, "of": "trim", "parts": 16,
+    "trim": [[0.05, -0.03], [0.15, -0.06], [0.05, -0.03]], "posts": [[0.0, 0.07]], "rails": [[155.24, 0.06], [155.82, 0.06], [156.39, 0.06], [157.03, 0.06]]},
+   "triple": {"shape": "flat", "half": 2.19, "foot": 150.27, "head": 152.385, "bar": 0.045, "back": 0.14, "deep": 0.03,
+    "posts": [[-1.515, 0.09], [-0.73, 0.3], [0.0, 0.09], [0.73, 0.3], [1.515, 0.09]], "rails": [[150.84, 0.08], [151.37, 0.08], [151.88, 0.08]]},
+   "portal": {"shape": "arch", "half": 2.35, "foot": 139.9, "spring": 146.3, "trim": [[0.14, -0.03]], "of": "trim", "bar": 0.13, "back": 0.3, "deep": 0.05, "split": 144.91,
+    "posts": [[-1.08, 0.29], [0.0, 0.1], [1.08, 0.29]],
+    "rails": [[140.35, 0.3], [141.25, 0.16], [142.9, 0.2], [143.63, 0.08], [144.28, 0.08], [144.93, 0.08], [145.6, 0.08], [146.28, 0.27], [146.99, 0.08], [147.63, 0.08]]}
+  },
+  "tiles": {
+   "clay": {"thick": 0.05, "pitch": 0.24, "out": 0.03, "low": 0.02, "reach": 0.34, "radius": 0.085,
+    "cap": {"length": 0.45, "radius": 0.1, "high": 0.07, "parts": 4}}
+  },
+  "eaves": {
+   "main": {"over": 1.5, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "court": {"over": 1.2, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "strip": {"over": 0.9, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "strip_east": {"over": 1.41, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "pavilion": {"over": 1.5, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "gable_south": {"over": 0.67, "gutter": [0.14, 0.16], "soffit": 0.21},
+   "arm_south": {"over": 0.95, "gutter": [0.14, 0.16], "soffit": 0.21, "arms": [0.25, 0.17, 0.32, 1.53]},
+   "arm_strip": {"over": 0.85, "gutter": [0.14, 0.16], "soffit": 0.21, "arms": [0.25, 0.17, 0.22, 1.53]},
+   "arm_side": {"over": 1.45, "gutter": [0.14, 0.16], "soffit": 0.21, "arms": [0.25, 0.17, 0.8, 1.53]},
+   "arm_pavilion": {"over": 1.2, "gutter": [0.14, 0.16], "soffit": 0.21, "arms": [0.25, 0.17, 0.5, 1.3]}
+  },
+  "pipes": {"wide": 0.13, "strap": 2.2, "lean": 0.5},
+  "base": {"out": 0.12, "deep": 0.33, "foot": 139.55, "courses": [[140.3, 140.5], [140.5, 140.89], [140.89, 141.1]], "stone": 0.62, "gap": 0.01,
+   "cap": [[-0.1, 141.07], [0.14, 141.07], [0.14, 141.11], [0.16, 141.15], [0.19, 141.18], [0.2, 141.2], [0.2, 141.26], [0.04, 141.3], [-0.1, 141.3]]},
+  "lantern": {"out": 0.36, "plate": {"z": [142.5, 143.0], "wide": 0.11},
+   "arm": [[0.0, 142.62], [0.16, 142.66], [0.16, 142.8], [0.36, 142.84], [0.36, 142.95]],
+   "cup": [[0.02, 142.72], [0.035, 142.8], [0.07, 142.9], [0.13, 142.97], [0.14, 143.01]],
+   "glass": [[0.13, 143.0], [0.21, 143.42]],
+   "cap": [[0.23, 143.4], [0.24, 143.46], [0.09, 143.62], [0.045, 143.66], [0.02, 143.7], [0.006, 143.9]]}
+ }
+}

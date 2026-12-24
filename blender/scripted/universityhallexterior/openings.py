@@ -6,12 +6,16 @@ from the ground datum of the whole plan. `trim` lists [width, depth] of the hoop
 outside in, a minus stands out. The frame lies `back` behind the wall, its outer `bar` runs along
 the opening, `posts` are [place from the middle, width] and `rails` [height, width], the panes lie
 `deep` behind the frame. An opening `blind` has no frame: its floor is made of what `blind` names.
+The hoops of an arch end at its foot, or run on under it if `drop` says how much further down than
+out they reach. A frame may be `split` at a height, so that what no photograph shows of it can be a
+part of its own.
 """
 
 import math
 
 from chapinhall import quatrefoil
 from facade.patchwork import Piece, arc, arched, around, box
+from geom import inside as holds
 from recreationexterior.arches import clipped
 
 
@@ -22,7 +26,10 @@ def outline(k, at, more=0.0, parts=24):
     if k["shape"] == "round":
         return arc((a, z), r, 0, 360, 2 * parts)[:-1]
     if k["shape"] == "arch":
-        return arched(a - r, a + r, k["foot"], k["spring"] + r, parts)
+        foot = k["foot"] - k.get("drop", 0.0) * more
+        return arched(a - r, a + r, foot, k["spring"] + r, parts)
+    if k["shape"] == "flat":
+        return box(a - r, a + r, k["foot"], k["head"])
     q = {n: k[n] + more / 2 for n in ("lobe", "off")} | {"corner": k["corner"] + 0.85 * more}
     return quatrefoil.ring(at, q)
 
@@ -42,14 +49,27 @@ def opening(k, at):
     if "blind" in k:
         return [*pieces, Piece(before, k["back"], k["blind"], "wall")], whole
     panes = _lites(k, at, parts) if k["shape"] != "foil" else _foil(k, at)
-    pieces += [Piece(r, k["back"], "frame", "wall") for r in around(before, panes)]
+    for ring in _halves(before, k.get("split")):
+        some = [p for p in panes if holds(ring, *_middle(p))]
+        pieces += [Piece(r, k["back"], "frame", "wall") for r in around(ring, some)]
     pieces += [Piece(r, k["back"] + k["deep"], k.get("pane", "glass"), "frame") for r in panes]
     return pieces, whole
 
 
+def _halves(ring, height):
+    """The outline of a frame, or its two halves over and under a height."""
+    if height is None:
+        return [ring]
+    return [clipped(ring, [(turn, r)]) for turn, r in ((270, -height), (90, height))]
+
+
+def _middle(ring):
+    return [sum(v) / len(ring) for v in zip(*ring, strict=True)]
+
+
 def _hoop(k, outer, inner):
-    """What lies between two outlines: an arch's is open at its foot."""
-    if k["shape"] != "arch":
+    """What lies between two outlines: an arch's is open at its foot, unless it drops under it."""
+    if k["shape"] != "arch" or "drop" in k:
         return around(outer, [inner])
     return [[inner[1], outer[1], *outer[2:], outer[0], inner[0], *inner[:1:-1]]]
 
@@ -57,13 +77,14 @@ def _hoop(k, outer, inner):
 def _lites(k, at, parts):
     """The panes between the posts and rails, cut to the opening's curve."""
     (a, z), bar = at, k["bar"]
-    inner = {**k, "foot": k.get("foot", 0.0) + bar}
+    inner = {**k, "foot": k.get("foot", 0.0) + bar, "head": k.get("head", 0.0) - bar, "drop": 0.0}
     ring = [(x - a, y) for x, y in outline(inner, at, -bar, parts)]
     r = k["half"] - bar
-    high = k["spring"] + r if k["shape"] == "arch" else z + r
-    low = inner["foot"] if k["shape"] == "arch" else z - r
+    levels = k["shape"] in ("arch", "flat")  # its heights are the building's, not from its middle
+    high = max(y for _, y in ring)
+    low = inner["foot"] if levels else z - r
     columns = _stops(-r, r, k.get("posts", ()))
-    rows = _stops(low, high, [(h if k["shape"] == "arch" else z + h, w) for h, w in k["rails"]])
+    rows = _stops(low, high, [(h if levels else z + h, w) for h, w in k["rails"]])
     out = []
     for x0, x1 in columns:
         for z0, z1 in rows:

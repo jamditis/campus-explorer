@@ -13,6 +13,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 
 import geom  # noqa: E402
 import supersede  # noqa: E402
+from facade import unseen  # noqa: E402
 from facade.lines import frame  # noqa: E402
 from solids import (  # noqa: E402
     bounds,
@@ -70,8 +71,24 @@ class Solids(unittest.TestCase):
         self.assertLess(sum(len(r) - 2 for r in rings), 150_000)
 
     def test_what_no_photograph_shows_says_so_in_its_name(self):
-        hidden = {name + label for name, label in ALL if label.endswith("_UNVERIFIED")}
-        self.assertEqual(hidden, {"belfry_steel_UNVERIFIED"})
+        labels = [
+            name + label
+            for name, module in PARTS.items()
+            for label, *_ in unseen.apart(module.parts(PLANS[name]), PLANS[name].get("unseen", []))
+        ]
+        hidden = {label for label in labels if label.endswith("_UNVERIFIED")}
+        self.assertEqual(
+            hidden,
+            {
+                "belfry_steel_UNVERIFIED",
+                "arcade_arch_UNVERIFIED",
+                "arcade_end_window_UNVERIFIED",
+                "arcade_lantern_UNVERIFIED",
+                "gables_doors_UNVERIFIED",
+                "gables_column_feet_UNVERIFIED",
+                "gables_base_UNVERIFIED",
+            },
+        )
         for plan in PLANS.values():
             self.assertTrue(plan["evidence"] and plan["unverified"])
 
@@ -104,11 +121,22 @@ class Tower(unittest.TestCase):
             self.assertLess(clock["radius"], plan["clock"]["inner"])
 
 
-def shrunk(ring):
-    """A face drawn in a little, so that no sample of the plane check falls on the edge that two
-    faces of one plane share, where it would count for both."""
-    m = [sum(v) / len(ring) for v in zip(*ring, strict=True)]
-    return [tuple(b + 0.998 * (c - b) for c, b in zip(p, m, strict=True)) for p in ring]
+def shrunk(ring, by=0.002):
+    """A face drawn in a little on all sides, so that no sample of the plane check falls on the
+    edge that two faces of one plane share, where it would count for both."""
+    n, _ = plane(ring)
+    out = []
+    for p, q, r in zip([ring[-1], *ring[:-1]], ring, [*ring[1:], ring[0]], strict=True):
+        a, b = (_inward(n, x, y) for x, y in ((p, q), (q, r)))
+        over = max(0.1, 1 + sum(x * y for x, y in zip(a, b, strict=True)))
+        out.append(tuple(c + by * (x + y) / over for c, x, y in zip(q, a, b, strict=True)))
+    return out
+
+
+def _inward(n, p, q):
+    """The unit vector in a face with the normal `n` that leads square off its edge into it."""
+    e = [(b - a) / math.dist(p, q) for a, b in zip(p, q, strict=True)]
+    return n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]
 
 
 def panes(name, label, key="glass"):
@@ -137,9 +165,82 @@ class Wings(unittest.TestCase):
         self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] > 33]), 8 * 12)
         self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] < -25]), 8 * 11)
         self.assertEqual(len([p for p in panes("wings", "_south_wall") if p[1] < -36]), 8 * 24)
-        self.assertEqual(
-            len([p for p in panes("wings", "_south_wall") if p[0] > 34]), 8 * 20 + 4 * 2
+
+
+class Arcade(unittest.TestCase):
+    MIDDLE, RADIUS = (4.79, -21.49), 24.2
+
+    def test_the_bow_lies_under_the_cap_that_the_scan_shows(self):
+        """Three places on the outer edge of the cap round the terrace, and its height."""
+        cap = [p for f in of("arcade", "_bow", "weathered") for p in f]
+        round_ = [p for p in cap if p[1] < -40.4]
+        self.assertAlmostEqual(
+            max(math.dist(p[:2], self.MIDDLE) for p in round_), 24.57, delta=0.03
         )
+        self.assertAlmostEqual(max(p[2] for p in cap), 146.04, delta=0.03)
+
+    def test_the_arches_stand_where_the_photographs_show_them(self):
+        """The bearings of three arches and four lanterns round the middle of the bow."""
+
+        def bearing(p):
+            return math.degrees(math.atan2(p[0] - self.MIDDLE[0], self.MIDDLE[1] - p[1]))
+
+        glass = sorted(bearing(p) for p in panes("arcade", "_bow") if p[1] < -40.2)
+        for want in (-29.35, -13.9, 1.35):
+            one = [b for b in glass if abs(b - want) < 6]
+            self.assertAlmostEqual((one[0] + one[-1]) / 2, want, delta=0.2)
+        self.assertEqual(len(glass) % 5, 0)
+        lamps = {round(bearing(middle([f])), 0) for f in of("arcade", "_lanterns") if f[0][0] < 34}
+        for want in (-21.68, -6.35, 8.63, 23.75):
+            self.assertTrue(any(abs(want - b) < 1 for b in lamps), want)
+
+    def test_the_east_front_has_its_windows_and_arches(self):
+        east = panes("arcade", "_east_wall")
+        self.assertEqual(len([p for p in east if p[2] > 146.0 and p[1] > -25]), 8 * 20)
+        self.assertEqual(len([p for p in east if p[1] < -25]), 4 * 3)
+        for u in (-15.13, -8.98, -2.84):
+            one = [p[1] for p in east if p[2] < 146.0 and abs(p[1] - u) < 2.2]
+            self.assertAlmostEqual((min(one) + max(one)) / 2, u, delta=0.01)
+
+
+class Gables(unittest.TestCase):
+    """The south-east pavilion: two gables alike, on the south and on the east."""
+
+    def test_the_gables_have_the_steps_that_the_photograph_shows(self):
+        """Heights read in 080514_5159: shoulders, both ledges, the neck, the ball's top."""
+        top = faces_of(ALL["gables", "_gables"][0])
+        self.assertAlmostEqual(bounds(top)[2][1], 161.9, delta=0.02)
+        coping = [p for f in of("gables", "_walls", "trim") for p in f if p[1] < -42.05]
+        for s, z in ((27.3, 158.61), (28.95, 159.8), (30.0, 160.24), (31.14, 160.24)):
+            near = [p[2] for p in coping if abs(p[0] - s) < 0.25]
+            self.assertAlmostEqual(max(near), z, delta=0.05, msg=s)
+
+    def test_both_gables_have_their_windows(self):
+        """The arched window, two quatrefoils, the triple window and the entrance under it."""
+        for axis, middle_ in ((0, 30.57), (1, -36.15)):
+            glass = [p for p in panes("gables", "_walls") if abs(p[axis] - middle_) < 4]
+            glass = [p for p in glass if (p[1] < -41.5 if axis == 0 else p[0] > 35.5)]
+            self.assertEqual(len([p for p in glass if p[2] > 154.6]), 2 * 5 + 2 * 5)
+            triple = [p for p in glass if 150 < p[2] < 153]
+            self.assertEqual(len(triple), 6 * 4)
+            self.assertAlmostEqual(sum(p[axis] for p in triple) / 24, middle_, delta=0.01)
+            head = [p[2] for p in glass if p[2] < 149]
+            self.assertAlmostEqual(max(head), 148.1, delta=0.2)
+
+    def test_the_columns_swell_and_carry_the_entablature(self):
+        shafts = [p for f in of("gables", "_portals", "round trim") for p in f if p[1] < -42]
+        for z, radius in ((148.81, 0.33), (148.07, 0.4), (147.5, 0.42)):
+            at = [math.dist(p[:2], (33.64, -42.66)) for p in shafts if abs(p[2] - z) < 0.005]
+            self.assertAlmostEqual(min(at), radius, delta=0.01, msg=z)
+        front = [p for f in of("gables", "_portals", "trim") for p in f if 149.7 < p[2] < 149.93]
+        self.assertAlmostEqual(min(p[1] for p in front), -43.13, delta=0.02)
+
+    def test_the_letters_stand_over_the_triple_window(self):
+        s, u, z = bounds(of("gables", "_walls", "iron"))
+        self.assertAlmostEqual(s[0], 28.43, delta=0.01)
+        self.assertAlmostEqual(s[1], 32.56, delta=0.01)
+        self.assertAlmostEqual(z[0], 153.6, delta=0.02)
+        self.assertLess(u[1], -42.05)
 
 
 def over(tops, s, u):
@@ -154,7 +255,7 @@ def over(tops, s, u):
 
 class Place(unittest.TestCase):
     def test_every_plan_is_built(self):
-        found = {p.stem for p in FOLDER.glob("*.json")} - {"footprint"}
+        found = {p.stem for p in FOLDER.glob("*.json")} - {"footprint", "styles"}
         self.assertEqual(found, set(PARTS))
 
     def test_the_volume_takes_the_old_building_and_no_other(self):

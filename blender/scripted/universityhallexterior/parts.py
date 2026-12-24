@@ -2,4 +2,10 @@
 
 from . import belfry, composed, tower
 
-PARTS = {"tower": tower, "belfry": belfry, "wings": composed}
+PARTS = {
+    "tower": tower,
+    "belfry": belfry,
+    "wings": composed,
+    "arcade": composed,
+    "gables": composed,
+}

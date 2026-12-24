@@ -6,6 +6,7 @@ MATERIALS = {
     "joint": ("plaster", "uhall_joint", "#9a9183", 0.95, 0),
     "trim": ("plaster", "uhall_cast_stone", "#cdbfa5", 0.9, 0),
     "stone": ("plaster", "uhall_base_stone", "#b9b0a0", 0.92, 0),
+    "weathered": ("plaster", "uhall_weathered_stone", "#a69a89", 0.93, 0),
     "glass": ("glass", "window", "#2b3640", 0.15, 0),
     "frame": ("metal", "uhall_red_brown", "#5b2a24", 0.55, 0.1),
     "soffit": ("metal", "uhall_soffit", "#4a2723", 0.7, 0),
@@ -14,5 +15,7 @@ MATERIALS = {
     "paver": ("pavers", "uhall_red_paving", "#8c5145", 0.9, 0),
     "sheet": ("metal", "uhall_grey_sheet", "#6f747a", 0.6, 0.2),
     "dark": ("metal", "uhall_dark_steel", "#3b3d40", 0.6, 0.2),
+    "iron": ("metal", "uhall_black_iron", "#1d1e20", 0.55, 0.3),
+    "lens": ("glass", "lamp_frosted", "#e4e2da", 0.3, 0),
     "roof": ("rubber", "uhall_membrane", "#3c3d3f", 0.9, 0),
 }

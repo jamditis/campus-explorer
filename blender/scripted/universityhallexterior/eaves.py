@@ -76,11 +76,15 @@ def downpipe(line, a, z, e, n):
     """A square pipe before the wall `line` at the place `a`: from the gutter it leans back to the
     wall and runs down it. `z` are the height of the tiles' edge and of its foot; `n` has how
     `wide` it is, how far its straps are apart and, for deep eaves, through how much height it leans
-    back at the most."""
+    back at the most; with a `jog` [z, out] it steps out before a base that begins there."""
     top, foot, w = z[0] - e["gutter"][1], z[1], n["wide"]
     out, near = e["over"] - 0.5 * e["gutter"][0] + 0.02, 0.03 + w / 2
     lean = min(0.95 * (out - near), n.get("lean", 9.0), top - foot - 0.4)
     path = [(out, top + 0.05), (out, top - 0.12), (near, top - 0.12 - lean), (near, foot)]
+    if "jog" in n:
+        high, more = n["jog"]
+        path[-1:] = [(near, high + more), (near + more, high), (near + more, foot)]
+        foot = high + more
     points = [(*line.at(a, -o), h) for o, h in path[::-1]]
     faces = lowroof.square_pipe(points, w, line.w)
     h, straps = foot + 0.5, []
