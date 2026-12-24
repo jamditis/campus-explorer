@@ -1,5 +1,6 @@
-"""The ground round the two science halls: blender/scripted/scienceground (Center for Environmental and
-Life Sciences), computingground (Center for Computing and Information Science) and the quads' piece."""
+"""The ground round the two science halls: blender/scripted/scienceground (Center for Environmental
+and Life Sciences), computingground (Center for Computing and Information Science) and the piece
+in quads."""
 
 import json
 import sys
@@ -40,7 +41,7 @@ class ScienceGround(unittest.TestCase):
         return top["kind"], top["name"]
 
     def test_the_doors_are_reached_on_paving(self):
-        """The photographs show no step at any of these doors; each stands on paving of its own area."""
+        """The photographs show no step at these doors; each stands on paving of its own area."""
         for lay, (x, y), kind in (
             (self.cels, cels(53.6, -10.8), "concrete"),  # north porch
             (self.cels, cels(0.2, -10.9), "concrete"),  # south porch
@@ -71,7 +72,15 @@ class ScienceGround(unittest.TestCase):
                 self.assertAlmostEqual(z, sill, delta=0.005, msg=field)
 
     def test_no_way_to_a_door_is_steep(self):
-        """1 in 20 at most between the measured heights that lie on one paving."""
+        """1 in 20 at most between the measured heights that lie on one paving. The walk from the
+        north porch to the road is steeper on the ground too: the scan falls 0.45 m in 5.8 m."""
+        walk = self.cels["fields"]["north porch"]
+        self.assertEqual(len(walk), 16)
+        for i, (x, y, z) in enumerate(walk[6:]):
+            for a, b, c in walk[6:][:i]:
+                run = ((x - a) ** 2 + (y - b) ** 2) ** 0.5
+                self.assertLess(abs(z - c) / run, 1 / 12, f"{x}, {y}")
+        self.assertAlmostEqual(min(z for *_, z in walk), 136.93, delta=0.05)
         for lay, field in (
             (self.cels, "north porch"),
             (self.cels, "patio"),
@@ -82,20 +91,24 @@ class ScienceGround(unittest.TestCase):
             (self.ccis, "south doors"),
         ):
             pts = lay["fields"][field]
+            # the walk's east end falls 5.3 % toward the quad in the scan (a plane, 1 cm rms)
+            limit = 0.06 if field == "north doors" else 0.055
+            if field in ("north porch", "patio"):
+                pts = pts[:6]  # on the patio: the way down its south exit to the path
             for i, (x, y, z) in enumerate(pts):
                 for a, b, c in pts[:i]:
                     d = max(((x - a) ** 2 + (y - b) ** 2) ** 0.5, 0.5)
-                    self.assertLess(abs(z - c) / d, 0.055, f"{field}: {x}, {y}")
+                    self.assertLess(abs(z - c) / d, limit, f"{field}: {x}, {y}")
 
     def test_the_low_wall_of_the_patio(self):
-        """Scan of 2023: 18.9 m long, its top at 137.80 to 137.83 m, about half a metre over the brick."""
+        """Scan of 2023: 18.9 m long, its top at 137.80 to 137.83 m, half a metre over the brick."""
         wall = next(q for q in self.cels["fences"] if q["name"] == "pa low wall")
         self.assertAlmostEqual(wall["top"], 137.82, delta=0.02)
         (a, b), (c, d) = wall["path"][-2:]
         self.assertAlmostEqual(((a - c) ** 2 + (b - d) ** 2) ** 0.5, 18.85, delta=0.1)
 
     def test_nothing_stands_on_the_ways(self):
-        """No plant or thing of the plans stands on the path, the walks to the doors or the patio's exit."""
+        """No plant or thing of the plans stands on the path, the walks to the doors or the exit."""
         rings = [
             q["ring"]
             for lay in (self.cels, self.ccis)

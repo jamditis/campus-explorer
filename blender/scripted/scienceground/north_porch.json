@@ -32,6 +32,56 @@
     103.01,
     215.06,
     137.36
+   ],
+   [
+    104.02,
+    216.09,
+    137.343
+   ],
+   [
+    101.15,
+    216.99,
+    137.417
+   ],
+   [
+    104.62,
+    218.0,
+    137.343
+   ],
+   [
+    101.76,
+    218.9,
+    137.417
+   ],
+   [
+    105.19,
+    219.81,
+    137.195
+   ],
+   [
+    102.33,
+    220.72,
+    137.27
+   ],
+   [
+    105.76,
+    221.63,
+    137.048
+   ],
+   [
+    102.9,
+    222.53,
+    137.123
+   ],
+   [
+    106.36,
+    223.53,
+    136.892
+   ],
+   [
+    103.5,
+    224.44,
+    136.967
    ]
   ],
   "dark surface": [
@@ -178,9 +228,9 @@
     ]
    ],
    "layer": 5,
-   "evidence": "NJ 2020 ortho; drone photos of July 19, 2017",
+   "evidence": "NJ 2020 ortho; drone photos of July 19, 2017; LiDAR: level to (103.2, 218.7), then a fall of 0.45 m in 5.8 m to the road, 1 in 13",
    "field": "north porch",
-   "unverified": "its floor under the porch"
+   "unverified": "its floor under the porch; the fall is laid as one even grade"
   },
   {
    "name": "en walk north of the round bed",
@@ -253,6 +303,7 @@
    ],
    "layer": 4.95,
    "evidence": "NJ 2020 ortho",
+   "field": "north porch",
    "unverified": "lines on it in the ortho may be low steps"
   },
   {
