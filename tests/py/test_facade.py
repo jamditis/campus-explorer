@@ -380,6 +380,12 @@ class LowRoof(unittest.TestCase):
             self.assertAlmostEqual(abs(x * wall[0] + y * wall[1]), 0.05)
             self.assertAlmostEqual(abs(x * wall[1] - y * wall[0]), 0.05)
 
+    def test_a_flat_pipe_is_as_deep_as_told(self):
+        made = lowroof.square_pipe([(0, 0, 2), (0, 0, 0)], 0.08, (0.8, 0.6), 0.11)
+        self.assertAlmostEqual(volume(made), 0.08 * 0.11 * 2)
+        for x, y, _ in made[-1]:
+            self.assertAlmostEqual(abs(x * 0.8 + y * 0.6), 0.04)
+
     def test_tiles_and_caps_are_solid(self):
         made = lowroof.row([(0, 0, 1), (0, 1, 1)], [(1, 0), (1, 0)], 0.25, 0.4, 0.1)
         made += lowroof.ridge([(0, 0, 1), (-1, 1, 1.3), (-3, 2, 1.8)], 0.4, 0.12, 0.02)
