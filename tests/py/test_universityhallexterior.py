@@ -108,6 +108,7 @@ class Solids(unittest.TestCase):
                 "gables_column_feet_UNVERIFIED",
                 "gables_base_UNVERIFIED",
                 "gables_stops_UNVERIFIED",
+                "entrance_door_pulls_UNVERIFIED",
                 "upper_south_windows_UNVERIFIED",
                 "upper_north_arches_UNVERIFIED",
                 "west_north_wall_UNVERIFIED",
