@@ -1,0 +1,538 @@
+{
+ "zone": "Schmitt Hall walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "schmitt_hall",
+   "frame": {
+    "origin": [
+     -4,
+     117
+    ],
+    "toward": [
+     0.39474,
+     0.91879
+    ]
+   },
+   "evidence": "Outline, eaves and ground: laser scan of 2023 (planes fit to 2 to 7 cm). East front: photographs of 2015, 2018, 2020 and September 2024 and three aerial photographs, their cameras solved together on the hall's own edges (+-2 cm along the wall and in height, +-8 cm in depth). West front: photographs of March and April 2023 (+-5 cm; the fourth full bay from the north has no ground floor windows) and one of November 2026 that shows its south end. North wall: the photographs of 2015 and 2018. South end: an aerial photograph and those of the bridge to Finley Hall.",
+   "unverified": "The three bays of the west front between 9.9 and 31.9 m (parts named west_bays): they stand behind trees or outside every photograph and repeat the bays beside them. In text only: the lowest 0.4 m of the base lies behind shrubs; how deep the walls stand back behind the wide windows (0.56 m) comes from one oblique view.",
+   "ring": [
+    [
+     0.35,
+     2.18
+    ],
+    [
+     69.31,
+     2.18
+    ],
+    [
+     69.31,
+     24.04
+    ],
+    [
+     67.65,
+     24.04
+    ],
+    [
+     67.65,
+     26.17
+    ],
+    [
+     2.55,
+     26.17
+    ],
+    [
+     2.55,
+     24.04
+    ],
+    [
+     -1.0,
+     24.04
+    ],
+    [
+     -1.0,
+     10.4
+    ],
+    [
+     0.35,
+     10.4
+    ]
+   ],
+   "heights": {
+    "foot": 138.0,
+    "top": 148.85,
+    "joint": 0.024,
+    "groove": 0.018,
+    "level": 145.98,
+    "panel": 0.56,
+    "panel_joint": 141.66,
+    "ground": [
+     139.6,
+     141.22
+    ],
+    "ground_rails": [
+     [
+      140.79,
+      0.15
+     ]
+    ],
+    "rails": [
+     [
+      143.26,
+      0.07
+     ],
+     [
+      144.36,
+      0.07
+     ]
+    ],
+    "ribbon_rails": [
+     [
+      147.87,
+      0.07
+     ]
+    ],
+    "window": {
+     "back": 0.66,
+     "bar": 0.07,
+     "deep": 0.04
+    },
+    "ground_window": {
+     "back": 0.6,
+     "bar": 0.07,
+     "deep": 0.035
+    }
+   },
+   "bays": {
+    "full": {
+     "arch": {
+      "half": 3.18,
+      "foot": 142.32,
+      "spring": 144.6,
+      "crown": 145.41,
+      "posts": [
+       [
+        -1.96,
+        0.08
+       ],
+       [
+        -0.69,
+        0.24
+       ],
+       [
+        0.69,
+        0.24
+       ],
+       [
+        1.96,
+        0.08
+       ]
+      ]
+     },
+     "ribbon": {
+      "half": 3.32,
+      "foot": 147.06,
+      "head": 148.78,
+      "posts": [
+       [
+        -2.0,
+        0.07
+       ],
+       [
+        -0.66,
+        0.07
+       ],
+       [
+        0.66,
+        0.07
+       ],
+       [
+        2.0,
+        0.07
+       ]
+      ]
+     },
+     "ground": {
+      "half": 0.5775,
+      "at": [
+       -1.925,
+       0,
+       1.925
+      ],
+      "posts": [
+       [
+        0,
+        0.14
+       ]
+      ]
+     },
+     "sill": true
+    },
+    "blank": {
+     "arch": {
+      "half": 3.18,
+      "foot": 142.32,
+      "spring": 144.6,
+      "crown": 145.41,
+      "posts": [
+       [
+        -1.96,
+        0.08
+       ],
+       [
+        -0.69,
+        0.24
+       ],
+       [
+        0.69,
+        0.24
+       ],
+       [
+        1.96,
+        0.08
+       ]
+      ]
+     },
+     "ribbon": {
+      "half": 3.32,
+      "foot": 147.06,
+      "head": 148.78,
+      "posts": [
+       [
+        -2.0,
+        0.07
+       ],
+       [
+        -0.66,
+        0.07
+       ],
+       [
+        0.66,
+        0.07
+       ],
+       [
+        2.0,
+        0.07
+       ]
+      ]
+     },
+     "ground": {
+      "half": 0.5775,
+      "at": [],
+      "posts": []
+     },
+     "sill": true
+    },
+    "narrow": {
+     "arch": {
+      "half": 2.585,
+      "foot": 142.32,
+      "spring": 144.6,
+      "crown": 145.41,
+      "posts": [
+       [
+        -1.28,
+        0.24
+       ],
+       [
+        0,
+        0.08
+       ],
+       [
+        1.28,
+        0.24
+       ]
+      ]
+     },
+     "ribbon": {
+      "half": 2.66,
+      "foot": 147.06,
+      "head": 148.78,
+      "posts": [
+       [
+        -1.59,
+        0.07
+       ],
+       [
+        -0.53,
+        0.07
+       ],
+       [
+        0.53,
+        0.07
+       ],
+       [
+        1.59,
+        0.07
+       ]
+      ]
+     },
+     "ground": {
+      "half": 0.5775,
+      "at": [
+       -1.66,
+       0,
+       1.66
+      ],
+      "posts": [
+       [
+        0,
+        0.14
+       ]
+      ]
+     },
+     "sill": true
+    },
+    "corner": {
+     "arch": {
+      "half": 1.425,
+      "foot": 142.32,
+      "spring": 144.77,
+      "crown": 145.2,
+      "posts": [
+       [
+        0,
+        0.12
+       ]
+      ]
+     },
+     "ribbon": {
+      "half": 1.425,
+      "foot": 147.17,
+      "head": 148.78,
+      "posts": [
+       [
+        0,
+        0.08
+       ]
+      ]
+     },
+     "ground": {
+      "half": 1.26,
+      "at": [
+       0
+      ],
+      "posts": [
+       [
+        -0.62,
+        0.08
+       ],
+       [
+        0,
+        0.12
+       ],
+       [
+        0.62,
+        0.08
+       ]
+      ]
+     },
+     "sill": false,
+     "inset": 0.08,
+     "levels": [
+      145.98,
+      147.3
+     ]
+    }
+   },
+   "fronts": [
+    {
+     "side": 0,
+     "along": "s",
+     "bays": [
+      [
+       "full",
+       5.58
+      ],
+      [
+       "full",
+       12.9
+      ],
+      [
+       "full",
+       20.2
+      ],
+      [
+       "full",
+       34.82
+      ],
+      [
+       "full",
+       42.13
+      ],
+      [
+       "full",
+       49.44
+      ],
+      [
+       "full",
+       56.75
+      ],
+      [
+       "full",
+       64.06
+      ]
+     ]
+    },
+    {
+     "side": 4,
+     "along": "s",
+     "bays": [
+      [
+       "narrow",
+       64.165
+      ],
+      [
+       "full",
+       57.45
+      ],
+      [
+       "full",
+       50.14
+      ],
+      [
+       "full",
+       42.83
+      ],
+      [
+       "blank",
+       35.52
+      ],
+      [
+       "full",
+       28.21
+      ],
+      [
+       "full",
+       20.9
+      ],
+      [
+       "full",
+       13.59
+      ],
+      [
+       "full",
+       6.28
+      ]
+     ]
+    },
+    {
+     "side": 6,
+     "along": "s",
+     "bays": [
+      [
+       "corner",
+       1.0
+      ]
+     ]
+    }
+   ],
+   "plain": [
+    {
+     "side": 1,
+     "levels": [
+      145.98,
+      146.97
+     ],
+     "door": {
+      "at": 16.475,
+      "half": 0.585,
+      "count": 1,
+      "bar": 0.07,
+      "back": 0.08,
+      "z": [
+       138.73,
+       141.0
+      ]
+     }
+    },
+    {
+     "side": 7,
+     "levels": [
+      145.98,
+      146.97
+     ]
+    },
+    {
+     "side": 9,
+     "levels": [
+      145.98,
+      146.97
+     ]
+    }
+   ],
+   "piers": {
+    "rings": [
+     [
+      [
+       68.86,
+       69.34
+      ],
+      [
+       2.02,
+       2.97
+      ]
+     ],
+     [
+      [
+       0.32,
+       0.84
+      ],
+      [
+       2.02,
+       2.97
+      ]
+     ]
+    ],
+    "top": 148.8
+   },
+   "sill": {
+    "d": [
+     -0.05,
+     0.7
+    ],
+    "z": [
+     147.0,
+     147.11
+    ],
+    "over": 0.08
+   },
+   "board": {
+    "d": [
+     0.51,
+     0.7
+    ],
+    "z": [
+     142.28,
+     142.36
+    ]
+   },
+   "base": {
+    "z": [
+     138.0,
+     139.78,
+     140.0
+    ],
+    "out": 0.075,
+    "over": 0.135
+   },
+   "plinth": {
+    "z": [
+     138.0,
+     139.4,
+     139.56
+    ],
+    "out": 0.04,
+    "over": 0.065
+   },
+   "inferred": {
+    "side": 4,
+    "s": [
+     9.935,
+     31.865
+    ],
+    "deep": 1.2
+   }
+  }
+ ]
+}

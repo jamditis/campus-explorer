@@ -1,0 +1,12 @@
+{
+ "zone": "partridgehall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands on the ground of the quads, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+ "notes": "Partridge Hall from outside, whole. This area owns no ground, so there is no footprint; the volumes take the old building out of the other sources' tiles.",
+ "supersede": {"volumes": [
+  {"name": "partridge_hall_old", "meshes": ["Partridge Hall exterior (photos, LiDAR; S and W UNVERIFIED)", "TY Partridge entrance steps+landings (UNVERIFIED)", "UD_work_TY Partridge W areaway apron cutting lawn bank (UNV.002"], "why": "The hall is built whole here from photographs of 2017 to 2026 and the 2023 LiDAR: its old walls, roof, arcade, lanterns and glass go, and the old steps, landings and the apron of an areaway on the west side, none of which the hall has. The three meshes hold nothing but Partridge Hall."},
+  {"name": "partridge_arcade_old_floor", "ring": [[-69.13, 244.2], [-67.5, 266.22], [-69.04, 266.34], [-70.66, 244.32]], "keep": ["^(?!(?:CM_Partridge_E_arcade_floor))"], "why": "The old arcade floor lies in the plane of the new one. Only what stands inside the arcade goes; the walk before it, in the same mesh, stays with the ground."},
+  {"name": "partridge_north_slab_old_walk", "ring": [[-96.6, 263.27], [-96.24, 268.09], [-106.21, 268.83], [-106.56, 264.0]], "keep": ["^(?!(?:SA_ground_lower_patch|SB_footway_313026396|SC_soil_313023297|UD_work_TY_footway_313026399|Footpaths_OSM))"], "why": "The north porch has its own concrete slab down to the road. The old walk, its soil and the lawn patch under it lie within a few centimetres of the slab's top and would show through; they go inside its outline only."},
+  {"name": "partridge_south_slab_old_walk", "ring": [[-97.88, 245.91], [-97.5, 250.99], [-107.67, 251.74], [-108.04, 246.66]], "keep": ["^(?!(?:SA_ground_lower_patch|SB_footway_313026396|SC_soil_313023297|UD_work_TY_footway_313026399|Footpaths_OSM))"], "why": "The south porch has its own concrete slab down to the road. The old walk, its soil and the lawn patch under it lie within a few centimetres of the slab's top and would show through; they go inside its outline only."}
+ ]}
+}

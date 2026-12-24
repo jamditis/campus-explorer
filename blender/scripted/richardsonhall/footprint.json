@@ -1,0 +1,55 @@
+{
+  "zone": "richardsonhall",
+  "own_tiles": true,
+  "own_tiles_why": "The hall stands in the tile of the core and webster areas, which cannot be exported again without them; in tiles of its own it can be built and exported alone.",
+  "notes": "No ground of its own: the walks, the lawn and the apron of pavers round the hall are the main model's and the quads'.",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "old_richardson_hall",
+        "meshes": [
+          "QP_Richardson_roof_penthouse_units_UNVERIFIED",
+          "QP_Richardson_upper_block_UNVERIFIED",
+          "QP_Richardson_ground_storey_glass_piers_UNVERIFIED",
+          "QP_Richardson_white_corner_towers_UNVERIFIED",
+          "QR_Richardson_tower_coping_lips_UNVERIFIED",
+          "QR_Richardson_rtu_fans_curbs_UNVERIFIED",
+          "QQ_Richardson_entrance_doors_UNVERIFIED",
+          "QU_G_ceiling",
+          "QU_G_floor",
+          "QU_G_back_wall",
+          "QU_G_furniture",
+          "QU_R_floor",
+          "QU_R_blinds",
+          "QU_R_partitions"
+        ],
+        "why": "The old hall goes whole, with its guessed glass ground floor, the rooms behind it and the box and four vents on the roof, which the ortho photographs of 2020 and 2023 do not show."
+      },
+      {
+        "name": "apron_in_the_porch",
+        "ring": [
+          [
+            70.094,
+            242.285
+          ],
+          [
+            79.761,
+            238.062
+          ],
+          [
+            82.484,
+            244.293
+          ],
+          [
+            72.816,
+            248.517
+          ]
+        ],
+        "keep": [
+          "^(?!(?:QQ_Richardson_paved_apron|Terrain_LiDAR_DTM_1m))"
+        ],
+        "why": "The porch has a floor of its own at 137.67; the old apron ran 2 cm over it and the terrain up to 8 cm at its east end."
+      }
+    ]
+  }
+}
