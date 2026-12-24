@@ -48,6 +48,7 @@ test('both opening screens name the university under its crest, whose file stays
     const part = page.slice(page.indexOf(`id="${id}"`)); const head = part.slice(0, part.indexOf('</h2>'));
     assert.match(head, /src="\.\/viewer\/crest\.svg"/, id); assert.match(head, />Montclair State University$/, id);
   }
+  assert.deepEqual(readFileSync(new URL('../favicon.svg', import.meta.url)), crest, 'the tab shows the same crest');
   assert.equal(createHash('sha256').update(crest).digest('hex'), 'b64d6666c3c7c8a3a61ae32ce5d8e19d5ba39352a6e21d011a9d965790b23a36');
 });
 test('a tap on the welcome card shows the loading bar until the campus is there', () => {

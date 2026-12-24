@@ -199,9 +199,9 @@ try {
       // sunset, dusk and night: one key light and one map of the lamps serve every hour
       for (const t of ['T21:30', 'T21:40', 'T22:00', 'T23:30']) { a.setTime(new Date(`2026-12-22${t}:00Z`)); draw(); }
       programs.push(draw());
-      const heads = Object.values(a.manifest.lamps ?? {}).reduce((n, k) => n + k.glows.length / 3, 0), shine = a.scene.getObjectByName('lamp_glow'), shown = shine.visible ? shine.geometry.attributes.position.count : 0;
+      const heads = Object.values(a.manifest.lamps ?? {}).reduce((n, k) => n + k.glows.length / 3, 0), drawn = name => { const o = a.scene.getObjectByName(name); return o.visible ? o.geometry.attributes.position.count : 0; }, red = drawn('beacon_glow'), shown = drawn('lamp_glow') + red; // the towers' red lamps are points of their own (viewer/beacons.js)
       a.resetTime();
-      return { programs, waits, wet: w.state.wet, name: w.name, heads, shown };
+      return { programs, waits, wet: w.state.wet, name: w.name, heads, shown, red };
     });
     assert.ok(r.programs, `not drawn: ${JSON.stringify(r)}`);
     console.log(`     programs: ${JSON.stringify(r.programs)}, waits in s: ${JSON.stringify(r.waits)}`);
@@ -210,7 +210,7 @@ try {
     assert.equal(two.all, one.all, 'the weather compiled shaders again in its second round');
     assert.ok(dark.lit - two.lit <= 8, `nightfall compiled ${dark.lit - two.lit} of the campus's materials again`);
     assert.deepEqual([r.name, r.wet], ['clear', 0]);
-    assert.ok(r.heads > 200, `the site lists ${r.heads} lamps`); assert.equal(r.shown, r.heads, 'after dark every lamp of the campus shines, not only those of the tiles near the eye');
+    assert.ok(r.heads > 200, `the site lists ${r.heads} lamps`); assert.equal(r.shown, r.heads, 'after dark every lamp of the campus shines, not only those of the tiles near the eye'); assert.ok(r.red > 0, 'the red lamps of the TV tower are dark at night');
     await page.keyboard.press('KeyU');
     assert.equal(await app(() => window.__campus.app.weather.name), 'cloudy');
     await page.keyboard.press('Shift+KeyU');
