@@ -290,7 +290,7 @@ test('the instant of a light: minutes from sunrise or sunset, moving when the li
 });
 
 test('idle start: blocked while anything else is going on', () => {
-  const calm = { ready: true, hidden: false, owner: null, route: false, search: false, dialog: false, sheet: false, lowBattery: false };
+  const calm = { ready: true, hidden: false, owner: null, route: false, search: false, dialog: false, sheet: false, lowBattery: false, away: false };
   assert.equal(idleBlock(calm), null);
   for (const k of Object.keys(calm)) {
     const f = { ...calm, [k]: k === 'ready' ? false : true };

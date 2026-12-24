@@ -207,6 +207,8 @@ export async function createTrains(app, params) {
   // ---- every frame, and nothing at all while the line is empty ----
   let last = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
+    if (app.away) { group.visible = false; beyond.visible = false; return; }
+    if (!beyond.visible) beyond.visible = true;
     if (now < sleepUntil || app.covered) return;
     const lite = app.world.profile === 'lite';
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
