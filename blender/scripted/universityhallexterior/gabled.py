@@ -18,13 +18,17 @@ def storey(v, plan):
     Each of its `gables` has its `side`, by its place in the ring, the place `at` of its axis in the
     building's frame, how thick it is (`deep`), the left half of its `edge` as [from the axis, z]
     from the shoulder to the axis, its `openings` [kind, from the axis, z] and `sunk` rectangles
-    [a0, a1, z0, z1, depth, material]. A dark joint parts the storey from the one below it."""
+    [a0, a1, z0, z1, depth, material]; those of any other side begin with its number and have their
+    places in the building's frame. The coping follows the edge from its point number `first` to the
+    upright neck in the middle or, without a neck, right across. With `gap` a dark joint parts the
+    storey from the one that ends a little below it."""
     ring, (low, high), gables = v["ring"], v["z"], {g["side"]: g for g in v["gables"]}
     lid, made = [], []
     for k in range(len(ring)):
         line, long = blocks.side(ring, k)
         if k not in gables:
-            made.append({"wall": [_flat(line, box(0, long, low, high))]})
+            told = {"openings": (), "sunk": _sunk(line, v, k)}
+            made.append(_front(line, 0, box(0, long, low, high), told, plan["kinds"]))
             lid.append((*ring[k], high))
             continue
         g = gables[k]
@@ -36,14 +40,25 @@ def storey(v, plan):
         lid += [(*line.at(x, d), high) for x, d in _notch(top, g["deep"])]
         made.append(_coping(line, a, g))
     made.append({"wall": [[(*p, low) for p in reversed(ring)], lid]})
-    core = blocks.shell(grown(ring, -0.05), low - 0.07, low + 0.03)
-    return merged(*made, {"joint": [*core["wall"], *core["dark"]]})
+    if v.get("gap"):
+        core = blocks.shell(grown(ring, -0.05), low - 0.07, low + 0.03)
+        made.append({"joint": [*core["wall"], *core["dark"]]})
+    return merged(*made)
+
+
+def _sunk(line, v, k):
+    """The sunk rectangles of a side without a gable, by distances along it."""
+    return [
+        [*sorted((place(line, p), place(line, q))), *rest]
+        for side, p, q, *rest in v.get("sunk", ())
+        if side == k
+    ]
 
 
 def place(line, at):
     """A place in the building's frame, s or u, as a distance along a wall."""
     k = max((0, 1), key=lambda i: abs(line.w[i]))
-    return (at - line.start[k]) * line.w[k]
+    return (at - line.start[k]) / line.w[k]
 
 
 def _whole(edge):
@@ -83,9 +98,14 @@ def _back(line, top, deep):
 
 
 def _coping(line, a, g):
-    """The mouldings on both halves of the edge, from the shoulder, which they overhang, to the
-    upright neck in the middle, whose side is the last step of the edge."""
-    (first, *way, last), c = g["edge"][:-1], g["coping"]
-    left = [(first[0] - c["over"], first[1]), *way, (last[0] + 0.02, last[1])]
-    halves = [(a + x, z) for x, z in left], [(a - x, z) for x, z in reversed(left)]
+    """The mouldings on the edge, `over` its first point: on both halves up to the neck, whose
+    side is the last step of the edge, or in one piece where the edge reaches the axis."""
+    c = g["coping"]
+    (x0, z0), *way = g["edge"][c.get("first", 0) :]
+    left = [(x0 - c["over"], z0), *way]
+    if way[-1][0]:
+        left[-2:] = [(left[-2][0] + 0.02, left[-2][1])]
+        halves = [(a + x, z) for x, z in left], [(a - x, z) for x, z in reversed(left)]
+    else:
+        halves = [[(a + x, z) for x, z in _whole(left)]]
     return {"trim": [f for path in halves for f in moulding.along(line, path, c["profile"])]}

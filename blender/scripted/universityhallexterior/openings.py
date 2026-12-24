@@ -8,7 +8,9 @@ the opening, `posts` are [place from the middle, width] and `rails` [height, wid
 `deep` behind the frame. An opening `blind` has no frame: its floor is made of what `blind` names.
 The hoops of an arch end at its foot, or run on under it if `drop` says how much further down than
 out they reach. A frame may be `split` at a height, so that what no photograph shows of it can be a
-part of its own.
+part of its own, and have `slits`, panes [a0, a1, z0, z1] of its own beside those of the grid. The
+frame of a quatrefoil parts its lobes from the square in the middle, which a `cross` bar may part in
+four; a `whole` one is a single pane.
 """
 
 import math
@@ -91,12 +93,13 @@ def _lites(k, at, parts):
             cut = clipped(ring, [(180, -x0), (0, x1), (270, -z0), (90, z1)])
             if len(cut) > 2 and _wide(cut) > 0.03:
                 out.append([(a + x, y) for x, y in cut])
-    return out
+    return out + [box(a + a0, a + a1, z0, z1) for a0, a1, z0, z1 in k.get("slits", ())]
 
 
 def _stops(low, high, bars):
+    """What the bars [middle, width] leave free; one that begins at an end leaves nothing there."""
     ends = [low, *(v for m, w in sorted(bars) for v in (m - w / 2, m + w / 2)), high]
-    return list(zip(ends[::2], ends[1::2], strict=True))
+    return [(p, q) for p, q in zip(ends[::2], ends[1::2], strict=True) if q - p > 1e-6]
 
 
 def _wide(ring):
@@ -104,11 +107,16 @@ def _wide(ring):
 
 
 def _foil(k, at):
-    """A quatrefoil's square pane and the round one in each lobe."""
+    """A quatrefoil's square pane, whole or parted in four, and the round one in each lobe."""
     (a, z), bar = at, k["bar"]
+    if k.get("whole"):
+        return [outline(k, at, -bar)]
     h, r, off = k["corner"] - bar / 2, k["lobe"] - bar, k["off"]
     half = math.degrees(math.acos((h + bar - off) / r))
     panes = [box(a - h, a + h, z - h, z + h)]
+    if "cross" in k:
+        ends = _stops(-h, h, [(0.0, k["cross"])])
+        panes = [box(a + p, a + q, z + v, z + w) for p, q in ends for v, w in ends]
     for i, (x, y) in enumerate(quatrefoil.SIDES):
         panes.append(arc((a + off * x, z + off * y), r, 90 * i - half, 90 * i + half, 8))
     return panes

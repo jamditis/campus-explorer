@@ -1,7 +1,8 @@
 """The parts of University Hall that a plan file tells whole by lists: storeyed blocks with their
 windows (walls.py), gabled top storeys (gabled.py), tiled roofs with their eaves (roofs.py), beam
 ends, downpipes, mouldings along a path, the arcaded ground storey (bowed.py, fronts.py), letters
-(lettering.py), balls of stone and plain things (facade/fittings.py). Pure.
+(lettering.py, facade/serifs.py), the stops of cut corners (stops.py), balls of stone and plain
+things (facade/fittings.py). Pure.
 
 A plan has `parts`, {label: {what: [entries]}}. The styles its entries name are those of styles.json
 for the whole building: window `kinds`, `tiles`, `eaves` and `pipes`, one `base` and one `lantern`.
@@ -12,11 +13,11 @@ import json
 import math
 from pathlib import Path
 
-from facade import blocks, fittings
+from facade import blocks, fittings, serifs
 from recreationexterior import cover
 from sinatrahall.common import ball
 
-from . import bowed, eaves, fronts, gabled, lettering, roofs, walls
+from . import bowed, eaves, fronts, gabled, lettering, roofs, stops, walls
 
 CUT = 0.006  # m: half a joint between two stones of a moulding
 STYLES = json.loads(Path(__file__).with_name("styles.json").read_text(encoding="utf-8"))["styles"]
@@ -64,6 +65,12 @@ def _ball(v, _plan):
     return {"round " + v["what"]: skin, v["what"]: ends}
 
 
+def _word(v, _plan):
+    """A word of raised letters with serifs on a wall `on` between two distances along it."""
+    line, _ = blocks.side(v["on"], 0)
+    return {v["what"]: serifs.word(line, v["text"], v["a"], v["z"], v["off"])}
+
+
 MAKES = {
     "blocks": lambda v, plan: walls.block(v, plan["kinds"]),
     "gabled": gabled.storey,
@@ -75,6 +82,8 @@ MAKES = {
     "bases": fronts.bases,
     "balls": _ball,
     "names": lettering.name,
+    "words": _word,
+    "stops": stops.stop,
 }
 
 

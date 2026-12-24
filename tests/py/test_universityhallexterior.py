@@ -87,6 +87,7 @@ class Solids(unittest.TestCase):
                 "gables_doors_UNVERIFIED",
                 "gables_column_feet_UNVERIFIED",
                 "gables_base_UNVERIFIED",
+                "gables_stops_UNVERIFIED",
             },
         )
         for plan in PLANS.values():
@@ -241,6 +242,53 @@ class Gables(unittest.TestCase):
         self.assertAlmostEqual(s[1], 32.56, delta=0.01)
         self.assertAlmostEqual(z[0], 153.6, delta=0.02)
         self.assertLess(u[1], -42.05)
+
+
+class Entrance(unittest.TestCase):
+    """The north-east pavilion with the main entrance."""
+
+    AXIS, FACE = 18.92, 39.27
+
+    def test_the_gable_has_the_steps_that_the_photograph_shows(self):
+        """Coping tops read in 040914_9312: the ledge, both curves; and the finial's tip."""
+        top = bounds(faces_of(ALL["entrance", "_gable"][0]))[2][1]
+        self.assertAlmostEqual(top, 162.95, delta=0.02)
+        coping = [p for f in of("entrance", "_walls", "trim") for p in f if p[2] > 158.6]
+        for off, z in ((3.15, 158.88), (1.2, 160.36), (0.7, 160.7)):
+            for side in (-1, 1):
+                near = [p[2] for p in coping if abs(p[1] - self.AXIS - side * off) < 0.2]
+                self.assertAlmostEqual(max(near), z, delta=0.08, msg=side * off)
+
+    def test_the_glazed_entrance_has_its_panes(self):
+        """Six columns of ten panes over four leaves with two narrow lights each, and three
+        quatrefoils: a big one parted in four and two small ones."""
+        glass = [p for p in panes("entrance", "_walls") if p[0] > 38]
+        door = [p for p in glass if p[2] < 142.8]
+        self.assertEqual(len(door), 8)
+        self.assertEqual(len([p for p in glass if 143.6 < p[2] < 150.6]), 6 * 10)
+        self.assertEqual(len([p for p in glass if p[2] > 153]), 4 + 4 + 2)
+        self.assertAlmostEqual(sum(p[1] for p in glass) / len(glass), self.AXIS, delta=0.02)
+
+    def test_the_golden_letters_stand_on_the_beam_over_the_doors(self):
+        s, u, z = bounds(of("entrance", "_doors", "gold"))
+        for got, want in ((u[0], 17.29), (u[1], 20.58), (z[0], 143.1), (z[1], 143.36)):
+            self.assertAlmostEqual(got, want, delta=0.03)
+        self.assertGreater(s[1], self.FACE - 0.45)
+
+    def test_the_columns_carry_the_entablature_and_its_balls(self):
+        portal = ALL["entrance", "_portal"][0]
+        stone = [p for what, fs in portal if "trim" in what for f in fs for p in f]
+        self.assertAlmostEqual(max(p[2] for p in stone), 153.13, delta=0.02)
+        for side in (-1, 1):
+            axis = (39.97, self.AXIS + side * 3.63)
+            shaft = [math.dist(p[:2], axis) for p in stone if 146 < p[2] < 148]
+            self.assertAlmostEqual(min(shaft), 0.42, delta=0.01)
+
+    def test_the_wall_flares_out_at_the_foot_of_both_cut_corners(self):
+        """In 79nKRsF the corners are square under a curved stop."""
+        wall = [f for f in of("entrance", "_walls", "wall") for p in f if p[2] < 141.3]
+        for corner in ((39.27, 12.0), (39.27, 26.0)):
+            self.assertTrue(any(math.dist(p[:2], corner) < 0.01 for f in wall for p in f), corner)
 
 
 def over(tops, s, u):

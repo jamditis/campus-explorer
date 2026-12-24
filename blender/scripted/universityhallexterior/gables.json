@@ -5,8 +5,8 @@
    "style": "university_hall_outside",
    "name": "gables",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. The south-east pavilion with its two curved gables, read in photographs with solved cameras: 080514_5159 (2014, both gables from close by; every height, the south gable with its coping, its windows, the triple window, the entablature, the columns and their joints, the brackets), 2j3ZqDc (2023, the south gable with the black letters, the transom of the entrance, both corners) and 79nKRsF (the east gable from above, the brackets round the corner). The east gable is built from the numbers of the south gable about its own axis: its balls, window, columns and entablature agree with 5159 within 0.1 m.",
-   "unverified": "Trees hide the entrances under the height 144.9 and the feet of the columns in every photograph: the doors are laid out like the glass over them, the feet of the columns are plain, and the base of cut stones that both neighbouring fronts have is led round the pavilion; these are parts of their own. The gold letters that stood on the south entablature in 2014 are not seen in 2023 and are left out. Depths of frames and sills are read from shadows.",
+   "evidence": "Heights are metres NAVD88. The south-east pavilion with its two curved gables, read in photographs with solved cameras: 080514_5159 (2014, both gables from close by; every height, the south gable with its coping, its windows, the triple window, the entablature, the columns and their joints, the brackets), 2j3ZqDc (2023, the south gable with the black letters, the transom of the entrance, both corners) 79nKRsF (the east gable from above, the brackets round the corner) and 040914_9312 (the curved stop at the foot of the north-eastern corner). The east gable is built from the numbers of the south gable about its own axis: its balls, window, columns and entablature agree with 5159 within 0.1 m.",
+   "unverified": "Trees hide the entrances under the height 144.9 and the feet of the columns in every photograph: the doors are laid out like the glass over them, the feet of the columns are plain, the base of cut stones that both neighbouring fronts have is led round the pavilion, and the two southern corners get the curved stop that the north-eastern one has; these are parts of their own. The gold letters that stood on the south entablature in 2014 are not seen in 2023 and are left out. Depths of frames and sills are read from shadows.",
    "unseen": [
     {"name": "doors", "part": "_walls", "key": "glass", "z": [139.0, 144.92]},
     {"name": "doors", "part": "_walls", "key": "frame", "z": [139.0, 144.92]},
@@ -29,9 +29,11 @@
        "lines": [{"side": "south", "at": [30.57], "z": [153.3, 154.2]}, {"side": "east", "at": [-36.15], "z": [153.3, 154.2]}]
       }
      ],
+     "stops": [{"what": "wall", "corner": [36.17, -30.4], "cut": [[36.17, -31.55], [34.84, -30.4]], "z": [139.63, 141.2, 143.2]}],
      "gabled": [
       {
        "ring": [[24.28, -35.5], [24.28, -40.3], [26.15, -42.05], [34.88, -42.05], [36.17, -40.95], [36.17, -31.55], [34.84, -30.4], [33.0, -30.4], [33.0, -35.5]],
+       "gap": 1,
        "z": [154.26, 157.6],
        "gables": [
         {
@@ -382,15 +384,27 @@
         [-29.645, 157.16], [-29.5, 157.22], [-29.5, 157.505], [-30.42, 157.505]
        ],
        "span": [34.38, 34.68]
-      }
+      },
+      {"what": "soffit", "along": "s", "ring": [[-42.54, 157.505], [-42.54, 157.726], [-41.95, 157.969], [-41.95, 157.505]], "span": [27.08, 27.14]},
+      {"what": "soffit", "along": "s", "ring": [[-42.54, 157.505], [-42.54, 157.726], [-41.95, 157.969], [-41.95, 157.505]], "span": [34.0, 34.06]},
+      {"what": "soffit", "along": "u", "ring": [[37.09, 157.505], [37.09, 157.726], [36.07, 158.147], [36.07, 157.505]], "span": [-39.64, -39.58]},
+      {"what": "soffit", "along": "u", "ring": [[37.09, 157.505], [37.09, 157.726], [36.07, 158.147], [36.07, 157.505]], "span": [-32.72, -32.66]},
+      {"what": "soffit", "along": "z", "ring": [[24.75, -41.25], [25.4, -41.25], [24.75, -40.7]], "span": [157.495, 157.58]},
+      {"what": "soffit", "along": "z", "ring": [[35.8, -31.3], [35.8, -30.2], [34.55, -30.2]], "span": [157.495, 157.58]}
+     ]
+    },
+    "_stops_UNVERIFIED": {
+     "stops": [
+      {"what": "wall", "corner": [24.28, -42.05], "cut": [[24.28, -40.3], [26.15, -42.05]], "z": [139.63, 141.2, 143.2]},
+      {"what": "wall", "corner": [36.17, -42.05], "cut": [[34.88, -42.05], [36.17, -40.95]], "z": [139.63, 141.2, 143.2]}
      ]
     },
     "_base_UNVERIFIED": {
      "bases": [
       {
-       "front": {"path": [[24.0, -39.9], [24.28, -39.9], [24.28, -40.3], [26.15, -42.05], [34.88, -42.05], [36.17, -40.95], [36.17, -31.55], [34.84, -30.4], [34.84, -30.0]]},
-       "gaps": [[7.661, 3.45], [18.466, 3.45]],
-       "ends": [0.0, 25.225]
+       "front": {"path": [[24.0, -39.9], [24.28, -39.9], [24.28, -42.05], [36.17, -42.05], [36.17, -30.4], [34.84, -30.4], [34.84, -30.0]]},
+       "gaps": [[8.72, 3.45], [20.22, 3.45]],
+       "ends": [0.0, 27.7]
       }
      ]
     }

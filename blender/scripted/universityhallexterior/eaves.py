@@ -4,7 +4,8 @@ a path runs to the right as seen from outside, an outline is anticlockwise.
 
 An eave is a dict: `over`, how far the tiles' edge lies out from the wall, the `gutter`'s depth and
 height, how far the `soffit` lies under the edge, the `board` (its thickness and height) if it has
-one, and the `arms`: their width, their height, how far they stop behind the gutter, their pitch.
+one, the `arms`: their width, their height, how far they stop behind the gutter, their pitch, and
+the `steps` in which the soffit comes down toward its edge: [how far from the edge, how much].
 """
 
 from facade import blocks, lowroof
@@ -25,8 +26,11 @@ def profiles(e, z):
         (-deep, z - 0.05),
     ]
     top = min(low + 0.06, foot)
-    soffit = [(-over - 0.05, low), (-deep + 0.01, low), (-deep + 0.01, top),
-              (-over - 0.05, top)]  # fmt: skip
+    under, before = [(-over - 0.05, low)], 0.0
+    for d, h in e.get("steps", ()):
+        under += [(-d, low - before), (-d, low - h)]
+        before = h
+    soffit = [*under, (-deep + 0.01, low - before), (-deep + 0.01, top), (-over - 0.05, top)]
     if "board" not in e:
         return {"frame": [gutter], "soffit": [soffit]}
     thick, tall = e["board"]
@@ -76,19 +80,23 @@ def downpipe(line, a, z, e, n):
     """A square pipe before the wall `line` at the place `a`: from the gutter it leans back to the
     wall and runs down it. `z` are the height of the tiles' edge and of its foot; `n` has how
     `wide` it is, how far its straps are apart and, for deep eaves, through how much height it leans
-    back at the most; with a `jog` [z, out] it steps out before a base that begins there."""
+    back at the most; with a `jog` [z, out] it steps out before a base that begins there. Under a
+    gutter that ends at the wall it runs straight down."""
     top, foot, w = z[0] - e["gutter"][1], z[1], n["wide"]
     out, near = e["over"] - 0.5 * e["gutter"][0] + 0.02, 0.03 + w / 2
     lean = min(0.95 * (out - near), n.get("lean", 9.0), top - foot - 0.4)
     path = [(out, top + 0.05), (out, top - 0.12), (near, top - 0.12 - lean), (near, foot)]
+    if out - near < 0.02:
+        path = [(near, top + 0.05), (near, foot)]
+    high = path[-2][1]
     if "jog" in n:
-        high, more = n["jog"]
-        path[-1:] = [(near, high + more), (near + more, high), (near + more, foot)]
-        foot = high + more
+        step, more = n["jog"]
+        path[-1:] = [(near, step + more), (near + more, step), (near + more, foot)]
+        foot = step + more
     points = [(*line.at(a, -o), h) for o, h in path[::-1]]
     faces = lowroof.square_pipe(points, w, line.w)
     h, straps = foot + 0.5, []
-    while h < path[2][1] - 0.2:
+    while h < high - 0.2:
         far = near + w / 2 + 0.015
         ring = [(-0.03, h), (far, h), (far, h + 0.05), (-0.03, h + 0.05)]
         straps += lowroof.bracket(line, a, w + 0.05, ring)
