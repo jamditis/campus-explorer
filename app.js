@@ -230,6 +230,7 @@ app.topPose = () => {
 };
 /** Fly to a place from places.json, keeping the current heading so the move is easy to follow. */
 app.goToPlace = (place, opts) => {
+  if (app.away) return;
   if (place.kind === 'room') return goToRoom(place, opts);
   app.world.prioritize(place.x, place.z); app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
@@ -349,7 +350,7 @@ app.setMode = async (mode, { at = null } = {}) => {
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
-    const door = closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
+    const door = app.away ? null : closedDoor(app.roomsLoaded ?? app.rooms, spot.x, spot.z);
     if (door) { spot = door; at = door; }
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
@@ -486,6 +487,7 @@ function loop(now) {
 
 // ---- start ----
 const ui = createUI(app);
+app.tools = ui.tools;
 startTips();
 const offline = startOffline(app, params);
 app.follow = createFollow(app);
@@ -495,7 +497,11 @@ app.sound = createSound(app);
 // things worth finding on a walk (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
-const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => { app.trains = t; }, e => console.warn(e))); });
+const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
+  app.trains = t;
+  // the hidden ride waits for the trains: boarding needs a train standing at the campus station
+  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
+}, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();
@@ -508,6 +514,6 @@ window.__campus = {
   get loaded() { return app.state.complete; }, get ready() { return app.state.ready; },
   goto(x, y, z, tx, ty, tz) { if (app.state.mode !== 'orbit') app.setMode('orbit'); cam.cancel(); camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); app.invalidate(); },
   groundAt: (x, z) => app.world.groundAt(x, z),
-  get tools() { return ui.tools; },
+  get tools() { return ui.tools; }, get ride() { return app.ride; },
   trees: scenery.trees, sky: nightSky, get lods() { return app.world.lods; }, get grass() { return scenery.grass; },
 };

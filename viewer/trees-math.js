@@ -1,7 +1,7 @@
 // Pure. What the viewer knows of a tree: far-field trees ([x, y, z, crown radius, height] per tree, three.js axes, models/main
 // far_trees.bin) grouped in square ground cells, so trees.js can draw one instanced mesh per cell with its own bounding
-// sphere (frustum culling then skips the cells out of view, in the view and in the shadow map); the stand-in records of a far
-// version; and the record of each campus tree, whatever file it comes from.
+// sphere (frustum culling then skips the cells out of view, in the view and in the shadow map); the record of each campus tree;
+// and the list of them that a published tile holds.
 import { formOf, wideOf, clearOf } from './tree-grow-math.js';
 import { hash2, leafColour } from './treecards-math.js';
 
@@ -19,13 +19,12 @@ export function farCells(a, cell = FAR_CELL) {
   return out;
 }
 
-/** Mesh names of shrubs and bed plants. They may have leaves and a second material (a core, blossoms) as a tree has bark, but no trunk: trees.js and tree_points.mjs keep them out of the trees. */
+/** Mesh names of shrubs and bed plants. They may have leaves and a second material (a core, blossoms) as a tree has bark, but no trunk: trees.js keeps them out of the trees. */
 export const LOW_PLANT = /shrub|clump/i;
 
 /**
- * Floats per tree in a stand-in record: crown centre (3), crown half-size (3), trunk base (3), half the tree's
- * height (1), leaf colour, linear RGB (3). World axes, metres. trees.js builds one per instance of a full tile;
- * tools/web-export/tree_points.mjs writes them into a far version (scene extras `trees`) for a tile not in memory.
+ * Floats that the boxes of an instanced tree's meshes give (trees-find.js takeTrees): crown centre (3), crown half-size (3), trunk base (3), half the
+ * tree's height (1), and 3 not used. World axes, metres.
  */
 export const STAND_IN = 13;
 
@@ -80,20 +79,10 @@ export function crowdBook() {
 export const KINDS = ['AmericanBeech', 'HoneyLocust', 'LondonPlane', 'NorwaySpruce', 'PinOak', 'RedMaple', 'SugarMaple', 'Sweetgum', 'TulipPoplar', 'WhitePine'];
 /** The kind a name says, or null: a shrub, a hedge, ivy. */
 export const kindIn = name => KINDS.find(k => name.includes(k)) ?? (/pine/i.test(name) ? 'WhitePine' : null);
-/** The leaf colours of the stand-in records (tools/web-export/treepoints.mjs leafColour), thousandths, by kind: a record says no more of it. Some twenty oaks have the beech's. */
-const GREENS = {
-  AmericanBeech: [[63, 77, 23]], HoneyLocust: [[56, 79, 19], [58, 79, 20]], LondonPlane: [[56, 79, 23], [57, 79, 24]], NorwaySpruce: [[44, 82, 30]], PinOak: [[60, 78, 23]],
-  RedMaple: [[77, 73, 20], [75, 74, 21]], SugarMaple: [[63, 78, 19], [66, 76, 19]], Sweetgum: [[72, 74, 22]], TulipPoplar: [[62, 79, 19]], WhitePine: [[47, 61, 20], [111, 146, 60]],
-};
-export function kindOfGreen(rgb) {
-  let best = null, least = Infinity;
-  for (const [kind, list] of Object.entries(GREENS)) for (const g of list) { const d = g.reduce((s, v, i) => s + (v - rgb[i] * 1000) ** 2, 0); if (d < least) { least = d; best = kind; } }
-  return best;
-}
 /**
  * A campus tree: `kind` and where it stands (standIn's fields, or a plain tree's: tree-grow-math.js treeOf), with the form that is grown for it
  * (`name`, `age`, `seed`, `key`), how wide it is against that form, the height its limbs start at, its turn and its leaves' colour. All that is not in
- * the file comes from its place to the metre, so a far version and its tile give the same tree.
+ * the file comes from its place to the metre.
  */
 export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[1] - s[1] * 0.6 - base[1]), yaw }, more = {}) {
   const x = Math.round(base[0]), z = Math.round(base[2]), form = formOf(kind, h, base[0], -base[2]), k = 2 / 0.95; // standIn keeps a little off a crown's sides
@@ -101,4 +90,34 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
     kind, ...form, c, s, base, h, rad, trunkH, yaw: yaw ?? hash2(x, z) * Math.PI * 2, wide: wideOf(form.name, s[0] * k, s[2] * k, h) * (form.wide ?? 1), clear: clearOf(form.name, (c[1] - s[1] * k / 2 - base[1]) / h),
     colour: leafColour(form.name, hash2(z, x), hash2(x + 1, z)), ...more,
   };
+}
+
+/**
+ * Numbers per tree in the list that a published tile and its far version hold in place of tree meshes (scene extras `treeList`: { kinds, rows };
+ * tools/web-export/trees_out.mjs writes it): kind (its place in `kinds`), note, crown's middle (3), crown's half-size (3), foot (3), height, culling
+ * radius, height of the trunk, turn. World axes, metres. The note is a sum of: 1 a street tree, whose foot may hang over the ground; 2 its foot is a
+ * guess (both: scenery.js settleTrees); 4 its trunk has lost its leaves.
+ */
+export const ROW = 15;
+const STREET = 1, GUESS = 2, LEAFLESS = 4;
+/** The list of `trees` (treeRecord). `far`: for a far version, which says nothing of the street trees, for the ground under them comes with the tile. */
+export function treeRows(trees, { far = false } = {}) {
+  const kinds = [...new Set(trees.map(t => t.kind))].sort(), rows = [];
+  for (const t of trees) {
+    const note = (t.from?.guess ? GUESS : !far && /\b(Tree_|T_)/.test(t.from?.name ?? '') ? STREET : 0) + (t.leafless ? LEAFLESS : 0), all = [...t.c, ...t.s, ...t.base, t.h, t.rad, t.trunkH, t.yaw];
+    // millimetres, but for a tree that would be another one then: what is not in the file comes from its place to the metre
+    for (const n of [1e3, 1e6, 1e12]) {
+      const row = [kinds.indexOf(t.kind), note, ...all.map(v => Math.round(v * n) / n)], [r] = rowTrees({ kinds, rows: row });
+      if (n === 1e12 || r.key === t.key && r.colour.every((v, i) => v === t.colour[i])) { rows.push(...row); break; }
+    }
+  }
+  return { kinds, rows };
+}
+/** The trees of a list, as takeTrees gives those of a file with meshes. */
+export function rowTrees({ kinds, rows }) {
+  const street = { name: 'Tree_', settled: false };
+  return Array.from({ length: Math.floor(rows.length / ROW) }, (_, i) => {
+    const [k, note, x, y, z, sx, sy, sz, fx, fy, fz, h, rad, trunkH, yaw] = rows.slice(i * ROW, i * ROW + ROW), from = note & GUESS ? { name: 'no trunk', settled: false, guess: true } : note & STREET ? street : null;
+    return treeRecord(kinds[k], { c: [x, y, z], s: [sx, sy, sz], base: [fx, fy, fz], h, rad, trunkH, yaw }, { ...(note & LEAFLESS && { leafless: true }), ...(from && { from }) });
+  });
 }

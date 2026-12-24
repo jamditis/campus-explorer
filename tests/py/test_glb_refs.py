@@ -52,6 +52,33 @@ class GlbRefsTest(unittest.TestCase):
             self.assertEqual(glb_refs.uri_files(d, "lod/t_0_0.glb"), ["tex/a.webp", "geo/p.bin"])
             self.assertEqual(glb_refs.image_files(d, "lod/t_0_0.glb"), ["tex/a.webp"])
 
+    def test_the_box_of_a_tile_leaves_out_meshes_drawn_as_copies(self):
+        # Trees, shrubs and posts are one mesh at the world's origin and a list of places.
+        # Counted as it stands, the mesh drew the box of a tile 1.9 km away back to the
+        # origin, and a phone held that tile as "0 m away".
+        gltf = {
+            "accessors": [
+                {"componentType": 5126, "min": [-400, 40, -1900], "max": [-330, 45, -1800]},
+                {"componentType": 5126, "min": [-3, 0, -3], "max": [3, 12, 3]},
+                {"componentType": 5126},
+            ],
+            "meshes": [{"primitives": [{"attributes": {"POSITION": i}}]} for i in (0, 1)],
+            "nodes": [
+                {"mesh": 0},
+                {
+                    "mesh": 1,
+                    "extensions": {"EXT_mesh_gpu_instancing": {"attributes": {"TRANSLATION": 2}}},
+                },
+            ],
+            "scenes": [{"nodes": [0, 1]}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            write_glb(Path(d) / "a.glb", gltf)
+            self.assertEqual(glb_refs.ground_box(Path(d) / "a.glb"), [-400, -1900, -330, -1800])
+            write_glb(Path(d) / "b.glb", {**gltf, "scenes": [{"nodes": [1]}]})
+            # only copies: no box, so the manifest takes the tile's own square
+            self.assertIsNone(glb_refs.ground_box(Path(d) / "b.glb"))
+
     def test_shared_bytes_count_each_file_once(self):
         tiles = [{"tex": ["tex/a.webp", "tex/b.webp"]}, {"tex": ["tex/a.webp"]}, {}]
         sizes = {"tex/a.webp": 100, "tex/b.webp": 7, "tex/c.webp": 50}

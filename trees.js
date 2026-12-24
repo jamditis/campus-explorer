@@ -10,7 +10,7 @@ import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
 import { woodsBare, woodsOn } from './viewer/season-math.js';
 import { farCells, crowdBook, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
-import { takeTrees, standInTrees } from './viewer/trees-find.js';
+import { takeTrees } from './viewer/trees-find.js';
 import { borrowRow, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
@@ -140,7 +140,7 @@ export function createTrees(app, onChange = () => {}) {
     place(t); if (season) dressTree(t); return t;
   }
   /** Take the trees out of a tile's scene, or its far version's, before look.js decorates it. */
-  function prepare(root) { const recs = takeTrees(root); if (root.userData.trees?.length) recs.push(...standInTrees(root.userData.trees)); found.set(root, recs); }
+  function prepare(root) { found.set(root, takeTrees(root)); }
   const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, far: null, known: false }), tiles.get(key));
   /** The trees of a tile that has come. One that its far version showed already stays the very tree it was, as long as the two say the same of it. */
   function bring(e, recs) {

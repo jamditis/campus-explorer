@@ -1,76 +1,83 @@
-# Teaser sound
+# Trailer sound
 
-The soundtrack for the teaser film: field recordings, recorded sound effects and one public-domain
-orchestral recording, cut and mixed to the film's shot list. No synthesised tones, generated music or
-machine speech. Who recorded what, and under which licence, is in [CREDITS.md](CREDITS.md); publish
-its credit block with the film.
+An original score for the trailer, piano into strings, with real sounds round it: a train, wind, birds,
+rain, thunder, a tower bell and night insects. The score is written for this film as notes in
+`score.json` and played by a program from recorded instruments: every tone is a recording of a real
+piano, string section or drum, brought to pitch and placed in the measured acoustics of a concert hall.
+No musicians recorded this piece, no sound is synthesised, and nobody else's music is used. Who recorded
+what, and under which licence, is in [CREDITS.md](CREDITS.md); publish its credit block with the film.
 
-Audio is media, not source: the recordings and the mix stay out of the repository. This folder holds
-only the cue sheet, the mix script and the papers.
+Audio is media, not source: recordings, samples and mixes stay out of the repository.
 
 | File | What it does |
 |---|---|
-| `cues.json` | The cue sheet: the sources by key, and every cue (where, which recording, gain, filters, fades) |
-| `mix.py` | Builds the mix from a folder of the recordings, the cue sheet and the film's clock |
-| `timeline.mjs` | Prints the film's clock (shots, graphics, markers) from `../storyboard.mjs` as JSON |
-| `shots.default.json` | A stand-in clock from the brief's arc, used when no storyboard clock is given |
+| `score.json` | The notes: each voice by bar, the loudness curves, drums and cymbal swells, for the wide cut (23 bars) and the tall cut (9 bars) |
+| `score.py` | Plays the notes: piano, strings, drums, hall |
+| `cues.json` | The real sounds: which recording, where on the bar clock, gain, filters, fades |
+| `mix.py` | Puts both together with ducking, sets the loudness, writes WAV, AAC and a report |
 | `CREDITS.md` | Every recording used: author, source, licence, credit text |
+
+## The clock
+
+72 beats a minute, 4/4, 24 frames a second. A beat is 20 frames, a bar 80 frames or 3.3333 s; bar `b`
+starts at `(b - 1) * 10 / 3` seconds. The wide cut is 23 bars (76.6667 s, 1840 frames), the tall cut 9
+bars (30 s, 720 frames). The sound is exactly as long as the picture and fades to silence with it.
+Moments the picture has to meet:
+
+| Moment | Bar, beat | Wide | Frame | Tall | Frame |
+|---|---|---|---|---|---|
+| First piano note | 1, third beat | 1.667 s | 40 | 1.667 s | 40 |
+| Train stands (24540 s in the timetable, at the shot's `rate`) | 3, beat 4.6 | 9.688 s | 232 | not heard | |
+| Lightning and thunder | wide 10, tall 4, second beat | 30.833 s | 740 | 10.833 s | 260 |
+| Second, far thunder | 11, third beat | 35.000 s | 840 | none | |
+| Bell | wide 15, tall 5, last beat | 49.167 s | 1180 | 15.833 s | 380 |
+| Full orchestra enters | wide 16, tall 5 | 50.000 s | 1200 | 13.333 s | 320 |
+| Reveal: cymbal and drums | wide 18, tall 6 | 56.667 s | 1360 | 16.667 s | 400 |
+| Second cymbal (wide), bass drum (tall); the top note is a beat later in the wide cut | wide 20, tall 7 | 63.333 s | 1520 | 20.000 s | 480 |
+| Piano alone | wide 21, tall 8 | 66.667 s | 1600 | 23.333 s | 560 |
+| Last note | wide 23, tall 9 | 73.333 s | 1760 | 26.667 s | 640 |
+
+## The music
+
+The motif is two rising upbeats, a leap to a long note on the bar line, and two steps down:
+F# A | E D C# |. It is left open on A in bar 3. In the seasons its long note climbs each bar (F#, A, B, D)
+while the bass falls (D, C#, B, B flat), and the snow bar borrows its chord from D minor, which leads into
+the storm. In the figures shot it stands a third higher, in F. In the clock shot the violins take it over
+while the piano ticks above a held A. The run goes B flat, C, and the reveal lands on D major with the
+long note rising D, E, F#. The tune then climbs B, C#, D, E, F# to the top of the piece, the motif's own
+F# A E in the last bar of the climax (wide: bar 20, second beat), and the suspended D over the dominant falls
+to C#. The strings stop on a chord of D while the picture turns to night; the piano closes alone, and only
+its last note brings the motif home.
+
+Dynamics are part of the notes: `curve` sets loudness and touch by bar (soft and loud recordings are
+blended), `lean` holds the middle of a bar back by up to 60 ms while the bar lines stay exact. `breath` lifts
+the strings' bows before a new section, 150 ms before the reveal, so that the section starts with a real
+bow stroke. `ahead` lets the first violins play 35 ms early, because their high notes speak late. `pedal`
+names the beats inside a bar where the harmony changes and the piano's pedal with it.
 
 ## Rebuild
 
 ```sh
-# 1. fetch the recordings named in CREDITS.md into one folder, named by key (e.g. robin_nps.mp3)
-# 2. the film's clock, from the storyboard
-node tools/teaser/sound/timeline.mjs > /tmp/teaser-timeline.json
-# 3. the mix: WAV (48 kHz, 24-bit), AAC in .m4a, stems, report.json; --video also muxes the film
-python3 tools/teaser/sound/mix.py SRC_DIR OUT_DIR --timeline /tmp/teaser-timeline.json \
-    [--video OUT/teaser.mp4]
+# 1. fetch what CREDITS.md names into SRC_DIR: salamander/, vsco/, hall/, and fx/ with the
+#    recordings named by key (e.g. fx/train_medford.mp3)
+# 2. each cut: WAV (48 kHz, 24-bit), AAC in .m4a, stems, a report; --video also muxes the film
+python3 tools/teaser/sound/mix.py SRC_DIR OUT_DIR --cut wide [--video OUT/wide.mp4]
+python3 tools/teaser/sound/mix.py SRC_DIR OUT_DIR --cut tall [--video OUT/tall.mp4]
 ```
 
-Needs ffmpeg (6.x) and numpy. The master is set to -16 LUFS integrated with true peak at most
--1.5 dBTP (measured with ffmpeg's `ebur128`; `report.json` has the numbers for the WAV and the AAC).
+Needs ffmpeg (6.x), numpy and scipy, about 3 GB of memory and 3 to 6 minutes for a cut. `--again` keeps the
+music from the last run's stems and mixes only the real sounds anew (half a minute). The same input gives
+the same samples: small differences in time and touch come from a fixed seed.
+
+The master is set to -16 LUFS integrated with true peak at most -1.5 dBTP (measured with ffmpeg's
+`ebur128`; `OUT_DIR/<cut>-sound.json` has the numbers for the WAV and the AAC, and the second of every cue).
+The loudness rises from about -25 LUFS at the start to about -10 in the reveal.
 
 ## Cue sheet
 
-Cues are placed by name, not by time, so a re-timed cut needs no new numbers:
-
-- `[shot, 2.0]` 2 s into a shot, `[shot, "end-1.5"]` before its end, `[shot, "40%"]`;
-- `{"marker": "glass"}` a storyboard marker (the pass through the entrance glass, `travel_peak`,
-  `dusk_turn`, `ui_return` and so on); `marker_fallback` places each marker within its shot when the
-  storyboard does not name it;
-- `{"graphic": "title_main", "edge": "land"}` a 3D title's landing (`in`, `land` or `out`);
-- `{"any": [a, b]}` the first of these that exists in the cut.
-
-`shots`, `markers` and `graphics` map the names used in the cue sheet to the storyboard's names.
-`marker_override` replaces a storyboard marker with the time read off the rendered frames (for the
-final cut: the pass through the entrance glass is at 17.1 s on the picture, not 14.0 s).
-
-Per cue: `key` (the recording), `src` (seconds into it) or `align` (put a moment of the recording on
-an anchor: the train horn on the station, the orchestra's first full chord on the peak of the
-travelling shot, the last chord on the end title), `dur` or `until`, `gain` (dB), `hp` / `lp` (Hz),
-`rev` (play backwards: a whoosh into a hit), `pan`, `width`, `env` (gain points in dB, by seconds or
-anchors), `fade_in` / `fade_out` (equal-power), `bus` (`amb`, `place`, `music`, `fx`, `ui`) and
-`duck` (the beds and the music dip under this cue).
-
-## Score edit (45 s storyboard)
-
-The Grieg recording is cut in three pieces. Every cut sits on a phrase boundary of the recording,
-found from its own level envelope (troughs between phrases) and onsets, and the first cut was chosen
-among the possible trough pairs by how well the pitch content on both sides matches:
-
-- A: from the start (the flute's first note at 0.25 s) to 17.7 s, just before the note at 17.75 s.
-  It is placed so the flute enters as the dawn wide shot starts.
-- B: from 42.25 s (the trough before the crescendo) with a 0.24 s equal-power crossfade from A; the
-  first full orchestral downbeat (47.15 s) lands on `travel_peak`. The two sides of the cut share
-  their pitch classes (C#, D#, F#/G#, B; chroma similarity 0.83). B settles after the peak and fades
-  over the dusk turn.
-- C: from the hush at 214.4 s; the last chord (onset 218.35 s) lands on the end title's landing and
-  fades as the interface returns.
-
-All three are anchored to `travel_peak` and the end title, so a re-timed cut moves them together.
-
-Each 3D title has the same signature: a reversed cloth whoosh that lifts into it, a thump on a large
-hollow wooden surface as it lands, and a small metal click as a glint. Smaller lines of text (a
-subtitle, a room count, a building name, the address) get the glint only. Dimension lines draw with a
-pen scratch and switch clicks; pins get a wooden tick. The interface opens on a few real laptop key
-presses while the search box is typed.
+Each cue puts one moment of a recording on a beat: `at` is `[bar, beat]` (beat 0 is the bar line), `hit`
+the second in the recording that sounds there, `from` and `to` the seconds before and after it. `gain` in
+dB, `env` gain points in dB round the hit, `hp` / `lp` in Hz, `eq` as `[Hz, dB, Q]`, `rate` speed and pitch
+together (the bell is lowered to D, so that it belongs to the chords round it), `pan`, `width`, `fade_in` /
+`fade_out` (equal-power). Cues on the bus `place` stand in front and the music dips under them; those on
+`beds` are the air behind and dip under the music.

@@ -180,7 +180,7 @@ jobs:
           restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
       - name: Build the site
         run: tools/web-export/site.sh _site
-      - name: A phone loads every tile it stands on
+      - name: A phone loads every tile it stands on, and none from far away
         if: matrix.part == 1
         run: node tools/ci/phone_tiles.mjs
       - name: Playwright library (the runner's own Chrome, no browser download)

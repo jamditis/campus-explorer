@@ -1,180 +1,108 @@
-// The teaser's storyboard: shots, camera keys, light, the 3D graphics, the grade and the hit points.
-// capture.mjs films it, finish.py grades it, sound/timeline.mjs gives its clock to the sound mix.
+// The trailer's plan: one shot after another on a clock of bars, as plain data. Places are world coordinates in metres
+// [east, north, up], as in the models; times are UTC; a camera walks its spline by length with an eased speed.
 //
-// Frame: viewer metres, x east, y up, z = -north (grid). With `rel: true` the y of every key, graphic
-// and shadow focus is metres above the ground at that x, z (looked up in the loaded model).
-// Times are real instants in Montclair (the viewer's sun model); `time2` sweeps the light.
-// Every number on screen is checked against the repository (see FACTS); places use the university's
-// names as in viewer/places.json (OpenStreetMap).
-import { ease } from './path.mjs';
+// The clock: 72 beats a minute in 4/4. A bar is 80 frames at 24 frames a second, a beat 20. Every cut falls on a bar (or
+// on its third beat), so the picture and the score need no other link than this file.
+export const FPS = 24, BAR = 80 / FPS, BEAT = BAR / 4;
+/** Seconds from the start of the cut to a bar and a beat, both counted from 1. */
+export const at = (bar, beat = 1) => (bar - 1) * BAR + (beat - 1) * BEAT;
 
-/** Facts shown on screen, with where each comes from. */
-export const FACTS = {
-  places: { text: '90 named places', from: 'viewer/places.json: places.length = 90 (OpenStreetMap)' },
-  rooms: { text: '41 rooms', from: 'viewer/rooms.json: rooms.length = 41 (floor signs)' },
-  tiles: { text: '67 squares of 160 m', from: 'models/main/manifest.json (sw12, exported November 20, 2026, 9:07 PM ET): 67 distinct non-empty tile centres; 160 m tiles (README)' },
-  area: { text: '1.7 km²', from: '67 × 0.16 km × 0.16 km = 1.72 km²' },
-  size: { text: '186 MB', from: 'models/main/manifest.json: total_bytes = 185,605,520' },
-  stations: { text: '1.4 km station to station', from: 'viewer/places.json at 17c0170 (OpenStreetMap): Montclair Heights station (-454, 266), Montclair State University station (-28, -1063): 1,396 m' },
-  sources: { text: 'USGS 3DEP LiDAR · NJ 2020 orthoimagery · OpenStreetMap', from: 'README.md, Data sources' },
-  tools: { text: 'Blender · three.js', from: 'README.md' },
-  name: { text: 'Campus explorer', from: 'README.md title' },
-  url: { text: 'jamditis.github.io/campus-explorer', from: 'README.md, live viewer' },
+const shot = (name, bars, rest) => ({ name, bars, duration: bars * BAR, ...rest });
+
+// ---- the places, once: both cuts use them ----
+const DAWN = { time: '2027-01-15T12:04:00Z', weather: { set: 'snow', amount: 0.45, from: 30 }, grade: 'dawn' };
+const STATUE = [-186.1, -112.2, 131.6];
+const STORM = { time: '2026-10-28T19:40:00Z', weather: { set: 'storm', from: 12 }, shadow: { at: STATUE, half: 60 }, grade: 'storm', grass: true };
+const DUSK = { time: '2026-10-24T22:12:00Z', time2: '2026-10-24T22:30:00Z', shadow: { at: [-175, -85, 131], half: 60 }, grade: 'dusk' };
+const TOWER = { time: '2026-10-24T18:40:00Z', time2: '2026-10-24T22:44:00Z', shadow: { at: [-125, 270, 150], half: 130 }, weather: { set: 'cloudy', amount: 0.35, from: 0, rate: 30 }, sway: 40, grade: 'lapse', grade2: 'late', turn: [0.72, 0.98] };
+const GOLD = { time: '2026-10-24T21:20:00Z', shadow: { at: [-150, 60, 120], half: 520 }, grade: 'land', high: [-150, 60, 120] };
+const NIGHT = { time: '2026-10-21T22:49:00Z', shadow: { at: [-150, 0, 120], half: 400 }, grade: 'night', high: [-150, 60, 120] };
+
+// the Alumni Green through one year: one camera, never cut
+const YEAR = [
+  ['spring', { time: '2027-04-22T21:20:00Z', grade: 'spring' }],
+  ['summer', { time: '2026-07-10T22:10:00Z', grade: 'summer' }],
+  ['autumn', { time: '2026-10-26T20:20:00Z', grade: 'autumn' }],
+  ['winter', { time: '2027-01-20T20:25:00Z', weather: { set: 'clear', after: 'snow' }, grade: 'winter' }],
+];
+const GREEN = { shadow: { at: [-105, -45, 136], half: 150 } };
+const year = (bars, move) => YEAR.map(([name, look], i) => shot(name, bars, { ...GREEN, ...look, move, span: [i / 4, (i + 1) / 4] }));
+
+// up from behind the trees until the land shows as far as New York, then on and back; night falls on the cut
+const LAND = {
+  pos: [[-430, 120, 150], [-470, 110, 188], [-540, 95, 240], [-640, 90, 275], [-740, 95, 300]],
+  look: [[-100, 20, 126], [80, -80, 123], [300, -285, 120], [300, -290, 285], [300, -295, 308]], fov: [[0, 36], [0.5, 29], [0.84, 44], [1, 44]], ends: [0.6, 0.25],
 };
 
-// One evening, late afternoon to blue hour (the sun model is the viewer's, for 22 September 2026).
-const OPEN = '2026-09-22T17:35:00-04:00'; // sun 258° (west), 14° up
-const GOLD = '2026-09-22T17:55:00-04:00'; // sun 261°, 10° up: the College of Communication and Media's west front lit
-const LOW = '2026-09-22T18:10:00-04:00'; // sun 263°, 7.5° up: long shadows
-const AFT = '2026-09-22T17:25:00-04:00'; // sun 256°, 16° up: the long travelling shot, shadows open
-const SET = '2026-09-22T18:40:00-04:00'; // sun 268°, 1.8° up
-const BLUE = '2026-09-22T19:14:00-04:00'; // sun 5° below: lamps coming on
-const DUSK = '2026-09-22T19:04:00-04:00'; // sun 3° below: the end card
-const fade = (a, b) => sec => ease.smooth((sec - a) / (b - a));
-const unfade = (a, b) => sec => 1 - ease.smooth((sec - a) / (b - a));
+// ---- the wide cut, 23 bars ----
+const wide = [
+  shot('train', 3, {
+    ...DAWN, shadow: { at: [-14, 1170, 108], half: 90 },
+    pos: [[-7.9, 1207, 108.45], [-8.9, 1203, 108.6], [-9.8, 1199.5, 108.75]], look: [[-16.2, 1125, 110.2], [-16.6, 1130, 110.2]], fov: 27, ends: [0.5, 0.6],
+    train: { second: 24524.5, rate: 1.6 },
+  }),
+  shot('gates', 2, {
+    time: '2026-06-22T12:20:00Z', shadow: { at: [-245, -235, 121], half: 80 }, grass: true, grade: 'summer',
+    pos: [[-256, -287, 120.5], [-252, -273, 121]], look: [[-236, -200, 123.8], [-230, -180, 124.4]], fov: 34, ends: [0.9, 0.8],
+  }),
+  ...year(1, { pos: [[-150, -30, 141], [-160, -31, 148], [-174, -32, 160]], look: [[-90, -75, 139], [-92, -68, 138], [-95, -60, 137]], fov: 37, ends: [0.7, 0.6] }),
+  shot('storm', 2, {
+    ...STORM, pos: [[-191, -116.2, 129.9], [-189.6, -117.4, 129.8], [-187.9, -118, 129.75]], look: [[-185.8, -111.2, 131.9], [-186, -111.4, 131.9]], fov: 46, ends: [0.8, 0.6],
+    flash: { at: BEAT, bearing: 40, top: 0.5, shape: 0.3 },
+  }),
+  shot('figures', 2, { ...DUSK, pos: [[-168.4, -92.2, 131.45], [-169.8, -89.6, 131.6]], look: [[-177, -82, 132.0], [-178.4, -80.4, 132.2]], fov: 40, ends: [0.8, 0.6] }),
+  shot('clock', 2, { ...TOWER, pos: [[-95, 240, 166], [-92, 243, 171]], look: [[-136.5, 290, 169.5], [-135.5, 289, 170.5]], fov: 38, ends: [0.8, 0.8] }),
+  shot('rails', 1, {
+    time: '2026-10-24T20:40:00Z', shadow: { at: [-70, 880, 111], half: 110 }, grade: 'gold',
+    pos: [[-90, 838, 113.6], [-79.5, 884, 112.4]], look: [[-70, 878, 112.6], [-54, 930, 111.6]], fov: 42, ends: [1, 1], train: { second: 58648 },
+    shutter: { open: 0.5, n: 8 }, // the train and the near ground pass at 40 pixels a frame and more: without the blur of a real shutter they flicker
+  }),
+  shot('field', 1, { time: '2026-10-24T20:55:00Z', shadow: { at: [170, 1020, 118], half: 150 }, grade: 'gold', grass: true, pos: [[202, 958, 118.6], [184, 984, 121.5]], look: [[94, 1150, 127], [90, 1150, 125]], fov: 38, ends: [1, 1] }),
+  shot('reveal', 3, { ...GOLD, move: LAND, span: [0, 0.5] }),
+  shot('end', 3, { ...NIGHT, move: LAND, span: [0.5, 1] }),
+];
 
-// The move into the College of Communication and Media: down from over the library roof to the plaza,
-// level with the arched entrance, through its glass and on into the atrium toward the stair.
-// Absolute heights (the atrium floor is 137.3, the plaza about 137).
-const CCM = {
-  duration: 9, accel: 0.22, decel: 0.3,
-  // stays above the library roof (about 149) until past its east wall, then drops to the plaza; the
-  // entrance doors' centre is at z -10.5 (measured on the animatic frames)
-  pos: [[-78, 160, -62], [-56, 155.5, -41], [-44, 150.5, -27], [-35, 143, -16], [-28.5, 139.9, -11], [-20, 139.75, -10.5], [-13, 139.85, -11], [-8, 140.4, -11.8]],
-  look: [[-21, 146, -10.5], [-21, 144.5, -10.5], [-15, 142, -10.5], [-5, 140.6, -10.5], [2, 140.3, -10.5], [4, 140.5, -12], [3, 140.8, -16], [0, 141, -20]],
-  fov: 40, fov2: 54, drift: 0.03,
+// ---- the tall cut, 9 bars: its own cameras, for a phone held upright ----
+const LAND_UP = {
+  pos: [[-430, 120, 158], [-470, 110, 195], [-540, 95, 245], [-600, 92, 275], [-660, 95, 300]],
+  look: [[0, -20, 118], [150, -120, 100], [250, -220, 85], [250, -225, 170], [250, -230, 260]], fov: [[0, 52], [0.5, 46], [1, 58]], ends: [0.7, 0.25],
 };
+const tall = [
+  shot('train', 1, { ...DAWN, shadow: { at: [-14, 1170, 108], half: 90 }, pos: [[-8.6, 1204.5, 108.5], [-9.3, 1202, 108.65]], look: [[-24, 1130, 111.5], [-26, 1130, 111.5]], fov: 46, train: { second: 24531.5, rate: 2.4 } }),
+  ...year(0.5, { pos: [[-150, -30, 141], [-160, -31, 150], [-172, -32, 160]], look: [[-98, -68, 140], [-98, -62, 136]], fov: 56, ends: [0.7, 0.6] }),
+  shot('storm', 1, { ...STORM, pos: [[-190.6, -115.8, 129.8], [-189.6, -116.6, 129.75]], look: [[-186.1, -112.2, 132.3], [-186.1, -112.2, 132.3]], fov: 56, flash: { at: BEAT, bearing: 40, top: 0.5, shape: 0.3 } }),
+  shot('clock', 1, { ...TOWER, weather: { ...TOWER.weather, from: 150 }, pos: [[-95, 240, 164], [-92, 243, 168]], look: [[-124, 284, 171], [-124, 284, 171]], fov: 52 }),
+  shot('reveal', 2, { ...GOLD, move: LAND_UP, span: [0, 0.5] }),
+  shot('end', 2, { ...NIGHT, move: LAND_UP, span: [0.5, 1] }),
+];
 
-// typographic system: Inter Display, two weights; sizes are em heights in metres by role and distance
-const T = {
-  title: { font: 'semibold', tracking: -0.01, bevel: 0.01 },
-  name: { font: 'semibold', tracking: 0 },
-  note: { font: 'regular', tracking: 0.01 },
-};
-
+const word = (text, from, to, more = {}) => ({ from, to, fade: BEAT, fadeOut: BEAT, x: 0.07, y: 0.8, align: 'left', lines: [{ text, size: 0.115, weight: 'Light' }], ...more });
+const NAME = 'Montclair State University', WHAT = 'Walk and fly through the campus in 3D', WHERE = 'jamditis.github.io/campus-explorer';
+// the end title: the university's crest as it is (capture.mjs takes it from the site), its name, what this is, the address
+const last = (from, fade, end, more) => ({ from, to: end, fade, fadeOut: 0.01, ...more });
 export const storyboard = {
-  fps: 24,
-  width: 1280,
-  height: 720,
-  grades: {
-    // per sequence; finish.py: warm (+ warmer), sat, contrast, lift [r,g,b], gamma, gain, vignette, grain, bloom
-    ui: { warm: 0, sat: 1, contrast: 0, vignette: 0, grain: 0, bloom: 0 },
-    morning: { warm: 0.6, sat: 1.04, contrast: 0.14, lift: [0.015, 0.012, 0.02], gamma: 1.02, vignette: 0.24, grain: 0.016, bloom: 0.3 },
-    interior: { warm: 0.9, sat: 1.0, contrast: 0.12, lift: [0.02, 0.015, 0.01], gamma: 1.05, vignette: 0.28, grain: 0.02, bloom: 0.2 },
-    travel: { warm: 0.45, sat: 1.08, contrast: 0.1, lift: [0.035, 0.035, 0.04], gamma: 1.18, gain: 1.08, vignette: 0.2, grain: 0.016, bloom: 0.25 },
-    day: { warm: 0.4, sat: 1.06, contrast: 0.14, lift: [0.01, 0.01, 0.015], vignette: 0.22, grain: 0.016, bloom: 0.25 },
-    gold: { warm: 0.7, sat: 1.12, contrast: 0.15, lift: [0.015, 0.01, 0.0], vignette: 0.24, grain: 0.016, bloom: 0.35 },
-    blue: { warm: -0.5, sat: 1.0, contrast: 0.12, lift: [0.0, 0.01, 0.03], gamma: 1.2, gain: 1.45, vignette: 0.3, grain: 0.012, bloom: 0.5 },
-    // the sun sets during the shot: start as a warm late-day grade, end as blue hour
-    dusk: { warm: 0.5, sat: 1.05, contrast: 0.16, lift: [0.0, 0.0, 0.0], gamma: 1.0, gain: 0.95, vignette: 0.26, grain: 0.014, bloom: 0.3,
-      end: { warm: -0.5, contrast: 0.12, lift: [0.0, 0.01, 0.03], gamma: 1.2, gain: 1.5, bloom: 0.5 } },
+  fps: FPS, shots: wide,
+  // for the score: thunder on the strike, the tower's bell on the last beat of the time lapse
+  markers: [{ name: 'flash', frame: 740 }, { name: 'bell', frame: 1180 }],
+  cuts: {
+    wide: {
+      width: 1920, height: 804, shots: wide,
+      titles: [
+        word('Every season.', at(7), at(10) - BEAT / 2), word('Every hour.', at(14, 2), at(16) - BEAT / 4, { y: 0.92 }), word('Every train.', at(16), at(17)),
+        last(at(22, 2.5), 1.5 * BEAT, at(24), { crest: { x: 0.1747, y: 0.08, size: 0.28 } }),
+        last(at(22, 2.5), 1.5 * BEAT, at(24), { x: 0.2573, y: 0.1786, align: 'left', lines: [{ text: NAME, size: 0.135, weight: 'Light' }, { text: WHAT, size: 0.062, weight: 'Regular', gap: -0.046 }] }),
+        last(at(22, 4), 1.5 * BEAT, at(24), { x: 0.2573, y: 0.352, align: 'left', lines: [{ text: WHERE, size: 0.058, weight: 'Regular' }] }),
+      ],
+    },
+    tall: {
+      width: 1080, height: 1920, shots: tall,
+      titles: [
+        word('Every season.', at(2, 2), at(4) - BEAT / 4, { x: 0.08, y: 0.78, lines: [{ text: 'Every season.', size: 0.056, weight: 'Light' }] }),
+        word('Every hour.', at(5, 1.5), at(6) - BEAT / 4, { x: 0.08, y: 0.17, lines: [{ text: 'Every hour.', size: 0.056, weight: 'Light' }] }),
+        last(at(8, 3.5), 1.5 * BEAT, at(10), { crest: { x: 0.5, y: 0.055, size: 0.09 } }),
+        last(at(8, 3.5), 1.5 * BEAT, at(10), { x: 0.5, y: 0.211, align: 'center', lines: [{ text: 'Montclair State', size: 0.064, weight: 'Light' }, { text: 'University', size: 0.064, weight: 'Light' }] }),
+        last(at(8, 4.5), 0.85 * BEAT, at(10), { x: 0.5, y: 0.3225, align: 'center', lines: [{ text: WHAT, size: 0.0255, weight: 'Regular' }, { text: WHERE, size: 0.0255, weight: 'Regular', gap: 0.0085 }] }),
+      ],
+    },
   },
-  shots: [
-    {
-      // the real interface as a visitor sees it; the search box is typed for real. The interface
-      // dissolves, the film frame and the grade come in; the camera is still (one draw for 4 s)
-      name: 'ui_open', duration: 4.0, grade: 'gold', time: OPEN, rel: true, ui: unfade(2.3, 3.3), film: fade(2.5, 4.0),
-      typed: sec => 'College of Communication and Media'.slice(0, Math.max(0, Math.floor((sec - 0.3) * 20))),
-      pos: [[-250, 380, 700], [-250, 380, 700]], look: [[-100, 0, -150], [-100, 0, -150]], fov: 42,
-      shadow: { focus: [-110, 0, -60], half: 900 },
-    },
-    {
-      // a drone descends over the campus toward the Alumni Green, where the title stands among the trees
-      name: 'dawn_wide', duration: 5.0, grade: 'gold', time: OPEN, rel: true, accel: 0.45, decel: 0.35,
-      pos: [[-250, 380, 700], [-215, 290, 520], [-175, 195, 335]], look: [[-100, 0, -150], [-104, 0, -20], [-105, 0, 40]],
-      fov: 42, fov2: 38, shadow: { focus: [-110, 0, -60], half: 900 },
-      graphics: [
-        { id: 'title_main', kind: 'text', text: 'Montclair State University', ...T.title, colour: 'lit', size: 21, depth: 3.5, at: [-106, 12, 30], yaw: -0.22, tilt: -0.42, rise: 'scale', in: 1.3, inDur: 1.1, out: 4.75, outDur: 0.25 },
-        { id: 'title_sub', kind: 'text', text: 'an open 3D model from free public data', ...T.name, colour: 'lit', size: 9, depth: 1.4, at: [-101, 5, 66], yaw: -0.22, tilt: -0.42, rise: 'scale', in: 2.1, inDur: 0.9, out: 4.75, outDur: 0.25 },
-      ],
-    },
-    {
-      // down from over the library roof to the plaza; the college's name stands along its west front
-      name: 'ccm_glide', duration: 4.5, grade: 'gold', time: GOLD, rel: false, move: CCM, span: [0, 0.5],
-      shadow: { focus: [-30, 137, -15], half: 80 },
-      graphics: [
-        { id: 'title_ccm', kind: 'text', text: 'College of Communication and Media', ...T.name, size: 1.0, depth: 0.2, at: [-27.5, 0.1, -20.5], rel: true, yaw: -2.25, tilt: -0.3, in: 0.8, inDur: 0.9, out: 4.5, outDur: 0.01 },
-      ],
-    },
-    {
-      // through the entrance glass into the double-height atrium, drifting toward the stair; a room on floor 2
-      name: 'atrium', duration: 4.5, grade: 'interior', time: GOLD, rel: false, move: CCM, span: [0.5, 0.8],
-      shadow: { focus: [-30, 137, -15], half: 80 },
-      graphics: [
-        { id: 'title_ccm', kind: 'text', text: 'College of Communication and Media', ...T.name, size: 1.0, depth: 0.2, at: [-27.5, 0.1, -20.5], rel: true, yaw: -2.25, tilt: -0.3, in: -9, out: 0.8, outDur: 0.5 },
-      ],
-    },
-    {
-      // a crane rise past Kasser Theater's plaza over the Alumni Green, low sun behind; Cole Hall pinned
-      name: 'green', duration: 4.5, grade: 'gold', time: LOW, rel: true, accel: 0.35, decel: 0.4,
-      pos: [[-182, 3, 50], [-178, 14, 45], [-170, 32, 38]], look: [[-100, 6, 52], [-98, 4, 56], [-95, 0, 60]],
-      fov: 38, shadow: { focus: [-130, 0, 55], half: 170 },
-      graphics: [
-        { id: 'title_green', kind: 'text', text: 'Alumni Green', ...T.name, size: 4.2, depth: 0.7, at: [-112, 0, 38], yaw: -1.49, in: 0.5, inDur: 0.9, out: 4.3, outDur: 0.2 },
-        { id: 'pin_cole', kind: 'pin', at: [-113, 20, 95], height: 9, radius: 0.32, in: 1.7, inDur: 0.6, out: 4.3, outDur: 0.2 },
-        { id: 'title_cole', kind: 'text', text: 'Susan A. Cole Hall', ...T.note, size: 2.6, depth: 0.4, at: [-113, 32.5, 95], yaw: -1.35, rise: 'scale', in: 2.0, inDur: 0.6, out: 4.3, outDur: 0.2 },
-      ],
-    },
-    {
-      // one continuous move from Montclair Heights station up the ridge past Sprague Field, the stadium and
-      // the decks to the Village; a measured line joins the campus's two stations
-      name: 'travel', duration: 9.0, grade: 'travel', time: AFT, rel: true, accel: 0.2, decel: 0.22,
-      pos: [[-600, 85, 420], [-470, 105, 160], [-300, 130, -260], [-170, 150, -700], [-90, 150, -990]],
-      look: [[-454, 0, 266], [-336, 0, 100], [-150, 0, -560], [40, 0, -960], [-165, 0, -1160]],
-      fov: 46, fov2: 42, shadow: { focus: [-260, 0, -480], half: 1000 },
-      graphics: [
-        { id: 'dim_travel', kind: 'dim', a: [-454, 30, 266], b: [-28, 30, -1063], head: 26, tick: 18, width: 1.6, every: 100, colour: 'lit', headColour: 'red', up: [0, 1, 0], in: 0.7, inDur: 2.6, out: 8.7, outDur: 0.3 },
-        { id: 'title_travel', kind: 'text', text: '1.4 km station to station', ...T.title, colour: 'lit', size: 17, depth: 2.6, at: [-95, 26, -650], yaw: -0.42, tilt: -0.3, rise: 'scale', in: 2.3, inDur: 0.9, out: 6.4, outDur: 0.3 },
-      ],
-    },
-    {
-      // a long lens from the north-west: the College of Communication and Media's tower in the last sun
-      // against the Manhattan skyline as the light goes blue; a slow sideways drift for parallax
-      name: 'dusk', duration: 6.0, grade: 'dusk', time: SET, time2: BLUE, timeFrom: 0.1, timeTo: 0.9, rel: false,
-      accel: 0.4, decel: 0.4, pos: [[-296, 187, -190], [-284, 186, -205]], look: [[-21, 165, -12], [-21, 164.5, -12]],
-      fov: 13, fov2: 11.5, shadow: { focus: [-60, 140, -60], half: 260 },
-    },
-    {
-      // the end title stands over the campus at blue hour
-      name: 'end_title', duration: 3.5, grade: 'blue', time: DUSK, rel: true, accel: 0.3, decel: 0.7,
-      pos: [[-660, 370, 540], [-640, 360, 520]], look: [[-100, 0, -350], [-100, 0, -350]], fov: 40,
-      graphics: [
-        { id: 'title_end', kind: 'text', text: 'Campus explorer', ...T.title, colour: 'lit', size: 66, depth: 8, at: [-235, 34, -132], yaw: -0.556, tilt: -0.35, rise: 'scale', in: 0.3, inDur: 1.1 },
-        { id: 'title_url', kind: 'text', text: 'jamditis.github.io/campus-explorer', ...T.note, colour: 'lit', size: 27, depth: 3, at: [-275, 22, -68], yaw: -0.556, tilt: -0.35, rise: 'scale', in: 1.0, inDur: 0.9 },
-        { id: 'title_facts', kind: 'text', text: '90 named places · 41 rooms · 1.7 km² · free public data', ...T.note, colour: 'lit', size: 12.5, depth: 1.5, at: [-312, 17, -10], yaw: -0.556, tilt: -0.35, rise: 'scale', in: 1.6, inDur: 0.8 },
-      ],
-    },
-    {
-      // the film frame eases out and the real interface returns over the same view: it all runs in the browser
-      name: 'ui_close', duration: 4.0, grade: 'blue', time: DUSK, rel: true,
-      film: unfade(0.3, 1.5), ui: fade(0.8, 1.8),
-      pos: [[-640, 360, 520], [-640, 360, 520]], look: [[-100, 0, -350], [-100, 0, -350]], fov: 40,
-      graphics: [
-        { id: 'title_end', kind: 'text', text: 'Campus explorer', ...T.title, colour: 'lit', size: 66, depth: 8, at: [-235, 34, -132], yaw: -0.556, tilt: -0.35, rise: 'scale', in: -9 },
-        { id: 'title_url', kind: 'text', text: 'jamditis.github.io/campus-explorer', ...T.note, colour: 'lit', size: 27, depth: 3, at: [-275, 22, -68], yaw: -0.556, tilt: -0.35, rise: 'scale', in: -9 },
-        { id: 'title_facts', kind: 'text', text: '90 named places · 41 rooms · 1.7 km² · free public data', ...T.note, colour: 'lit', size: 12.5, depth: 1.5, at: [-312, 17, -10], yaw: -0.556, tilt: -0.35, rise: 'scale', in: -9 },
-      ],
-    },
-  ],
-  // hit points for the sound (seconds into a shot)
-  markers: [
-    { name: 'keypress', shot: 'ui_open', at: 0.3 },
-    { name: 'ui_fade', shot: 'ui_open', at: 2.3 },
-    { name: 'title_main_land', shot: 'dawn_wide', at: 2.4 },
-    { name: 'glass', shot: 'atrium', at: 0.5 },
-    { name: 'stair', shot: 'atrium', at: 2.4 },
-    { name: 'glass_out', shot: 'atrium', at: 4.5 },
-    { name: 'travel_start', shot: 'travel', at: 0 },
-    { name: 'station', shot: 'travel', at: 0.5 },
-    { name: 'sprague', shot: 'travel', at: 1.9 },
-    { name: 'travel_peak', shot: 'travel', at: 4.0 },
-    { name: 'stadium', shot: 'travel', at: 5.4 },
-    { name: 'decks', shot: 'travel', at: 6.6 },
-    { name: 'village', shot: 'travel', at: 8.2 },
-    { name: 'dusk_turn', shot: 'dusk', at: 0.3 },
-    { name: 'skyline', shot: 'dusk', at: 0.5 },
-    { name: 'lamps', shot: 'dusk', at: 5.0 },
-    { name: 'title_end_land', shot: 'end_title', at: 1.4 },
-    { name: 'ui_return', shot: 'ui_close', at: 0.8 },
-  ],
 };
