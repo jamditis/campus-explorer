@@ -1,0 +1,107 @@
+{
+ "zone": "the pergola before the entrance",
+ "buildings": [
+  {
+   "name": "pergola",
+   "style": "dinallo_heights",
+   "label": "Pergola before the entrance",
+   "frame": {
+    "origin": [125.71, 548.02],
+    "toward": [0.157762, 0.987477]
+   },
+   "piers": [
+    {
+     "s": [40.05, 40.6],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [43.9, 44.45],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [44.95, 45.35],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [47.7, 48.25],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [48.85, 49.23],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [51.77, 52.32],
+     "u": [-5.95, -5.4],
+     "lantern": true
+    },
+    {
+     "s": [40.05, 40.6],
+     "u": [-5.05, -4.5]
+    },
+    {
+     "s": [43.93, 44.48],
+     "u": [-5.05, -4.5]
+    },
+    {
+     "s": [48.61, 49.16],
+     "u": [-5.05, -4.5]
+    },
+    {
+     "s": [51.8, 52.35],
+     "u": [-5.05, -4.5]
+    },
+    {
+     "s": [40.05, 40.6],
+     "u": [-1.53, -0.98],
+     "lantern": true
+    },
+    {
+     "s": [43.75, 44.2],
+     "u": [-1.93, -1.5]
+    },
+    {
+     "s": [48.12, 48.57],
+     "u": [-1.93, -1.5]
+    }
+   ],
+   "pier": {
+    "z": [133.0, 134.27, 136.75, 137.0, 137.5],
+    "base_wider": 0.055,
+    "cap_wider": 0.065,
+    "post": 0.17
+   },
+   "lantern": [135.41, 136.04],
+   "beams": [
+    [[ 39.12, 53.12 ], -5.675],
+    [[ 39.07, 53.12 ], -4.775],
+    [[ 39.12, 48.66 ], -1.255]
+   ],
+   "beam": {
+    "z": [137.5, 137.8],
+    "wide": 0.2,
+    "slant": 0.18
+   },
+   "rafters": {
+    "count": 25,
+    "first": 39.78,
+    "step": 0.4795,
+    "u": [-7.15, -1.03],
+    "tower": {
+     "from": 48.6,
+     "u": -4.5
+    },
+    "z": [137.79, 138.0],
+    "wide": 0.16,
+    "slant": 0.15
+   },
+   "evidence": "2023 laser scan (outline, eave edge, roof: 5 to 10 cm); photographs of the east front and of the entrance, a photograph of 2017 from the west and one of January 2025 from the north-west, their cameras solved together on the building's own corners and window columns (median 2 to 4 cm). The piers stand at their places in both photographs (0.1 to 0.2 m); the heights of beams and rafters are from the scan (3 cm), and so is the share of the roof that the rafters cover (43 of 100 returns), which gives their width.",
+   "unverified": "The rear row behind the front piers is seen in part: the two piers beside the entrance hall within 0.2 m. The rafters' count is their length in the scan over their spacing in the photograph."
+  }
+ ]
+}

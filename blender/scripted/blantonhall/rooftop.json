@@ -1,0 +1,45 @@
+{
+ "zone": "blantonhall_rooftop",
+ "buildings": [
+  {
+   "name": "rooftop",
+   "style": "blanton_hall",
+   "evidence": "Raised roof, its eave, the three plain blocks, the eight fans and the ducts: the laser scan of 2023 for the plan and the levels; the drone photographs of 2017 and 2025 for the forms. The roof has a low ridge along the fans in the scan of 2023 (153.60 at the eave, 153.735 at the ridge), which the photograph of 2017 does not have: it was laid anew between them, and the fans stand 0.2 m higher in the photograph of 2025 than in that of 2017. The fans are round: their width does not grow with the angle one sees them from as a square's would, and the open rim shows from above.",
+   "unverified": "How far the clerestory's wall stands behind the eave and how its glass is divided (the slanted ends are plain walls under the eave itself in both photographs, as far as they show), the ducts' supports, the brackets of the sides to the west and the north, the depth of the open hoods.",
+   "frame": {"origin": [105.08, 413.68], "toward": [0.930034, 0.367472]},
+   "deck": 151.6,
+   "roof": {
+    "ring": [[6.65, 10.75], [82.3, 10.75], [93.7, 22.15], [87.05, 28.8], [13.0, 28.8], [0.8, 16.6]],
+    "ridge": {"u": 19.8, "z": 153.735}, "fascia": [[-0.4, 153.16], [-0.04, 153.16], [-0.04, 153.34], [0, 153.34], [0, 153.6], [-0.4, 153.6]], "soffit": 153.2, "edge": 153.62
+   },
+   "clerestory": {"set": [0.95, 0.3, 0.3, 0.95, 0.3, 0.3], "z": [151.4, 153.3], "glass": [152.0, 153.1], "back": 0.08, "bar": 0.07, "step": 2.05,
+    "blind": {"0": [[0, 8.4], [38.7, 47.2], [72.6, 90]], "1": [[0, 100]], "2": [[0, 100]], "3": [[42.7, 47.4], [18.0, 20.6], [0, 17.0]], "4": [[0, 100]], "5": [[0, 100]]}, "beam": {"z": [152.98, 153.2], "d": 0.12}},
+   "brackets": {"at": [10.5, 18.65, 26.8, 34.95, 41.1, 49.3, 57.45, 65.65, 73.85, 80.0], "wide": 0.14, "ring": [[0.01, 153.3], [0.01, 153.12], [0.18, 153.05], [1.06, 152.55], [1.06, 152.77], [0.3, 153.22]]},
+   "fans": {"s": [13.4, 21.5, 30.2, 39.9, 52.6, 63.0, 72.5, 83.2], "u": 20.0,
+    "curb": [0.75, 153.6, 153.88], "plate": [0.79, 153.88, 153.91],
+    "drum": [[0.76, 153.9], [0.63, 154.0], [0.61, 154.1], [0.61, 154.9]],
+    "hood": [[0.6, 154.86], [0.685, 154.86], [0.685, 155.65], [0.655, 155.65], [0.655, 155.2]],
+    "motor": {"s": [-0.94, -0.58], "u": [-0.3, 0.3], "z": [154.09, 154.78]}},
+   "blocks": [
+    {"of": "unit", "at": [6.21, 7.83], "half": [1.08, 2.18], "turn": 45, "z": [151.4, 153.55]},
+    {"of": "unit", "at": [88.2, 32.0], "half": [1.45, 2.15], "turn": 45, "z": [151.4, 153.6]},
+    {"of": "block", "at": [90.75, 29.65], "half": [2.36, 1.63], "turn": 37.5, "z": [151.4, 154.2]}
+   ],
+   "coping": [[-0.2, 0.0], [0.05, 0.0], [0.05, 0.12], [-0.2, 0.12]],
+   "ducts": {
+    "wide": 0.56, "high": 0.52,
+    "runs": [
+     {"way": [[-2.7, 12.2], [5.5, 4.0], [7.9, 3.4], [10.6, 5.6], [22.4, 5.6]], "top": 152.93}, {"way": [[22.3, 5.6], [24.8, 5.6]], "top": 152.74, "high": 0.27, "wide": 0.46},
+     {"way": [[29.2, 5.6], [32.2, 5.6]], "top": 152.74, "high": 0.27, "wide": 0.46}, {"way": [[32.1, 5.6], [62.6, 5.75]], "top": 152.95},
+     {"way": [[62.5, 5.75], [63.4, 5.75]], "top": 152.8, "high": 0.32, "wide": 0.46}, {"way": [[65.4, 5.75], [67.8, 5.75]], "top": 152.76, "high": 0.28, "wide": 0.46}, {"way": [[67.7, 5.75], [80.0, 5.75], [94.3, 20.05]], "top": 152.96},
+     {"way": [[66.0, 34.1], [15.6, 34.1], [1.0, 19.5]], "top": 152.98},
+     {"way": [[99.2, 30.2], [92.9, 36.5], [70.5, 36.5]], "top": 152.98}
+    ],
+    "posts": 4.1, "post": 0.05, "seams": 2.05, "seam": 0.02,
+    "drops": {"s": [16.35, 24.55, 32.75, 40.9, 45.65, 53.3, 61.5, 69.7, 74.9], "wide": 0.42, "u": 5.36, "reach": 0.75, "top": 152.93},
+    "back_drops": {"s": [20.5, 28.7, 36.9, 48.8, 53.5, 61.6], "u": 34.35}, "inner_drops": {"s": [73.9, 81.0], "u": 36.25}
+   },
+   "units": [[[45.7, 47.1], [34.75, 35.75], [151.55, 152.0]], [[50.3, 52.0], [34.75, 35.75], [151.55, 152.0]], [[64.2, 64.85], [5.1, 5.75], [151.55, 152.5]], [[63.9, 64.25], [5.45, 6.05], [151.55, 153.0]], [[42.8, 43.7], [35.0, 35.9], [151.55, 153.0]], [[69.9, 70.4], [36.25, 36.75], [151.55, 152.9]], [[65.5, 65.95], [33.85, 34.35], [151.55, 152.9]]]
+  }
+ ]
+}

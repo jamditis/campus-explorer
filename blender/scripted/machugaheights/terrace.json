@@ -1,0 +1,132 @@
+{
+ "zone": "Machuga Heights terrace and stair",
+ "buildings": [
+  {
+   "name": "terrace",
+   "style": "machuga_heights",
+   "label": "the terrace before the tower and the stair to it",
+   "frame": {
+    "origin": [
+     173.5,
+     676
+    ],
+    "toward": [
+     0.121367,
+     0.992608
+    ]
+   },
+   "evidence": "Walls, stair, rails, arch and lamps: a drone photograph from the west and an aerial photograph from the north in autumn (cameras fitted to the scan within about a pixel); landings from the laser scan of 2023.",
+   "unverified": "What lies behind the round arch; it is drawn as a dark recess. The flights are within 0.4 m along the stair, their steps counted as 7, 9 and 7.",
+   "terrace": {
+    "s": [
+     66.38,
+     70.0
+    ],
+    "u": [
+     -20.12,
+     -13.6
+    ],
+    "z": [
+     126.9,
+     131.4
+    ],
+    "coping": [
+     [
+      -0.3,
+      131.38
+     ],
+     [
+      0.05,
+      131.38
+     ],
+     [
+      0.05,
+      131.56
+     ],
+     [
+      -0.3,
+      131.56
+     ]
+    ],
+    "arch": {
+     "at": -16.45,
+     "half": 1.53,
+     "foot": 127.2,
+     "crown": 129.9,
+     "deep": 1.2,
+     "lamps": {
+      "off": 1.98,
+      "z": [
+       128.75,
+       129.35
+      ],
+      "wide": 0.2,
+      "out": 0.15
+     }
+    }
+   },
+   "stair": {
+    "s": [
+     61.86,
+     66.08
+    ],
+    "z": [
+     127.35,
+     131.4
+    ],
+    "flights": [
+     [
+      7,
+      -0.75
+     ],
+     [
+      9,
+      -5.5
+     ],
+     [
+      7,
+      -10.9
+     ]
+    ],
+    "tread": 0.3,
+    "foot": 126.9,
+    "end": -14.2,
+    "walls": [
+     [
+      61.2,
+      61.9
+     ],
+     [
+      66.05,
+      66.4
+     ]
+    ],
+    "over": 0.12,
+    "cap": 0.06,
+    "start": -0.6,
+    "wall_end": -13.62
+   },
+   "rail": {
+    "top": 0.95,
+    "foot": 0.1,
+    "step": 0.14,
+    "bar": 0.018,
+    "post": 0.05,
+    "posts": 1.7,
+    "rail": [
+     0.05,
+     0.045
+    ]
+   },
+   "handrail": {
+    "at": [
+     63.13,
+     64.63
+    ],
+    "top": 0.9,
+    "wide": 0.045,
+    "beyond": 0.3
+   }
+  }
+ ]
+}

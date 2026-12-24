@@ -261,6 +261,34 @@
       "source": "the model (blender/scripted/studentcenter/), after photographs"
     },
     {
+      "osm": "way/313030394",
+      "name": "Dinallo Heights: the door under the pergola",
+      "x": 134.59,
+      "z": -593.44,
+      "source": "the model (blender/scripted/dinalloheights/), after photographs"
+    },
+    {
+      "osm": "way/313030394",
+      "name": "Dinallo Heights: the west portal",
+      "x": 87.39,
+      "z": -600.6,
+      "source": "the model (blender/scripted/dinalloheights/), after photographs"
+    },
+    {
+      "osm": "way/313029108",
+      "name": "Blanton Hall: the glass doors at the back of the porch",
+      "x": 146.8,
+      "z": -438.4,
+      "source": "the model (blender/scripted/blantonhall/), after photographs"
+    },
+    {
+      "osm": "way/313029108",
+      "name": "Blanton Hall: the north doors under the name",
+      "x": 131.7,
+      "z": -463.5,
+      "source": "the model (blender/scripted/blantonhall/), after photographs"
+    },
+    {
       "osm": "way/313026744",
       "name": "Student Center Annex: the red door",
       "x": -76.6,

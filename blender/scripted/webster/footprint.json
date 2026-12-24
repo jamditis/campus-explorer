@@ -1186,6 +1186,9 @@
   }
  ],
  "supersede": {
+  "earlier": [
+    {"mark": "r4c771c03", "why": "the outline when it still reached 0.6 m into the ground round Blanton Hall along the edge the two shared: that strip lies inside blanton's outline today, which takes it"}
+  ],
   "notes": "Patterns match 'mesh name material name' in the other sources' tiles. clip, their ground inside the footprint (top-view m2 inside, from the dump): Context_skirt_3DEP_ortho_4km 80515, North_terrain_LiDAR_1m and M3a_north_LiDAR_DTM_1m_ext (North_ground_ortho2020) 26640 and 19864, WF_east_dorm_LiDAR_terrain_patch 20821, QW_DTM_north_edge_ramp 2312, RZ2_SC_LiDAR_ground_patch 1270, MH LiDAR edge apron N of Annex 228, PK_Feliciano_west_DTM_fill 77; MH_ground_ortho2020 and BD_farfield_3DEP are listed so that any of their ground under the outline goes too. Also clipped, because this area redraws them from the ortho and they run on past the outline: the main model's OSM strips SG_QuadRoad_full (1689 m2; it lies 3 to 5 m south of the road in the ortho east of x 60), SG_WebsterRoad_313028543 (490), SF_Lot38_asphalt (868; the skirt shows through it), and its walks SF_footway_313028550 (272), SF_footway_313028555 (105) and TR_footway_546643369_S_gap (87). drop: SG_Lot38_curbs and SG_Lot38_oil_stains (they sit on the replaced Lot 38 asphalt), far_houses. Kept: WS24 (Webster Road junction by the Annex), the Student Center's and Richardson's walks and plazas, the published Stone Street south of y 352, the Ice Arena walk and drive aisle, the Lot 38 containers, every building and tree.",
   "clip": [
    "Context_skirt",

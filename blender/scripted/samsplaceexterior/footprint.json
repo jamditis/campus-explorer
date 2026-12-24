@@ -1,0 +1,12 @@
+{
+ "zone": "samsplaceexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The dining hall stands on the ground of the area northeast, whose tiles hold much more. In tiles of its own it can be built and exported alone.",
+ "notes": "Sam's Place, the dining hall in front of Machuga Heights, from outside. The area samsplace holds its rooms (interior.json) and is not touched. This area owns no ground, so there is no footprint; the volume takes the old dining wing out of the other areas' tiles.",
+ "supersede": {
+  "volumes": [
+   {"name": "old_dining_wing", "ring": [[170, 664.5], [184.61, 664.5], [210.32, 733.24], [200.56, 743.12], [170, 741.5]], "drop": "all", "scripted": true, "keep": ["^(?!SW_NE_bldg_)"], "why": "the plain blocks that the area northeast built for Machuga Heights and its dining wing stood where this building stands; the ring takes only that area's buildings (its ground, curbs, paint and trees stay) and stops short of the Student Recreation Center to the south"},
+   {"name": "ground_in_the_arcade", "ring": [[176.57, 676.43], [183.91, 736.38], [181.34, 736.7], [174.01, 676.74]], "drop": "all", "above": 130.9, "scripted": true, "keep": ["^(?!SW_ground_)"], "why": "between its tenth and thirteenth arch the ground of the areas northeast and descent rises up to 0.24 m over the arcade's floor at 131.2; the ring lies within the arcade's walls"}
+  ]
+ }
+}

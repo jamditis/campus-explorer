@@ -1,0 +1,907 @@
+{
+ "zone": "Machuga Heights low parts",
+ "buildings": [
+  {
+   "name": "gibson_yard",
+   "style": "machuga_heights",
+   "label": "the low yard room behind Gibson Hall",
+   "frame": {
+    "origin": [
+     203.7,
+     756.9
+    ],
+    "toward": [
+     0.582166,
+     0.81307
+    ]
+   },
+   "evidence": "an aerial photograph from the north in autumn: a low white room at the corner between the hall and its stair block, with a white double door and a lamp.",
+   "unverified": "Its depth into the corner; a pixel of the photograph is about 0.2 m here.",
+   "profiles": {
+    "cornice": [
+     [
+      -0.05,
+      -0.42
+     ],
+     [
+      0.07,
+      -0.42
+     ],
+     [
+      0.09,
+      -0.25
+     ],
+     [
+      0.17,
+      -0.2
+     ],
+     [
+      0.24,
+      -0.1
+     ],
+     [
+      0.24,
+      0
+     ],
+     [
+      -0.05,
+      0.06
+     ]
+    ],
+    "coping": [
+     [
+      -0.5,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.07
+     ],
+     [
+      0.045,
+      -0.07
+     ],
+     [
+      0.045,
+      0.05
+     ],
+     [
+      -0.5,
+      0.05
+     ]
+    ]
+   },
+   "blocks": [
+    {
+     "label": "",
+     "ring": [
+      [
+       53.0,
+       -8.4
+      ],
+      [
+       58.4,
+       -8.4
+      ],
+      [
+       58.4,
+       -2.7
+      ],
+      [
+       53.0,
+       -2.7
+      ]
+     ],
+     "foot": 126.4,
+     "top": 131.5,
+     "roof": 131.25,
+     "cover": "roof",
+     "coping": "coping",
+     "courses": [
+      {
+       "on": [
+        1,
+        2
+       ],
+       "form": "cornice",
+       "z": [
+        131.44
+       ]
+      }
+     ],
+     "parapet": [
+      0.0,
+      0.35,
+      0.35,
+      0.0
+     ],
+     "door": {
+      "side": 1,
+      "a": [
+       3.5,
+       5.3
+      ],
+      "z": [
+       127.25,
+       129.4
+      ],
+      "frame": 0.05,
+      "back": 0.1,
+      "leaves": 2,
+      "lamps": {
+       "a": [
+        1.2
+       ],
+       "z": [
+        130.2,
+        130.45
+       ],
+       "wide": 0.25,
+       "out": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "barton_yard",
+   "style": "machuga_heights",
+   "label": "the low yard room behind Barton Hall",
+   "frame": {
+    "origin": [
+     253.5,
+     670
+    ],
+    "toward": [
+     0.377065,
+     0.926187
+    ]
+   },
+   "evidence": "an aerial photograph from the north in autumn: a low white room at the corner between the hall and its stair block, with a white double door and a lamp.",
+   "unverified": "Its depth into the corner; a pixel of the photograph is about 0.2 m here.",
+   "profiles": {
+    "cornice": [
+     [
+      -0.05,
+      -0.42
+     ],
+     [
+      0.07,
+      -0.42
+     ],
+     [
+      0.09,
+      -0.25
+     ],
+     [
+      0.17,
+      -0.2
+     ],
+     [
+      0.24,
+      -0.1
+     ],
+     [
+      0.24,
+      0
+     ],
+     [
+      -0.05,
+      0.06
+     ]
+    ],
+    "coping": [
+     [
+      -0.5,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.07
+     ],
+     [
+      0.045,
+      -0.07
+     ],
+     [
+      0.045,
+      0.05
+     ],
+     [
+      -0.5,
+      0.05
+     ]
+    ]
+   },
+   "blocks": [
+    {
+     "label": "",
+     "ring": [
+      [
+       110.8,
+       11.4
+      ],
+      [
+       116.65,
+       11.4
+      ],
+      [
+       116.65,
+       17.2
+      ],
+      [
+       110.8,
+       17.2
+      ]
+     ],
+     "foot": 126.4,
+     "top": 131.58,
+     "roof": 131.33,
+     "cover": "roof",
+     "coping": "coping",
+     "courses": [
+      {
+       "on": [
+        1,
+        2
+       ],
+       "form": "cornice",
+       "z": [
+        131.52
+       ]
+      }
+     ],
+     "parapet": [
+      0.0,
+      0.35,
+      0.35,
+      0.0
+     ],
+     "door": {
+      "side": 1,
+      "a": [
+       3.45,
+       5.25
+      ],
+      "z": [
+       127.4,
+       129.55
+      ],
+      "frame": 0.05,
+      "back": 0.1,
+      "leaves": 2,
+      "lamps": {
+       "a": [
+        1.45
+       ],
+       "z": [
+        130.45,
+        130.7
+       ],
+       "wide": 0.25,
+       "out": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "courtyard",
+   "style": "machuga_heights",
+   "label": "the low building between the halls",
+   "frame": {
+    "origin": [
+     0,
+     0
+    ],
+    "toward": [
+     1.0,
+     0.0
+    ]
+   },
+   "evidence": "The roof's outline and height: the laser scan of 2023 and the ortho of 2020; the gravel and the coping: a drone photograph from the east.",
+   "unverified": "Its walls, which no photograph shows, are drawn plain.",
+   "profiles": {
+    "coping": [
+     [
+      -0.5,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.05
+     ],
+     [
+      -0.44,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.02
+     ],
+     [
+      -0.02,
+      -0.07
+     ],
+     [
+      0.045,
+      -0.07
+     ],
+     [
+      0.045,
+      0.05
+     ],
+     [
+      -0.5,
+      0.05
+     ]
+    ]
+   },
+   "blocks": [
+    {
+     "label": "_UNVERIFIED",
+     "ring": [
+      [
+       228,
+       731.2
+      ],
+      [
+       230.2,
+       731
+      ],
+      [
+       230.2,
+       729.8
+      ],
+      [
+       248.4,
+       727.4
+      ],
+      [
+       249.2,
+       734.2
+      ],
+      [
+       260.5,
+       733
+      ],
+      [
+       260.5,
+       740.5
+      ],
+      [
+       258.2,
+       741.2
+      ],
+      [
+       251.9,
+       744
+      ],
+      [
+       251.04,
+       745.79
+      ],
+      [
+       250.58,
+       747.52
+      ],
+      [
+       249.82,
+       749.15
+      ],
+      [
+       248.79,
+       750.62
+      ],
+      [
+       247.52,
+       751.89
+      ],
+      [
+       246.05,
+       752.92
+      ],
+      [
+       244.42,
+       753.68
+      ],
+      [
+       242.69,
+       754.14
+      ],
+      [
+       240.9,
+       754.3
+      ],
+      [
+       239.11,
+       754.14
+      ],
+      [
+       237.38,
+       753.68
+      ],
+      [
+       235.75,
+       752.92
+      ],
+      [
+       234.28,
+       751.89
+      ],
+      [
+       233.01,
+       750.62
+      ],
+      [
+       231.98,
+       749.15
+      ],
+      [
+       231.22,
+       747.52
+      ],
+      [
+       223.6,
+       750.8
+      ],
+      [
+       220.5,
+       752.2
+      ],
+      [
+       218.5,
+       749.5
+      ],
+      [
+       218.5,
+       731.5
+      ]
+     ],
+     "foot": 126.8,
+     "top": 135.75,
+     "roof": 135.4,
+     "cover": "gravel",
+     "coping": "coping"
+    }
+   ]
+  },
+  {
+   "name": "courtyard_roof",
+   "style": "machuga_heights",
+   "label": "what stands on the low building between the halls",
+   "frame": {
+    "origin": [
+     0,
+     0
+    ],
+    "toward": [
+     1.0,
+     0.0
+    ]
+   },
+   "z": 135.4,
+   "evidence": "Six white units in the ortho of 2020 and the laser scan of 2023.",
+   "unverified": "Their exact size.",
+   "units": [
+    {
+     "s": [
+      232.25,
+      233.75
+     ],
+     "u": [
+      741.5,
+      742.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    },
+    {
+     "s": [
+      234.55,
+      236.05
+     ],
+     "u": [
+      738.5,
+      739.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    },
+    {
+     "s": [
+      234.75,
+      236.25
+     ],
+     "u": [
+      734.5,
+      735.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    },
+    {
+     "s": [
+      242.75,
+      244.25
+     ],
+     "u": [
+      740.5,
+      741.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    },
+    {
+     "s": [
+      245.75,
+      247.25
+     ],
+     "u": [
+      737.5,
+      738.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    },
+    {
+     "s": [
+      243.25,
+      244.75
+     ],
+     "u": [
+      733.5,
+      734.5
+     ],
+     "z": [
+      135.38,
+      136.35
+     ],
+     "what": "coping"
+    }
+   ]
+  },
+  {
+   "name": "dock",
+   "style": "machuga_heights",
+   "label": "the low part along the east front of Mills Hall and the canopy over its dock",
+   "frame": {
+    "origin": [
+     204,
+     677
+    ],
+    "toward": [
+     0.375254,
+     0.926922
+    ]
+   },
+   "evidence": "The steep band of tiles, the flat roof behind it and the canopy over the dock: the laser scan of 2023 (eave 134.8, ridge 137.4, roof 135.95, canopy 133.0) and the ortho of 2020, which also gives the canopy's green.",
+   "unverified": "Its walls, which no photograph shows, are drawn plain; the eave and gutter are those of Sam's Place.",
+   "s": [
+    4.8,
+    50.2
+   ],
+   "u": [
+    -7.9,
+    -2.2
+   ],
+   "z": [
+    129.4,
+    135.95
+   ],
+   "roof": {
+    "over": 0.75,
+    "deep": 2.35,
+    "eave": 134.82,
+    "crest": 137.42
+   },
+   "tiles": {
+    "pitch": 0.5,
+    "radius": 0.14,
+    "low": 0.02,
+    "out": 0.06,
+    "reach": 0.4,
+    "cap": {
+     "length": 0.45,
+     "radius": 0.16,
+     "high": 0.12
+    }
+   },
+   "trim": [
+    [
+     "soffit",
+     [
+      [
+       -0.85,
+       134.6
+      ],
+      [
+       -0.02,
+       134.6
+      ],
+      [
+       -0.02,
+       134.78
+      ],
+      [
+       -0.85,
+       134.78
+      ]
+     ]
+    ],
+    [
+     "rail",
+     [
+      [
+       -0.03,
+       134.62
+      ],
+      [
+       0.13,
+       134.62
+      ],
+      [
+       0.13,
+       134.8
+      ],
+      [
+       -0.03,
+       134.8
+      ]
+     ]
+    ],
+    [
+     "red",
+     [
+      [
+       -0.18,
+       135.6
+      ],
+      [
+       -0.04,
+       135.6
+      ],
+      [
+       -0.04,
+       137.4
+      ],
+      [
+       -0.18,
+       137.4
+      ]
+     ]
+    ]
+   ],
+   "canopy": {
+    "s": [
+     1.9,
+     4.9
+    ],
+    "u": [
+     -8.7,
+     -3.9
+    ],
+    "z": [
+     132.7,
+     132.98
+    ]
+   }
+  },
+  {
+   "name": "dock_roof",
+   "style": "machuga_heights",
+   "label": "the air units on the low part along Mills Hall",
+   "frame": {
+    "origin": [
+     204,
+     677
+    ],
+    "toward": [
+     0.375254,
+     0.926922
+    ]
+   },
+   "evidence": "Three white units in the ortho of 2020; their places and height: the laser scan of 2023 (tops at 137.18).",
+   "unverified": "Their fans and their far faces.",
+   "z": 135.95,
+   "units": [
+    {
+     "s": [
+      13.1,
+      16.0
+     ],
+     "u": [
+      -5.55,
+      -3.6
+     ],
+     "z": [
+      135.93,
+      137.18
+     ],
+     "what": "unit",
+     "fans": [
+      {
+       "at": [
+        13.85,
+        -4.6
+       ],
+       "r": 0.4
+      },
+      {
+       "at": [
+        15.25,
+        -4.6
+       ],
+       "r": 0.4
+      }
+     ]
+    },
+    {
+     "s": [
+      34.95,
+      37.9
+     ],
+     "u": [
+      -5.55,
+      -3.6
+     ],
+     "z": [
+      135.93,
+      137.18
+     ],
+     "what": "unit",
+     "fans": [
+      {
+       "at": [
+        35.72,
+        -4.6
+       ],
+       "r": 0.4
+      },
+      {
+       "at": [
+        37.12,
+        -4.6
+       ],
+       "r": 0.4
+      }
+     ]
+    },
+    {
+     "s": [
+      42.85,
+      45.9
+     ],
+     "u": [
+      -5.55,
+      -3.6
+     ],
+     "z": [
+      135.93,
+      137.18
+     ],
+     "what": "unit",
+     "fans": [
+      {
+       "at": [
+        43.67,
+        -4.6
+       ],
+       "r": 0.4
+      },
+      {
+       "at": [
+        45.08,
+        -4.6
+       ],
+       "r": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "court_wall",
+   "style": "machuga_heights",
+   "label": "the wall that closes the court between Mills and Gordon Halls to the south",
+   "frame": {
+    "origin": [
+     0,
+     0
+    ],
+    "toward": [
+     1.0,
+     0.0
+    ]
+   },
+   "evidence": "Its line and its top at 133.7: the laser scan of 2023 and the ortho of 2020.",
+   "unverified": "Its faces, which no photograph shows, are drawn plain, and its thickness is a guess.",
+   "profiles": {
+    "coping": [
+     [
+      -0.1,
+      -0.03
+     ],
+     [
+      0.045,
+      -0.03
+     ],
+     [
+      0.045,
+      0.05
+     ],
+     [
+      -0.1,
+      0.05
+     ]
+    ]
+   },
+   "blocks": [
+    {
+     "label": "_UNVERIFIED",
+     "ring": [
+      [
+       216.37,
+       687.702
+      ],
+      [
+       240.74,
+       677.752
+      ],
+      [
+       240.86,
+       678.048
+      ],
+      [
+       216.49,
+       687.998
+      ]
+     ],
+     "foot": 129.8,
+     "top": 133.68,
+     "parapet": 0.0,
+     "coping": "coping"
+    }
+   ]
+  }
+ ]
+}

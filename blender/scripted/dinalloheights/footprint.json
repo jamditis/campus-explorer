@@ -1,0 +1,9 @@
+{
+ "zone": "dinalloheights",
+ "own_tiles": true,
+ "own_tiles_why": "The halls stand on the ground of the areas northeast and blanton, whose tiles hold much more than the halls. In tiles of their own they can be built and exported alone.",
+ "notes": "Dinallo Heights from outside, whole: Whitman, Parker, Einstein and Basilone Halls, the tower, the two links and the low building between them. This area owns no ground, so there is no footprint; the volumes take the old buildings out of the other areas' tiles.",
+ "supersede": {"volumes": [
+  {"name": "dinallo_heights_old", "scripted": true, "ring": [[57.0, 532.0], [152.0, 532.0], [152.0, 666.0], [57.0, 666.0]], "keep": ["^(?!SW_NE_bldg_)"], "why": "The rough blocks that the area northeast has for the two buildings (NE_bldg_Dinallo_west_wing, _east_wing, _link and five roof boxes) go whole, and with them their windows, which the export keeps in one mesh with those of the parking deck's stair tower. No other building of that area stands in the ring: the stair tower ends at x 50. Ground, curbs, trees and what other areas build there stay."}
+ ]}
+}
