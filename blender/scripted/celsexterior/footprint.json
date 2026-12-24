@@ -1,5 +1,21 @@
 {
  "zone": "celsexterior",
  "own_tiles": true,
- "own_tiles_why": "The building stands on the ground of the quads and the main model, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone."
+ "own_tiles_why": "The building stands on the ground of the quads and the main model, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone.",
+ "notes": "The Center for Environmental and Life Sciences from outside, whole: a closed building without rooms. This area owns no ground, so there is no footprint: the promenade in the west is quads', the yard in the south speechground's, the patio and the lawns in the east and north are still the main model's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_environmental_and_life_sciences",
+    "ring": [[65.66, 165.52], [109.71, 146.46], [134.49, 203.72], [90.44, 222.79]],
+    "keep": ["^(?!(?:CELS east side \\(plan|CCIS_building|Roof_hvac|Roof_vent|el_vent_hoods|OS_skirt_sill_drip_grime))"],
+    "why": "The old building is one mesh with a name of its own, but its tiled roof is part of the mesh of the Center for Computing and Information Science and its rooftop boxes, vents and streaks are joined with those of other buildings. So a ring takes them, 1.2 to 1.5 m outside the old eaves. Its own mesh also holds the globes of two lamp posts at (38, 163) and (48, 185), which still stand: they lie 30 m outside the ring and stay. The ground, the walks and the plants inside the ring stay."
+   },
+   {
+    "name": "old_environmental_and_life_sciences_entrance",
+    "meshes": ["CELS west front (plan LiDAR 2017; details UNVERIFIED)", "CELS_sign_tmp.001"],
+    "why": "The old letters over the entrance and a square of paving 7 m wide before it, 0.2 m over the ground that quads has there."
+   }
+  ]
+ }
 }

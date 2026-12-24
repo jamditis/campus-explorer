@@ -4,6 +4,7 @@ closes. The frame's s runs along the long side to the north-north-east, u to the
 
 import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -11,12 +12,14 @@ from pathlib import Path
 SCRIPTED = Path(__file__).resolve().parents[2] / "blender" / "scripted"
 sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
 
+import supersede  # noqa: E402
 from celsexterior import gables, materials, porches, roof, terrace, walls  # noqa: E402
 from facade import fittings, unseen  # noqa: E402
 from facade.lines import Line  # noqa: E402
 from solids import (  # noqa: E402
     bounds,
     faces_of,
+    height,
     islands,
     loose,
     middle,
@@ -154,6 +157,30 @@ class Walls(unittest.TestCase):
         self.assertAlmostEqual(z[1], 142.26, delta=0.03)
         self.assertAlmostEqual(sum(s) / 2, 26.98, delta=0.06)
 
+    def test_the_terrace_door_has_two_leaves_between_side_lights(self):
+        glass = [f for f in of("walls", "", "glass") if abs(bounds([f])[1][1] + 26.36) < 0.3]
+        door = [f for f in glass if 31.4 < bounds([f])[0][0] < 34.6 and bounds([f])[2][0] < 151]
+        self.assertEqual(len(door), 2 * 6 + 2 + 4 * 4)
+        s, _, z = bounds(door)
+        self.assertAlmostEqual(sum(s) / 2, 33.0, delta=0.03)
+        self.assertAlmostEqual(z[1], 150.6, delta=0.03)
+
+    def test_the_band_over_the_terrace_goes_round_the_corner(self):
+        cap = [f for f in of("walls", "_courses", "pale") if 148 < bounds([f])[2][0] < 148.3]
+        s, u, z = bounds(cap)
+        self.assertAlmostEqual(z[1], 148.27, delta=0.02)
+        self.assertAlmostEqual(s[1], 35.99, delta=0.03)  # inside the wing's wall
+        self.assertAlmostEqual(u[0], -35.62, delta=0.03)  # up to the coping
+
+    def test_the_downpipes(self):
+        pipes = PLANS["walls"]["pipes"]["at"]
+        self.assertEqual(len(pipes), 25)
+        s, u, z = bounds(of("walls", "_downpipes"))
+        self.assertAlmostEqual(z[1], 158.8, delta=0.02)
+        eave = bounds(of("roof", "_eave"))
+        self.assertTrue(eave[0][0] < s[0] and s[1] < eave[0][1])
+        self.assertTrue(eave[1][0] < u[0] and u[1] < eave[1][1])
+
     def test_the_string_course_runs_at_one_height(self):
         band = [f for f in of("walls", "_courses", "pale") if 142 < f[0][2] < 143]
         self.assertAlmostEqual(bounds(band)[2][0], 142.45, delta=0.03)
@@ -207,6 +234,142 @@ class Gables(unittest.TestCase):
             self.assertAlmostEqual(u[1], 2.32, delta=0.06)
             self.assertAlmostEqual(z[1], 156.26, delta=0.03)
             self.assertAlmostEqual(s[1] - s[0], 5.4, delta=0.1)
+
+
+class Roof(unittest.TestCase):
+    def test_the_slopes_rise_from_one_eave_to_one_crest(self):
+        tile = of("roof", "", "tile")
+        s, u, z = bounds(tile)
+        self.assertAlmostEqual(z[0], 158.8, delta=0.15)
+        self.assertAlmostEqual(z[1], 164.73, delta=0.05)
+        self.assertAlmostEqual(s[1] - s[0], 60.77, delta=0.05)
+        self.assertAlmostEqual(u[1] - u[0], 45.41, delta=0.05)
+        # 33.7 degrees: 5 m in from the west and the east eave
+        for at, eave in (((30.0, -3.23), 1.77), ((15.0, -22.85), -27.85)):
+            self.assertAlmostEqual(
+                height(tile, *at), 158.93 + 0.667 * abs(at[1] - eave), delta=0.02
+            )
+
+    def test_the_plant_stands_in_a_flat_well(self):
+        deck = of("roof", "", "deck")
+        for at in ((27.0, -13.0), (47.0, -25.0)):
+            self.assertAlmostEqual(height(deck, *at), 163.68, delta=0.02)
+            self.assertIsNone(height([f for f in of("roof", "", "tile")], *at))
+
+    def test_a_small_roof_runs_back_from_each_gable(self):
+        tile = of("roof", "", "tile")
+        for at in ((14.1, 0.0), (40.02, 0.0), (-1.7, -19.35), (55.5, -19.3)):
+            self.assertAlmostEqual(height(tile, *at), 161.35, delta=0.05)
+
+    def test_seven_fans_and_two_stacks_stand_over_the_crest(self):
+        tops = [f for f in of("rooftop", "_fans", "fan") if bounds([f])[2][0] > 167.5]
+        self.assertEqual(len(islands([f for f in tops if len(f) == 4])), 7)
+        self.assertAlmostEqual(bounds(tops)[2][1], 168.7, delta=0.03)
+        stacks = [f for f in of("rooftop", "_stacks", "fan") if bounds([f])[2][1] > 168]
+        self.assertAlmostEqual(bounds(stacks)[2][1], 168.2, delta=0.03)
+
+
+class Terrace(unittest.TestCase):
+    def test_the_storey_under_the_terrace(self):
+        s, u, _ = bounds(of("terrace", ""))
+        self.assertAlmostEqual(s[0], -2.38, delta=0.02)  # the window sills in the south
+        self.assertAlmostEqual(u[0], -36.19, delta=0.02)  # and in the east
+        coping = [f for f in of("terrace", "_courses", "pale") if bounds([f])[2][0] > 148]
+        self.assertAlmostEqual(bounds(coping)[2][1], 148.38, delta=0.02)
+
+    def test_three_tall_bays_look_on_the_patio(self):
+        glass = [f for f in of("terrace", "", "glass") if bounds([f])[2][1] > 145.9]
+        middles = sorted(sum(bounds([f])[0]) / 2 for f in glass if bounds([f])[0][0] > 17)
+        for at, want in zip(middles, (20.6, 26.83, 33.05), strict=True):
+            self.assertAlmostEqual(at, want, delta=0.05)
+
+    def test_the_stripes_of_the_paving_keep_one_grid(self):
+        solids = islands(of("terrace", "_floor", "greyslab"))
+        starts = {round(bounds(f)[0][0], 3) for f in solids}
+        for s in starts:
+            steps = (s - 4.5) / 1.214
+            self.assertAlmostEqual(steps, round(steps), delta=0.01)
+        self.assertEqual(len(starts), 25 + 2)  # the two before the south door
+
+    def test_the_floor_lies_under_the_doors(self):
+        s, u, z = bounds(of("terrace", "_floor"))
+        self.assertTrue(147.4 <= z[0] and z[1] < 147.7)
+        self.assertAlmostEqual(
+            height(of("terrace", "_floor", "sedum"), 10, -32), 147.64, delta=0.01
+        )
+        self.assertAlmostEqual(height(of("terrace", "_floor", "pad"), 33, -30), 147.58, delta=0.01)
+
+    def test_the_low_block(self):
+        s, u, z = bounds(of("terrace", "_low_block"))
+        self.assertAlmostEqual(s[1] - s[0], 16.9, delta=0.05)
+        self.assertAlmostEqual(u[0], -42.52, delta=0.05)
+        self.assertAlmostEqual(
+            height(of("terrace", "_low_block", "deck"), 6, -39), 143.05, delta=0.01
+        )
+        self.assertLess(z[0], 136.1)  # the ground dips at its south-east corner
+        heads = [f for f in of("terrace", "_low_block", "glass") if bounds([f])[2][1] > 140.5]
+        middles = sorted(sum(bounds([f])[0]) / 2 for f in heads)
+        for at, want in zip(middles, (1.48, 6.17, 10.8), strict=True):
+            self.assertAlmostEqual(at, want, delta=0.05)
+
+
+class Porches(unittest.TestCase):
+    def test_a_porch_in_the_corner_beside_each_side_door(self):
+        for name, lo, hi in (("south", -2.25, 1.1), ("north", 52.77, 56.12)):
+            with self.subTest(name):
+                s, u, z = bounds(of("porches", f"_{name}_porch"))
+                self.assertAlmostEqual(s[0], lo, delta=0.12)
+                self.assertAlmostEqual(s[1], hi, delta=0.12)
+                self.assertAlmostEqual(z[1], 142.12, delta=0.05)
+
+
+class Volumes(unittest.TestCase):
+    RULES = json.loads((FOLDER / "footprint.json").read_text())["supersede"]["volumes"]
+    RING = [((s, u)) for s, u in ((-4.0, 3.0), (-4.0, -45.0), (58.4, -45.0), (58.4, 3.0))]
+
+    @staticmethod
+    def place(x, y):
+        """A place on the map in the building's frame."""
+        (x0, y0), (c, k) = (PLANS["walls"]["frame"][n] for n in ("origin", "toward"))
+        return c * (x - x0) + k * (y - y0), -k * (x - x0) + c * (y - y0)
+
+    def test_the_rules_are_those_the_export_takes(self):
+        self.assertEqual(len(supersede.check_volumes(self.RULES)), 2)
+
+    def test_the_ring_holds_the_old_building_and_the_new_one(self):
+        ring = [self.place(*p) for p in self.RULES[0]["ring"]]
+        for p, q in zip(ring, self.RING, strict=True):
+            self.assertLess(math.dist(p, q), 0.02)
+        for name in MODULES:
+            whole = [f for (n, _), (parts, _) in ALL.items() if n == name for f in faces_of(parts)]
+            s, u, _ = bounds(whole)
+            self.assertTrue(-3.7 < s[0] and s[1] < 58.1 and -44.7 < u[0] and u[1] < 2.7, name)
+
+    def test_the_ring_leaves_the_lamps_and_the_halls_beside_it(self):
+        lamps = ((38.07, 163.03), (48.12, 184.82))
+        halls = ((130.0, 211.0), (43.0, 226.0), (89.0, 231.0), (77.0, 148.0))
+        for at in (*lamps, *halls):
+            s, u = self.place(*at)
+            self.assertFalse(-4 < s < 58.4 and -45 < u < 3, at)
+
+    def test_only_the_old_building_and_what_stood_on_it_go(self):
+        stays = [re.compile(k) for k in self.RULES[0]["keep"]]
+        goes = (
+            "CELS east side (plan LiDAR 2017; details UNVERIFIED) COLE_stucco_plain_bq",
+            "CCIS_building MSU_roof_tile_plain_red",
+            "Roof_hvac (DSM boxes, positions UNVERIFIED) ek_HVAC_galv_panels",
+            "Roof_vent Roof_vent_dark_metal",
+            "el_vent_hoods ek_coping_metal",
+        )
+        for label in goes:
+            self.assertFalse(any(k.search(label) for k in stays), label)
+        for label in (
+            "Terrain_LiDAR_DTM_1m_pf Ground_ortho_grass",
+            "Footpaths_OSM Paving_concrete",
+            "SW_ground_quads_concrete_0_1 SW_concrete_base",
+            "Lamp_Post_Acorn_Period PowderCoat_Black",
+        ):
+            self.assertTrue(any(k.search(label) for k in stays), label)
 
 
 if __name__ == "__main__":
