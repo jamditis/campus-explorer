@@ -100,3 +100,22 @@ test('flagstone: stones of random shape in a seamless tile, pale joints, tan and
   assert.ok(Math.max(...warm) > 1.12 && Math.min(...warm) < 1.0, 'some tan, some blue-grey');
   assert.ok(new Set(stones.map(s => s.tone[1])).size > 12, 'the stones differ in lightness');
 });
+
+test('octagons: 116 stones and as many squares in a seamless tile, rows square to the Student Center, pale joints', async () => {
+  const { OCTAGON, octagonPixels, octagonStone } = await import('../viewer/pavers-math.js');
+  const p = octagonPixels(), n = OCTAGON.px, L = OCTAGON.size; let sum = 0, tan = 0, pink = 0; const joints = [];
+  for (let i = 0; i < p.length; i += 4) { sum += (p[i] + p[i + 1] + p[i + 2]) / 3; if (p[i + 3] < 100) joints.push(p[i + 1]); else if (p[i] > p[i + 2] * 1.05) tan++; else if (p[i] < p[i + 2]) pink++; }
+  assert.ok(sum / (n * n) > 150 && sum / (n * n) < 170, `mean ${sum / (n * n)}`);
+  assert.ok(joints.reduce((a, b) => a + b) / joints.length > 175 && joints.length / (n * n) > 0.03 && joints.length / (n * n) < 0.16, `joints ${joints.length / (n * n)}`);
+  assert.ok(tan > 0.2 * n * n && pink > 0.02 * n * n, 'warm stones and cooler ones');
+  const share = [0, 0], seen = [new Set(), new Set()], wrap = v => ((v % 58) + 58) % 58;
+  for (let y = 0; y < 200; y++) for (let x = 0; x < 200; x++) {
+    const X = (x + 0.37) * L / 200, Y = (y + 0.37) * L / 200, [k, a, b, e] = octagonStone(X, Y);
+    share[k]++; seen[k].add(`${wrap(2 * a - 5 * b)},${wrap(5 * a + 2 * b)}`); assert.ok(e >= 0 && e < 0.08);
+    for (const [u, v] of [[X + L, Y], [X, Y + L]]) { const o = octagonStone(u, v); assert.equal(o[0], k); assert.ok(Math.abs(o[3] - e) < 1e-9, 'the tile repeats'); }
+  }
+  assert.deepEqual(seen.map(s => s.size), [116, 116]); assert.ok(Math.abs(share[1] / 40000 - 0.172) < 0.01, `squares ${share[1] / 40000}`); // 3 - 2 sqrt 2
+  // from an octagon's middle, a row's next one is 0.21 m along the building's front, which runs 23.4 degrees off the x axis
+  const side = L / OCTAGON.repeat, at = (i, j) => [(2 * i - 5 * j) * side / 29, (5 * i + 2 * j) * side / 29], d = at(1, -1);
+  assert.ok(Math.abs(Math.hypot(...d) - 0.213) < 0.003); assert.ok(Math.abs(Math.atan2(d[1], d[0]) * 180 / Math.PI - 23.4) < 0.3);
+});

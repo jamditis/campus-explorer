@@ -44,7 +44,11 @@ async function lawn(body, tile = 'context.glb') {
       }
       return sum;
     };
-    await body(cut, area);
+    const meshes = async () => {
+      const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+      return (await io.read(join(dir, tile))).getRoot().listMeshes().map(m => m.getName());
+    };
+    await body(cut, area, meshes);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const square = (x0, x1) => [[x0, -1], [x1, -1], [x1, 11], [x0, 11]];
@@ -57,6 +61,13 @@ test('a volume takes ground that the area\'s own outline cut in the same run', {
   assert.ok(Math.abs(await area() - 30) < 0.5, `x 3.5 to 6.5 stays, 30 m2: ${await area()}`);
   cut(rules); // done once: a second run changes nothing
   assert.ok(Math.abs(await area() - 30) < 0.5, `after a second run: ${await area()}`);
+}));
+
+test('a building that a volume takes out whole leaves nothing in the file', { skip }, () => lawn(async (cut, area, meshes) => {
+  assert.deepEqual(await meshes(), ['Terrain']);
+  cut([{ name: 'hall', skip: false, volumes: [{ name: 'old hall', meshes: ['Terrain'], drop: 'all' }] }]);
+  assert.equal(await area(), 0);
+  assert.deepEqual(await meshes(), []); // a phone would load it and never draw it
 }));
 
 test('a grown outline cuts a tile again only when the area names its earlier rules', { skip }, () => lawn(async (cut, area) => {

@@ -1,0 +1,55 @@
+{
+ "zone": "sc_north",
+ "notes": "The north side of the Student Center: the drive to the loading dock, the yard with the two containers, the planting strip and the bed at the north-east wing, the stair down to its basement door, and the window wells on the east side.",
+ "fields": {
+  "basement": [[16.89, 320.08, 136.72], [19.73, 318.85, 136.72], [18.32, 323.39, 136.7], [21.16, 322.15, 136.7]],
+  "stairhead": [[19.32, 326.44, 139.28], [22.99, 324.85, 139.28], [20.19, 328.46, 139.27], [23.86, 326.87, 139.25]],
+  "well_1": [[29.85, 301.94, 136.2], [32.15, 300.95, 136.2], [34.93, 307.37, 136.2], [32.63, 308.37, 136.2]],
+  "well_2": [[33.51, 310.39, 137.2], [35.07, 309.71, 137.2], [36.22, 312.37, 137.2], [34.66, 313.05, 137.2]]
+ },
+ "surfaces": [
+  {"name": "sc north ground", "kind": "lawn", "ring": [[17.01, 321.12], [48.22, 307.62], [54.97, 323.22], [23.76, 336.72]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
+  {"name": "sc dock drive", "kind": "asphalt", "ring": [[-4.99, 338.27], [8.14, 332.59], [9.67, 336.12], [22.61, 330.52], [25.07, 333.43], [27.65, 339.4], [0.57, 351.12]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
+  {"name": "sc planting strip by the dock", "kind": "mulch", "ring": [[8.14, 332.59], [20.89, 327.07], [22.42, 330.6], [9.67, 336.12]], "evidence": "3DEP 2017 LiDAR; photo November 2015", "layer": 1.1, "unverified": "planting: the ortho shows dark ground"},
+  {"name": "sc walk to the lot", "kind": "concrete", "ring": [[20.46, 326.06], [21.83, 325.46], [25.25, 333.36], [23.87, 333.95]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
+  {"name": "sc north-east bed", "kind": "mulch", "ring": [[20.25, 321.79], [32.45, 316.51], [33.28, 318.44], [30.88, 325.47], [23.26, 328.77]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR", "layer": 1.1},
+  {"name": "sc floor at the basement door", "kind": "concrete", "ring": [[16.89, 320.08], [19.64, 318.89], [20.95, 321.92], [18.2, 323.11]], "evidence": "3DEP 2017 LiDAR (136.7 m)", "field": "basement", "layer": 6},
+  {"name": "sc basement stair opening", "kind": "concrete", "ring": [[18.39, 323.03], [20.77, 322.0], [22.2, 325.3], [19.81, 326.34]], "evidence": "3DEP 2017 LiDAR", "opening": true, "layer": 9},
+  {"name": "sc head of the basement stair", "kind": "concrete", "ring": [[19.81, 326.34], [22.2, 325.3], [22.48, 325.95], [20.09, 326.98]], "evidence": "3DEP 2017 LiDAR", "field": "stairhead", "layer": 6},
+  {"name": "sc east wall of the basement stair foot opening", "kind": "concrete", "ring": [[22.234, 325.51], [22.326, 325.47], [20.796, 321.93], [20.704, 321.97]], "evidence": "3DEP 2017 LiDAR", "opening": true, "layer": 9},
+  {"name": "sc window well 1", "kind": "concrete", "ring": [[29.85, 301.94], [32.15, 300.95], [34.93, 307.37], [32.63, 308.37]], "evidence": "3DEP 2017 LiDAR (floor 136.2 m)", "field": "well_1", "layer": 6},
+  {"name": "sc window well wall 1 foot opening", "kind": "concrete", "ring": [[32.124, 301.016], [34.864, 307.344], [32.61, 308.324], [32.65, 308.416], [34.996, 307.396], [32.176, 300.884], [29.83, 301.894], [29.87, 301.986]], "evidence": "3DEP 2017 LiDAR", "opening": true, "layer": 9},
+  {"name": "sc window well 2", "kind": "concrete", "ring": [[33.51, 310.39], [35.07, 309.71], [36.22, 312.37], [34.66, 313.05]], "evidence": "3DEP 2017 LiDAR (floor 137.2 m)", "field": "well_2", "layer": 6},
+  {"name": "sc window well wall 2 foot opening", "kind": "concrete", "ring": [[35.044, 309.776], [36.154, 312.344], [34.64, 313.004], [34.68, 313.096], [36.286, 312.396], [35.096, 309.644], [33.49, 310.344], [33.53, 310.436]], "evidence": "3DEP 2017 LiDAR", "opening": true, "layer": 9},
+  {"name": "sc strip round the low roof", "kind": "lawn", "ring": [[-81, 329], [-42, 329], [-42, 337], [-81, 337.5]], "evidence": "3DEP 2017 LiDAR"},
+  {"name": "sc strip before the low roof", "kind": "concrete", "ring": [[-78.3, 331.6], [-42.0, 329.4], [-42.0, 330.2], [-78.3, 332.0]], "evidence": "3DEP 2017 LiDAR"}
+ ],
+ "fences": [
+  {"name": "sc east wall of the basement stair", "kind": "wall_concrete", "path": [[20.75, 321.95], [22.28, 325.49]], "height": 1.0, "top": 139.75, "foot": 136.4, "thickness": 0.22, "colour": "#d9d6cc", "evidence": "3DEP 2017 LiDAR", "unverified": "its height over the bed"},
+  {"name": "sc basement stair handrail", "kind": "rail_tubes", "path": [[21.89, 325.33], [20.57, 322.3]], "evidence": "3DEP 2017 LiDAR", "height": 0.9, "middle": false, "colour": "#2a2b2c", "unverified": "that it is there: a stair of this height has one by code", "foot": [139.3, 136.7]},
+  {"name": "sc window well wall 1", "kind": "wall_concrete", "path": [[30.27, 301.76], [32.15, 300.95], [34.93, 307.37], [33.05, 308.19]], "height": 1.0, "top": 138.7, "foot": 135.89999999999998, "thickness": 0.22, "colour": "#d9d6cc", "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho (pale line)"},
+  {"name": "sc window well wall 2", "kind": "wall_concrete", "path": [[33.92, 310.21], [35.07, 309.71], [36.22, 312.37], [35.07, 312.87]], "height": 1.0, "top": 138.65, "foot": 136.89999999999998, "thickness": 0.22, "colour": "#d9d6cc", "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho (pale line)"},
+  {"name": "sc yard wall west", "kind": "wall_concrete", "path": [[2.87, 338.79], [5.81, 345.58]], "height": 1.0, "top": 141.5, "foot": 139.0, "thickness": 0.2, "colour": "#e6e4de", "evidence": "photo November 2015", "unverified": "height"},
+  {"name": "sc yard wall east", "kind": "wall_concrete", "path": [[9.47, 335.93], [12.41, 342.72]], "height": 1.0, "top": 141.5, "foot": 139.0, "thickness": 0.2, "colour": "#e6e4de", "evidence": "photo November 2015", "unverified": "height"},
+  {"name": "sc gate frame of the yard west post", "path": [[5.85, 345.67], [5.96, 345.63]], "top": 141.8, "foot": 139.0, "kind": "wall_concrete", "thickness": 0.1, "height": 2.8, "colour": "#26282a", "evidence": "photo November 2015; 3DEP 2017 LiDAR (141.8 m at its east end)", "unverified": "the shape of the frame; it stands open here"},
+  {"name": "sc gate frame of the yard east post", "path": [[12.34, 342.86], [12.45, 342.81]], "top": 141.8, "foot": 139.0, "kind": "wall_concrete", "thickness": 0.1, "height": 2.8, "colour": "#26282a", "evidence": "photo November 2015; 3DEP 2017 LiDAR (141.8 m at its east end)", "unverified": "the shape of the frame; it stands open here"},
+  {"name": "sc gate frame of the yard beam", "path": [[5.85, 345.67], [12.45, 342.81]], "top": 141.8, "foot": 141.66, "kind": "wall_concrete", "thickness": 0.1, "height": 2.8, "colour": "#26282a", "evidence": "photo November 2015; 3DEP 2017 LiDAR (141.8 m at its east end)", "unverified": "the shape of the frame; it stands open here"}
+ ],
+ "buildings": [
+  {"name": "sc basement stair", "style": "court_steps", "evidence": "3DEP 2017 LiDAR (139.28 to 136.7 m)", "line": [[19.19, 324.64], [21.3, 323.73]], "run": 3.6, "risers": 15, "rise": 0.16, "upper": "stairhead", "lower": "basement", "colour": "#c9c5ba", "unverified": "the number of the risers is read from the slope"},
+  {"name": "sc low roof north of the Annex terrace", "style": "sloped_slab", "evidence": "3DEP 2017 LiDAR (a smooth slope from 141.88 m at its south edge to 141.30 m); NJ 2020 ortho", "corners": [[-78.0, 331.85, 141.88], [-42.45, 330.05, 141.88], [-42.2, 333.85, 141.29], [-77.8, 335.95, 141.32]], "foot": 140.0, "unverified": "what lies under it"}
+ ],
+ "curbs": [
+  {"name": "sc kerb of the planting strip", "path": [[8.38, 333.14], [9.67, 336.12], [22.42, 330.6]], "evidence": "NJ 2020 ortho", "unverified": "height"}
+ ],
+ "points": [
+  {"name": "sc green container west", "kind": "equipment_box", "at": [5.89, 340.75], "evidence": "NJ 2020 ortho (green, seen from above); 3DEP 2017 LiDAR (top 142.08 m)", "angle": 66.6, "length": 2.2, "width": 4.7, "height": 2.51, "colour": "#3f6b57", "unverified": "what it is: a container of its size and colour, its doors by eye"},
+  {"name": "sc green container east", "kind": "equipment_box", "at": [9.14, 340.82], "evidence": "NJ 2020 ortho (green, seen from above); 3DEP 2017 LiDAR (top 142.12 m)", "angle": 66.6, "length": 2.1, "width": 4.9, "height": 2.55, "colour": "#3f6b57", "unverified": "what it is: a container of its size and colour, its doors by eye"},
+  {"name": "sc grey box by the walk", "kind": "equipment_box", "at": [30.21, 325.43], "evidence": "3DEP 2017 LiDAR", "angle": -23.4, "length": 3.6, "width": 2.4, "height": 3.3, "colour": "#9a9c9b", "unverified": "what it is: the LiDAR shows a box 3.3 m high"},
+  {"name": "sc white cabinet by the wall", "kind": "equipment_box", "at": [31.71, 320.1], "evidence": "3DEP 2017 LiDAR", "angle": -23.4, "length": 3.6, "width": 1.2, "height": 2.4, "colour": "#dcdcd8", "unverified": "what it is: the LiDAR shows a box 2.4 m high"},
+  {"name": "sc bed tree 1", "kind": "tree", "at": [23.97, 325.62], "evidence": "3DEP 2017 LiDAR", "height": 7.2, "crown": 5, "species": "red_maple", "unverified": "species"},
+  {"name": "sc bed tree 2", "kind": "tree", "at": [25.51, 322.13], "evidence": "3DEP 2017 LiDAR", "height": 7.2, "crown": 5, "species": "red_maple", "unverified": "species"},
+  {"name": "sc bed tree 3", "kind": "tree", "at": [28.32, 322.33], "evidence": "3DEP 2017 LiDAR", "height": 7, "crown": 4.5, "species": "red_maple", "unverified": "species"},
+  {"name": "sc shrubs by the dock", "kind": "clump", "ring": [[9.18, 333.23], [14.68, 330.84], [15.6, 332.95], [10.09, 335.34]], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "look": "green", "height": 1.0, "spacing": 1.5, "unverified": "species"}
+ ]
+}

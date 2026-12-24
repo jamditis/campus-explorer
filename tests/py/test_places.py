@@ -1,7 +1,9 @@
 """The places builder shows the university's own name where OpenStreetMap has another."""
 
 import json
+import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +11,20 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_places  # noqa: E402
+
+
+class Area(unittest.TestCase):
+    def test_the_highway_past_the_campus_is_not_the_campus(self):
+        # the same line as FRAME in viewer/schedule.js: nobody walks along US 46 out there
+        js = (ROOT / "viewer/schedule.js").read_text()
+        found = re.search(r"FRAME = \{ x1: (-?\d+), z0: (-?\d+) \}", js)
+        self.assertEqual(build_places.CAMPUS_END, (float(found[1]), float(found[2])))
+        with tempfile.TemporaryDirectory() as d:
+            main = Path(d) / "models/main"
+            main.mkdir(parents=True)
+            for name in ("t_0_0", "sw_t_-1_9", "sw_interchangepjph_t_9_7", "sw_x_t_-3_11"):
+                (main / f"{name}.glb").touch()
+            self.assertEqual(build_places.load_tiles(Path(d)), [(-80.0, -1520.0), (80.0, -80.0)])
 
 
 class Names(unittest.TestCase):

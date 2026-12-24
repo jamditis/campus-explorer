@@ -2,7 +2,7 @@
 // ground's own paving goes when paving of the same tile hides all of it: every point of it, and every point MARGIN
 // round it, lies at most DEEP under that paving. Nobody sees it or walks on it, and a phone need not load it. The paving
 // must be in the same tile, so the two load together; the context and skirt tiles keep all of their ground, so there is
-// always ground under a far version's simplified edge.
+// always ground under a far version's simplified edge. The meshes that no node draws any more go in the same pass.
 //   node buried.mjs TILE.glb
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -10,7 +10,7 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { FLAT, inside, kind, TERRAIN_PAVING, TopIndex, upness } from './pave.mjs';
-import { rewrite, toModel } from './glbcut.mjs';
+import { dropUnused, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const path = process.argv[2];
@@ -50,10 +50,11 @@ if (!/^(context|skirt)\.glb$/.test(basename(path))) {
     gone += (ix.length - keep.length) / 3;
     rewrite(prim, P.length, [], keep);
   }
-  if (gone) {
+  const unused = dropUnused(doc);
+  if (gone || unused) {
     for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
     doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
-    console.log(`buried ground: ${basename(path)}: ${gone} triangles`);
+    console.log(`buried ground: ${basename(path)}: ${gone} triangles, ${unused} meshes that nothing draws`);
   }
 }

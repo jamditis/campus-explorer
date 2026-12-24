@@ -1,0 +1,301 @@
+{
+ "zone": "Student Center low wings",
+ "buildings": [
+  {
+   "name": "wings",
+   "style": "student_center",
+   "frame": {
+    "origin": [
+     -43.57,
+     307.02
+    ],
+    "toward": [
+     0.917755,
+     -0.397148
+    ]
+   },
+   "middle": [
+    37.0,
+    -2.95
+   ],
+   "bars": [
+    {
+     "s": [
+      4.15,
+      21.05
+     ],
+     "u": [
+      -19.4,
+      39.25
+     ]
+    },
+    {
+     "s": [
+      52.95,
+      69.8
+     ],
+     "u": [
+      -19.4,
+      39.25
+     ]
+    }
+   ],
+   "fascia": {
+    "z": [
+     144.02,
+     145.62
+    ],
+    "joint": 144.3,
+    "deck": 145.55,
+    "rim": 0.32,
+    "g": {
+     "pitch": 2.42,
+     "wide": 0.022,
+     "deep": 0.015
+    }
+   },
+   "walls": {
+    "back": 1.0,
+    "z": [
+     140.7,
+     144.1
+    ],
+    "ribs": {
+     "pitch": 0.2286,
+     "wide": 0.028,
+     "deep": 0.022
+    },
+    "rib_z": [
+     140.85,
+     143.99
+    ],
+    "g": {
+     "bar": 0.06,
+     "deep": 0.06
+    },
+    "pane": [
+     141.0,
+     143.96
+    ],
+    "frame_z": [
+     140.73,
+     144.05
+    ]
+   },
+   "ribbons": [
+    {
+     "bar": 1,
+     "u": [
+      -15.7,
+      -2.4
+     ],
+     "post": -3.7,
+     "pitch": 1.235
+    },
+    {
+     "bar": 1,
+     "u": [
+      20.0,
+      33.36
+     ],
+     "post": 26.02,
+     "pitch": 1.218
+    }
+   ],
+   "guess": [
+    {
+     "bar": 0,
+     "u": [
+      -15.7,
+      33.36
+     ]
+    }
+   ],
+   "pitch": 1.2,
+   "door": {
+    "bar": 0,
+    "u": [
+     -9.25,
+     -7.35
+    ],
+    "z": [
+     140.73,
+     142.88
+    ]
+   },
+   "base": {
+    "z": [
+     139.45,
+     140.79
+    ],
+    "joint": 139.85,
+    "g": {
+     "pitch": 2.42,
+     "wide": 0.022,
+     "deep": 0.015
+    }
+   },
+   "foot": {
+    "back": 1.0,
+    "z": 136.3,
+    "g": {
+     "bar": 0.07,
+     "deep": 0.06
+    },
+    "pane": [
+     137.05,
+     139.3
+    ],
+    "pitch": 2.42,
+    "pier": 0.25
+   },
+   "north_from": 16.5,
+   "north_foot": 138.0,
+   "links": {
+    "z": [
+     144.06,
+     144.68
+    ],
+    "deck": 144.6,
+    "rim": 0.2,
+    "south": [
+     {
+      "s": [
+       21.0,
+       25.0
+      ],
+      "u": [
+       -4.65,
+       0.8
+      ]
+     },
+     {
+      "s": [
+       49.0,
+       53.0
+      ],
+      "u": [
+       -4.65,
+       0.8
+      ]
+     }
+    ],
+    "back": 0.6,
+    "foot": 140.2,
+    "pitch": 1.2,
+    "pane": [
+     140.85,
+     143.98
+    ]
+   },
+   "north": {
+    "door": {
+     "s": [
+      21.4,
+      23.3
+     ],
+     "u": [
+      36.1,
+      36.5
+     ],
+     "z": [
+      140.8,
+      143.35
+     ],
+     "head": 142.95,
+     "stile": 0.1
+    },
+    "strip": {
+     "s": [
+      20.9,
+      53.1
+     ],
+     "u": [
+      16.5,
+      37.4
+     ],
+     "z": [
+      144.05,
+      144.78
+     ],
+     "deck": 144.7,
+     "rim": 0.2
+    },
+    "hall": {
+     "s": [
+      23.5,
+      50.5
+     ],
+     "u": [
+      18.9,
+      44.5
+     ]
+    }
+   },
+   "shop": {
+    "s": 21.05,
+    "off": [
+     -0.01,
+     0.03
+    ],
+    "gap": 0.3,
+    "words": [
+     {
+      "text": "UNIVERSITY",
+      "u": [
+       -17.6,
+       -15.2
+      ],
+      "z": [
+       140.32,
+       140.6
+      ]
+     },
+     {
+      "text": "BOOKSTORE",
+      "u": [
+       -17.49,
+       -15.26
+      ],
+      "z": [
+       139.93,
+       140.21
+      ]
+     }
+    ]
+   },
+   "dock": {
+    "lip": {
+     "s": [
+      36.0,
+      38.5
+     ],
+     "u": [
+      44.4,
+      46.9
+     ],
+     "z": [
+      143.1,
+      143.27
+     ]
+    },
+    "platform": {
+     "s": [
+      24.6,
+      35.9
+     ],
+     "u": [
+      44.4,
+      47.4
+     ],
+     "z": [
+      138.6,
+      140.74
+     ]
+    }
+   },
+   "evidence": "Roof levels (145.55), rims and outlines from the 2023 laser scan. The south-west and south-east wings from the drone photographs of 2017 and of the quad 2023: deep panelled bands, grooved walls 1 m behind them, a base band flush with the roof band and dark glazing under it. The east ribbons in 11 panes of 1.2 m from the evening photograph of March 2016. The loading dock on the north side from the scan (platform 140.74, lip over the doors 143.29) and from the photograph from the north, solved to 1 to 3 pixels, which shows the lip's dark edge.",
+   "unverified": "West side: only a reflection in the Annex's glass shows a dark band under the white one. North side: a photograph from the north (2016) shows white walls with trees before them, and the low roofs; the walls there and the dock's doors are left plain. The dark frame that stands before the dock in that photograph is the gate of the yard with the two green containers, which belongs to the ground."
+  }
+ ]
+}

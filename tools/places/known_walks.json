@@ -51,6 +51,14 @@
       "free_end": true,
       "points": [[-14.2, -73.1], [-8.0, -70.8], [-3.0, -69.4], [2.8, -68.3]],
       "source": "the model (blender/scripted/quads/college_front.json): the walk and forecourt of brick, from the 2023 LiDAR, the NJ 2020 ortho and photographs"
+    },
+    {"name": "Student Center: round the stair well to the north door", "points": [[-7.8, -333.3], [-8.5, -336.0], [-7.5, -338.2], [-6.4, -340.6], [-5.3, -343.4], [-1.2, -350.0]], "grade": 7, "source": "the model (blender/scripted/studentcenter/, studentcourt/): the concrete walk west of the stair that goes down beside the door, after photographs and the 2023 LiDAR"},
+    {"name": "Student Center Annex: up the ramp to the red door", "free_end": true, "points": [[-73.8, -300.4], [-71.8, -298.5], [-70.4, -295.6], [-70.9, -293.5], [-76.2, -294.9]], "grade": 7, "source": "the model (blender/scripted/studentcenterannex/, studentcourt/): the ramp along the north wall to the landing before the red door, after photographs and the 2023 LiDAR"},
+    {
+      "name": "Bohn Hall: over the forecourt to the entrance under the tower",
+      "free_end": true,
+      "points": [[189.8, -391.3], [199.0, -387.3], [203.5, -384.4], [208.6, -386.7]],
+      "source": "the model (blender/scripted/stonebohn/): the concrete forecourt round the bed, level within 0.1 m, from the 2017 LiDAR, the NJ 2020 ortho and photographs"
     }
   ]
 }

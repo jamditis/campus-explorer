@@ -1,0 +1,20 @@
+{
+  "zone": "Stone Hall basement stair",
+  "buildings": [
+    {
+      "name": "stairwell",
+      "style": "stone_hall",
+      "frame": {"origin": [167.13, 302.603], "toward": [-0.395386, -0.918515]},
+      "walls": [{"s": [31.2, 40.05], "u": [12.4, 12.95], "z": [132.9, 137.15]}, {"s": [31.2, 40.05], "u": [15.0, 15.32], "z": [132.9, 137.15]}],
+      "stair": {
+        "u": [12.9, 15.05],
+        "s": [33.2, 40.05],
+        "foot": 132.9,
+        "flights": [{"from": 33.4, "z": [136.05, 134.79], "risers": 7, "tread": 0.283}, {"from": 36.1, "z": [134.79, 133.17], "risers": 9, "tread": 0.3125}]
+      },
+      "end": {"s": [39.93, 40.2], "u": [12.9, 15.05], "z": [132.9, 135.6], "door": {"u": [13.5, 14.5], "z": [133.19, 135.25]}},
+      "evidence": "The 2023 laser scan: the tops of both walls (137.15), the steps down from the ground (136.03) by a landing (134.79) to a floor at 133.17, places to about 10 cm. Both aerial photographs of 2020 and 2023 show the dark well beside the slab.",
+      "unverified": "The end wall and its door: the stair must lead to a door, but the scan does not reach the walls of the well and no photograph looks into it. The number of steps follows from the heights."
+    }
+  ]
+}

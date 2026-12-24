@@ -32,6 +32,8 @@ API = "https://api.openstreetmap.org/api/0.6"
 USER_AGENT = "places-builder/1.0"
 TILE_HALF = 80.0  # each tile covers a 160 m square around its centre
 MARGIN = 40.0  # extra metres fetched around the tiles
+# largest x and smallest z of the campus: US 46 is modelled on past it (FRAME in viewer/schedule.js)
+CAMPUS_END = (1120.0, -1600.0)
 DEDUPE_RADIUS = 30.0
 KEEP_TAGS = (
     "building", "building:levels", "height", "amenity", "leisure", "railway", "tourism",
@@ -192,8 +194,9 @@ def load_tiles(repo: Path) -> list[tuple[float, float]]:
     out = set()
     for f in (repo / "models" / "main").glob("*.glb"):
         m = re.match(r"(?:[a-z0-9]+_)*t_(-?\d+)_(-?\d+)\.glb$", f.name)
-        if m:
-            out.add(((int(m[1]) + 0.5) * 160, -(int(m[2]) + 0.5) * 160))
+        x, z = ((int(m[1]) + 0.5) * 160, -(int(m[2]) + 0.5) * 160) if m else CAMPUS_END
+        if x < CAMPUS_END[0] and z > CAMPUS_END[1]:
+            out.add((x, z))
     return sorted(out)
 
 

@@ -49,8 +49,24 @@ class Tone(unittest.TestCase):
             layout.tone(surface(bond="herringbone", colour="#75625a")), "herringbone_75625a"
         )
 
+    def test_octagons_say_so_too(self):
+        s = surface("pavers", bond="octagon", colour="#998880")
+        layout.check_surface(s)
+        self.assertEqual(layout.tone(s), "octagon_998880")
+
+    def test_the_viewer_draws_every_bond(self):
+        look = (ROOT / "look.js").read_text()
+        for bond in {b for words in layout.BONDS.values() for b in words}:
+            self.assertRegex(look, rf"(?m)^  {bond}: \{{ \.\.\.inRelief\(")
+            self.assertRegex(look, rf"pavers: /[^/]*\b{bond}\b[^/]*/i")
+
     def test_a_bond_the_viewer_does_not_draw_is_an_error(self):
-        for kind, bond in (("concrete", "herringbone"), ("pavers", "basket"), ("brick", "running")):
+        for kind, bond in (
+            ("concrete", "herringbone"),
+            ("pavers", "basket"),
+            ("brick", "running"),
+            ("brick_pavers", "octagon"),
+        ):
             with self.assertRaises(ValueError):
                 layout.check_surface(surface(kind, bond=bond))
 

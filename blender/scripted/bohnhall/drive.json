@@ -1,0 +1,70 @@
+{
+ "zone": "bohn_drive",
+ "buildings": [
+  {
+   "name": "drive",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The retaining wall on the west side of the service drive, from the building to the garage, with its top at 136.84 m: LiDAR of 2023 and the view from the south-east (2017), which also shows the garage door at its south end: a white front with a door of level slats, 4.3 m wide.",
+   "unverified": "How far the garage reaches under the lawn is not seen; only its front stands. The door's sill (131.15 m) is the drive's height in the LiDAR.",
+   "g": {
+    "window": 1.395,
+    "high": 2.247,
+    "back": 0.283,
+    "deep": 0.05,
+    "bar": 0.05,
+    "head": 0.065,
+    "foot": 0.095,
+    "sill": 0.03,
+    "frame": "frame"
+   },
+   "rows": {},
+   "shells": [
+    {
+     "label": "_retaining_wall",
+     "ring": [[3.55, -25.62], [3.83, -25.62], [3.83, -3.9], [3.55, -3.9]],
+     "z": [130.6, 136.84],
+     "names": {"east": 1},
+     "grooves": [["east", 133.95]],
+     "patches": [
+      {
+       "side": "east",
+       "at": [-25.02, -20.76],
+       "z": [131.15, 133.42],
+       "d": 0.07,
+       "what": "roller"
+      },
+      {
+       "side": "east",
+       "at": [-25.02, -20.76],
+       "z": [131.588, 131.612],
+       "d": 0.095,
+       "what": "joint"
+      },
+      {
+       "side": "east",
+       "at": [-25.02, -20.76],
+       "z": [132.038, 132.062],
+       "d": 0.095,
+       "what": "joint"
+      },
+      {
+       "side": "east",
+       "at": [-25.02, -20.76],
+       "z": [132.488, 132.512],
+       "d": 0.095,
+       "what": "joint"
+      },
+      {
+       "side": "east",
+       "at": [-25.02, -20.76],
+       "z": [132.938, 132.962],
+       "d": 0.095,
+       "what": "joint"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

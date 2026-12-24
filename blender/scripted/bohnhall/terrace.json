@@ -1,0 +1,35 @@
+{
+ "zone": "bohn_terrace",
+ "buildings": [
+  {
+   "name": "terrace",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The terrace stands over the slope north of the dining wing at 135.95 m, with a row of white planters along its edge up to 136.83 m, each with a trough along its outer side, and a wall across its west end: LiDAR of 2023, the aerials of 2020 and 2025 and the view from the north-west (2017).",
+   "unverified": "lower_wall: what the deck stands on is not seen; it is a plain wall. What stands across its east end, 0.9 m wide in the LiDAR, is drawn as a plain block. The kind of plants is not known.",
+   "deck": {"s": [16.55, 34.92], "u": [35.6, 41.25], "z": [135.4, 135.95], "foot": 120.6},
+   "soil": {"inset": [0.45, 0.11, 0.11, 0.11], "below": 0.14},
+   "west_wall": {"s": [16.5, 16.83], "u": [38.1, 42.25], "z": [134.9, 136.85]},
+   "hedges": [
+    {
+     "path": [[17.11, 41.94], [20.049999999999997, 41.94]],
+     "z": 136.71,
+     "high": 0.34,
+     "wide": 0.34
+    },
+    {"path": [[20.61, 41.94], [23.7, 41.94]], "z": 136.71, "high": 0.34, "wide": 0.34},
+    {"path": [[24.26, 41.94], [27.36, 41.94]], "z": 136.71, "high": 0.34, "wide": 0.34},
+    {"path": [[27.92, 41.94], [31.22, 41.94]], "z": 136.71, "high": 0.34, "wide": 0.34},
+    {"path": [[31.78, 41.94], [35.22, 41.94]], "z": 136.71, "high": 0.34, "wide": 0.34}
+   ],
+   "planters": [
+    {"s": [16.83, 20.33], "u": [41.25, 42.25], "z": [134.9, 136.83]},
+    {"s": [20.33, 23.98], "u": [41.25, 42.25], "z": [134.9, 136.83]},
+    {"s": [23.98, 27.64], "u": [41.25, 42.25], "z": [134.9, 136.83]},
+    {"s": [27.64, 31.5], "u": [41.25, 42.25], "z": [134.9, 136.83]},
+    {"s": [31.5, 35.5], "u": [41.25, 42.25], "z": [134.9, 136.83]}
+   ],
+   "east_wall": {"s": [34.6, 35.5], "u": [38.5, 41.25], "z": [134.9, 136.8]}
+  }
+ ]
+}

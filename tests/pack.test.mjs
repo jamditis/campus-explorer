@@ -140,7 +140,7 @@ test('paneQuads moves each pane out from its own room, in world metres, whatever
 });
 
 test('the far versions leave out rooms, not the floors that lie outdoors', () => {
-  for (const name of ['SW_CCOM_hall_floor_UNVERIFIED', 'QU_G_floor_UNVERIFIED', 'SW_adopt_dd_SOUTH0_ceiling_tile', 'CCOM_int_newsroom_G_20261014v', 'SW_wood_interior_door']) {
+  for (const name of ['SW_CCOM_hall_floor_UNVERIFIED', 'QU_G_floor_UNVERIFIED', 'SW_adopt_dd_SOUTH0_ceiling_tile', 'SW_CCOM_lobby_newsroom_glass_panels_UNVERIFIED', 'SW_CCIS_F1_ceiling_UNVERIFIED', 'CCOM_int_newsroom_G_20261014v', 'SW_wood_interior_door']) {
     assert.ok(isInside(name), name);
   }
   for (const name of [
@@ -150,6 +150,10 @@ test('the far versions leave out rooms, not the floors that lie outdoors', () =>
     'Partridge_loggia_floor_plain',
     'WS173_driveway_D3_S_of_NormalAve_W_LiDAR2023_int_UNVERIFIED',
     'SW_ground_quads_concrete_0',
+    'SW_Stone_Hall_lounge', // a whole wing of the hall, from outside
+    'SW_Calcia_Hall_walls_body_west_ground_floor_UNVERIFIED',
+    'SW_Panzer_center_gable_ground_floor',
+    'SW_concrete_dickson_entrance_floor',
     '',
   ]) assert.ok(!isInside(name), name);
 });

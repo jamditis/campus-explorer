@@ -107,3 +107,36 @@ export function flagstonePixels({ size, px, cells, jitter, joint, spread, warm, 
   }
   return out;
 }
+
+// The "octagon" texture: concrete stones with eight sides, 15 cm across, and a small square stone in each gap, for paving
+// named so (the court before the Student Center). Tan, grey-brown and pinkish stones mixed, pale joints: measured on
+// the photograph of September 2026 laid on the court, where the squares lie in rows 21 cm apart, square to the building.
+// The pattern stands on a lattice turned 45 degrees to those rows. The picture turns with the world's axes and the
+// building stands 23.4 degrees off them, so the lattice runs along (2, 5) and (-5, 2) steps of the tile: 68.2 degrees, a
+// fifth of a degree from the building's own, and a pattern turned so repeats every 29 stones.
+export const OCTAGON = { size: 1.62, px: 512, repeat: 2, joint: 0.009, relief: 0.008, spread: 0.09, warm: 0.04, tone: 155, seam: 205 };
+
+/** The stone at (x, y) metres and how far (metres) the point is inside its edge: [0 octagon | 1 square, a, b, edge]; a, b: its place on the lattice (pure). */
+export function octagonStone(x, y, { size, repeat } = OCTAGON) {
+  const side = size / repeat, pitch = side / Math.sqrt(29), p = (2 * x + 5 * y) / side, q = (2 * y - 5 * x) / side;
+  const a = Math.floor(p), b = Math.floor(q), dx = p - a - 0.5, dy = q - b - 0.5, u = Math.abs(dx), v = Math.abs(dy);
+  const cut = (Math.SQRT1_2 - u - v) * Math.SQRT1_2; // to the side that cuts the corner off
+  if (cut < 0) return [1, a + (dx > 0 ? 1 : 0), b + (dy > 0 ? 1 : 0), -cut * pitch];
+  return [0, a, b, Math.min(0.5 - u, 0.5 - v, cut) * pitch];
+}
+
+/** RGBA pixels of one tile of octagons and squares, px x px, seamless; alpha as paverPixels. */
+export function octagonPixels(def = OCTAGON) {
+  const { size, px, repeat, joint, spread, warm, tone: base, seam: mortar } = def, m = size / px, n = 29 * repeat;
+  const wrap = v => ((v % n) + n) % n, out = new Uint8Array(px * px * 4);
+  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+    const [small, a, b, edge] = octagonStone((x + 0.5) * m, (y + 0.5) * m, def);
+    const s = wrap(2 * a - 5 * b) + 101 * small, t = wrap(5 * a + 2 * b); // the same stone where the tile repeats
+    const seam = Math.min(1, Math.max(0, (joint / 2 - edge) / m + 0.5)), of = (stone, j) => stone + (j - stone) * seam;
+    const grain = 1 + 0.04 * (2 * hash(x + 7919, y + 104729) - 1), i = (y * px + x) * 4;
+    const tone = of(base * (1 + spread * (2 * hash(s + 5, t + 91) - 1)), mortar), lean = of(warm * (2 * hash(s + 71, t + 3) - 0.6), 0);
+    out[i] = Math.min(255, Math.round(tone * grain * (1 + lean))); out[i + 1] = Math.min(255, Math.round(tone * grain)); out[i + 2] = Math.min(255, Math.round(tone * grain * (1 - lean)));
+    out[i + 3] = Math.round(of(200, 70));
+  }
+  return out;
+}

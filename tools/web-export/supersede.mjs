@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, appendFileSync } 
 import { crossings, cornersIn, edgesCross, outsidePart, ringDistance, snapQuantized, behind, planeLevel, splitEdge } from './cut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 import { pattern, region, cutVolume } from './volume.mjs';
-import { toModel, boxMeets, rewrite, dropInstances } from './glbcut.mjs';
+import { toModel, boxMeets, rewrite, dropInstances, dropUnused } from './glbcut.mjs';
 import { hashOf, claimRules, ownTile, tileRules, tileVolumes, activeVolumes } from './claim.mjs';
 
 const [rulesFile, dir] = process.argv.slice(2);
@@ -78,7 +78,7 @@ const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map
 // ---------- volumes: an area that owns no ground (a building the scripted build rebuilds) ----------
 // Per volume, in order: a `ring` takes out the other sources' triangles inside it (at any height, or only above
 // `above` and at or below `below`, model metres: a door through another model's wall), cut exactly at the ring's walls and at the level (volume.mjs), except primitives whose
-// 'mesh name material name' matches `keep`; instanced nodes whose origin lies inside lose those instances. `meshes`
+// 'mesh name material name' matches `keep`; instanced nodes lose the instances that stand inside (a tree by its trunk). `meshes`
 // drops meshes of exactly those names, wherever they are. Done primitives and nodes carry the area's hash in their
 // extras `superseded`, and so does the tile's scene, so a changed volume stops the run like a changed footprint.
 const volumeAreas = AREAS.map(rules => ({
@@ -451,6 +451,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   if (!dirty) continue;
   joinEdges(doc);
   for (const m of doc.getRoot().listMeshes()) if (!m.listPrimitives().length) m.dispose();
+  dropUnused(doc);
   for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
   // same encoding as `gltf-transform optimize --compress meshopt` wrote
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

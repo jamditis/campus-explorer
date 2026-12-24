@@ -1,0 +1,41 @@
+{
+  "zone": "Stone Hall roof fans",
+  "buildings": [
+    {
+      "name": "rooftop",
+      "style": "stone_hall",
+      "frame": {"origin": [167.13, 302.603], "toward": [-0.395386, -0.918515]},
+      "fans": [
+        {"at": [35.27, 4.35], "radius": 0.42, "top": 144.12, "foot": 143.1, "curb": 0.3},
+        {"at": [78.85, 4.85], "radius": 0.4, "top": 144.12, "foot": 143.1, "curb": 0.3},
+        {"at": [80.05, 5.1], "radius": 0.4, "top": 144.08, "foot": 143.1, "curb": 0.3},
+        {"at": [45.35, -1.85], "radius": 0.22, "top": 141.36, "foot": 140.45, "curb": 0.2, "drum": true}
+      ],
+      "pipes": [
+        {"at": [56.2, 8.1], "radius": 0.07, "foot": 143.1, "top": 143.56},
+        {"at": [37.75, 4.8], "radius": 0.06, "foot": 143.1, "top": 143.42},
+        {"at": [37.75, 2.8], "radius": 0.06, "foot": 143.1, "top": 143.45}
+      ],
+      "machines": [
+        {"s": [30.0, 34.3], "u": [6.5, 8.5], "z": [143.4, 144.75], "fan": [33.3, 7.5, 0.36]},
+        {"s": [79.9, 84.4], "u": [6.5, 8.6], "z": [143.4, 144.75], "fan": [83.3, 7.5, 0.36]}
+      ],
+      "ducts": [
+        {"s": [33.1, 33.9], "u": [4.0, 6.55], "z": [143.55, 144.2]},
+        {"s": [33.85, 35.3], "u": [4.05, 4.65], "z": [143.6, 144.1]},
+        {"s": [82.6, 83.4], "u": [4.6, 6.55], "z": [143.55, 144.2]},
+        {"s": [80.3, 82.65], "u": [4.65, 5.35], "z": [143.6, 144.1]}
+      ],
+      "conduit": [[25.3, 4.7], [25.6, 2.9], [26.5, 2.4], [32.5, 2.3]],
+      "drains": {
+        "radius": 0.17,
+        "foot": 143.1,
+        "top": 143.17,
+        "at": [[3.8, 5.1], [8.0, 7.5], [15.0, 4.8], [16.0, 7.4], [25.0, 4.9], [28.3, 7.5], [56.5, 7.7], [58.0, 4.8], [74.4, 5.1], [75.0, 7.6], [89.9, 5.0], [90.9, 7.6]]
+      },
+      "duct": {"s": [42.25, 42.95], "section": [[-0.5, 140.45], [-0.14, 140.45], [-0.14, 141.73], [-0.6, 141.73], [-1.06, 141.36], [-0.89, 141.16], [-0.5, 141.42]]},
+      "evidence": "Fans and pipes: places and tops from the 2023 laser scan (3 cm in height); shapes from the drone view of July 2017; the duct beside the slab and the round fan on the lounge from both ground photographs. Roof drains: the drone views of 2017 and the aerial photograph of 2020, about 30 cm. Machines: the aerial photographs of 2023 and 2025, about 40 cm.",
+      "unverified": "Breadths of the fans are read off the drone view, about 10 cm; the duct's hood is read off two views, 10 cm. The two machines with their ducts stand in the aerial photographs only, the scan has no points of them: their heights are read from their shadows (30 cm), the ways of the ducts from a coarse picture. The conduit's thickness is inferred."
+    }
+  ]
+}

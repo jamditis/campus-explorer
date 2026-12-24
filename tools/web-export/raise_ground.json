@@ -10,14 +10,6 @@
    "ring": [[-304.3, 163.6], [-303.0, 162], [-301.2, 157], [-302.3, 150], [-304.7, 140], [-306.6, 130], [-308.6, 120], [-311.3, 106], [-313.4, 106], [-313.2, 119], [-311.5, 130], [-309, 140], [-306.5, 145], [-305.4, 150], [-304.8, 157], [-305.2, 163.6]]
   },
   {
-   "name": "Slope at Bohn Hall's north-east wall",
-   "why": "a trench up to 3 m deep ran along the wall, down to the far terrain. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "2017 public LiDAR (NJ_NW6Co_2017): the slope runs on to the wall, 131.9 m at the west end and 124.2 m at the building's corner",
-   "tile": "sw_t_1_2.glb",
-   "material": "SW_lawn_base",
-   "ring": [[233.5, 420.4], [239.5, 419.4], [242.4, 418.4], [245.6, 416.8], [246.4, 414.5], [246.3, 411.4], [249, 410.4], [251.3, 409.2], [251.3, 406.6], [249, 407.2, 124.2], [245.2, 408.5, 126.8], [240.3, 410.2, 129.7], [238, 411, 130.9], [234.3, 412.4, 131.9]]
-  },
-  {
    "name": "Seam between two terrains by the houses south-east of the campus",
    "why": "a groove up to 2 m deep ran where one terrain model stops and the next starts. UNVERIFIED: the shape between the ring's heights is a smooth guess",
    "source": "2017 public LiDAR (NJ_NW6Co_2017): the few points there agree with the ground on both sides of the groove",

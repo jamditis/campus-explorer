@@ -11,6 +11,7 @@ import geom
 import kit
 import massing
 from blantonexterior import model as blanton_exterior
+from bohnhall import model as bohn_hall
 from calciahall import model as calcia_hall
 from ccom import model as ccom_exterior
 from chapinhall import model as chapin_hall
@@ -40,7 +41,12 @@ from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
 from schmitthall import model as schmitt_hall
 from spraguelibrary import model as sprague_library
+from stonebohn import model as cast_seats
+from stonehall import model as stone_hall
 from streetcrossing import model as street_crossing
+from studentcenter import model as student_center
+from studentcenterannex import model as student_center_annex
+from studentcourt import model as student_court
 from webster import diner
 
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
@@ -50,6 +56,7 @@ EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "awning": shelters.build_awning,
     "blanton_exterior": blanton_exterior.build,
+    "bohn_hall": bohn_hall.build,
     "calcia_hall": calcia_hall.build,
     "ccom_exterior": ccom_exterior.build,
     "chapin_hall": chapin_hall.build,
@@ -73,18 +80,27 @@ EXTERIOR_MODELS = {
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
+    "picnic_tables": student_court.build_tables,
     "railway_bridge": railway_bridge.build,
     "red_hawk_deck": red_hawk_deck.build,
     "red_hawk_diner": diner.build,
     "red_hawk_statue": red_hawk.build,
     "richardson_hall": richardson_hall.build,
     "russ_hall": russ_hall.build,
+    "round_seat": cast_seats.build_seat,
     "round_shelter": shelters.build_round,
+    "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
+    "sloped_slab": student_court.build_roof,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
+    "student_center": student_center.build,
+    "student_center_annex": student_center_annex.build,
+    "stub_parapet": student_court.build_parapet,
+    "timber_rail": cast_seats.build_timber_rail,
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
+    "wave_bench": cast_seats.build_bench,
 }
 
 

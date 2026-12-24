@@ -1,0 +1,215 @@
+{
+ "zone": "bohn_southwing",
+ "buildings": [
+  {
+   "name": "southwing",
+   "style": "bohn_hall",
+   "frame": {"origin": [201.8, 379.9], "toward": [0.936367, -0.351024]},
+   "evidence": "The cameras of four photographs were solved together on the building's corners and on the LiDAR of 2023 (median error 0.3 to 1.3 px): a drone view from the north-west (September 2017), one from the south-east (September 2017), a street view from the south-west (August 2026) and a view up the west end (July 2023). All corners fall on a module of 3.657 m (12 ft), with piers 0.331 m wide and storeys of 2.606 m. East side (2017): ribbed bay, one narrow window a storey, a grid of four bays and four rows, and in the recess a ribbed bay and one window a storey. West side (2026): four bays in four rows; the wall of the first one, beside the tower, lies 1.55 m back (2017 from the south-east, LiDAR). The floors are the tower's. Roof 150.46 m, parapet 151.10 m, the stair house with its black door and skylight, the glazed vestibule and the rail: 2017 and LiDAR. The low white block at the foot of the tower with its cooler: LiDAR and 2026.",
+   "unverified": "lower_walls and stair_house_foot: under 139 m trees hide the walls; they are drawn plain down to the ground. Of the south wall one sees the two bays in the east at a flat angle (2017). south_west_corner: the rest of the south wall and the west wall south of the stair house are not seen and stay plain.",
+   "g": {
+    "window": 1.395,
+    "high": 2.247,
+    "back": 0.283,
+    "deep": 0.05,
+    "bar": 0.05,
+    "head": 0.065,
+    "foot": 0.095,
+    "sill": 0.03,
+    "frame": "frame"
+   },
+   "rows": {"south": {"top": 149.902, "step": 2.606, "count": 4}},
+   "shells": [
+    {
+     "label": "_body",
+     "ring": [
+      [32.9, -23.53],
+      [40.89, -23.53],
+      [40.89, -17.9],
+      [40.5, -17.9],
+      [40.5, -15.12],
+      [42.6, -15.12],
+      [42.6, -0.17],
+      [40.5, -0.17],
+      [40.5, 4.88],
+      [38.54, 4.88],
+      [38.54, -0.41],
+      [30.85, -0.41],
+      [30.85, -3.8],
+      [29.3, -3.8],
+      [29.3, -17.05],
+      [32.9, -17.05]
+     ],
+     "z": [139.2, 151.1],
+     "roof": 150.46,
+     "inset": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0, 0, 0, 0.3, 0.3, 0.3, 0, 0],
+     "names": {
+      "south": 0,
+      "east": 1,
+      "slot": 3,
+      "grid": 5,
+      "return_north": 6,
+      "recess": 7,
+      "notch": 11,
+      "notch_south": 12,
+      "west": 13
+     },
+     "windows": [
+      {
+       "side": "grid",
+       "rows": "south",
+       "at": [[-14.789, -11.463], [-11.132, -7.806], [-7.475, -4.149], [-3.818, -0.492]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {
+       "side": "south",
+       "rows": "south",
+       "at": [[33.228, 36.554], [36.885, 40.211]],
+       "mullions": [0.045, 0.1, 0.045]
+      },
+      {"side": "slot", "rows": "south", "at": [[-17.76, -15.2]], "mullions": [0.06]},
+      {
+       "side": "recess",
+       "rows": "south",
+       "at": [[3.33, 4.82]],
+       "mullions": [],
+       "g": {"back": 0.12}
+      },
+      {
+       "side": "notch",
+       "rows": "south",
+       "at": [[-2.89, -0.49]],
+       "mullions": [0.07],
+       "shares": [1, 2]
+      },
+      {
+       "side": "west",
+       "rows": "south",
+       "at": [[-7.36, -4.05], [-11.01, -7.7], [-14.66, -11.35]],
+       "mullions": [0.045, 0.1, 0.045]
+      }
+     ],
+     "panels": [
+      {"side": "east", "rows": "south", "at": [-23.08, -18.5], "ribs": 0.24},
+      {"side": "recess", "rows": "south", "at": [0.25, 2.95], "ribs": 0.24}
+     ],
+     "grooves": [
+      ["south", 150.4],
+      ["east", 150.4],
+      ["slot", 150.4],
+      ["grid", 150.4],
+      ["recess", 150.4],
+      ["notch", 150.4],
+      ["notch_south", 150.4],
+      ["west", 150.4]
+     ]
+    },
+    {
+     "label": "_south_west_corner_UNVERIFIED",
+     "ring": [[29.65, -23.53], [32.9, -23.53], [32.9, -17.05], [29.65, -17.05]],
+     "z": [139.2, 151.1],
+     "roof": 150.46,
+     "inset": [0.3, 0, 0, 0.3],
+     "names": {"south": 0, "west": 3},
+     "grooves": [["south", 150.4], ["west", 150.4]]
+    },
+    {
+     "label": "_lower_walls_UNVERIFIED",
+     "ring": [
+      [29.65, -23.53],
+      [40.89, -23.53],
+      [40.89, -17.9],
+      [40.5, -17.9],
+      [40.5, -15.12],
+      [42.6, -15.12],
+      [42.6, -0.17],
+      [40.5, -0.17],
+      [40.5, 4.88],
+      [38.54, 4.88],
+      [38.54, -0.41],
+      [29.3, -0.41],
+      [29.3, -16.5],
+      [29.65, -16.5]
+     ],
+     "z": [118.0, 139.2],
+     "names": {}
+    },
+    {
+     "label": "_stair_house_foot_UNVERIFIED",
+     "ring": [[26.6, -17.92], [33.45, -17.92], [33.45, -15.23], [26.6, -15.23]],
+     "z": [125.4, 139.2],
+     "names": {}
+    },
+    {
+     "label": "_stair_house",
+     "ring": [[26.6, -17.92], [33.45, -17.92], [33.45, -15.23], [26.6, -15.23]],
+     "z": [139.2, 153.6],
+     "roof": 152.95,
+     "inset": 0.25,
+     "names": {"east": 1},
+     "patches": [
+      {"side": "east", "at": [-16.48, -15.52], "z": [150.68, 152.72], "d": 0.06, "what": "door"}
+     ]
+    },
+    {
+     "label": "_vestibule",
+     "ring": [[38.48, 3.25], [40.45, 3.25], [40.45, 4.93], [38.48, 4.93]],
+     "z": [150.4, 152.68],
+     "names": {"south": 0, "east": 1},
+     "wall": "black",
+     "glazing": [
+      {
+       "side": "south",
+       "at": [[38.62, 40.39]],
+       "z": [150.55, 152.62],
+       "mullions": [0.12],
+       "g": {"back": 0.02, "frame": "black"}
+      },
+      {
+       "side": "east",
+       "at": [[3.31, 4.84]],
+       "z": [151.2, 152.62],
+       "mullions": [0.05],
+       "g": {"back": 0.02, "frame": "black"}
+      }
+     ]
+    },
+    {
+     "label": "_low_block",
+     "ring": [[24.1, -3.65], [30.95, -3.65], [30.95, -0.5], [24.1, -0.5]],
+     "z": [126.4, 139.95],
+     "roof": 139.72,
+     "inset": [0.2, 0, 0, 0.2],
+     "names": {}
+    }
+   ],
+   "vestibule_roof": {"s": [38.48, 40.68], "u": [3.08, 4.92], "z": [152.68, 152.82]},
+   "unit": {"s": [39.3, 40.0], "u": [3.95, 4.45], "z": [152.8, 153.66]},
+   "downpipe": {"at": [38.6, -1.6], "radius": 0.045, "z": [150.46, 166.7]},
+   "rails": [
+    {
+     "z": 150.44,
+     "levels": [0.92],
+     "pitch": 1.5,
+     "rail": 0.02,
+     "post": 0.02,
+     "paths": [
+      [[40.15, 3.2], [40.15, -0.52], [42.25, -0.52], [42.25, -11.3]],
+      [[29.65, -11.1], [29.65, -4.15], [31.2, -4.15], [31.2, -0.5]]
+     ]
+    },
+    {
+     "z": 150.46,
+     "levels": [0.33, 0.7],
+     "pitch": 1.8,
+     "rail": 0.02,
+     "post": 0.02,
+     "paths": [
+      [[42.3, -11.3], [36.0, -11.3], [36.0, -16.33], [33.5, -16.8]],
+      [[33.5, -15.3], [34.65, -15.3], [34.65, -11.1], [29.7, -11.1]]
+     ]
+    }
+   ]
+  }
+ ]
+}
