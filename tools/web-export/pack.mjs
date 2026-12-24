@@ -23,14 +23,17 @@ export function farImageSize([w, h]) {
 }
 
 const INSIDE = /(^|_)int_|interior|ceiling|carpet|_floor|floor_|_room|lounge|newsroom/i;
-const OUTDOORS = /^SW_Kasser_|arcade|loggia|terrace|driveway/i;
+const OUTDOORS = /arcade|loggia|terrace|driveway/i;
+// a part of the scripted areas is outside whatever word its name holds
+// (a lounge wing, a ground floor's wall), but for rooms: the College's, and an interior plan's storeys (F1, F2, ...)
+const SCRIPTED_OUTSIDE = /^SW_(?!CCOM_|adopt_|.*(_F\d+_|interior))/i;
 
 /**
  * Whether a mesh or a material belongs to a building's inside, by its name. Rooms show from afar only through gaps,
  * so the far versions leave them out. A terrace, an arcade and a driveway have a floor too, and it lies outdoors.
  */
 export function isInside(name) {
-  return INSIDE.test(name) && !OUTDOORS.test(name);
+  return INSIDE.test(name) && !OUTDOORS.test(name) && !SCRIPTED_OUTSIDE.test(name);
 }
 
 /**
