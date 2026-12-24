@@ -6,7 +6,9 @@ the names of its `sides`, by their place in the ring. Along a side everything ha
 building's own frame, s or u. Faces are rings of (s, u, z) that look out, gathered by material.
 """
 
-from facade import blocks
+from itertools import pairwise
+
+from facade import blocks, lowroof
 from facade.lines import grown
 from facade.outline import Outline
 from facade.relief import merged
@@ -29,11 +31,11 @@ def block(b, kinds, more=None):
     called with the storey's Outline."""
     made = []
     for z in storeys(b):
-        body, loose = Outline(b["ring"], z, b["sides"]), []
+        body = Outline(b["ring"], z, b["sides"])
         for v in b.get("windows", ()):
             for sill in v["z"]:
                 if z[0] < sill < z[1]:
-                    loose += row(body, v, sill, kinds)
+                    made.append(row(body, v, sill, kinds))
         for side, places, (z0, z1), d, what in b.get("patches", ()):
             if z[0] < (z0 + z1) / 2 < z[1]:
                 body.patch(side, places, (z0, z1), d, what)
@@ -43,7 +45,7 @@ def block(b, kinds, more=None):
             upright(body, v, z)
         if more:
             more(body)
-        made += [body.faces("wall", b.get("top", "wall"), 0), {"wall": loose}]
+        made.append(body.faces("wall", b.get("top", "wall"), 0))
     for z in b.get("joints", ()):  # the dark floor of each joint, held in both storeys
         core = blocks.shell(grown(b["ring"], -SUNK), z - 0.05, z + 0.05)
         made.append({"joint": [*core["wall"], *core["dark"]]})
@@ -75,11 +77,12 @@ def upright(body, v, z):
 
 def row(body, v, z, kinds):
     """The windows of one row whose glass begins at the height `z`: their surrounds, a sill under
-    each or under each group, the frames and the panes. Returns the sides of splayed windows."""
+    each or under each group, the frames and the panes. Returns {material: faces} of what stands
+    before the wall's skin: the bars between the panes and the sides of splayed windows."""
     k = kinds[v["kind"]]
     high = v.get("high", k["high"])
     groups = v["at"] if isinstance(v["at"][0], list) else [[a] for a in v["at"]]
-    half, side, splays = k["wide"] / 2, v["side"], []
+    half, side, made = k["wide"] / 2, v["side"], {"wall": [], "frame": []}
     for a in (a for g in groups for a in g):
         if "surround" in k:
             w, top, out = k["surround"]
@@ -91,25 +94,39 @@ def row(body, v, z, kinds):
             body.patch(side, *outer, floor, "wall")
             inner = body.a(side, a - half, a + half), (z, z + high)
             corners = [(*r[0], *r[1]) for r in ((body.a(side, *outer[0]), outer[1]), inner)]
-            splays += frustum(body.line(side), *corners, (0.0, k["back"]))
+            made["wall"] += frustum(body.line(side), *corners, (0.0, k["back"]))
     if "sill" in k:
         over, (low, up), out = k["sill"]
         for g in groups:
             places = g[0] - half - over, g[-1] + half + over
             body.patch(side, places, (z + low, z + up), -out, "wall")
     for a in (a for g in groups for a in g):
-        pane(body, side, (a - half, a + half), (z, z + high), k)
-    return splays
+        made["frame"] += pane(body, side, (a - half, a + half), (z, z + high), k)
+    return made
 
 
 def pane(body, side, places, z, k):
-    """A frame with `lites` panes across and up. Its outer `bar` may differ from the `post` between
-    two panes and from the thinner `cross` bars."""
-    back, bar = k["back"] + k.get("set", 0.0), k["bar"]
+    """A frame round one sheet of glass, `lites` panes across and up. Its outer `bar` may differ
+    from the `post` between two panes, which is as deep as the frame, and from the thinner `cross`
+    bars, which are half as deep. Returns posts and bars: bodies of their own on the glass."""
+    back, deep, bar = k["back"] + k.get("set", 0.0), k["deep"], k["bar"]
+    post, cross = k.get("post", bar), k.get("cross", bar)
+    a = body.a(side, places[0] + bar, places[1] - bar)
+    low, high = z[0] + bar, z[1] - bar
     body.patch(side, places, z, back, "frame")
-    for a in spans(*places, bar, k["lites"][0], k.get("post", bar)):
-        for h in spans(*z, bar, k["lites"][1], k.get("cross", bar)):
-            body.patch(side, a, h, back + k["deep"], k.get("pane", "glass"))
+    body.patch(side, (places[0] + bar, places[1] - bar), (low, high), back + deep, "glass")
+    line, floor = body.line(side), -back - deep - 0.01
+
+    def beam(middle, wide, z0, z1, front):
+        ring = [(floor, z0), (front, z0), (front, z1), (floor, z1)]
+        return lowroof.bracket(line, middle, wide, ring)
+
+    made = []
+    for (_, p), (q, _) in pairwise(spans(*a, 0.0, k["lites"][0], post)):
+        made += beam((p + q) / 2, post, low, high, -back)
+    for (_, p), (q, _) in pairwise(spans(low, high, 0.0, k["lites"][1], cross)):
+        made += beam(sum(a) / 2, a[1] - a[0], p, q, -back - deep / 2)
+    return made
 
 
 def spans(low, high, edge, count, bar):

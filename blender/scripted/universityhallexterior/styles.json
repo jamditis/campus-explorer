@@ -3,14 +3,14 @@
  "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. How the scrolls of the lanterns' brackets run is simplified to one bent arm.",
  "styles": {
   "kinds": {
-   "wing": {"wide": 1.15, "high": 1.9, "lites": [2, 4], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
+   "wing": {"wide": 1.15, "high": 1.9, "lites": [2, 4], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.05,
     "surround": [0.29, 0.25, 0.03], "sill": [0.35, [-0.2, 0.0], 0.09]},
-   "low": {"wide": 1.2, "high": 2.4, "lites": [2, 5], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
+   "low": {"wide": 1.2, "high": 2.4, "lites": [2, 5], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.05,
     "surround": [0.29, 0.25, 0.03], "sill": [0.35, [-0.2, 0.0], 0.09]},
    "bow": {"wide": 1.2, "high": 2.1, "lites": [2, 4], "bar": 0.045, "post": 0.075, "cross": 0.035, "back": 0.13, "deep": 0.03,
     "surround": [0.23, 0.23, 0.03]},
-   "top": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.03},
-   "sill": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.03,
+   "top": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.05},
+   "sill": {"wide": 1.06, "high": 1.65, "lites": [2, 4], "bar": 0.045, "post": 0.07, "cross": 0.035, "back": 0.13, "deep": 0.05,
     "sill": [0.08, [-0.12, 0.0], 0.05]},
    "round": {"shape": "round", "half": 0.7, "bar": 0.05, "back": 0.13, "deep": 0.03, "posts": [[0, 0.06]], "rails": [[0, 0.05]], "trim": [[0.17, -0.03]]},
    "arch": {"shape": "arch", "half": 2.17, "splay": [[0.24, 0.0], [0.1, 0.15], [0.1, 0.18], [0.0, 0.3]], "foot": 139.9, "spring": 142.2, "bar": 0.13, "back": 0.3, "deep": 0.05,
@@ -38,7 +38,7 @@
   },
   "tiles": {
    "clay": {"thick": 0.05, "pitch": 0.24, "out": 0.03, "low": 0.02, "reach": 0.34, "radius": 0.085,
-    "cap": {"length": 0.45, "radius": 0.1, "high": 0.07, "parts": 4}}
+    "cap": {"length": 0.6, "radius": 0.1, "high": 0.07, "parts": 4}}
   },
   "eaves": {
    "main": {"over": 1.5, "gutter": [0.14, 0.16], "soffit": 0.21, "steps": [[0.62, 0.03], [0.4, 0.06]]},

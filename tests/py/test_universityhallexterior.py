@@ -157,15 +157,16 @@ class Wings(unittest.TestCase):
             self.assertAlmostEqual(over(tops, *place), z, delta=0.12, msg=place)
 
     def test_every_window_seen_in_the_photographs_is_there(self):
-        """Eight panes to a window, ten in the tall ones of the lowest storey on the west."""
+        """One sheet of glass to a window behind its bars; the tall ones of the lowest storey on the
+        west are counted apart."""
         west = [p for p in panes("wings", "_west_wall") if p[0] < -25]
         south = [p for p in panes("wings", "_west_wall") if p[1] < -43.5]
-        self.assertEqual(len(west), 8 * 26 + 10 * 4)
-        self.assertEqual(len(south), 8 * 5 + 10 * 3 + 5)
-        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[1] < -34]), 8 * 13)
-        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] > 33]), 8 * 12)
-        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] < -25]), 8 * 11)
-        self.assertEqual(len([p for p in panes("wings", "_south_wall") if p[1] < -36]), 8 * 24)
+        self.assertEqual(len(west), 26 + 4)
+        self.assertEqual(len(south), 5 + 3 + 5)
+        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[1] < -34]), 13)
+        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] > 33]), 12)
+        self.assertEqual(len([p for p in panes("wings", "_top_storey") if p[0] < -25]), 11)
+        self.assertEqual(len([p for p in panes("wings", "_south_wall") if p[1] < -36]), 24)
 
 
 class Arcade(unittest.TestCase):
@@ -197,7 +198,7 @@ class Arcade(unittest.TestCase):
 
     def test_the_east_front_has_its_windows_and_arches(self):
         east = panes("arcade", "_east_wall")
-        self.assertEqual(len([p for p in east if p[2] > 146.0 and p[1] > -25]), 8 * 20)
+        self.assertEqual(len([p for p in east if p[2] > 146.0 and p[1] > -25]), 20)
         self.assertEqual(len([p for p in east if p[1] < -25]), 4 * 3)
         for u in (-15.13, -8.98, -2.84):
             one = [p[1] for p in east if p[2] < 146.0 and abs(p[1] - u) < 2.2]
@@ -254,9 +255,9 @@ class Entrance(unittest.TestCase):
         top = bounds(faces_of(ALL["entrance", "_gable"][0]))[2][1]
         self.assertAlmostEqual(top, 162.95, delta=0.02)
         coping = [p for f in of("entrance", "_walls", "trim") for p in f if p[2] > 158.6]
-        for off, z in ((3.15, 158.88), (1.2, 160.36), (0.7, 160.7)):
+        for off, z in ((3.63, 158.88), (2.25, 159.3), (1.27, 160.36)):
             for side in (-1, 1):
-                near = [p[2] for p in coping if abs(p[1] - self.AXIS - side * off) < 0.2]
+                near = [p[2] for p in coping if abs(p[1] - self.AXIS - side * off) < 0.1]
                 self.assertAlmostEqual(max(near), z, delta=0.08, msg=side * off)
 
     def test_the_glazed_entrance_has_its_panes(self):
