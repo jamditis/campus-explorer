@@ -18,7 +18,7 @@ import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GL
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
-import { shadowHalf, shadowReach, shadowMoves } from './viewer/shadow-math.js';
+import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLightsOf, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
@@ -52,14 +52,22 @@ export const HAZE = {
   shape: { value: { x: STATES.clear.far, y: STATES.clear.len, z: 4, w: 1 } }, // far amount, far length in red (m), tint power, HAZE_RGB share
 };
 // The sun's shadow box is a square turned toward the sun: where it ends, every shadow past it stopped on one
-// straight line across the ground (a dead-straight diagonal seen from above). Shadows fade out over the box's
-// outer 5 % instead, on a wavy line, so nothing marks where the box ends. Same lookups, no extra cost.
+// straight line across the ground (a dead-straight diagonal seen from above). Shadows fade out over the
+// outer 5 % instead, on a wavy line, so nothing marks where they end. Same lookups, no extra cost.
+// They end round the middle of the view, not at the box, which follows it in steps (viewer/shadow-math.js `fade`):
+// `shadowAt` x, y that middle in the map, z how many times their area fits into it. Shared by reference as HAZE is.
+const SHADE_AT = { value: { x: 0.5, y: 0.5, z: 1 } };
 {
   const tail = '\t\treturn mix( 1.0, shadow, shadowIntensity );\n\t}\n\tvec2 cubeToUV';
   const c = THREE.ShaderChunk.shadowmap_pars_fragment;
-  if (c.includes(tail)) THREE.ShaderChunk.shadowmap_pars_fragment = c.replace(tail, `\t\tvec2 sbE = min(shadowCoord.xy, 1.0 - shadowCoord.xy);
-\t\tfloat sbW = 0.012 * sin(shadowCoord.x * 41.0 + shadowCoord.y * 13.0) * sin(shadowCoord.y * 33.0 - shadowCoord.x * 9.0);
+  if (c.includes(tail)) THREE.ShaderChunk.shadowmap_pars_fragment = `#ifdef USE_SHADOWMAP
+\tuniform vec3 shadowAt;
+\tvec2 shadowSpot( vec2 at ) { return ( at - shadowAt.xy ) * shadowAt.z + 0.5; } // 0 to 1 across the area that has shadows
+#endif
+` + c.replace(tail, `\t\tvec2 sbQ = shadowSpot( shadowCoord.xy ), sbE = min(sbQ, 1.0 - sbQ);
+\t\tfloat sbW = 0.012 * sin(sbQ.x * 41.0 + sbQ.y * 13.0) * sin(sbQ.y * 33.0 - sbQ.x * 9.0);
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
+  for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.directionalLightShadows) lib.uniforms.shadowAt = SHADE_AT;
 }
 // The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
 // by eye); the land shader (canopy 'terrain') then gives each its tone by position
@@ -517,7 +525,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
    * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `localHour`
    * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse): the
-   * shadows follow at the next refresh of the view (scenery.js, 250 ms).
+   * shadows follow four times a second (`update`).
    */
   function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
@@ -1296,7 +1304,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
 
   // --- per-mesh screen-size culling ---
-  let items = [];
+  let items = [], wide = []; // what the culling asks after, and what is too large for it; `on`: in the picture's scene when last looked at (standing)
   const tmpS = new THREE.Sphere();
   // The dial and the hands of a tower clock are culled as if they were this large (metres), so a dial seen from afar
   // never stands without its hands: each is drawn to 1,000 m on Low, where a dial is 4 pixels wide
@@ -1312,8 +1320,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (o.isInstancedMesh) o.computeBoundingSphere();
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
-      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1 });
-      else o.visible = true;
+      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
+      else { o.visible = true; wide.push({ o, c: bs.center, r: bs.radius, root, on: false }); }
       if (bs.radius > 400) o.castShadow = false; // far-field ground: receives only
     });
   }
@@ -1326,8 +1334,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (const it of items) {
       if (it.o.userData.treeLod) continue; // trees.js culls these per instance
       const d = Math.max(1, p.distanceTo(it.c) - it.r);
-      const v = it.r * zoom > d * cullK || (it.vol >= 0 && near.includes(it.vol));
-      if (v !== it.o.visible) { it.o.visible = v; if (it.r > 1.5) shadowDirty = true; } // tiny things do not move the shadow map
+      const inside = it.vol >= 0 && near.includes(it.vol), v = inside || it.r * zoom > d * cullK;
+      if (v === it.o.visible) continue; it.o.visible = v;
+      if (inside) throwsNow(it); else if (it.r > 1.5) throwsLater(it.c, it.r); // a building's rooms show all at once; else what shows from here on is small yet, and tiny things do not move the shadow map
     }
   }
 
@@ -1368,31 +1377,69 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     resize();
   }
 
-  const focus = new THREE.Vector3(), lastFocus = new THREE.Vector3(Infinity, 0, 0); let lastHalf = 0, fixedHalf = null;
+  // --- the shadow map: drawn again only for a change that it shows ---
+  // `shadowDirty` asks for it now: the light turned, the box moved, a tile or a level of one came into the box or left it, a door or a train moves, new trees have
+  // grown. `shadowLate` may wait for the view to rest, or LATE_MS: something small or far off shows from here on, or stops, or a tree in the box went over to its card.
+  const LATE_MS = 4000, LAPSE_MS = 250;
+  const focus = new THREE.Vector3(), ahead = new THREE.Vector3(), eyeWas = new THREE.Vector3(Infinity, 0, 0), turnWas = new THREE.Quaternion(), ball = new THREE.Sphere();
+  let shadowLate = false, shadowMs = 0, box = null, fixedHalf = null, under = null, came = 0, kids = 0; // came: 1 a tile has another level, 2 something came or went
   /** Half the width (m) of the box that casts shadows, fixed for a shot of the film: its shadows do not change sharpness on the way. null: by the view's distance. */
   function setShadowHalf(m) { fixedHalf = m; shadowDirty = true; }
+  /** Whether something at `c` (THREE.Vector3), `r` metres round it, stands where the map was drawn last. */
+  const inBox = (c, r) => { ball.center.copy(c); ball.radius = r; return sun.shadow.getFrustum().intersectsSphere(ball); };
+  function throwsLater(c, r) { if (!shadowLate && !shadowDirty && inBox(c, r)) shadowLate = true; }
+  function throwsNow({ o, c, r }) { if (!shadowDirty && r > 1.5 && o.visible && o.castShadow && inBox(c, r)) shadowDirty = true; }
+  /** What of the tiles stands in the scene: whatever came into the box or left it needs a new map. Another level of a tile throws nearly the same shadow, so that waits. */
+  function standing() {
+    const swap = came === 1; came = 0;
+    for (const list of [items, wide]) for (const it of list) {
+      const on = stands(it.o, scene); if (on === it.on) continue; it.on = on; if (!swap) throwsNow(it); else if (it.r > 1.5 && it.o.castShadow) throwsLater(it.c, it.r);
+    }
+  }
+  /** Lay the box for the view: round what an orbit view looks at, round a walker, and in flight on the ground ahead. */
+  function aimShadows(target) {
+    let half, wants; const eye = camera.position;
+    if (fixedHalf === null && !target && under !== null) {
+      const f = flightBox(eye.y - under, camera.getWorldDirection(ahead).toArray());
+      wants = { at: [eye.x + f.ahead[0], under, eye.z + f.ahead[1]], half: f.half, box: stepOver(f.half, box?.box), slack: SLACK.fly };
+    } else { half = fixedHalf ?? shadowHalf(eye.distanceTo(focus)); wants = { at: focus.toArray(), half, box: half, slack: target ? SLACK.orbit : SLACK.walk }; }
+    // between two maps of a time lapse the box stands as the last one was drawn
+    box = shadowBox(box, wants, (lapsing && !shadowDirty ? keyWas : keyDir).toArray(), shadowPx() || 2048, shadowDirty);
+    if (box.moved) shadowDirty = true;
+    const { reach } = box, sc = sun.shadow.camera, texel = 2 * reach / box.px;
+    if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
+    sun.shadow.bias = keyTop ? -(0.4 + 0.7 * texel) / 3990 : -0.0002; // the overhead light grazes nothing but slopes: 0.4 m and most of a texel
+    sun.target.position.fromArray(box.at); sun.position.copy(sun.target.position).addScaledVector(keyDir, 1500);
+  }
+  /** Tell the shader where the shadows end. A box that is not the one laid here (tools/teaser/page.mjs lays its own) has them to its edge. */
+  function endShadows() {
+    const own = box && sun.shadow.camera.right === box.reach && box.at.every((v, k) => sun.target.position.getComponent(k) === v), [x, y, z] = own ? box.fade : [0.5, 0.5, 1];
+    Object.assign(SHADE_AT.value, { x, y, z });
+  }
+  // What throws a shadow without a place in the picture's own lists (trees.js: the trees and plants in the box, in the picture or not). They stand in the scene
+  // for the shadow pass alone: three.js asks for the light's matrices after it has listed the picture and before it goes through the scene for the map.
+  const casters = new THREE.Group(), none = casters.children; let thrown = null; casters.name = 'shadow_casters'; casters.visible = false; scene.add(casters);
+  const lay = sun.shadow.updateMatrices;
+  sun.shadow.updateMatrices = function (...light) {
+    lay.apply(this, light);
+    if (thrown) { casters.children = thrown(this.getFrustum()); casters.visible = true; } // borrowed, not re-parented
+  };
+  const clear = scene.onAfterRender = () => { casters.visible = false; casters.children = none; };
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
-    // shadow box follows what you look at; sized to the view distance in steps, snapped to texels, and moved
-    // only past a slack (viewer/shadow-math.js): each move redraws the shadow map, every frame while walking
     focus.copy(target ?? camera.position);
     placePools(focus);
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
-    const half = fixedHalf ?? shadowHalf(camera.position.distanceTo(focus)), reach = shadowReach(half);
-    const sc = sun.shadow.camera;
-    if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
-    const texel = (2 * reach) / (shadowPx() || 2048);
-    sun.shadow.bias = keyTop ? -(0.4 + 0.7 * texel) / 3990 : -0.0002; // the overhead light grazes nothing but slopes: 0.4 m and most of a texel
-    focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
-    focus.y = Math.round(focus.y / 4) * 4;
-    if (shadowMoves(focus, isFinite(lastFocus.x) ? lastFocus : null, half, lastHalf, shadowDirty)) {
-      if (half !== lastHalf || !focus.equals(lastFocus)) shadowDirty = true;
-      lastHalf = half; lastFocus.copy(focus);
-    }
-    sun.target.position.copy(lastFocus); sun.position.copy(lastFocus).addScaledVector(keyDir, 1500);
+    const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
+    clear(); // after a draw that threw
+    if (came && sun.castShadow) standing();
+    if (lapsing && now - shadowMs >= LAPSE_MS && keyDir.distanceToSquared(keyWas) > 1e-10) shadowDirty = true;
+    aimShadows(target);
     sky.position.copy(camera.position);
     cull(settle);
-    if (shadowDirty && sun.castShadow) { sun.shadow.needsUpdate = true; shadowDirty = false; keyWas.copy(keyDir); }
+    if (kids !== scene.children.length) { kids = scene.children.length; shadowLate = true; } // a module put something into the scene, or took it away
+    if (shadowLate && (rests || now - shadowMs > LATE_MS)) shadowDirty = true;
+    if (shadowDirty && sun.castShadow) { sun.shadow.needsUpdate = true; shadowDirty = shadowLate = false; shadowMs = now; keyWas.copy(keyDir); }
     drawMap();
   }
   // --- the height map: what stands highest over each spot round the view, seen straight down, so rain and snow stay
@@ -1433,6 +1480,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Draw one frame, at the full resolution or at `share` of it. Another share than the last frame's makes the drawing surface anew. */
   function render(share = 1) {
     if ((+share || 1) !== applied) applyScale(+share || 1);
+    endShadows();
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
   // A map is read at every hour and in every weather, and its picture is kept for a long time. So it is always drawn in the
@@ -1884,11 +1932,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     register(root);
     decorated.add(root); claim(root);
     if (!/^lod_/.test(root.name)) addLamps(root); // a far version repeats the lamps of its tile
-    shadowDirty = true;
   }
   /** Forget a tile that was dropped from memory. */
-  function forget(root) { items = items.filter(it => it.root !== root); decorated.delete(root); if (lamps.delete(root)) showLamps(); shadowDirty = true; }
-  function reset() { items = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
+  function forget(root) {
+    const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
+    items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
+  }
+  function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
@@ -1912,8 +1962,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     },
     get drawTarget() { return drawTarget(); },
     invalidateShadows() { shadowDirty = true; },
-    /** What stands on the campus has changed: a tile or a far version came, went or was swapped (viewer/weather.js, viewer/scenery.js). */
-    mapChanged() { mapDirty = true; },
+    /** The shadows change a little round `c`, `r` metres: with the next map, when the view rests at the latest (trees.js). */
+    throwsLater,
+    /** `f(frustum)` gives the instanced meshes that throw a shadow into the box of the map, each time it is drawn (trees.js). They draw nothing else. */
+    setCasters(f) { thrown = f; },
+    /** The height of the ground under an eye in flight, or null: then the shadows stand round what an orbit view looks at, or round the walker (viewer/scenery.js). */
+    setShadowGround(y) { under = y; },
+    /** What stands on the campus has changed: a tile or a far version came or went (viewer/weather.js), or (`swap`) the one took the place of the other (viewer/scenery.js). */
+    mapChanged(swap = false) { mapDirty = true; came = Math.max(came, swap ? 1 : 2); },
     throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };

@@ -107,6 +107,11 @@ function lent(geo) {
   for (const a of [geo.index, ...Object.values(geo.attributes)]) (a.data ?? a).onUpload(free);
   return geo;
 }
+/** The same shape with places of its own, for the meshes that throw its shadows: the GPU holds its points once. */
+function again(geo) {
+  const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) if (k !== 'stand') g.setAttribute(k, a);
+  g.setIndex(geo.index); g.setDrawRange(geo.drawRange.start, geo.drawRange.count); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g;
+}
 /**
  * The meshes of a form in one of its versions, and the places where it stands: they share `matrix`, `stand` (its limbs' clear height, the share of the
  * tree that its meshes draw, the share of its leaves that the season has taken: under 0 an evergreen; how closely other trees stand round it) and the colour of the leaves. `parts`: [geometry, material, shadow material, is it leaves].
@@ -114,15 +119,16 @@ function lent(geo) {
  * with its trunk and thick limbs; its ribbons have no width there.
  */
 function standOf(name, parts) {
-  const P = { trees: [], cap: 0, matrix: null, stand: null, colour: null, meshes: [], room(n) {
-    if (n <= P.cap) return; P.cap = Math.max(8, P.cap); while (P.cap < n) P.cap *= 2;
+  const P = { name, trees: [], laid: [], parts, cap: 0, matrix: null, stand: null, colour: null, meshes: [], room(n) {
+    if (n <= P.cap) return; P.laid.length = 0; P.cap = Math.max(8, P.cap); while (P.cap < n) P.cap *= 2;
     const list = size => new THREE.InstancedBufferAttribute(new Float32Array(P.cap * size), size).setUsage(THREE.DynamicDrawUsage);
     P.matrix = list(16); P.stand = list(4); P.colour = list(3);
     for (const o of P.meshes) { o.instanceMatrix = P.matrix; if (o.userData.crown) o.instanceColor = P.colour; o.geometry.setAttribute('stand', P.stand); }
   } };
   for (const [geo, mat, depth, crown] of parts) {
     const o = new THREE.InstancedMesh(geo, mat, 0); o.name = `grown_${crown ? 'crown' : 'wood'}_${name}`; o.visible = o.frustumCulled = false; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
-    o.castShadow = o.receiveShadow = true; o.customDepthMaterial = depth; o.onBeforeRender = o.onBeforeShadow = readTarget;
+    o.receiveShadow = true; o.castShadow = false; o.customDepthMaterial = depth; // cast() throws their shadows
+    o.onBeforeRender = o.onBeforeShadow = readTarget;
     o.renderOrder = crown ? 2 : 1; // after the ground and the walls, the wood before the leaves that hide it, both before the cards: the fewest pixels drawn twice
     o.userData.treeLod = true; o.userData.crown = o.userData.treeCard = crown; // drawn or hidden here alone, and it keeps no snow off the ground; the leaves stay out of the occlusion pass, as the cards do (look.js)
     P.meshes.push(o);
@@ -167,7 +173,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
   }
   function drop(set) {
     all.delete(set); waiting = waiting.filter(s => s !== set); set.f.sets[set.what] = null;
-    for (const P of set.at) for (const o of P.meshes) { scene.remove(o); o.dispose(); o.geometry.dispose(); }
+    for (const P of set.at) { P.gone = true; for (const o of [...P.meshes, ...(P.shade?.meshes ?? [])]) { scene.remove(o); o.dispose(); o.geometry.dispose(); } }
   }
   /** A phone keeps LITE_SETS: the others go, those first that no tree near the eye has used for the longest time. */
   function spare(but) { if (lite) for (const s of [...all].filter(s => s !== but && s.f.asked[s.what] === Infinity).sort((a, b) => a.used - b.used)) { if (all.size <= LITE_SETS) break; drop(s); } }
@@ -204,6 +210,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
   }
   /** Let the grown sets into the scene, those that show together: each time the shadows are drawn once more. What stands behind the leaves till they fall comes at once and asks for no picture. */
   function arrive() {
+    if (!waiting.length) return;
     const shows = s => s.f.asked[s.what] < Infinity && (s.what === 'leaf' ? !s.f.sheds || bare < 1 : bare > 0 || taken(s.f)[1] > 0), now = performance.now();
     const come = list => { waiting = waiting.filter(s => !list.includes(s)); for (const s of list) { s.on = true; for (const P of s.at) for (const o of P.meshes) scene.add(o); } };
     const list = waiting.filter(s => compiled[s.what] === true), seen = list.filter(shows); come(list.filter(s => !seen.includes(s)));
@@ -220,7 +227,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     leafBand = bands.leaf; woodBand = bands.wood;
     for (const f of forms.values()) f.asked.leaf = f.asked.bare = Infinity;
     for (const s of all) for (const P of s.at) P.trees.length = 0;
-    going = moving.length; moving = [];
+    going = moving.length; moving = []; throwing.length = 0;
   }
   /** A tree `d` metres off, in view (`seen`) or not: when it is in reach its form is to be grown, the nearest first. */
   function ask(t, d, seen) {
@@ -229,39 +236,62 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     if (rank < asked.bare && d < woodOf(t).at + woodOf(t).half + 30 && needed(f, 'bare') && (cold || bare > 0 || t.down > 0)) asked.bare = rank;
   }
   const LEAST = 0.02; // from here on the meshes throw the shadow, not the card
+  const throwing = []; // the trees that are meshes since the last pick, in the picture or not
   /**
-   * Stand a tree in view among the meshes, as far as they have grown. `t.inLeaf`, `t.inWood`: the share of its leaves and of its bare wood that they draw (0: the card
+   * Stand a tree among the meshes, as far as they have grown; `shown`: in the picture, so that they are drawn, and not only throw its shadow. `t.inLeaf`, `t.inWood`: the share of its leaves and of its bare wood that they draw (0: the card
    * draws them whole, 1: the card draws nothing), on its way to `t.toLeaf`, `t.toWood`. `cut`: the eye did not see it before, so it is there at once.
    */
-  function put(t, d, cut) {
+  function put(t, d, cut, shown = true) {
+    if (!shown) cut = true;
     const { sets } = t.form ??= formFor(t), down = t.sheds ? Math.max(bare, t.down) : 0, leaf = down < 1 && sets.leaf?.on ? sets.leaf : null, wood = down > 0 && sets.bare?.on ? sets.bare : null; t.d = d;
     if (wood && !t.stripped) t.inWood = t.inLeaf; // the bare wood takes the place of the wood under the leaves, as far as that was there
     t.stripped = wood ? 1 : 0; // its wood comes from the tree without leaves, and the leaves draw alone
     t.toLeaf = leaf ? swapTo(t.toLeaf, d, leafBand) : 0; t.toWood = wood ? swapTo(t.toWood, d, woodOf(t)) : 0;
     t.inLeaf = !leaf || cut ? t.toLeaf : Math.max(t.inLeaf, LEAST * t.toLeaf); t.inWood = !wood || cut ? t.toWood : Math.max(t.inWood, LEAST * t.toWood);
     t.leafAt = t.woodAt = null; if (t.inLeaf !== t.toLeaf || t.inWood !== t.toWood) moving.push(t);
-    if (t.inLeaf > 0) leaf.at[d < TREE_NEAR || !leaf.at[1] ? 0 : 1].trees.push(t);
-    if (t.inWood > 0) wood.at[d < nearFor(bareNear, t.h ?? 0) ? 0 : 1].trees.push(t);
+    t.leafOf = t.inLeaf > 0 ? leaf.at[d < TREE_NEAR || !leaf.at[1] ? 0 : 1] : null; t.woodOf = t.inWood > 0 ? wood.at[d < nearFor(bareNear, t.h ?? 0) ? 0 : 1] : null;
+    if (shown) { t.leafOf?.trees.push(t); t.woodOf?.trees.push(t); } if (t.leafOf || t.woodOf) throwing.push(t);
   }
   const order = (a, b) => a.stripped - b.stripped || a.d - b.d; // front to back, those that bring their wood first
+  /** Write the places of `P.trees` and send them, unless the GPU has just these; how many of them bring their wood. `leafy`: a set in leaf. */
+  function lay(P, leafy) {
+    const n = P.trees.length; P.room(n); if (n > 1) P.trees.sort(order);
+    let wooded = 0, same = P.laid.length === n; const { matrix, colour, stand, laid } = P;
+    for (let i = 0; i < n; i++) {
+      const t = P.trees[i], share = leafy ? t.inLeaf : t.inWood, a = stand.array; if (!leafy || !t.stripped) wooded++;
+      if (same && laid[i] === t && a[i * 4 + 1] === Math.fround(share)) continue;
+      same = false; laid[i] = t; matrix.array.set(t.m, i * 16); colour.array.set(t.colour, i * 3);
+      a[i * 4] = t.clear; a[i * 4 + 1] = share; a[i * 4 + 2] = t.sheds ? t.down : -1; a[i * 4 + 3] = t.crowd * airy;
+    }
+    laid.length = n; if (!same) upload(renderer, leafy ? [matrix, stand, colour] : [matrix, stand], n);
+    for (const o of P.meshes) { o.count = o.userData.crown ? n : wooded; o.visible = o.count > 0; }
+  }
   function end() {
     const now = performance.now(); if (!going) ticked = now;
     for (const s of all) {
       const leafy = s.what === 'leaf';
       for (const P of s.at) {
-        const n = P.trees.length; if (!n) { for (const o of P.meshes) { o.count = 0; o.visible = false; } continue; }
-        s.used = now; P.room(n); let wooded = 0, near = P.trees[0]; for (const t of P.trees) if (t.d < near.d) near = t; if (n > 1) P.trees.sort(order);
-        for (let i = 0; i < n; i++) {
-          const t = P.trees[i]; P.matrix.array.set(t.m, i * 16); P.colour.array.set(t.colour, i * 3);
-          P.stand.array[i * 4] = t.clear; P.stand.array[i * 4 + 1] = leafy ? t.inLeaf : t.inWood; P.stand.array[i * 4 + 2] = t.sheds ? t.down : -1; P.stand.array[i * 4 + 3] = t.crowd * airy; P.moves = false;
-          if (leafy) { t.leafAt = P; t.leafI = i; } else { t.woodAt = P; t.woodI = i; }
-          if (!leafy || !t.stripped) wooded++;
-        }
-        upload(renderer, leafy ? [P.matrix, P.stand, P.colour] : [P.matrix, P.stand], n);
-        for (const o of P.meshes) { o.count = o.userData.crown ? n : wooded; o.visible = o.count > 0; o.boundingSphere.center.copy(near.c); } // the nearest first: three.js sorts by this
+        const n = P.trees.length; P.moves = false; if (!n) { for (const o of P.meshes) { o.count = 0; o.visible = false; } continue; }
+        s.used = now; lay(P, leafy); let near = P.trees[0]; for (const t of P.trees) if (t.d < near.d) near = t;
+        P.trees.forEach((t, i) => { if (leafy) { t.leafAt = P; t.leafI = i; } else { t.woodAt = P; t.woodI = i; } });
+        for (const o of P.meshes) o.boundingSphere.center.copy(near.c); // the nearest first: three.js sorts by this
       }
     }
     work();
+  }
+  /**
+   * The meshes that throw the shadows of the trees in `box` (the frustum of the shadow map), each in the version that is drawn of it, put into the list `out`. They are not in the
+   * scene (look.js setCasters), and as many trees as stand there: neither the picture nor a turn has a say in it.
+   */
+  function cast(box, out) {
+    for (const s of all) for (const P of s.at) if (P.shade) P.shade.trees.length = 0;
+    for (const t of throwing) {
+      if (!box.intersectsSphere(t.ball)) continue;
+      for (const P of [t.leafOf, t.woodOf]) if (P && !P.gone) (P.shade ??= standOf(`${P.name}_shade`, P.parts.map(([g, ...rest]) => [again(g), ...rest]))).trees.push(t);
+    }
+    for (const s of all) for (const P of s.at) if (P.shade?.trees.length) {
+      lay(P.shade, s.what === 'leaf'); for (const o of P.shade.meshes) { o.castShadow = true; if (o.visible) out.push(o); }
+    }
   }
   /**
    * The next frame: the trees on their way between meshes and card go on, by the time that has passed. `card(t)` tells the card of one. Returns 0 when nothing
@@ -271,7 +301,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     const now = performance.now(), dt = Math.min(now - ticked, 1000) / 1000; ticked = now; let there = 1;
     if (began && !came && (!moving.length || now - began > 1000)) came = now;
     arrive(); if (!moving.length) return 0;
-    const to = (P, i, share) => { if (P) { P.stand.array[i * 4 + 1] = share; P.moves = true; } };
+    const to = (P, i, share) => { if (P) { P.stand.array[i * 4 + 1] = share; P.moves = true; } }; // laid[] keeps: the array is what the next pick compares with
     for (const t of moving) {
       t.inLeaf = swapStep(t.inLeaf, t.toLeaf, dt); t.inWood = swapStep(t.inWood, t.toWood, dt); to(t.leafAt, t.leafI, t.inLeaf); to(t.woodAt, t.woodI, t.inWood); card(t);
       if (t.inLeaf === t.toLeaf && t.inWood === t.toWood) there = 2;
@@ -280,6 +310,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     return there;
   }
 
+  function renew() { for (const s of all) for (const P of s.at) { P.laid.length = 0; if (P.shade) P.shade.laid.length = 0; } }
   /** What no tree needs goes, the longest unused first: on a phone at once, else when there is no room for it. */
   function trim() {
     let bytes = [...all].reduce((n, s) => n + s.bytes, 0);
@@ -289,7 +320,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
   // a lost context takes the shapes with it (lent)
   renderer.domElement.addEventListener('webglcontextrestored', () => { for (const s of [...all]) drop(s); changed(true); });
   return {
-    begin, ask, put, end, tick, get moving() { return moving.length > 0; },
+    begin, ask, put, end, cast, tick, get moving() { return moving.length > 0; },
     set({ lite: phone, bareNear: near, keep = KEEP_BYTES }) { if (phone !== lite) for (const s of [...all]) drop(s); lite = phone; bareNear = near; keepBytes = keep; },
     /**
      * The share `k` of the leaves that is down, and whether it is or will be white (`on`), so that what is asked for grows in time: the wood before the
@@ -297,7 +328,9 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
      */
     setBare(k, on) { if (k === bare && on === cold) return; bare = k; cold = on; trim(); },
     /** `reach(kind)`: [least, most] that the season has taken of the leaves of its trees (season-math.js reachOf); null: summer. A kind grows only what its trees wear. `open`: how much of the shade of a wood is left without its leaves. */
-    setSeason(reach, open = 1) { season = reach; airy = open; trim(); },
+    setSeason(reach, open = 1) { season = reach; airy = open; renew(); trim(); },
+    /** The places, colours or shares of the trees that stand are others than before: the next pick writes them all. */
+    renew,
     hide() { for (const s of all) for (const P of s.at) for (const o of P.meshes) o.visible = false; },
     reset() { for (const s of [...all]) drop(s); forms.clear(); },
     /** The bare wood of a tree in reach has not grown yet: what a snow waits for. */

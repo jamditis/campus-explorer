@@ -1,0 +1,84 @@
+// The pictures of the tiles: decoded once while a tile uses the file, let go once the GPU has them, and back after a lost context.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Texture, SRGBColorSpace } from '../vendor/three.module.js';
+import { glb } from './world-rig.mjs';
+
+let bitmaps = 0, open = 0;
+globalThis.ImageBitmap = class { constructor(w, h) { this.width = w; this.height = h; bitmaps++; open++; } close() { if (this.width) open--; this.width = this.height = 0; } };
+globalThis.HTMLImageElement ??= class {};
+globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } };
+globalThis.createImageBitmap = async (im, o = {}) => new ImageBitmap(o.resizeWidth ?? im.width ?? 2048, o.resizeHeight ?? im.height ?? 1024);
+const { createPictures, pictureAt } = await import('../viewer/pictures.js');
+
+const inner = { isImageBitmapLoader: true, asked: [], load(url, ok, _, fail) { this.asked.push(url); setTimeout(() => (url.includes('gone') ? fail(new Error('404')) : ok(new ImageBitmap(2048, 1024)))); } };
+const load = (l, url) => new Promise((r, j) => l.load(url, r, undefined, j));
+/** What three.js does when it draws with a texture for the first time, and after a change. */
+const draw = t => { const p = drawn.get(t); if (t.version > 0 && p !== t.version) { assert.ok(t.image.width > 0, 'a closed picture cannot go to the GPU'); drawn.set(t, t.version); sizes.set(t, t.image.width); t.onUpdate?.(t); } };
+let drawn = new WeakMap(); const sizes = new WeakMap();
+const texture = (image, colorSpace = SRGBColorSpace) => Object.assign(new Texture(image), { colorSpace, needsUpdate: true });
+
+test('one decode for all tiles that use a file, for as long as one of them does', async () => {
+  const p = createPictures(), a = p.loader(inner, { owner: 'a', max: Infinity }), b = p.loader(inner, { owner: 'b', max: Infinity }), url = './models/main/tex/x.webp'; inner.asked = [];
+  const [x, y] = await Promise.all([load(a, url), load(b, './models/main/lod/../tex/x.webp')]); assert.equal(x, y); assert.equal(inner.asked.length, 1);
+  p.release('a'); assert.equal(await load(p.loader(inner, { owner: 'c', max: Infinity }), url), x, 'b holds it'); p.release('b'); p.hand('c', 'tile'); p.release('c'); assert.equal(p.stats.files, 1);
+  p.release('tile'); assert.equal(p.stats.files, 0); assert.notEqual(await load(a, url), x); assert.equal(inner.asked.length, 2);
+  await assert.rejects(load(a, 'tex/gone.webp')); await assert.rejects(load(a, 'tex/gone.webp')); assert.equal(inner.asked.length, 4, 'a file that failed is asked for again');
+  await load(a, 'blob:1'); await load(a, 'blob:1'); assert.equal(inner.asked.length, 6, 'a picture inside a tile is its own');
+  const old = {}; assert.equal(p.loader(old, { owner: 'a' }), old, 'a browser that makes no ImageBitmap from a file');
+});
+
+test('on a phone the held picture is the small one', async () => {
+  const p = createPictures(), im = await load(p.loader(inner, { owner: 'a', max: 512 }), 'tex/y.webp'); assert.deepEqual([im.width, im.height], [512, 256]);
+});
+
+test('a picture goes once the GPU has every texture made of it, and none that nobody can bring back goes', async () => {
+  const p = createPictures(), im = new ImageBitmap(64, 64), [t, u, v] = [texture(im), texture(im), texture(new ImageBitmap(8, 8))], at = open;
+  await p.lend(new Map([[t, { url: 'tex/a.webp' }], [u, { url: 'tex/a.webp' }], [v, null]]), Infinity);
+  draw(t); assert.equal(open, at, 'the other needs it still'); assert.equal(t.image, im); draw(u); assert.equal(open, at - 1); assert.equal(t.image.width, 1); assert.equal(u.image.width, 1);
+  draw(v); assert.equal(v.image.width, 8); draw(t); assert.equal(sizes.get(t), 64, 'nothing is sent again'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2 });
+  t.dispose(); u.dispose(); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 0 });
+  const w = texture(new ImageBitmap(4, 4)); await p.lend(new Map([[w, { url: 'tex/w.webp' }]]), Infinity); w.dispose(); assert.equal(open, at - 1, 'a tile that left before it was drawn');
+});
+
+test('a tile that comes when the picture has gone to the GPU gets the texture, or the picture anew for one of its own', async () => {
+  const decoded = [], p = createPictures({ decode: async o => { decoded.push(o.url); return new ImageBitmap(2048, 2048); } }), l = owner => p.loader(inner, { owner, max: Infinity });
+  const t = texture(await load(l('a'), 'tex/z.webp')); await p.lend(new Map([[t, { url: 'tex/z.webp' }]]), Infinity); draw(t); const asked = inner.asked.length;
+  const u = texture(await load(l('b'), 'tex/z.webp')); assert.equal(inner.asked.length, asked); assert.equal(u.image.width, 1); // world.js drops u for t when the two show it the same way
+  await p.lend(new Map([[t, null], [u, { url: 'tex/z.webp' }]]), 1024); assert.deepEqual(decoded, ['tex/z.webp']); draw(u); assert.equal(sizes.get(u), 1024); assert.equal(p.stats.sent, 2);
+});
+
+test('two placings of one image in a tile keep their picture: three.js sends a source once', async () => {
+  const p = createPictures(), im = new ImageBitmap(64, 64), t = texture(im), u = t.clone(), v = texture(im), at = open; u.needsUpdate = true;
+  await p.lend(new Map([[t, { url: 'tex/a.webp' }], [u, { url: 'tex/a.webp' }]])); draw(t); draw(u); assert.equal(t.image, im);
+  await p.lend(new Map([[t, { url: 'tex/a.webp' }], [v, { url: 'tex/a.webp' }]])); draw(v); assert.equal(open, at, 'nor does another tile, with one of them or with the same picture, close it');
+});
+
+test('two tiles that wait for one texture bring its picture once', async () => {
+  let n = 0; const p = createPictures({ decode: async () => { n++; return new ImageBitmap(32, 32); } }), held = await load(p.loader(inner, { owner: 'a', max: Infinity }), 'tex/q.webp');
+  const t = texture(held); await p.lend(new Map([[t, { url: 'tex/q.webp' }]])); draw(t); t.dispose();
+  const u = texture(await load(p.loader(inner, { owner: 'b', max: Infinity }), 'tex/q.webp')), at = open; await Promise.all([1, 2].map(() => p.lend(new Map([[u, { url: 'tex/q.webp' }]]))));
+  assert.equal(n, 1); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0 });
+});
+
+test('a context lost while one of two textures waits: both are sent again before the picture goes', async () => {
+  const p = createPictures(), im = new ImageBitmap(64, 64), [t, u] = [texture(im), texture(im)]; await p.lend(new Map([[t, { url: 'a' }], [u, { url: 'a' }]])); draw(t);
+  drawn = new WeakMap(); await p.restore(); draw(u); assert.equal(t.image, im); draw(t); assert.equal(sizes.get(t), 64); assert.equal(p.stats.sent, 2);
+});
+
+test('after a lost context every texture gets its picture back, and until then it is not black', async () => {
+  let fails = 1; const waits = [], changed = [], p = createPictures({ decode: async o => { if (o.url === 'b' && fails-- > 0) throw new Error('offline'); return new ImageBitmap(256, 128); }, changed: () => changed.push(1), wait: async ms => { waits.push(ms); } });
+  const [a, b, c] = [texture(new ImageBitmap(256, 128)), texture(new ImageBitmap(256, 128), ''), texture(new ImageBitmap(256, 128))]; let gl = 0; for (const t of [a, b, c]) t.addEventListener('dispose', () => { gl++; drawn.delete(t); });
+  await p.lend(new Map([[a, { url: 'a' }], [b, { url: 'b' }], [c, { url: 'c' }]]), Infinity); draw(a); draw(b); assert.equal(p.stats.sent, 2);
+  drawn = new WeakMap(); draw(a); draw(b); assert.equal(sizes.get(a), 1); assert.ok(Math.min(...a.image.data) > 100); assert.deepEqual([...b.image.data], [128, 128, 255, 255], 'a level relief');
+  await p.restore(); assert.equal(gl, 2, 'the storage of the stand-ins is freed: it has their size'); assert.equal(waits.length, 1); assert.equal(changed.length, 2); assert.equal(p.stats.sent, 0);
+  draw(a); draw(b); draw(c); assert.deepEqual([a, b, c].map(t => sizes.get(t)), [256, 256, 256]); assert.equal(p.stats.sent, 3, 'and let go again');
+  c.dispose(); await p.restore(); assert.equal(p.stats.sent, 0); assert.equal(c.image.width, 1, 'one whose tile has left stays gone');
+});
+
+test('a picture inside a tile is read from the tile again', async () => {
+  const file = glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1, 2, 3, 4, 5]), new Uint8Array([9, 8, 7])] });
+  const get = async url => new Response(url === 't.glb' ? file : new Uint8Array([7, 7]), { status: url === 'none' ? 404 : 200 }), bytes = async o => [...new Uint8Array(await (await pictureAt(o, get)).arrayBuffer())];
+  assert.deepEqual(await bytes({ url: 't.glb', image: 1 }), [9, 8, 7]); assert.deepEqual(await bytes({ url: 't.glb', image: 0 }), [1, 2, 3, 4, 5]); assert.equal((await pictureAt({ url: 't.glb', image: 0 }, get)).type, 'image/webp');
+  assert.deepEqual(await bytes({ url: 'tex/a.webp' }), [7, 7]); await assert.rejects(bytes({ url: 'none' }));
+});

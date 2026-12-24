@@ -95,7 +95,7 @@ export function createCinema(app) {
     const hit = app.world.raycast(_o, _d.divideScalar(len), len, { builtOnly: true });
     return hit ? hit.distance : Infinity;
   }
-  // collision for the shot is built first (show: world.warm, one mesh per task, so input still stops the film
+  // collision for the shot is built first (show: world.warm, 6 ms in a task, so input still stops the film
   // at once); the checks use only built collision and never stall a frame
   const groundAt = (x, z, fromY = null) => app.world.groundAt(x, z, fromY, { builtOnly: true });
 

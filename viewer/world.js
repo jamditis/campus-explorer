@@ -1,19 +1,23 @@
 // Streams the GLB tiles of the campus (models/main/manifest.json) and owns the collision index.
 // The view is usable after the far-field ground and the nearest tiles; the rest load nearest-first
-// around whatever the user is looking at. BVHs are built per mesh the first time a ray needs them.
+// around whatever the user is looking at. Collision trees (BVH) are built part by part: ahead of a walker, while the
+// view is still, and the first time a ray needs one.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
 import { TILE_SIZE, LITE_TILES, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
-import { dirOf, resolveUri, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials } from './texshare.js';
+import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { inVolume } from './rooms-math.js';
+import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
+import { createPictures } from './pictures.js';
+import { stillScene, stillGroup, freeze, plainOf } from './still.js';
 import { clockPart } from './clocks-math.js';
 import { zoomOf } from './shot-math.js';
 
@@ -21,10 +25,13 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
 const PARALLEL = 3;          // tile downloads at once while streaming
-const SPLIT_TRIS = 200000;   // bigger meshes are split into ground cells, so one BVH build never freezes the page
-const CELL = 96;             // metres per collision cell
+const WARM_RADIUS = 250;     // metres round a still view whose collision is built in idle time
+const AHEAD = 60, AHEAD_MS = 3; // metres before a walker, and time in a frame, for collision that is built while walking
+const SLICE_MS = 6;          // of collision in one task (warm)
+const PART_TRIS = 3000;      // a bigger mesh comes apart before its collision tree is built: no build is a long task
+const SPLIT_TRIS = 60000;    // one bigger than this does so when it arrives
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
-const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 60));
+const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => { const t = performance.now(); fn({ timeRemaining: () => 8 - (performance.now() - t) }); }, 60));
 
 /**
  * @param app the shared app object (see docs/VIEWER.md)
@@ -34,10 +41,19 @@ const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeo
 export function createWorld(app, prepare, release = () => {}) {
   const { renderer, scene, camera } = app;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
+  const pictures = createPictures({ changed: () => app.invalidate(true) });
+  let asks = null; // the parse that starts now: { owner, max }
+  loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; });
+  renderer.domElement.addEventListener('webglcontextrestored', async () => {
+    await pictures.restore();
+    app.look?.invalidateShadows(); app.invalidate(true); // leaves throw their shadow by their picture, and those drawn at once had none
+  });
   // geometry decoding off the main thread keeps orbiting smooth while tiles stream in
   MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 1)));
 
-  let group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+  stillScene(scene); // so no picture brings the tiles' matrices up again (still.js)
+  let group = stillGroup('campus'); scene.add(group);
   // land-coloured ground under the campus, 2 m below its lowest ground, so a square not in yet (the view opens on the
   // first batch) and the town round it (it loads later, with its own ground) show land, never the sky; not a collider,
   // not in the campus group. The town lies lower than the floor, so once the town is in the floor is cut to the squares
@@ -73,8 +89,8 @@ export function createWorld(app, prepare, release = () => {}) {
     floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); floor.visible = left.length > 0;
   }
   const nameOf = file => file.replace('.glb', '').split('/').pop();
-  let tiles = [], colliders = [], token = 0, abort = null, base = '', paused = false, resume = null;
-  let campusHeld = false, campusColliders = null, guest = null; // hidden NJ Transit ride: Newark uses guest collision
+  let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
+  let campusHeld = false, campusSolids = null, guest = null; // hidden NJ Transit ride: Newark has solids of its own, the campus's wait here
   let budget = Infinity, pumping = false, watch = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (the tiles near the view, light versions) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -94,6 +110,10 @@ export function createWorld(app, prepare, release = () => {}) {
   const progress = { loaded: 0, total: 1, tiles: 0, count: 0 };
   // images several tiles share (models/main/tex/): one texture for all of them, and their bytes counted once
   const textures = createTextureShare();
+  // equal materials of several tiles, once dressed (look.js decorate): one for all of them. The skyline's are its own, and
+  // the scripted tiles' glass is another than the others' (look.js seeThrough)
+  const materials = createMaterialShare(), OWN = /^(skyline|plain)$/;
+  const share = root => { if (!OWN.test(root.name)) shareMaterials(root, materials, /^(lod_)?sw_/.test(root.name) ? 'sw_' : ''); };
   let texSizes = {}, texSeen = new Set();
 
   function free(root) {
@@ -103,27 +123,25 @@ export function createWorld(app, prepare, release = () => {}) {
       o.geometry.boundsTree = null; o.geometry.dispose();
       for (const m of [].concat(o.material)) if (m) mats.add(m);
     });
-    freeMaterials(mats, MATERIAL_MAPS, textures);
-    textures.release(root); // a shared texture goes with the last tile that uses it
+    freeMaterials(new Set([...mats, ...materials.release(root)]), MATERIAL_MAPS, textures); // a common material goes with the last tile that wears it
+    textures.release(root); pictures.release(root); // a shared texture goes with the last tile that uses it
   }
   function dispose() {
-    abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
-    free(group); textures.clear(); texSeen = new Set();
-    scene.remove(group); group = new THREE.Group(); group.name = 'campus'; scene.add(group);
+    token++; abort?.abort(); abort = null; clearInterval(watch); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
+    freeMaterials(materials.clear(), MATERIAL_MAPS, textures); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
+    scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = false;
-    tiles = []; colliders = []; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
+    tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; changes++; lods = []; urgent.clear(); paused = false; resume = null; budget = Infinity; profile = 'full'; small = false; pumping = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
-  function addColliders(root, tile) {
-    // a tile that finishes while Newark is shown belongs on the saved campus index, not the guest's
-    const into = guest && campusColliders ? campusColliders : colliders;
-    const from = into.length;
-    collect(root, into);
-    for (let i = from; i < into.length; i++) into[i].tile = tile;
-  }
-  function collect(root, into = colliders) {
+  // What is solid, filed by ground cell (solids-math.js): { mesh (what a ray is cast at), of (the mesh of the tile), box, tris, big, glass, tile, file (where it lies) }
+  const solidOf = new WeakMap(); let changes = 0; // mesh of a tile -> its solids; `changes` counts what came and went
+  function file(c, n) { c.file.add(c, n); const l = solidOf.get(c.of); if (l) l.push(c); else solidOf.set(c.of, [c]); }
+  function collect(root, tile = null) {
+    changes++;
+    const to = (tile && campusSolids) || solids; // a tile that finishes while Newark is shown belongs to the campus, not to the guest
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
@@ -137,61 +155,61 @@ export function createWorld(app, prepare, release = () => {}) {
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
       const big = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 15 && box.max.y - box.min.y < 150;
-      if (tris > SPLIT_TRIS && g.index) for (const part of splitByCell(o)) { part.big = big; part.glass = glass; into.push(part); }
-      else into.push({ mesh: o, box, tris, big, glass });
+      const c = { mesh: o, of: o, box, tris, big, glass, tile, file: to }; file(c); apart(c, SPLIT_TRIS);
     });
   }
 
-  // A terrain mesh can hold millions of triangles. Bucket them by ground cell into stand-in meshes that
-  // share the vertex buffer; each cell gets its own small BVH, built only if a ray goes there.
-  function splitByCell(mesh) {
-    const g = mesh.geometry, pos = g.attributes.position, index = g.index.array, e = mesh.matrixWorld.elements;
-    const v = new THREE.Vector3(), cells = new Map(), n = index.length / 3, keys = new Int32Array(n);
-    for (let t = 0; t < n; t++) {
-      v.fromBufferAttribute(pos, index[t * 3]);
-      // world x and z of the triangle's first corner are enough to pick a cell
-      const x = e[0] * v.x + e[4] * v.y + e[8] * v.z + e[12], z = e[2] * v.x + e[6] * v.y + e[10] * v.z + e[14];
-      const key = (Math.floor(x / CELL) + 2048) * 4096 + Math.floor(z / CELL) + 2048;
-      keys[t] = key; cells.set(key, (cells.get(key) ?? 0) + 1);
-    }
-    const parts = new Map();
-    for (const [key, count] of cells) parts.set(key, { array: new Uint32Array(count * 3), at: 0 });
-    for (let t = 0; t < n; t++) {
-      const part = parts.get(keys[t]);
-      part.array[part.at++] = index[t * 3]; part.array[part.at++] = index[t * 3 + 1]; part.array[part.at++] = index[t * 3 + 2];
-    }
-    const out = [];
-    for (const { array } of parts.values()) {
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', pos); geo.setIndex(new THREE.BufferAttribute(array, 1));
-      const box = new THREE.Box3();
-      for (let i = 0; i < array.length; i++) box.expandByPoint(v.fromBufferAttribute(pos, array[i]));
-      geo.boundingBox = box.clone(); geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-      const stand = new THREE.Mesh(geo, mesh.material); stand.matrixAutoUpdate = false; stand.matrixWorld.copy(mesh.matrixWorld); stand.name = mesh.name;
-      out.push({ mesh: stand, box: box.applyMatrix4(mesh.matrixWorld), tris: array.length / 3 });
-    }
-    return out;
+  const built = c => !!c.mesh.geometry.boundsTree;
+  /**
+   * `c` itself, or the parts that now stand for it: a mesh of more than PART_TRIS triangles comes apart the first time something needs its tree
+   * (the terrain, more than SPLIT_TRIS, when it arrives, and its parts again in the same way). Each part is a mesh outside the scene with the
+   * vertices of the whole, so its own small tree is built only when someone comes there.
+   */
+  function apart(c, most = PART_TRIS) {
+    if (c.tris <= most || built(c)) return [c];
+    const { of } = c, g = c.mesh.geometry, pos = g.attributes.position, view = pos.isInterleavedBufferAttribute ? { array: pos.data.array, step: pos.data.stride, at: pos.offset } : { array: pos.array };
+    const unit = pos.normalized ? THREE.MathUtils.denormalize(1, view.array) : 1; // whole numbers that stand for -1 to 1 (KHR_mesh_quantization)
+    const all = groupTriangles(view, g.index?.array ?? null, c.tris, most).map(({ index, min, max }) => {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', pos); geo.setIndex(new THREE.BufferAttribute(index, 1));
+      geo.boundingBox = new THREE.Box3(new THREE.Vector3(...min).multiplyScalar(unit), new THREE.Vector3(...max).multiplyScalar(unit));
+      const mesh = new THREE.Mesh(geo, of.material); mesh.matrixWorld = of.matrixWorld; // the same matrix: a part moves with its mesh
+      return { ...c, mesh, box: geo.boundingBox.clone().applyMatrix4(of.matrixWorld), tris: index.length / 3 };
+    });
+    c.file.remove(c); solidOf.set(of, solidOf.get(of).filter(o => o !== c)); for (const p of all) file(p, c.n);
+    return all;
   }
+  /** The parts of `c` that `wanted` says, small enough to build. */
+  const partsOf = (c, wanted) => apart(c).flatMap(p => (!wanted(p) ? [] : p.tris > PART_TRIS && !built(p) ? partsOf(p, wanted) : [p]));
 
+  /** Parse a tile's bytes; its shared images are held for its root until free(). */
+  async function parse(buf, path, max) {
+    const owner = {}; asks = { owner, max: small ? max : Infinity };
+    const parsed = loader.parseAsync(buf, path); asks = null; // the parser is made at once
+    try { const gltf = await parsed; pictures.hand(owner, gltf.scene); return gltf; } catch (e) { pictures.release(owner); throw e; }
+  }
   /** Bytes of a far version or the light town: not in `progress`, but the line is alive (the overlay's stall rule, ui.js). */
   const arrived = () => app.emit('bytes');
 
   async function loadTile(tile, my) {
     tile.state = 'loading'; tile.got = 0;
+    let root;
     try {
       const buf = await fetchBytes(base + tile.file, {
         signal: abort.signal,
         onBytes: n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); },
       });
       const path = base + dirOf(tile.file); // image URIs are relative to the tile's own folder
-      const gltf = await loader.parseAsync(buf, path);
-      if (my !== token) return;
-      const root = gltf.scene; root.name = nameOf(tile.file);
-      shareTextures(gltf, root, path);
+      const gltf = await parse(buf, path, LITE_TEX.tile); root = gltf.scene;
+      if (my !== token) { free(root); return; }
+      root.name = nameOf(tile.file);
+      shareTextures(gltf, root, path, base + tile.file);
       strip(root); dropUnmaterialled(gltf);
-      await fitTextures(root, LITE_TEX.tile);
-      if (my !== token) return;
+      await fitTextures(root, LITE_TEX.tile); await lendTextures(root, LITE_TEX.tile);
+      if (my !== token) { free(root); return; }
       prepare(root, tile, { far: false });
-      root.updateMatrixWorld(true);
+      share(root);
+      if (tile.lod) tile.plain = plainOf(root); // goes out of the walk while the far version is shown (updateLods)
+      freeze(root);
       // compile this tile's shaders before it joins the scene, so adding it does not stall a frame
       await compileReady(renderer, root, camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
       if (my !== token || tile.state === 'dropped') { free(root); release(root); return; }
@@ -204,11 +222,12 @@ export function createWorld(app, prepare, release = () => {}) {
       if (floorWanted && !floor) addFloor();
       else if (floor && app.bounds.min.y - FLOOR_DROP < floor.position.y) { floor.position.y = app.bounds.min.y - FLOOR_DROP; floor.updateMatrix(); }
       trimFloor();
-      addColliders(root, tile);
+      collect(root, tile);
       warmIdle(); // collision near the view gets ready in idle time, so picks and the elevation readout do not wait
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
       app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); // lazy: see app.invalidate
     } catch (e) {
+      if (root && root !== tile.root) free(root);
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
@@ -225,7 +244,6 @@ export function createWorld(app, prepare, release = () => {}) {
   // ground height of place moves and the base of the overview, and that mesh put both 150 m underground.
   const _mb = new THREE.Box3(), _ms = new THREE.Vector3();
   function expandBounds(root) {
-    root.updateMatrixWorld(true);
     root.traverse(o => {
       if (!o.isMesh) return;
       _mb.setFromObject(o);
@@ -256,10 +274,15 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   // A shared image (tex/, tools/web-export/share_tex.mjs) arrives as a new texture in every tile that names it.
-  // Swap it for the texture an earlier tile already has, so the GPU holds one copy; the browser's cache serves
-  // the file itself. Materials stay per tile; look.js sets only anisotropy on a texture, the same for every user.
-  function shareTextures(gltf, root, path) {
+  // Swap it for the texture an earlier tile already has, so the GPU holds one copy. look.js sets only anisotropy on a
+  // texture, the same for every user.
+  const origins = new WeakMap(); // a texture's source -> where its picture can be read again: { url } or { url, image } in a tile's file
+  function shareTextures(gltf, root, path, file) {
     const { json, associations } = gltf.parser;
+    for (const [t, a] of associations) if (t?.isTexture) {
+      const uri = imageUri(json, a.textures);
+      origins.set(t.source, uri ? { url: resolveUri(path, uri) } : { url: file, image: imageIndex(json, a.textures) });
+    }
     root.traverse(o => {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
@@ -278,21 +301,26 @@ export function createWorld(app, prepare, release = () => {}) {
   // (loadAll), which needs them most; a run that starts full keeps every pixel.
   async function fitTextures(root, max) {
     if (!small) return;
-    const textures = new Set();
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      for (const m of [].concat(o.material)) if (m) for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
-    });
-    for (const t of textures) {
+    for (const t of texturesOf(root)) {
       const im = await fitImage(t.image, max);
       if (im !== t.image) { t.image = im; t.needsUpdate = true; }
     }
   }
+  function texturesOf(root) {
+    const all = new Set();
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) if (m) for (const v of Object.values(m)) if (v?.isTexture) all.add(v);
+    });
+    return all;
+  }
+  /** From here on each texture of the tile lets its picture go once the GPU has it. */
+  const lendTextures = (root, max) => pictures.lend(new Map([...texturesOf(root)].map(t => [t, origins.get(t.source) ?? null])), small ? max : Infinity);
 
   // ---- far versions of tiles (LOD) ----
   // A tile can ship a far version (lod/<tile>.glb from tools/web-export/lod.mjs: no instances, small parts or
-  // interiors, about 0.5 m error; the windows come as one plain mesh of dark panes, 0.3 m in front of the full tile's). Past a distance set by the quality level, the full tile's plain meshes move
-  // to layer 2 (not drawn, no shadows) and the far version takes layer 0. A far version also stands in for its
+  // interiors, about 0.5 m error; the windows come as one plain mesh of dark panes, 0.3 m in front of the full tile's). Past a distance set by the quality level, the node that holds the
+  // full tile's plain meshes is not visible (not drawn, no shadows, not walked: still.js) and the far version is. A far version also stands in for its
   // tile while the tile is not in memory: under a memory budget (phones) the evicted tiles stay in view that way.
   // Instanced trees stay with the full tile: trees.js culls and swaps those per instance. Collision and picks
   // always use the full tiles. Far versions load once the first round of tiles is in (those in view first), and stay.
@@ -347,10 +375,11 @@ export function createWorld(app, prepare, release = () => {}) {
       try {
         const buf = await fetchBytes(base + tile.lod, { signal: abort.signal, onBytes: arrived });
         const path = base + dirOf(tile.lod);
-        const g = await loader.parseAsync(buf, path); dropUnmaterialled(g); root = g.scene;
-        shareTextures(g, root, path);
-        await fitTextures(root, LITE_TEX.far);
+        const g = await parse(buf, path, LITE_TEX.far); dropUnmaterialled(g); root = g.scene;
+        shareTextures(g, root, path, base + tile.lod);
+        await fitTextures(root, LITE_TEX.far); await lendTextures(root, LITE_TEX.far);
       } catch (e) {
+        if (root) free(root);
         tile.farLoading = false; tile.farFails = (tile.farFails ?? 0) + 1;
         tile.farWait = performance.now() + retryWait(tile.farFails);
         retryLater(my);
@@ -362,12 +391,12 @@ export function createWorld(app, prepare, release = () => {}) {
       root.name = `lod_${nameOf(tile.file)}`;
       strip(root); // the far version carries the same objects as the full tile
       prepare(root, tile, { far: true });
-      root.updateMatrixWorld(true);
+      share(root);
+      freeze(root);
       await compileReady(renderer, root, camera, scene, { into: app.look?.drawTarget }); // as for a full tile: adding it does not stall a frame
       if (my !== token) { free(root); release(root); return; }
-      root.traverse(o => { if (o.isMesh) { o.userData.hidden = o.userData.lod = true; o.layers.set(2); } });
-      group.add(root); tile.far = root;
-      lods.push({ tile, lo: root, box: new THREE.Box3().setFromObject(root), root: null, hi: [], far: null });
+      root.visible = false; group.add(root); tile.far = root;
+      lods.push({ tile, box: new THREE.Box3().setFromObject(root), root: null, far: null });
       // lazy as for a tile, so on a slow GPU drawing each far version does not hold up the ones behind it
       if (updateLods(true)) app.invalidate(true);
       trimFloor();
@@ -386,8 +415,7 @@ export function createWorld(app, prepare, release = () => {}) {
         const tile = tiles.find(t => !t.center && nameOf(t.file) === part.name);
         if (!tile || tile.state === 'ready') { free(part); continue; }
         strip(part); prepare(part, tile, { far: true });
-        part.traverse(o => { if (o.isMesh) o.userData.hidden = true; }); // not picked, as a far version
-        part.updateMatrixWorld(true);
+        freeze(part);
         await compileReady(renderer, part, camera, scene, { into: app.look?.drawTarget });
         // in meanwhile, or replaced by its full version (loadAll)
         if (my !== token || tile.state === 'ready' || !tiles.includes(tile)) { free(part); release(part); continue; }
@@ -408,15 +436,12 @@ export function createWorld(app, prepare, release = () => {}) {
     if (zoom > 1) { camera.updateMatrixWorld(); _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
     for (const l of lods) {
       const root = l.tile.state === 'ready' ? l.tile.root : null;
-      if (root !== l.root) { // the full tile came into memory or left it
-        l.root = root; l.hi = []; l.far = null;
-        root?.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.treeLod) l.hi.push(o); });
-      }
+      if (root !== l.root) { l.root = root; l.far = null; } // the full tile came into memory or left it
       const far = !root || l.box.distanceToPoint(camera.position) > (zoom > 1 && _frustum.intersectsBox(l.box) ? reach * zoom : reach);
       if (far === l.far) continue;
       l.far = far; changed = true;
-      for (const o of l.hi) o.layers.set(far ? 2 : 0);
-      l.lo.traverse(o => { if (o.isMesh) o.layers.set(far ? 0 : 2); });
+      if (root) l.tile.plain.visible = !far;
+      l.tile.far.visible = far;
     }
     return changed;
   }
@@ -439,8 +464,9 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   function evict(tile) {
     group.remove(tile.root); free(tile.root); release(tile.root);
-    colliders = colliders.filter(c => c.tile !== tile);
-    tile.root = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
+    for (const c of campusSolids ?? solids) if (c.tile === tile) c.file.remove(c);
+    changes++;
+    tile.root = tile.plain = null; tile.state = 'queued'; progress.tiles--; progress.loaded -= tile.bytes;
     if (tile.far) updateLods(true); // its far version stands in
     else trimFloor(); // or the floor, until that is in
     app.emit('tile:gone', { tile });
@@ -604,9 +630,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Bring the collision boxes of the meshes under `obj` to where they are now (doors.js, after a leaf moved). */
   function refit(obj) {
     obj.updateMatrixWorld(true);
-    for (const c of colliders) {
-      for (let p = c.mesh; p; p = p.parent) if (p === obj) { c.box.copy(c.mesh.geometry.boundingBox).applyMatrix4(c.mesh.matrixWorld); break; }
-    }
+    obj.traverse(o => { for (const c of solidOf.get(o) ?? []) { c.box.copy(c.mesh.geometry.boundingBox).applyMatrix4(o.matrixWorld); c.file.move(c); } });
   }
   function ensureBVH(c) {
     const g = c.mesh.geometry;
@@ -614,7 +638,7 @@ export function createWorld(app, prepare, release = () => {}) {
     return g.boundsTree;
   }
   const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
-  const _p = new THREE.Vector3(), _hits = [], _n = new THREE.Vector3(), _cand = [];
+  const _p = new THREE.Vector3(), _hits = [], _n = new THREE.Vector3(), _near = [];
 
   /**
    * First solid surface along a ray, in world space.
@@ -623,30 +647,34 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   function raycast(origin, dir, far = Infinity, { builtOnly = false, bigOnly = false } = {}) {
     ray.set(origin, dir); ray.near = 0;
-    _cand.length = 0;
-    for (const c of colliders) {
-      if (c.glass || (builtOnly && !c.mesh.geometry.boundsTree) || (bigOnly && !c.big) || c.mesh.userData.doorOpen) continue;
-      let enter = 0;
+    /** Whether the ray enters the box of `c` within `far`; `c.enter`: how far on. */
+    const enters = c => {
+      if (c.glass || (builtOnly && !built(c)) || (bigOnly && !c.big) || c.of.userData.doorOpen) return false;
+      c.enter = 0;
       if (!c.box.containsPoint(origin)) {
-        if (!ray.ray.intersectBox(c.box, _p)) continue;
-        enter = origin.distanceTo(_p);
+        if (!ray.ray.intersectBox(c.box, _p)) return false;
+        c.enter = origin.distanceTo(_p);
       }
-      if (enter <= far) _cand.push({ c, enter });
-    }
-    _cand.sort((a, b) => a.enter - b.enter);
-    let best = null;
-    for (const { c, enter } of _cand) {
-      if (best && enter > best.distance) break;
-      ensureBVH(c);
+      return c.enter <= far;
+    };
+    const order = (a, b) => a.enter - b.enter || a.n - b.n;
+    _near.length = 0;
+    let line = solids.onRay(origin, dir, far, _near).filter(enters).sort(order), best = null, of = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (best && c.enter > best.distance) break;
+      const parts = apart(c);
+      if (parts[0] !== c) { line = [...line.slice(i + 1), ...parts.filter(enters)].sort(order); i = -1; continue; }
+      ensureBVH(c); if (c.mesh !== c.of) c.mesh.material = [].concat(c.of.material)[0]; // the side that a ray meets; a part has no groups for a list of materials
       ray.far = best ? best.distance : far; _hits.length = 0;
-      c.mesh.raycast(ray, _hits); // straight to the mesh: layers do not apply, so far-swapped full tiles still collide
+      c.mesh.raycast(ray, _hits); // straight to the mesh: a full tile whose far version is shown still collides
       const h = _hits[0];
-      if (h && (!best || h.distance < best.distance)) best = h;
+      if (h && (!best || h.distance < best.distance)) { best = h; of = c.of; }
     }
     if (!best) return null;
-    const normal = best.face ? _n.copy(best.face.normal).transformDirection(best.object.matrixWorld).clone() : new THREE.Vector3(0, 1, 0);
+    const normal = best.face ? _n.copy(best.face.normal).transformDirection(of.matrixWorld).clone() : new THREE.Vector3(0, 1, 0);
     if (normal.dot(dir) > 0) normal.negate(); // double-sided surfaces: face the ray
-    return { point: best.point, normal, distance: best.distance, object: best.object };
+    return { point: best.point, normal, distance: best.distance, object: of };
   }
 
   const DOWN = new THREE.Vector3(0, -1, 0), _o = new THREE.Vector3();
@@ -699,10 +727,11 @@ export function createWorld(app, prepare, release = () => {}) {
    */
   function pushOut(a, b, radius, out) {
     _box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByScalar(radius);
-    let touched = false;
-    for (const c of colliders) {
-      if (!c.box.intersectsBox(_box) || c.mesh.userData.doorOpen) continue; // an open door lets the walker through (doors.js)
-      const bvh = ensureBVH(c), mw = c.mesh.matrixWorld;
+    let touched = false; _near.length = 0;
+    // an open door lets the walker through (doors.js)
+    const near = c => c.box.intersectsBox(_box) && !c.of.userData.doorOpen;
+    for (const c of solids.inRect(_box.min.x, _box.min.z, _box.max.x, _box.max.z, _near).filter(near).flatMap(c => partsOf(c, near))) {
+      const bvh = ensureBVH(c), mw = c.of.matrixWorld;
       _inv.copy(mw).invert();
       const s = mw.getMaxScaleOnAxis(), r = radius / s;
       _seg.start.copy(a).add(out).applyMatrix4(_inv); _seg.end.copy(b).add(out).applyMatrix4(_inv);
@@ -735,43 +764,79 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether a mesh whose collision is not built yet covers the point `p` from above: a ray with `builtOnly` passes
    * through it, so a hit at `p` may lie under it (a lawn under a plaza's paving). */
   function unbuiltOver(p) {
-    for (const c of colliders) {
-      if (c.mesh.geometry.boundsTree || c.mesh.userData.doorOpen) continue;
+    return solids.inRect(p.x, p.z, p.x, p.z).some(c => {
       const b = c.box;
-      if (p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && b.max.y > p.y + 0.005) return true;
-    }
-    return false;
+      return !built(c) && !c.of.userData.doorOpen && p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && b.max.y > p.y + 0.005;
+    });
   }
-  /** Build the BVHs within `radius` metres of a point, yielding between meshes so the page stays alive. */
+  /** Build the BVHs within `radius` metres of a point, a few ms at a time so the page stays alive. */
   async function warm(x, z, radius = 60) {
-    const my = token;
-    _box.set(new THREE.Vector3(x - radius, -Infinity, z - radius), new THREE.Vector3(x + radius, Infinity, z + radius));
-    const todo = colliders.filter(c => !c.mesh.geometry.boundsTree && c.box.intersectsBox(_box));
-    for (const c of todo) {
-      if (my !== token) return;
-      ensureBVH(c);
-      await new Promise(r => setTimeout(r));
+    const my = token, inside = ({ box: b }) => b.min.x <= x + radius && b.max.x >= x - radius && b.min.z <= z + radius && b.max.z >= z - radius;
+    let t = performance.now();
+    for (let again = true; again;) {
+      again = false;
+      for (const whole of solids.inRect(x - radius, z - radius, x + radius, z + radius)) {
+        if (built(whole) || !inside(whole)) continue;
+        if (!solids.has(whole)) { again = true; continue; } // gone, or a ray has taken it apart meanwhile
+        for (const c of partsOf(whole, inside)) {
+          if (built(c) || !solids.has(c)) continue;
+          ensureBVH(c);
+          if (performance.now() - t < SLICE_MS) continue;
+          await new Promise(r => setTimeout(r)); if (my !== token) return;
+          t = performance.now();
+        }
+      }
     }
+  }
+  /**
+   * Solids still to build, the last one first due. `far(c)`: how far off, in metres; those past `reach` are left out.
+   * next(ms) builds while that time lasts, at least one, and is false once nothing is left.
+   */
+  function queue(list, far, reach) {
+    const add = more => { for (const c of more) if (!built(c) && (c.off = far(c)) <= reach) todo.push(c); todo.sort((a, b) => b.off - a.off); }, todo = []; add(list);
+    return ms => {
+      const t = performance.now();
+      for (let did = 0; todo.length;) {
+        if (did && performance.now() - t + todo.at(-1).tris * msPerTri > ms) return true;
+        const c = todo.pop(); if (built(c) || !solids.has(c)) continue;
+        did++; const parts = apart(c); if (parts[0] !== c) { add(parts); continue; }
+        const s = performance.now(); ensureBVH(c); msPerTri += ((performance.now() - s) / Math.max(c.tris, 200) - msPerTri) * 0.1;
+      }
+      return false;
+    };
+  }
+  let msPerTri = 1e-3; // what a triangle costs on this device, learned as it goes
+
+  // Ahead of a walker: the solids round the feet that come next on the way, a few ms in each frame, so that no step waits for one.
+  const _was = new THREE.Vector3(), _way = new THREE.Vector2(), _from = new THREE.Vector4(); let ahead = null, aheadOfChange = -1;
+  function buildAhead() {
+    const p = camera.position, dx = p.x - _was.x, dz = p.z - _was.z, far = Math.hypot(dx, dz); _was.copy(p);
+    if (app.state.mode !== 'walk' || far > 5) { ahead = null; _way.set(0, 0); return; } // a jump: player.js warms the ground there
+    _way.x += (dx - _way.x) * 0.2; _way.y += (dz - _way.y) * 0.2;
+    if (far < 1e-3) return; // a turn on the spot
+    const v = _way.length(), turned = _way.x * _from.z + _way.y * _from.w < 0.9 * v;
+    if (!ahead || aheadOfChange !== changes || turned || Math.hypot(p.x - _from.x, p.z - _from.y) > 4) {
+      _from.set(p.x, p.z, _way.x / v, _way.y / v); aheadOfChange = changes;
+      const near = solids.inRect(p.x - AHEAD, p.z - AHEAD, p.x + AHEAD, p.z + AHEAD).filter(c => c.box.min.y < p.y + 3 && c.box.max.y > p.y - 10);
+      ahead = queue(near, c => aheadOf(c.box, p, _way.x, _way.y), AHEAD);
+    }
+    ahead(AHEAD_MS);
   }
   // Build the BVHs within WARM_RADIUS of the view, nearest first, while the view is still, so picks rarely stall.
   // The rest of the campus stays unbuilt until someone looks there: BVHs for everything would cost hundreds of MB.
-  const WARM_RADIUS = 250;
   let warming = false;
-  app.on('camera', () => warmIdle());
+  app.on('camera', () => { buildAhead(); warmIdle(); });
   function warmIdle() {
     if (campusHeld || warming) return; warming = true;
-    const my = token;
+    const my = token; let left = null, change = -1;
     const tick = deadline => {
       if (my !== token) { warming = false; return; }
-      app.focus(_focus);
-      let next = null, nd = Infinity;
-      for (const c of colliders) {
-        if (c.mesh.geometry.boundsTree) continue;
-        const d = c.box.distanceToPoint(_focus) + c.tris * 1e-4; // near and small first
-        if (d < nd) { nd = d; next = c; }
+      if (!app.isIdle()) { left = null; setTimeout(() => idle(tick), 400); return; }
+      if (!left || change !== changes) { // small ones a little before big ones
+        app.focus(_focus); change = changes; const { x, z } = _focus;
+        left = queue(solids.inRect(x - WARM_RADIUS, z - WARM_RADIUS, x + WARM_RADIUS, z + WARM_RADIUS), c => c.box.distanceToPoint(_focus) + c.tris * 1e-4, WARM_RADIUS);
       }
-      if (!next || nd > WARM_RADIUS) { warming = false; return; }
-      if (deadline.timeRemaining() > 4 && app.isIdle()) ensureBVH(next);
+      const ms = deadline.timeRemaining() - 2; if (ms > 2 && !left(ms)) { warming = false; return; }
       idle(tick);
     };
     idle(tick);
@@ -789,7 +854,7 @@ export function createWorld(app, prepare, release = () => {}) {
   return {
     load, loadAll, dispose, raycast, groundAt, groundsAt, topAt, pick, pushOut, warm, unbuiltOver,
     get budget() { return budget; }, get profile() { return profile; }, get townIn() { return townIn(); },
-    updateLods, refit, get lods() { return lods.length; },
+    updateLods, refit, get lods() { return lods.length; }, get pictures() { return pictures.stats; },
     get tiles() { return tiles; },
     get group() { return group; },
     get progress() { return progress; },
@@ -835,15 +900,13 @@ export function createWorld(app, prepare, release = () => {}) {
     },
     /** Collision, picks and ground height use `root` only, until clearGuest. */
     useGuest(root) {
-      if (!campusColliders) campusColliders = colliders;
-      colliders = []; guest = root; collect(root);
+      campusSolids ??= solids; solids = createSolids(); guest = root; collect(root);
     },
     clearGuest() {
-      if (campusColliders) colliders = campusColliders;
-      campusColliders = null; guest = null;
+      solids = campusSolids ?? solids; campusSolids = guest = null; changes++;
     },
     /** A mesh outside the tiles (the finds' art) that the walker collides with, until removeSolid. */
     addSolid(mesh) { mesh.updateMatrixWorld(true); collect(mesh); },
-    removeSolid(mesh) { colliders = colliders.filter(c => c.mesh !== mesh); },
+    removeSolid(mesh) { for (const c of solidOf.get(mesh) ?? []) c.file.remove(c); solidOf.delete(mesh); },
   };
 }

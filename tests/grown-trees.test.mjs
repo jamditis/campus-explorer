@@ -71,7 +71,8 @@ test('leaves and cards blend only into a target with samples: many GPUs draw not
 test('changed places reach the GPU before the next picture: three.js uploads once a frame number, and a shadow pass has used up the next one', async () => {
   const { upload } = await import('../viewer/treecards.js'), renderer = { info: { render: { frame: 7 } } }, a = new THREE.InstancedBufferAttribute(new Float32Array(40), 4);
   upload(renderer, [a], 3); assert.equal(renderer.info.render.frame, 8); assert.deepEqual(a.updateRanges, [{ start: 0, count: 12 }]); assert.equal(a.version, 1);
-  upload(renderer, [a], 2); assert.deepEqual(a.updateRanges, [{ start: 0, count: 8 }], 'one range, not one more each time');
+  upload(renderer, [a], 2); assert.deepEqual(a.updateRanges, [{ start: 0, count: 12 }], 'one range, not one more each time, and it holds what no picture has fetched yet');
+  a.clearUpdateRanges(); upload(renderer, [a], 2); assert.deepEqual(a.updateRanges, [{ start: 0, count: 8 }], 'after a picture only what is new');
   for (const f of ['../trees.js', '../viewer/growntrees.js']) assert.ok(!/addUpdateRange/.test(readFileSync(new URL(f, import.meta.url), 'utf8')), `${f} sends by upload()`);
 });
 

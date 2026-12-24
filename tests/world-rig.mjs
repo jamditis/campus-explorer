@@ -1,0 +1,62 @@
+// viewer/world.js in node: tiles written here as small GLB files, a scene and a camera of the vendored three.js, and no
+// renderer that draws. For the tests of what the tile streamer keeps in the scene.
+import { register } from 'node:module';
+
+const vendor = new URL('../vendor/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export const resolve = (name, context, next) => {
+  const to = name === 'three' ? 'three.module.js' : name === 'three-mesh-bvh' ? 'three-mesh-bvh.module.js' : name.startsWith('three/addons/') ? 'addons/' + name.slice(13) : null;
+  return to ? { url: ${JSON.stringify(vendor)} + to, shortCircuit: true } : next(name, context);
+};`)}`);
+globalThis.self ??= globalThis; globalThis.window ??= globalThis;
+export const THREE = await import('three');
+const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+MeshoptDecoder.useWorkers = undefined; // no workers here
+const { createWorld } = await import('../viewer/world.js');
+
+/**
+ * A GLB of boxes. `parts`: { name, at: [x, y, z] (the middle), size: [x, y, z], mat (the index of its material), many (places of its copies: an
+ * instanced mesh), extras }; `materials`: glTF materials; `images`: the files their textures show, then `inside`, the bytes of pictures in the tile itself: one texture each.
+ */
+export function glb({ parts, materials = [{ name: 'Brick' }], images = [], inside = [], box = new THREE.BoxGeometry(1, 1, 1) }) {
+  const chunks = [], views = [], accessors = []; let at = 0;
+  const put = (array, type, componentType, count, more) => {
+    const bytes = Buffer.from(array.buffer, array.byteOffset, array.byteLength), pad = Buffer.alloc((4 - bytes.length % 4) % 4);
+    views.push({ buffer: 0, byteOffset: at, byteLength: bytes.length }); chunks.push(bytes, pad); at += bytes.length + pad.length;
+    return accessors.push({ bufferView: views.length - 1, componentType, type, count, ...more }) - 1;
+  };
+  const n = box.attributes.position.count, attributes = {
+    POSITION: put(box.attributes.position.array, 'VEC3', 5126, n, { min: [-0.5, -0.5, -0.5], max: [0.5, 0.5, 0.5] }),
+    NORMAL: put(box.attributes.normal.array, 'VEC3', 5126, n), TEXCOORD_0: put(box.attributes.uv.array, 'VEC2', 5126, n),
+  }, indices = put(new Uint16Array(box.index.array), 'SCALAR', 5123, box.index.count);
+  const nodes = parts.map(({ name, at: translation, size: scale, many, extras }, mesh) => ({ name, mesh, translation, scale, extras,
+    ...(many && { extensions: { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: put(new Float32Array(many.flat()), 'VEC3', 5126, many.length) } } } }) }));
+  const pictures = [...images.map(uri => ({ uri })), ...inside.map(bytes => { put(bytes, 'SCALAR', 5121, bytes.length); return { bufferView: accessors.pop().bufferView, mimeType: 'image/webp' }; })];
+  const json = { asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, materials,
+    meshes: parts.map(p => ({ primitives: [{ attributes, indices, material: p.mat ?? 0 }] })), accessors, bufferViews: views, buffers: [{ byteLength: at }],
+    ...(pictures.length && { images: pictures, textures: pictures.map((_, source) => ({ source })) }), extensionsUsed: ['EXT_mesh_gpu_instancing'] };
+  let head = Buffer.from(JSON.stringify(json)); head = Buffer.concat([head, Buffer.alloc((4 - head.length % 4) % 4, 32)]);
+  const u32 = (...a) => Buffer.from(new Uint32Array(a).buffer);
+  return Buffer.concat([u32(0x46546C67, 2, 28 + head.length + at, head.length, 0x4E4F534A), head, u32(at, 0x004E4942), ...chunks]);
+}
+
+/** A world of `files` (name -> bytes) with the manifest `tiles`, loaded. `prepare`, `release`, `profile`: as world.js takes them; `idle`: what app.isIdle() says. */
+export async function campus({ files, tiles, prepare = () => {}, release = () => {}, profile = 'full', at = { x: 0, z: 0 }, idle = true }) {
+  const was = globalThis.fetch, asked = [];
+  globalThis.fetch = async url => {
+    const name = String(url.url ?? url).replace('./models/main/', ''); asked.push(name);
+    const body = name === 'manifest.json' ? JSON.stringify({ tiles: tiles.map(t => ({ bytes: files[t.file].length, ...t })) }) : files[name];
+    return new Response(body ?? 'none', { status: body ? 200 : 404 });
+  };
+  const on = {}, app = {
+    renderer: { compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, properties: { get: () => ({}) }, domElement: new EventTarget() }, scene: new THREE.Scene(),
+    camera: new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), look: { quality: 'medium' }, bounds: new THREE.Box3(), state: { mode: 'walk' }, idle,
+    on(name, f) { (on[name] ??= []).push(f); }, emit(name, e) { for (const f of on[name] ?? []) f(e); }, invalidate() {}, isIdle: () => app.idle,
+    focus: v => v.copy(app.camera.position), canvas: null,
+  };
+  app.camera.position.set(at.x, 2, at.z);
+  const world = app.world = createWorld(app, prepare, release);
+  const all = new Promise(r => app.on('scene:complete', r));
+  await world.load({ focus: at, profile }); await all;
+  for (let i = 0; i < 200 && tiles.filter(t => t.lod).length > world.lods; i++) await new Promise(r => setTimeout(r, 5));
+  return { app, world, asked, close() { world.dispose(); globalThis.fetch = was; } };
+}
