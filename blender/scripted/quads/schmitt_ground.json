@@ -1,0 +1,31 @@
+{
+ "zone": "sm_schmitt",
+ "notes": "The ground beside Schmitt Hall, up to its walls: the pavers run on to the entrance (sill 138.73), concrete runs under the bridge to CCIS to the north door (sill 138.73), beds along the front. The lawns come from the area's base ground. Heights are NAVD88 metres.",
+ "fields": {
+  "sm landing": [[8.3, 138.2, 138.715], [9.5, 141.05, 138.715], [10.7, 143.9, 138.715], [9.6, 137.6, 138.7], [10.8, 140.5, 138.705], [12.1, 143.3, 138.7], [9.0, 135.6, 138.64], [10.8, 134.7, 138.516], [13.6, 137.2, 138.488], [14.8, 140.3, 138.512], [14.6, 143.7, 138.557], [12.6, 144.6, 138.68]],
+  "sm bridge": [[4.0, 192.2, 138.7], [6.3, 188.1, 138.715], [7.6, 191.0, 138.705], [9.4, 196.6, 138.69], [13.5, 185.1, 138.71], [16.5, 191.6, 138.69], [21.0, 182.2, 138.375], [24.65, 190.3, 138.42], [24.3, 188.0, 138.375], [24.05, 186.0, 138.365], [23.7, 183.5, 138.345], [22.0, 184.5, 138.375], [22.0, 188.5, 138.455]]
+ },
+ "surfaces": [
+  {"name": "sm pavers at the entrance", "kind": "pavers", "ring": [[8.3, 138.15], [10.75, 143.95], [12.6, 144.6], [14.0, 141.0], [9.4, 137.4]], "evidence": "photo October 2015 and LiDAR 2023", "layer": 6, "field": "sm landing", "unverified": "octagonal pavers up to the wall in the photograph; the heights rise 0.06 to 0.1 m from the scan to the sill"},
+  {"name": "sm concrete under the bridge", "kind": "concrete", "ring": [[3.3, 190.9], [6.2, 188.1], [20.9, 181.8], [23.6, 183.35], [24.6, 190.3], [21.8, 192.4], [9.4, 197.8], [8.4, 197.3], [4.0, 199.0]], "evidence": "photos October 2018 and April 2023; LiDAR 2023", "layer": 5.05, "field": "sm bridge", "unverified": "its joints; the scan sees only its ends"},
+  {"name": "sm bed along the front", "kind": "mulch", "ring": [[8.9, 152.6], [10.6, 144.1], [13.0, 144.9], [15.2, 145.5], [15.4, 150.0], [16.0, 155.0], [16.5, 160.0], [18.6, 165.0], [19.6, 170.0], [22.0, 173.3], [25.0, 175.2], [27.3, 177.2, 0.8], [28.4, 179.5, 1.2], [26.0, 182.0, 1.5], [23.9, 183.4], [22.3, 182.1], [20.0, 179.3], [17.1, 172.6], [12.1, 161.0]], "evidence": "LiDAR 2023 last returns; NJ 2020 ortho; photo October 2018", "layer": 4.35, "unverified": "its edge within half a metre"},
+  {"name": "sm bed south of the entrance", "kind": "mulch", "ring": [[3.2, 139.7], [4.0, 140.1], [8.35, 138.2], [9.38, 137.35], [9.0, 135.6], [9.9, 134.7], [6.55, 131.35], [5.0, 134.0], [3.0, 138.7]], "evidence": "LiDAR 2023 last returns; photo October 2015", "layer": 4.35, "unverified": "its edge within half a metre"},
+  {"name": "sm patch at the push plate", "kind": "concrete", "ring": [[11.3, 142.85], [11.75, 142.65], [11.95, 143.1], [11.5, 143.3]], "evidence": "photo October 2015", "layer": 6.4, "field": "sm landing", "unverified": "size"}
+ ],
+ "points": [
+  {"name": "sm evergreen by the entrance 1", "kind": "clump", "at": [6.7, 135.6], "evidence": "LiDAR 2023, returns over the ground; photo October 2015", "angle": 40, "height": 5.5, "look": "cone", "width": 3.6, "unverified": "species: a dense evergreen, a holly by its look"},
+  {"name": "sm evergreen by the entrance 2", "kind": "clump", "at": [13.9, 146.9], "evidence": "LiDAR 2023, returns over the ground; photo October 2015", "angle": 80, "height": 5.5, "look": "cone", "width": 3.6, "unverified": "species: a dense evergreen, a holly by its look"},
+  {"name": "sm tree at the front bed", "kind": "tree", "at": [18.0, 166.6], "evidence": "LiDAR 2023, returns over the ground", "height": 6.0, "crown": 4.6, "species": "red_maple", "unverified": "species"},
+  {"name": "sm shrub of the front bed", "kind": "clump", "ring": [[11.6, 148.0], [14.3, 148.0], [14.9, 152.0], [14.9, 157.0], [13.0, 157.0], [11.9, 154.0]], "spacing": 1.15, "height": 1.15, "look": "green", "width": 1.25, "evidence": "LiDAR 2023, returns over the ground", "unverified": "species and number"},
+  {"name": "sm low shrub of the front bed", "kind": "clump", "ring": [[13.2, 158.2], [16.0, 160.4], [17.6, 164.4], [16.5, 167.2], [15.1, 164.6]], "spacing": 1.5, "height": 0.6, "look": "juniper", "width": 1.2, "evidence": "LiDAR 2023, returns over the ground", "unverified": "species and number"},
+  {"name": "sm shrub 1", "kind": "clump", "at": [19.0, 170.2], "evidence": "LiDAR 2023, returns over the ground", "angle": 37, "height": 1.0, "look": "green", "width": 1.2, "unverified": "species"},
+  {"name": "sm shrub 2", "kind": "clump", "at": [21.2, 175.0], "evidence": "LiDAR 2023, returns over the ground", "angle": 74, "height": 1.0, "look": "green", "width": 1.2, "unverified": "species"},
+  {"name": "sm shrub 3", "kind": "clump", "at": [23.0, 179.3], "evidence": "LiDAR 2023, returns over the ground", "angle": 111, "height": 1.0, "look": "green", "width": 1.2, "unverified": "species"},
+  {"name": "sm shrub 4", "kind": "clump", "at": [6.6, 137.3], "evidence": "LiDAR 2023, returns over the ground", "angle": 148, "height": 1.0, "look": "green", "width": 1.2, "unverified": "species"},
+  {"name": "sm shrub 5", "kind": "clump", "at": [8.2, 136.2], "evidence": "LiDAR 2023, returns over the ground", "angle": 185, "height": 0.7, "look": "green", "width": 1.2, "unverified": "species"},
+  {"name": "sm bollard east of the bridge passage 1", "kind": "bollard", "at": [19.8, 186.9], "evidence": "photo October 2018", "angle": 0, "height": 0.95, "unverified": "place within half a metre; black, with a ribbed domed cap"},
+  {"name": "sm bollard east of the bridge passage 2", "kind": "bollard", "at": [20.2, 188.7], "evidence": "photo October 2018", "angle": 0, "height": 0.95, "unverified": "place within half a metre; black, with a ribbed domed cap"},
+  {"name": "sm bollard east of the bridge passage 3", "kind": "bollard", "at": [20.65, 190.6], "evidence": "photo October 2018", "angle": 0, "height": 0.95, "unverified": "place within half a metre; black, with a ribbed domed cap"},
+  {"name": "sm push plate post at the entrance", "kind": "vent_pipe", "at": [11.62, 142.98], "evidence": "photo October 2015", "angle": -23, "height": 1.05, "thick": 0.14, "bend": false, "colour": "#1c1d1f", "unverified": "place within half a metre; a square black post with the plate that opens the door"}
+ ]
+}
