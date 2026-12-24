@@ -5,7 +5,7 @@
    "name": "roofs",
    "style": "feliciano_exterior",
    "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
-   "evidence": "Slopes, eaves, crests, hips and the flat roofs behind them: the airborne scan of 2023 (planes fit to 2 to 5 cm). Gutters, boards, soffits, tile ends, brackets, the metal strip over the lean-tos and snow guards of the east and south sides: photographs of 2017, 2021 and 2024 from the ground and by drone (to 0.05 m); the lightning rods over the east front; the metal backs of the crests and the tower: the drone photograph in the snow of 2017.",
+   "evidence": "Slopes, eaves, crests, hips and the flat roofs behind them: the airborne scan of 2023 (planes fit to 2 to 5 cm). Gutters, boards, soffits, tile ends, brackets, the metal strip over the lean-tos and snow guards of the east and south sides: photographs of June 2017, September 2021 and April 2023 from the ground and by drone (to 0.05 m); the lightning rods over the east front; the metal backs of the crests and the tower: the drone photograph in the snow of January 2016.",
    "unverified": "Parts of their own: the lean-to on the west wall north of the low building, drawn after the one south of it; the small brackets under the lean-tos of the north side; three of the four brackets on the north wall of the north pavilion; the snow guards on the slopes that look west and north; and the lightning rods of the other roofs, after those over the east front.",
    "tiles": {
     "pitch": 0.238,
@@ -83,7 +83,7 @@
    "guards": {
     "pitch": 1.26,
     "phase": 0.4,
-    "plate": [0.17, 0.15],
+    "fin": [0.17, 0.2],
     "thick": 0.03,
     "rails": [0.05, 0.11],
     "radius": 0.014

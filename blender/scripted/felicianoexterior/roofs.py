@@ -13,7 +13,6 @@ from facade import blocks, lowroof, tiled, unseen
 from facade.lines import Line
 from facade.mass import upright
 from facade.relief import merged
-from schmitthall.roof import rail
 
 
 def parts(plan):
@@ -22,14 +21,13 @@ def parts(plan):
 
 def whole(plan):
     """The parts before what no photograph shows is taken out of them."""
-    out, plates, rails, points = [], [], [], []
+    out, guards, points = [], [], []
     for r in plan["roofs"]:
         roof = Roof(plan, r)
         out.append(("_" + r["name"], *roof.made()))
-        more = roof.guards(seen=False)
-        plates, rails = plates + more[0], rails + more[1]
+        guards += roof.guards(seen=False)
         points += roof.points("rods_unseen")
-    out.append(("_guards_north_and_west_UNVERIFIED", [("red", plates)], rails))
+    out.append(("_guards_north_and_west_UNVERIFIED", [("red", guards)], []))
     out.append(("_lightning_rods_UNVERIFIED", [], points))
     brackets = [f for b in plan["brackets"] for f in arms(plan, b)]
     out.append(("_brackets", [("soffit", brackets)], []))
@@ -94,12 +92,11 @@ class Roof:
         out = [dict([one]) for one in laid]
         out += [dict([one]) for one in self.boards()]
         out.append({"red": self.backs()})
-        plates, rods = self.guards(seen=True)
-        out.append({"red": plates})
+        out.append({"red": self.guards(seen=True)})
         if r.get("flashing"):
             out.append({"soffit": self.flashing()})
-        rods += self.points("rods")
-        return [(key, faces) for key, faces in merged(*out).items() if faces], rods
+        made = [(key, faces) for key, faces in merged(*out).items() if faces]
+        return made, self.points("rods")
 
     def boards(self):
         """The wide gutter before the tiles, the board under it and the soffit, from numbers that
@@ -141,7 +138,7 @@ class Roof:
 
     def guards(self, seen):
         """The snow guards on the slopes that photographs show, east and south, or on the others."""
-        g, plates, rods = self.p["guards"], [], []
+        g, out = self.p["guards"], []
         for ring in self.slopes:
             (p, q), z0 = (p[:2] for p in ring[:2]), ring[0][2]
             line, long = blocks.side([p, q], 0)
@@ -154,9 +151,8 @@ class Roof:
                     continue
                 a = _across(flat, e)
                 z, phase = z0 + fall * e, self.r.get("phase", g["phase"]) + n % 2 * g["pitch"] / 2
-                more, rails = rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
-                plates, rods = plates + more, rods + rails
-        return plates, rods
+                out += rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
+        return out
 
     def points(self, key):
         """Lightning rods at the given places on the roof."""
@@ -165,6 +161,19 @@ class Roof:
             ("galvanised", n["radius"], (*p[:2], p[2]), (*p[:2], p[2] + n["high"]))
             for p in self.r.get(key, ())
         ]
+
+
+def rail(g, line, a, e, z, fall, phase):
+    """One row of snow guards between `a[0]` and `a[1]`, `e` up the slope: pointed fins and the two
+    thin rails that run through them, three-sided bars."""
+    (deep, high), pitch, r, out = g["fin"], g["pitch"], g["radius"], []
+    fin = [(0.03 - e, z - 0.05 - 0.03 * fall), (-e, z + high), (-e - deep, z - 0.05 + deep * fall)]
+    for k in range(math.ceil((a[0] - phase) / pitch), math.floor((a[1] - phase) / pitch) + 1):
+        out += lowroof.bracket(line, phase + k * pitch, g["thick"], fin)
+    for y in g["rails"]:
+        bar = [(r - e, z + y - r), (-e, z + y + r), (-e - r, z + y - r)]
+        out += lowroof.bracket(line, sum(a) / 2, a[1] - a[0], bar)
+    return out
 
 
 def eave(n):
