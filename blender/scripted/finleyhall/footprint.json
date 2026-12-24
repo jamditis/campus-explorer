@@ -1,0 +1,46 @@
+{
+  "zone": "finleyhall",
+  "supersede": {
+    "volumes": [
+      {
+        "name": "finley_hall_old",
+        "meshes": [
+          "Finley Hall roof (LiDAR, ws409 level UNVERIFIED)",
+          "Finley Hall walls",
+          "WS443_Finley_E_end_tan_brick_PH20261201",
+          "WS443_Schmitt_S_passage_glass_PH20261201_UNVERIFIED",
+          "WS443_Schmitt_S_passage_lamp_PH20261201_UNVERIFIED",
+          "WS443_Schmitt_S_passage_maroon_PH20261201_UNVERIFIED",
+          "WS443_Schmitt_S_passage_red_PH20261201_UNVERIFIED",
+          "WS443_Schmitt_S_passage_roof_PH20261201_UNVERIFIED",
+          "OF_roof_fan_00_cap",
+          "OF_W_vestibule_back",
+          "OF_W_leaf_L_glass",
+          "OF_W_leaf_L_pull",
+          "OFD_W_threshold",
+          "OFD_W_canopy_downlight_lens_0",
+          "OFD_W_canopy_downlight_trim_0",
+          "OFD_roof_drain_0_dome"
+        ],
+        "why": "The hall and its bridge to Schmitt Hall are built whole here from photographs of 2017 to 2026 and the 2023 LiDAR: the old walls, roof, bridge, roof fans and drains go, and the glazed vestibule at the west end of the south front, where the real hall has a roll-up door."
+      },
+      {
+        "name": "finley_hall_in_shared_meshes",
+        "ring": [
+          [-13.83, 108.72],
+          [-55.72, 126.87],
+          [-59.22, 118.8],
+          [-62.0, 120.0],
+          [-66.07, 110.6],
+          [-63.29, 109.39],
+          [-65.22, 104.94],
+          [-23.34, 86.79]
+        ],
+        "keep": [
+          "^(?!(?:Roof_vent|el_vent_hoods|Roof_parapet_pe_pe_calcia|WS443_Schmitt_S_passage_door))"
+        ],
+        "why": "The old vents, their hoods and the parapet were joined with other buildings' meshes, and the grey pipe at the south-east corner with the door of Schmitt Hall under the bridge, which stays; the ring, 1 m outside the walls, takes only the pieces that stand on Finley Hall."
+      }
+    ]
+  }
+}

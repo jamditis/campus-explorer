@@ -25,7 +25,7 @@ import { joinLamps } from './viewer/lamp-glsl.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady } from './viewer/compile.js';
-import { BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
+import { BLOCK, BRICK, FLAG, HERRING, PAVER, flagstonePixels, herringbonePixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
@@ -131,6 +131,7 @@ const CATS = {
   concrete: { file: 'concrete', size: 2.5, k: 0.7 },
   // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
   brick: { ...inRelief(BRICK, paverPixels), k: 0.9 },
+  square_block: { ...inRelief(BLOCK, paverPixels), k: 0.9 }, // brick named so: the ground floor of Dickson Hall
   plaster: { file: 'plaster', size: 3, k: 0.6 },
   // clay channel tiles, drawn in code (viewer/roof-math.js); they lie on their slope, not on the world's axes
   rooftile: { draw: () => drawn(tilePixels(), TILE.px, TILE.py), drawN: () => drawn(tileNormals(), TILE.px, TILE.py, THREE.NoColorSpace), size: 1, k: 1 },
@@ -1103,7 +1104,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Wood that the viewer grows itself (viewer/growntrees.js): the bark texture and the snow of the model's own trunks. */
   function barkWood(m) { texturize(m, 'bark'); return m; }
   function texturize(m, cat) {
-    const pattern = cat === 'pavers' ? /herringbone|flagstone/i.exec(m.name)?.[0].toLowerCase() ?? cat : cat;
+    const named = { pavers: /herringbone|flagstone/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
+    const pattern = named?.exec(m.name)?.[0].toLowerCase() ?? cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
     m.userData.tp = cat;
     const roof = cat === 'rooftile'; // its pattern lies on each slope (laySlopes)

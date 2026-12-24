@@ -46,8 +46,8 @@ LOOKS = {
         loose=0.25,
     ),
     # ornamental grass: green, and dry with its plumes
-    "grass": dict(rgb=(0.07, 0.1, 0.03), make="tuft", wide=0.7, blades=54),
-    "straw": dict(rgb=(0.38, 0.29, 0.15), make="tuft", wide=0.5, blades=54, plumes=9),
+    "grass": dict(rgb=(0.07, 0.1, 0.03), card="blades", make="fan", wide=0.7, cards=19),
+    "straw": dict(rgb=(0.38, 0.29, 0.15), card="reeds", make="fan", wide=0.5, cards=19),
     # bedding plants, for a bed they fill (layout.planted): a low cushion under its blossoms
     # (petunia), feathered flowers that stand over their leaves (celosia), tall broad leaves (canna)
     "cushion": dict(
@@ -73,10 +73,18 @@ LOOKS = {
         bloom=(24, 0.36, 0.1, 0.17),
     ),
     "plume": dict(rgb=(0.06, 0.1, 0.03), make="feathers", wide=0.5, blades=20, spikes=17),
-    "broad": dict(rgb=(0.05, 0.075, 0.02), make="tuft", wide=0.5, blades=22, half=0.09),
+    "broad": dict(
+        rgb=(0.05, 0.075, 0.02), card="paddles", make="fan", wide=0.5, cards=11, size=0.8
+    ),
 }
 HEDGE = (0.05, 0.085, 0.026)  # a clipped evergreen: yew or box, deep green with some yellow
-SOLID = {"twig": (0.3, 0.19), "spray": (0.5, 0.2)}  # a covered place in the picture: the core's
+SOLID = {
+    "twig": (0.3, 0.19),
+    "spray": (0.5, 0.2),
+    "blades": (0.5, 0.012),
+    "reeds": (0.5, 0.012),
+    "paddles": (0.5, 0.012),
+}  # a covered place in the picture: the core's
 
 TALL = 1.7  # metres: from here on a plant has twice the cards, each with four small twigs
 FLOWERS = {
@@ -234,9 +242,38 @@ def cone(wide, cards, size, loose=0.04, card="spray", repeat=1, flower=False):
     return s
 
 
-def tuft(wide=0.7, blades=54, plumes=0, half=0.02, flower=False):
-    """Ornamental grass: blades that rise from one foot and arch outward, seen from both sides;
-    `half` a blade is so wide. A low core of the same green keeps the ground from showing."""
+def fan(wide, cards, size=0.62, card="blades", flower=False):
+    """Ornamental grass: cards that carry a fan of fine blades, upright in the middle, the outer
+    ones bent outward and down. A low dark core keeps the ground from showing between their feet."""
+    s, w = Shape(card), wide
+    s.core([(w * 0.2, -0.05), (w * 0.26, 0.08), (w * 0.12, 0.3)], sides=7)
+    for i in sorted(range(cards), key=lambda i: i * 0.7548776662 % 1.0):
+        k, a = (i + 0.5) / cards, i * GOLDEN + 0.5 * noise(i, 3)
+        c, d, half = math.cos(a), math.sin(a), size / 2 * (0.85 + 0.3 * k)
+        turn = 0.45 * noise(i, 7)  # the card stands a little across its way out
+        p, q = -d * math.cos(turn) - c * math.sin(turn), c * math.cos(turn) - d * math.sin(turn)
+        top, out = (1.0 - 0.42 * k * k) * (1 + 0.07 * noise(i, 2)), w * (0.12 + 0.8 * k)
+        foot = w * (0.04 + 0.2 * k)
+        path = [
+            (foot, -0.02, 0.0),
+            (foot + 0.16 * out, 0.42 * top, 0.4),
+            (foot + 0.5 * out, 0.8 * top, 0.75),
+            (foot + out, top, 1.0),
+        ]
+        v, n, uvs = [], [], []
+        for r, h, u in path:
+            for side in (-1, 1):
+                v.append((r * c + side * half * p, r * d + side * half * q, h))
+                n.append((c + 0.25 * noise(i, 4), d + 0.25 * noise(i, 5), 0.25 + 0.5 * k * u))
+                uvs.append(((side + 1) / 2, u))
+        f = [t for j in (0, 2, 4) for t in ((j, j + 1, j + 3), (j, j + 3, j + 2))]
+        s.add(v, f, n, uvs=uvs)
+    return s
+
+
+def tuft(wide, blades, half, flower=False):
+    """A tuft of broad leaves: strips that rise from one foot and arch outward, seen from both
+    sides; `half` a leaf is so wide. A low core of the same green keeps the ground from showing."""
     s, w = Shape(), wide
     s.doubled = True
     s.core([(w * 0.25, -0.05), (w * 0.52, 0.16), (w * 0.42, 0.3), (w * 0.15, 0.44)], up=0.1)
@@ -257,14 +294,6 @@ def tuft(wide=0.7, blades=54, plumes=0, half=0.02, flower=False):
         f = [(0, 1, 3), (0, 3, 2), (2, 3, 4)]
         n = [(0.55 * c + 0.3 * noise(i, 4), 0.55 * d + 0.3 * noise(i, 5), 0.8)] * 5
         s.add(v + v, f + [tuple(j + 5 for j in q[::-1]) for q in f], n + n)
-    for i in range(plumes):  # a feathered head on a stalk that the blades hide
-        a, out = i * GOLDEN + 0.5, wide * (0.1 + 0.5 * i / plumes)
-        c, d, z = math.cos(a), math.sin(a), 0.74 + 0.08 * noise(i, 6)
-        x, y = out * c, out * d
-        ring = [(x + 0.03 * math.cos(b), y + 0.03 * math.sin(b), z + 0.1) for b in (0.0, 2.1, 4.2)]
-        v = [(0.5 * x, 0.5 * y, 0.35), *ring, (x * 1.25, y * 1.25, z + 0.34)]
-        f = [(0, 2, 1), (0, 3, 2), (0, 1, 3), (1, 2, 4), (2, 3, 4), (3, 1, 4)]
-        s.add(v, f, [(c, d, 0.6)] * 5)
     return s
 
 
@@ -292,9 +321,11 @@ def shape(look, tall=False, flower=False):
     """The geometry of one look, 1 m high. `tall`: for a plant of TALL metres and more. `flower`:
     with blossoms (a round shrub, a cushion, feathered flowers)."""
     opt = {k: v for k, v in LOOKS[look].items() if k not in ("rgb", "make")}
-    if tall and "cards" in opt:
+    if tall and "cards" in opt and LOOKS[look]["make"] != "fan":
         opt |= dict(cards=2 * opt["cards"], size=0.8 * opt["size"], repeat=2)
-    make = {"mound": mound, "cone": cone, "tuft": tuft, "feathers": feathers}[LOOKS[look]["make"]]
+    make = {"mound": mound, "cone": cone, "fan": fan, "tuft": tuft, "feathers": feathers}[
+        LOOKS[look]["make"]
+    ]
     s = make(**opt, flower=flower)
     top = max(v[2] for v in s.verts)
     s.verts = [(x, y, z / top if z > 0 else z) for x, y, z in s.verts]

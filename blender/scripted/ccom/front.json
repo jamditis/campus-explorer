@@ -1,0 +1,132 @@
+{
+  "zone": "ccom_front",
+  "notes": "The west front of the College of Communication and Media, measured. Frame: s along the front to the south, u into the building, z up; origin and way in `frame`. Five photographs (a drone photograph and four from the ground) whose cameras were solved together on 99 readings, 1 to 3 px or 2 to 3 cm, set into the 2023 LiDAR.",
+  "buildings": [
+    {
+      "name": "west", "style": "ccom_exterior",
+      "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
+      "evidence": "Wall, windows, blocks, string and downspouts: the drone photograph and two photographs from the ground, each laid on the wall's plane and on the frames' plane; they agree within 3 to 6 cm.",
+      "unverified": "The north end wall (no photograph shows it whole; it stands as far behind its eave as the west wall does), the walls beside Life Hall, how far the blinds hang down today, and what the plates beside the hose couplings say (one reads FDC).",
+      "ring": [[-9.9683, 39.463], [-22.4303, -12.6887], [-11.7199, -15.2481], [0.7422, 36.9036]],
+      "wall": {"u": 3.388, "north": -29.2, "south": 24.42, "foot": 135.4, "top": 147.0, "thick": 0.66},
+      "windows": {
+        "at": [-25.28, -20.41, -15.54, 6.38, 11.25, 16.12, 20.99], "spring": 143.9, "foot": 138.02,
+        "orders": [[1.68, 0.0], [1.607, 0.093], [1.533, 0.187], [1.46, 0.28]],
+        "band": {"wide": 0.17, "out": 0.03},
+        "frame": {"front": 0.373, "back": 0.6, "edge": 0.065, "bar": 0.075, "foot": 138.1, "pane": 0.57},
+        "mullions": [-0.93, 0.0, 0.93], "transoms": [139.3, 140.82, 142.34, 143.86],
+        "fin": {"out": 0.15, "thick": 0.045, "over": 0.04},
+        "blind": {"d": [0.672, 0.684], "gap": 0.035, "foot": 138.3}
+      },
+      "string": {"z": [143.72, 143.87], "out": 0.04},
+      "plinth": {"out": 0.055, "top": 138.02, "block": 138.7, "block_out": 0.073, "cap": 0.12, "joints": [-1.85, -0.925, 0.0, 0.925, 1.85]},
+      "pier": {
+        "lamp": {"at": [23.76], "z": [138.2, 138.48], "half": [0.17, 0.14], "out": 0.2},
+        "signs": [[23.7, 24.14, 137.62, 137.8], [23.72, 24.23, 137.33, 137.47]], "couplings": [[23.82, 137.05], [24.08, 137.05]]
+      },
+      "spouts": {"wide": 0.1, "off": 0.03, "gutter": [2.15, 147.28], "bend": 146.45, "at": [[-22.6, 136.95], [-12.8, 137.0], [14.1, 136.45], [23.36, 135.9]]},
+      "north": {"free": 12.85, "back": 27.2, "jog": -30.95, "life": -28.3}
+    },
+    {
+      "name": "tower", "style": "ccom_exterior",
+      "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
+      "evidence": "The same photographs on the planes of the west and the north face, 3 to 5 cm; the roof from the LiDAR. The lettering stands as on the photographs, with the first word as it is today.",
+      "unverified": "The belfry's floor and ceiling behind its arches, how far the blinds hang down, the east face (seen from far off only), and the slot window's depth (+-3 cm).",
+      "ring": [[-17.9489, 23.147], [-19.1983, 17.9182], [-13.9248, 16.6581], [-12.6753, 21.8869]],
+      "walls": {"s": [-11.476, -6.1], "u": [-0.582, 4.84], "foot": 135.3, "top": 155.5, "thick": 0.42, "roof": 146.9, "within": [2.9, 4.2]},
+      "window": {
+        "at": -8.8, "spring": 146.09, "foot": 138.76, "half": 0.78, "band": {"wide": 0.18, "out": 0.035},
+        "frame": {"front": 0.13, "back": 0.34, "edge": 0.055, "bar": 0.075, "foot": 138.85, "pane": 0.31},
+        "mullions": [0.0], "transoms": [139.71, 140.63, 141.54, 142.45, 143.36, 144.27, 145.2, 146.1],
+        "fin": {"out": 0.11, "thick": 0.04, "over": 0.0},
+        "blind": {"d": [0.36, 0.372], "gap": 0.03, "z": [[139.0, 141.5], [142.48, null]]}
+      },
+      "slot": {
+        "u": [1.35, 2.82], "z": [138.76, 143.65], "band": {"wide": 0.09, "high": 0.32, "out": 0.035},
+        "frame": {"front": 0.1, "back": 0.32, "edge": 0.055, "bar": 0.075, "foot": 138.85, "pane": 0.29},
+        "mullions": [0.0], "transoms": [139.75, 140.75, 141.75, 142.75],
+        "fin": {"out": 0.07, "thick": 0.04, "over": 0.0},
+        "blind": {"d": [0.34, 0.352], "gap": 0.03, "z": [[139.0, 140.72], [141.78, 143.55]]}
+      },
+      "belfry": {"off": 0.86, "half": 0.61, "foot": 151.7, "spring": 154.15, "sill": {"z": [151.545, 151.7], "over": 0.1, "out": 0.05}, "floor": 150.5},
+      "string": {"z": [153.89, 154.07], "out": 0.045, "into": 0.035},
+      "mouldings": [[155.27, 155.37, 0.04], [155.37, 155.52, 0.08]],
+      "plinth": {"top": 138.75, "cap": 0.13, "out": 0.05, "cap_out": 0.07, "joints": {"z": 137.77, "s": [-9.72, -7.87]}},
+      "flashing": {"north": {"s": [-11.73, -11.476], "u": [2.19, 4.9]}, "south": {"s": [-6.1, -5.92], "u": [-0.13, 4.6], "z": [148.68, 148.94, 149.0]}},
+      "letters": {"middle": -8.77, "off": [0.0125, 0.024], "lines": [["COLLEGE OF", 148.85, 149.12, 1.5], ["COMMUNICATION AND MEDIA", 148.42, 148.7, 3.53]]},
+      "eave": {"lip": 0.84, "z": 155.72, "pitch": 0.5236, "soffit": 155.49, "fascia": 0.61, "gutter": [155.7, 155.83], "knob": 157.76,
+        "guards": {"rows": [1.0, 1.36, 1.71], "pitch": 0.423, "wide": 0.09, "high": 0.075, "deep": 0.09}},
+      "hoses": {"u": 0.32, "z": [138.88, 139.04]}
+    },
+    {
+      "name": "entrance", "style": "ccom_exterior",
+      "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
+      "evidence": "Wall, surround, glazing, doors, quatrefoil and fittings: two photographs straight on, one from the south and the drone photograph, 2 to 4 cm; the roof planes from the LiDAR, 1 cm.",
+      "unverified": "The depth of the doors behind the frame's face (+-4 cm), the four depths of the reveal between the measured first and last, the boxed eave on the south side behind the front, and the downspout there below its slanting neck, which the wing hides.",
+      "ring": [[-17.6192, 15.9987], [-18.851, 10.8438], [-16.9058, 10.379], [-15.674, 15.5338]],
+      "wall": {"u": 0.861, "s": [-6.1, 3.61], "foot": 135.2, "thick": 0.75, "side_thick": 0.36},
+      "roof": {
+        "ridge": [-1.914, 151.13], "south": -0.5505, "north": 0.5545, "front": 0.1, "low": 4.8, "hidden": -6.2, "back": 9.05, "thick": 0.12,
+        "rake": {"deep": 0.4, "board": 0.29, "gap": [0.17, 0.24], "end": 4.65}, "tile": {"long": 0.4, "face": -0.055},
+        "eave": {"edge": [[4.16, 147.0], [4.2, 147.13], [4.36, 147.24]], "strip": [146.7, 0.09]},
+        "spout": {"wide": 0.1, "u": 2.07, "gutter": [5.2, 147.37], "wall": [3.71, 146.47], "foot": 136.7}
+      },
+      "arch": {
+        "at": -1.94, "spring": 143.9, "foot": 137.3, "outer": 3.3, "out": 0.08,
+        "orders": [[2.86, 0.062], [2.705, 0.205], [2.555, 0.347]], "hole": 2.405,
+        "joints": {"turn": [36, 72, 108, 144], "z": [138.02, 139.98, 141.48, 142.41, 143.87], "wide": 0.01}
+      },
+      "glazing": {
+        "front": 0.49, "back": 0.7, "edge": 0.07, "bar": 0.075, "pane": 0.67, "sill": 137.6,
+        "mullions": [-1.945, -0.975, 0.0, 0.975, 1.945],
+        "transoms": [141.5, 142.41, 143.87, 144.87], "inner": 140.5, "head": [139.97, 140.1], "panel": 0.52,
+        "fin": {"out": 0.17, "thick": 0.045, "over": 0.04}, "cap": 0.05
+      },
+      "string": {"z": [143.75, 143.9], "out": 0.04},
+      "plinth": {"top": 139.36, "cap": 0.17, "out": 0.05, "cap_out": 0.08},
+      "quatrefoil": {"at": [-1.93, 148.86], "lobe": 0.2275, "off": 0.28, "corner": 0.37, "edge": 0.21, "out": 0.05, "deep": 0.41},
+      "lamps": {"at": [-5.61, 1.71], "z": [140.28, 140.48], "half": [0.21, 0.175], "out": 0.24},
+      "callbox": {"s": [0.965, 1.335], "z": [138.92, 139.36], "out": 0.2},
+      "alarm": {"s": 1.8, "z": 139.62, "half": 0.075, "out": 0.07},
+      "buttons": {"s": [-4.44, 0.56], "z": 138.62},
+      "bollard": {"at": [0.51, -0.05], "half": 0.055, "z": [137.4, 138.47, 138.6]},
+      "hinges": [137.78, 138.43, 139.08, 139.72],
+      "joints": {"z": 137.77, "s": 2.51},
+      "floor": {"u": [0.72, 1.66], "z": [137.0, 137.545]},
+      "doors": {
+        "building": "ccom_main", "plan": "ccom", "z0": 137.565, "z1": 140.05, "glass_back": 0.05, "frame": "#762c28",
+        "leaf": {"stile": 0.17, "top": 0.17, "foot": 0.33, "thick": 0.05, "bar": 1.0, "pull": [0.85, 1.13]},
+        "leaves": [
+          {"name": "DOOR_ccom_main_B1", "pair": "B", "hinge": "at", "at": [-17.7947, 15.2643], "to": [-18.0101, 14.3627]},
+          {"name": "DOOR_ccom_main_B2", "pair": "B", "hinge": "at", "at": [-18.2277, 13.4523], "to": [-18.012, 14.3549]},
+          {"name": "DOOR_ccom_main_A1", "pair": "A", "hinge": "at", "at": [-18.2472, 13.3706], "to": [-18.4629, 12.4681]},
+          {"name": "DOOR_ccom_main_A2", "pair": "A", "hinge": "at", "at": [-18.6802, 11.5587], "to": [-18.4648, 12.4603]}
+        ]
+      }
+    },
+    {
+      "name": "south", "style": "ccom_exterior",
+      "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
+      "evidence": "Seven drone photographs of 2020, 2023 and 2024 from 230 to 340 m to the south, laid on the wall's plane and set right on the scan's eave and hip: windows, lintels, downspouts, lamps, base and corner agree within 5 cm across them. The wall stands 1.32 m behind the gutter's lip (2023 LiDAR), as the west wall does; the old outline (OSM) had the corner 0.74 m further out. The red roller door's right edge and head, the door beside it and the short window over them: two photographs of 2020 (5 cm).",
+      "unverified": "What Morehead Hall hides in every photograph: the wall's foot west of u 35, the sill of the first window, the foot of the first downspout, the roller door's left edge (from the ground's plan of the dock) and the lower halves of both doors; the glazing's depth in the wall, the colour of the panel before floor 2, how far the blinds hang down, and the depth of the base.",
+      "ring": [[-12.7465, -18.6836], [18.28, -26.0976], [18.6286, -24.6387], [-12.3978, -17.2246]],
+      "wall": {"s": 27.33, "u": [14.45, 45.98], "foot": 134.0, "top": 147.0, "thick": 0.4},
+      "windows": {
+        "at": [20.24, 25.775, 31.31, 36.845, 42.38], "half": 1.51, "head": 145.25, "foot": 138.25, "short": {"1": 141.02}, "sill": 0.03,
+        "lintel": {"over": 0.3, "high": 0.26, "out": 0.06},
+        "frame": {"front": 0.11, "back": 0.26, "edge": 0.07, "bar": 0.085, "pane": 0.23},
+        "mullions": [-0.95, 0.0, 0.95], "transoms": [139.47, 141.0, 142.55, 144.08], "fin": {"out": 0.035, "thick": 0.045, "over": 0.0},
+        "middle": {"d": [0.285, 0.315], "dark": [140.99, 142.56], "pale": [142.57, 143.02]},
+        "blind": {"d": [0.29, 0.302], "z": [[143.05, 145.2], [139.5, 140.97]]}
+      },
+      "dock": {
+        "sill": 137.55, "roller": {"a": [23.36, 26.65], "head": 140.08, "d": 0.16, "slat": 0.11},
+        "person": {"a": [27.12, 28.24], "head": 139.82, "d": 0.12}
+      },
+      "string": {"z": [143.76, 143.91], "out": 0.04},
+      "plinth": {"z": [137.48, 138.05], "out": 0.05, "foot": 135.86, "foot_out": 0.03},
+      "spouts": {"wide": 0.1, "off": 0.03, "gutter": [1.24, 147.28], "bend": 146.3, "at": [[17.5, 136.3], [39.25, 135.5]]},
+      "lamps": {"at": [26.85, 33.75, 39.75], "z": [140.2, 140.4], "half": [0.21, 0.175], "out": 0.24}
+    }
+  ]
+}

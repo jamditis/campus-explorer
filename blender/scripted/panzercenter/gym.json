@@ -1,0 +1,25 @@
+{
+  "zone": "Panzer center gymnasium",
+  "buildings": [
+    {
+      "name": "gym",
+      "style": "panzer_center",
+      "frame": {"origin": [-238.5, -179.5], "toward": [0.238533, 0.971134]},
+      "roof": {"u": [8.6, 46.75], "s": [-14.75, 32.78], "ridge": {"u": 27.67, "z": 133.44}, "slope": 0.267, "thick": 0.2, "rake": {"high": 0.39, "deep": 0.05}},
+      "wedges": {"section": [[27.75, 133.2], [32.95, 131.85], [32.95, 132.8], [32.47, 133.425], [27.75, 133.425]], "red": [1, 2], "s": [[-6.45, 1.7], [16.4, 24.55]]},
+      "trim": {"seams": {"u": [10.98, 18.59, 36.63, 44.36], "wide": 0.09, "high": 0.018, "short": 0.09, "key": "seam"}, "gutter": {"u": [9.2, 46.14], "wide": 0.2, "high": 0.016, "short": 0.7, "key": "louvre"}, "curb": {"u": [9.02, 46.32], "wide": 0.12, "high": 0.06, "short": 0.09, "key": "membrane"}, "vents": {"at": [[30.45, 14.62], [17.08, 22.09], [30.4, 40.7], [17.1, 33.2]], "pipe": [["white", 0.055, -0.05, 0.3], ["iron", 0.065, 0.28, 0.42]]}},
+      "platform": {"gratings": [{"s": [12.45, 16.55], "u": [9.5, 11.03], "z": [129.47, 129.51], "foot": 128.7}, {"s": [16.95, 18.15], "u": [10.3, 11.28], "z": [129.38, 129.42], "foot": 128.75}], "rails": [[[12.5, 9.3], [12.5, 11.0], 129.0], [[16.42, 10.25], [16.42, 11.24], 129.49], [[18.1, 10.25], [18.1, 11.25], 129.4], [[17.0, 11.24], [18.1, 11.24], 129.4]], "high": 1.06},
+      "east_wall": {"u": [8.87, 9.4], "z": [117.6, 128.24], "north": [8.95, 31.7], "south": [-13.9, 8.95], "g": {"back": 0.02, "bar": 0.07, "deep": 0.045, "frame": "maroon", "pane": "glass"}, "sill": {"high": 0.09, "out": 0.04}, "blades": {"d": [0.01, 0.08], "pitch": 0.09, "thick": 0.015}, "bay": {"window": {"s": [24.67, 31.42], "z": [123.23, 125.28], "posts": [26.23, 27.51, 28.83, 30.12], "rails": [123.7]}, "louvre": {"s": [29.4, 30.15], "z": [126.8, 127.1]}}},
+      "core": {"u": [9.2, 46.3], "s": [-13.8, 31.8], "foot": 117.6},
+      "pillars": {"s": [31.96, 24.22, 16.6, 8.95, 1.25, -6.4, -14.1], "front": [7.84, 47.5], "wall": [9.03, 46.7], "back": [9.6, 46.69], "wide": [0.63, 0.86], "z": [117.6, 127.96], "cap": {"u": [8.55, 46.8], "top": 128.03, "out": 0.02}},
+      "end_walls": {"north": 32.275, "south": -14.25, "south_up": 0.15, "u": [[7.84, 13.66], [41.67, 47.5]], "joints_z": [118.67, 119.88, 121.1, 122.3, 123.51, 124.71, 125.92, 127.13, 128.34], "joints_u": [[9.45, 10.85, 12.25], [43.1, 44.5, 45.9]], "gap": 0.016, "deep": 0.03, "thick": 0.45, "foot": 117.6},
+      "pipes": [{"key": "iron", "u": 11.93, "top": 125.6, "radius": 0.05}, {"key": "white", "u": 12.45, "top": 125.6, "radius": 0.05}, {"key": "white", "u": 43.76, "top": 125.56, "radius": 0.04}],
+      "pipe_out": 0.08,
+      "floods": [{"u": 47.3, "z": 126.55, "foot": [46.62, 125.8]}, {"u": 46.85, "z": 126.12, "foot": [46.62, 125.6]}],
+      "seal": {"u": 10.82, "z": 126.06, "profile": [[0.95, -0.02], [0.95, 0.05], [0.9, 0.08], [0.84, 0.045], [0.63, 0.045], [0.6, 0.075], [0.56, 0.03]], "shield": {"wide": 0.62, "z": [125.58, 126.52], "out": 0.075}},
+      "eaves": {"board": {"z": [128.06, 128.4], "out": 0.05}, "gutter": {"z": [128.38, 128.51], "out": 0.09}, "drip": {"z": [128.5, 128.53], "out": 0.11}},
+      "evidence": "Roof planes, edges, ridge, both wedges and the caps of the fourteen pillars from the 2023 laser scan (2 cm). End walls, joints and pipes of the north gable, the two northern pillars on the west side and the seal on the south wall from three ground photographs of 2026, whose cameras are solved on these corners (0.33, 0.56 and 0.68 px). East wall, its window band and louvre in the northern bay, the seams, gutters, vents, the wedges' white ends and the platform with its rails from two drone photographs of October 2024 (30 px on a metre, 10 to 15 cm), the pale wall also from the photograph of 2026 beside the steps from Lot 7.",
+      "unverified": "The pillars south of s 20 on the west side and all on the east side have their place by their caps in the scan and the shape of the two in the photograph. The east wall south of the front pavilion, which no photograph shows, is left plain. The posts of the northern bay's window are those of the west wall's first bay, which the photograph shows at the same height. How the platform stands on the roof. The seal has its rings and a plain shield, without its letters."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "zone": "Dickson Hall south-east portal",
+  "buildings": [
+    {
+      "name": "portal",
+      "style": "dickson_hall",
+      "frame": {"origin": [-176.03, 159.09], "toward": [-0.073762, -0.997276]},
+      "evidence": "Photograph of August 2026 from the east with a long lens (80 to 120 px a metre, camera solved to 1.4 px, 2 cm), photographs of October 2022 from the south-east and east-north-east. The block's face stands 0.24 in front of the east front in the laser scan of 2023 as well. The piers under its lintel stand back behind the brick: the lines of sight of the photographs from the east and the south-east cross at u 46.45, within 2 cm of each other, on the inner edge of the south pier and on its lamp.",
+      "unverified": "How deep the storefront stands: 2.7 behind the face, if its posts have the same places as in the west entrance (two photographs give 2.65, a third 2.9). The storefront's south half stands behind the jamb and the bins in every photograph and repeats the west entrance.",
+      "s": [51.05, 55.51],
+      "u": [46.543, 46.783],
+      "centre": 53.28,
+      "top": 145.10,
+      "foot": 136.7,
+      "blocks_wide": 22,
+      "window": {"s": [51.87, 54.72], "head": 144.13, "sill": [141.27, 141.40], "slope": 141.45, "post": [53.165, 53.435], "transom": [142.66, 142.86], "back": 0.25},
+      "lintel": 140.52,
+      "letters": {"at": [["D", 54.89, 54.62], ["I", 54.58, 54.46], ["C", 54.41, 54.19], ["K", 54.14, 53.87], ["S", 53.85, 53.68], ["O", 53.67, 53.39], ["N", 53.36, 53.1], ["H", 52.79, 52.53], ["A", 52.51, 52.24], ["L", 52.21, 52.01], ["L", 51.98, 51.78]], "z": [140.76, 141.02], "out": 0.045},
+      "piers": {"s": [[51.03, 51.47], [55.15, 55.57]], "back": 0.333},
+      "recess": {
+        "s": [51.47, 55.15], "middle": 53.28, "head": 140.52, "floor": 137.12, "cover": 137.145, "deep": 2.7,
+        "posts": [51.51, 52.42, 53.28, 54.14, 55.11], "post": 0.08, "tall": [51.51, 53.28, 55.11], "tall_to": 140.52,
+        "doors": [[52.42, 53.28], [53.28, 54.14]], "rail": 138.47, "header": [139.35, 139.65],
+        "operator": {"s": [52.42, 54.14], "z": [139.65, 139.85]},
+        "bow": {"half": 1.84, "spring": 139.80, "crown": 140.19, "bar": 0.06}
+      },
+      "lamp": {"s": 55.34, "radius": 0.13, "z": [139.53, 139.68]}
+    }
+  ]
+}

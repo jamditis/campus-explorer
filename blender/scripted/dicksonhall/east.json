@@ -1,0 +1,40 @@
+{
+  "zone": "Dickson Hall east wing",
+  "buildings": [
+    {
+      "name": "east",
+      "style": "dickson_hall",
+      "frame": {"origin": [-176.03, 159.09], "toward": [-0.073762, -0.997276]},
+      "evidence": "Wall lines and heights: laser scan of 2023, right to 5 cm. East front: photographs of October 2022 from the east-north-east (0.7 px, 3 cm), from the south-east (0.5 px, 3 cm) and of August 2026 from the east (1.4 px, 2 cm). South projection and brown wall: photograph from the south-east. A drone photograph of June 2017 (5 cm) shows two windows of the north side in the places where the south side has them.",
+      "unverified": "East front north of s 33: trees; five more bays and the blank wall repeat the southern half about s 32.83. The brown wall: of its five bays the first is not seen and the second only at its lower sill; both follow from the rhythm. The north side repeats the south side; its door is placed on the walk that leads there. The upper windows of the front stand less than 5 cm back; the projection's and the brown wall's windows 0.25, +-5 cm.",
+      "s": [9.604, 55.972],
+      "u": [18.056, 46.543],
+      "projections": {"u": [37.223, 46.543], "north": [6.218, 9.604], "south": [55.972, 59.476]},
+      "top": 145.10,
+      "portal_gap": {"s": [51.20, 55.30], "under": [51.06, 55.54], "lintel": 140.56},
+      "foot": {"east": 136.4, "south": 136.4, "south_court": 136.4, "north": 136.4, "north_court": 136.1},
+      "front": {
+        "bays": {"first": 1.896, "step": 2.946, "seen": [11, 12, 13, 14, 15], "inferred": [6, 7, 8, 9, 10]}, "half": 1.06,
+        "upper": {"back": 0.05, "head": 143.755, "meeting": [142.735, 142.805], "panel": [141.48, 141.78], "sill": [141.303, 141.41]},
+        "lower": {"back": 0.235, "head": 140.50, "panel": [140.11, 140.39], "meeting": [139.08, 139.16], "sill": [138.02, 138.17], "apron": {"slope": [137.08, 137.23], "back": 0.20}},
+        "post": 0.12, "brown_in_piers": [140.50, 141.303], "middle": 32.83,
+        "squares": {"s": [57.155, 49.235, 16.43, 8.51], "z": [142.34, 142.72], "wide": 0.386},
+        "plaques": [{"s": [55.84, 56.43], "z": [138.48, 138.92]}, {"s": [50.45, 50.88], "z": [138.54, 138.82]}]
+      },
+      "brown_wall": {
+        "openings": [[18.98, 21.76], [22.61, 25.39], [26.24, 29.02], [29.87, 32.65], [33.50, 36.28]], "back": 0.25, "mullion": 0.26,
+        "upper": {"head": 144.12, "meeting": [142.94, 143.01], "panel": [141.52, 141.82], "sill": [141.25, 141.40], "slope": 141.45},
+        "lower": {"head": 140.50, "panel": [140.13, 140.42], "sill": [137.61, 137.76], "slope": 137.81},
+        "buff_line": [144.92, 145.06], "unseen_to": 26.0
+      },
+      "projection_window": {
+        "u": [38.05, 40.83], "back": 0.25, "mullion": 0.26,
+        "upper": {"head": 144.148, "meeting": [142.93, 143.0], "panel": [141.52, 141.80], "sill": [141.25, 141.40], "slope": 141.45},
+        "band": [140.50, 141.24],
+        "lower": {"head": 140.50, "panel": [140.13, 140.42], "sill": [137.61, 137.76], "slope": 137.81}
+      },
+      "projection_squares": {"u": 41.80, "z": [142.94, 139.075], "wide": 0.40},
+      "side_doors": {"south": [56.75, 58.55], "north": [7.10, 8.90], "head": 139.45, "floor": 137.05, "back": 0.12, "frame": 0.05, "gap": 0.012}
+    }
+  ]
+}

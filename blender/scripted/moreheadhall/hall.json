@@ -1,0 +1,71 @@
+{
+  "zone": "Morehead hall",
+  "buildings": [
+    {
+      "name": "hall",
+      "style": "morehead_exterior",
+      "frame": {"origin": [-29.578, -18.9081], "toward": [-0.238874, -0.971050]},
+      "evidence": "Roof planes, eaves, deck and vents: the 2023 LiDAR (+-3 cm). Wall faces, window grid, strings, vents and downspouts of the west front: five photographs whose cameras were solved together on the scan and on one window grid (1 to 2 px, 2 to 6 cm). South front: a drone photograph of 2020 (22 px/m, +-5 cm). East windows of the south wing: two drone photographs of 2017 (7 px/m, +-15 cm), which show three upper windows at the places of the west front's. The fittings on the deck: a drone photograph of 2020. The walls go down to 133.3 because the 2023 LiDAR shows sunk yards at the west wall whose floor lies at 133.40.",
+      "unverified": "A part of its own: the carved shape of the rafter ends (dark in every photograph). In text only: the lower windows and the basement of the east wall, the north wall behind the College of Communication and Media, the glazing bars of the south windows, the holes of the clay grilles, which are painted and not cut, the depth of panes behind their frames (+-3 cm), and whether the south and east downspouts step out over the plinth.",
+      "ring": [[0, 0], [49.57, 0], [49.57, 18.45], [39.65, 18.45], [39.65, 14.0], [9.92, 14.0], [9.92, 18.45], [0, 18.45]],
+      "foot": 133.3,
+      "top": 144.7,
+      "roof": {
+        "eave": 144.17, "deck": 147.22, "thick": 0.1,
+        "edge": {"s": [-1.4, 50.88], "u": [-1.2, 19.75]},
+        "flat": {"s": [4.75, 44.68], "u": [5.07, 13.47], "middle": 12.54},
+        "bays": [[9.35, 13.55], [36.02, 40.22]], "notch": 0.5,
+        "wing": {"s": [11.12, 38.45], "hidden": [9.52, 40.14], "in": 17.6, "crook": 16.6}
+      },
+      "tile": {"pitch": 0.215, "radius": 0.085, "low": 0.03, "proud": 0.02, "reach": 0.36},
+      "cap": {"length": 0.4, "radius": 0.13, "high": 0.17, "parts": 3},
+      "knob": [[0.14, 147.12], [0.145, 147.28], [0.115, 147.4], [0.075, 147.48], [0.02, 147.52]],
+      "gutter": [[0.0, 0.0], [0.05, -0.03], [0.09, -0.01], [0.115, 0.04], [0.115, 0.12], [0.095, 0.12], [0.09, 0.045], [0.05, 0.0], [0.0, 0.03]],
+      "rafter": {
+        "pitch": 0.56, "wide": 0.1,
+        "ring": [[-0.03, 144.72], [-0.03, 143.97], [0.25, 143.96], [0.45, 144.06], [0.75, 143.98], [1.12, 144.13]]
+      },
+      "sash": {"jamb": 0.06, "post": 0.2, "sill": 0.07, "front": 0.03, "sash": 0.16, "lower": 0.045, "stile": 0.05, "rail": 0.05, "foot": 0.07, "bar": 0.024, "pane": 0.02, "panes": [3, 3]},
+      "windows": {
+        "half": 1.0315,
+        "rows": [
+          {"z": [140.82, 143.66], "meet": 142.18},
+          {"z": [136.66, 139.52], "meet": 138.07}
+        ],
+        "groups": [[2.07, 4.88, 7.69], [15.614, 18.671, 21.728, 24.785, 27.842, 30.899, 33.956], [41.88, 44.69, 47.5]],
+        "panel": {"more": 0.18, "over": 0.2, "deep": 0.025}
+      },
+      "string": {"more": 0.28, "ring": [[-0.045, -0.2], [0.02, -0.2], [0.035, -0.14], [0.05, -0.125], [0.05, -0.085], [0.075, -0.06], [0.085, -0.02], [0.07, 0.0], [-0.045, 0.02]]},
+      "plinth": {"out": 0.04, "ring": [[-0.05, 135.72], [0.04, 135.72], [0.075, 135.755], [0.1, 135.81], [0.085, 135.865], [0.04, 135.9], [-0.05, 135.92]]},
+      "lattice": {"wide": 1.0, "border": 0.06, "holes": [8, 4], "deep": 0.02, "proud": 0.008,
+        "upper": {"z": [140.1, 140.44], "at": [4.88, 18.671, 30.899, 44.69]},
+        "lower": {"z": [136.03, 136.33], "at": [18.671, 30.899, 44.69]}},
+      "cellar": {"half": 0.6, "z": [134.4, 135.28], "at": [44.69, 47.5]},
+      "south": {
+        "windows": {"at": [3.57, 6.4, 9.2, 12.05, 14.87], "half": 0.61, "z": [137.0, 138.8], "meet": 137.93, "panes": [3, 2]},
+        "cellar": {"half": 0.6, "z": [134.45, 135.25], "at": [3.57, 14.87]},
+        "lattice": {"at": 6.4, "z": [136.06, 136.36]},
+        "oriel": {"a": [7.0, 11.4], "out": 0.6, "z": [139.87, 143.72], "rail": [140.72, 140.98], "head": 143.12,
+          "windows": {"at": [7.86, 9.2, 10.54], "half": 0.49, "meet": 142.05, "panes": [3, 3]},
+          "cornice": [[-0.1, 143.3], [0.02, 143.3], [0.05, 143.36], [0.14, 143.42], [0.2, 143.44], [0.2, 143.5], [-0.05, 143.68], [-0.1, 143.68]],
+          "ledge": [[-0.1, 139.72], [0.03, 139.72], [0.1, 139.8], [0.1, 139.9], [-0.1, 139.9]]}
+      },
+      "east": {"groups": [[2.07, 4.88, 7.69], [41.88, 44.69, 47.5]]},
+      "pipes": {
+        "radius": 0.052, "off": 0.1, "out": 1.24, "top": 144.08, "bend": [143.96, 143.42],
+        "foot": [136.12, 135.84], "step": 0.24, "ground": 134.9, "straps": [142.2, 139.9, 137.4],
+        "west": [20.2, 29.37], "south": [1.55, 17.35], "east": [40.0], "north": [1.5]
+      },
+      "lights": {"west": [26.35, 43.28], "z": [143.42, 143.86]},
+      "vents": {
+        "fans": [[23.2, 7.9], [27.9, 7.9]],
+        "fan": {"curb": [[0.8, -0.05, 0.36], [0.9, 0.34, 0.4]],
+          "profile": [[0.55, 0.38], [0.55, 0.62], [0.95, 0.66], [0.97, 0.8], [0.88, 0.88], [0.62, 0.93], [0.58, 1.02], [0.1, 1.07]]},
+        "stacks": [[25.1, 10.2, 0.2, 0.85], [16.2, 7.45, 0.1, 0.42], [32.75, 10.7, 0.06, 0.35], [36.3, 7.2, 0.09, 0.3]],
+        "pipes": [[41.0, 0.85, 145.17], [49.45, 16.85, 144.87]],
+        "boxes": [[[20.1, 21.0], [6.9, 8.9], 148.0], [[30.2, 31.5], [6.95, 8.85], 148.0], [[38.55, 39.4], [9.25, 10.15], 147.52]],
+        "felt": [[10.5, 36.2], [10.9, 12.0]]
+      }
+    }
+  ]
+}

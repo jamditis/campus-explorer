@@ -1,0 +1,36 @@
+{
+  "zone": "Dickson Hall north and south ends",
+  "buildings": [
+    {
+      "name": "ends",
+      "style": "dickson_hall",
+      "frame": {"origin": [-176.03, 159.09], "toward": [-0.073762, -0.997276]},
+      "evidence": "South end: photograph of October 2022 from the south-west (0.3 px) for its upper storeys and the ground floor's openings, drone photograph of April 2023 from the south (0.6 px, 2 cm) for the door, the outer panels and the areaway. Its numbers are the same on both sides of the middle within 3 cm. North end: a drone photograph of June 2017 from the north-east (5 cm) shows the top storey, the windows in the middle and the panel by the west corner in the same places within 10 cm.",
+      "unverified": "The north end below 141: trees hide its middle, and it repeats the south end without the door. The wall in the areaway below 136.65: louvres and a white shutter seen through twigs. The depth of the panels (0.05) is a guess: the photographs show the change of brick, no shadow.",
+      "u": [0.0, 18.056],
+      "middle": 8.98,
+      "top": 152.48,
+      "south": {
+        "s": 80.4, "foot": [[0.0, 131.8], [6.2, 131.8], [6.4, 135.1], [18.056, 135.0]], "panel_bottoms": [136.65, 135.0],
+        "door": {"u": [8.45, 9.50], "head": 137.94, "floor": 135.53, "back": 0.29, "frame": 0.05}
+      },
+      "north": {"s": 0.0, "foot": [[0.0, 136.5], [18.056, 136.3]], "panel_bottoms": [137.4, 137.4]},
+      "stucco": 149.42, "stucco_joint": 151.22,
+      "large_blocks": [148.80, 149.42],
+      "top_windows": {"centres": [4.56, 7.51, 10.45, 13.40], "half": 1.07, "head": 151.41, "bottom": 149.42, "sill": [149.33, 149.42], "meeting": [150.395, 150.475], "post": 0.10, "back": 0.07},
+      "group": {
+        "u": [6.44, 11.52], "openings": [[6.44, 8.58], [9.38, 11.52]], "back": 0.26,
+        "third": {"head": 147.365, "meeting": [146.34, 146.42], "panel": [145.04, 145.38], "sill": [144.91, 144.96]},
+        "spandrel": [144.13, 144.91],
+        "second": {"head": 144.13, "panel": [143.75, 144.03], "meeting": [142.74, 142.81], "sill": [141.65, 141.71]}
+      },
+      "squares": {"u": [5.44, 12.50], "z": [146.14, 142.91], "wide": 0.386},
+      "band": [140.50, 141.303],
+      "ground": {
+        "u": [6.44, 11.52], "head": 140.50, "panel": [140.10, 140.30], "mullions": [[7.99, 8.39], [9.51, 9.92]], "meeting": [139.35, 139.42], "sill": [137.97, 138.03], "back": 0.26, "buff": 0.24
+      },
+      "panels": {"u": [[0.835, 5.675], [12.36, 17.12]], "head": 140.50, "back": 0.05},
+      "areaway": {"u": 6.30, "floor": 132.19, "louvres": {"u": [0.835, 5.675], "z": [134.70, 136.60], "back": 0.12, "pitch": 0.125, "fields": 4}, "shutter": {"u": [4.5, 5.6], "z": [132.95, 134.62], "back": 0.08}}
+    }
+  ]
+}

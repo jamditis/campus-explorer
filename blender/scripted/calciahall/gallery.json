@@ -1,0 +1,23 @@
+{
+ "zone": "Calcia Hall gallery",
+ "buildings": [{
+  "name": "gallery", "style": "calcia_hall",
+  "frame": {"origin": [-78.339, 165.317], "toward": [0.07637, 0.99708]},
+  "evidence": "Lean-to roof: a plane fitted to the laser scan of 2023 (+-3 cm); where its glass ends, the gable, the canopy and its post: a drone photograph of April 2023 (5 cm). West wall and its high openings: a drone photograph of October 2024 (+-0.3 m along the wall). Mural: drone photographs of October 2022 and April 2023.",
+  "unverified": "Trees and the canopy hide the gallery below the eaves: the wall under the canopy, the door at the end of the north-west walk and the foot of the west wall are parts of their own. In text only: the spacing of the bars on the glass roof, and what is painted on the mural beyond its colours.",
+  "roof": {"wall": 24.237, "s": [12.2, 30.268], "eave": 31.27, "z": 147.29, "fall": 0.535, "thick": 0.12,
+   "glass": [{"s": [12.32, 22.2], "u": 27.9}, {"s": [22.2, 30.2], "u": 28.9}],
+   "pane": 0.03, "bar": {"wide": 0.02, "high": 0.02, "along": 1.24, "across": 0.92}, "verge": {"high": 0.34, "wide": 0.05}},
+  "gable": {"face": 12.32, "thick": 0.12, "u": [24.237, 29.35], "z": 143.69, "window": {"u": [24.86, 27.72], "z": [143.95, 144.5], "bar": 0.06}},
+  "west": {"face": 30.95, "s": [12.32, 30.268], "thick": 0.4, "foot": 138.35, "top": 143.62, "split": 142.6,
+   "openings": [[17.4, 19.1], [22.8, 24.5], [27.7, 29.4]], "z": [142.82, 143.36], "deep": 0.15},
+  "south": {"face": 12.32, "u": [29.35, 30.95], "top": 142.9, "beam": 143.45, "post": 0.12},
+  "canopy": {"s": [9.45, 12.32], "z": [143.05, 143.735], "u": [24.237, 28.85], "thick": 0.09, "edge": 0.14,
+   "post": {"at": [9.7, 25.55], "radius": 0.055, "foot": 139.0}},
+  "front": {"face": 12.45, "u": [24.237, 29.35], "z": [139.12, 143.69], "head": 142.45, "lights": 5, "edge": 0.07, "deep": 0.08, "bar": 141.3},
+  "door": {"face": 30.95, "heading": 180, "at": [28.0, 29.6], "z": [139.25, 141.5]},
+  "yard_wall": {"s": [9.45, 12.32], "u": [28.8, 29.35], "foot": 138.35, "top": 142.57, "cap": 0.07},
+  "mural": {"path": [[-103.6, 152.3], [-109.0, 152.3, 4.6], [-109.0, 160.0], [-108.85, 162.6]], "pitch": 3.0, "from": 0.8, "inside": 0.35, "proud": 0.017, "z": [139.13, 141.66], "facet": 0.3,
+   "bands": [["teal", [0.62, 0.5, 0.42, 0.55, 0.35, 0.2, 0.1, 0.03, 0.03, 0.03, 0.03, 0.03]], ["seal", [0.72, 0.78, 0.6, 0.86, 0.62, 0.42, 0.2, 0.08, 0.05, 0.05, 0.05, 0.05]], ["sky", [0.95, 0.96, 0.88, 0.97, 0.95, 0.72, 0.34, 0.14, 0.08, 0.07, 0.07, 0.07]], ["plum", [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]]}
+ }]
+}

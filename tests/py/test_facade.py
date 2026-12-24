@@ -12,15 +12,18 @@ from facade import (  # noqa: E402
     blocks,
     bow,
     carved,
+    doorleaf,
     grilles,
     inlay,
     lines,
     lowroof,
     masonry,
+    mass,
     moulding,
     patchwork,
     plates,
     relief,
+    seams,
 )
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
 from solids import loose, volume  # noqa: E402
@@ -449,6 +452,88 @@ class Bows(unittest.TestCase):
         self.assertAlmostEqual(volume(every(made)), 100 * math.radians(80) / 2 * 3, delta=0.6)
         for key in ("round glass", "round maroon", "maroon", "round base"):
             self.assertTrue(made[key], key)
+
+
+class Masses(unittest.TestCase):
+    """A block that gets its windows by the frame's own numbers on whichever side they lie."""
+
+    BLOCK = ((0.0, 10.0), (0.0, 6.0), (0.0, 5.0))
+    GLAZING = {"back": 0.1, "bar": 0.08, "deep": 0.05, "frame": "maroon", "pane": "glass"}
+
+    def test_windows_on_two_sides_stand_where_the_frame_says(self):
+        m = mass.Mass(*self.BLOCK)
+        m.window("west", (2.0, 4.0), (1.0, 3.0), self.GLAZING, posts=[3.0], rails=[2.0])
+        m.window("north", (1.0, 2.5), (1.0, 3.0), self.GLAZING, fill={(0, 0): "frosted"})
+        made = m.faces("brick", "membrane")
+        self.assertEqual(loose(every(made)), [])
+        self.assertLess(volume(every(made)), 10 * 6 * 5)
+        s = [p[0] for f in made["glass"] for p in f]
+        self.assertAlmostEqual(min(s), 2.08)
+        self.assertAlmostEqual(max(s), 3.92)
+        self.assertEqual({round(p[1], 3) for f in made["glass"] for p in f}, {5.85})
+        self.assertAlmostEqual(max(p[1] for f in made["frosted"] for p in f), 2.42)
+        self.assertNotIn("wall", made)
+
+    def test_a_door_leaf_has_its_lights_between_the_stiles(self):
+        m = mass.Mass(*self.BLOCK)
+        g = self.GLAZING | {"step": 0.015, "leaf": "door", "stile": 0.12}
+        m.window("south", (1.0, 2.0), (0.5, 3.0), g)
+        m.leaf("south", (1.1, 1.9), (0.52, 2.9), g, [[0.8, 1.6]])
+        made = m.faces()
+        self.assertEqual(loose(every(made)), [])
+        u = [p[1] for f in made["door"] for p in f]
+        self.assertAlmostEqual(min(u), 1.1)
+        self.assertAlmostEqual(max(u), 1.9)
+
+    def test_slabs_and_bars_close_and_look_out(self):
+        slab = mass.upright(Line((0, 0), 0), [(0, 0), (2, 0), (1, 1)], (0.0, 0.5))
+        self.assertEqual(loose(slab), [])
+        self.assertAlmostEqual(volume(slab), 0.5)
+        sides, ends = mass.extruded([(0, 0), (2, 0), (0, 1)], (1.0, 4.0))
+        self.assertEqual((len(sides), len(ends)), (3, 2))
+        self.assertEqual(loose([*sides, *ends]), [])
+        self.assertAlmostEqual(volume([*sides, *ends]), 3.0)
+
+
+class DoorLeaf(unittest.TestCase):
+    N = {"stile": 0.17, "top": 0.17, "foot": 0.33, "thick": 0.05, "bar": 1.0, "pull": [0.85, 1.13]}
+
+    def test_a_leaf_is_closed_but_for_its_pane_and_stays_within_its_width(self):
+        made = doorleaf.leaf(0.93, 10.0, 12.4, 0.05, self.N)
+        for key in ("frame", "steel"):
+            self.assertEqual(loose(made[key]), [])
+            self.assertGreater(volume(made[key]), 0)
+            for a, _, z in (p for ring in made[key] for p in ring):
+                self.assertTrue(-1e-9 <= a <= 0.93 + 1e-9 and 10.0 <= z <= 12.4)
+        ((a0, _, z0), _, (a1, _, z1), _) = made["glass"][0]
+        self.assertAlmostEqual(a1 - a0, 0.93 - 2 * 0.17)
+        self.assertAlmostEqual(z0, 10.33)
+        self.assertAlmostEqual(z1, 12.23)
+
+    def test_the_bow_stands_outside_and_the_bar_inside(self):
+        d = [p[1] for ring in doorleaf.leaf(0.9, 0.0, 2.4, 0.05, self.N)["steel"] for p in ring]
+        self.assertLess(min(d), -0.05)
+        self.assertGreater(max(d), 0.1)
+
+
+class StandingSeams(unittest.TestCase):
+    SLOPE = [(0.0, 0.0, 1.0), (8.0, 0.0, 1.0), (5.0, 3.0, 2.5), (3.0, 3.0, 2.5)]
+
+    def test_the_way_up_a_slope(self):
+        (x, y), slope = seams.fall(self.SLOPE)
+        self.assertAlmostEqual(x, 0.0)
+        self.assertAlmostEqual(y, 1.0)
+        self.assertAlmostEqual(slope, 0.5)
+
+    def test_the_seams_run_down_the_slope_and_stay_on_it(self):
+        made = seams.ribs(self.SLOPE, 0.5, 0.04, 0.05, 0.1)
+        self.assertEqual(loose(made), [])
+        self.assertGreater(volume(made), 0)
+        self.assertEqual(len(made), 5 * 14)  # the two shortest, in the corners, stay away
+        for ring in made:
+            for _, u, z in ring:
+                self.assertTrue(-0.03 < u < 3.0)
+                self.assertTrue(-0.02 < z - (1 + 0.5 * u) < 0.07)
 
 
 if __name__ == "__main__":
