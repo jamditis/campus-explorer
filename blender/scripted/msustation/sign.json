@@ -4,22 +4,22 @@
   {
    "name": "sign_UNVERIFIED",
    "style": "msu_station",
-   "frame": {"origin": [-3.945, 1067.606], "toward": [0.948979, -0.315338]},
-   "evidence": "Size, boards and letters: the photograph from the running track, camera solved (1 to 2 cm across the board).",
-   "unverified": "The whole sign and its words are marked UNVERIFIED: the photograph is from about 2004, and no later picture shows whether it still stands. Its place is where the rays to the feet of its posts meet the ground of the 2017 scan, good to a few metres along the view. The three coloured stripes on the white band are left out.",
+   "frame": {"origin": [1.385, 1032.85], "toward": [0.948979, -0.315338]},
+   "evidence": "Size, boards and letters: the photograph from the running track, camera solved. Its place and its top: six returns of the 2017 LiDAR on its top edge, in the direction the photograph gives, and the sign with its shadow in the NJ 2020 ortho.",
+   "unverified": "The words are those of a photograph from about 2004, so the sign is named UNVERIFIED. The three coloured stripes on the white band are left out.",
    "ring": [[0, 0], [1, 0], [1, 1]],
    "boxes": [
-    ["black", [0.0, 0.17], [-0.09, 0.09], [106.6, 110.6]],
-    ["black", [8.4, 8.57], [-0.09, 0.09], [106.6, 110.6]],
-    ["black", [0.17, 8.4], [-0.06, 0.06], [108.2, 110.6]],
-    ["white", [-0.02, 8.71], [-0.11, 0.11], [110.6, 110.81]],
-    ["white", [0.17, 8.4], [-0.085, -0.06], [110.18, 110.58]]
+    ["black", [0.0, 0.09], [-0.09, 0.09], [108.6, 110.66]],
+    ["black", [4.31, 4.4], [-0.09, 0.09], [108.6, 110.66]],
+    ["black", [0.09, 4.31], [-0.06, 0.06], [109.42, 110.66]],
+    ["white", [-0.01, 4.47], [-0.11, 0.11], [110.66, 110.76]],
+    ["white", [0.09, 4.31], [-0.085, -0.06], [110.44, 110.65]]
    ],
    "words": [
-    {"text": "NJ TRANSIT", "at": [1.36, -0.0865, 110.4], "toward": 0, "high": 0.17, "long": 1.55, "what": "black"},
-    {"text": "Montclair State University", "at": [4.28, -0.0615, 109.64], "toward": 0, "high": 0.4, "long": 7.24, "what": "white"},
-    {"text": "Station", "at": [4.25, -0.0615, 108.97], "toward": 0, "high": 0.41, "long": 1.99, "what": "white"},
-    {"text": "at Little Falls", "at": [4.23, -0.0615, 108.5], "toward": 0, "high": 0.23, "long": 2.28, "what": "white"}
+    {"text": "NJ TRANSIT", "at": [0.7, -0.0865, 110.55], "toward": 0, "high": 0.087, "long": 0.79, "what": "black"},
+    {"text": "Montclair State University", "at": [2.19, -0.0615, 110.16], "toward": 0, "high": 0.205, "long": 3.71, "what": "white"},
+    {"text": "Station", "at": [2.18, -0.0615, 109.82], "toward": 0, "high": 0.21, "long": 1.02, "what": "white"},
+    {"text": "at Little Falls", "at": [2.17, -0.0615, 109.58], "toward": 0, "high": 0.118, "long": 1.17, "what": "white"}
    ]
   }
  ]

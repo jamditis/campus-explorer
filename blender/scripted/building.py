@@ -55,6 +55,7 @@ from schmitthall import model as schmitt_hall
 from sinatrahall import model as sinatra_hall
 from spraguelibrary import model as sprague_library
 from stationdeck import model as station_deck
+from stationground import model as station_ground
 from stonebohn import model as cast_seats
 from stonehall import model as stone_hall
 from streetcrossing import model as street_crossing
@@ -72,9 +73,12 @@ PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
 EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
+    "arch_fence": station_ground.build_arch_fence,
     "awning": shelters.build_awning,
+    "bin_screens": station_ground.build_screens,
     "blanton_hall": blanton_hall.build,
     "bohn_hall": bohn_hall.build,
+    "bus_shelter": station_ground.build_shelter,
     "calcia_hall": calcia_hall.build,
     "carparc_diem": carparc_diem.build,
     "ccom_exterior": ccom_exterior.build,
@@ -94,6 +98,7 @@ EXTERIOR_MODELS = {
     "ice_arena": ice_arena.build,
     "heights_station": heights_station.build,
     "ground_box": crossings_ground.build,
+    "ground_strip": station_ground.build_strip,
     "guard_rail": village_court.build_guard_rail,
     "hawk_crossings": hawk_crossings.build,
     "kasser_access": kasser_access.build,
@@ -133,6 +138,7 @@ EXTERIOR_MODELS = {
     "round_shelter": shelters.build_round,
     "sams_place_exterior": sams_place.build,
     "station_deck": station_deck.build,
+    "station_things": station_ground.build_station_things,
     "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
     "step_cheeks": crossings_ground.build_cheeks,

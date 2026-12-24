@@ -455,6 +455,20 @@
       "x": -124.68,
       "z": -974.01,
       "source": "the model (blender/scripted/stationdeck/), after photographs"
+    },
+    {
+      "osm": "node/7009814504",
+      "name": "Montclair State University station: the west hall, from the plaza",
+      "x": -39.36,
+      "z": -1078.69,
+      "source": "the model (blender/scripted/msustation/), after photographs and the laser scan"
+    },
+    {
+      "osm": "node/7009814504",
+      "name": "Montclair State University station: the east hall, from the running track",
+      "x": -17.06,
+      "z": -1045.6,
+      "source": "the model (blender/scripted/msustation/), after photographs and the laser scan"
     }
   ]
 }
