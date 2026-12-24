@@ -379,6 +379,7 @@ function flared({ x, y, z, r, kids }, S) {
   return o;
 }
 const KEEP = 0.36; // the middle version keeps the twigs of the lowest ranks, this share of them, each wider by what the others leave open
+const spray = a => { while (a.lv > 4 && a.parent.lv > 3) a = a.parent; return a.rank; }; // a twig's rank there is that of the branch it grows on: both stay or both go
 const BENDS = 1.16; // and by what its limbs lose: they run straight past every second bud and end in a point (measured, tests: both versions show as much wood)
 /**
  * A grown tree as triangles. Thick wood is a tube. Thin wood is a ribbon two points wide that the shader (growntrees.js)
@@ -398,7 +399,7 @@ export function* mesh(tree, { mid = false, open = null, leafy = false } = {}) {
   let cap = 0, all = 0, kept = 0; const twigs = [];
   for (const a of axes) {
     cap += (a.x.length + (a.parent ? 4 : 5)) * (a.r[0] > thick ? 11 : 2) + 2;
-    if (mid && a.lv >= 4) { all += shown(a); if (a.rank < KEEP) { kept += a.len * a.r[0]; twigs.push(a); } }
+    if (mid && a.lv >= 4) { all += shown(a); if (spray(a) < KEEP) { kept += a.len * a.r[0]; twigs.push(a); } }
     if (!mid && one(a)) twigs.push(a);
   }
   const P = new Int16Array(cap * 4), N = new Int8Array(cap * 4), L = new Int16Array(cap * 4), C = new Uint8Array(cap * 4), I = new Uint16Array(cap * 6);
@@ -449,7 +450,7 @@ export function* mesh(tree, { mid = false, open = null, leafy = false } = {}) {
   }
   for (const a of twigs) {
     if (++c % 500 === 0) yield;
-    const { x, y, z, r, low, rank } = a, e = x.length - 1, l = Math.hypot(x[e] - x[0], y[e] - y[0], z[e] - z[0]) || 1, w = r[0] * wide, h = 0.9 * rank / (mid ? KEEP : 1);
+    const { x, y, z, r, low } = a, e = x.length - 1, l = Math.hypot(x[e] - x[0], y[e] - y[0], z[e] - z[0]) || 1, w = r[0] * wide, h = 0.9 * (mid ? spray(a) / KEEP : a.rank);
     const at = (i, v) => put(x[i], y[i], z[i], h, 0, 0, (x[e] - x[0]) / l, (y[e] - y[0]) / l, (z[e] - z[0]) / l, v, r[0], low[e]), p = at(0, -w), q = at(0, w);
     if (forks(a)) { const s = at(e, -r[e]); tri(p, q, s); tri(s, q, at(e, r[e])); } else tri(p, q, at(e, TIP));
   }

@@ -679,7 +679,7 @@ of it by the distance from the eye to its foot (metres):
 | High | under 58 | 58 to 320 | 320 to 2,600 | past 60 |
 | Lite profile | under 40 | none | 40 to 2,600 | as its quality |
 
-The numbers are `TREE_NEAR`, `SWAP` and `SHRUB_REACH` in `viewer/treelod-math.js`. Tile far versions (`world.js`, 260 / 420 / 650 m) and
+The numbers are `TREE_NEAR`, `BARE_NEAR` (farther for a tree over 15 m), `SWAP` and `SHRUB_REACH` in `viewer/treelod-math.js`. Tile far versions (`world.js`, 260 / 420 / 650 m) and
 the screen-size cull (`look.js`) apply as before.
 
 - **From the file to a tree.** `trees.prepare(root)` takes the trees out of a tile's scene, or out of its far version's, before

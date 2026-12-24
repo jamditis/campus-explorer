@@ -8,7 +8,7 @@ import { leavesOf, cards } from './crown-math.js';
 import { leafAtlas } from './leaf-math.js';
 import { leafTexture, leafGeometry, leafMaterial, leafDepth, woodShade, woodSway } from './leaves.js';
 import { fadeMesh, readTarget, TARGET, upload } from './treecards.js';
-import { TREE_NEAR, swapTo, swapStep, swapBand } from './treelod-math.js';
+import { TREE_NEAR, nearFor, swapTo, swapStep, swapBand } from './treelod-math.js';
 import { sheds } from './treecards-math.js';
 
 const SLICE_MS = [6, 30]; // of idle time at once: the first where frames come fast, up to the second where one takes long (a tenth of the time between two slices)
@@ -241,7 +241,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     t.inLeaf = !leaf || cut ? t.toLeaf : Math.max(t.inLeaf, LEAST * t.toLeaf); t.inWood = !wood || cut ? t.toWood : Math.max(t.inWood, LEAST * t.toWood);
     t.leafAt = t.woodAt = null; if (t.inLeaf !== t.toLeaf || t.inWood !== t.toWood) moving.push(t);
     if (t.inLeaf > 0) leaf.at[d < TREE_NEAR || !leaf.at[1] ? 0 : 1].trees.push(t);
-    if (t.inWood > 0) wood.at[d < bareNear ? 0 : 1].trees.push(t);
+    if (t.inWood > 0) wood.at[d < nearFor(bareNear, t.h ?? 0) ? 0 : 1].trees.push(t);
   }
   const order = (a, b) => a.stripped - b.stripped || a.d - b.d; // front to back, those that bring their wood first
   function end() {
