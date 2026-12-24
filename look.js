@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, ASPHALT, asphaltGain } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
@@ -167,7 +167,7 @@ const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [1.04, 1.0, 0.92, 0.55], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 // the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
 // drone photographs of Cole Hall: from tile to tile the light differs by 5 % and red against green by 6 % (standard
@@ -980,6 +980,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 `)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
+          ${land ? 'float caRoad = 0.0; // the share of the street map\'s asphalt' : ''}
           float caGlow = 0.0; // the share of its light the ground gives after dark
           ${far ? 'float caLean = 0.0; // how far its normal leans toward the eye' : ''}
           float caDist = length(vCaPos - cameraPosition);
@@ -1080,8 +1081,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             if (streetOn > 0.0 && suv.x > 0.0 && suv.y > 0.0 && suv.x < 1.0 && suv.y < 1.0) {
               float sd = (texture2D(streetMap, suv).r * 255.0 - ${STREET.zero.toFixed(1)}) / ${STREET.scale.toFixed(2)};
               float soft = max(0.06, 0.7 * length(vec2(dFdx(sd), dFdy(sd)))); // the edge a pixel wide, across it
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${STREET.tone.join(', ')}), smoothstep(-soft, soft, sd));
-              wxHold = mix(wxHold, 0.30, smoothstep(-soft, soft, sd));
+              caRoad = smoothstep(-soft, soft, sd);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${STREET.tone.join(', ')}), caRoad);
+              wxHold = mix(wxHold, 0.30, caRoad);
               caGlow = smoothstep(${STREET_GLOW.edge.map(v => v.toFixed(1)).join(', ')}, sd) * smoothstep(${STREET_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, length(vCaPos.xz)); // farview-math.js streetGlow
             }
           }` : ''}
@@ -1100,7 +1102,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // shares out (its /*caWet*/ mark) is not cut again
         .replace('#include <aomap_fragment>', far && !sh.fragmentShader.includes('/*caWet*/') ? `#include <aomap_fragment>
           { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
-        .replace('/*caWet*/', ' + (1.0 - tpSpec) * caWet');
+        // so do the far streets, which shine as the model's roads do
+        .replace('/*caWet*/', ` + (1.0 - tpSpec) * ${land ? 'max(caWet, caRoad)' : 'caWet'}`);
     };
     m.customProgramCacheKey = () => key + { houses: '_canopyH', far: '_canopyF', terrain: '_canopyT' }[kind];
     m.needsUpdate = true;
@@ -1122,10 +1125,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     m.envMapIntensity = ENV[cat] ?? 0.5;
     const isAsphalt = cat === 'asphalt';
     if (isAsphalt && !m.map) {
-      // asphalt colours sampled from the ortho come out far too pale (up to linear 0.58, like fresh concrete). Keep
-      // each surface's relative tone, between the tones the photographs show: 0.11 (the old roads) to 0.19 (grey lots)
-      const l = m.color.r * 0.2126 + m.color.g * 0.7152 + m.color.b * 0.0722;
-      if (l > 0) m.color.multiplyScalar(THREE.MathUtils.clamp(l * 0.42, 0.11, 0.19) / l);
+      m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;

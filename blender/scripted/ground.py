@@ -31,6 +31,7 @@ GRID = 2.0  # spacing of the points that make the ground follow the terrain, met
 TILE = 160.0
 LIP = 0.6  # depth of the skirt that closes any crack along the footprint edge
 CURB_H, CURB_W = 0.15, 0.15
+CURB_FLAT = 0.01  # metres: a roadworks curb keeps the points that hold it this close to its road
 # the neighbour's ground this far over the footprint edge gets a face up to it, seen from this side;
 # at 5 cm the steps below it showed the sky through as white slits along a road's verge
 BANK = 0.02
@@ -458,6 +459,10 @@ def curbs(lay, terrain):
             0.8,
         )
         zf = terrain.surface(np.array([p[0] for p in dense]), np.array([p[1] for p in dense]), True)
+        if lay["roadworks"]:  # long, straight and even: a face as long as the curb stays so
+            at = [(*p, float(z)) for p, z in zip(dense, zf, strict=True)]
+            keep = geom.thin(at, CURB_FLAT)
+            dense, back, zf = ([v[i] for i in keep] for v in (dense, back, zf))
         verts, faces = [], []
         for i, (f, bk) in enumerate(zip(dense, back, strict=True)):
             verts += [

@@ -42,6 +42,7 @@ WIDTH = {
 }
 SMALL = {"driveway": 3.0, "parking_aisle": 6.0, "alley": 4.0}  # service=*
 STEP, SHORT = 2.0, 16.0  # metres: samples along a street, and the shortest piece worth drawing
+TOUCH = 0.4  # share of a car park's edge that may lie on what the model draws
 
 
 def width(tags):
@@ -80,6 +81,18 @@ def missing(line, have):
     long = lambda r: sum(math.dist(a, b) for a, b in zip(r, r[1:], strict=False))  # noqa: E731
     # a short whole street (a drive) stays; a short leftover of a longer one does not
     return [r for r in parts if len(r) > 1 and (len(r) == len(pts) or long(r) >= SHORT)]
+
+
+
+def open_lot(ring, have):
+    """Whether the car park `ring` (its first point not said again) is one that the model does not
+    have. A corner of it may touch a road that the model has; its middle and most of its edge may not."""
+    mid = [sum(v) / len(ring) for v in zip(*ring, strict=True)]
+    edge = []
+    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+        n = max(1, math.ceil(math.dist(a, b) / STEP))
+        edge += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+    return not have(*mid) and sum(have(*p) for p in edge) < TOUCH * len(edge)
 
 
 def field(streets, lots, half=HALF, res=RES):
@@ -217,8 +230,7 @@ def main(out, dump, *files):
             total += sum(math.dist(a, b) for p in parts for a, b in zip(p, p[1:], strict=False))
         elif tags.get("amenity") == "parking" and tags.get("parking", "surface") == "surface":
             if len(pts) > 3 and pts[0] == pts[-1]:
-                mid = np.mean(pts[:-1], axis=0)
-                if not drawn(*mid) and not any(drawn(*p) for p in pts[:-1]):
+                if open_lot(pts[:-1], drawn):
                     lots.append(pts[:-1])
     pixels = encode(field(streets, lots))
     Image.fromarray(pixels, "L").save(out, quality=90, method=6)  # 6 cm off on average

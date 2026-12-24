@@ -63,6 +63,13 @@ class StreetMap(unittest.TestCase):
         self.assertEqual(self.m.missing([(-50, 0), (50, 0)], lambda x, y: abs(x) > 5), [])
         self.assertEqual(self.m.missing([(-50, 0), (50, 0)], lambda x, y: True), [])
 
+    def test_a_car_park_that_touches_a_road_of_the_model_stays(self):
+        lot = [(0, 0), (60, 0), (60, 40), (0, 40)]
+        self.assertTrue(self.m.open_lot(lot, lambda x, y: False))
+        self.assertTrue(self.m.open_lot(lot, lambda x, y: x + y > 92), "one corner at the road")
+        self.assertFalse(self.m.open_lot(lot, lambda x, y: x > 25), "its middle is the model's")
+        self.assertFalse(self.m.open_lot(lot, lambda x, y: y < 12), "a long side is the model's")
+
     def test_the_picture_keeps_the_distance(self):
         d = np.array([[-9.0, -1.0, 0.0, 1.0, 3.0]])
         back = self.m.metres(self.m.encode(d))

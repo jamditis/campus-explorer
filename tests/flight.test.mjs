@@ -17,6 +17,8 @@ test('the limit is the campus tile box grown by the margin, inside the far-field
   assert.equal(L.y1, 100 + span * CEILING_SPAN);
   assert.ok(L.y1 > 100 + span * 1.05);
   assert.equal(flightLimit([], {}), null);
+  // the highway's tiles past the campus (schedule.js FRAME) do not move it
+  assert.deepEqual(flightLimit([...TILES, { center: [1520, -1360] }, { center: [-400, -1920] }], { skirtHalf: 2000, floorY: 100 }), L);
 });
 
 test('inside and away from the limit the velocity is unchanged', () => {

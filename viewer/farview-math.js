@@ -2,6 +2,7 @@
 // Land Cover, both built by tools/farview/build_farview.py): where they lie in the viewer frame and how a cover share
 // becomes visible crowns. Pure, no imports from three; look.js draws them. The towers past them: viewer/skyline.js.
 import { cellDice } from './noise-math.js';
+import { ROAD_ASPHALT, asphaltTone } from './tone.js';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -67,8 +68,9 @@ export const LAND_LIFT = [0.87, 0.98, 0.68], WATER_LIFT = [1.75, 1.95, 1.75];
 /** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
 export const LAND_BASE = [0.098, 0.141, 0.048];
 /** The street map (streetmap.webp, tools/web-export/streetmap.py): the pixel value at a street's edge and per metre from it, and the
- * asphalt's albedo (linear): the old roads of the photographs, the lowest tone look.js gives the modelled ones. */
-export const STREET = { zero: 128, scale: 31.75, tone: [0.115, 0.11, 0.103] };
+ * asphalt's albedo (linear): what look.js makes of a road of the scripted build, so a road that goes on from the model onto
+ * the far land keeps its tone. */
+export const STREET = { zero: 128, scale: 31.75, tone: asphaltTone(ROAD_ASPHALT) };
 /**
  * The greens of the shrubs' leaves, linear, deep inside to mid outside: as light as the trees' (treecards-math.js GREEN) and a little less yellow, as the hedges and bushes before
  * Chapin and Cole Halls are in ground photographs of summer 2026 (red to green .59 to .71, their maples .70). How the light and dark of a leaf's picture runs between the two: UNVERIFIED.

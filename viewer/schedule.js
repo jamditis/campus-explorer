@@ -204,14 +204,22 @@ export function tileAt(tiles, x, z) {
 }
 
 /**
- * Union of the centred tiles' squares in viewer metres (x east, z south), or null when
+ * Where the campus and its streets end toward the highway, viewer metres (x east, z south). US 46 is modelled on past this,
+ * to the edge of the near land, so that no road ends in sight. Tiles out there stream in like any other, but they are not
+ * part of the campus that the overview, the minimap and the flight limit are measured round.
+ */
+export const FRAME = { x1: 1120, z0: -1600 };
+export const inFrame = t => hasCentre(t) && t.center[0] < FRAME.x1 && t.center[1] > FRAME.z0;
+
+/**
+ * Union of the squares of the centred tiles inside FRAME in viewer metres (x east, z south), or null when
  * there are none.
  */
 export function boundsOf(tiles) {
   if (!Array.isArray(tiles)) return null;
   let b = null;
   for (const t of tiles) {
-    if (!hasCentre(t)) continue;
+    if (!inFrame(t)) continue;
     const [cx, cz] = t.center;
     if (!b) b = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
     b.minX = Math.min(b.minX, cx - HALF);
