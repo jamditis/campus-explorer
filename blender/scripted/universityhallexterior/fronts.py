@@ -28,6 +28,7 @@ class Round:
     def __init__(self, centre, radius, flat):
         self.wall, self.radius, self.level = bow.Bow(centre, radius), radius, flat
         self.turn = math.acos((centre[1] - flat) / radius) * radius  # `a` of the corner
+        self.bends = -self.turn, self.turn
 
     def a(self, place):
         if not isinstance(place, list):
@@ -178,7 +179,7 @@ def _joints(wall, a0, a1, stone, odd):
         shift = odd / 2 if len(marks) == 2 else (1 + odd) / 2
         steps_ = (p + (k + shift) * (q - p) / count for k in range(count))
         out += [c for c in steps_ if len(marks) == 2 or p + 0.1 < c < q - 0.1]
-    return out
+    return [c for c in out if all(abs(c - b) > 0.1 for b in getattr(wall, "bends", ()))]
 
 
 def lifted(b, by):

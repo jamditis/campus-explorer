@@ -64,6 +64,22 @@ class Solids(unittest.TestCase):
         ]
         self.assertEqual(shared_planes(flat, whole)[:20], [])
 
+    def test_no_face_folds_over_itself(self):
+        """Where a moulding runs round a block that is narrower than twice its depth, the inner
+        edges of its ends cross, and a piece of them would be seen from behind."""
+        for key, (parts, _) in ALL.items():
+            for f in faces_of(parts):
+                if len(f) < 4:
+                    continue
+                n, _ = plane(f)
+                i, j = ((1, 2), (2, 0), (0, 1))[max(range(3), key=lambda k: abs(n[k]))]
+                flat = [(p[i], p[j]) for p in f]
+                sides = list(zip(flat, [*flat[1:], flat[0]], strict=True))
+                for (a, b), (c, d) in combinations(sides, 2):
+                    if len({a, b, c, d}) == 4:
+                        apart = turn(a, b, c) * turn(a, b, d), turn(c, d, a) * turn(c, d, b)
+                        self.assertFalse(max(apart) < -1e-12, (key, f[:4]))
+
     def test_the_materials_are_those_in_use(self):
         used = {k.removeprefix("round ") for parts, _ in ALL.values() for k, f in parts if f}
         self.assertEqual(used, set(materials.MATERIALS))
