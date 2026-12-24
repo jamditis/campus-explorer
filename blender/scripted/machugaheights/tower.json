@@ -1,0 +1,338 @@
+{
+ "zone": "Machuga Heights tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "sign": {
+    "side": "west",
+    "text": "MACHUGA HEIGHTS",
+    "at": [
+     7.6,
+     2.0
+    ],
+    "z": [
+     140.71,
+     141.1
+    ],
+    "off": [
+     0.03,
+     0.09
+    ]
+   },
+   "style": "machuga_heights",
+   "label": "the tower",
+   "frame": {
+    "origin": [
+     209.6,
+     738.14
+    ],
+    "toward": [
+     0.131461,
+     0.991321
+    ]
+   },
+   "evidence": "Outline and heights: the laser scan of 2023, planes fitted to the walls and roofs. Windows, raised surrounds, belts, belvedere, rails, roof and letters: a photograph from the ground at the tower's foot and a drone photograph from the west (cameras fitted to the scan within about a pixel).",
+   "unverified": "The south and east faces repeat the west face where a photograph shows them only from afar.",
+   "s": [
+    1.15,
+    8.38
+   ],
+   "u": [
+    0.95,
+    8.3
+   ],
+   "foot": 126.9,
+   "tan": 134.9,
+   "joints": [
+    131.2,
+    134.2,
+    134.52,
+    138.16,
+    141.0,
+    143.87
+   ],
+   "joint": {
+    "wide": 0.02,
+    "proud": 0.014
+   },
+   "window": {
+    "back": 0.09,
+    "bar": 0.05,
+    "deep": 0.03,
+    "tall": 1.48,
+    "frame": "bronze",
+    "pane": "glass",
+    "surround": [
+     0.12,
+     0.03
+    ],
+    "sill": [
+     0.2,
+     0.08,
+     0.12
+    ],
+    "grille": [
+     0.022,
+     2,
+     2
+    ],
+    "kinds": {
+     "S": [
+      [
+       [
+        -0.445,
+        0.445
+       ],
+       [
+        [
+         -0.395,
+         0.395
+        ]
+       ]
+      ]
+     ],
+     "M": [
+      [
+       [
+        -0.95,
+        0.95
+       ],
+       [
+        [
+         -0.9,
+         -0.1
+        ],
+        [
+         0.1,
+         0.9
+        ]
+       ]
+      ]
+     ]
+    }
+   },
+   "profiles": {
+    "cornice": [
+     [
+      -0.05,
+      -0.42
+     ],
+     [
+      0.07,
+      -0.42
+     ],
+     [
+      0.09,
+      -0.25
+     ],
+     [
+      0.17,
+      -0.2
+     ],
+     [
+      0.24,
+      -0.1
+     ],
+     [
+      0.24,
+      0
+     ],
+     [
+      -0.05,
+      0.06
+     ]
+    ],
+    "belt": [
+     [
+      -0.05,
+      -0.52
+     ],
+     [
+      0.05,
+      -0.52
+     ],
+     [
+      0.07,
+      -0.34
+     ],
+     [
+      0.12,
+      -0.31
+     ],
+     [
+      0.13,
+      -0.2
+     ],
+     [
+      0.21,
+      -0.14
+     ],
+     [
+      0.21,
+      0
+     ],
+     [
+      -0.05,
+      0.07
+     ]
+    ]
+   },
+   "belts": [
+    [
+     "cornice",
+     147.24
+    ],
+    [
+     "belt",
+     135.36
+    ]
+   ],
+   "columns": [
+    [
+     -2.28,
+     "S"
+    ],
+    [
+     0,
+     "M"
+    ],
+    [
+     2.28,
+     "S"
+    ]
+   ],
+   "surround": {
+    "wide": 0.27,
+    "edge": 0.02,
+    "out": 0.045,
+    "over": 0.12,
+    "under": 0.34,
+    "sill": 0.17,
+    "sill_out": 0.055,
+    "pairs": [
+     [
+      135.95,
+      138.85
+     ],
+     [
+      141.7,
+      144.55
+     ]
+    ]
+   },
+   "faces": {
+    "west": {
+     "columns": [
+      0,
+      1,
+      2
+     ],
+     "base": [
+      [
+       131.9,
+       1.95,
+       [
+        0,
+        1,
+        2
+       ]
+      ],
+      [
+       127.87,
+       1.98,
+       [
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "south": {
+     "columns": [
+      0,
+      1,
+      2
+     ],
+     "base": [
+      [
+       131.9,
+       1.95,
+       [
+        0,
+        1,
+        2
+       ]
+      ]
+     ]
+    },
+    "north": {
+     "columns": [
+      1,
+      2
+     ],
+     "base": [
+      [
+       131.9,
+       1.95,
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       127.87,
+       1.98,
+       [
+        1,
+        2
+       ]
+      ]
+     ]
+    }
+   },
+   "belvedere": {
+    "z": [
+     147.66,
+     151.65
+    ],
+    "thick": 0.35,
+    "openings": [
+     [
+      -2.28,
+      0.43
+     ],
+     [
+      0,
+      0.935
+     ],
+     [
+      2.28,
+      0.43
+     ]
+    ]
+   },
+   "rail": {
+    "top": 148.42,
+    "step": 0.13,
+    "bar": 0.022
+   },
+   "roof": {
+    "s": [
+     0.22,
+     9.12
+    ],
+    "u": [
+     0.15,
+     9.08
+    ],
+    "z": [
+     152.53,
+     153.05
+    ],
+    "lower": 0.25,
+    "step": 0.12,
+    "rise": 0.12
+   }
+  }
+ ]
+}

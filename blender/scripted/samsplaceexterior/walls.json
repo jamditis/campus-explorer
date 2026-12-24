@@ -1,0 +1,675 @@
+{
+ "zone": "samsplaceexterior_walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "sams_place_exterior",
+   "label": "Sam's Place",
+   "frame": {
+    "origin": [
+     173.5,
+     676
+    ],
+    "toward": [
+     0.121367,
+     0.992608
+    ]
+   },
+   "ring": [
+    [
+     -6.4,
+     -15.75
+    ],
+    [
+     2.4,
+     -15.75
+    ],
+    [
+     2.4,
+     -24.9
+    ],
+    [
+     5.0,
+     -24.9
+    ],
+    [
+     8.4,
+     -21.05
+    ],
+    [
+     9.75,
+     -15.9
+    ],
+    [
+     56.7,
+     -28.55
+    ],
+    [
+     56.7,
+     -13.4
+    ],
+    [
+     61.25,
+     -13.4
+    ],
+    [
+     61.25,
+     -0.35
+    ],
+    [
+     0.72,
+     -0.35
+    ],
+    [
+     0.72,
+     -6.85
+    ],
+    [
+     -6.4,
+     -6.85
+    ]
+   ],
+   "foot": 126.7,
+   "floor": 131.2,
+   "thick": 0.5,
+   "sides": {
+    "south_wall": 0,
+    "wing": 6,
+    "east": 7,
+    "north": 8,
+    "west": 9,
+    "south": 10,
+    "bay": 11
+   },
+   "arches": {
+    "west": {
+     "at": [
+      3.2,
+      7.167,
+      11.134,
+      15.101,
+      19.068,
+      23.035,
+      27.002,
+      30.969,
+      34.936,
+      38.903,
+      42.87,
+      46.837,
+      50.804,
+      54.771,
+      58.738
+     ],
+     "half": 1.53,
+     "crown": 134.0,
+     "a": [
+      0,
+      60.53
+     ],
+     "open": [
+      23.035
+     ]
+    },
+    "north": {
+     "at": [
+      -2.65,
+      -6.7,
+      -10.75
+     ],
+     "half": 1.525,
+     "crown": 134.0,
+     "a": [
+      0,
+      12.55
+     ],
+     "open": []
+    },
+    "south": {
+     "at": [
+      -2.78
+     ],
+     "half": 1.5,
+     "crown": 134.0,
+     "a": [
+      0.5,
+      4.15
+     ],
+     "open": []
+    }
+   },
+   "blocks": [
+    {
+     "s": [
+      58.7,
+      60.75
+     ],
+     "u": [
+      -13.4,
+      -12.9
+     ]
+    }
+   ],
+   "hall": {
+    "ring": [
+     [
+      -6.4,
+      -15.75
+     ],
+     [
+      2.4,
+      -15.75
+     ],
+     [
+      2.4,
+      -24.9
+     ],
+     [
+      5.0,
+      -24.9
+     ],
+     [
+      8.4,
+      -21.05
+     ],
+     [
+      9.75,
+      -15.9
+     ],
+     [
+      56.7,
+      -28.55
+     ],
+     [
+      56.7,
+      -13.4
+     ],
+     [
+      58.7,
+      -13.4
+     ],
+     [
+      58.7,
+      -3.1
+     ],
+     [
+      2.7,
+      -3.1
+     ],
+     [
+      2.7,
+      -4.5
+     ],
+     [
+      0.72,
+      -4.5
+     ],
+     [
+      0.72,
+      -6.85
+     ],
+     [
+      -6.4,
+      -6.85
+     ]
+    ],
+    "top": 135.05,
+    "sides": {
+     "arcade": 9,
+     "dock": 0
+    },
+    "windows": [
+     7.167,
+     11.134,
+     15.101,
+     19.068,
+     23.035,
+     27.002,
+     30.969,
+     34.936,
+     38.903,
+     42.87,
+     46.837,
+     50.804,
+     54.771
+    ],
+    "window": {
+     "half": 1.53,
+     "crown": 134.0,
+     "foot": 131.4,
+     "under": 0.1,
+     "bar": 0.1,
+     "mullion": 0.18,
+     "cross": 0.05,
+     "bar_at": 132.38,
+     "back": 0.12,
+     "deep": 0.04
+    }
+   },
+   "entrance": {
+    "at": 19.068,
+    "foot": 131.2,
+    "leaf": [
+     1.0,
+     133.15
+    ],
+    "gap": 0.008,
+    "rim": 0.11,
+    "low": 0.28,
+    "about": "a pair of glazed doors that are shut: the dining floor has no interior in the model"
+   },
+   "ceiling": {
+    "z": [
+     134.25,
+     134.4
+    ],
+    "ring": [
+     [
+      1.2,
+      -4.52
+     ],
+     [
+      2.72,
+      -4.52
+     ],
+     [
+      2.72,
+      -3.12
+     ],
+     [
+      58.72,
+      -3.12
+     ],
+     [
+      58.72,
+      -12.92
+     ],
+     [
+      60.77,
+      -12.92
+     ],
+     [
+      60.77,
+      -0.83
+     ],
+     [
+      1.2,
+      -0.83
+     ]
+    ]
+   },
+   "impost": {
+    "z": [
+     132.25,
+     132.47
+    ],
+    "out": 0.06,
+    "sides": [
+     11,
+     12
+    ],
+    "ends": {
+     "west": [
+      -0.06,
+      0.06
+     ],
+     "north": [
+      -0.06,
+      -0.062
+     ],
+     "south": [
+      0.062,
+      2.35
+     ]
+    }
+   },
+   "band": {
+    "sides": [
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "profile": [
+     [
+      -0.03,
+      130.95
+     ],
+     [
+      0.05,
+      130.95
+     ],
+     [
+      0.05,
+      131.17
+     ],
+     [
+      0.035,
+      131.185
+     ],
+     [
+      -0.03,
+      131.185
+     ]
+    ]
+   },
+   "rail": {
+    "top": 1.07,
+    "foot": 0.11,
+    "step": 0.125,
+    "bar": 0.018,
+    "post": 0.05,
+    "posts": 1.55,
+    "rail": [
+     0.05,
+     0.045
+    ],
+    "in": 0.16
+   },
+   "lower": {
+    "proud": 0.035,
+    "back": 0.1,
+    "gap": 0.006,
+    "z": [
+     127.68,
+     129.18
+    ],
+    "surrounds": [
+     [
+      [
+       57.55,
+       60.0
+      ],
+      [
+       127.45,
+       129.42
+      ]
+     ],
+     [
+      [
+       53.57,
+       56.02
+      ],
+      [
+       127.45,
+       129.42
+      ]
+     ],
+     [
+      [
+       49.6,
+       52.05
+      ],
+      [
+       127.45,
+       129.42
+      ]
+     ],
+     [
+      [
+       45.65,
+       48.1
+      ],
+      [
+       127.45,
+       129.42
+      ]
+     ],
+     [
+      [
+       41.5,
+       44.3
+      ],
+      [
+       126.95,
+       129.3
+      ]
+     ],
+     [
+      [
+       38.2,
+       40.7
+      ],
+      [
+       126.95,
+       129.3
+      ]
+     ]
+    ],
+    "windows": [
+     [
+      58.77,
+      "M"
+     ],
+     [
+      54.79,
+      "M"
+     ],
+     [
+      50.82,
+      "M"
+     ],
+     [
+      46.87,
+      "M"
+     ],
+     [
+      43.58,
+      "S"
+     ]
+    ],
+    "doors": [
+     [
+      [
+       41.76,
+       42.88
+      ],
+      [
+       127.0,
+       129.05
+      ],
+      1
+     ],
+     [
+      [
+       38.45,
+       40.42
+      ],
+      [
+       127.0,
+       129.05
+      ],
+      2
+     ],
+     [
+      [
+       33.88,
+       36.0
+      ],
+      [
+       126.95,
+       129.12
+      ],
+      2
+     ]
+    ],
+    "louvres": [
+     [
+      [
+       33.85,
+       35.97
+      ],
+      [
+       129.5,
+       130.2
+      ]
+     ]
+    ],
+    "sash": {
+     "back": 0.1,
+     "bar": 0.06,
+     "deep": 0.03,
+     "frame": "bronze",
+     "pane": "glass",
+     "surround": [
+      0,
+      0
+     ],
+     "sill": [
+      0,
+      0,
+      0
+     ],
+     "grille": [
+      0.022,
+      2,
+      2
+     ],
+     "kinds": {
+      "M": [
+       [
+        [
+         -1.0,
+         1.0
+        ],
+        [
+         [
+          -0.94,
+          -0.07
+         ],
+         [
+          0.07,
+          0.94
+         ]
+        ]
+       ]
+      ],
+      "S": [
+       [
+        [
+         -0.43,
+         0.43
+        ],
+        [
+         [
+          -0.37,
+          0.37
+         ]
+        ]
+       ]
+      ]
+     }
+    }
+   },
+   "signs": [
+    {
+     "side": "south",
+     "text": "SAM'S PLACE",
+     "at": [
+      -1.56,
+      -4.11
+     ],
+     "z": [
+      134.17,
+      134.42
+     ],
+     "off": [
+      0.02,
+      0.06
+     ]
+    },
+    {
+     "side": "north",
+     "text": "SAM'S PLACE",
+     "at": [
+      -5.4,
+      -8.0
+     ],
+     "z": [
+      134.12,
+      134.33
+     ],
+     "off": [
+      0.02,
+      0.06
+     ]
+    },
+    {
+     "side": "west",
+     "text": "SAM'S PLACE",
+     "at": [
+      59.85,
+      57.3
+     ],
+     "z": [
+      134.17,
+      134.42
+     ],
+     "off": [
+      0.02,
+      0.06
+     ]
+    }
+   ],
+   "lamps": [
+    {
+     "side": "west",
+     "at": [
+      56.15,
+      53.55,
+      49.57,
+      45.63,
+      41.13,
+      37.35,
+      33.5
+     ],
+     "z": [
+      128.32,
+      128.98
+     ],
+     "wide": 0.22,
+     "out": 0.13
+    },
+    {
+     "side": "north",
+     "at": [
+      -4.68,
+      -8.72
+     ],
+     "z": [
+      132.75,
+      133.45
+     ],
+     "wide": 0.22,
+     "out": 0.13
+    },
+    {
+     "side": "wing",
+     "at": [
+      -16.8,
+      -20.6
+     ],
+     "z": [
+      133.0,
+      133.7
+     ],
+     "wide": 0.22,
+     "out": 0.13
+    }
+   ],
+   "evidence": "Outline, floor and heights: the laser scan of 2023. The fifteen arches, their bands and rails, the lower storey's windows, doors and lamps: a drone photograph from the west (cameras fitted to the scan of 2023 within about a pixel); the windows and the door behind the arches, the south end and its name: a photograph from the ground at the south-west corner; the north end: an aerial photograph from the north. The name over the northmost arch of the west side: the same photograph from the ground. The plain wall and the door of the loading dock behind the building: a drone photograph from the east.",
+   "unverified": "The second leaf of the entrance door, which a pier hides: the photograph shows one glazed leaf in this arch. The south wall of the high block at the south-east corner, which no photograph shows, is drawn plain, with the bands of the west wall. The north side of the dock door, which Mills Hall hides, is set for a door 3.4 m wide. Trees hide the window under the second arch; it repeats its neighbours.",
+   "dock_door": {
+    "at": [
+     -5.05,
+     -1.65
+    ],
+    "z": [
+     131.33,
+     133.95
+    ],
+    "back": 0.25
+   }
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "zone": "blantonhall_ground",
+ "buildings": [
+  {
+   "name": "ground",
+   "style": "blanton_hall",
+   "evidence": "South-east passage: its back wall, windows, concrete strips and floor from the two photographs of 2017 and 2023, which meet within 5 cm there; the porch's doors and the oblique wall beside them the same way. Columns: the same grid as above. North-west front: the doors, window bands, vents and the two recesses from the drone photograph of January 2025. The east front's openings from the photograph of 2017 over the trees. Heights of the floors: laser scan of 2023.",
+   "unverified": "doors: the pairs on the east and the north-east front, whose leaves trees and the photograph's edge hide, and the doors in the two recesses on the north-west front. The west walls (the arcade's back wall with its glass doors, the wall beside the corner passage and the closed wall behind the power tower), the depth of the recesses on the north-west front and what stands in them, the walk of the west arcade, what the trees hide of the east front (the narrow panel behind the raised bed: the photograph has its upper half alone). The sills of the doors, which snow, trees or the edge of the picture hide: they are set 0.01 to 0.03 m over the floor or the ground before them in the scan. That the west side is an open arcade and has its glass entrance there shows in street pictures and in the student newspaper (https://themontclarion.org/news/red-hawks-fill-the-nest-on-move-in-day/).",
+   "frame": {"origin": [105.08, 413.68], "toward": [0.930034, 0.367472]},
+   "outline": [[-0.08, -0.84], [78.38, -0.84], [107.4, 28.2], [94.7, 40.98], [16.3, 40.98], [-12.7, 12.0]],
+   "foot": 135.45, "top": 139.97,
+   "glazing": {"bar": 0.06, "back": 0.06, "deep": 0.04, "stile": 0.1, "kick": 0.22},
+   "walls": {
+    "ring": [[4.1, 3.44], [41.4, 3.44], [41.4, 7.56], [53.44, 7.56], [61.64, -0.64], [78.297, -0.64], [107.127, 28.19], [94.637, 40.68], [45.1, 40.68], [45.1, 36.5], [41.25, 36.5], [41.25, 38.5], [36, 38.5], [36, 30], [12, 12], [3.6, 3.94]],
+    "flat": [
+     {"side": 0, "s": [4.12, 4.7], "z": [135.5, 139.95], "d": -0.05, "what": "concrete"},
+     {"side": 0, "s": [12.2, 12.8], "z": [135.5, 139.95], "d": -0.05, "what": "concrete"},
+     {"side": 0, "s": [20.45, 20.95], "z": [135.5, 139.95], "d": -0.05, "what": "concrete"},
+     {"side": 0, "s": [28.6, 29.1], "z": [135.5, 139.95], "d": -0.05, "what": "concrete"},
+     {"side": 0, "s": [36.75, 37.3], "z": [135.5, 139.95], "d": -0.05, "what": "concrete"},
+     {"side": 2, "s": [44.87, 45.75], "z": [135.5, 139.95], "d": -0.12, "what": "concrete"},
+     {"side": 2, "s": [45.28, 45.32], "z": [135.5, 139.95], "d": 0.05, "what": "black"},
+     {"side": 5, "a": [11.75, 15.55], "z": [135.5, 139.8], "d": 0.03, "what": "pale"},
+     {"side": 5, "a": [0.3, 40.6], "z": [139.7, 139.95], "d": -0.065, "what": "band"},
+     {"side": 5, "a": [19.3, 40.6], "z": [135.5, 137.45], "d": -0.05, "what": "concrete"},
+     {"side": 7, "s": [85.98, 84.22], "z": [136.75, 139.6], "d": 0.06, "what": "black"},
+     {"side": 7, "s": [85.9, 85.13], "z": [136.83, 139.55], "d": 0.1, "what": "door"},
+     {"side": 7, "s": [85.07, 84.3], "z": [136.83, 139.55], "d": 0.1, "what": "door"},
+     {"side": 7, "s": [54.95, 54.07], "z": [136.79, 139.45], "d": 0.05, "what": "black"},
+     {"side": 7, "s": [54.9, 54.12], "z": [136.82, 139.4], "d": 0.08, "what": "door"},
+     {"side": 7, "s": [53.0, 51.2], "z": [139.28, 139.6], "d": 0.04, "what": "black"}
+    ],
+    "glazed": [
+     {"side": 0, "s": [4.72, 4.9], "z": [136.9, 139.8]},
+     {"side": 0, "s": [5.7, 10.1], "z": [137.62, 139.8], "posts": [6.45, 8.27]},
+     {"side": 0, "s": [15.0, 20.4], "z": [137.62, 139.8], "posts": [16.75, 18.6]},
+     {"side": 0, "s": [21.05, 26.5], "z": [137.62, 139.8], "posts": [22.3, 24.65]},
+     {"side": 0, "s": [31.8, 36.7], "z": [137.62, 139.8], "posts": [33.1, 34.1, 34.9]},
+     {"side": 2, "s": [45.8, 53.2], "z": [136.74, 139.78], "posts": [46.82, 47.71, 48.62, 49.55, 50.48, 51.42, 52.35], "rails": [139.15], "doors": [1, 2]},
+     {"side": 4, "s": [61.88, 65.62], "z": [137.65, 139.8], "posts": [63.75], "back": 0.02, "deep": 0.05, "pane": "pink"},
+     {"side": 4, "s": [65.88, 69.72], "z": [137.65, 139.8], "posts": [67.8], "back": 0.02, "deep": 0.05},
+     {"side": 4, "s": [69.98, 73.82], "z": [137.65, 139.8], "posts": [71.9], "back": 0.02, "deep": 0.05},
+     {"side": 4, "s": [74.08, 77.84], "z": [137.65, 139.8], "posts": [75.94], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [0.17, 3.80], "z": [137.55, 139.7], "posts": [2.08], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [4.06, 7.67], "z": [137.45, 139.7], "posts": [5.87], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [7.93, 11.54], "z": [137.3, 139.7], "posts": [9.74], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [13.1, 14.2], "z": [137.45, 139.78], "pane": "pink"},
+     {"side": 5, "a": [19.55, 23.16], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [23.42, 27.03], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [27.29, 30.90], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [31.17, 34.77], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [35.04, 38.64], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 5, "a": [38.91, 40.68], "z": [137.45, 139.7], "back": 0.02, "deep": 0.05},
+     {"side": 6, "a": [0.37, 2.27], "z": [137.9, 139.8], "back": 0.02, "deep": 0.05},
+     {"side": 6, "a": [2.53, 6.14], "z": [137.9, 139.8], "posts": [4.33], "back": 0.02, "deep": 0.05},
+     {"side": 6, "a": [6.41, 10.01], "z": [138.87, 139.8], "posts": [8.2], "back": 0.02, "deep": 0.05},
+     {"side": 6, "a": [6.41, 10.01], "z": [138.4, 138.85], "back": 0.02, "deep": 0.05},
+     {"side": 7, "s": [77.72, 74.1], "z": [138.25, 139.7], "posts": [75.95], "pane": "glass"},
+     {"side": 7, "s": [73.5, 70.0], "z": [138.25, 139.7], "posts": [71.75], "pane": "glass"},
+     {"side": 7, "s": [48.74, 48.07], "z": [138.4, 139.46]}
+    ]
+   },
+   "inferred": {
+    "back": 0.16,
+    "flat": [
+     {"side": 11, "s": [39.8, 38.9], "z": [136.69, 139.05], "d": 0.05, "what": "black"},
+     {"side": 11, "s": [39.75, 38.95], "z": [136.74, 139.0], "d": 0.09, "what": "door"}
+    ],
+    "glazed": [
+     {"side": 5, "a": [15.68, 19.28], "z": [136.83, 139.7], "posts": [16.66, 17.55, 18.44], "rails": [139.1], "doors": [1, 2], "back": 0.02, "deep": 0.05},
+     {"side": 6, "a": [10.28, 13.89], "z": [136.82, 139.8], "posts": [11.24, 12.14, 13.04], "rails": [139.1], "doors": [1, 2], "back": 0.02, "deep": 0.05},
+     {"side": 9, "s": [44.6, 41.55], "z": [136.8, 139.8], "posts": [43.98, 43.08, 42.18], "rails": [139.1], "doors": [1, 2]}
+    ]
+   },
+   "west": {
+    "foot": 135.4, "ring": [[3.6, 3.94], [14, 12], [37.1, 29], [37.1, 40.68], [20.22, 40.68], [-6.46, 14.0]],
+    "flat": [],
+    "glazed": [
+     {"side": 5, "own": [3.3, 4.4], "z": [136.74, 139.0], "pane": "door"},
+     {"side": 4, "own": [2.6, 6.4], "z": [137.62, 139.8], "posts": [4.5]},
+     {"side": 4, "own": [14.0, 20.0], "z": [136.74, 139.8], "posts": [15.5, 16.4, 17.3, 18.5], "rails": [139.1], "doors": [1, 2]},
+     {"side": 4, "own": [26.0, 32.0], "z": [137.62, 139.8], "posts": [28.0, 30.0]}
+    ]
+   },
+   "columns": {
+    "width": 0.505, "d": [0.15, 0.645], "foot": 135.4, "top": 139.874, "face_top": 139.89, "porch_top": 143.424, "porch_face_top": 143.42,
+    "south_east": {"s": [0, 8.3165, 16.5165, 24.7165, 32.9165, 41.1165, 45.054, 45.4115, 53.4485, 61.6485, 65.7485, 69.8485, 73.9485], "porch": [45.4115, 53.4485]},
+    "halves": [45.054, 45.4115], "plain": 65.0, "west_lines": [5, 6, 7, 8]
+   },
+   "walks": {
+    "top": 136.72, "foot": {"passage": 135.6, "arcade": 135.65, "steps": 135.55},
+    "passage": [[0.02, -0.63], [61.4, -0.63], [53.45, 7.9], [41.0, 7.9], [41.0, 3.8], [4.3, 3.8], [3.96, 3.58]],
+    "arcade": [[0.02, -0.63], [3.96, 3.58], [4.0, 3.9], [-6.1, 14.05], [20.5, 40.78], [16.42, 40.78], [-12.41, 11.99]],
+    "steps": [[-0.35, -1.04], [24.7, -1.04], [24.7, -0.5], [-0.35, -0.5]], "step_z": 136.57
+   },
+   "ledge": {"a": 27.2, "d": [-0.15, 0.3], "z": [135.56, 137.3]},
+   "dock": {
+    "ring": [[74.6, 40.6], [86.0, 40.6], [85.97, 44.8], [84.6, 46.6], [83.1, 46.3], [82.8, 45.2], [81.81, 45.11], [79.64, 49.97], [78.91, 49.74], [74.6, 45.45]],
+    "z": [135.1, 136.77], "rail": {"ends": [[74.75, 45.35], [78.92, 49.52]], "high": [0.5, 1.0], "r": 0.025, "post": 1.4},
+    "evidence": "Laser scan of 2023: the platform at 136.78, the yard at 135.58 and the two bays that stand out like saw teeth (within 0.3 m). That it is a raised loading dock shows in public street pictures of 2019 to 2022 (docs/ROADMAP.md, Blanton Hall).",
+    "unverified": "The rail: pictures from the street show a galvanized one along the top, not where it ends. None across the platform to the west: the walk there is level with it."
+   },
+   "small": {
+    "globes": {"at": [[82.5, 140.32, 0.03], [70.24, 140.32, 0.03], [81.22, 139.84, 0.22]], "r": 0.12},
+    "floodlight": {"arm": [[35.2, 35.24], [-0.4, 0.05], [139.64, 139.68]], "head": [[35.06, 35.38], [-0.52, -0.34], [139.58, 139.7]]},
+    "conduits": [{"z": [137.9, 139.72]}, {"z": [140.2, 143.3]}], "conduit": {"s": 44.862, "d": 0.02, "r": 0.02},
+    "lamp": {"box": {"s": [44.715, 44.93], "d": [-0.087, 0.03], "z": [139.7, 139.9]}, "dome": {"at": [44.8, -0.033], "profile": [[0.045, 139.89], [0.045, 140.0], [0.038, 140.03], [0.022, 140.05], [0.004, 140.06]]}},
+    "sensor": {"s": [36.94, 37.05], "d": [0.03, 0.13], "z": [140.1, 140.32]},
+    "alarm": {"s": [44.6, 44.93], "d": [-0.12, 0.04], "z": [137.63, 137.97]},
+    "vents": [[80.3, 140.32, 0.2], [78.5, 140.32, 0.15], [63.6, 140.32, 0.15]]
+   }
+  }
+ ]
+}

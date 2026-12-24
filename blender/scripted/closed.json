@@ -13,8 +13,8 @@
   },
   "samsplace": {
    "building": "Sam's Place (Mills Hall, Machuga Heights)",
-   "door": [173.4, 696.6, 131.5],
-   "why": "Dec. 19, 2026 eye-level survey: one empty grey box with a gap under the ceiling, in a residence hall. The door is in front of the west door (northeast/ne_buildings.json, now a shut pair of glass doors)."
+   "door": [177.8, 694.7, 131.2],
+   "why": "Dec. 19, 2026 eye-level survey: one empty grey box with a gap under the ceiling, in a residence hall. The door is in the arcade before the entrance (samsplaceexterior/walls.json, a shut pair of glass doors)."
   },
   "universityhall": {
    "building": "University Hall",

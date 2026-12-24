@@ -1,0 +1,97 @@
+{
+ "zone": "the low annex and the yard at the north end of Parker Hall",
+ "buildings": [
+  {
+   "name": "annex",
+   "style": "dinallo_heights",
+   "label": "Annex at the north end of Parker Hall",
+   "frame": {
+    "origin": [125.71, 548.02],
+    "toward": [0.157762, 0.987477]
+   },
+   "ring": [[ 110.4, 8.0 ], [ 113.2, 8.0 ], [ 113.2, 3.45 ], [ 114.5, 3.45 ], [ 114.5, 10.2 ], [ 110.4, 10.2 ]],
+   "sides": [
+    null,
+    null,
+    null,
+    "north",
+    "west",
+    null
+   ],
+   "foot": 125.4,
+   "top": 129.5,
+   "roof": 129.1,
+   "parapet": {
+    "wide": 0.3,
+    "cap": [[ -0.34, 129.44 ], [ -0.28, 129.44 ], [ -0.28, 129.49 ], [ -0.03, 129.49 ], [ -0.03, 129.36 ], [ 0.1, 129.36 ], [ 0.1, 129.55 ], [ -0.34, 129.58 ]]
+   },
+   "window": {
+    "back": 0.025,
+    "bar": 0.055,
+    "deep": 0.0,
+    "frame": "bronze",
+    "pane": "glass",
+    "surround": [0.105, 0.03],
+    "sill": [0.12, 0.08, 0.17],
+    "grille": [0.02, 2, 2],
+    "muntin": 0.02,
+    "joint": 0.02,
+    "kinds": {
+     "S": [
+      [
+       [-0.45, 0.45],
+       [[ -0.395, 0.395 ]]
+      ]
+     ],
+     "D": [
+      [
+       [-0.965, 0.965],
+       [[ -0.91, -0.115 ], [ 0.115, 0.91 ]]
+      ]
+     ],
+     "Q": [
+      [
+       [-1.425, 1.425],
+       [[ -1.37, -1.03 ], [ -0.9, -0.115 ], [ 0.115, 0.9 ], [ 1.03, 1.37 ]]
+      ]
+     ],
+     "N": [
+      [
+       [-0.22, 0.22],
+       [[ -0.175, 0.175 ]]
+      ]
+     ]
+    }
+   },
+   "walls": {
+    "north": {
+     "columns": [],
+     "rows": [],
+     "fields": [[ 8.2, 9.5, 125.95, 128.1, 0.08, "service" ], [ 8.84, 8.86, 125.95, 128.1, 0.1, "joint" ]]
+    }
+   },
+   "on_walls": [
+    {
+     "is": "lantern",
+     "side": "north",
+     "at": 7.55,
+     "z": [127.55, 128.05]
+    }
+   ],
+   "runs": [
+    {
+     "profile": [[ 0, 125.3 ], [ 0.25, 125.3 ], [ 0.25, 128.52 ], [ 0, 128.52 ]],
+     "straight": true,
+     "path": [[ 113.2, 0.35 ], [ 116.1, 0.45 ], [ 116.9, 7.0 ]]
+    },
+    {
+     "profile": [[ -0.03, 128.5 ], [ 0.28, 128.5 ], [ 0.28, 128.6 ], [ -0.03, 128.6 ]],
+     "straight": true,
+     "path": [[ 113.2, 0.35 ], [ 116.1, 0.45 ], [ 116.904, 7.03 ]]
+    }
+   ],
+   "evidence": "Photograph of January 2025 from the north-west (10 cm) and the 2023 laser scan (the ground in the yard 125.9).",
+   "unverified": "The yard's walls within 0.3 m: they stand in shadow. The lamp's and the door's shape by eye."
+  }
+ ]
+}

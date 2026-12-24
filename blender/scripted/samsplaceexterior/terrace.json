@@ -1,0 +1,257 @@
+{
+ "zone": "samsplaceexterior_terrace",
+ "buildings": [
+  {
+   "name": "terrace",
+   "style": "sams_place_exterior",
+   "label": "Sam's Place, terrace wall",
+   "frame": {
+    "origin": [
+     173.5,
+     676
+    ],
+    "toward": [
+     0.121367,
+     0.992608
+    ]
+   },
+   "wall": {
+    "line": [
+     [
+      25.1,
+      -0.4,
+      131.36
+     ],
+     [
+      24.98,
+      3.02,
+      131.36
+     ],
+     [
+      23,
+      3.75,
+      131.36
+     ],
+     [
+      21,
+      4.4,
+      131.305
+     ],
+     [
+      19,
+      4.95,
+      131.236
+     ],
+     [
+      17,
+      5.45,
+      131.167
+     ],
+     [
+      15,
+      5.95,
+      131.098
+     ],
+     [
+      13,
+      6.25,
+      131.029
+     ],
+     [
+      11,
+      6.5,
+      130.96
+     ],
+     [
+      9,
+      6.65,
+      130.891
+     ],
+     [
+      7,
+      6.75,
+      130.822
+     ],
+     [
+      5,
+      6.7,
+      130.753
+     ],
+     [
+      3,
+      6.55,
+      130.684
+     ],
+     [
+      1,
+      6.45,
+      130.615
+     ],
+     [
+      -0.4,
+      6.35,
+      130.566
+     ]
+    ],
+    "wide": 0.45,
+    "deep": 3.2,
+    "curb": {
+     "over": 0.015,
+     "high": 0.08
+    },
+    "rail_from": 0.05
+   },
+   "rail": {
+    "top": 0.95,
+    "foot": 0.11,
+    "step": 0.125,
+    "bar": 0.018,
+    "post": 0.05,
+    "posts": 1.5,
+    "rail": [
+     0.05,
+     0.045
+    ]
+   },
+   "gas": {
+    "radius": 0.05,
+    "pipes": [
+     [
+      [
+       0.45,
+       -4.2,
+       130.0
+      ],
+      [
+       0.45,
+       -4.2,
+       130.62
+      ],
+      [
+       0.45,
+       -4.87,
+       130.62
+      ],
+      [
+       0.45,
+       -4.87,
+       131.27
+      ],
+      [
+       0.45,
+       -5.42,
+       131.27
+      ],
+      [
+       0.45,
+       -5.42,
+       130.68
+      ],
+      [
+       0.45,
+       -6.42,
+       130.68
+      ],
+      [
+       0.45,
+       -6.42,
+       130.2
+      ]
+     ]
+    ],
+    "boxes": [
+     {
+      "s": [
+       0.33,
+       0.57
+      ],
+      "u": [
+       -5.62,
+       -5.02
+      ],
+      "z": [
+       130.9,
+       131.12
+      ]
+     },
+     {
+      "s": [
+       0.3,
+       0.6
+      ],
+      "u": [
+       -6.22,
+       -5.88
+      ],
+      "z": [
+       130.75,
+       131.12
+      ]
+     },
+     {
+      "s": [
+       0.43,
+       0.72
+      ],
+      "u": [
+       -4.4,
+       -4.36
+      ],
+      "z": [
+       130.52,
+       130.57
+      ]
+     },
+     {
+      "s": [
+       0.43,
+       0.72
+      ],
+      "u": [
+       -5.3,
+       -5.26
+      ],
+      "z": [
+       130.58,
+       130.63
+      ]
+     }
+    ]
+   },
+   "evidence": "The curb's line and height: the laser scan of 2023; the rail, the wall's faces and the gas meters: a photograph from the ground at the south-west corner and a drone photograph from the west (cameras fitted to the scan of 2023 within about a pixel). The platform of the loading dock and its side wall: the laser scan, and a drone photograph from the east.",
+   "unverified": "The curb's width to about 5 cm; how the wall goes on under the ground.",
+   "dock": [
+    {
+     "what": "floor",
+     "s": [
+      -6.36,
+      2.42
+     ],
+     "u": [
+      -18.7,
+      -15.73
+     ],
+     "z": [
+      129.5,
+      131.3
+     ]
+    },
+    {
+     "what": "wall",
+     "s": [
+      -6.38,
+      -6.06
+     ],
+     "u": [
+      -18.72,
+      -15.72
+     ],
+     "z": [
+      129.48,
+      132.4
+     ]
+    }
+   ]
+  }
+ ]
+}

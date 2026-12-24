@@ -10,7 +10,7 @@ import math
 import geom
 import kit
 import massing
-from blantonexterior import model as blanton_exterior
+from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
 from calciahall import model as calcia_hall
 from ccom import model as ccom_exterior
@@ -18,6 +18,7 @@ from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from coleexterior import model as cole_exterior
 from dicksonhall import model as dickson_hall
+from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
 from facade import doorleaf
 from finleyhall import model as finley_hall
@@ -27,6 +28,7 @@ from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from lifehall import model as life_hall
+from machugaheights import model as machuga_heights
 from moreheadhall import model as morehead_exterior
 from northeast import energy_plant
 from panzercenter import model as panzer_center
@@ -39,6 +41,7 @@ from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
 from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
+from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
 from spraguelibrary import model as sprague_library
 from stonebohn import model as cast_seats
@@ -55,7 +58,7 @@ PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flic
 EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "awning": shelters.build_awning,
-    "blanton_exterior": blanton_exterior.build,
+    "blanton_hall": blanton_hall.build,
     "bohn_hall": bohn_hall.build,
     "calcia_hall": calcia_hall.build,
     "ccom_exterior": ccom_exterior.build,
@@ -64,6 +67,7 @@ EXTERIOR_MODELS = {
     "court_steps": court_flight.build,
     "crescent": quads.build_crescent,
     "dickson_hall": dickson_hall.build,
+    "dinallo_heights": dinallo_heights.build,
     "district_energy_plant": energy_plant.build,
     "drop_in_center": drop_in_center.build,
     "filming_tower": filmtower.build,
@@ -76,6 +80,7 @@ EXTERIOR_MODELS = {
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
+    "machuga_heights": machuga_heights.build,
     "morehead_exterior": morehead_exterior.build,
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
@@ -89,6 +94,7 @@ EXTERIOR_MODELS = {
     "russ_hall": russ_hall.build,
     "round_seat": cast_seats.build_seat,
     "round_shelter": shelters.build_round,
+    "sams_place_exterior": sams_place.build,
     "stone_hall": stone_hall.build,
     "schmitt_hall": schmitt_hall.build,
     "sloped_slab": student_court.build_roof,

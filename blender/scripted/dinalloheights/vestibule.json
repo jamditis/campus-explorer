@@ -1,0 +1,200 @@
+{
+ "zone": "the entrance hall under the pergola",
+ "buildings": [
+  {
+   "name": "vestibule",
+   "style": "dinallo_heights",
+   "label": "Entrance under the pergola",
+   "frame": {
+    "origin": [125.71, 548.02],
+    "toward": [0.157762, 0.987477]
+   },
+   "ring": [[ 43.9, -1.6 ], [ 49.25, -1.6 ], [ 49.25, 2.4 ], [ 43.9, 2.4 ]],
+   "sides": ["east", "north", "west", "south"],
+   "foot": 133.2,
+   "top": 137.18,
+   "roof": 136.95,
+   "tones": {
+    "wall": "warm"
+   },
+   "parapet": {
+    "wide": 0.25,
+    "cap": [[ -0.3, 137.12 ], [ -0.24, 137.12 ], [ -0.24, 137.17 ], [ -0.03, 137.17 ], [ -0.03, 137.1 ], [ 0.04, 137.1 ], [ 0.04, 137.23 ], [ -0.3, 137.26 ]]
+   },
+   "window": {
+    "back": 0.025,
+    "bar": 0.055,
+    "deep": 0.0,
+    "frame": "bronze",
+    "pane": "glass",
+    "surround": [0.105, 0.03],
+    "sill": [0.12, 0.08, 0.17],
+    "grille": [0.02, 2, 2],
+    "muntin": 0.02,
+    "joint": 0.02,
+    "kinds": {
+     "S": [
+      [
+       [-0.45, 0.45],
+       [[ -0.395, 0.395 ]]
+      ]
+     ],
+     "D": [
+      [
+       [-0.965, 0.965],
+       [[ -0.91, -0.115 ], [ 0.115, 0.91 ]]
+      ]
+     ],
+     "Q": [
+      [
+       [-1.425, 1.425],
+       [[ -1.37, -1.03 ], [ -0.9, -0.115 ], [ 0.115, 0.9 ], [ 1.03, 1.37 ]]
+      ]
+     ],
+     "N": [
+      [
+       [-0.22, 0.22],
+       [[ -0.175, 0.175 ]]
+      ]
+     ]
+    }
+   },
+   "walls": {
+    "east": {
+     "columns": [],
+     "rows": [],
+     "tan": 134.05,
+     "fields": [
+      [
+       45.08,
+       47.42,
+       133.88,
+       136.07,
+       0.12,
+       "door"
+      ],
+      [
+       45.13,
+       45.27,
+       134.12,
+       135.99,
+       0.16,
+       "glass"
+      ],
+      [
+       45.45,
+       46.14,
+       134.12,
+       135.95,
+       0.16,
+       "glass"
+      ],
+      [
+       46.36,
+       47.05,
+       134.12,
+       135.95,
+       0.16,
+       "glass"
+      ],
+      [
+       47.23,
+       47.37,
+       134.12,
+       135.99,
+       0.16,
+       "glass"
+      ],
+      [
+       43.92,
+       48.7,
+       136.63,
+       136.65,
+       0,
+       "joint"
+      ]
+     ]
+    },
+    "south": {
+     "columns": [],
+     "rows": [],
+     "tan": 134.05,
+     "fields": [
+      [
+       0.18,
+       1.66,
+       134.1,
+       136.12,
+       0.1,
+       "bronze"
+      ],
+      [
+       0.23,
+       0.9,
+       134.15,
+       136.07,
+       0.1,
+       "glass"
+      ],
+      [
+       0.95,
+       1.61,
+       134.15,
+       136.07,
+       0.1,
+       "glass"
+      ],
+      [
+       -0.68,
+       -0.24,
+       134.1,
+       136.12,
+       0.1,
+       "bronze"
+      ],
+      [
+       -0.63,
+       -0.29,
+       134.15,
+       136.07,
+       0.1,
+       "glass"
+      ],
+      [
+       -0.18,
+       0.12,
+       134.42,
+       134.64,
+       -0.06,
+       "wall"
+      ],
+      [
+       -1.58,
+       2.1,
+       136.63,
+       136.65,
+       0,
+       "joint"
+      ]
+     ]
+    }
+   },
+   "runs": [],
+   "name_on_wall": {
+    "side": "east",
+    "at": [45.28, 47.4],
+    "z": [136.42, 136.63],
+    "text": "DINALLO HEIGHTS"
+   },
+   "pulls": {
+    "side": "east",
+    "at": [46.21, 46.29],
+    "z": [134.85, 135.35],
+    "out": 0.06,
+    "radius": 0.011
+   },
+   "evidence": "2023 laser scan (outline, eave edge, roof: 5 to 10 cm); photographs of the east front and of the entrance, a photograph of 2017 from the west and one of January 2025 from the north-west, their cameras solved together on the building's own corners and window columns (median 2 to 4 cm).",
+   "unverified": "Piers hide the right end of the doors and of the letters: the doors are taken as even about the line where the leaves meet, the letters as spaced like those on the west link. The parapet's height is hidden; the roof behind it is from the scan."
+  }
+ ]
+}

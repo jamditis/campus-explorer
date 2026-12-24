@@ -1,0 +1,10 @@
+{
+ "zone": "blantonhall",
+ "own_tiles": true,
+ "own_tiles_why": "The hall stands on the ground of the area blanton, whose tiles hold much more than the hall. In tiles of its own it can be built and exported alone.",
+ "notes": "Blanton Hall from outside, whole. This area owns no ground, so there is no footprint; the volumes take the old building out of the other sources' tiles.",
+ "supersede": {"earlier": [{"mark": "rc0708496", "why": "blantonexterior, the trims of the old hall that were an area of their own until the hall was built whole here: its volumes took parts of the old hall's walls, piers, bands, frame and glass, which blanton_hall_old takes whole"}],
+  "volumes": [
+  {"name": "blanton_hall_old", "meshes": ["TI_Blanton_Hall_313029108_lower_UNVERIFIED", "TN_Blanton_piers_UNVERIFIED", "TU_Blanton_block_base_doorcut_UNVERIFIED", "TU_Blanton_entrance_0_landing_UNVERIFIED", "VU_Blanton_spandrel_bands_doorcut_UNVERIFIED", "TJ_Blanton_entrance_0_frame_UNVERIFIED", "TJ_Blanton_entrance_0_glass_UNVERIFIED"], "why": "The hall is built whole here from photographs of 2017 to 2025 and the 2023 LiDAR: its old roof, walls, piers, bands, glass and entrance go, and the old landings, which lay up to 0.3 m under the real walk. The seven meshes hold nothing but Blanton Hall."}
+ ]}
+}

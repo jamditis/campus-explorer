@@ -1,0 +1,23 @@
+{
+ "zone": "the retaining wall along the drive",
+ "buildings": [
+  {
+   "name": "drivewall",
+   "style": "dinallo_heights",
+   "label": "Retaining wall along the drive",
+   "frame": {
+    "origin": [0, 0],
+    "toward": [1, 0]
+   },
+   "centre": [104.15, 636.0],
+   "radius": 28.15,
+   "bearings": [180, 118.6],
+   "pieces": 20,
+   "foot": [76.0, 625.8],
+   "wall": [[ -0.22, 123.2 ], [ 0.22, 123.2 ], [ 0.22, 126.82 ], [ -0.22, 126.82 ]],
+   "coping": [[ -0.27, 126.8 ], [ 0.27, 126.8 ], [ 0.27, 126.9 ], [ -0.27, 126.9 ]],
+   "evidence": "2023 laser scan (its top at 126.9 along the whole length, places within 15 cm) and an aerial photograph from the north-west (white, pale coping, from the end of the straight drive round its head).",
+   "unverified": "The thickness, 0.44 m, is read from the width of the returns."
+  }
+ ]
+}
