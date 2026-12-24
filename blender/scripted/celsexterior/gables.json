@@ -1,0 +1,94 @@
+{
+ "zone": "celsexterior_gables",
+ "buildings": [
+  {
+   "name": "gables",
+   "style": "cels_exterior",
+   "evidence": "Outline of the gables, coping, slot, windows and panels: the photograph of April 2017 from the south (24 pixels per metre), and for the west bays that of February 2016 and one from the walk to the west; the north bay: photographs of April 2020 and from the air. The hood's slope, length and reach: the scan of 2023. The crossing ridge behind each gable is in roof.json.",
+   "unverified": "In text only: how deep the slot is (0.5 m), the curve of the hood's brackets, the height of the cove under the west bays. The north gable repeats the measured outline of the south one; its photograph agrees with it to 0.05 m.",
+   "frame": {"origin": [70.0, 168.0], "toward": [0.39715, 0.91775]},
+   "bays": [
+    {
+     "name": "west_bay_south",
+     "at": [14.1, 1.04],
+     "way": 180,
+     "half": 3.65,
+     "deep": 1.0,
+     "stands": 0.56,
+     "z": [142.05, 159.42],
+     "gable": "wide",
+     "rows": [
+      {"z": [152.95, 155.0], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true},
+      {"z": [148.3, 150.75], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true, "sill": "wall", "blank": [[146.35, 148.12]]},
+      {"z": [143.7, 146.1], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true}
+     ]
+    },
+    {
+     "name": "west_bay_north",
+     "at": [40.02, 1.04],
+     "way": 180,
+     "half": 3.65,
+     "deep": 1.0,
+     "stands": 0.56,
+     "z": [142.05, 159.42],
+     "gable": "wide",
+     "rows": [
+      {"z": [152.95, 155.0], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true},
+      {"z": [148.3, 150.75], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true, "sill": "wall", "blank": [[146.35, 148.12]]},
+      {"z": [143.7, 146.1], "at": [-1.13, 0, 1.13], "wide": 0.83, "joined": true}
+     ]
+    },
+    {
+     "name": "south_bay",
+     "at": [-2.93, -19.35],
+     "way": 270,
+     "half": 3.3,
+     "deep": 1.0,
+     "stands": 0.63,
+     "z": [136.6, 159.42],
+     "gable": "narrow",
+     "rows": [
+      {"z": [152.87, 155.27], "at": [-1.45, 1.45], "wide": 1.1, "blank": [[150.93, 152.69]]},
+      {"z": [148.28, 150.68], "at": [-1.45, 1.45], "wide": 1.1, "blank": [[146.33, 148.1]]},
+      {"z": [143.68, 146.08], "at": [-1.45, 1.45], "wide": 1.1}
+     ],
+     "arch": {"at": 0.05}
+    },
+    {
+     "name": "north_bay",
+     "at": [56.74, -19.3],
+     "way": 90,
+     "half": 3.3,
+     "deep": 1.0,
+     "stands": 0.57,
+     "z": [136.6, 159.42],
+     "gable": "narrow",
+     "rows": [
+      {"z": [152.87, 155.27], "at": [-1.47, 1.44], "wide": 1.1},
+      {"z": [148.28, 150.68], "at": [-1.47, 1.44], "wide": 1.1},
+      {"z": [143.68, 146.08], "at": [-1.47, 1.44], "wide": 1.1}
+     ],
+     "arch": {"at": -0.1}
+    }
+   ],
+   "gable": {
+    "thick": 0.45,
+    "cope": [0.09, 0.2],
+    "wide": [
+     [3.35, 159.62], [3.35, 160.13], [2.9299999999999997, 160.13], [2.9, 160.33], [2.729, 160.403], [2.56, 160.482], [2.393, 160.565], [2.229, 160.653],
+     [2.068, 160.745], [1.909, 160.842], [1.753, 160.944], [1.6, 161.05], [1.57, 161.35], [1.08, 161.35], [0.99, 161.486], [0.882, 161.608],
+     [0.759, 161.716], [0.624, 161.806], [0.477, 161.878], [0.323, 161.929], [0.163, 161.96], [-0.0, 161.97]
+    ],
+    "narrow": [
+     [3.18, 159.62], [3.18, 160.13], [2.78, 160.13], [2.75, 160.33], [2.597, 160.404], [2.447, 160.483], [2.298, 160.567], [2.153, 160.655],
+     [2.01, 160.747], [1.87, 160.844], [1.734, 160.945], [1.6, 161.05], [1.57, 161.35], [1.08, 161.35], [0.99, 161.486], [0.882, 161.608],
+     [0.759, 161.716], [0.624, 161.806], [0.477, 161.878], [0.323, 161.929], [0.163, 161.96], [-0.0, 161.97]
+    ]
+   },
+   "slot": {"half": 0.46, "band": 0.26, "out": 0.035, "z": [156.66, 159.12], "deep": 0.5, "ramp": 0.22, "rows": 5},
+   "cove": {"high": 0.5, "edge": [0.035, 0.12]},
+   "hood": {"half": 2.7, "out": 1.28, "z": [155.49, 156.26], "arms": [-2.2, 2.2], "wide": 0.2, "arm": [154.0, 155.3, 1.1, 0.16]},
+   "tiles": {"pitch": 0.28, "radius": 0.095, "low": 0.02, "out": 0.03, "reach": 0.42}
+  }
+ ]
+}

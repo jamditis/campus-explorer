@@ -1,0 +1,339 @@
+{
+ "zone": "celsexterior_walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "cels_exterior",
+   "evidence": "Wall planes, eaves and corners: the airborne scans of 2017 and 2023 and eight photographs whose cameras were solved together on them (campus photographs of February 2016, April 2017, April 2020 and July 2026, three drone photographs; 0.5 to 2 pixels, about 0.05 m). Windows, sills, surrounds, cornice, string course and louvres: the same photographs laid straight on the walls (0.03 to 0.05 m; the north-west part and the north return 0.1 m).",
+   "unverified": "The door in the north porch, which no photograph shows and which repeats the one in the south porch; the floor of the service entrance. In text only: how deep the frames, panels and louvres lie (0.02 to 0.25 m, estimated from shadows) and the tone of the glass; the blinds behind it are left out.",
+   "unseen": [{"name": "north_porch_door", "part": "", "s": [53.7, 54.9], "u": [-12.5, -12.0], "z": [137.3, 139.8]}],
+   "frame": {"origin": [70.0, 168.0], "toward": [0.39715, 0.91775]},
+   "ring": [
+    [0.89, 0.48], [0.89, -12.0], [-2.3, -12.0], [-2.3, -26.66], [35.89, -26.66], [35.89, -42.49], [46.59, -42.49], [46.59, -39.31], [56.17, -39.31],
+    [56.17, -12.0], [52.91, -12.0], [52.91, 0.48]
+   ],
+   "fronts": [
+    "south_west", "south_return", "south_east", "east", "wing_south", "wing_east", "wing_return", "set_back", "north_east", "north_return",
+    "north_west", "west"
+   ],
+   "z": [136.6, 158.85],
+   "rows": {"1": [138.25, 140.55], "2": [143.68, 146.08], "3": [148.28, 150.68], "4": [152.87, 155.27], "5": [156.8, 158.05]},
+   "groups": [
+    {"front": "west", "at": [50.94], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "west", "at": [47.46, 45.02], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "west", "at": [34.87, 32.37], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "west", "at": [28.27, 25.78], "rows": [3, 4]},
+    {"front": "west", "at": [21.63, 19.13], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "west", "at": [9.08, 6.62], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "west", "at": [3.07], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "south_west", "at": [-1.81, -4.31], "rows": [1, 2, 3, 4], "panel": true},
+    {"front": "south_west", "at": [-7.98, -10.46], "rows": [2, 3, 4], "panel": true},
+    {"front": "south_west", "at": [-7.98], "rows": [1]},
+    {"front": "south_east", "at": [-14.19], "rows": [2, 3, 4]},
+    {"front": "south_east", "at": [-24.6], "rows": [2, 3, 4]},
+    {"front": "east", "at": [-0.25], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [2.92], "rows": [4]},
+    {"front": "east", "at": [6.07], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [9.22], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [12.37], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [15.55], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [18.76], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [21.96], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [25.17], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [28.37], "rows": [3, 4], "bare": [3]},
+    {"front": "east", "at": [31.85, 32.94, 34.08], "rows": [4], "wide": 0.84, "joined": true},
+    {"front": "wing_south", "at": [-30.75], "rows": [3, 4], "bare": [3]},
+    {"front": "wing_south", "at": [-33.95], "rows": [3, 4], "bare": [3]},
+    {"front": "wing_south", "at": [-37.55, -40.03], "rows": [2, 3, 4]},
+    {"front": "wing_east", "at": [38.05], "rows": [2, 3, 4]},
+    {"front": "wing_east", "at": [41.2], "rows": [2, 3, 4]},
+    {"front": "wing_east", "at": [44.35], "rows": [2, 3, 4]},
+    {"front": "wing_return", "at": [-41.0], "rows": [1, 2, 3, 4], "wide": 0.67, "across": 1},
+    {"front": "set_back", "at": [48.05], "rows": [2, 3, 4]},
+    {"front": "set_back", "at": [51.0], "rows": [2, 3, 4]},
+    {"front": "set_back", "at": [54.05], "rows": [2, 3, 4]},
+    {"front": "north_east", "at": [-36.79, -34.36], "rows": [2, 3, 4]},
+    {"front": "north_east", "at": [-30.84], "rows": [2, 3, 4]},
+    {"front": "north_east", "at": [-27.41, -24.91], "rows": [2, 3, 4]},
+    {"front": "north_east", "at": [-14.16], "rows": [2, 3, 4]},
+    {"front": "north_west", "at": [-4.16, -1.68], "rows": [1, 2, 3, 4]},
+    {"front": "north_west", "at": [-10.46, -7.98], "rows": [2, 3, 4]}
+   ],
+   "small": [{"front": "south_east", "at": -14.19}, {"front": "north_east", "at": -14.16}],
+   "attic": {
+    "z": [156.76, 158.2],
+    "deep": 0.24,
+    "mullion": 0.15,
+    "foot": 0.09,
+    "head": 0.09,
+    "blade": [0.19, 0.08],
+    "blank": 0.12,
+    "louvres": [
+     {"front": "west", "at": 3.08, "wide": 2.1},
+     {"front": "west", "at": 6.23, "wide": 2.1},
+     {"front": "west", "at": 9.26, "wide": 2.1},
+     {"front": "west", "at": 18.96, "wide": 2.1},
+     {"front": "west", "at": 22.08, "wide": 2.1},
+     {"front": "west", "at": 25.33, "wide": 2.1},
+     {"front": "west", "at": 28.63, "wide": 2.1},
+     {"front": "west", "at": 31.88, "wide": 2.1},
+     {"front": "west", "at": 35.0, "wide": 2.1},
+     {"front": "west", "at": 47.73, "wide": 2.1},
+     {"front": "west", "at": 50.88, "wide": 2.1},
+     {"front": "west", "at": 44.76, "wide": 1.95},
+     {"front": "south_west", "at": -1.33, "wide": 1.95},
+     {"front": "south_west", "at": -4.6, "wide": 2.17},
+     {"front": "south_west", "at": -7.7, "wide": 1.95},
+     {"front": "south_west", "at": -10.6, "wide": 1.95},
+     {"front": "north_west", "at": -1.33, "wide": 1.95},
+     {"front": "north_west", "at": -4.6, "wide": 2.17},
+     {"front": "north_west", "at": -7.7, "wide": 1.95},
+     {"front": "north_west", "at": -10.6, "wide": 1.95},
+     {"front": "wing_east", "at": 38.05, "wide": 2.1},
+     {"front": "wing_east", "at": 44.42, "wide": 2.15},
+     {"front": "set_back", "at": 48.05, "wide": 2.1},
+     {"front": "set_back", "at": 51.07, "wide": 2.15},
+     {"front": "set_back", "at": 54.12, "wide": 2.15},
+     {"front": "north_east", "at": -37.2, "wide": 2.25},
+     {"front": "north_east", "at": -34.15, "wide": 2.0},
+     {"front": "north_east", "at": -31.2, "wide": 2.05},
+     {"front": "north_east", "at": -27.9, "wide": 2.5},
+     {"front": "north_east", "at": -24.5, "wide": 2.4}
+    ],
+    "blanks": [
+     {"front": "east", "at": -0.31, "wide": 2.3},
+     {"front": "east", "at": 2.83, "wide": 2.26},
+     {"front": "east", "at": 5.95, "wide": 2.23},
+     {"front": "east", "at": 9.1, "wide": 2.33},
+     {"front": "east", "at": 12.27, "wide": 2.28},
+     {"front": "east", "at": 15.43, "wide": 2.28},
+     {"front": "east", "at": 18.65, "wide": 2.43},
+     {"front": "east", "at": 21.9, "wide": 2.33},
+     {"front": "east", "at": 25.07, "wide": 2.28},
+     {"front": "east", "at": 28.25, "wide": 2.33},
+     {"front": "east", "at": 31.35, "wide": 2.13},
+     {"front": "east", "at": 34.4, "wide": 2.23},
+     {"front": "wing_south", "at": -30.83, "wide": 2.38},
+     {"front": "wing_south", "at": -34.05, "wide": 2.33},
+     {"front": "wing_south", "at": -37.25, "wide": 2.33},
+     {"front": "wing_south", "at": -40.42, "wide": 2.28},
+     {"front": "wing_south", "at": -27.75, "wide": 1.95},
+     {"front": "wing_east", "at": 41.23, "wide": 2.55},
+     {"front": "south_east", "at": -24.6, "wide": 2.6}
+    ]
+   },
+   "raised": {
+    "z": [138.25, 140.8],
+    "wide": 1.85,
+    "out": 0.035,
+    "at": [
+     {"front": "south_east", "at": -24.6},
+     {"front": "set_back", "at": 48.05},
+     {"front": "set_back", "at": 51.0},
+     {"front": "set_back", "at": 54.05},
+     {"front": "north_east", "at": -36.79},
+     {"front": "north_east", "at": -34.36},
+     {"front": "north_east", "at": -30.84}
+    ]
+   },
+   "arches": [
+    {"front": "west", "at": 14.12},
+    {"front": "west", "at": 39.97},
+    {"front": "wing_south", "at": -38.93},
+    {"front": "wing_east", "at": 38.85},
+    {"front": "wing_east", "at": 43.5}
+   ],
+   "doors": [
+    {
+     "front": "east",
+     "at": 2.92,
+     "wide": 1.36,
+     "z": [147.55, 150.65],
+     "columns": [[-0.42, -0.03], [0.03, 0.42]],
+     "rows": [[147.86, 148.36], [148.62, 149.0], [149.05, 149.43], [149.48, 149.86], [150.06, 150.56]]
+    },
+    {
+     "front": "east",
+     "at": 33.0,
+     "wide": 3.1,
+     "z": [147.55, 150.6],
+     "columns": [[-1.45, -0.88], [-0.7, -0.41], [-0.36, -0.09], [0.09, 0.36], [0.41, 0.7], [0.88, 1.45]],
+     "rows": [[147.86, 148.36], [148.62, 149.0], [149.05, 149.43], [149.48, 149.82], [150.0, 150.52]]
+    },
+    {"front": "south_return", "at": -0.42, "wide": 1.05, "z": [137.35, 139.7], "columns": [], "rows": []},
+    {"front": "north_return", "at": 54.29, "wide": 1.05, "z": [137.35, 139.7], "columns": [], "rows": []}
+   ],
+   "door": {"back": 0.12, "edge": 0.06, "step": 0.03, "deep": 0.03},
+   "service": {
+    "front": "north_east",
+    "at": [-27.8, -24.1],
+    "z": [137.2, 140.5],
+    "deep": 1.5,
+    "floor": 137.31,
+    "door": {"at": [-27.15, -24.75], "head": 139.75, "back": 0.06}
+   },
+   "cornice": {
+    "profile": [
+     [-0.1, 156.2], [0.09, 156.2], [0.13, 156.24], [0.14, 156.36], [0.1, 156.44], [0.1, 156.49], [0.17, 156.52], [0.24, 156.6], [0.24, 156.68],
+     [0.2, 156.72], [-0.1, 156.75]
+    ],
+    "none": [
+     {"front": "south_return"},
+     {"front": "north_return"},
+     {"front": "south_east", "to": [-12.0, -22.6]},
+     {"front": "north_east", "to": [-12.0, -22.5]},
+     {"front": "west", "to": [36.5, 43.55]},
+     {"front": "west", "to": [10.6, 17.6]}
+    ]
+   },
+   "bays": [{"front": "south_east", "at": [-16.05, -22.65], "out": 0.63}, {"front": "north_east", "at": [-16.0, -22.6], "out": 0.57}],
+   "string": {"none": [{"front": "east"}, {"front": "west", "to": [23.665, 30.295]}]},
+   "base": {
+    "none": [
+     {"front": "east"},
+     {"front": "south_return", "to": [0.12, -0.96]},
+     {"front": "north_return", "to": [53.75, 54.83]},
+     {"front": "north_east", "to": [-27.82, -24.08]},
+     {"front": "west", "to": [23.665, 30.295]}
+    ]
+   },
+   "entrance": {
+    "front": "west",
+    "at": 26.98,
+    "low": 137.0,
+    "floor": 137.22,
+    "deep": 1.38,
+    "face": 0.05,
+    "out": 0.09,
+    "orders": [[3.03, -0.05]],
+    "arch": {
+     "spring": 143.42,
+     "foot": 138.24,
+     "outer": 3.3,
+     "hole": 2.55,
+     "joints": {"z": [139.3, 140.35, 141.4, 142.45], "turn": [25.7, 51.4, 77.1, 102.9, 128.6, 154.3], "wide": 0.014}
+    },
+    "lining": {"r": 2.53, "d": [-0.035, 1.24], "pieces": 4},
+    "screen": {
+     "frame": 0.16,
+     "ring": 0.23,
+     "bead": 0.035,
+     "upper": {
+      "posts": [[-2.58, -2.3], [-1.35, -1.1], [-0.13, 0.13], [1.1, 1.35], [2.3, 2.58]],
+      "rails": [[139.93, 140.12], [140.93, 141.15], [142.92, 143.11]],
+      "z": [139.93, 145.97]
+     },
+     "lower": {"posts": [[-2.58, -2.3], [-1.35, -1.1], [1.1, 1.35], [2.3, 2.58]], "z": [137.0, 139.93]},
+     "fields": [[-2.3, -1.35], [-1.1, -0.13], [0.13, 1.1], [1.35, 2.3]],
+     "solid": [141.15, 142.92],
+     "glazed": [{"z": [140.12, 140.93], "bars": [140.53]}, {"z": [143.11, 145.96], "bars": [143.64, 144.16, 144.67, 145.18]}],
+     "leaves": [
+      {
+       "stiles": [[-1.09, -0.97], [-0.6, -0.52], [-0.18, -0.012]],
+       "rails": [[137.24, 137.5], [138.16, 138.3], [138.71, 138.8], [139.21, 139.27], [139.69, 139.9]],
+       "z": [137.24, 139.9]
+      },
+      {
+       "stiles": [[0.012, 0.18], [0.52, 0.6], [0.97, 1.09]],
+       "rails": [[137.24, 137.5], [138.16, 138.3], [138.71, 138.8], [139.21, 139.27], [139.69, 139.9]],
+       "z": [137.24, 139.9]
+      },
+      {
+       "stiles": [[-2.3, -2.19], [-1.92, -1.84], [-1.53, -1.35]],
+       "rails": [[137.0, 137.5], [138.16, 138.3], [138.71, 138.8], [139.21, 139.27], [139.69, 139.93]],
+       "z": [137.0, 139.93]
+      },
+      {
+       "stiles": [[1.35, 1.53], [1.84, 1.92], [2.19, 2.3]],
+       "rails": [[137.0, 137.5], [138.16, 138.3], [138.71, 138.8], [139.21, 139.27], [139.69, 139.93]],
+       "z": [137.0, 139.93]
+      }
+     ],
+     "leaf": 0.07,
+     "pull": {"at": [-0.13, 0.13], "z": [137.38, 139.62], "out": 0.13, "r": 0.016, "feet": [137.45, 138.5, 139.55]}
+    },
+    "name": [
+     {"z": [142.0, 142.26], "words": [["CENTER", [-2.07, -1.07]], ["FOR", [-0.93, -0.41]], ["ENVIRONMENTAL", [-0.27, 2.05]]]},
+     {"z": [141.63, 141.9], "words": [["AND", [-1.27, -0.71]], ["LIFE", [-0.58, -0.04]], ["SCIENCES", [0.07, 1.39]]]}
+    ],
+    "lamp": {"d": 0.7, "r": 0.19}
+   },
+   "pipes": {
+    "wide": 0.17,
+    "near": 0.13,
+    "far": 0.36,
+    "eave": {
+     "west": 1.105,
+     "south_west": 1.015,
+     "south_east": 1.005,
+     "east": 1.005,
+     "wing_south": 1.045,
+     "wing_east": 0.965,
+     "set_back": 1.015,
+     "north_east": 0.925,
+     "north_west": 0.975
+    },
+    "box": [0.1, 158.27, 158.8],
+    "back": 158.0,
+    "cornice": [155.78, 156.74, 157.0],
+    "hopper": [155.42, 155.68, 155.8],
+    "flange": 0.17,
+    "string": [0.21, 142.3, 142.93],
+    "base": [0.23, 137.9, 138.42],
+    "at": [
+     {"front": "west", "at": 49.3, "foot": 136.7},
+     {"front": "west", "at": 33.6, "foot": 136.7},
+     {"front": "west", "at": 20.4, "foot": 136.7},
+     {"front": "west", "at": 4.75, "foot": 136.7},
+     {"front": "south_west", "at": 0.16, "foot": 136.7},
+     {"front": "south_west", "at": -6.4, "foot": 136.7},
+     {"front": "south_east", "at": -12.7, "foot": 136.7, "cornice": false},
+     {"front": "south_east", "at": -26.35, "foot": 136.7},
+     {"front": "east", "at": -1.88, "foot": 147.4, "string": false, "base": false},
+     {"front": "east", "at": 4.5, "foot": 147.4, "string": false, "base": false},
+     {"front": "east", "at": 10.8, "foot": 147.4, "string": false, "base": false},
+     {"front": "east", "at": 17.2, "foot": 147.4, "string": false, "base": false},
+     {"front": "east", "at": 23.57, "foot": 147.4, "string": false, "base": false},
+     {"front": "east", "at": 30.0, "foot": 147.4, "string": false, "base": false},
+     {"front": "wing_south", "at": -29.1, "foot": 147.4, "string": false, "base": false},
+     {"front": "wing_south", "at": -42.0, "foot": 136.7},
+     {"front": "wing_east", "at": 36.5, "foot": 136.7},
+     {"front": "wing_east", "at": 45.9, "foot": 136.7},
+     {"front": "set_back", "at": 55.6, "foot": 136.7},
+     {"front": "north_east", "at": -38.8, "foot": 136.7},
+     {"front": "north_east", "at": -32.55, "foot": 136.7},
+     {"front": "north_east", "at": -22.75, "foot": 136.7},
+     {"front": "north_east", "at": -12.4, "foot": 136.7, "cornice": false},
+     {"front": "north_west", "at": -6.2, "foot": 136.7},
+     {"front": "north_west", "at": 0.25, "foot": 136.7}
+    ]
+   },
+   "lamps": {
+    "r": 0.1,
+    "out": 0.2,
+    "at": [
+     {"front": "west", "at": 43.03, "z": 140.3},
+     {"front": "west", "at": 37.0, "z": 140.3},
+     {"front": "west", "at": 17.42, "z": 140.3},
+     {"front": "west", "at": 11.0, "z": 140.3},
+     {"front": "east", "at": 1.37, "z": 149.85},
+     {"front": "east", "at": 13.95, "z": 149.85},
+     {"front": "east", "at": 26.9, "z": 149.85},
+     {"front": "wing_south", "at": -32.25, "z": 150.0},
+     {"front": "set_back", "at": 49.5, "z": 140.2},
+     {"front": "north_east", "at": -38.15, "z": 140.05},
+     {"front": "north_east", "at": -29.0, "z": 140.05}
+    ]
+   },
+   "skirting": {
+    "front": "east",
+    "profiles": [
+     ["deck", [[-0.1, 147.4], [0.12, 147.4], [0.12, 147.66], [-0.1, 147.66]]],
+     ["base", [[-0.1, 147.66], [0.045, 147.66], [0.045, 148.05], [-0.1, 148.05]]],
+     ["stone", [[-0.1, 148.05], [0.06, 148.05], [0.1, 148.09], [0.1, 148.2], [0.06, 148.26], [-0.1, 148.27]]]
+    ],
+    "none": [[-2.6, -1.8], [2.22, 3.62], [31.43, 34.57]]
+   }
+  }
+ ]
+}

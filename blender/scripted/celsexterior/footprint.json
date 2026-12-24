@@ -1,0 +1,5 @@
+{
+ "zone": "celsexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The building stands on the ground of the quads and the main model, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone."
+}
