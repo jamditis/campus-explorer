@@ -9,7 +9,7 @@ out.
 import math
 from itertools import pairwise
 
-from facade import blocks, eaves, lowroof, tiled
+from facade import blocks, lowroof, tiled
 from facade.lines import Line
 from facade.mass import upright
 from facade.relief import merged
@@ -41,13 +41,14 @@ class Roof:
         self.p, self.r = plan, r
         self.slopes = [[tuple(p) for p in ring] for ring in r["slopes"]]
         self.closed = self.slopes[0][0] == self.slopes[-1][1]
+        self.tiled = [_over(ring, plan["eaves"][r["eave"]]["tiles"]) for ring in self.slopes]
         self.hips, self.ridges, self.tops = [], [], []
         self.sort()
 
     def sort(self):
         """Which edges are hips, ridges or valleys, and which are free at the top."""
-        owner = {e: k for k, ring in enumerate(self.slopes) for e in _edges(ring)}
-        eave = {p for ring in self.slopes for p in ring[:2]}
+        owner = {e: k for k, ring in enumerate(self.tiled) for e in _edges(ring)}
+        eave = {p for ring in self.tiled for p in ring[:2]}
         for (p, q), k in owner.items():
             other = owner.get((q, p))
             if other is None:
@@ -56,11 +57,11 @@ class Roof:
             elif abs(p[2] - q[2]) < 1e-6:
                 if k < other:
                     self.ridges.append((p, q))
-            elif p == self.slopes[k][1] and self.convex(k, other):
+            elif p == self.tiled[k][1] and self.convex(k, other):
                 self.hips.append((p, q))
 
     def convex(self, k, other):
-        (a, b), (c, d) = self.slopes[k][:2], self.slopes[other][:2]
+        (a, b), (c, d) = self.tiled[k][:2], self.tiled[other][:2]
         turn = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
         return b == c and turn > 0
 
@@ -71,7 +72,7 @@ class Roof:
 
     def made(self):
         t, r = self.p["tiles"], self.r
-        laid = tiled.laid(self.slopes, self.hips, t, bare=r.get("bare", ()))
+        laid = tiled.laid(self.tiled, self.hips, t, bare=r.get("bare", ()))
         crests = [*self.ridges, *(self.tops if r.get("back") else ())]
         for p, q in crests:
             laid += tiled.crown([p, q], t)
@@ -84,22 +85,18 @@ class Roof:
         return [(key, faces) for key, faces in merged(*out).items() if faces], rods
 
     def boards(self):
-        """The gutter, the board behind it and the soffit, from numbers that count from the lip of
-        the tiles."""
+        """The wide gutter before the tiles, the board under it and the soffit, from numbers that
+        count from the gutter's lip."""
         n, z = self.p["eaves"][self.r["eave"]], self.slopes[0][0][2]
-        whole = {
-            "gutter": [z + v for v in n["gutter"]],
-            "boards": [[d, z + z0, z + z1] for d, z0, z1 in n["boards"]],
-            "wall": [n["wall"][0], z + n["wall"][1]],
-        }
         path, out = self.path(), []
-        for key, more, ring in eaves.boxed(whole, z - 0.06):
+        for key, more, ring in eave(n):
+            ring = [(d, z + h) for d, h in ring]
             if self.closed:
                 faces = blocks.loop(path, ring)
             else:
                 more = [0 if end in self.r.get("flush", ()) else more for end in (0, 1)]
                 faces = blocks.strip(_longer(path, more), ring)
-            out.append(("red" if key == "frame" else key, faces))
+            out.append((key, faces))
         return out
 
     def backs(self):
@@ -124,7 +121,7 @@ class Roof:
                 if e + 0.2 > max(d for _, d in flat):
                     continue
                 a = _across(flat, e)
-                z, phase = ring[0][2] + fall * e, g["phase"] + n % 2 * g["pitch"] / 2
+                z, phase = ring[0][2] + fall * e, g["phase"] + 2 * n % 3 * g["pitch"] / 3
                 more, rails = rail(g, line, (a[0] + 0.3, a[1] - 0.3), e, z, fall, phase)
                 plates, rods = plates + more, rods + rails
         return plates, rods
@@ -136,6 +133,31 @@ class Roof:
             ("galvanised", n["radius"], (*p[:2], p[2]), (*p[:2], p[2] + n["high"]))
             for p in self.r.get("rods", ())
         ]
+
+
+def eave(n):
+    """The closed bars along an eave: [(material, how much longer than the path, profile)]."""
+    back, (low, rim), (d, foot) = n["back"], n["gutter"], n["board"]
+    front = [(d, low), (-0.07, low), (-0.05, low + 0.05), (-0.005, low + 0.1), (0.02, low + 0.12)]
+    trough = [*front, (0.02, rim), (0.0, rim), (-0.02, rim - 0.06), (back + 0.05, rim - 0.06)]
+    trough += [(back + 0.05, n["behind"]), (back, n["behind"])]  # up into the tiles' board
+    inner, wall = n["wall"]
+    return [
+        ("red", 0.03, [(back, low + 0.02), (d, low + 0.02), *trough]),
+        ("red", 0.015, [(d - 0.04, foot), (d, foot), (d, low + 0.01), (d - 0.04, low + 0.01)]),
+        ("soffit", -0.02, [(inner, wall), (d - 0.03, foot + 0.02), (d - 0.03, low), (inner, low)]),
+    ]
+
+
+def _over(ring, up):
+    """A slope from the height `up` over its eave on: its tiles end there, before the gutter."""
+    z = ring[0][2] + up
+
+    def meet(p, q):
+        k = (z - p[2]) / (q[2] - p[2])
+        return tuple(round(a + k * (b - a), 6) for a, b in zip(p, q, strict=True))
+
+    return [meet(ring[0], ring[-1]), meet(ring[1], ring[2]), *ring[2:]]
 
 
 def _edges(ring):

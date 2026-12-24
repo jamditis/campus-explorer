@@ -42,6 +42,8 @@ class Block:
             self.door(d)
         for a in b.get("arches", ()):
             self.arch(a)
+        for r in b.get("recesses", ()):  # room for the windows in the arcade before this wall
+            self.body.patch(r["side"], r["at"], r["z"], r["d"], "wall")
 
     def ends(self, side):
         """The lower and the higher end of a side, on the axis that it runs along."""

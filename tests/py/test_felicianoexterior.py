@@ -31,6 +31,11 @@ UNSEEN = {
         "_court_lowest_windows", "_court_lowest_windows_south", "_north_link_upper_windows",
         "_north_link_east_windows", "_wing_north_end_windows", "_slot_north_door",
     },
+    "groundfloor": {
+        "_north_arcade_windows", "_north_wing_windows", "_north_east_window",
+        "_north_east_arcade_end", "_north_east_end_window",
+    },
+    "portals": {"_north_doors"},
     "roofs": {"_west_lean_to_north"},
     "rooftop": {"_court_skylights", "_north_terrace_piers"},
 }  # fmt: skip

@@ -13,6 +13,8 @@ MATERIALS = {
     "red": ("metal", "feliciano_eave", "#7a282a", 0.5, 0.1),
     "soffit": ("metal", "feliciano_soffit", "#74352f", 0.65, 0),
     "screen": ("metal", "feliciano_roof_screen", "#83302f", 0.55, 0.1),
+    "gold": ("metal", "feliciano_letters", "#d8b478", 0.45, 0.3),
+    "steel": ("metal", "feliciano_pull", "#b9bab8", 0.35, 0.6),
     "black": ("metal", "feliciano_black", "#1d1c1d", 0.6, 0.1),
     "white": ("metal", "feliciano_white_slats", "#e6e5e0", 0.5, 0),
     # the roofs
@@ -22,4 +24,6 @@ MATERIALS = {
     "paving": ("concrete", "feliciano_terrace", "#b3aa9c", 0.92, 0),
     "unit": ("metal", "feliciano_beige_unit", "#cfc7b4", 0.6, 0),
     "galvanised": ("metal", "feliciano_galvanised", "#c4c9cb", 0.45, 0.4),
+    # the lamps
+    "lamp_glass": ("glass", "lamp_lens", "#e9e3d2", 0.3, 0),
 }
