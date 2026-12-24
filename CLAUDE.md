@@ -13,7 +13,7 @@ Open 3D models of NJ college campuses (Blender 4.5 LTS, free public data) and a 
 3. All changes go through a PR into `main`. The `lint`, `viewer` and `repo-guard` checks must pass and conversations must be resolved. Opening a PR does not authorize merging it.
 4. Before a visual PR, render the same view before and after and attach both.
 5. Don't refactor `blender/montclair-state/scripts/`; it's a historical record. New helpers go in `blender/` or `tools/`.
-6. Viewer: no build step, no CDN, no bundler. Regenerate `models/` with `tools/web-export/`; don't hand-edit tiles. One campus, one scene: no scene switch.
+6. Viewer: no build step, no CDN, no bundler. Regenerate `models/` with `tools/web-export/`; don't hand-edit tiles. One campus, one scene: no scene switch. Exception, from the owner: a hidden NJ Transit ride from Montclair State University station to downtown Newark stays in the same Three.js scene, loads `models/newark/newark.glb` only when the visitor boards, and hides Montclair's groups while Newark is shown.
 
 ## Viewer index
 
@@ -50,6 +50,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/cinema.js`, `viewer/film-shots.js` | Film: the idle screensaver; the player, and its shots and programmes as plain data (plan in `cinema-math.js`) |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Things worth finding on a walk: sourced plaques at real places in walk mode, a moment made for seven of them (bell, piano, footsteps, field lights and crowd, rink, hawk, the next train by the real timetable), Secret Totem and the painted rocks, a field notebook kept on the device; loaded after the campus |
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the real weekday timetable (`finds.json`) and Montclair's clock, with "Watch" in the panel; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |
+| `viewer/ride.js`, `ride-math.js` (pure), `newark.json`, `models/newark/newark.glb` | Hidden ride: board a standing train at the campus station, travel to downtown Newark, walk Military Park, ride back. Newark loads only on boarding; Montclair stays in the same scene, hidden |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change, arrival) |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link, photo |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |

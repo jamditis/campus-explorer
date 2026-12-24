@@ -70,7 +70,7 @@ export function createPlayer(app) {
     _out.set(0, 0, 0);
     if (world.pushOut(_a, _b, RADIUS, _out)) { _next.x += _out.x; _next.z += _out.z; }
     // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
-    if (closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
+    if (!app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
     if (!hit) return !grounded && (position.copy(_next), true); // never walk off the model; mid-air keeps drifting
     if (grounded) {

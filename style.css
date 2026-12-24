@@ -440,6 +440,17 @@ body.following .touch-jump{display:none}
   body.walking .touch-jump{min-width:56px;min-height:56px}
 }
 
+/* ---- hidden train ride (viewer/ride.js): a boarding prompt at the platform, and the ride card ---- */
+.ride-board{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:10px 16px;border-radius:6px;background:rgba(38,34,31,.92);color:#f3ede4;border:1px solid rgba(214,190,150,.45);font:inherit;font-size:14px;cursor:pointer}
+.ride-board:focus-visible{outline:2px solid #f7e6c4;outline-offset:2px}
+.ride-card{position:fixed;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:6px;background:#1c1d1f;color:#fff}
+.ride-card p{margin:0;font-size:14px}
+.ride-card button{font:inherit;font-size:13px;padding:6px 10px;border-radius:4px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.ride-card[hidden],.ride-board[hidden]{display:none}
+@media (max-width:700px),(max-height:520px){
+  .ride-board{bottom:calc(188px + env(safe-area-inset-bottom))}
+}
+
 /* ---- finds: a plaque at a place worth finding, and the field notebook (viewer/finds.js) ---- */
 .finds-plaque{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,calc(100vw - 2*var(--gap)));padding:12px 16px 10px;border-radius:6px;background:rgba(38,34,31,.9);color:#f3ede4;border:1px solid rgba(214,190,150,.45);box-shadow:0 4px 18px rgba(0,0,0,.28);opacity:0;pointer-events:none;z-index:6}
 .finds-plaque.shown{opacity:1}
