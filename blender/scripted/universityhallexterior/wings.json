@@ -5,7 +5,7 @@
    "style": "university_hall_outside",
    "name": "wings",
    "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
-   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for every slope (0.4125), the eaves, ridges and valleys, the lower strips of tiles and both flat canopies over the bay. The crickets behind both gables: 080514_5159. University photographs with solved cameras for the walls and windows: 093021_7314 and 062817_1675 (south front), 2j3ZqDc (south, 2023), 100526_32275, 040914_9312, 062117_3421 and 79nKRsF (east wing), 080514_5159 (both fronts of the south-east corner), 79nKRsF and 062117_3421 (the walls to the light court), fl_3368325529 (west side; its camera solved on this building's corners and windows, half of them within 2 px of 1024).",
+   "evidence": "Heights are metres NAVD88. Airborne laser scan 2023 for every slope (0.4125), the eaves, ridges and valleys, the lower strips of tiles and both flat canopies over the bay. The crickets behind both gables: 080514_5159. The dark strip up both slopes of the east wing: 79nKRsF and 062117_3421. University photographs with solved cameras for the walls and windows: 093021_7314 and 062817_1675 (south front), 2j3ZqDc (south, 2023), 100526_32275, 040914_9312, 062117_3421 and 79nKRsF (east wing), 080514_5159 (both fronts of the south-east corner), 79nKRsF and 062117_3421 (the walls to the light court), fl_3368325529 (west side; its camera solved on this building's corners and windows, half of them within 2 px of 1024).",
    "unverified": "Depths of frames, sills and surrounds, from shadows and from windows seen at a slant. The joint under the top storey on the west wall, put at the height that the tower's has. The foot of the west wall, with its own ledge, pipes, door and a wide dark opening beside it, is in one photograph only: how far it stands out (1.2 m) is read from its corner there, and the panels of the door and the opening are plain because no more can be made out. The windows of the light court that the upper block and the roofs hide: those of the two lower storeys of its west wall, the northern ones of both upper storeys there, the eastern ones under the southern eave and all under the eastern eave; they go on in the steps of those that are seen.",
    "unseen": [
     {"name": "court_windows", "part": "_west_wall", "s": [-10.3, -9.7], "u": [-20.6, 0.0], "z": [140.2, 149.7]},
@@ -171,6 +171,10 @@
       {"edge": 154.2, "slope": 0.3678, "tiles": "clay",
        "points": {"A": [18.55, 0.16], "G": [18.55, -19.6], "B": [18.55, -24.6], "C": [21.3, -24.6], "D": [21.3, 0.16]},
        "slopes": [["A", "G", "B", "C", "D"]], "bare": [["G", "B"]], "gutters": [{"along": ["A", "G"], "eave": "strip_east"}]}
+     ],
+     "beams": [
+      {"what": "soffit", "at": [[34.8, 0.1, 157.748], [27.5, 0.1, 160.759]], "size": [0.1, 0.062]},
+      {"what": "soffit", "at": [[36.2, 0.1, 154.306], [33.44, 0.1, 155.321]], "size": [0.1, 0.062]}
      ],
      "prisms": [
       {"what": "paver", "along": "z", "ring": [[19.4, 6.195], [27.475, 6.195], [27.475, 17.875], [27.1, 17.875], [27.1, 13.9], [19.4, 13.9]], "span": [160.3, 160.735]}

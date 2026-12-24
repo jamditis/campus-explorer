@@ -292,6 +292,23 @@ class Entrance(unittest.TestCase):
         self.assertEqual(len([p for p in glass if p[2] > 153]), 4 + 4 + 2)
         self.assertAlmostEqual(sum(p[1] for p in glass) / len(glass), self.AXIS, delta=0.02)
 
+    def test_the_closed_building_starts_its_visitor_before_these_doors(self):
+        """closed.json puts a walker who would start inside before a door: level with it, clear of
+        the portal, and near enough to have the entrance in front of him."""
+        door = json.loads((SCRIPTED / "closed.json").read_text())["closed"]["universityhall"][
+            "door"
+        ]
+        leaves = [p for p in panes("entrance", "_walls") if p[0] > 38 and p[2] < 142.8]
+        line = frame(PLANS["entrance"])
+        x, y = (sum(line(*p)[k] for p in leaves) / len(leaves) for k in (0, 1))
+        away = math.dist((x, y), door[:2])
+        front = max(p[0] for f in of("entrance", "_portal") for p in f)
+        self.assertGreater(away, front - leaves[0][0] + 0.5)
+        self.assertLess(away, 6.0)
+        self.assertLess(abs(door[1] - y), 1.0)
+        foot = min(p[2] for f in of("entrance", "_walls", "frame") for p in f if p[0] > 38)
+        self.assertTrue(foot < door[2] < foot + 0.5, foot)
+
     def test_the_golden_letters_stand_on_the_beam_over_the_doors(self):
         s, u, z = bounds(of("entrance", "_doors", "gold"))
         for got, want in ((u[0], 17.29), (u[1], 20.58), (z[0], 143.1), (z[1], 143.36)):
