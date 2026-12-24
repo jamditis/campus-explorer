@@ -5,7 +5,7 @@
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
 import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, trainRow } from './trains-math.js';
 import { montclairClock, duskLevel } from './finds-math.js';
-import { zoomOf } from './shot-math.js';
+import { zoomOf, paceDue } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
 import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
@@ -212,7 +212,7 @@ export async function createTrains(app, params) {
     if (now < sleepUntil || app.covered) return;
     const lite = app.world.profile === 'lite';
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
-    if (!filmAt && now - last < 1000 / FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'] - 2) return;
+    if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
     const days = filmAt ? [filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000)] : serviceSeconds(clock()), before = list.length;
     list = days.flatMap(t => trainsOn(plan, t));

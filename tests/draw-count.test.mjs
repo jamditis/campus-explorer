@@ -24,6 +24,6 @@ test('a draw that fails leaves the counter as it was', () => {
 
 test('the stats line takes the count of the whole frame', () => {
   const src = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-  assert.match(src, /triangles = counted\(renderer\.info, \(\) => app\.look\.render\(changed\)\)/);
+  assert.match(src, /triangles = counted\(renderer\.info, \(\) => app\.look\.render\(pace\.scale\)\)/);
   assert.ok(!/emit\('stats'[^\n]*info\.render/.test(src));
 });

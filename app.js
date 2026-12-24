@@ -34,6 +34,8 @@ import { startupProfile, softwareRendererHint } from './viewer/startup-profile.j
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
+import { createPace, createTicker } from './viewer/pace.js';
+import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -46,7 +48,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 33000);
 camera.position.set(180, 480, 420);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495;
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 3; controls.maxDistance = 6000; controls.screenSpacePanning = false;
 controls.target.set(-80, 130, -160);
 
@@ -88,7 +90,7 @@ const app = {
    */
   invalidate(lazy = false) {
     if (lazy && frameMs > SLOW_FRAME_MS) lazyAt ||= performance.now() + Math.min(LAZY_MAX_MS, frameMs * 6);
-    else dirty = Math.max(dirty, 2);
+    else { dirty = Math.max(dirty, 2); loop.rouse(); }
   },
   /**
    * Ask for one plain frame, like the idle sway's (no forced cull): for something that moves by itself, a train. On a
@@ -98,14 +100,13 @@ const app = {
   redraw() {
     if (dirty > 0) return true;
     if (frameMs > SLOW_FRAME_MS && performance.now() - drawnAt < frameMs * 4) return false;
-    dirty = 1; swayFrame = true;
+    dirty = 1; swayFrame = true; loop.rouse();
     return true;
   },
   focus(out = new THREE.Vector3()) { return out.copy(app.state.mode === 'orbit' ? controls.target : app.state.mode === 'walk' ? app.player.focus : camera.position); },
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
   hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
-  frameSkip: 1, // the film: run the loop for one display frame in this many (cinema.js, on a 120 Hz screen 2)
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
@@ -115,6 +116,8 @@ const _v = new THREE.Vector3();
 let dirty = 2, lastMove = 0;
 const SLOW_FRAME_MS = 80, LAZY_MAX_MS = 20000;
 let frameMs = 16, lazyAt = 0, drew = false, drawnAt = 0; // smoothed time of a drawn frame; when a lazy redraw is due
+const pace = createPace({ fixed: params.has('capture') }); // how often and how sharp the loop draws
+const loop = createTicker({ pace, run, idle: idles });
 
 app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold);
 const nightSky = createSky(app);
@@ -131,7 +134,7 @@ const cam = createCamera(app);
  */
 app.flyTo = (pose, opts = {}) => {
   app.view.moved(opts.by ?? null);
-  app.emit('fly', { by: opts.by ?? null });
+  app.emit('fly', { by: opts.by ?? null }); loop.rouse();
   return cam.flyTo(pose, opts);
 };
 /**
@@ -209,7 +212,7 @@ function resize() {
 addEventListener('resize', resize);
 app.setQuality = name => {
   if (!['low', 'medium', 'high'].includes(name)) name = 'medium';
-  app.look.applyQuality(name);
+  app.look.applyQuality(name); pace.reset();
   try { localStorage.setItem('campus-quality', name); } catch { /* private mode */ }
   resize(); app.emit('quality', { name });
 };
@@ -428,7 +431,7 @@ const lite = () => app.world.profile === 'lite';
 const swayFps = () => (lite() ? 8 : 14), SWAY_IDLE_MS = 120000;
 let swayUntil = performance.now() + SWAY_IDLE_MS, swayAt = 0, lowCharge = false;
 let swayFrame = false; // this frame is drawn only for the sway: no forced cull, no fresh shadow map
-const wake = () => { swayUntil = performance.now() + SWAY_IDLE_MS; };
+const wake = () => { swayUntil = performance.now() + SWAY_IDLE_MS; loop.rouse(); };
 for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(type, wake, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 navigator.getBattery?.().then(b => {
@@ -440,26 +443,58 @@ app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 /** True while the idle sway loop runs (tests and the stats line). */
 app.swayIdle = () => app.look.swaying && !app.weather.stopped && !document.hidden && !app.batteryLow && performance.now() < swayUntil;
 
-// ---- frame loop: draw only when something changed ----
-const lastCam = new Float64Array(18); let moving = false, fov = 50, last = performance.now(), frames = 0, acc = 0, tick = 0, triangles = 0;
+// ---- frame loop: draw only when something changed, at an even rate (viewer/pace.js) ----
+const shown = new Float64Array(18), before = new Float64Array(16); // the camera of the last picture that moved, and of the run before
+let moving = false, gliding = false, fov = 50, last = performance.now(), frames = 0, acc = 0, triangles = 0;
+/** Whether the picture has moved since the last one. A slow drift adds up until it shows. The film's own frames all count: light and trains go on in them. */
 function cameraChanged() {
   camera.updateMatrixWorld();
-  const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let changed = false;
-  for (let i = 0; i < 16; i++) if (Math.abs(e[i] - lastCam[i]) > 1e-6) { changed = true; lastCam[i] = e[i]; }
-  if (lastCam[16] !== p[0] || lastCam[17] !== p[5]) { changed = true; lastCam[16] = p[0]; lastCam[17] = p[5]; }
-  return changed;
+  const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements;
+  const least = params.has('capture') || app.view.owner === 'film' ? SEEN_PX / 50 : SEEN_PX;
+  if (shown[16] === p[0] && shown[17] === p[5] && !(pictureShift(shown, e, lensNow()) > least)) return false;
+  shown.set(e); shown[16] = p[0]; shown[17] = p[5];
+  return true;
 }
-function loop(now) {
-  requestAnimationFrame(loop);
-  // the whole loop, not only the draw: a camera held for a frame would count as one that stopped
-  if (app.frameSkip > 1 && ++tick % app.frameSkip) return;
+/** The lens and the still picture's height for pictureShift. Things half as far as the orbit's centre count, a metre off on foot and in flight. */
+function lensNow() {
+  const p = camera.projectionMatrix.elements;
+  return { tan: 1 / p[5], aspect: p[5] / p[0], height: canvas.height / app.look.scale, near: app.state.mode === 'orbit' ? Math.max(1, camera.position.distanceTo(controls.target) / 2) : 1 };
+}
+/** The orbit controls in a frame of `dt` seconds. A drag goes on as long at every frame rate, and ends when a frame would no longer show it. */
+function orbit(dt) {
+  before.set(camera.matrixWorld.elements);
+  controls.dampingFactor = glideShare(dt); controls.update();
+  controls.dampingFactor = glideShare(pace.refresh / 1000); // they update once more at each pointer event, which comes once a refresh
+  const turn = controls._sphericalDelta, pan = controls._panOffset; // what is left of the drag
+  gliding = controls.state === -1 && !!(turn.theta || turn.phi || pan.x || pan.y || pan.z); // -1: no finger is down
+  if (!gliding) return;
+  camera.updateMatrixWorld();
+  if (pictureShift(before, camera.matrixWorld.elements, lensNow()) < GLIDE_END * dt) { turn.set(0, 0, 0); pan.set(0, 0, 0); }
+}
+
+// While nothing is due the loop looks about 15 times a second (createTicker), because some modules look at the clock in
+// `frame` (trains, clouds, lamps, the clock's sun). Not in the first AWAKE_MS after a movement or a new tile: the labels look
+// for their roofs then, a few in each frame.
+const AWAKE_MS = 15000, LINGER_MS = 600; // LINGER_MS: what asks for two pictures a second or more keeps it awake, or its steps would come unevenly
+let arrivedAt = 0, pads = 0;
+for (const type of ['tile', 'far']) app.on(type, () => { pace.arrived(); arrivedAt = performance.now(); });
+app.on('mode', () => pace.retry());
+app.on('scene:complete', () => pace.reset()); // frames between arriving tiles say little about the device
+addEventListener('gamepadconnected', () => { pads++; loop.rouse(); });
+addEventListener('gamepaddisconnected', () => { pads = Math.max(0, pads - 1); });
+function idles(now) {
+  if (params.has('capture') || app.covered || dirty > 0 || pace.going || (app.view.owner && app.view.owner !== 'measure')) return false; // the film and the tour go by the clock, follow me by the phone
+  if (cam.busy || app.player.moving || (pads > 0 && app.state.mode !== 'orbit')) return false; // a stick has no event
+  return now - Math.max(lastMove, arrivedAt) > AWAKE_MS && performance.now() - drawnAt > LINGER_MS;
+}
+function run(now, woken) {
   if (drew) frameMs += (Math.min(now - last, 5000) - frameMs) * 0.3; // the frame after a draw arrives late on a slow GPU
   drew = false;
-  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  const dt = Math.min((now - last) / 1000, woken ? pace.interval / 1000 : 0.1); last = now; // a movement starts at its first step, not at the last look
   if (lazyAt && now >= lazyAt) { dirty = Math.max(dirty, 2); lazyAt = 0; }
   const mode = app.state.mode;
   app.emit('frame', { dt, time: now });
-  if (mode === 'orbit') controls.update(); else app.player.step(dt, app.input.update(dt));
+  if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }
   clampView();
   const want = lens ?? FOV[mode];
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -471,15 +506,15 @@ function loop(now) {
   const swayDue = !changed && !(dirty > 0) && !lazyAt && now - swayAt >= 1000 / swayFps() && app.swayIdle();
   if (changed || dirty > 0 || swayDue) { swayAt = now; app.look.setSway(app.weather.sway(now)); }
   if (swayDue) { dirty = 1; swayFrame = true; }
-  const settle = moving && !changed; // the camera just stopped: one sharp frame with fresh culling
+  const settle = pace.view(now, changed, gliding); // a movement has ended: one sharp frame with fresh culling
   moving = changed;
   if (!app.covered && (changed || settle || dirty > 0)) {
     app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
     swayFrame = false;
-    triangles = counted(renderer.info, () => app.look.render(changed));
+    triangles = counted(renderer.info, () => app.look.render(pace.scale));
     if (dirty > 0) dirty--;
     drew = true; drawnAt = performance.now(); lazyAt = 0; // this draw shows whatever a lazy request was waiting for
-    frames++; app.emit('drawn');
+    pace.drew(); frames++; app.emit('drawn');
   }
   acc += dt;
   if (acc >= 1) { app.emit('stats', { fps: Math.round(frames / acc), triangles, scale: app.look.scale }); frames = 0; acc = 0; }
@@ -505,12 +540,12 @@ const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => 
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();
-requestAnimationFrame(loop);
+loop.start();
 offline.catch(e => console.warn(e)).then(() => ui.start()); // the campus loads once a new offline version had its chance to take over
 
 // test hook for headless screenshots and the smoke test
 window.__campus = {
-  app, THREE, camera, controls,
+  app, THREE, camera, controls, pace,
   get loaded() { return app.state.complete; }, get ready() { return app.state.ready; },
   goto(x, y, z, tx, ty, tz) { if (app.state.mode !== 'orbit') app.setMode('orbit'); cam.cancel(); camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); app.invalidate(); },
   groundAt: (x, z) => app.world.groundAt(x, z),

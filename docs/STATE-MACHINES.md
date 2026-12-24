@@ -182,29 +182,52 @@ stateDiagram-v2
 
 ### Frame loop
 
-`requestAnimationFrame(loop)` runs on every tick (`app.js:280-305`). Each tick emits `frame`, steps the orbit controls or the player, clamps the view to the flight limit and eases the field of view. It draws only when one of these holds (`app.js:296`):
+`createTicker` (`viewer/pace.js`) calls `run` in `app.js` in each animation frame that is due. Each run emits `frame`, steps the orbit controls or the player, clamps the view to the flight limit and eases the field of view. It draws only when one of these holds:
 
-- **changed:** the camera matrix or projection differs from the last frame (`cameraChanged`, `app.js:269-277`). Emits `camera`.
-- **settle:** the first still frame after motion: one full-resolution frame with fresh culling (`app.js:294`).
+- **changed:** the picture has moved by more than 0.05 pixel since the last one (`cameraChanged`; `pictureShift` in `viewer/glide-math.js` measures it at the middle and the corners), or the lens has changed. A slow drift adds up until it shows. In the film and with `?capture` a fiftieth of that counts: light and trains go on in those frames. Emits `camera`.
+- **settle:** once after each movement, 250 ms after its last step: one full-resolution frame with fresh culling. With `?capture` at the first still frame.
 - **dirty:** a countdown set to at least 2 by `app.invalidate()` (`app.js:54-57`, `app.js:64`); each draw takes one off. `app.redraw()` (a moving train, the weather, a tower's flashing lamps) sets it to 1, without the forced cull.
 
 ```mermaid
 stateDiagram-v2
   idle --> moving: camera changed
   moving --> moving: camera changed (draw)
-  moving --> settle: first still frame
+  moving --> settle: still for 250 ms
   settle --> idle: one sharp draw
   idle --> dirty: invalidate()
   dirty --> idle: two draws
   idle --> lazy: invalidate(true) on a slow GPU
   lazy --> dirty: lazyAt reached, or any draw
+  idle --> asleep: still for 15 s
+  asleep --> idle: input, invalidate(), redraw(), a flight
 ```
 
+- **Rate:** an even share of the screen's refreshes, in every mode. The refresh is measured from the gaps between animation frames all the time, because a phone changes it by itself. `ratesOf`: 60, 30 on a 60 Hz screen; 60, 40, 30 at 120 Hz; 72, 48, 36, 29 at 144 Hz; 90, 45, 30 at 90 Hz (60 pictures on 90 refreshes would stand 11 and 22 ms in turn). The first is the rule, the others are for a device that cannot hold it. Whether a frame is due goes by its time, not by a count.
+- **Glide:** what a drag passes on in one frame depends on the frame's time (`glideShare`), so it runs out in the same way at every rate. It ends when the picture moves by less than 4 pixels a second (`GLIDE_END`). A flight ends under 0.05 m/s and a walk under 0.01 m/s, with nothing pushed (`viewer/player.js`).
+- **Sleep:** 15 s after the last movement and the last tile the loop runs about 15 times a second instead of in every frame, until something asks. It cannot stop altogether: trains, clouds, lamps, the clock's sun, the live weather, the walking directions and a gamepad on foot look at the clock or the device in `frame`, and the labels look for their roofs there, a few in each run (this is what the 15 s are for). It does not sleep while the film, the tour or follow me has the view, the view is covered or `?capture` is set, nor while something asks for two pictures a second or more.
 - **Lazy redraw:** `invalidate(true)` (a tile or a far version arrived, or a far version failed, `viewer/world.js`) puts the redraw off to `lazyAt` when the smoothed frame time is over the slow threshold (`app.js:54-56`, `app.js:285`). Any draw clears it.
 - **Idle:** `app.isIdle()` is true 400 ms after the last camera change (`app.js:60`). Collision warm-up and the minimap's pictures from above wait for it (`viewer/hud.js`, `tryMap`): one of the whole campus, and one of 400 m round the focus whenever the map shows 280 m or less, drawn again when tiles arrive or the focus moves 50 m from its middle (`nearDue`). They are drawn in the light of a clear day at every hour and in every weather (`look.js` `lendDaylight`), because a map is read at night too and a picture is kept for long. The minimap itself is redrawn from that picture and the paths (`viewer/paths.json`) at most every 50 ms while the view moves: centred on the focus, north up, 220 m across on foot, 600 m in flight and a little more than the camera's distance in orbit (`mapSpan`, `viewer/hud-math.js`), with an arrow for the heading.
 - **Who calls `invalidate`:** texture arrival and interior setup (`look.js`), sun and time (`app.js:120`), resize (`app.js:128`), mode and view (`app.js:203`, `app.js:218`), scenery refresh at most every 250 ms while the camera moves (`viewer/scenery.js:8`, `:161-170`), far-version swaps and evictions (`viewer/world.js`), teleport (`viewer/player.js:141`), measure edits, the weather (a choice, `hold`, `step`, and when what falls has loaded: `viewer/weather.js`).
 - **Shadow map:** redrawn only on a draw after `shadowDirty` was set (`look.js` `update`): by the sun (not by the small steps of the film's time lapse: there the shadows follow at the scenery refresh, every 250 ms), the weather (its key light turns overhead or back, the trees lose or regain their leaves), the quality level, a restored WebGL context, culling that hid or showed something large, `invalidateShadows()` (scenery refresh, doors), or the shadow box moving. The box follows the focus only past a slack of 1/16 of its half-width (`viewer/shadow-math.js` `shadowMoves`) or when the map is redrawn anyway; the shadow camera is that much wider, so the area round the focus keeps its shadows. Walking or flying redraws it only when the focus leaves the slack; a visible walking avatar asks for a redraw when it moves (`viewer/player.js`).
-- **Nothing draws forever on its own.** Water has no clock; a train asks for frames only while it is in view and moves (see "Trains"); weather that moves asks for them for 2 minutes after the last input (45 s on lite), a drying or melting ground for 2 a second until it is done (see "Weather"); the clock's sun asks for one a minute; a tower's red lamps ask for one at each step of a flash, 4 a second, while a flashing one is on the screen, for 2 minutes after the last input (45 s on lite; see "Obstruction lamps"); the tour circles only while it holds at a stop; the film moves the camera only while a shot plays, stops at the end of its programme once 20 minutes have gone, and waits for input before it starts by itself again. While the camera moves, `govern` scales the drawing resolution down on a slow GPU and back up (`look.js:740-744`).
+- **Nothing draws forever on its own.** Water has no clock; a train asks for frames only while it is in view and moves (see "Trains"); weather that moves asks for them for 2 minutes after the last input (45 s on lite), a drying or melting ground for 2 a second until it is done (see "Weather"); the clock's sun asks for one a minute; a tower's red lamps ask for one at each step of a flash, 4 a second, while a flashing one is on the screen, for 2 minutes after the last input (45 s on lite; see "Obstruction lamps"); the tour circles only while it holds at a stop; the film moves the camera only while a shot plays, stops at the end of its programme once 20 minutes have gone, and waits for input before it starts by itself again.
+
+**Governor** (`createGovernor` in `viewer/pace.js`, pure): which step of the resolution (1, 0.85, 0.7, 0.5; the last only at the slowest rate) and which rate a moving picture gets. It judges 30 frames at a time, or what a second brings, by the share that came later than their target; frames with a new tile in them, and the first two after a change, do not count. A quarter of them late, twice in a row, is too much for a rate, half of them at once. Fewer, but more than one of twenty over 120 frames, are hitches: the loop's own work brings some (the trees and shadows follow the view four times a second). One lower step of the resolution is tried for them (`ease`) and stays when it takes half of them away; the rate never goes down for them.
+
+```mermaid
+stateDiagram-v2
+  watch --> trial: too many late frames, a lower resolution
+  trial --> watch: it holds, and stays
+  trial --> trial: not enough yet, the next lower step
+  trial --> watch: no step made the frames an eighth shorter, full resolution again and a slower rate
+  watch --> ease: hitches, one lower step
+  ease --> watch: half of them went and the step stays, or back and none of this for 30 s
+  watch --> probe: 5 s that held, one step sharper or one rate faster (10 s)
+  probe --> watch: it holds, or back to what held
+```
+
+- **No swinging:** each probe that fails doubles the wait for the next, up to 40 s of movement (80 s for a rate); 20 s without trouble put it back to 5 s, and so does another mode. A resolution that did not help is not tried for 30 s of movement, then 60, up to 5 minutes. A new quality level starts anew, and so does the end of loading: frames between arriving tiles say little about the device.
+- **Over 80 pictures a second** (a 90 Hz phone) the rate gives way before the resolution.
+- **The drawing surface** is made anew (`look.js` `applyScale`) 200 ms into a movement and at its settle frame, and only while the step is under 1. A shorter touch, and the glide after it, keep the full resolution. A still picture always has it. `app.look.render()` without a share draws at full resolution at once (the film's still, a photo, the tests).
 
 **Tree sway:** `look.swaying` is true in a storm and while the film plays (`weather-math.js` `treeWind`), never under reduced motion. In a storm the loop then redraws a still view 14 times a second (8 on lite) until 2 minutes after the last input, a hidden tab, a stopped weather or a low battery (`app.swayIdle`). In all other weather it asks for nothing.
 
