@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 
-const at = p => new URL(`../${p}`, import.meta.url).href;
-register(`data:text/javascript,${encodeURIComponent(`export const resolve = (s, c, next) => s === 'three' ? { url: ${JSON.stringify(at('vendor/three.module.js'))}, shortCircuit: true } : next(s, c);`)}`);
+register('./three-hook.mjs', import.meta.url);
 let broken = true; // whether the picture of the trees without leaves fails to load
 globalThis.fetch = async url => { const f = String(url).split('/').at(-1); if (broken && f === 'treecards-bare.webp') return new Response('', { status: 503 }); return new Response(readFileSync(new URL(url))); };
 globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = () => 0; console.warn = () => {};
