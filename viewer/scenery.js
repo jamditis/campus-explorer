@@ -50,7 +50,7 @@ export function createScenery(app) {
     if (tile.file === 'far_houses.glb') flatNormals(root);
     trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
     app.look.decorate(root);
-    // a far version carries the places of its tile's instanced trees (tools/web-export/tree_points.mjs): they stand
+    // a far version carries the list of its tile's trees (tools/web-export/trees_out.mjs): they stand
     // while the full tile is not in memory
     if (far) { trees.addFarVersion(tile.file, root); return; }
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });

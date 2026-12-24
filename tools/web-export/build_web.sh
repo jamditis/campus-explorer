@@ -10,7 +10,7 @@
 #   ONLY   = "t_0_0 context" to rebuild some tiles; SKIP_PLAN=1 to reuse the last chunk plan
 #   REPACK=1 = run this version's compact and far-version steps on the other sources' published tiles too
 #   TREE_INSTANCE=0 leaves trees used 2 to 4 times in a tile to optimize (joined into one plain mesh), as before
-#   What several tiles share (far versions, shared images and geometry, tree stand-ins, manifest.json) is not
+#   What several tiles share (far versions, shared images and geometry, lists of the trees, manifest.json) is not
 #   committed: tools/web-export/site.sh makes it when the site is built (.github/workflows/pages.yml, #136).
 #   This script leaves each tile final and writes one snapshot label per tile it exported (models/main/labels/<tile>.json)
 #   and, for north, the superseded-ground list (models/main/hide.json).

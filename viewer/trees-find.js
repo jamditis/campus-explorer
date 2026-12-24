@@ -1,13 +1,14 @@
-// The trees that a tile's file holds, and their meshes out of the scene: the viewer grows its own (viewer/growntrees.js) and only takes from the
-// file where a tree stands, how high and how wide it is and what kind. Instanced trees, trees that are meshes of their own (used once in a tile, or
-// a few joined in one mesh), and the stand-in records of a far version (tools/web-export/tree_points.mjs) all give the same: see trees-math.js treeRecord.
+// The trees that a tile's file holds: the viewer grows its own (viewer/growntrees.js) and only takes from the file where a tree stands, how high and how
+// wide it is and what kind. The published site has them as a list (trees-math.js treeRows), which tools/web-export/trees_out.mjs makes with this module
+// from the tree meshes of the committed tiles: instanced trees, and trees that are meshes of their own (used once in a tile, or a few joined in one mesh).
+// All give the same: see trees-math.js treeRecord. A tile that still has its meshes (a local server without the site build) loses them here.
 import * as THREE from 'three';
 import { treesOf, whole } from './tree-grow-math.js';
-import { STAND_IN, standIn, treeRecord, kindIn, kindOfGreen } from './trees-math.js';
+import { STAND_IN, standIn, treeRecord, kindIn, rowTrees } from './trees-math.js';
 
 const m0 = o => [].concat(o.material)[0], isLeaf = m => /^Leaf_|needle/i.test(m?.name ?? '') && kindIn(m.name) !== null;
 /** What a trunk that nobody sees wears: the walker still meets it (world.js), and a ray finds bark there. */
-const SOLID = Object.assign(new THREE.MeshBasicMaterial({ name: 'Bark_tree', visible: false }), { userData: { cat: 'bark' } });
+export const SOLID = Object.assign(new THREE.MeshBasicMaterial({ name: 'Bark_tree', visible: false }), { userData: { cat: 'bark' } });
 
 const v = new THREE.Vector3();
 /** About `most` of a mesh's points in the world (all of them: Infinity). */
@@ -23,9 +24,10 @@ const boxOf = o => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(
  * stay as solids that are not drawn. Shrubs and hedges stay as they are.
  */
 export function takeTrees(root) {
-  const out = [], sets = new Map(), leaves = []; root.updateWorldMatrix(true, true);
+  const out = root.userData.treeList ? rowTrees(root.userData.treeList) : [], sets = new Map(), leaves = [], solid = o => { o.material = SOLID; o.visible = false; o.userData.treeLod = true; }; root.updateWorldMatrix(true, true);
   root.traverse(o => {
     if (!o.isMesh) return;
+    if (m0(o)?.name === SOLID.name) { solid(o); return; }
     if (!o.isInstancedMesh) { if (isLeaf(m0(o))) leaves.push(o); return; }
     const k = `${o.parent.uuid}:${o.count}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o); // a tree's crown and its wood share a parent and their places
   });
@@ -46,12 +48,8 @@ export function takeTrees(root) {
     const kind = kindIn(m0(o).name), bark = o.parent !== root && o.parent.children.find(b => b.isMesh && !b.isInstancedMesh && b !== o && !isLeaf(m0(b)) && b.geometry.index); // the two are one mesh of two materials in the file
     const found = whole(treesOf(kind, points(o, 4000), bark && points(bark), bark && bark.geometry.index.array));
     for (const t of found) out.push(treeRecord(kind, { ...t, c: t.lo.map((a, k) => (a + t.hi[k]) / 2), s: t.lo.map((a, k) => (t.hi[k] - a) / 2 * 0.95), rad: Math.max(t.h, t.hi[0] - t.lo[0], t.hi[2] - t.lo[2]) / 2 }, { leafless: t.leafless, ...(t.guessed && { from: { name: 'no trunk', settled: false, guess: true } }) }));
-    if (bark) { bark.material = SOLID; bark.visible = false; bark.userData.treeLod = true; }
+    if (bark) solid(bark);
     o.removeFromParent();
   }
   return out.filter(t => !t.leafless || !out.some(o => o !== t && !o.leafless && Math.hypot(o.base[0] - t.base[0], o.base[2] - t.base[2]) < o.rad / 2)); // its leaves may be in another mesh
-}
-/** The stand-ins of a far version, `a` its list. */
-export function standInTrees(a) {
-  return Array.from({ length: Math.floor(a.length / STAND_IN) }, (_, i) => treeRecord(kindOfGreen(a.slice(i * STAND_IN + 10, i * STAND_IN + 13)), standIn(a, i)));
 }
