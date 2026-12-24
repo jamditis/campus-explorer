@@ -1,9 +1,9 @@
 // Things a find's plaque points at that the campus tiles do not have yet (viewer/finds.js): Carol Brown Goldberg's
 // Secret Totem by Dickson Hall, and the painted rocks of the "Paint a Campus Rock" tradition by the Student Center and
-// the Red Hawk Diner. Light and stylised: meshes with vertex colours, one for the totem and one per 160 m square of
-// rocks (six draw calls in all), about 3,600 triangles.
+// the Red Hawk Diner. Meshes with vertex colours, one for the totem and one per 160 m square of rocks (six draw calls in all),
+// about 39,000 triangles, 720 for a small rock and 1,620 for a larger one.
 // Data and sources: viewer/finds.json ("art"). Each piece stands on the ground once the tile under it has loaded.
-import { rockShape, totemParts } from './finds-math.js';
+import { rockPaint, rockPoint, rockRough, rockShape, totemParts } from './finds-math.js';
 
 export function createArt(app, art) {
   const { THREE } = app;
@@ -21,7 +21,7 @@ export function createArt(app, art) {
   /** The ground under (x, z) once every tile there is in (several sources can cover one square), else null. */
   const ground = (x, z) => (app.world.isLoaded(x, z) ? app.world.groundAt(x, z) : null);
 
-  /** Geometry parts in one mesh: each part a BufferGeometry, coloured in one sRGB colour, then merged. */
+  /** Geometry parts in one mesh: each part a BufferGeometry with its own colours or in one sRGB colour, then merged. */
   function merge(parts) {
     let count = 0;
     for (const { geo } of parts) count += (geo.index ? geo.toNonIndexed() : geo).attributes.position.count;
@@ -32,8 +32,8 @@ export function createArt(app, art) {
       const g = geo.index ? geo.toNonIndexed() : geo;
       if (!g.attributes.normal) g.computeVertexNormals();
       pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
-      c.set(colour);
-      for (let i = 0; i < g.attributes.position.count; i++) col.set([c.r, c.g, c.b], (o + i) * 3);
+      if (g.attributes.color) col.set(g.attributes.color.array, o * 3); // a rock brings its own
+      else { c.set(colour); for (let i = 0; i < g.attributes.position.count; i++) col.set([c.r, c.g, c.b], (o + i) * 3); }
       o += g.attributes.position.count;
       g.dispose(); if (g !== geo) geo.dispose();
     }
@@ -72,32 +72,41 @@ export function createArt(app, art) {
     return mesh;
   }
 
-  // ---- the painted rocks: rounded boulders, each in its one painted colour ----
+  // ---- the painted rocks: angular boulders set into the ground, each in its one painted colour over the bare stone ----
+  const STONE = new THREE.Color('#77736b');
+  const skin = (s, to) => { const k = 1 + rockRough(s.id, to); return rockPoint(s, to).at.map(v => v * k); };
+  const up = new THREE.Vector3(0, 1, 0), LEAN = 0.4; // radians: how far a rock leans with the slope it lies on
   function rocks(list) {
     const parts = [];
     for (const r of list) {
       const y = ground(r.x, r.z); if (y == null) return null; // wait until every rock has its ground
-      const s = rockShape(r.id, r.size);
-      const geo = new THREE.IcosahedronGeometry(0.5, 1), p = geo.attributes.position, n = geo.attributes.normal;
+      const s = rockShape(r.id, r.size), paint = new THREE.Color(r.colour ?? '#8d8a84'), c = new THREE.Color();
+      const geo = new THREE.IcosahedronGeometry(1, r.size === 'small' ? 5 : 8), p = geo.attributes.position, n = geo.attributes.normal, col = new Float32Array(p.count * 3), same = new Map();
       for (let i = 0; i < p.count; i++) {
-        // smooth normals of the stretched ball, so the rock reads round and weathered, not cut into facets
-        const nx = p.getX(i) / s.w ** 2, ny = p.getY(i) / s.h ** 2, nz = p.getZ(i) / s.d ** 2, len = Math.hypot(nx, ny, nz) || 1;
-        n.setXYZ(i, nx / len, ny / len, nz / len);
-        // keyed by where the vertex points, so the copies of one corner move together and the rock stays closed
-        const key = Math.abs(Math.round(p.getX(i) * 9) * 31 + Math.round(p.getY(i) * 9) * 17 + Math.round(p.getZ(i) * 9) * 7);
-        const k = 1 + s.jitter[key % s.jitter.length];
-        p.setXYZ(i, p.getX(i) * s.w * k, p.getY(i) * s.h * k, p.getZ(i) * s.d * k);
+        // six triangles share a corner: it is worked out once
+        const to = [p.getX(i), p.getY(i), p.getZ(i)], key = to.map(v => Math.round(v * 1e4)).join(), was = same.get(key);
+        if (was !== undefined) { p.copyAt(i, p, was); n.copyAt(i, n, was); col.copyWithin(i * 3, was * 3, was * 3 + 3); continue; }
+        same.set(key, i);
+        const at = skin(s, to);
+        // the light follows the rough skin: two short steps along it give its normal
+        const [x, y, z] = to, side = Math.abs(y) < 0.9 ? [z, 0, -x] : [0, -z, y], l = Math.hypot(...side), e = side.map(v => v / l), f = [y * e[2] - z * e[1], z * e[0] - x * e[2], x * e[1] - y * e[0]];
+        const A = skin(s, to.map((v, k) => v + 0.03 * e[k])), B = skin(s, to.map((v, k) => v + 0.03 * f[k]));
+        const N = new THREE.Vector3(...A.map((v, k) => v - at[k])).cross(new THREE.Vector3(...B.map((v, k) => v - at[k]))).normalize(); if (N.dot(new THREE.Vector3(...to)) < 0) N.negate();
+        c.lerpColors(STONE, paint, rockPaint(r.id, at.map(v => v / s.h), at[1] / s.h)).toArray(col, i * 3);
+        p.setXYZ(i, ...at); n.setXYZ(i, N.x, N.y, N.z);
       }
-      // on a slope the ground under the rock's uphill side is higher than at its centre: stand it on the highest of
-      // four points under it, sunk a tenth of its height, so it sits on the slope and reads from the path instead of
-      // being swallowed by it (the downhill side's gap is under the rock's curve)
-      let top = y;
-      for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const g = ground(r.x + u * s.w * 0.35, r.z + v * s.d * 0.35);
-        if (g != null && g > top) top = g;
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      // it leans with the slope under it and sinks until no part of its foot is over the ground: the foot goes on under it
+      const R = 0.42 * Math.min(s.w, s.d), g = (u, v) => ground(r.x + u, r.z + v) ?? y;
+      const slope = new THREE.Vector3(g(-R, 0) - g(R, 0), 2 * R, g(0, -R) - g(0, R)).normalize(), full = up.angleTo(slope);
+      const lean = new THREE.Quaternion().setFromUnitVectors(up, slope); if (full > LEAN) lean.slerp(new THREE.Quaternion(), 1 - LEAN / full);
+      const turn = lean.multiply(new THREE.Quaternion().setFromAxisAngle(up, s.turn)); let low = 0;
+      for (let k = 0; k < 16; k++) { // the outline it has at the ground
+        const q = new THREE.Vector3(...skin(s, [Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)])).applyQuaternion(turn);
+        low = Math.max(low, y + q.y - g(q.x, q.z));
       }
-      geo.rotateY(s.turn); geo.translate(r.x, top + s.h * 0.4, r.z);
-      parts.push({ geo, colour: r.colour ?? '#8d8a84' });
+      geo.applyQuaternion(turn); geo.translate(r.x, y - Math.min(low, 0.5 * s.h), r.z);
+      parts.push({ geo });
     }
     const mesh = new THREE.Mesh(merge(parts), material);
     mesh.name = 'finds_painted_rocks_size_colour_UNVERIFIED';

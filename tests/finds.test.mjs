@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, plaqueShows, readNotes, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, plaqueShows, readNotes, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const src = ['https://www.montclair.edu/'];
 const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
@@ -119,9 +119,29 @@ test('clusterTops: one head per pole, at the top band only', () => {
   assert.ok(Math.abs(h[1] - 21.8) < 1e-9 && Math.abs(h[0] - 30) < 1e-9);
 });
 
-test('rockShape: the same rock every time, and larger words make larger rocks', () => {
+test('rockShape: the same rock every time, larger words make larger rocks, and none is a ball', () => {
   assert.deepEqual(rockShape(7, 'small'), rockShape(7, 'small'));
   assert.ok(rockShape(3, 'large').w > rockShape(3, 'small').w);
+  for (let id = 1; id < 90; id++) for (const size of ['small', 'medium', 'large']) {
+    const s = rockShape(id, size), dirs = [];
+    for (let k = 0; k < 400; k++) { const y = 1 - (k + 0.5) / 200, q = Math.sqrt(1 - y * y), t = k * 2.39996; dirs.push([q * Math.cos(t), y, q * Math.sin(t)]); }
+    const pts = dirs.map(v => rockPoint(s, v)), top = Math.max(...pts.map(p => p.at[1])), low = Math.min(...pts.map(p => p.at[1])), wide = Math.max(...pts.map(p => Math.abs(p.at[0])));
+    assert.ok(top > 0.7 * s.h && top < 1.15 * s.h && wide > 0.36 * s.w && wide < 0.72 * s.w, `rock ${id} ${size} ${top / s.h} ${wide / s.w}`);
+    assert.ok(low < -0.25 * s.h && low > -0.5 * s.h, `rock ${id}: its foot is in the ground`);
+    assert.ok(pts.every((p, i) => p.normal[0] * dirs[i][0] + p.normal[1] * dirs[i][1] + p.normal[2] * dirs[i][2] > 0), 'every normal points out');
+    // flat faces: a third of the skin or more looks almost the way one of its faces does
+    const M = s.faces.map(([[a, b, c]]) => { const n = [a / (s.w / 2), b / s.h, c / (s.d / 2)], l = Math.hypot(...n); return n.map(v => v / l); });
+    const flat = pts.filter(p => M.some(m => m[0] * p.normal[0] + m[1] * p.normal[1] + m[2] * p.normal[2] > 0.985)).length;
+    assert.ok(flat > pts.length / 3, `rock ${id}: ${flat} of ${pts.length} on flat faces`);
+  }
+});
+
+test('rockPaint: bare stone at the foot, paint over most of the rest', () => {
+  let painted = 0, n = 0;
+  for (let id = 1; id < 60; id++) for (let k = 0; k < 60; k++) {
+    const v = [Math.cos(k), 0.5, Math.sin(k)]; assert.ok(rockPaint(id, v, -0.2) < 0.01); painted += rockPaint(id, v, 0.6) > 0.5; n++;
+  }
+  assert.ok(painted > 0.75 * n && painted < n, `${painted} of ${n}`);
 });
 
 test('totemParts: the figure stands 120 inches over its plinth', () => {
