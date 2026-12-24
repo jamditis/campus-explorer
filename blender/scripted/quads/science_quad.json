@@ -1076,6 +1076,7 @@
     [77.6, 239.0]
    ],
    "layer": 6,
+   "field": "rh apron",
    "evidence": "NJ 2020 ortho"
   },
   {
@@ -1103,6 +1104,7 @@
     [12.6, 144.6]
    ],
    "layer": 6,
+   "field": "sm landing",
    "evidence": "NJ 2020 ortho",
    "unverified": "material: a tan field in the ortho"
   }

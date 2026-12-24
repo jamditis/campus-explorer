@@ -55,6 +55,7 @@ EXTERIOR_MODELS = {
     "chapin_hall": chapin_hall.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
+    "crescent": quads.build_crescent,
     "dickson_hall": dickson_hall.build,
     "district_energy_plant": energy_plant.build,
     "drop_in_center": drop_in_center.build,
