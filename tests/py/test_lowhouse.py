@@ -12,9 +12,13 @@ sys.path[:0] = [str(ROOT / "blender/scripted")]
 from quads import lowhouse  # noqa: E402
 
 PLANS = json.loads((ROOT / "blender/scripted/quads/structures.json").read_text())["buildings"]
-HOUSES = [p for p in PLANS if p.get("style") == "low_house"]
-# a house with every part the plan format knows: the porch of the quads has neither arches nor units
+# a house with every part the plan format knows, and a porch without arches and units; no plan draws
+# one now (the field house and the School of Business have models of their own), the style stays
 PLAN = {
+    "name": "house",
+    "colours": dict.fromkeys(
+        ("wall", "base", "edge", "roof", "door", "screen", "unit", "lamp"), "#cccccc"
+    ),
     "at": [-275.4, 164.6],
     "angle": -10.9,
     "length": 20.9,
@@ -39,6 +43,22 @@ PLAN = {
         {"side": "north", "at": -3.46, "width": 1.0, "head": 135.7},
     ],
 }
+PORCH = {
+    "name": "porch",
+    "at": [-257.35, 186.03],
+    "angle": -3.45,
+    "length": 4.0,
+    "depth": 1.7,
+    "foot": 134.05,
+    "base": 134.35,
+    "top": 139.55,
+    "rim": 0.55,
+    "colours": dict.fromkeys(("wall", "base", "edge", "roof", "door"), "#cccccc"),
+    "doors": [
+        {"side": "south", "at": 0.2, "width": 1.5, "head": 137.0},
+        {"side": "south", "at": -1.15, "width": 1.0, "sill": 135.1, "head": 137.0},
+    ],
+}
 
 
 class LowHouse(unittest.TestCase):
@@ -47,8 +67,7 @@ class LowHouse(unittest.TestCase):
         self.a, self.d = PLAN["length"] / 2, PLAN["depth"] / 2
 
     def test_every_box_of_every_house_has_a_body(self):
-        self.assertGreater(len(HOUSES), 0)
-        for p in HOUSES:
+        for p in (PLAN, PORCH):
             for kind, s0, s1, u0, u1, z0, z1 in lowhouse.boxes(p):
                 self.assertTrue(s0 < s1 and u0 < u1 and z0 < z1, (p["name"], kind))
                 self.assertIn(kind if kind != "rim" else "roof", p["colours"], p["name"])

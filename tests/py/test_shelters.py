@@ -18,9 +18,27 @@ def plan(style):
     return next(p for p in PLANS if p.get("style") == style)
 
 
+# a trellis over a terrace, 12 m long: no plan draws one now (the School of Business has its own in
+# felicianoexterior), the style stays in the plan format
+TRELLIS = {
+    "name": "trellis",
+    "line": [[-210.11, 162.62], [-198.18, 161.9]],
+    "columns": [1.35, 5.31, 6.75, 10.7],
+    "size": 0.7,
+    "front": 3.2,
+    "back": 3.0,
+    "cut": 0.55,
+    "foot": 133.95,
+    "stone": 135.3,
+    "beam": 137.9,
+    "rest": 138.3,
+    "top": 138.5,
+}
+
+
 class Trellis(unittest.TestCase):
     def setUp(self):
-        self.plan = plan("trellis")
+        self.plan = TRELLIS
         self.boxes, self.long = shelters.trellis(self.plan)
 
     def test_it_reaches_its_measured_top_and_nothing_stands_over_it(self):
