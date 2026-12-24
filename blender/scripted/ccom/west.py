@@ -103,26 +103,50 @@ def _pier(plan):
     return [*lamp, ("alarm", plates), ("white", words), *couplings(low, n["couplings"], 0.28)]
 
 
-def north_end(plan):
-    """The wall at the north end: free as far as Life Hall, then close to that building."""
-    w, n = plan["wall"], plan["north"]
-    free = Line((w["north"], 0.0), -90)
-    faces = block(free, (-n["free"], -w["u"] - w["thick"]), (0.0, 0.4), (w["foot"], w["top"]))
-    beside, back = Line((n["jog"], 0.0), -90), n["jog"] + 0.4
-    faces += block(beside, (-n["back"], -n["free"]), (0.0, 0.4), (w["foot"], w["top"]))
+def _north_wall(plan):
+    """The wall at the north end: down to the ground as far as Life Hall, over that building's roof
+    from there to its back corner, with the downspouts of the eave over it. Beside it the upper
+    wall stands further back, and a strip of roof covers the rooms that reach on below."""
+    w, n, p, s = plan["wall"], plan["north"], plan["plinth"], plan["string"]
+    line = Line((w["north"], 0.0), -90)
+    top, thick = w["top"], (0.0, 0.4)
+    faces = block(line, (-n["free"], -w["u"] - w["thick"]), thick, (w["foot"], top))
+    faces += block(line, (-n["back"], -n["free"]), thick, (n["over"] - 0.03, top))
     faces += blocks.box(
-        (back, w["north"] + 0.4), (n["free"], n["free"] + 0.25), (w["foot"], w["top"])
+        (w["north"] + 0.4, n["life"]), (n["back"] - 0.25, n["back"]), (w["foot"], top + 0.3)
     )
-    faces += blocks.box((back, n["life"]), (n["back"] - 0.25, n["back"]), (w["foot"], w["top"]))
-    # its top under the eave, which stops short of the wall's outer face
-    faces += blocks.box(
-        (back, w["north"] + 0.4), (n["free"] + 0.25, n["back"] - 0.25), (w["top"] - 0.3, w["top"])
-    )
-    p, s = plan["plinth"], plan["string"]
+    # up to the end of the roof, over the wall
+    ends = (w["north"] + 0.02, w["north"] + 0.42), (n["back"] - 0.23, n["back"] - 0.02)
+    faces += blocks.box(*ends, (top - 0.02, top + 0.28))
     a = (-n["free"] + 0.02, -w["u"] + 0.0)
-    base = block(free, (a[0], a[1] + p["out"]), (-p["out"], 0.0), (w["foot"] - 0.03, p["block"]))
-    string = block(free, (a[0], a[1] + s["out"]), (-s["out"], 0.0), s["z"])
-    return [("wall", faces + string), ("base", base)]
+    base = block(line, (a[0], a[1] + p["out"]), (-p["out"], 0.0), (w["foot"] - 0.03, p["block"]))
+    string = block(line, (a[0], a[1] + s["out"]), (-s["out"], 0.0), s["z"])
+    wide = plan["spouts"]["wide"]
+    near = plan["spouts"]["off"] + wide / 2
+    pipes, (out, high) = [], n["gutter"]
+    for a, foot in n["spouts"]:
+        ways = [(out, high), (out, high - 0.12), (near, plan["spouts"]["bend"])]
+        if foot < p["block"]:  # a shoe before the base
+            step = p["out"] + near + 0.02
+            ways += [(near, p["block"] + 0.12), (step, p["block"] - 0.02), (step, foot)]
+        else:
+            ways.append((near, foot))
+        pipes += square_pipe([(*line.at(-a, -o), h) for o, h in ways], wide, (0.0, 1.0))
+    lid = blocks.box(*(n["lid"][k] for k in "suz"))
+    return [("wall", faces + string), ("base", base), ("spout", pipes), ("deck", lid)]
+
+
+def _beside_life_hall(plan):
+    """The ground floor's walls under Life Hall's roof, where the rooms reach further north."""
+    w, n = plan["wall"], plan["north"]
+    beside, back = Line((n["jog"], 0.0), -90), n["jog"] + 0.4
+    to, end, z = w["north"] + 0.2, n["back"] - 0.02, (w["foot"], n["over"])
+    faces = block(beside, (-end, -n["free"]), (0.0, 0.4), z)
+    faces += blocks.box((back, to), (n["free"] + 0.02, n["free"] + 0.34), z)
+    faces += blocks.box((back, to + 0.18), (end - 0.23, end), z)
+    lid = (n["over"] - 0.3, n["over"])
+    faces += blocks.box((back, to), (n["free"] + 0.34, end - 0.23), lid)
+    return [("wall", faces)]
 
 
 def parts(plan, tower=-11.476, gable=3.61):
@@ -141,5 +165,6 @@ def parts(plan, tower=-11.476, gable=3.61):
         ("_blinds_UNVERIFIED", blinds, []),
         ("_downspouts", _spouts(plan, line), []),
         ("_pier_fittings", _pier(plan), []),
-        ("_north_end_UNVERIFIED", north_end(plan), []),
+        ("_north_wall", _north_wall(plan), []),
+        ("_beside_life_hall_UNVERIFIED", _beside_life_hall(plan), []),
     ]

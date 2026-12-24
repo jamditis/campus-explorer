@@ -1,0 +1,72 @@
+{
+ "zone": "lifehall",
+ "notes": "Life Hall with Memorial Auditorium behind it. No ground of its own: the brick before the doors, the circle and the walks are the quads' (college_front.json, promenade.json), the rest the main model's.",
+ "own_tiles": true,
+ "own_tiles_why": "The building is exported whole into tiles of its own, so that no shared tile is written again for it.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "life_hall_old",
+    "meshes": [
+     "Life Hall walls",
+     "Life Hall roof (LiDAR)",
+     "Life Hall window reveals + sills",
+     "Life Hall sill course + base moulding (3i)",
+     "Life Hall eave soffit + fascia + rafter tails",
+     "Life Hall barrel tile eave course",
+     "LIFEF_north_slope_UNVERIFIED",
+     "LIFEF_pavilion_UNVERIFIED",
+     "LIFEF_wings_UNVERIFIED",
+     "MEMF_sign_UNVERIFIED",
+     "WS281_LifeHall_hip_step_walls_cornice_UNVERIFIED",
+     "WS281_LifeHall_low_roof_141.30_LiDAR",
+     "WS281_LifeHall_low_roof_rail_yellow_UNVERIFIED"
+    ],
+    "why": "The main model's Life Hall: walls by the map's outline under one tiled roof, a grey entrance, windows by eye. The board on Memorial Auditorium's canopy is not in the photograph of 2026. The building is built whole here from photographs of 2016 to 2026 and the 2023 LiDAR."
+   },
+   {
+    "name": "life_hall_in_shared_meshes",
+    "ring": [
+     [96.12, 109.79],
+     [84.13, 112.74],
+     [84.35, 113.67],
+     [66.92, 117.96],
+     [65.94, 113.98],
+     [50.85, 123.77],
+     [49.39, 123.71],
+     [44.94, 114.41],
+     [35.23, 116.8],
+     [31.64, 102.23],
+     [13.78, 106.63],
+     [8.61, 85.66],
+     [12.11, 84.8],
+     [9.36, 73.63],
+     [4.02, 74.95],
+     [0.67, 61.35],
+     [4.85, 60.32],
+     [2.85, 55.56],
+     [-0.32, 48.11],
+     [-1.08, 42.11],
+     [-1.35, 36.83],
+     [12.01, 32.51],
+     [16.86, 31.31],
+     [11.7, 10.34],
+     [33.45, 4.98],
+     [33.11, 3.62],
+     [37.78, 2.48],
+     [42.99, 23.65],
+     [47.84, 22.45],
+     [54.2, 48.28],
+     [49.54, 49.43],
+     [58.29, 84.97],
+     [88.19, 77.6]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!(?:Memorial Auditorium roof|OR_base_Memorial|OR_skirt_win_Speech|MEMF_lobby|LIFEF_beds|el_coping_Memorial|el_vent_hoods|Roof_|Downspout|Eave drip|School of Communication and Media|CCOM_east_))"
+    ],
+    "why": "Memorial Auditorium's walls, base, windows, roof and coping are one mesh each with the Speech Building's, which stays: the ring, a metre outside the new walls, ends at the line between the two halls. The vents, hoods, parapets, coping, machines, downspouts and stains are joined over the whole campus, and pieces of the old College stood on Life Hall's roofs. Along the College it reaches 0.8 m into that building, where the old party walls stood."
+   }
+  ]
+ }
+}

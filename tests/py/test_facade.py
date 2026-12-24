@@ -13,6 +13,7 @@ from facade import (  # noqa: E402
     bow,
     carved,
     doorleaf,
+    eaves,
     grilles,
     inlay,
     lines,
@@ -24,9 +25,10 @@ from facade import (  # noqa: E402
     plates,
     relief,
     seams,
+    surround,
 )
 from facade.lines import Arc, Line, grown, mitre, steps  # noqa: E402
-from solids import loose, volume  # noqa: E402
+from solids import bounds, islands, loose, volume  # noqa: E402
 
 ELL = [(0, 0), (8, 0), (8, 3), (4, 3), (4, 7), (0, 7)]  # an outline with an inner corner
 
@@ -515,6 +517,19 @@ class DoorLeaf(unittest.TestCase):
         self.assertLess(min(d), -0.05)
         self.assertGreater(max(d), 0.1)
 
+    def test_a_flat_bow_reaches_over_the_pane(self):
+        bow = {"plate": [0.02, 0.11], "reach": 0.2, "out": 0.05, "rod": 0.0125, "bend": 0.03}
+        steel = doorleaf.leaf(0.9, 0.0, 2.4, 0.05, dict(self.N, bow=bow))["steel"]
+        self.assertEqual(loose(steel), [])
+        pull = [r for r in islands(steel) if min(p[0] for ring in r for p in ring) > 0.69]
+        self.assertEqual(len(pull), 2)  # the plate and the bow
+        (a0, a1), _, (z0, z1) = bounds([ring for body in pull for ring in body])
+        self.assertAlmostEqual(a0, 0.9 - 0.2, places=2)
+        self.assertAlmostEqual(a1, 0.9 - 0.02, places=3)
+        self.assertAlmostEqual(z1 - z0, self.N["pull"][1] - self.N["pull"][0], places=2)
+        for body in pull:
+            self.assertGreater(volume(body), 0)
+
 
 class StandingSeams(unittest.TestCase):
     SLOPE = [(0.0, 0.0, 1.0), (8.0, 0.0, 1.0), (5.0, 3.0, 2.5), (3.0, 3.0, 2.5)]
@@ -538,3 +553,45 @@ class StandingSeams(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrounds(unittest.TestCase):
+    """The stepped stones round an arch: they fill the wall's hole, joints and all."""
+
+    def arch(self, joints):
+        return {"at": 5.0, "spring": 3.0, "foot": 0.0, "outer": 2.0, "hole": 1.5, "joints": joints}
+
+    def close(self, joints):
+        a = self.arch({"wide": 0.02, "z": [1.0], "turn": [45, 90, 135], **joints})
+        pieces = surround.steps(a, [(1.8, 0.0), (1.65, 0.1)], 0.1)
+        ring = surround.hoop(a, 2.0)
+        wall = [ring[0], (0, 0), (0, 6), (10, 6), (10, 0), *ring[1:]][::-1]
+        pieces.append(patchwork.Piece(wall, 0.0, "wall"))
+        made = patchwork.skin(Line((0, 0), 0), pieces, 0.5)
+        self.assertEqual(loose(every(made)), [])
+        self.assertTrue(made["joint"] and made["round stone"])
+        return made
+
+    def test_with_a_joint_where_the_round_begins_and_without(self):
+        with_, without = self.close({}), self.close({"spring": False})
+        self.assertEqual(len(with_["joint"]) - len(without["joint"]), 6)  # both sides, three hoops
+
+    def test_the_hoops_step_back_from_the_wall(self):
+        made = self.close({"spring": False})
+        depths = {round(p[1], 3) for ring in made["stone"] for p in ring}
+        self.assertEqual(depths & {-0.1, 0.0, 0.1}, {-0.1, 0.0, 0.1})
+
+
+class Eaves(unittest.TestCase):
+    """The boxed eave: every part closed, one below the other, all within the gutter's lip."""
+
+    def test_one_board_and_two(self):
+        for boards in ([(-0.2, 9.6, 9.85)], [(-0.2, 9.7, 9.85), (-0.45, 9.5, 9.69)]):
+            n = {"gutter": [9.82, 9.97], "boards": boards, "wall": [-1.0, 9.4]}
+            made = eaves.boxed(n, 9.8)
+            self.assertEqual(len(made), 4 + 2 * len(boards) - 1)
+            for _, _, ring in made:
+                self.assertGreater(patchwork.area(ring), 0)
+                self.assertEqual(loose(blocks.loop([(0, 0), (6, 0), (6, 5), (0, 5)], ring)), [])
+                self.assertLessEqual(max(o for o, _ in ring), 0.02)
+            self.assertAlmostEqual(min(z for _, _, r in made for _, z in r), 9.4)

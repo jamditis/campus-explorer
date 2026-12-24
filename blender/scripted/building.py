@@ -19,10 +19,12 @@ from coleexterior import model as cole_exterior
 from dicksonhall import model as dickson_hall
 from facade import doorleaf
 from finleyhall import model as finley_hall
+from freemanhall import model as freeman_hall
 from ground import sheet_material, sheet_uvs
 from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
+from lifehall import model as life_hall
 from moreheadhall import model as morehead_exterior
 from northeast import energy_plant
 from panzercenter import model as panzer_center
@@ -33,6 +35,7 @@ from railbridge import model as railway_bridge
 from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
 from russhall import model as russ_hall
+from spraguelibrary import model as sprague_library
 from streetcrossing import model as street_crossing
 from webster import diner
 
@@ -52,9 +55,11 @@ EXTERIOR_MODELS = {
     "district_energy_plant": energy_plant.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
+    "freeman_hall": freeman_hall.build,
     "kasser_access": kasser_access.build,
     "kasser_arcades": kasser_arcades.build,
     "kasser_house": kasser_house.build,
+    "life_hall": life_hall.build,
     "light_frame": quads.build_light_frame,
     "light_tower": quads.build_light_tower,
     "low_house": lowhouse.build,
@@ -67,6 +72,7 @@ EXTERIOR_MODELS = {
     "red_hawk_statue": red_hawk.build,
     "russ_hall": russ_hall.build,
     "round_shelter": shelters.build_round,
+    "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,

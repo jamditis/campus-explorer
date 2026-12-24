@@ -5,16 +5,14 @@ glazing with fins, a red panel and two pairs of doors. Pure."""
 import math
 
 from chapinhall import quatrefoil
-from facade import blocks
+from facade import blocks, surround
 from facade.lines import Line
 from facade.lowroof import barrel, square_pipe, tube
 from facade.masonry import block
-from facade.patchwork import Piece, arc, around, box, skin
+from facade.patchwork import Piece, around, box, skin
 
 from . import glazing, roofs
 from .fittings import wedge_lamps
-
-PARTS = 48  # of the arch's half round
 
 
 def slopes(plan):
@@ -24,71 +22,12 @@ def slopes(plan):
     return lambda s: top + (r["south"] if s > mid else r["north"]) * (s - mid)
 
 
-def _lean(a):
-    """Half a joint of the arch as an angle, the same for every hoop so that their edges agree."""
-    return math.degrees(a["joints"]["wide"] / 2 / a["outer"])
-
-
-def _levels(a):
-    """The joints of the straight part: heights of their middles, the last under the round."""
-    half = a["joints"]["wide"] / 2
-    return [*(z for z in a["joints"]["z"] if a["foot"] < z < a["spring"] - 0.1), a["spring"] - half]
-
-
-def _turns(a):
-    """The stones of the round: [(first angle, last angle, pieces)]."""
-    lean, first, out = _lean(a), 0.0, []
-    for t in [*a["joints"]["turn"], None]:
-        last = 180.0 if t is None else t - lean
-        out.append((first, last, max(2, round((last - first) / 180 * PARTS))))
-        first = last + 2 * lean
-    return out
-
-
-def _stones(a, wide, narrow, d):
-    """A hoop of the surround as its stones with thin dark joints between them: pieces. The joints
-    lie in the stones' face, so that the sides along the round stay one smooth surface."""
-    at, half, pieces = a["at"], a["joints"]["wide"] / 2, []
-    for a0, a1 in ((at + narrow, at + wide), (at - wide, at - narrow)):
-        z = a["foot"]
-        for h in _levels(a):
-            pieces.append(Piece(box(a0, a1, z, h - half), d, "stone", "stone"))
-            pieces.append(Piece(box(a0, a1, h - half, h + half), d, "joint", "stone"))
-            z = h + half
-    centre, before = (at, a["spring"]), None
-    for t0, t1, n in _turns(a):
-        if before is not None:
-            ring = arc(centre, wide, before, t0, 1) + arc(centre, narrow, t0, before, 1)
-            pieces.append(Piece(ring, d, "joint", "stone"))
-        ring = arc(centre, wide, t0, t1, n) + arc(centre, narrow, t1, t0, n)
-        pieces.append(Piece(ring, d, "stone"))
-        before = t1
-    return pieces
-
-
-def _hoop(a, r, foot=None):
-    """The outline of radius `r` of the surround, anticlockwise from its foot on the left, with
-    every point that its stones have."""
-    at, half = a["at"], a["joints"]["wide"] / 2
-    ups = [h for z in _levels(a) for h in (z - half, z + half)][:-1]
-    foot = a["foot"] if foot is None else foot
-    ups = [z for z in ups if z > foot]
-    ring = [(at - r, foot), (at + r, foot), *((at + r, z) for z in ups)]
-    for t0, t1, n in _turns(a):
-        ring += arc((at, a["spring"]), r, t0, t1, n)
-    return ring + [(at - r, z) for z in reversed(ups)]
-
-
 def _front(plan):
     """The gable's wall with its surround and its recess, open where the glazing stands."""
     w, a, q, height = plan["wall"], plan["arch"], plan["quatrefoil"], slopes(plan)
     line = Line((0.0, w["u"]), 0)
-    radii = [a["outer"], *(r for r, _ in a["orders"]), a["hole"]]
-    depths = [-a["out"], *(d for _, d in a["orders"])]
-    pieces = []
-    for pair, d in zip(zip(radii, radii[1:], strict=False), depths, strict=True):
-        pieces += _stones(a, *pair, d)
-    hole = _hoop(a, a["outer"])
+    pieces = surround.steps(a, a["orders"], a["out"])
+    hole = surround.hoop(a, a["outer"])
     inner = quatrefoil.ring(q["at"], q)
     edge = quatrefoil.ring(q["at"], dict(q, lobe=q["lobe"] + q["edge"], corner=q["corner"] + 0.19))
     pieces += [Piece(p, -q["out"], "wall") for p in around(edge, [inner])]
@@ -145,7 +84,7 @@ def _glazing(plan):
     o = {"at": at, "half": half, "spring": a["spring"], "foot": g["sill"] - 0.06}
     bar, e, m = g["bar"] / 2, g["edge"], g["mullions"]
     f = dict(g, foot=g["inner"])
-    whole = _hoop(a, half, o["foot"])
+    whole = surround.hoop(a, half, o["foot"])
     upper = glazing.lights(o, dict(f, edge=e), m, g["transoms"])
     lowest = g["inner"] + bar
     panes = []

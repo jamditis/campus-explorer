@@ -1,0 +1,38 @@
+{
+ "zone": "Sprague Library south front",
+ "buildings": [{
+  "name": "front",
+  "style": "sprague_library",
+  "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
+  "evidence": "Ground photograph of October 2025 from the south-east and drone photographs of 2016, 2020 and 2021 from the south and south-west, solved together; levels of the roofs from the 2023 laser scan. +-5 cm along the front, +-10 cm in depth.",
+  "unverified": "In text only: how far the glass behind the round column stands back; the back of the raised block over the main roof repeats its sides; the west side of the west wing repeats the east side of the east wing.",
+  "foot": 133.27,
+  "s": -4.43,
+  "return": -3.85,
+  "back": -0.6,
+  "sill": {"z": [137.87, 137.95], "out": 0.05},
+  "base_top": 137.55,
+  "block": {
+   "u": [22.0, 37.85], "coping": [147.45, 147.715], "wall": 0.4, "roof": 147.14,
+   "body": {"u": [22.2, 37.65], "s": 3.7, "coping": [147.0, 147.26], "out": 0.03, "window": [142.63, 145.15], "seam": 146.05, "pitch": 1.29, "foot": 141.9},
+   "band": {"z": [142.4, 142.9], "out": 0.0},
+   "camera": {"u": 29.8, "z": 146.0}
+  },
+  "arch": {"u": [23.13, 36.6], "spring": 142.88, "crown": 145.52, "wall": 0.36, "lining": [0.05, 0.04, 0.45], "glass": 0.3, "post": 0.06, "pitch": 1.24, "rails": [144.07, 142.76]},
+  "band": {"z": [141.14, 142.08], "deep": 0.25, "seam": [1.24, 0.03, 0.02]},
+  "bay": {
+   "head": 141.14, "foot": 137.95, "post": 0.06, "rails": [138.785, 139.57, 140.355],
+   "wing": [[36.6, 0.99], [31.25, 0.14]], "posts": [0.5, 1.7, 2.9, 4.1], "mint": 0.22, "mint_deep": 0.2, "back": 0.95,
+   "column": {"u": 29.9, "deep": 0.46, "radius": 0.39}
+  },
+  "wings": [
+   {"u": [18.3, 22.0], "inner": 18.5, "window": [19.42, 21.6]},
+   {"u": [37.85, 41.5], "inner": 41.25, "window": [38.0, 40.23]}
+  ],
+  "wing": {
+   "coping": [142.15, 142.4], "roof": 141.85, "wall": 0.35,
+   "window": {"z": [138.92, 141.16], "rail": 139.6, "bar": 0.05, "mullion": 0.09, "frame": 0.1, "pane": 0.14, "ledge": [138.82, 138.92]},
+   "side": {"coping": [141.68, 141.95], "green": [140.97, 141.68], "glass": [138.5, 140.97], "mint": [137.65, 138.5], "belt": 137.65}
+  }
+ }]
+}

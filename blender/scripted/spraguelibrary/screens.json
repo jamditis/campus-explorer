@@ -1,0 +1,12 @@
+{
+ "zone": "Sprague Library screens",
+ "buildings": [{
+  "name": "screens",
+  "style": "sprague_library",
+  "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
+  "evidence": "Drone photograph of December 2020 at 60 pixels a metre: holes 0.21 m apart in rows 0.078 m apart, every other row half a step along, on all slots of the south side; the same screens on the west and east sides in photographs of 2016, 2017 and 2018.",
+  "unverified": "In text only: the exact outline of the holes, drawn as flat hexagons. Their places come from north.json.",
+  "out": 0.3, "upper": [143.75, 146.2], "lower": [139.62, 142.1],
+  "pitch": 0.21, "row": 0.0776, "strand": 0.034
+ }]
+}

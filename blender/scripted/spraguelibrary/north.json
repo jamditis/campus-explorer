@@ -1,0 +1,38 @@
+{
+ "zone": "Sprague Library north block",
+ "buildings": [{
+  "name": "north",
+  "style": "sprague_library",
+  "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
+  "evidence": "Drone photographs of December 2020 (south side), 2017 (east side, north edge) and 2016, ground photographs of 2018 (north-west), 2025 and 2026, and the 2023 laser scan for corners and roofs. The piers follow one module of 7.315 m on all sides (+-4 cm). Slots, fins and screens are measured on the south side.",
+  "unverified": "The north side from the metal box to the third pier from the west, behind trees, with its two doors: walks and landings on aerial photographs of 2020 to 2026 and in the scan lead to them, no photograph shows the doors themselves. In text only: the wall under the base beam, and the lower storey inside the cafe, which is left out.",
+  "foot": 133.2,
+  "main": {"s": [32.27, 69.31], "u": [11.1, 62.8], "roof": 146.14},
+  "module": {"first_s": 32.5, "first_u": 11.35, "pitch": 7.315, "s": 6, "u": 8},
+  "pier": {"wide": 0.3, "corner": 0.55, "out": 0.05, "z": [137.2, 146.0]},
+  "levels": {"under": 137.27, "sunk": 0.12, "base": [137.27, 137.62], "band": [141.33, 141.67], "beam": [145.42, 146.0], "lip": [145.75, 0.02]},
+  "fascia": {"z": [146.0, 146.13, 146.28], "sunk": [0.06, 0.02], "wide": 0.4},
+  "curbs": [{"s": [32.3, 32.62], "u": [11.5, 41.3], "z": [146.0, 146.45]}, {"s": [69.0, 69.34], "u": [15.4, 60.6], "z": [146.0, 146.48]}],
+  "slot": {
+   "first": [0.33, 1.25], "second": [1.37, 2.29], "outer": 0.17, "deep": 0.27, "back": 0.36,
+   "upper": [142.15, 145.42], "lower": [138.05, 141.3],
+   "upper_fin": [141.6, 145.37], "lower_fin": [137.5, 141.27], "fin_out": 0.27, "sills": [[137.62, 138.05], [142.02, 142.15]], "sill_out": 0.06,
+   "post": 0.05, "post_out": [0.27, 0.325], "post_z": [137.5, 146.47], "rail": 139.0
+  },
+  "sides": {
+   "south": [[62.57, 2, 0, "b"], [55.24, 2, 1, "a"], [47.93, 2, 1, ""]],
+   "west": [[32.5, 0, 1, ""], [39.82, 1, 1, ""], [47.13, 1, 1, ""], [54.45, 1, 1, ""], [61.76, 1, 1, ""], [69.08, 1, 0, ""]],
+   "east": [[54.45, 1, 1, ""], [61.76, 1, 1, ""], [69.08, 1, 0, ""]]
+  },
+  "east_foot": 141.72,
+  "short_screen": {"way": "east", "between": [53.1, 54.2], "top": 145.41},
+  "bare_windows": {"frame": 0.05, "at": [["east", [47.51, 48.41], [142.2, 145.4]], ["south", [40.97, 41.87], [142.2, 145.45]]]},
+  "link": {"s": [69.31, 72.5], "u": [11.42, 61.0], "roof": 146.19},
+  "notch_window": {"u": [61.4, 62.2]},
+  "addition": {"s": [72.5, 80.31], "u": [11.42, 62.75], "roof": 146.19, "coping": [146.0, 146.3], "north": [[62.48, 0, 1], [55.24, 0, 0], [47.93, 1, 1], [40.61, 0, 0], [33.3, 1, 1], [25.98, 0, 0], [18.67, 1, 1]]},
+  "north_doors": {"at": [[37.4, 137.95], [22.3, 137.86]], "half": 0.95, "head": 140.2, "sunk": 0.2, "frame": 0.06, "kick": 0.25, "pane": [0.15, 0.55, 138.95, 139.95]},
+  "metal_box": {"s": [69.0, 72.95], "u": [11.0, 14.15], "foot": 141.72, "top": 148.15, "pitch": 0.45, "rib": 0.03, "trim": 0.12},
+  "zones": [{"name": "north_side_behind_trees", "s": [80.0, 81.5], "u": [11.0, 46.2], "z": [133.0, 147.0]}],
+  "openings": [{"way": "east", "at": [48.16, 53.64], "z": [137.7, 140.2], "deep": 0.6}]
+ }]
+}

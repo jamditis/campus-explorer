@@ -2,7 +2,7 @@
 through their springing, the tall narrow window with its fins, the slot window beside the wing, the
 name of the College, and a low tiled roof on deep eaves. Pure."""
 
-from facade import blocks
+from facade import blocks, eaves
 from facade.lines import Line, grown
 from facade.lowroof import ends, ridge
 from facade.masonry import block
@@ -200,7 +200,7 @@ def _roof(plan):
     out.append(("soffit", blocks.loop(walls, [(-0.3, z), (f - 0.03, z), (f - 0.03, z + 0.03),
                                               (-0.3, z + 0.03)])))  # fmt: skip
     g0, g1 = e["gutter"]
-    gutter = roofs.gutter(e["lip"], g0, g1)
+    gutter = eaves.gutter(e["lip"], g0, g1)
     out.append(("frame", blocks.loop(walls, gutter)))
     clay, dark = [], []
     for k in range(4):

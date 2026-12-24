@@ -1,0 +1,44 @@
+{
+ "zone": "Sprague Library south block",
+ "buildings": [{
+  "name": "south",
+  "style": "sprague_library",
+  "frame": {"origin": [-59.12, -14.70], "toward": [0.235990, 0.971755]},
+  "evidence": "Ground photographs of 2025 and 2026 and drone photographs of 2016, 2020 and 2021, nine cameras solved together on the building's own corners (middle miss under 1.2 pixels) with the 2023 laser scan for the corners, copings and roofs (the roof's white membrane, up to the rim of the parapets, from drone photographs of October 2024): +-3 cm on the east front and the court wall, +-6 cm on the south front.",
+  "unverified": "The west wall behind the service court and the north side of the west part, which no photograph shows: plain brick with the same bands, each a part of its own.",
+  "foot": 133.3,
+  "faces": {"east": [0.05, 0.0], "south": [-0.66, -0.73], "north": [47.68, 47.78], "west": 41.3},
+  "old_wall": {"s": 47.70, "u": [4.42, 11.1], "joint": 0.03},
+  "corner_strip": {"s": [47.59, 47.68], "deep": 0.04},
+  "north_block": {"s": 32.27, "u": 11.1},
+  "west_part": {"s": [-0.73, 7.5], "u": [41.3, 48.25], "pier": 44.6},
+  "coping": {"z": [145.985, 146.25], "out": 0.02, "wide": 0.36, "bare": 0.04},
+  "roof": 146.06,
+  "cap": {"z": [141.71, 141.77], "out": [0.012, -0.022]},
+  "bands": [["soldier", 141.57, 141.71], ["purple", 141.45, 141.565], ["soldier", 137.6, 137.8], ["purple", 137.42, 137.55]],
+  "belt": {"z": [137.55, 137.6], "out": 0.04},
+  "base": {"top": 137.42, "out": 0.035},
+  "window": {
+   "wide": 3.02, "sill": 141.77, "head": 145.2, "frame": 0.13, "pane": 0.17, "deep": 0.25,
+   "stiles": [[0, 0.07], [1.395, 1.45], [1.54, 1.595], [2.945, 3.02]],
+   "bars": [0.715, 2.27], "bar": 0.05,
+   "rails": [[145.1, 145.2], [144.27, 144.32], [143.425, 143.475], [142.6, 142.66]],
+   "mullion": [1.45, 1.54],
+   "strip": [142.505, 142.6],
+   "spandrel": {"rails": [[142.43, 142.505], [141.77, 141.82]], "panels": [[0.07, 1.115], [1.865, 2.945]], "square": [1.165, 1.815], "posts": [[1.115, 1.165], [1.815, 1.865]], "cross": [1.49, 142.12, 0.02]}
+  },
+  "lower": {
+   "wide": 1.61, "sill": 138.03, "head": 140.345, "frame": 0.11, "pane": 0.15, "deep": 0.22,
+   "stile": 0.045, "mullion": 0.045, "rails": [139.56, 138.84], "rail": 0.045,
+   "ledge": {"z": [137.95, 138.03], "out": 0.045, "over": 0.08},
+   "lintel": {"top": 140.765, "flare": 0.25, "rise": 0.22, "out": 0.016, "sunk": 0.03}
+  },
+  "east": {"first": 0.12, "pitch": 3.655, "count": 13},
+  "south_side": {"right": 0.8, "pitch": 3.655, "count": 5, "plain": [22.17, 40.65], "plain_foot": 142.62, "west_left": 44.27, "west_lower": 44.0},
+  "court": {"upper": 0.79, "lower": 1.505},
+  "zones": [
+   {"name": "west_wall", "s": [7.5, 32.27], "u": [41.0, 41.6], "z": [133.0, 147.0]},
+   {"name": "west_part_north_side", "s": [7.2, 7.5], "u": [41.6, 48.6], "z": [133.0, 147.0]}
+  ]
+ }]
+}
