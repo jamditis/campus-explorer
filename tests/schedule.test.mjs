@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, unreachableOnLite, firstBatch, tileAt, boundsOf, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, unreachableOnLite, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -156,6 +156,14 @@ test('tileAt finds the containing tile', () => {
   assert.equal(tileAt(tiles, 200, -200).file, 't_1_-1.glb');
   assert.equal(tileAt(tiles, 241, 0), null);
   assert.equal(tileAt(tiles, NaN, 0), null);
+});
+
+test('the highway beyond the campus streams in but does not widen the campus box', () => {
+  const campus = [{ file: 'a', center: [-560, -1520] }, { file: 'b', center: [1040, 560] }];
+  const highway = [{ file: 'c', center: [1200, -1200] }, { file: 'd', center: [-560, -1920] }];
+  assert.deepEqual(boundsOf([...campus, ...highway]), boundsOf(campus));
+  assert.ok(campus.every(inFrame) && !highway.some(inFrame) && !inFrame({ file: 'skirt.glb' }));
+  assert.equal(nearestTiles([...campus, ...highway], { x: 1200, z: -1200 }, 1)[0].file, 'c');
 });
 
 test('boundsOf is the union of squares', () => {

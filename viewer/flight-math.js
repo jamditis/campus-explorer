@@ -2,6 +2,8 @@
 // eased to a stop at a box around it, so it cannot reach the far stand-ins (New York's towers hold only the
 // faces the campus sees), which only read right from the campus. No DOM and no three: points are plain { x, y, z }, viewer metres.
 
+import { inFrame } from './schedule.js';
+
 /** Metres the limit lies beyond the campus tiles, sideways. */
 export const MARGIN = 1000;
 /** The limit stays this far inside the far-field skirt, whose edge would otherwise come into view. */
@@ -14,11 +16,11 @@ const TILE = 160; // tile size of models/main (tools/web-export)
 
 /**
  * The limit for the tiles of a manifest: { x0, x1, z0, z1, y1 }, or null when no tile has a centre.
- * The campus tile box grown by MARGIN, cut back to SKIRT_INSET inside the skirt (`skirtHalf`, metres
+ * The box of the campus tiles (inFrame, schedule.js) grown by MARGIN, cut back to SKIRT_INSET inside the skirt (`skirtHalf`, metres
  * from the origin: the manifest's landcover `half`), and a ceiling CEILING_SPAN spans over `floorY`.
  */
 export function flightLimit(tiles, { skirtHalf = 2000, floorY = 100 } = {}) {
-  const c = (tiles || []).filter(t => Array.isArray(t.center)).map(t => t.center);
+  const c = (tiles || []).filter(inFrame).map(t => t.center);
   if (!c.length) return null;
   const h = TILE / 2, edge = skirtHalf - SKIRT_INSET;
   const x0 = Math.min(...c.map(p => p[0])) - h, x1 = Math.max(...c.map(p => p[0])) + h;

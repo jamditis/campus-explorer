@@ -352,7 +352,8 @@ and of the far houses:
 - **Streets past campus.** `streetmap.webp` (342 kB, 2048 x 2048, one texel 2 m, `tools/web-export/streetmap.py`)
   holds the distance to the nearest street edge, not a picture of the streets, so a street has a straight, even edge
   from one texture read. Lines from OpenStreetMap; widths from the `width` tag, the lanes or the kind of street
-  (UNVERIFIED), the asphalt tone (`STREET` in `farview-math.js`) from the old streets in drone photographs. The model's own streets, campus and the scripted
+  (UNVERIFIED), the asphalt tone (`STREET` in `farview-math.js`) and shine those of the scripted build's roads (`asphaltTone`,
+  `viewer/tone.js`), so a modelled road that ends on this land goes on in the same tone. The model's own streets, campus and the scripted
   areas are left out of the map: run the tool again (its header gives the steps) when an area adds or drops a street,
   or two streets show side by side.
 - **Far houses** take the canopy colour by the cover share where they stand, walls more than roofs, so they sink into
@@ -849,8 +850,10 @@ at for reference and not in this repository).
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
-  fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. The old streets are lighter
-  than they were (0.11), and no modelled asphalt is darker than that.
+  fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. Modelled asphalt lies
+  between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
+  have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
+  over from one to the other, and a change of tone there read as the end of the road.
 - **Air** (`STATES.clear`, `viewer/weather-math.js`). See "Haze".
 
 | Lightness (linear, 0 to 1) on a sunny day, white walls set to 0.58 | Photographs | Viewer |
@@ -1290,7 +1293,7 @@ In walk mode "Go to a place" (under "Use my location") opens a search over `app.
 
 ## Flight limit
 
-The camera can fly well beyond the campus but not out to the far stand-ins (New York's towers hold only the faces that show from the campus and from the air over it, up to 600 m high and 1.9 km out). `viewer/flight-math.js` derives the limit from the manifest: the box of the campus tiles grown by `MARGIN` (1000 m) sideways, cut back to `SKIRT_INSET` (150 m) inside the far-field skirt (`landcover.half`, 2000 m from the origin, so its edge does not come into view at the side; today this cuts the north side to 410 m past the tiles), and a ceiling `CEILING_SPAN` (1.25) campus spans over the campus floor, above the top view (1.05 spans). Today: x -1640..1480, z -1850..1480, ceiling about 2400 m over the floor. In fly mode the outward part of the velocity slows over the last `SOFT` (250 m) before the limit, so the camera eases to a stop and slides along the limit; motion back toward the campus is never slowed. Everything else (orbit zoom and pan, eased moves, share links that point outside) is clamped to the limit each frame. Walk mode needs ground, so it needs no tighter limit.
+The camera can fly well beyond the campus but not out to the far stand-ins (New York's towers hold only the faces that show from the campus and from the air over it, up to 600 m high and 1.9 km out). `viewer/flight-math.js` derives the limit from the manifest: the box of the campus tiles (`FRAME` in `viewer/schedule.js`: not the highway's tiles beyond it, which run to the edge of the near land; the overview and the minimap leave them out too) grown by `MARGIN` (1000 m) sideways, cut back to `SKIRT_INSET` (150 m) inside the far-field skirt (`landcover.half`, 2000 m from the origin, so its edge does not come into view at the side; today this cuts the north side to 250 m past the campus tiles and the east side to 730 m), and a ceiling `CEILING_SPAN` (1.25) campus spans over the campus floor, above the top view (1.05 spans). Today: x -1640..1850, z -1850..1640, ceiling about 2800 m over the floor. In fly mode the outward part of the velocity slows over the last `SOFT` (250 m) before the limit, so the camera eases to a stop and slides along the limit; motion back toward the campus is never slowed. Everything else (orbit zoom and pan, eased moves, share links that point outside) is clamped to the limit each frame. Walk mode needs ground, so it needs no tighter limit.
 
 ## Interiors
 
