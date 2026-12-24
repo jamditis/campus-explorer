@@ -8,6 +8,7 @@ import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from './train-model.js';
+import { paintTrain, SHEET, NUMBERS, NUMBER_STEP } from './train-paint.js';
 
 const MAX_TRAINS = 6;
 const REACH = { full: 3500, lite: 1200 }; // metres: a train farther off is a few pixels and asks for no frames
@@ -55,31 +56,38 @@ export async function createTrains(app, params) {
   // ---- the meshes ----
   const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false; group.userData.noShelter = true;
   const uniforms = { trainNight: { value: 0 } };
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15 });
+  // one drawn sheet for windows, letters and stripes; half as large on the lite profile (2.8 MB on the GPU, not 11)
+  const scale = app.world.profile === 'lite' ? 0.5 : 1;
+  const map = canvasTexture(SHEET.w * scale, g => { g.scale(scale, scale); paintTrain(g); }, SHEET.h * scale);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; // a train is seen along its side
+  const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.42, metalness: 0.25 });
   material.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fin; attribute float fade; varying vec3 vFin; varying float vFade;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin; vFade = fade;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fin; attribute vec2 live; varying vec3 vFin; varying float vFade;') // live: fade, and which number the car has
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin.xyz; vFade = live.x;')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x += fin.w * live.y * ${NUMBER_STEP.toFixed(6)};`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float trainNight; varying vec3 vFin; varying float vFade;')
       // a train coming or going at the end of the line: a fixed scatter of its pixels, so it needs no blending
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( fract( dot( gl_FragCoord.xy, vec2( 0.75487767, 0.56984029 ) ) ) >= vFade ) discard;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.12, vFin.y );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * max( vFin.x * trainNight * 0.8, vFin.z );');
+      // the sheet's glass is partly clear: only there a window shines and lets the light out, not its frame or the wall
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat trainGlass = clamp( ( 1.0 - sampledDiffuseColor.a ) / 0.6, 0.0, 1.0 );\ndiffuseColor.a = 1.0;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.12, vFin.y * trainGlass );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3( 1.0, 0.78, 0.48 ) * trainGlass * max( vFin.x * trainNight * 0.8, vFin.z );');
   };
   material.customProgramCacheKey = () => 'train';
   const model = buildTrainModel(THREE), meshes = {};
   const coaches = cars.filter(c => c.kind === 'coach').length;
-  const perTrain = { loco: 1, coach: coaches, cab: 1, bogie: cars.length * 2, leaf: (coaches + 1) * LEAVES.length * 2, pantograph: 1 };
+  const perTrain = { loco: 1, coach: coaches, cab: 1, bogie: (coaches + 1) * 2, leaf: (coaches + 1) * LEAVES.length * 2, pantograph: 1 };
   for (const [kind, n] of Object.entries(perTrain)) {
-    const g = model[kind], fade = new THREE.InstancedBufferAttribute(new Float32Array(n * MAX_TRAINS), 1);
-    fade.setUsage(THREE.DynamicDrawUsage); g.setAttribute('fade', fade);
+    const g = model[kind], live = new THREE.InstancedBufferAttribute(new Float32Array(n * MAX_TRAINS * 2), 2);
+    live.setUsage(THREE.DynamicDrawUsage); g.setAttribute('live', live);
     const m = meshes[kind] = new THREE.InstancedMesh(g, material, n * MAX_TRAINS);
     m.name = `train_${kind}`; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0;
     m.castShadow = m.receiveShadow = true; group.add(m);
   }
   // the lamps: white ahead, red behind; a small disc each, and a soft glow that grows after dark
-  const LAMP_N = 5, WHITE = new THREE.Color('#fff4d8'), RED = new THREE.Color('#ff2412');
-  const discs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.12, 12), new THREE.MeshBasicMaterial({ toneMapped: false }), LAMP_N * MAX_TRAINS);
+  const LAMP_N = 6, WHITE = new THREE.Color('#fff4d8'), RED = new THREE.Color('#ff2412');
+  const discs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.09, 12), new THREE.MeshBasicMaterial({ toneMapped: false }), LAMP_N * MAX_TRAINS);
   discs.name = 'train_lamps'; discs.frustumCulled = false; discs.count = 0; discs.setColorAt(0, WHITE); group.add(discs);
   const glowGeo = new THREE.BufferGeometry();
   for (const k of ['position', 'color']) glowGeo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(LAMP_N * MAX_TRAINS * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -96,9 +104,9 @@ export async function createTrains(app, params) {
   const _m = new THREE.Matrix4(), _o = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _c = new THREE.Color();
   const pose = {}, _a = [], _b = [];
   const count = {};
-  function put(kind, matrix, fade) {
-    const m = meshes[kind], i = count[kind]++;
-    m.setMatrixAt(i, matrix); m.geometry.attributes.fade.array[i] = fade;
+  function put(kind, matrix, fade, number = 0) {
+    const m = meshes[kind], i = count[kind]++, live = m.geometry.attributes.live.array;
+    m.setMatrixAt(i, matrix); live[i * 2] = fade; live[i * 2 + 1] = number;
   }
   /** The matrix of a pose { x, y, z, yaw, pitch }. */
   const matrixOf = (p, out) => out.compose(_p.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(-p.pitch, p.yaw, 0)), _s.set(1, 1, 1));
@@ -106,10 +114,11 @@ export async function createTrains(app, params) {
     const route = tracks.routes[t.route];
     // the platform's side in the car's frame: +x is on the left of a train that goes the way its +z end points
     const open = t.doors ? { side: (t.doors.side === 'left' ? 1 : -1) * route.away, by: t.doors.open * BODY.doorSlide } : null;
-    for (const car of cars) {
+    const first = parseInt(t.run.train, 10) || 0; // the numbers its cars wear: the same as long as it runs
+    cars.forEach((car, c) => {
       matrixOf(carPose(route, t.s, car, pose), _m);
-      put(car.kind, _m, t.fade);
-      for (const e of [-1, 1]) { // each bogie turns with the rails under it
+      put(car.kind, _m, t.fade, (first + c) % NUMBERS[car.kind].length);
+      if (car.kind !== 'loco') for (const e of [-1, 1]) { // each bogie turns with the rails under it; the locomotive has its own
         const s = t.s + route.away * (car.at + e * car.bogies / 2);
         pointAt(route, s + 1.3, _a); pointAt(route, s - 1.3, _b);
         const dx = _a[0] - _b[0], dz = _a[2] - _b[2];
@@ -125,23 +134,22 @@ export async function createTrains(app, params) {
         if (side > 0) _o.makeTranslation(0, 0, z); else _o.makeRotationY(Math.PI).setPosition(0, 0, z);
         put('leaf', _o.premultiply(_m), t.fade);
       }
-      if (car.kind !== 'loco' && car.kind !== 'cab') continue;
+      if (car.kind !== 'loco' && car.kind !== 'cab') return;
       const lead = (car.kind === 'loco') === (route.away > 0); // the locomotive leads away from New York
-      LAMPS[car.kind].forEach((at, i) => {
-        if (!lead && i === 2) return; // no lamp at the top of the tail
+      LAMPS[car.kind][lead ? 'head' : 'tail'].forEach(at => {
         const k = discs.count++, colour = lead ? WHITE : RED;
         _o.identity(); if (car.kind === 'cab') _o.makeRotationY(Math.PI);
-        discs.setMatrixAt(k, _o.setPosition(...at).premultiply(_m)); discs.setColorAt(k, colour);
+        discs.setMatrixAt(k, _o.setPosition(at[0], at[1], at[2]).premultiply(_m)); discs.setColorAt(k, colour);
         _v.set(at[0], at[1], at[2] + Math.sign(at[2]) * 0.1).applyMatrix4(_m).toArray(glowGeo.attributes.position.array, k * 3);
-        _c.copy(colour).multiplyScalar((lead ? 0.25 + 0.75 * uniforms.trainNight.value : 0.1 + 0.4 * uniforms.trainNight.value) * t.fade).toArray(glowGeo.attributes.color.array, k * 3);
+        _c.copy(colour).multiplyScalar((at[3] ?? 1) * (lead ? 0.25 + 0.75 * uniforms.trainNight.value : 0.1 + 0.4 * uniforms.trainNight.value) * t.fade).toArray(glowGeo.attributes.color.array, k * 3);
       });
-    }
+    });
   }
   function draw(list) {
     for (const k in meshes) count[k] = 0;
     discs.count = 0;
     for (const t of list.slice(0, MAX_TRAINS)) place(t);
-    for (const k in meshes) { const m = meshes[k]; m.count = count[k]; m.instanceMatrix.needsUpdate = m.geometry.attributes.fade.needsUpdate = true; }
+    for (const k in meshes) { const m = meshes[k]; m.count = count[k]; m.instanceMatrix.needsUpdate = m.geometry.attributes.live.needsUpdate = true; }
     discs.instanceMatrix.needsUpdate = discs.instanceColor.needsUpdate = true;
     glowGeo.setDrawRange(0, discs.count); glowGeo.attributes.position.needsUpdate = glowGeo.attributes.color.needsUpdate = true;
     group.visible = list.length > 0;

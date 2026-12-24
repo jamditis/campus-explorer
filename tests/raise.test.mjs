@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kind, TopIndex } from '../tools/web-export/pave.mjs';
-import { EDGE, meshName, SIDE, sheet, triangulate } from '../tools/web-export/raise.mjs';
+import { climb, EDGE, meshName, SIDE, sheet, triangulate } from '../tools/web-export/raise.mjs';
 
 const area = (P, t) => { let s = 0; for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [P[t[i]], P[t[i + 1]], P[t[i + 2]]]; const d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); assert.ok(d > 0, 'faces up'); s += d / 2; } return s; };
 const ELL = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]]; // an L: 64 m2
@@ -38,6 +38,13 @@ test('a stretch of rim that meets nothing takes its height from the rest; a rim 
   const { P } = sheet(ELL, x => (x > 9.9 ? null : 100));
   assert.ok(P.every(p => Math.abs(p[2] - 100) < 1e-3));
   assert.throws(() => sheet(ELL, () => null), /meets no ground/);
+});
+
+test('a sheet that climbs a wall is found: a rim that meets the tiles over a new arcade pulled a walk 14 m up', () => {
+  const eaves = x => (x > 4 && x < 6 ? 154.4 : 140), up = sheet([[0, 0], [10, 0], [10, 2], [0, 2]], eaves), found = climb(up);
+  assert.ok(found && found.rise > 5 && found.at[0] > 3 && found.at[0] < 7, JSON.stringify(found));
+  // a steep bank, 2 m up on 2 m, is ground
+  assert.equal(climb(sheet([[0, 0], [10, 0], [10, 4], [0, 4]], x => 140 + Math.min(2, Math.max(0, x - 4)))), null);
 });
 
 test('raise_ground.json: every place has a name, a reason, its source, an UNVERIFIED mark and a ring that does not cross itself', () => {

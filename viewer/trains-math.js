@@ -216,9 +216,9 @@ export function nextStart(plan, t) {
 
 // ---- the train ----
 export const CARS = 6; // coaches, UNVERIFIED: NJ Transit runs different lengths
-// lengths over the couplers and between the bogies, metres: a multilevel coach is 85 ft with its bogies 59 ft 6 in
-// apart; the locomotive is ALP-45DP size (71.7 ft, its bogie spacing UNVERIFIED)
-const COACH = { length: 25.91, bogies: 18.14 }, LOCO = { length: 21.87, bogies: 12.4 };
+// lengths over the couplers and between the bogies, metres: a MultiLevel coach is 85 ft (Wikipedia) with its bogies
+// 59 ft 6 in apart (UNVERIFIED); the ALP-45DP is 21.8 m with its bogies 13.25 m apart (Wikipedia)
+const COACH = { length: 25.91, bogies: 18.14 }, LOCO = { length: 21.87, bogies: 13.25 };
 
 /** The cars from the end away from New York: { kind: 'loco' | 'coach' | 'cab', at (middle, metres from the train's middle toward that end), length, bogies }. The locomotive stands at that end (UNVERIFIED), a cab car at the other. */
 export function consist() {

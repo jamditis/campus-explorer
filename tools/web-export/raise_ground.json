@@ -86,29 +86,12 @@
    "ring": [[-288.2, -126.9, 117.55], [-288.3, -132.1, 117.3], [-286.5, -132.7, 118.0], [-286.3, -133.4, 118.05], [-277.3, -133.4, 118.05], [-277.3, -136.6, 118.05], [-266.4, -138.7, 118.05], [-265.4, -138.2, 118.1], [-265.4, -133.5], [-266, -126.9], [-277, -126.4]]
   },
   {
-   "name": "Corner of the lawn inside Memorial Auditorium's court",
-   "why": "a slot up to 2.8 m deep along the wall, with open sky in it. UNVERIFIED: the shape between the ring's heights is a smooth guess",
-   "source": "the model's own lawn beside it, 137.7 to 138.4 m, which agrees with the 2017 public LiDAR (NJ_NW6Co_2017) elsewhere in the court; the LiDAR has no ground points in the corner",
-   "tile": "sw_t_0_0.glb",
-   "material": "SW_lawn_bank_edge",
-   "ring": [[66.2, 114.4, 137.68], [68.6, 114.3], [69.4, 113.8], [70.2, 113.2], [71.3, 113.2, 138.35], [71.3, 112, 138.3], [69.3, 112.4, 138.35], [67.4, 112.9, 138.0], [66.1, 113.5, 137.7]]
-  },
-  {
    "name": "Edge of the lawn along Memorial Auditorium's east side",
    "why": "the lawn fell up to 1.5 m along the wall, a ragged trench 30 m long. UNVERIFIED: the shape between the ring's heights is a smooth guess",
    "source": "2017 public LiDAR (NJ_NW6Co_2017): the lawn runs on level to the wall, 135.4 to 135.8 m",
    "tile": "sw_t_0_0.glb",
    "material": "SW_lawn_bank_edge",
    "ring": [[91.96, 100.26, 135.5], [94.12, 109.3, 135.75], [96.27, 113.9, 135.75], [97.77, 117.2, 135.5], [98.87, 119.6, 135.35], [103.57, 130.05, 135.4], [105.16, 129.33, 135.4], [95.76, 108.72], [93.66, 99.86, 135.45]]
-  },
-  {
-   "name": "Walk along the north side of Partridge Hall",
-   "why": "a route with no paving under it (#590). UNVERIFIED: its middle is in shadow on the aerial, so it runs straight between its two known ends",
-   "source": "2020 aerial at both ends; 2017 public LiDAR (NJ_NW6Co_2017) shows a level band at 140.0 to 140.1 m between them",
-   "tile": "t_-1_1.glb",
-   "material": "OV_Paving_concrete_walk_tone_UNVERIFIED",
-   "paving": true,
-   "ring": [[-95.8, 281.42], [-95.8, 279.45], [-58.7, 277.7], [-58.7, 279.35]]
   },
   {
    "name": "Walk between Lot 38 and Lot 17",

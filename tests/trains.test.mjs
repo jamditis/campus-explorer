@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL, bareTrack, stopKey } from '../viewer/trains-math.js';
 import * as THREE from '../vendor/three.module.js';
-import { buildTrainModel } from '../viewer/train-model.js';
+import { buildTrainModel, BODY, LAMPS, LEAVES } from '../viewer/train-model.js';
+import { paintTrain, PLAN, REGION, SHEET, NUMBERS, NUMBER_STEP, uvAt } from '../viewer/train-paint.js';
 import { montclairClock } from '../viewer/finds-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
@@ -248,7 +249,7 @@ test('the train model: every part inside the loading gauge, walls and ballast fa
   for (const kind of ['loco', 'coach', 'cab', 'leaf']) {
     const g = model[kind], b = box(g), p = g.attributes.position, n = g.attributes.normal;
     assert.ok(b.max.x <= 1.535 && b.min.x >= -1.535, `${kind}: ${b.min.x} to ${b.max.x} m wide`);
-    assert.ok(b.min.y >= 0.25 && b.max.y <= 4.45, `${kind}: ${b.min.y} to ${b.max.y} m high`);
+    assert.ok(b.min.y >= (kind === 'loco' ? -1e-6 : 0.25) && b.max.y <= 4.45, `${kind}: ${b.min.y} to ${b.max.y} m high`); // the locomotive's wheels, on the rails, are in its own shape
     for (let i = 0; i < p.count; i++) {
       assert.ok([p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i)].every(Number.isFinite), `${kind}: vertex ${i}`);
       if (kind !== 'leaf' && Math.abs(p.getX(i)) > 1.46 && Math.abs(n.getX(i)) > 0.7) assert.ok(n.getX(i) * p.getX(i) > 0, `${kind}: a wall faces inward at vertex ${i}`);
@@ -256,4 +257,134 @@ test('the train model: every part inside the loading gauge, walls and ballast fa
   }
   const bed = model.track([[[0, 0, 0], [0, 0, 10], [2, 0, 20]]]), n = bed.attributes.normal;
   for (let i = 0; i < n.count; i++) assert.ok(n.getY(i) > -1e-3, 'the ballast and the rail tops face up');
+});
+
+// ---- the look of the real trains: a MultiLevel coach, its cab car, an ALP-45DP (viewer/train-paint.js) ----
+const MODEL = buildTrainModel(THREE);
+/** The triangles of a part: corners { p, uv, fin } and the unit normal. */
+function triangles(g) {
+  const { position: p, uv, fin, normal: n } = g.attributes, out = [];
+  for (let i = 0; i < p.count; i += 3) out.push({
+    p: [0, 1, 2].map(k => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]), uv: [0, 1, 2].map(k => [uv.getX(i + k), uv.getY(i + k)]),
+    fin: [fin.getX(i), fin.getY(i), fin.getZ(i), fin.getW(i)], n: [n.getX(i), n.getY(i), n.getZ(i)],
+  });
+  return out;
+}
+/** Whether a triangle shows a region of the drawn sheet. */
+const shows = (t, name) => { const [a, b] = [uvAt(name, 0, 0), uvAt(name, 1, 1)]; return t.uv.every(([u, v]) => u >= a[0] - 1e-6 && u <= b[0] + 1e-6 && v >= a[1] - 1e-6 && v <= b[1] + 1e-6); };
+const span = (list, axis) => { const v = list.flatMap(t => t.p.map(q => q[axis])); return [Math.min(...v), Math.max(...v)]; };
+/** A 2D context that records its calls: where the painter draws, without a canvas. */
+function recorder() {
+  const calls = [], state = {};
+  return { calls, g: new Proxy(state, { get: (o, k) => (k in o ? o[k] : (...a) => { calls.push([k, ...a, o.fillStyle]); return k === 'measureText' ? { width: 100 } : { addColorStop() {} }; }), set: (o, k, v) => { o[k] = v; return true; } }) };
+}
+
+test('the train model: the makers\' main dimensions', () => {
+  const size = (kind, axis) => { const g = MODEL[kind]; g.computeBoundingBox(); return g.boundingBox.max[axis] - g.boundingBox.min[axis]; };
+  near(size('coach', 'x'), 3.05, 0.03, 'coach width'); near(size('coach', 'y') + PLAN.coach.sill[0] - 0.09, 4.42, 0.15, 'coach height'); // over the rails
+  near(size('coach', 'z'), 25.91, 0.12, 'coach length');
+  near(size('loco', 'x'), 2.95, 0.12, 'locomotive width, with its hand rails'); near(MODEL.loco.boundingBox.max.y, 4.4, 0.05, 'locomotive height'); near(size('loco', 'z'), 21.8, 0.1, 'locomotive length');
+  const [loco] = consist().cars; near(loco.bogies, 13.25, 0.01, 'bogie centres');
+});
+
+test('the train model: few triangles, one material, and every corner has its place on the drawn sheet', () => {
+  for (const [kind, most] of Object.entries({ loco: 6000, coach: 4000, cab: 4000, bogie: 1000, leaf: 20, pantograph: 100 })) {
+    const g = MODEL[kind], n = g.attributes.position.count;
+    assert.ok(n / 3 <= most, `${kind}: ${n / 3} triangles`);
+    assert.equal(g.groups.length, 0, `${kind}: one material`);
+    assert.equal(g.attributes.uv.count, n);
+    for (const v of g.attributes.uv.array) assert.ok(v >= 0 && v <= 1, `${kind}: ${v} is off the sheet`);
+  }
+});
+
+test('the coach: eight separate windows on each deck and side, and a broad stripe, blue at the viewer\'s left on both sides', () => {
+  const list = triangles(MODEL.coach), { upper, lower, window, pitch, stripe, bays } = PLAN.coach;
+  assert.ok(pitch - window > 0.3, 'metal between two windows');
+  for (const side of [1, -1]) for (const deck of [upper, lower]) {
+    const row = list.filter(t => shows(t, 'bay') && t.n[0] * side > 0.9 && t.p.every(q => q[1] >= deck[0] - 1e-6 && q[1] <= deck[1] + 1e-6));
+    assert.equal(row.length, bays * 2, 'two triangles a window');
+    assert.ok(row.every(t => t.fin[0] > 0 && t.fin[1] === 1), 'glass that glows after dark');
+  }
+  for (const side of [1, -1]) {
+    const band = list.filter(t => shows(t, 'stripe') && t.n[0] * side > 0.9), [y0, y1] = span(band, 1);
+    near(y1 - y0, stripe[1] - stripe[0], 1e-6); assert.ok(y0 > lower[1] && y1 < upper[0], 'between the decks');
+    const ends = band.flatMap(t => t.p.map((q, i) => [t.uv[i][0], q[2] * side])).sort((a, b) => a[0] - b[0]);
+    assert.ok(ends[0][1] > 0 && ends.at(-1)[1] < 0, 'the blue end is at the left');
+  }
+});
+
+test('the coach: the side reaches lower between the bogies, and the doors stand where it rises, at the platform\'s height', () => {
+  const list = triangles(MODEL.coach).filter(t => Math.abs(t.n[0]) > 0.99 && Math.abs(t.p[0][0]) > 1.49), low = (z0, z1) => Math.min(...list.flatMap(t => t.p).filter(q => q[2] > z0 && q[2] < z1).map(q => q[1]));
+  assert.ok(low(-7, 7) < 0.6); assert.ok(low(7.65, 13) > 1);
+  assert.equal(LEAVES.length, 2, 'one leaf near each end');
+  near(PLAN.coach.door.y0, 1.295, 0.01, 'the floor: 4 ft 3 in');
+  for (const l of LEAVES) {
+    assert.equal(Math.sign(l.z), l.way, 'opens toward the car\'s end');
+    assert.ok(BODY.doorSlide > PLAN.coach.door.half * 2 - 0.08, 'an open leaf is out of the doorway');
+    const hole = list.filter(t => t.p.every(q => Math.abs(q[2] - l.z) < PLAN.coach.door.half + 1e-6 && q[1] > PLAN.coach.door.y0 - 1e-6 && q[1] < PLAN.coach.door.y1 + 1e-6));
+    assert.equal(hole.length, 0, 'no wall over the doorway');
+  }
+});
+
+test('no two faces of a car lie in one plane over each other', () => {
+  // flat faces that look the same way at the same depth must not overlap: that flickers far away
+  for (const kind of ['coach', 'cab', 'loco']) for (const axis of [0, 1, 2]) {
+    const planes = new Map(), [h, v] = [[1, 2], [0, 2], [0, 1]][axis];
+    for (const t of triangles(MODEL[kind])) {
+      if (Math.abs(t.n[axis]) < 0.999) continue;
+      const key = `${Math.sign(t.n[axis])} ${t.p[0][axis].toFixed(3)}`; if (!planes.has(key)) planes.set(key, []); planes.get(key).push(t.p.map(q => [q[h], q[v]]));
+    }
+    const inside = (q, t) => { const s = [0, 1, 2].map(i => { const a = t[i], b = t[(i + 1) % 3]; return (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); }); return s.every(x => x > 1e-5) || s.every(x => x < -1e-5); };
+    const middle = t => [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3];
+    for (const [key, list] of planes) for (const a of list) for (const b of list) if (a !== b) assert.ok(!inside(middle(a), b), `${kind}: two faces at ${'xyz'[axis]} ${key}, near ${middle(a).map(x => x.toFixed(2))}`);
+  }
+});
+
+test('letters, numbers, flag and lamps are where the photographs show them', () => {
+  const [coach, cab, loco] = ['coach', 'cab', 'loco'].map(k => triangles(MODEL[k])), of = (list, name) => list.filter(t => shows(t, name));
+  assert.equal(of(coach, 'letters').length, 4, 'NJ TRANSIT once on each side'); assert.ok(of(cab, 'letters').length >= 4);
+  assert.ok(span(of(cab, 'letters'), 2)[1] < -10, 'beside the cab'); assert.ok(of(cab, 'flag').length > 0); assert.equal(of(coach, 'flag').length, 0);
+  assert.ok(of(loco, 'lettersWhite').length >= 4 && of(loco, 'patch').length >= 4, 'on both fronts');
+  for (const [kind, list, name] of [['coach', coach, 'coachNumber'], ['cab', cab, 'cabNumber'], ['loco', loco, 'locoNumber']]) {
+    const plates = list.filter(t => t.fin[3] === 1);
+    assert.ok(plates.length >= 4, `${kind}: numbered`); assert.ok(plates.every(t => shows(t, name)));
+    for (const t of plates) for (const [u] of t.uv) assert.ok(u + 7 * NUMBER_STEP <= uvAt(name, 1, 0)[0] + 1e-6, 'the eighth number is still in its row');
+    assert.equal(NUMBERS[kind].length, 8); assert.equal(new Set(NUMBERS[kind]).size, 8);
+  }
+  assert.ok(NUMBERS.loco.every(n => +n >= 4500 && +n <= 4534), 'ALP-45DP numbers'); assert.ok(NUMBERS.loco.includes('4518') && NUMBERS.cab.includes('7020'));
+  for (const { head, tail } of Object.values(LAMPS)) { assert.equal(head.length, 4); assert.equal(tail.length, 2); for (const [x, y] of [...head, ...tail]) assert.ok(Math.abs(x) < 1.3 && y > 1.1 && y < 4.1); }
+  // a front that leans back, with the lamps on it
+  const front = of(loco, 'locoFront').filter(t => t.n[2] > 0), z = y => { const q = front.flatMap(t => t.p).filter(p => Math.abs(p[1] - y) < 1e-3).map(p => p[2]); return q[0]; };
+  assert.ok(z(PLAN.loco.front.y[0]) - z(PLAN.loco.front.y[1]) > 0.7);
+});
+
+test('the drawn sheet: regions apart, all inside, and every one painted', () => {
+  const list = Object.entries(REGION), pad = 3;
+  for (const [name, [x, y, w, h]] of list) {
+    assert.ok(x >= pad && y >= pad && x + w <= SHEET.w - pad && y + h <= SHEET.h - pad, name);
+    for (const [other, [a, b, c, d]] of list) if (other !== name) assert.ok(x + w + pad <= a || a + c + pad <= x || y + h + pad <= b || b + d + pad <= y, `${name} is too near ${other}`);
+  }
+  const { g, calls } = recorder(); paintTrain(g);
+  assert.ok(calls.some(c => c[0] === 'clearRect'), 'glass is cut out of the paint');
+  assert.ok(['4518', '7522', '7020', 'TRANSIT'].every(t => calls.some(c => c[0] === 'fillText' && c[1] === t)));
+  assert.equal(calls.filter(c => c[0] === 'drawImage').length, 0, 'no picture file');
+});
+
+test('the bodies are closed: from anywhere outside, the first face met looks at the viewer', () => {
+  // a hole would show the inside of a far wall, which is not drawn: one could look through the car
+  for (const [kind, inner] of [['coach', [1.2, 1.2, 3.9, 12.5]], ['cab', [1.2, 1.2, 3.9, 12.5]], ['loco', [1.2, 1.2, 3, 8.8]]]) {
+    const list = triangles(MODEL[kind]).map(t => t.p.map(q => new THREE.Vector3(...q))), ray = new THREE.Ray(), hit = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 400; i++) {
+      const [x, y0, y1, z] = inner, to = new THREE.Vector3((rnd() * 2 - 1) * x, y0 + rnd() * (y1 - y0), (rnd() * 2 - 1) * z);
+      ray.origin.set((rnd() * 2 - 1) * 30, -2 + rnd() * 25, (rnd() * 2 - 1) * 40); if (Math.abs(ray.origin.x) < 2.5 && Math.abs(ray.origin.z) < 14) continue;
+      ray.direction.copy(to).sub(ray.origin).normalize();
+      let best = Infinity, faces = 0;
+      for (const [p, q, r] of list) if (ray.intersectTriangle(p, q, r, false, hit)) {
+        const d = hit.distanceTo(ray.origin); if (d >= best) continue;
+        best = d; faces = a.subVectors(q, p).cross(b.subVectors(r, p)).dot(ray.direction);
+      }
+      assert.ok(best < Infinity && faces < 0, `${kind}: a hole seen from ${ray.origin.toArray().map(v => v.toFixed(1))} toward ${to.toArray().map(v => v.toFixed(2))}, at ${hit.toArray().map(v => v.toFixed(2))} (${best.toFixed(1)} m)`);
+    }
+  }
 });

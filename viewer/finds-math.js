@@ -188,15 +188,48 @@ function seeded(seed) {
   };
 }
 
-const ROCK_SIZE = { small: 0.75, medium: 1.05, large: 1.5 }; // metres across; UNVERIFIED (the map says only small, medium, large)
+// The painted rocks. Three photographs show them (north lawn of CCIS in 2018 and 2016, the Student Center in 2016): angular boulders with flat faces and worn
+// edges, wider than tall, set into the ground, the paint in patches with bare stone at the foot. The larger ones are about 2.2 m wide beside people, and the
+// ones the map calls medium are 1.5 m across on the 2020 aerial. The size of each and its faces are UNVERIFIED (the map says only small, medium, large).
+const ROCK_SIZE = { small: 0.95, medium: 1.5, large: 2.2 };
+const ROCK_FOOT = 0.35; // the share of a rock's height over the ground that it goes on under it
 
-/** A painted rock's proportions from its id and size word: width, height and depth in metres, a turn, a lumpiness. */
+/** A painted rock from its id and size word: width, height over the ground and depth in metres, a turn, and its faces, [normal, distance] in a frame where it is 2 wide, 2 deep and 1 high. */
 export function rockShape(id, size) {
-  const r = seeded(id * 7919 + 13), dia = ROCK_SIZE[size] ?? ROCK_SIZE.medium;
-  return {
-    w: dia * (0.9 + r() * 0.25), h: dia * (0.55 + r() * 0.2), d: dia * (0.8 + r() * 0.25), turn: r() * Math.PI * 2,
-    jitter: Array.from({ length: 12 }, () => (r() - 0.5) * 0.24),
-  };
+  const r = seeded(id * 7919 + 13), dia = ROCK_SIZE[size] ?? ROCK_SIZE.medium, faces = [];
+  const face = (turn, up, far) => faces.push([[Math.cos(up) * Math.cos(turn), Math.sin(up), Math.cos(up) * Math.sin(turn)], far]);
+  face(r() * 7, 1.57 - 0.08 - r() * 0.2, 0.92); // the top, a little out of level
+  const n = 5 + Math.floor(r() * 2), from = r() * 7;
+  for (let i = 0; i < n; i++) face(from + (i + (r() - 0.5) * 0.55) * 2 * Math.PI / n, 0.05 + r() * 0.35, 0.78 + r() * 0.2); // its sides
+  for (let i = 0; i < 3; i++) face(from + (i + r() * 0.7) * 2.1, 0.65 + r() * 0.35, 0.86 + r() * 0.14); // broken corners
+  for (let i = 0; i < 8; i++) face(from + i * Math.PI / 4, 0, 1.08); // no corner juts out far past its size
+  face(0, -1.57, ROCK_FOOT);
+  return { id, w: dia * (0.95 + r() * 0.2), h: dia * (0.5 + r() * 0.14), d: dia * (0.72 + r() * 0.2), turn: r() * Math.PI * 2, faces };
+}
+
+const WORN = 26; // how sharp the edges between two faces are: more is sharper
+/** Where the rock's skin lies in the direction [x, y, z] from the middle of its foot: { at: [x, y, z] in metres, normal }, before its turn. */
+export function rockPoint({ w, h, d, faces }, [x, y, z]) {
+  let sum = 0; const g = [0, 0, 0];
+  for (const [[a, b, c], far] of faces) {
+    const s = (a * x + b * y + c * z) / far; if (s <= 0) continue;
+    sum += s ** WORN; const k = s ** (WORN - 1) / far; g[0] += k * a; g[1] += k * b; g[2] += k * c;
+  }
+  const k = sum ** (-1 / WORN), n = [g[0] / (w / 2), g[1] / h, g[2] / (d / 2)], len = Math.hypot(...n);
+  return { at: [x * k * w / 2, y * k * h, z * k * d / 2], normal: n.map(v => v / len) };
+}
+
+/** How far the skin stands out or in at the direction [x, y, z], as a share: broken stone, no smooth plane. */
+export function rockRough(id, [x, y, z]) {
+  const a = id * 2.11, wave = (f, p) => Math.sin(x * f + y * f * 0.7 + p) * Math.sin(y * f * 1.2 - z * f * 0.6 + p * 1.7) * Math.sin(z * f * 0.95 + x * f * 0.5 + p * 2.3);
+  return wave(4.3, a) * 0.07 + wave(9.7, a + 1) * 0.04 + wave(19, a + 2) * 0.022;
+}
+
+/** 1 where the point of a rock carries its paint, 0 where it is bare stone (its foot, and some worn patches), with soft edges. `up` is its height over the ground as a share of the rock's. */
+export function rockPaint(id, [x, y, z], up) {
+  const wave = (f, p) => Math.sin(x * f + p) * Math.sin(y * f * 1.3 + p * 1.7) * Math.sin(z * f * 0.9 + p * 2.3), a = id * 1.37;
+  const rough = wave(5.1, a) * 0.6 + wave(11.3, a + 2) * 0.4, soft = (lo, hi, v) => { const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
+  return soft(0.04, 0.16, up + rough * 0.16) * (1 - soft(0.24, 0.34, rough) * 0.85);
 }
 
 const RED = '#b8402d', GRANITE = '#18181a', CONCRETE = '#b5b1a8', SOCKET = '#3a1a14';

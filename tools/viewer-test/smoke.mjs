@@ -169,12 +169,12 @@ try {
           if (!w.set(name, { seconds: 0 })) return { bad: name };
           w.hold(5);
           // precip.js is in and compiled; before the first snow the trees' winter pictures are drawn and the bare trees in reach grow, which takes a software renderer minutes
-          // the pictures sent before stand in front of the compile, and a slow renderer needs a minute for them: so each turn ends them first, and the wait
-          // fails only when the time is up and ten turns with nothing in front did not bring it
-          const from = performance.now(), limit = name === 'snow' ? 240000 : 60000;
-          for (let turns = 0; !w.ready; turns++) {
-            drain();
-            if (performance.now() - from > limit && turns > 10) return { late: name, turns, seconds: Math.round((performance.now() - from) / 1000), grown: grown() };
+          // the pictures sent before stand in front of the compile, and trees grow one after the other: a slow renderer takes minutes for them, so the wait
+          // fails when nothing new comes for four minutes, not after a fixed time. No drain here: it would hold the page while the trees want to grow
+          const from = performance.now(); let was = '', step = from;
+          while (!w.ready) {
+            const g = grown(), is = `${g?.sets} ${g?.waiting}`, now = performance.now(); if (is !== was) { was = is; step = now; }
+            if (now - step > 240000 || now - from > 600000) return { late: name, seconds: Math.round((now - from) / 1000), still: Math.round((now - step) / 1000), grown: g };
             await new Promise(f => setTimeout(f, 200));
           }
           waits[name] = Math.max(waits[name] ?? 0, Math.round((performance.now() - from) / 1000));
