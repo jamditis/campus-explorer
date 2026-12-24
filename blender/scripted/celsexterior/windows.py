@@ -41,7 +41,7 @@ def surround(a, z, g):
     ]
 
 
-def sill(a, z, g, what="stone"):
+def sill(a, z, g, what="pale"):
     """The sill under a window or under several that share it."""
     tall, out, longer = g["sill"]
     return [Patch(a[0] - longer, a[1] + longer, z - tall, z, -out, what)]
@@ -65,7 +65,7 @@ def group(spans, z, g, across=2, rows=4, joined=False, sills=True, near=False):
     for a in [whole] if joined else spans:
         out += surround(a, z, g)
     if sills:
-        out += sill(whole, z[0], g, "stone" if sills is True else sills)
+        out += sill(whole, z[0], g, "pale" if sills is True else sills)
     for a in spans:
         out += lights(a, z, g, across, rows, near)
     return out

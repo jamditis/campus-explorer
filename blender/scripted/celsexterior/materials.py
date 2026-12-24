@@ -27,9 +27,9 @@ MATERIALS = {
     "opal": ("glass", "lamp_lens", "#f0dcb0", 0.3, 0),
     "dome": ("glass", "lamp_globe", "#e9e3d2", 0.3, 0),
     "sedum": ("turf", "cels_sedum", "#77821f", 1.0, 0),
-    "gravel": ("gravel", "cels_roof_gravel", "#b5a893", 0.95, 0),
-    "slab": ("pavers", "cels_terrace_tan", "#dcc6a6", 0.9, 0),
-    "greyslab": ("pavers", "cels_terrace_grey", "#a09386", 0.9, 0),
-    "pad": ("pavers", "cels_terrace_pad", "#948b84", 0.9, 0),
+    "gravel": ("gravel", "cels_roof_gravel", "#b4a285", 0.95, 0),
+    "slab": ("pavers", "cels_terrace_tan", "#d8c4a4", 0.9, 0),
+    "greyslab": ("pavers", "cels_terrace_grey", "#b09c80", 0.9, 0),
+    "pad": ("pavers", "cels_terrace_pad", "#9a8872", 0.9, 0),
     "floor": ("concrete", "cels_floor", "#b9b1a4", 0.92, 0),
 }

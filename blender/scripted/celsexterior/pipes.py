@@ -6,7 +6,8 @@ from facade import lowroof, masonry
 
 def pipe(body, v, n):
     """One pipe at a place on a front, down to `foot`; without a `cornice` it runs straight past the
-    attic, and `string` and `base` say which courses it steps over."""
+    attic, `string` and `base` say which courses it steps over, and with a `shoe` it goes on over
+    the skirting and ends in a bend."""
     line = body.line(v["front"])
     (a, _), near = body.a(v["front"], v["at"], v["at"]), n["near"]
     eave, (half, low, high) = n["eave"][v["front"]], n["box"]
@@ -20,6 +21,8 @@ def pipe(body, v, n):
             way += [(near, z1), (out, z1 - 0.07), (out, z0 + 0.07), (near, z0)]
     way = [p for p in way if p[1] > v["foot"] + 0.1]
     way.append((way[-1][0], v["foot"]))
+    if v.get("shoe"):
+        way += [tuple(p) for p in n["shoe"]]
     x, y = line.into
     points = [(*line.at(a, -o), z) for o, z in way]
     # the first piece slants, so its section is given across the wall

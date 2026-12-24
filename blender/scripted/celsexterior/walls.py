@@ -2,7 +2,7 @@
 opening in its skin, and what runs round them: base, string course, cornice, the skirting over the
 terrace. Pure: a part is (label, [(material key, faces), ...], rods)."""
 
-from facade import blocks, courses, masonry
+from facade import blocks, masonry
 from facade.outline import Outline, course
 from facade.relief import Patch
 
@@ -98,16 +98,20 @@ def doors(plan, body):
 
 
 def leaf(a, v, g):
-    """A door in its frame: the panes are where its `columns`, measured from its middle, cross its
-    `rows`."""
+    """A door in its frame: the panes are where the `columns` of each field, measured from the
+    door's middle, cross its `rows`. `bars` stand before the leaves: (material key, from the middle,
+    height, depth)."""
     (a0, a1), (z0, z1), mid = a, v["z"], (a[0] + a[1]) / 2
     back = g["back"] + g["step"]
     out = [
         Patch(a0, a1, z0, z1, g["back"], "frame"),
         Patch(a0 + g["edge"], a1 - g["edge"], z0, z1 - g["edge"], back, "door"),
     ]
-    for c0, c1 in v["columns"]:
-        out += [Patch(mid + c0, mid + c1, *h, back + g["deep"], "glass") for h in v["rows"]]
+    for field in v.get("panes", []):
+        for c0, c1 in field["columns"]:
+            out += [Patch(mid + c0, mid + c1, *h, back + g["deep"], "glass") for h in field["rows"]]
+    for key, (b0, b1), z, deep in v.get("bars", []):
+        out.append(Patch(mid + b0, mid + b1, *z, deep, key))
     return out
 
 
@@ -176,13 +180,9 @@ def trims(plan, body):
         ("pale", low, DESIGN["string"], plan["string"]["none"]),
         ("base", low, DESIGN["base"], none),
         ("stone", low, DESIGN["cap"], none),
+        *((key, body.ring, v, plan["skirting"]["none"]) for key, v in plan["skirting"]["profiles"]),
     ):
         out.setdefault(key, []).extend(course(ring, profile, gaps(body, ring, stops)))
-    n = plan["skirting"]
-    k = body.names[n["front"]]
-    cut = {k: [body.a(n["front"], *v) for v in n["none"]]}
-    for key, profile in n["profiles"]:
-        out.setdefault(key, []).extend(courses.course(body.ring, [k], profile, gaps=cut))
     return out
 
 
