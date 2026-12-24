@@ -122,7 +122,7 @@ class Block:
         places = [line.at(x)[k] for x in wide]
         self.body.panel(side, sorted(places), (z0, z1), pieces)
         self.loose += bars
-        gap = mid - r - band, mid + r + band
+        gap = mid - r - 0.016, mid + r + 0.016  # the cap runs up to the window
         self.gaps.setdefault(self.body.names[side], []).append(gap)
 
     def pieces(self):
@@ -144,14 +144,8 @@ class Block:
         g = self.b.get("base")
         if g:
             z0, z1 = g["cap"]
-            cap = [
-                (-0.03, z0),
-                (0.05, z0),
-                (0.08, z0 + 0.04),
-                (0.08, z1 - 0.03),
-                (0.05, z1),
-                (-0.03, z1),
-            ]
+            step = [(0.035, z0), (0.035, z0 + 0.09), (0.06, z0 + 0.1), (0.085, z0 + 0.135)]
+            cap = [(-0.03, z0), *step, (0.085, z1 - 0.03), (0.055, z1), (-0.03, z1)]
             caps += courses.course(ring, g["sides"], cap, gaps=self.gaps)
         return [(key, faces) for key, faces in (("wall", out), ("cap", caps)) if faces]
 

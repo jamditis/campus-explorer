@@ -37,6 +37,9 @@ def post(n, s):
         at = s if side in ("south", "north") else u
         body.patch(side, (at - wide / 2, at + wide / 2), (z1 - 0.02, z2 - 0.02), deep, "wall")
     shaft = [f for faces in body.faces("wall", "wall").values() for f in faces]
+    e, high = n["band"]  # round its head
+    e += half
+    shaft += blocks.box((s - e, s + e), (u - e, u + e), (z2 - high, z2 - 0.003))
     f = n["foot"]
     foot = blocks.box((s - f, s + f), (u - f, u + f), (z0, z1 - 0.1))
     ring, cap = square(s, u, f), n["cap"]

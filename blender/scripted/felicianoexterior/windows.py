@@ -191,7 +191,7 @@ def round_head(line, arch, n, d):
     pieces = [Piece(p, d, "frame") for p in around(arch.ring(), [inner])]
     pieces.append(Piece(inner, d + n["deep"], "glass"))
     heavy = [(arch.mid + 2 * r / 3 * (i - 0.5), w["post"]) for i in (0, 1)]
-    thin = [(arch.mid + 2 * r / 3 * i, n["thin"]) for i in (-1, 0, 1)]
+    thin = [(arch.mid + 2 * r / 3 * i, w["thin"]) for i in (-1, 0, 1)]
     rails = [(low + h, t) for h, t in w["rails"]]
     clip = (arch.mid, arch.spring), r - 0.6 * e
     bounds = (arch.mid - r + e / 2, arch.mid + r - e / 2), (low + e / 2, None)
@@ -206,7 +206,7 @@ def square_head(line, places, z, n, d):
     pieces = [Piece(p, d, "frame") for p in around(box(a0, a1, z0, z1), [hole])]
     pieces.append(Piece(hole, d + n["deep"], "glass"))
     heavy = [(mid + third * (i - 0.5), n["arched"]["post"]) for i in (0, 1)]
-    thin = [(mid + third * i, n["thin"]) for i in (-1, 0, 1)]
+    thin = [(mid + third * i, n["arched"]["thin"]) for i in (-1, 0, 1)]
     rails = [(z1 - h, t) for h, t in w["rails"]]
     bounds = (a0 + e / 2, a1 - e / 2), (z0 + e / 2, z1 - e / 2)
     return pieces, crossed(line, bounds, None, n, d, heavy, rails, thin, None)

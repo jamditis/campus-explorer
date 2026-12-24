@@ -28,12 +28,14 @@ def under(arch, n, bay, d, line):
     """What fills an opening under the sill of its arched window: a panel, the lower window and a
     base, `d` behind the face. (pieces, bars)"""
     a0, a1 = arch.mid - arch.r, arch.mid + arch.r
-    sill, foot, (low, high) = bay["sill"], bay["foot"], bay["lower"]
-    out = [
-        Piece(box(a0, a1, sill, arch.foot), d - bay["out"], "wall"),
-        Piece(box(a0, a1, low - 0.16, low), d - bay["out"], "cap"),
-        Piece(box(a0, a1, foot, low - 0.16), d, "stone"),
-    ]
+    out, foot, (low, high), ends = [], bay["foot"], bay["lower"], []
+    for z, what, steps in zip((arch.foot, low), ("wall", "cap"), bay["sills"], strict=True):
+        for tall, proud in steps:  # from under the window down
+            out.append(Piece(box(a0, a1, z - tall, z), d - proud, what))
+            z -= tall
+        ends.append(z)
+    sill = ends[0]
+    out.append(Piece(box(a0, a1, foot, ends[1]), d, "stone"))
     z = high
     for tall, back in bay.get("head", ()):  # the mouldings along the panel's lower edge
         out.append(Piece(box(a0, a1, z, z + tall), d + back, "wall"))
