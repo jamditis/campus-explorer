@@ -28,17 +28,21 @@ def _under(o, a0, a1, z0, drop=0.0):
 
 def window(line, o, n, mullions=(), transoms=(), foot=None):
     """{"frame", "glass"}: the window in the opening `o` of panelled.py. `n` has the bars' width
-    `bar`, their two depths `d` and the pane's two depths `pane`. `foot` ends the window over the
-    opening's own foot, where a door stands under it."""
+    `bar`, their two depths `d` and the pane's two depths `pane`, and where the mullions differ from
+    the other bars their `post`: how wide they are and how deep their front lies. `foot` ends the
+    window over the opening's own foot, where a door stands under it."""
     (a0, a1), z0 = o["a"], o["foot"] if foot is None else foot
     w, d = n["bar"], n["d"]
+    post, front = n.get("post", (w, d[0]))
     stops = [a0, *sorted(m for m in mullions), a1]
     frame = []
     for k, a in enumerate(stops):
-        ends = (a, a + w) if k == 0 else (a - w, a) if a == a1 else (a - w / 2, a + w / 2)
-        frame += prism(line, _under(o, *ends, z0), d)
+        if 0 < k < len(stops) - 1:
+            frame += prism(line, _under(o, a - post / 2, a + post / 2, z0), (front, d[1]))
+        else:
+            frame += prism(line, _under(o, *((a, a + w) if k == 0 else (a - w, a)), z0), d)
     for k, (p, q) in enumerate(zip(stops, stops[1:], strict=False)):
-        p, q = p + (w if k == 0 else w / 2), q - (w if q == a1 else w / 2)
+        p, q = p + (w if k == 0 else post / 2), q - (w if q == a1 else post / 2)
         low = min(_head(o, p), _head(o, q)) - w
         frame += prism(line, [(p, z0), (q, z0), (q, z0 + w), (p, z0 + w)], d)
         rail = _under(o, p, q, 0.0)[2:]  # along the head, from right to left

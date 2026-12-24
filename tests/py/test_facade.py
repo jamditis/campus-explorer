@@ -31,6 +31,7 @@ from facade import (  # noqa: E402
     metalroof,
     moulding,
     outline,
+    panes,
     patchwork,
     plates,
     relief,
@@ -976,6 +977,26 @@ class Capitals(unittest.TestCase):
         self.assertAlmostEqual(right, 2.0, delta=0.02)
         self.assertAlmostEqual(low, 5.0, delta=0.01)
         self.assertAlmostEqual(high, 5.3, delta=0.01)
+
+
+class Panes(unittest.TestCase):
+    """The window whose bars stand before one pane."""
+
+    OPENING = {"a": (1.0, 4.0), "foot": 0.0, "head": [(1.0, 3.0), (4.0, 3.0)]}
+    BARS = {"bar": 0.1, "d": (0.2, 0.3), "pane": (0.31, 0.32)}
+
+    def test_the_mullions_can_be_stouter_than_the_other_bars(self):
+        wall = Line((0, 0), 0)
+        for own, wide, front in (({}, 0.1, 0.2), ({"post": (0.25, 0.12)}, 0.25, 0.12)):
+            made = panes.window(wall, self.OPENING, {**self.BARS, **own}, (2.5,), (1.5,))
+            self.assertEqual(loose(made["frame"]), [])
+            faces = [bounds([f]) for f in made["frame"]]
+            post = [b for b in faces if b[1] == (front, front) and abs(sum(b[0]) / 2 - 2.5) < 1e-6]
+            self.assertAlmostEqual(post[0][0][1] - post[0][0][0], wide)
+            rail = [b for b in faces if b[1] == (0.2, 0.2) and abs(sum(b[2]) / 2 - 1.5) < 1e-6]
+            rail = min(rail, key=lambda b: b[2][1] - b[2][0])
+            self.assertAlmostEqual(rail[0][1], 2.5 - wide / 2)
+            self.assertAlmostEqual(rail[2][1] - rail[2][0], 0.1)
 
 
 class Transoms(unittest.TestCase):
