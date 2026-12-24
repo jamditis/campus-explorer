@@ -329,6 +329,12 @@ class Roof(unittest.TestCase):
             gap = min(math.dist(p[:2], g["at"]) for i in near for f in i for p in f)
             self.assertAlmostEqual(gap, g["deep"] - 0.05, delta=0.01)
 
+    def test_the_crest_shows_nothing_pale_beside_its_tiles(self):
+        n = PLANS["roof"]
+        reach = [abs(d) for d, _ in n["rim"]]
+        self.assertLess(max(reach), n["cap"]["radius"])
+        self.assertLess(min(n["strip"]["from_crest"]), n["cap"]["radius"])
+
     def test_the_snow_is_held_where_people_walk_below(self):
         clips = islands(of("roof", "_snow_guards"))
         rails = ALL["roof", "_snow_guards"][1]
