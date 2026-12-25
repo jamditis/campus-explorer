@@ -2,656 +2,88 @@
  "zone": "pa_patio",
  "notes": "The patio east of the Center for Environmental and Life Sciences: brick pavers between a planting strip at the hall and a low white wall, the lane past the low block, the bed of clipped globes behind the wall.",
  "fields": {
-  "patio": [
-   [
-    107.74,
-    169.1,
-    137.4
-   ],
-   [
-    110.77,
-    167.79,
-    137.39
-   ],
-   [
-    113.06,
-    166.8,
-    137.36
-   ],
-   [
-    114.9,
-    166.0,
-    137.266
-   ],
-   [
-    117.29,
-    164.97,
-    137.134
-   ],
-   [
-    119.12,
-    164.18,
-    137.07
-   ],
-   [
-    112.68,
-    169.69,
-    137.38
-   ],
-   [
-    117.54,
-    167.58,
-    137.34
-   ],
-   [
-    115.6,
-    177.69,
-    137.37
-   ],
-   [
-    120.92,
-    175.38,
-    137.345
-   ],
-   [
-    119.01,
-    185.58,
-    137.37
-   ],
-   [
-    124.34,
-    183.28,
-    137.35
-   ],
-   [
-    121.64,
-    186.62,
-    137.35
-   ],
-   [
-    125.77,
-    184.83,
-    137.327
-   ]
-  ]
+  "patio": [[107.74, 169.1, 137.4], [110.77, 167.79, 137.39], [113.06, 166.8, 137.36], [114.76, 166.06, 137.335], [112.68, 169.69, 137.38], [117.54, 167.58, 137.34], [115.6, 177.69, 137.37], [120.92, 175.38, 137.345], [119.01, 185.58, 137.37], [124.34, 183.28, 137.35], [121.64, 186.62, 137.35], [125.77, 184.83, 137.327]],
+  "south exit": [[114.59, 165.05, 137.212], [115.39, 166.88, 137.212], [115.82, 165.61, 137.18], [116.61, 164.17, 137.135], [117.41, 166.01, 137.135], [118.2, 164.57, 137.095], [119.12, 164.18, 137.07]]
  },
  "surfaces": [
-  {
-   "name": "pa patio",
-   "kind": "brick_pavers",
-   "ring": [
-    [
-     107.0,
-     167.9
-    ],
-    [
-     118.79,
-     162.79
-    ],
-    [
-     119.77,
-     165.04
-    ],
-    [
-     117.7,
-     165.93
-    ],
-    [
-     125.31,
-     183.51
-    ],
-    [
-     126.87,
-     182.83
-    ],
-    [
-     126.0,
-     185.1
-    ],
-    [
-     124.3,
-     185.85
-    ],
-    [
-     122.48,
-     186.04
-    ],
-    [
-     121.69,
-     184.21
-    ],
-    [
-     118.52,
-     185.58
-    ],
-    [
-     112.01,
-     170.52
-    ],
-    [
-     109.87,
-     169.49
-    ],
-    [
-     108.03,
-     170.28
-    ]
-   ],
-   "layer": 6,
-   "evidence": "drone photos of July 19, 2017; NJ 2020 ortho; LiDAR 2023",
-   "field": "patio",
-   "colour": "#b98a6d",
-   "unverified": "its bond"
-  },
-  {
-   "name": "pa strip between patio and hall",
-   "kind": "mulch",
-   "ring": [
-    [
-     108.03,
-     170.28
-    ],
-    [
-     109.87,
-     169.49
-    ],
-    [
-     112.01,
-     170.52
-    ],
-    [
-     118.52,
-     185.58
-    ],
-    [
-     121.69,
-     184.21
-    ],
-    [
-     122.48,
-     186.04
-    ],
-    [
-     119.75,
-     188.53
-    ],
-    [
-     116.53,
-     189.92
-    ]
-   ],
-   "layer": 1,
-   "evidence": "drone photos of July 19, 2017; NJ 2020 ortho",
-   "colour": "#4b3a30"
-  },
-  {
-   "name": "pa bed of globes",
-   "kind": "mulch",
-   "ring": [
-    [
-     118.07,
-     165.78,
-     0.35
-    ],
-    [
-     119.77,
-     165.04,
-     0.5
-    ],
-    [
-     127.45,
-     182.8,
-     0.8
-    ],
-    [
-     125.76,
-     183.53,
-     0.5
-    ],
-    [
-     124.43,
-     181.49
-    ],
-    [
-     118.48,
-     167.72
-    ]
-   ],
-   "layer": 3.6,
-   "evidence": "drone photos of July 19, 2017; NJ 2020 ortho",
-   "colour": "#4b3a30"
-  }
+  {"name": "pa patio", "kind": "brick_pavers", "ring": [[107.0, 167.9], [114.25, 164.76], [115.34, 167.28], [117.82, 166.21], [125.31, 183.51], [126.87, 182.83], [126.0, 185.1], [124.3, 185.85], [122.48, 186.04], [121.91, 184.71], [118.74, 186.08], [112.01, 170.52], [109.87, 169.49], [108.03, 170.28]], "layer": 6, "evidence": "drone photos of July 19, 2017; NJ 2020 ortho; LiDAR 2023", "field": "patio", "colour": "#b98a6d", "unverified": "its bond"},
+  {"name": "pa south exit", "kind": "brick_pavers", "ring": [[114.34, 164.72], [115.4, 167.15], [117.78, 166.12], [117.7, 165.93], [119.77, 165.04], [118.79, 162.79]], "layer": 6, "evidence": "drone photos of July 19, 2017; NJ 2020 ortho; LiDAR 2023", "field": "south exit", "colour": "#b98a6d", "unverified": "its bond"},
+  {"name": "pa pale edge of the step", "kind": "concrete", "ring": [[113.93, 164.9], [115.02, 167.42], [115.34, 167.28], [114.25, 164.76]], "layer": 6.1, "evidence": "LiDAR 2023: the paving drops 0.12 m within 0.3 m; drone photos of July 19, 2017: a pale band across the way", "field": "patio", "colour": "#e3d9c6", "unverified": "its stone"},
+  {"name": "pa step in the south exit, the opening", "kind": "concrete", "ring": [[114.25, 164.76], [115.34, 167.28], [117.82, 166.21], [117.78, 166.12], [115.4, 167.15], [114.34, 164.72]], "layer": 9, "evidence": "LiDAR 2023: the paving drops 0.12 m within 0.3 m; drone photos of July 19, 2017: a pale band across the way", "opening": true},
+  {"name": "pa strip between patio and hall", "kind": "mulch", "ring": [[108.03, 170.28], [109.87, 169.49], [112.01, 170.52], [118.74, 186.08], [115.48, 187.49]], "layer": 1, "evidence": "drone photos of July 19, 2017; NJ 2020 ortho", "colour": "#4b3a30"},
+  {"name": "pa bed of globes", "kind": "mulch", "ring": [[118.07, 165.78, 0.35], [119.77, 165.04, 0.5], [127.45, 182.8, 0.8], [125.76, 183.53, 0.5], [124.43, 181.49], [118.48, 167.72]], "layer": 3.6, "evidence": "drone photos of July 19, 2017; NJ 2020 ortho", "colour": "#4b3a30"}
  ],
  "fences": [
-  {
-   "name": "pa low wall",
-   "path": [
-    [
-     113.88,
-     167.92
-    ],
-    [
-     117.55,
-     166.33
-    ],
-    [
-     125.03,
-     183.63
-    ]
-   ],
-   "kind": "wall_concrete",
-   "evidence": "drone photos of July 19, 2017; LiDAR 2023: top 137.80 to 137.83",
-   "top": 137.82,
-   "thickness": 0.6,
-   "colour": "#e7e2d6",
-   "closed": false
-  }
+  {"name": "pa low wall", "path": [[113.88, 167.92], [117.55, 166.33], [125.03, 183.63]], "kind": "wall_concrete", "evidence": "drone photos of July 19, 2017; LiDAR 2023: top 137.80 to 137.83", "top": 137.82, "thickness": 0.6, "colour": "#e7e2d6", "closed": false},
+  {"name": "pa pale stone edge of the planting", "path": [[110.0, 169.54], [112.03, 170.57], [118.7, 185.99]], "kind": "wall_concrete", "evidence": "drone photos of July 19, 2017", "height": 0.08, "thickness": 0.22, "colour": "#ddd2bd", "closed": false, "unverified": "its height; single stones or one kerb"}
+ ],
+ "buildings": [
+  {"name": "pa step in the south exit", "style": "court_steps", "line": [[114.3, 164.74], [115.37, 167.22], [117.8, 166.16]], "run": 0.1, "risers": 2, "rise": 0.25, "upper": "patio", "lower": "south exit", "colour": "#e3d9c6", "evidence": "LiDAR 2023: the paving drops 0.12 m within 0.3 m; drone photos of July 19, 2017: a pale band across the way", "unverified": "that it is one step and not a short steep slope; its second run stands inside the low wall"}
  ],
  "points": [
-  {
-   "name": "pa clipped globe 1",
-   "kind": "clump",
-   "at": [
-    126.5,
-    181.75
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 2",
-   "kind": "clump",
-   "at": [
-    125.1,
-    180.95
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 3",
-   "kind": "clump",
-   "at": [
-    125.6,
-    179.65
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 4",
-   "kind": "clump",
-   "at": [
-    124.3,
-    178.95
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 5",
-   "kind": "clump",
-   "at": [
-    124.7,
-    177.65
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 6",
-   "kind": "clump",
-   "at": [
-    123.6,
-    176.95
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 7",
-   "kind": "clump",
-   "at": [
-    123.8,
-    175.55
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 8",
-   "kind": "clump",
-   "at": [
-    122.8,
-    175.05
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 9",
-   "kind": "clump",
-   "at": [
-    123.1,
-    173.65
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 10",
-   "kind": "clump",
-   "at": [
-    121.9,
-    173.05
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 11",
-   "kind": "clump",
-   "at": [
-    122.3,
-    172.15
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 12",
-   "kind": "clump",
-   "at": [
-    121.0,
-    171.15
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 13",
-   "kind": "clump",
-   "at": [
-    121.3,
-    169.85
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 14",
-   "kind": "clump",
-   "at": [
-    120.15,
-    169.05
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa clipped globe 15",
-   "kind": "clump",
-   "at": [
-    120.4,
-    167.75
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "look": "cushion",
-   "colour": "#97a334",
-   "height": 1.0,
-   "width": 1.15,
-   "unverified": "species"
-  },
-  {
-   "name": "pa table with an umbrella 1",
-   "kind": "table_chairs",
-   "at": [
-    119.7,
-    174.45
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 66,
-   "chairs": 4,
-   "umbrella": "#a8323a",
-   "unverified": "loose furniture: its place as in 2017"
-  },
-  {
-   "name": "pa table with an umbrella 2",
-   "kind": "table_chairs",
-   "at": [
-    120.3,
-    176.45
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 66,
-   "chairs": 4,
-   "umbrella": "#a8323a",
-   "unverified": "loose furniture: its place as in 2017"
-  },
-  {
-   "name": "pa table with an umbrella 3",
-   "kind": "table_chairs",
-   "at": [
-    114.55,
-    174.3
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 66,
-   "chairs": 4,
-   "umbrella": "#a8323a",
-   "unverified": "loose furniture: its place as in 2017"
-  },
-  {
-   "name": "pa table with an umbrella 4",
-   "kind": "table_chairs",
-   "at": [
-    116.65,
-    169.0
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 66,
-   "chairs": 4,
-   "umbrella": "#a8323a",
-   "unverified": "loose furniture: its place as in 2017"
-  },
-  {
-   "name": "pa bench at the wall 1",
-   "kind": "strap_bench",
-   "at": [
-    123.3,
-    181.95
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 156,
-   "length": 1.8,
-   "unverified": "its form"
-  },
-  {
-   "name": "pa bench at the wall 2",
-   "kind": "strap_bench",
-   "at": [
-    122.35,
-    180.0
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 156,
-   "length": 1.8,
-   "unverified": "its form"
-  },
-  {
-   "name": "pa bench at the planting 1",
-   "kind": "strap_bench",
-   "at": [
-    116.0,
-    179.55
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 336,
-   "length": 1.8,
-   "unverified": "its form"
-  },
-  {
-   "name": "pa bench at the planting 2",
-   "kind": "strap_bench",
-   "at": [
-    112.6,
-    171.6
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 336,
-   "length": 1.8,
-   "unverified": "its form"
-  },
-  {
-   "name": "pa litter bin 1",
-   "kind": "litter_bin",
-   "at": [
-    116.85,
-    181.95
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "colour": "#2d3033",
-   "unverified": "which stream each takes"
-  },
-  {
-   "name": "pa litter bin 2",
-   "kind": "litter_bin",
-   "at": [
-    116.4,
-    181.1
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "colour": "#2d3033",
-   "unverified": "which stream each takes"
-  },
-  {
-   "name": "pa drain",
-   "kind": "cover",
-   "at": [
-    120.4,
-    182.1
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "angle": 66,
-   "length": 0.6,
-   "width": 0.6
-  },
-  {
-   "name": "pa drain at the exit",
-   "kind": "cover",
-   "at": [
-    125.0,
-    184.3
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "width": 0.7
-  },
-  {
-   "name": "pa lamp in the bed of globes 1",
-   "kind": "post_lamp",
-   "at": [
-    125.56,
-    180.96
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "height": 4.2,
-   "unverified": "its height"
-  },
-  {
-   "name": "pa lamp in the bed of globes 2",
-   "kind": "post_lamp",
-   "at": [
-    119.6,
-    166.7
-   ],
-   "evidence": "drone photos of July 19, 2017",
-   "height": 4.2,
-   "unverified": "its height"
-  },
-  {
-   "name": "pa shrubs between patio and hall",
-   "kind": "clump",
-   "ring": [
-    [
-     110.77,
-     171.06
-    ],
-    [
-     117.2,
-     185.93
-    ],
-    [
-     117.71,
-     185.71
-    ],
-    [
-     111.27,
-     170.84
-    ]
-   ],
-   "spacing": 0.75,
-   "evidence": "drone photos of July 19, 2017",
-   "look": "green",
-   "colour": "#8b9c62",
-   "height": 0.7,
-   "width": 1.0,
-   "unverified": "species and exact places"
-  }
+  {"name": "pa clipped globe 1", "kind": "clump", "at": [126.5, 181.75], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 2", "kind": "clump", "at": [125.1, 180.95], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 3", "kind": "clump", "at": [125.6, 179.65], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 4", "kind": "clump", "at": [124.3, 178.95], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 5", "kind": "clump", "at": [124.7, 177.65], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 6", "kind": "clump", "at": [123.6, 176.95], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 7", "kind": "clump", "at": [123.8, 175.55], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 8", "kind": "clump", "at": [122.8, 175.05], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 9", "kind": "clump", "at": [123.1, 173.65], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 10", "kind": "clump", "at": [121.9, 173.05], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 11", "kind": "clump", "at": [122.3, 172.15], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 12", "kind": "clump", "at": [121.0, 171.15], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 13", "kind": "clump", "at": [121.3, 169.85], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 14", "kind": "clump", "at": [120.15, 169.05], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa clipped globe 15", "kind": "clump", "at": [120.4, 167.75], "evidence": "drone photos of July 19, 2017", "look": "green", "colour": "#a3ad3c", "height": 0.85, "width": 0.95, "unverified": "species"},
+  {"name": "pa table with an umbrella 1", "kind": "table_chairs", "at": [119.7, 174.45], "evidence": "drone photos of July 19, 2017", "angle": 66, "chairs": 4, "umbrella": "#d4474b", "unverified": "loose furniture: its place as in 2017"},
+  {"name": "pa table with an umbrella 2", "kind": "table_chairs", "at": [120.3, 176.45], "evidence": "drone photos of July 19, 2017", "angle": 66, "chairs": 4, "umbrella": "#d4474b", "unverified": "loose furniture: its place as in 2017"},
+  {"name": "pa table with an umbrella 3", "kind": "table_chairs", "at": [114.55, 174.3], "evidence": "drone photos of July 19, 2017", "angle": 66, "chairs": 4, "umbrella": "#d4474b", "unverified": "loose furniture: its place as in 2017"},
+  {"name": "pa table with an umbrella 4", "kind": "table_chairs", "at": [116.65, 169.0], "evidence": "drone photos of July 19, 2017", "angle": 66, "chairs": 4, "umbrella": "#d4474b", "unverified": "loose furniture: its place as in 2017"},
+  {"name": "pa bench at the wall 1", "kind": "strap_bench", "at": [123.3, 181.95], "evidence": "drone photos of July 19, 2017", "angle": 156, "length": 1.8, "unverified": "its form"},
+  {"name": "pa bench at the wall 2", "kind": "strap_bench", "at": [122.35, 180.0], "evidence": "drone photos of July 19, 2017", "angle": 156, "length": 1.8, "unverified": "its form"},
+  {"name": "pa bench at the planting 1", "kind": "strap_bench", "at": [116.0, 179.55], "evidence": "drone photos of July 19, 2017", "angle": 336, "length": 1.8, "unverified": "its form"},
+  {"name": "pa bench at the planting 2", "kind": "strap_bench", "at": [112.6, 171.6], "evidence": "drone photos of July 19, 2017", "angle": 336, "length": 1.8, "unverified": "its form"},
+  {"name": "pa litter bin 1", "kind": "litter_bin", "at": [116.85, 181.95], "evidence": "drone photos of July 19, 2017", "colour": "#2d3033", "unverified": "which stream each takes"},
+  {"name": "pa litter bin 2", "kind": "litter_bin", "at": [116.4, 181.1], "evidence": "drone photos of July 19, 2017", "colour": "#2d3033", "unverified": "which stream each takes"},
+  {"name": "pa litter bin 3", "kind": "litter_bin", "at": [111.35, 169.35], "evidence": "drone photos of July 19, 2017", "colour": "#2d3033", "unverified": "which stream each takes"},
+  {"name": "pa litter bin 4", "kind": "litter_bin", "at": [111.75, 170.15], "evidence": "drone photos of July 19, 2017", "colour": "#2d3033", "unverified": "which stream each takes"},
+  {"name": "pa drain", "kind": "cover", "at": [120.4, 182.1], "evidence": "drone photos of July 19, 2017", "angle": 66, "length": 0.6, "width": 0.6},
+  {"name": "pa drain at the exit", "kind": "cover", "at": [125.0, 184.3], "evidence": "drone photos of July 19, 2017", "width": 0.7},
+  {"name": "pa lamp in the bed of globes 1", "kind": "post_lamp", "at": [125.56, 180.96], "evidence": "drone photos of July 19, 2017", "height": 4.2, "unverified": "its height"},
+  {"name": "pa lamp in the bed of globes 2", "kind": "post_lamp", "at": [119.6, 166.7], "evidence": "drone photos of July 19, 2017", "height": 4.2, "unverified": "its height"},
+  {"name": "pa low evergreen between patio and hall 1", "kind": "clump", "at": [111.11, 170.39], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 27, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 2", "kind": "clump", "at": [111.49, 171.14], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 229, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 3", "kind": "clump", "at": [111.71, 171.84], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 354, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 4", "kind": "clump", "at": [112.03, 172.58], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 143, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 5", "kind": "clump", "at": [112.42, 173.46], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 84, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 6", "kind": "clump", "at": [112.7, 174.05], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 177, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 7", "kind": "clump", "at": [113.04, 174.85], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 323, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 8", "kind": "clump", "at": [113.21, 175.45], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 264, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 9", "kind": "clump", "at": [113.64, 176.18], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 311, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 10", "kind": "clump", "at": [114.02, 176.91], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 337, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 11", "kind": "clump", "at": [114.21, 177.73], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 287, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 12", "kind": "clump", "at": [114.62, 178.4], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 53, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 13", "kind": "clump", "at": [114.82, 179.13], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 231, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 14", "kind": "clump", "at": [115.14, 179.83], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 115, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 15", "kind": "clump", "at": [115.58, 180.62], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 347, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 16", "kind": "clump", "at": [115.75, 181.34], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 156, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 17", "kind": "clump", "at": [116.22, 182.0], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 182, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 18", "kind": "clump", "at": [116.4, 182.74], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 114, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 19", "kind": "clump", "at": [116.69, 183.51], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 328, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 20", "kind": "clump", "at": [117.04, 184.33], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 184, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 21", "kind": "clump", "at": [117.41, 184.89], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 311, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa low evergreen between patio and hall 22", "kind": "clump", "at": [117.68, 185.69], "evidence": "drone photos of July 19, 2017: one green cover from pier to pier", "angle": 348, "look": "juniper", "colour": "#6f8f52", "height": 0.45, "width": 1.3, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 1 1", "kind": "clump", "at": [110.64, 170.96], "evidence": "drone photos of July 19, 2017", "angle": 39, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 1 2", "kind": "clump", "at": [111.17, 172.58], "evidence": "drone photos of July 19, 2017", "angle": 189, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 1 3", "kind": "clump", "at": [112.03, 174.3], "evidence": "drone photos of July 19, 2017", "angle": 224, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 1 4", "kind": "clump", "at": [112.66, 175.95], "evidence": "drone photos of July 19, 2017", "angle": 326, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 2 1", "kind": "clump", "at": [113.09, 176.79], "evidence": "drone photos of July 19, 2017", "angle": 4, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 2 2", "kind": "clump", "at": [113.78, 178.3], "evidence": "drone photos of July 19, 2017", "angle": 46, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 2 3", "kind": "clump", "at": [114.46, 179.87], "evidence": "drone photos of July 19, 2017", "angle": 95, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 2 4", "kind": "clump", "at": [115.14, 181.45], "evidence": "drone photos of July 19, 2017", "angle": 98, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 3 1", "kind": "clump", "at": [115.52, 182.41], "evidence": "drone photos of July 19, 2017", "angle": 161, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 3 2", "kind": "clump", "at": [116.13, 183.98], "evidence": "drone photos of July 19, 2017", "angle": 326, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"},
+  {"name": "pa yellow grass at the glass 3 3", "kind": "clump", "at": [116.8, 185.58], "evidence": "drone photos of July 19, 2017", "angle": 133, "look": "grass", "colour": "#c3b14e", "height": 0.55, "width": 0.6, "unverified": "species and exact places"}
  ]
 }
