@@ -15,6 +15,7 @@
   {"name": "rh earth at the foot of the east bed", "kind": "mulch", "ring": [[80.26, 239.18], [79.83, 238.16], [87.99, 234.74], [88.42, 235.75]], "evidence": "LiDAR 2017", "layer": 4.5, "field": "rh foot of the east bed"},
   {"name": "rh forecourt", "kind": "concrete", "ring": [[94.3, 221.8], [94.75, 222.9], [103.3, 223.7], [106.0, 224.9], [109.3, 225.8], [111.5, 226.0], [109.1, 234.1], [104.5, 231.6], [100.5, 230.1], [97.0, 229.4], [92.0, 228.0]], "evidence": "NJ 2020 ortho and drone photo June 2023", "layer": 4.6, "unverified": "its joints"},
   {"name": "rh road and turning place", "kind": "asphalt", "ring": [[109.1, 234.1], [112.0, 236.4, 14.0], [115.0, 241.3, 14.0], [119.3, 252.6], [119.9, 256.6, 1.8], [120.4, 259.0], [120.7, 262.0], [123.6, 263.4, 3.0], [126.6, 270.0], [132.0, 280.95], [137.9, 280.95], [125.25, 251.8], [125.53, 249.65], [119.8, 236.03], [119.62, 235.5], [119.53, 234.91], [119.53, 234.31], [119.63, 233.73], [119.82, 233.16], [120.08, 232.67], [121.08, 231.1], [121.47, 230.58], [121.93, 230.08], [122.44, 229.64], [123.01, 229.26], [123.59, 228.97], [128.3, 226.94], [125.56, 222.43], [119.76, 224.6], [118.75, 224.95], [111.5, 227.7], [111.5, 226.0]], "evidence": "NJ 2020 ortho and drone photo June 2023", "layer": 4.5},
+  {"name": "rh hatched corner of the turning place", "kind": "asphalt", "ring": [[127.08, 224.54], [125.73, 222.33], [125.64, 222.25], [125.53, 222.23], [115.08, 226.11], [116.58, 229.18]], "layer": 4.6, "evidence": "drone photo July 2017; NJ 2020 ortho: yellow stripes"},
   {"name": "rh drive to the dock", "kind": "concrete", "ring": [[111.9, 258.35], [117.6, 258.55], [119.9, 256.6], [120.6, 257.8], [121.0, 262.05], [110.9, 262.0], [109.6, 259.0]], "evidence": "drone photo June 2023", "layer": 4.7, "unverified": "its joints; the tree covers its middle"},
   {"name": "rh brick band across the forecourt", "kind": "brick", "ring": [[109.05, 234.05], [109.6, 234.2], [112.0, 226.1], [111.45, 225.95]], "evidence": "NJ 2020 ortho and drone photo June 2023", "layer": 6, "unverified": "its bond"},
   {"name": "rh soil under the trees by the road", "kind": "mulch", "ring": [[104.6, 232.0], [109.0, 234.5], [111.9, 236.9, 14.0], [114.7, 241.6, 14.0], [118.6, 252.4], [118.8, 256.0, 1.6], [117.2, 257.9], [110.0, 257.7], [103.0, 242.0], [102.3, 236.0]], "evidence": "drone photo June 2023 and NJ 2020 ortho", "layer": 2, "unverified": "bare earth with thin grass under the crowns"},
@@ -30,6 +31,20 @@
   {"name": "rh walk past the cottage", "kind": "concrete", "centre": [[44.6, 252.4], [56.1, 278.9, 30.0], [68.6, 300.7]], "width": 1.8, "evidence": "NJ 2020 ortho and OpenStreetMap", "layer": 5},
   {"name": "rh walk north of the hall", "kind": "concrete", "centre": [[66.3, 301.9], [79.0, 297.4, 12.0], [85.5, 296.1, 12.0], [104.9, 288.35]], "width": 1.8, "evidence": "NJ 2020 ortho and aerial photo August 2023", "layer": 5, "unverified": "its middle, under the bridge between the halls"},
   {"name": "rh walk under the trees, its east end", "kind": "concrete_worn", "centre": [[62.2, 296.0], [65.9, 294.3]], "width": 1.6, "evidence": "OpenStreetMap", "layer": 4.7, "unverified": "the trees hide it from above"}
+ ],
+ "markings": [
+  {"type": "line", "path": [[116.48, 225.69], [115.93, 227.27]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[117.63, 225.26], [116.51, 228.47]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[118.78, 224.83], [117.5, 228.5]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[119.92, 224.43], [118.68, 227.98]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[121.06, 224.01], [119.86, 227.45]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[122.21, 223.58], [121.04, 226.93]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[123.36, 223.15], [122.22, 226.41]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[124.51, 222.72], [123.4, 225.89]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[125.59, 222.48], [124.58, 225.37]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[126.22, 223.55], [125.76, 224.85]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[115.36, 226.11], [116.7, 228.85]], "width": 0.15, "colour": "yellow"},
+  {"type": "line", "path": [[116.7, 228.85], [126.76, 224.41]], "width": 0.15, "colour": "yellow"}
  ],
  "curbs": [
   {"name": "rh kerb west of the road", "path": [[109.1, 234.1], [112.0, 236.4, 14.0], [115.0, 241.3, 14.0], [119.3, 252.6], [119.9, 256.6, 1.8], [117.6, 258.55], [113.2, 258.4]], "closed": false, "evidence": "drone photo June 2023 and NJ 2020 ortho"},

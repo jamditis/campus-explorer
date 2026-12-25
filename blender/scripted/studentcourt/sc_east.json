@@ -6,19 +6,23 @@
  },
  "surfaces": [
   {"name": "sc east ground", "kind": "lawn", "ring": [[10.65, 266.12], [20.93, 261.68], [16.36, 251.12], [13.96, 238.54], [38.74, 227.81], [51.45, 257.18], [45.44, 301.19], [52.59, 317.71], [36.06, 324.86]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
-  {"name": "sc forecourt", "kind": "concrete", "ring": [[17.43, 254.36], [16.16, 251.43], [0.65, 258.14], [-5.98, 242.81], [23.85, 229.9], [28.55, 242.03], [21.39, 249.16], [22.66, 252.1]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
+  {"name": "sc forecourt", "kind": "concrete", "ring": [[17.43, 254.36], [16.16, 251.43], [0.65, 258.14], [-5.98, 242.81], [23.85, 229.9], [28.55, 242.03], [27.3, 247.2], [22.1, 249.6], [22.66, 252.1]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR"},
   {"name": "sc east walk", "kind": "concrete", "ring": [[17.31, 253.44], [22.35, 251.25], [52.14, 320.08], [47.09, 322.27]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR; photos of 2016"},
   {"name": "sc landing of the south stair of the glass box", "kind": "concrete", "ring": [[21.36, 269.23], [20.57, 267.39], [22.95, 266.36], [23.75, 268.19]], "evidence": "NJ 2020 ortho; photo March 2016", "unverified": "its south end"},
   {"name": "sc landing of the north stair of the glass box", "kind": "concrete", "ring": [[35.22, 301.25], [35.94, 302.91], [38.32, 301.87], [37.61, 300.22]], "evidence": "NJ 2020 ortho"},
   {"name": "sc branch walk", "kind": "concrete_worn", "ring": [[38.83, 289.45], [39.5, 286.98], [40.44, 281.34], [41.22, 275.34], [42.36, 266.13], [43.63, 257.74], [43.55, 253.52], [43.14, 249.56], [44.79, 248.84], [45.31, 253.31], [45.38, 257.74], [44.09, 266.36], [42.96, 275.57], [42.18, 281.57], [41.19, 287.34], [39.94, 292.02]], "evidence": "NJ 2020 ortho; photo March 2016", "unverified": "exposed pebbles in the concrete, by the photo"},
   {"name": "sc bed along the east wall", "kind": "mulch", "ring": [[10.67, 266.17], [20.67, 261.84], [20.87, 261.81], [22.84, 266.35], [20.5, 267.36], [24.25, 276.04], [16.41, 279.43]], "evidence": "NJ 2020 ortho; photo March 2016", "layer": 1.1, "field": "east_bed"},
   {"name": "sc chips under the oaks", "kind": "mulch", "ring": [[32.86, 271.12, 1.2], [37.23, 270.64, 1.5], [39.71, 267.06, 1.5], [40.73, 261.61, 1.2], [36.97, 259.96, 1.5], [30.86, 263.48, 1.2]], "evidence": "photo March 2016", "unverified": "its outline"},
-  {"name": "sc pale slab on the lawn", "kind": "concrete", "ring": [[29.87, 253.88], [34.23, 252.65], [33.88, 251.82], [29.55, 253.15]], "evidence": "NJ 2020 ortho", "unverified": "what it is: the ortho shows a pale strip level with the lawn"}
+  {"name": "sc pale slab on the lawn", "kind": "concrete", "ring": [[29.87, 253.88], [34.23, 252.65], [33.88, 251.82], [29.55, 253.15]], "evidence": "NJ 2020 ortho", "unverified": "what it is: the ortho shows a pale strip level with the lawn"},
+  {"name": "sc branch to the pale slab", "kind": "concrete", "ring": [[27.6, 246.8], [29.3, 251.5], [29.7, 253.4], [31.0, 253.0], [30.4, 250.7], [29.2, 246.4]], "evidence": "NJ 2020 ortho, its shade opened", "unverified": "its last metre before the slab"},
+  {"name": "sc stones beside the walk", "kind": "river_stone", "ring": [[27.6, 246.8], [21.5, 249.3], [22.2, 251.4], [25.3, 249.5], [28.1, 248.2]], "colour": "#b9b0a0", "evidence": "photograph of September 9, 2026: round stones between the walk along the science hall and the lawn", "layer": 4.9, "unverified": "its width within 0.3 m"},
+  {"name": "sc branch to the science hall", "kind": "concrete", "ring": [[40.5, 246.5], [41.6, 248.9], [43.2, 250.0], [44.8, 249.3], [46.6, 249.0], [46.6, 246.8], [44.4, 246.8], [44.2, 248.2], [42.9, 248.3], [42.2, 246.5]], "evidence": "NJ 2020 ortho, its shade opened"}
  ],
  "buildings": [
   {"name": "sc picnic tables", "style": "picnic_tables", "evidence": "3DEP 2017 LiDAR (tops 0.75 m over the lawn); photo March 2016", "at": [[33.2, 264.86, 138.56, -11.4], [37.55, 268.1, 138.53, -31.4], [36.05, 263.63, 138.58, 1.6], [39.42, 262.61, 138.51, -38.4], [37.15, 248.55, 138.51, -18.4]], "unverified": "movable, as on the day of the 2017 flight; their turn"}
  ],
  "points": [
+  {"name": "sc lamp at the science hall", "kind": "post_lamp", "at": [27.65, 247.85], "evidence": "photograph of September 9, 2026: a black fluted post on a round foot at the end of the stones", "height": 4.6, "unverified": "its height; its place within half a metre"},
   {"name": "sc lawn tree 1", "kind": "tree", "at": [36.69, 264.99], "evidence": "3DEP 2017 LiDAR; photo March 2016", "height": 18, "crown": 13, "species": "pin_oak", "unverified": "species; trunk within a metre"},
   {"name": "sc lawn tree 2", "kind": "tree", "at": [40.77, 273.79], "evidence": "3DEP 2017 LiDAR; photo March 2016", "height": 16.5, "crown": 9, "species": "pin_oak", "unverified": "species; trunk within a metre"},
   {"name": "sc lawn tree 3", "kind": "tree", "at": [39.81, 253.94], "evidence": "3DEP 2017 LiDAR; photo March 2016", "height": 15, "crown": 10, "species": "pin_oak", "unverified": "species; trunk within a metre"},
