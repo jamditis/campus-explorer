@@ -125,6 +125,25 @@ class ScienceGround(unittest.TestCase):
                 top = self.on(lay, x, y)[0] if on else "mulch"
                 self.assertIn(top, ("mulch", "lawn", "river_stone"), q["name"])
 
+    def test_no_strip_shows_between_a_walk_and_what_lies_beside_it(self):
+        """The 2020 ortho has grass up to the walks west of the computing hall, the photograph of
+        July 2017 mulch up to the walk to the north porch, round the bed's tip too."""
+        for lay, kind, places in (
+            (self.ccis, "lawn", ((2.5, 227.2), (5.2, 229.2), (7.3, 226.6), (2.5, 222.4))),
+            (self.cels, "mulch", ((101.4, 216.2), (103.0, 219.9), (104.0, 223.2))),
+        ):
+            for x, y in places:
+                self.assertEqual(self.on(lay, x, y)[0], kind, (x, y))
+
+    def test_the_walk_from_the_student_center_meets_the_plaza(self):
+        """Two of the hall's neighbours share a walk at (10, 251): the 2023 scan has it at 138.61
+        to 138.66 there, and a lip of 7 cm between them would stop a wheelchair."""
+        plan = json.loads((SCRIPTED / "studentcourt/edge_heights.json").read_text())
+        edge = [z for x, y, z in plan["samples"] if 9.0 < x < 11.5 and 250.5 < y < 251.2]
+        self.assertEqual(len(edge), 4)
+        for z in edge:
+            self.assertAlmostEqual(z, 138.63, delta=0.04)
+
     def test_the_four_cabinets_stand_in_the_planting(self):
         """Photograph of October 2018: four dark green cabinets in a row before the east front."""
         boxes = [q for q in self.quads["points"] if q["name"].startswith("se green cabinet")]
