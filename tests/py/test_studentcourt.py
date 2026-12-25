@@ -51,6 +51,15 @@ class Levels(unittest.TestCase):
                 else:
                     self.assertAlmostEqual(self.level(*xy(s, u)), z, delta=0.05)
 
+    def test_the_trees_at_the_tower_keep_clear_of_it(self):
+        """Three in the 2023 scan, over the flower beds; the tower's wall runs at x -118.3."""
+        trees = [p for p in self.lay["points"] if p["name"].startswith("sc tree at University")]
+        self.assertEqual(len(trees), 3)
+        for p in trees:
+            with self.subTest(p["name"]):
+                self.assertGreater(p["at"][0] + 118.3, 0.42 * p["crown"])
+                self.assertLess(p["at"][0], -112.5)  # off the road
+
     def test_the_ramp_is_one_even_run(self):
         """As the scan has it, 1 in 13.4 up to the east walk and no steeper anywhere."""
         for u in (-25.4, -24.6):
