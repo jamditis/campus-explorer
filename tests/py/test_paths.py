@@ -1,6 +1,7 @@
 """The pure parts of tools/places/build_paths.py: which ways are walkable, slope, shapes."""
 
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -73,6 +74,31 @@ class Slope(unittest.TestCase):
         self.assertEqual((n, nodes[n]), (2, (8.0, 0.0)))
         self.assertEqual(sorted(e[:2] for e in edges), [[0, 2], [2, 1]])
         self.assertIsNone(bpaths.join(nodes, edges, (8.0, 2.5)))
+
+    def test_a_closed_line_takes_its_own_edges_and_no_others(self):
+        nodes = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 9.0), (10.4, 5.0)]
+        along, bend, cross, stub = [0, 1, 2, 9], [1, 2, 0, 0], [0, 2, 0, 0], [4, 3, 0, 0]
+        edges = [along, bend, cross, stub]
+        # (both ends of `cross` lie on the line, its middle does not: a way of its own)
+        bpaths.drop_closed(nodes, edges, [(0.0, 0.2), (10.0, 0.2), (10.0, 10.0)])
+        self.assertEqual(edges, [cross, stub])
+
+    def test_no_path_follows_a_closed_line(self):
+        root = Path(bpaths.__file__).resolve().parents[2]
+        known = json.loads((root / "tools/places/known_walks.json").read_text())
+        data = json.loads((root / "viewer/paths.json").read_text())
+        flat = data["nodes"]
+        nodes = list(zip(flat[::2], flat[1::2], strict=True))
+        self.assertTrue(known["closed"])
+        for c in known["closed"]:
+            with self.subTest(c["name"]):
+                line = c["points"]
+                for a, b, *_ in data["edges"]:
+                    ends = nodes[a], nodes[b]
+                    for piece in zip(line, line[1:], strict=False):
+                        for p, q in (piece, piece[::-1]):
+                            same = math.dist(ends[0], p) < 0.2 and math.dist(ends[1], q) < 0.2
+                            self.assertFalse(same, f"{ends} is still a path")
 
     def test_regrade_leaves_a_slope_measured_on_the_walk(self):
         class Hill:
