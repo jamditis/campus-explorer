@@ -6,6 +6,7 @@
 
 One browser at a time; before it starts, machine.LOCK is taken and 5 GB of memory must be free. Between two shots the browser closes and the lock goes back
 when another film waits for it or when the browser has grown over 4.2 GB; otherwise it goes on with the next of `--group` shots.
+`NIGHT_CUT=tall` in the environment films the vertical cut (cuts.py).
 A shot's folder carries a stamp of its cameras and light, so frames of an old plan never mix with new ones."""
 
 import argparse
@@ -23,7 +24,10 @@ sys.path.insert(0, os.path.dirname(N))
 import machine
 from machine import LOCK, free
 
-T = machine.WORK + "/night"
+sys.path.insert(1, N)
+import cuts
+
+T = machine.WORK + "/" + cuts.WORK
 
 
 def log(*a):
@@ -56,11 +60,11 @@ def beat(f):
 
 
 def plan():
-    return json.load(open(N + "/shots.json"))
+    return json.load(open(N + "/" + cuts.SHOTS))
 
 
 def cams():
-    return machine.cameras(H + "/cams.mjs", N + "/shots.json")
+    return machine.cameras(H + "/cams.mjs", N + "/" + cuts.SHOTS)
 
 
 def states(s, C):
@@ -131,7 +135,7 @@ def nextcam(C, s, f):
 
 def run(job, w, site):
     """One browser. True when all is filmed."""
-    machine.folder("night", str(w), "job")
+    machine.folder(cuts.WORK, str(w), "job")
     ok = True
     with open(LOCK, "a") as lk:
         t = time.time()
@@ -204,7 +208,7 @@ def unfinished(frames, done):
 def film(o):
     P, C = plan(), cams()
     W = o.w
-    Hh = 2 * round(W * 804 / 1920 / 2)
+    Hh = cuts.height(W)
     names = machine.chosen(o.only, (s["name"] for s in P["shots"]))
     todo = []
     for s in P["shots"]:
@@ -212,7 +216,7 @@ def film(o):
             continue
         q = job_shot(s, C)
         d = folder(W, q)
-        machine.folder("night", str(W), "raw", os.path.basename(d))
+        machine.folder(cuts.WORK, str(W), "raw", os.path.basename(d))
         q["frames"] = [
             f
             for f in q["frames"]
@@ -244,6 +248,7 @@ def film(o):
                 dict(
                     w=W,
                     h=Hh,
+                    sizes=cuts.sizes(W),
                     samples=4,
                     quiet=o.quiet,
                     out=f"{T}/{W}/raw",

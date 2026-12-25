@@ -1,0 +1,1019 @@
+{
+ "style": "night",
+ "fps": 24,
+ "beat": 16,
+ "bar": 64,
+ "frames": 1216,
+ "width": 1080,
+ "height": 1920,
+ "site": "any finished build of _site; tested on http://localhost:8792/",
+ "coordinates": "world metres [east, north, up]; fov vertical degrees; pos and look are splines as in tools/teaser/path.mjs cameraAt (ends: speeds at both ends as shares of the mean)",
+ "look": "look.py finish(): `grade` of each shot goes over LOOKS[base]; wipes are film frames",
+ "beacon": {
+  "note": "the red lamps of the TV tower: full at these frames, off between: 30 flashes a minute = every 3 beats",
+  "period": 48,
+  "phase": 768
+ },
+ "shots": [
+  {
+   "name": "glass",
+   "bars": 2,
+   "first": 0,
+   "frames": 128,
+   "pos": [
+    [
+     -265.5,
+     -303,
+     118.8
+    ],
+    [
+     -262.6,
+     -294,
+     119.1
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     15,
+     6
+    ],
+    [
+     1,
+     15.5,
+     5.5
+    ]
+   ],
+   "fov": 52,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:00:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "fade_in": [
+    0,
+    40
+   ],
+   "extra": 12,
+   "grade": {
+    "base": "rain",
+    "glass": 1.0,
+    "defocus": 34,
+    "gain": 0.75,
+    "shutter": 0.0,
+    "seed": 11,
+    "sodium": 0.4,
+    "mirror": 1.3
+   }
+  },
+  {
+   "name": "avenue",
+   "bars": 2,
+   "first": 128,
+   "frames": 128,
+   "pos": [
+    [
+     -223.6,
+     -184.6,
+     124.55
+    ],
+    [
+     -222.7,
+     -181.6,
+     124.77
+    ],
+    [
+     -217.9,
+     -167.9,
+     125.5
+    ],
+    [
+     -213.4,
+     -154.1,
+     126.42
+    ],
+    [
+     -209.3,
+     -140.2,
+     127.33
+    ],
+    [
+     -207.1,
+     -132.8,
+     127.7
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     19,
+     9
+    ],
+    [
+     1,
+     13,
+     11
+    ]
+   ],
+   "fov": 54,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:02:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [
+    128,
+    192
+   ],
+   "cut": "wiper",
+   "grade": {
+    "base": "rain",
+    "glass": 0.7,
+    "wiper": true,
+    "beam": 0.35,
+    "seed": 18,
+    "gain": 0.8,
+    "sodium": 0.6,
+    "mirror": 1.7
+   }
+  },
+  {
+   "name": "window",
+   "bars": 1,
+   "first": 256,
+   "frames": 64,
+   "pos": [
+    [
+     -210.4,
+     -67.4,
+     129.1
+    ],
+    [
+     -214.8,
+     -66.3,
+     129.0
+    ],
+    [
+     -219,
+     -65.1,
+     128.75
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     -10,
+     19
+    ],
+    [
+     1,
+     -13,
+     21
+    ]
+   ],
+   "fov": 58,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:03:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "grade": {
+    "base": "rain",
+    "glass": 0.35,
+    "wet": 0.6,
+    "gain": 0.0,
+    "seed": 25,
+    "sodium": 0.6
+   }
+  },
+  {
+   "name": "clock",
+   "bars": 2,
+   "first": 320,
+   "frames": 128,
+   "pos": [
+    [
+     -55,
+     385,
+     141.64
+    ],
+    [
+     -60,
+     378,
+     141.7
+    ],
+    [
+     -72,
+     364,
+     141.95
+    ],
+    [
+     -80,
+     355,
+     142.27
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     216,
+     14.5
+    ],
+    [
+     1,
+     214.5,
+     24
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     50
+    ],
+    [
+     1,
+     44
+    ]
+   ],
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:05:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [
+    320,
+    384
+   ],
+   "extra": 12,
+   "grade": {
+    "base": "rain",
+    "glass": 0.7,
+    "wiper": true,
+    "beam": 0.3,
+    "gain": 0.9,
+    "seed": 32,
+    "sodium": 0.6,
+    "mirror": 1.6
+   }
+  },
+  {
+   "name": "rails",
+   "bars": 1,
+   "first": 448,
+   "frames": 64,
+   "pos": [
+    [
+     -377.28,
+     33.57,
+     120.51
+    ],
+    [
+     -374.12,
+     46.18,
+     120.82
+    ],
+    [
+     -370.95,
+     58.79,
+     121.13
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     5,
+     8
+    ],
+    [
+     1,
+     7,
+     8.5
+    ]
+   ],
+   "fov": 56,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [
+    448
+   ],
+   "cut": "wiper",
+   "train": {
+    "second": 91361.6,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 2.1,
+    "glass": 0.6,
+    "wiper": true,
+    "beam": 1.0,
+    "seed": 39,
+    "sodium": 1,
+    "mirror": 2.4
+   }
+  },
+  {
+   "name": "train",
+   "bars": 1,
+   "first": 512,
+   "frames": 64,
+   "pos": [
+    [
+     -371.6,
+     57.5,
+     121.32
+    ],
+    [
+     -368.6,
+     69.5,
+     121.61
+    ],
+    [
+     -365.6,
+     81,
+     121.76
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     -42,
+     1
+    ],
+    [
+     1,
+     -34,
+     1.5
+    ]
+   ],
+   "fov": 46,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "train": {
+    "second": 91364.2,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 1.7,
+    "glass": 0.35,
+    "seed": 46,
+    "sodium": 1,
+    "mirror": 3.0
+   }
+  },
+  {
+   "name": "tail",
+   "bars": 1,
+   "first": 576,
+   "frames": 64,
+   "pos": [
+    [
+     -242.66,
+     463.49,
+     126.45
+    ],
+    [
+     -241.93,
+     463.17,
+     126.45
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     24,
+     -17
+    ],
+    [
+     1,
+     24.5,
+     -14
+    ]
+   ],
+   "fov": 58,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [
+    576
+   ],
+   "train": {
+    "second": 91387.3,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 2.2,
+    "glass": 0.7,
+    "wiper": true,
+    "seed": 53,
+    "sodium": 1,
+    "mirror": 2.4
+   }
+  },
+  {
+   "name": "carparc",
+   "bars": 1,
+   "first": 640,
+   "frames": 64,
+   "pos": [
+    [
+     13.5,
+     493.5,
+     127.57
+    ],
+    [
+     18,
+     506,
+     127.4
+    ],
+    [
+     22.6,
+     518,
+     127.25
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     -4,
+     19
+    ],
+    [
+     1,
+     -20,
+     24
+    ]
+   ],
+   "fov": 60,
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:35:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "grade": {
+    "base": "rain",
+    "gain": 0.5,
+    "glass": 0.6,
+    "seed": 60,
+    "sodium": 0.6,
+    "mirror": 1.5
+   }
+  },
+  {
+   "name": "home",
+   "bars": 1,
+   "first": 704,
+   "frames": 64,
+   "pos": [
+    [
+     144,
+     562,
+     136.35
+    ],
+    [
+     145.3,
+     568.5,
+     136.0
+    ],
+    [
+     146.5,
+     575,
+     135.65
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     -19,
+     14
+    ],
+    [
+     1,
+     -29,
+     16
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     58
+    ],
+    [
+     1,
+     62
+    ]
+   ],
+   "ends": [
+    1,
+    1
+   ],
+   "time": "2026-11-07T06:38:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "grade": {
+    "base": "rain",
+    "glass": 0.35,
+    "gain": 0.5,
+    "seed": 67,
+    "mirror": 1.3
+   }
+  },
+  {
+   "name": "tower",
+   "bars": 2,
+   "first": 768,
+   "frames": 128,
+   "pos": [
+    [
+     -343.3,
+     406.6,
+     124.09
+    ],
+    [
+     -339,
+     420,
+     124.07
+    ],
+    [
+     -328,
+     452,
+     124.03
+    ],
+    [
+     -316,
+     485,
+     124.35
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     27.5,
+     23
+    ],
+    [
+     1,
+     34,
+     43
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     56
+    ],
+    [
+     1,
+     84
+    ]
+   ],
+   "ends": [
+    1,
+    0.7
+   ],
+   "time": "2026-11-07T06:40:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "wipes": [],
+   "beacon": true,
+   "flash": {
+    "frame": 864,
+    "note": "made in look.py in_cloud: the cloud lights up from inside, three pulses, no bolt; the viewer draws none"
+   },
+   "grade": {
+    "base": "rain",
+    "glass": 1.1,
+    "beam": 0.9,
+    "cloud": [
+     185,
+     30,
+     1.2
+    ],
+    "seed": 74,
+    "gain": 0.9,
+    "sodium": 0.5
+   }
+  },
+  {
+   "name": "diner",
+   "bars": 1,
+   "first": 896,
+   "frames": 64,
+   "pos": [
+    [
+     -0.2,
+     348.6,
+     141.2
+    ],
+    [
+     -1,
+     349.6,
+     141.2
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     -42,
+     13
+    ],
+    [
+     1,
+     -42.5,
+     13.5
+    ]
+   ],
+   "fov": 56,
+   "ends": [
+    1,
+    0.4
+   ],
+   "time": "2026-11-07T06:42:00Z",
+   "weather": {
+    "set": "overcast",
+    "amount": 1,
+    "after": "rain"
+   },
+   "wipes": [
+    896
+   ],
+   "beacon": true,
+   "grade": {
+    "base": "rain",
+    "glass": 0.9,
+    "wiper": true,
+    "gain": 0.75,
+    "seed": 81
+   }
+  },
+  {
+   "name": "stars",
+   "bars": 2,
+   "first": 960,
+   "frames": 128,
+   "pos": [
+    [
+     -1434.2,
+     1363.5,
+     204
+    ],
+    [
+     -1417.8,
+     1352.0,
+     205
+    ]
+   ],
+   "aim": [
+    [
+     0.0,
+     157.0,
+     38.0
+    ],
+    [
+     0.04167,
+     157.0,
+     38.0
+    ],
+    [
+     0.08333,
+     156.9809,
+     37.9809
+    ],
+    [
+     0.125,
+     156.7986,
+     37.7986
+    ],
+    [
+     0.16667,
+     156.3015,
+     37.3015
+    ],
+    [
+     0.20833,
+     155.3964,
+     36.3964
+    ],
+    [
+     0.25,
+     154.0416,
+     35.0416
+    ],
+    [
+     0.29167,
+     152.2401,
+     33.2401
+    ],
+    [
+     0.33333,
+     150.0318,
+     31.0318
+    ],
+    [
+     0.375,
+     147.4867,
+     28.4867
+    ],
+    [
+     0.41667,
+     144.6976,
+     25.6976
+    ],
+    [
+     0.45833,
+     141.7728,
+     22.7728
+    ],
+    [
+     0.5,
+     138.8291,
+     19.8291
+    ],
+    [
+     0.54167,
+     135.9842,
+     16.9842
+    ],
+    [
+     0.58333,
+     133.3501,
+     14.3501
+    ],
+    [
+     0.625,
+     131.0251,
+     12.0251
+    ],
+    [
+     0.66667,
+     129.0875,
+     10.0875
+    ],
+    [
+     0.70833,
+     127.5875,
+     8.5875
+    ],
+    [
+     0.75,
+     126.5408,
+     7.5408
+    ],
+    [
+     0.79167,
+     125.9207,
+     6.9207
+    ],
+    [
+     0.83333,
+     125.6512,
+     6.6512
+    ],
+    [
+     0.875,
+     125.6001,
+     6.6001
+    ],
+    [
+     0.91667,
+     125.6,
+     6.6
+    ],
+    [
+     0.95833,
+     125.6,
+     6.6
+    ],
+    [
+     1.0,
+     125.6,
+     6.6
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     56
+    ],
+    [
+     0.1,
+     56
+    ],
+    [
+     0.9,
+     21
+    ],
+    [
+     1,
+     21
+    ]
+   ],
+   "ends": [
+    0.5,
+    0.05
+   ],
+   "time": "2026-11-07T06:45:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "wipes": [],
+   "grade": {
+    "base": "clear",
+    "seed": 88,
+    "stars": 1.7
+   },
+   "near": 10,
+   "high": true,
+   "beacon": true,
+   "hold": [
+    -271,
+    549,
+    200
+   ]
+  },
+  {
+   "name": "end",
+   "bars": 2,
+   "first": 1088,
+   "frames": 128,
+   "pos": [
+    [
+     -1417.8,
+     1352.0,
+     205
+    ],
+    [
+     -1408.0,
+     1345.1,
+     206
+    ]
+   ],
+   "aim": [
+    [
+     0,
+     125.6,
+     6.6
+    ],
+    [
+     1,
+     125.6,
+     6.6
+    ]
+   ],
+   "fov": 21,
+   "ends": [
+    0.05,
+    1
+   ],
+   "time": "2026-11-07T06:45:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "wipes": [],
+   "grade": {
+    "base": "clear",
+    "seed": 95
+   },
+   "near": 10,
+   "high": true,
+   "beacon": true,
+   "hold": [
+    -271,
+    549,
+    200
+   ]
+  }
+ ],
+ "words": [
+  {
+   "text": "Montclair State University",
+   "first": 1096,
+   "last": 1215,
+   "how": "lies dark in the sky, lights up from left to right as headlights pass (1100 to 1148)"
+  },
+  {
+   "text": "The campus in 3D, open all night",
+   "first": 1096,
+   "last": 1215,
+   "how": "the same beam"
+  },
+  {
+   "text": "jamditis.github.io/campus-explorer",
+   "first": 1136,
+   "last": 1215,
+   "how": "fades up in 16 frames"
+  },
+  {
+   "text": "(the crest, viewer/crest.svg)",
+   "first": 1096,
+   "last": 1215,
+   "how": "fades up in 14 frames, on a white tile, never graded"
+  }
+ ],
+ "LOOKS": {
+  "rain": {
+   "gain": 0.62,
+   "black": 0.001,
+   "teal": 1.0,
+   "amber": 1.0,
+   "sat": 1.05,
+   "contrast": 1.1,
+   "wet": 1.0,
+   "puddle": 0.45,
+   "beam": 0.0,
+   "halo": 1.0,
+   "bloom": 1.0,
+   "haze": 1.0,
+   "vignette": 0.45,
+   "grain": 1.0,
+   "glass": 0.0,
+   "wiper": false,
+   "defocus": 0.0,
+   "shutter": 0.5,
+   "sodium": 0.5,
+   "mirror": 1.0,
+   "sky": [
+    0.0055,
+    0.012,
+    0.016
+   ],
+   "cloud": null
+  },
+  "clear": {
+   "gain": 0.62,
+   "black": 0.0006,
+   "teal": 0.55,
+   "amber": 0.8,
+   "sat": 0.82,
+   "contrast": 1.08,
+   "wet": 0.0,
+   "puddle": 0.0,
+   "beam": 0.0,
+   "halo": 0.7,
+   "bloom": 0.8,
+   "haze": 0.0,
+   "vignette": 0.35,
+   "grain": 0.8,
+   "glass": 0.0,
+   "wiper": false,
+   "defocus": 0.0,
+   "shutter": 0.5,
+   "sodium": 0.0,
+   "mirror": 1.0,
+   "sky": null,
+   "cloud": null
+  }
+ },
+ "grade_numbers": "gain in stops; glass, wet, puddle, beam, teal, amber, sat, contrast, bloom, halo, grain, vignette as in look.py; cloud = [base m, thickness m, strength]; look.animate() holds what moves inside a shot"
+}

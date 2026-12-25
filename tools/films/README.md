@@ -13,6 +13,7 @@ music, fonts, rules and what is still open. Start here when you take the work ov
 | Loud, tall | 1080 x 1920, 880 pictures, 36.7 s | `loud/plan.py`, `loud/shots.json`: `cuts.tall` | `loud/` | `loud/score/loud.m4a` |
 | Loud, wide | 1920 x 1080, 880 pictures, 36.7 s | the same files: `cuts.wide` | `loud/` | the same |
 | Night drive | 1920 x 804, 1216 pictures, 50.7 s | `night/shots.json` | `night/` | `night/score/night.m4a` |
+| Night drive, tall | 1080 x 1920, 1216 pictures, 50.7 s | `night/shots_tall.json` | `night/`, with `NIGHT_CUT=tall` | `night/score/night.m4a` |
 
 A tall film is the version for phones: a film of its own with the same music, not a crop. All run at 24 pictures a second. The
 idea, the arc and the shot list of each film are in its `treatment.md`.
@@ -128,6 +129,10 @@ ones in `$FILMS_WORK/night/1920/raw/<shot>-…`. `film.py … --done FOLDER` the
 that folder (`$FILMS_WORK/night/1920/fin`). Every picture is filmed for the final size; `finish.py --halves` makes every
 second one from its neighbours for a quick cut.
 
+`NIGHT_CUT=tall` before these commands makes the vertical cut, with `--w 1080` (1080 x 1920). It is a film of its own on the same
+music: `night/plan_tall.py` writes its shots (`shots_tall.json`), `night/cards_tall.py` draws its end card, `night/cuts.py` holds
+the numbers in which the two cuts differ. Its pictures lie in `$FILMS_WORK/night_tall/`.
+
 ### Time
 
 Measured on four cores without a graphics card, with other work on the machine.
@@ -151,6 +156,7 @@ Measured on four cores without a graphics card, with other work on the machine.
 | `travel/cut/` | `film.mjs` films, `state.mjs` turns a picture's number into camera, light and train, `frames.py` cuts pans and zooms from plates, `finish.py` finishes and joins, `check.py` and `motion.py` measure |
 | `loud/look.py` | Grades, the words that jump, the red panels, the join into the crest, the end card |
 | `loud/cut/`, `loud/flash.py` | `film.py` runs the browser (`film.mjs`, `state.mjs`), `finish.py`, `check.py`; the flash test |
+| `night/cuts.py`, `plan_tall.py`, `cards_tall.py` | The vertical cut: the numbers in which it differs, its shots, its end card |
 | `night/look.py`, `cards.py` | Wet road, drops that work as lenses, wiper, tungsten glow, grade; the end card in the sky |
 | `night/cut/` | `film.py` films colour and depth, `between.py` makes a picture between two, `finish.py`, `sync.py`, `flick.py` |
 | `*/score/` | The score as a program, its settings, the finished music, the measurements and `CREDITS.md` |

@@ -73,7 +73,7 @@ test('no tool or plan names a folder of the machine it was written on', () => {
 });
 
 test('every program that opens the viewer widens rain and snow with the picture', () => {
-  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.w \/ 960\)/]]) assert.match(read(f), how, f);
+  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.sizes\.rain\)/], ['night/cuts.py', /k = height\(w\) \/ 710 if TALL else w \/ 960\n\s+return dict\(rain=k/]]) assert.match(read(f), how, f);
 });
 
 test('every font has its licence and every score its credits beside it', () => {

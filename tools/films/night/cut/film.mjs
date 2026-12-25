@@ -9,7 +9,7 @@ const { browser, page, problems } = await open(`${site}?quality=${job.quality ??
 const bye = async c => { await browser.close().catch(() => {}); process.exit(c); };
 process.on('SIGTERM', () => bye(3));
 try {
-  await waitFor(page, 'ready'); await page.evaluate(installStage); await thicken(page, job.w / 960); await enlarge(page, job.w / 960); // the look was approved at 960 pixels
+  await waitFor(page, 'ready'); await page.evaluate(installStage); await thicken(page, job.sizes.rain); await enlarge(page, job.sizes.dots); // the look was approved at 960 pixels
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
   await page.evaluate(samples => {
     const c = window.__campus, { app, THREE, camera } = c, film = window.__film, r = app.renderer; film.samples = samples;

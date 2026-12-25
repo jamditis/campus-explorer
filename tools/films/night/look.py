@@ -19,6 +19,7 @@ import argparse
 import json
 from pathlib import Path
 
+import cuts
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
@@ -195,7 +196,7 @@ def in_cloud(lin, P, depth, cloud, tone, flash=0.0):
     """cloud: (its base in metres of height, metres in which it thickens, strength of the red in it). What stands higher fades; its red lamps light the cloud round them."""
     base, thick, red = cloud
     h, w = depth.shape
-    k = h / 804
+    k = h / cuts.REF
     lamp = (
         lin
         * (smooth(1.8, 3.0, lin[..., 0] / (lin[..., 1] + 0.02)) * smooth(0.10, 0.4, lin[..., 0]))[
@@ -204,12 +205,13 @@ def in_cloud(lin, P, depth, cloud, tone, flash=0.0):
     )
     hid = np.where(depth < 15000, 1 - np.exp(-np.maximum(P[2] - base, 0) / thick), 0)
     rough = (
-        resize(tile(21, 256, (6, 14, 40))[: max(8, 256 * h // w), :], w, h) * 0.35
+        resize(tile(21, 256, (6, 14, 40))[: max(8, 256 * h // w), : max(8, 256 * w // h)], w, h)
+        * 0.35
     )  # the cloud's own unevenness
     if flash:  # lightning a long way off: the cloud lights up from inside and the mast stands black before it
         yy, xx = np.mgrid[0:h, 0:w].astype(F32)
         g = np.exp(-(((xx / w - 0.62) / 0.42) ** 2 + ((yy / h - 0.42) / 0.75) ** 2)) * np.clip(
-            0.75 + 1.3 * rough, 0.12, 1.8
+            cuts.ROUGH[0] + cuts.ROUGH[1] * rough, cuts.ROUGH[2], cuts.ROUGH[3]
         )
         tone_f = np.array([0.50, 0.66, 0.80], F32)
         lin = (
@@ -266,7 +268,7 @@ def wet_road(lin, cam, depth, d, P, L):
     c = lin[s]
     green = smooth(1.02, 1.45, c[..., 1] / (0.5 * (c[..., 0] + c[..., 2]) + 1e-4))
     mask = mask * (1 - 0.92 * green)
-    mask = np.asarray(gaussian_filter(mask.astype(F32), (1.2 * h / 804, 1.2 * h / 804)))
+    mask = np.asarray(gaussian_filter(mask.astype(F32), (1.2 * h / cuts.REF, 1.2 * h / cuts.REF)))
     # what is mirrored: the picture itself, its lights as bright as lights are, drawn out up and down as wet asphalt does
     q_ = half(lin)
     y = q_ @ LUMA
@@ -279,7 +281,7 @@ def wet_road(lin, cam, depth, d, P, L):
             calm * (1 - smooth(0.80, 0.97, y))
             + 16
             * smooth(0.80, 0.97, y) ** 2
-            * smooth(0.5, 0.25, blur(y, 13 * h / 804, 13 * h / 804))
+            * smooth(0.5, 0.25, blur(y, 13 * h / cuts.REF, 13 * h / cuts.REF))
         )[..., None]
     )
     warm = (
@@ -289,7 +291,7 @@ def wet_road(lin, cam, depth, d, P, L):
     lights = (
         lights * (1 + warm * (np.array([1.30, 0.86, 0.36], F32) - 1)) * L["mirror"]
     )  # a warm lamp lies warm on the road; the grade would turn so dark a tone blue
-    k = h / 804
+    k = h / cuts.REF
     sm = lights
     fine = gaussian_filter(sm, (3.0 * k, 0.8 * k, 0), truncate=2.5)
     q4 = half(sm)
@@ -347,7 +349,7 @@ def motion(lin, cam, nxt, P, shutter):
     yy, xx = np.mgrid[0:h, 0:w].astype(F32)
     vx, vy = (x1 - xx) * shutter, (y1 - yy) * shutter
     far = np.sqrt(vx * vx + vy * vy)
-    cap = 0.06 * w
+    cap = 0.05 * h if cuts.TALL else 0.06 * w
     q = np.minimum(1, cap / np.maximum(far, 1e-3))
     vx, vy = vx * q, vy * q
     if np.percentile(far, 90) < 0.6:
@@ -395,9 +397,7 @@ def disc(lin, r):
 
 
 # ---- the windscreen ----
-WIPER = dict(
-    pivot=(0.36, 1.62), reach=1.62, rest=74.0, end=-63.0
-)  # shares of width/height; degrees from straight up, + to the right; UNVERIFIED as any real car's
+WIPER = cuts.WIPER
 
 
 def wiper_angle(f, up=12, wait=4, down=14):
@@ -464,9 +464,9 @@ def drops(w, h, f, wipes, amount, seed=11, dry=None):
     gx = np.zeros((h, w), F32)
     gy = np.zeros((h, w), F32)
     cov = np.zeros((h, w), F32)
-    k = h / 804
+    k = h / cuts.REF
     r = rnd(seed)
-    n = int(1500 * amount)
+    n = int(cuts.DROPS * amount)
     X = r.random(n) * w
     Y = r.random(n) * h
     R = (1.6 + 1.6 * r.random(n) ** 2 + 9 * r.random(n) ** 9) * k
@@ -555,7 +555,7 @@ def glass(lin, f, wipes, amount, sharp=0.0, other=None, seed=11, dry=None):
     """The scene through wet glass. `sharp`: 1 when the lens is on the glass itself (the opening). `other`: what the blade
     brings in: this picture stands behind it, `lin` before it (a cut made by the wiper on its way up)."""
     h, w = lin.shape[:2]
-    k = h / 804
+    k = h / cuts.REF
     ss = (
         2 if h < 700 else 1
     )  # small pictures: the drops are drawn twice as large and taken down, or a drop of three pixels crackles
@@ -585,10 +585,11 @@ def glass(lin, f, wipes, amount, sharp=0.0, other=None, seed=11, dry=None):
         ((on % (w * ss) + 0.5) / ss - 0.5).astype(F32),
         ((on // (w * ss) + 0.5) / ss - 0.5).astype(F32),
     )
+    side, up = cuts.lens(w, h)
     v = take(
         lens,
-        h * 0.5 + (yi - h * 0.5) * 0.45 - gY * h * 0.62,
-        w * 0.5 + (xi - w * 0.5) * 0.55 - gX * h * 0.80,
+        h * 0.5 + (yi - h * 0.5) * 0.45 - gY * up,
+        w * 0.5 + (xi - w * 0.5) * 0.55 - gX * side,
     )
     rim = np.clip(gX * gX + gY * gY, 0, 1)
     v = np.minimum(v * 0.75, 0.30 + 0.16 * v) * (1.25 - 0.95 * rim**2)[..., None]
@@ -632,7 +633,7 @@ def glass(lin, f, wipes, amount, sharp=0.0, other=None, seed=11, dry=None):
 def halation(lin, L):
     """Lights spill: a close white bloom, and the red ring of film without its dark backing layer (tungsten film shot at night)."""
     h, w = lin.shape[:2]
-    k = h / 804
+    k = h / cuts.REF
     src = lin
     while L["defocus"] > 6 and k > 0.75:
         # the lens on the wet glass: a light in a drop is smaller than a pixel of the approved cut
@@ -729,7 +730,7 @@ def finish(rgb, depth, cam, nxt=None, look=None, frame=0, wipes=(), other=None, 
     L = {"base": "rain", **LOOKS[(look or {}).get("base", "rain")], **(look or {})}
     lin = scene(rgb, depth, cam, nxt, L)
     if L["defocus"] > 0.5:
-        lin = disc(lin, L["defocus"] * lin.shape[0] / 804)
+        lin = disc(lin, L["defocus"] * lin.shape[0] / cuts.REF)
     if L["glass"] > 0 or wipes:
         lin = glass(
             lin,
@@ -759,7 +760,7 @@ def scene(rgb, depth, cam, nxt, L):
         L["base"] == "clear"
     ):  # the viewer's own stars, a little nearer to how the eye sees them; only over the skyline (its roofs end below 0.021 rad)
         y = lin @ LUMA
-        at = h / 402  # the widths of this mask are for a picture 402 high
+        at = h / (cuts.REF / 2)  # 1 in the small wide cut
         up = y - np.maximum(
             gaussian_filter(y[::2, ::2], 5 * at).repeat(2, 0).repeat(2, 1)[:h, :w],
             gaussian_filter1d(y, 9 * at, axis=1),
@@ -782,7 +783,7 @@ def scene(rgb, depth, cam, nxt, L):
             * lin
             / np.maximum((lin @ LUMA)[..., None], 1e-4)
         )
-        k = h / 804
+        k = h / cuts.REF
         lin = lin + L.get("stars", 1.0) * (
             1.5 * blur(s, 1.6 * k, 1.6 * k) + 1.3 * blur(s, 5.0 * k, 5.0 * k)
         )
@@ -807,7 +808,7 @@ def animate(shot, f, L):
     """What changes in a shot's look from frame to frame."""
     n = f - shot["first"]
     if shot["name"] == "glass":
-        L["defocus"] = 26 - 19 * float(
+        L["defocus"] = cuts.DEFOCUS[0] - cuts.DEFOCUS[1] * float(
             smooth(88, 127, n)
         )  # the focus goes through the glass to the road
     if shot.get("flash"):
