@@ -7,6 +7,20 @@
 /** Drops and flakes have a least width in pixels: in a picture k times as large as the approved cut's they must be k times as wide, or the rain is weaker. Call it once, before the first shot. */
 export const thicken = (page, k) => page.evaluate(async k => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY]) p.px *= k; }, k);
 
+/** Stars and the lamps of the city have a size in pixels: `k` times as large, also those that load later. */
+export const enlarge = (page, k) => page.evaluate(k => {
+  const { app } = window.__campus, seen = new WeakSet(), own = app.look.update;
+  const dots = () => app.scene.traverse(o => {
+    const u = o.isPoints && o.material.uniforms; if (!u || seen.has(o)) return; seen.add(o);
+    if (u.pxScale) u.pxScale.value = app.renderer.getPixelRatio() * k; // viewer/sky.js
+    if (u.skDot) { const before = o.onBeforeRender; o.onBeforeRender = (...a) => { before(...a); u.skDot.value *= k; }; } // viewer/skyline.js sets it before each picture
+  });
+  app.look.update = (...a) => { dots(); return own(...a); };
+}, k);
+
+/** The viewer's chance is the same in every run: the same grass blades and drops in each picture (for `open`'s init). */
+export const sameChance = () => { let s = 7; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
 /** Installs window.__film on a viewer page (window.__campus must be there). */
 export function installStage() {
   const c = window.__campus, { app, THREE, camera, controls } = c, { look, world } = app, sun = look.sun;

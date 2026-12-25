@@ -633,7 +633,12 @@ def halation(lin, L):
     """Lights spill: a close white bloom, and the red ring of film without its dark backing layer (tungsten film shot at night)."""
     h, w = lin.shape[:2]
     k = h / 804
-    q = half(lin)
+    src = lin
+    while L["defocus"] > 6 and k > 0.75:
+        # the lens on the wet glass: a light in a drop is smaller than a pixel of the approved cut
+        # (960 wide), and must not burn a red ring of its own in a larger one
+        src, k = half(src), k / 2
+    q = half(src)
     y = q @ LUMA
     small = smooth(
         0.55, 0.22, blur(y, 15 * k, 15 * k)
@@ -754,13 +759,14 @@ def scene(rgb, depth, cam, nxt, L):
         L["base"] == "clear"
     ):  # the viewer's own stars, a little nearer to how the eye sees them; only over the skyline (its roofs end below 0.021 rad)
         y = lin @ LUMA
+        at = h / 402  # the widths of this mask are for a picture 402 high
         up = y - np.maximum(
-            gaussian_filter(y[::2, ::2], 5).repeat(2, 0).repeat(2, 1)[:h, :w],
-            gaussian_filter1d(y, 9, axis=1),
+            gaussian_filter(y[::2, ::2], 5 * at).repeat(2, 0).repeat(2, 1)[:h, :w],
+            gaussian_filter1d(y, 9 * at, axis=1),
         )  # brighter than round it and than its own row: the haze low down is no star
         rise = (P[2] - cam["pos"][2]) / depth
         q = half((~far).astype(F32))
-        open_ = 1 - np.clip(resize(blur(q, 9, 9), w, h) * 30, 0, 1)  # not round the mast
+        open_ = 1 - np.clip(resize(blur(q, 9 * at, 9 * at), w, h) * 30, 0, 1)  # not round the mast
         star = (
             np.minimum(20.0 * y, 0.42)
             * far

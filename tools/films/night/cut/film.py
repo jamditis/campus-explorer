@@ -93,6 +93,7 @@ def job_shot(s, C):
         time=s["time"],
         near=s.get("near", 0.3),
         shadow=dict(at=m["look"], half=90, px=1024),
+        hold=s.get("hold") or m["look"],
         spots=[] if s.get("high") else [a["pos"], a["look"], m["look"], b["look"]],
         frames=fr,
     )
