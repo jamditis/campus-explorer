@@ -4,6 +4,7 @@
   "sha256": "982a41202054a10630f837beab818128de7d5efe0d54280c4f5b012af8f87dcc",
   "about": "Downtown Newark for the hidden NJ Transit ride from Montclair State University station. Own local origin, not Montclair's viewer/geo.js origin. Load at the origin of the same Three.js scene.",
   "spawn": { "x": 20, "y": 11.283, "z": -90, "lookAt": { "x": -66.343, "y": 96.95, "z": 200.625 } },
+  "sunk": { "PinOak": 0.13 },
   "returnBoarding": { "x": 5, "y": 11.042, "z": -125 },
   "bounds": { "min": [-417.318, 0.341, -406.377], "max": [411.543, 184.693, 429.487] },
   "limit": { "x0": -520, "x1": 520, "z0": -520, "z1": 520, "y1": 420 }

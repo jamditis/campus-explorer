@@ -193,7 +193,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
   }
   function* growing() {
     for (let job; (job = next());) {
-      const set = yield* raise(job.f, job.what);
+      const set = yield* raise(job.f, job.what); if (forms.get(job.f.key) !== job.f) drop(set); // forgotten meanwhile (keep)
       trim(); spare(set); arrive(); yield;
     }
   }
@@ -331,6 +331,11 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     setSeason(reach, open = 1) { season = reach; airy = open; renew(); trim(); },
     /** The places, colours or shares of the trees that stand are others than before: the next pick writes them all. */
     renew,
+    /** Only the forms of the trees in `list` stay: what was grown for a place that is no longer shown goes. */
+    keep(list) {
+      const here = new Set(list.map(t => t.key)); for (const [key, f] of forms) if (!here.has(key)) { for (const s of Object.values(f.sets)) if (s) drop(s); forms.delete(key); }
+      renew();
+    },
     hide() { for (const s of all) for (const P of s.at) for (const o of P.meshes) o.visible = false; },
     reset() { for (const s of [...all]) drop(s); forms.clear(); },
     /** The bare wood of a tree in reach has not grown yet: what a snow waits for. */

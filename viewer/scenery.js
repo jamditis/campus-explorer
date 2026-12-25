@@ -188,21 +188,20 @@ export function createScenery(app) {
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
-  /** What waits for no picture: levels, grass, the ground under the eye. */
+  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/ride.js) has none of them. */
   function lookRound(time) {
-    last = time; scale = app.look.scale; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
+    last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
   /** Trees, levels, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
   function refresh(time) { moved = fresh = false; trees.update(true); lookRound(time); app.look.invalidateShadows(); app.invalidate(); }
   // The `camera` event comes before the draw, so the trees of a picture are picked for that picture. The rest follows every REFRESH_MS; a change that came too soon after the last
   // look round is picked up on a later frame.
-  app.on('camera', () => { if (app.away) return; const now = performance.now(); trees.follow(); if (now - last >= REFRESH_MS) lookRound(now); moved = true; });
+  app.on('camera', () => { const now = performance.now(); trees.follow(); if (now - last >= REFRESH_MS) lookRound(now); moved = true; });
   app.on('mode', () => { groundY = null; lookDown(); moved = true; });
   app.on('frame', ({ time }) => {
-    if (app.away) return;
     trees.tick();
-    if (grassJob) grassStep();
+    if (app.away) { /* no grass */ } else if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
     // a view that comes to rest gets its full resolution back (pace.js), and the levels that go with it
     if ((moved || scale !== app.look.scale) && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }

@@ -535,7 +535,7 @@ const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => im
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
   app.trains = t;
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
+  return import('./viewer/ride.js').then(m => m.createRide(app, { trees: scenery.trees })).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();

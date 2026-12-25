@@ -3,16 +3,18 @@
 // stay in the same Three.js scene but hidden, and campus-only per-frame work pauses. Returning disposes Newark.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { boardingTrain, nearReturn, ridePose, easeRide, atlasCell, RIDE_S } from './ride-math.js';
+import { boardingTrain, nearReturn, ridePose, easeRide, RIDE_S, LANDING } from './ride-math.js';
 import { carPose, consist, pointAt } from './trains-math.js';
 import { buildTrainModel } from './train-model.js';
 import { paintTrain, SHEET } from './train-paint.js';
 import { canvasTexture } from './canvas-texture.js';
 
 const KEY = 'campus-newark-ride';
-const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|newark|newark_return|wx_)/.test(o.name || '');
+// what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
+const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|newark|newark_return|wx_|tree_impostors|grown_|far_trees)/.test(o.name || '');
 
-export async function createRide(app) {
+/** `trees`: the trees of the page (trees.js). */
+export async function createRide(app, { trees }) {
   const { THREE } = app;
   let meta;
   try { meta = await (await fetch('./viewer/newark.json')).json(); } catch { return null; }
@@ -123,19 +125,12 @@ export async function createRide(app) {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.parseAsync(buf, './models/newark/');
       const root = gltf.scene; root.name = 'newark'; root.visible = false;
-      // Newark's palette and leaf cards keep the export's own materials: campus decorate expects tile categories
+      trees.prepare(root); // its trees are drawn as those of the campus are: from the file comes only where each stands, how large it is and of what kind
+      // the rest keeps the export's own materials: campus decorate expects tile categories
       root.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = o.receiveShadow = true;
-        for (const m of [].concat(o.material)) {
-          if (!m) continue;
-          if (m.map) m.map.anisotropy = 4;
-          if (/^Leaf_/i.test(m.name)) {
-            // the export tints these cards yellow; the atlas already holds the leaf colour (UNVERIFIED, set by eye)
-            m.color.set('#ffffff'); m.alphaTest = Math.max(m.alphaTest || 0, 0.45); m.transparent = false; m.side = THREE.DoubleSide; m.userData.leaf = true;
-            repairLeafUVs(o.geometry);
-          }
-        }
+        for (const m of [].concat(o.material)) if (m?.map) m.map.anisotropy = 4;
       });
       newark = root;
       return root;
@@ -167,7 +162,7 @@ export async function createRide(app) {
     if (!newark.parent) app.scene.add(newark);
     newark.updateMatrixWorld(true);
     app.world.useGuest(newark);
-    app.away = 'newark';
+    app.away = 'newark'; trees.visit(newark, meta.sunk);
     app.bounds.min.set(...meta.bounds.min); app.bounds.max.set(...meta.bounds.max);
     app.limit = { ...meta.limit };
     app.home = { x: meta.spawn.x, z: meta.spawn.z };
@@ -241,12 +236,15 @@ export async function createRide(app) {
       if (saved.map) app.tools?.hud?.setMap(true);
       saved = null;
     }
-    showCampus();
+    // Onto the platform. Its floor is known by its height, not asked for from above, where the canopy lies over it. A phone does not hold the platform yet, only the
+    // squares near the visitor: the walk waits for it (player.js teleport), and the eye is there before that, as the place in Newark lies under the campus's ground.
+    const { x, y, z, face } = LANDING, eye = y + 1.65;
+    app.camera.position.set(x, eye, z); app.camera.lookAt(face.x, eye, face.z);
+    showCampus(); trees.leave();
     app.look.invalidateShadows(); app.invalidate();
-    const x = -25, z = -1075;
-    const g = app.world.groundAt(x, z);
-    await app.setMode('walk', { at: { x, y: g, z } });
-    app.say('Montclair State University station.');
+    await app.setMode('walk', { at: { x, y, z } }); // the walker looks where the camera does
+    const p = app.player.position; // where the campus begins, if the platform's files did not come
+    if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say('Montclair State University station.');
   }
 
   function disposeNewark() {
@@ -287,52 +285,6 @@ export async function createRide(app) {
       else if (app.away === 'newark') { riding = true; await leaveNewark(); riding = false; card.hidden = true; }
     },
   };
-}
-
-/** newark.glb leaf cards arrived with every UV at (0, 1), a transparent corner of the atlas, so the cards vanished. Rebuild UVs per card. */
-function repairLeafUVs(geo) {
-  const uv = geo.attributes.uv, pos = geo.attributes.position, idx = geo.index;
-  if (!uv || !pos || !idx) return;
-  let flat = true;
-  for (let i = 1; i < uv.count && flat; i++) if (uv.getX(i) !== uv.getX(0) || uv.getY(i) !== uv.getY(0)) flat = false;
-  if (!flat) return;
-  const parent = Int32Array.from({ length: pos.count }, (_, i) => i);
-  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
-  for (let i = 0; i < idx.count; i += 3) {
-    const a = find(idx.getX(i)), b = find(idx.getX(i + 1)), c = find(idx.getX(i + 2));
-    parent[b] = a; parent[c] = a;
-  }
-  const cards = new Map();
-  for (let i = 0; i < pos.count; i++) {
-    const r = find(i); if (!cards.has(r)) cards.set(r, []);
-    cards.get(r).push(i);
-  }
-  let n = 0;
-  for (const verts of cards.values()) {
-    if (verts.length < 3) continue;
-    const cell = atlasCell(n++);
-    // card axes from the first vertex to the two farthest corners
-    const ox = pos.getX(verts[0]), oy = pos.getY(verts[0]), oz = pos.getZ(verts[0]);
-    let ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0, best = 0;
-    for (const i of verts) {
-      const dx = pos.getX(i) - ox, dy = pos.getY(i) - oy, dz = pos.getZ(i) - oz, d = dx * dx + dy * dy + dz * dz;
-      if (d > best) { best = d; ax = dx; ay = dy; az = dz; }
-    }
-    best = 0;
-    for (const i of verts) {
-      const dx = pos.getX(i) - ox, dy = pos.getY(i) - oy, dz = pos.getZ(i) - oz;
-      const cx = ay * dz - az * dy, cy = az * dx - ax * dz, cz = ax * dy - ay * dx, d = cx * cx + cy * cy + cz * cz;
-      if (d > best) { best = d; bx = dx; by = dy; bz = dz; }
-    }
-    const al = Math.hypot(ax, ay, az) || 1, bl = Math.hypot(bx, by, bz) || 1;
-    for (const i of verts) {
-      const dx = pos.getX(i) - ox, dy = pos.getY(i) - oy, dz = pos.getZ(i) - oz;
-      const u = Math.min(1, Math.max(0, (dx * ax + dy * ay + dz * az) / (al * al)));
-      const v = Math.min(1, Math.max(0, (dx * bx + dy * by + dz * bz) / (bl * bl)));
-      uv.setXY(i, cell.u0 + u * (cell.u1 - cell.u0), cell.v0 + v * (cell.v1 - cell.v0));
-    }
-  }
-  uv.needsUpdate = true;
 }
 
 function el(tag, props = {}) {

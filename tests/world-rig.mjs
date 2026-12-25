@@ -39,6 +39,14 @@ export function glb({ parts, materials = [{ name: 'Brick' }], images = [], insid
   return Buffer.concat([u32(0x46546C67, 2, 28 + head.length + at, head.length, 0x4E4F534A), head, u32(at, 0x004E4942), ...chunks]);
 }
 
+/** The bytes of a committed GLB without its pictures: nothing here decodes them. */
+export function plain(bytes) {
+  const n = bytes.readUInt32LE(12), json = JSON.parse(bytes.subarray(20, 20 + n)), cut = o => { for (const [k, v] of Object.entries(o)) if (/Texture$/.test(k)) delete o[k]; else if (v && typeof v === 'object') cut(v); };
+  for (const m of json.materials ?? []) cut(m);
+  let head = Buffer.from(JSON.stringify(json)); head = Buffer.concat([head, Buffer.alloc((4 - head.length % 4) % 4, 32)]);
+  return Buffer.concat([Buffer.from(new Uint32Array([0x46546C67, 2, bytes.length - n + head.length, head.length, 0x4E4F534A]).buffer), head, bytes.subarray(20 + n)]);
+}
+
 /** A renderer that draws nothing. */
 const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
