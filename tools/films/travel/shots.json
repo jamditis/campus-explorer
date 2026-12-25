@@ -1889,11 +1889,11 @@
       44,
       44
      ],
-     "time": "2026-10-24T14:00:00Z",
+     "time": "2026-10-24T16:00:00Z",
      "weather": {
       "set": "clear"
      },
-     "light": "ten in the morning, sun from behind",
+     "light": "noon, sun from behind on the left: the shadow of the rail draws the steps",
      "season": "late October",
      "what": "the long stair up the bank below Morehead Hall, from its foot: it climbs through the whole picture to the tower",
      "shadow": {
@@ -1922,8 +1922,8 @@
      "look": {
       "words": "bright and a little thin",
       "numbers": {
-       "exposure": 0.98,
-       "contrast": 1.08,
+       "exposure": 1.15,
+       "contrast": 1.1,
        "sat": 1.0,
        "warm": 0.0,
        "fade": 1.0,
@@ -2740,7 +2740,7 @@
      "look": {
       "words": "second reel; dusk may be blue but the lamps are orange",
       "numbers": {
-       "exposure": 1.15,
+       "exposure": 1.05,
        "contrast": 1.0,
        "sat": 1.0,
        "warm": 0.1,
@@ -2752,8 +2752,8 @@
        "green": 1.0,
        "punch": 1.0,
        "pivot": 0.7,
-       "sky": 0.8,
-       "sky_to": 0.62,
+       "sky": 1.0,
+       "sky_to": 0.8,
        "sky_colour": "#d2834f"
       },
       "numbers_end": {
@@ -2770,7 +2770,7 @@
        "punch": 1.0,
        "pivot": 0.7,
        "sky": 0,
-       "sky_to": 0.62,
+       "sky_to": 0.8,
        "sky_colour": "#d2834f"
       }
      }

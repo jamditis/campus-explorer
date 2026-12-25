@@ -538,7 +538,7 @@ model(
     [[42, -82.3, 116.75]],
     [[14.0, -62.5, 125.3]],
     [44, 44],
-    D26 + "14:00:00Z",
+    D26 + "16:00:00Z",
     dict(set="clear"),
     words=[
         word(
@@ -546,10 +546,10 @@ model(
         )
     ],
     season="late October",
-    light="ten in the morning, sun from behind",
+    light="noon, sun from behind on the left: the shadow of the rail draws the steps",
     what="the long stair up the bank below Morehead Hall, from its foot: it climbs through the whole picture to the tower",
     shadow=dict(at=[20, -68, 124], half=50),
-    look_=dict(w="bright and a little thin", exposure=0.98, contrast=1.08),
+    look_=dict(w="bright and a little thin", exposure=1.15, contrast=1.1),
 )
 card(
     "card_train", 9, 1, "timetable", [word("The train runs to the timetable.", 9, 1, 10, 1, lag=0)]
@@ -732,10 +732,10 @@ model(
     shadow=dict(at=[-105, -50, 136], half=80),
     look_=dict(
         w="second reel; dusk may be blue but the lamps are orange",
-        exposure=1.15,
+        exposure=1.05,
         warm=0.1,
-        sky=0.8,
-        sky_to=0.62,
+        sky=1.0,
+        sky_to=0.8,
         sky_colour="#d2834f",
         end=dict(exposure=1.25, sky=0),
     ),
