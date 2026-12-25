@@ -100,6 +100,34 @@ class ScienceGround(unittest.TestCase):
                     d = max(((x - a) ** 2 + (y - b) ** 2) ** 0.5, 0.5)
                     self.assertLess(abs(z - c) / d, limit, f"{field}: {x}, {y}")
 
+    def test_the_passage_under_the_bridge_lies_at_the_sills(self):
+        """Scans of 2017 and 2023: 138.57 to 138.60 at the hall's south doors and west mouth. The
+        seam between the two areas once stood 0.1 m over the sills, read from the old model."""
+        for area in ("quads", "computingground"):
+            plan = json.loads((SCRIPTED / area / "edge_heights.json").read_text())
+            seam = [q for q in plan["samples"] if 7.8 < q[0] < 24.95 and 191.9 < q[1] < 204.9]
+            self.assertGreater(len(seam), 10, area)
+            for x, y, z in seam:
+                self.assertTrue(138.52 < z < 138.605, (area, x, y, z))
+                if x < 20:
+                    self.assertAlmostEqual(z, 138.60, delta=0.005, msg=(area, x, y))
+
+    def test_the_south_exit_of_the_patio_has_one_step(self):
+        """Scan of 2023: the brick drops 0.12 to 0.13 m within 0.3 m across the exit; round the
+        north end of the low wall the patio meets the path without a step."""
+        fields = self.cels["fields"]
+        upper = next(z for x, y, z in fields["patio"] if (x, y) == (114.76, 166.06))
+        lower = max(z for *_, z in fields["south exit"])
+        self.assertAlmostEqual(upper - lower, 0.123, delta=0.02)
+        flight = next(b for b in self.cels["buildings"] if b["name"].startswith("pa step"))
+        self.assertGreater(flight["rise"], upper - lower)  # one riser, not two low ones
+        x, y = cels(16.0, -41.95)
+        self.assertEqual(self.on(self.cels, *cels(16.0, -41.0))[0], "brick_pavers")
+        self.assertEqual(self.on(self.cels, *cels(16.0, -41.75))[1], "pa pale edge of the step")
+        self.assertEqual(self.on(self.cels, x, y)[1], "pa step in the south exit, the opening")
+        self.assertEqual(self.on(self.cels, *cels(16.0, -43.0))[1], "pa south exit")
+        self.assertEqual(self.on(self.cels, 124.5, 185.3)[0], "brick_pavers")
+
     def test_the_low_wall_of_the_patio(self):
         """Scan of 2023: 18.9 m long, its top at 137.80 to 137.83 m, half a metre over the brick."""
         wall = next(q for q in self.cels["fences"] if q["name"] == "pa low wall")
@@ -124,6 +152,15 @@ class ScienceGround(unittest.TestCase):
                 on = [r for r in rings if geom.inside(r, x, y)]
                 top = self.on(lay, x, y)[0] if on else "mulch"
                 self.assertIn(top, ("mulch", "lawn", "river_stone"), q["name"])
+
+    def test_the_planting_of_the_quad_stays_off_the_paving(self):
+        """The rows and beds at the computing hall and in the seat garden (sciences_ground.json)."""
+        low = [q for q in self.quads["points"] if q["name"].startswith("se ")]
+        low = [q for q in low if q["kind"] == "clump"]
+        self.assertGreater(len(low), 300)
+        for q in low:
+            kind = self.on(self.quads, *q["at"][:2])[0]
+            self.assertIn(kind, ("mulch", "lawn"), (q["name"], q["at"]))
 
     def test_no_strip_shows_between_a_walk_and_what_lies_beside_it(self):
         """The 2020 ortho has grass up to the walks west of the computing hall, the photograph of
