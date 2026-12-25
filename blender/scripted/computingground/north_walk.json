@@ -494,6 +494,32 @@
    "colour": "#4b3a30"
   },
   {
+   "name": "nw stones at the walk",
+   "kind": "river_stone",
+   "ring": [
+    [
+     25.6,
+     248.0
+    ],
+    [
+     25.6,
+     247.0
+    ],
+    [
+     27.6,
+     246.6
+    ],
+    [
+     27.9,
+     247.7
+    ]
+   ],
+   "layer": 4.9,
+   "evidence": "photograph of September 9, 2026: the round stones beside the walk reach its edge",
+   "colour": "#b9b0a0",
+   "unverified": "their end at the branch"
+  },
+  {
    "name": "nw branch to the lawn slab",
    "kind": "concrete",
    "ring": [
