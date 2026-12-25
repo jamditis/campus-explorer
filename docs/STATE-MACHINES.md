@@ -628,6 +628,25 @@ stateDiagram-v2
 - **Finish (`finish.py`):** each picture stays until the next one of its shot or the cut (`holds`), so a preview filmed with `--step` is as long as the film. A missing frame is named and the last picture before it stands in. The crest comes from `OUT/crest.png`, which the capture takes from the filmed site; without it the end title fails.
 - **Sound (`sound/`):** `score.py` plays `score.json` from recorded instruments, `mix.py` adds the sounds of `cues.json` and masters: limiter, then loudness, repeated until both are met. It writes `<cut>.wav`, `<cut>.m4a` and `<cut>-sound.json`; `<cut>.json` is the capture's plan.
 
+### The other films (`tools/films/`)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  planned --> waiting: film.py or film.sh asks for pictures that are not on disk
+  waiting --> filming: the lock in FILMS_WORK is free and 5 GB of memory
+  filming --> filming: one picture, written under a temporary name and renamed
+  filming --> waiting: another film waits for the lock, the browser has grown or stopped answering: browser closed
+  filming --> filmed: every picture of the plan is on disk
+  filmed --> finished: finish.py makes one segment a shot (travel, loud) or one frame a picture (night)
+  finished --> joined: finish.py join copies the music in
+  joined --> checked: length, cuts against hits, flashes
+```
+
+- **Plan:** `travel/plan.py` and `loud/plan.py` write their `shots.json`; night's `shots.json` is the plan itself. A picture is a function of its number and the plan.
+- **Raw pictures** lie in `FILMS_WORK/<film>/`. Loud and night put a stamp of the camera and the light into the folder's name, so pictures of an old plan never mix with new ones; the stamp does not know the model, so delete them when the site is newer. Travel skips a picture by its shot and number: `--again` films it anew.
+- **Shared with the trailer:** `tools/teaser/page.mjs`, `stage.mjs` and `path.mjs`. `machine.py` starts node as an ordinary user, niced.
+
 ### Review, merge and deploy
 
 ```mermaid

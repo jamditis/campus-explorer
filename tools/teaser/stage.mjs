@@ -8,7 +8,7 @@ import { cameraAt, toViewer } from './path.mjs';
  * `url`: a site that is served already, or `site`: a folder to serve. `profile`: 'full' (every tile in memory, 8 GB) or
  * 'lite' (the tiles near the view, 4 GB). `over`: drawn this many times larger, then taken down.
  */
-export async function openStage({ url = null, site = null, width, height, profile = 'full', quality = 'high', samples = 4, jpeg = 0, over = 1, log = () => {} }) {
+export async function openStage({ url = null, site = null, width, height, profile = 'full', quality = 'high', samples = 4, jpeg = 0, over = 1, fall = 1, log = () => {} }) {
   const server = url ? null : await serve(site), t0 = Date.now(), at = new URL(url ?? server.url);
   at.search = new URLSearchParams({ quality, lite: profile === 'lite' ? '1' : '0', idle: '0', live: '0', season: '1' });
   const { browser, page, problems } = await open(at.href, { width: Math.round(width * over), height: Math.round(height * over), minutes: 40, init: () => {
@@ -21,6 +21,8 @@ export async function openStage({ url = null, site = null, width, height, profil
     await page.evaluate(installStage);
     // the film's rain and snow are as thick on the light profile as on the full one (viewer/precip.js reads these once)
     await page.evaluate(async () => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY, m.SPLASH]) p.lite = p.n; });
+    // drops and flakes have a least width in pixels: in a picture `fall` times as large as the approved cut's they are as many times wider, or the rain is weaker
+    await page.evaluate(async k => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY]) p.px *= k; }, fall);
     await page.evaluate(o => Object.assign(window.__film, o), { samples, jpeg, size: over === 1 ? null : [width, height] });
     await waitFor(page, 'loaded');
     await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });

@@ -1,0 +1,5585 @@
+{
+ "fps": 24,
+ "beat": 10,
+ "bar": 40,
+ "frames": 880,
+ "cuts": {
+  "tall": {
+   "width": 1080,
+   "height": 1920,
+   "shots": [
+    {
+     "name": "quiet",
+     "from": 0,
+     "frames": 80,
+     "still": "c_pitch2",
+     "weather": "clear",
+     "pos": [
+      [
+       -274.65,
+       94.65,
+       180.0
+      ]
+     ],
+     "look": [
+      [
+       -274.65,
+       94.95,
+       133.6
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-24T17:00:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.306,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": 0.05,
+       "rot": -11.5,
+       "spin": 0
+      },
+      "punch": []
+     },
+     "shadow": {
+      "at": [
+       -274,
+       95,
+       134
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "drop",
+     "from": 80,
+     "frames": 40,
+     "still": "drop",
+     "weather": "clear",
+     "pos": [
+      [
+       -274.65,
+       94.65,
+       180.0
+      ],
+      [
+       -266.65,
+       90.65,
+       300
+      ],
+      [
+       -160,
+       40,
+       980
+      ]
+     ],
+     "look": [
+      [
+       -274.59,
+       94.944,
+       133.6
+      ],
+      [
+       -265,
+       91,
+       120
+      ],
+      [
+       -160.0,
+       40.3,
+       100
+      ]
+     ],
+     "up": [
+      11.5,
+      0
+     ],
+     "fov": [
+      60,
+      56
+     ],
+     "ends": [
+      2.2,
+      0.15
+     ],
+     "time": "2026-10-24T17:00:00Z",
+     "grade": "poster",
+     "raw": 40,
+     "near": 10,
+     "finish": {
+      "punch": [
+       0,
+       20
+      ],
+      "blur": [
+       [
+        1.0,
+        1.225
+       ],
+       [
+        1.0,
+        1.376
+       ],
+       [
+        1.0,
+        1.217
+       ],
+       [
+        1.0,
+        1.152
+       ],
+       [
+        1.0,
+        1.116
+       ],
+       [
+        1.0,
+        1.093
+       ],
+       [
+        1.0,
+        1.078
+       ],
+       [
+        1.0,
+        1.066
+       ],
+       [
+        1.0,
+        1.057
+       ],
+       [
+        1.0,
+        1.05
+       ],
+       [
+        1.0,
+        1.044
+       ],
+       [
+        1.0,
+        1.039
+       ],
+       [
+        1.0,
+        1.035
+       ],
+       [
+        1.0,
+        1.031
+       ],
+       [
+        1.0,
+        1.029
+       ],
+       [
+        1.0,
+        1.026
+       ],
+       [
+        1.0,
+        1.024
+       ],
+       [
+        1.0,
+        1.021
+       ],
+       [
+        1.0,
+        1.02
+       ],
+       [
+        1.0,
+        1.018
+       ]
+      ],
+      "soft": {
+       "over": 0.34,
+       "cap": 0.56,
+       "until": [
+        20,
+        34
+       ]
+      }
+     },
+     "shadow": {
+      "at": [
+       -160,
+       60,
+       130
+      ],
+      "half": 560,
+      "px": 4096,
+      "slack": 1.7
+     },
+     "high": true,
+     "hold": [
+      -170,
+      60,
+      130
+     ]
+    },
+    {
+     "name": "head_lawn",
+     "from": 120,
+     "frames": 10,
+     "still": "c_lawn_su",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": 0.1,
+       "spin": 16,
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33
+      }
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_green",
+     "from": 130,
+     "frames": 10,
+     "still": "c_green",
+     "weather": "clear",
+     "pos": [
+      [
+       -103.5,
+       -56.7,
+       158
+      ]
+     ],
+     "look": [
+      [
+       -103.5,
+       -56.4,
+       136.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-06-21T17:00:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": 0.1,
+       "spin": 20,
+       "c": [
+        0.492,
+        0.514
+       ],
+       "r": 0.294
+      }
+     },
+     "shadow": {
+      "at": [
+       -103.5,
+       -56.7,
+       136
+      ],
+      "half": 45,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_clock",
+     "from": 140,
+     "frames": 10,
+     "still": "c_clock3",
+     "weather": "clear",
+     "pos": [
+      [
+       -123.9,
+       232,
+       176.15
+      ]
+     ],
+     "look": [
+      [
+       -124.6,
+       285.25,
+       176.15
+      ]
+     ],
+     "fov": 9,
+     "near": 3,
+     "time": "2026-10-24T18:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": 0.1,
+       "spin": 8,
+       "c": [
+        0.58,
+        0.496
+       ],
+       "r": 0.298
+      }
+     },
+     "shadow": {
+      "at": [
+       -124,
+       285,
+       176
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_train",
+     "from": 150,
+     "frames": 10,
+     "still": "front3",
+     "weather": "clear",
+     "pos": [
+      [
+       -13,
+       1200,
+       106.9
+      ]
+     ],
+     "look": [
+      [
+       -17.7,
+       1150,
+       112.5
+      ]
+     ],
+     "fov": 20,
+     "time": "2026-10-24T21:55:00Z",
+     "train": {
+      "second": 24535,
+      "rate": 0
+     },
+     "grade": "sunset",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": 0.1,
+       "spin": 0,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.375
+      }
+     },
+     "shadow": {
+      "at": [
+       -17,
+       1170,
+       107
+      ],
+      "half": 90,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "spring",
+     "from": 160,
+     "frames": 10,
+     "still": "c_lawn_sp2",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2027-04-24T13:10:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.44,
+       "grow": -0.045,
+       "rot": -12,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "summer",
+     "from": 170,
+     "frames": 10,
+     "still": "c_lawn_su",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.42,
+       "grow": -0.045,
+       "rot": -6,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "autumn",
+     "from": 180,
+     "frames": 10,
+     "still": "c_lawn_au",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-26T18:40:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.4,
+       "grow": -0.045,
+       "rot": 0,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "winter",
+     "from": 190,
+     "frames": 10,
+     "still": "c_lawn_wi",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2027-01-20T18:10:00Z",
+     "grade": "winter",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.38,
+       "grow": -0.045,
+       "rot": 6,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "after": "snow",
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "rain",
+     "from": 200,
+     "frames": 20,
+     "still": "rain_up",
+     "weather": "rain",
+     "pos": [
+      [
+       -168.5,
+       -93,
+       131.6
+      ],
+      [
+       -168.8,
+       -92,
+       131.8
+      ]
+     ],
+     "look": [
+      [
+       -172,
+       -86,
+       150
+      ],
+      [
+       -171,
+       -84,
+       150
+      ]
+     ],
+     "fov": 95,
+     "time": "2026-10-24T19:00:00Z",
+     "grade": "rain",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "streaks": 4
+     },
+     "shadow": {
+      "at": [
+       -170,
+       -88,
+       132
+      ],
+      "half": 60,
+      "px": 1024
+     },
+     "high": false
+    },
+    {
+     "name": "storm",
+     "from": 220,
+     "frames": 20,
+     "still": "storm2",
+     "weather": "storm",
+     "pos": [
+      [
+       -470,
+       -60,
+       205
+      ],
+      [
+       -440,
+       -53,
+       200
+      ]
+     ],
+     "look": [
+      [
+       -120,
+       20,
+       152
+      ],
+      [
+       -100,
+       25,
+       150
+      ]
+     ],
+     "fov": 70,
+     "near": 3,
+     "time": "2026-10-24T22:00:00Z",
+     "grade": "rain",
+     "raw": 20,
+     "flash": {
+      "at": 0,
+      "bearing": 77,
+      "top": 0.9,
+      "shape": 0.4
+     },
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -250,
+       0,
+       140
+      ],
+      "half": 320,
+      "px": 2048
+     },
+     "high": true,
+     "hold": [
+      -250,
+      -10,
+      140
+     ]
+    },
+    {
+     "name": "front",
+     "from": 240,
+     "frames": 40,
+     "still": "front3",
+     "weather": "clear",
+     "pos": [
+      [
+       -12.3,
+       1199,
+       107.0
+      ],
+      [
+       -12.6,
+       1196.4,
+       107.0
+      ]
+     ],
+     "look": [
+      [
+       -20.6,
+       1150,
+       111.0
+      ],
+      [
+       -18.3,
+       1150,
+       117.5
+      ]
+     ],
+     "fov": [
+      52,
+      60
+     ],
+     "time": "2026-10-24T21:20:00Z",
+     "train": {
+      "second": 24527,
+      "rate": 7
+     },
+     "grade": "poster",
+     "raw": 40,
+     "finish": {
+      "whip": {
+       "out": [
+        1,
+        -1
+       ]
+      },
+      "punch": [
+       0,
+       20
+      ],
+      "rush": {
+       "at": [
+        0.43,
+        0.52
+       ],
+       "amount": 0.05
+      }
+     },
+     "shadow": {
+      "at": [
+       -17,
+       1160,
+       107
+      ],
+      "half": 100,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "side",
+     "from": 280,
+     "frames": 40,
+     "still": "side2",
+     "weather": "clear",
+     "pos": [
+      [
+       -71,
+       884,
+       111.4
+      ],
+      [
+       -66,
+       900,
+       111.6
+      ]
+     ],
+     "look": [
+      [
+       -62.5,
+       914,
+       113.0
+      ],
+      [
+       -57.5,
+       930,
+       113.0
+      ]
+     ],
+     "fov": 80,
+     "time": "2026-10-24T20:40:00Z",
+     "train": {
+      "second": 58647,
+      "rate": 2.4
+     },
+     "grade": "poster",
+     "raw": 40,
+     "finish": {
+      "whip": {
+       "in": [
+        1,
+        -1
+       ]
+      },
+      "punch": [
+       0,
+       20
+      ],
+      "rush": {
+       "at": [
+        0.45,
+        0.53
+       ],
+       "amount": 0.1
+      }
+     },
+     "shadow": {
+      "at": [
+       -62,
+       912,
+       108
+      ],
+      "half": 90,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "lawn_night",
+     "from": 760,
+     "frames": 0,
+     "still": "c_lawn_ni",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-24T22:50:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {},
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_sunrise",
+     "from": 320,
+     "frames": 10,
+     "still": "tv_sunrise2",
+     "weather": "clear",
+     "pos": [
+      [
+       -237,
+       520,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       172
+      ]
+     ],
+     "fov": 95,
+     "time": "2026-10-24T11:27:00Z",
+     "grade": "dawn",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.02,
+       1.07
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_noon",
+     "from": 330,
+     "frames": 10,
+     "still": "tv_noon2",
+     "weather": "clear",
+     "pos": [
+      [
+       -237,
+       520,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       172
+      ]
+     ],
+     "fov": 95,
+     "time": "2026-10-24T16:40:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.07,
+       1.12
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_dusk",
+     "from": 340,
+     "frames": 10,
+     "still": "tv_sunset",
+     "weather": "clear",
+     "pos": [
+      [
+       -237,
+       520,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       172
+      ]
+     ],
+     "fov": 95,
+     "time": "2026-10-24T22:06:00Z",
+     "grade": "dusk",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.12,
+       1.1700000000000002
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_night",
+     "from": 350,
+     "frames": 10,
+     "still": "tv_night2",
+     "weather": "clear",
+     "pos": [
+      [
+       -237,
+       520,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       172
+      ]
+     ],
+     "fov": 95,
+     "time": "2026-10-24T22:55:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.17,
+       1.2200000000000002
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "field",
+     "from": 360,
+     "frames": 20,
+     "still": "field2",
+     "weather": "clear",
+     "pos": [
+      [
+       -338,
+       -222,
+       131
+      ],
+      [
+       -337,
+       -196,
+       123.5
+      ]
+     ],
+     "look": [
+      [
+       -336,
+       -185,
+       117
+      ],
+      [
+       -336,
+       -160,
+       117
+      ]
+     ],
+     "fov": 85,
+     "time": "2026-10-24T20:00:00Z",
+     "grade": "poster",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "rush": {
+       "at": [
+        0.5,
+        0.36
+       ],
+       "amount": 0.06
+      }
+     },
+     "shadow": {
+      "at": [
+       -336,
+       -160,
+       117
+      ],
+      "half": 120,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "roofs",
+     "from": 380,
+     "frames": 20,
+     "still": "roofs2",
+     "weather": "clear",
+     "pos": [
+      [
+       -158,
+       -92,
+       155
+      ],
+      [
+       -126,
+       -94,
+       153
+      ]
+     ],
+     "look": [
+      [
+       -70,
+       -98,
+       147
+      ],
+      [
+       -50,
+       -99,
+       146
+      ]
+     ],
+     "fov": 72,
+     "time": "2026-07-10T14:30:00Z",
+     "grade": "summer",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0,
+       10,
+       15
+      ]
+     },
+     "shadow": {
+      "at": [
+       -90,
+       -96,
+       145
+      ],
+      "half": 120,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "sun",
+     "from": 400,
+     "frames": 80,
+     "still": "sun2",
+     "weather": "clear",
+     "pos": [
+      [
+       -880,
+       160,
+       200
+      ],
+      [
+       -878.5,
+       160.8,
+       200.6
+      ]
+     ],
+     "look": [
+      [
+       -375,
+       -164,
+       192.5
+      ],
+      [
+       -374,
+       -163,
+       193
+      ]
+     ],
+     "fov": 11,
+     "near": 10,
+     "time": "2026-12-22T12:27:00Z",
+     "time2": "2026-12-22T12:29:30Z",
+     "after": "snow",
+     "grade": "quiet",
+     "raw": 80,
+     "between": true,
+     "finish": {
+      "punch": []
+     },
+     "shadow": {
+      "at": [
+       -560,
+       -45,
+       130
+      ],
+      "half": 330,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -500,
+      -84,
+      130
+     ]
+    },
+    {
+     "name": "window",
+     "from": 480,
+     "frames": 40,
+     "still": "window",
+     "weather": "clear",
+     "pos": [
+      [
+       -340,
+       -330,
+       175
+      ],
+      [
+       -240,
+       -180,
+       160
+      ]
+     ],
+     "look": [
+      [
+       -120,
+       -20,
+       125
+      ],
+      [
+       -80,
+       30,
+       125
+      ]
+     ],
+     "fov": 70,
+     "near": 3,
+     "time": "2026-07-10T16:00:00Z",
+     "grade": "summer",
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       20
+      ]
+     },
+     "shadow": {
+      "at": [
+       -150,
+       -90,
+       130
+      ],
+      "half": 280,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -170,
+      -90,
+      130
+     ]
+    },
+    {
+     "name": "ar_cole",
+     "from": 520,
+     "frames": 10,
+     "still": "ar_cole",
+     "weather": "clear",
+     "pos": [
+      [
+       -97,
+       -38,
+       138.4
+      ]
+     ],
+     "look": [
+      [
+       -111.4,
+       -81.7,
+       143.8
+      ]
+     ],
+     "fov": 34,
+     "time": "2027-04-28T14:30:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5045,
+        0.4236
+       ],
+       "r": 0.2867,
+       "R": 0.3
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.5045,
+       0.4236
+      ],
+      "r": 0.2867
+     },
+     "shadow": {
+      "at": [
+       -111,
+       -82,
+       140
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_gate",
+     "from": 530,
+     "frames": 10,
+     "still": "a_gate",
+     "weather": "clear",
+     "pos": [
+      [
+       -242.8,
+       -268.7,
+       120.5
+      ]
+     ],
+     "look": [
+      [
+       -241.8,
+       -259.8,
+       121.6
+      ]
+     ],
+     "fov": 62,
+     "time": "2026-06-22T14:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.489,
+        0.532
+       ],
+       "r": 0.26,
+       "R": 0.32
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.28,
+       0.596
+      ],
+      "r": 0.25
+     },
+     "shadow": {
+      "at": [
+       -241,
+       -262,
+       120
+      ],
+      "half": 35,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_kass",
+     "from": 540,
+     "frames": 10,
+     "still": "a_arc2",
+     "weather": "clear",
+     "pos": [
+      [
+       -172.2,
+       -76.8,
+       131.9
+      ]
+     ],
+     "look": [
+      [
+       -181.7,
+       -77.3,
+       132.9
+      ]
+     ],
+     "fov": 50,
+     "time": "2026-10-24T20:20:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.45
+       ],
+       "r": 0.34,
+       "R": 0.34
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.5,
+       0.45
+      ],
+      "r": 0.34
+     },
+     "shadow": {
+      "at": [
+       -179,
+       -77,
+       132
+      ],
+      "half": 35,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_amph",
+     "from": 550,
+     "frames": 5,
+     "still": "a_amph",
+     "weather": "clear",
+     "pos": [
+      [
+       -167,
+       8,
+       212
+      ]
+     ],
+     "look": [
+      [
+       -167,
+       8.3,
+       130
+      ]
+     ],
+     "fov": 50,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.3,
+       "R": 0.36
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.61,
+       0.71
+      ],
+      "r": 0.3
+     },
+     "shadow": {
+      "at": [
+       -167,
+       8,
+       132
+      ],
+      "half": 60,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_run",
+     "from": 555,
+     "frames": 5,
+     "still": "arcade",
+     "weather": "clear",
+     "pos": [
+      [
+       -171.5,
+       -92.3,
+       131.9
+      ]
+     ],
+     "look": [
+      [
+       -180.5,
+       -83,
+       132.6
+      ]
+     ],
+     "fov": 52,
+     "time": "2026-10-24T20:40:00Z",
+     "grade": "sunset",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.33,
+       "R": 0.38
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.27,
+       0.51
+      ],
+      "r": 0.17
+     },
+     "shadow": {
+      "at": [
+       -178,
+       -85,
+       132
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_cole",
+     "from": 560,
+     "frames": 5,
+     "still": "cole_sum",
+     "weather": "clear",
+     "pos": [
+      [
+       -104,
+       -168,
+       136
+      ]
+     ],
+     "look": [
+      [
+       -112,
+       -95,
+       146
+      ]
+     ],
+     "fov": 78,
+     "time": "2026-07-10T21:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -112,
+       -95,
+       146
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_russ",
+     "from": 565,
+     "frames": 5,
+     "still": "fr_russ",
+     "weather": "clear",
+     "pos": [
+      [
+       -206.5,
+       -253.6,
+       122.8
+      ]
+     ],
+     "look": [
+      [
+       -153.5,
+       -240,
+       131
+      ]
+     ],
+     "fov": 62,
+     "time": "2026-10-24T20:45:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -153.5,
+       -240,
+       131
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_dick",
+     "from": 570,
+     "frames": 5,
+     "still": "fr_dick",
+     "weather": "clear",
+     "pos": [
+      [
+       -206,
+       58.2,
+       136.3
+      ]
+     ],
+     "look": [
+      [
+       -163,
+       124,
+       145
+      ]
+     ],
+     "fov": 66,
+     "time": "2027-04-28T21:00:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -163,
+       124,
+       145
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_ccom",
+     "from": 575,
+     "frames": 5,
+     "still": "fr_ccom",
+     "weather": "clear",
+     "pos": [
+      [
+       -34,
+       -22,
+       139
+      ]
+     ],
+     "look": [
+      [
+       -12,
+       2,
+       150
+      ]
+     ],
+     "fov": 85,
+     "time": "2026-07-10T20:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -12,
+       2,
+       150
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_diner",
+     "from": 580,
+     "frames": 5,
+     "still": "fr_diner",
+     "weather": "clear",
+     "pos": [
+      [
+       -20,
+       346,
+       141.5
+      ]
+     ],
+     "look": [
+      [
+       -27,
+       376,
+       149
+      ]
+     ],
+     "fov": 80,
+     "time": "2026-10-24T22:20:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -27,
+       376,
+       149
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_tower",
+     "from": 585,
+     "frames": 5,
+     "still": "fr_tower",
+     "weather": "clear",
+     "pos": [
+      [
+       -112,
+       256,
+       142
+      ]
+     ],
+     "look": [
+      [
+       -123.9,
+       286,
+       168
+      ]
+     ],
+     "fov": 92,
+     "time": "2026-06-22T15:00:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -123.9,
+       286,
+       168
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_lib",
+     "from": 590,
+     "frames": 5,
+     "still": "fr_lib",
+     "weather": "clear",
+     "pos": [
+      [
+       -158.5,
+       -44.3,
+       132.7
+      ]
+     ],
+     "look": [
+      [
+       -90,
+       -10,
+       139
+      ]
+     ],
+     "fov": 62,
+     "time": "2027-04-28T21:00:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       -90,
+       -10,
+       139
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_over",
+     "from": 595,
+     "frames": 5,
+     "still": "fr_over",
+     "weather": "clear",
+     "pos": [
+      [
+       176,
+       1212,
+       121
+      ]
+     ],
+     "look": [
+      [
+       140,
+       1244,
+       131
+      ]
+     ],
+     "fov": 80,
+     "time": "2026-06-22T17:00:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "lift": 0.2
+     },
+     "shadow": {
+      "at": [
+       158,
+       1228,
+       125
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "lamps",
+     "from": 600,
+     "frames": 40,
+     "still": "lamps",
+     "weather": "clear",
+     "pos": [
+      [
+       -60,
+       -130,
+       250
+      ],
+      [
+       -75,
+       -110,
+       215
+      ]
+     ],
+     "look": [
+      [
+       -108,
+       -30,
+       130
+      ],
+      [
+       -104,
+       -36,
+       130
+      ]
+     ],
+     "fov": 62,
+     "near": 3,
+     "time": "2026-10-24T19:00:00Z",
+     "time2": "2026-10-24T23:05:00Z",
+     "grade": "autumn",
+     "grade2": [
+      "night",
+      14,
+      29
+     ],
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       30
+      ]
+     },
+     "shadow": {
+      "at": [
+       -130,
+       30,
+       130
+      ],
+      "half": 330,
+      "px": 4096,
+      "slack": 1.7
+     },
+     "high": true
+    },
+    {
+     "name": "over",
+     "from": 640,
+     "frames": 20,
+     "still": "over2",
+     "weather": "clear",
+     "pos": [
+      [
+       -66,
+       890,
+       152
+      ],
+      [
+       -63.5,
+       898,
+       148
+      ]
+     ],
+     "look": [
+      [
+       -65.9,
+       890.4,
+       108
+      ],
+      [
+       -63.4,
+       898.4,
+       108
+      ]
+     ],
+     "up": 17,
+     "fov": 66,
+     "time": "2026-10-24T19:30:00Z",
+     "train": {
+      "second": 58649,
+      "rate": 3
+     },
+     "grade": "poster",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "whip": {
+       "out": [
+        0,
+        -1
+       ]
+      }
+     },
+     "shadow": {
+      "at": [
+       -65,
+       894,
+       108
+      ],
+      "half": 60,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "streak",
+     "from": 660,
+     "frames": 20,
+     "still": "side_n2",
+     "weather": "clear",
+     "pos": [
+      [
+       -71.8,
+       886,
+       111.9
+      ],
+      [
+       -70.9,
+       889,
+       111.9
+      ]
+     ],
+     "look": [
+      [
+       -66.8,
+       896,
+       112.4
+      ],
+      [
+       -65.9,
+       899,
+       112.4
+      ]
+     ],
+     "fov": 62,
+     "time": "2026-10-24T22:45:00Z",
+     "train": {
+      "second": 58648,
+      "rate": 4
+     },
+     "grade": "night",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "whip": {
+       "in": [
+        0,
+        -1
+       ]
+      },
+      "rush": {
+       "at": [
+        0.12,
+        0.52
+       ],
+       "amount": 0.05
+      }
+     },
+     "proof": {
+      "crop": [
+       0.68,
+       0.49,
+       1.7
+      ]
+     },
+     "shadow": {
+      "at": [
+       -67,
+       895,
+       110
+      ],
+      "half": 50,
+      "px": 1024
+     },
+     "high": false
+    },
+    {
+     "name": "walk",
+     "from": 680,
+     "frames": 20,
+     "still": "walk2",
+     "weather": "clear",
+     "pos": [
+      [
+       -97,
+       -36,
+       138.0
+      ],
+      [
+       -102,
+       -50,
+       137.3
+      ],
+      [
+       -103.4,
+       -58.2,
+       137.1
+      ]
+     ],
+     "look": [
+      [
+       -107,
+       -84,
+       141
+      ],
+      [
+       -107,
+       -84,
+       142.5
+      ],
+      [
+       -107,
+       -84,
+       143.5
+      ]
+     ],
+     "fov": [
+      78,
+      95
+     ],
+     "ends": [
+      1,
+      1.6
+     ],
+     "time": "2027-04-28T14:30:00Z",
+     "grade": "spring",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "rush": {
+       "at": [
+        0.6,
+        0.55
+       ],
+       "amount": 0.025
+      }
+     },
+     "shadow": {
+      "at": [
+       -106,
+       -75,
+       138
+      ],
+      "half": 75,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "wing",
+     "from": 700,
+     "frames": 10,
+     "still": "hawk_up",
+     "weather": "clear",
+     "pos": [
+      [
+       -184.6,
+       -114.8,
+       130.2
+      ],
+      [
+       -184.9,
+       -114.9,
+       130.6
+      ]
+     ],
+     "look": [
+      [
+       -186.1,
+       -112.2,
+       132.6
+      ],
+      [
+       -186.1,
+       -112.2,
+       133.6
+      ]
+     ],
+     "fov": 70,
+     "time": "2026-10-24T20:00:00Z",
+     "grade": "poster",
+     "raw": 10,
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -186,
+       -112,
+       131
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fly",
+     "from": 710,
+     "frames": 10,
+     "still": "fly",
+     "weather": "clear",
+     "pos": [
+      [
+       -262,
+       -330,
+       152
+      ],
+      [
+       -250,
+       -306,
+       164
+      ]
+     ],
+     "look": [
+      [
+       -140,
+       -110,
+       130
+      ],
+      [
+       -125,
+       -80,
+       126
+      ]
+     ],
+     "fov": 78,
+     "near": 3,
+     "roll": -12,
+     "time": "2026-10-24T20:50:00Z",
+     "grade": "sunset",
+     "raw": 10,
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -150,
+       -160,
+       130
+      ],
+      "half": 320,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -150,
+      -150,
+      130
+     ]
+    },
+    {
+     "name": "reveal",
+     "from": 720,
+     "frames": 40,
+     "still": "reveal2",
+     "weather": "clear",
+     "pos": [
+      [
+       -430,
+       330,
+       210
+      ],
+      [
+       -560,
+       330,
+       330
+      ]
+     ],
+     "look": [
+      [
+       40,
+       -40,
+       165
+      ],
+      [
+       40,
+       -40,
+       185
+      ]
+     ],
+     "fov": 62,
+     "near": 10,
+     "ends": [
+      1.8,
+      0.3
+     ],
+     "time": "2026-10-24T21:28:00Z",
+     "grade": "gold",
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       7,
+       15,
+       20,
+       27,
+       35
+      ],
+      "size": 0.045
+     },
+     "shadow": {
+      "at": [
+       -110,
+       60,
+       130
+      ],
+      "half": 640,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -170,
+      100,
+      130
+     ]
+    },
+    {
+     "name": "roll",
+     "from": 760,
+     "frames": 40,
+     "still": null,
+     "weather": "clear",
+     "grade": "poster",
+     "raw": 0,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.33,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.44,
+       "grow": 0.08,
+       "rot": 0,
+       "spin": 0
+      },
+      "punch": [],
+      "quarters": [
+       [
+        0,
+        "tl",
+        "summer"
+       ],
+       [
+        5,
+        "tr",
+        "autumn"
+       ],
+       [
+        10,
+        "bl",
+        "winter"
+       ],
+       [
+        15,
+        "br",
+        "lawn_night"
+       ],
+       [
+        20,
+        "tl",
+        "flat"
+       ],
+       [
+        25,
+        "tr",
+        "flat"
+       ],
+       [
+        30,
+        "bl",
+        "flat"
+       ],
+       [
+        35,
+        "br",
+        "flat"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "end",
+     "from": 800,
+     "frames": 80,
+     "still": null,
+     "weather": "clear",
+     "grade": "poster",
+     "raw": 0
+    }
+   ],
+   "words": [
+    {
+     "text": "Red\nHawks",
+     "from": 80,
+     "to": 120,
+     "mode": "slam",
+     "low": 0.4,
+     "high": 0.78,
+     "gap": 0.05,
+     "y": 0.5,
+     "hits": [
+      0,
+      20
+     ]
+    },
+    {
+     "text": "Spring",
+     "from": 160,
+     "to": 170,
+     "mode": "slam",
+     "low": 0.26,
+     "high": 0.8,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Summer",
+     "from": 170,
+     "to": 180,
+     "mode": "slam",
+     "low": 0.26,
+     "high": 0.8,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Autumn",
+     "from": 180,
+     "to": 190,
+     "mode": "slam",
+     "low": 0.26,
+     "high": 0.8,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Winter",
+     "from": 190,
+     "to": 200,
+     "mode": "slam",
+     "low": 0.26,
+     "high": 0.8,
+     "y": 0.5,
+     "colour": "red"
+    },
+    {
+     "text": "Rain",
+     "from": 200,
+     "to": 220,
+     "mode": "slam",
+     "low": 0.36,
+     "high": 1.0,
+     "y": 0.55,
+     "colour": "ink",
+     "width": 0.84,
+     "x": 0.46
+    },
+    {
+     "text": "Storm",
+     "from": 220,
+     "to": 240,
+     "mode": "behind",
+     "low": 0.34,
+     "high": 1.0,
+     "foot": 0.4,
+     "clean": 700
+    },
+    {
+     "text": "Trains",
+     "from": 240,
+     "to": 300,
+     "mode": "rails",
+     "rows": 6,
+     "only": [
+      0,
+      1,
+      5
+     ],
+     "colours": [
+      "red",
+      "red",
+      "white",
+      "white",
+      "white",
+      "white"
+     ]
+    },
+    {
+     "text": "Sunrise",
+     "from": 320,
+     "to": 330,
+     "mode": "behind",
+     "low": 0.3,
+     "high": 0.85,
+     "foot": 0.42,
+     "clean": 60,
+     "width": 0.78,
+     "x": 0.43
+    },
+    {
+     "text": "Noon",
+     "from": 330,
+     "to": 340,
+     "mode": "behind",
+     "low": 0.3,
+     "high": 0.85,
+     "foot": 0.42,
+     "clean": 60
+    },
+    {
+     "text": "Dusk",
+     "from": 340,
+     "to": 350,
+     "mode": "behind",
+     "low": 0.3,
+     "high": 0.85,
+     "foot": 0.42,
+     "clean": 60
+    },
+    {
+     "text": "Night",
+     "from": 350,
+     "to": 360,
+     "mode": "behind",
+     "low": 0.3,
+     "high": 0.85,
+     "foot": 0.42,
+     "clean": 60
+    },
+    {
+     "text": "Fields",
+     "from": 360,
+     "to": 380,
+     "mode": "slam",
+     "low": 0.34,
+     "high": 0.95,
+     "foot": 0.86
+    },
+    {
+     "text": "Rooftops",
+     "from": 380,
+     "to": 400,
+     "mode": "behind",
+     "colour": "red",
+     "low": 0.3,
+     "high": 0.7,
+     "foot": 0.385,
+     "clean": 6000,
+     "clouds": true
+    },
+    {
+     "text": "Montclair\nState",
+     "from": 480,
+     "to": 520,
+     "mode": "window",
+     "low": 0.44,
+     "high": 0.76,
+     "gap": 0.05,
+     "y": 0.5,
+     "through": 20,
+     "eye": 0,
+     "line": 0
+    },
+    {
+     "text": "About\n#\nbuildings",
+     "from": 560,
+     "to": 600,
+     "mode": "panel",
+     "panel": [
+      0.52,
+      1.0
+     ],
+     "pad": 0.075,
+     "caps": [
+      0.15,
+      0.3,
+      0.15
+     ],
+     "gap": 0.055,
+     "tick": 1,
+     "count": [
+      34,
+      60,
+      8
+     ]
+    },
+    {
+     "text": "Day",
+     "from": 600,
+     "to": 620,
+     "mode": "slam",
+     "low": 0.42,
+     "high": 1.0,
+     "y": 0.5
+    },
+    {
+     "text": "Night",
+     "from": 630,
+     "to": 640,
+     "mode": "slam",
+     "low": 0.4,
+     "high": 1.0,
+     "y": 0.5
+    },
+    {
+     "text": "On time",
+     "from": 640,
+     "to": 680,
+     "mode": "slam",
+     "low": 0.28,
+     "high": 0.72,
+     "gap": 0.05,
+     "y": 0.27,
+     "top": 0.035,
+     "hits": [
+      0,
+      20
+     ]
+    },
+    {
+     "text": "Walk it",
+     "from": 680,
+     "to": 700,
+     "mode": "slam",
+     "colour": "red",
+     "low": 0.28,
+     "high": 0.85,
+     "y": 0.3
+    },
+    {
+     "text": "Fly it",
+     "from": 700,
+     "to": 720,
+     "mode": "slam",
+     "low": 0.34,
+     "high": 1.0,
+     "y": 0.3,
+     "flip": [
+      [
+       10,
+       "red"
+      ]
+     ]
+    },
+    {
+     "text": "Your\ncampus",
+     "from": 720,
+     "to": 760,
+     "mode": "behind",
+     "colour": "red",
+     "low": 0.23,
+     "high": 0.262,
+     "gap": 0.05,
+     "foot": 0.328,
+     "hits": [
+      0,
+      7,
+      15,
+      20,
+      27,
+      35
+     ],
+     "clouds": true,
+     "clean": 60
+    }
+   ]
+  },
+  "wide": {
+   "width": 1920,
+   "height": 1080,
+   "shots": [
+    {
+     "name": "quiet",
+     "from": 0,
+     "frames": 80,
+     "still": "c_pitch2",
+     "weather": "clear",
+     "pos": [
+      [
+       -274.65,
+       94.65,
+       180.0
+      ]
+     ],
+     "look": [
+      [
+       -274.65,
+       94.95,
+       133.6
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-24T17:00:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.1721,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": 0.05,
+       "rot": -11.5,
+       "spin": 0
+      },
+      "punch": []
+     },
+     "shadow": {
+      "at": [
+       -274,
+       95,
+       134
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "drop",
+     "from": 80,
+     "frames": 40,
+     "still": "w_drop",
+     "weather": "clear",
+     "pos": [
+      [
+       -274.65,
+       94.65,
+       180
+      ],
+      [
+       -264.65,
+       94.65,
+       330
+      ],
+      [
+       -100,
+       120,
+       1150
+      ]
+     ],
+     "look": [
+      [
+       -274.65,
+       94.95,
+       133.6
+      ],
+      [
+       -255,
+       95,
+       120
+      ],
+      [
+       -100.0,
+       120.3,
+       100
+      ]
+     ],
+     "up": [
+      11.5,
+      0
+     ],
+     "fov": [
+      60,
+      56
+     ],
+     "ends": [
+      2.2,
+      0.15
+     ],
+     "time": "2026-10-24T17:00:00Z",
+     "grade": "poster",
+     "raw": 40,
+     "near": 10,
+     "finish": {
+      "punch": [
+       0,
+       20
+      ],
+      "blur": [
+       [
+        1.0,
+        1.225
+       ],
+       [
+        1.0,
+        1.376
+       ],
+       [
+        1.0,
+        1.217
+       ],
+       [
+        1.0,
+        1.152
+       ],
+       [
+        1.0,
+        1.116
+       ],
+       [
+        1.0,
+        1.093
+       ],
+       [
+        1.0,
+        1.078
+       ],
+       [
+        1.0,
+        1.066
+       ],
+       [
+        1.0,
+        1.057
+       ],
+       [
+        1.0,
+        1.05
+       ],
+       [
+        1.0,
+        1.044
+       ],
+       [
+        1.0,
+        1.039
+       ],
+       [
+        1.0,
+        1.035
+       ],
+       [
+        1.0,
+        1.031
+       ],
+       [
+        1.0,
+        1.029
+       ],
+       [
+        1.0,
+        1.026
+       ],
+       [
+        1.0,
+        1.024
+       ],
+       [
+        1.0,
+        1.021
+       ],
+       [
+        1.0,
+        1.02
+       ],
+       [
+        1.0,
+        1.018
+       ]
+      ],
+      "soft": {
+       "over": 0.34,
+       "cap": 0.56,
+       "until": [
+        20,
+        34
+       ]
+      }
+     },
+     "shadow": {
+      "at": [
+       -160,
+       60,
+       130
+      ],
+      "half": 560,
+      "px": 4096,
+      "slack": 1.7
+     },
+     "high": true,
+     "hold": [
+      -170,
+      60,
+      130
+     ]
+    },
+    {
+     "name": "head_lawn",
+     "from": 120,
+     "frames": 10,
+     "still": "c_lawn_su",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": 0.1,
+       "spin": 16,
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856
+      }
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_green",
+     "from": 130,
+     "frames": 10,
+     "still": "c_green",
+     "weather": "clear",
+     "pos": [
+      [
+       -103.5,
+       -56.7,
+       158
+      ]
+     ],
+     "look": [
+      [
+       -103.5,
+       -56.4,
+       136.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-06-21T17:00:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": 0.1,
+       "spin": 20,
+       "c": [
+        0.492,
+        0.514
+       ],
+       "r": 0.1654
+      }
+     },
+     "shadow": {
+      "at": [
+       -103.5,
+       -56.7,
+       136
+      ],
+      "half": 45,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_clock",
+     "from": 140,
+     "frames": 10,
+     "still": "c_clock3",
+     "weather": "clear",
+     "pos": [
+      [
+       -123.9,
+       232,
+       176.15
+      ]
+     ],
+     "look": [
+      [
+       -124.6,
+       285.25,
+       176.15
+      ]
+     ],
+     "fov": 9,
+     "near": 3,
+     "time": "2026-10-24T18:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": 0.1,
+       "spin": 8,
+       "c": [
+        0.58,
+        0.496
+       ],
+       "r": 0.1676
+      }
+     },
+     "shadow": {
+      "at": [
+       -124,
+       285,
+       176
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "head_train",
+     "from": 150,
+     "frames": 10,
+     "still": "front3",
+     "weather": "clear",
+     "pos": [
+      [
+       -13,
+       1200,
+       106.9
+      ]
+     ],
+     "look": [
+      [
+       -17.7,
+       1150,
+       112.5
+      ]
+     ],
+     "fov": 20,
+     "time": "2026-10-24T21:55:00Z",
+     "train": {
+      "second": 24535,
+      "rate": 0
+     },
+     "grade": "sunset",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": 0.1,
+       "spin": 0,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.2109
+      }
+     },
+     "shadow": {
+      "at": [
+       -17,
+       1170,
+       107
+      ],
+      "half": 90,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "spring",
+     "from": 160,
+     "frames": 10,
+     "still": "c_lawn_sp2",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2027-04-24T13:10:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.2475,
+       "grow": -0.045,
+       "rot": -12,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "summer",
+     "from": 170,
+     "frames": 10,
+     "still": "c_lawn_su",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.2362,
+       "grow": -0.045,
+       "rot": -6,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "autumn",
+     "from": 180,
+     "frames": 10,
+     "still": "c_lawn_au",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-26T18:40:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.225,
+       "grow": -0.045,
+       "rot": 0,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "winter",
+     "from": 190,
+     "frames": 10,
+     "still": "c_lawn_wi",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2027-01-20T18:10:00Z",
+     "grade": "winter",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.2137,
+       "grow": -0.045,
+       "rot": 6,
+       "spin": 6
+      },
+      "size": 0.09
+     },
+     "after": "snow",
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "rain",
+     "from": 200,
+     "frames": 20,
+     "still": "rain_up",
+     "weather": "rain",
+     "pos": [
+      [
+       -168.5,
+       -93,
+       131.6
+      ],
+      [
+       -168.8,
+       -92,
+       131.8
+      ]
+     ],
+     "look": [
+      [
+       -172,
+       -86,
+       150
+      ],
+      [
+       -171,
+       -84,
+       150
+      ]
+     ],
+     "fov": 66,
+     "time": "2026-10-24T19:00:00Z",
+     "grade": "rain",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "streaks": 4
+     },
+     "shadow": {
+      "at": [
+       -170,
+       -88,
+       132
+      ],
+      "half": 60,
+      "px": 1024
+     },
+     "high": false
+    },
+    {
+     "name": "storm",
+     "from": 220,
+     "frames": 20,
+     "still": "storm2",
+     "weather": "storm",
+     "pos": [
+      [
+       -470,
+       -60,
+       215
+      ],
+      [
+       -440,
+       -53,
+       210
+      ]
+     ],
+     "look": [
+      [
+       -120,
+       20,
+       168
+      ],
+      [
+       -100,
+       25,
+       166
+      ]
+     ],
+     "fov": 46,
+     "near": 3,
+     "time": "2026-10-24T22:00:00Z",
+     "grade": "rain",
+     "raw": 20,
+     "flash": {
+      "at": 0,
+      "bearing": 77,
+      "top": 0.9,
+      "shape": 0.4
+     },
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -250,
+       0,
+       140
+      ],
+      "half": 320,
+      "px": 2048
+     },
+     "high": true,
+     "hold": [
+      -250,
+      -10,
+      140
+     ],
+     "proof": {
+      "cy": 0.45
+     }
+    },
+    {
+     "name": "front",
+     "from": 240,
+     "frames": 40,
+     "still": "front3",
+     "weather": "clear",
+     "pos": [
+      [
+       -12.3,
+       1199,
+       107.0
+      ],
+      [
+       -12.6,
+       1196.4,
+       107.0
+      ]
+     ],
+     "look": [
+      [
+       -20.6,
+       1150,
+       109.5
+      ],
+      [
+       -18.3,
+       1150,
+       116.0
+      ]
+     ],
+     "fov": [
+      34,
+      48
+     ],
+     "time": "2026-10-24T21:20:00Z",
+     "train": {
+      "second": 24527,
+      "rate": 7
+     },
+     "grade": "poster",
+     "raw": 40,
+     "finish": {
+      "whip": {
+       "out": [
+        1,
+        -1
+       ]
+      },
+      "punch": [
+       0,
+       20
+      ],
+      "rush": {
+       "at": [
+        0.43,
+        0.52
+       ],
+       "amount": 0.05
+      }
+     },
+     "shadow": {
+      "at": [
+       -17,
+       1160,
+       107
+      ],
+      "half": 100,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "side",
+     "from": 280,
+     "frames": 40,
+     "still": "side2",
+     "weather": "clear",
+     "pos": [
+      [
+       -71,
+       884,
+       111.4
+      ],
+      [
+       -66,
+       900,
+       111.6
+      ]
+     ],
+     "look": [
+      [
+       -62.5,
+       914,
+       113.0
+      ],
+      [
+       -57.5,
+       930,
+       113.0
+      ]
+     ],
+     "fov": 50,
+     "time": "2026-10-24T20:40:00Z",
+     "train": {
+      "second": 58647,
+      "rate": 2.4
+     },
+     "grade": "poster",
+     "raw": 40,
+     "finish": {
+      "whip": {
+       "in": [
+        1,
+        -1
+       ]
+      },
+      "punch": [
+       0,
+       20
+      ],
+      "rush": {
+       "at": [
+        0.45,
+        0.53
+       ],
+       "amount": 0.1
+      }
+     },
+     "shadow": {
+      "at": [
+       -62,
+       912,
+       108
+      ],
+      "half": 90,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "lawn_night",
+     "from": 760,
+     "frames": 0,
+     "still": "c_lawn_ni",
+     "weather": "clear",
+     "pos": [
+      [
+       -146.0,
+       191.0,
+       235
+      ]
+     ],
+     "look": [
+      [
+       -146.0,
+       191.3,
+       140.0
+      ]
+     ],
+     "up": 0,
+     "fov": 60,
+     "time": "2026-10-24T22:50:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {},
+     "shadow": {
+      "at": [
+       -146,
+       191,
+       140
+      ],
+      "half": 85,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_sunrise",
+     "from": 320,
+     "frames": 10,
+     "still": "w_tv",
+     "weather": "clear",
+     "pos": [
+      [
+       -239,
+       512,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       178
+      ]
+     ],
+     "fov": 84,
+     "time": "2026-10-24T11:27:00Z",
+     "grade": "dawn",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.02,
+       1.07
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_noon",
+     "from": 330,
+     "frames": 10,
+     "still": "w_tv",
+     "weather": "clear",
+     "pos": [
+      [
+       -239,
+       512,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       178
+      ]
+     ],
+     "fov": 84,
+     "time": "2026-10-24T16:40:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.07,
+       1.12
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_dusk",
+     "from": 340,
+     "frames": 10,
+     "still": "w_tv",
+     "weather": "clear",
+     "pos": [
+      [
+       -239,
+       512,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       178
+      ]
+     ],
+     "fov": 84,
+     "time": "2026-10-24T22:06:00Z",
+     "grade": "dusk",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.12,
+       1.1700000000000002
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "tv_night",
+     "from": 350,
+     "frames": 10,
+     "still": "w_tv",
+     "weather": "clear",
+     "pos": [
+      [
+       -239,
+       512,
+       141
+      ]
+     ],
+     "look": [
+      [
+       -253,
+       550,
+       178
+      ]
+     ],
+     "fov": 84,
+     "time": "2026-10-24T22:55:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {
+      "zoom": [
+       1.17,
+       1.2200000000000002
+      ],
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -253,
+       550,
+       172
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "field",
+     "from": 360,
+     "frames": 20,
+     "still": "field2",
+     "weather": "clear",
+     "pos": [
+      [
+       -338,
+       -222,
+       131
+      ],
+      [
+       -337,
+       -196,
+       123.5
+      ]
+     ],
+     "look": [
+      [
+       -336,
+       -185,
+       122
+      ],
+      [
+       -336,
+       -160,
+       121.5
+      ]
+     ],
+     "fov": 52,
+     "time": "2026-10-24T20:00:00Z",
+     "grade": "poster",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "rush": {
+       "at": [
+        0.5,
+        0.36
+       ],
+       "amount": 0.06
+      }
+     },
+     "shadow": {
+      "at": [
+       -336,
+       -160,
+       117
+      ],
+      "half": 120,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "roofs",
+     "from": 380,
+     "frames": 20,
+     "still": "roofs2",
+     "weather": "clear",
+     "pos": [
+      [
+       -158,
+       -92,
+       155
+      ],
+      [
+       -126,
+       -94,
+       153
+      ]
+     ],
+     "look": [
+      [
+       -70,
+       -98,
+       150
+      ],
+      [
+       -50,
+       -99,
+       149
+      ]
+     ],
+     "fov": 44,
+     "time": "2026-07-10T14:30:00Z",
+     "grade": "summer",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0,
+       10,
+       15
+      ]
+     },
+     "shadow": {
+      "at": [
+       -90,
+       -96,
+       145
+      ],
+      "half": 120,
+      "px": 2048
+     },
+     "high": false,
+     "proof": {
+      "cy": 0.457
+     }
+    },
+    {
+     "name": "sun",
+     "from": 400,
+     "frames": 80,
+     "still": "w_sun",
+     "weather": "clear",
+     "pos": [
+      [
+       -880,
+       160,
+       200
+      ],
+      [
+       -878.5,
+       160.8,
+       200.6
+      ]
+     ],
+     "look": [
+      [
+       -375,
+       -164,
+       194
+      ],
+      [
+       -374,
+       -163,
+       194.5
+      ]
+     ],
+     "fov": 7,
+     "near": 10,
+     "time": "2026-12-22T12:27:00Z",
+     "time2": "2026-12-22T12:29:30Z",
+     "after": "snow",
+     "grade": "quiet",
+     "raw": 80,
+     "between": true,
+     "finish": {
+      "punch": []
+     },
+     "shadow": {
+      "at": [
+       -560,
+       -45,
+       130
+      ],
+      "half": 330,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -500,
+      -84,
+      130
+     ]
+    },
+    {
+     "name": "window",
+     "from": 480,
+     "frames": 40,
+     "still": "w_window",
+     "weather": "clear",
+     "pos": [
+      [
+       -340,
+       -330,
+       175
+      ],
+      [
+       -240,
+       -180,
+       160
+      ]
+     ],
+     "look": [
+      [
+       -120,
+       -20,
+       128
+      ],
+      [
+       -80,
+       30,
+       128
+      ]
+     ],
+     "fov": 52,
+     "near": 3,
+     "time": "2026-07-10T16:00:00Z",
+     "grade": "summer",
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       20
+      ]
+     },
+     "shadow": {
+      "at": [
+       -150,
+       -90,
+       130
+      ],
+      "half": 280,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -170,
+      -90,
+      130
+     ]
+    },
+    {
+     "name": "ar_cole",
+     "from": 520,
+     "frames": 10,
+     "still": "ar_cole",
+     "weather": "clear",
+     "pos": [
+      [
+       -97,
+       -38,
+       138.4
+      ]
+     ],
+     "look": [
+      [
+       -111.4,
+       -81.7,
+       143.8
+      ]
+     ],
+     "fov": 20,
+     "time": "2027-04-28T14:30:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5045,
+        0.4236
+       ],
+       "r": 0.1613,
+       "R": 0.1687
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.5045,
+       0.4236
+      ],
+      "r": 0.2867
+     },
+     "shadow": {
+      "at": [
+       -111,
+       -82,
+       140
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_gate",
+     "from": 530,
+     "frames": 10,
+     "still": "a_gate",
+     "weather": "clear",
+     "pos": [
+      [
+       -242.8,
+       -268.7,
+       120.5
+      ]
+     ],
+     "look": [
+      [
+       -241.8,
+       -259.8,
+       121.6
+      ]
+     ],
+     "fov": 40,
+     "time": "2026-06-22T14:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.489,
+        0.532
+       ],
+       "r": 0.1462,
+       "R": 0.18
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.28,
+       0.596
+      ],
+      "r": 0.25
+     },
+     "shadow": {
+      "at": [
+       -241,
+       -262,
+       120
+      ],
+      "half": 35,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_kass",
+     "from": 540,
+     "frames": 10,
+     "still": "a_arc2",
+     "weather": "clear",
+     "pos": [
+      [
+       -172.2,
+       -76.8,
+       131.9
+      ]
+     ],
+     "look": [
+      [
+       -181.7,
+       -77.3,
+       132.9
+      ]
+     ],
+     "fov": 32,
+     "time": "2026-10-24T20:20:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.45
+       ],
+       "r": 0.1913,
+       "R": 0.1913
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.5,
+       0.45
+      ],
+      "r": 0.34
+     },
+     "shadow": {
+      "at": [
+       -179,
+       -77,
+       132
+      ],
+      "half": 35,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_amph",
+     "from": 550,
+     "frames": 5,
+     "still": "a_amph",
+     "weather": "clear",
+     "pos": [
+      [
+       -167,
+       8,
+       212
+      ]
+     ],
+     "look": [
+      [
+       -167,
+       8.3,
+       130
+      ]
+     ],
+     "fov": 32,
+     "time": "2026-07-10T17:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.1687,
+       "R": 0.2025
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.61,
+       0.71
+      ],
+      "r": 0.3
+     },
+     "shadow": {
+      "at": [
+       -167,
+       8,
+       132
+      ],
+      "half": 60,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "ar_run",
+     "from": 555,
+     "frames": 5,
+     "still": "arcade",
+     "weather": "clear",
+     "pos": [
+      [
+       -171.5,
+       -92.3,
+       131.9
+      ]
+     ],
+     "look": [
+      [
+       -180.5,
+       -83,
+       132.6
+      ]
+     ],
+     "fov": 36,
+     "time": "2026-10-24T20:40:00Z",
+     "grade": "sunset",
+     "raw": 1,
+     "finish": {
+      "match": {
+       "C": [
+        0.5,
+        0.44
+       ],
+       "spin": 0,
+       "grow": 0.1,
+       "c": [
+        0.5,
+        0.5
+       ],
+       "r": 0.1856,
+       "R": 0.2137
+      },
+      "punch": [
+       0
+      ],
+      "size": 0.05
+     },
+     "proof": {
+      "c": [
+       0.27,
+       0.51
+      ],
+      "r": 0.17
+     },
+     "shadow": {
+      "at": [
+       -178,
+       -85,
+       132
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_cole",
+     "from": 560,
+     "frames": 5,
+     "still": "cole_sum",
+     "weather": "clear",
+     "pos": [
+      [
+       -104,
+       -168,
+       136
+      ]
+     ],
+     "look": [
+      [
+       -112,
+       -95,
+       146
+      ]
+     ],
+     "fov": 48,
+     "time": "2026-07-10T21:30:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -112,
+       -95,
+       146
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_russ",
+     "from": 565,
+     "frames": 5,
+     "still": "fr_russ",
+     "weather": "clear",
+     "pos": [
+      [
+       -206.5,
+       -253.6,
+       122.8
+      ]
+     ],
+     "look": [
+      [
+       -153.5,
+       -240,
+       131
+      ]
+     ],
+     "fov": 38,
+     "time": "2026-10-24T20:45:00Z",
+     "grade": "autumn",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -153.5,
+       -240,
+       131
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_dick",
+     "from": 570,
+     "frames": 5,
+     "still": "fr_dick",
+     "weather": "clear",
+     "pos": [
+      [
+       -206,
+       58.2,
+       136.3
+      ]
+     ],
+     "look": [
+      [
+       -163,
+       124,
+       145
+      ]
+     ],
+     "fov": 41,
+     "time": "2027-04-28T21:00:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -163,
+       124,
+       145
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_ccom",
+     "from": 575,
+     "frames": 5,
+     "still": "fr_ccom",
+     "weather": "clear",
+     "pos": [
+      [
+       -34,
+       -22,
+       139
+      ]
+     ],
+     "look": [
+      [
+       -12,
+       2,
+       150
+      ]
+     ],
+     "fov": 53,
+     "time": "2026-07-10T20:30:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -12,
+       2,
+       150
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_diner",
+     "from": 580,
+     "frames": 5,
+     "still": "fr_diner",
+     "weather": "clear",
+     "pos": [
+      [
+       -20,
+       346,
+       141.5
+      ]
+     ],
+     "look": [
+      [
+       -27,
+       376,
+       149
+      ]
+     ],
+     "fov": 50,
+     "time": "2026-10-24T22:20:00Z",
+     "grade": "night",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -27,
+       376,
+       149
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_tower",
+     "from": 585,
+     "frames": 5,
+     "still": "fr_tower",
+     "weather": "clear",
+     "pos": [
+      [
+       -112,
+       256,
+       142
+      ]
+     ],
+     "look": [
+      [
+       -123.9,
+       286,
+       168
+      ]
+     ],
+     "fov": 57,
+     "time": "2026-06-22T15:00:00Z",
+     "grade": "summer",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -123.9,
+       286,
+       168
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_lib",
+     "from": 590,
+     "frames": 5,
+     "still": "fr_lib",
+     "weather": "clear",
+     "pos": [
+      [
+       -158.5,
+       -44.3,
+       132.7
+      ]
+     ],
+     "look": [
+      [
+       -90,
+       -10,
+       139
+      ]
+     ],
+     "fov": 38,
+     "time": "2027-04-28T21:00:00Z",
+     "grade": "spring",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       -90,
+       -10,
+       139
+      ],
+      "half": 80,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fr_over",
+     "from": 595,
+     "frames": 5,
+     "still": "fr_over",
+     "weather": "clear",
+     "pos": [
+      [
+       176,
+       1212,
+       121
+      ]
+     ],
+     "look": [
+      [
+       140,
+       1244,
+       131
+      ]
+     ],
+     "fov": 50,
+     "time": "2026-06-22T17:00:00Z",
+     "grade": "poster",
+     "raw": 1,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "side": 0.26
+     },
+     "shadow": {
+      "at": [
+       158,
+       1228,
+       125
+      ],
+      "half": 70,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "lamps",
+     "from": 600,
+     "frames": 40,
+     "still": "lamps",
+     "weather": "clear",
+     "pos": [
+      [
+       -60,
+       -130,
+       250
+      ],
+      [
+       -75,
+       -110,
+       215
+      ]
+     ],
+     "look": [
+      [
+       -108,
+       -30,
+       130
+      ],
+      [
+       -104,
+       -36,
+       130
+      ]
+     ],
+     "fov": 44,
+     "near": 3,
+     "time": "2026-10-24T19:00:00Z",
+     "time2": "2026-10-24T23:05:00Z",
+     "grade": "autumn",
+     "grade2": [
+      "night",
+      14,
+      29
+     ],
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       30
+      ]
+     },
+     "shadow": {
+      "at": [
+       -130,
+       30,
+       130
+      ],
+      "half": 330,
+      "px": 4096,
+      "slack": 1.7
+     },
+     "high": true
+    },
+    {
+     "name": "over",
+     "from": 640,
+     "frames": 20,
+     "still": "over2",
+     "weather": "clear",
+     "pos": [
+      [
+       -66,
+       890,
+       152
+      ],
+      [
+       -63.5,
+       898,
+       148
+      ]
+     ],
+     "look": [
+      [
+       -66.287,
+       890.088,
+       108
+      ],
+      [
+       -63.787,
+       898.088,
+       108
+      ]
+     ],
+     "up": 287,
+     "fov": 44,
+     "time": "2026-10-24T19:30:00Z",
+     "train": {
+      "second": 58649,
+      "rate": 3
+     },
+     "grade": "poster",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "whip": {
+       "out": [
+        1,
+        -1
+       ]
+      }
+     },
+     "shadow": {
+      "at": [
+       -65,
+       894,
+       108
+      ],
+      "half": 60,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "streak",
+     "from": 660,
+     "frames": 20,
+     "still": "side_n2",
+     "weather": "clear",
+     "pos": [
+      [
+       -71.8,
+       886,
+       111.9
+      ],
+      [
+       -70.9,
+       889,
+       111.9
+      ]
+     ],
+     "look": [
+      [
+       -66.8,
+       896,
+       112.4
+      ],
+      [
+       -65.9,
+       899,
+       112.4
+      ]
+     ],
+     "fov": 44,
+     "time": "2026-10-24T22:45:00Z",
+     "train": {
+      "second": 58648,
+      "rate": 4
+     },
+     "grade": "night",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "whip": {
+       "in": [
+        1,
+        -1
+       ]
+      },
+      "rush": {
+       "at": [
+        0.12,
+        0.52
+       ],
+       "amount": 0.05
+      }
+     },
+     "proof": {
+      "crop": [
+       0.68,
+       0.49,
+       1.7
+      ]
+     },
+     "shadow": {
+      "at": [
+       -67,
+       895,
+       110
+      ],
+      "half": 50,
+      "px": 1024
+     },
+     "high": false
+    },
+    {
+     "name": "walk",
+     "from": 680,
+     "frames": 20,
+     "still": "walk2",
+     "weather": "clear",
+     "pos": [
+      [
+       -97,
+       -36,
+       138.0
+      ],
+      [
+       -102,
+       -50,
+       137.3
+      ],
+      [
+       -103.4,
+       -58.2,
+       137.1
+      ]
+     ],
+     "look": [
+      [
+       -107,
+       -84,
+       141
+      ],
+      [
+       -107,
+       -84,
+       142.5
+      ],
+      [
+       -107,
+       -84,
+       143.5
+      ]
+     ],
+     "fov": [
+      50,
+      66
+     ],
+     "ends": [
+      1,
+      1.6
+     ],
+     "time": "2027-04-28T14:30:00Z",
+     "grade": "spring",
+     "raw": 20,
+     "finish": {
+      "punch": [
+       0
+      ],
+      "rush": {
+       "at": [
+        0.6,
+        0.55
+       ],
+       "amount": 0.025
+      }
+     },
+     "shadow": {
+      "at": [
+       -106,
+       -75,
+       138
+      ],
+      "half": 75,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "wing",
+     "from": 700,
+     "frames": 10,
+     "still": "hawk_up",
+     "weather": "clear",
+     "pos": [
+      [
+       -182.6,
+       -115.6,
+       130.2
+      ],
+      [
+       -183.0,
+       -115.8,
+       130.6
+      ]
+     ],
+     "look": [
+      [
+       -186.1,
+       -112.2,
+       132.6
+      ],
+      [
+       -186.1,
+       -112.2,
+       133.6
+      ]
+     ],
+     "fov": 52,
+     "time": "2026-10-24T20:00:00Z",
+     "grade": "poster",
+     "raw": 10,
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -186,
+       -112,
+       131
+      ],
+      "half": 40,
+      "px": 2048
+     },
+     "high": false
+    },
+    {
+     "name": "fly",
+     "from": 710,
+     "frames": 10,
+     "still": "fly",
+     "weather": "clear",
+     "pos": [
+      [
+       -262,
+       -330,
+       152
+      ],
+      [
+       -250,
+       -306,
+       164
+      ]
+     ],
+     "look": [
+      [
+       -140,
+       -110,
+       130
+      ],
+      [
+       -125,
+       -80,
+       126
+      ]
+     ],
+     "fov": 50,
+     "near": 3,
+     "roll": -12,
+     "time": "2026-10-24T20:50:00Z",
+     "grade": "sunset",
+     "raw": 10,
+     "finish": {
+      "punch": [
+       0
+      ]
+     },
+     "shadow": {
+      "at": [
+       -150,
+       -160,
+       130
+      ],
+      "half": 320,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -150,
+      -150,
+      130
+     ],
+     "proof": {
+      "cy": 0.45
+     }
+    },
+    {
+     "name": "reveal",
+     "from": 720,
+     "frames": 40,
+     "still": "reveal2",
+     "weather": "clear",
+     "pos": [
+      [
+       -430,
+       330,
+       210
+      ],
+      [
+       -560,
+       330,
+       330
+      ]
+     ],
+     "look": [
+      [
+       40,
+       -40,
+       130
+      ],
+      [
+       40,
+       -40,
+       230
+      ]
+     ],
+     "fov": 36,
+     "near": 10,
+     "ends": [
+      1.8,
+      0.3
+     ],
+     "time": "2026-10-24T21:28:00Z",
+     "grade": "gold",
+     "raw": 40,
+     "finish": {
+      "punch": [
+       0,
+       7,
+       15,
+       20,
+       27,
+       35
+      ],
+      "size": 0.045
+     },
+     "shadow": {
+      "at": [
+       -110,
+       60,
+       130
+      ],
+      "half": 640,
+      "px": 4096
+     },
+     "high": true,
+     "hold": [
+      -170,
+      100,
+      130
+     ],
+     "proof": {
+      "cy": 0.404
+     }
+    },
+    {
+     "name": "roll",
+     "from": 760,
+     "frames": 40,
+     "still": null,
+     "weather": "clear",
+     "grade": "poster",
+     "raw": 0,
+     "finish": {
+      "match": {
+       "c": [
+        0.484,
+        0.523
+       ],
+       "r": 0.1856,
+       "C": [
+        0.5,
+        0.5
+       ],
+       "R": 0.2475,
+       "grow": 0.08,
+       "rot": 0,
+       "spin": 0
+      },
+      "punch": [],
+      "quarters": [
+       [
+        0,
+        "tl",
+        "summer"
+       ],
+       [
+        5,
+        "tr",
+        "autumn"
+       ],
+       [
+        10,
+        "bl",
+        "winter"
+       ],
+       [
+        15,
+        "br",
+        "lawn_night"
+       ],
+       [
+        20,
+        "tl",
+        "flat"
+       ],
+       [
+        25,
+        "tr",
+        "flat"
+       ],
+       [
+        30,
+        "bl",
+        "flat"
+       ],
+       [
+        35,
+        "br",
+        "flat"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "end",
+     "from": 800,
+     "frames": 80,
+     "still": null,
+     "weather": "clear",
+     "grade": "poster",
+     "raw": 0
+    }
+   ],
+   "words": [
+    {
+     "text": "Red Hawks",
+     "from": 80,
+     "to": 120,
+     "mode": "slam",
+     "low": 0.2,
+     "high": 0.46,
+     "gap": 0.05,
+     "y": 0.5,
+     "hits": [
+      0,
+      20
+     ]
+    },
+    {
+     "text": "Spring",
+     "from": 160,
+     "to": 170,
+     "mode": "slam",
+     "low": 0.15,
+     "high": 0.34,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Summer",
+     "from": 170,
+     "to": 180,
+     "mode": "slam",
+     "low": 0.15,
+     "high": 0.34,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Autumn",
+     "from": 180,
+     "to": 190,
+     "mode": "slam",
+     "low": 0.15,
+     "high": 0.34,
+     "y": 0.5,
+     "colour": "white"
+    },
+    {
+     "text": "Winter",
+     "from": 190,
+     "to": 200,
+     "mode": "slam",
+     "low": 0.15,
+     "high": 0.34,
+     "y": 0.5,
+     "colour": "red"
+    },
+    {
+     "text": "Rain",
+     "from": 200,
+     "to": 220,
+     "mode": "slam",
+     "low": 0.17,
+     "high": 0.36,
+     "y": 0.5,
+     "colour": "ink",
+     "width": 0.84,
+     "x": 0.46
+    },
+    {
+     "text": "Storm",
+     "from": 220,
+     "to": 240,
+     "mode": "behind",
+     "low": 0.13,
+     "high": 0.165,
+     "foot": 0.33,
+     "clean": 700
+    },
+    {
+     "text": "Trains",
+     "from": 240,
+     "to": 300,
+     "mode": "rails",
+     "rows": 4,
+     "only": [
+      0,
+      3
+     ],
+     "colours": [
+      "red",
+      "white",
+      "white",
+      "white"
+     ],
+     "pull": 0.09
+    },
+    {
+     "text": "Sunrise",
+     "from": 320,
+     "to": 330,
+     "mode": "behind",
+     "low": 0.15,
+     "high": 0.33,
+     "foot": 0.6,
+     "clean": 60,
+     "width": 0.72,
+     "x": 0.42
+    },
+    {
+     "text": "Noon",
+     "from": 330,
+     "to": 340,
+     "mode": "behind",
+     "low": 0.15,
+     "high": 0.33,
+     "foot": 0.6,
+     "clean": 60,
+     "width": 0.72,
+     "x": 0.42
+    },
+    {
+     "text": "Dusk",
+     "from": 340,
+     "to": 350,
+     "mode": "behind",
+     "low": 0.15,
+     "high": 0.33,
+     "foot": 0.6,
+     "clean": 60,
+     "width": 0.72,
+     "x": 0.42
+    },
+    {
+     "text": "Night",
+     "from": 350,
+     "to": 360,
+     "mode": "behind",
+     "low": 0.15,
+     "high": 0.33,
+     "foot": 0.6,
+     "clean": 60,
+     "width": 0.72,
+     "x": 0.42
+    },
+    {
+     "text": "Fields",
+     "from": 360,
+     "to": 380,
+     "mode": "slam",
+     "low": 0.15,
+     "high": 0.34,
+     "foot": 0.9
+    },
+    {
+     "text": "Rooftops",
+     "from": 380,
+     "to": 400,
+     "mode": "behind",
+     "colour": "red",
+     "low": 0.15,
+     "high": 0.215,
+     "foot": 0.42,
+     "clean": 6000,
+     "clouds": true
+    },
+    {
+     "text": "Montclair\nState",
+     "from": 480,
+     "to": 520,
+     "mode": "window",
+     "low": 0.17,
+     "high": 0.245,
+     "gap": 0.025,
+     "y": 0.5,
+     "through": 20,
+     "eye": 0,
+     "line": 0
+    },
+    {
+     "text": "About\n#\nbuildings",
+     "from": 560,
+     "to": 600,
+     "mode": "panel",
+     "panel": [
+      0,
+      1
+     ],
+     "pad": 0.075,
+     "caps": [
+      0.085,
+      0.155,
+      0.085
+     ],
+     "gap": 0.03,
+     "tick": 1,
+     "count": [
+      34,
+      60,
+      8
+     ],
+     "column": [
+      0.56,
+      1.0
+     ]
+    },
+    {
+     "text": "Day",
+     "from": 600,
+     "to": 620,
+     "mode": "slam",
+     "low": 0.2,
+     "high": 0.42,
+     "y": 0.5,
+     "width": 0.62
+    },
+    {
+     "text": "Night",
+     "from": 630,
+     "to": 640,
+     "mode": "slam",
+     "low": 0.2,
+     "high": 0.42,
+     "y": 0.5
+    },
+    {
+     "text": "On time",
+     "from": 640,
+     "to": 680,
+     "mode": "slam",
+     "low": 0.16,
+     "high": 0.38,
+     "gap": 0.05,
+     "y": 0.3,
+     "top": 0.035,
+     "hits": [
+      0,
+      20
+     ]
+    },
+    {
+     "text": "Walk it",
+     "from": 680,
+     "to": 700,
+     "mode": "slam",
+     "colour": "red",
+     "low": 0.16,
+     "high": 0.36,
+     "y": 0.42
+    },
+    {
+     "text": "Fly it",
+     "from": 700,
+     "to": 720,
+     "mode": "slam",
+     "low": 0.16,
+     "high": 0.2,
+     "y": 0.23,
+     "flip": [
+      [
+       10,
+       "red"
+      ]
+     ]
+    },
+    {
+     "text": "Your campus",
+     "from": 720,
+     "to": 760,
+     "mode": "behind",
+     "colour": "red",
+     "low": 0.09,
+     "high": 0.12,
+     "gap": 0.05,
+     "foot": 0.255,
+     "hits": [
+      0,
+      7,
+      15,
+      20,
+      27,
+      35
+     ],
+     "clouds": true,
+     "clean": 60
+    }
+   ]
+  }
+ }
+}

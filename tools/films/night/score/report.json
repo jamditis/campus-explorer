@@ -1,0 +1,531 @@
+{
+ "film": "night",
+ "seconds": 50.666666666666664,
+ "frames": 1216,
+ "tempo": 90,
+ "key": "F sharp minor, last note major",
+ "wav": {
+  "integrated_lufs": -16.0,
+  "lra_lu": 12.2,
+  "true_peak_dbtp": -2.1
+ },
+ "m4a": {
+  "integrated_lufs": -16.0,
+  "lra_lu": 12.2,
+  "true_peak_dbtp": -1.8
+ },
+ "master": {
+  "gain_db": -1.6,
+  "limiter_max_db": 5.62,
+  "glue_max_db": 5.82
+ },
+ "hits": [
+  {
+   "bar": 1,
+   "beat": 1,
+   "second": 0.0,
+   "frame": 0,
+   "what": "rain on the roof fades in from black"
+  },
+  {
+   "bar": 1,
+   "beat": 3,
+   "second": 1.333,
+   "frame": 32,
+   "what": "the one low note"
+  },
+  {
+   "bar": 2,
+   "beat": 1,
+   "second": 2.667,
+   "frame": 64,
+   "what": "swell towards bar 3 begins"
+  },
+  {
+   "bar": 3,
+   "beat": 1,
+   "second": 5.333,
+   "frame": 128,
+   "what": "wiper cut; bass pulse, sequencer and tyres start"
+  },
+  {
+   "bar": 4,
+   "beat": 1,
+   "second": 8.0,
+   "frame": 192,
+   "what": "wiper; the sequencer plays the motif very quietly"
+  },
+  {
+   "bar": 5,
+   "beat": 1,
+   "second": 10.667,
+   "frame": 256,
+   "what": "window: the lead line enters"
+  },
+  {
+   "bar": 6,
+   "beat": 1,
+   "second": 13.333,
+   "frame": 320,
+   "what": "wiper; second voice from beat 2.5"
+  },
+  {
+   "bar": 7,
+   "beat": 1,
+   "second": 16.0,
+   "frame": 384,
+   "what": "wiper"
+  },
+  {
+   "bar": 8,
+   "beat": 1,
+   "second": 18.667,
+   "frame": 448,
+   "what": "wiper cut; soft drums, train swells in"
+  },
+  {
+   "bar": 9,
+   "beat": 1,
+   "second": 21.333,
+   "frame": 512,
+   "what": "train beside us, loudest; wheel click on every beat to bar 10"
+  },
+  {
+   "bar": 9,
+   "beat": 3,
+   "second": 22.667,
+   "frame": 544,
+   "what": "train horn (synthetic)"
+  },
+  {
+   "bar": 10,
+   "beat": 1,
+   "second": 24.0,
+   "frame": 576,
+   "what": "train goes ahead: horn falls a semitone; wiper"
+  },
+  {
+   "bar": 10,
+   "beat": 4,
+   "second": 26.0,
+   "frame": 624,
+   "what": "lead pickup"
+  },
+  {
+   "bar": 11,
+   "beat": 1,
+   "second": 26.667,
+   "frame": 640,
+   "what": "bend: full drums"
+  },
+  {
+   "bar": 12,
+   "beat": 1,
+   "second": 29.333,
+   "frame": 704,
+   "what": "car park: build"
+  },
+  {
+   "bar": 12,
+   "beat": 3,
+   "second": 30.667,
+   "frame": 736,
+   "what": "tom fill"
+  },
+  {
+   "bar": 12,
+   "beat": 4,
+   "second": 31.333,
+   "frame": 752,
+   "what": "the breath: instruments drop 17 dB, rain goes on"
+  },
+  {
+   "bar": 13,
+   "beat": 1,
+   "second": 32.0,
+   "frame": 768,
+   "what": "THE LIFT; red lamp tone 1"
+  },
+  {
+   "bar": 13,
+   "beat": 4,
+   "second": 34.0,
+   "frame": 816,
+   "what": "red lamp tone 2 (frame 816)"
+  },
+  {
+   "bar": 14,
+   "beat": 3,
+   "second": 36.0,
+   "frame": 864,
+   "what": "lightning, highest lead note; red lamp tone 3 (frame 864)"
+  },
+  {
+   "bar": 15,
+   "beat": 1,
+   "second": 37.333,
+   "frame": 896,
+   "what": "rain stops, drums out, last wiper, far thunder starts and is loudest about 1 s later"
+  },
+  {
+   "bar": 15,
+   "beat": 2,
+   "second": 38.0,
+   "frame": 912,
+   "what": "last wiper comes back; lamp tone (frame 912)"
+  },
+  {
+   "bar": 15,
+   "beat": 3,
+   "second": 38.667,
+   "frame": 928,
+   "what": "drop"
+  },
+  {
+   "bar": 15,
+   "beat": 4,
+   "second": 39.333,
+   "frame": 944,
+   "what": "drop"
+  },
+  {
+   "bar": 16,
+   "beat": 1,
+   "second": 40.0,
+   "frame": 960,
+   "what": "stars: the lead alone over the chord; lamp tone (960)"
+  },
+  {
+   "bar": 16,
+   "beat": 4,
+   "second": 42.0,
+   "frame": 1008,
+   "what": "lamp tone (1008)"
+  },
+  {
+   "bar": 17,
+   "beat": 1,
+   "second": 42.667,
+   "frame": 1024,
+   "what": "open ninth, G sharp"
+  },
+  {
+   "bar": 17,
+   "beat": 3,
+   "second": 44.0,
+   "frame": 1056,
+   "what": "lamp tone (1056)"
+  },
+  {
+   "bar": 18,
+   "beat": 1.5,
+   "second": 45.667,
+   "frame": 1096,
+   "what": "the last note, A sharp: the words appear (frame 1096)"
+  },
+  {
+   "bar": 18,
+   "beat": 2,
+   "second": 46.0,
+   "frame": 1104,
+   "what": "light sweep starts; last lamp tone (1104)"
+  }
+ ],
+ "real_sounds": [
+  {
+   "id": "rain on the roof",
+   "bed": true
+  },
+  {
+   "id": "rain in the street",
+   "bed": true
+  },
+  {
+   "id": "our tyres on the wet road",
+   "bed": true
+  },
+  {
+   "id": "the car on the road, low",
+   "bed": true
+  },
+  {
+   "id": "far thunder after the lightning",
+   "from": 37.083,
+   "hit": 37.333,
+   "to": 46.833
+  },
+  {
+   "id": "the train itself, its engine",
+   "from": 18.6,
+   "hit": 22.0,
+   "to": 27.0
+  },
+  {
+   "id": "wheel clicks on every beat",
+   "from": 18.533,
+   "hit": 21.333,
+   "to": 26.533,
+   "click_period_s": 0.6155,
+   "rate": 0.9232,
+   "contrast": 4.28
+  }
+ ],
+ "checks": {
+  "lufs_by_bar": [
+   -29.6,
+   -24.0,
+   -22.4,
+   -21.5,
+   -18.9,
+   -18.1,
+   -17.3,
+   -17.3,
+   -15.2,
+   -16.7,
+   -13.5,
+   -12.8,
+   -10.8,
+   -10.7,
+   -18.3,
+   -19.6,
+   -21.0,
+   -21.8,
+   -26.1
+  ],
+  "onsets": {
+   "bass": {
+    "off": [],
+    "n": 102,
+    "median_ms": -1.5,
+    "worst_ms": -2.0,
+    "over_25ms": 0
+   },
+   "drums": {
+    "off": [],
+    "n": 9,
+    "median_ms": -1.5,
+    "worst_ms": 4.0,
+    "over_25ms": 0
+   },
+   "arp": {
+    "off": [
+     [
+      30.333,
+      -42.0
+     ],
+     [
+      37.167,
+      -64.0
+     ]
+    ],
+    "n": 97,
+    "median_ms": 0.0,
+    "worst_ms": -64.0,
+    "over_25ms": 2
+   }
+  },
+  "pitch": {
+   "lead": {
+    "n": 27,
+    "mean_cents": 2.0,
+    "worst": [
+     17.1,
+     28.33,
+     69,
+     26
+    ],
+    "weakest_line_db": 9
+   },
+   "bass": {
+    "n": 15,
+    "mean_cents": -0.8,
+    "worst": [
+     -5.6,
+     32.0,
+     38,
+     23
+    ],
+    "weakest_line_db": 17
+   },
+   "pad": {
+    "n": 65,
+    "mean_cents": -0.4,
+    "worst": [
+     -9.6,
+     8.0,
+     61,
+     69
+    ],
+    "weakest_line_db": 19
+   },
+   "horn": {
+    "before the train is past, F#4 D5": [
+     -0.7,
+     -3.9
+    ],
+    "after, E#4 C#5": [
+     4.7,
+     -1.2
+    ]
+   }
+  },
+  "bands_minus_usual": {
+   "drive 5-7": [
+    -17.6,
+    -0.2,
+    -11.5,
+    -2.8,
+    -1.5,
+    7.0,
+    5.5,
+    4.7,
+    3.9,
+    2.8,
+    1.9,
+    4.6,
+    3.2
+   ],
+   "train 8-10": [
+    -12.4,
+    0.4,
+    -4.3,
+    -3.5,
+    0.3,
+    4.3,
+    4.7,
+    3.0,
+    4.3,
+    2.3,
+    -0.8,
+    0.4,
+    1.5
+   ],
+   "bend 11-12": [
+    -9.3,
+    0.2,
+    -3.6,
+    -1.0,
+    -1.4,
+    0.2,
+    6.1,
+    -0.4,
+    1.5,
+    3.8,
+    2.1,
+    1.4,
+    0.5
+   ],
+   "lift 13-14": [
+    -4.0,
+    -0.2,
+    -7.0,
+    -0.5,
+    -4.5,
+    0.8,
+    0.9,
+    3.9,
+    2.3,
+    2.8,
+    3.3,
+    1.6,
+    0.6
+   ],
+   "stars 15-18": [
+    -13.4,
+    -22.6,
+    1.4,
+    -5.7,
+    5.7,
+    12.4,
+    1.2,
+    7.6,
+    5.6,
+    -0.0,
+    0.3,
+    2.7,
+    4.8
+   ]
+  },
+  "band_hz": [
+   40,
+   63,
+   100,
+   160,
+   250,
+   400,
+   630,
+   1000,
+   1600,
+   2500,
+   4000,
+   6300,
+   10000
+  ],
+  "mono_loss_db": {
+   "mix": -0.59,
+   "drone": -0.08,
+   "pad": -1.95,
+   "lead": -1.28,
+   "arp": -1.38,
+   "horn": -2.51,
+   "lamps": -2.56,
+   "bass": -0.0,
+   "drums": -0.27,
+   "hits": -0.55,
+   "rain": -1.92,
+   "road": -1.73,
+   "train": -0.46,
+   "thunder": -0.21,
+   "wiper": -0.18
+  },
+  "correlation_min": 0.08,
+  "kick_over_bass_db": [
+   12.7,
+   10.3,
+   7.1,
+   4.3,
+   12.4,
+   9.5,
+   12.6,
+   14.4,
+   -5.2,
+   6.4,
+   0.6,
+   4.1,
+   7.7
+  ],
+  "bass_dip_under_kick_db": 2.0,
+  "lead_over_rest_400_2500_db": {
+   "5": 2.8,
+   "6": 1.2,
+   "7": 1.6,
+   "8": 1.2,
+   "11": 0.1,
+   "12": -0.7,
+   "13": -0.1,
+   "14": 0.0,
+   "16": 4.2,
+   "17": 4.1,
+   "18": 5.6
+  },
+  "click_suspects": {},
+  "last_20ms_peak": 0.0,
+  "db_in_last_half_seconds": [
+   -31.1,
+   -37.4,
+   -50.0,
+   -74.7
+  ],
+  "samples_over_0.99": 0,
+  "dc": 3.688552926715825e-05
+ },
+ "notes": {
+  "bands_minus_usual": "against an approximate curve written from memory, not a measured reference",
+  "onsets_arp_off": "two sequencer notes hidden under echoes for the detector; they are placed on the grid within 4 ms",
+  "weakest_bars_rewritten": [
+   "4: was a copy of bar 3; now the bass goes to E and the sequencer plays the motif",
+   "10: had no melody after the horn; the lead now takes over the horn's C sharp and leads into bar 11",
+   "15: the stop fell only 2 dB; echoes, last bass note and impact cut so that it falls 5 dB at once, and the thunder now rises after it"
+  ]
+ }
+}

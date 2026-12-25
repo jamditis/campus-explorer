@@ -1,0 +1,150 @@
+# The four films
+
+Four short films of the campus, each in a style of its own, all shot picture by picture in the project's own viewer.
+This folder and [`tools/teaser/`](../teaser/README.md) hold everything that is needed to make them again: plans, tools,
+music, fonts, rules and what is still open. Start here when you take the work over.
+
+| Film | Size, length | Plan | Tools | Music |
+|---|---|---|---|---|
+| Slow to grand, wide | 1920 x 804, 1840 pictures, 76.7 s | `../teaser/storyboard.mjs` | `../teaser/` | `grand/wide.m4a` |
+| Slow to grand, tall | 1080 x 1920, 720 pictures, 30 s | `../teaser/storyboard.mjs` | `../teaser/` | `grand/tall.m4a` |
+| Old travel film | 1440 x 1080, 1536 pictures, 64 s | `travel/plan.py`, `travel/shots.json` | `travel/` | `travel/score/travel.m4a` |
+| Loud, tall and wide | 1080 x 1920 and 1920 x 1080, 880 pictures, 36.7 s | `loud/plan.py`, `loud/shots.json` | `loud/` | `loud/score/loud.m4a` |
+| Night drive | 1920 x 804, 1216 pictures, 50.7 s | `night/shots.json` | `night/` | `night/score/night.m4a` |
+
+All run at 24 pictures a second. The idea, the arc and the shot list of each film are in its `treatment.md`.
+What is fixed is in [`decisions.md`](decisions.md): read it before you change anything.
+
+## What is not here
+
+- **Films, frames, stills and contact sheets.** They are renders, and the repository keeps none (`CLAUDE.md`, hard
+  rule 2). The maintainer has the approved small cuts and their sheets; ask for them when you must compare. Without them,
+  film a small cut first: the same plan gives the same film.
+- **The raw recordings** behind the music (some 600 MB). `CREDITS.md` of each score names every source with its page,
+  commit or record number and its licence, so they can be fetched again. You need them only to change the music.
+
+## What you need
+
+- The built viewer with its models: `tools/web-export/site.sh` makes `_site/` (about 40 minutes), or take the artifact
+  `smoke-site` of a run of the checks on GitHub. Serve the folder with any static web server. The film tools and the site
+  must come from the same commit.
+- Node with Playwright and Chromium, Python with numpy, scipy, Pillow and OpenCV (`opencv-python-headless`, for the
+  travel film), ffmpeg, and for "slow to grand" the package `fonts-inter`.
+- 16 GB of memory, about 3 GB of free disk for one film. A graphics card is not needed; pictures are then drawn in
+  software, and a film takes hours.
+
+| Variable | Default | What it is |
+|---|---|---|
+| `FILMS_WORK` | `/tmp/films` | Raw pictures, finished frames, segments, and the lock that lets one browser film at a time |
+| `FILMS_SITE` | `http://localhost:8080/` | The address of the viewer |
+| `PLAYWRIGHT_PATH`, `CHROME_PATH` | `/opt/node-tools/node_modules`, the newest Chromium in `/opt/pw-browsers` | The browser |
+| `FILMS_USER` | `ubuntu` | As root, Chromium's sandbox does not start: node then runs as this user, who must be able to read the checkout |
+
+`machine.py` holds these. Every step skips what is on disk, so the same command goes on after a stop.
+
+## Order of work for one film
+
+1. **Camera check, small.** Film the first, middle and last picture of every shot at a third of the size and look at each
+   one. The model grows: a new wall, tree or lamp can stand in a camera or hide the subject. A camera then moves by the
+   least that gives the approved picture back, and the move is written into the plan with its reason.
+2. **Film** in the final size (below).
+3. **Finish**: look, words, end card; then join with the music, which is copied, never encoded again.
+4. **Check** with the film's own check (length, cuts against hits, flashes), then watch it: a sheet of one picture every
+   half second, the picture before and after each cut, strips of the moving shots. No black, frozen, torn or half-loaded
+   picture. At most three flashes a second.
+5. **Hand over** a master (crf 16 to 18) and a version of at most 24 MB for phones: H.264, yuv420p, AAC, faststart.
+   Publish the film's `CREDITS.md` text with it: the piano and the rooms are CC BY and must be named.
+
+### Slow to grand
+
+[`tools/teaser/README.md`](../teaser/README.md) has the steps. The mix is `--audio tools/films/grand/wide.m4a` or
+`tall.m4a`. `capture.mjs --check` tests every camera against walls and trees: run it first, for both cuts.
+
+### Old travel film
+
+```sh
+cd tools/films/travel
+python3 plan.py                                           # only after a change: writes shots.json
+node cut/cams.mjs shots.json cut/cams.json                # and the cameras that finish.py reads
+bash cut/film.sh $FILMS_WORK/travel/raw 1440 1080         # --only a,b  --every 24  --again
+python3 cut/finish.py --size 1440x1080                    # one segment a shot (--shots a,b)
+python3 cut/finish.py --size 1440x1080 --join travel.mp4 --crf 16
+python3 cut/check.py travel.mp4
+```
+
+The projector shows 18 pictures a second, so 1152 are filmed at most. `hill`, `diner` and `new_york` are cut from a few large
+stills ("plates"): one tripod point has no parallax.
+
+### Loud
+
+```sh
+cd tools/films/loud
+python3 plan.py                                           # only after a change: writes shots.json
+python3 cut/film.py film --cut tall --w 1080 --still 1080 # wide: --cut wide --w 1920 --still 1920
+python3 cut/finish.py shots --cut tall --w 1080 --still 1080
+python3 cut/finish.py join --cut tall --w 1080 --out loud_tall.mp4 --crf 16
+python3 cut/check.py loud_tall.mp4                        # for the wide cut: … loud_wide.mp4 wide
+```
+
+507 raw pictures a cut. `flash.py` measures the flashes; run it on every new cut.
+
+### Night drive
+
+```sh
+cd tools/films/night
+python3 cut/film.py film --w 1920 --only avenue           # colour and depth; without --only: all shots
+python3 cut/finish.py grade --w 1920 --only avenue
+python3 cut/finish.py join --w 1920 --out night.mp4 --crf 17
+python3 cut/sync.py night.mp4                             # hits of the score against the cuts
+```
+
+A raw picture with its depth is large: film and grade a few shots at a time, look at the finished frames, then delete the raw
+ones in `$FILMS_WORK/night/1920/raw/<shot>-…`. Every picture is filmed for the final size; `finish.py --halves` makes every
+second one from its neighbours for a quick cut.
+
+### Time
+
+Measured on four cores without a graphics card, with other work on the machine.
+
+| Film | A picture | The whole film |
+|---|---|---|
+| Slow to grand | 7 to 17 s wide, 12 to 25 s tall | 6 to 7 h wide, 3 to 4 h tall |
+| Night drive | 14 s to film, 5 s to grade | about 6 h |
+| Loud | 2 to 21 s to film | 2 to 2.5 h a cut (estimate) |
+
+## The parts
+
+| File | What it does |
+|---|---|
+| `machine.py` | Work folder, site, lock, the browser's program and user, the crest as a picture |
+| `crest.mjs` | Draws `viewer/crest.svg` larger, unaltered |
+| `../teaser/page.mjs`, `stage.mjs`, `path.mjs` | Shared by all four films: set a shot up in the viewer, wait for its tiles, draw one picture from its state |
+| `travel/gouache.py`, `cards.py` | The painted title cards, made of shapes by the program |
+| `travel/look.py`, `film.py` | The faded print: colour, grain, weave, dust; one finished frame from its number |
+| `travel/cut/` | `film.mjs` films, `state.mjs` turns a picture's number into camera, light and train, `frames.py` cuts pans and zooms from plates, `finish.py` finishes and joins, `check.py` and `motion.py` measure |
+| `loud/look.py` | Grades, the words that jump, the red panels, the join into the crest, the end card |
+| `loud/cut/`, `loud/flash.py` | `film.py` runs the browser (`film.mjs`, `state.mjs`), `finish.py`, `check.py`; the flash test |
+| `night/look.py`, `cards.py` | Wet road, drops that work as lenses, wiper, tungsten glow, grade; the end card in the sky |
+| `night/cut/` | `film.py` films colour and depth, `between.py` makes a picture between two, `finish.py`, `sync.py`, `flick.py` |
+| `*/score/` | The score as a program, its settings, the finished music, the measurements and `CREDITS.md` |
+
+A picture is a function of its number alone: camera, light, weather, trains and grain never read the clock on the wall. So a
+film can stop and go on, and two runs give the same film.
+
+## Open
+
+- **Full size.** On 25 December 2026 the small cuts are approved and the full-size films are being made. A camera that had to
+  move on the newer model goes into the plans here.
+- **End lines** of all films wait for the maintainer's last look.
+- **Loud**, for the maintainer's eye: "Red Hawks" covers much of the rise over the campus; "State" in bar 13 is harder to read
+  than "Montclair"; the "60" of "About 60 buildings" was not checked against a source again (UNVERIFIED). The wide cut has not
+  been watched as a whole film, and a dark object stands at the right edge of the soccer field in its first shot.
+- **Model faults that show in the films** and are covered or accepted: the Kasser arches are visibly many-sided near by, the
+  overhead wires snap to 8 cm (`../teaser/page.mjs` draws them again), the far land ends too near in the north-east (a disc of
+  ground lies under it while filming).
+
+## Licences
+
+The films' own music, drawings and code are part of this repository. Recordings: see each `CREDITS.md`. Fonts, each with its
+licence text beside it (SIL Open Font License 1.1): Overpass and Overpass Mono (night), Boogaloo (travel), Anybody and
+Archivo (loud). The crest and the name of the university belong to Montclair State University.

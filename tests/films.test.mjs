@@ -1,0 +1,65 @@
+// The films' plans (tools/films): every picture of every shot has a camera, and nothing depends on one machine's folders.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { cameraAt, keyed } from '../tools/teaser/path.mjs';
+import * as loud from '../tools/films/loud/cut/state.mjs';
+import * as travel from '../tools/films/travel/cut/state.mjs';
+
+const HOME = new URL('../tools/films/', import.meta.url), read = f => readFileSync(new URL(f, HOME), 'utf8'), plan = film => JSON.parse(read(`${film}/shots.json`));
+const finite = v => (Array.isArray(v) ? v.every(finite) : Number.isFinite(v));
+/** Shots follow each other without a gap from 0 to the film's end. */
+const whole = (shots, frames) => { let f = 0; for (const s of shots) { assert.equal(s.first, f, s.name); f += s.frames; } assert.equal(f, frames); assert.equal(new Set(shots.map(s => s.name)).size, shots.length); };
+
+test('travel: 1,536 pictures, each model shot with a camera and a light for every picture', () => {
+  const p = plan('travel'); whole(p.shots, 1536);
+  for (const s of p.shots.filter(s => s.kind === 'model')) for (const n of travel.pictures(s)) { const q = travel.stateOf(s, n); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${s.name} ${n}`); }
+});
+
+test('travel: the cameras that finish.py reads are those of the plan', () => {
+  const kept = JSON.parse(read('travel/cut/cams.json')), models = plan('travel').shots.filter(s => s.kind === 'model');
+  assert.deepEqual(Object.keys(kept), models.map(s => s.name));
+  for (const s of models) for (const c of kept[s.name].shutter.at(-1).slice(0, 1)) assert.deepEqual(c.p, travel.pictures(s)[0]);
+});
+
+test('loud: both cuts, every raw picture with a camera and a light', () => {
+  for (const [name, cut] of Object.entries(plan('loud').cuts)) {
+    const raw = cut.shots.filter(s => s.pos && s.raw); assert.equal(raw.reduce((n, s) => n + s.raw, 0), 507, name);
+    for (const s of raw) for (let i = 0; i < s.raw; i++) { const q = loud.stateOf(s, i); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${name} ${s.name} ${i}`); }
+  }
+});
+
+test('night: 1,216 pictures, the camera never jumps inside a shot', () => {
+  const p = plan('night'); whole(p.shots, 1216);
+  for (const s of p.shots) {
+    const cams = Array.from({ length: s.frames + 1 }, (_, n) => cameraAt({ ...s, duration: s.frames / p.fps }, n / s.frames));
+    assert.ok(cams.every(c => finite([c.pos, c.look, c.fov])), s.name);
+    const step = cams.slice(1).map((c, i) => Math.hypot(...c.pos.map((v, k) => v - cams[i].pos[k])));
+    assert.ok(Math.max(...step) < 1, `${s.name}: ${Math.max(...step)} m from one picture to the next`);
+  }
+});
+
+test('a view set by bearing and pitch stays between its keys and stands still where it turns back', () => {
+  const keys = [[0, 0], [.4, 10], [.6, 10], [1, 4]], at = t => keyed(keys, t)[0];
+  for (const [t, v] of keys) assert.ok(Math.abs(at(t) - v) < 1e-9);
+  for (let t = 0; t <= 1; t += .01) assert.ok(at(t) >= -1e-9 && at(t) <= 10 + 1e-9, `${t}: ${at(t)}`);
+  assert.ok(Math.abs(at(.5) - 10) < 1e-9);
+  const c = cameraAt({ pos: [[0, 0, 0]], aim: [[0, 90, 0], [1, 90, 0]], fov: 30, duration: 1 }, .5);
+  assert.ok(Math.abs(c.look[0] - 500) < 1e-6 && Math.abs(c.look[1]) < 1e-6);
+});
+
+test('no tool or plan names a folder of the machine it was written on', () => {
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '.'], { cwd: fileURLToPath(HOME), encoding: 'utf8' }).split('\n').filter(f => /\.(py|mjs|sh|json|md)$/.test(f));
+  assert.ok(files.length > 40);
+  for (const f of files) assert.doesNotMatch(read(f), /scratchpad|\/tmp\/(?!films)|\/home\/|\/root\//, f);
+});
+
+test('every font has its licence and every score its credits beside it', () => {
+  for (const film of ['night', 'travel', 'loud']) {
+    const fonts = readdirSync(new URL(`${film}/fonts/`, HOME)), texts = fonts.filter(f => f.endsWith('.txt'));
+    for (const f of fonts.filter(f => f.endsWith('.ttf'))) assert.ok(texts.some(t => t.toLowerCase().includes(f.split(/[-.]/)[0])), `${film}/${f}`);
+    assert.match(read(`${film}/score/CREDITS.md`), /CC0/);
+  }
+});
