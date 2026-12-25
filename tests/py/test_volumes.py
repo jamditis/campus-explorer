@@ -3,6 +3,7 @@ and what it refuses."""
 
 import json
 import math
+import re
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,17 @@ import layout  # noqa: E402
 import supersede  # noqa: E402
 
 SQ = [[0, 0], [10, 0], [10, 10], [0, 10]]
+
+
+def touch(a, b):
+    """Has one ring a point of the other's outline (a point each metre) inside it?"""
+
+    def points(ring):
+        for (x, y), (u, v) in zip(ring, ring[1:] + ring[:1], strict=True):
+            n = max(1, round(math.dist((x, y), (u, v))))
+            yield from ((x + (u - x) * i / n, y + (v - y) * i / n) for i in range(n))
+
+    return any(geom.inside(q, *p) for q, r in ((a, b), (b, a)) for p in points(r))
 
 
 _load, _plans = layout.load, {}
@@ -283,6 +295,32 @@ class Volumes(unittest.TestCase):
             if f.exists():
                 vols = json.loads(f.read_text()).get("supersede", {}).get("volumes", [])
                 supersede.check_volumes(vols)
+
+    def test_no_volume_takes_a_building_that_has_a_model_of_its_own(self):
+        """An area that clears old scripted things from its ground names what stands there now.
+        The ring that takes a building's old model out stands for its outline here."""
+        rules, houses = {}, {}
+        for d in layout.areas():
+            if not (d / "footprint.json").exists():
+                continue
+            vols = json.loads((d / "footprint.json").read_text()).get("supersede", {})
+            rules[d.name] = vols = [v for v in vols.get("volumes", []) if "ring" in v]
+            model = d / "model.py"
+            base = re.search(r'"(SW_\w+_)" \+ plan', model.read_text()) if model.exists() else None
+            of_old = r"^old_|_old$|_in_shared_meshes$"
+            old = [v["ring"] for v in vols if re.search(of_old, v["name"])]
+            if base and old:
+                houses[d.name] = base[1], old
+        self.assertGreater(len(houses), 25)
+        for name, (base, rings) in houses.items():
+            for area, vols in rules.items():
+                for v in vols:
+                    if not v.get("scripted") or area == name:
+                        continue
+                    if any(touch(v["ring"], r) for r in rings):
+                        with self.subTest(house=name, area=area, volume=v["name"]):
+                            label = base + "walls SW_brick"
+                            self.assertTrue(any(re.search(k, label) for k in v.get("keep", [])))
 
     def test_no_volume_names_a_tree_by_its_number(self):
         """The export makes copies of one mesh of the trees of a tile, and the copies carry the
