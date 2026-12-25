@@ -52,6 +52,7 @@ viewer/lamp-math.js Pure. Which glass is a lamp and how high it hangs, one point
 viewer/beacons.js   The red obstruction lamps of the TV tower: their glow, and the clock that makes some of them flash (see "Night sky")
 viewer/lamp-glsl.js The shader text that lights every material from that map
 viewer/window-math.js Pure. Which panes of glass are one room, and which rooms are lit at an hour of the night
+viewer/land-math.js Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from
 viewer/farview-math.js Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and
                     the far ground's colours
 viewer/skyline.js   New York on the horizon (models/main/skyline.glb) and the plain before it (models/main/plain.glb): their
@@ -622,7 +623,7 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   covered area, fewer crowns (35,134 to 30,510). Fog leaves 56 % even at the skirt's corners, so none is dropped
   for fog. A second run changes nothing.
 
-The site build (`site.sh`) adds two far-field steps that depend on the skirt:
+The site build (`site.sh`) adds the far-field steps that depend on the skirt or need these files as they will be served:
 
 - `skirt_lite.mjs`: the lite profile's far ground, `lite/skirt.glb`. The skirt's five primitives joined into one mesh
   (the viewer drapes one land-cover material over all of them), welded at 2 cm, simplified within 0.1 m with its
@@ -655,6 +656,17 @@ The site build (`site.sh`) adds two far-field steps that depend on the skirt:
   its trunk; off the campus, the land-cover map's paved ground (grey) at the trunk and water under the crown. The
   build prints the places refused per kind and stops if a yard tree in the written list stands on one. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
   campus had none). They are far trees, so the lite profile does not draw them.
+- `land_split.mjs`: the land in pieces. A mesh is left out of a frame as one, and the big meshes of `context.glb`, `n_context.glb`,
+  `sw_context.glb`, `far_houses.glb`, `skirt.glb`, `lite/context.glb` and `lite/skirt.glb` reach over the whole land, so all of them
+  were drawn whichever way the camera looks. Each one with more triangles than the limit (6,000 in a file that phones load,
+  12,000 in one that has a light version for them) and a radius of 120 m or more is halved across its longest side until no piece holds
+  more, the pieces of one mesh of one size (`landsplit.mjs`). It works on the stored bytes, so both sides of a cut have the same vertices and no
+  triangle moves. Mean of 60 views round the campus by the loader's spheres: 0.66 to 0.27 million triangles and 20 to 44 draws with
+  the phone's files, 1.84 to 0.87 million and 26 to 87 draws with the laptop's. Each piece carries the size of the mesh it is cut from in its
+  node's extras: `land`, its radius, and `rise`, its height, in metres. What the viewer decides by the size of a mesh it decides by
+  the whole (`viewer/land-math.js`): a piece is never hidden for being small on the screen, casts a shadow only when the whole did,
+  and is a wide surface for the rays that look only for those when the whole was one. `plain.glb` and `skyline.glb` stay whole: they are drawn
+  from far to near in the order of their triangles, which a cut by place would lose. It runs after the last step that reads these files whole.
 
 After those, `inst_filter.mjs` stores instance transforms through the meshopt filters made for them (EXPONENTIAL for
 translation and scale, QUATERNION for rotation; gltf-transform filters only normals and animation). Each batch gets

@@ -20,6 +20,7 @@ import { createPictures } from './pictures.js';
 import { stillScene, stillGroup, freeze, plainOf } from './still.js';
 import { clockPart } from './clocks-math.js';
 import { zoomOf } from './shot-math.js';
+import { isWideAndLow } from './land-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
@@ -154,7 +155,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
       const box = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
       // `big`: wide and not tall, so ground, paving or a roof rather than a post or a bench (see raycast's bigOnly)
-      const big = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 15 && box.max.y - box.min.y < 150;
+      const big = isWideAndLow(box.getSize(_ms), o.userData);
       const c = { mesh: o, of: o, box, tris, big, glass, tile, file: to }; file(c); apart(c, SPLIT_TRIS);
     });
   }
