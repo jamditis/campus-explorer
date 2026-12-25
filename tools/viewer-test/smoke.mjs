@@ -54,8 +54,9 @@ const viewReady = async pg => {
   await pg.waitForSelector('#load', { state: 'hidden' });
 };
 // The main page draws everything once (the second step); after that each page draws what the steps use. In software a
-// frame costs by its triangles: the far layers below are about 3 million of 4, and the idle sway redraws them without a
-// stop, so the steps would wait behind the queue of sent frames. Collision, picking and loading do not change.
+// frame costs by its triangles: the far layers below are 0.4 of the 2.1 million of the opening view and more of one near
+// the ground, and the idle sway redraws them without a stop, so the steps would wait behind the queue of sent frames.
+// Collision, picking and loading do not change.
 const FAR = { full: ['context', 'skirt', 'far_trees_cells'], lite: ['context'] };
 const lighten = (pg, names) => pg.evaluate(names => {
   const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
@@ -77,13 +78,15 @@ try {
   await step('every tile loads and draws', async () => {
     await waitFor(page, 'loaded');
     await app(() => window.__view.settle(1500));
-    const tris = await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); return r.info.render.triangles; });
+    // counted by a picture with a far layer and one without: each is in the frame, though only its pieces in view are (land_split.mjs)
+    const draw = () => app(() => { // the second picture of two: the first can draw the shadow map too. Read a pixel: the frames sent so far are done
+      const { renderer: r, look } = window.__campus.app; look.render(false); look.render(false);
+      const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return r.info.render.triangles;
+    });
     const gone = await app(names => names.filter(n => !window.__campus.app.world.group.parent.getObjectByName(n)), FAR.full);
     assert.deepEqual(gone, [], 'the far layers have other names now');
-    await lighten(page, FAR.full);
-    await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }); // the frames sent so far are done
-    const left = await app(() => window.__campus.app.renderer.info.render.triangles);
-    assert.ok(tris - left > 1e6, `${tris} triangles drawn, ${left} without the far layers: they are not in the frame`);
+    let tris = await draw();
+    for (const name of FAR.full) { await lighten(page, [name]); const left = await draw(); assert.ok(tris > left, `${tris} triangles drawn, ${left} without ${name}: it is not in the frame`); tris = left; }
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
