@@ -194,6 +194,24 @@ class Business(unittest.TestCase):
         self.assertIsNone(keep.search("UH_front_court_ortho_UNVERIFIED"))
         self.assertIsNotNone(keep.search("SW_ground_studentcourt_brick_pavers_-1_1"))
 
+    def test_the_forecourt_steps_end_on_the_walk(self):
+        """The walk at the foot lies under the lowest riser from cheek to cheek: with the ground of
+        the beds in it, it stood 0.2 m high there and buried that riser at the north end."""
+        steps = next(b for b in self.lay["buildings"] if b["name"] == "bg forecourt steps")
+        foot = court_steps.Field(steps["lower"])
+        riser = (court_steps.Field(steps["upper"])(-117.6, 228.0)[0] - foot(-117.6, 228.0)[0]) / 4
+        for y in (226.2, 227.4, 228.6, 229.8, 230.7):
+            with self.subTest(y=y):
+                gap = foot(-117.6, y)[0] - self.level(-117.6, y)
+                self.assertLess(abs(gap), riser / 3)
+        cheek = [
+            p
+            for p in json.loads((AREA / "edge_heights.json").read_text())["samples"]
+            if -117.8 < p[0] < -116.0 and 224.7 < p[1] < 224.9
+        ]
+        for a, b in zip(cheek, cheek[1:], strict=False):  # no crease along the south cheek
+            self.assertLess(abs(a[2] - b[2]), 0.1 * math.dist(a[:2], b[:2]))
+
     def test_the_stair_has_the_risers_of_the_photographs(self):
         flights = [b for b in self.lay["buildings"] if b["style"] == "court_steps"]
         self.assertEqual(sorted(b["risers"] for b in flights), [4, 7, 7, 9, 9])
