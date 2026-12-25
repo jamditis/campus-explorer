@@ -628,6 +628,39 @@
     ]
    ],
    "why": "under the hall: the ground ends inside its walls"
+  },
+  {
+   "ring": [
+    [
+     -1.75,
+     229.55
+    ],
+    [
+     -1.35,
+     229.4
+    ],
+    [
+     4.55,
+     242.6
+    ],
+    [
+     7.0,
+     248.75
+    ],
+    [
+     6.45,
+     249.0
+    ],
+    [
+     4.0,
+     243.0
+    ],
+    [
+     -1.95,
+     229.75
+    ]
+   ],
+   "why": "The bed of the quad plaza along the walk to the Student Center: its slope stands 0.1 to 0.2 m over the walk, and its heights tilted the west 1.5 m of the walk by 9 to 12 % that the scan of 2023 shows level."
   }
  ],
  "supersede": {

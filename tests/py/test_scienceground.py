@@ -135,6 +135,22 @@ class ScienceGround(unittest.TestCase):
             for x, y in places:
                 self.assertEqual(self.on(lay, x, y)[0], kind, (x, y))
 
+    def test_the_walk_beside_the_bed_does_not_tilt_with_it(self):
+        """The scan of 2023 has the walk to the Student Center level across, 138.53 to 138.60; the
+        bed of the quad plaza rises beside it, and heights read there tilted the walk by 12 %."""
+        plan = json.loads((SCRIPTED / "computingground/west_garden.json").read_text())
+        dx, dy = 6.0, 13.7  # the bed's edge, from (-1.7, 229.8)
+        beside = [
+            z
+            for x, y, z in plan["fields"]["garden"]
+            if 230 < y < 243.5 and 0 <= ((x + 1.7) * dy - (y - 229.8) * dx) / 14.96 < 0.6
+        ]
+        self.assertGreater(len(beside), 4)
+        for z in beside:
+            self.assertTrue(138.52 < z < 138.61, z)
+        for x, y in ((0.03, 233.42), (3.27, 240.65)):
+            self.assertFalse(layout.meets_neighbour(self.ccis, x, y), (x, y))
+
     def test_the_walk_from_the_student_center_meets_the_plaza(self):
         """Two of the hall's neighbours share a walk at (10, 251): the 2023 scan has it at 138.61
         to 138.66 there, and a lip of 7 cm between them would stop a wheelchair."""
