@@ -20,7 +20,7 @@ const texture = (image, colorSpace = SRGBColorSpace) => Object.assign(new Textur
 
 test('one decode for all tiles that use a file, for as long as one of them does', async () => {
   const p = createPictures(), a = p.loader(inner, { owner: 'a', max: Infinity }), b = p.loader(inner, { owner: 'b', max: Infinity }), url = './models/main/tex/x.webp'; inner.asked = [];
-  const [x, y] = await Promise.all([load(a, url), load(b, './models/main/lod/../tex/x.webp')]); assert.equal(x, y); assert.equal(inner.asked.length, 1);
+  const [x, y] = await Promise.all([load(a, url), load(b, './models/main/levels/../tex/x.webp')]); assert.equal(x, y); assert.equal(inner.asked.length, 1);
   p.release('a'); assert.equal(await load(p.loader(inner, { owner: 'c', max: Infinity }), url), x, 'b holds it'); p.release('b'); p.hand('c', 'tile'); p.release('c'); assert.equal(p.stats.files, 1);
   p.release('tile'); assert.equal(p.stats.files, 0); assert.notEqual(await load(a, url), x); assert.equal(inner.asked.length, 2);
   await assert.rejects(load(a, 'tex/gone.webp')); await assert.rejects(load(a, 'tex/gone.webp')); assert.equal(inner.asked.length, 4, 'a file that failed is asked for again');

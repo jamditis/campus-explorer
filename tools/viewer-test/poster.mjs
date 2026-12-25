@@ -47,9 +47,9 @@ try {
     // full quality (the desktop profile on both), so the still shows the finished campus
     await page.goto(still(url + '?lite=0'));
     await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500 });
-    // the settled view: every square in view in, full or far version, the far versions of the rest landed, the town with
+    // the settled view: every square in view in, in full or in a level, the levels of the rest landed, the town with
     // its trees, and the opening overlay lifted
-    await page.waitForFunction(() => { const { app } = window.__campus, w = app.world; return !app.covered && app.townIn() && w.viewState().ready && !w.tiles.some(t => t.lod && !t.far && !t.farFails); }, null, { polling: 500 });
+    await page.waitForFunction(() => { const { app } = window.__campus, w = app.world; return !app.covered && app.townIn() && w.viewState().ready && !w.levels.waiting.length; }, null, { polling: 500 });
     await page.evaluate(day => {
       const { app } = window.__campus;
       app.flyTo(app.arrivalPose(), { duration: 0 });

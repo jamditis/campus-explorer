@@ -2,8 +2,9 @@
 // campus round the visitor is in, since the worker's own download (7 MB) takes the slow wire from what is in view.
 // ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
 
-// bytes of model files kept on the device: the lite profile's land and tiles near the visitor (47 to 51 MB) fit inside the smaller one
-export const MODEL_BUDGET = { lite: 60e6, full: 100e6 };
+// bytes of model files kept on the device. All that one visit loads has to fit (75 to 90 MB on a phone, 165 to 180 MB on full): the worker drops what came first,
+// the land and the last detail levels, and without those a visit offline has holes
+export const MODEL_BUDGET = { lite: 100e6, full: 200e6 };
 
 export const ASK_MS = 2500; // how long a start waits for the answer whether there is a new version
 export const INSTALL_MS = 15000; // and how long for that version's changed files; after either it goes on with the stored one

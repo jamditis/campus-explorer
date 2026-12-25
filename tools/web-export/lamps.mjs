@@ -1,5 +1,5 @@
 // The campus's lamps as one list for the viewer (viewer/lamp-math.js): each tile's lamp heads and festoon bulbs, and the
-// light they throw on the ground. The viewer keeps only the tiles near the eye in memory, and a far version has no lamps:
+// light they throw on the ground. The viewer keeps only the tiles near the eye in memory, and a detail level has no lamp heads:
 // without the list only the ground near the visitor was lit after dark, and least of all on a phone.
 //   node lamps.mjs DIR    (DIR: models/main of the site build, after the last cut; writes lamps.json, which manifest.py
 //                          puts into manifest.json)

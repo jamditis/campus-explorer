@@ -1,6 +1,6 @@
 name: site
-# Builds the site GitHub Pages serves from the committed files (tools/web-export/site.sh: far versions, shared
-# images and geometry, tree stand-ins, manifest). Only the CI workflow can ask for a deploy, after
+# Builds the site GitHub Pages serves from the committed files (tools/web-export/site.sh: detail levels, shared
+# images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
 # its checks pass on main. Pull requests build the generated files without committing them (#136).
 
 on:
@@ -32,13 +32,13 @@ jobs:
           node-version: 22
       - name: Node tools of the export
         run: npm ci --prefix tools/web-export
-      - name: Far versions from earlier builds
+      - name: Ground steps and detail levels from earlier builds
         uses: actions/cache@v6
         with:
           path: .lodcache
-          # site.sh keys each far version by its tile and inputs too; this only picks which cache to restore
-          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
-          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
+          # the newest cache fits any build: site.sh takes from it by the hash of the tiles and tools, and drops what it no longer uses
+          key: site-${{ github.sha }}
+          restore-keys: site-
       - name: Build the site
         run: tools/web-export/site.sh _site
       - name: Sizes
@@ -48,7 +48,7 @@ jobs:
             echo "| | bytes |"
             echo "|---|---|"
             echo "| whole site | $(du -sb _site | cut -f1) |"
-            for d in models/main models/main/lod models/main/geo models/main/tex; do echo "| $d | $(du -sb _site/$d | cut -f1) |"; done
+            for d in models/main models/main/levels models/main/land models/main/geo models/main/tex; do echo "| $d | $(du -sb _site/$d | cut -f1) |"; done
             echo "| manifest total_bytes | $(python3 -c "import json;print(json.load(open('_site/models/main/manifest.json'))['total_bytes'])") |"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v5

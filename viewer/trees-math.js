@@ -93,8 +93,8 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
 }
 
 /**
- * Numbers per tree in the list that a published tile and its far version hold in place of tree meshes (scene extras `treeList`: { kinds, rows };
- * tools/web-export/trees_out.mjs writes it): kind (its place in `kinds`), note, crown's middle (3), crown's half-size (3), foot (3), height, culling
+ * Numbers per tree in the list that a published tile holds in place of tree meshes (scene extras `treeList`: { kinds, rows };
+ * tools/web-export/trees_out.mjs writes it; the last level of a square has those of its tiles, `treeLists`): kind (its place in `kinds`), note, crown's middle (3), crown's half-size (3), foot (3), height, culling
  * radius, height of the trunk, turn. World axes, metres. The note is 4 for a trunk that has lost its leaves, else 0. A foot that hangs over the
  * ground has come down in the list (tools/web-export/trees_ground.mjs).
  */

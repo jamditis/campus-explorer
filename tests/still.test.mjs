@@ -1,9 +1,9 @@
 // The tiles stand still: three.js does not bring their matrices up in each picture, and does not walk what is not shown.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE, glb, campus } from './world-rig.mjs';
+import { THREE, glb, campus, levelsOf } from './world-rig.mjs';
 
-const { stillScene, stillGroup, freeze, plainOf } = await import('../viewer/still.js');
+const { stillScene, stillGroup, freeze } = await import('../viewer/still.js');
 const { createDoors } = await import('../viewer/doors.js');
 const { createClocks } = await import('../viewer/clocks.js');
 const where = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).toArray();
@@ -23,10 +23,9 @@ const FAR = { x: 900, z: 0 };
 const files = {
   't_0_0.glb': glb({ parts: [{ name: 'Wall', at: [10, 2, 0], size: [4, 4, 1] }, { name: 'Roof', at: [10, 5, 0], size: [5, 1, 5] },
     { name: 'Tree_oak', at: [0, 0, 20], size: [1, 6, 1], many: [[0, 0, 0], [5, 0, 0]] }] }),
-  'lod/t_0_0.glb': glb({ parts: [{ name: 'Wall', at: [10, 2, 0], size: [4, 4, 1] }] }),
   't_1_0.glb': glb({ parts: [{ name: 'Shed', at: [130, 1, 0], size: [3, 3, 3] }] }),
 };
-const tiles = [{ file: 't_0_0.glb', lod: 'lod/t_0_0.glb', center: [0, 0] }, { file: 't_1_0.glb', center: [130, 0] }];
+const tiles = [{ file: 't_0_0.glb', center: [0, 0] }, { file: 't_1_0.glb', center: [130, 0] }], levels = levelsOf(tiles.slice(0, 1), files); // the shed stands alone
 
 test('a still scene and a still group: nothing under them is brought up again, what moves beside them is', () => {
   const scene = new THREE.Scene(), group = stillGroup('campus'), tile = new THREE.Group(), wall = new THREE.Mesh(), ball = new THREE.Mesh();
@@ -39,33 +38,28 @@ test('an object that writes its own matrix is still seen beside the tiles: the s
   const scene = new THREE.Scene(), stars = new THREE.Points(); stillScene(scene); scene.add(stars); stars.matrixAutoUpdate = false; picture(scene);
   stars.matrix.makeTranslation(0, 7, 0); stars.matrixWorldNeedsUpdate = true; picture(scene); assert.deepEqual(where(stars), [0, 7, 0]);
 });
-test('the plain meshes of a tile come under one node, the instanced ones stay where trees.js put them', () => {
-  const root = new THREE.Group(), wall = new THREE.Mesh(), beds = new THREE.Group(), pair = new THREE.Group();
-  const bed = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 1); beds.add(bed); pair.add(new THREE.Mesh(), new THREE.Mesh()); root.add(wall, beds, pair);
-  const plain = plainOf(root); assert.deepEqual(plain.children, [wall, pair]); assert.deepEqual(root.children, [beds, plain]); assert.equal(bed.parent, beds);
-});
 
-test('the campus: no matrix is made for a tile in a picture, and the version not shown is not walked', async () => {
-  const { app, world, close } = await campus({ files, tiles });
+test('the campus: no matrix is made for a tile in a picture, and what is not shown of a square is not walked', async () => {
+  const { app, world, close } = await campus({ files, tiles, levels });
   try {
-    assert.equal(world.lods, 1); const { scene, camera } = app, at = name => scene.getObjectByName(name), near = at('t_0_0'), far = at('lod_t_0_0');
+    assert.equal(world.levels.in, 1, 'all of its tiles are in: only the last level is asked for'); const { scene, camera } = app, at = name => scene.getObjectByName(name), near = at('t_0_0'), far = at('lv_3_t_0_0');
     picture(scene); assert.equal(made(scene), 0); assert.deepEqual(where(near.getObjectByName('Wall')), [10, 2, 0]);
     const seen = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return o.layers.test(camera.layers); };
-    const [wall, tree] = ['Wall', 'Tree_oak'].map(n => near.getObjectByName(n)), low = far.getObjectByName('Wall');
+    const [wall, tree] = ['Wall', 'Tree_oak'].map(n => near.getObjectByName(n)), low = far.children[0];
     assert.deepEqual([wall, tree, low].map(seen), [true, true, false]); const n = walked(scene);
-    camera.position.set(FAR.x, 2, FAR.z); assert.equal(world.updateLods(true), true); assert.deepEqual([wall, tree, low].map(seen), [false, true, true], 'the instances stay: trees.js has them');
-    assert.equal(walked(scene), n - 1, 'two meshes out, one in');
+    camera.position.set(FAR.x, 2, FAR.z); assert.equal(world.updateLevels(), false, 'finer than it need be, rather than coarser'); for (let i = 0; i < 400 && world.levels.waiting.length; i++) await new Promise(r => setTimeout(r, 5));
+    const mid = at('lv_2_t_0_0').children[0]; assert.deepEqual([wall, tree, low, mid].map(seen), [false, false, false, true]); assert.equal(walked(scene), n - 2, 'the tile with its three meshes out, a level with one in');
     const hit = world.raycast(new THREE.Vector3(10, 30, 0), new THREE.Vector3(0, -1, 0)); assert.equal(hit.object.name, 'Roof', 'a ray still meets the full tile'); assert.ok(Math.abs(hit.point.y - 5.5) < 1e-6);
-    let count = 0; scene.traverse(o => { if (o.isMesh) count++; }); assert.equal(count, 5, 'traverse finds both versions: materials and quality go to both');
-    camera.position.set(0, 2, 0); assert.equal(world.updateLods(true), true); assert.deepEqual([wall, tree, low].map(seen), [true, true, false]); assert.equal(world.updateLods(true), false);
+    let count = 0; scene.traverse(o => { if (o.isMesh && o.name !== 'floor') count++; }); assert.equal(count, 6, 'traverse finds all of them: materials and quality go to all');
+    camera.position.set(0, 2, 0); assert.equal(world.updateLevels(), true); assert.deepEqual([wall, tree, low, mid].map(seen), [true, true, false, false]); assert.equal(world.updateLevels(), false);
   } finally { close(); }
 });
 
 test('a door and a clock in a still tile go on moving, for the eye and for the walker', async () => {
   const door = { id: 'hall', kind: 'slide', travel: [2, 0, 0] }, clock = { id: 'tower', hand: 'minute', axis: [0, -1, 0], centre: [0, 0, 30] };
   const { handFrom } = await import('../viewer/clocks-math.js'); assert.ok(handFrom(clock), 'the clock of this test is one');
-  const own = { 't_0_0.glb': glb({ parts: [{ name: 'DOOR_hall_main_a', at: [0, 1, -3], size: [1, 2, 0.1], extras: { door } }, { name: 'CLOCK_tower_minute', at: [0, 31, 0], size: [0.1, 2, 0.1], extras: { clock } }] }), 'lod/t_0_0.glb': files['lod/t_0_0.glb'] };
-  const { app, world, close } = await campus({ files: own, tiles: [{ file: 't_0_0.glb', lod: 'lod/t_0_0.glb', center: [0, 0] }] });
+  const own = { 't_0_0.glb': glb({ parts: [{ name: 'DOOR_hall_main_a', at: [0, 1, -3], size: [1, 2, 0.1], extras: { door } }, { name: 'CLOCK_tower_minute', at: [0, 31, 0], size: [0.1, 2, 0.1], extras: { clock } }] }) };
+  const { app, world, close } = await campus({ files: own, tiles: [{ file: 't_0_0.glb', center: [0, 0] }] });
   try {
     Object.assign(app, { player: { placed: true, position: new THREE.Vector3(0, 0, 0) }, time: { date: new Date('2026-12-24T17:00:00Z') }, look: { quality: 'medium', invalidateShadows() {} } });
     const doors = createDoors(app), clocks = createClocks(app), [tile] = world.tiles; app.emit('tile', { tile }); assert.equal(doors.count, 1); assert.equal(clocks.count, 1);

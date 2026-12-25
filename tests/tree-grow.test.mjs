@@ -158,7 +158,7 @@ test('formOf: a tree\'s age is its height, its form is its species, and at some 
   for (const n of ALL) for (const [age, h] of [['young', 7], ['grown', 12], ['old', 25]]) { // trees of one form share their meshes; a row of a common species is not one tree again and again
     const row = Array.from({ length: 40 }, (_, i) => formOf(n, h, 200 + i * 8, 90)), { seeds } = habitOf(n, age); assert.deepEqual([...new Set(row.map(f => f.key))].sort(), seeds.map(s => `${n}_${age}_${s}`).sort());
   }
-  assert.deepEqual(formOf('RedMaple', 12, 5, 5), formOf('RedMaple', 12, 5.2, 4.9), 'a far version of the tile gives the same form');
+  assert.deepEqual(formOf('RedMaple', 12, 5, 5), formOf('RedMaple', 12, 5.2, 4.9), 'a hand\'s breadth in what was measured gives the same form');
   for (const { box: [x0, y0, x1, y1], name, age } of PLACES) { assert.ok(x0 < x1 && y0 < y1); assert.ok(habitOf(name), name); assert.ok(!age || age in AGES, age); }
 });
 
@@ -202,7 +202,7 @@ test('treeOf: on the trunk, as high and as wide as the summer tree, turned as it
     const m = treeOf(n, crown, null, null, 1); assert.deepEqual([m.base[0], m.base[2], m.yaw], [5, 5, 1]); assert.ok(m.base[1] <= 103 && m.base[1] > 98, 'its crown starts where the species\' does');
   }
 });
-test('treeOf: where a far version keeps a tuft of the leaves the branches tell the width, and a trunk without leaves is a tree', () => {
+test('treeOf: where only a tuft of the leaves is there the branches tell the width, and a trunk without leaves is a tree', () => {
   const box = { lo: [0, 100, 0], hi: [10, 112, 10] }, tuft = treeOf('AmericanBeech', { lo: [4, 111, 4], hi: [6, 113, 6] }, [5, 100, 5], box), none = treeOf('AmericanBeech', null, [5, 100, 5], box);
   near(tuft.wide * inLeaf('AmericanBeech') * 13, 12, 1e-9); assert.equal(tuft.clear, 0); assert.equal(tuft.leafless, false); near(none.wide * inLeaf('AmericanBeech') * 12, 12, 1e-9); assert.equal(none.leafless, true);
 });

@@ -24,11 +24,11 @@ export async function openStage({ url = null, site = null, width, height, profil
     await page.evaluate(o => Object.assign(window.__film, o), { samples, jpeg, size: over === 1 ? null : [width, height] });
     await waitFor(page, 'loaded');
     await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
-    // the far versions of the tiles, the town's trees and the trains come after the campus
+    // the detail levels of the squares, the town's trees and the trains come after the campus
     await page.evaluate(() => window.__film.until(() => window.__campus.app.treesIn() && window.__campus.app.trains !== undefined, 180000));
-    const lods = () => page.evaluate(() => window.__campus.lods);
-    for (let last = -1, same = 0, n; same < 6; last = n) { n = await lods(); same = n === last ? same + 1 : 0; await page.waitForTimeout(1000); }
-    log(`viewer loaded in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${await lods()} far versions, ${profile} profile`);
+    const levels = () => page.evaluate(() => { const { in: n, loading } = window.__campus.app.world.levels; return { n, loading }; });
+    for (let same = 0; same < 6;) { same = (await levels()).loading ? 0 : same + 1; await page.waitForTimeout(1000); }
+    log(`viewer loaded in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${(await levels()).n} files of the detail levels, ${profile} profile`);
   } catch (e) { await close(); throw e; }
   return {
     page, problems,

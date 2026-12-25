@@ -1,19 +1,22 @@
 #!/bin/bash
 # Build the site that GitHub Pages serves (.github/workflows/pages.yml) from the committed files: the viewer, and
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
-# tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
-# (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs) and its third of the plain before
-# New York (plain_lite.mjs), the land round the campus cut into pieces (land_split.mjs), the ground taken out of the
-# rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
-# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
-# (ground_edges.mjs), the ground that paving hides taken out (buried.mjs), a list of the trees in place of their meshes
-# (trees_out.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs, share_geo.mjs),
-# the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and walking graph (viewer/rooms.json and
-# viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
+# tile PR, so two PRs always collided on it (#136): the lite profile's skirt (lite/, skirt_lite.mjs) with the far
+# houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
+# round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
+# ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
+# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
+# the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
+# that paving hides taken out (buried.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
+# share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
+# walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
+# interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
 #   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
-# checkout) keeps far versions by tile hash and tool version, so a run rebuilds only the tiles that changed.
+# checkout) keeps the ground steps' tiles and each square's detail levels under a hash of the tiles and tools they come
+# from, so a run rebuilds only what changed.
 set -euo pipefail
 W=$(cd "$(dirname "$0")" && pwd); R=$(cd "$W/../.." && pwd)
 OUT=$(realpath -m "${1:-$R/_site}"); CACHE=$(realpath -m "${LOD_CACHE:-$R/.lodcache}")
@@ -67,16 +70,16 @@ sw.write_text(text)
 print(f"sw.js: shell {len(shell)} files, {sum((out / f).stat().st_size for f in shell)} bytes, version {h.hexdigest()[:12]}")
 PY
 
-# 2. tiles as committed, with any shared images and geometry back inside them; far versions are rebuilt below
+# 2. tiles as committed, with any shared images and geometry back inside them
 cd "$W"
-rm -rf "$S/lod"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
-mkdir -p "$S/lod"
 
 # 2b to 2e change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
-# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the raised lawns, the tools and the pinned packages
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json" ./*.mjs walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the
+# raised lawns, the tools (not those of the detail levels, which come after) and the pinned packages
+ground_tools() { find . -maxdepth 1 -name '*.mjs' ! -name 'level*' -print0 | LC_ALL=C sort -z | xargs -0 cat; }
+ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json"; ground_tools; cat walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
@@ -101,30 +104,9 @@ else
   say "ground steps built"
 fi
 
-# 2g. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
-# phone stands there sooner; before the far versions, so each file has its own
+# 3. what nobody sees from where the walk starts leaves the start square's tiles (start_cut.mjs: rest_t_x_y.glb), so a
+# phone stands there sooner
 node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
-
-# 3. far versions, from the cache when the tile and the tools are unchanged
-LOD_ARGS="RATIO=0.1 ERR_M=0.5"  # the far-version settings build_web.sh uses
-# the cache key covers everything a far version depends on: settings, scripts and the pinned packages
-tools=$( (echo "$LOD_ARGS"; cat lod.mjs meshopt-float.mjs pack.mjs tex.mjs package-lock.json) | sha256sum | cut -c1-16)
-built=0 cached=0 made=()
-for f in "$S"/*.glb; do
-  c=$(basename "$f")
-  [[ $c =~ ^([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb$ ]] || continue
-  key=$CACHE/$tools-$(sha256sum "$f" | cut -c1-32)
-  if [ -e "$key.glb" ]; then cp "$key.glb" "$S/lod/$c"; cached=$((cached + 1))
-  elif [ -e "$key.none" ]; then cached=$((cached + 1))  # lod.mjs wrote none: the tile draws at every distance
-  else made+=("$f" "$S/lod/$c" "$key"); built=$((built + 1))
-  fi
-done
-# one lod.mjs per CPU; xargs stops the build when one fails
-[ $built = 0 ] || printf '%s\0' "${made[@]}" | env $LOD_ARGS xargs -0 -n 3 -P "$(nproc)" bash -c '
-  node lod.mjs "$1" "$2" >/dev/null || exit 255
-  if [ -e "$2" ]; then cp "$2" "$3.glb"; else touch "$3.none"; fi' lod
-say "far versions: $built built, $cached from the cache"
-ls "$S"/lod/*.glb >/dev/null 2>&1 && node drop_zero.mjs "$S"/lod/*.glb | tail -1
 
 # 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb) and campus ground
 # (terrain_lite.mjs, lite/context.glb), then the far houses
@@ -142,17 +124,51 @@ node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (
 # 4a. the land round the campus in pieces (land_split.mjs), so what lies behind the visitor is not drawn: after the last
 # step that reads these files whole
 node land_split.mjs "$S"
+# and lighter levels of its ground for the full profile (land_levels.mjs, land/): the viewer takes the one whose error
+# is under half a pixel. levels.json goes into the manifest
+rm -rf "$S/land"
+node land_levels.mjs "$S"
 
-# 4b. the viewer grows its own trees: a list of them takes the place of the tree meshes, in the tiles and their far
-# versions (trees_out.mjs), so nobody loads meshes that the viewer throws away
+# 4b. the viewer grows its own trees: a list of them takes the place of the tree meshes (trees_out.mjs), so nobody loads
+# meshes that the viewer throws away
 find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
 awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
 # a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
 node trees_ground.mjs "$S"
-# 4c. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
+# 4c. the detail levels (levels.mjs: levels/<k>_<x>_<y>.glb): all tiles of a square as one light file for each distance.
+# After the trees left the tiles and got their feet on the ground, because level 3 carries their lists, and before the
+# shrubs' leaves leave them; from the cache where the square's tiles and the tools are unchanged. A level too far from
+# its tiles stops the build.
+rm -rf "$S/levels"; mkdir -p "$S/levels"
+node levels.mjs "$S" --squares > "$S/levels/squares.txt"
+level_tools() {
+  cat level*.mjs mat4.mjs pack.mjs tex.mjs package-lock.json "$R"/viewer/{cat,tone,noise-math,farview-math,lamp-math,window-math}.js
+  cat "$R"/vendor/{three,three-mesh-bvh}.module.js "$R/tests/three-hook.mjs"
+  cat "$S/hide.json" 2>/dev/null || true
+}
+tools=$(level_tools | sha256sum | cut -c1-16)
+built=0 cached=0 made=() kept=()
+while read -r x y files; do
+  # shellcheck disable=SC2086 # a list of file names
+  key=$CACHE/level-$tools-$( (cd "$S"; echo "$x $y"; sha256sum $files) | sha256sum | cut -c1-32).tar; kept+=("$key")
+  if [ -e "$key" ]; then tar -xf "$key" -C "$S/levels"; cached=$((cached + 1)); else made+=("$x" "$y" "$key"); built=$((built + 1)); fi
+done < "$S/levels/squares.txt"
+if [ $built != 0 ]; then
+  printf '%s\0' "${made[@]}" | S=$S xargs -0 -n 3 -P "$(nproc)" bash -c '
+    node levels.mjs "$S" "$S/levels" "$1" "$2" || exit 255
+    tar -cf "$3.part" -C "$S/levels" "1_$1_$2.glb" "2_$1_$2.glb" "3_$1_$2.glb" && mv "$3.part" "$3"' levels > "$S/levels/log.txt"
+  awk '/^levels /{for (i = 2; i <= NF; i++) { if ($i == "triangles") t += $(i-1); if ($i == "parts") p += $(i-1); if ($i == "s") s += $(i-1) }}
+    END{printf "levels: %d triangles in %d parts, %d s of one CPU\n", t, p, s}' "$S/levels/log.txt"
+fi
+rm -f "$S/levels/squares.txt" "$S/levels/log.txt"
+# the levels of earlier tiles and tools leave the cache: a whole set is 60 MB
+for f in "$CACHE"/level-*.tar; do [[ " ${kept[*]} " == *" $f "* ]] || rm -f "$f"; done
+say "detail levels: $built squares built, $cached from the cache, $(du -sh "$S/levels" | cut -f1)"
+
+# 4d. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
-# 4d. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
+# 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1
 
@@ -161,6 +177,6 @@ node share_tex.mjs "$S" | tail -1
 node share_geo.mjs "$S" | tail -1
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
-rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json"  # read into manifest.json; the viewer never fetches them
+rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json"  # read into manifest.json; the viewer never fetches them
 find "$S" -size +95M | grep . && { echo "site: a file over 95 MB" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

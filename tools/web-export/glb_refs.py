@@ -1,6 +1,8 @@
 """Files a published tile names by URI: the shared images in models/main/tex/ (share_tex.mjs) and the shared
 geometry packs in models/main/geo/ (share_geo.mjs).
 
+And what the detail levels of each square say of themselves (level_squares).
+
 Used by manifest.py (per-tile image lists and true download sizes) and tools/ci/check_viewer_refs.py.
 """
 
@@ -41,6 +43,28 @@ def _uris(base, tile, kinds):
         if path not in out:
             out.append(path)
     return out
+
+
+def level_squares(base):
+    """The manifest's entry for the detail levels in `base`/levels (levels.mjs), or None without any: the error of each
+    level in metres, and for each square its place, the tiles that its levels stand for (with the late files of their
+    shrubs' leaves), those that stay whole beside them, the files by level with their sizes, and the box
+    [x0, y0, z0, x1, y1, z1] of each 80 m cell that has anything in it (q = qx + 2 qy)."""
+    errors, squares = {}, {}
+    folder = os.path.join(base, "levels")
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not f.endswith(".glb"):
+            continue
+        q = gltf_json(os.path.join(folder, f))["scenes"][0]["extras"]["square"]
+        errors[q["level"]] = q["error"]
+        late = [n for n in ("leaves_" + t for t in q["tiles"]) if os.path.exists(os.path.join(base, n))]
+        e = squares.setdefault(tuple(q["at"]), dict(at=q["at"], tiles=q["tiles"] + late, whole=q["whole"], files={}, bytes={}))
+        e["files"][q["level"]], e["bytes"][q["level"]] = "levels/" + f, os.path.getsize(os.path.join(folder, f))
+        e["cells"] = [dict(q=i, box=b) for i, b in enumerate(q["boxes"]) if b]
+    for e in squares.values():
+        for k in ("files", "bytes"):
+            e[k] = [e[k][i] for i in sorted(errors)]
+    return dict(errors=[errors[i] for i in sorted(errors)], squares=list(squares.values())) if squares else None
 
 
 def shared_bytes(tiles, sizes):

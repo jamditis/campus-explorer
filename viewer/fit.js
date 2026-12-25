@@ -2,8 +2,8 @@
 // decoded image costs its width x height x 4 bytes in the page and again on the GPU. The scripted area's baked
 // facade sheets run to 2950 px; at full size they held most of a phone's texture memory.
 
-/** Longest side in pixels in the lite profile: a full tile's images, a far version's. */
-export const LITE_TEX = { tile: 1024, far: 512 };
+/** Longest side in pixels of a tile's images in the lite profile. */
+export const LITE_TEX = 1024;
 
 const fitting = new WeakMap(); // original image -> promise of its resized ImageBitmap
 

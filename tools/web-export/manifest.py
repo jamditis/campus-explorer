@@ -9,13 +9,15 @@ import math
 import os
 import re
 
-from glb_refs import ground_box, shared_bytes, uri_files
+from glb_refs import ground_box, level_squares, shared_bytes, uri_files
 
 S = os.environ.get("OUT", "/workspace/nj-scenes/web/campus/models/main")
 src = os.environ.get("FILE", "/workspace/nj-scenes/montclair-state/montclair_state.blend")
 TILE = float(os.environ.get("TILE", "160"))
 # what the walk's start does without (start_cut.mjs): its files, and the circle [x, z, radius] they are not needed in
 start = json.load(open(S + "/start.json")) if os.path.exists(S + "/start.json") else dict(clear=None, files=[])
+# lighter levels of the land's ground (land_levels.mjs): the box of each cell and, for each level, its file and its cells
+land = json.load(open(S + "/land/levels.json")) if os.path.exists(S + "/land/levels.json") else {}
 tiles = []
 for f in sorted(glob.glob(S + "/*.glb")):
     t = dict(file=os.path.basename(f), bytes=os.path.getsize(f))
@@ -45,21 +47,19 @@ for f in sorted(glob.glob(S + "/*.glb")):
                 ]
         if t["file"] in start["files"]:
             t["clear"] = start["clear"]
-        lod = S + "/lod/" + t["file"]
-        if os.path.exists(lod):
-            t["lod"] = "lod/" + t["file"]  # far-distance version (lod.mjs)
     # light version for the lite profile (site.sh: lite/skirt.glb from skirt_lite.mjs), loaded instead of the tile
     lite = S + "/lite/" + t["file"]
     if os.path.exists(lite):
         t["lite"] = "lite/" + t["file"]
         t["lite_bytes"] = os.path.getsize(lite)
+    t |= land.get(t["file"], {})  # `cells` and `levels`
     # shared files the tile refers to (images in tex/, share_tex.mjs; geometry packs in geo/, share_geo.mjs):
     # downloaded once, whichever tile asks first
     if tex := uri_files(S, t["file"]):
         t["tex"] = tex
     tiles.append(t)
-# every file a tile or far version names, with its size (a missing one stops the export here)
-named = {f for t in tiles for f in t.get("tex", []) + (uri_files(S, t["lod"]) if "lod" in t else [])}
+# every shared file a tile names, with its size (a missing one stops the export here)
+named = {f for t in tiles for f in t.get("tex", [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0} | dict.fromkeys(
     ("context.glb", "n_context.glb", "sw_context.glb", "far_houses.glb", "plain.glb", "skyline.glb"), 1
@@ -135,6 +135,8 @@ for t in tiles:
 sources = {k: compose(v) for k, v in sorted(tile_labels.items())}
 head = sources.get("main", dict(saved="", version=""))
 hide = json.load(open(S + "/hide.json")) if os.path.exists(S + "/hide.json") else []
+
+levels = level_squares(S)  # levels.mjs
 lamps = json.load(open(S + "/lamps.json")) if os.path.exists(S + "/lamps.json") else None
 json.dump(
     dict(
@@ -150,9 +152,10 @@ json.dump(
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
         far_trees_lite="lite/far_trees.bin" if os.path.exists(S + "/lite/far_trees.bin") else None,  # farlite.mjs
         hide=hide,
+        levels=levels,
         lamps=lamps,  # every lamp of the campus (lamps.mjs, in the site build)
         exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),
-        # the tiles' own bytes and, once each, the shared files (images, geometry) they name (far versions are not counted)
+        # the tiles' own bytes and, once each, the shared files (images, geometry) they name (levels are not counted)
         tex=tex_sizes,
         total_bytes=sum(t["bytes"] for t in tiles) + shared_bytes(tiles, tex_sizes),
     ),

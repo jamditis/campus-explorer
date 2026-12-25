@@ -121,8 +121,8 @@ export function installStage() {
   }
 
   // ---- the buildings in full ----
-  // The light profile keeps the tiles near the point the camera looks at, and the far versions of the rest. In a flight that
-  // point goes far, and buildings would change on the way: it stands still for a shot (`hold`), with the same tiles in whatever was filmed before.
+  // The light profile keeps the tiles near the point the camera looks at, and lighter levels of the rest. In a flight that
+  // point goes far, and tiles would come and go on the way: it stands still for a shot (`hold`), with the same tiles in whatever was filmed before.
   const FULL = 11; // squares: a shot is filmed with so many of them in full on every machine, however large the viewer's own ring is there (viewer/near-math.js)
   let hold = null, near = [];
   const focus = app.focus.bind(app); app.focus = (out = new THREE.Vector3()) => (hold ? out.set(...hold) : focus(out));
@@ -137,7 +137,7 @@ export function installStage() {
   const busy = () => {
     const why = [], t = c.trees.stats;
     if (app.renderer.getContext().isContextLost()) why.push('context');
-    if (world.tiles.some(q => q.state === 'loading' || (q.farLoading && !q.far))) why.push('tiles');
+    if (world.levels.loading || world.tiles.some(q => q.state === 'loading')) why.push('tiles');
     if (wanted && !wanted.every(([x, z]) => world.isLoaded(x, z))) { wanted.forEach(([x, z]) => world.prioritize(x, z)); why.push('ground'); }
     for (const t of near) world.prioritize(...t.center); // else the viewer lets them go a minute after it was asked
     if (near.some(t => t.state !== 'ready' && !(t.fails > 2))) why.push('buildings');

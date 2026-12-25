@@ -370,7 +370,7 @@ def uv_image(sock):
 #   category "decal".
 # The rule reads the node tree, not the name, so a mask added later is covered; an unknown mask counts as soft.
 # It takes effect at each tile's next export: the committed tiles are not regenerated with this rule (the #272 PR
-# changes the exporter only, coordinator's choice). Far versions drop decals with every BLEND primitive (lod.mjs).
+# changes the exporter only, coordinator's choice). The detail levels leave decals out (level_look.mjs).
 HARD = {"GREATER_THAN", "LESS_THAN", "COMPARE", "ROUND", "FLOOR", "CEIL", "TRUNC", "SIGN"}
 JOIN = {"MINIMUM", "MAXIMUM", "MULTIPLY"}
 DECAL_ALPHA = 0.3

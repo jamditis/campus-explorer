@@ -6,7 +6,9 @@ import { compose, mul } from './mat4.mjs';
 /** Radius (m) from which the viewer never hides a mesh for its size on the screen (look.js register). */
 export const WIDE = 120;
 const MESHOPT = 'EXT_meshopt_compression', USHORT = 5123;
-const TYPED = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+/** The numbers of an accessor by its component type, and what 1 is stored as when it is normalized. */
+export const TYPED = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+export const UNIT = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 const align = (n, a) => Math.ceil(n / a) * a;
 
 /**
@@ -54,7 +56,7 @@ export function sizeOf(lo, hi, w) {
 }
 
 /** The world matrix of each node, and the list (a scene's or a node's) that holds it. */
-function placesOf(json) {
+export function placesOf(json) {
   const out = new Map(), walk = (list, m) => {
     for (const i of list) {
       const n = json.nodes[i], w = mul(m, n.matrix ?? compose(n.translation, n.rotation, n.scale));
@@ -103,7 +105,7 @@ export function rows(bytes, stride, from) {
 /** The pieces of one primitive under the world matrix `w`, with what each tells the viewer of the whole; null: it stays as it is. */
 function piecesOf(json, store, prim, w, most) {
   if ((prim.mode ?? 4) !== 4 || prim.targets || prim.indices === undefined || json.accessors[prim.indices].count <= 3 * most) return null;
-  const pos = json.accessors[prim.attributes.POSITION], unit = pos.normalized ? 1 / { 5122: 32767, 5120: 127, 5123: 65535, 5121: 255 }[pos.componentType] : 1;
+  const pos = json.accessors[prim.attributes.POSITION], unit = pos.normalized ? 1 / UNIT[pos.componentType] : 1;
   const { radius, rise } = sizeOf(pos.min.map(v => v * unit), pos.max.map(v => v * unit), w); if (radius < WIDE) return null;
   const names = Object.keys(prim.attributes), corner = store.partsOf(prim.indices), parts = names.map(k => store.partsOf(prim.attributes[k]));
   if (!corner || parts.includes(null)) return null;

@@ -154,7 +154,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     frameAt = time;
   });
   app.on('drawn', () => { drawn++; if (frameAt - drawnAt > 1000 / SLOW_FPS) late++; drawnAt = frameAt; });
-  for (const e of ['tile', 'far', 'tile:gone', 'scene:complete']) app.on(e, () => app.look.mapChanged()); // after it joined the scene
+  for (const e of ['tile', 'level', 'tile:gone', 'scene:complete']) app.on(e, () => app.look.mapChanged()); // after it joined the scene
   app.on('quality', () => { tooSlow = false; fallAt = 0; });
   calm.addEventListener?.('change', () => { push(true); app.invalidate(); }); // the falling goes, or comes back, at once
   app.on('sun', () => { if (name !== 'clear' || g.wet || g.white || g.air) push(false); });

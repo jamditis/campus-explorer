@@ -1,6 +1,6 @@
 // Scenery the export leaves to the viewer: the trees (trees.js), far-field trees and land
 // cover on the 4 km ground (full or light), trees lowered onto the ground, grass tufts near the camera, and the swap
-// between full tiles and their far versions. Everything here runs only when the camera moved, so a still
+// between full tiles and their lighter levels. Everything here runs only when the camera moved, so a still
 // view costs nothing, and nothing goes to the GPU, nor is a shadow map asked for, that is as it was.
 import * as THREE from 'three';
 import { createTrees } from '../trees.js';
@@ -11,7 +11,7 @@ import { dayOf, seasonAt } from './season-math.js';
 import { evenGround } from './shadow-math.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
 
-const REFRESH_MS = 250;            // far versions, grass and the ground under the eye while the camera moves
+const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
 const JUMP = 100;                  // m between two looks down: another place, not the way there
 const GRASS_FAST = 4;              // no new tufts while the camera goes farther than this between two looks (m): 16 m/s
 const GRASS_MS = 7, GRASS_STEP_MS = 3, GRASS_SHOW_MS = 250; // a frame's time for the first tufts of a place, for those of a step on, and how often the first ones show
@@ -37,7 +37,7 @@ export function createScenery(app) {
   const { scene, camera } = app;
   // trees that have just grown come in over their cards: the view draws again, and the shadows with it
   const trees = createTrees(app, fresh => { if (fresh) app.look.invalidateShadows(); app.invalidate(); });
-  let manifest = null, base = '', moved = true, fresh = true, last = 0, run = 0;
+  let manifest = null, base = '', moved = true, fresh = true, last = 0, run = 0, scale = 1; // scale: the resolution that the levels were last looked at for
   let farWant = '', farIn = false; // the run and the file of the town's trees asked for; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
@@ -53,14 +53,17 @@ export function createScenery(app) {
     });
   }
 
-  /** Called by the world for every tile, and for every far version, before it joins the scene. */
-  function prepare(root, tile, { far = false } = {}) {
+  /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene. */
+  function prepare(root, tile, { level = 0, standIn = false } = {}) {
+    // the last level brings the list of its square's trees (tools/web-export/levels.mjs): they stand without the full tiles
+    if (level) {
+      root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
+      app.look.decorate(root, level); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
+    }
     if (tile.file === 'far_houses.glb') flatNormals(root);
     trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
     app.look.decorate(root);
-    // a far version carries the list of its tile's trees (tools/web-export/trees_out.mjs): they stand
-    // while the full tile is not in memory
-    if (far) { trees.addFarVersion(tile.file, root); return; }
+    if (standIn) return;
     if (tile.file === 'far_houses.glb') root.traverse(o => { if (o.material) { o.material.envMapIntensity = 0.25; o.material.roughness = 0.95; } });
     if (isSkirt(tile) && manifest?.landcover) applyLandcover(root);
   }
@@ -185,12 +188,12 @@ export function createScenery(app) {
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
-  /** What waits for no picture: far versions, grass, the ground under the eye. */
+  /** What waits for no picture: levels, grass, the ground under the eye. */
   function lookRound(time) {
-    last = time; if (app.world.updateLods(true)) { app.look.mapChanged(true); app.invalidate(); }
+    last = time; scale = app.look.scale; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);
   }
-  /** Trees, far versions, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
+  /** Trees, levels, grass and shadows for the camera as it is now, whatever they were for (a cut in the film, a tool). */
   function refresh(time) { moved = fresh = false; trees.update(true); lookRound(time); app.look.invalidateShadows(); app.invalidate(); }
   // The `camera` event comes before the draw, so the trees of a picture are picked for that picture. The rest follows every REFRESH_MS; a change that came too soon after the last
   // look round is picked up on a later frame.
@@ -201,7 +204,8 @@ export function createScenery(app) {
     trees.tick();
     if (grassJob) grassStep();
     else if (grassRetry && time >= grassRetry) { grassRetry = 0; checkGrass(lookDown()); }
-    if (moved && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }
+    // a view that comes to rest gets its full resolution back (pace.js), and the levels that go with it
+    if ((moved || scale !== app.look.scale) && time - last >= REFRESH_MS) { if (fresh) refresh(time); else { moved = false; if (trees.follow()) app.invalidate(); lookRound(time); } }
   });
 
   return { prepare, release, trees, refresh, followSeason, get farTreesIn() { return farIn && trees.cardsSettled; }, get grass() { return grass.count; } };

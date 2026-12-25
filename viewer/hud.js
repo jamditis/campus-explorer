@@ -269,7 +269,7 @@ export function createHud(app) {
     if (!there) schedule(1000);
     else if (stale || nearDue()) schedule(0); // the other picture, after its gap
   }
-  /** A tile or its far version came in: the pictures that do not show it yet are old. */
+  /** A tile came in: the pictures that do not show it yet are old. */
   function onTile({ tile }) {
     const whole = addsToMap(tile, held, 1), close = !!nearFor && addsToMap(tile, nearHeld, 2, nearFor);
     if (whole) stale = true;
@@ -390,7 +390,7 @@ export function createHud(app) {
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
     app.on('tile', onTile),
-    app.on('far', onTile),
+    app.on('level', ({ square }) => square.tiles.forEach(tile => onTile({ tile }))),
     app.on('scene:complete', onComplete),
     app.on('scene:start', () => { stale = nearStale = true; held = nearHeld = heldBy([]); }),
   ];

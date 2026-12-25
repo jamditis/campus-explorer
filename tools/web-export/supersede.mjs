@@ -486,5 +486,4 @@ if (emptied.length) {
   console.error(`supersede: volumes would leave nothing in ${emptied.join('; ')}. Name what is new in the volume's \`keep\` list, or delete the tile's file if its area is gone.`);
   process.exit(1);
 }
-// the caller rebuilds the far versions (lod/) of these tiles
 console.log('CHANGED', [...changedTiles].join(' '));

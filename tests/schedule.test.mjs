@@ -206,16 +206,17 @@ test('missingSquares: each missing ground square once, none for tiles without on
 
 test('waitingTiles names each tile in view that holds the first view, with its load state', () => {
   const a = { ...tile(0, 0), state: 'ready', fails: 0, got: 1 };
-  const b = { ...tile(1, 0), bytes: 400, state: 'loading', fails: 2, got: 120, farLoading: true, farFails: 1, root: {} };
-  const c = { ...tile(2, 0), state: 'queued', got: 0, far: {} };
-  const shown = t => t.state === 'ready' || !!t.far;
+  const square = { rough: 7, files: [{ k: 1, fails: 2 }, { k: 2 }, { k: 3, root: {} }] };
+  const b = { ...tile(1, 0), bytes: 400, state: 'loading', fails: 2, got: 120, square, root: {} };
+  const c = { ...tile(2, 0), state: 'queued', got: 0, square: { rough: 1, files: [] } };
+  const shown = t => t.state === 'ready' || t.square?.rough < 2;
   assert.deepEqual(waitingTiles([a, b, c], shown, t => t === b), [
-    { file: 't_1_0.glb', state: 'loading', fails: 2, got: 120, bytes: 400, far: 'loading', farFails: 1, urgent: true },
+    { file: 't_1_0.glb', state: 'loading', fails: 2, got: 120, bytes: 400, urgent: true, square: { off: 7, in: [3], fails: 2 } },
   ]);
   assert.deepEqual(waitingTiles([a, c], shown), []);
-  // a tile never tried has no counters yet: they read as 0, and a far version never asked for as 'none'
+  // a tile never tried has no counters yet: they read as 0
   assert.deepEqual(waitingTiles([{ ...tile(3, 0), state: 'queued' }], shown),
-    [{ file: 't_3_0.glb', state: 'queued', fails: 0, got: 0, bytes: 1, far: 'none', farFails: 0, urgent: false }]);
+    [{ file: 't_3_0.glb', state: 'queued', fails: 0, got: 0, bytes: 1, urgent: false, square: null }]);
 });
 
 test('shownInView: a square\'s shrub leaves (late) never hold the first view; other tiles hold it until in or settled', () => {
@@ -223,10 +224,13 @@ test('shownInView: a square\'s shrub leaves (late) never hold the first view; ot
   assert.equal(shownInView(t({ late: true }), 3), true); // #620: the leaves file loads last and can take 30 s on a slow page
   assert.equal(shownInView(t({}), 3), false);
   assert.equal(shownInView(t({ state: 'ready' }), 3), true);
-  assert.equal(shownInView(t({ far: {} }), 3), true); // its far version stands in
+  const square = (rough, fails) => ({ square: { rough, files: [{}, { fails }] } });
+  assert.equal(shownInView(t(square(1.4)), 3), true); // a level stands in that is nearly as good from here
+  assert.equal(shownInView(t(square(5)), 3), false); // one that is not
+  assert.equal(shownInView(t({ ...square(5), state: 'ready' }), 3), false); // it is in, but the rest of its square is not
   assert.equal(shownInView(t({ state: 'error', fails: 3 }), 3), true); // settled after its retries
   assert.equal(shownInView(t({ state: 'error', fails: 2 }), 3), false);
-  assert.equal(shownInView(t({ farFails: 3 }), 3), true);
+  assert.equal(shownInView(t(square(Infinity, 3)), 3), true);
 });
 
 test('what is not seen from the start (clear) is left out of the first batch there, and only there', () => {

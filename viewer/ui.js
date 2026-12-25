@@ -86,19 +86,19 @@ export function createUI(app) {
   app.on('drawn', () => { if (waiting) lift(); });
   // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
   // (the first batch, scene:ready) and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
-  // square not in yet shows the land-coloured floor under the campus (world.js) until its far version, then its full
-  // tile, lands. A view from above shows the whole campus, so it waits until it is settled (every square in view in,
-  // full or far version, or settled after its retries, or data saver paused): the poster, a shared view, and a page the
+  // square not in yet shows the land-coloured floor under the campus (world.js) until a level of it, then its full
+  // tiles, land. A view from above shows the whole campus, so it waits until it is settled (every square in view stands,
+  // or has settled after its retries, or data saver paused): the poster, a shared view, and a page the
   // browser reloaded, whose address holds the last view. Under the poster it then cross-fades: the still and the live
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses).
   const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && app.treesIn() && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
-  // a far version or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
+  // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
-  // Failed far tiles can settle and move the bar, but only an attached tile counts as new data.
-  app.on('far', ({ tile }) => { if (tile.far) lastBytesAt = performance.now(); showView(); });
+  // A level that failed can settle and move the bar, but only one that is in counts as new data.
+  app.on('level', ({ square, level }) => { if (square.files[level - 1].root) lastBytesAt = performance.now(); showView(); });
   app.on('progress', p => {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
     if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }

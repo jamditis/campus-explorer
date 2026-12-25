@@ -5,10 +5,10 @@ import { Texture, SRGBColorSpace, MirroredRepeatWrapping, MeshStandardMaterial, 
 
 test('a tile resolves image URIs against its own folder, as the glTF spec says', () => {
   assert.equal(dirOf('t_0_0.glb'), '');
-  assert.equal(dirOf('lod/t_0_0.glb'), 'lod/');
+  assert.equal(dirOf('levels/1_0_0.glb'), 'levels/');
   assert.equal(resolveUri('./models/main/', 'tex/a.webp'), './models/main/tex/a.webp');
-  assert.equal(resolveUri('./models/main/lod/', '../tex/a.webp'), './models/main/tex/a.webp');
-  assert.equal(resolveUri('./models/main/' + dirOf('lod/t.glb'), '../tex/a.webp'), './models/main/tex/a.webp');
+  assert.equal(resolveUri('./models/main/levels/', '../tex/a.webp'), './models/main/tex/a.webp');
+  assert.equal(resolveUri('./models/main/' + dirOf('levels/t.glb'), '../tex/a.webp'), './models/main/tex/a.webp');
 });
 
 test('imageUri finds the image of a texture, through EXT_texture_webp, or null when it is embedded', () => {

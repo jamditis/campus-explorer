@@ -54,6 +54,8 @@ export function createPlants(THREE, later = fn => fn(), send = a => { a.needsUpd
     t.matrixAutoUpdate = false; t.matrix.copy(o.matrixWorld); t.matrixWorld.copy(o.matrixWorld); return t;
   }
 
+  /** Whether nothing above a plant hides it: a level of its square that is drawn in place of the tile has the plants in it. */
+  const shown = o => !o || (o.visible && shown(o.parent));
   const now = [[], [], []];
   /** Which plants of `g` stand in `view` (a frustum), by the version that draws at their distance. */
   function pick(g, view) {
@@ -79,7 +81,7 @@ export function createPlants(THREE, later = fn => fn(), send = a => { a.needsUpd
   /** The meshes that throw the shadows of the plants in `box`, the frustum of the shadow map, in the picture or not: put into the list `out`. */
   function cast(box, out) {
     for (const g of groups) {
-      if (!box.intersectsSphere(g.ball)) continue;
+      if (!box.intersectsSphere(g.ball) || !shown(g.list[0].parent)) continue;
       const all = lists(g).map((list, b) => g.shade[b] ??= list.map(shadeOf)); pick(g, box); lay(g, all, g.thrown);
       for (const list of all) for (const o of list) if (o.visible) out.push(o);
     }

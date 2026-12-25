@@ -23,7 +23,7 @@ test('a long glass wall is many rooms, and what is lit does not depend on the or
   assert.ok(new Set(a.map(p => p.room)).size >= 10, `${new Set(a.map(p => p.room)).size} rooms`);
   const back = lights([...wall].reverse()).reverse(), moved = lights(wall.map(p => p.map(v => v + 0.0004)));
   const same = (p, q) => p.filter((v, i) => v.room === q[i].room).length;
-  assert.ok(same(a, moved) >= 38, 'a fraction of a millimetre, as the far version of a tile has it'); assert.equal(same(a, back), 40, 'any order of the triangles');
+  assert.ok(same(a, moved) >= 38, 'a fraction of a millimetre, as a detail level of the tile has it'); assert.equal(same(a, back), 40, 'any order of the triangles');
 });
 test('a hall stays lit, and about the share of the rooms that shall be lit is', () => {
   assert.equal(lights([pane(0, 0, 6.5, 5)])[0].on, 0, 'one pane larger than a room is a hall or a stair: its light stays on');

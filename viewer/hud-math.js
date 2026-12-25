@@ -103,15 +103,19 @@ export function headingLabel(deg, point) {
   return `${point} ${d}°`;
 }
 
-// How much of a tile is in the scene: 2 the tile itself, 1 its far version, 0 nothing.
-const shown = t => (t.state === 'ready' ? 2 : t.far ? 1 : 0);
+const FINE = 0.4; // metres: a pixel of the close map picture. A level of a square that is nearer the truth shows in it as the tiles do
+// How much of a tile is in the scene: 2 the tile itself or as good, 1 a rough level of its square, 0 nothing.
+const shown = t => {
+  const own = t.state === 'ready' ? 2 : 0, of = t.square; if (!of) return own;
+  return Math.min(...of.cells.map(({ now }) => (now < 0 ? own : of.errors[now] <= FINE ? 2 : 1)));
+};
 
 /** What a map picture drawn now holds of each tile (`tiles`: app.world.tiles). */
 export const heldBy = tiles => new Map(tiles.map(t => [t.file, shown(t)]));
 
 /**
  * Whether tile `t`, which has just come in, adds to a map picture that holds `held`. `most` 1: the whole campus at 2 m a
- * pixel, where a far version is as good as the tile, and shrub leaves and rooms do not show; 2: the close picture, for the
+ * pixel, where every level is as good as the tile, and shrub leaves and rooms do not show; 2: the close picture, for the
  * tiles within `ext`. A tile that was dropped from memory and comes back adds nothing.
  */
 export function addsToMap(t, held, most, ext = null) {

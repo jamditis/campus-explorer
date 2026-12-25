@@ -1,6 +1,6 @@
 // What goes to the graphics chip, and when (viewer/upload.js): in steps, before a tile is shown.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { THREE, campus, glb } from './world-rig.mjs'; import { fakeGl } from './fake-gl.mjs';
+import { THREE, campus, glb, levelsOf } from './world-rig.mjs'; import { fakeGl } from './fake-gl.mjs';
 const { createLine, createUpload, STEP, REST } = await import('../viewer/upload.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -44,7 +44,7 @@ test('all that a tile draws is on the chip before, and its first picture sends n
   const two = blob(60); two.addGroup(0, 30, 0); two.addGroup(30, 30, 1);
   const hidden = new THREE.Mesh(blob(90), new THREE.MeshStandardMaterial()); hidden.visible = false; hidden.position.set(1e4, 0, 0);
   root.add(new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ map })), new THREE.Mesh(shape, new THREE.MeshStandardMaterial()), copies, new THREE.Mesh(two, [new THREE.MeshStandardMaterial(), new THREE.MeshBasicMaterial()]), hidden);
-  root.children[0].castShadow = true; root.visible = false; // as a far version waits
+  root.children[0].castShadow = true; root.visible = false; // as a level waits
   const into = new THREE.WebGLRenderTarget(4, 4); renderer.setRenderTarget(into); renderer.info.render.triangles = 77; take();
   await upload.send(root, [map]);
   assert.equal(take(), 64 * 64 * 4 + bytes(300) + bytes(30) + 50 * 64 + copies.instanceColor.array.byteLength + bytes(60) + bytes(90), 'each once');
@@ -84,16 +84,17 @@ test('a lost context holds up nobody, and what was there goes again when it is b
   f.lose(); f.back(); await f.upload.send(root, [map]); assert.equal(f.take(), bytes(300) + 256);
 });
 
-test('a tile takes the place of its far version when the chip has all of it', async () => {
-  const f = fakeGl(), renderer = new THREE.WebGLRenderer({ canvas: f.canvas, context: f.gl }), box = new THREE.BoxGeometry(1, 1, 1, 40, 40, 40), tiles = [], files = {};
-  for (let i = 0; i < 12; i++) { const t = `t_${i}.glb`; tiles.push({ file: t, center: [i * 160, 0], lod: 'lod/' + t }); files[t] = files['lod/' + t] = glb({ box, parts: [{ name: 'hall', at: [i * 160, 5, 0], size: [40, 10, 40] }] }); }
-  const { app, world, close } = await campus({ files, tiles, renderer, profile: 'lite' }), { camera } = app, look = () => { f.sent.buffers = 0; renderer.render(app.scene, camera); return f.sent.buffers; };
+test('a tile takes the place of a level when the chip has all of it', async () => {
+  const f = fakeGl(), renderer = new THREE.WebGLRenderer({ canvas: f.canvas, context: f.gl }), box = new THREE.BoxGeometry(1, 1, 1, 40, 40, 40), tiles = [], files = {}, hall = (i, name) => glb({ box, parts: [{ name, at: [i * 160, 5, 0], size: [40, 10, 40] }] });
+  for (let i = 0; i < 12; i++) { const t = `t_${i}.glb`; tiles.push({ file: t, center: [i * 160, 0] }); files[t] = hall(i, 'hall'); }
+  const levels = levelsOf(tiles, files, (k, t, name) => hall(t.center[0] / 160, name));
+  const { app, world, close } = await campus({ files, tiles, levels, renderer, profile: 'lite' }), { camera } = app, look = () => { f.sent.buffers = 0; renderer.render(app.scene, camera); return f.sent.buffers; };
   try {
-    camera.position.set(800, 300, 900); camera.lookAt(800, 0, 0); camera.updateMatrixWorld(); const late = world.tiles[9]; assert.ok(!late.root && late.far.visible);
-    assert.equal(look(), 0, 'what is in was there before the first picture: tiles and far versions');
+    camera.position.set(800, 300, 900); camera.lookAt(800, 0, 0); camera.updateMatrixWorld(); const late = world.tiles[9], low = () => late.square.files.some(f => f.root?.visible); world.updateLevels(); assert.ok(!late.root && low());
+    assert.equal(look(), 0, 'what is in was there before the first picture: tiles and levels');
     let joined = null; app.on('tile', ({ tile }) => { if (tile === late) joined = look(); }); f.sent.draws.length = 0; camera.position.set(1440, 2, 0); app.emit('drawn'); app.emit('camera');
-    for (let i = 0; i < 1000 && f.sent.draws.length < 1; i++) { assert.ok(late.far.visible && !late.root); await sleep(2); }
+    for (let i = 0; i < 1000 && f.sent.draws.length < 1; i++) { assert.ok(low() && !late.root); await sleep(2); }
     for (let i = 0; i < 1000 && joined === null; i++) await sleep(5);
-    assert.equal(joined, 0); assert.ok(late.root && !late.far.visible);
+    assert.equal(joined, 0); assert.ok(late.root.visible && !low());
   } finally { close(); }
 });

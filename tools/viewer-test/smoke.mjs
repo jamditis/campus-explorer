@@ -24,7 +24,7 @@ const step = async (name, fn) => {
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
-// The loader must have the whole first view (every square in view, with its far version) within 30 s of `ready`. The
+// The loader must have the whole first view (every square in view, in full or in one of its levels) within 30 s of `ready`. The
 // overlay no longer waits for it: it uncovers on the first frame after `ready` (the start squares and the ground), and
 // in software that first draw holds the page's thread for a minute or more (50 to 110 s measured on a Pi 5), so the
 // view is checked from the page's own events, not polled from here. The overlay lifts after that draw, so that wait
@@ -523,16 +523,18 @@ try {
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
       const near = () => p.evaluate(async () => {
-        const { squareDistance } = await import('./viewer/schedule.js'), { world, focus } = window.__campus.app, n = world.near, f = focus(), away = t => squareDistance(t, f.x, f.z);
-        const all = world.tiles.filter(t => t.center && t.lod), names = l => l.map(t => `${t.file} ${Math.round(away(t))} m`);
+        const { squareAway } = await import('./viewer/square-math.js'), { world, focus } = window.__campus.app, n = world.near, f = focus(), away = t => squareAway(t.square, { x: f.x, z: f.z });
+        const all = world.tiles.filter(t => t.square), names = l => l.map(t => `${t.file} ${Math.round(away(t))} m`);
         return { files: all.filter(t => t.root).length, held: n.held, cap: n.cap, waiting: n.waiting, missing: names(all.filter(t => !t.root && away(t) <= n.ring && !n.cut.includes(t.file))),
-          cut: Math.min(...all.filter(t => n.cut.includes(t.file)).map(away)), far: names(all.filter(t => t.root && away(t) > 1.5 * n.ring)) };
+          cut: Math.min(...all.filter(t => n.cut.includes(t.file)).map(away)), far: names(all.filter(t => t.root && away(t) > 1.5 * n.ring)),
+          levels: world.levels, empty: world.squares.filter(s => s.cells.some(c => c.now < 0)).map(s => s.at.join(' ')) };
       });
-      let n; for (let i = 0; i < 60; i++) { n = await near(); if (!n.waiting.length && !n.far.length) break; await p.waitForTimeout(500); }
-      console.log(`phone tiles: ${n.files} files near the walker, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB with those that always stay`);
+      let n; for (let i = 0; i < 60; i++) { n = await near(); if (!n.waiting.length && !n.far.length && !n.levels.waiting.length) break; await p.waitForTimeout(500); }
+      console.log(`phone tiles: ${n.files} files near the walker, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB with those that always stay; ${n.levels.in} files of the levels, ${Math.round(n.levels.held / 1e6)} of ${Math.round(n.levels.cap / 1e6)} MB`);
       assert.ok(n.held <= n.cap, `the tiles hold ${n.held} bytes`); assert.deepEqual(n.missing, [], 'within the ring and not in memory'); assert.deepEqual(n.far, [], 'far from the walker and still in memory');
+      assert.deepEqual(n.empty, [], 'squares with nothing in one of their cells'); assert.ok(n.levels.held <= n.levels.cap, `the levels hold ${n.levels.held} bytes`);
       assert.ok(!(n.cut < 60), `the cap leaves out a tile ${n.cut} m from the walker`);
-      // the tower clocks show the time of the campus; a phone holds all four, as their tiles have no far version
+      // the tower clocks show the time of the campus; a phone holds all four, as no level has them
       await p.waitForFunction(() => window.__campus.app.clocks.count === 4, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the four tower clocks are not in memory'));
       assert.deepEqual(await p.evaluate(() => {
         const { app: a } = window.__campus, seen = []; a.setTime(new Date('2026-06-10T19:43:00Z')); // 3:43 pm

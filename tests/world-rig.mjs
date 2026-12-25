@@ -43,15 +43,28 @@ export function glb({ parts, materials = [{ name: 'Brick' }], images = [], insid
 const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
 /**
- * A world of `files` (name -> bytes) with the manifest `tiles`, loaded. `prepare`, `release`, `profile`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
+ * The manifest's `levels` for `tiles` that stand each in a square of their own, one cell in each, 4 m high; their files go into `files`: a box of 4 m, 0.1 m
+ * thicker in each level, or what `make(level, tile, name)` gives (`name`: of the node).
+ */
+export function levelsOf(tiles, files, make = (k, _, name) => glb({ parts: [{ name, at: [0, 2, 0], size: [4, 4, 1 + k / 10] }] })) {
+  const squares = tiles.map(t => {
+    const [x, z] = t.center, id = t.file.replace('.glb', ''), names = [1, 2, 3].map(k => `levels/${k}_${id}.glb`);
+    names.forEach((name, i) => { files[name] ??= make(i + 1, t, `lv${i + 1}_${id}_0`); });
+    return { at: [x / 160, -z / 160], tiles: [t.file], whole: [], files: names, bytes: names.map(n => files[n].length), cells: [{ q: 0, box: [x - 80, 0, z - 80, x + 80, 4, z + 80] }] };
+  });
+  return { errors: [0.12, 0.25, 1], squares };
+}
+
+/**
+ * A world of `files` (name -> bytes) with the manifest `tiles` and `levels`, loaded. `prepare`, `release`, `profile`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
  * the camera stands `up` metres over `at`; `focus`: the place (Vector3) that an orbit view looks at; without it the camera walks; `renderer`: one of three.js (fake-gl.mjs).
  * `wait`: false gives the world back while it loads; `stream`: as world.load takes it.
  */
-export async function campus({ files, tiles, prepare = () => {}, release = () => {}, profile = 'full', at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, renderer = blind() }) {
+export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, renderer = blind() }) {
   const was = globalThis.fetch, asked = [];
   globalThis.fetch = async url => {
     const name = String(url.url ?? url).replace('./models/main/', ''); asked.push(name);
-    const body = name === 'manifest.json' ? JSON.stringify({ tiles: tiles.map(t => ({ bytes: files[t.file].length, ...t })) }) : files[name];
+    const body = name === 'manifest.json' ? JSON.stringify({ tiles: tiles.map(t => ({ bytes: files[t.file].length, ...t })), levels }) : files[name];
     return new Response(body ?? 'none', { status: body ? 200 : 404 });
   };
   const on = {}, app = {
@@ -61,11 +74,11 @@ export async function campus({ files, tiles, prepare = () => {}, release = () =>
     focus: v => v.copy(focus ?? app.camera.position), canvas: null,
   };
   app.camera.position.set(at.x, up, at.z);
-  const world = app.world = createWorld(app, prepare, release);
+  const world = app.world = createWorld(app, prepare, release); app.on('camera', () => world.updateLevels()); // as scenery.js does
   const all = new Promise(r => app.on('scene:complete', r));
   const loading = world.load({ focus: at, begin, stream, profile });
   if (!wait) return { app, world, asked, close() { world.dispose(); globalThis.fetch = was; } };
   await loading; await all;
-  for (let i = 0; i < 200 && tiles.filter(t => t.lod).length > world.lods; i++) await new Promise(r => setTimeout(r, 5));
+  for (let i = 0; i < 200 && world.levels.waiting.length; i++) await new Promise(r => setTimeout(r, 5));
   return { app, world, asked, close() { world.dispose(); globalThis.fetch = was; } };
 }

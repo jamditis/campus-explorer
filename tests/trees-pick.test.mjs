@@ -23,7 +23,7 @@ async function page(n = 72, r = 40, low = null) {
   const app = { scene, camera, renderer, look }, trees = createTrees(app), root = new THREE.Group();
   root.userData.treeList = treeRows(Array.from({ length: n }, (_, i) => { const x = r * Math.sin(i * 2 * Math.PI / n), z = r * Math.cos(i * 2 * Math.PI / n); return treeRecord('RedMaple', standIn([x, 6, z, 3, 4, 3, x, 0, z, 5])); }));
   if (low) { root.add(low); root.updateMatrixWorld(true); }
-  trees.prepare(root); if (low) trees.add(root, 'a.glb'); else trees.addFarVersion('a.glb', root); await trees.load(); for (let i = 0; i < 400 && !trees.cardsSettled; i++) await wait(5);
+  if (low) { trees.prepare(root); trees.add(root, 'a.glb'); } else trees.addLists({ 'a.glb': root.userData.treeList }); await trees.load(); for (let i = 0; i < 400 && !trees.cardsSettled; i++) await wait(5);
   const cards = scene.getObjectByName('tree_impostors'), turn = a => { camera.rotation.set(0, a * D, 0); camera.updateMatrixWorld(); };
   /** Until the trees near the eye are meshes and rest. */
   const grown = async () => { trees.update(true); await trees.grow(); for (let i = 0; i < 2000 && (trees.stats.grown.waiting || !trees.stats.grown.near); i++) { trees.update(true); trees.tick(); await wait(5); } for (let i = 0; i < 3; i++) { trees.update(true, true); trees.tick(); } };

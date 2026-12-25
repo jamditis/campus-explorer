@@ -40,7 +40,7 @@ export function createCinema(app) {
   const skips = [], joins = []; // the last shots that failed their checks, with the reason, and the last joins in ms (tests read them)
   const played = []; // the programmes shown since the page opened, so that each has its turn
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
-  for (const e of ['tile', 'far', 'scene:complete']) app.on(e, () => { came++; });
+  for (const e of ['tile', 'level', 'scene:complete']) app.on(e, () => { came++; });
   let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph, wanted = null;
 
   const root = document.createElement('div');
@@ -380,10 +380,11 @@ export function createCinema(app) {
     // the big views look over the whole campus and wait for all of it, but once a film and not while data saver holds
     // the rest back: they show without it too
     const big = c.far || !(c.subject || c.kind === 'keys'), whole = big && !gaveUp && !app.world.paused;
-    const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z));
+    const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || app.world.viewState().ready;
     for (;;) {
       for (const [x, z] of spots) app.world.prioritize(x, z);
-      if (loaded() && (!whole || app.state.complete)) break;
+      app.world.updateLevels(); // the campus as this shot sees it
+      if (loaded() && stands() && (!whole || app.state.complete)) break;
       if (performance.now() >= until) { if (whole && !app.state.complete) gaveUp = true; break; }
       await sleep(250); if (my !== token) return true;
     }

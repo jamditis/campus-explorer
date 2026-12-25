@@ -7,7 +7,7 @@ const HALL_LOOK = 245; // all windows of a hall: bright and nearly white (look.j
 const GAP = 0.3, CELL = [4.6, 3.9]; // metres: the frame between two panes of one window; the rooms behind a glass wall, along it and up
 
 /** Two numbers from 0 to 255 for a place, the same in every version of a tile. */
-function dice(x, y, z) {
+export function dice(x, y, z) {
   let h = Math.imul(Math.round(x), 73856093) ^ Math.imul(Math.round(y), 19349663) ^ Math.imul(Math.round(z), 83492791);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15;
   return [h & 255, (h >>> 8) & 255];

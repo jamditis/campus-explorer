@@ -34,7 +34,7 @@ const at = (t, i, packs = {}) => {
 test('packs are named geo/<20 hex>.bin, relative to the tile folder', () => {
   const n = '0123456789abcdef0123.bin';
   assert.equal(geoUri('t_0_0.glb', n), `geo/${n}`);
-  assert.equal(geoUri('lod/t_0_0.glb', n), `../geo/${n}`);
+  assert.equal(geoUri('lite/t_0_0.glb', n), `../geo/${n}`);
   assert.equal(geoName(`geo/${n}`), n);
   assert.equal(geoName(`../geo/${n}`), n);
   for (const u of [undefined, 'tex/x.webp', `x/geo/${n}`, 'geo/zz.bin', `geo/${n}.gz`]) assert.equal(geoName(u), null, u);

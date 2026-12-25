@@ -17,7 +17,7 @@ export function geoName(uri) {
   return m ? m[1] : null;
 }
 
-/** URI of pack `name` from file `file` (a path relative to models/main, e.g. `lod/t_0_0.glb`). */
+/** URI of pack `name` from file `file` (a path relative to models/main, e.g. `lite/town.glb`). */
 export function geoUri(file, name) {
   return '../'.repeat(file.split('/').length - 1) + 'geo/' + name;
 }

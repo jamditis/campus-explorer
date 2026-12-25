@@ -10,7 +10,7 @@ Open 3D models of New Jersey college campuses, built in Blender 4.5 LTS from fre
 index.html, app.js, look.js,    Viewer (no build step; import map points at vendor/). Architecture and
 style.css, viewer/              module contract: docs/VIEWER.md
 trees.js                        Per-tree level of detail for the viewer
-models/main/                    GLB tiles + labels/<tile>.json from tools/web-export; far versions, shared files, manifest.json
+models/main/                    GLB tiles + labels/<tile>.json from tools/web-export; detail levels, shared files, manifest.json
                                 and viewer/rooms.json are built into _site/ by tools/web-export/site.sh (Pages workflow), not committed
 vendor/                         Vendored three.js and helpers. Do not edit by hand
 blender/smoke_test.py           Headless Blender check run by CI

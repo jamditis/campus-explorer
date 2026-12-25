@@ -17,6 +17,7 @@ import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
+import { MODEL_BUDGET } from '../../viewer/offline.js';
 import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright, still } from './lib.mjs';
 
 // run again under the shots locks (flock on the working tree, whose site this serves, then the browser's folder) and a time limit that stops this run's whole process group
@@ -123,7 +124,7 @@ try {
   const shell = JSON.parse(swSource.match(/^const SHELL = (.*);$/m)[1]);
   assert.equal(visit[`shell-${build}`]?.files, Object.keys(shell).length, 'the whole shell is stored');
   assert.ok(visit.models?.files > 0, 'model files are stored');
-  assert.ok(visit.models.bytes <= 60e6, 'the lite budget holds');
+  assert.ok(visit.models.bytes <= MODEL_BUDGET.lite, 'the lite budget holds');
 
   await context.setOffline(true);
   await page.reload();
@@ -154,7 +155,7 @@ try {
   const dropped = order.filter(u => !kept.has(u)), keptOrdered = order.filter(u => kept.has(u));
   if (dropped.length && keptOrdered.length) assert.ok(before[dropped.at(-1)][1] <= before[keptOrdered[0]][1], 'a newer file was dropped before an older one');
   say(`budget ${target}: ${after.models.files} files, ${after.models.bytes} bytes kept, ${dropped.length} oldest dropped`);
-  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes: 60e6 }));
+  await page.evaluate(bytes => navigator.serviceWorker.controller.postMessage({ type: 'budget', bytes }), MODEL_BUDGET.lite);
 
   // 4. the manifest: a server error gives the stored copy; a changed one (a new export) drops the stored model files
   // whose names stay across exports, and keeps the content-hash ones

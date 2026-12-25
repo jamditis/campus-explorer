@@ -38,6 +38,7 @@ test('plants out of the picture are left out, and still throw their shadow: the 
   plants.cast(box, out); assert.deepEqual(out.map(c => [c.count, c.castShadow, c.parent]), [[2, true, null], [1, true, null]], 'two whole ones, a lighter one, and no place in the scene');
   assert.deepEqual([12, 28].map(i => out[0].instanceMatrix.array[i]), [10, 30]); assert.deepEqual(drawn(o), [1, 0, 0]); assert.ok(o.parent.children.every(c => !c.castShadow), 'what the picture shows throws none');
   out.length = 0; plants.cast({ intersectsSphere: () => false }, out); assert.deepEqual(out, []);
+  o.parent.visible = false; plants.cast(box, out); assert.deepEqual(out, [], 'a level of the square stands in place of the tile'); o.parent.visible = true;
 });
 
 test('nothing goes to the GPU while the same plants draw', () => {

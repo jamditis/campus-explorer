@@ -3,7 +3,7 @@
 // the tiles whose own are equal.
 // No three import: textures and materials here are anything with dispose().
 
-/** Folder part of a manifest path, with its slash: `lod/t_0_0.glb` -> `lod/`. */
+/** Folder part of a manifest path, with its slash: `levels/1_0_0.glb` -> `levels/`. */
 export function dirOf(path) {
   const i = path.lastIndexOf('/');
   return i < 0 ? '' : path.slice(0, i + 1);
