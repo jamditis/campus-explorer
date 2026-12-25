@@ -137,6 +137,7 @@ Measured on four cores without a graphics card, with other work on the machine.
 | Slow to grand | 7 to 17 s wide, 12 to 25 s tall | 6 to 7 h wide, 3 to 4 h tall |
 | Night drive | 14 s to film, 5 s to grade | about 6 h |
 | Loud | 2 to 21 s to film | 481 pictures in 79 min tall, 439 in 48 min wide |
+| Travel | 4 to 9 s to film, 0.3 to 1 s a frame to grade | 411 pictures in 54 min tall |
 
 ## The parts
 
