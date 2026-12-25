@@ -178,6 +178,9 @@ export function installStage() {
   };
   // what a frame's light is made of: the sun, the weather's clock, the wind's, the trains'
   function light(s) {
+    // The viewer bakes the sky's light anew only when the sun has moved about a degree (look.js setSun). In a time lapse
+    // that is every other picture or so, and the shade flickers: by way of another hour it is baked for every picture.
+    if (shot.lapse) app.setTime(new Date(s.time - 2400000), { step: true });
     if (+app.time.date !== s.time) app.setTime(new Date(s.time), { step: !!shot.lapse });
     app.trains?.film(s.train ?? 3 * 3600, { held: true }); // at three in the morning no train is on the line
     app.weather.hold(s.clock);
