@@ -3,7 +3,7 @@
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the far versions (lod/, lod.mjs), the lite profile's skirt
 # (lite/, skirt_lite.mjs) with the far houses and trees stood on it (ground_far.mjs) and its third of the plain before
-# New York (plain_lite.mjs), the ground taken out of the
+# New York (plain_lite.mjs), the land round the campus cut into pieces (land_split.mjs), the ground taken out of the
 # rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges
 # (ground_edges.mjs), the ground that paving hides taken out (buried.mjs), a list of the trees in place of their meshes
@@ -139,17 +139,20 @@ node ground_far.mjs "$S" | tail -1
 node farlite.mjs "$S"  # one in four of the town's trees, wider, for a phone (lite/far_trees.bin)
 node paint_lite.mjs "$S" | tail -1  # the lot markings at half size (lite/paint_*.webp)
 node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (lite/plain.glb)
+# 4a. the land round the campus in pieces (land_split.mjs), so what lies behind the visitor is not drawn: after the last
+# step that reads these files whole
+node land_split.mjs "$S"
 
-# 4a. the viewer grows its own trees: a list of them takes the place of the tree meshes, in the tiles and their far
+# 4b. the viewer grows its own trees: a list of them takes the place of the tree meshes, in the tiles and their far
 # versions (trees_out.mjs), so nobody loads meshes that the viewer throws away
 find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
 awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
 # a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
 node trees_ground.mjs "$S"
-# 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
+# 4c. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1
-# 4c. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
+# 4d. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1
 

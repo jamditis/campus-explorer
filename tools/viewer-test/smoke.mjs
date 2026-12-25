@@ -54,8 +54,9 @@ const viewReady = async pg => {
   await pg.waitForSelector('#load', { state: 'hidden' });
 };
 // The main page draws everything once (the second step); after that each page draws what the steps use. In software a
-// frame costs by its triangles: the far layers below are about 3 million of 4, and the idle sway redraws them without a
-// stop, so the steps would wait behind the queue of sent frames. Collision, picking and loading do not change.
+// frame costs by its triangles: the far layers below are 0.4 of the 2.1 million of the opening view and more of one near
+// the ground, and the idle sway redraws them without a stop, so the steps would wait behind the queue of sent frames.
+// Collision, picking and loading do not change.
 const FAR = { full: ['context', 'skirt', 'far_trees_cells'], lite: ['context'] };
 const lighten = (pg, names) => pg.evaluate(names => {
   const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
@@ -77,13 +78,15 @@ try {
   await step('every tile loads and draws', async () => {
     await waitFor(page, 'loaded');
     await app(() => window.__view.settle(1500));
-    const tris = await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); return r.info.render.triangles; });
+    // counted by a picture with a far layer and one without: each is in the frame, though only its pieces in view are (land_split.mjs)
+    const draw = () => app(() => { // the second picture of two: the first can draw the shadow map too. Read a pixel: the frames sent so far are done
+      const { renderer: r, look } = window.__campus.app; look.render(false); look.render(false);
+      const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return r.info.render.triangles;
+    });
     const gone = await app(names => names.filter(n => !window.__campus.app.world.group.parent.getObjectByName(n)), FAR.full);
     assert.deepEqual(gone, [], 'the far layers have other names now');
-    await lighten(page, FAR.full);
-    await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }); // the frames sent so far are done
-    const left = await app(() => window.__campus.app.renderer.info.render.triangles);
-    assert.ok(tris - left > 1e6, `${tris} triangles drawn, ${left} without the far layers: they are not in the frame`);
+    let tris = await draw();
+    for (const name of FAR.full) { await lighten(page, [name]); const left = await draw(); assert.ok(tris > left, `${tris} triangles drawn, ${left} without ${name}: it is not in the frame`); tris = left; }
   });
   await step('tools start', async () => {
     await page.waitForSelector('.hud-compass');
@@ -366,7 +369,7 @@ try {
     let s = await state();
     assert.deepEqual([s.owner, s.film, s.tour], ['tour', 'off', true], 'the tour takes the view from the film');
     await app(() => window.__campus.tools.tour.stop());
-    // input during a landing: a lite page (nine tiles in memory) flies to the place farthest from its view with every
+    // input during a landing: a lite page (the tiles near the view in memory) flies to the place farthest from its view with every
     // tile download held 5 s, so once the camera is there the landing waits for its tiles
     // The harness uses SwiftShader: a desktop visit without an override should start lite.
     const lite = await open(base, { width: 800, height: 500 });
@@ -474,7 +477,9 @@ try {
     // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
     // (it needs no frame while the view rests, as rain would)
     const fog = { timestamp: '2026-06-10T19:25:00+00:00', presentWeather: [{ intensity: null, modifier: null, weather: 'fog', rawString: 'FG' }], cloudLayers: [{ base: { value: 60 }, amount: 'OVC' }], visibility: { value: 400 }, temperature: { value: 16.7 } };
-    const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
+    // a small phone: Chrome here reports the memory of the machine
+    const init = () => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+    const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, init, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
     const p = phone.page;
     try {
       await viewReady(p); await lighten(p, FAR.lite);
@@ -488,7 +493,7 @@ try {
       const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
       await pick('clear'); await p.waitForFunction(() => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on, null, { timeout: PHONE_MS }).catch(() => assert.fail('a chosen weather is not in the address'));
       await pick('now'); s = await sky(); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
-      assert.equal(await p.evaluate(() => window.__campus.app.world.budget), 9);
+      assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
       await p.waitForSelector('#welcome', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the welcome card did not show'));
@@ -515,26 +520,18 @@ try {
       await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the close button does not close the info panel'));
       await p.tap('#fullscreen');
       await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the full screen button did not turn on'));
-      // tiles in memory stay within the budget (plus the slack that stops flip-flopping); a tile with no far version
-      // always stays, because nothing would stand in for it (world.js wanted), so only tiles with one count
-      // base tiles only: an interior or overlay tile rides along with the base tile whose square it reaches
-      // (nearestTiles), so a place with some, such as the welcome's Cole Hall view (cupola, Kasser access, street
-      // crossing), holds more tiles than home within the same budget
-      // tiles fetched for an earlier focus are released once loading ends (world.js pump): wait on that state
-      const base = () => window.__campus.app.world.tiles.filter(t => t.center && t.lod && !t.interior && !t.overlay && t.state === 'ready').length;
-      await p.waitForFunction(`(${base})() <= 11 && !window.__campus.app.world.tiles.some(t => t.state === 'loading')`, null, { timeout: 30000 }).catch(() => {});
-      const ready = await p.evaluate(base);
-      // riders stay bounded too: each one in memory rides with a base square the budget keeps (nearestTiles over
-      // budget plus slack), or has no far version and stays as such a base tile would (world.js wanted)
-      const riders = await p.evaluate(async () => {
-        const { nearestTiles } = await import('./viewer/schedule.js');
-        const w = window.__campus.app, f = w.focus(), keep = new Set(nearestTiles(w.world.tiles, { x: f.x, z: f.z }, w.world.budget + 2));
-        const r = w.world.tiles.filter(t => t.center && (t.interior || t.overlay) && t.state === 'ready');
-        return { n: r.length, loose: r.filter(t => !keep.has(t) && t.lod).map(t => t.file) };
+      // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
+      // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
+      const near = () => p.evaluate(async () => {
+        const { squareDistance } = await import('./viewer/schedule.js'), { world, focus } = window.__campus.app, n = world.near, f = focus(), away = t => squareDistance(t, f.x, f.z);
+        const all = world.tiles.filter(t => t.center && t.lod), names = l => l.map(t => `${t.file} ${Math.round(away(t))} m`);
+        return { files: all.filter(t => t.root).length, held: n.held, cap: n.cap, waiting: n.waiting, missing: names(all.filter(t => !t.root && away(t) <= n.ring && !n.cut.includes(t.file))),
+          cut: Math.min(...all.filter(t => n.cut.includes(t.file)).map(away)), far: names(all.filter(t => t.root && away(t) > 1.5 * n.ring)) };
       });
-      console.log(`phone tiles: ${ready} base, ${riders.n} riding along`);
-      assert.ok(ready <= 11, `${ready} centred tiles with a far version in memory`);
-      assert.deepEqual(riders.loose, [], 'riding tiles in memory with no kept base square under them');
+      let n; for (let i = 0; i < 60; i++) { n = await near(); if (!n.waiting.length && !n.far.length) break; await p.waitForTimeout(500); }
+      console.log(`phone tiles: ${n.files} files near the walker, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB with those that always stay`);
+      assert.ok(n.held <= n.cap, `the tiles hold ${n.held} bytes`); assert.deepEqual(n.missing, [], 'within the ring and not in memory'); assert.deepEqual(n.far, [], 'far from the walker and still in memory');
+      assert.ok(!(n.cut < 60), `the cap leaves out a tile ${n.cut} m from the walker`);
       // the tower clocks show the time of the campus; a phone holds all four, as their tiles have no far version
       await p.waitForFunction(() => window.__campus.app.clocks.count === 4, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the four tower clocks are not in memory'));
       assert.deepEqual(await p.evaluate(() => {

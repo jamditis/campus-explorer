@@ -121,14 +121,15 @@ export function installStage() {
   }
 
   // ---- the buildings in full ----
-  // The light profile keeps the tiles nearest the point the camera looks at, and the far versions of the rest. In a flight that
+  // The light profile keeps the tiles near the point the camera looks at, and the far versions of the rest. In a flight that
   // point goes far, and buildings would change on the way: it stands still for a shot (`hold`), with the same tiles in whatever was filmed before.
+  const FULL = 11; // squares: a shot is filmed with so many of them in full on every machine, however large the viewer's own ring is there (viewer/near-math.js)
   let hold = null, near = [];
   const focus = app.focus.bind(app); app.focus = (out = new THREE.Vector3()) => (hold ? out.set(...hold) : focus(out));
   async function holdTiles(at) {
     const { nearestTiles } = await import(new URL('viewer/schedule.js', document.baseURI).href);
-    hold = at; near = world.budget === Infinity ? [] : nearestTiles(world.tiles, { x: at[0], z: at[2] }, world.budget + 2); // 2: what the viewer leaves in memory anyway
-    for (const t of near) if (t.state !== 'ready') world.prioritize(...t.center);
+    hold = at; near = world.profile === 'lite' ? nearestTiles(world.tiles, { x: at[0], z: at[2] }, FULL) : [];
+    for (const t of near) world.prioritize(...t.center);
   }
 
   // ---- a shot ----
@@ -138,6 +139,7 @@ export function installStage() {
     if (app.renderer.getContext().isContextLost()) why.push('context');
     if (world.tiles.some(q => q.state === 'loading' || (q.farLoading && !q.far))) why.push('tiles');
     if (wanted && !wanted.every(([x, z]) => world.isLoaded(x, z))) { wanted.forEach(([x, z]) => world.prioritize(x, z)); why.push('ground'); }
+    for (const t of near) world.prioritize(...t.center); // else the viewer lets them go a minute after it was asked
     if (near.some(t => t.state !== 'ready' && !(t.fails > 2))) why.push('buildings');
     if (app.weather.ready === false) why.push('weather');
     if (!t.grown || t.grown.waiting) why.push('trees');

@@ -89,7 +89,7 @@ test('programmes: every row is a shot of the library or a kind the planner can m
     p.rows.forEach((r, i) => { if (r.join === 'match') assert.deepEqual([p.rows[i - 1].shot, r.shot], ['pad', 'cole'], id); });
   }
   assert.ok(PROGRAMMES.evening.needs.length === 0, 'one programme always plays');
-  for (const id of [...LITE.flat(), ...WALKS]) assert.ok(SHOTS[id] && !SHOTS[id].far, `${id} needs more than nine tiles`);
+  for (const id of [...LITE.flat(), ...WALKS]) assert.ok(SHOTS[id] && !SHOTS[id].far, `${id} needs far more than a few squares`);
   // the pictures of a walk (poses/film.json) are in the light it plays in
   for (const id of WALKS) assert.deepEqual(SHOTS[id].light, PROGRAMMES.evening.rows.find(r => r.slot === 'walk').light, id);
 });

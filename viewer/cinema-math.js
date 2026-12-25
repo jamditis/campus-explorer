@@ -11,7 +11,7 @@ import { shotPose } from './shot-math.js';
 const DEG = Math.PI / 180;
 /** Seconds with no input before the film starts by itself. */
 export const IDLE_SECONDS = 30;
-/** The lite profile keeps nine tiles near the orbit target: its shots stay this close to where the user was. */
+/** The lite profile keeps the tiles near the orbit target (near-math.js) and those of the shot (spotsOf): its shots stay this close to where the user was. */
 export const LITE_REACH = 350;
 /** Eye height of the ground-level and interior shots. */
 export const EYE = 1.65;
@@ -242,7 +242,7 @@ export function nextProgramme(played, { weathers = [], now = null, month = 9, pr
   return fits.sort((a, b) => played.lastIndexOf(a) - played.lastIndexOf(b))[0] ?? 'evening';
 }
 
-/** The lite profile's one programme: nine tiles near `focus`, so its opening, up to three groups of library shots within reach, three generated ones and its closing. */
+/** The lite profile's one programme, near `focus`: its opening, up to three groups of library shots within reach, three generated ones and its closing. */
 function liteRows(focus) {
   const c = focus ?? CENTRE, gap = g => Math.max(...g.map(id => Math.hypot(SHOTS[id].pos[0][0] - c[0], SHOTS[id].pos[0][2] - c[1])));
   const near = LITE.filter(g => gap(g) <= LITE_REACH).sort((a, b) => gap(a) - gap(b)).slice(0, 3).flat().map(id => ({ shot: id, join: id === 'cole' ? 'match' : undefined }));

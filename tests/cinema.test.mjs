@@ -167,7 +167,7 @@ test('a walk is one of the film\'s own, not always the same one, at a place no o
     seen.add(s.id);
   }
   assert.deepEqual([...seen].sort(), [...WALKS].sort(), 'each has its turn');
-  // the phone's film goes no farther than its nine tiles reach
+  // the phone's film goes no farther than LITE_REACH
   const [x, , z] = SHOTS[WALKS[0]].pos[0]; assert.equal(walk(planPlay({ places, graph, lite: true, focus: [x, z], rng: seeded(2) })).kind, 'keys');
   const made = walk(planPlay({ places, graph, lite: true, focus: [142, -520], rng: seeded(2) }));
   assert.equal(made.kind, 'walk'); assert.equal(made.subject.kind, 'building', 'it heads for a building');
