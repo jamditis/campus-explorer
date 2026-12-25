@@ -17,7 +17,9 @@ from bohnhall import model as bohn_hall
 from bondhouse import model as bond_house
 from calciahall import model as calcia_hall
 from carparcdiem import model as carparc_diem
+from ccisexterior import model as ccis_exterior
 from ccom import model as ccom_exterior
+from celsexterior import model as cels_exterior
 from chapinhall import model as chapin_hall
 from clocks import model as tower_clock
 from cloveroad import model as clove_road
@@ -28,6 +30,7 @@ from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
 from energyplant import model as plant_exterior
 from facade import doorleaf
+from felicianoexterior import model as feliciano_exterior
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
 from ground import sheet_material, sheet_uvs
@@ -76,6 +79,7 @@ from studentcenter import model as student_center
 from studentcenterannex import model as student_center_annex
 from studentcourt import model as student_court
 from tvmast import model as tv_mast
+from universityhallexterior import model as university_hall
 from villagecourt import model as village_court
 from villagehalls import model as village_halls
 from webster import diner
@@ -100,7 +104,9 @@ EXTERIOR_MODELS = {
     "bond_house": bond_house.build,
     "calcia_hall": calcia_hall.build,
     "carparc_diem": carparc_diem.build,
+    "ccis_exterior": ccis_exterior.build,
     "ccom_exterior": ccom_exterior.build,
+    "cels_exterior": cels_exterior.build,
     "chapin_hall": chapin_hall.build,
     "clove_road": clove_road.build,
     "cole_exterior": cole_exterior.build,
@@ -112,6 +118,7 @@ EXTERIOR_MODELS = {
     "district_energy_plant": energy_plant.build,
     "drop_in_center": drop_in_center.build,
     "energy_plant_exterior": plant_exterior.build,
+    "feliciano_exterior": feliciano_exterior.build,
     "filming_tower": filmtower.build,
     "finley_hall": finley_hall.build,
     "flight": village_court.build_flight,
@@ -187,6 +194,7 @@ EXTERIOR_MODELS = {
     "tower_clock": tower_clock.build,
     "trellis": shelters.build_trellis,
     "tv_mast_exterior": tv_mast.build,
+    "university_hall_outside": university_hall.build,
     "village_halls": village_halls.build,
     "wave_bench": cast_seats.build_bench,
     "yard_house": yard_house.build,

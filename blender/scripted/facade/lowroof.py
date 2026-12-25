@@ -159,11 +159,12 @@ def pipe(points, radius, sides=10):
     return _tube(points, [(radius * math.cos(t), radius * math.sin(t)) for t in turn], across)
 
 
-def square_pipe(points, wide, across):
+def square_pipe(points, wide, across, deep=None):
     """A square pipe through the points, with a mitre at each and two sides parallel to the
-    direction `across` in plan: its faces. It starts upright."""
-    h = wide / 2
-    skin, ends = _tube(points, [(-h, -h), (h, -h), (h, h), (-h, h)], across)
+    direction `across` in plan: its faces. It starts upright. With `deep` it is that much the
+    other way."""
+    h, d = wide / 2, (deep or wide) / 2
+    skin, ends = _tube(points, [(-h, -d), (h, -d), (h, d), (-h, d)], across)
     return [*skin, *ends]
 
 

@@ -1,0 +1,56 @@
+{
+ "zone": "universityhallexterior_arcade",
+ "buildings": [
+  {
+   "style": "university_hall_outside",
+   "name": "arcade",
+   "frame": {"origin": [-158.0, 267.0], "toward": [0.997314, -0.073238]},
+   "evidence": "Heights are metres NAVD88. The bowed front: the cap round its terrace in the airborne laser scan 2023 lies on one circle (outer edge 24.58 m from the middle, inner 24.0 m) between two straight ends at u -39.9; its top is 146.04 and the terrace 145.81. On that circle three arches with their panes, the lanterns, the base and the cornice are read in photographs with solved cameras, 062117_3460 and 062817_1675; they stand 15.3 degrees apart, and the edge of a fourth shows in 2j3ZqDc. The window in the western straight end is in 062817_1675. The east front: 100526_32275 from close by (the first and the third arch, the middle one in part, with posts that stand out before the rails, the base with the heights of its courses, lanterns, string course, both downpipes), 2j3ZqDc and 080514_5159.",
+   "unverified": "The eastmost arch of the bow, the window in its eastern straight end and the lantern in the middle of the east front stand behind trees in every photograph: they are built like their neighbours and are parts of their own. Trees also hide the feet of the arches. How deep the frames lie in their splayed openings (0.3 m) is read from how much of both sides one photograph shows.",
+   "unseen": [
+    {"name": "arch", "part": "_bow", "s": [15.2, 19.7], "u": [-44.5, -39.0], "z": [139.8, 144.7]},
+    {"name": "end_window", "part": "_bow", "s": [21.3, 23.3], "z": [140.5, 143.9]},
+    {"name": "lantern", "part": "_lanterns", "s": [34.0, 36.0], "u": [-12.8, -11.3]}
+   ],
+   "parts": {
+    "_bow": {
+     "bows": [{"front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "kind": "arch", "arches": [-29.35, -13.9, 1.35, 16.0, 31.5], "windows": [[[-12.2], "bow", 140.9], [[22.3], "bow", 140.9]], "ends": [[-13.9], [24.6]],
+      "z": [139.62, 145.81], "joints": 141.0, "back": -36.3, "floor": "paver"}],
+     "bands": [
+      {"what": "weathered", "front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "ends": [[-13.9], [24.6]],
+       "profile": [[-0.2, 145.7], [0.0, 145.7], [0.0, 145.62], [0.14, 145.62], [0.14, 145.7], [0.2, 145.71], [0.2, 145.75], [0.16, 145.76], [0.22, 145.84], [0.34, 145.93], [0.37, 145.94], [0.37, 146.03], [-0.2, 146.05]]},
+      {"what": "wall", "front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "ends": [[-13.85], [24.55]],
+       "profile": [[-0.1, 145.32], [0.07, 145.32], [0.07, 145.37], [0.04, 145.38], [0.04, 145.55], [0.07, 145.56], [0.07, 145.64], [-0.1, 145.64]]}
+     ]
+    },
+    "_bow_base": {"bases": [{"front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "gaps": [[[-12.2], 0.74], [-29.35, 2.2], [-13.9, 2.2], [1.35, 2.2], [16.0, 2.2], [31.5, 2.2], [[22.3], 0.74]], "ends": [[-13.8], [24.0]]}]},
+    "_east_wall": {
+     "blocks": [
+      {"ring": [[24.9, -30.4], [34.84, -30.4], [34.84, 12.0], [24.9, 12.0]], "z": [139.62, 154.28], "joints": [149.78], "sides": {"east": 1},
+       "windows": [{"side": "east", "kind": "wing", "at": [[-19.75], [-16.25, -14.0], [-10.1, -7.85], [-3.97, -1.71], [1.78], [4.86], [7.95]], "z": [146.38, 150.85]}],
+       "openings": [
+        {"side": "east", "kind": "round", "at": [-25.84], "z": [142.0, 147.78, 152.25]},
+        {"side": "east", "kind": "arch", "at": [-15.13, -8.98, -2.84]}
+       ],
+       "lines": [{"side": "east", "at": [-20.53, -12.05, -5.91], "z": [141.0, 145.32]}]}
+     ],
+     "bands": [
+      {"what": "frame", "path": [[34.84, -30.6], [34.84, 12.05]],
+       "profile": [[-0.05, 153.75], [0.03, 153.75], [0.03, 154.07], [-0.05, 154.07]]},
+      {"what": "wall", "path": [[34.84, -30.6], [34.84, 12.05]],
+       "profile": [[-0.05, 145.27], [0.06, 145.27], [0.08, 145.31], [0.08, 145.4], [0.1, 145.41], [0.1, 145.44], [0.05, 145.45], [0.05, 145.56], [0.12, 145.61], [0.12, 145.68], [0.1, 145.7], [-0.05, 145.71]]}
+     ],
+     "arms": [{"along": [[36.25, -30.0], [36.25, 11.0]], "z": 154.25, "eave": "arm_side", "ends": [0.8, 0.8]}],
+     "downpipes": [
+      {"on": [[34.84, -30.0], [34.84, 12.0]], "at": [-28.88, -17.95, -0.11, 10.4], "z": [154.25, 139.7], "eave": "strip_east", "jog": [141.45, 0.17]}
+     ]
+    },
+    "_east_base": {"bases": [{"front": {"on": [[34.84, -30.0], [34.84, 12.05]]}, "gaps": [[-15.13, 2.2], [-8.98, 2.2], [-2.84, 2.2]], "ends": [-30.0, 12.05]}]},
+    "_lanterns": {"lanterns": [
+     {"front": {"circle": [[4.79, -21.49], 24.2, -39.9]}, "at": [-21.68, -6.35, 8.63, 23.75]},
+     {"front": {"on": [[34.84, -30.4], [34.84, 11.6]]}, "at": [-19.77, -12.05, -5.91, 1.82]}
+    ]}
+   }
+  }
+ ]
+}

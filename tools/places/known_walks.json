@@ -1,5 +1,12 @@
 {
-  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them; \"grade\" is a slope in percent measured on the walk itself, where the bare earth heights do not have it. A walk with \"free_end\" (it stops at a door, or the next walk goes on there) needs no path at its last point. \"steps\" marks a stair.",
+  "about": "Walks that OpenStreetMap draws where nobody can walk: through a building's outline with no passage tag, or along a wall. It adds each one here as a path of its own and joins its two ends to the nearest path points. Viewer metres (x east, z south). \"bridge\" marks one whose deck is level: the heights are bare earth, so it gets no grade from them; \"grade\" is a slope in percent measured on the walk itself, where the bare earth heights do not have it. A walk with \"free_end\" (it stops at a door, or the next walk goes on there) needs no path at its last point. \"steps\" marks a stair. \"closed\" lists lines of OpenStreetMap that no path follows: today a hedge, a bed or a wall stands on them.",
+  "closed": [
+    {
+      "name": "Feliciano School of Business: the old path across the south lawn, through the hedge and the bed",
+      "points": [[-185.4, -106.2], [-184.3, -148.8], [-188.2, -152.6], [-199.0, -153.0], [-205.6, -154.2], [-210.1, -157.2], [-212.5, -160.8], [-213.2, -167.2]],
+      "source": "the model (blender/scripted/businessground/), after the 2020 aerial photograph and the 2023 LiDAR: OpenStreetMap still draws the path from before the lawn, its hedge and the bed were laid out"
+    }
+  ],
   "walks": [
     {
       "name": "Schmitt Hall south passage: from the quad, under the bridge to Finley Hall, to the path by Life Hall",
@@ -86,6 +93,53 @@
       "name": "Village at Little Falls: the walk along the ring road round the end of Williams Hall",
       "points": [[-186.8, -1049.8], [-187.2, -1048.9], [-188.4, -1049.0], [-190.3, -1050.7], [-193.5, -1054.7]],
       "source": "the model (blender/scripted/villagecourt/): OpenStreetMap cuts the corner through a garden wall; 2017 LiDAR and aerial photographs"
+    },
+    {
+      "name": "Feliciano School of Business: the walk along the soccer field's east stand to the south terrace",
+      "free_end": true,
+      "points": [[-226.4, -51.9], [-220.6, -82.6], [-214.7, -113.2], [-213.6, -121.0], [-213.1, -130.0], [-213.5, -152.6], [-213.4, -158.0], [-212.9, -164.7]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Feliciano School of Business: the walk behind the north stand to the Red Bulls Field House",
+      "free_end": true,
+      "points": [[-213.6, -164.6], [-223.0, -164.5], [-238.0, -164.9], [-244.0, -165.8], [-250.0, -168.1], [-256.0, -170.5], [-258.4, -170.3], [-261.0, -167.2], [-263.6, -165.0]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Feliciano School of Business: the walk from the south-west corner to the path up the bank",
+      "points": [[-272.2, -181.2], [-265.2, -175.6], [-258.4, -170.3]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Feliciano School of Business: across the south terrace to the two stairs",
+      "free_end": true,
+      "points": [[-213.4, -158.0], [-207.0, -158.2], [-191.4, -157.4]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Dickson Hall: the stair from the terrace at the School of Business",
+      "steps": true,
+      "free_end": true,
+      "points": [[-191.4, -157.4], [-181.6, -156.8]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Dickson Hall: the walk west of the north wing",
+      "points": [[-181.6, -156.8], [-181.5, -154.0], [-184.3, -117.6], [-185.4, -106.2]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Feliciano School of Business: the stair from the south terrace to the plaza",
+      "steps": true,
+      "points": [[-191.4, -157.4], [-191.2, -163.4], [-191.2, -183.5], [-191.2, -192.2]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
+    },
+    {
+      "name": "Feliciano School of Business: from the lots over the crosswalk to the north portal",
+      "free_end": true,
+      "points": [[-230.3, -247.3], [-222.2, -247.2], [-217.6, -234.0], [-218.6, -228.0], [-218.8, -218.6]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
     }
   ]
 }

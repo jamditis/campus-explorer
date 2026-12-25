@@ -1,0 +1,16 @@
+{
+ "zone": "ccisexterior",
+ "own_tiles": true,
+ "own_tiles_why": "The building stands on the ground of the area quads, whose tiles hold much more than the building. In tiles of its own it can be built and exported alone.",
+ "notes": "The Center for Computing and Information Science (formerly Mallory Hall) from outside. This area owns no ground, so there is no footprint. The bridge to Schmitt Hall belongs to schmitthall/ and runs to this building's south wall; the old bridge goes with that area's volumes.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_computing_and_information_science",
+    "ring": [[26.56, 189.01], [47.61, 237.65], [22.09, 248.69], [12.48, 226.48], [6.79, 228.94], [-0.28, 212.61], [5.41, 210.14], [1.04, 200.05]],
+    "keep": ["^(?!(?:CCIS_building|QF_CCIS_lettering|Roof_vent|el_vent_hoods|OS_skirt_sill_drip_grime))"],
+    "why": "The old building is the mesh CCIS_building with its letters. A ring takes it, not its name: the same mesh also holds the tiled roofs of the Center for Environmental and Life Sciences (54 triangles, 65 m to the east) and the old bridge. The ring stands 1.4 m outside the old eaves; in it go the old rooftop vents and their hoods, which are joined with those of other buildings, and the old streaks under the window sills. The ground and the walks inside the ring stay."
+   }
+  ]
+ }
+}

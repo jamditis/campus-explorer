@@ -3,6 +3,7 @@ and what it refuses."""
 
 import json
 import math
+import re
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,18 @@ import layout  # noqa: E402
 import supersede  # noqa: E402
 
 SQ = [[0, 0], [10, 0], [10, 10], [0, 10]]
+
+
+def touch(a, b):
+    """Has one ring a point of the other's outline (a point each metre) inside it?"""
+
+    def points(ring):
+        ring = [p[:2] for p in ring]
+        for (x, y), (u, v) in zip(ring, ring[1:] + ring[:1], strict=True):
+            n = max(1, round(math.dist((x, y), (u, v))))
+            yield from ((x + (u - x) * i / n, y + (v - y) * i / n) for i in range(n))
+
+    return any(geom.inside(q, *p) for q, r in ((a, b), (b, a)) for p in points(r))
 
 
 _load, _plans = layout.load, {}
@@ -91,6 +104,8 @@ class Volumes(unittest.TestCase):
         self.assertNotIn("scripted", supersede.check_volumes([dict(name="a", ring=SQ)])[0])
         with self.assertRaises(ValueError):
             supersede.check_volumes([dict(name="a", ring=SQ, scripted="yes")])
+        shared = supersede.check_volumes([dict(name="a", ring=SQ, scripted="shared")])
+        self.assertEqual(shared[0]["scripted"], "shared")
 
     def test_an_area_with_volumes_only_writes_no_footprint(self):
         with tempfile.TemporaryDirectory() as d:
@@ -283,6 +298,31 @@ class Volumes(unittest.TestCase):
             if f.exists():
                 vols = json.loads(f.read_text()).get("supersede", {}).get("volumes", [])
                 supersede.check_volumes(vols)
+
+    def test_a_volume_that_reaches_another_areas_own_tiles_names_what_it_takes(self):
+        """A ring that clears all old things but a list of names also clears what is built later.
+        It works on the shared tiles, or it names what goes: a keep pattern `^(?!Old_name)`."""
+        wide, own = [], {}
+        for d in layout.areas():
+            if not (d / "footprint.json").exists():
+                continue
+            plan = json.loads((d / "footprint.json").read_text())
+            vols = [v for v in plan.get("supersede", {}).get("volumes", []) if "ring" in v]
+            if plan.get("own_tiles"):  # its ground, or where its building's old model stood
+                old = re.compile(r"^old_|_old$|_in_shared_meshes$")
+                own[d.name] = [v["ring"] for v in vols if old.search(v["name"])]
+                if plan.get("footprint"):
+                    own[d.name].append(plan["footprint"])
+            for v in vols:
+                if v.get("scripted") is True and "(?!" not in "".join(v.get("keep", [])):
+                    wide.append((d.name, v))
+        self.assertGreater(sum(map(len, own.values())), 60)
+        for area, v in wide:
+            for name, rings in own.items():
+                if name != area:
+                    with self.subTest(area=area, volume=v["name"], reaches=name):
+                        ring = geom.expand(v["ring"], True)
+                        self.assertFalse(any(touch(ring, geom.expand(r, True)) for r in rings))
 
     def test_no_volume_names_a_tree_by_its_number(self):
         """The export makes copies of one mesh of the trees of a tile, and the copies carry the

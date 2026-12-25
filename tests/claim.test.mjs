@@ -59,6 +59,13 @@ test('a scripted volume cuts the other scripted areas\' tiles, a plain one the o
   assert.deepEqual(tileVolumes('sw_quadspapb_t_0_1.glb', area), []);
 });
 
+test('a volume for the shared tiles leaves the areas that have tiles of their own as they are', () => {
+  const shared = { name: 'c', scripted: 'shared' }, area = { own: ownTile('quads'), vols: [shared] };
+  for (const f of ['sw_t_-2_1.glb', 'sw_context.glb']) assert.deepEqual(tileVolumes(f, area), [shared], f);
+  for (const f of ['t_-2_1.glb', 'sw_quadsmcpb_t_-2_1.glb', 'sw_businessgroundmcpb_t_-2_1.glb', 'sw_tvtowermbpd_t_-1_3.glb']) assert.deepEqual(tileVolumes(f, area), [], f);
+  assert.deepEqual(activeVolumes({ volumes: [shared], skip: true }, true), [shared]);
+});
+
 test('an area that is not exported keeps its scripted volumes once its own tiles are published', () => {
   const plain = { name: 'a' }, scripted = { name: 'b', scripted: true }, volumes = [plain, scripted];
   assert.deepEqual(activeVolumes({ volumes }, false), volumes);

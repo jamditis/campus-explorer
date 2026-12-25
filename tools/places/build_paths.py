@@ -69,6 +69,7 @@ MIN_PIECE_M = 60.0  # disconnected pieces shorter than this in total are dropped
 ENTRANCE_REACH_M = 25.0  # how far from a building outline a path may be to count as its way in
 DOOR_M = 6.0  # a path dead end this close to a building outline is taken as a door (UNVERIFIED)
 WALL_M = 3.0  # any path point this close to the outline is taken as a way in too (UNVERIFIED)
+CLOSED_M = 1.0  # a path this close to a closed line of known_walks.json all along is that line
 WALK_JOIN_M = 2.0  # a known walk's end lies this close to a path point
 DOOR_REACH_M = (
     15.0  # how far a known door (known_doors.json) may be from the path point its routes end at
@@ -497,6 +498,19 @@ def join(nodes, edges, p) -> int | None:
     return split_edge(nodes, edges, *at) if at else None
 
 
+def drop_closed(nodes, edges, line) -> None:
+    """Take out the edges that run along `line` (known_walks.json, "closed"): both ends and the
+    middle within CLOSED_M of it, so a path that only crosses it stays."""
+    segs = list(zip(line, line[1:], strict=False))
+
+    def along(e):
+        a, b = nodes[e[0]], nodes[e[1]]
+        middle = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        return all(min(point_segment(p, *s) for s in segs) < CLOSED_M for p in (a, b, middle))
+
+    edges[:] = [e for e in edges if not along(e)]
+
+
 def regrade(nodes, edges, n, heights: Heights) -> None:
     """Measure each path piece at a known door's node on its own. The DEM is bare earth: past the
     door it is filled in under the building, and a grade taken over the whole path calls the level
@@ -582,6 +596,9 @@ def main(argv: list[str] | None = None) -> int:
     # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
     # ends to the nearest path point
     known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
+    # (before the walks join: none may end on a path that goes)
+    for c in known_walks["closed"]:
+        drop_closed(nodes, out_edges, [tuple(p) for p in c["points"]])
     led: set[int] = set()  # points of the walks to a known door: no other way in is guessed there
     for w in known_walks["walks"]:
         pts = [tuple(p) for p in w["points"]]
@@ -654,7 +671,7 @@ def main(argv: list[str] | None = None) -> int:
         ends = []
         reach = b["r"] + ENTRANCE_REACH_M
         for i, p in enumerate(nodes):
-            if i in led:
+            if i in led or (i < len(degree) and not degree[i]):
                 continue
             if abs(p[0] - b["x"]) > reach or abs(p[1] - b["z"]) > reach:
                 continue

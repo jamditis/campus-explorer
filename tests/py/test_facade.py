@@ -31,6 +31,7 @@ from facade import (  # noqa: E402
     metalroof,
     moulding,
     outline,
+    panes,
     patchwork,
     plates,
     relief,
@@ -38,6 +39,7 @@ from facade import (  # noqa: E402
     sheeting,
     steelwork,
     surround,
+    tiled,
     transoms,
     typed,
     unseen,
@@ -378,6 +380,12 @@ class LowRoof(unittest.TestCase):
         for x, y in foot:  # half its width along the wall and as much out from it
             self.assertAlmostEqual(abs(x * wall[0] + y * wall[1]), 0.05)
             self.assertAlmostEqual(abs(x * wall[1] - y * wall[0]), 0.05)
+
+    def test_a_flat_pipe_is_as_deep_as_told(self):
+        made = lowroof.square_pipe([(0, 0, 2), (0, 0, 0)], 0.08, (0.8, 0.6), 0.11)
+        self.assertAlmostEqual(volume(made), 0.08 * 0.11 * 2)
+        for x, y, _ in made[-1]:
+            self.assertAlmostEqual(abs(x * 0.8 + y * 0.6), 0.04)
 
     def test_tiles_and_caps_are_solid(self):
         made = lowroof.row([(0, 0, 1), (0, 1, 1)], [(1, 0), (1, 0)], 0.25, 0.4, 0.1)
@@ -864,6 +872,37 @@ class Fanlights(unittest.TestCase):
         self.assertEqual(loose(every(patchwork.skin(Line((0, 0), 0), made, 0.3))), [])
 
 
+class LaidTiles(unittest.TestCase):
+    """facade/tiled.py: slopes of any outline, and roofs between an eave and a crest."""
+
+    T = {
+        "pitch": 0.24, "radius": 0.09, "low": 0.03, "out": 0.02, "reach": 0.4,
+        "cap": {"length": 0.42, "radius": 0.12, "high": 0.11},
+    }  # fmt: skip
+    EAVE = [(0, 0, 1), (6, 0, 1), (6, 4, 1), (0, 4, 1), (0, 0, 1)]
+    CREST = [(2, 2, 2), (4, 2, 2), (4, 2, 2), (2, 2, 2), (2, 2, 2)]
+
+    def test_a_hipped_roof_is_the_same_from_its_points_and_from_its_slopes(self):
+        tops = tiled.planes(self.EAVE, self.CREST)
+        hips = list(zip(self.EAVE, self.CREST, strict=True))[:4]
+        plain = tiled.roof(self.EAVE, self.CREST, self.T, range(4))
+        self.assertEqual(tiled.laid(tops, hips, self.T), plain)
+
+    def test_slopes_that_meet_in_a_valley_close(self):
+        north = [(5, 3, 1), (1, 3, 1), (0, 2, 2), (5, 2, 2)]
+        east = [(1, 3, 1), (1, 6, 1), (0, 6, 2), (0, 2, 2)]
+        made = tiled.laid([north, east], [], self.T)
+        self.assertEqual(loose([f for _, faces in made for f in faces]), [])
+
+    def test_caps_far_up_have_fewer_parts(self):
+        plain, far = (
+            tiled.crown([(0, 0, 1), (4.2, 0, 1)], {**self.T, "cap": {**self.T["cap"], **more}})
+            for more in ({}, {"parts": 4})
+        )
+        self.assertEqual([len(dict(made)["round tile"]) for made in (plain, far)], [60, 40])
+        self.assertEqual(loose([f for _, faces in far for f in faces]), [])
+
+
 class MetalRoof(unittest.TestCase):
     """The hipped sheet roof: planes that meet, seams, caps, rail and eave as closed bodies."""
 
@@ -938,6 +977,26 @@ class Capitals(unittest.TestCase):
         self.assertAlmostEqual(right, 2.0, delta=0.02)
         self.assertAlmostEqual(low, 5.0, delta=0.01)
         self.assertAlmostEqual(high, 5.3, delta=0.01)
+
+
+class Panes(unittest.TestCase):
+    """The window whose bars stand before one pane."""
+
+    OPENING = {"a": (1.0, 4.0), "foot": 0.0, "head": [(1.0, 3.0), (4.0, 3.0)]}
+    BARS = {"bar": 0.1, "d": (0.2, 0.3), "pane": (0.31, 0.32)}
+
+    def test_the_mullions_can_be_stouter_than_the_other_bars(self):
+        wall = Line((0, 0), 0)
+        for own, wide, front in (({}, 0.1, 0.2), ({"post": (0.25, 0.12)}, 0.25, 0.12)):
+            made = panes.window(wall, self.OPENING, {**self.BARS, **own}, (2.5,), (1.5,))
+            self.assertEqual(loose(made["frame"]), [])
+            faces = [bounds([f]) for f in made["frame"]]
+            post = [b for b in faces if b[1] == (front, front) and abs(sum(b[0]) / 2 - 2.5) < 1e-6]
+            self.assertAlmostEqual(post[0][0][1] - post[0][0][0], wide)
+            rail = [b for b in faces if b[1] == (0.2, 0.2) and abs(sum(b[2]) / 2 - 1.5) < 1e-6]
+            rail = min(rail, key=lambda b: b[2][1] - b[2][0])
+            self.assertAlmostEqual(rail[0][1], 2.5 - wide / 2)
+            self.assertAlmostEqual(rail[2][1] - rail[2][0], 0.1)
 
 
 class Transoms(unittest.TestCase):

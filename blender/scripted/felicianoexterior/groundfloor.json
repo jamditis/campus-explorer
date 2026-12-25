@@ -1,0 +1,75 @@
+{
+ "zone": "felicianoexterior_groundfloor",
+ "buildings": [
+  {
+   "name": "groundfloor",
+   "style": "feliciano_exterior",
+   "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
+   "evidence": "The south side by drone (April 2023, 22 px/m): the plane of the arches (their middles stand under the middles of the window pairs only at u -22.06), their radius, the sills, panels and panes, the stone feet with their caps, the joints in the stucco of the piers. The north side by drone in the snow (January 2016): the places of five arches and the plane of the wall.",
+   "unverified": "Parts of their own: what stands in the depth of the northern arches, drawn after the southern ones, and the easternmost bay of the north side, which the stair bay hides. In text only: how deep the southern windows stand (0.95 m, read from the shadow and the slant of the view); the piers of the north side carry no joints, because no photograph shows whether they have any.",
+   "r": 1.975,
+   "crown": 142.15,
+   "z": [133.0, 143.1],
+   "thick": 1.0,
+   "back": 0.95,
+   "deep": 1.2,
+   "foot": 138.85,
+   "cap": [134.7, 134.87],
+   "cap_out": 0.06,
+   "joint": {"wide": 0.02, "deep": 0.012, "z": [134.95, 142.9], "level": 138.87},
+   "bay": {"foot": 133.0, "sills": [[[0.17, 0.1]], [[0.16, 0.1]]], "panel": 0.04, "lower": [134.95, 137.42]},
+   "windows": {
+    "deep": 0.05,
+    "thin": 0.045,
+    "arched": {"bar": 0.06, "post": 0.12, "thin": 0.06, "rails": [[0.96, 0.13], [1.56, 0.06], [2.13, 0.06], [2.71, 0.06]]},
+    "lower": {"bar": 0.06, "rails": [[0.63, 0.13], [1.25, 0.06], [1.83, 0.06]]}
+   },
+   "arcades": [
+    {
+     "name": "south_arcade",
+     "line": [[0, -22.06], 0],
+     "ends": [-12.97, 10.2],
+     "mids": [-9.03, -3.48, 2.07, 7.65],
+     "joints": [-12.0, -6.26, -0.71, 4.86],
+     "windows": {"south_arcade_windows": [-9.03, -3.48, 2.07, 7.65]}
+    },
+    {
+     "name": "south_wing_arcade",
+     "line": [[0, -22.06], 0],
+     "ends": [-29.215, -15.68],
+     "mids": [-25.34, -19.72],
+     "joints": [-28.36, -22.57, -16.79],
+     "windows": {"south_wing_windows": [-25.34, -19.72]}
+    },
+    {
+     "name": "north_arcade",
+     "line": [[0, 21.73], 180],
+     "ends": [0.6, -12.97],
+     "mids": [-2.85, -9.3],
+     "windows": {"north_arcade_windows_UNVERIFIED": [-2.85, -9.3]}
+    },
+    {
+     "name": "north_wing_arcade",
+     "line": [[0, 21.73], 180],
+     "ends": [-15.68, -29.215],
+     "mids": [-20.3, -26.05],
+     "windows": {"north_wing_windows_UNVERIFIED": [-20.3, -26.05]}
+    },
+    {
+     "name": "north_east_arcade",
+     "line": [[0, 21.73], 180],
+     "ends": [12.9, 6.7],
+     "mids": [9.9],
+     "windows": {"north_east_window_UNVERIFIED": [9.9]}
+    },
+    {
+     "name": "north_east_arcade_end_UNVERIFIED",
+     "line": [[0, 21.73], 180],
+     "ends": [19.8, 12.9],
+     "mids": [15.75],
+     "windows": {"north_east_end_window_UNVERIFIED": [15.75]}
+    }
+   ]
+  }
+ ]
+}

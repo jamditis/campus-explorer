@@ -149,6 +149,20 @@ class Quads(unittest.TestCase):
             with self.subTest(part):
                 self.assertEqual(any(re.search(p, part) for p in keep), stays)
 
+    def test_the_road_before_university_hall_lies_level_with_its_walk(self):
+        """In the 2023 scan the road is no higher than the flush bands and the walk beside it;
+        smoothed together with the banks on both sides it stood 0.1 to 0.15 m over them."""
+        level = court_steps.own_level(self.lay["surfaces"])
+        for walk, road, z in (
+            ((-117.0, 210.0), (-113.5, 210.0), 139.10),
+            ((-116.6, 222.0), (-112.7, 222.0), 139.20),
+            ((-116.3, 230.0), (-112.1, 230.0), 139.30),
+        ):
+            with self.subTest(y=road[1]):
+                self.assertAlmostEqual(level(*road), z, delta=0.03)
+                self.assertGreater(level(*walk), level(*road))
+                self.assertLess(level(*walk) - level(*road), 0.17)
+
     def test_a_chain_hangs_from_posts(self):
         """`details.chain` draws the chain only; its posts are points of the plan."""
         posts = [p["at"][:2] for p in self.lay["points"] if "at" in p]

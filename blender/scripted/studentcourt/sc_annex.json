@@ -26,6 +26,9 @@
   {"name": "sc tree south of the Annex 1", "kind": "tree", "at": [-86.5, 284.5], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "height": 9.5, "crown": 8, "species": "red_maple", "unverified": "species"},
   {"name": "sc tree south of the Annex 2", "kind": "tree", "at": [-74.3, 286.2], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "height": 6, "crown": 5, "species": "red_maple", "unverified": "species"},
   {"name": "sc tree south of the Annex 3", "kind": "tree", "at": [-73.2, 283.0], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "height": 6.4, "crown": 5, "species": "red_maple", "unverified": "species"},
-  {"name": "sc tree south of the Annex 4", "kind": "tree", "at": [-64.5, 283.4], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "height": 5.6, "crown": 4.5, "species": "red_maple", "unverified": "species"}
+  {"name": "sc tree south of the Annex 4", "kind": "tree", "at": [-64.5, 283.4], "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "height": 5.6, "crown": 4.5, "species": "red_maple", "unverified": "species"},
+  {"name": "sc tree at University Hall 1", "kind": "tree", "at": [-114.9, 292.2], "evidence": "3DEP 2023 LiDAR (crown and height); photo June 2017", "height": 10.2, "crown": 5.6, "species": "red_maple", "unverified": "species; trunk within a metre"},
+  {"name": "sc tree at University Hall 2", "kind": "tree", "at": [-114.0, 302.2], "evidence": "3DEP 2023 LiDAR (crown and height); photo June 2017", "height": 6.5, "crown": 4.4, "species": "red_maple", "unverified": "species; trunk within a metre"},
+  {"name": "sc tree at University Hall 3", "kind": "tree", "at": [-116.6, 304.4], "evidence": "3DEP 2023 LiDAR (crown and height); photo June 2017", "height": 7.0, "crown": 3.6, "species": "red_maple", "unverified": "species; trunk within a metre"}
  ]
 }

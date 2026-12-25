@@ -1,0 +1,32 @@
+{
+ "zone": "bg_court",
+ "notes": "",
+ "fields": {
+  "bg level of the light court": [[-165.0, 251.0, 140.05], [-152.0, 250.0, 140.05], [-140.0, 249.0, 140.05], [-164.0, 262.0, 140.05], [-150.0, 261.0, 140.05], [-139.0, 265.0, 140.05]]
+ },
+ "surfaces": [
+  {"name": "bg paving of the light court", "kind": "pavers", "field": "bg level of the light court", "colour": "#8d7461", "ring": [[-166.2, 249.5], [-138.6, 247.5], [-137.7, 266.0], [-160.3, 267.6], [-160.3, 264.3], [-166.0, 264.6]], "evidence": "NJ 2020 ortho and the newest NJ aerial (which lies 2 m further west here); 3DEP 2017 LiDAR (140.0 to 140.1)", "unverified": "kind of paving: brown in the aerials"},
+  {"name": "bg bed along the west wall", "kind": "mulch", "field": "bg level of the light court", "ring": [[-170.0, 250.0], [-166.2, 249.8], [-166.0, 264.6], [-160.3, 264.3], [-160.3, 268.0], [-168.4, 268.4]], "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "its south half, which lies in shadow"},
+  {"name": "bg bed behind the bench", "kind": "mulch", "layer": 6.6, "field": "bg level of the light court", "ring": [[-160.3, 262.2], [-158.0, 262.75], [-154.0, 264.55], [-148.8, 262.05], [-146.7, 262.2], [-146.7, 267.2], [-160.3, 267.9]], "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "what grows there"},
+  {"name": "bg stone ring of the planter", "kind": "concrete", "field": "bg level of the light court", "layer": 6.3, "colour": "#d8d2c4", "ring": [[-151.25, 257.17], [-151.15, 257.9], [-151.25, 258.63], [-151.78, 258.78], [-151.51, 259.26], [-151.96, 259.84], [-152.54, 260.29], [-153.02, 260.02], [-153.17, 260.55], [-153.9, 260.65], [-154.63, 260.55], [-154.78, 260.02], [-155.26, 260.29], [-155.84, 259.84], [-156.29, 259.26], [-156.02, 258.78], [-156.55, 258.63], [-156.65, 257.9], [-156.55, 257.17], [-156.02, 257.02], [-156.29, 256.54], [-155.84, 255.96], [-155.26, 255.51], [-154.78, 255.78], [-154.63, 255.25], [-153.9, 255.15], [-153.17, 255.25], [-153.02, 255.78], [-152.54, 255.51], [-151.96, 255.96], [-151.51, 256.54], [-151.78, 257.02]], "evidence": "NJ 2020 ortho and the newest NJ aerial; 3DEP 2017 LiDAR", "unverified": "that its ring has eight lobes; its height"},
+  {"name": "bg soil of the planter", "kind": "mulch", "layer": 6.6, "ring": [[-151.95, 257.9], [-152.1, 258.65], [-152.52, 259.28], [-153.15, 259.7], [-153.9, 259.85], [-154.65, 259.7], [-155.28, 259.28], [-155.7, 258.65], [-155.85, 257.9], [-155.7, 257.15], [-155.28, 256.52], [-154.65, 256.1], [-153.9, 255.95], [-153.15, 256.1], [-152.52, 256.52], [-152.1, 257.15]], "evidence": "NJ 2020 ortho; 3DEP 2017 LiDAR (140.2 to 140.3)", "unverified": "what stands in its middle: a pale round thing in the ortho of 2020"}
+ ],
+ "fences": [
+  {"name": "bg bench in an arc", "path": [[-158.0, 262.5], [-153.6, 264.6, 7.0], [-148.8, 261.8]], "thickness": 0.45, "height": 0.5, "top": 140.55, "colour": "#cfc6b6", "kind": "wall_stone", "evidence": "3DEP 2017 LiDAR (top 140.55); NJ 2020 ortho", "unverified": "its stone and its back"},
+  {"name": "bg rim of the planter", "path": [[-151.85, 257.9], [-152.01, 258.68], [-152.45, 259.35], [-153.12, 259.79], [-153.9, 259.95], [-154.68, 259.79], [-155.35, 259.35], [-155.79, 258.68], [-155.95, 257.9], [-155.79, 257.12], [-155.35, 256.45], [-154.68, 256.01], [-153.9, 255.85], [-153.12, 256.01], [-152.45, 256.45], [-152.01, 257.12], [-151.85, 257.9]], "thickness": 0.25, "height": 0.3, "colour": "#d8d2c4", "kind": "wall_stone", "evidence": "3DEP 2017 LiDAR; NJ 2020 ortho", "unverified": "its stone"}
+ ],
+ "points": [
+  {"name": "bg table in the light court 1", "kind": "table_chairs", "at": [-161.5, 262.0], "angle": 37, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg table in the light court 2", "kind": "table_chairs", "at": [-145.6, 260.4], "angle": 74, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg table in the light court 3", "kind": "table_chairs", "at": [-148.9, 253.6], "angle": 21, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg table in the light court 4", "kind": "table_chairs", "at": [-145.3, 251.4], "angle": 58, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg table in the light court 5", "kind": "table_chairs", "at": [-144.2, 254.9], "angle": 5, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg table in the light court 6", "kind": "table_chairs", "at": [-164.0, 253.5], "angle": 42, "chairs": 4, "evidence": "3DEP 2017 LiDAR (things 0.5 to 0.9 m high); NJ 2020 ortho", "unverified": "kind of table; tables move"},
+  {"name": "bg shrub in the light court 1", "kind": "clump", "at": [-167.8, 253.0], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"},
+  {"name": "bg shrub in the light court 2", "kind": "clump", "at": [-167.6, 257.0], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"},
+  {"name": "bg shrub in the light court 3", "kind": "clump", "at": [-167.4, 261.0], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"},
+  {"name": "bg shrub in the light court 4", "kind": "clump", "at": [-163.5, 266.2], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"},
+  {"name": "bg shrub in the light court 5", "kind": "clump", "at": [-157.0, 265.8], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"},
+  {"name": "bg shrub in the light court 6", "kind": "clump", "at": [-151.0, 265.6], "look": "green", "height": 1.1, "width": 1.3, "evidence": "NJ 2020 ortho and the newest NJ aerial", "unverified": "kind, height and single places"}
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "zone": "felicianoexterior_lowbuilding",
+ "buildings": [
+  {
+   "name": "lowbuilding",
+   "style": "feliciano_exterior",
+   "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
+   "evidence": "The airborne scan of 2023 for the eaves, crests, flat roofs, parapets and copings, for the ledge of the stone foot and the head of the door in the south annexe; one photograph from the south-west (undated, posted in October 2024, 0.3 m) for the south end: the walls, how far the eave reaches over them, the double door between two lamps, the dark coping and an arched opening on the west side.",
+   "unverified": "Parts of their own: the west wall of the low building with its foot, its north wall and the foot of its south wall; the walls of the north annexe; the stone foot of the west wing's west wall, which the photograph shows only beside the corner; the arched opening of the south annexe, of which it shows only a dark edge. In text only: the joints of the west wall.",
+   "unseen": [
+    {"name": "west_wall", "part": "_hall", "s": [-36.0, -35.4]},
+    {"name": "north_wall", "part": "_hall", "u": [10.8, 11.3]},
+    {"name": "south_foot", "part": "_hall", "key": "stone", "z": [132.9, 135.2]},
+    {"name": "south_foot", "part": "_hall", "key": "cap", "z": [132.9, 135.2]},
+    {"name": "north_annexe_walls", "part": "_north_annexe", "z": [132.9, 139.5]},
+    {
+     "name": "south_annexe_arch",
+     "part": "_south_annexe",
+     "s": [-34.21, -33.5],
+     "u": [-12.6, -11.3],
+     "z": [135.6, 138.3]
+    }
+   ],
+   "joint": [0.02, 0.012],
+   "door_back": 0.2,
+   "arch": {"back": 0.3, "frame": 0.08},
+   "foot": {
+    "stone": [[-0.03, 133.0], [0.24, 133.0], [0.24, 135.02], [-0.03, 135.02]],
+    "cap": [[-0.04, 134.98], [0.25, 134.98], [0.27, 135.0], [0.27, 135.06], [0.25, 135.08], [-0.04, 135.12]]
+   },
+   "coping": {
+    "wall": [[-0.03, 139.22], [0.05, 139.22], [0.07, 139.32], [0.16, 139.42], [0.18, 139.51], [-0.03, 139.51]],
+    "red": [[-0.27, 139.5], [0.24, 139.5], [0.27, 139.47], [0.27, 139.57], [0.25, 139.59], [-0.27, 139.57]]
+   },
+   "blocks": [
+    {
+     "name": "hall",
+     "ring": [[-35.48, -11.2], [-29.0, -11.2], [-29.0, 10.84], [-35.48, 10.84]],
+     "z": [133.0, 143.2],
+     "names": {"south": 0, "north": 2, "west": 3},
+     "top": "roof",
+     "foot": [2, 3, 0],
+     "joints": {"west": [-9.0, -4.6, -0.18, 4.24, 8.64]}
+    },
+    {
+     "name": "flat_roof",
+     "ring": [[-32.95, -8.7], [-29.0, -8.7], [-29.0, 8.34], [-32.95, 8.34]],
+     "z": [143.0, 144.45],
+     "names": {},
+     "top": "roof"
+    },
+    {
+     "name": "south_annexe",
+     "ring": [[-34.2, -12.76], [-29.0, -12.76], [-29.0, -11.0], [-34.2, -11.0]],
+     "z": [133.0, 139.54],
+     "names": {"south": 0, "west": 3},
+     "top": "paving",
+     "roof": 138.95,
+     "inset": [0.26, 0, 0, 0.26],
+     "coping": [3, 0],
+     "foot": [3, 0],
+     "doors": [{"side": "south", "at": [-32.95, -31.25], "z": [134.05, 136.96], "leaves": 2, "plain": true}],
+     "arches": [{"side": "west", "mid": -11.95, "r": 0.6, "foot": 135.7, "crown": 138.2}]
+    },
+    {
+     "name": "north_annexe",
+     "ring": [[-34.2, 10.64], [-29.0, 10.64], [-29.0, 12.42], [-34.2, 12.42]],
+     "z": [133.0, 139.54],
+     "names": {"north": 2, "west": 3},
+     "top": "paving",
+     "roof": 138.93,
+     "inset": [0, 0, 0.26, 0.26],
+     "coping": [2, 3],
+     "foot": [2, 3]
+    }
+   ],
+   "wing_foot": {
+    "paths": [[[-29.2, -12.95], [-29.2, -21.06]], [[-29.2, 20.73], [-29.2, 12.6]]],
+    "stone": [[-0.03, 133.0], [0.015, 133.0], [0.015, 134.78], [-0.03, 134.78]],
+    "cap": [[-0.04, 134.7], [0.075, 134.7], [0.075, 134.87], [-0.04, 134.87]]
+   }
+  }
+ ]
+}

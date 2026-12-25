@@ -27,10 +27,13 @@ export const claimRules = rules => ({ name: `${rules.name} claim`, footprint: ru
  * tile by the areas. */
 export const tileRules = (f, areas, claims) => (f.startsWith('sw_') ? claims.filter(c => !c.own.test(f)) : areas);
 
+/** The scripted tiles that hold every area without tiles of its own. */
+const SHARED = /^sw_(t_-?\d+_-?\d+|context)\.glb$/;
+
 /** Which of an area's volumes a tile is cut with: the plain ones on the other sources' tiles, those marked `scripted`
- * on the scripted tiles (sw_) that are not the area's own. */
+ * on the scripted tiles (sw_) that are not the area's own, those marked `scripted: 'shared'` on the shared ones only. */
 export const tileVolumes = (f, { own, vols }) =>
-  vols.filter(v => (f.startsWith('sw_') ? v.scripted && !own.test(f) : !v.scripted));
+  vols.filter(v => (f.startsWith('sw_') ? v.scripted && !own.test(f) && (v.scripted !== 'shared' || SHARED.test(f)) : !v.scripted));
 
 /** The volumes of an area that work in this run. An area that is not exported (`skip`) keeps its `scripted` ones once
  * its own tiles are published, as a claim does: a fresh export of a claimed area's tile must lose those pieces again. */

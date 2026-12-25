@@ -1,0 +1,114 @@
+{
+ "zone": "felicianoexterior_eastfront",
+ "buildings": [
+  {
+   "name": "eastfront",
+   "style": "feliciano_exterior",
+   "frame": {"origin": [-224, 196], "toward": [0.99768, -0.06802]},
+   "evidence": "A photograph of the front on the north half (June 2017, 40 px/m): the arches, the stone feet and their caps, the windows behind, the round relief, the joints. A drone photograph straight before the front (June 2017, 34 px/m): the same on the south half, and the terrace rail with its posts. A photograph from the lawn in the south (September 2021, 45 px/m): the end pier, which gives the front of the arcade and its thickness, the beam over the open end, the ceiling, the terrace wall with its coping, rail and pier. The 2023 scan: the terrace piers and the line of the rail.",
+   "unverified": "Parts of their own: the ceiling and the beam of the northern passage, which stands behind the arches as the southern one does, and the round relief in the southern arch beside the portal, which a tree hides. In text only: how deep the passage is (its wall is that of the storeys over it).",
+   "arcade": {
+    "face": 31.16,
+    "thick": 0.74,
+    "r": 1.89,
+    "crown": 142.86,
+    "z": [138.2, 143.34],
+    "joint": [0.02, 0.012],
+    "joint_z": [140.4, 143.0],
+    "cap": [
+     [-0.03, 140.17],
+     [0.045, 140.17],
+     [0.045, 140.235],
+     [0.08, 140.25],
+     [0.1, 140.28],
+     [0.1, 140.32],
+     [0.075, 140.35],
+     [-0.03, 140.35]
+    ]
+   },
+   "wainscot": {
+    "foot": 138.25,
+    "top": 139.76,
+    "out": 0.03,
+    "cap": [
+     [-0.03, 139.73],
+     [0.055, 139.73],
+     [0.055, 139.81],
+     [0.09, 139.825],
+     [0.11, 139.85],
+     [0.11, 139.91],
+     [0.09, 139.945],
+     [-0.03, 139.945]
+    ]
+   },
+   "cross": {"r": [0.41, 0.5], "bar": 0.035, "out": 0.035, "thin": 0.02, "parts": 24},
+   "halves": [
+    {
+     "name": "south",
+     "ends": [-22.85, -4.4],
+     "mids": [-19.05, -13.84, -8.59],
+     "joints": [-21.9, -16.45, -11.21, -5.62],
+     "ceiling": [[28.3, 30.6], [-22.7, -4.4], [143.2, 143.3]],
+     "beam": [[28.2, 30.6], [-22.82, -22.5], [142.73, 143.27]],
+     "wainscot": [[28.3, -21.34], [29.04, -21.34], [29.04, -11.17], [28.62, -11.17], [28.62, -4.4]],
+     "cross": [28.62, -8.5, 141.55],
+     "cross_mark": "_UNVERIFIED"
+    },
+    {
+     "name": "north",
+     "mark": "_UNVERIFIED",
+     "ends": [4.1, 22.48],
+     "mids": [8.29, 13.54, 18.75],
+     "joints": [5.28, 10.9, 16.11, 21.55],
+     "ceiling": [[27.5, 30.6], [4.1, 22.33], [143.2, 143.3]],
+     "beam": [[27.5, 30.6], [22.13, 22.45], [142.73, 143.27]],
+     "wainscot": [[28.62, 4.1], [28.62, 10.77], [29.04, 10.77], [29.04, 20.95], [27.6, 20.95]],
+     "cross": [28.62, 8.2, 141.55]
+    }
+   ],
+   "terrace": {
+    "foot": 134.6,
+    "top": 138.66,
+    "thick": 0.3,
+    "path": [[28.3, -22.865], [33.15, -22.865], [33.15, -10.9]],
+    "copings": [
+     [[28.3, -22.865], [30.435, -22.865]],
+     [[31.145, -22.865], [32.7, -22.865]],
+     [[33.15, -22.4], [33.15, -10.9]]
+    ],
+    "coping": [
+     [-0.35, 138.64],
+     [0.05, 138.64],
+     [0.05, 138.735],
+     [0.08, 138.75],
+     [0.1, 138.78],
+     [0.1, 138.83],
+     [0.08, 138.855],
+     [-0.38, 138.855],
+     [-0.4, 138.83],
+     [-0.4, 138.78],
+     [-0.35, 138.735]
+    ],
+    "piers": [
+     {"at": [32.885, -22.635], "half": 0.355, "z": [134.5, 140.22]},
+     {"at": [32.95, -10.72], "half": 0.355, "z": [138.2, 140.24]}
+    ],
+    "pier_cap": [[0.0, -0.2], [0.02, -0.17], [0.06, -0.11], [0.06, -0.095], [0.085, -0.09], [0.1, -0.045], [0.085, 0.0]],
+    "rail": [138.855, {
+     "top": 1.055,
+     "bars": [0.09, 0.93],
+     "post": 0.05,
+     "thin": 0.018,
+     "rise": 1.45,
+     "step": 0.125,
+     "past": [0.3, 0.17]
+    }],
+    "rails": [
+     {"line": [[0, -22.715], 0], "posts": [28.66, 29.46, 30.27]},
+     {"line": [[0, -22.715], 0], "posts": [31.31, 32.38]},
+     {"line": [[33.0, 0], 90], "posts": [-22.05, -21.25, -20.01, -18.77, -17.52, -16.28, -15.04, -13.79, -12.55, -11.31]}
+    ]
+   }
+  }
+ ]
+}

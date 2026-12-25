@@ -229,6 +229,8 @@ class Plan(unittest.TestCase):
     def test_a_volume_clears_each_old_dial_and_leaves_the_wall(self):
         vols = supersede.check_volumes(PLAN["supersede"]["volumes"])
         for name, c in CLOCKS.items():
+            if name.startswith("uh"):  # University Hall's old clocks go with the old building
+                continue
             at = dial.placer(c["centre"], c["facing"])
             x, y, z = at(0, 0, 0.12)  # where the old discs stood, 0.1 to 0.17 m off the wall
             here = [v for v in vols if geom.inside(v["ring"], x, y)]

@@ -84,7 +84,7 @@ const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map
 const volumeAreas = AREAS.map(rules => ({
   name: rules.name ?? '', RULES: hashOf(rules), own: ownTile(rules.name ?? ''),
   vols: activeVolumes(rules, readdirSync(dir).some(f => ownTile(rules.name ?? '').test(f))).map(v => ({
-    name: v.name, scripted: v.scripted === true, meshes: new Set(v.meshes ?? []), reg: v.ring ? region(v.ring) : null,
+    name: v.name, scripted: v.scripted ?? false, meshes: new Set(v.meshes ?? []), reg: v.ring ? region(v.ring) : null,
     above: v.above ?? null, below: v.below ?? null, keep: (v.keep ?? []).map(pattern),
   })),
 })).filter(a => a.vols.length);
@@ -448,7 +448,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.glb')).sort()) {
   dirty = true;
   console.log(`supersede ${name} ${f}: removed ${removed} triangles (${removedAll} whole primitives), cut ${cutN} at the outline, mended ${mended} corners`);
   }
-  // a volume takes from the other sources' tiles; one marked `scripted` from the other scripted areas' tiles instead
+  // a volume takes from the other sources' tiles; one marked `scripted` from the other scripted areas' tiles instead (`shared`: from those that areas share)
   for (const va of volumeAreas) {
     const vols = tileVolumes(f, va);
     if (vols.length && applyVolumes(doc, f, { ...va, vols }, came)) { dirty = true; takers.push(`${va.name} (${vols.map(v => v.name).join(', ')})`); }
