@@ -5,14 +5,11 @@
 /** Edge length of a tile square, metres. */
 export const TILE_SIZE = 160;
 
-/** Centred tiles kept in memory in the lite profile (phones). */
-export const LITE_TILES = 9;
-
 const HALF = TILE_SIZE / 2;
 // Ahead-of-viewer weighting for the tie-break key: 0.7x straight ahead, 1.3x straight behind.
 const AHEAD_WEIGHT = 0.3;
 
-function hasCentre(tile) {
+export function hasCentre(tile) {
   const c = tile && tile.center;
   return Array.isArray(c) && c.length >= 2 && Number.isFinite(c[0]) && Number.isFinite(c[1]);
 }
@@ -172,18 +169,9 @@ export function nearestTiles(tiles, focus, count) {
 }
 
 /**
- * The files a phone never loads although the visitor stands on them: centred tiles that are not among the LITE_TILES
- * nearest (nearestTiles) at the centre of one of their own squares. CI holds this at none (tools/ci/phone_tiles.mjs).
- */
-export function unreachableOnLite(tiles) {
-  return tiles.filter((t) => hasCentre(t)
-    && squaresOf(t).some(([x, z]) => !nearestTiles(tiles, { x, z }, LITE_TILES).includes(t))).map((t) => t.file);
-}
-
-/**
  * The files whose list of squares goes on more than two squares past their own: no building is that long, so the list is
- * wrong (manifest.py). squareDistance is 0 on every listed square, so such a tile takes one of a phone's few places for
- * full detail wherever the visitor stands. CI holds this at none (tools/ci/phone_tiles.mjs).
+ * wrong (manifest.py). squareDistance is 0 on every listed square, so such a tile takes a share of a phone's memory for
+ * full detail (near-math.js) wherever the visitor stands. CI holds this at none (tools/ci/phone_tiles.mjs).
  */
 export function reachesTooFar(tiles) {
   const far = 2.5 * TILE_SIZE;

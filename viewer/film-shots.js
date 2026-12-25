@@ -122,5 +122,5 @@ export const PROGRAMMES = {
 /** The walks: a row's `slot: 'walk'` shows one of them. Only where none is near (a phone far from them) is one made from the path network. */
 export const WALKS = ['cels', 'dickson', 'sprague', 'russ'];
 
-/** Shots small enough for the lite profile's nine tiles; those that belong together are one group. */
+/** Shots of a few squares, as a phone holds them in full (near-math.js); those that belong together are one group. */
 export const LITE = [['pad', 'cole'], ['figures'], ['portico'], ['amphitheatre']];
