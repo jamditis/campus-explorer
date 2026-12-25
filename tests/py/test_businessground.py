@@ -31,6 +31,7 @@ class Business(unittest.TestCase):
         cls.lay = layout.load(AREA)
         cls.level = staticmethod(court_steps.own_level(cls.lay["surfaces"]))
         cls.by_name = {f["name"]: f for f in cls.lay["fences"]}
+        cls.marks = json.loads((AREA / "yard.json").read_text())["markings"]
 
     def test_the_levels_of_the_scans(self):
         for (x, y), z in {
@@ -126,6 +127,72 @@ class Business(unittest.TestCase):
         ramp = [self.level(-189.5, 223.95 + 0.29 * i) for i in range(11)]
         self.assertAlmostEqual(ramp[-1] - ramp[0], 0.65, delta=0.05)
         self.assertLess(max(b - a for a, b in zip(ramp, ramp[1:], strict=False)) / 0.29, 0.36)
+
+    def test_the_rise_to_the_stair_bay_has_its_own_paving(self):
+        """The floor under the arcade is one level; where it shares a vertex with the rise to the
+        stair bay's door the rise was flat, and the door stood 0.17 m over its paving."""
+        rings = {s["name"]: s["ring"] for s in self.lay["surfaces"]}
+        floor, rise = rings["bg floor under the arcade"], rings["bg paving at the stair bay door"]
+        self.assertFalse(geom.inside(floor, -194.4, 216.6))
+        self.assertTrue(geom.inside(rise, -194.4, 216.6))
+        for x, y in floor:
+            if geom.inside(rise, x, y) or min(math.dist((x, y), p) for p in rise) < 0.05:
+                self.assertAlmostEqual(self.level(x, y + 0.02) or 138.88, 138.88, delta=0.02)
+        self.assertGreater(self.level(-194.8, 217.0), 139.03)
+
+    def test_the_marks_of_the_yard(self):
+        """Counted in the 2020 ortho: four lines and the islands' kerbs on both sides of the strip,
+        six stalls at the north kerb, three beside the portal's bed, 2.7 m each."""
+        stalls = [m for m in self.marks if m["type"] == "stalls"]
+        self.assertEqual(sorted(m["count"] for m in stalls), [3, 4, 4, 6])
+        for m in stalls:
+            self.assertAlmostEqual(math.dist(*m["line"]) / m["count"], 2.7, delta=0.05)
+
+    def test_a_wheelchair_rolls_from_the_lot_to_the_north_portal(self):
+        """The scan has the walk level with the lot beside the blue aisle, and the crossing meets
+        no kerb at either end."""
+        kerbs = [c["path"] for c in self.lay["curbs"]]
+        crossing = next(m for m in self.marks if m["name"] == "bg crosswalk to the north portal")
+        for way in ([(-223.5, 221.6), (-219.8, 221.6)], crossing["line"]):
+            for i in range(-4, 25):
+                x, y = (a + (b - a) * i / 20 for a, b in zip(*way, strict=True))
+                near = min(geom.line_distance([q[:2] for q in p], x, y) for p in kerbs)
+                with self.subTest(x=round(x, 2), y=round(y, 2)):
+                    self.assertGreater(near, 0.8)
+        z = [self.level(-223.0 + 0.2 * i, 221.6) for i in range(17)]
+        self.assertLess(max(abs(q - p) for p, q in zip(z, z[1:], strict=False)), 0.03)
+
+    def test_the_evergreens_of_the_yard(self):
+        """The drone photographs of June and October show them round the plant and the loop."""
+        kinds = {p["name"]: p["species"] for p in self.lay["points"] if p["kind"] == "tree"}
+        for name in ("bg tree, plant bed 1", "bg tree, north side of the loop 3"):
+            self.assertEqual(kinds[name], "white_pine")
+        self.assertEqual(kinds["bg tree, west island 1"], "red_maple")
+
+    def test_the_main_entrance_has_no_rim(self):
+        """Before University Hall's doors three areas meet; each edge carries the ground of the
+        2023 scan, not the old slab, whose rim stood 0.2 m high across the way in."""
+        both = [
+            [p for p in json.loads((SCRIPTED / a / "edge_heights.json").read_text())["samples"]]
+            for a in ("businessground", "studentcourt")
+        ]
+        for own, other in (both, both[::-1]):
+            near = [p for p in own if -117.8 < p[0] < -112.05 and 281.8 < p[1] < 283.1]
+            self.assertGreaterEqual(len(near), 6)
+            for p in near:
+                q = min(other, key=lambda q, p=p: math.dist(q[:2], p[:2]))
+                with self.subTest(at=p[:2]):
+                    self.assertLess(math.dist(p[:2], q[:2]), 0.6)
+                    self.assertAlmostEqual(p[2], q[2], delta=0.03)
+                    self.assertLess(p[2], 140.15)
+        slab = next(
+            v
+            for v in self.rules["supersede"]["volumes"]
+            if v["name"] == "bg_old_slab_at_the_main_entrance"
+        )
+        keep = re.compile(slab["keep"][0])
+        self.assertIsNone(keep.search("UH_front_court_ortho_UNVERIFIED"))
+        self.assertIsNotNone(keep.search("SW_ground_studentcourt_brick_pavers_-1_1"))
 
     def test_the_stair_has_the_risers_of_the_photographs(self):
         flights = [b for b in self.lay["buildings"] if b["style"] == "court_steps"]

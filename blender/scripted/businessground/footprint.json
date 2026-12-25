@@ -674,6 +674,32 @@
     "why": "core's maple beside University Hall, 1.5 m off the one the scan has (hall.json)"
    },
    {
+    "name": "bg_old_slab_at_the_main_entrance",
+    "ring": [
+     [
+      -118.4,
+      275.0
+     ],
+     [
+      -111.6,
+      275.0
+     ],
+     [
+      -111.6,
+      283.4
+     ],
+     [
+      -118.4,
+      283.4
+     ]
+    ],
+    "below": 141.0,
+    "keep": [
+     "^(?!UH_front_court_ortho)"
+    ],
+    "why": "slivers of the main model's slab before University Hall's main entrance: they stood 0.2 m high in the 0.1 m between this ground and studentcourt's"
+   },
+   {
     "name": "bg_lid_over_the_narrow_yard",
     "ring": [
      [
