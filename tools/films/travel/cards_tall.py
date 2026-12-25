@@ -765,6 +765,18 @@ def end():
     )
 
 
+# where the letters of each card stand: no dust falls there
+WORDS = dict(
+    title=(87, 281, 859, 987),
+    hill=(83, 598, 676, 1436),
+    timetable=(92, 871, 668, 1287),
+    locals=(288, 702, 788, 775),
+    seats=(149, 280, 926, 605),
+    lamps=(85, 262, 889, 671),
+    new_york=(126, 640, 844, 916),
+    no_people=(439, 303, 978, 765),
+    end=(80, 616, 925, 1322),
+)
 CARDS = dict(
     count4=lambda: leader(4),
     count3=lambda: leader(3),

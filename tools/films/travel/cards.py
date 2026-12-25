@@ -1496,6 +1496,7 @@ def end():
     )
 
 
+WORDS = {}  # boxes round the letters where no dust falls (cards_tall.py); this film has none
 CARDS = dict(
     count4=lambda: leader(4),
     count3=lambda: leader(3),

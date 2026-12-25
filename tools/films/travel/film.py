@@ -40,26 +40,40 @@ def model_frame(shot, f, folder=None):
     )
 
 
+def captions(shot, f):
+    """The words on the picture at frame f; they may stand over the cut to the next shot."""
+    spoken = [w for s in SHOTS for w in s["words"] if s is shot or w["last"] > s["last"]]
+    return [w for w in spoken if w["first"] <= f <= w["last"] and w.get("on") == "picture"]
+
+
+def lettered(shot, f):
+    """The vertical film has large words: the boxes where no dust falls on them."""
+    if not TALL:
+        return ()
+    if shot["kind"] == "card":
+        return [cards.WORDS[c] for c in [shot["card"]] if c in cards.WORDS]
+    return [
+        K.extent(*(w[k] for k in ("text", "size", "x", "y", "align"))) for w in captions(shot, f)
+    ]
+
+
 def raw(shot, f, folder=None):
     q = K.source_frame(f) - shot["first"]
     if shot["kind"] == "card":
         return cards.card(shot["card"])(max(0, q))
     im = model_frame(shot, f, folder)
-    for w in [
-        w for s in SHOTS for w in s["words"] if s is shot or w["last"] > s["last"]
-    ]:  # words may stand over the cut to the next shot
-        if w["first"] <= f <= w["last"] and w.get("on") == "picture":
-            im = K.caption(
-                im,
-                f,
-                w["text"],
-                w["size"],
-                w["x"],
-                w["y"],
-                w["align"],
-                w.get("shade", 1.0) if w in shot["words"] else 1.75,
-                w.get("ink"),
-            )
+    for w in captions(shot, f):
+        im = K.caption(
+            im,
+            f,
+            w["text"],
+            w["size"],
+            w["x"],
+            w["y"],
+            w["align"],
+            w.get("shade", 1.0) if w in shot["words"] else 1.75,
+            w.get("ink"),
+        )
     return im
 
 
@@ -78,7 +92,7 @@ def frame(f, folder=None):
     s = shot_at(f)
     im = raw(s, f, folder)
     lk = next((l for l in LEAKS if l - 9 <= f <= l + 34), None)
-    im = K.look(im, f, numbers(s, f), lk, 0, PLAN["frames"])
+    im = K.look(im, f, numbers(s, f), lk, 0, PLAN["frames"], lettered(s, f))
     if (
         s["name"] == "end"
     ):  # the crest goes on after the look, untouched; it only comes and goes with the projector's lamp
