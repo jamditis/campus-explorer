@@ -164,11 +164,11 @@ app.setLens = (deg, { near = 0.3, ease = false } = {}) => {
   if (deg !== null || !ease) camera.fov = fov = deg ?? FOV[app.state.mode];
   camera.updateProjectionMatrix();
 };
-/** Trees, far versions, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
+/** Trees, levels, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
 app.refreshView = () => { camera.updateMatrixWorld(); scenery.refresh(performance.now()); };
 /** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false);
-  try { app.look.renderPlain(camera2, target); } finally { app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); } // or the trees would stay as the map has them
+app.renderPlain = (camera2, target) => { const landBack = app.world.wholeLand(); scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false);
+  try { app.look.renderPlain(camera2, target); } finally { landBack(); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); } // or the trees would stay as the map has them
 };
 
 /** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
@@ -477,7 +477,7 @@ function orbit(dt) {
 // for their roofs then, a few in each frame.
 const AWAKE_MS = 15000, LINGER_MS = 600; // LINGER_MS: what asks for two pictures a second or more keeps it awake, or its steps would come unevenly
 let arrivedAt = 0, pads = 0;
-for (const type of ['tile', 'far']) app.on(type, () => { pace.arrived(); arrivedAt = performance.now(); });
+for (const type of ['tile', 'level']) app.on(type, () => { pace.arrived(); arrivedAt = performance.now(); });
 app.on('mode', () => pace.retry());
 app.on('scene:complete', () => pace.reset()); // frames between arriving tiles say little about the device
 addEventListener('gamepadconnected', () => { pads++; loop.rouse(); });
@@ -550,5 +550,5 @@ window.__campus = {
   goto(x, y, z, tx, ty, tz) { if (app.state.mode !== 'orbit') app.setMode('orbit'); cam.cancel(); camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); app.invalidate(); },
   groundAt: (x, z) => app.world.groundAt(x, z),
   get tools() { return ui.tools; }, get ride() { return app.ride; },
-  trees: scenery.trees, sky: nightSky, get lods() { return app.world.lods; }, get grass() { return scenery.grass; },
+  trees: scenery.trees, sky: nightSky, get levels() { return app.world.levels; }, get grass() { return scenery.grass; },
 };

@@ -120,6 +120,6 @@ test('a view rests when nobody can see it move: the last of a glide, and the pic
 test('what throws a shadow stands in the scene, on the layer of the picture and in no hidden group; culled for its size it still stands', () => {
   const scene = new THREE.Scene(), campus = new THREE.Group(), tile = new THREE.Group(), whole = new THREE.Group(), wall = new THREE.Mesh(); whole.add(wall); tile.add(whole);
   assert.equal(stands(wall, scene), false, 'not in yet'); campus.add(tile); scene.add(campus); assert.equal(stands(wall, scene), true);
-  wall.visible = false; assert.equal(stands(wall, scene), true); wall.layers.set(2); assert.equal(stands(wall, scene), false, 'the far version shows'); wall.layers.set(0);
+  wall.visible = false; assert.equal(stands(wall, scene), true); wall.layers.set(2); assert.equal(stands(wall, scene), false, 'on another layer nothing shows'); wall.layers.set(0);
   whole.visible = false; assert.equal(stands(wall, scene), false); whole.visible = true; campus.remove(tile); assert.equal(stands(wall, scene), false, 'gone from memory'); assert.equal(stands(new THREE.Mesh(), scene), false);
 });

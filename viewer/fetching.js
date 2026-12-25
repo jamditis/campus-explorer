@@ -1,4 +1,4 @@
-// Downloads for the tile streamer (viewer/world.js): one rule for every fetch of a full tile or a far version.
+// Downloads for the tile streamer (viewer/world.js): one rule for every fetch of a full tile or a lighter level.
 // A download that receives no bytes for STALL_MS fails. A failed download is tried again after retryWait(fails).
 // No DOM and no three: fetch is passed in by the tests.
 

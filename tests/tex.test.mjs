@@ -51,7 +51,7 @@ test('shared images are named by content hash, with the extension of their type'
 
 test('a tile refers to a shared image relative to its own folder', () => {
   assert.equal(texUri('t_0_0.glb', 'ab.webp'), 'tex/ab.webp');
-  assert.equal(texUri('lod/t_0_0.glb', 'ab.webp'), '../tex/ab.webp');
+  assert.equal(texUri('lite/t_0_0.glb', 'ab.webp'), '../tex/ab.webp');
   const n = '0123456789abcdef0123.webp';
   assert.equal(sharedName(`tex/${n}`), n);
   assert.equal(sharedName(`../tex/${n}`), n);
@@ -59,7 +59,7 @@ test('a tile refers to a shared image relative to its own folder', () => {
 });
 
 test('an image is shared when two or more tiles carry it; one tile keeps its own', () => {
-  const uses = new Map([['a.webp', new Set(['t_0_0.glb', 'lod/t_0_0.glb'])], ['b.webp', new Set(['t_0_0.glb'])]]);
+  const uses = new Map([['a.webp', new Set(['t_0_0.glb', 'lite/t_0_0.glb'])], ['b.webp', new Set(['t_0_0.glb'])]]);
   assert.deepEqual([...sharedSet(uses)], ['a.webp']);
   assert.deepEqual([...sharedSet(uses, Infinity)], []); // SHARE_TEX=0: nothing shared, everything embedded again
 });
@@ -73,7 +73,7 @@ test('the plan moves shared images out, takes single ones back in, and leaves th
     { index: 3, name: 'd.webp', uri: null },            // embedded, single
     { index: 4, name: null, uri: null },                // a type that is never shared
   ];
-  const plan = planFile('lod/t_0_0.glb', images, shared);
+  const plan = planFile('lite/t_0_0.glb', images, shared);
   assert.deepEqual([...plan], [[0, { uri: '../tex/a.webp' }], [1, { embed: 'b.webp' }]]);
   // a full tile names the same image from its own folder
   assert.deepEqual([...planFile('t_0_0.glb', [{ index: 2, name: 'c.webp', uri: '../tex/c.webp' }], shared)], [[2, { uri: 'tex/c.webp' }]]);
@@ -119,7 +119,7 @@ test('imagesOf lists each image with its bytes (embedded) or its URI (external)'
 
 test('a tool that writes a tile elsewhere names the shared files from its output folder', () => {
   const n = '0123456789abcdef0123.webp';
-  const refs = sharedRefs([`tex/${n}`, 'other.webp', null], 'models/main/t_0_0.glb', 'models/main/lod/t_0_0.glb');
+  const refs = sharedRefs([`tex/${n}`, 'other.webp', null], 'models/main/t_0_0.glb', 'models/main/lite/t_0_0.glb');
   assert.deepEqual([...refs], [[n, `../tex/${n}`]]);
   assert.deepEqual([...sharedRefs([`tex/${n}`], '/a/m/t.glb', '/a/m/t.glb')], [[n, `tex/${n}`]]);
 });

@@ -23,22 +23,43 @@ def write_glb(path, gltf):
 class GlbRefsTest(unittest.TestCase):
     def test_external_uris_relative_to_the_manifest(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "lod").mkdir()
+            (Path(d) / "lite").mkdir()
             images = [
                 {"uri": "../tex/a.webp"},
                 {"bufferView": 0, "mimeType": "image/webp"},
                 {"uri": "data:image/png;base64,AA"},
             ]
-            write_glb(Path(d) / "lod" / "t_0_0.glb", {"images": images})
+            write_glb(Path(d) / "lite" / "t_0_0.glb", {"images": images})
             write_glb(Path(d) / "t_0_0.glb", {"images": [{"uri": "tex/a.webp"}]})
             write_glb(Path(d) / "skirt.glb", {"asset": {}})
-            self.assertEqual(glb_refs.image_files(d, "lod/t_0_0.glb"), ["tex/a.webp"])
+            self.assertEqual(glb_refs.image_files(d, "lite/t_0_0.glb"), ["tex/a.webp"])
             self.assertEqual(glb_refs.image_files(d, "t_0_0.glb"), ["tex/a.webp"])
             self.assertEqual(glb_refs.image_files(d, "skirt.glb"), [])
 
+    def test_the_detail_levels_of_a_square_say_what_they_stand_for(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(glb_refs.level_squares(d))
+            (Path(d) / "levels").mkdir()
+            tiles, whole, box = ["t_-1_2.glb"], ["sw_clocks_t_-1_2.glb"], [0, 1, 2, 3, 4, 5]
+            for level, error in ((1, 0.12), (2, 0.25)):
+                square = {"at": [-1, 2], "level": level, "error": error, "tiles": tiles}
+                square |= {"whole": whole, "boxes": [None, box, None, None]}
+                scene = {"extras": {"square": square}}
+                write_glb(Path(d) / "levels" / f"{level}_-1_2.glb", {"scenes": [scene]})
+            (Path(d) / "leaves_t_-1_2.glb").write_bytes(b"")
+            got = glb_refs.level_squares(d)
+            self.assertEqual(got["errors"], [0.12, 0.25])
+            (entry,) = got["squares"]
+            self.assertEqual(entry["tiles"], ["t_-1_2.glb", "leaves_t_-1_2.glb"])
+            self.assertEqual((entry["at"], entry["whole"]), ([-1, 2], whole))
+            self.assertEqual(entry["files"], ["levels/1_-1_2.glb", "levels/2_-1_2.glb"])
+            sizes = [(Path(d) / f).stat().st_size for f in entry["files"]]
+            self.assertEqual(entry["bytes"], sizes)
+            self.assertEqual(entry["cells"], [{"q": 1, "box": box}])
+
     def test_geometry_packs_are_files_the_tile_names(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "lod").mkdir()
+            (Path(d) / "lite").mkdir()
             gltf = {
                 "images": [{"uri": "../tex/a.webp"}],
                 # the binary chunk and the meshopt fallback buffer have no URI; a pack does
@@ -48,9 +69,9 @@ class GlbRefsTest(unittest.TestCase):
                     {"uri": "../geo/p.bin", "byteLength": 4},
                 ],
             }
-            write_glb(Path(d) / "lod" / "t_0_0.glb", gltf)
-            self.assertEqual(glb_refs.uri_files(d, "lod/t_0_0.glb"), ["tex/a.webp", "geo/p.bin"])
-            self.assertEqual(glb_refs.image_files(d, "lod/t_0_0.glb"), ["tex/a.webp"])
+            write_glb(Path(d) / "lite" / "t_0_0.glb", gltf)
+            self.assertEqual(glb_refs.uri_files(d, "lite/t_0_0.glb"), ["tex/a.webp", "geo/p.bin"])
+            self.assertEqual(glb_refs.image_files(d, "lite/t_0_0.glb"), ["tex/a.webp"])
 
     def test_the_box_of_a_tile_leaves_out_meshes_drawn_as_copies(self):
         # Trees, shrubs and posts are one mesh at the world's origin and a list of places.

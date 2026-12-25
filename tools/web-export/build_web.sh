@@ -8,9 +8,9 @@
 #   Scripted tile positions stay as floats when compressed so ground boundaries line up across meshes and tiles.
 #   SITE   = viewer checkout to publish into (default: this repo); tiles land in $SITE/models/$SCENE
 #   ONLY   = "t_0_0 context" to rebuild some tiles; SKIP_PLAN=1 to reuse the last chunk plan
-#   REPACK=1 = run this version's compact and far-version steps on the other sources' published tiles too
+#   REPACK=1 = run this version's compact step on the other sources' published tiles too
 #   TREE_INSTANCE=0 leaves trees used 2 to 4 times in a tile to optimize (joined into one plain mesh), as before
-#   What several tiles share (far versions, shared images and geometry, lists of the trees, manifest.json) is not
+#   What several tiles share (detail levels, shared images and geometry, lists of the trees, manifest.json) is not
 #   committed: tools/web-export/site.sh makes it when the site is built (.github/workflows/pages.yml, #136).
 #   This script leaves each tile final and writes one snapshot label per tile it exported (models/main/labels/<tile>.json)
 #   and, for north, the superseded-ground list (models/main/hide.json).
@@ -204,7 +204,7 @@ cp $W/inst_filter.mjs $W/geoshare.mjs $W/pack.mjs $W/tex.mjs ./
 node inst_filter.mjs $S/*.glb | tail -1; [ "${PIPESTATUS[0]}" -eq 0 ] || fail "instance filters"
 # far trees under 4 px wide: fewer, wider crowns, same covered area (far_thin.py; a second run changes nothing)
 if [ -e $S/far_trees.bin ]; then python3 $W/far_thin.py $S/far_trees.bin || fail "far trees"; fi
-# Images and geometry stay inside each tile; site.sh shares them, builds the far versions and the manifest.
+# Images and geometry stay inside each tile; site.sh shares them, builds the detail levels and the manifest.
 # Here only the exported tiles' snapshot labels (labels/<tile>.json) and north's superseded ground (hide.json).
 LABEL_TILES="$EXPORTED" OUT=$S python3 $W/manifest.py || fail "labels"
 # no small piece in the air: a node or GPU instance under 15 m across needs other geometry within 3 m that reaches

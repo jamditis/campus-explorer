@@ -1,5 +1,5 @@
 // Store each image that two or more published tiles carry once, as DIR/tex/<content hash>.<ext>, and let the
-// tiles refer to it by URI (tex.mjs). Works on published tiles (DIR/*.glb and DIR/lod/*.glb), so it needs no
+// tiles refer to it by URI (tex.mjs). Works on published tiles (DIR/*.glb), so it needs no
 // .blend. An image only one tile carries stays inside that tile; a shared file no tile names any more is
 // deleted; an image that is no longer shared goes back into its tile. Geometry bytes are copied, not decoded.
 //   node share_tex.mjs DIR            (site.sh runs it before share_geo and manifest.py)
@@ -11,8 +11,7 @@ import { parseGlb, buildGlb, contentName, sharedName, sharedSet, planFile, rewri
 const args = process.argv.slice(2), embedAll = args.includes('--embed'), dir = args.find(a => !a.startsWith('--'));
 if (!dir) { console.error('usage: node share_tex.mjs DIR [--embed]'); process.exit(2); }
 const texDir = join(dir, 'tex');
-const list = d => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)).filter(f => f.endsWith('.glb')).sort().map(f => (d ? `${d}/${f}` : f)) : []);
-const files = [...list(''), ...list('lod')];
+const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const size = f => statSync(f).size;
 const texFiles = () => (existsSync(texDir) ? readdirSync(texDir) : []);
 const before = files.reduce((s, f) => s + size(join(dir, f)), 0) + texFiles().reduce((s, f) => s + size(join(texDir, f)), 0);

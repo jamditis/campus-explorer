@@ -1,6 +1,8 @@
-// Tile load order. Pure: no imports, no DOM.
+// Tile load order. Pure: no DOM.
 // Tile centres are [x, z] in three.js viewer metres (x east, -z grid north); each tile is a
 // TILE_SIZE square around its centre.
+
+import { ROUGH } from './square-math.js';
 
 /** Edge length of a tile square, metres. */
 export const TILE_SIZE = 160;
@@ -65,25 +67,27 @@ export function tilesInView(tiles, sees) {
 }
 
 /**
- * The tiles of `seen` for which `shown(tile)` is false, each as { file, state, fails, got, bytes, far, farFails, urgent }:
- * `far` is 'in', 'loading' or 'none'; `urgent` is `isUrgent(tile)`. What still holds the first view, for a failure
- * message (#620).
+ * The tiles of `seen` for which `shown(tile)` is false, each as { file, state, fails, got, bytes, square, urgent }:
+ * `square` is { off, in, fails } of its square, the pixels that it is drawn off, its levels in memory and how often one of
+ * them failed, or null; `urgent` is `isUrgent(tile)`. What still holds the first view, for a failure message (#620).
  */
 export function waitingTiles(seen, shown, isUrgent = () => false) {
   return seen.filter(t => !shown(t)).map(t => ({
-    file: t.file, state: t.state, fails: t.fails ?? 0, got: t.got ?? 0, bytes: t.bytes,
-    far: t.far ? 'in' : t.farLoading ? 'loading' : 'none', farFails: t.farFails ?? 0, urgent: isUrgent(t),
+    file: t.file, state: t.state, fails: t.fails ?? 0, got: t.got ?? 0, bytes: t.bytes, urgent: isUrgent(t),
+    square: t.square ? { off: t.square.rough, in: t.square.files.filter(f => f.root).map(f => f.k), fails: Math.max(...t.square.files.map(f => f.fails ?? 0)) } : null,
   }));
 }
 
 /**
- * Whether a tile in view no longer holds the first view (world.viewState): it is in, its far version stands in, or
- * it or its far version has failed `settle` times in a row (a waiter goes ahead over a hole then). A square's shrub
- * leaves (`late`, tools/web-export/leaves.mjs) never hold it: they load after everything else, and on a slow page
- * that file alone took over 30 s (#620), so the opening picture lifts first and the hedges fill in after.
+ * Whether a tile in view no longer holds the first view (world.viewState). Its square is drawn at most ROUGH pixels off (`square.rough`:
+ * where a cell is in view), or the tile or a level of the square has failed `settle` times in a row (a waiter goes ahead over a
+ * hole then). A tile of no square is in, or has failed so often. A square's shrub leaves (`late`, tools/web-export/leaves.mjs) never
+ * hold it: they load after everything else, and on a slow page that file alone took over 30 s (#620), so the opening
+ * picture lifts first and the hedges fill in after.
  */
 export function shownInView(t, settle) {
-  return !!t.late || t.state === 'ready' || !!t.far || (t.fails ?? 0) >= settle || (t.farFails ?? 0) >= settle;
+  if (t.late || (t.fails ?? 0) >= settle) return true;
+  return t.square ? t.square.rough <= ROUGH || t.square.files.some(f => (f.fails ?? 0) >= settle) : t.state === 'ready';
 }
 
 /**
@@ -170,8 +174,8 @@ export function nearestTiles(tiles, focus, count) {
 
 /**
  * The files whose list of squares goes on more than two squares past their own: no building is that long, so the list is
- * wrong (manifest.py). squareDistance is 0 on every listed square, so such a tile takes a share of a phone's memory for
- * full detail (near-math.js) wherever the visitor stands. CI holds this at none (tools/ci/phone_tiles.mjs).
+ * wrong (manifest.py). squareDistance is 0 on every listed square, so a walker who is set down on any of them waits for
+ * such a tile (world.isLoaded). CI holds this at none (tools/ci/phone_tiles.mjs).
  */
 export function reachesTooFar(tiles) {
   const far = 2.5 * TILE_SIZE;

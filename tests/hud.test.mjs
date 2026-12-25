@@ -63,20 +63,21 @@ test('horizontal fov', () => {
 });
 
 test('a map picture is old when a tile comes in that it does not show, not when one comes back', () => {
-  const tile = (file, x, z, o = {}) => ({ file, center: [x, z], state: 'queued', far: null, ...o });
+  const square = () => ({ errors: [0, 0.12, 0.25, 1], cells: [{ now: -1 }, { now: -1 }] }), draws = (t, ...now) => t.square.cells.forEach((c, i) => { c.now = now[i]; });
+  const tile = (file, x, z, o = {}) => ({ file, center: [x, z], state: 'queued', square: square(), ...o });
   const a = tile('a', 80, 80), b = tile('b', 80, 400), leaves = tile('l', 80, 80, { late: true }), town = { file: 'town', state: 'queued' };
   const tiles = [a, b, leaves, town];
   let whole = heldBy(tiles), near = heldBy(tiles); const near400 = centredExtent(80, 80, 400);
   const told = t => [addsToMap(t, whole, 1), addsToMap(t, near, 2, near400)];
-  assert.deepEqual(told(a), [false, false], 'a far version that failed'); // the event comes for those too
-  a.far = {}; assert.deepEqual(told(a), [true, true], 'its far version is the first of it');
+  assert.deepEqual(told(a), [false, false], 'a level that failed'); // the event comes for those too
+  draws(a, 3, 2); assert.deepEqual(told(a), [true, true], 'the last level is the first of it');
   whole = heldBy(tiles); near = heldBy(tiles); assert.deepEqual(told(a), [false, false]);
-  a.state = 'ready'; assert.deepEqual(told(a), [false, true], '2 m a pixel shows no more of the tile itself, the close picture does');
-  near = heldBy(tiles); a.state = 'queued'; whole = heldBy(tiles); a.state = 'ready'; assert.deepEqual(told(a), [false, false], 'dropped and loaded again');
+  draws(a, 1, 2); assert.deepEqual(told(a), [false, true], '2 m a pixel shows no more of a finer level, the close picture does');
+  near = heldBy(tiles); a.state = 'ready'; draws(a, 0, 0); assert.deepEqual(told(a), [false, false], 'nor of the tile itself'); draws(a, 3, 3); whole = heldBy(tiles); draws(a, 0, 0); assert.deepEqual(told(a), [false, false], 'dropped and loaded again');
   b.state = 'ready'; assert.deepEqual(told(b), [true, false], 'outside the close picture');
   leaves.state = 'ready'; assert.deepEqual(told(leaves), [false, true], 'the leaves of shrubs, under a pixel from far above');
   town.state = 'ready'; assert.deepEqual(told(town), [true, true], 'a tile of no square: the town, the skirt');
-  // one with no far version that was out of memory when the picture was drawn is missing from it
+  // one with no level that was out of memory when the picture was drawn is missing from it
   b.state = 'queued'; whole = heldBy(tiles); b.state = 'ready'; assert.equal(addsToMap(b, whole, 1), true);
 });
 

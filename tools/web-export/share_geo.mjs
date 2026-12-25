@@ -1,11 +1,11 @@
 // Store compressed geometry that two or more published files carry byte for byte once, in DIR/geo/<name>.bin, and
 // let the files' meshopt views point into it (geoshare.mjs). The tree meshes are the case: each tile carries its
 // own copy of every Tree_* mesh it plants, the same bytes in up to 64 files. Views that exactly the same files use
-// go in one pack, so a tile never downloads geometry it does not draw. Works on published tiles (DIR/*.glb and
-// DIR/lod/*.glb), so it needs no .blend; vertex data is copied as bytes, never decoded. Index views that hold many
-// primitives' indices are first split into one view per primitive (geoshare.mjs splitIndexViews: decoded and encoded
-// again, lossless), so a tree's indices match across tiles too. A pack no file names any more is deleted, and a view
-// that is no longer shared goes back into its file.
+// go in one pack, so a tile never downloads geometry it does not draw. Works on published tiles (DIR/*.glb), so it
+// needs no .blend; vertex data is copied as bytes, never decoded. Index views that hold many primitives' indices are
+// first split into one view per primitive (geoshare.mjs splitIndexViews: decoded and encoded again, lossless), so a
+// tree's indices match across tiles too. A pack no file names any more is deleted, and a view that is no longer shared
+// goes back into its file.
 //   node share_geo.mjs DIR            (build_web.sh runs it after share_tex.mjs, before manifest.py)
 //   node share_geo.mjs DIR --embed    (SHARE_GEO=0: every view back inside its file, geo/ removed)
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync, rmSync, statSync, rmdirSync } from 'node:fs';
@@ -17,8 +17,7 @@ import { compressedViews, planPacks, packBytes, relink, geoUri, geoName, splitIn
 const args = process.argv.slice(2), embedAll = args.includes('--embed'), dir = args.find(a => !a.startsWith('--'));
 if (!dir) { console.error('usage: node share_geo.mjs DIR [--embed]'); process.exit(2); }
 const geoDir = join(dir, 'geo');
-const list = d => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)).filter(f => f.endsWith('.glb')).sort().map(f => (d ? `${d}/${f}` : f)) : []);
-const files = [...list(''), ...list('lod')];
+const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const size = f => statSync(f).size;
 const geoFiles = () => (existsSync(geoDir) ? readdirSync(geoDir) : []);
 const total = () => files.reduce((s, f) => s + size(join(dir, f)), 0) + geoFiles().reduce((s, f) => s + size(join(geoDir, f)), 0);

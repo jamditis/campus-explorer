@@ -142,13 +142,55 @@ jobs:
             './**/*.md' './**/*.html'
           fail: true
 
+  viewer-smoke-site:
+    # one job builds the site that the four browser parts test: a build is 6 to 15 minutes, by the runner and the cache
+    name: viewer-smoke site
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/web-export/package-lock.json
+      - name: Node tools of the export
+        run: npm ci --prefix tools/web-export
+      - name: No tree grows through a building
+        run: node tools/web-export/tree_walls.mjs
+      - name: The cut under the scripted areas and the detail levels, on small tiles
+        # needs the export's node tools, which the unit test job does not install
+        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs
+      - name: Ground steps and detail levels from the site builds
+        # read-only: the site workflow (pages.yml) owns and saves this cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .lodcache
+          key: site-${{ github.sha }}
+          restore-keys: site-
+      - name: Build the site
+        run: tools/web-export/site.sh _site
+      - name: A phone loads every tile it stands on, and none from far away
+        run: node tools/ci/phone_tiles.mjs
+      - name: Pack the site for the browser parts
+        run: tar -cf site.tar _site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: smoke-site
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
   viewer-smoke-part:
     # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
     # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Four parts at the
     # same time, each with its own page: software rendering makes the steps slow one after the other
     name: viewer-smoke part ${{ matrix.part }}
-    needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
+    needs: viewer-smoke-site
+    if: ${{ !cancelled() && needs.viewer-smoke-site.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -160,29 +202,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: tools/web-export/package-lock.json
-      - name: Node tools of the export
-        run: npm ci --prefix tools/web-export
-      - name: No tree grows through a building
-        if: matrix.part == 1
-        run: node tools/web-export/tree_walls.mjs
-      - name: The cut under the scripted areas, on a small tile
-        # needs the export's node tools, which the unit test job does not install
-        if: matrix.part == 1
-        run: node --test tests/supersede.test.mjs
-      - name: Far versions from the site builds
-        # read-only: the site workflow (pages.yml) owns and saves this cache
-        uses: actions/cache/restore@v6
+      - uses: actions/download-artifact@v7
         with:
-          path: .lodcache
-          key: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-${{ github.sha }}
-          restore-keys: lod-${{ hashFiles('tools/web-export/site.sh', 'tools/web-export/lod.mjs', 'tools/web-export/pack.mjs', 'tools/web-export/tex.mjs', 'tools/web-export/package-lock.json') }}-
-      - name: Build the site
-        run: tools/web-export/site.sh _site
-      - name: A phone loads every tile it stands on, and none from far away
-        if: matrix.part == 1
-        run: node tools/ci/phone_tiles.mjs
+          name: smoke-site
+      - name: Unpack the site
+        run: tar -xf site.tar && rm site.tar
       - name: Playwright library (the runner's own Chrome, no browser download)
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.65.1
       - name: Smoke test

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -41,9 +41,9 @@ test('a solid trunk belongs to the tree that stands where its wood meets the gro
 
 const tool = new URL('../tools/web-export/', import.meta.url);
 const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
-test('trees_ground: ground of another tile counts, the far version and the solid trunk follow, and a second run changes nothing', { skip }, async () => {
+test('trees_ground: ground of another tile counts, the solid trunk follows, and a second run changes nothing', { skip }, async () => {
   const need = createRequire(new URL('package.json', tool)), { Document, NodeIO } = need('@gltf-transform/core'), io = new NodeIO();
-  const dir = mkdtempSync(join(tmpdir(), 'trees_ground-')); mkdirSync(join(dir, 'lod'));
+  const dir = mkdtempSync(join(tmpdir(), 'trees_ground-'));
   const file = async (name, sheets, list) => {
     const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene().setExtras({ label: 'kept', ...(list && { treeList: list }) }), acc = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
     for (const [n, mat, [x0, x1, y, z0, z1], at = [0, 0, 0]] of sheets) scene.addChild(doc.createNode(n).setTranslation(at).setMesh(doc.createMesh(n).addPrimitive(doc.createPrimitive()
@@ -53,11 +53,10 @@ test('trees_ground: ground of another tile counts, the far version and the solid
   const trees = [treeRecord('PinOak', rec(10, 104, -20)), treeRecord('RedMaple', rec(40, 100, -20)), treeRecord('RedMaple', rec(60, 103, -20))], list = treeRows(trees);
   await file('t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]], ['Hedge', 'Leaf_Shrub_Yew', [55, 65, 102.9, -40, 0]], ['northOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [10, 104, -20]], ['otherOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [40, 100, -20]],
     ['farOrigin', 'Bark_tree', [59.7, 60.3, 103, -20.3, -19.7]], ['noTree', 'Bark_tree', [9.7, 10.3, 90, -20.3, -19.7]]], list);
-  await file('lod/t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]]], list);
   await file('sw_t_0_0.glb', [['SW_ground', 'SW_lawn', [0, 20, 100, -40, 0]], ['SW_deck', 'Concrete', [0, 20, 110, -40, 0]], ['SW_bed', 'SW_mulch', [55, 65, 101, -40, 0]]]);
   const run = () => execFileSync(process.execPath, [fileURLToPath(new URL('trees_ground.mjs', tool)), dir], { encoding: 'utf8' }).trim(), extras = async n => (await io.read(join(dir, n))).getRoot().listScenes()[0].getExtras();
   assert.match(run(), /^trees on the ground: 2 of 3 feet came down, 4\.25 m at the most, with 2 solid trunks$/);
-  for (const n of ['t_0_0.glb', 'lod/t_0_0.glb']) { const e = await extras(n); assert.equal(e.label, 'kept'); assert.deepEqual(rowTrees(e.treeList).map(t => [t.base[1], t.h]), [[99.75, 14.25], [100, 10], [100.75, 12.25]], n); }
+  const e = await extras('t_0_0.glb'); assert.equal(e.label, 'kept'); assert.deepEqual(rowTrees(e.treeList).map(t => [t.base[1], t.h]), [[99.75, 14.25], [100, 10], [100.75, 12.25]]);
   const nodes = (await io.read(join(dir, 't_0_0.glb'))).getRoot().listNodes(), at = n => nodes.find(o => o.getName() === n).getTranslation()[1]; assert.equal(at('northOak'), 99.75); assert.equal(at('otherOak'), 100); assert.equal(at('Lawn'), 0);
   assert.equal(at('farOrigin'), -2.25, 'a trunk is known by where it stands, not by where its node has its origin'); assert.equal(at('noTree'), 0, 'nor by its place on the map alone');
   const was = readFileSync(join(dir, 't_0_0.glb')); assert.match(run(), /0 of 3 feet came down/); assert.deepEqual(readFileSync(join(dir, 't_0_0.glb')), was);

@@ -20,7 +20,7 @@ function points(o, most = Infinity) {
 const boxOf = o => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return o.geometry.boundingBox; };
 
 /**
- * Take the trees out of `root` (a tile's scene, or its far version's, before look.js decorates it) and return them as records. The plain ones' trunks
+ * Take the trees out of `root` (a tile's scene, before look.js decorates it) and return them as records. The plain ones' trunks
  * stay as solids that are not drawn. Shrubs and hedges stay as they are.
  */
 export function takeTrees(root) {

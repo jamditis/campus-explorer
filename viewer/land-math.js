@@ -5,10 +5,13 @@
 /** Radius (m) under which a mesh is hidden when it is small on the screen, and over which it casts no shadow. */
 export const SMALL = 120, FAR_FIELD = 400;
 
-/** How a mesh of this bounding radius (m) is drawn: `culled` by its size on the screen or not, casting a shadow (`casts`) or not. */
-export function drawnAs(radius, { land } = {}) {
+/**
+ * How a mesh of this bounding radius (m) is drawn: `culled` by its size on the screen or not, casting a shadow (`casts`) or not. One of a
+ * lighter `level` of a square (viewer/levels.js) is a part of all that stands there, however small it is, and is never hidden by its size.
+ */
+export function drawnAs(radius, { land, level } = {}) {
   const whole = land ?? radius;
-  return { culled: whole < SMALL, casts: whole <= FAR_FIELD };
+  return { culled: !level && whole < SMALL, casts: whole <= FAR_FIELD };
 }
 
 /** Whether a mesh is wide and not tall: ground, paving or a roof, and no post, no bench and no hill. Its world box is `x` by `y` by `z` metres. */

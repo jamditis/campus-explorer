@@ -2,13 +2,13 @@
 // viewer/trees-math.js treeRows). The viewer grows its own trees: it took from the file where each one stands, how high and
 // wide it is and its kind, and threw the meshes away, a third of all tile bytes. The viewer's own code finds the trees here
 // (viewer/trees-find.js takeTrees), so each one is the same as before. The trunk of a plain tree (a mesh of its own) stays
-// as a bare solid named Bark_tree, for the walker meets it. The tile's far version gets the same list, so a tile that
-// comes in changes none of its trees; nobody walks in it, so it keeps no trunks. Shrubs and hedges stay.
-//   node trees_out.mjs TILE.glb   (rewrites it and lod/TILE.glb beside it; a second run changes nothing)
-// site.sh runs it after the far versions are built and before the images and the geometry are shared: it needs them inside.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// as a bare solid named Bark_tree, for the walker meets it. Shrubs and hedges stay.
+//   node trees_out.mjs TILE.glb   (rewrites it; a second run changes nothing)
+// site.sh runs it before the detail levels, whose last one carries the lists of its square (levels.mjs), and before the
+// images and the geometry are shared: it needs them inside.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -41,14 +41,14 @@ const partsOf = root => { const out = []; root.traverse(o => { if (o.isMesh) out
 export async function readTrees(file) { return takeTrees(await sceneOf(file)); }
 
 /** Takes the parts that the viewer took (`gone`: they left the scene; `solid`: trunks) out of the file, and puts the list in. */
-async function rewrite(io, file, { gone, solid }, list, trunks) {
+async function rewrite(io, file, { gone, solid }, list) {
   const doc = await io.read(file), root = doc.getRoot(), nodes = root.listNodes(), out = new Set(gone.map(p => `${p.node}:${p.prim}`)), wood = new Set(solid.map(p => `${p.node}:${p.prim}`));
   let bark = null;
   for (const [n, node] of nodes.entries()) {
     const mesh = node.getMesh(), prims = mesh?.listPrimitives() ?? []; if (!prims.some((_, i) => out.has(`${n}:${i}`) || wood.has(`${n}:${i}`))) continue;
     const own = doc.createMesh(mesh.getName()).setExtras(mesh.getExtras()); // other nodes may draw the same mesh
     prims.forEach((p, i) => {
-      if (wood.has(`${n}:${i}`)) { if (trunks) own.addPrimitive(doc.createPrimitive().setAttribute('POSITION', p.getAttribute('POSITION')).setIndices(p.getIndices()).setMaterial(bark ??= doc.createMaterial(SOLID.name))); }
+      if (wood.has(`${n}:${i}`)) own.addPrimitive(doc.createPrimitive().setAttribute('POSITION', p.getAttribute('POSITION')).setIndices(p.getIndices()).setMaterial(bark ??= doc.createMaterial(SOLID.name)));
       else if (!out.has(`${n}:${i}`)) own.addPrimitive(p);
     });
     if (own.listPrimitives().length) node.setMesh(own); else { node.setMesh(null).setExtension(INST, null); own.dispose(); if (!node.listChildren().length) node.dispose(); }
@@ -67,12 +67,11 @@ async function find(file) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = process.argv[2]; if (!file) { console.error('usage: node trees_out.mjs TILE.glb'); process.exit(64); }
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-  const has = f => parseGlb(readFileSync(f)).json.scenes[0].extras?.treeList, was = readFileSync(file).length, name = basename(file), far = join(dirname(file), 'lod', name);
+  const has = f => parseGlb(readFileSync(f)).json.scenes[0].extras?.treeList, was = readFileSync(file).length, name = basename(file);
   if (!has(file)) {
     const full = await find(file);
     if (full.trees.length) {
-      const now = await rewrite(io, file, full, treeRows(full.trees), true);
-      if (existsSync(far)) await rewrite(io, far, await find(far), treeRows(full.trees), false);
+      const now = await rewrite(io, file, full, treeRows(full.trees));
       console.log(`trees out: ${name}: ${full.trees.length} trees, ${(was / 1e6).toFixed(2)} -> ${(now / 1e6).toFixed(2)} MB`);
     }
   }

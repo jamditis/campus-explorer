@@ -202,7 +202,7 @@ const ROOF_GLSL = `
           }`;
 
 export const QUALITY = {
-  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.02, tex: true, macro: false, lamps: 4 }, // lamps: how many of them light the rain and the snow that fall
+  low: { pixelRatio: 1, shadows: 0, ao: false, cull: 0.008, tex: true, macro: false, lamps: 4 }, // lamps: how many of them light the rain and the snow that fall
   medium: { pixelRatio: 1.5, shadows: 2048, ao: false, cull: 0.008, tex: true, macro: true, lamps: 6 },
   high: { pixelRatio: 2, shadows: 4096, ao: true, cull: 0.003, tex: true, macro: true, lamps: 8 },
 };
@@ -792,11 +792,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).toArray(out, 3 * i);
     return out;
   }
-  function addLamps(root) {
+  /** Light the lamps of a tile after dark: their glass, and with `heads` the light round each. */
+  function addLamps(root, heads = true) {
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
     root.traverse(o => {
       if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {
-        if (lampList) return;
+        if (lampList || !heads) return;
         const bb = o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox), posts = [];
         for (let i = 0; i < o.count; i++) {
           o.getMatrixAt(i, m); m.premultiply(o.matrixWorld);
@@ -816,7 +817,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         glass.add(mat);
       }
       // an instanced post's glass: its place comes from the post above
-      if (kind && !lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (kind && heads && !lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
     });
     const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
     lamps.set(root, { ...l, glass }); showLamps();
@@ -1674,7 +1675,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // `other`: the material is another model's, not the scripted build's whose rooms the volume is (sw_ tiles). In
   // another model's shell, dark glazing is looked through once rooms stand behind it: its dark pane behind a window
   // stood in for them.
-  const scripted = root => /^(lod_)?sw_/.test(root.name); // the scripted build's tiles and their far versions
+  const scripted = root => /^sw_/.test(root.name); // the scripted build's tiles
   function seeThrough(m, other = false) {
     if (!m?.userData.gi || m.userData.giVol) return m;
     if (!seeThroughs.has(m)) {
@@ -1876,8 +1877,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     g.setAttribute('roof', new THREE.BufferAttribute(at, 3));
   }
-  /** Prepare one loaded tile (or its far version): material fixes, textures, culling registration, lamps. */
-  function decorate(root) {
+  /**
+   * Prepare one loaded tile: material fixes, textures, culling registration, lamps. `level`: the root is a lighter level of a square
+   * (viewer/levels.js) or of the land (viewer/land-levels.js) and stands far off: its panes are not looked through, for no rooms stand behind them, and the lamps' places come from the tiles.
+   */
+  function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
     fixMaterials(root);
     liftSportSurfaces(root); // before texturing: a cloned material does not keep its shader hook
@@ -1932,8 +1936,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const lights = roomLightsOf([...panes.values()]);
     [...panes.keys()].forEach((g, i) => g.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
     register(root);
-    decorated.add(root); claim(root);
-    if (!/^lod_/.test(root.name)) addLamps(root); // a far version repeats the lamps of its tile
+    if (!level) { decorated.add(root); claim(root); }
+    addLamps(root, !level);
   }
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
@@ -1970,8 +1974,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     setCasters(f) { thrown = f; },
     /** The height of the ground under an eye in flight, or null: then the shadows stand round what an orbit view looks at, or round the walker (viewer/scenery.js). */
     setShadowGround(y) { under = y; },
-    /** What stands on the campus has changed: a tile or a far version came or went (viewer/weather.js), or (`swap`) the one took the place of the other (viewer/scenery.js). */
+    /** What stands on the campus has changed: a tile or a level of a square came or went (viewer/weather.js), or (`swap`) the one took the place of the other (viewer/scenery.js). */
     mapChanged(swap = false) { mapDirty = true; came = Math.max(came, swap ? 1 : 2); },
+    /** Another level of the ground round the campus is drawn (viewer/land-levels.js): of its shadow a little changes, and of the height map less than the map can tell. */
+    landSwapped() { came = Math.max(came, 1); },
     throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };

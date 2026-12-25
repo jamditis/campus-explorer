@@ -13,7 +13,7 @@ index.html, app.js, look.js,    Static three.js viewer (no build step), served b
 style.css, viewer/              (viewer/ holds the modules; see docs/VIEWER.md)
 trees.js                        Per-tree level of detail (near trees in full, middle versions with fewer twigs, far trees as simple crowns)
 models/main/                    The campus as meshopt-compressed GLB tiles (160 m squares), one snapshot label per tile
-                                (labels/); the site build (tools/web-export/site.sh) adds far versions, shared files, manifest
+                                (labels/); the site build (tools/web-export/site.sh) adds detail levels, shared files, manifest
 vendor/                         three.js r170, GLTF loader, meshopt decoder, three-mesh-bvh (MIT)
 blender/
   smoke_test.py                 Headless Blender check that CI runs on a tiny generated scene
@@ -22,7 +22,7 @@ blender/
   montclair-state/scripts/      Archive of the bpy scripts used to build the Montclair State scene,
                                 one folder per working session (historical, run inside Blender 4.5)
 tools/
-  web-export/                   Blender → GLB tile export, leaf tinting, far versions, land cover, manifest
+  web-export/                   Blender → GLB tile export, leaf tinting, detail levels, land cover, manifest
   evidence/                     Fetch free public evidence for an area (ortho, LiDAR, OpenStreetMap) and draw it
                                 with a metre grid, with plan files and the published tiles over it
   places/                       Builds viewer/places.json (names and positions) from OpenStreetMap
@@ -46,7 +46,7 @@ The `.blend` models are not in git. Each day's model is attached to a [GitHub Re
 Open the live link, or run it locally:
 
 ```sh
-npm ci --prefix tools/web-export && tools/web-export/site.sh   # builds _site/: far versions, shared files, manifest
+npm ci --prefix tools/web-export && tools/web-export/site.sh   # builds _site/: detail levels, shared files, manifest
 python3 -m http.server 8000 --directory _site
 # then open http://localhost:8000/
 ```
@@ -66,7 +66,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
 - **About this map.** The `i` button at the bottom right (or `I`) opens the credits, the latitude, longitude and NAVD88 elevation of the view, the frame rate and triangle count, the lite mode switch on a phone, the date the model was updated, and notes on how it was made.
 
-The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels. On a phone the lite profile keeps only the tiles near the view in memory and shows light far versions of the rest, with their trees, on the real ground.
+The viewer draws only when something changes, redraws shadows only when they move, and lowers the resolution while the view is moving on a slow GPU. Quality has three levels. On a phone the lite profile keeps only the tiles near the view in memory and shows lighter levels of the rest, with their trees, on the real ground.
 
 ## How the models are built
 
@@ -80,10 +80,10 @@ The viewer draws only when something changes, redraws shadows only when they mov
 
 On the modelling box, read-only against the `.blend` files, between modelling sessions (the script waits for the scene lock):
 
-1. Run `SCENE=main SOURCE_VERSION=<session id> SOURCE_SAVED="<main save time, ET>" bash tools/web-export/build_web.sh` from this checkout, then the same with `SCENE=north`. Point it at a frozen copy of the main file (for example `montclair_state_ws214c.blend`) so a session can't change it mid-export. Before every Blender process it waits for the scene `.lock` to be free, and for the memory gate; a second run in the same work folder or checkout waits for the first to end. It plans tiles, exports each tile, fixes leaf UVs and tints, optimizes with gltf-transform (meshopt, webp, join, instance, no palette), composes the paint layers and writes one snapshot label per exported tile (`models/main/labels/<tile>.json`; the north run skips anything main already has and clips north terrain to where main has none). Far versions, shared images and geometry, `manifest.json` and `viewer/rooms.json` are not committed: the site build makes them. Every step works on a copy of `models/main` that replaces it only when the whole run passed, so a failed run publishes nothing; tiles no longer in the plan are pruned.
+1. Run `SCENE=main SOURCE_VERSION=<session id> SOURCE_SAVED="<main save time, ET>" bash tools/web-export/build_web.sh` from this checkout, then the same with `SCENE=north`. Point it at a frozen copy of the main file (for example `montclair_state_ws214c.blend`) so a session can't change it mid-export. Before every Blender process it waits for the scene `.lock` to be free, and for the memory gate; a second run in the same work folder or checkout waits for the first to end. It plans tiles, exports each tile, fixes leaf UVs and tints, optimizes with gltf-transform (meshopt, webp, join, instance, no palette), composes the paint layers and writes one snapshot label per exported tile (`models/main/labels/<tile>.json`; the north run skips anything main already has and clips north terrain to where main has none). Detail levels, shared images and geometry, `manifest.json` and `viewer/rooms.json` are not committed: the site build makes them. Every step works on a copy of `models/main` that replaces it only when the whole run passed, so a failed run publishes nothing; tiles no longer in the plan are pruned.
 2. Leave `textures/` alone unless you are changing the CC0 set (credits in `textures/CREDITS.md`).
 3. Build the site with `tools/web-export/site.sh` (the viewer-test tools serve `_site/` when it exists), then take the standard before/after screenshots with `node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` (needs Playwright and Chrome; [tools/viewer-test/README.md](tools/viewer-test/README.md)). `node tools/viewer-test/smoke.mjs` is an optional browser check of every mode and tool.
-4. Commit `models/` (and any viewer changes) on a branch and open a PR. The `site` workflow (`.github/workflows/pages.yml`) builds the site from `main` after the merge with `tools/web-export/site.sh` (far versions, shared images and geometry, tree stand-ins, manifest) and deploys it to Pages; on a PR it builds without deploying. Run `npm ci --prefix tools/web-export && tools/web-export/site.sh` to build the same `_site/` locally.
+4. Commit `models/` (and any viewer changes) on a branch and open a PR. The `site` workflow (`.github/workflows/pages.yml`) builds the site from `main` after the merge with `tools/web-export/site.sh` (detail levels, shared images and geometry, tree lists, manifest) and deploys it to Pages; on a PR it builds without deploying. Run `npm ci --prefix tools/web-export && tools/web-export/site.sh` to build the same `_site/` locally.
 
 The exporter keeps only images on an allowlist and refuses anything named ortho, naip, aerial, photo or mask. The paint layers are composed from the model's own authored line-work tiles and are written as `paint_*.webp`.
 

@@ -2,7 +2,7 @@
 // ground's own paving goes when paving of the same tile hides all of it: every point of it, and every point MARGIN
 // round it, lies at most DEEP under that paving. Nobody sees it or walks on it, and a phone need not load it. The paving
 // must be in the same tile, so the two load together; the context and skirt tiles keep all of their ground, so there is
-// always ground under a far version's simplified edge. The meshes that no node draws any more go in the same pass.
+// always ground under the edge of a detail level. The meshes that no node draws any more go in the same pass.
 //   node buried.mjs TILE.glb
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';

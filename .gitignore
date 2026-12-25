@@ -43,11 +43,13 @@ smoke-out/
 *.pem
 *.key
 
-# Site build output (tools/web-export/site.sh) and its far-version cache
+# Site build output (tools/web-export/site.sh) and its cache of the ground steps and the detail levels
 _site/
 .lodcache/
 
-# Built by tools/web-export/site.sh into _site/, never committed (#136)
+# Built by tools/web-export/site.sh into _site/, never committed (#136); lod/ by an older one
+models/main/levels/
+models/main/land/
 models/main/lod/
 models/main/tex/
 models/main/geo/

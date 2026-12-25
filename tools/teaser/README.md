@@ -49,8 +49,8 @@ nothing; the capture gives it one state after another and draws each once.
 - **Shadows** cover the box of the shot (`shadow`) and stand still in it, so they are sharp and do not crawl. They are drawn
   once, from the shot's first frame, with every tree of the box standing; the viewer alone lets only trees in view cast one.
   Shots whose light or train moves draw them at each frame.
-- **Buildings in full**: the `lite` profile keeps the tiles nearest one point and the far versions of the rest. That point
-  stands still for a shot (`high` in a shot from above, else what the camera looks at), so no building changes on the way.
+- **Buildings in full**: the `lite` profile keeps the tiles nearest one point and lighter levels of the rest, each within half a
+  pixel of the full tiles. That point stands still for a shot (`high` in a shot from above, else what the camera looks at).
 - **Grass** is sown once for a whole shot from a hash of the place.
 - **Motion blur**: a shot with a `shutter` is the mean of `n` pictures while the shutter is open, so it takes `n` times as
   long. Only `rails` has one: the train and the ground beside it pass at 40 to 90 pixels a frame.
@@ -82,7 +82,7 @@ A shot takes 2 to 50 s to set up, and its first frame up to 45 s; the viewer loa
 
 | Profile | Memory of the browser at full size | What differs |
 |---|---|---|
-| `lite` | 4.6 GB wide, 4.4 GB tall at the most | the tiles near the view in full, the others in their far versions; smaller paint sheets |
+| `lite` | 4.6 GB wide, 4.4 GB tall at the most | the tiles near the view in full, the others in their detail levels; smaller paint sheets |
 | `full` | 7.5 GB, growing to 8.5 GB in five minutes | every tile in full |
 
 Rain and snow are equally thick on both. When the memory runs out the system kills a browser, and not always the one that

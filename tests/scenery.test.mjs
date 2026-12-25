@@ -10,7 +10,7 @@ const THREE = await import('three'), { createScenery } = await import('../viewer
 
 function page() {
   const on = new Map(), n = { rays: 0, shadows: 0, ground: [], swaps: 0, redraws: 0 }, camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 5000), scene = new THREE.Scene(), LAWN = { userData: { tp: 'grass' } };
-  const world = { profile: 'full', swap: false, ground: () => 100, raycast(o) { n.rays++; const y = world.ground(o.x, o.z); return y === null || y > o.y ? null : { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y, object: { material: LAWN } }; }, unbuiltOver: () => false, warm: async () => {}, updateLods() { const s = world.swap; world.swap = false; return s; } };
+  const world = { profile: 'full', swap: false, ground: () => 100, raycast(o) { n.rays++; const y = world.ground(o.x, o.z); return y === null || y > o.y ? null : { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y, object: { material: LAWN } }; }, unbuiltOver: () => false, warm: async () => {}, updateLevels() { const s = world.swap; world.swap = false; return s; } };
   const look = { quality: 'medium', lawnGround: m => m, invalidateShadows() { n.shadows++; }, mapChanged(swap) { assert.equal(swap, true); n.swaps++; }, setShadowGround(y) { n.ground.push(y); }, setWoods() {} };
   const app = { scene, camera, world, look, renderer: { info: { render: { frame: 0 } }, domElement: { addEventListener() {} } }, state: { mode: 'walk', ready: true }, bounds: new THREE.Box3(new THREE.Vector3(-500, 80, -500), new THREE.Vector3(500, 180, 500)), season: null, time: { date: new Date() }, hold: { run() {} },
     on(k, f) { on.set(k, [...on.get(k) ?? [], f]); }, emit(k, e) { for (const f of on.get(k) ?? []) f(e); }, invalidate() { n.redraws++; } };
@@ -25,6 +25,22 @@ test('a camera that walks and turns asks for no shadow map; a cut does', () => {
   const p = page(); p.run(3, t => p.camera.position.set(t * 1.4, 101.6, 0)); p.run(3, t => p.camera.rotation.set(0, t, 0)); assert.equal(p.n.shadows, 0);
   p.world.swap = true; p.run(1, t => p.camera.rotation.set(0, t, 0)); assert.equal(p.n.swaps, 1); assert.equal(p.n.shadows, 0, 'look.js knows whether the swap stands in the box');
   p.scenery.refresh(clock); assert.equal(p.n.shadows, 1);
+});
+
+test('a level of a square is dressed as one, its trees come from its lists, and the light behind its panes under the name that look.js reads', () => {
+  const p = page(), root = new THREE.Group(), g = new THREE.BufferGeometry(), light = new THREE.BufferAttribute(new Uint8Array(4), 4, true), seen = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)); g.setAttribute('_room', light);
+  root.add(new THREE.Mesh(g)); root.userData.treeLists = {}; p.app.look.decorate = (r, level) => seen.push([r, level, r.children[0].geometry.attributes.room]); p.scenery.trees.addLists = lists => seen.push(lists);
+  p.scenery.prepare(root, { file: 'levels/3_0_0.glb' }, { level: 3 }); assert.deepEqual(seen, [[root, 3, light], root.userData.treeLists]); assert.equal(g.attributes._room, undefined);
+});
+
+test('a level of the skirt wears one material for all its pieces, that of the ground round the campus, when the land has its map', () => {
+  const p = page(), piece = name => Object.assign(new THREE.Mesh(new THREE.BufferGeometry()), { name }), make = () => { const root = new THREE.Group(); root.add(piece('Context_skirt_a'), piece('Context_skirt_b')); return root; };
+  const own = new THREE.MeshStandardMaterial(); p.app.look.lawnGround = () => own; p.app.look.decorate = p.app.look.setLand = () => {}; const level = make(), before = make(); p.scenery.prepare(before, { file: 'skirt.glb' }, { level: 2 }); assert.notEqual(before.children[0].material, own);
+  p.app.emit('scene:start', { manifest: { landcover: { file: 'x' }, tiles: [] }, base: '' }); p.scenery.prepare(level, { file: 'skirt.glb' }, { level: 2 }); assert.deepEqual(level.children.map(o => o.material === own), [true, true]);
+});
+
+test('a view that comes to rest at its full resolution looks at the levels once more', () => {
+  const p = page(); let looks = 0; const was = p.world.updateLevels; p.world.updateLevels = () => { looks++; return was(); }; p.app.look.scale = 0.7; p.run(1, t => p.camera.position.set(t, 101.6, 0)); p.run(1); const n = looks; p.run(1); assert.equal(looks, n); p.app.look.scale = 1; p.run(1); assert.equal(looks, n + 1);
 });
 
 test('a still camera asks for nothing', () => { const p = page(); p.run(1, () => p.camera.position.set(20, 101.6, 0)); p.run(2); const was = { ...p.n }; p.run(5); assert.equal(p.n.rays, was.rays); assert.equal(p.n.redraws, was.redraws); });

@@ -142,12 +142,10 @@ The browser merge rules live in `tools/web-export/make_chunks.py` (merge mode). 
 - [ ] KTX2 (Basis) textures: KTX-Software 4.4 is on the export box, but `gltf-transform etc1s` skips the existing WebP textures and the UASTC output is larger than WebP; needs a PNG intermediate step
 - [x] Per-instance culling for instanced trees (frustum and distance), with baked camera-facing cards of the same species past 220 / 420 / 700 m (Low / Medium / High) out to 2.6 km
 - [x] Unused vertex data dropped from tiles (`tools/web-export/compact.mjs`): `gltf-transform optimize --instance` left a second, unreferenced copy of every instance transform in the files
-- [ ] Decimated copies of buildings for far tiles
-- [x] Phones (lite profile): only the tiles near the visitor (120 or 200 m, under a cap in bytes) and the few with no far version stay in memory; the others are unloaded as the visitor moves
-- [x] Phones: show the far versions (`lod/`, 18.9 MB for the whole campus) of the tiles that are not in memory, so the lite profile still shows the full campus
-- [x] Phones: tree stand-ins for the tiles that are not in memory (`tree_points.mjs` writes each tile's tree points into its far version)
+- [x] Detail levels for every campus square, off by 12 cm, 25 cm and 1 m (docs/VIEWER.md "Detail levels"): each 80 m cell draws the coarsest one that is less than half a pixel off
+- [x] Phones (lite profile): only the tiles near the visitor (120 or 200 m, under a cap in bytes) and the few that no level stands for stay in memory; the others are unloaded as the visitor moves, and the levels show the rest of the campus
 - [x] Phones: the lite profile stands on the real 3DEP ground (a light skirt, `lite/skirt.glb`) with the far houses on it, instead of a flat disc
-- [x] Trees used 2 to 4 times in a tile are instances (`tree_instance.mjs`), instance rotations are packed as 16-bit values, far versions carry half-size images
+- [x] Trees used 2 to 4 times in a tile are instances (`tree_instance.mjs`), and instance rotations are packed as 16-bit values
 - [x] Share repeated images between tiles (`share_tex.mjs`, `viewer/texshare.js`): each image is stored once under `models/main/tex/` (192 files, 2.5 MB) and the tiles point at it; the published tiles carry no repeated embedded image
 - [x] Two middle levels of detail for trees between the full mesh and the far card, and thinned shrub leaf cards past 35 / 45 / 60 m (docs/VIEWER.md "Trees and shrubs"; viewer only, no new download): bark reordered by piece, thin twigs left out by draw range. Tree and shrub triangles drawn at Medium (sw16 tiles, counted with the viewer's rules): eye level by Cole Hall 7.0 M to 3.6 M, the overview 6.5 M to 2.7 M; at High 10.0 M to 5.2 M and 13.0 M to 5.2 M
 - [ ] Tree leaves are now the largest share of what trees draw (1.9 M of the 3.6 M at the Cole Hall view, Medium): fewer, larger leaf cards past the second middle distance, if a render shows the crown keeps its texture

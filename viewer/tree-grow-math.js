@@ -527,8 +527,7 @@ export function parted(c, foot) {
 /**
  * The bare tree for a summer crown `{ lo, hi }`: it stands on the trunk's `foot`, else under the crown's middle, as high and
  * as wide, turned as the summer tree is when its trunk stands to one side, else by `yaw`. `wood` is the box of its branches:
- * it tells the ground, and how wide the tree is where the file keeps only a tuft of the leaves or none, as the far versions
- * of some tiles do.
+ * it tells the ground, and how wide the tree is where the file keeps only a tuft of the leaves or none.
  */
 export function treeOf(name, crown, foot = null, wood = null, yaw = 0) {
   const S = ALL[name]; let { lo, hi } = crown ?? wood;
@@ -549,7 +548,7 @@ export function* treesOf(name, leaves, P = null, I = null) {
   const crowns = crownsOf(leaves); yield;
   const woods = P ? crownsOf(P) : []; yield;
   const feet = P ? yield* feetOf(P, I) : [], trees = []; yield;
-  const turned = ({ lo, hi }) => hash2(Math.round((lo[0] + hi[0]) / 4), Math.round((lo[2] + hi[2]) / 4)) * TAU; // by the place, to 2 m: neighbours differ, a far version does not
+  const turned = ({ lo, hi }) => hash2(Math.round((lo[0] + hi[0]) / 4), Math.round((lo[2] + hi[2]) / 4)) * TAU; // by the place, to 2 m: neighbours differ, and one tree is turned alike in each file that has it
   for (const c of crowns) {
     const foot = footOf(c, feet), [own, rest] = parted(c, foot);
     trees.push(treeOf(name, own, foot, rest ? null : woods.find(w => over(c, w) || over(w, c)), turned(own)));

@@ -156,7 +156,7 @@ const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8'
 async function siteBuild(repo, outDir) {
   if (!existsSync(join(repo, 'tools/web-export/node_modules'))) await run('npm', ['ci', '--prefix', join(repo, 'tools/web-export'), '--prefer-offline', '--no-audit', '--no-fund']);
   mkdirSync(join(ROOT, '.lodcache'), { recursive: true });
-  const unlock = await lock(join(ROOT, '.lodcache'), 'the far version cache'); // site.sh writes its entries in place
+  const unlock = await lock(join(ROOT, '.lodcache'), 'the cache of the site build'); // site.sh writes its entries in place
   setStep(`building the site in ${repo}`);
   await run(join(repo, 'tools/web-export/site.sh'), [outDir], { env: { ...process.env, LOD_CACHE: join(ROOT, '.lodcache') } });
   unlock();

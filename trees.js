@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
 import { woodsBare, woodsOn } from './viewer/season-math.js';
-import { farCells, crowdBook, LOW_PLANT } from './viewer/trees-math.js';
+import { farCells, crowdBook, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { borrowRow, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
@@ -67,7 +67,7 @@ export function crownLook(m) {
  */
 export function createTrees(app, onChange = () => {}) {
   const { scene, camera } = app;
-  const tiles = new Map(); // a tile's file -> { trees, full, far }: its trees, and the scenes of it and of its far version while they are in memory
+  const tiles = new Map(); // a tile's file -> { trees, full, listed, known }: its trees, its scene while it is in memory, whether a list of them came (addLists), and whether they are the tile's own
   const found = new WeakMap(); // a scene -> the records of the trees that were taken out of it
   let list = [], shrubs = [], last = 0, eye = null, pick = 0; // the trees that stand now; eye: where the camera was at the last pick
   let order = [], stale = true, sorted = null; // the trees as their cards lie, front to back; something in the cards is new (another tree, place, picture or colour); where the eye was when they were laid so
@@ -157,10 +157,10 @@ export function createTrees(app, onChange = () => {}) {
     const t = { ...r, green: r.colour, c: new THREE.Vector3(...r.c), s: new THREE.Vector3(...r.s), base: new THREE.Vector3(...r.base), from: r.from ?? null, m: new Float32Array(16), sheds: sheds(r.name), down: 0, row: cards ? rowOf(cards.meta.rows, r) : 0, crowd: 0, beside: null, form: null, d: 0, seen: -1, card: -1, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }; // from inLeaf on: growntrees.js put
     place(t); if (season) dressTree(t); return t;
   }
-  /** Take the trees out of a tile's scene, or its far version's, before look.js decorates it. */
+  /** Take the trees out of a tile's scene before look.js decorates it. */
   function prepare(root) { found.set(root, takeTrees(root)); }
-  const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, far: null, known: false }), tiles.get(key));
-  /** The trees of a tile that has come. One that its far version showed already stays the very tree it was, as long as the two say the same of it. */
+  const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, listed: false, known: false }), tiles.get(key));
+  /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. */
   function bring(e, recs) {
     const at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
     e.trees = recs.map(r => {
@@ -172,13 +172,13 @@ export function createTrees(app, onChange = () => {}) {
   }
   let crowd = crowdBook(); // what the trees beside each one take from its light
   function relist() {
-    const was = list, come = []; list = []; for (const e of tiles.values()) if (e.full || e.far) for (const t of e.trees) list.push(t);
+    const was = list, come = []; list = []; for (const e of tiles.values()) if (e.full || e.listed) for (const t of e.trees) list.push(t);
     const now = new Set(list), go = was.filter(t => !now.has(t));
     for (const t of list) if (!t.beside) { t.beside = [t.c.x, t.c.z, (t.s.x + t.s.z) / 2, t.c.y, t.base.y + t.h]; come.push(t); }
     crowd.put(come, go); for (const t of go) t.beside = null;
     if (come.length || go.length) { stale = true; grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
   }
-  /** `key` names the tile (its file), here and in addFarVersion. */
+  /** `key` names the tile (its file), as in addLists. */
   function add(root, key) {
     ensureCards(); if (suns && !suns.length) suns = null;
     const e = entry(key); e.full = root; bring(e, found.get(root) ?? []); e.known = true; relist();
@@ -195,13 +195,17 @@ export function createTrees(app, onChange = () => {}) {
     for (const o of low) if (!o.userData.treeLod) shrubs.push(thinned(o));
     update(true);
   }
-  /** A tile's far version has come: its trees stand while the tile itself is not in memory. */
-  function addFarVersion(key, root) { ensureCards(); const e = entry(key); e.far = root; if (!e.known) e.trees = (found.get(root) ?? []).map(admit); relist(); update(true); }
-  /** Forget what was drawn of a tile, or of its far version, that was dropped from memory. */
+  /** The trees of tiles that need not be in memory: they stand from here on. `lists`: a tile's file -> its list (trees-math.js treeRows), as the last level of a square has them. */
+  function addLists(lists) {
+    if (!lists) return; ensureCards();
+    for (const [key, rows] of Object.entries(lists)) { const e = entry(key); e.listed = true; if (!e.known) e.trees = rowTrees(rows).map(admit); }
+    relist(); update(true);
+  }
+  /** Forget what was drawn of a tile that was dropped from memory. */
   function remove(root) {
     const under = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
     shrubs = shrubs.filter(sh => !under(sh.o)); plants.remove(under);
-    for (const [key, e] of tiles) if (e.full === root || e.far === root) { if (e.full === root) e.full = null; else e.far = null; if (!e.full && !e.far) tiles.delete(key); relist(); update(true); }
+    for (const [key, e] of tiles) if (e.full === root) { e.full = null; if (!e.listed) tiles.delete(key); relist(); update(true); }
   }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
@@ -381,7 +385,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => list.filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addFarVersion, remove, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, remove, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */

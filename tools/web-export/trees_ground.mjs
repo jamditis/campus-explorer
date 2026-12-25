@@ -2,10 +2,10 @@
 // is what was measured (treefall.mjs rooted). The street trees were placed for the far field's coarse ground, some plain trees for
 // ground that an area has graded since, and a tree whose trunk its file does not tell has a foot that is a guess; one hung 13 m up.
 // The viewer brought them down in the page, with a ray for each street tree, and a phone, which never holds all the ground, left them hanging.
-//   node trees_ground.mjs TILES_DIR   (rewrites the lists of the tiles and of their far versions, and the solid trunks; a second run changes nothing)
+//   node trees_ground.mjs TILES_DIR   (rewrites the lists of the tiles and their solid trunks; a second run changes nothing)
 // The ground under a tree is the highest surface of any tile up to 1 m over its foot, of any material but leaves and trunks
 // (treefall.mjs). site.sh runs it right after trees_out.mjs: it needs each tile's geometry inside its file.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -65,17 +65,13 @@ let all = 0, down = 0, most = 0, trunks = 0;
 for (const [f, trees] of lists) {
   const falls = trees.map(t => fallOf(t.y, t.heights)), n = falls.filter(Boolean).length; all += trees.length; if (!n) continue;
   down += n; most = Math.max(most, ...falls);
-  for (const file of [join(dir, f), join(dir, 'lod', f)]) {
-    if (!existsSync(file)) continue;
-    const { json, bin } = parseGlb(readFileSync(file)), extras = json.scenes[0].extras, was = extras.treeList;
-    if (was?.rows.length !== trees.length * ROW) throw new Error(`${file}: not the trees of ${f}`);
-    extras.treeList = rooted(was, falls);
-    if (file === join(dir, f)) for (const [at, foot] of woods.get(f)) { // a far version has no trunks to meet
-      const fall = falls[treeAt(foot, trees)], o = json.nodes[at]; if (!fall) continue;
-      if (o.matrix) o.matrix[13] -= fall; else o.translation = (o.translation ?? [0, 0, 0]).map((v, k) => (k === 1 ? v - fall : v));
-      trunks++;
-    }
-    writeFileSync(file, buildGlb(json, bin));
+  const file = join(dir, f), { json, bin } = parseGlb(readFileSync(file)), extras = json.scenes[0].extras;
+  extras.treeList = rooted(extras.treeList, falls);
+  for (const [at, foot] of woods.get(f)) {
+    const fall = falls[treeAt(foot, trees)], o = json.nodes[at]; if (!fall) continue;
+    if (o.matrix) o.matrix[13] -= fall; else o.translation = (o.translation ?? [0, 0, 0]).map((v, k) => (k === 1 ? v - fall : v));
+    trunks++;
   }
+  writeFileSync(file, buildGlb(json, bin));
 }
 console.log(`trees on the ground: ${down} of ${all} feet came down, ${most.toFixed(2)} m at the most, with ${trunks} solid trunks`);

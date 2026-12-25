@@ -24,7 +24,7 @@ const step = async (name, fn) => {
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
-// The loader must have the whole first view (every square in view, with its far version) within 30 s of `ready`. The
+// The loader must have the whole first view (every square in view, in full or in one of its levels) within 30 s of `ready`. The
 // overlay no longer waits for it: it uncovers on the first frame after `ready` (the start squares and the ground), and
 // in software that first draw holds the page's thread for a minute or more (50 to 110 s measured on a Pi 5), so the
 // view is checked from the page's own events, not polled from here. The overlay lifts after that draw, so that wait
@@ -478,9 +478,18 @@ try {
     // (it needs no frame while the view rests, as rain would)
     const fog = { timestamp: '2026-06-10T19:25:00+00:00', presentWeather: [{ intensity: null, modifier: null, weather: 'fog', rawString: 'FG' }], cloudLayers: [{ base: { value: 60 }, amount: 'OVC' }], visibility: { value: 400 }, temperature: { value: 16.7 } };
     // a small phone: Chrome here reports the memory of the machine
-    const init = () => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+    const init = () => {
+      Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+      const heard = window.__heard = []; // what the page hears of the taps, for the message of a wait that ends in vain
+      for (const kind of ['touchstart', 'touchcancel', 'click', 'contextmenu', 'fullscreenchange', 'fullscreenerror'])
+        document.addEventListener(kind, e => heard.push(`${kind} ${e.target?.closest?.('[id]')?.id ?? ''} ${Math.round(performance.now())}`), true);
+    };
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, init, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
     const p = phone.page;
+    const inVain = what => async () => {
+      const said = p.evaluate(() => JSON.stringify({ heard: window.__heard.slice(-12), now: Math.round(performance.now()), full: !!document.fullscreenElement, body: document.body.className }));
+      assert.fail(`phone profile: ${what}; the page: ${await Promise.race([said.catch(e => e.message), new Promise(r => setTimeout(r, 20000, 'no answer in 20 s'))])}`);
+    };
     try {
       await viewReady(p); await lighten(p, FAR.lite);
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
@@ -508,31 +517,33 @@ try {
       await p.tap('#walk');
       await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the Walk tap did not reach walk mode with the walker placed'));
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
-      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the touch controls did not show after a touch on the view'));
+      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the touch controls did not show after a touch on the view'));
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
       // a tap returns before the browser sends its click, so wait for what the click does
-      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the info button does not show the position readout'));
+      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the info button does not show the position readout'));
       assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
       await p.tap('#info-close');
-      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the close button does not close the info panel'));
+      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(inVain('the close button does not close the info panel'));
       await p.tap('#fullscreen');
-      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the full screen button did not turn on'));
+      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(inVain('the full screen button did not turn on'));
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
       const near = () => p.evaluate(async () => {
-        const { squareDistance } = await import('./viewer/schedule.js'), { world, focus } = window.__campus.app, n = world.near, f = focus(), away = t => squareDistance(t, f.x, f.z);
-        const all = world.tiles.filter(t => t.center && t.lod), names = l => l.map(t => `${t.file} ${Math.round(away(t))} m`);
+        const { squareAway } = await import('./viewer/square-math.js'), { world, focus } = window.__campus.app, n = world.near, f = focus(), away = t => squareAway(t.square, { x: f.x, z: f.z });
+        const all = world.tiles.filter(t => t.square), names = l => l.map(t => `${t.file} ${Math.round(away(t))} m`);
         return { files: all.filter(t => t.root).length, held: n.held, cap: n.cap, waiting: n.waiting, missing: names(all.filter(t => !t.root && away(t) <= n.ring && !n.cut.includes(t.file))),
-          cut: Math.min(...all.filter(t => n.cut.includes(t.file)).map(away)), far: names(all.filter(t => t.root && away(t) > 1.5 * n.ring)) };
+          cut: Math.min(...all.filter(t => n.cut.includes(t.file)).map(away)), far: names(all.filter(t => t.root && away(t) > 1.5 * n.ring)),
+          levels: world.levels, empty: world.squares.filter(s => s.cells.some(c => c.now < 0)).map(s => s.at.join(' ')) };
       });
-      let n; for (let i = 0; i < 60; i++) { n = await near(); if (!n.waiting.length && !n.far.length) break; await p.waitForTimeout(500); }
-      console.log(`phone tiles: ${n.files} files near the walker, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB with those that always stay`);
+      let n; for (let i = 0; i < 60; i++) { n = await near(); if (!n.waiting.length && !n.far.length && !n.levels.waiting.length) break; await p.waitForTimeout(500); }
+      console.log(`phone tiles: ${n.files} files near the walker, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB with those that always stay; ${n.levels.in} files of the levels, ${Math.round(n.levels.held / 1e6)} of ${Math.round(n.levels.cap / 1e6)} MB`);
       assert.ok(n.held <= n.cap, `the tiles hold ${n.held} bytes`); assert.deepEqual(n.missing, [], 'within the ring and not in memory'); assert.deepEqual(n.far, [], 'far from the walker and still in memory');
+      assert.deepEqual(n.empty, [], 'squares with nothing in one of their cells'); assert.ok(n.levels.held <= n.levels.cap, `the levels hold ${n.levels.held} bytes`);
       assert.ok(!(n.cut < 60), `the cap leaves out a tile ${n.cut} m from the walker`);
-      // the tower clocks show the time of the campus; a phone holds all four, as their tiles have no far version
+      // the tower clocks show the time of the campus; a phone holds all four, as no level has them
       await p.waitForFunction(() => window.__campus.app.clocks.count === 4, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the four tower clocks are not in memory'));
       assert.deepEqual(await p.evaluate(() => {
         const { app: a } = window.__campus, seen = []; a.setTime(new Date('2026-06-10T19:43:00Z')); // 3:43 pm

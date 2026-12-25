@@ -1,7 +1,7 @@
 // Shared tile images: an image that two or more published tiles carry (the leaf textures are in almost
-// every tile; a paint sheet is in its tile and in that tile's far version) is stored once, as
+// every tile) is stored once, as
 // models/main/tex/<content hash>.<ext>, and the tiles refer to it by a relative `uri` instead of a buffer view.
-// Pure helpers for share_tex.mjs, compact.mjs and lod.mjs (no gltf-transform); unit-tested from node --test.
+// Pure helpers for share_tex.mjs, compact.mjs and drop_zero.mjs (no gltf-transform); unit-tested from node --test.
 // build_web.sh copies this file next to those scripts before it runs them.
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
@@ -48,7 +48,7 @@ export function sharedName(uri) {
   return m ? m[1] : null;
 }
 
-/** URI of shared image `name` from tile `file` (a path relative to models/main, e.g. `lod/t_0_0.glb`). */
+/** URI of shared image `name` from tile `file` (a path relative to models/main, e.g. `lite/town.glb`). */
 export function texUri(file, name) {
   return '../'.repeat(file.split('/').length - 1) + 'tex/' + name;
 }
@@ -155,9 +155,9 @@ export function sharedRefs(uris, inFile, outFile) {
 }
 
 /**
- * gltf-transform writes every image of a GLB into the file. After a tool (compact.mjs, lod.mjs) wrote a tile,
+ * gltf-transform writes every image of a GLB into the file. After a tool (compact.mjs, drop_zero.mjs) wrote a tile,
  * refer again to the shared files the tile named (`refs`, from sharedRefs). The name is the content hash, so an
- * image the tool changed (lod.mjs halves them) does not match and stays inside; share_tex.mjs sorts that out.
+ * image the tool changed does not match and stays inside; share_tex.mjs sorts that out.
  */
 export function keepShared(glb, refs) {
   if (!refs.size) return glb;

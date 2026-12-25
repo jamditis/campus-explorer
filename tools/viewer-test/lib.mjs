@@ -14,7 +14,7 @@ const TYPES = {
 };
 
 /** Serve `root` on a free local port. Resolves { url, close }. */
-// the built site (tools/web-export/site.sh) when there is one: far versions, shared files and the manifest are not in git
+// the built site (tools/web-export/site.sh) when there is one: detail levels, shared files and the manifest are not in git
 const SITE = join(ROOT, '_site');
 export const SITE_ROOT = existsSync(join(SITE, 'models/main/manifest.json')) ? SITE : ROOT;
 export function serve(root = SITE_ROOT) {
@@ -119,8 +119,9 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  *   view, so the tile is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
  *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
  * - `settle(quietMs)`: every tile in (the first full load), the WebGL context not lost, the tiles under the view's
- *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or far version
- *   downloading for `quietMs`; then a redraw and its two frames.
+ *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or detail level
+ *   downloading for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
+ *   comparison, shots.mjs) has far versions in their place.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
  * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot (its name in
  *   viewer/film-shots.js, or its data, to try a shot that is not in there yet) with its lens, light, shadow box and
@@ -132,7 +133,7 @@ export function viewTools() {
   const c = window.__campus, app = c.app, w = app.world, gl = app.renderer.getContext(), focus = new c.THREE.Vector3();
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
   let polar = null;
-  const busy = () => { app.focus(focus); return gl.isContextLost() || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  const busy = () => { app.focus(focus); return gl.isContextLost() || w.levels?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   window.__view = {
     until,
     async groundAt(x, z) {

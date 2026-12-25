@@ -110,13 +110,18 @@ def main():
             name = t.get("file") if isinstance(t, dict) else t
             if name and not os.path.exists(os.path.join(os.path.dirname(manifest), name)):
                 problems.append(f"{manifest}: lists missing tile {name}")
-            lod = t.get("lod") if isinstance(t, dict) else None
-            if lod and not os.path.exists(os.path.join(os.path.dirname(manifest), lod)):
-                problems.append(f"{manifest}: lists missing far version {lod}")
             lite = t.get("lite") if isinstance(t, dict) else None
             if lite and not os.path.exists(os.path.join(os.path.dirname(manifest), lite)):
                 problems.append(f"{manifest}: lists missing light version {lite}")
-            problems += missing_files(os.path.dirname(manifest), [name, lod, lite])
+            for level in t.get("levels", []) if isinstance(t, dict) else []:
+                if not os.path.exists(os.path.join(os.path.dirname(manifest), level["file"])):
+                    problems.append(f"{manifest}: lists missing level {level['file']}")
+            problems += missing_files(os.path.dirname(manifest), [name, lite])
+        levels = data.get("levels") if isinstance(data, dict) else None
+        for square in levels["squares"] if levels else []:
+            for name in square["files"] + square["tiles"] + square["whole"]:
+                if not os.path.exists(os.path.join(os.path.dirname(manifest), name)):
+                    problems.append(f"{manifest}: lists missing detail level or tile {name}")
     for p in problems:
         print(f"::error::{p}")
     print(f"viewer refs: {len(html)} page(s), {len(scripts)} script(s), {len(problems)} problem(s)")
