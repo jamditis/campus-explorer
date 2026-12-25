@@ -2,7 +2,6 @@
 // node film.mjs JOB.json   A picture is a function of its state alone (state.mjs), never of the wall clock.
 // A shot whose page stops answering is left after `patience` seconds and the browser starts anew with the next one. last.txt in the job's folder: shots that wait till the end.
 import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { enlarge } from '../../../teaser/page.mjs';
 import { openStage } from '../../../teaser/stage.mjs';
 import { stageOf, stateOf } from './state.mjs';
 const job = JSON.parse(readFileSync(process.argv[2], 'utf8')), LAST = job.stop.replace(/[^/]+$/, 'last.txt'), say = s => console.log(s), free = () => +/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1] / 1048576;
@@ -10,7 +9,7 @@ const sleep = ms => new Promise(f => setTimeout(f, ms)), last = existsSync(LAST)
 job.shots.sort((a, b) => late(a) - late(b));
 const begun = Date.now() / 1000; let st = null, bad = 0, shots = 0, size = null; const seen = [];
 const big = job.h / (job.h > job.w ? 960 : 540); // the small cuts have 540 pixels on the short side
-const start = async () => { st = await openStage({ url: job.site, width: job.w, height: job.h, profile: 'lite', quality: job.quality, jpeg: .95, samples: 4, fall: big, log: say }); await enlarge(st.page, big); size = [job.w, job.h]; };
+const start = async () => { st = await openStage({ url: job.site, width: job.w, height: job.h, profile: 'lite', quality: job.quality, jpeg: .95, samples: 4, fall: big, log: say }); size = [job.w, job.h]; };
 process.on('SIGTERM', async () => { await st?.close(); process.exit(3); });
 /** Waits for the page's answer, says every 40 s what it is doing, and gives up after `patience` seconds. */
 async function patient(work, what, patience) {
@@ -42,7 +41,7 @@ for (const s of job.shots) {
   }
   try {
     if (size[0] !== s.w || size[1] !== s.h) { await st.page.setViewportSize({ width: s.w, height: s.h }); await st.page.waitForTimeout(400); size = [s.w, s.h]; }
-    const t0 = Date.now(); await patient(st.stage(stageOf(s), stateOf(s, todo[0])), `${s.name} stage`, 480); const t1 = Date.now(); let draw = 0;
+    const t0 = Date.now(); await patient(st.stage({ ...stageOf(s), dots: big }, stateOf(s, todo[0])), `${s.name} stage`, 480); const t1 = Date.now(); let draw = 0;
     const steps = await st.page.evaluate(() => window.__film.steps.splice(0)); if (t1 - t0 > 45000) say(`  ${s.name}: ${steps.join(', ')}`);
     for (const i of todo) {
       const r = await patient(st.frame(stateOf(s, i)), `${s.name} ${i}`, 300), f = `${s.dir}/${String(i).padStart(4, '0')}.jpg`; writeFileSync(f + '.part', r.data); renameSync(f + '.part', f); draw += r.ms;

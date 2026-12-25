@@ -73,7 +73,11 @@ test('no tool or plan names a folder of the machine it was written on', () => {
 });
 
 test('every program that opens the viewer widens rain and snow with the picture', () => {
-  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.sizes\.rain\)/], ['night/cuts.py', /k = height\(w\) \/ 710 if TALL else w \/ 960\n\s+return dict\(rain=k/]]) assert.match(read(f), how, f);
+  for (const [f, how] of [['../teaser/capture.mjs', /fall: \+opt\('fall', plan\.fall \?\? 1\)/], ['../teaser/stage.mjs', /thicken\(page, inPixels\(fall, scale \* over\)\)/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.sizes\.rain\)/], ['night/cuts.py', /k = height\(w\) \/ 710 if TALL else w \/ 960\n\s+return dict\(rain=k/]]) assert.match(read(f), how, f);
+});
+
+test('every film draws stars and far lamps larger with the picture', () => {
+  for (const [f, how] of [['travel/cut/film.mjs', /stageOf\(s\), dots: big/], ['loud/cut/film.mjs', /stageOf\(s\), dots: big/], ['night/cut/film.mjs', /dots: job\.sizes\.dots/], ['../teaser/page.mjs', /lightPoints\(shot\.dots \?\? 1, shot\.glow \?\? 0\)/]]) assert.match(read(f), how, f);
 });
 
 test('every font has its licence and every score its credits beside it', () => {

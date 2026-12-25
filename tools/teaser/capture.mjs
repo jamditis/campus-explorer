@@ -1,7 +1,7 @@
 // Film a cut of the trailer frame by frame from the viewer in headless Chromium (software WebGL).
 //   node tools/teaser/capture.mjs OUT --cut wide|tall [--url URL | --site DIR] [--profile full|lite] [--quality high]
 //        [--scale 0.333] [--step N] [--only shot,shot] [--from FRAME] [--to FRAME] [--part 1/2] [--jpeg 0.97]
-//        [--over 1.5] [--fresh N] [--again] [--need MB] [--spare MB]
+//        [--over 1.5] [--fall K] [--dots K] [--glow K] [--fresh N] [--again] [--need MB] [--spare MB]
 //   node tools/teaser/capture.mjs OUT --cut wide|tall [--url URL | --site DIR] --check
 // Writes OUT/<cut>/NNNNN.png (raw, no grade), the plan finish.py reads (OUT/<cut>.json) and the crest of the end title
 // (OUT/crest.png). --jpeg writes .jpg, a third of the disk space; --over draws larger and takes the picture down, for
@@ -26,10 +26,12 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), argv = p
 if (!argv[0] || argv[0].startsWith('--')) { console.error('usage: capture.mjs OUT --cut wide|tall [options], see the top of this file'); process.exit(2); }
 if (out === repo || out.startsWith(`${repo}/`)) { console.error('write the frames outside the repository'); process.exit(2); }
 const opt = (name, d) => { const i = argv.indexOf(`--${name}`); return i > 0 ? argv[i + 1] : d; };
-const cutName = opt('cut', 'wide'), cut = storyboard.cuts[cutName], scale = +opt('scale', 1), even = v => 2 * Math.round(v * scale / 2);
-if (!cut) { console.error(`no cut "${cutName}": ${Object.keys(storyboard.cuts).join(', ')}`); process.exit(2); }
-const width = even(cut.width), height = even(cut.height), { fps } = storyboard, step = +opt('step', 1), fresh = +opt('fresh', 400), jpeg = +opt('jpeg', 0), over = +opt('over', 1);
-const settings = { url: opt('url', null), site: resolve(opt('site', repo)), width, height, profile: opt('profile', 'full'), quality: opt('quality', 'high'), jpeg, over, fall: 3 * scale * over }; // the look was approved at a third of the size
+const cutName = opt('cut', 'wide'), plan = storyboard.cuts[cutName], scale = +opt('scale', 1), even = v => 2 * Math.round(v * scale / 2);
+if (!plan) { console.error(`no cut "${cutName}": ${Object.keys(storyboard.cuts).join(', ')}`); process.exit(2); }
+// --fall, --dots and --glow try other values than the plan's; they are part of a shot's stamp
+const cut = { ...plan, fall: +opt('fall', plan.fall ?? 1), shots: plan.shots.map(s => ({ ...s, dots: +opt('dots', s.dots ?? 1), glow: +opt('glow', s.glow ?? 0) })) };
+const width = even(cut.width), height = even(cut.height), { fps } = storyboard, step = +opt('step', 1), fresh = +opt('fresh', 400), jpeg = +opt('jpeg', 0);
+const settings = { url: opt('url', null), site: resolve(opt('site', repo)), width, height, profile: opt('profile', 'full'), quality: opt('quality', 'high'), jpeg, over: +opt('over', 1), scale, fall: cut.fall };
 const { starts, frames } = timeline(cut.shots, fps), endOf = i => starts[i + 1] ?? frames;
 
 // ---- memory ----

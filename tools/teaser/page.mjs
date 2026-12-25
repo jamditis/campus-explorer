@@ -7,17 +7,6 @@
 /** Drops and flakes have a least width in pixels: in a picture k times as large as the approved cut's they must be k times as wide, or the rain is weaker. Call it once, before the first shot. */
 export const thicken = (page, k) => page.evaluate(async k => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY]) p.px *= k; }, k);
 
-/** Stars and the lamps of the city have a size in pixels: `k` times as large, also those that load later. */
-export const enlarge = (page, k) => page.evaluate(k => {
-  const { app } = window.__campus, seen = new WeakSet(), own = app.look.update;
-  const dots = () => app.scene.traverse(o => {
-    const u = o.isPoints && o.material.uniforms; if (!u || seen.has(o)) return; seen.add(o);
-    if (u.pxScale) u.pxScale.value = app.renderer.getPixelRatio() * k; // viewer/sky.js
-    if (u.skDot) { const before = o.onBeforeRender; o.onBeforeRender = (...a) => { before(...a); u.skDot.value *= k; }; } // viewer/skyline.js sets it before each picture
-  });
-  app.look.update = (...a) => { dots(); return own(...a); };
-}, k);
-
 /** The viewer's chance is the same in every run: the same grass blades and drops in each picture (for `open`'s init). */
 export const sameChance = () => { let s = 7; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -146,6 +135,7 @@ export function installStage() {
   // ---- the rails ----
   // They lie in the same kind of mesh, 1.3 km long and snapped to 8 cm: a rail 7 cm wide zigzags. Each is drawn again through the middle of its
   // rings, on a curve fitted through the rings within 45 m, with the head and the height it has in the model.
+  const rails = []; // their middle lines, for the snow
   function mendRails(wide = 0.07, reach = 45) {
     app.scene.traverse(o => {
       if (!o.isMesh || !/^Rail_\d/.test(o.name) || mended.has(o)) return; mended.add(o);
@@ -166,6 +156,7 @@ export function installStage() {
       const rail = new THREE.BufferGeometry(); rail.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rail.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); rail.setIndex(tri);
       for (const [k, q] of Object.entries(g.attributes)) if (k !== 'position' && k !== 'normal') rail.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => Array.from({ length: q.itemSize }, (_, c) => q.getComponent(0, c))).flat(), q.itemSize));
       rail.computeBoundingSphere(); rail.computeBoundingBox(); o.geometry = rail;
+      rails.push(...made.map(({ mid }) => ({ mid, half: wide / 2 })));
     });
   }
   /** The rails in a mesh of rings: for each the middle line, fitted, and its height. `pts`: places in metres (y up), `index`: triangles. */
@@ -193,6 +184,52 @@ export function installStage() {
       out.push({ mid, high: tall });
     }
     return out;
+  }
+
+  // Under snow the sleepers, 6 to 7 cm above the ballast, would cut a rail's side into teeth: the snow lies against the rail as a low, smooth
+  // ridge (its width of 17 cm is a guess, UNVERIFIED). `mid`: the middle line of a rail, places in metres (y up); `half`: half the rail's width.
+  const drifts = [], snows = s => s.weather?.set === 'snow' || s.weather?.after === 'snow';
+  function layDrifts() { for (const m of drifts.splice(0)) { m.geometry.dispose(); m.removeFromParent(); } if (snows(shot)) for (const r of rails) drift(r.mid, r.half); }
+  function drift(mid, half, broad = 0.17) {
+    const tops = [], v = new THREE.Vector3(), eye = camera.position, away = p => Math.hypot(p[0] - eye.x, p[2] - eye.z), near = mid.filter(p => away(p) < 120); let bed = null; if (near.length < 2) return;
+    app.scene.traverse(o => {
+      if (!o.isMesh || !/ballast_and_ties/.test(o.name)) return;
+      const m = [o.material].flat()[0]; if (/gravel/.test(m.name)) { bed ??= o; return; } if (!/concrete_worn|ties|creosote/.test(m.name)) return;
+      const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const p = v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(); if (away(p) < 60) tops.push(p); }
+    });
+    // the sleepers' tops, from the middle of the rail: one height for the whole rail, so the ridge is as smooth as the rail
+    const over = near.map(p => Math.max(...tops.filter(q => q[1] < p[1] && Math.hypot(q[0] - p[0], q[2] - p[2]) < 1.3).map(q => q[1])) - p[1]).filter(Number.isFinite).sort((a, b) => a - b); if (!bed || !over.length) return;
+    const top = over[over.length >> 1], pos = [], nor = [], tri = [];
+    near.forEach((p, i) => {
+      const a = near[Math.max(0, i - 1)], b = near[Math.min(near.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]), sx = -(b[2] - a[2]) / l, sz = (b[0] - a[0]) / l;
+      for (const e of [-1, 1]) for (const [w, h] of [[half - 0.01, 0.014], [half + broad * 0.45, 0.004], [half + broad, -0.062]]) { pos.push(p[0] + sx * e * w, p[1] + top + h, p[2] + sz * e * w); nor.push(0, 1, 0); }
+      if (i) for (const c of [0, 1, 3, 4]) { const q = i * 6 + c, r = q - 6; tri.push(r, r + 1, q, r + 1, q + 1, q); }
+    });
+    const f = [0, 1, 2].map(() => new THREE.Vector3()); for (let i = 0; i < tri.length; i += 3) { f.forEach((q, k) => q.fromArray(pos, tri[i + k] * 3)); f[1].sub(f[0]); f[2].sub(f[0]); if (f[1].cross(f[2]).y < 0) [tri[i + 1], tri[i + 2]] = [tri[i + 2], tri[i + 1]]; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(tri);
+    for (const [k, q] of Object.entries(bed.geometry.attributes)) if (k !== 'position' && k !== 'normal') g.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => Array.from({ length: q.itemSize }, (_, c) => q.getComponent(0, c))).flat(), q.itemSize));
+    const ridge = new THREE.Mesh(g, bed.material); ridge.name = 'film_drift'; ridge.receiveShadow = true; app.scene.add(ridge); drifts.push(ridge);
+  }
+
+  // ---- points of light ----
+  // The stars and the lamps of the city and the plain are points of a fixed size in pixels (viewer/sky.js, viewer/skyline.js): in a large picture
+  // they are lost. `size` draws them that many times larger. With a `glow` each is a point of light in a night photograph and no disc: a bright
+  // core, `glow` times as strong, a soft fall to nothing at its edge, and the lamps 3 to 12 km away smaller, so that the far rows melt into a band.
+  const points = { size: 1, glow: { value: 0 }, held: new Set(), soft: new Set() };
+  function lightPoints(size, glow) {
+    points.size = size; points.glow.value = glow;
+    const hold = u => { if (points.held.has(u)) return; points.held.add(u); let v = u.value; Object.defineProperty(u, 'value', { get: () => v * points.size, set: n => { v = n; } }); };
+    const swap = (m, part, from, to) => { if (!m[part].includes(from)) throw new Error('the shader of the point lights has changed'); m[part] = `uniform float filmGlow;\n${m[part].replace(from, () => to)}`; };
+    app.scene.traverse(o => { for (const m of [o.material].flat()) {
+      const star = m?.uniforms?.pxScale, lamp = m?.uniforms?.skDot; if (!star && !lamp) continue;
+      hold(star ?? lamp); if (!glow || points.soft.has(m)) continue;
+      points.soft.add(m); m.uniforms.filmGlow = points.glow; m.needsUpdate = true;
+      if (star) swap(m, 'fragmentShader', 'smoothstep(0.5, 0.1, length(c))', '(filmGlow > 0.0 ? min(1.5, filmGlow) * exp(-9.0 * length(c)) * smoothstep(0.5, 0.35, length(c)) : smoothstep(0.5, 0.1, length(c)))');
+      else {
+        swap(m, 'fragmentShader', '( 1.0 - smoothstep( 0.35, 1.0, r ) )', '( filmGlow > 0.0 ? filmGlow * exp( -9.0 * r ) * smoothstep( 1.0, 0.7, r ) : 1.0 - smoothstep( 0.35, 1.0, r ) )');
+        swap(m, 'vertexShader', '* glare ) * skDot;', '* glare ) * skDot * ( filmGlow > 0.0 ? mix( 1.0, 0.7, smoothstep( 3000.0, 12000.0, d ) ) : 1.0 );');
+      }
+    } });
   }
 
   // ---- the land under the land ----
@@ -249,10 +286,11 @@ export function installStage() {
   };
   // what a frame's light is made of: the sun, the weather's clock, the wind's, the trains'
   function light(s) {
-    // The viewer bakes the sky's light anew only when the sun has moved about a degree (look.js setSun). In a time lapse
-    // that is every other picture or so, and the shade flickers: by way of another hour it is baked for every picture.
+    // the viewer bakes the sky's light anew only when the sun has moved 0.7 to 1.7 degrees (look.js setSun): in a time lapse that
+    // is every other frame or so, and the shade flickers. By way of another hour it is baked for this very frame.
     if (shot.lapse) app.setTime(new Date(s.time - 2400000), { step: true });
     if (+app.time.date !== s.time) app.setTime(new Date(s.time), { step: !!shot.lapse });
+    lightPoints(shot.dots ?? 1, shot.glow ?? 0); // also those that came in since the last picture
     app.trains?.film(s.train ?? 3 * 3600, { held: true }); // at three in the morning no train is on the line
     app.weather.hold(s.clock);
     const w = app.weather.state; Object.assign(w, { flash: s.flash?.light ?? 0, bolt: s.flash?.strike ?? null }); look.setWeather(w, false); // the film's own lightning, not the storm's
@@ -312,7 +350,7 @@ export function installStage() {
       await holdTiles(next.hold); leavesTill = performance.now() + 12000;
       c.trees.setLite(false); // the trees of a desktop, on the light profile too
       for (const [x, z] of wanted ?? []) world.prioritize(x, z);
-      step('stage: settle'); app.refreshView(); await settle(); step('stage: grass'); await sow(next.grass); step('stage: settle 2'); await settle(800); step('stage: wires'); mendWires(); thinWires(); mendRails(); await shade(s); step('staged');
+      step('stage: settle'); app.refreshView(); await settle(); step('stage: grass'); await sow(next.grass); step('stage: settle 2'); await settle(800); step('stage: wires'); mendWires(); thinWires(); mendRails(); layDrifts(); await shade(s); step('staged');
     },
     /**
      * Take a state on, let what it asks for come in, and draw it once. `more`: states a moment later, for motion blur;

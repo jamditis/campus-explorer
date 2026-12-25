@@ -7,7 +7,7 @@ export const FPS = 24, BAR = 80 / FPS, BEAT = BAR / 4;
 /** Seconds from the start of the cut to a bar and a beat, both counted from 1. */
 export const at = (bar, beat = 1) => (bar - 1) * BAR + (beat - 1) * BEAT;
 
-const shot = (name, bars, rest) => ({ name, bars, duration: bars * BAR, ...rest });
+const shot = (name, bars, rest) => ({ name, bars, duration: bars * BAR, dots: 3, ...rest });
 
 // ---- the places, once: both cuts use them ----
 const DAWN = { time: '2027-01-15T12:04:00Z', weather: { set: 'snow', amount: 0.45, from: 30 }, grade: 'dawn' };
@@ -16,7 +16,8 @@ const STORM = { time: '2026-10-28T19:40:00Z', weather: { set: 'storm', from: 12 
 const DUSK = { time: '2026-10-24T22:12:00Z', time2: '2026-10-24T22:30:00Z', shadow: { at: [-175, -85, 131], half: 60 }, grade: 'dusk' };
 const TOWER = { time: '2026-10-24T18:40:00Z', time2: '2026-10-24T22:44:00Z', shadow: { at: [-125, 270, 150], half: 130 }, weather: { set: 'cloudy', amount: 0.35, from: 0, rate: 30 }, sway: 40, grade: 'lapse', grade2: 'late', turn: [0.72, 0.98] };
 const GOLD = { time: '2026-10-24T21:20:00Z', shadow: { at: [-150, 60, 120], half: 520 }, grade: 'land', high: [-150, 60, 120] };
-const NIGHT = { time: '2026-10-21T22:49:00Z', shadow: { at: [-150, 0, 120], half: 400 }, grade: 'night', high: [-150, 60, 120] };
+// `dots`, `glow`: the size and strength of the stars and the far lamps at the cut's full size (README "Rain and points of light")
+const NIGHT = { dots: 4.5, glow: 6, time: '2026-10-21T22:49:00Z', shadow: { at: [-150, 0, 120], half: 400 }, grade: 'night', high: [-150, 60, 120] };
 
 // the Alumni Green through one year: one camera, never cut
 const YEAR = [
@@ -86,7 +87,7 @@ export const storyboard = {
   markers: [{ name: 'flash', frame: 740 }, { name: 'bell', frame: 1180 }],
   cuts: {
     wide: {
-      width: 1920, height: 804, shots: wide,
+      width: 1920, height: 804, fall: 3, shots: wide,
       titles: [
         word('Every season.', at(7), at(10) - BEAT / 2), word('Every hour.', at(14, 2), at(16) - BEAT / 4, { y: 0.92 }), word('Every train.', at(16), at(17)),
         last(at(22, 2.5), 1.5 * BEAT, at(24), { crest: { x: 0.1747, y: 0.08, size: 0.28 } }),
@@ -95,7 +96,7 @@ export const storyboard = {
       ],
     },
     tall: {
-      width: 1080, height: 1920, shots: tall,
+      width: 1080, height: 1920, fall: 3, shots: tall,
       titles: [
         word('Every season.', at(2, 2), at(4) - BEAT / 4, { x: 0.08, y: 0.78, lines: [{ text: 'Every season.', size: 0.056, weight: 'Light' }] }),
         word('Every hour.', at(5, 1.5), at(6) - BEAT / 4, { x: 0.08, y: 0.17, lines: [{ text: 'Every hour.', size: 0.056, weight: 'Light' }] }),

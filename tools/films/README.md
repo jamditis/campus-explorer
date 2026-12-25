@@ -53,7 +53,7 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
    least that gives the approved picture back, and the move is written into the plan with its reason.
 2. **Film** in the final size (below). Rain and snow are widened with the picture (`thicken` in `tools/teaser/page.mjs`): drops have a least
    width in pixels, and at three times the approved size the rain had only half its contrast (7.0 against 12.9).
-   Stars and the lamps of the city have a size in pixels too (`enlarge`). Look at the feet of near trees on a bank and at
+   Stars and the lamps of the city have a size in pixels too (a shot's `dots`; with a `glow` they are points of light). Look at the feet of near trees on a bank and at
    shaded walls in a time lapse in one strip before a whole shot is filmed: both had faults that no small cut showed.
 3. **Finish**: look, words, end card; then join with the music, which is copied, never encoded again.
 4. **Check** with the film's own check (length, cuts against hits, flashes), then watch it: a sheet of one picture every

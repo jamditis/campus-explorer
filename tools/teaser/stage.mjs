@@ -2,14 +2,15 @@
 // film states. capture.mjs films with it; a small server round it is handy for trying cameras.
 import { open, serve, waitFor } from '../viewer-test/lib.mjs';
 import { installStage, thicken } from './page.mjs';
-import { cameraAt, toViewer } from './path.mjs';
+import { cameraAt, inPixels, toViewer } from './path.mjs';
 
 /**
  * `url`: a site that is served already, or `site`: a folder to serve. `profile`: 'full' (every tile in memory, 8 GB) or
- * 'lite' (the tiles near the view, 4 GB). `over`: drawn this many times larger, then taken down. `wire`: the thickness of
- * the railway's overhead wires in metres; thinner than in the model where a long lens piles them up.
+ * 'lite' (the tiles near the view, 4 GB). `over`: drawn this many times larger, then taken down. `scale`: the picture against
+ * the cut's full size; `fall` and a shot's `dots` hold for the full size. `fall`: how many times wider drops and flakes are drawn.
+ * `wire`: the thickness of the railway's overhead wires in metres; thinner than in the model where a long lens piles them up.
  */
-export async function openStage({ url = null, site = null, width, height, profile = 'full', quality = 'high', samples = 4, jpeg = 0, over = 1, fall = 1, wire = 0.024, log = () => {} }) {
+export async function openStage({ url = null, site = null, width, height, profile = 'full', quality = 'high', samples = 4, jpeg = 0, over = 1, scale = 1, fall = 1, wire = 0.024, log = () => {} }) {
   const server = url ? null : await serve(site), t0 = Date.now(), at = new URL(url ?? server.url);
   at.search = new URLSearchParams({ quality, lite: profile === 'lite' ? '1' : '0', idle: '0', live: '0', season: '1' });
   const { browser, page, problems } = await open(at.href, { width: Math.round(width * over), height: Math.round(height * over), minutes: 40, init: () => {
@@ -22,7 +23,7 @@ export async function openStage({ url = null, site = null, width, height, profil
     await page.evaluate(installStage);
     // the film's rain and snow are as thick on the light profile as on the full one (viewer/precip.js reads these once)
     await page.evaluate(async () => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY, m.SPLASH]) p.lite = p.n; });
-    await thicken(page, fall);
+    await thicken(page, inPixels(fall, scale * over));
     await page.evaluate(o => Object.assign(window.__film, o), { samples, jpeg, wire, size: over === 1 ? null : [width, height] });
     await waitFor(page, 'loaded');
     await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
@@ -34,7 +35,7 @@ export async function openStage({ url = null, site = null, width, height, profil
   } catch (e) { await close(); throw e; }
   return {
     page, problems,
-    stage: (shot, state) => page.evaluate(([a, b]) => window.__film.stage(a, b), [shot, state]),
+    stage: (shot, state) => page.evaluate(([a, b]) => window.__film.stage(a, b), [{ ...shot, dots: inPixels(shot.dots ?? 1, scale * over) }, state]),
     frame: async (state, more = []) => {
       const data = await page.evaluate(([s, m]) => window.__film.frame(s, m), [state, more]);
       return { data: Buffer.from(data, 'base64'), ...await page.evaluate(() => ({ ms: window.__film.ms, late: window.__film.late.splice(0) })) };
