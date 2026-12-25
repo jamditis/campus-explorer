@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fallOf, rooted, HANG, SUNK } from '../tools/web-export/treefall.mjs';
+import { fallOf, footOfWood, rooted, treeAt, HANG, SUNK } from '../tools/web-export/treefall.mjs';
 import { ROW, rowTrees, treeRecord, treeRows, standIn } from '../viewer/trees-math.js';
 
 // trees_ground.mjs (site.sh): no tree of the published site hangs over the ground
@@ -31,6 +31,14 @@ test('a tree in a list whose foot comes down keeps its top and its crown: it is 
   assert.ok(Math.abs(b.trunkH - old.trunkH - 4.25) < 1e-9); assert.ok(b.rad >= b.h / 2, 'the ball that decides whether it is drawn holds all of it'); assert.ok(b.wide < old.wide, 'as broad as it was, so narrower for its height');
 });
 
+test('a solid trunk belongs to the tree that stands where its wood meets the ground', () => {
+  const trunk = [[0.3, 100], [0.2, 104]].flatMap(([r, y]) => [[-r, -r], [r, -r], [0, r]].flatMap(([x, z]) => [30 + x, y, -5 + z])), limb = [31, 98, -5, 36, 98.2, -5, 36, 98.2, -4.8]; // the limb hangs lower than the foot
+  const foot = footOfWood([...trunk, ...limb], [0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 2, 0, 3, 2, 3, 5, 6, 7, 8]);
+  assert.ok(Math.hypot(foot[0] - 30, foot[1] - 100, foot[2] + 5) < 0.2, String(foot));
+  assert.deepEqual(footOfWood([10, 50, 0, 14, 51, 2, 12, 50, 4], [0, 1, 2]), [12, 50, 2], 'no trunk: the middle, at the lowest point');
+  const trees = [{ x: 31.5, y: 100, z: -5 }, { x: 30.4, y: 100.2, z: -5 }, { x: 30, y: 96, z: -5 }]; assert.equal(treeAt(foot, trees), 1); assert.equal(treeAt([60, 100, -5], trees), -1);
+});
+
 const tool = new URL('../tools/web-export/', import.meta.url);
 const skip = !existsSync(new URL('node_modules/@gltf-transform/core', tool)) && 'the export\'s node tools are not installed';
 test('trees_ground: ground of another tile counts, the far version and the solid trunk follow, and a second run changes nothing', { skip }, async () => {
@@ -43,13 +51,15 @@ test('trees_ground: ground of another tile counts, the far version and the solid
     writeFileSync(join(dir, name), await io.writeBinary(doc));
   };
   const trees = [treeRecord('PinOak', rec(10, 104, -20)), treeRecord('RedMaple', rec(40, 100, -20)), treeRecord('RedMaple', rec(60, 103, -20))], list = treeRows(trees);
-  await file('t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]], ['Hedge', 'Leaf_Shrub_Yew', [55, 65, 102.9, -40, 0]], ['northOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [10, 104, -20]], ['otherOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [40, 100, -20]]], list);
+  await file('t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]], ['Hedge', 'Leaf_Shrub_Yew', [55, 65, 102.9, -40, 0]], ['northOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [10, 104, -20]], ['otherOak', 'Bark_tree', [-0.3, 0.3, 0, -0.3, 0.3], [40, 100, -20]],
+    ['farOrigin', 'Bark_tree', [59.7, 60.3, 103, -20.3, -19.7]], ['noTree', 'Bark_tree', [9.7, 10.3, 90, -20.3, -19.7]]], list);
   await file('lod/t_0_0.glb', [['Lawn', 'Grass', [30, 50, 100, -40, 0]]], list);
   await file('sw_t_0_0.glb', [['SW_ground', 'SW_lawn', [0, 20, 100, -40, 0]], ['SW_deck', 'Concrete', [0, 20, 110, -40, 0]], ['SW_bed', 'SW_mulch', [55, 65, 101, -40, 0]]]);
   const run = () => execFileSync(process.execPath, [fileURLToPath(new URL('trees_ground.mjs', tool)), dir], { encoding: 'utf8' }).trim(), extras = async n => (await io.read(join(dir, n))).getRoot().listScenes()[0].getExtras();
-  assert.match(run(), /^trees on the ground: 2 of 3 feet came down, 4\.25 m at the most$/);
+  assert.match(run(), /^trees on the ground: 2 of 3 feet came down, 4\.25 m at the most, with 2 solid trunks$/);
   for (const n of ['t_0_0.glb', 'lod/t_0_0.glb']) { const e = await extras(n); assert.equal(e.label, 'kept'); assert.deepEqual(rowTrees(e.treeList).map(t => [t.base[1], t.h]), [[99.75, 14.25], [100, 10], [100.75, 12.25]], n); }
   const nodes = (await io.read(join(dir, 't_0_0.glb'))).getRoot().listNodes(), at = n => nodes.find(o => o.getName() === n).getTranslation()[1]; assert.equal(at('northOak'), 99.75); assert.equal(at('otherOak'), 100); assert.equal(at('Lawn'), 0);
+  assert.equal(at('farOrigin'), -2.25, 'a trunk is known by where it stands, not by where its node has its origin'); assert.equal(at('noTree'), 0, 'nor by its place on the map alone');
   const was = readFileSync(join(dir, 't_0_0.glb')); assert.match(run(), /0 of 3 feet came down/); assert.deepEqual(readFileSync(join(dir, 't_0_0.glb')), was);
   rmSync(dir, { recursive: true });
 });

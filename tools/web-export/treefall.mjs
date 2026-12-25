@@ -1,5 +1,6 @@
 // Pure. How far the foot of a tree in the tile lists (viewer/trees-math.js treeRows) comes down when it hangs over the ground; trees_ground.mjs finds the ground.
 import { ROW } from '../../viewer/trees-math.js';
+import { feetOf } from '../../viewer/tree-grow-math.js';
 
 /** Metres that a foot may stand over the ground: the flare of a trunk hides so much on a slope. */
 export const HANG = 0.3;
@@ -28,4 +29,21 @@ export function rooted({ kinds, rows }, falls) {
     out[o + 12] = Math.max(out[o + 12], out[o + 11] / 2); // the ball that culls it
   });
   return { kinds, rows: out };
+}
+
+/** Where a tree's wood (points P, triangles I, metres) meets the ground: the foot of its lowest trunk; with no trunk that stands, the middle of it at its lowest point. */
+export function footOfWood(P, I) {
+  let r; const g = feetOf(P, I); do r = g.next(); while (!r.done);
+  if (r.value.length) return r.value[0];
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i++) { const k = i % 3; lo[k] = Math.min(lo[k], P[i]); hi[k] = Math.max(hi[k], P[i]); }
+  return [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2];
+}
+
+const NEAR = 2, LEVEL = 0.5; // metres on the map and in height
+/** The place in `trees` ({ x, y, z } of each foot, as the list had it) of the tree whose wood stands at `foot`, -1 for none. */
+export function treeAt(foot, trees) {
+  let best = -1, d = NEAR;
+  trees.forEach((t, i) => { const e = Math.hypot(t.x - foot[0], t.z - foot[2]); if (e < d && Math.abs(t.y - foot[1]) < LEVEL) { d = e; best = i; } });
+  return best;
 }
