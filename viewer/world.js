@@ -242,7 +242,7 @@ export function createWorld(app, prepare, release = () => {}) {
       progress.tiles++; progress.loaded += newBytes(tile, texSeen, texSizes);
       app.emit('tile', { tile }); app.emit('progress', progress); app.invalidate(true); // lazy: see app.invalidate
     } catch (e) {
-      if (root && root !== tile.root) free(root);
+      if (root && root !== tile.root) { free(root); tile.plain = null; }
       if (my !== token || e.name === 'AbortError') return;
       progress.loaded += tile.bytes - tile.got + newBytes(tile, texSeen, texSizes); // keep the bar honest when a tile fails
       tile.state = 'error'; tile.error = e; tile.fails = (tile.fails ?? 0) + 1;
@@ -496,7 +496,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Whether a tile whose file is here is still to come into memory. */
   const stillNear = tile => !near || away() || !tile.center || choose().want.has(tile);
-  function putBack(tile) { progress.loaded -= tile.got; tile.got = 0; tile.state = 'queued'; app.emit('progress', progress); }
+  function putBack(tile) { progress.loaded -= tile.got; tile.got = 0; tile.plain = null; tile.state = 'queued'; app.emit('progress', progress); }
   /** The same for one that is unpacked. Where all of them would come to more than the cap, those that are to go go first. */
   async function room(tile, my) {
     while (my === token && stillNear(tile)) {
@@ -520,7 +520,10 @@ export function createWorld(app, prepare, release = () => {}) {
     const mine = crew;
     while (my === token && !campusHeld && mine.size < PARALLEL) {
       const t = nextTile(); if (!t) return;
-      const job = loadTile(t, my).then(() => { mine.delete(job); pump(my); if (!mine.size) retryLater(my); }); // a tile that came due meanwhile
+      const job = loadTile(t, my).then(() => {
+        mine.delete(job); pump(my); if (!mine.size) retryLater(my); // a tile that came due meanwhile
+        if (flowing || paused) thin(my); // the visitor may have gone on while it came, and stand still now: then nothing asks again
+      });
       mine.add(job);
     }
   }

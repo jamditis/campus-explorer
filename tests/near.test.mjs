@@ -135,6 +135,25 @@ test('the visitor is followed while a file is still on its way, and one that com
   } finally { c.close(); }
 });
 
+/** A renderer that draws nothing, and whose shaders for the tile `name` are ready only after open(). */
+function slowShaders(name) {
+  const M = {}; let open = false, asked = 0; const program = { isReady: () => open };
+  return { open: () => { open = true; }, get asked() { return asked; }, renderer: { compile: r => (r.name === name ? (asked++, new Set([M])) : new Set()), properties: { get: m => (m === M ? { currentProgram: program } : {}) }, getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) } };
+}
+
+test('a square that is ready only after the visitor has gone on, and stands still, goes again', async () => {
+  const s = slowShaders('t_5_0'), c = await campus(street(12, { renderer: s.renderer })), { world } = c;
+  try {
+    await until(() => inNow(world) === '0 1' && world.lods === 12); await go(c, 4 * S); await until(() => s.asked); await go(c, 10 * S); await until(() => inNow(world) === '9 10 11'); await rest(3000); assert.equal(world.tiles[5].state, 'loading'); // the way has come to rest too: nothing asks again
+    s.open(); await until(() => world.tiles[5].state !== 'loading'); await until(() => inNow(world) === '9 10 11'); assert.equal(world.tiles[5].state, 'queued');
+  } finally { c.close(); }
+});
+
+test('of a square that is turned away once it is unpacked nothing stays in memory', async () => {
+  let c, away = true; c = await campus(street(12, { prepare: (root, tile, { far }) => { if (c && !far && away && tile.file === 't_5_0.glb') { away = false; c.app.camera.position.x = 10 * S; } } })); const { world } = c;
+  try { await until(() => inNow(world) === '0 1' && world.lods === 12); const g = gate('t_5_0.glb'); await go(c, 4 * S); await until(() => g.asked); g.open(); await until(() => !away && world.tiles[5].state === 'queued'); assert.equal(world.tiles[5].root, null); assert.equal(world.tiles[5].plain ?? null, null); } finally { c.close(); }
+});
+
 test('the cap of the memory holds while the visitor goes on, and the square underfoot is always in', async () => {
   const was = { ...SMALL }, c0 = await campus(street(1)); await until(() => c0.world.tiles[0].root); const one = c0.world.near.held; c0.close();
   const set = street(12); for (const t of set.tiles) t.bytes = one / 7.5; // so that the guess is what it holds
