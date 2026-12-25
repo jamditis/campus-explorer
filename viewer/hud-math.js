@@ -1,5 +1,6 @@
-// Pure maths for viewer/hud.js: scale bar lengths, minimap pixel <-> world, north-facing poses and
-// the tone mapping the minimap needs. No imports, so node --test can run it without three or a DOM.
+// Pure maths for viewer/hud.js: scale bar lengths, minimap pixel <-> world, north-facing poses, and which tiles
+// change the minimap's pictures. No three and no DOM, so node --test can run it.
+import { TILE_SIZE } from './schedule.js';
 
 const DEG = Math.PI / 180;
 const FT = 0.3048;
@@ -102,30 +103,36 @@ export function headingLabel(deg, point) {
   return `${point} ${d}°`;
 }
 
+// How much of a tile is in the scene: 2 the tile itself, 1 its far version, 0 nothing.
+const shown = t => (t.state === 'ready' ? 2 : t.far ? 1 : 0);
+
+/** What a map picture drawn now holds of each tile (`tiles`: app.world.tiles). */
+export const heldBy = tiles => new Map(tiles.map(t => [t.file, shown(t)]));
+
 /**
- * Linear scene colour to display sRGB bytes the way the main view draws it: exposure, three.js's
- * ACES filmic fit, then the sRGB transfer curve. Render targets skip both steps in three.js, so the
- * minimap does them here. Writes [r, g, b] (0 to 255) into `out`.
+ * Whether tile `t`, which has just come in, adds to a map picture that holds `held`. `most` 1: the whole campus at 2 m a
+ * pixel, where a far version is as good as the tile, and shrub leaves and rooms do not show; 2: the close picture, for the
+ * tiles within `ext`. A tile that was dropped from memory and comes back adds nothing.
  */
-export function toneMapToSrgb(r, g, b, exposure, out) {
-  const k = exposure / 0.6;
-  r *= k; g *= k; b *= k;
-  const ir = 0.59719 * r + 0.35458 * g + 0.04823 * b;
-  const ig = 0.076 * r + 0.90834 * g + 0.01566 * b;
-  const ib = 0.0284 * r + 0.13383 * g + 0.83777 * b;
-  const fr = rrt(ir), fg = rrt(ig), fb = rrt(ib);
-  out[0] = srgbByte(1.60475 * fr - 0.53108 * fg - 0.07367 * fb);
-  out[1] = srgbByte(-0.10208 * fr + 1.10813 * fg - 0.00605 * fb);
-  out[2] = srgbByte(-0.00327 * fr - 0.07276 * fg + 1.07602 * fb);
+export function addsToMap(t, held, most, ext = null) {
+  if (most === 1 && (t.late || t.interior)) return false;
+  if (ext && t.center) {
+    const reach = (ext.size + TILE_SIZE) / 2 + 20; // its things stand some metres past its squares
+    if (!(t.squares ?? [t.center]).some(([x, z]) => Math.abs(x - ext.x0 - ext.size / 2) < reach && Math.abs(z - ext.z0 - ext.size / 2) < reach)) return false;
+  }
+  return Math.min(most, shown(t)) > (held.get(t.file) ?? 0);
+}
+
+/**
+ * Milliseconds from one map picture to the next, by what the last of its kind cost (`cost`, to its pixels). A slow graphics
+ * card spends at most about 5 % of the loading time on them; a walker who stopped where the map has no close picture (`moved`)
+ * gets one sooner, for it draws only 400 m. A page that slept meanwhile says nothing about the card, so a cost ends at 15 s.
+ */
+export const mapGap = (moved, cost) => { const c = Math.min(cost, 15000); return moved ? Math.max(300, 4 * c) : Math.max(4000, 20 * c); };
+
+/** `px` x `px` RGBA pixels as WebGL reads them (rows from the bottom, any alpha) as the pixels of an ImageData: from the top, solid. */
+export function toPicture(src, px) {
+  const out = new Uint8ClampedArray(px * px * 4), from = new Uint32Array(src.buffer, src.byteOffset, px * px), to = new Uint32Array(out.buffer);
+  for (let y = 0, i = 0; y < px; y++) for (let k = (px - 1 - y) * px, end = k + px; k < end;) to[i++] = from[k++] | 0xff000000; // little-endian, as every machine with WebGL: alpha is the top byte
   return out;
-}
-
-function rrt(v) {
-  return (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081);
-}
-
-function srgbByte(c) {
-  c = c <= 0 ? 0 : c >= 1 ? 1 : c;
-  const s = c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
-  return Math.round(s * 255);
 }

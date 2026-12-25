@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, asphaltGain, asphaltTone } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
@@ -186,4 +186,14 @@ test('asphalt lies between the old roads and grey lots of the photographs, and k
   assert.equal(asphaltGain({ r: 0, g: 0, b: 0 }), 1);
   const [r, g, b] = asphaltTone([0.3, 0.3, 0.3]);
   assert.ok(r > g && g > b, 'a little warm');
+});
+
+test('the sky is drawn after everything solid, and what is seen through after the sky', () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), look = read('look.js');
+  const at = Number(look.match(/^\s*sky\.renderOrder = (\d+);/m)[1]);
+  for (const f of ['look.js', 'trees.js', 'tools/teaser/page.mjs', ...readdirSync(new URL('../viewer/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)]) {
+    for (const [, n] of read(f).replace(/sky\.renderOrder = \d+;/, '').matchAll(/renderOrder = (-?\d+)/g)) assert.ok(Number(n) < at, `${f}: ${n}`);
+  }
+  // three draws all that is `transparent` after all that is not: these stay in front of the sky by it
+  for (const [f, n] of [['viewer/sky.js', 2], ['viewer/skyline.js', 2], ['viewer/precip.js', 1], ['viewer/beacons.js', 1]]) assert.equal(read(f).match(/transparent: true, (?:opacity: 0, )?depthWrite: false/g)?.length, n, f);
 });

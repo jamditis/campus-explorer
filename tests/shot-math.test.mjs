@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_FOV, ENDS, travel, zoomOf, fallAhead, lensFor, splineOf, shotPose, frameSkip, frameTime } from '../viewer/shot-math.js';
+import { BASE_FOV, ENDS, travel, zoomOf, fallAhead, lensFor, splineOf, shotPose, frameSkip, frameTime, paceDue } from '../viewer/shot-math.js';
 import { RAIN, CURTAIN, SNOW, FLURRY, dropAt, shiftOf, random } from '../viewer/weather-math.js';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
@@ -59,10 +59,11 @@ test('frameSkip: about 60 pictures a second on a fast screen, all of them on a s
   assert.equal(frameSkip(0.5), 4); assert.equal(frameSkip(0), 4);
 });
 
-test('frameTime: the middle gap, so that one late callback does not slow the film', () => {
+test('frameTime: neither one early callback nor half of them late change it', () => {
   const gaps = Array.from({ length: 40 }, (_, i) => 16.6 + (i % 5) * 0.05); gaps[7] = 1; gaps[8] = 32;
   near(frameTime(gaps), 16.7, 0.11); assert.equal(frameSkip(frameTime(gaps)), 1);
   assert.equal(gaps[7], 1, 'the list is not sorted in place');
+  near(frameTime(gaps.map((g, i) => (i % 2 ? g * 2 : g))), 16.7, 0.11); // a device that misses every second refresh
 });
 
 test('rain and snow in a long lens: their box stands ahead of the eye, so many times more fall in the frame', () => {
@@ -88,4 +89,15 @@ test('a drop keeps its place in the world while the lens turns the box', () => {
   const at = centre => dropAt([0.3, 0.6, 0.9], shiftOf([5, -9, 1], centre, RAIN.box), centre, RAIN.box);
   const a = at([0, 100, 0]), b = at([0, 100, -4]);
   a.forEach((v, k) => near((((v - b[k]) / RAIN.box[k]) % 1 + 1.5) % 1 - 0.5, 0, 1e-9)); // the same place, or one box over
+});
+
+test('paceDue: the trains show an even share of the loop\'s pictures, on every screen', () => {
+  // [screen, the loop's step (viewer/pace.js), pictures a second of a train at the limits of 60 and 30]
+  for (const [hz, step, full, lite] of [[60, 1, 60, 30], [120, 2, 60, 30], [144, 2, 72, 24], [90, 1, 45, 30]]) {
+    for (const [fps, want] of [[60, full], [30, lite]]) {
+      const ms = 1000 / hz * step; let last = 0, n = 0;
+      for (let i = 1; i <= 7200 / hz / step * hz / 60 * 60; i++) if (paceDue(i * ms - last, fps)) { last = i * ms; n++; }
+      near(n * 1000 / last, want, 0.6);
+    }
+  }
 });

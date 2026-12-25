@@ -12,7 +12,7 @@ import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
 import { planPlay, nextProgramme, railFor, lightInstant, poseAt, pathOf, spotsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
 import { PROGRAMMES } from './film-shots.js';
-import { lensFor, frameSkip, frameTime } from './shot-math.js';
+import { lensFor } from './shot-math.js';
 import { montclairClock, weekdayService, clockText } from './finds-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
@@ -42,7 +42,6 @@ export function createCinema(app) {
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'far', 'scene:complete']) app.on(e, () => { came++; });
   let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph, wanted = null;
-  let beat = 0, gaps = []; // the display's own frame time, from the first frames of a film
 
   const root = document.createElement('div');
   root.className = 'cine'; root.hidden = true;
@@ -96,7 +95,7 @@ export function createCinema(app) {
     const hit = app.world.raycast(_o, _d.divideScalar(len), len, { builtOnly: true });
     return hit ? hit.distance : Infinity;
   }
-  // collision for the shot is built first (show: world.warm, one mesh per task, so input still stops the film
+  // collision for the shot is built first (show: world.warm, 6 ms in a task, so input still stops the film
   // at once); the checks use only built collision and never stall a frame
   const groundAt = (x, z, fromY = null) => app.world.groundAt(x, z, fromY, { builtOnly: true });
 
@@ -463,12 +462,7 @@ export function createCinema(app) {
     for (const pad of navigator.getGamepads?.() ?? []) {
       if (pad && (pad.buttons.some(b => b.pressed) || pad.axes.some(a => Math.abs(a) > 0.3))) { stop(); return; }
     }
-    if (phase !== 'playing' || !shot) { beat = 0; return; }
-    // a 120 or 144 Hz screen shows the film at half its rate: it looks the same and costs half the power
-    if (gaps) {
-      if (beat) gaps.push(time - beat);
-      beat = time; if (gaps.length === 40) { app.frameSkip = frameSkip(frameTime(gaps)); gaps = null; }
-    }
+    if (phase !== 'playing' || !shot) return;
     const t = Math.max(0, time - t0) / 1000;
     if (row.light.length === 3 && !calm) lapseTo(row.light, Math.min(1, t / shot.seconds));
     if (row.weather?.[1] && !turned && !calm && t >= row.turn[0]) { turned = true; app.weather?.set(row.weather[1], { seconds: row.turn[1], by: 'film' }); }
@@ -503,7 +497,7 @@ export function createCinema(app) {
       document.body.classList.add('cinema'); controls.enabled = false;
       // an eye-level shot may look up at a building on higher ground: orbit's polar limit is lifted while the film plays
       polar = controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01;
-      startedAt = performance.now(); gaveUp = false; beat = 0; gaps = []; moveFrom = null;
+      startedAt = performance.now(); gaveUp = false; moveFrom = null;
       const my2 = ++token;
       phase = 'joining';
       app.emit('cinema', { running: true });
@@ -520,7 +514,7 @@ export function createCinema(app) {
     if (phase === 'starting') { asked++; phase = 'off'; app.view.release('film'); return; }
     if (!running()) return;
     phase = 'off'; token++; shot = row = null; hide(false);
-    app.frameSkip = 1; app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
+    app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
     app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFilm(false); app.trains?.film(null);
     app.view.release('film'); // before the restore below switches the mode back
     root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');

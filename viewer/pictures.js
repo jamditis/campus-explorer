@@ -1,0 +1,121 @@
+// The pictures of the tiles between their file and the GPU. GLTFLoader decodes an image again for each tile that names it,
+// and three.js keeps every decoded picture for as long as the texture lives: width x height x 4 bytes in the page beside
+// the same on the GPU, 2 GB for the whole campus. Here a file is decoded once for all the tiles that use it, and a picture goes
+// once the GPU has it. A lost WebGL context needs them again: restore() reads the files again, from the browser's cache.
+// Only ImageBitmaps: a browser whose loader makes <img> elements keeps them, as it did.
+import { resolveUri } from './texshare.js';
+import { fitImage } from './fit.js';
+import { retryWait, SETTLE_FAILS } from './fetching.js';
+
+const PARALLEL = 4; // pictures that come back at once
+const blanks = new WeakSet();
+/** What a texture shows whose picture has gone: a grey, or a level relief for one that holds no colours. Seen only after a lost context, till the picture is back. */
+function blank(t) {
+  const im = new ImageData(new Uint8ClampedArray(t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [150, 150, 150, 255]), 1, 1);
+  blanks.add(im); return im;
+}
+const gone = im => !!im && (im.width === 0 || blanks.has(im)); // a closed ImageBitmap has no width
+
+/** The encoded picture of `origin`: { url } a file of its own, { url, image } that image of a GLB. */
+export async function pictureAt({ url, image }, get = fetch) {
+  const res = await get(url); if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  if (image === undefined) return res.blob();
+  const buf = await res.arrayBuffer(), n = new DataView(buf).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
+  const im = json.images[image], v = json.bufferViews[im.bufferView];
+  return new Blob([new Uint8Array(buf, 28 + n + (v.byteOffset ?? 0), v.byteLength)], { type: im.mimeType });
+}
+const decodeAt = async origin => createImageBitmap(await pictureAt(origin), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); // as three.js ImageBitmapLoader does
+
+/** `changed()`: a picture is back, so the view must be drawn again. `decode` and `wait` are for the tests. */
+export function createPictures({ changed = () => {}, decode = decodeAt, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  const held = new Map();    // file -> { image: a promise of its picture, users: the tiles that use it }
+  const from = new Map();    // texture -> its origin and the size limit it came with
+  const made = new WeakMap(); // picture -> { all: the textures made of it, left: those that the GPU has not got yet }
+  const sent = new Set();    // the textures whose picture has gone
+  const kept = new WeakSet(); // textures and pictures that stay as they are
+  const coming = new Map();  // texture source -> the promise that brings its picture, for all that wait for it
+
+  function settle(im) {
+    const e = made.get(im); if (!e || e.left.size || kept.has(im)) return;
+    made.delete(im); im.close();
+    for (const t of e.all) { t.image = blank(t); sent.add(t); }
+  }
+  function forget({ target: t }) {
+    t.removeEventListener('dispose', forget); t.onUpdate = null; from.delete(t); sent.delete(t);
+    const im = t.image, e = made.get(im); if (e) { e.all.delete(t); e.left.delete(t); settle(im); }
+  }
+  /** three.js calls `onUpdate` when it has sent a texture's picture. */
+  function watch(t) {
+    const im = t.image; if (!made.has(im)) made.set(im, { all: new Set(), left: new Set() });
+    const e = made.get(im); e.all.add(t); e.left.add(t);
+    t.onUpdate = () => { t.onUpdate = null; e.left.delete(t); settle(im); };
+  }
+  /** Put the picture of `origin` into `t`. The storage on the GPU has the size of what was there, so it goes first. */
+  async function bring(t, origin, still = () => true) {
+    const im = await fitImage(await decode(origin), origin.max);
+    if (!still()) { im.close(); return false; }
+    t.removeEventListener('dispose', forget); t.dispose(); t.image = im; t.needsUpdate = true;
+    return true;
+  }
+  async function back(t) {
+    for (let fails = 1; from.has(t); fails++) {
+      try {
+        if (await bring(t, from.get(t), () => from.has(t))) { t.addEventListener('dispose', forget); watch(t); changed(); }
+        return;
+      } catch (e) {
+        if (fails >= SETTLE_FAILS) { sent.add(t); console.warn('a picture did not come back', from.get(t)?.url, e); return; }
+        await wait(retryWait(fails));
+      }
+    }
+  }
+
+  return {
+    /**
+     * The image loader for the parser of one tile, in place of its own (`inner`): a shared file is decoded once, and at most `max` px long.
+     * `owner` holds it until release(owner). A picture that the GPU has is not decoded again: the tile gets a blank, and the texture of an
+     * earlier tile takes its place (world.js shareTextures), or lend() brings the picture.
+     */
+    loader(inner, { owner, max = Infinity }) {
+      if (!inner.isImageBitmapLoader) return inner;
+      const load = url => new Promise((resolve, reject) => inner.load(url, resolve, undefined, reject));
+      const ask = url => {
+        const key = `${max} ${resolveUri('', url)}`; let e = held.get(key);
+        if (!e) {
+          held.set(key, e = { users: new Set(), image: load(url).then(im => fitImage(im, max)) });
+          e.image.catch(() => { if (held.get(key) === e) held.delete(key); });
+        }
+        e.users.add(owner);
+        return e.image.then(im => (gone(im) ? blank() : im));
+      };
+      return { isImageBitmapLoader: true, load(url, ok, _, fail) { (/^(blob|data):/.test(url) ? load(url) : ask(url)).then(ok, fail); } };
+    },
+    /** What `a` holds, `b` holds from now on. */
+    hand(a, b) { for (const e of held.values()) if (e.users.delete(a)) e.users.add(b); },
+    release(owner) { for (const [key, e] of held) if (e.users.delete(owner) && !e.users.size) held.delete(key); },
+    clear() { held.clear(); },
+    /**
+     * The textures of a tile are ready to draw: from now on each lets its picture go when the GPU has it. `origins`: texture -> where its picture can
+     * be had again, or null when that is not known: then it stays. So do those of textures with one source (two placings of one image in a tile):
+     * three.js sends that once, and the second would find nothing.
+     */
+    async lend(origins, max = Infinity) {
+      const fresh = [...origins].filter(([t]) => !from.has(t) && !kept.has(t)), sources = new Map();
+      for (const [t] of fresh) sources.set(t.source, (sources.get(t.source) ?? 0) + 1);
+      await Promise.all(fresh.filter(([t, o]) => o && gone(t.image)).map(([t, o]) => {
+        if (!coming.has(t.source)) coming.set(t.source, bring(t, { ...o, max }).finally(() => coming.delete(t.source)));
+        return coming.get(t.source);
+      }));
+      const stays = ([t, o]) => !o || sources.get(t.source) > 1 || !t.image?.close; // close: an ImageBitmap
+      for (const e of fresh) if (stays(e)) { kept.add(e[0]); if (e[0].image) kept.add(e[0].image); }
+      for (const [t, o] of fresh) if (!kept.has(t) && !kept.has(t.image) && !from.has(t)) { from.set(t, { ...o, max }); t.addEventListener('dispose', forget); watch(t); }
+    },
+    /** The WebGL context is back, and empty: every texture is sent again, so bring the pictures of those that have none, and count anew for the rest. */
+    async restore() {
+      const list = [...sent]; sent.clear();
+      for (const t of from.keys()) if (!gone(t.image)) watch(t);
+      await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) await back(t); }));
+    },
+    /** `files` in use, textures whose picture is still `here`, and those whose picture was `sent` and let go. */
+    get stats() { return { files: held.size, here: [...from.keys()].filter(t => !gone(t.image)).length, sent: sent.size }; },
+  };
+}

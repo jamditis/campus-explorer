@@ -1,7 +1,7 @@
 // Every tree of the scene. The campus's own stand where the tiles say (viewer/trees-find.js takes them out of the files) and are grown in the page
 // (viewer/growntrees.js): near the eye and in the middle distance as meshes, past the swap (viewer/treelod-math.js SWAP) as cards, squares with a picture of the
 // same tree (viewer/treecards.js). Until a kind has grown its trees are cards at every distance, so the first view waits for none. The trees of the land
-// beyond, from the land cover, are always cards. This module knows which tree stands where, and picks what draws of it, at most every PICK_MS.
+// beyond, from the land cover, are always cards. This module knows which tree stands where, and picks what draws of it (viewer/pick-math.js).
 // When the season (viewer/season-math.js) or a snow (viewer/weather.js setBare) has taken the leaves, what sheds stands bare, in the same three versions.
 // Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have levels of their own (viewer/plants.js).
 import * as THREE from 'three';
@@ -13,13 +13,14 @@ import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { borrowRow, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
 const FAR = 2600; // no tree of the campus is drawn past this, m
 // a land-cover tree's card is sized so its crown is this many times its LiDAR crown's width, so a wood closes from the
 // air, and never taller than its LiDAR height (UNVERIFIED, by eye)
 const CROWN_FILL = 1.3;
-/** The longest time between two picks of what draws (`update`; viewer/scenery.js calls it as often while the eye moves). */
+/** While the eye goes on, what draws is picked this often (`follow`); at once where the last pick no longer holds the picture. */
 const PICK_MS = 250;
 
 /**
@@ -69,10 +70,11 @@ export function createTrees(app, onChange = () => {}) {
   const tiles = new Map(); // a tile's file -> { trees, full, far }: its trees, and the scenes of it and of its far version while they are in memory
   const found = new WeakMap(); // a scene -> the records of the trees that were taken out of it
   let list = [], shrubs = [], last = 0, eye = null, pick = 0; // the trees that stand now; eye: where the camera was at the last pick
+  let order = [], stale = true, sorted = null; // the trees as their cards lie, front to back; something in the cards is new (another tree, place, picture or colour); where the eye was when they were laid so
   let quality = 'medium', lite = false;
   // the lighter versions of the bed plants are made in idle time, at least one a call: a busy page gives idle callbacks no time left once their timeout passes
   const jobs = [], idle = fn => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(() => fn(null), 16));
-  const plants = createPlants(THREE, fn => { if (jobs.push(fn) === 1) idle(pump); });
+  const plants = createPlants(THREE, fn => { if (jobs.push(fn) === 1) idle(pump); }, (a, n) => upload(app.renderer, [a], n));
   function pump(deadline) {
     const t0 = performance.now();
     do { jobs[0](); jobs.shift(); } while (jobs.length && (deadline ? deadline.timeRemaining() > 2 : performance.now() - t0 < 8));
@@ -99,14 +101,28 @@ export function createTrees(app, onChange = () => {}) {
   function sendCards(n) {
     imp.count = n; if (n) upload(app.renderer, [pool.matrix, pool.colour, pool.row, pool.in], n);
   }
+  /**
+   * Every tree within FAR has its card, whichever way the camera looks: a turn writes nothing, and each throws its shadow. Where a tree's meshes draw all of it, its card has no
+   * size (treecards.js cardGone). They lie front to back, the fewest pixels drawn twice, and are laid anew when the eye has gone a third of the way to where cards begin.
+   */
+  function layCards(cp, at) {
+    if (stale || !sorted || sorted.distanceTo(cp) > 15 + 0.3 * Math.max(at, order[0]?.d ?? 0)) {
+      if (stale) order = list.slice(); stale = false; sorted = (sorted ?? new THREE.Vector3()).copy(cp); order.sort((a, b) => a.d - b.d); room(order.length);
+      let n = 0; for (const t of order) { if (t.d > FAR) t.card = -1; else { t.card = n; setCard(n++, t, t.inLeaf, t.inWood, t.down); } }
+      sendCards(n); return;
+    }
+    let top = 0; const a = pool.in.array;
+    for (const t of order) { const i = t.card * 3; if (i >= 0 && (a[i] !== Math.fround(t.inLeaf) || a[i + 1] !== Math.fround(t.inWood))) { onCard(t); top = t.card + 1; } }
+    if (top) upload(app.renderer, [pool.in], top);
+  }
   // the direction toward the shadow-casting sun, world axes, read before each card mesh is drawn (look.js moves it)
   const sun = { value: new THREE.Vector3(0, 1, 0) }, sp1 = new THREE.Vector3(), sp2 = new THREE.Vector3();
-  let suns = null; // the scene's directional lights, found once (again after a new tile, if none were found)
+  let suns = null, sunIn = -1; // the scene's directional lights, found once (again after a new tile, if none were found); the picture that `sun` was read for
   function readSun(...draw) {
+    readTarget(...draw); const frame = draw[0]?.info?.render.frame; if (suns && frame !== undefined && frame === sunIn) return; sunIn = frame;
     if (!suns) { suns = []; scene.traverse(o => { if (o.isDirectionalLight) suns.push(o); }); }
     const l = suns.find(o => o.castShadow); // shadows off: nothing to look up
     if (l) sun.value.subVectors(l.getWorldPosition(sp1), l.target.getWorldPosition(sp2)).normalize();
-    readTarget(...draw);
   }
   // { meta, maps, mat, depth } once the pictures are in; they come with the tiles, for the first view shows them. Until then no tree is
   // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the materials that can lose their leaves,
@@ -120,7 +136,7 @@ export function createTrees(app, onChange = () => {}) {
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
-      wear(dressed && winter ? winter : cards); imp.visible = true; for (const e of tiles.values()) for (const t of e.trees) t.row = rowOf(rows, t);
+      wear(dressed && winter ? winter : cards); imp.visible = true; for (const e of tiles.values()) for (const t of e.trees) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
       if (farPending) addFar(farPending); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); throw e; });
   }
@@ -133,7 +149,9 @@ export function createTrees(app, onChange = () => {}) {
   }
 
   // ---- the trees, by tile ----
-  function place(t) { im4.compose(t.base, cq.setFromAxisAngle(up, t.yaw), cs.set(t.h * t.wide, t.h, t.h * t.wide)).toArray(t.m); }
+  function place(t) { im4.compose(t.base, cq.setFromAxisAngle(up, t.yaw), cs.set(t.h * t.wide, t.h, t.h * t.wide)).toArray(t.m); ballOf(t); }
+  /** The ball round the tree as it draws: the grown one is wider than the file's by up to three quarters. Before the cards are in nothing draws. */
+  function ballOf(t) { const b = t.ball ??= new THREE.Sphere(), r = cards?.meta.rows[t.row]?.r; b.center.copy(t.base); b.center.y += t.h / 2; b.radius = r ? t.h * r * Math.max(1, t.wide) : t.rad * 1.3; }
   /** A record (trees-math.js treeRecord) as a tree that draws: one object, one shape of it, for as long as the page lives. */
   function admit(r) {
     const t = { ...r, green: r.colour, c: new THREE.Vector3(...r.c), s: new THREE.Vector3(...r.s), base: new THREE.Vector3(...r.base), from: r.from ?? null, m: new Float32Array(16), sheds: sheds(r.name), down: 0, row: cards ? rowOf(cards.meta.rows, r) : 0, crowd: 0, beside: null, form: null, d: 0, seen: -1, card: -1, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 }; // from inLeaf on: growntrees.js put
@@ -147,7 +165,7 @@ export function createTrees(app, onChange = () => {}) {
     const at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
     e.trees = recs.map(r => {
       for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of at.get(cell(r.base[0] + i, r.base[2] + j)) ?? []) {
-        if (t.kind === r.kind && Math.abs(t.h - r.h) < 0.3 && Math.abs(t.wide - r.wide) < 0.05 && Math.hypot(t.base.x - r.base[0], t.base.z - r.base[2]) < 0.5) { t.from ??= r.from; return t; }
+        if (t.kind === r.kind && Math.abs(t.h - r.h) < 0.3 && Math.abs(t.wide - r.wide) < 0.05 && Math.hypot(t.base.x - r.base[0], t.base.z - r.base[2]) < 0.5) return t;
       }
       return admit(r);
     });
@@ -158,6 +176,7 @@ export function createTrees(app, onChange = () => {}) {
     const now = new Set(list), go = was.filter(t => !now.has(t));
     for (const t of list) if (!t.beside) { t.beside = [t.c.x, t.c.z, (t.s.x + t.s.z) / 2, t.c.y, t.base.y + t.h]; come.push(t); }
     crowd.put(come, go); for (const t of go) t.beside = null;
+    if (come.length || go.length) { stale = true; grown?.renew(); for (const l of [come, go]) for (const t of l) app.look.throwsLater?.(t.ball.center, t.ball.radius); }
   }
   /** `key` names the tile (its file), here and in addFarVersion. */
   function add(root, key) {
@@ -198,7 +217,7 @@ export function createTrees(app, onChange = () => {}) {
     o.parent.add(t); t.updateMatrixWorld(true); t.computeBoundingSphere();
     o.userData.treeLod = true; // out of look.js's size culling: drawn, thinned or hidden here
     o.computeBoundingBox();
-    return { o, t, box: o.boundingBox.clone().applyMatrix4(o.matrixWorld) };
+    const box = o.boundingBox.clone().applyMatrix4(o.matrixWorld); return { o, t, box, ball: box.getBoundingSphere(new THREE.Sphere()) };
   }
 
   // ---- the meshes near the eye ----
@@ -213,10 +232,12 @@ export function createTrees(app, onChange = () => {}) {
   /** The next frame: trees that go over from meshes to card or back, and shapes that have just grown, which come in over their cards. */
   function tick() {
     const n = grown?.tick(onCard); if (!n) return;
-    if (n === 2) update(true); else upload(app.renderer, [pool.in], imp.count);
+    if (told) upload(app.renderer, [pool.in], told); told = 0;
+    if (n === 2) update(true);
     onChange(false);
   }
-  const onCard = t => { if (t.card >= 0) { pool.in.array[t.card * 3] = t.inLeaf; pool.in.array[t.card * 3 + 1] = t.inWood; } };
+  let told = 0; // so many cards from the front hold all that tick() changed
+  const onCard = t => { if (t.card >= 0) { pool.in.array[t.card * 3] = t.inLeaf; pool.in.array[t.card * 3 + 1] = t.inWood; told = Math.max(told, t.card + 1); } };
 
   // ---- without leaves ----
   /**
@@ -256,40 +277,60 @@ export function createTrees(app, onChange = () => {}) {
   }
   /** The campus's trees, the town's and the painted woods beyond, all in the same frame. */
   function wearSeason(S) {
-    season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0);
+    season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0); stale = true;
     for (const e of tiles.values()) for (const t of e.trees) if (S) dressTree(t); else { t.down = 0; t.colour = t.green; }
     grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null)); update(true); onChange(true);
   }
 
   // ---- a pick of what draws ----
-  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(), seen = [];
+  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), way = new Float64Array(16);
+  let view = null, wayMs = -Infinity, rate = [0, 0, 0]; // what the last pick looked at: { wide, at, fast, spare } (pick-math.js), null for a parallel camera; where the camera looked a moment ago (`way`), when, and how fast it turns
+  /** The frustum of a pick: the picture's, opened wider to all sides, more the way the camera turns, and some metres round that. */
+  function aim() {
+    camera.updateMatrixWorld(); const o = openOf(camera.projectionMatrix.elements), n = camera.near; view = null; pv.copy(camera.projectionMatrix);
+    if (o) { const wide = widen(o, rate); view = { wide, at: Float64Array.from(camera.matrixWorld.elements), fast: Math.hypot(...rate), spare: spareOf(nearest) }; pv.makePerspective(-wide.l * n, wide.r * n, wide.u * n, -wide.d * n, n, camera.far); }
+    frustum.setFromProjectionMatrix(pv.multiply(camera.matrixWorldInverse)); if (view) for (const p of frustum.planes) p.constant += view.spare;
+  }
+  /**
+   * The eye goes or turns (scenery.js, before each picture of a view that does): pick again at once when this picture could show something that the last pick left out, or
+   * the eye has jumped; else at most every PICK_MS, once it has gone a metre or a fast turn is over. Returns whether it did.
+   */
+  function follow() {
+    camera.updateMatrixWorld(); const now = performance.now(), at = camera.matrixWorld.elements, dt = now - wayMs, o = openOf(camera.projectionMatrix.elements), gone = eye ? eye.distanceTo(camera.position) : Infinity;
+    rate = dt > 0 && dt < 500 ? turnOf(way, at).map(a => a / dt * 1000) : [0, 0, 0]; if (dt > 60) { way.set(at); wayMs = now; }
+    const due = now - last >= PICK_MS && (gone > 1 || (view?.fast > 0.35 && Math.hypot(...rate) < view.fast / 2));
+    if (!due && view && o && gone < jump && holds(view.wide, view.at, at, o, nearest, view.spare)) return false;
+    update(true); return true;
+  }
+  let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
     const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (mapped) { mapped = false; dressFar(); }
-    camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
-    const cp = camera.position; let ni = 0;
-    const name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
-    const cut = still || !eye || eye.distanceTo(cp) > 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; // cut: a jump to another place, and no way there
+    if (still) rate = [0, 0, 0]; aim();
+    const cp = camera.position, name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
+    const cut = still || !eye || eye.distanceTo(cp) > jump; jump = 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; nearest = Infinity; // cut: a jump to another place, and no way there
     if (cards) {
-      dress(bare > 0 || fallen()); grown?.begin({ leaf, wood }); seen.length = 0;
+      dress(bare > 0 || fallen()); grown?.begin({ leaf, wood });
       for (const t of list) {
-        const d = t.base.distanceTo(cp); if (d > FAR) continue;
-        sph.center.copy(t.c); sph.radius = t.rad * 1.3; const inView = frustum.intersectsSphere(sph); t.d = d; t.card = -1;
-        if (grown && d < reach) { grown.ask(t, d, inView); if (inView) grown.put(t, d, cut || t.seen !== pick - 1); } else t.inLeaf = t.inWood = t.toLeaf = t.toWood = 0;
-        if (inView) { seen.push(t); t.seen = pick; }
+        const d = t.d = t.base.distanceTo(cp), was = t.toLeaf + 2 * t.toWood;
+        if (!grown || d >= reach) t.inLeaf = t.inWood = t.toLeaf = t.toWood = 0;
+        else { // near the eye a tree is meshes whichever way the camera looks: they throw its shadow; those in the picture and a little past it are drawn
+          const shown = frustum.intersectsSphere(t.ball); nearest = Math.min(nearest, t.ball.center.distanceTo(cp) - t.ball.radius);
+          grown.ask(t, d, shown); grown.put(t, d, cut || t.seen !== pick - 1, shown); if (shown) t.seen = pick;
+        }
+        if (t.toLeaf + 2 * t.toWood !== was) app.look.throwsLater?.(t.ball.center, t.ball.radius); // the meshes' shadow is finer than the card's
       }
-      seen.sort((a, b) => a.d - b.d); room(seen.length); // front to back: the fewest pixels drawn twice
-      for (const t of seen) {
-        const down = t.sheds ? Math.max(bare, t.down) : 0;
-        if ((down < 1 && (t.inLeaf < 1 || !t.toLeaf)) || (down > 0 && (t.inWood < 1 || !t.toWood))) { t.card = ni; setCard(ni++, t, t.inLeaf, t.inWood, t.down); } // or is about to be
-      }
-      sendCards(ni); grown?.end(); if (grown?.moving) onChange(false);
+      layCards(cp, leaf.at); grown?.end(); told = 0; if (grown?.moving) onChange(false);
     }
-    plants.update(cp, frustum);
-    for (const sh of shrubs) { const d = sh.box.distanceToPoint(cp); sh.o.visible = d < SHRUB_REACH[quality]; sh.t.visible = d >= SHRUB_REACH[quality] && d < FAR; }
+    nearest = Math.min(nearest, plants.update(cp, frustum));
+    for (const sh of shrubs) { const d = sh.box.distanceToPoint(cp), near = d < SHRUB_REACH[quality]; if (sh.o.visible !== near) app.look.throwsLater?.(sh.ball.center, sh.ball.radius); sh.o.visible = near; sh.t.visible = !near && d < FAR; }
   }
+  /** The meshes that throw the shadows of the trees and plants in `box`, the frustum of the shadow map, whichever way the camera looks (look.js setCasters); none while the visitor is in Newark, whose origin is the campus's too. The cards throw their own. */
+  const thrown = [];
+  function castInto(box) { thrown.length = 0; if (app.away) return thrown; grown?.cast(box, thrown); plants.cast(box, thrown); return thrown; }
+  app.look.setCasters?.(castInto);
   /** Draw every tree of the campus as a card in leaf, whatever the camera sees (for a map, from another camera). `update(true)` undoes it. */
-  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); if (season) { dressFar(null); mapped = true; } room(list.length); let ni = 0; for (const t of list) setCard(ni++, t, 0, 0, 0, t.green); sendCards(ni); }
+  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); if (season) { dressFar(null); mapped = true; } stale = true; room(list.length); let ni = 0; for (const t of list) setCard(ni++, t, 0, 0, 0, t.green); sendCards(ni); }
 
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
@@ -329,21 +370,10 @@ export function createTrees(app, onChange = () => {}) {
     }
   }
 
-  /**
-   * Lower trees whose trunk base hangs over the ground. `gapAt(base, from)` returns how far the base is above
-   * the ground under it, or 0 to leave the tree alone; `from`: what the tile's file said of it (trees-find.js), null for a tree
-   * that is no instance there. Returns how many trees moved.
-   */
-  function settle(gapAt) {
-    let moved = 0;
-    for (const t of list) { const gap = gapAt(t.base, t.from); if (!(gap > 0)) continue; t.c.y -= gap; t.base.y -= gap; place(t); moved++; }
-    if (moved) update(true);
-    return moved;
-  }
   function setQuality(name) { quality = SHRUB_REACH[name] ? name : 'medium'; plants.setQuality(quality); setGrown(); update(true); }
   /** The lite profile (near trees to cards from 40 m on) or the full one. */
   function setLite(on) { lite = !!on; setGrown(); update(true); }
-  function reset() { tiles.clear(); list = []; crowd = crowdBook(); shrubs = []; plants.reset(); grown?.reset(); imp.count = 0; }
+  function reset() { tiles.clear(); list = []; order = []; stale = true; crowd = crowdBook(); shrubs = []; plants.reset(); grown?.reset(); imp.count = 0; }
   /**
    * Crowns of the trees within `r` metres of (x, z): { c, s }, centre and half-size (THREE.Vector3, world metres,
    * shared: do not change them). The film keeps its eye-level shots clear of them (viewer/cinema.js).
@@ -351,12 +381,12 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => list.filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addFarVersion, remove, settle, showAll, addFar, update, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addFarVersion, remove, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
     get cardsSettled() { return !!cards || failedCards; },
-    /** Trees that stand, cards drawn, shrub batches thinned, and what has grown (growntrees.js). */
+    /** Trees that stand, cards (one for each, also where its meshes draw all of it), shrub batches thinned, and what has grown (growntrees.js). */
     get stats() { return { trees: list.length, impostors: imp.count, down: list.reduce((a, t) => a + t.down, 0) / (list.length || 1), shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
   };
 }

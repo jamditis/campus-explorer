@@ -96,7 +96,10 @@ export function shotPose(shot, t, still = false) {
   return { position, target, fov: shot.hold ? 2 * Math.atan(shot.hold / len(sub(target, position))) / DEG : shot.fov, near: shot.near ?? 0.3 };
 }
 
-/** Draw one display frame in this many, for a display whose frames come every `ms` milliseconds: about 60 a second at most. */
+/** Draw one display frame in this many, for a display whose frames come every `ms` milliseconds: about 60 a second at most (viewer/pace.js). */
 export const frameSkip = ms => Math.min(4, Math.max(1, Math.floor(16.7 / ms + 0.1)));
-/** The display's frame time from gaps between frames: the middle one, so that one late callback does not count. */
-export const frameTime = gaps => [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
+/** The display's frame time from gaps between frames: one a quarter of the way up, so that neither one early callback nor many late ones count. */
+export const frameTime = gaps => [...gaps].sort((a, b) => a - b)[gaps.length >> 2];
+
+/** Whether a thing that shows at most `fps` pictures a second is due `gap` ms after its last one. 3 ms early counts: a screen at 72 pictures a second must not halve one that shows 60. */
+export const paceDue = (gap, fps) => gap >= 1000 / fps - 3;

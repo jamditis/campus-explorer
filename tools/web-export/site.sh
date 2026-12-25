@@ -144,6 +144,8 @@ node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (
 # versions (trees_out.mjs), so nobody loads meshes that the viewer throws away
 find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
 awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
+# a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
+node trees_ground.mjs "$S"
 # 4b. the shrubs' leaf cards in files of their own (leaves.mjs: leaves_<tile>.glb), which the viewer takes after
 # the rest of their square, so a phone can walk in before the hedges fill in
 node leaves.mjs "$S" | tail -1

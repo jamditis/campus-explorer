@@ -38,7 +38,7 @@ test('trees_out: the viewer finds the same trees before and after, a trunk stays
   writeFileSync(full, await io.writeBinary(tile({}))); writeFileSync(lod, await io.writeBinary(tile({ far: true })));
   const before = await readTrees(full), size = statSync(full).size; assert.equal(before.length, 3);
   const say = execFileSync(process.execPath, [fileURLToPath(new URL('trees_out.mjs', tool)), full], { encoding: 'utf8' }); assert.match(say, /trees out: t_0_0\.glb: 3 trees/);
-  const brief = list => list.map(t => [t.kind, t.key, ...t.base.map(v => v.toFixed(2)), t.h.toFixed(2), t.wide.toFixed(2), t.yaw.toFixed(3), !!t.from?.guess]);
+  const brief = list => list.map(t => [t.kind, t.key, ...t.base.map(v => v.toFixed(2)), t.h.toFixed(2), t.wide.toFixed(2), t.yaw.toFixed(3)]);
   for (const file of [full, lod]) assert.deepEqual(brief(await readTrees(file)), brief(before), file);
   assert.ok(statSync(full).size < size / 2);
   const names = async file => { const r = (await io.read(file)).getRoot(); return { extras: r.listScenes()[0].getExtras(), parts: r.listNodes().filter(n => n.getMesh()).map(n => `${n.getName()}: ${n.getMesh().listPrimitives().map(p => `${p.getMaterial().getName()} ${p.listSemantics()}`)}`).sort() }; };

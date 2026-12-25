@@ -11,8 +11,8 @@ const { createWeather } = await import('../viewer/weather.js');
 /** The app as weather.js sees it, with a clock of 60 loops a second. */
 function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) {
   const on = new Map(), a = {
-    seen: [], events: [], bare: [], grown: 0, warmed: 0, thunder: [], rested: 0, frames: 0, t: 0, idle: 0,
-    look: { setWeather(w, settled) { a.seen.push({ cover: w.cover, front: w.front, wet: w.wet, white: w.white, sun: w.s.sun, top: w.s.top, flash: w.flash, bow: w.bow, settled }); } },
+    seen: [], events: [], bare: [], grown: 0, warmed: 0, thunder: [], rested: 0, frames: 0, t: 0, idle: 0, pulses: false,
+    look: { setWeather(w, settled) { a.seen.push({ cover: w.cover, front: w.front, wet: w.wet, white: w.white, sun: w.s.sun, top: w.s.top, flash: w.flash, bow: w.bow, settled }); }, get pulses() { return a.pulses; } },
     camera: { position: { x: 0, y: 121, z: 0 } }, sun: { elevation: 9 }, batteryLow: false, covered: false, state: { complete: true }, world: { profile }, view: { owner: null },
     on(k, f) { (on.get(k) ?? on.set(k, []).get(k)).push(f); }, emit(k, d) { if (k === 'weather') a.events.push(d); for (const f of on.get(k) ?? []) f(d); },
     hushed: 0, said: [], toast(t) { a.said.push(t); }, redraw() { a.frames++; return true; }, invalidate() {}, sinceInput: () => a.idle,
@@ -40,6 +40,15 @@ test('a cloud that is leaving turns back without a jump', () => {
   const a = stage(); a.weather.set('rain', { seconds: 0 }); a.weather.set('clear'); a.run(20); const n = a.seen.length;
   assert.equal(a.seen.at(-1).front, -1); a.weather.set('storm'); a.run(7);
   a.seen.slice(n - 1).forEach((w, i, l) => { assert.equal(w.front, -1); if (i) assert.ok(Math.abs(w.cover - l[i - 1].cover) < 0.02); });
+});
+test('a still view under drifting clouds: 4 draws a second under loose ones, one under a closed sheet, 8 in the film', () => {
+  for (const [name, owner, least, most] of [['cloudy', null, 3.5, 4.2], ['overcast', null, 0.9, 1.1], ['overcast', 'film', 7, 8.4]]) {
+    const a = stage(); a.view.owner = owner; a.weather.set(name, { seconds: 0 }); a.run(1); const rate = a.run(20);
+    assert.ok(rate >= least && rate <= most, `${name}, ${owner}: ${rate} a second`);
+  }
+  // after dark New York's red lights pulse with the frames that are drawn: at one a second they would jump on and off
+  const a = stage(); a.pulses = true; a.weather.set('overcast', { seconds: 0 }); a.run(1); const rate = a.run(20); assert.ok(rate >= 7 && rate <= 8.4, `${rate} a second`);
+  a.pulses = false; assert.ok(a.run(20) <= 1.1, 'the view turned away from them');
 });
 test('a change of mind sends the front back the way it came: no part of the sky jumps', () => {
   // the sheet's share upwind and downwind, as the shader draws it

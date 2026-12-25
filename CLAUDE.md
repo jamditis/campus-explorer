@@ -22,8 +22,10 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | File | What it does |
 |---|---|
 | `app.js` | Entry. Renderer, the shared `app` object, frame loop (draws on demand), modes, sun |
-| `look.js` | Sky, sun, shadows, textures, paint, culling, adaptive resolution, quality levels |
+| `viewer/pace.js`, `viewer/glide-math.js` | How often and how sharp the loop draws a moving view: the screen's refresh, even rates, adaptive resolution, sleep; how a drag runs out (pure, tested) |
+| `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, swaps far versions; collision (BVH on demand), ray casts |
+| `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, decoded once and let go when the GPU has them; the solids by ground cell and big meshes in parts, so collision is built where someone is |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in the page after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |
@@ -45,7 +47,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder made in the browser; each loaded with the first weather that needs it |
 | `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room and which rooms are lit |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
-| `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap; place labels |
+| `viewer/hud.js`, `viewer/map-picture.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap (its picture is read back without holding up the view); place labels |
 | `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js`, `viewer/film-shots.js` | Film: the idle screensaver; the player, and its shots and programmes as plain data (plan in `cinema-math.js`) |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Things worth finding on a walk: sourced plaques at real places in walk mode, a moment made for seven of them (bell, piano, footsteps, field lights and crowd, rink, hawk, the next train by the real timetable), Secret Totem and the painted rocks, a field notebook kept on the device; loaded after the campus |
@@ -112,6 +114,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `tools/web-export/farcut.mjs`, `farcut_rules.mjs`, `skirt.mjs`, `skirt_dem.py`, `skirt_ground.mjs`, `drop_zero.mjs`, `skirt_lite.mjs`, `terrain_lite.mjs`, `terrain_zones.mjs`, `ground_far.mjs` | Far field: the main model's own buildings past 10 km out, where the skyline stands, and its boxes for houses past the campus square, where the plain stands, a lighter far ground, the skirt re-heighted from the 1 m LiDAR (graded roads and paths) where it is the campus's only ground, empty triangles dropped; in the site build, the lite profile's skirt and campus terrain (thinned by distance from the paths) and the far houses and trees stood on the skirts |
 | `tools/web-export/streetmap.py` | The streets past campus as a map of distances to their edges (`models/main/streetmap.webp`), without the streets the model draws itself; run by hand from OpenStreetMap lines and a dump of the published tiles |
 | `tools/web-export/trees_out.mjs` | In the site build, a list of each tile's trees takes the place of their meshes, in the tile and its far version: the viewer grows its own trees and threw the meshes away. It finds them with the viewer's own code (`viewer/trees-find.js`) |
+| `tools/web-export/trees_ground.mjs`, `treefall.mjs` | In the site build, a tree whose foot hangs over the ground gets it onto the ground and keeps its top, in the lists of its tile and the far version; the page moves no tree |
 | `tools/web-export/lamps.mjs` | In the site build, one list of every lamp head and bulb of the campus (`viewer/lamp-math.js` `lampsOf`) for the manifest, so that the lamps of tiles not in memory shine after dark too |
 
 ## Git identity

@@ -2,7 +2,7 @@
 // The numbers are in weather-math.js, the look in look.js (setWeather), what falls in precip.js and its sound in
 // weather-sound.js, both loaded with the first weather that needs them. Clear until someone sets it, and clear costs
 // nothing: the visitor, a link, a film, or the actual weather in Montclair (weather-now.js).
-import { STATES, NAMES, GROUND, DOWNWIND, stateAt, between, stepGround, bareOf, coverOf, layerOf, bowOf, drawRate, storm, smooth } from './weather-math.js';
+import { STATES, NAMES, GROUND, DOWNWIND, stateAt, between, stepGround, bareOf, coverOf, layerOf, bowOf, drawRate, closedSheet, storm, smooth } from './weather-math.js';
 
 const SHED_S = 4; // the shortest time for all leaves to come down, s
 const SLOW_S = 4, SLOW_FPS = 8; // most draws of 4 s later than an eighth of a second: the falling is left out, the rest stays
@@ -143,7 +143,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
     const { changing, falls, clouds, ground } = m ?? {};
     push((changing && k === 1) || rests); if (rests) app.invalidate();
-    const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, ground, still: app.sinceInput(), lite: lite(), reduced: calm.matches, battery: app.batteryLow, owner: app.view.owner });
+    const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, still: app.sinceInput(), lite: lite(), reduced: calm.matches, battery: app.batteryLow, owner: app.view.owner });
     // the frame a resting view is left with is never one lit by a flash
     if ((fps ? time - drawAt >= 1000 / fps - 2 : lit && !live.flash) && app.redraw()) { drawAt = time; lit = live.flash > 0; }
     // by the clock, since `dt` stops at a tenth of a second (app.js), and draw by draw: one long pause is one late draw

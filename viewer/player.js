@@ -9,6 +9,10 @@ import { closedStops } from './rooms-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
+// Easing out never quite arrives. With nothing pushed, a flight or a walk slower than this (m/s) has ended, and so has the
+// eye's way up a step (m): the rest moves the picture less than anyone can see, and each of its frames would be drawn.
+const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
+const WALL_S = 0.25; // seconds between two looks for a wall behind a walker who stands: a tile with one may have come in
 const DOWN = new THREE.Vector3(0, -1, 0);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -35,6 +39,7 @@ export function createPlayer(app) {
 
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), look = new THREE.Vector3();
   const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _o = new THREE.Vector3(), _out = new THREE.Vector3(), _next = new THREE.Vector3(), _want = new THREE.Vector3();
+  const BACK = 4.5, rayFrom = new THREE.Vector3(), rayAlong = new THREE.Vector3(); let back = BACK, wallIn = 0; // the camera behind the walker, and its last look for a wall
   const status = text => app.emit('player:status', { text });
 
   function basis() {
@@ -57,7 +62,7 @@ export function createPlayer(app) {
     if (_want.lengthSq() > 1) _want.normalize();
     _want.multiplyScalar(flySpeed * (intent.run ? 3 : 1));
     flyVel.lerp(_want, 1 - Math.exp(-dt * 8)); // ease in and out instead of stopping dead
-    if (flyVel.lengthSq() < 1e-4) flyVel.set(0, 0, 0);
+    if (_want.lengthSq() === 0 && flyVel.lengthSq() < FLY_END ** 2) flyVel.set(0, 0, 0);
     // the soft flight limit: the outward part slows over its last stretch; sliding along it and coming back are free
     if (app.limit) Object.assign(flyVel, limitVelocity(camera.position, flyVel, app.limit));
     camera.position.addScaledVector(flyVel, dt);
@@ -87,6 +92,7 @@ export function createPlayer(app) {
     _want.set(0, 0, 0).addScaledVector(fwd, intent.moveZ).addScaledVector(right, intent.moveX).multiplyScalar(speed);
     const k = 1 - Math.exp(-dt * (grounded ? 12 : 3));
     vel.x += (_want.x - vel.x) * k; vel.z += (_want.z - vel.z) * k;
+    if (grounded && _want.lengthSq() === 0 && Math.hypot(vel.x, vel.z) < WALK_END) vel.x = vel.z = 0;
     if (intent.jump && grounded) { vel.y = JUMP; grounded = false; }
     const dx = vel.x * dt, dz = vel.z * dt, d = Math.hypot(dx, dz);
     if (d > 1e-5) {
@@ -136,7 +142,7 @@ export function createPlayer(app) {
     // smooth the eye over stairs and curbs; follow exactly in the air
     const target = position.y + EYE;
     eyeY = grounded && dt > 0 ? eyeY + (target - eyeY) * (1 - Math.exp(-dt * 16)) : target;
-    if (Math.abs(target - eyeY) > 1.2) eyeY = target;
+    const off = Math.abs(target - eyeY); if (off > 1.2 || off < EYE_END) eyeY = target;
     if (app.state.view === 'first') {
       const bob = calm || !grounded ? 0 : Math.sin(stride * 4.2) * 0.022 * Math.min(1, Math.hypot(vel.x, vel.z) / WALK);
       camera.position.set(position.x, eyeY + bob, position.z);
@@ -146,9 +152,12 @@ export function createPlayer(app) {
       if (avatar.visible && (!avatar.position.equals(position) || avatar.rotation.y !== yaw)) app.look.invalidateShadows();
       avatar.position.copy(position); avatar.rotation.y = yaw;
       const head = _a.set(position.x, eyeY - 0.15, position.z);
-      let back = 4.5;
-      const hit = world.raycast(head, _b.copy(look).negate(), back + 0.3, { builtOnly: true });
-      if (hit) back = Math.max(0.8, hit.distance - 0.3); // keep the camera out of walls
+      wallIn -= dt;
+      if (!(dt > 0 && wallIn > 0 && head.equals(rayFrom) && look.equals(rayAlong))) { // keep the camera out of walls
+        wallIn = WALL_S; rayFrom.copy(head); rayAlong.copy(look);
+        const hit = world.raycast(head, _b.copy(look).negate(), BACK + 0.3, { builtOnly: true });
+        back = hit ? Math.max(0.8, hit.distance - 0.3) : BACK;
+      }
       camera.position.copy(head).addScaledVector(look, -back);
       camera.lookAt(head);
     }
