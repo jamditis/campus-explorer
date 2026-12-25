@@ -166,9 +166,10 @@ film can stop and go on, and two runs give the same film.
 
 ## Open
 
-- **Full size.** On 25 December 2026 the small cuts are approved and the full-size films are being made. A camera that had to
-  move on the newer model goes into the plans here.
-- **End lines** of all films wait for the maintainer's last look.
+- **Finished.** On 25 December 2026 all eight films are made at full size; the maintainer has them. They show the model as it was
+  between pull requests #696 and #700, and one film can hold shots of two states. A new run films every shot from the model of
+  today, so look at each shot again before it stands beside an old one.
+- **The snow at the rails** is new since the wide "Slow to grand": there the rails show small teeth at full size.
 - **Loud**, for the maintainer's eye: "Red Hawks" covers much of the rise over the campus; "State" in bar 13 is harder to read
   than "Montclair"; the "60" of "About 60 buildings" was not checked against a source again (UNVERIFIED).
 - **Model faults that show in the films** and are covered or accepted: the Kasser arches are visibly many-sided near by, the

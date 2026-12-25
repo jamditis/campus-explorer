@@ -12,7 +12,8 @@ Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../C
   railway bridge, the town with its houses, woods and cemetery. What comes next is a new survey, or the small faults below.
 - **Viewer.** Phones draw far squares from detail levels and keep only the near tiles; laptops are to follow the same
   way. Real heat and frame times on phones were not measured (no graphics chip on the build machine).
-- **Films.** [`tools/films/README.md`](../tools/films/README.md): four films, what is fixed, how to film them, what is open.
+- **Films.** [`tools/films/README.md`](../tools/films/README.md): four films, each wide and vertical, all finished; what
+  is fixed, how to film them again, what is open.
 
 ## One round for a section
 

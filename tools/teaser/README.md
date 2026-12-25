@@ -61,8 +61,8 @@ nothing; the capture gives it one state after another and draws each once.
 - **Motion blur**: a shot with a `shutter` is the mean of `n` pictures while the shutter is open, so it takes `n` times as
   long. Only `rails` has one: the train and the ground beside it pass at 40 to 90 pixels a frame.
 
-In snow the sleepers would cut the lower edge of a near rail into teeth. `drift()` in `page.mjs` lays a smooth ridge of snow against
-a rail; its width is UNVERIFIED. It needs the middle line of the rail and is called by the code that draws the rails again.
+In snow the sleepers would cut the lower edge of a near rail into teeth. In a shot with snow, `drift()` in `page.mjs` lays a smooth
+ridge of snow against the rails near the camera; its width is UNVERIFIED.
 
 Two faults of the model that every shot from above or by the railway would show are covered in the page while filming
 (`page.mjs`): the far land ends too early in the north-east, so a disc of the same ground lies under all of it; and the
