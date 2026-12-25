@@ -3,6 +3,7 @@
 import functools
 import json
 import os
+from pathlib import Path
 
 import cv2
 import look as K
@@ -34,7 +35,7 @@ _cams = None
 def cams():
     global _cams
     if _cams is None:
-        _cams = json.load(open(K.D + "cut/cams.json"))
+        _cams = json.loads(Path(__file__).with_name("cams.json").read_text())
     return _cams
 
 

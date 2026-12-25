@@ -195,6 +195,11 @@ def run(job, w, site):
     return ok
 
 
+def unfinished(frames, done):
+    """The frames whose finished picture (finish.py: NNNN.jpg, by the film's frame) is not in the folder `done`."""
+    return [f for f in frames if not os.path.exists(f"{done}/{f['frame']:04d}.jpg")]
+
+
 def film(o):
     P, C = plan(), cams()
     W = o.w
@@ -220,7 +225,7 @@ def film(o):
         for f in q["frames"]:
             f["id"] = f"{os.path.basename(d)}/{f['id']}"
         if o.done:  # frames already finished need no filming
-            q["frames"] = [f for f in q["frames"] if not os.path.exists(f"{o.done}/{f['id']}.jpg")]
+            q["frames"] = unfinished(q["frames"], o.done)
         miss = [f for f in q["frames"] if not os.path.exists(f"{T}/{W}/raw/{f['id']}.png")]
         if miss:
             todo.append((q, d))

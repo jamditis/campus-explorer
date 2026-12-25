@@ -3,6 +3,7 @@
 Everything a film writes while it is made (raw pictures, finished frames, segments) lies under FILMS_WORK,
 never in the repository. One browser at a time: it holds LOCK."""
 
+import fcntl
 import glob
 import json
 import os
@@ -55,9 +56,11 @@ def crest():
     """The university's crest as a picture of 1040 x 1040, made from viewer/crest.svg when it is missing."""
     path = folder("crest") + "/crest.png"
     if not os.path.exists(path):
-        subprocess.check_call(
-            node(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crest.mjs"), path)
-        )
+        with open(LOCK, "a") as lock:  # a browser starts: not beside another one
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not os.path.exists(path):  # nobody made it while this run waited
+                script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crest.mjs")
+                subprocess.run(node(script, path), check=True, timeout=180)
     return path
 
 

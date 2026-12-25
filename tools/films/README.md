@@ -40,7 +40,7 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 | `PLAYWRIGHT_PATH`, `CHROME_PATH` | `/opt/node-tools/node_modules`, the newest Chromium in `/opt/pw-browsers` | The browser |
 | `FILMS_USER` | `ubuntu` | As root, Chromium's sandbox does not start: node then runs as this user, who must be able to read the checkout |
 
-`machine.py` holds these. Every step skips what is on disk, so the same command goes on after a stop.
+`machine.py` holds these (the variables in the text below stand for the default when they are not set). Every step skips what is on disk, so the same command goes on after a stop.
 
 ## Order of work for one film
 
@@ -66,7 +66,7 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 cd tools/films/travel
 python3 plan.py                                           # only after a change: writes shots.json
 node cut/cams.mjs shots.json cut/cams.json                # and the cameras that finish.py reads
-bash cut/film.sh $FILMS_WORK/travel/raw 1440 1080         # --only a,b  --every 24  --again
+bash cut/film.sh "${FILMS_WORK:-/tmp/films}/travel/raw" 1440 1080   # --only a,b  --every 24  --again
 python3 cut/finish.py --size 1440x1080                    # one segment a shot (--shots a,b)
 python3 cut/finish.py --size 1440x1080 --join travel.mp4 --crf 16
 python3 cut/check.py travel.mp4
@@ -99,7 +99,8 @@ python3 cut/sync.py night.mp4                             # hits of the score ag
 ```
 
 A raw picture with its depth is large: film and grade a few shots at a time, look at the finished frames, then delete the raw
-ones in `$FILMS_WORK/night/1920/raw/<shot>-…`. Every picture is filmed for the final size; `finish.py --halves` makes every
+ones in `$FILMS_WORK/night/1920/raw/<shot>-…`. `film.py … --done FOLDER` then leaves out the pictures that are finished in
+that folder (`$FILMS_WORK/night/1920/fin`). Every picture is filmed for the final size; `finish.py --halves` makes every
 second one from its neighbours for a quick cut.
 
 ### Time
