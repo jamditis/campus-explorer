@@ -86,6 +86,12 @@
       "name": "Village at Little Falls: the walk along the ring road round the end of Williams Hall",
       "points": [[-186.8, -1049.8], [-187.2, -1048.9], [-188.4, -1049.0], [-190.3, -1050.7], [-193.5, -1054.7]],
       "source": "the model (blender/scripted/villagecourt/): OpenStreetMap cuts the corner through a garden wall; 2017 LiDAR and aerial photographs"
+    },
+    {
+      "name": "Feliciano School of Business: the walk behind the north stand to the Red Bulls Field House",
+      "free_end": true,
+      "points": [[-213.6, -164.6], [-223.0, -164.5], [-238.0, -164.9], [-244.0, -165.8], [-250.0, -168.1], [-256.0, -170.5], [-258.4, -170.3], [-261.0, -167.2], [-263.6, -165.0]],
+      "source": "the model (blender/scripted/businessground/, quads/), after the 2020 aerial photograph and the 2023 LiDAR"
     }
   ]
 }

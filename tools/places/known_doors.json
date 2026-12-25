@@ -532,6 +532,97 @@
       "x": -164.72,
       "z": -1372.84,
       "source": "the model (blender/scripted/), after a drone photograph of 2016"
+    },
+    {
+      "osm": "way/313026393",
+      "name": "Center for Environmental and Life Sciences: the west entrance under the round arch",
+      "x": 80.3,
+      "z": -192.8,
+      "source": "the model (blender/scripted/celsexterior/), after photographs"
+    },
+    {
+      "osm": "way/313026393",
+      "name": "Center for Environmental and Life Sciences: the north porch",
+      "x": 102.0,
+      "z": -214.6,
+      "source": "the model (blender/scripted/celsexterior/), after photographs"
+    },
+    {
+      "osm": "way/313026393",
+      "name": "Center for Environmental and Life Sciences: the south porch",
+      "x": 80.4,
+      "z": -163.0,
+      "source": "the model (blender/scripted/celsexterior/), after photographs"
+    },
+    {
+      "osm": "way/313024779",
+      "name": "Center for Computing and Information Science: the north doors",
+      "x": 33.6,
+      "z": -239.56,
+      "source": "the model (blender/scripted/ccisexterior/), after photographs"
+    },
+    {
+      "osm": "way/313024779",
+      "name": "Center for Computing and Information Science: the west door beside the white block",
+      "x": 16.5,
+      "z": -225.5,
+      "source": "the model (blender/scripted/ccisexterior/), after photographs"
+    },
+    {
+      "osm": "way/313024779",
+      "name": "Center for Computing and Information Science: the south doors under the bridge",
+      "x": 14.0,
+      "z": -197.7,
+      "source": "the model (blender/scripted/ccisexterior/), after photographs"
+    },
+    {
+      "osm": "way/375626230",
+      "name": "Feliciano School of Business: the east portal on the plaza",
+      "x": -192.1,
+      "z": -193.7,
+      "source": "the model (blender/scripted/felicianoexterior/), after photographs"
+    },
+    {
+      "osm": "way/375626230",
+      "name": "Feliciano School of Business: the south portal",
+      "x": -213.1,
+      "z": -165.7,
+      "source": "the model (blender/scripted/felicianoexterior/), after photographs"
+    },
+    {
+      "osm": "way/375626230",
+      "name": "Feliciano School of Business: the north portal at the lots",
+      "x": -218.8,
+      "z": -218.0,
+      "source": "the model (blender/scripted/felicianoexterior/), after photographs"
+    },
+    {
+      "osm": "relation/4198963",
+      "name": "University Hall: the main entrance beside the tower",
+      "x": -117.9,
+      "z": -283.0,
+      "source": "the model (blender/scripted/universityhallexterior/), after photographs"
+    },
+    {
+      "osm": "relation/4198963",
+      "name": "University Hall: the south gable's doors on the brick court",
+      "x": -130.6,
+      "z": -222.8,
+      "source": "the model (blender/scripted/universityhallexterior/), after photographs"
+    },
+    {
+      "osm": "relation/4198963",
+      "name": "University Hall: the east gable's doors over the forecourt steps",
+      "x": -124.6,
+      "z": -228.3,
+      "source": "the model (blender/scripted/universityhallexterior/), after photographs"
+    },
+    {
+      "osm": "way/958074957",
+      "name": "Red Bulls Field House: the east doors",
+      "x": -264.9,
+      "z": -164.1,
+      "source": "the model (blender/scripted/redbulls/), after photographs"
     }
   ]
 }
