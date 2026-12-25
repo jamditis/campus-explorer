@@ -265,6 +265,23 @@ class Grading(unittest.TestCase):
         off = t.surface(far, 0 * far, np.ones(3, bool)) - plane(far)
         np.testing.assert_allclose(off, 0, atol=0.03)
 
+    def test_exact_samples_keep_every_bend_of_a_coarse_neighbour(self):
+        # a far ground with a bend every few metres, 0.15 m over and under the LiDAR: the average
+        # over the run cut the bends off, and a ledge stood along the edge
+        bends = [(20, 0.0), (60, 0.0), (64, 0.15), (69, -0.15), (75, 0.1), (80, 0.0), (180, 0.0)]
+        xs, ups = zip(*bends, strict=True)
+        far = lambda x: 100 - 0.02 * x + np.interp(x, xs, ups)  # noqa: E731
+        at = np.arange(20.0, 181.0)
+        samples = [[x, -0.02, float(far(x))] for x in at]
+        with tempfile.TemporaryDirectory() as d:
+            f = lidar_file(d)
+            t = terrain.Terrain(f, edge=samples, footprint=FOOT, exact=True)
+            plain = terrain.Terrain(f, edge=samples, footprint=FOOT)
+        soft = np.zeros(len(at), bool)
+        np.testing.assert_allclose(t.surface(at, 0 * at, soft), far(at), atol=0.005)
+        self.assertGreater(np.abs(plain.surface(at, 0 * at, soft) - far(at)).max(), 0.08)
+        self.assertIn([69.0, 0.0], t.break_points())
+
     def test_two_samples_that_meet_on_one_corner_give_its_height(self):
         # 5 cm outside a corner of the footprint, two samples have the corner itself as their
         # nearest point: the vertex there takes their height (it once got height 0, a shaft)
@@ -526,11 +543,20 @@ class RoadCuts(unittest.TestCase):
         a = np.radians(60.0)  # the walk's heading, from east
         d, n = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
         c0 = np.array([100.0, 0.0]) - 3 * d
-        walk = [tuple(c0 + 0.75 * n), tuple(c0 - 0.75 * n), tuple(c0 - 0.75 * n + 40 * d),
-                tuple(c0 + 0.75 * n + 40 * d)]
+        walk = [
+            tuple(c0 + 0.75 * n),
+            tuple(c0 - 0.75 * n),
+            tuple(c0 - 0.75 * n + 40 * d),
+            tuple(c0 + 0.75 * n + 40 * d),
+        ]
         with tempfile.TemporaryDirectory() as dd:
-            t = terrain.Terrain(lidar_from(dd, f), edge=cut_samples(102.0), footprint=FOOT,
-                                paved=[walk], roads=[walk])
+            t = terrain.Terrain(
+                lidar_from(dd, f),
+                edge=cut_samples(102.0),
+                footprint=FOOT,
+                paved=[walk],
+                roads=[walk],
+            )
         x = np.array([99.6, 100.0, 100.4])
         got = t.surface(x, np.full(3, 0.05), np.ones(3, bool))
         np.testing.assert_allclose(got, 102.0, atol=0.1)
@@ -543,8 +569,13 @@ class RoadCuts(unittest.TestCase):
 
         walk = [(20, 1.5), (180, 1.5), (180, 3.0), (20, 3.0)]
         with tempfile.TemporaryDirectory() as dd:
-            t = terrain.Terrain(lidar_from(dd, f), edge=cut_samples(102.0), footprint=FOOT,
-                                paved=[walk], roads=[walk])
+            t = terrain.Terrain(
+                lidar_from(dd, f),
+                edge=cut_samples(102.0),
+                footprint=FOOT,
+                paved=[walk],
+                roads=[walk],
+            )
         got = t.surface(np.array([100.0]), np.array([1.6]), np.ones(1, bool))
         self.assertAlmostEqual(got[0], f(100.0, 1.6), delta=0.05)
 

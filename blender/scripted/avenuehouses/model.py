@@ -1,5 +1,5 @@
-"""The ten houses of the university on Normal Avenue as meshes: one plan file for each house, and
-one set of shapes for all of them."""
+"""The twelve houses on Normal Avenue as meshes, ten of the university and the two between them: one
+plan file for each house, and one set of shapes for all of them."""
 
 from facade import mesh
 from facade.lines import frame

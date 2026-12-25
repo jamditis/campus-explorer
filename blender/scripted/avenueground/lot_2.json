@@ -493,7 +493,7 @@
   },
   {
    "name": "av old drive bay below number 10",
-   "kind": "asphalt",
+   "kind": "mulch",
    "ring": [
     [
      -152.6,
@@ -531,9 +531,8 @@
      -303.0
     ]
    ],
-   "evidence": "2023 scan (heights and laser intensity)",
-   "road": true,
-   "unverified": "a level bay cut 2.4 m deep into the bank; its use and paving are not known",
+   "evidence": "2023 scan (heights): a level bay cut 2.4 m deep into the bank; the ortho of 2020 shows brown ground and shrubs in it, no paving",
+   "unverified": "its use; the floor lies in shade",
    "field": "av bay floor"
   },
   {
@@ -637,6 +636,43 @@
    "evidence": "2023 scan (heights and laser intensity)",
    "field": "av bay crest",
    "layer": 0.5
+  },
+  {
+   "name": "av worn earth at the top of the bank",
+   "kind": "mulch",
+   "ring": [
+    [
+     -160.2,
+     -301.6
+    ],
+    [
+     -152.9,
+     -303.1
+    ],
+    [
+     -152.4,
+     -304.6
+    ],
+    [
+     -151.6,
+     -306.4
+    ],
+    [
+     -153.9,
+     -306.4
+    ],
+    [
+     -156.6,
+     -304.9
+    ],
+    [
+     -160.6,
+     -303.3
+    ]
+   ],
+   "layer": 0.9,
+   "evidence": "ortho2020 (0.075 m): bare brown ground between the avenue and the front walk",
+   "unverified": "what it is; it may be worn by people who walk down there"
   }
  ],
  "curbs": [
@@ -1895,6 +1931,73 @@
    "feather": 2.8,
    "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
    "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  }
+ ],
+ "points": [
+  {
+   "name": "av shrub in the bay below number 10, 1",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -149.9,
+    -303.7
+   ],
+   "height": 1.5,
+   "width": 2.0,
+   "evidence": "ortho2020: dark shrubs along the avenue there",
+   "unverified": "species, heights and exact places"
+  },
+  {
+   "name": "av shrub in the bay below number 10, 2",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -148.1,
+    -304.5
+   ],
+   "height": 1.7,
+   "width": 2.2,
+   "evidence": "ortho2020: dark shrubs along the avenue there",
+   "unverified": "species, heights and exact places"
+  },
+  {
+   "name": "av shrub in the bay below number 10, 3",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -146.6,
+    -303.9
+   ],
+   "height": 1.4,
+   "width": 1.9,
+   "evidence": "ortho2020: dark shrubs along the avenue there",
+   "unverified": "species, heights and exact places"
+  },
+  {
+   "name": "av shrub in the bay below number 10, 4",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -148.3,
+    -306.6
+   ],
+   "height": 1.6,
+   "width": 2.0,
+   "evidence": "ortho2020: dark shrubs along the avenue there",
+   "unverified": "species, heights and exact places"
+  },
+  {
+   "name": "av shrub in the bay below number 10, 5",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -150.2,
+    -305.6
+   ],
+   "height": 1.2,
+   "width": 1.6,
+   "evidence": "ortho2020: dark shrubs along the avenue there",
+   "unverified": "species, heights and exact places"
   }
  ]
 }

@@ -1,0 +1,5003 @@
+{
+ "zone": "houses",
+ "notes": "The private houses on the four streets with their garages, from the outside: roofs measured in the 2023 scan (planes fitted to 0.02 to 0.03 m; on average 93 % of the cells of 0.25 m lie within 0.25 m of these blocks), colours from the 2020 and 2023 aerials. Windows, doors, porch posts and steps are a guess: no photograph shows them. No names, no numbers.",
+ "buildings": [
+  {
+   "name": "gs house a",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -401.9,
+     -305.12
+    ],
+    "toward": [
+     0.9707,
+     -0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.88,
+   "wall": "beige",
+   "roof": "roof_grey",
+   "floor": 114.18,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      17.15
+     ],
+     "u": [
+      0.0,
+      9.9
+     ],
+     "roof": "hip",
+     "eaves": 116.72,
+     "ridge": 118.64,
+     "ends": [
+      4.95,
+      12.25
+     ]
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 9.6
+    }
+   ],
+   "ring": [
+    [
+     -401.48,
+     -304.86
+    ],
+    [
+     -385.51,
+     -308.82
+    ],
+    [
+     -383.3,
+     -299.89
+    ],
+    [
+     -399.27,
+     -295.93
+    ]
+   ]
+  },
+  {
+   "name": "gs house b",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -380.6,
+     -309.75
+    ],
+    "toward": [
+     0.9699,
+     -0.2436
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.75,
+   "wall": "cream",
+   "roof": "roof_dark_grey",
+   "floor": 114.35,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.55
+     ],
+     "u": [
+      0.0,
+      9.1
+     ],
+     "eaves": [
+      117.41,
+      117.84
+     ],
+     "ridge": 121.02,
+     "peak": 4.88
+    },
+    {
+     "s": [
+      2.9,
+      8.45
+     ],
+     "u": [
+      4.15,
+      9.35
+     ],
+     "roof": "shed",
+     "eaves": [
+      121.02,
+      119.37
+     ]
+    },
+    {
+     "s": [
+      0.0,
+      6.5
+     ],
+     "u": [
+      -1.85,
+      0.75
+     ],
+     "roof": "shed",
+     "eaves": [
+      116.79,
+      117.82
+     ],
+     "posts": [
+      [
+       0.3,
+       -1.55
+      ],
+      [
+       3.2,
+       -1.55
+      ]
+     ]
+    },
+    {
+     "s": [
+      5.05,
+      9.75
+     ],
+     "u": [
+      -1.7,
+      2.75
+     ],
+     "along": "u",
+     "eaves": [
+      117.19,
+      117.22
+     ],
+     "ridge": 118.93
+    },
+    {
+     "s": [
+      3.1,
+      5.5
+     ],
+     "u": [
+      0.9,
+      4.35
+     ],
+     "roof": "shed",
+     "eaves": [
+      119.28,
+      120.6
+     ],
+     "foot": 117.75,
+     "face": "front"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      5.0,
+      1.55
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.81
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 1.9,
+     "porch": 2.2,
+     "ground": 113.89
+    }
+   ],
+   "ring": [
+    [
+     -380.71,
+     -311.22
+    ],
+    [
+     -371.84,
+     -313.45
+    ],
+    [
+     -369.29,
+     -303.31
+    ],
+    [
+     -378.17,
+     -301.08
+    ]
+   ]
+  },
+  {
+   "name": "gs house c",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -366.94,
+     -314.09
+    ],
+    "toward": [
+     0.9703,
+     -0.2419
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.81,
+   "wall": "white",
+   "roof": "roof_grey",
+   "floor": 114.41,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.4
+     ],
+     "u": [
+      0.0,
+      8.85
+     ],
+     "eaves": [
+      117.4,
+      119.78
+     ],
+     "ridge": 121.83,
+     "peak": 4.48
+    },
+    {
+     "s": [
+      5.55,
+      10.55
+     ],
+     "u": [
+      6.1,
+      11.45
+     ],
+     "along": "u",
+     "eaves": [
+      119.8,
+      119.81
+     ],
+     "ridge": 120.82,
+     "peak": 8.03
+    },
+    {
+     "s": [
+      -0.1,
+      6.15
+     ],
+     "u": [
+      7.8,
+      11.85
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.39,
+      117.26
+     ]
+    },
+    {
+     "s": [
+      3.0,
+      6.55
+     ],
+     "u": [
+      10.0,
+      14.05
+     ],
+     "along": "u",
+     "eaves": [
+      117.25,
+      117.3
+     ],
+     "ridge": 117.88
+    },
+    {
+     "s": [
+      0.85,
+      5.25
+     ],
+     "u": [
+      0.05,
+      3.45
+     ],
+     "along": "u",
+     "eaves": 118.25,
+     "ridge": 120.27,
+     "foot": 117.09,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      2.85,
+      6.3
+     ],
+     "u": [
+      -1.9,
+      0.5
+     ],
+     "along": "u",
+     "eaves": 117.4,
+     "ridge": 118.92,
+     "peak": 4.55,
+     "posts": [
+      [
+       3.05,
+       -1.7
+      ],
+      [
+       6.1,
+       -1.7
+      ]
+     ]
+    },
+    {
+     "s": [
+      6.2,
+      7.6
+     ],
+     "u": [
+      0.55,
+      2.55
+     ],
+     "along": "u",
+     "eaves": 119.2,
+     "ridge": 119.92,
+     "foot": 117.59,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      8.2,
+      9.6
+     ],
+     "u": [
+      0.55,
+      2.55
+     ],
+     "along": "u",
+     "eaves": 119.2,
+     "ridge": 119.87,
+     "foot": 117.59,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      10.5,
+      3.9
+     ],
+     "size": [
+      0.7,
+      0.9
+     ],
+     "top": 122.64
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.55,
+     "porch": 2.25,
+     "ground": 114.02
+    }
+   ],
+   "ring": [
+    [
+     -366.71,
+     -313.79
+    ],
+    [
+     -356.96,
+     -316.22
+    ],
+    [
+     -353.7,
+     -303.17
+    ],
+    [
+     -363.46,
+     -300.74
+    ]
+   ]
+  },
+  {
+   "name": "gs house d",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -351.91,
+     -319.37
+    ],
+    "toward": [
+     0.9711,
+     -0.2385
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 114.19,
+   "wall": "beige",
+   "roof": "roof_mid_grey",
+   "floor": 114.79,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.15
+     ],
+     "u": [
+      0.0,
+      8.95
+     ],
+     "eaves": [
+      119.6,
+      119.59
+     ],
+     "ridge": 121.92,
+     "peak": 4.45
+    },
+    {
+     "s": [
+      -0.55,
+      4.2
+     ],
+     "u": [
+      8.0,
+      11.6
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.45,
+      117.2
+     ]
+    },
+    {
+     "s": [
+      3.25,
+      5.95
+     ],
+     "u": [
+      -1.15,
+      0.5
+     ],
+     "along": "u",
+     "eaves": 117.3,
+     "ridge": 117.88,
+     "posts": [
+      [
+       3.45,
+       -0.95
+      ],
+      [
+       5.75,
+       -0.95
+      ]
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      -0.3,
+      2.9
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.61
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.6,
+     "porch": 1.5
+    }
+   ],
+   "ring": [
+    [
+     -352.12,
+     -318.96
+    ],
+    [
+     -342.21,
+     -321.39
+    ],
+    [
+     -339.61,
+     -310.81
+    ],
+    [
+     -349.52,
+     -308.37
+    ]
+   ]
+  },
+  {
+   "name": "gs house e",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -336.62,
+     -323.32
+    ],
+    "toward": [
+     0.9703,
+     -0.2419
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 114.31,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "floor": 114.91,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.0
+     ],
+     "u": [
+      0.0,
+      8.95
+     ],
+     "eaves": [
+      119.68,
+      119.74
+     ],
+     "ridge": 122.0,
+     "peak": 4.55
+    },
+    {
+     "s": [
+      0.15,
+      9.9
+     ],
+     "u": [
+      8.05,
+      12.1
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.53,
+      117.35
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      -0.4,
+      3.05
+     ],
+     "size": [
+      0.6,
+      1.2
+     ],
+     "top": 122.9
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.1
+    }
+   ],
+   "ring": [
+    [
+     -336.29,
+     -323.04
+    ],
+    [
+     -327.07,
+     -325.34
+    ],
+    [
+     -324.32,
+     -314.28
+    ],
+    [
+     -333.54,
+     -311.98
+    ]
+   ]
+  },
+  {
+   "name": "gs house f",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -299.91,
+     -335.67
+    ],
+    "toward": [
+     0.2436,
+     0.9699
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 115.85,
+   "wall": "pale_blue",
+   "roof": "roof_mid_grey",
+   "floor": 116.45,
+   "sunk": 1.15,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      7.25
+     ],
+     "u": [
+      0.0,
+      9.55
+     ],
+     "eaves": [
+      121.79,
+      122.6
+     ],
+     "ridge": 124.37,
+     "peak": 4.0
+    },
+    {
+     "s": [
+      6.4,
+      10.9
+     ],
+     "u": [
+      0.0,
+      7.7
+     ],
+     "eaves": [
+      121.79,
+      122.0
+     ],
+     "ridge": 124.38,
+     "peak": 4.02
+    },
+    {
+     "s": [
+      5.15,
+      10.9
+     ],
+     "u": [
+      3.5,
+      9.6
+     ],
+     "along": "u",
+     "eaves": [
+      122.89,
+      121.92
+     ],
+     "ridge": 124.23,
+     "peak": 7.25
+    },
+    {
+     "s": [
+      0.0,
+      4.6
+     ],
+     "u": [
+      8.5,
+      11.15
+     ],
+     "roof": "shed",
+     "eaves": [
+      122.94,
+      122.09
+     ]
+    },
+    {
+     "s": [
+      4.2,
+      9.0
+     ],
+     "u": [
+      8.8,
+      11.45
+     ],
+     "roof": "shed",
+     "eaves": [
+      119.92,
+      119.1
+     ]
+    },
+    {
+     "s": [
+      5.3,
+      6.6
+     ],
+     "u": [
+      -0.9,
+      0.4
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 119.71,
+     "posts": [
+      [
+       5.5,
+       -0.7
+      ],
+      [
+       6.4,
+       -0.7
+      ]
+     ],
+     "cover": "roof_mid_grey"
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.95,
+     "porch": 1.25,
+     "ground": 116.11
+    }
+   ],
+   "ring": [
+    [
+     -300.19,
+     -335.34
+    ],
+    [
+     -297.66,
+     -325.26
+    ],
+    [
+     -308.08,
+     -322.64
+    ],
+    [
+     -310.61,
+     -332.72
+    ]
+   ],
+   "most": 14
+  },
+  {
+   "name": "gs house g",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -295.17,
+     -321.26
+    ],
+    "toward": [
+     0.2419,
+     0.9703
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 116.4,
+   "wall": "white",
+   "roof": "roof_dark_grey",
+   "floor": 117.0,
+   "sunk": 1.09,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      13.05
+     ],
+     "u": [
+      0.0,
+      9.85
+     ],
+     "eaves": [
+      122.37,
+      122.3
+     ],
+     "ridge": 124.97
+    },
+    {
+     "s": [
+      0.1,
+      5.0
+     ],
+     "u": [
+      8.9,
+      13.3
+     ],
+     "roof": "shed",
+     "eaves": [
+      120.77,
+      119.59
+     ]
+    },
+    {
+     "s": [
+      6.7,
+      8.5
+     ],
+     "u": [
+      -1.2,
+      0.5
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 120.52,
+     "posts": [
+      [
+       6.9,
+       -1.0
+      ],
+      [
+       8.3,
+       -1.0
+      ]
+     ],
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      8.9,
+      7.0
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 125.62
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.6,
+     "porch": 1.55,
+     "ground": 116.64
+    }
+   ],
+   "ring": [
+    [
+     -295.45,
+     -320.93
+    ],
+    [
+     -292.41,
+     -308.76
+    ],
+    [
+     -304.64,
+     -305.71
+    ],
+    [
+     -307.67,
+     -317.88
+    ]
+   ]
+  },
+  {
+   "name": "gs house h",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -263.55,
+     -326.33
+    ],
+    "toward": [
+     -0.3697,
+     -0.9291
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 117.87,
+   "wall": "cream",
+   "roof": "roof_grey",
+   "floor": 118.47,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      11.0
+     ],
+     "u": [
+      0.0,
+      8.65
+     ],
+     "eaves": [
+      123.81,
+      123.79
+     ],
+     "ridge": 126.7
+    },
+    {
+     "s": [
+      5.95,
+      11.3
+     ],
+     "u": [
+      4.5,
+      12.15
+     ],
+     "along": "u",
+     "eaves": [
+      123.81,
+      123.85
+     ],
+     "ridge": 125.63,
+     "peak": 8.67
+    },
+    {
+     "s": [
+      4.2,
+      6.95
+     ],
+     "u": [
+      4.35,
+      8.55
+     ],
+     "roof": "shed",
+     "eaves": [
+      126.63,
+      125.77
+     ]
+    },
+    {
+     "s": [
+      -5.45,
+      0.75
+     ],
+     "u": [
+      0.6,
+      8.4
+     ],
+     "eaves": [
+      120.39,
+      120.71
+     ],
+     "ridge": 123.09,
+     "peak": 4.78
+    },
+    {
+     "s": [
+      -3.75,
+      6.15
+     ],
+     "u": [
+      7.5,
+      10.7
+     ],
+     "roof": "shed",
+     "eaves": [
+      122.28,
+      121.01
+     ]
+    },
+    {
+     "s": [
+      4.15,
+      7.25
+     ],
+     "u": [
+      -1.4,
+      0.6
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 121.54,
+     "posts": [
+      [
+       7.05,
+       -1.2
+      ],
+      [
+       4.35,
+       -1.2
+      ]
+     ],
+     "cover": "roof_grey"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      11.05,
+      4.3
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 127.8
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.65,
+     "porch": 1.75
+    }
+   ],
+   "ring": [
+    [
+     -261.3,
+     -321.63
+    ],
+    [
+     -267.27,
+     -336.63
+    ],
+    [
+     -256.54,
+     -340.9
+    ],
+    [
+     -250.57,
+     -325.9
+    ]
+   ]
+  },
+  {
+   "name": "gs house i",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -254.15,
+     -306.27
+    ],
+    "toward": [
+     -0.3697,
+     -0.9291
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 118.61,
+   "wall": "white",
+   "roof": "roof_grey",
+   "floor": 119.21,
+   "sunk": 0.88,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      12.85
+     ],
+     "u": [
+      0.0,
+      9.85
+     ],
+     "eaves": [
+      121.92,
+      122.2
+     ],
+     "ridge": 126.33,
+     "peak": 5.11
+    },
+    {
+     "s": [
+      1.1,
+      11.6
+     ],
+     "u": [
+      4.95,
+      9.05
+     ],
+     "roof": "shed",
+     "eaves": [
+      126.37,
+      124.61
+     ]
+    },
+    {
+     "s": [
+      5.0,
+      12.85
+     ],
+     "u": [
+      -1.7,
+      1.15
+     ],
+     "roof": "shed",
+     "eaves": [
+      121.85,
+      123.47
+     ],
+     "posts": [
+      [
+       12.6,
+       -1.45
+      ],
+      [
+       8.9,
+       -1.45
+      ],
+      [
+       5.25,
+       -1.45
+      ]
+     ]
+    },
+    {
+     "s": [
+      1.95,
+      4.65
+     ],
+     "u": [
+      0.9,
+      4.1
+     ],
+     "along": "u",
+     "eaves": 124.5,
+     "ridge": 125.38,
+     "foot": 122.35,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      8.8,
+      11.6
+     ],
+     "u": [
+      0.4,
+      4.0
+     ],
+     "along": "u",
+     "eaves": 124.5,
+     "ridge": 125.4,
+     "foot": 122.69,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      -0.1,
+      3.05
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 127.2
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.4,
+     "porch": 2.05,
+     "ground": 118.35
+    }
+   ],
+   "ring": [
+    [
+     -253.92,
+     -306.63
+    ],
+    [
+     -258.48,
+     -318.11
+    ],
+    [
+     -249.98,
+     -321.49
+    ],
+    [
+     -245.42,
+     -310.01
+    ]
+   ]
+  },
+  {
+   "name": "gs house j",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -403.24,
+     -353.62
+    ],
+    "toward": [
+     -0.2267,
+     -0.974
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.22,
+   "wall": "cream",
+   "roof": "roof_dark_grey",
+   "floor": 113.82,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      7.2
+     ],
+     "u": [
+      0.0,
+      8.65
+     ],
+     "eaves": [
+      118.28,
+      118.25
+     ],
+     "ridge": 120.33,
+     "peak": 4.49
+    },
+    {
+     "s": [
+      -3.2,
+      0.9
+     ],
+     "u": [
+      0.0,
+      6.25
+     ],
+     "eaves": [
+      118.28,
+      118.2
+     ],
+     "ridge": 119.76,
+     "peak": 3.24
+    },
+    {
+     "s": [
+      -3.1,
+      1.1
+     ],
+     "u": [
+      5.65,
+      10.5
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.12,
+      115.73
+     ]
+    },
+    {
+     "s": [
+      -3.25,
+      2.7
+     ],
+     "u": [
+      -2.3,
+      0.65
+     ],
+     "roof": "shed",
+     "eaves": [
+      115.7,
+      117.01
+     ]
+    },
+    {
+     "s": [
+      6.7,
+      10.45
+     ],
+     "u": [
+      0.05,
+      7.05
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      117.3,
+      115.88
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      -1.3,
+      5.25
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.01
+    },
+    {
+     "at": [
+      7.3,
+      2.75
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.23
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": -0.3,
+     "block": 3
+    }
+   ],
+   "ring": [
+    [
+     -404.46,
+     -350.26
+    ],
+    [
+     -407.43,
+     -363.02
+    ],
+    [
+     -395.64,
+     -365.76
+    ],
+    [
+     -392.67,
+     -353.0
+    ]
+   ]
+  },
+  {
+   "name": "gs house k",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -393.22,
+     -340.28
+    ],
+    "toward": [
+     -0.9707,
+     0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.26,
+   "wall": "pale_blue",
+   "roof": "roof_mid_grey",
+   "floor": 113.86,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      8.35
+     ],
+     "u": [
+      0.0,
+      7.1
+     ],
+     "along": "u",
+     "eaves": [
+      118.51,
+      118.47
+     ],
+     "ridge": 120.66,
+     "peak": 4.12
+    },
+    {
+     "s": [
+      2.55,
+      8.35
+     ],
+     "u": [
+      -3.15,
+      1.0
+     ],
+     "along": "u",
+     "eaves": [
+      118.49,
+      118.47
+     ],
+     "ridge": 119.97
+    },
+    {
+     "s": [
+      -2.95,
+      3.0
+     ],
+     "u": [
+      -3.55,
+      0.8
+     ],
+     "roof": "shed",
+     "eaves": [
+      116.35,
+      117.18
+     ]
+    },
+    {
+     "s": [
+      7.8,
+      9.5
+     ],
+     "u": [
+      -3.3,
+      3.1
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      117.41,
+      116.81
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      5.7,
+      7.0
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.43
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": -0.6,
+     "block": 2,
+     "ground": 113.36
+    }
+   ],
+   "ring": [
+    [
+     -389.83,
+     -337.82
+    ],
+    [
+     -401.33,
+     -334.98
+    ],
+    [
+     -403.75,
+     -344.73
+    ],
+    [
+     -392.24,
+     -347.58
+    ]
+   ],
+   "most": 13
+  },
+  {
+   "name": "gs house l",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -369.61,
+     -345.89
+    ],
+    "toward": [
+     -0.9707,
+     0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.49,
+   "wall": "white",
+   "roof": "roof_grey",
+   "floor": 114.09,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.6
+     ],
+     "u": [
+      0.0,
+      8.95
+     ],
+     "eaves": [
+      116.6,
+      119.45
+     ],
+     "ridge": 121.2,
+     "peak": 4.61
+    },
+    {
+     "s": [
+      0.35,
+      8.85
+     ],
+     "u": [
+      8.1,
+      14.4
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.05,
+      116.74
+     ]
+    },
+    {
+     "s": [
+      -2.65,
+      0.85
+     ],
+     "u": [
+      0.9,
+      7.25
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      116.63,
+      117.65
+     ]
+    },
+    {
+     "s": [
+      7.3,
+      9.0
+     ],
+     "u": [
+      0.95,
+      3.95
+     ],
+     "along": "u",
+     "eaves": 119.1,
+     "ridge": 119.95,
+     "foot": 117.2,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      1.55,
+      3.25
+     ],
+     "u": [
+      0.95,
+      3.95
+     ],
+     "along": "u",
+     "eaves": 119.2,
+     "ridge": 120.05,
+     "foot": 117.2,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      0.05,
+      3.9
+     ],
+     "size": [
+      0.6,
+      0.8
+     ],
+     "top": 122.24
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.85,
+     "ground": 114.05
+    }
+   ],
+   "ring": [
+    [
+     -367.46,
+     -346.78
+    ],
+    [
+     -379.74,
+     -343.74
+    ],
+    [
+     -383.03,
+     -357.04
+    ],
+    [
+     -370.75,
+     -360.08
+    ]
+   ]
+  },
+  {
+   "name": "gs house m",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -353.42,
+     -350.22
+    ],
+    "toward": [
+     -0.9707,
+     0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.72,
+   "wall": "cream",
+   "roof": "roof_mid_grey",
+   "floor": 114.32,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      12.2
+     ],
+     "u": [
+      0.0,
+      11.35
+     ],
+     "along": "u",
+     "eaves": [
+      117.26,
+      118.34
+     ],
+     "ridge": 121.3,
+     "peak": 5.92
+    },
+    {
+     "s": [
+      1.0,
+      6.15
+     ],
+     "u": [
+      0.4,
+      11.1
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      120.02,
+      121.29
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      5.35,
+      8.2
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.91
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.25
+    }
+   ],
+   "ring": [
+    [
+     -353.82,
+     -350.38
+    ],
+    [
+     -364.98,
+     -347.62
+    ],
+    [
+     -367.59,
+     -358.15
+    ],
+    [
+     -356.43,
+     -360.91
+    ]
+   ]
+  },
+  {
+   "name": "gs house n",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -337.64,
+     -354.06
+    ],
+    "toward": [
+     -0.9707,
+     0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 114.02,
+   "wall": "white",
+   "roof": "roof_dark_grey",
+   "floor": 114.62,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      11.4
+     ],
+     "u": [
+      0.0,
+      7.95
+     ],
+     "eaves": [
+      117.12,
+      117.17
+     ],
+     "ridge": 120.6,
+     "peak": 4.02
+    },
+    {
+     "s": [
+      0.0,
+      11.55
+     ],
+     "u": [
+      7.3,
+      12.0
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.26,
+      117.13
+     ]
+    },
+    {
+     "s": [
+      2.4,
+      6.45
+     ],
+     "u": [
+      3.8,
+      7.45
+     ],
+     "roof": "shed",
+     "eaves": [
+      120.66,
+      119.39
+     ]
+    },
+    {
+     "s": [
+      7.9,
+      9.6
+     ],
+     "u": [
+      0.6,
+      3.4
+     ],
+     "along": "u",
+     "eaves": 119.35,
+     "ridge": 120.06,
+     "foot": 117.29,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      1.9,
+      3.6
+     ],
+     "u": [
+      0.6,
+      3.4
+     ],
+     "along": "u",
+     "eaves": 119.35,
+     "ridge": 120.06,
+     "foot": 117.29,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      5.95,
+      5.7
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.01
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.3,
+     "ground": 114.51
+    }
+   ],
+   "ring": [
+    [
+     -337.97,
+     -354.34
+    ],
+    [
+     -348.69,
+     -351.69
+    ],
+    [
+     -351.41,
+     -362.65
+    ],
+    [
+     -340.68,
+     -365.31
+    ]
+   ]
+  },
+  {
+   "name": "gs house o",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -320.19,
+     -382.51
+    ],
+    "toward": [
+     0.2215,
+     0.9751
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.85,
+   "wall": "white",
+   "roof": "roof_dark_grey",
+   "floor": 114.45,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      8.65
+     ],
+     "u": [
+      0.0,
+      9.25
+     ],
+     "eaves": [
+      119.69,
+      119.71
+     ],
+     "ridge": 122.8,
+     "peak": 4.67
+    },
+    {
+     "s": [
+      1.6,
+      8.15
+     ],
+     "u": [
+      5.1,
+      12.3
+     ],
+     "along": "u",
+     "eaves": [
+      119.42,
+      119.39
+     ],
+     "ridge": 121.58,
+     "peak": 4.81
+    },
+    {
+     "s": [
+      8.0,
+      10.8
+     ],
+     "u": [
+      0.1,
+      5.7
+     ],
+     "eaves": [
+      116.84,
+      116.91
+     ],
+     "ridge": 118.75,
+     "peak": 2.96
+    },
+    {
+     "s": [
+      5.7,
+      8.5
+     ],
+     "u": [
+      -1.3,
+      0.4
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 117.72,
+     "posts": [
+      [
+       5.9,
+       -1.1
+      ],
+      [
+       8.3,
+       -1.1
+      ]
+     ],
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      0.1,
+      2.8
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.56
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.2,
+     "porch": 1.65,
+     "ground": 114.05
+    }
+   ],
+   "ring": [
+    [
+     -320.48,
+     -382.19
+    ],
+    [
+     -318.19,
+     -372.14
+    ],
+    [
+     -329.6,
+     -369.55
+    ],
+    [
+     -331.89,
+     -379.6
+    ]
+   ]
+  },
+  {
+   "name": "gs house p",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -317.37,
+     -358.98
+    ],
+    "toward": [
+     -0.9707,
+     0.2402
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 114.44,
+   "wall": "beige",
+   "roof": "roof_brown_grey",
+   "floor": 115.04,
+   "sunk": 1.03,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      16.25
+     ],
+     "u": [
+      0.0,
+      8.55
+     ],
+     "eaves": [
+      117.35,
+      119.85
+     ],
+     "ridge": 122.15,
+     "peak": 4.82,
+     "bends": [
+      [
+       5.82,
+       121.14
+      ]
+     ]
+    },
+    {
+     "s": [
+      -3.15,
+      0.65
+     ],
+     "u": [
+      1.85,
+      7.75
+     ],
+     "eaves": [
+      116.99,
+      117.03
+     ],
+     "ridge": 119.41
+    },
+    {
+     "s": [
+      11.9,
+      13.6
+     ],
+     "u": [
+      1.0,
+      4.0
+     ],
+     "along": "u",
+     "eaves": 119.6,
+     "ridge": 120.4,
+     "foot": 118.0,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      6.5,
+      8.3
+     ],
+     "u": [
+      1.0,
+      4.0
+     ],
+     "along": "u",
+     "eaves": 119.8,
+     "ridge": 120.65,
+     "foot": 118.0,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      1.2,
+      2.9
+     ],
+     "u": [
+      1.0,
+      4.0
+     ],
+     "along": "u",
+     "eaves": 119.65,
+     "ridge": 120.47,
+     "foot": 118.0,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      5.35,
+      9.55
+     ],
+     "u": [
+      -0.55,
+      0.95
+     ],
+     "roof": "flat",
+     "eaves": 117.51,
+     "posts": [
+      [
+       9.35,
+       -0.35
+      ],
+      [
+       5.55,
+       -0.35
+      ]
+     ],
+     "cover": "roof_brown_grey"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      4.35,
+      4.75
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.1
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.45,
+     "porch": 0.9,
+     "ground": 114.8
+    }
+   ],
+   "ring": [
+    [
+     -314.64,
+     -360.02
+    ],
+    [
+     -332.99,
+     -355.48
+    ],
+    [
+     -334.87,
+     -363.1
+    ],
+    [
+     -316.52,
+     -367.64
+    ]
+   ],
+   "most": 12
+  },
+  {
+   "name": "gs house q",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -274.35,
+     -358.61
+    ],
+    "toward": [
+     -0.3665,
+     -0.9304
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 117.55,
+   "wall": "white",
+   "roof": "roof_grey",
+   "floor": 118.15,
+   "sunk": 0.72,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.8
+     ],
+     "u": [
+      0.0,
+      8.6
+     ],
+     "eaves": [
+      123.44,
+      123.48
+     ],
+     "ridge": 127.03,
+     "peak": 4.34
+    },
+    {
+     "s": [
+      0.7,
+      6.05
+     ],
+     "u": [
+      4.05,
+      8.35
+     ],
+     "along": "u",
+     "eaves": [
+      125.36,
+      125.38
+     ],
+     "ridge": 126.87
+    },
+    {
+     "s": [
+      9.05,
+      13.35
+     ],
+     "u": [
+      1.55,
+      7.15
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      122.14,
+      120.63
+     ]
+    },
+    {
+     "s": [
+      0.05,
+      2.75
+     ],
+     "u": [
+      -2.65,
+      0.55
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 119.27,
+     "windows": false,
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.75,
+     "ground": 117.32
+    }
+   ],
+   "ring": [
+    [
+     -276.81,
+     -357.75
+    ],
+    [
+     -281.53,
+     -369.75
+    ],
+    [
+     -271.44,
+     -373.73
+    ],
+    [
+     -266.71,
+     -361.73
+    ]
+   ]
+  },
+  {
+   "name": "gs house r",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -268.13,
+     -343.03
+    ],
+    "toward": [
+     -0.3778,
+     -0.9259
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 117.67,
+   "wall": "cream",
+   "roof": "roof_grey",
+   "floor": 118.27,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.1
+     ],
+     "u": [
+      0.0,
+      8.5
+     ],
+     "eaves": [
+      123.66,
+      123.68
+     ],
+     "ridge": 127.21,
+     "peak": 4.29
+    },
+    {
+     "s": [
+      9.4,
+      12.45
+     ],
+     "u": [
+      0.0,
+      5.4
+     ],
+     "eaves": [
+      123.66,
+      126.27
+     ],
+     "ridge": 127.21,
+     "peak": 4.29
+    },
+    {
+     "s": [
+      9.6,
+      12.4
+     ],
+     "u": [
+      4.7,
+      8.55
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 121.35,
+     "cover": "roof_dark_grey"
+    },
+    {
+     "s": [
+      0.05,
+      7.0
+     ],
+     "u": [
+      3.9,
+      8.5
+     ],
+     "along": "u",
+     "eaves": 125.33,
+     "ridge": 127.19
+    },
+    {
+     "s": [
+      3.4,
+      7.0
+     ],
+     "u": [
+      -2.3,
+      0.7
+     ],
+     "roof": "hip",
+     "along": "u",
+     "eaves": 120.7,
+     "ridge": 121.7,
+     "ends": [
+      -0.7,
+      0.4
+     ],
+     "posts": [
+      [
+       6.75,
+       -2.05
+      ],
+      [
+       3.65,
+       -2.05
+      ]
+     ]
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.2,
+     "porch": 2.65,
+     "ground": 117.58
+    }
+   ],
+   "ring": [
+    [
+     -267.9,
+     -343.39
+    ],
+    [
+     -272.47,
+     -354.6
+    ],
+    [
+     -264.93,
+     -357.68
+    ],
+    [
+     -260.35,
+     -346.47
+    ]
+   ]
+  },
+  {
+   "name": "gs house s",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -412.06,
+     -387.91
+    ],
+    "toward": [
+     0.9694,
+     -0.2453
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.5,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "floor": 114.1,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.15
+     ],
+     "u": [
+      0.0,
+      8.25
+     ],
+     "eaves": [
+      118.77,
+      118.73
+     ],
+     "ridge": 120.86,
+     "peak": 4.09
+    },
+    {
+     "s": [
+      3.0,
+      10.25
+     ],
+     "u": [
+      7.7,
+      12.9
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.87,
+      116.43
+     ]
+    },
+    {
+     "s": [
+      0.0,
+      6.0
+     ],
+     "u": [
+      -1.75,
+      0.4
+     ],
+     "roof": "shed",
+     "eaves": [
+      116.19,
+      117.24
+     ],
+     "posts": [
+      [
+       0.3,
+       -1.5
+      ],
+      [
+       5.7,
+       -1.5
+      ]
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      10.15,
+      2.5
+     ],
+     "size": [
+      0.7,
+      0.9
+     ],
+     "top": 121.41
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 3.3,
+     "porch": 2.1,
+     "ground": 113.64
+    }
+   ],
+   "ring": [
+    [
+     -411.73,
+     -387.63
+    ],
+    [
+     -402.28,
+     -390.02
+    ],
+    [
+     -399.29,
+     -378.2
+    ],
+    [
+     -408.74,
+     -375.8
+    ]
+   ],
+   "most": 12
+  },
+  {
+   "name": "gs house t",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -391.59,
+     -394.77
+    ],
+    "toward": [
+     0.9732,
+     -0.23
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.64,
+   "wall": "white",
+   "roof": "roof_dark_grey",
+   "floor": 114.24,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      7.75
+     ],
+     "u": [
+      0.0,
+      7.65
+     ],
+     "eaves": [
+      118.54,
+      118.5
+     ],
+     "ridge": 121.83,
+     "peak": 3.79
+    },
+    {
+     "s": [
+      -2.55,
+      1.8
+     ],
+     "u": [
+      0.0,
+      8.75
+     ],
+     "eaves": [
+      118.54,
+      116.85
+     ],
+     "ridge": 121.55,
+     "peak": 3.48
+    },
+    {
+     "s": [
+      -0.45,
+      5.3
+     ],
+     "u": [
+      3.45,
+      10.85
+     ],
+     "along": "u",
+     "eaves": [
+      118.8,
+      119.12
+     ],
+     "ridge": 121.47,
+     "peak": 2.6
+    },
+    {
+     "s": [
+      4.7,
+      8.4
+     ],
+     "u": [
+      6.95,
+      10.75
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      117.53,
+      116.4
+     ]
+    },
+    {
+     "s": [
+      1.4,
+      3.75
+     ],
+     "u": [
+      -1.35,
+      0.55
+     ],
+     "along": "u",
+     "eaves": 116.85,
+     "ridge": 117.48,
+     "posts": [
+      [
+       1.6,
+       -1.15
+      ],
+      [
+       3.55,
+       -1.15
+      ]
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      1.8,
+      4.15
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.71
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 2.6,
+     "porch": 1.7
+    }
+   ],
+   "ring": [
+    [
+     -393.75,
+     -393.9
+    ],
+    [
+     -383.68,
+     -396.28
+    ],
+    [
+     -381.32,
+     -386.31
+    ],
+    [
+     -391.39,
+     -383.93
+    ]
+   ]
+  },
+  {
+   "name": "gs house u",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -379.34,
+     -395.91
+    ],
+    "toward": [
+     0.9736,
+     -0.2284
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 113.45,
+   "wall": "white",
+   "roof": "roof_grey",
+   "floor": 114.05,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.95
+     ],
+     "u": [
+      0.0,
+      9.25
+     ],
+     "eaves": [
+      118.94,
+      118.87
+     ],
+     "ridge": 122.02,
+     "peak": 4.57
+    },
+    {
+     "s": [
+      3.65,
+      9.85
+     ],
+     "u": [
+      -2.75,
+      0.65
+     ],
+     "roof": "shed",
+     "eaves": [
+      116.39,
+      117.82
+     ]
+    },
+    {
+     "s": [
+      1.05,
+      9.95
+     ],
+     "u": [
+      8.65,
+      10.85
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.61,
+      116.85
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      0.05,
+      3.45
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.98
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.25,
+     "block": 1,
+     "ground": 113.56
+    }
+   ],
+   "ring": [
+    [
+     -379.64,
+     -398.3
+    ],
+    [
+     -370.44,
+     -400.46
+    ],
+    [
+     -367.5,
+     -387.9
+    ],
+    [
+     -376.7,
+     -385.74
+    ]
+   ]
+  },
+  {
+   "name": "gs house v",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -364.14,
+     -397.77
+    ],
+    "toward": [
+     0.9736,
+     -0.2284
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.54,
+   "wall": "beige",
+   "roof": "roof_brown_grey",
+   "floor": 114.14,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      11.0
+     ],
+     "u": [
+      0.0,
+      7.3
+     ],
+     "eaves": [
+      118.77,
+      118.78
+     ],
+     "ridge": 122.42,
+     "peak": 3.63
+    },
+    {
+     "s": [
+      -0.1,
+      7.3
+     ],
+     "u": [
+      -2.2,
+      2.05
+     ],
+     "roof": "shed",
+     "eaves": [
+      116.57,
+      120.83
+     ]
+    },
+    {
+     "s": [
+      2.15,
+      3.95
+     ],
+     "u": [
+      -0.9,
+      1.3
+     ],
+     "along": "u",
+     "eaves": 119.2,
+     "ridge": 119.95,
+     "foot": 117.52,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      2.8,
+      8.2
+     ],
+     "u": [
+      6.75,
+      9.85
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.63,
+      116.54
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      9.0,
+      1.05
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.32
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.0,
+     "block": 1,
+     "ground": 113.82
+    }
+   ],
+   "ring": [
+    [
+     -364.42,
+     -399.61
+    ],
+    [
+     -354.1,
+     -402.03
+    ],
+    [
+     -351.5,
+     -390.98
+    ],
+    [
+     -361.82,
+     -388.56
+    ]
+   ]
+  },
+  {
+   "name": "gs house w",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -343.8,
+     -407.0
+    ],
+    "toward": [
+     0.9736,
+     -0.2284
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.68,
+   "wall": "beige",
+   "roof": "roof_mid_grey",
+   "floor": 114.28,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      13.15
+     ],
+     "u": [
+      0.0,
+      10.55
+     ],
+     "eaves": [
+      116.71,
+      116.73
+     ],
+     "ridge": 120.66,
+     "peak": 5.24,
+     "bends": [
+      [
+       3.75,
+       119.89
+      ],
+      [
+       6.57,
+       119.98
+      ]
+     ]
+    },
+    {
+     "s": [
+      1.15,
+      3.05
+     ],
+     "u": [
+      1.3,
+      3.5
+     ],
+     "along": "u",
+     "eaves": 119.0,
+     "ridge": 119.8,
+     "foot": 117.46,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      5.4,
+      7.3
+     ],
+     "u": [
+      1.3,
+      3.5
+     ],
+     "along": "u",
+     "eaves": 118.95,
+     "ridge": 119.75,
+     "foot": 117.46,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      9.65,
+      11.55
+     ],
+     "u": [
+      1.3,
+      3.5
+     ],
+     "along": "u",
+     "eaves": 118.95,
+     "ridge": 119.75,
+     "foot": 117.46,
+     "face": "front",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      3.1,
+      6.6
+     ],
+     "u": [
+      6.0,
+      9.5
+     ],
+     "along": "u",
+     "eaves": 119.05,
+     "ridge": 120.0,
+     "foot": 117.24,
+     "face": "back",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      -3.35,
+      0.45
+     ],
+     "u": [
+      3.15,
+      9.95
+     ],
+     "eaves": [
+      116.11,
+      116.24
+     ],
+     "ridge": 118.47,
+     "peak": 6.65
+    },
+    {
+     "s": [
+      12.65,
+      17.9
+     ],
+     "u": [
+      1.95,
+      10.0
+     ],
+     "eaves": [
+      116.76,
+      116.68
+     ],
+     "ridge": 117.88,
+     "peak": 6.11
+    },
+    {
+     "s": [
+      13.75,
+      16.65
+     ],
+     "u": [
+      1.65,
+      5.95
+     ],
+     "along": "u",
+     "eaves": 116.85,
+     "ridge": 117.85
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      12.55,
+      3.25
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 121.56
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 8.25,
+     "ground": 113.95
+    }
+   ],
+   "ring": [
+    [
+     -346.74,
+     -405.95
+    ],
+    [
+     -326.54,
+     -410.69
+    ],
+    [
+     -324.29,
+     -401.1
+    ],
+    [
+     -344.49,
+     -396.36
+    ]
+   ],
+   "most": 11
+  },
+  {
+   "name": "gs house x",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -328.19,
+     -396.39
+    ],
+    "toward": [
+     0.2284,
+     0.9736
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.8,
+   "wall": "white",
+   "roof": "roof_brown_grey",
+   "floor": 114.4,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.2
+     ],
+     "u": [
+      0.0,
+      5.1
+     ],
+     "eaves": [
+      119.91,
+      120.03
+     ],
+     "ridge": 121.6,
+     "peak": 2.69
+    },
+    {
+     "s": [
+      -0.15,
+      8.95
+     ],
+     "u": [
+      -1.8,
+      4.4
+     ],
+     "along": "u",
+     "eaves": [
+      119.61,
+      119.6
+     ],
+     "ridge": 121.49,
+     "peak": 4.33
+    },
+    {
+     "s": [
+      0.2,
+      7.65
+     ],
+     "u": [
+      2.0,
+      9.3
+     ],
+     "along": "u",
+     "eaves": [
+      119.84,
+      119.5
+     ],
+     "ridge": 121.3,
+     "peak": 5.25
+    },
+    {
+     "s": [
+      -0.8,
+      5.2
+     ],
+     "u": [
+      4.7,
+      9.8
+     ],
+     "eaves": [
+      119.48,
+      119.42
+     ],
+     "ridge": 121.08,
+     "peak": 7.32
+    },
+    {
+     "s": [
+      3.2,
+      9.3
+     ],
+     "u": [
+      9.0,
+      13.65
+     ],
+     "eaves": [
+      116.55,
+      116.31
+     ],
+     "ridge": 118.06,
+     "peak": 11.15
+    },
+    {
+     "s": [
+      -0.2,
+      5.8
+     ],
+     "u": [
+      8.8,
+      13.75
+     ],
+     "along": "u",
+     "eaves": [
+      116.45,
+      117.12
+     ],
+     "ridge": 119.04,
+     "peak": 3.4
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      4.9,
+      2.2
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.86
+    },
+    {
+     "at": [
+      2.2,
+      12.3
+     ],
+     "size": [
+      1.4,
+      0.8
+     ],
+     "top": 122.5
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 6.2,
+     "block": 1,
+     "ground": 113.98
+    }
+   ],
+   "ring": [
+    [
+     -326.81,
+     -397.28
+    ],
+    [
+     -324.41,
+     -387.06
+    ],
+    [
+     -339.06,
+     -383.62
+    ],
+    [
+     -341.46,
+     -393.84
+    ]
+   ]
+  },
+  {
+   "name": "gs house y",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -291.75,
+     -409.05
+    ],
+    "toward": [
+     -0.3665,
+     -0.9304
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 115.64,
+   "wall": "white",
+   "roof": "roof_brown_grey",
+   "floor": 116.24,
+   "sunk": 0.71,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      6.75
+     ],
+     "u": [
+      0.0,
+      9.5
+     ],
+     "along": "u",
+     "eaves": [
+      120.64,
+      120.73
+     ],
+     "ridge": 122.67,
+     "peak": 3.48
+    },
+    {
+     "s": [
+      -4.3,
+      3.55
+     ],
+     "u": [
+      4.0,
+      11.3
+     ],
+     "eaves": [
+      119.89,
+      119.85
+     ],
+     "ridge": 122.04,
+     "peak": 7.61
+    },
+    {
+     "s": [
+      6.15,
+      9.15
+     ],
+     "u": [
+      -0.2,
+      9.75
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      119.57,
+      118.22
+     ]
+    },
+    {
+     "s": [
+      0.75,
+      4.05
+     ],
+     "u": [
+      9.05,
+      11.4
+     ],
+     "roof": "shed",
+     "eaves": [
+      119.64,
+      118.7
+     ]
+    },
+    {
+     "s": [
+      -1.05,
+      0.55
+     ],
+     "u": [
+      -0.25,
+      4.35
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 119.04,
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      3.45,
+      0.35
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.28
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.95,
+     "ground": 115.47
+    }
+   ],
+   "ring": [
+    [
+     -290.45,
+     -405.21
+    ],
+    [
+     -295.16,
+     -417.16
+    ],
+    [
+     -284.69,
+     -421.29
+    ],
+    [
+     -279.98,
+     -409.33
+    ]
+   ]
+  },
+  {
+   "name": "gs house z",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -285.12,
+     -389.6
+    ],
+    "toward": [
+     -0.3616,
+     -0.9323
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 116.44,
+   "wall": "pale_blue",
+   "roof": "roof_grey",
+   "floor": 117.04,
+   "sunk": 2.3,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.9
+     ],
+     "u": [
+      0.0,
+      9.15
+     ],
+     "roof": "hip",
+     "along": "u",
+     "eaves": 122.0,
+     "ridge": 124.75,
+     "peak": 5.25,
+     "ends": [
+      3.45,
+      6.15
+     ],
+     "deck": [
+      3.5,
+      7.05
+     ]
+    },
+    {
+     "s": [
+      1.85,
+      7.6
+     ],
+     "u": [
+      6.4,
+      13.5
+     ],
+     "roof": "hip",
+     "along": "u",
+     "eaves": 121.95,
+     "ridge": 124.0,
+     "peak": 4.7,
+     "ends": [
+      7.5,
+      10.8
+     ]
+    },
+    {
+     "s": [
+      1.0,
+      3.6
+     ],
+     "u": [
+      2.8,
+      4.3
+     ],
+     "eaves": 123.5,
+     "ridge": 124.27,
+     "foot": 122.44,
+     "face": "left",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      1.0,
+      3.6
+     ],
+     "u": [
+      4.7,
+      6.2
+     ],
+     "eaves": 123.5,
+     "ridge": 124.3,
+     "foot": 122.44,
+     "face": "left",
+     "over": [
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "s": [
+      7.1,
+      13.0
+     ],
+     "u": [
+      0.1,
+      9.05
+     ],
+     "roof": "hip",
+     "along": "u",
+     "eaves": 119.4,
+     "ridge": 120.35,
+     "ends": [
+      2.9,
+      6.2
+     ],
+     "posts": [
+      [
+       12.75,
+       0.35
+      ],
+      [
+       12.75,
+       3.2
+      ],
+      [
+       12.75,
+       5.95
+      ],
+      [
+       12.75,
+       8.8
+      ]
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      9.6,
+      4.5
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 125.55
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 5.0,
+     "ground": 116.21
+    }
+   ],
+   "ring": [
+    [
+     -284.92,
+     -390.05
+    ],
+    [
+     -288.25,
+     -398.63
+    ],
+    [
+     -276.31,
+     -403.26
+    ],
+    [
+     -272.99,
+     -394.68
+    ]
+   ]
+  },
+  {
+   "name": "gs house aa",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -281.05,
+     -377.08
+    ],
+    "toward": [
+     -0.3633,
+     -0.9317
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 116.76,
+   "wall": "cream",
+   "roof": "roof_brown_grey",
+   "floor": 117.36,
+   "sunk": 0.79,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.35
+     ],
+     "u": [
+      0.0,
+      9.9
+     ],
+     "eaves": [
+      122.6,
+      122.58
+     ],
+     "ridge": 125.24,
+     "peak": 4.92
+    },
+    {
+     "s": [
+      0.15,
+      9.05
+     ],
+     "u": [
+      9.1,
+      14.2
+     ],
+     "roof": "shed",
+     "eaves": [
+      121.02,
+      119.91
+     ]
+    },
+    {
+     "s": [
+      -4.0,
+      0.6
+     ],
+     "u": [
+      0.0,
+      10.5
+     ],
+     "eaves": [
+      119.48,
+      119.56
+     ],
+     "ridge": 121.0,
+     "peak": 5.18
+    },
+    {
+     "s": [
+      4.4,
+      8.5
+     ],
+     "u": [
+      13.7,
+      16.4
+     ],
+     "roof": "flat",
+     "along": "u",
+     "eaves": 119.49,
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.4,
+     "ground": 116.53
+    }
+   ],
+   "ring": [
+    [
+     -279.36,
+     -373.71
+    ],
+    [
+     -284.03,
+     -385.69
+    ],
+    [
+     -269.12,
+     -391.5
+    ],
+    [
+     -264.45,
+     -379.53
+    ]
+   ]
+  },
+  {
+   "name": "gs house ab",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -403.89,
+     -423.81
+    ],
+    "toward": [
+     -0.9736,
+     0.2284
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 114.53,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "floor": 115.13,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      7.1
+     ],
+     "u": [
+      0.0,
+      8.4
+     ],
+     "eaves": [
+      120.04,
+      120.06
+     ],
+     "ridge": 122.21
+    },
+    {
+     "s": [
+      -3.35,
+      0.2
+     ],
+     "u": [
+      0.1,
+      5.75
+     ],
+     "eaves": [
+      119.95,
+      120.13
+     ],
+     "ridge": 121.51,
+     "peak": 3.13
+    },
+    {
+     "s": [
+      -3.2,
+      0.5
+     ],
+     "u": [
+      5.6,
+      9.3
+     ],
+     "roof": "shed",
+     "eaves": [
+      119.53,
+      117.7
+     ]
+    },
+    {
+     "s": [
+      6.9,
+      11.5
+     ],
+     "u": [
+      0.3,
+      8.5
+     ],
+     "eaves": [
+      117.7,
+      117.73
+     ],
+     "ridge": 118.94,
+     "peak": 4.46
+    },
+    {
+     "s": [
+      1.95,
+      7.75
+     ],
+     "u": [
+      8.2,
+      10.95
+     ],
+     "roof": "shed",
+     "eaves": [
+      118.43,
+      117.76
+     ]
+    },
+    {
+     "s": [
+      -3.5,
+      2.95
+     ],
+     "u": [
+      -2.0,
+      0.4
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.47,
+      118.47
+     ],
+     "posts": [
+      [
+       2.7,
+       -1.8
+      ],
+      [
+       -0.2,
+       -1.8
+      ],
+      [
+       -3.25,
+       -1.8
+      ]
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      7.0,
+      3.0
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.09
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 1.6,
+     "porch": 2.35,
+     "ground": 114.23
+    }
+   ],
+   "ring": [
+    [
+     -400.95,
+     -424.86
+    ],
+    [
+     -414.92,
+     -421.58
+    ],
+    [
+     -417.26,
+     -431.56
+    ],
+    [
+     -403.29,
+     -434.84
+    ]
+   ],
+   "most": 14
+  },
+  {
+   "name": "gs house ac",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -383.18,
+     -428.04
+    ],
+    "toward": [
+     -0.9732,
+     0.23
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.75,
+   "wall": "pale_blue",
+   "roof": "roof_grey",
+   "floor": 114.35,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.3
+     ],
+     "u": [
+      0.0,
+      9.65
+     ],
+     "eaves": [
+      117.65,
+      119.22
+     ],
+     "ridge": 123.02,
+     "peak": 5.69
+    },
+    {
+     "s": [
+      1.8,
+      8.35
+     ],
+     "u": [
+      -0.55,
+      3.9
+     ],
+     "along": "u",
+     "eaves": [
+      118.56,
+      118.64
+     ],
+     "ridge": 121.69,
+     "peak": 5.13
+    },
+    {
+     "s": [
+      2.85,
+      7.95
+     ],
+     "u": [
+      9.4,
+      12.45
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.62,
+      116.59
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      5.3,
+      5.5
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 124.11
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 7.0,
+     "block": 1
+    }
+   ],
+   "ring": [
+    [
+     -383.35,
+     -427.69
+    ],
+    [
+     -392.89,
+     -425.44
+    ],
+    [
+     -395.74,
+     -437.5
+    ],
+    [
+     -386.21,
+     -439.76
+    ]
+   ]
+  },
+  {
+   "name": "gs house ad",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -366.74,
+     -430.79
+    ],
+    "toward": [
+     -0.9736,
+     0.2284
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.43,
+   "wall": "cream",
+   "roof": "roof_dark_grey",
+   "floor": 114.03,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.8
+     ],
+     "u": [
+      0.0,
+      9.1
+     ],
+     "eaves": [
+      118.37,
+      117.97
+     ],
+     "ridge": 121.06,
+     "peak": 4.25
+    },
+    {
+     "s": [
+      -0.05,
+      7.85
+     ],
+     "u": [
+      6.05,
+      11.9
+     ],
+     "along": "u",
+     "eaves": [
+      116.16,
+      118.32
+     ],
+     "ridge": 120.28,
+     "peak": 4.98
+    },
+    {
+     "s": [
+      0.9,
+      7.6
+     ],
+     "u": [
+      11.65,
+      15.25
+     ],
+     "roof": "shed",
+     "eaves": [
+      117.14,
+      115.91
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      4.95,
+      4.25
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.24
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.45
+    }
+   ],
+   "ring": [
+    [
+     -367.06,
+     -431.07
+    ],
+    [
+     -376.12,
+     -428.95
+    ],
+    [
+     -379.44,
+     -443.12
+    ],
+    [
+     -370.39,
+     -445.24
+    ]
+   ]
+  },
+  {
+   "name": "gs house ae",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -342.28,
+     -438.86
+    ],
+    "toward": [
+     -0.933,
+     0.36
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them",
+   "foot": 113.36,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "floor": 113.96,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      9.55
+     ],
+     "u": [
+      0.0,
+      9.2
+     ],
+     "along": "u",
+     "eaves": [
+      118.8,
+      118.56
+     ],
+     "ridge": 121.77,
+     "peak": 4.42
+    },
+    {
+     "s": [
+      5.8,
+      12.8
+     ],
+     "u": [
+      0.8,
+      7.6
+     ],
+     "eaves": 118.23,
+     "ridge": 120.51
+    },
+    {
+     "s": [
+      -0.15,
+      5.65
+     ],
+     "u": [
+      -2.85,
+      0.4
+     ],
+     "along": "u",
+     "eaves": [
+      115.85,
+      115.84
+     ],
+     "ridge": 117.8,
+     "peak": 2.77
+    },
+    {
+     "s": [
+      8.8,
+      12.8
+     ],
+     "u": [
+      -0.1,
+      1.0
+     ],
+     "roof": "shed",
+     "along": "u",
+     "eaves": [
+      117.54,
+      117.42
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      2.9,
+      8.4
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 122.33
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 2.8,
+     "block": 2
+    }
+   ],
+   "ring": [
+    [
+     -341.53,
+     -436.36
+    ],
+    [
+     -353.05,
+     -431.92
+    ],
+    [
+     -357.21,
+     -442.69
+    ],
+    [
+     -345.69,
+     -447.14
+    ]
+   ],
+   "most": 14
+  },
+  {
+   "name": "gs house af",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -299.38,
+     -422.67
+    ],
+    "toward": [
+     -0.3649,
+     -0.9311
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
+   "unverified": "windows, doors, porch posts and steps: no picture shows them",
+   "foot": 115.39,
+   "wall": "beige",
+   "roof": "roof_brown_grey",
+   "floor": 115.99,
+   "sunk": 0.92,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      10.35
+     ],
+     "u": [
+      0.0,
+      10.3
+     ],
+     "eaves": [
+      119.51,
+      120.39
+     ],
+     "ridge": 123.13,
+     "peak": 6.16,
+     "bends": [
+      [
+       1.82,
+       120.34
+      ]
+     ]
+    },
+    {
+     "s": [
+      -2.4,
+      0.65
+     ],
+     "u": [
+      4.65,
+      12.05
+     ],
+     "eaves": [
+      117.29,
+      118.25
+     ],
+     "ridge": 119.85,
+     "peak": 8.49
+    },
+    {
+     "s": [
+      4.65,
+      10.35
+     ],
+     "u": [
+      9.55,
+      12.85
+     ],
+     "roof": "shed",
+     "eaves": [
+      119.15,
+      118.28
+     ]
+    }
+   ],
+   "chimneys": [
+    {
+     "at": [
+      10.25,
+      6.25
+     ],
+     "size": [
+      0.7,
+      0.7
+     ],
+     "top": 123.91
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 4.25,
+     "ground": 115.19
+    }
+   ],
+   "ring": [
+    [
+     -298.27,
+     -420.8
+    ],
+    [
+     -302.74,
+     -432.2
+    ],
+    [
+     -291.43,
+     -436.63
+    ],
+    [
+     -286.96,
+     -425.23
+    ]
+   ]
+  },
+  {
+   "name": "gs garage ag",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -353.81,
+     -299.47
+    ],
+    "toward": [
+     0.9703,
+     -0.2419
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 114.13,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      3.9
+     ],
+     "u": [
+      0.0,
+      6.5
+     ],
+     "along": "u",
+     "eaves": [
+      116.05,
+      116.03
+     ],
+     "ridge": 116.99,
+     "peak": 1.89
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 1.95,
+     "kind": "garage",
+     "z": 113.81,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -353.41,
+     -299.31
+    ],
+    [
+     -350.3,
+     -300.09
+    ],
+    [
+     -348.85,
+     -294.26
+    ],
+    [
+     -351.96,
+     -293.49
+    ]
+   ]
+  },
+  {
+   "name": "gs garage ah",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -340.33,
+     -302.88
+    ],
+    "toward": [
+     0.9681,
+     -0.2504
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 114.48,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "sunk": 0.72,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      5.1
+     ],
+     "u": [
+      0.0,
+      6.95
+     ],
+     "along": "u",
+     "eaves": [
+      116.48,
+      116.53
+     ],
+     "ridge": 117.43,
+     "peak": 2.61
+    }
+   ],
+   "doors": [
+    {
+     "face": "back",
+     "at": 2.55,
+     "kind": "garage",
+     "z": 115.11,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -339.93,
+     -302.73
+    ],
+    [
+     -335.67,
+     -303.83
+    ],
+    [
+     -334.05,
+     -297.58
+    ],
+    [
+     -338.31,
+     -296.48
+    ]
+   ]
+  },
+  {
+   "name": "gs garage ai",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -388.0,
+     -367.95
+    ],
+    "toward": [
+     0.969,
+     -0.247
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.2,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      7.15
+     ],
+     "u": [
+      0.0,
+      6.05
+     ],
+     "along": "u",
+     "eaves": 115.31,
+     "ridge": 117.13,
+     "peak": 3.6
+    }
+   ],
+   "doors": [
+    {
+     "face": "back",
+     "at": 1.0,
+     "kind": "garage",
+     "z": 113.19,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -387.6,
+     -367.79
+    ],
+    [
+     -381.35,
+     -369.39
+    ],
+    [
+     -379.98,
+     -364.01
+    ],
+    [
+     -386.23,
+     -362.42
+    ]
+   ]
+  },
+  {
+   "name": "gs garage aj",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -358.17,
+     -375.34
+    ],
+    "toward": [
+     0.9703,
+     -0.2419
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.57,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      4.95
+     ],
+     "u": [
+      0.0,
+      6.65
+     ],
+     "along": "u",
+     "eaves": [
+      116.08,
+      116.1
+     ],
+     "ridge": 116.82,
+     "peak": 2.01
+    }
+   ],
+   "doors": [
+    {
+     "face": "back",
+     "at": 2.5,
+     "kind": "garage",
+     "z": 113.67,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -357.77,
+     -375.18
+    ],
+    [
+     -353.65,
+     -376.21
+    ],
+    [
+     -352.16,
+     -370.24
+    ],
+    [
+     -356.28,
+     -369.21
+    ]
+   ]
+  },
+  {
+   "name": "gs shed ak",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -343.06,
+     -379.12
+    ],
+    "toward": [
+     0.9694,
+     -0.2453
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.61,
+   "wall": "beige",
+   "roof": "roof_dark_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      6.5
+     ],
+     "u": [
+      0.0,
+      4.0
+     ],
+     "roof": "flat",
+     "eaves": 116.42,
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "ring": [
+    [
+     -343.0,
+     -379.08
+    ],
+    [
+     -336.79,
+     -380.65
+    ],
+    [
+     -335.84,
+     -376.87
+    ],
+    [
+     -342.04,
+     -375.3
+    ]
+   ]
+  },
+  {
+   "name": "gs garage al",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -256.05,
+     -362.27
+    ],
+    "toward": [
+     -0.319,
+     -0.9478
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 118.41,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      6.8
+     ],
+     "u": [
+      0.0,
+      6.5
+     ],
+     "along": "u",
+     "eaves": [
+      120.86,
+      120.76
+     ],
+     "ridge": 122.49,
+     "peak": 3.3
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 3.4,
+     "kind": "garage",
+     "z": 118.28,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -255.92,
+     -362.68
+    ],
+    [
+     -257.87,
+     -368.46
+    ],
+    [
+     -252.18,
+     -370.38
+    ],
+    [
+     -250.24,
+     -364.6
+    ]
+   ]
+  },
+  {
+   "name": "gs garage am",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -252.13,
+     -352.58
+    ],
+    "toward": [
+     0.9542,
+     -0.299
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 118.78,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      6.7
+     ],
+     "u": [
+      0.0,
+      6.75
+     ],
+     "eaves": [
+      121.06,
+      121.0
+     ],
+     "ridge": 122.83,
+     "peak": 3.32
+    },
+    {
+     "s": [
+      5.9,
+      10.9
+     ],
+     "u": [
+      0.2,
+      5.7
+     ],
+     "roof": "flat",
+     "eaves": 121.37,
+     "cover": "roof_dark_grey"
+    }
+   ],
+   "doors": [
+    {
+     "face": "left",
+     "at": 3.4,
+     "kind": "garage",
+     "z": 118.52,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -251.82,
+     -352.42
+    ],
+    [
+     -241.7,
+     -355.59
+    ],
+    [
+     -239.86,
+     -349.72
+    ],
+    [
+     -249.98,
+     -346.55
+    ]
+   ]
+  },
+  {
+   "name": "gs garage an",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -401.51,
+     -377.01
+    ],
+    "toward": [
+     0.9694,
+     -0.2453
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.18,
+   "wall": "white",
+   "roof": "roof_mid_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      5.8
+     ],
+     "u": [
+      0.0,
+      7.1
+     ],
+     "along": "u",
+     "eaves": [
+      115.47,
+      115.77
+     ],
+     "ridge": 117.12,
+     "peak": 3.11
+    }
+   ],
+   "doors": [
+    {
+     "face": "front",
+     "at": 2.85,
+     "kind": "garage",
+     "z": 113.25,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -401.11,
+     -376.85
+    ],
+    [
+     -396.17,
+     -378.1
+    ],
+    [
+     -394.55,
+     -371.71
+    ],
+    [
+     -399.49,
+     -370.46
+    ]
+   ]
+  },
+  {
+   "name": "gs garage ao",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -384.31,
+     -447.41
+    ],
+    "toward": [
+     -0.9803,
+     0.1977
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.52,
+   "wall": "cream",
+   "roof": "roof_dark_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      4.4
+     ],
+     "u": [
+      0.0,
+      6.6
+     ],
+     "along": "u",
+     "eaves": [
+      115.52,
+      115.41
+     ],
+     "ridge": 116.9,
+     "peak": 2.17
+    }
+   ],
+   "doors": [
+    {
+     "face": "left",
+     "at": 3.25,
+     "kind": "garage",
+     "z": 113.43,
+     "leaf": "trim"
+    }
+   ],
+   "ring": [
+    [
+     -384.7,
+     -447.59
+    ],
+    [
+     -388.33,
+     -446.85
+    ],
+    [
+     -389.54,
+     -452.83
+    ],
+    [
+     -385.91,
+     -453.57
+    ]
+   ]
+  },
+  {
+   "name": "gs shed ap",
+   "style": "plain_house",
+   "frame": {
+    "origin": [
+     -361.56,
+     -442.42
+    ],
+    "toward": [
+     -0.9397,
+     0.342
+    ]
+   },
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "unverified": "windows, doors, porch posts and steps, the colour of the walls",
+   "foot": 113.36,
+   "wall": "beige",
+   "roof": "roof_dark_grey",
+   "windows": false,
+   "blocks": [
+    {
+     "s": [
+      0.0,
+      6.2
+     ],
+     "u": [
+      0.0,
+      4.1
+     ],
+     "eaves": [
+      115.27,
+      115.17
+     ],
+     "ridge": 116.88
+    }
+   ],
+   "ring": [
+    [
+     -361.91,
+     -442.66
+    ],
+    [
+     -367.27,
+     -440.71
+    ],
+    [
+     -368.43,
+     -443.91
+    ],
+    [
+     -363.08,
+     -445.86
+    ]
+   ]
+  }
+ ]
+}

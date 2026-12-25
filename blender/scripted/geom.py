@@ -266,6 +266,14 @@ def tree_room(x, y, rings, lines):
     return to_rings, to_lines
 
 
+def tree_reach(point, own, room):
+    """How far the crown of a plan's tree reaches from its trunk: half of its `crown`, or `own` (the
+    species' at this height), and no farther than `room`, the distance to the nearest building. With
+    `over_roofs` it may: a tall tree beside a low house, whose leaves lie over the roof."""
+    reach = point["crown"] / 2 if "crown" in point else own
+    return reach if point.get("over_roofs") else min(reach, room)
+
+
 def bounds(ring):
     xs, ys = [p[0] for p in ring], [p[1] for p in ring]
     return min(xs), min(ys), max(xs), max(ys)

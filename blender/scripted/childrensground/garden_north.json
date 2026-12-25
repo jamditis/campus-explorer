@@ -1,0 +1,27 @@
+{
+ "zone": "ch_garden_north",
+ "notes": "The yard at the north wall: blue play surface with its tower, the waving walk, the walk along Lot 28 and the broad walk along the east side.",
+ "fields": {
+  "door north": [[-134.74, 850.539, 110.69], [-133.406, 850.116, 110.69], [-134.317, 851.874, 110.69], [-132.982, 851.451, 110.69]],
+  "slope at the corner": [[-134.377, 851.683, 110.69], [-133.909, 853.161, 110.69], [-130.088, 850.322, 110.34], [-129.619, 851.8, 110.34]]
+ },
+ "surfaces": [
+  {"name": "play surface", "kind": "concrete", "ring": [[-150.7, 858.9], [-147.55, 871.2, 1.2], [-140.3, 871.6, 3.0], [-129.3, 867.4, 1.0], [-132.9, 854.4], [-131.42, 852.738], [-137.52, 854.674], [-145.146, 857.093]], "colour": "#5d7d92", "layer": 5.05, "evidence": "aerial of August 2023, aerial of July 2025: blue; NJ 2020 ortho: wood chips then", "unverified": "its shade, from two aerials"},
+  {"name": "landing at the north door", "kind": "concrete", "ring": [[-134.71, 850.635], [-133.376, 850.211], [-132.982, 851.451], [-134.317, 851.874]], "field": "door north", "layer": 5.4, "evidence": "NJ 2020 ortho; laser scan of 2017", "unverified": "its size, to 0.3 m"},
+  {"name": "walk at the north wall, down to the east side", "kind": "concrete", "ring": [[-134.377, 851.683], [-130.088, 850.322], [-129.619, 851.8], [-133.909, 853.161]], "field": "slope at the corner", "layer": 5.35, "evidence": "aerial of July 2025; laser scan of 2017: 0.4 m lower at the east side"}
+ ],
+ "strips": [
+  {"name": "walk at the north wall", "kind": "concrete", "centre": [[-157.9, 858.4], [-153.6, 858.6, 6.0], [-145.819, 856.625, 8.0], [-140.281, 854.238, 8.0], [-134.396, 852.948, 8.0], [-128.732, 850.627]], "width": 1.35, "layer": 5.2, "evidence": "aerial of August 2023, aerial of July 2025: a waving walk"},
+  {"name": "walk along Lot 28", "kind": "concrete", "centre": [[-137.8, 878.45], [-107.6, 870.4]], "width": 1.75, "evidence": "NJ 2020 ortho; aerial of July 2025"},
+  {"name": "walk from Lot 28 along the east side", "kind": "concrete", "centre": [[-121.726, 873.373], [-139.356, 817.802]], "width": 2.5, "evidence": "NJ 2020 ortho; aerial of July 2025"}
+ ],
+ "fences": [
+  {"name": "garden fence, north west", "path": [[-154.25, 859.55], [-153.6, 860.7], [-151.0, 866.8], [-149.4, 874.2], [-144.6, 875.9], [-124.737, 869.503]], "kind": "rail_pickets", "height": 1.2, "evidence": "OpenStreetMap 313031573; NJ 2020 ortho; photograph from the air of 14 November 2016", "unverified": "the height, and whether there are gates: openings where the walks go through"}
+ ],
+ "buildings": [
+  {"name": "play tower", "style": "play_things", "tower": {"at": [-136.45, 863.0], "angle": 72.0, "z": 110.71, "deck": 1.5, "side": 1.7, "roof": [2.95, 3.95], "slides": [[90, 3.0, "red"], [-75, 3.2, "red"], [-125, 3.0, "red"]]}, "evidence": "aerial of August 2023, aerial of July 2025; photograph from the air of 14 November 2016; laser scan of 2017: 3.9 m high", "unverified": "how it is built: a tower with a roof and four slides is what the aerials show"}
+ ],
+ "points": [
+  {"name": "stone in the north lawn", "kind": "boulder", "at": [-155.2, 873.0], "length": 1.4, "height": 0.6, "colour": "#b5b0a4", "evidence": "NJ 2020 ortho, aerial of July 2025: a pale spot", "unverified": "read as a stone"}
+ ]
+}

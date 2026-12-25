@@ -1,10 +1,10 @@
 {
  "zone": "avenueground footprint",
- "notes": "Normal Avenue from number 42 past the main gates to Valley Road, with the yards, drives and lots of the ten houses up to their walls, the strip before Panzer, the bank and lot edge north of the avenue and the side street to Valley Road.",
+ "notes": "Normal Avenue from number 42 past the main gates to Valley Road, with the yards, drives and lots of the twelve houses up to their walls, the strip before Panzer, the bank and lot edge north of the avenue and the side street to Valley Road.",
  "footprint": [
   [
    -398.48,
-   -242.04
+   -241.63
   ],
   [
    -398.47,
@@ -571,8 +571,8 @@
    -234.98
   ],
   [
-   -374.4,
-   -247.98
+   -374.3,
+   -247.59
   ]
  ],
  "own_tiles": true,
@@ -616,6 +616,10 @@
   "closes_gap_to": [
    "quads",
    "streets"
+  ],
+  "earlier": [
+   {"mark": "r8d268f7e", "why": "the outline before gatestreets took the ground south of the yards and the road's south edge at the west yards came down to the road's height"},
+   {"mark": "r99a7557b", "why": "the claim with that outline"}
   ],
   "volumes": [
    {
@@ -975,6 +979,218 @@
     "drop": "all",
     "scripted": true,
     "why": "the lamp of Lot 2 stands at the north end of the island in the 2023 scan, not at its south end"
+   },
+   {
+    "name": "avenue_seam_quads_old",
+    "ring": [
+     [
+      -271.9,
+      -260.92
+     ],
+     [
+      -264.19,
+      -262.2
+     ],
+     [
+      -261.51,
+      -262.4
+     ],
+     [
+      -258.64,
+      -261.71
+     ],
+     [
+      -256.26,
+      -260.02
+     ],
+     [
+      -254.63,
+      -258.39
+     ],
+     [
+      -247.32,
+      -260.52
+     ],
+     [
+      -246.91,
+      -261.65
+     ],
+     [
+      -244.63,
+      -265.12
+     ],
+     [
+      -240.66,
+      -267.31
+     ],
+     [
+      -226.61,
+      -272.09
+     ],
+     [
+      -216.6,
+      -266.44
+     ],
+     [
+      -216.6,
+      -256.07
+     ],
+     [
+      -194.21,
+      -261.19
+     ],
+     [
+      -186.01,
+      -256.89
+     ],
+     [
+      -159.98,
+      -262.9
+     ],
+     [
+      -119.99,
+      -267.9
+     ],
+     [
+      -74.1,
+      -267.9
+     ],
+     [
+      -74.1,
+      -247.7
+     ],
+     [
+      -59.59,
+      -247.7
+     ],
+     [
+      -59.55,
+      -246.83
+     ],
+     [
+      -59.35,
+      -246.84
+     ],
+     [
+      -59.41,
+      -247.9
+     ],
+     [
+      -73.9,
+      -247.9
+     ],
+     [
+      -73.9,
+      -268.1
+     ],
+     [
+      -120.01,
+      -268.1
+     ],
+     [
+      -160.02,
+      -263.1
+     ],
+     [
+      -185.99,
+      -257.11
+     ],
+     [
+      -194.19,
+      -261.41
+     ],
+     [
+      -216.4,
+      -256.33
+     ],
+     [
+      -216.4,
+      -266.56
+     ],
+     [
+      -226.59,
+      -272.31
+     ],
+     [
+      -240.74,
+      -267.49
+     ],
+     [
+      -244.77,
+      -265.28
+     ],
+     [
+      -247.09,
+      -261.75
+     ],
+     [
+      -247.48,
+      -260.68
+     ],
+     [
+      -254.57,
+      -258.61
+     ],
+     [
+      -256.14,
+      -260.18
+     ],
+     [
+      -258.56,
+      -261.89
+     ],
+     [
+      -261.49,
+      -262.6
+     ],
+     [
+      -264.21,
+      -262.4
+     ],
+     [
+      -272.1,
+      -261.08
+     ],
+     [
+      -272.1,
+      -241.41
+     ],
+     [
+      -271.9,
+      -241.41
+     ]
+    ],
+    "keep": [
+     "^(?!WS102_|WS110_ground_patch|WS113_|WS129b_|WS60_terrain|Context_skirt)"
+    ],
+    "drop": "all",
+    "why": "slivers 1 to 2 cm wide of the first College Avenue, its kerb and the ground beside it, up to 0.2 m high, that stood in the seam to quads along the brick band of the gate and the north kerb"
+   },
+   {
+    "name": "avenue_yard_trees_old",
+    "ring": [
+     [
+      -350.0,
+      -300.5
+     ],
+     [
+      -281.5,
+      -300.5
+     ],
+     [
+      -281.5,
+      -260.0
+     ],
+     [
+      -350.0,
+      -260.0
+     ]
+    ],
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "drop": "all",
+    "why": "six trees of the first model in the yards between 38 and 30 at (-341.5, -288.5), (-331.5, -280.5), (-318.5, -286.5), (-317, -274), (-295.4, -275.5) and (-295.5, -283.5): planting.json has four of them at their places in the 2023 scan, and the scan has no tree at the other two"
    }
   ]
  }

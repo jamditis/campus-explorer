@@ -46,9 +46,14 @@ const RAISED = /^SW_ground_raised_/; // a sheet of raise_ground.mjs: its heights
 const CELL = 2; // metres: the paving index's grid
 const cellKey = (x, y) => (Math.floor(x / CELL) + 1e5) * 4e5 + Math.floor(y / CELL) + 1e5;
 
+// the scripted builds' ground paving, by its mesh: the exporter gives equal materials one name, so a walk's edging in the
+// colour of the wall beside it comes out as "wall"
+const GROUND_PAVING = /^SW_ground_\w+?_(concrete|brick|pavers|asphalt)/, BANK = 'SW_lawn_bank_edge';
+
 /** 'paving', 'soft' or null for a primitive of `mesh` with material `mat` and category `cat`. */
 export function kind(mesh, mat, cat) {
   const label = `${mesh} ${mat ?? ''}`;
+  if (PAVING.has(cat) && GROUND_PAVING.test(mesh) && mat !== BANK) return 'paving';
   if (PAVING.has(cat)) return !NOT_PAVING.test(label) ? 'paving' : AERIAL.test(mat ?? '') ? 'soft' : null;
   if (NOT_SOFT.test(label) || BUILT_MAT.test(mat ?? '')) return null;
   if (SOFT.has(cat)) return 'soft';

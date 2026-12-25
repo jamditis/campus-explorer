@@ -143,7 +143,7 @@ def fences(lay, terrain):
         name, kind = _name(f["zone"], f, "fence"), f.get("kind", "chain_link_black")
         if kind == "hedge":
             size = f.get("height", 4.5), f.get("width", 1.6)
-            out.append(plants.hedge(name, line, at, *size, f.get("colour")))
+            out.append(plants.hedge(name, line, at, *size, f.get("colour"), f.get("twig")))
         elif f.get("crown"):
             size = f["thickness"], f["top"], f["foot"] if "foot" in f else at(*line[0]) - 0.3
             own = {k: f[k] for k in ("colour", "cap") if k in f}
@@ -375,7 +375,8 @@ def trees(lay, terrain, assets):
     tree is UNVERIFIED for it. `crown` (metres across, optional) sets its width. Trees that another
     source model already has (plan field `skip`), trees outside the footprint and trees whose trunk
     stands in a building, stand, wall or fence (geom.tree_room) are left out, and a crown is never
-    wider than the room its trunk has to the nearest building.
+    wider than the room its trunk has to the nearest building, unless the plan says that it reaches
+    over the roof (`over_roofs`): a tall tree beside a low house.
     """
     import bpy
 
@@ -417,7 +418,7 @@ def trees(lay, terrain, assets):
         k = p.get("height", 12.0) / (high - low)
         # a plan `crown` (metres across) sets the width apart from the height: a young columnar
         # conifer against a wall is far narrower than the species mesh scaled to its height
-        kxy = min(p["crown"] / (2 * r) if "crown" in p else k, room[id(p)][0] / r)
+        kxy = geom.tree_reach(p, k * r, room[id(p)][0]) / r
         ob.location = (x, y, ground(x, y) - 0.1 - low * k)
         ob.scale = (kxy, kxy, k)
         ob.rotation_euler = (0, 0, math.radians((i * 137.5) % 360))

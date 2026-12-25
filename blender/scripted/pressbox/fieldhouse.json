@@ -1,0 +1,28 @@
+{
+ "zone": "pressbox_fieldhouse",
+ "buildings": [
+  {
+   "name": "fieldhouse",
+   "style": "press_box",
+   "frame": {"origin": [-336.48, -157.33], "toward": [0.238873, 0.971051]},
+   "evidence": "Laser scan of 2023 (both roofs: ridges at 120.05 and 119.70 m, eaves, the edges in plan; the front rows' back panel at 120.68 m), the ortho of 2020 and a photograph from the air of October 2025 with a solved camera (dark slate walls over a white foot, dark red corner boards and roof edges, the square vent, the door, the boxes on the wall, the panel and the rail of the stand).",
+   "unverified": "The walls toward the lot and the drive, their windows and doors: no photograph shows them; the walls' distance under the eaves.",
+   "foot": 115.3,
+   "plinth": {"top": 116.4, "out": 0.03},
+   "hall": {"s": [45.2, 52.7], "u": [48.25, 60.3], "ridge": 48.95, "top": 120.05, "fall": 0.328, "edge": {"s": [44.9, 53.0], "u": [47.98, 60.6]}},
+   "annex": {"s": [36.4, 45.3], "u": [48.28, 54.72], "ridge": 51.48, "top": 119.7, "fall": 0.468, "edge": {"s": [36.12, 45.1], "u": [47.98, 54.98]}},
+   "slab": 0.14,
+   "board": 0.2,
+   "vent": {"s": [48.75, 49.3], "z": [118.72, 119.25]},
+   "boxes": [[[50.45, 51.15], 0.35, [117.35, 117.75], "white"], [[50.35, 50.62], 0.12, [116.72, 117.05], "white"], [[45.95, 46.35], 0.1, [117.3, 117.6], "grey"]],
+   "door": {"u": [48.55, 49.5], "z": [115.9, 118.0]},
+   "panel": {"u": 47.62, "s": [36.15, 44.55], "z": [119.0, 120.65], "post": 2.1},
+   "end": {"s": 36.12, "u": [47.62, 54.25], "foot": [118.9, 120.4], "top": [120.68, 122.6], "post": 1.66},
+   "unseen": [
+    {"name": "walls_to_the_lot", "part": "", "key": "slate", "u": [60.3, 60.3]},
+    {"name": "walls_to_the_lot", "part": "", "key": "slate", "s": [45.2, 45.2]},
+    {"name": "walls_to_the_lot", "part": "", "key": "slate", "u": [54.72, 54.72]}
+   ]
+  }
+ ]
+}

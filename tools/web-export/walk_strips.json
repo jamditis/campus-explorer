@@ -75,6 +75,25 @@
     [140.38, 273.99, 136.27]
    ],
    "skirt": 0.35
+  },
+  {
+   "name": "Passage behind the east bleachers of Sprague Field, the edge of the quads' paving",
+   "why": "quads' paving bent up to 1.4 m down along its west edge to the old ground under the bleachers; the 2023 scan has it level up to the bank (118.2 to 118.4)",
+   "right": [
+    [-285.56, -133.95, 118.37],
+    [-286.06, -136.0, 118.35],
+    [-287.62, -142.5, 118.26],
+    [-287.86, -143.5, 118.24],
+    [-289.02, -148.35, 118.19]
+   ],
+   "left": [
+    [-284.7, -133.95, 118.39],
+    [-285.0, -136.0, 118.39],
+    [-285.0, -142.5, 118.3],
+    [-285.6, -143.5, 118.29],
+    [-286.0, -148.35, 118.15]
+   ],
+   "skirt": 0.3
   }
  ],
  "clears": [

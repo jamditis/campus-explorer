@@ -1,0 +1,1948 @@
+{
+ "zone": "l3 lot",
+ "notes": "Lot 3 between the east bleachers of Sprague Field and the Panzer Athletic Center: the lane with its square stalls along the hall, the parallel stalls along the lawn, the hatched ground at the north end, the stair at the hall with the hatched border round it (its mesh: stair.json), the concrete behind the bleachers and the bank under them, the lawn strip down to the field, and the asphalt at the field's south end. Outlines from the brightness of the 2023 scan, the 2020 ortho and the aerials of 2023 and 2025. The large trees that stood on the lawn strip in 2020 and August 2023 are gone in the 2023 scan and in the aerial of 2025, so none stand here.",
+ "fields": {
+  "lane": [
+   [
+    -311.0,
+    -238.2,
+    116.64
+   ],
+   [
+    -310.2,
+    -238.2,
+    116.79
+   ],
+   [
+    -309.5,
+    -238.2,
+    116.93
+   ],
+   [
+    -308.0,
+    -238.2,
+    117.08
+   ],
+   [
+    -306.5,
+    -238.2,
+    117.19
+   ],
+   [
+    -305.0,
+    -238.2,
+    117.23
+   ],
+   [
+    -303.7,
+    -238.2,
+    117.42
+   ],
+   [
+    -310.47,
+    -237.88,
+    116.69
+   ],
+   [
+    -308.79,
+    -231.08,
+    117.28
+   ],
+   [
+    -307.12,
+    -224.28,
+    117.53
+   ],
+   [
+    -305.45,
+    -217.48,
+    117.53
+   ],
+   [
+    -303.78,
+    -210.69,
+    117.67
+   ],
+   [
+    -302.11,
+    -203.89,
+    117.73
+   ],
+   [
+    -300.43,
+    -197.09,
+    117.82
+   ],
+   [
+    -298.76,
+    -190.29,
+    117.84
+   ],
+   [
+    -297.09,
+    -183.5,
+    117.85
+   ],
+   [
+    -295.42,
+    -176.7,
+    117.8
+   ],
+   [
+    -293.75,
+    -169.9,
+    117.87
+   ],
+   [
+    -292.07,
+    -163.1,
+    117.96
+   ],
+   [
+    -290.4,
+    -156.31,
+    118.07
+   ],
+   [
+    -288.73,
+    -149.51,
+    118.17
+   ],
+   [
+    -306.37,
+    -231.68,
+    117.39
+   ],
+   [
+    -304.7,
+    -224.88,
+    117.64
+   ],
+   [
+    -303.02,
+    -218.08,
+    117.72
+   ],
+   [
+    -301.35,
+    -211.28,
+    117.79
+   ],
+   [
+    -299.68,
+    -204.49,
+    117.88
+   ],
+   [
+    -298.01,
+    -197.69,
+    117.94
+   ],
+   [
+    -296.33,
+    -190.89,
+    117.98
+   ],
+   [
+    -294.66,
+    -184.09,
+    117.98
+   ],
+   [
+    -292.99,
+    -177.3,
+    117.94
+   ],
+   [
+    -291.32,
+    -170.5,
+    117.9
+   ],
+   [
+    -301.51,
+    -232.87,
+    117.6
+   ],
+   [
+    -299.84,
+    -226.07,
+    117.86
+   ],
+   [
+    -298.17,
+    -219.27,
+    117.95
+   ],
+   [
+    -296.5,
+    -212.48,
+    118.05
+   ],
+   [
+    -294.82,
+    -205.68,
+    118.16
+   ],
+   [
+    -293.15,
+    -198.88,
+    118.27
+   ],
+   [
+    -291.48,
+    -192.09,
+    118.28
+   ],
+   [
+    -289.81,
+    -185.29,
+    118.33
+   ],
+   [
+    -288.14,
+    -178.49,
+    118.3
+   ],
+   [
+    -297.63,
+    -233.83,
+    118.03
+   ],
+   [
+    -295.96,
+    -227.03,
+    118.08
+   ],
+   [
+    -294.28,
+    -220.23,
+    118.18
+   ],
+   [
+    -292.61,
+    -213.43,
+    118.27
+   ],
+   [
+    -290.94,
+    -206.64,
+    118.33
+   ],
+   [
+    -293.74,
+    -234.78,
+    118.31
+   ],
+   [
+    -292.07,
+    -227.98,
+    118.28
+   ],
+   [
+    -296.77,
+    -205.2,
+    118.04
+   ],
+   [
+    -295.09,
+    -198.41,
+    118.11
+   ],
+   [
+    -293.42,
+    -191.61,
+    118.15
+   ],
+   [
+    -291.75,
+    -184.81,
+    118.19
+   ],
+   [
+    -290.08,
+    -178.01,
+    118.2
+   ],
+   [
+    -295.41,
+    -205.12,
+    118.12
+   ],
+   [
+    -295.15,
+    -204.06,
+    118.13
+   ],
+   [
+    -293.76,
+    -205.53,
+    118.21
+   ],
+   [
+    -293.49,
+    -204.46,
+    118.27
+   ],
+   [
+    -291.23,
+    -206.15,
+    118.32
+   ],
+   [
+    -290.97,
+    -205.08,
+    118.4
+   ],
+   [
+    -289.35,
+    -152.45,
+    118.13
+   ],
+   [
+    -288.39,
+    -148.56,
+    118.18
+   ],
+   [
+    -287.44,
+    -144.68,
+    118.23
+   ],
+   [
+    -286.48,
+    -140.79,
+    118.28
+   ],
+   [
+    -285.53,
+    -136.91,
+    118.34
+   ],
+   [
+    -284.57,
+    -133.03,
+    118.38
+   ],
+   [
+    -288.38,
+    -152.69,
+    118.1
+   ],
+   [
+    -287.42,
+    -148.8,
+    118.17
+   ],
+   [
+    -286.47,
+    -144.92,
+    118.23
+   ],
+   [
+    -285.51,
+    -141.03,
+    118.27
+   ],
+   [
+    -284.56,
+    -137.15,
+    118.33
+   ],
+   [
+    -283.6,
+    -133.26,
+    118.36
+   ]
+  ],
+  "bank": [
+   [
+    -306.54,
+    -199.71,
+    116.28
+   ],
+   [
+    -305.1,
+    -193.88,
+    116.59
+   ],
+   [
+    -302.24,
+    -182.23,
+    116.46
+   ],
+   [
+    -300.8,
+    -176.4,
+    116.73
+   ],
+   [
+    -299.37,
+    -170.58,
+    116.57
+   ],
+   [
+    -297.94,
+    -164.75,
+    116.78
+   ],
+   [
+    -296.5,
+    -158.93,
+    116.55
+   ],
+   [
+    -295.07,
+    -153.1,
+    116.84
+   ],
+   [
+    -293.64,
+    -147.27,
+    116.54
+   ],
+   [
+    -292.2,
+    -141.45,
+    116.54
+   ],
+   [
+    -302.41,
+    -188.37,
+    117.18
+   ],
+   [
+    -300.97,
+    -182.54,
+    117.08
+   ],
+   [
+    -298.11,
+    -170.89,
+    117.26
+   ],
+   [
+    -296.67,
+    -165.06,
+    117.12
+   ],
+   [
+    -295.24,
+    -159.24,
+    117.13
+   ],
+   [
+    -292.37,
+    -147.58,
+    117.2
+   ],
+   [
+    -290.94,
+    -141.76,
+    117.19
+   ],
+   [
+    -304.01,
+    -200.33,
+    117.6
+   ],
+   [
+    -299.71,
+    -182.85,
+    117.68
+   ],
+   [
+    -298.28,
+    -177.03,
+    117.69
+   ],
+   [
+    -296.85,
+    -171.2,
+    117.72
+   ],
+   [
+    -295.41,
+    -165.37,
+    117.8
+   ],
+   [
+    -292.55,
+    -153.72,
+    117.83
+   ],
+   [
+    -291.14,
+    -153.04,
+    118.17
+   ],
+   [
+    -286.13,
+    -132.64,
+    118.24
+   ],
+   [
+    -301.58,
+    -200.93,
+    117.76
+   ],
+   [
+    -299.91,
+    -194.13,
+    117.81
+   ],
+   [
+    -298.24,
+    -187.33,
+    117.86
+   ],
+   [
+    -296.57,
+    -180.54,
+    117.78
+   ],
+   [
+    -294.9,
+    -173.74,
+    117.85
+   ],
+   [
+    -293.22,
+    -166.94,
+    117.91
+   ],
+   [
+    -291.55,
+    -160.14,
+    118.01
+   ],
+   [
+    -289.88,
+    -153.35,
+    118.1
+   ],
+   [
+    -288.21,
+    -146.55,
+    118.21
+   ],
+   [
+    -286.54,
+    -139.75,
+    118.3
+   ],
+   [
+    -284.86,
+    -132.95,
+    118.39
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "l3 ground",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -285.74,
+     -182.49
+    ],
+    [
+     -284.24,
+     -187.49
+    ],
+    [
+     -288.7,
+     -205.21
+    ],
+    [
+     -284.7,
+     -206.11
+    ],
+    [
+     -292.22,
+     -236.56
+    ],
+    [
+     -292.59,
+     -237.03
+    ],
+    [
+     -293.74,
+     -238.34
+    ],
+    [
+     -337.44,
+     -238.35
+    ],
+    [
+     -332.52,
+     -221.68
+    ],
+    [
+     -313.73,
+     -216.48
+    ],
+    [
+     -309.8,
+     -200.44
+    ],
+    [
+     -307.39,
+     -200.87
+    ],
+    [
+     -290.45,
+     -132.04
+    ],
+    [
+     -285.82,
+     -133.18
+    ],
+    [
+     -285.22,
+     -133.37
+    ],
+    [
+     -288.82,
+     -148.36
+    ],
+    [
+     -285.64,
+     -148.36
+    ],
+    [
+     -291.2,
+     -172.42
+    ],
+    [
+     -284.11,
+     -174.22
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP 2025; LiDAR 2023 intensity: dark from the stand to the hall"
+  },
+  {
+   "name": "l3 lane",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -313.72,
+     -244.8
+    ],
+    [
+     -289.83,
+     -147.69
+    ],
+    [
+     -270.89,
+     -152.35
+    ],
+    [
+     -294.78,
+     -249.46
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; LiDAR 2023: heights at the points of `lane`",
+   "layer": 3.2,
+   "field": "lane"
+  },
+  {
+   "name": "l3 lawn beside the walk",
+   "kind": "lawn",
+   "ring": [
+    [
+     -308.65,
+     -199.5
+    ],
+    [
+     -318.2,
+     -238.6
+    ],
+    [
+     -311.35,
+     -238.6
+    ],
+    [
+     -302.1,
+     -200.2
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity: a bright straight strip, 6.6 m wide; NAIP 2025: grass; NJ 2020 ortho. The first model read it as a concrete walk",
+   "layer": 4.5
+  },
+  {
+   "name": "l3 lawn at the end of the field",
+   "kind": "lawn",
+   "ring": [
+    [
+     -338.0,
+     -220.5
+    ],
+    [
+     -327.6,
+     -220.5
+    ],
+    [
+     -327.9,
+     -223.8
+    ],
+    [
+     -333.4,
+     -224.6
+    ],
+    [
+     -334.4,
+     -229.0
+    ],
+    [
+     -335.0,
+     -234.2
+    ],
+    [
+     -338.0,
+     -234.6
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity; NAIP August 2023",
+   "layer": 4.5
+  },
+  {
+   "name": "l3 bed at the corner",
+   "kind": "mulch",
+   "ring": [
+    [
+     -304.6,
+     -233.4,
+     0.8
+    ],
+    [
+     -302.0,
+     -233.3
+    ],
+    [
+     -298.0,
+     -235.1
+    ],
+    [
+     -296.2,
+     -235.2,
+     1.0
+    ],
+    [
+     -294.2,
+     -233.4,
+     1.0
+    ],
+    [
+     -293.7,
+     -228.1,
+     0.7
+    ],
+    [
+     -291.4,
+     -227.5
+    ],
+    [
+     -290.6,
+     -227.4
+    ],
+    [
+     -292.2,
+     -236.6
+    ],
+    [
+     -293.6,
+     -238.6
+    ],
+    [
+     -303.9,
+     -238.6
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: a pale kerb before dark planting; LiDAR 2023 intensity; LiDAR 2023",
+   "layer": 4.6,
+   "unverified": "what covers the ground under the trees"
+  },
+  {
+   "name": "l3 floor behind the bleachers",
+   "kind": "concrete",
+   "ring": [
+    [
+     -296.37,
+     -175.54
+    ],
+    [
+     -284.0,
+     -175.95
+    ],
+    [
+     -280.0,
+     -131.0
+    ],
+    [
+     -285.48,
+     -131.26
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: pale; LiDAR 2023 intensity: bright up to a straight edge at y -175.9",
+   "layer": 5.2,
+   "field": "lane"
+  },
+  {
+   "name": "l3 bank under the bleachers",
+   "kind": "concrete",
+   "ring": [
+    [
+     -307.87,
+     -200.1
+    ],
+    [
+     -290.86,
+     -130.96
+    ],
+    [
+     -285.62,
+     -132.25
+    ],
+    [
+     -302.63,
+     -201.39
+    ]
+   ],
+   "evidence": "LiDAR 2023: the ground rises 2 m from the field walk to the lane under the seats; LiDAR 2023 intensity",
+   "layer": 5.1,
+   "field": "bank",
+   "unverified": "what covers it"
+  },
+  {
+   "name": "l3 pad under the stair",
+   "kind": "concrete",
+   "ring": [
+    [
+     -293.38,
+     -196.05
+    ],
+    [
+     -295.54,
+     -204.83
+    ],
+    [
+     -289.42,
+     -206.34
+    ],
+    [
+     -287.26,
+     -197.55
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity: bright; NJ 2020 ortho: pale; LiDAR 2023: flush with the lane; university photograph from the air over the main gate, 2016",
+   "layer": 5.25,
+   "field": "lane",
+   "unverified": "under the stair"
+  },
+  {
+   "name": "l3 walk to the street",
+   "kind": "concrete",
+   "ring": [
+    [
+     -318.63,
+     -234.84
+    ],
+    [
+     -317.17,
+     -235.2
+    ],
+    [
+     -318.13,
+     -239.08
+    ],
+    [
+     -319.58,
+     -238.72
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023: pale, 1.5 m wide, straight to the avenue",
+   "layer": 5.2
+  }
+ ],
+ "curbs": [
+  {
+   "name": "l3 kerb of the bed",
+   "path": [
+    [
+     -303.95,
+     -238.3
+    ],
+    [
+     -304.6,
+     -233.4,
+     0.8
+    ],
+    [
+     -302.0,
+     -233.3
+    ],
+    [
+     -298.0,
+     -235.1
+    ],
+    [
+     -296.2,
+     -235.2,
+     1.0
+    ],
+    [
+     -294.2,
+     -233.4,
+     1.0
+    ],
+    [
+     -293.7,
+     -228.1,
+     0.7
+    ],
+    [
+     -291.4,
+     -227.5
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho: pale at the corner; LiDAR 2023 intensity",
+   "unverified": "east of x -302"
+  }
+ ],
+ "markings": [
+  {
+   "name": "l3 stalls at the hall",
+   "type": "stalls",
+   "line": [
+    [
+     -287.75,
+     -210.44
+    ],
+    [
+     -293.0,
+     -231.83
+    ]
+   ],
+   "count": 8,
+   "depth": 5.9,
+   "side": "right",
+   "angle": 90,
+   "colour": "white",
+   "evidence": "LiDAR 2023 intensity: the ends of ten lines 2.75 m apart, square to the wall; NJ 2020 ortho: the same lines, worn. The first line is the yellow one of the border at the stair: nine stalls",
+   "unverified": "how far they run toward the lane"
+  },
+  {
+   "name": "l3 parallel stall 1",
+   "type": "line",
+   "path": [
+    [
+     -309.47,
+     -231.12
+    ],
+    [
+     -307.48,
+     -231.61
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 1",
+   "type": "line",
+   "path": [
+    [
+     -307.56,
+     -231.92
+    ],
+    [
+     -307.41,
+     -231.3
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 2",
+   "type": "line",
+   "path": [
+    [
+     -308.16,
+     -225.78
+    ],
+    [
+     -306.17,
+     -226.27
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 2",
+   "type": "line",
+   "path": [
+    [
+     -306.25,
+     -226.58
+    ],
+    [
+     -306.09,
+     -225.96
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 3",
+   "type": "line",
+   "path": [
+    [
+     -306.85,
+     -220.44
+    ],
+    [
+     -304.86,
+     -220.93
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 3",
+   "type": "line",
+   "path": [
+    [
+     -304.93,
+     -221.24
+    ],
+    [
+     -304.78,
+     -220.61
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 4",
+   "type": "line",
+   "path": [
+    [
+     -305.53,
+     -215.09
+    ],
+    [
+     -303.54,
+     -215.58
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 4",
+   "type": "line",
+   "path": [
+    [
+     -303.62,
+     -215.9
+    ],
+    [
+     -303.47,
+     -215.27
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 5",
+   "type": "line",
+   "path": [
+    [
+     -304.22,
+     -209.75
+    ],
+    [
+     -302.23,
+     -210.24
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 5",
+   "type": "line",
+   "path": [
+    [
+     -302.3,
+     -210.55
+    ],
+    [
+     -302.15,
+     -209.93
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 6",
+   "type": "line",
+   "path": [
+    [
+     -302.9,
+     -204.41
+    ],
+    [
+     -300.91,
+     -204.9
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 6",
+   "type": "line",
+   "path": [
+    [
+     -300.99,
+     -205.21
+    ],
+    [
+     -300.84,
+     -204.59
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 7",
+   "type": "line",
+   "path": [
+    [
+     -301.59,
+     -199.07
+    ],
+    [
+     -299.6,
+     -199.56
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 7",
+   "type": "line",
+   "path": [
+    [
+     -299.68,
+     -199.87
+    ],
+    [
+     -299.52,
+     -199.25
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 8",
+   "type": "line",
+   "path": [
+    [
+     -300.28,
+     -193.73
+    ],
+    [
+     -298.29,
+     -194.22
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 8",
+   "type": "line",
+   "path": [
+    [
+     -298.36,
+     -194.53
+    ],
+    [
+     -298.21,
+     -193.91
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 9",
+   "type": "line",
+   "path": [
+    [
+     -298.96,
+     -188.39
+    ],
+    [
+     -296.97,
+     -188.88
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023: between the parked cars; university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 parallel stall end 9",
+   "type": "line",
+   "path": [
+    [
+     -297.05,
+     -189.19
+    ],
+    [
+     -296.9,
+     -188.57
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NAIP August 2023; university photograph from the air over the main gate, 2016: a T"
+  },
+  {
+   "name": "l3 parallel stall 10",
+   "type": "line",
+   "path": [
+    [
+     -297.9,
+     -183.04
+    ],
+    [
+     -295.67,
+     -183.59
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "university photograph from the air over the main gate, 2016; NJ 2020 ortho"
+  },
+  {
+   "name": "l3 parallel stall end 10",
+   "type": "line",
+   "path": [
+    [
+     -295.75,
+     -183.9
+    ],
+    [
+     -295.59,
+     -183.28
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "university photograph from the air over the main gate, 2016"
+  },
+  {
+   "name": "l3 stall north of the stair 1",
+   "type": "line",
+   "path": [
+    [
+     -291.56,
+     -186.97
+    ],
+    [
+     -286.41,
+     -188.23
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "LiDAR 2023 intensity: ends of lines 2.6 m apart; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how far they run to the wall"
+  },
+  {
+   "name": "l3 stall north of the stair 2",
+   "type": "line",
+   "path": [
+    [
+     -292.18,
+     -189.49
+    ],
+    [
+     -287.03,
+     -190.76
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "LiDAR 2023 intensity: ends of lines 2.6 m apart; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how far they run to the wall"
+  },
+  {
+   "name": "l3 stall north of the stair 3",
+   "type": "line",
+   "path": [
+    [
+     -292.8,
+     -192.02
+    ],
+    [
+     -287.65,
+     -193.28
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "LiDAR 2023 intensity: ends of lines 2.6 m apart; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how far they run to the wall"
+  },
+  {
+   "name": "l3 hatching 1",
+   "type": "line",
+   "path": [
+    [
+     -295.1,
+     -183.73
+    ],
+    [
+     -296.94,
+     -181.62
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 2",
+   "type": "line",
+   "path": [
+    [
+     -292.9,
+     -184.27
+    ],
+    [
+     -296.56,
+     -180.09
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 3",
+   "type": "line",
+   "path": [
+    [
+     -290.71,
+     -184.81
+    ],
+    [
+     -296.18,
+     -178.56
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 4",
+   "type": "line",
+   "path": [
+    [
+     -288.52,
+     -185.35
+    ],
+    [
+     -295.81,
+     -177.02
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 5",
+   "type": "line",
+   "path": [
+    [
+     -288.11,
+     -183.85
+    ],
+    [
+     -294.83,
+     -176.18
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 6",
+   "type": "line",
+   "path": [
+    [
+     -287.74,
+     -182.31
+    ],
+    [
+     -292.63,
+     -176.71
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 7",
+   "type": "line",
+   "path": [
+    [
+     -287.36,
+     -180.78
+    ],
+    [
+     -290.44,
+     -177.25
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching 8",
+   "type": "line",
+   "path": [
+    [
+     -286.98,
+     -179.24
+    ],
+    [
+     -288.25,
+     -177.79
+    ]
+   ],
+   "width": 0.14,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016: yellow",
+   "unverified": "at its two ends"
+  },
+  {
+   "name": "l3 hatching edge",
+   "type": "line",
+   "path": [
+    [
+     -295.19,
+     -183.71
+    ],
+    [
+     -288.49,
+     -185.36
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016: yellow; NJ 2020 ortho"
+  },
+  {
+   "name": "l3 stair border west",
+   "type": "line",
+   "path": [
+    [
+     -293.12,
+     -194.77
+    ],
+    [
+     -294.19,
+     -194.51
+    ],
+    [
+     -296.92,
+     -205.63
+    ],
+    [
+     -295.85,
+     -205.89
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016: yellow; NJ 2020 ortho; LiDAR 2023 intensity"
+  },
+  {
+   "name": "l3 stair border bar 1",
+   "type": "line",
+   "path": [
+    [
+     -295.56,
+     -204.69
+    ],
+    [
+     -296.81,
+     -205.18
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 2",
+   "type": "line",
+   "path": [
+    [
+     -295.24,
+     -203.41
+    ],
+    [
+     -296.5,
+     -203.89
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 3",
+   "type": "line",
+   "path": [
+    [
+     -294.93,
+     -202.13
+    ],
+    [
+     -296.18,
+     -202.61
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 4",
+   "type": "line",
+   "path": [
+    [
+     -294.61,
+     -200.85
+    ],
+    [
+     -295.86,
+     -201.33
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 5",
+   "type": "line",
+   "path": [
+    [
+     -294.3,
+     -199.56
+    ],
+    [
+     -295.55,
+     -200.05
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 6",
+   "type": "line",
+   "path": [
+    [
+     -293.98,
+     -198.28
+    ],
+    [
+     -295.23,
+     -198.77
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 7",
+   "type": "line",
+   "path": [
+    [
+     -293.67,
+     -197.0
+    ],
+    [
+     -294.92,
+     -197.49
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 8",
+   "type": "line",
+   "path": [
+    [
+     -293.35,
+     -195.72
+    ],
+    [
+     -294.6,
+     -196.2
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border bar 9",
+   "type": "line",
+   "path": [
+    [
+     -293.6,
+     -194.65
+    ],
+    [
+     -294.29,
+     -194.92
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho; university photograph from the air over the main gate, 2016",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border south",
+   "type": "line",
+   "path": [
+    [
+     -294.4,
+     -205.22
+    ],
+    [
+     -294.96,
+     -205.82
+    ],
+    [
+     -287.1,
+     -207.76
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016: yellow; LiDAR 2023 intensity"
+  },
+  {
+   "name": "l3 stair border south bar 1",
+   "type": "line",
+   "path": [
+    [
+     -286.95,
+     -207.16
+    ],
+    [
+     -287.84,
+     -207.57
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016; LiDAR 2023 intensity",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border south bar 2",
+   "type": "line",
+   "path": [
+    [
+     -288.43,
+     -206.69
+    ],
+    [
+     -289.47,
+     -207.17
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016; LiDAR 2023 intensity",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border south bar 3",
+   "type": "line",
+   "path": [
+    [
+     -290.07,
+     -206.28
+    ],
+    [
+     -291.11,
+     -206.77
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016; LiDAR 2023 intensity",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border south bar 4",
+   "type": "line",
+   "path": [
+    [
+     -291.71,
+     -205.88
+    ],
+    [
+     -292.75,
+     -206.36
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016; LiDAR 2023 intensity",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 stair border south bar 5",
+   "type": "line",
+   "path": [
+    [
+     -293.34,
+     -205.48
+    ],
+    [
+     -294.39,
+     -205.96
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "university photograph from the air over the main gate, 2016; LiDAR 2023 intensity",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "l3 bar beside the lane 1",
+   "type": "line",
+   "path": [
+    [
+     -309.96,
+     -239.39
+    ],
+    [
+     -311.48,
+     -240.3
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bar beside the lane 2",
+   "type": "line",
+   "path": [
+    [
+     -309.59,
+     -237.88
+    ],
+    [
+     -311.41,
+     -238.98
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bar beside the lane 3",
+   "type": "line",
+   "path": [
+    [
+     -309.22,
+     -236.38
+    ],
+    [
+     -311.04,
+     -237.48
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bar beside the lane 4",
+   "type": "line",
+   "path": [
+    [
+     -308.85,
+     -234.87
+    ],
+    [
+     -310.67,
+     -235.97
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bar beside the lane 5",
+   "type": "line",
+   "path": [
+    [
+     -308.48,
+     -233.37
+    ],
+    [
+     -310.3,
+     -234.47
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bar beside the lane 6",
+   "type": "line",
+   "path": [
+    [
+     -308.23,
+     -231.94
+    ],
+    [
+     -309.93,
+     -232.96
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "l3 bars along the lane",
+   "type": "line",
+   "path": [
+    [
+     -309.59,
+     -231.6
+    ],
+    [
+     -308.14,
+     -231.96
+    ],
+    [
+     -310.26,
+     -240.6
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; LiDAR 2023 intensity: the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  }
+ ],
+ "points": [
+  {
+   "name": "l3 evergreen at the hall",
+   "kind": "tree",
+   "at": [
+    -297.6,
+    -236.6
+   ],
+   "height": 12.8,
+   "crown": 7.0,
+   "species": "white_pine",
+   "evidence": "NJ 2020 ortho: a pale blue-green conifer; LiDAR 2023: crown top 12.6 m",
+   "unverified": "its species; its stem within 1.5 m"
+  }
+ ],
+ "fences": [
+  {
+   "name": "l3 fence beside the walk",
+   "kind": "chain_link_black",
+   "path": [
+    [
+     -316.9,
+     -224.8
+    ],
+    [
+     -319.0,
+     -235.2
+    ]
+   ],
+   "closed": false,
+   "height": 1.8,
+   "evidence": "LiDAR 2023: returns up to 1.8 m in one line; NJ 2020 ortho: its dark line",
+   "unverified": "its kind"
+  }
+ ]
+}

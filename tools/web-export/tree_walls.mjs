@@ -18,7 +18,7 @@ if (!(limit >= 0 && limit < 1)) { console.error('tree_walls: --limit takes a num
 const dir = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1)) ?? new URL('../../models/main', import.meta.url).pathname;
 // parts that are no building: ground is left out by pave.mjs's kind(), these by name
 const LOOSE = /bark|leaf|foliage|tree|shrub|hedge|lamp|sign|rail|fence|wire|pole|lawn|grass|terrain|ground|mulch|curb|walk|stair|step/i;
-const SAMPLES = 6000; // points read of one tree's part
+const SAMPLES = 6000; // points read of one tree's part, held as numbers in a row: as an array each, those of 4,350 trees fill 4 GB
 
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
@@ -31,11 +31,11 @@ function addTree(file, name, w, inst, prim, pos, mat, cat) {
     const t = T ? T.getElement(k, []) : [0, 0, 0], [a, b, c, d] = R ? R.getElement(k, []) : [0, 0, 0, 1], s = K ? K.getElement(k, []) : [1, 1, 1];
     const id = `${file} ${name} ${toModel(w, t).map(v => v.toFixed(2))}`; // a plain node has its place in w
     if (!trees.has(id)) trees.set(id, { file, name, bark: [], leaf: [] });
-    const list = trees.get(id)[bark ? 'bark' : 'leaf'];
-    for (let i = 0; i < pos.getCount(); i += step) {
+    const points = new Float32Array(3 * Math.ceil(pos.getCount() / step)); trees.get(id)[bark ? 'bark' : 'leaf'].push(points);
+    for (let i = 0, n = 0; i < pos.getCount(); i += step, n += 3) {
       const p = pos.getElement(i, []), x = p[0] * s[0], y = p[1] * s[1], z = p[2] * s[2];
       const tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); // turned by the quaternion
-      list.push(toModel(w, [x + d * tx + b * tz - c * ty + t[0], y + d * ty + c * tx - a * tz + t[1], z + d * tz + a * ty - b * tx + t[2]]));
+      points.set(toModel(w, [x + d * tx + b * tz - c * ty + t[0], y + d * ty + c * tx - a * tz + t[1], z + d * tz + a * ty - b * tx + t[2]]), n);
     }
   }
 }
@@ -60,9 +60,9 @@ for (const file of readdirSync(dir).filter(f => /^(?!sw_in_)(([a-z0-9]+_)*t_.*|c
 }
 
 if (!trees.size || !top.size) { console.error(`tree_walls: no trees or no roofs read from ${dir}`); process.exit(2); }
-const found = [];
-for (const { file, name, bark, leaf } of trees.values()) {
-  const points = bark.concat(leaf), stem = bark.length ? bark : leaf;
+const found = [], unpack = parts => parts.flatMap(p => Array.from({ length: p.length / 3 }, (_, i) => [p[3 * i], p[3 * i + 1], p[3 * i + 2]]));
+for (const { file, name, ...parts } of trees.values()) {
+  const bark = unpack(parts.bark), leaf = unpack(parts.leaf), points = bark.concat(leaf), stem = bark.length ? bark : leaf;
   const foot = stem.reduce((m, p) => p[2] < m[2] ? p : m), { share, name: roof } = shareUnderRoof(points, foot[2], top);
   if (share > 0) found.push({ file, name, foot, share, roof });
 }

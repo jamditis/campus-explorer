@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import zoneinfo
 
 from glb_refs import ground_box, level_squares, shared_bytes, uri_files
 
@@ -72,6 +73,7 @@ PREFIX = {"main": "", "north": "n_", "sw": "sw_"}  # the source a published file
 # that wrote the tile (LABEL_TILES), so two export PRs touch the same label only when they touch the same tile (#136).
 LABELS = S + "/labels"
 SAVED_FMT = "%B %-d, %Y, %-I:%M %p ET"
+CAMPUS = zoneinfo.ZoneInfo("America/New_York")  # an export machine keeps its own time, often UTC
 
 
 def label(key):
@@ -109,7 +111,7 @@ def compose(labels):
 
 
 if os.environ.get("LABEL_TILES") is not None:  # build_web.sh: label the files this run exported, nothing else
-    mt = datetime.datetime.fromtimestamp(os.path.getmtime(src)) if os.path.exists(src) else None
+    mt = datetime.datetime.fromtimestamp(os.path.getmtime(src), CAMPUS) if os.path.exists(src) else None
     lab = dict(version=label("SOURCE_VERSION"), saved=label("SOURCE_SAVED") or (mt.strftime(SAVED_FMT) if mt else ""))
     os.makedirs(LABELS, exist_ok=True)
     names = os.environ["LABEL_TILES"].split()
@@ -154,7 +156,7 @@ json.dump(
         hide=hide,
         levels=levels,
         lamps=lamps,  # every lamp of the campus (lamps.mjs, in the site build)
-        exported=datetime.datetime.now().strftime("%B %-d, %Y, %-I:%M %p ET"),
+        exported=datetime.datetime.now(CAMPUS).strftime(SAVED_FMT),
         # the tiles' own bytes and, once each, the shared files (images, geometry) they name (levels are not counted)
         tex=tex_sizes,
         total_bytes=sum(t["bytes"] for t in tiles) + shared_bytes(tiles, tex_sizes),

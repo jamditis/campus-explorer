@@ -69,8 +69,9 @@ test('a corner with a height of its own holds it, and the side between two such 
 
 test('every ring of raise_ground.json gives a sheet that covers it once', () => {
   const { places } = JSON.parse(readFileSync(new URL('../tools/web-export/raise_ground.json', import.meta.url)));
-  for (const { name, ring } of places) {
-    const { P, tris } = sheet(ring, () => 100);
+  for (const { name, ring, side } of places) {
+    assert.ok(side === undefined || (side > SIDE && side <= 4), `${name}: side`);
+    const { P, tris } = sheet(ring, () => 100, side);
     const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0)) / 2;
     let sum = 0;
     for (let t = 0; t < tris.length; t += 3) {

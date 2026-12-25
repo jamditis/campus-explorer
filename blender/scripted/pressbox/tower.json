@@ -1,0 +1,30 @@
+{
+ "zone": "pressbox_tower",
+ "notes": "Heights are NAVD88 metres at the level of the 2017 scan; s and u are the football field's own frame: from its middle s runs north along the sidelines, u west.",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "press_box",
+   "frame": {"origin": [-336.48, -157.33], "toward": [0.238873, 0.971051]},
+   "evidence": "Laser scan of 2023 (roof 128.8 m at the front and 128.6 m at the back, both walls, floors), a photograph from the field of February 2023 with its camera solved on the yard lines (2 px: every edge of the front to about 2 cm) and one from the air of October 2025, solved the same way (the north wall with its door, the roof).",
+   "unverified": "A part of its own: the back and the south wall, which no photograph shows; the door at the upper landing is inferred from the landing. The arches are plain grey fields here: the university's letters and its hawk on them are left out on purpose.",
+   "walls": {"s": [-4.71, 4.61], "u": [53.87, 56.55], "foot": 121.08, "head": 128.55},
+   "bays": [[-4.53, -1.664], [-1.476, 1.379], [1.566, 4.46]],
+   "windows": [[-4.35, -1.81], [-1.325, 1.2], [1.74, 4.24]],
+   "lower": [123.67, 124.92],
+   "upper": [126.66, 127.93],
+   "sash": {"back": 0.05, "bar": 0.05, "thick": 0.09, "pane": 0.03},
+   "ledge": {"z": [124.94, 125.03], "out": 0.08},
+   "arch": {"radius": 1.266, "rim": 0.075, "parts": 20, "out": [0.03, 0.055], "ribs": 0.31},
+   "rib": {"pitch": 0.302, "wide": 0.06, "out": 0.028},
+   "north": {"windows": [[0.55, 0.97]], "door": {"at": [1.64, 2.53], "z": [122.95, 125.0], "light": [[1.96, 2.2], [123.95, 124.45]]}, "lamp": [1.2, 125.04]},
+   "back_door": {"at": [4.0, 4.9], "z": [125.95, 128.0]},
+   "roof": {"s": [-4.79, 4.68], "u": [53.12, 57.2], "top": [128.8, 128.6], "deep": 0.255, "sheet": 0.03},
+   "boxes": [{"s": [-1.66, -1.48], "z": [125.1, 125.3], "out": 0.3}, {"s": [1.54, 1.73], "z": [125.15, 125.53], "out": 0.3}, {"s": [4.09, 4.32], "z": [123.14, 123.49], "out": 0.06}],
+   "unseen": [
+    {"name": "south_wall", "part": "", "s": [-4.74, -4.7]},
+    {"name": "back_wall", "part": "", "u": [56.5, 56.58]}
+   ]
+  }
+ ]
+}

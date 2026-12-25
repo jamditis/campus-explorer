@@ -81,8 +81,9 @@ def _box(b, at, angle, u, v, w, material):
 
 def post_lamp(name, at, angle, height=4.6, *, banner=False, footing=0.0, unverified=True):
     """The campus walk lamp: a black post with a round pedestal 1.2 m high and a slim shaft, and a
-    white acorn globe 0.55 m high in a black cup. `banner`: the red cloth banner that hangs beside
-    the shaft on the side `angle` looks to. `footing`: the height of the round concrete base, 0.6 m
+    white acorn globe 0.55 m high in a black cup. `banner`: the red cloth banner with a black
+    head that hangs beside the shaft on the side `angle` looks to: two plain fields, for the words
+    and marks on it are the university's. `footing`: the height of the round concrete base, 0.6 m
     wide, that carries the post where it stands in a lawn or a bank; the whole lamp stands on it."""
     b, H = kit.Builder(_name(name, unverified)), height
     blk = _m("black")
@@ -119,14 +120,6 @@ def post_lamp(name, at, angle, height=4.6, *, banner=False, footing=0.0, unverif
             b.faces(cloth, face, red)
             head = [P(0.09, s, hi - 0.27), P(0.7, s, hi - 0.27), P(0.7, s, hi), P(0.09, s, hi)]
             b.faces(head, face, _m("station"))
-            for u0, u1, w0, w1 in (
-                (0.16, 0.63, hi - 0.17, hi - 0.1),
-                (0.2, 0.59, hi - 0.44, hi - 0.38),
-                (0.2, 0.5, hi - 0.56, hi - 0.5),
-            ):
-                t = 2.5 * s
-                line = [P(u0, t, w0), P(u1, t, w0), P(u1, t, w1), P(u0, t, w1)]
-                b.faces(line, face, _m("xbuck"))
     return b.finish(weld=0, recalc=False)
 
 

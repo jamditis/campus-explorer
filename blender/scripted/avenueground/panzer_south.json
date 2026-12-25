@@ -56,7 +56,7 @@
    "kind": "asphalt",
    "ring": [
     [
-     -311.9,
+     -310.87,
      -237.0
     ],
     [
@@ -231,16 +231,16 @@
    "kind": "concrete",
    "centre": [
     [
-     -319.6,
-     -236.5
+     -318.33,
+     -236.77
     ],
     [
-     -321.7,
-     -247.6
+     -320.96,
+     -247.45
     ]
    ],
-   "width": 1.3,
-   "evidence": "ortho2020 (0.075 m)"
+   "width": 1.5,
+   "evidence": "ortho2020 (0.075 m); NAIP August 2023"
   },
   {
    "name": "av stub of a walk",
@@ -257,6 +257,262 @@
    ],
    "width": 1.0,
    "evidence": "ortho2020 (0.075 m)"
+  }
+ ],
+ "markings": [
+  {
+   "name": "av bar beside the lane 1",
+   "type": "line",
+   "path": [
+    [
+     -312.19,
+     -248.42
+    ],
+    [
+     -313.82,
+     -249.41
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 2",
+   "type": "line",
+   "path": [
+    [
+     -311.82,
+     -246.92
+    ],
+    [
+     -313.63,
+     -248.01
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 3",
+   "type": "line",
+   "path": [
+    [
+     -311.45,
+     -245.41
+    ],
+    [
+     -313.26,
+     -246.51
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 4",
+   "type": "line",
+   "path": [
+    [
+     -311.07,
+     -243.9
+    ],
+    [
+     -312.89,
+     -245.0
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 5",
+   "type": "line",
+   "path": [
+    [
+     -310.7,
+     -242.4
+    ],
+    [
+     -312.52,
+     -243.5
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 6",
+   "type": "line",
+   "path": [
+    [
+     -310.33,
+     -240.89
+    ],
+    [
+     -312.15,
+     -241.99
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 7",
+   "type": "line",
+   "path": [
+    [
+     -309.96,
+     -239.39
+    ],
+    [
+     -311.78,
+     -240.49
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 8",
+   "type": "line",
+   "path": [
+    [
+     -309.59,
+     -237.88
+    ],
+    [
+     -311.41,
+     -238.98
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bar beside the lane 9",
+   "type": "line",
+   "path": [
+    [
+     -310.13,
+     -236.93
+    ],
+    [
+     -311.04,
+     -237.48
+    ]
+   ],
+   "width": 0.2,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  },
+  {
+   "name": "av bars along the lane",
+   "type": "line",
+   "path": [
+    [
+     -309.4,
+     -237.11
+    ],
+    [
+     -312.51,
+     -249.73
+    ],
+    [
+     -313.96,
+     -249.37
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#d0a63c",
+   "evidence": "NAIP August 2023: cream to yellow bars at 45 degrees as far as the street; 2023 scan (laser intensity): the same pitch of 1.55 m; university photograph from the air over the main gate, 2016: the lines round them"
+  }
+ ],
+ "points": [
+  {
+   "name": "av shrub beside the east lot 1",
+   "kind": "clump",
+   "at": [
+    -317.0,
+    -240.7
+   ],
+   "look": "green",
+   "height": 2.0,
+   "width": 2.9,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub beside the east lot 2",
+   "kind": "clump",
+   "at": [
+    -315.5,
+    -239.3
+   ],
+   "look": "green",
+   "height": 1.4,
+   "width": 1.7,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub beside the east lot 3",
+   "kind": "clump",
+   "at": [
+    -313.4,
+    -239.8
+   ],
+   "look": "green",
+   "height": 2.2,
+   "width": 2.2,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub beside the east lot 4",
+   "kind": "clump",
+   "at": [
+    -313.8,
+    -241.7
+   ],
+   "look": "green",
+   "height": 2.2,
+   "width": 2.0,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub beside the east lot 5",
+   "kind": "clump",
+   "at": [
+    -315.1,
+    -243.5
+   ],
+   "look": "green",
+   "height": 1.4,
+   "width": 2.3,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
+  },
+  {
+   "name": "av shrub beside the east lot 6",
+   "kind": "clump",
+   "at": [
+    -315.3,
+    -245.4
+   ],
+   "look": "green",
+   "height": 1.6,
+   "width": 2.1,
+   "evidence": "2023 scan (heights); ortho2020 (0.075 m); NAIP August 2023",
+   "unverified": "species"
   }
  ]
 }

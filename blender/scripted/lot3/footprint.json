@@ -1,0 +1,239 @@
+{
+ "zone": "l3 footprint",
+ "notes": "Lot 3 between the east bleachers of Sprague Field and the Panzer Athletic Center: the lane with its square stalls along the hall, the parallel stalls along the lawn, the hatched ground at the north end, the stair at the hall with the hatched border round it (its mesh: stair.json), the concrete behind the bleachers and the bank under them, the lawn strip down to the field, and the asphalt at the field's south end. Outlines from the brightness of the 2023 scan, the 2020 ortho and the aerials of 2023 and 2025. The large trees that stood on the lawn strip in 2020 and August 2023 are gone in the 2023 scan and in the aerial of 2025, so none stand here.",
+ "own_tiles": true,
+ "own_tiles_why": "It lies between southwest, avenueground and quads, none of which is to be exported again for it.",
+ "build_after": [
+  "avenueground",
+  "quads",
+  "serviceground",
+  "southwest"
+ ],
+ "build_after_why": "It closes the 0.1 m gap to avenueground, quads and serviceground and claims the edge of southwest.",
+ "free_edges": [
+  {
+   "ring": [
+    [
+     -286.1,
+     -149.0
+    ],
+    [
+     -291.7,
+     -172.8
+    ],
+    [
+     -284.6,
+     -174.6
+    ],
+    [
+     -286.2,
+     -182.5
+    ],
+    [
+     -284.7,
+     -187.6
+    ],
+    [
+     -289.2,
+     -205.5
+    ],
+    [
+     -285.2,
+     -206.5
+    ],
+    [
+     -292.3,
+     -235.9
+    ],
+    [
+     -280,
+     -238
+    ],
+    [
+     -272,
+     -180
+    ],
+    [
+     -280,
+     -149
+    ]
+   ],
+   "why": "The outline runs 0.7 to 1 m inside the walls of the Panzer Athletic Center: the first model's ground there is hidden in the building and lies up to 1.1 m under the lane."
+  }
+ ],
+ "footprint": [
+  [
+   -286.0,
+   -182.5
+  ],
+  [
+   -284.5,
+   -187.5
+  ],
+  [
+   -289.0,
+   -205.4
+  ],
+  [
+   -285.0,
+   -206.3
+  ],
+  [
+   -292.45,
+   -236.45
+  ],
+  [
+   -292.78,
+   -236.87
+  ],
+  [
+   -293.85,
+   -238.09
+  ],
+  [
+   -337.11,
+   -238.1
+  ],
+  [
+   -332.32,
+   -221.88
+  ],
+  [
+   -313.52,
+   -216.68
+  ],
+  [
+   -309.61,
+   -200.73
+  ],
+  [
+   -307.2,
+   -201.16
+  ],
+  [
+   -290.27,
+   -132.34
+  ],
+  [
+   -285.89,
+   -133.42
+  ],
+  [
+   -285.52,
+   -133.54
+  ],
+  [
+   -289.14,
+   -148.61
+  ],
+  [
+   -285.95,
+   -148.61
+  ],
+  [
+   -291.5,
+   -172.6
+  ],
+  [
+   -284.4,
+   -174.4
+  ]
+ ],
+ "supersede": {
+  "notes": "clip: the first model's ground, stall lines and the pale band it had for the lawn strip. claim: southwest's ground under the back of the east bleachers, which lay up to 1.4 m too low and would pull the lane down with it, and 0.15 m along the rest of southwest's edge, so that both meet in one line",
+  "clip": [
+   "Context_skirt",
+   "WS60_terrain_edge_apron",
+   "BD_farfield_3DEP",
+   "MH_ground_ortho2020",
+   "WS\\d+\\w*_(terrain|ground_patch|frontyards)",
+   "WS102_",
+   "WS103_CollegeAve_S_W_sidewalk",
+   "WS110_NormalAve_",
+   "WS129b_",
+   "WS134g_",
+   "WS138a_",
+   "WS159_PanzerE_bank_toe_edge",
+   "WS162_Lot3_asphalt",
+   "WS162_walk_concrete_UNVERIFIED",
+   "WS164_aisle_mouth_bed_curb",
+   "WS165c?_",
+   "WS173_driveway_asphalt",
+   "WS180_ring",
+   "UA_footway_312845863_south",
+   "WS162_Lot3_",
+   "WS167_ground_W_of_Lot3",
+   "WS185_Sprague_turf_edge",
+   "MH_terrain_LiDAR",
+   "gs_SF_panzer_north_apron"
+  ],
+  "drop": [
+   "far_houses"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "southwest"
+  ],
+  "closes_gap_to": [
+   "avenueground",
+   "quads",
+   "serviceground"
+  ],
+  "volumes": [
+   {
+    "name": "l3_old_light_pole_SE",
+    "scripted": true,
+    "ring": [
+     [
+      -304.45,
+      -206.0
+     ],
+     [
+      -300.0,
+      -206.0
+     ],
+     [
+      -300.0,
+      -201.0
+     ],
+     [
+      -304.45,
+      -201.0
+     ]
+    ],
+    "above": 117.0,
+    "drop": "all",
+    "keep": [
+     "^(?!SW_Field_Light_pole)"
+    ],
+    "why": "southwest's pole stood 4 m east of the first model's, which stands where the scan has it: one pole is there."
+   },
+   {
+    "name": "l3_old_tree",
+    "ring": [
+     [
+      -305.6,
+      -245.8
+     ],
+     [
+      -291.4,
+      -245.8
+     ],
+     [
+      -291.4,
+      -233.7
+     ],
+     [
+      -305.6,
+      -233.7
+     ]
+    ],
+    "drop": "all",
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "why": "The first model's red maple stands at (-298.5, -241), where avenueground has the oak of the scan: one tree. Its crown also stood in the evergreen at the hall's corner."
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
-"""The ten houses of the university on Normal Avenue: what the laser scan of 2023, the photographs
-of 2016, 2017 and 2025 and the leaning aerial of 2023 say, checked on the finished faces, and that
-every part is a closed solid."""
+"""The twelve houses on Normal Avenue, ten of the university and the two between them: what the
+laser scan of 2023, the photographs of 2016, 2017 and 2025 and the leaning aerial of 2023 say,
+checked on the finished faces, and that every part is a closed solid."""
 
 import json
 import sys
@@ -26,7 +26,7 @@ from solids import (  # noqa: E402
 )
 
 FOLDER = SCRIPTED / "avenuehouses"
-HOUSES = ("10", "14", "18", "20", "22", "30", "34", "36", "38", "42")
+HOUSES = ("10", "14", "18", "20", "22", "30", "34", "36", "38", "42", "west", "middle")
 PLANS = {n: json.loads((FOLDER / f"house_{n}.json").read_text())["buildings"][0] for n in HOUSES}
 ALL = {n: {label: made for label, made, _ in house.parts(PLANS[n])} for n in HOUSES}
 SEEN = {n: [f for made in ALL[n].values() for f in faces_of(made)] for n in HOUSES}
@@ -192,11 +192,52 @@ ROOFS = {
         (6.69, -0.61, 117.96),
         (6.53, 0.0, 118.09),
     ],
+    "west": [
+        (1.37, 2.81, 122.08),
+        (5.71, 1.05, 120.91),
+        (5.65, 8.17, 120.58),
+        (1.43, 7.32, 121.18),
+        (8.19, 0.73, 120.43),
+        (9.67, 2.76, 121.78),
+        (9.72, 5.26, 120.88),
+        (8.21, 5.49, 120.77),
+        (7.98, -0.06, 117.53),
+        (9.54, -0.64, 117.16),
+        (7.8, 6.88, 118.41),
+        (7.75, 7.67, 118.44),
+        (2.66, 9.5, 118.11),
+        (1.0, 10.34, 117.89),
+    ],
+    "middle": [
+        (1.4, 3.81, 123.72),
+        (6.24, 3.33, 123.47),
+        (6.17, 6.83, 122.66),
+        (1.46, 7.04, 122.59),
+        (8.91, 1.36, 122.48),
+        (10.25, 1.02, 122.29),
+        (10.37, 4.92, 122.35),
+        (8.91, 4.39, 122.62),
+        (6.44, -0.52, 119.76),
+        (9.87, -0.42, 119.78),
+        (9.53, 6.44, 119.97),
+        (8.63, 7.54, 120.33),
+        (-2.53, 14.08, 119.85),
+        (-1.65, 9.91, 120.18),
+        (1.8, 9.51, 120.0),
+        (1.09, 14.26, 120.27),
+        (-0.56, 7.19, 120.57),
+        (-1.52, 4.38, 120.22),
+        (0.93, 12.37, 120.48),
+        (2.13, 12.09, 120.37),
+        (2.25, 13.91, 120.34),
+        (1.26, 13.41, 120.52),
+    ],
 }
 
 # The lowest point of the scan within 0.8 m of each house: its walls go 0.4 m under it.
 GROUND = {"10": 122.87, "14": 121.87, "18": 120.68, "20": 119.82, "22": 118.18, "30": 116.62}
 GROUND |= {"34": 115.25, "36": 114.94, "38": 114.61, "42": 114.1}
+GROUND |= {"west": 114.25, "middle": 116.27}
 
 # Windows that a photograph shows: the house, the side, the wall's place, what is measured there,
 # and the glass as (from, to, low, high) along the wall. Photographs of 11 October 2025 (36, 38,
@@ -231,6 +272,8 @@ INFERRED = {
     "36": {"_downspouts", "_front_lamp"},
     "38": {"_downspouts", "_front_steps", "_hood_posts"},
     "42": {"_back_step", "_downspouts", "_hood_posts"},
+    "west": {"_downspouts", "_front_steps", "_hood_posts"},
+    "middle": {"_downspouts", "_front_steps"},
 }  # fmt: skip
 
 
@@ -301,8 +344,9 @@ class Measured(unittest.TestCase):
                 self.assertEqual(named, ALWAYS | INFERRED[n])
                 self.assertTrue(PLANS[n]["evidence"] and PLANS[n]["unverified"])
 
-    def test_nobody_saw_the_walls_of_number_34(self):
-        self.assertNotIn("_walls", ALL["34"])
+    def test_nobody_saw_the_walls_of_two_houses(self):
+        for n in ("34", "middle"):
+            self.assertNotIn("_walls", ALL[n])
 
 
 class Ground(unittest.TestCase):

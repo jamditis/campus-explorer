@@ -1,0 +1,162 @@
+{
+ "zone": "pressbox_sheds",
+ "notes": "The small sheds and the open shelter with its tables round the field house at the north end of the stand. They stand on the ground of westlot, whose trees reach over them.",
+ "buildings": [
+  {
+   "name": "shed at the court",
+   "ring": [
+    [
+     -378.67,
+     -86.91
+    ],
+    [
+     -375.66,
+     -87.65
+    ],
+    [
+     -374.39,
+     -82.5
+    ],
+    [
+     -377.4,
+     -81.76
+    ]
+   ],
+   "roof": "gable",
+   "top": 118.87,
+   "eave": 118.2,
+   "style": "shed",
+   "floors": 1,
+   "wall": "#8d9091",
+   "roof_colour": "#9aa1a4",
+   "evidence": "LiDAR 2023: roof; NJ 2020 ortho",
+   "ridge_angle": 76.2,
+   "unverified": "its walls and door"
+  },
+  {
+   "name": "shed at the evergreen",
+   "ring": [
+    [
+     -375.53,
+     -87.61
+    ],
+    [
+     -370.0,
+     -88.97
+    ],
+    [
+     -369.07,
+     -85.19
+    ],
+    [
+     -374.6,
+     -83.83
+    ]
+   ],
+   "roof": "gable",
+   "top": 118.76,
+   "eave": 118.15,
+   "style": "shed",
+   "floors": 1,
+   "wall": "#8d9091",
+   "roof_colour": "#9aa1a4",
+   "evidence": "LiDAR 2023: roof; NAIP August 2023; not there in 2020",
+   "ridge_angle": -13.8,
+   "unverified": "its walls and door"
+  },
+  {
+   "name": "shed on the lot",
+   "ring": [
+    [
+     -386.18,
+     -114.05
+    ],
+    [
+     -382.49,
+     -114.96
+    ],
+    [
+     -380.92,
+     -108.55
+    ],
+    [
+     -384.61,
+     -107.64
+    ]
+   ],
+   "roof": "gable",
+   "top": 119.18,
+   "eave": 118.4,
+   "style": "shed",
+   "floors": 1,
+   "wall": "#8d9091",
+   "roof_colour": "#9aa1a4",
+   "evidence": "LiDAR 2023: roof; NAIP August 2023: pale metal; NJ 2020 ortho",
+   "ridge_angle": 76.2,
+   "unverified": "its walls and door"
+  },
+  {
+   "name": "shed at the stair of the stand",
+   "ring": [
+    [
+     -367.69,
+     -103.13
+    ],
+    [
+     -364.87,
+     -103.82
+    ],
+    [
+     -364.51,
+     -102.37
+    ],
+    [
+     -367.33,
+     -101.68
+    ]
+   ],
+   "roof": "gable",
+   "top": 118.2,
+   "eave": 117.75,
+   "style": "shed",
+   "floors": 1,
+   "wall": "#d5d6d2",
+   "roof_colour": "#6b5b4d",
+   "evidence": "LiDAR 2023: roof; university photograph from the air, October 2025, camera solved on the yard lines: white boards, a double door, brown shingles",
+   "ridge_angle": -13.8,
+   "unverified": "its size within 0.3 m"
+  },
+  {
+   "name": "shelter",
+   "ring": [
+    [
+     -366.47,
+     -88.4
+    ],
+    [
+     -360.26,
+     -89.93
+    ],
+    [
+     -358.73,
+     -83.72
+    ],
+    [
+     -364.94,
+     -82.19
+    ]
+   ],
+   "roof": "hip",
+   "top": 119.25,
+   "eave": 118.4,
+   "style": "shed",
+   "floors": 1,
+   "wall": "#6e5d4c",
+   "roof_colour": "#7f4644",
+   "evidence": "LiDAR 2023: a hipped roof of 6.5 by 6.5 m; university photograph from the air, October 2025, camera solved on the yard lines: red ribbed metal over tables; NJ 2020 ortho",
+   "open": true,
+   "trim": "#6b2226",
+   "unverified": "its posts"
+  }
+ ]
+}

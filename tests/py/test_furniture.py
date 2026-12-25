@@ -102,6 +102,10 @@ class Plants(unittest.TestCase):
             self.assertGreater(len(tall.faces), 1.6 * len(small.faces), look)
             self.assertLessEqual(len(tall.faces), 800, look)
             self.assertEqual([max(c for q in s.uvs for c in q) for s in (small, tall)], [1.0, 2.0])
+        # and from HIGH on the same cards with twigs half as large
+        high = plants.shape("cone", tall=2)
+        self.assertEqual(len(high.faces), len(plants.shape("cone", tall=1).faces))
+        self.assertEqual(max(u for u, _ in high.uvs), 4.0)
         grass = [len(plants.shape("grass", tall=tall).faces) for tall in (False, True)]
         self.assertEqual(*grass)
 
@@ -271,6 +275,14 @@ class Hedges(unittest.TestCase):
         area = lambda h, w: 10.0 * (2 * h + w)  # noqa: E731
         self.assertLess(len(tall.faces) / area(6.0, 4.0), 0.5 * len(low.faces) / area(0.8, 0.9))
         self.assertLess(len(low.faces) / area(0.8, 0.9), 130)
+
+    def test_a_far_row_takes_larger_and_fewer_cards(self):
+        near, far = plants.row(self.LINE, 3.3, 2.4), plants.row(self.LINE, 3.3, 2.4, twig=0.9)
+        self.assertLess(len(far.faces), 0.5 * len(near.faces))
+        self.assertAlmostEqual(max(v[2] for v in far.verts), 3.3, delta=0.3)
+        # the picture is drawn three times across a card of 0.9 m, twice across one of 0.6 m: the
+        # twigs keep their size
+        self.assertEqual((max(u for u, _ in near.uvs), max(u for u, _ in far.uvs)), (2.0, 3.0))
 
 
 class Beds(unittest.TestCase):

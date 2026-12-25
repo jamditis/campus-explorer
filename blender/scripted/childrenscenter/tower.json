@@ -1,0 +1,20 @@
+{
+ "zone": "Children's Center tower",
+ "buildings": [
+  {
+   "name": "tower",
+   "style": "childrens_center",
+   "frame": {"origin": [-156.8015, 810.4321], "toward": [0.9532, -0.3024]},
+   "evidence": "Roof: laser scan of 2017 (3 cm). West and north side: photograph of 2016 from the ground (3 to 5 cm); the east side with the same arch: photograph from the air of 2018. The sky shows through two arches.",
+   "unverified": "The south side, which no photograph shows, is drawn like the north side, a part of its own. Whether panes stand in the arches: the photograph shows the opposite arch through them, and they are drawn open. The floor inside.",
+   "e": [-6.88, -2.88], "n": [-2.0, 1.95], "thick": 0.3, "foot": 116.0, "stage": 117.88, "floor": [118.3, 118.5],
+   "eave": 121.3, "slope": 0.41667,
+   "arch": {"half": 0.66, "z": [118.83, 120.8], "surround": [0.18, 0.03]},
+   "corner": {"wide": 0.7, "z": [118.64, 120.98], "proud": 0.03},
+   "spouts": {"at": [-1.05, 0.0, 1.05], "z": 118.26, "size": 0.07, "out": 0.16},
+   "roof": {"e": [-7.24, -2.58], "half": 2.21, "top": 122.2, "thick": 0.12, "board": [0.2, 0.03]},
+   "tiles": {"pitch": 0.32, "radius": 0.085, "low": 0.055, "out": 0.04, "reach": 0.4},
+   "caps": {"length": 0.6, "radius": 0.14, "high": 0.1, "parts": 4}
+  }
+ ]
+}

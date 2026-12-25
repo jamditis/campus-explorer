@@ -1,0 +1,1564 @@
+{
+ "zone": "wl lot",
+ "notes": "The lot west of the grandstand (Lot 42) with its way out to Carlisle Road, the strip of evergreens and the islands along the drive, the practice turf with its lines, and the yard north of the stand up to the wall of the basketball court. Outlines from the 2020 ortho, the aerial of 2023 and the brightness of the 2023 scan; heights from that scan lowered to the level of 2017; what stands in the yard from a photograph from the air of October 2025 with a solved camera.",
+ "surfaces": [
+  {
+   "name": "wl ground",
+   "kind": "lawn",
+   "ring": [
+    [
+     -397.2,
+     -72.1
+    ],
+    [
+     -397.6,
+     -84.0
+    ],
+    [
+     -400.1,
+     -100.0
+    ],
+    [
+     -402.7,
+     -116.0
+    ],
+    [
+     -405.6,
+     -134.0
+    ],
+    [
+     -407.5,
+     -149.0
+    ],
+    [
+     -407.6,
+     -160.0
+    ],
+    [
+     -406.6,
+     -170.0
+    ],
+    [
+     -402.5,
+     -200.0
+    ],
+    [
+     -400.0,
+     -218.5
+    ],
+    [
+     -399.4,
+     -222.4
+    ],
+    [
+     -396.0,
+     -222.4
+    ],
+    [
+     -386.5,
+     -218.7
+    ],
+    [
+     -385.0,
+     -218.2
+    ],
+    [
+     -380.95,
+     -201.2
+    ],
+    [
+     -380.3,
+     -200.2
+    ],
+    [
+     -380.75,
+     -196.5
+    ],
+    [
+     -383.3,
+     -190.85
+    ],
+    [
+     -393.45,
+     -188.25
+    ],
+    [
+     -391.8,
+     -181.25
+    ],
+    [
+     -397.8,
+     -179.75
+    ],
+    [
+     -378.65,
+     -101.2
+    ],
+    [
+     -362.25,
+     -105.2
+    ],
+    [
+     -363.6,
+     -110.6
+    ],
+    [
+     -362.1,
+     -111.0
+    ],
+    [
+     -360.9,
+     -105.2
+    ],
+    [
+     -359.5,
+     -101.0
+    ],
+    [
+     -351.0,
+     -92.0
+    ],
+    [
+     -350.5,
+     -86.25
+    ],
+    [
+     -357.02,
+     -84.7
+    ],
+    [
+     -365.02,
+     -82.7
+    ],
+    [
+     -372.01,
+     -81.1
+    ],
+    [
+     -381.14,
+     -81.1
+    ],
+    [
+     -383.04,
+     -79.2
+    ],
+    [
+     -390.61,
+     -78.1
+    ],
+    [
+     -392.45,
+     -78.0
+    ],
+    [
+     -392.45,
+     -72.1
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity",
+   "unverified": "what grows between the drive and the fence"
+  },
+  {
+   "name": "wl lot and drive edge",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -397.4,
+     -72.0
+    ],
+    [
+     -397.8,
+     -84.0
+    ],
+    [
+     -400.3,
+     -100.0
+    ],
+    [
+     -402.9,
+     -116.0
+    ],
+    [
+     -405.8,
+     -134.0
+    ],
+    [
+     -407.7,
+     -149.0
+    ],
+    [
+     -407.8,
+     -160.0
+    ],
+    [
+     -406.8,
+     -170.0
+    ],
+    [
+     -402.7,
+     -200.0
+    ],
+    [
+     -400.2,
+     -218.5
+    ],
+    [
+     -399.6,
+     -222.6
+    ],
+    [
+     -398.63,
+     -222.4
+    ],
+    [
+     -399.4,
+     -216.5,
+     60.0
+    ],
+    [
+     -405.6,
+     -170.0
+    ],
+    [
+     -404.4,
+     -168.4
+    ],
+    [
+     -404.0,
+     -171.0,
+     40.0
+    ],
+    [
+     -402.45,
+     -177.8,
+     0.8
+    ],
+    [
+     -399.0,
+     -177.8,
+     0.8
+    ],
+    [
+     -399.95,
+     -167.0,
+     30.0
+    ],
+    [
+     -397.45,
+     -156.3,
+     0.8
+    ],
+    [
+     -392.0,
+     -157.7
+    ],
+    [
+     -378.5,
+     -101.45
+    ],
+    [
+     -362.5,
+     -105.4
+    ],
+    [
+     -363.8,
+     -110.8
+    ],
+    [
+     -361.9,
+     -111.2
+    ],
+    [
+     -360.7,
+     -105.2
+    ],
+    [
+     -359.3,
+     -100.8
+    ],
+    [
+     -350.8,
+     -91.8
+    ],
+    [
+     -350.3,
+     -86.0
+    ],
+    [
+     -357.02,
+     -84.5
+    ],
+    [
+     -365.02,
+     -82.5
+    ],
+    [
+     -372.01,
+     -80.9
+    ],
+    [
+     -381.14,
+     -80.9
+    ],
+    [
+     -383.04,
+     -79.0
+    ],
+    [
+     -390.61,
+     -77.9
+    ],
+    [
+     -392.4,
+     -77.7
+    ],
+    [
+     -392.4,
+     -72.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023; LiDAR 2023 intensity; LiDAR 2023: kerb steps of 0.1 to 0.15 m"
+  },
+  {
+   "name": "wl strip under the evergreens",
+   "kind": "mulch",
+   "ring": [
+    [
+     -396.4,
+     -72.0
+    ],
+    [
+     -396.66,
+     -83.94,
+     43.9
+    ],
+    [
+     -402.88,
+     -122.88,
+     76.1
+    ],
+    [
+     -406.55,
+     -150.0,
+     45.0
+    ],
+    [
+     -406.75,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.55,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.3,
+     -154.8,
+     25.0
+    ],
+    [
+     -403.7,
+     -150.0,
+     20.0
+    ],
+    [
+     -401.0,
+     -137.5,
+     60.0
+    ],
+    [
+     -392.25,
+     -82.3,
+     60.0
+    ],
+    [
+     -392.6,
+     -72.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity; LiDAR 2023; university photograph from the air, October 2025, camera solved on the yard lines: bare soil under the trees",
+   "layer": 5.5,
+   "unverified": "the ground under the crowns; its kerb toward the lot between y -80 and y -138 is seen in three places only"
+  },
+  {
+   "name": "wl nose of the strip",
+   "kind": "concrete",
+   "ring": [
+    [
+     -406.75,
+     -157.0
+    ],
+    [
+     -406.75,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.55,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.42,
+     -157.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023; LiDAR 2023 intensity",
+   "layer": 5.8,
+   "colour": "#d3cdbb"
+  },
+  {
+   "name": "wl nose of the island",
+   "kind": "concrete",
+   "ring": [
+    [
+     -405.75,
+     -167.9,
+     0.4
+    ],
+    [
+     -404.75,
+     -167.9,
+     0.4
+    ],
+    [
+     -404.25,
+     -170.0
+    ],
+    [
+     -405.6,
+     -170.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023",
+   "layer": 5.8,
+   "colour": "#d3cdbb"
+  },
+  {
+   "name": "wl floor behind the press box",
+   "kind": "concrete_worn",
+   "ring": [
+    [
+     -393.2,
+     -134.7
+    ],
+    [
+     -396.7,
+     -148.6
+    ],
+    [
+     -397.9,
+     -149.6
+    ],
+    [
+     -397.9,
+     -156.2
+    ],
+    [
+     -392.3,
+     -157.4
+    ],
+    [
+     -387.0,
+     -134.0
+    ],
+    [
+     -387.2,
+     -132.9
+    ],
+    [
+     -390.4,
+     -133.2
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: a pale band on its edge; LiDAR 2023 intensity: brighter than the asphalt",
+   "layer": 5.2,
+   "unverified": "how far it goes under the tower and the stand"
+  },
+  {
+   "name": "wl step at the field house",
+   "kind": "concrete",
+   "ring": [
+    [
+     -384.2,
+     -99.9
+    ],
+    [
+     -380.6,
+     -100.75
+    ],
+    [
+     -381.0,
+     -102.4
+    ],
+    [
+     -384.5,
+     -101.6
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023; LiDAR 2023 intensity",
+   "layer": 5.2
+  },
+  {
+   "name": "wl step at the west shed",
+   "kind": "concrete",
+   "ring": [
+    [
+     -383.7,
+     -106.9
+    ],
+    [
+     -381.6,
+     -107.4
+    ],
+    [
+     -382.0,
+     -109.2
+    ],
+    [
+     -384.1,
+     -108.7
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity",
+   "layer": 5.2,
+   "unverified": "that it is concrete"
+  },
+  {
+   "name": "wl floor of the shelter",
+   "kind": "concrete",
+   "ring": [
+    [
+     -366.95,
+     -88.7
+    ],
+    [
+     -359.96,
+     -90.41
+    ],
+    [
+     -358.48,
+     -84.39
+    ],
+    [
+     -365.48,
+     -82.68
+    ]
+   ],
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines; LiDAR 2023: the roof over it",
+   "layer": 5.4,
+   "colour": "#c9c5b6",
+   "unverified": "its north and west edge"
+  },
+  {
+   "name": "wl bed at the maple",
+   "kind": "mulch",
+   "ring": [
+    [
+     -358.65,
+     -84.25
+    ],
+    [
+     -360.2,
+     -90.56
+    ],
+    [
+     -358.2,
+     -91.0
+    ],
+    [
+     -354.3,
+     -89.1
+    ],
+    [
+     -356.6,
+     -84.7
+    ]
+   ],
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines",
+   "layer": 4.6,
+   "unverified": "its north end"
+  },
+  {
+   "name": "wl walk beside the bed",
+   "kind": "concrete",
+   "ring": [
+    [
+     -354.3,
+     -89.1
+    ],
+    [
+     -352.7,
+     -88.0
+    ],
+    [
+     -354.95,
+     -84.85
+    ],
+    [
+     -356.7,
+     -84.6
+    ]
+   ],
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines",
+   "layer": 5.3,
+   "colour": "#c9c5b6",
+   "unverified": "its north end"
+  },
+  {
+   "name": "wl bed at the tall evergreen",
+   "kind": "mulch",
+   "ring": [
+    [
+     -370.7,
+     -81.6,
+     1.2
+    ],
+    [
+     -370.7,
+     -84.6,
+     1.2
+    ],
+    [
+     -367.4,
+     -84.6,
+     1.2
+    ],
+    [
+     -367.4,
+     -82.4,
+     1.0
+    ]
+   ],
+   "evidence": "LiDAR 2023: the crown over it",
+   "layer": 4.6,
+   "unverified": "what lies round the stem"
+  },
+  {
+   "name": "wl practice turf",
+   "kind": "turf",
+   "ring": [
+    [
+     -385.64,
+     -216.98
+    ],
+    [
+     -380.44,
+     -195.81
+    ],
+    [
+     -393.55,
+     -192.59
+    ],
+    [
+     -398.75,
+     -213.76
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; NAIP August 2023; LiDAR 2023 intensity; university photograph from the air, October 2025, camera solved on the yard lines"
+  },
+  {
+   "name": "wl turf before the end of the stand",
+   "kind": "turf",
+   "ring": [
+    [
+     -393.34,
+     -192.79
+    ],
+    [
+     -395.3,
+     -187.9
+    ],
+    [
+     -393.4,
+     -188.15
+    ],
+    [
+     -385.7,
+     -190.05
+    ],
+    [
+     -385.86,
+     -194.63
+    ]
+   ],
+   "evidence": "LiDAR 2023 intensity: as bright as the practice turf, with a straight edge to the lawn; NAIP August 2023",
+   "unverified": "turf or worn grass"
+  },
+  {
+   "name": "wl asphalt at the end of the walk",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -385.7,
+     -190.4
+    ],
+    [
+     -383.1,
+     -191.05
+    ],
+    [
+     -380.4,
+     -196.5
+    ],
+    [
+     -379.9,
+     -200.3
+    ],
+    [
+     -380.75,
+     -201.3
+    ],
+    [
+     -380.6,
+     -195.82
+    ],
+    [
+     -385.84,
+     -194.53
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity; university photograph from the air, October 2025, camera solved on the yard lines",
+   "layer": 4.4
+  }
+ ],
+ "curbs": [
+  {
+   "name": "wl kerb of the strip",
+   "path": [
+    [
+     -396.4,
+     -72.0
+    ],
+    [
+     -396.66,
+     -83.94,
+     43.9
+    ],
+    [
+     -402.88,
+     -122.88,
+     76.1
+    ],
+    [
+     -406.55,
+     -150.0,
+     45.0
+    ],
+    [
+     -406.75,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.55,
+     -159.0,
+     0.95
+    ],
+    [
+     -404.3,
+     -154.8,
+     25.0
+    ],
+    [
+     -403.7,
+     -150.0,
+     20.0
+    ],
+    [
+     -401.0,
+     -137.5,
+     60.0
+    ],
+    [
+     -392.25,
+     -82.3,
+     60.0
+    ],
+    [
+     -392.6,
+     -72.0
+    ]
+   ],
+   "closed": false,
+   "evidence": "LiDAR 2023: a step of 0.1 to 0.15 m; NJ 2020 ortho; NAIP August 2023",
+   "unverified": "toward the lot between y -80 and y -138: seen in three places only"
+  },
+  {
+   "name": "wl kerb of the drive",
+   "path": [
+    [
+     -404.0,
+     -171.0
+    ],
+    [
+     -404.75,
+     -167.9,
+     0.4
+    ],
+    [
+     -405.75,
+     -167.9,
+     0.4
+    ],
+    [
+     -405.55,
+     -170.4
+    ],
+    [
+     -399.4,
+     -216.5,
+     60.0
+    ],
+    [
+     -398.63,
+     -222.35
+    ]
+   ],
+   "closed": false,
+   "evidence": "LiDAR 2023; LiDAR 2023 intensity; NJ 2020 ortho"
+  },
+  {
+   "name": "wl kerb round the lane",
+   "path": [
+    [
+     -404.0,
+     -171.0
+    ],
+    [
+     -402.45,
+     -177.8,
+     0.8
+    ],
+    [
+     -399.0,
+     -177.8,
+     0.8
+    ],
+    [
+     -399.95,
+     -167.0,
+     30.0
+    ],
+    [
+     -397.45,
+     -156.3,
+     0.8
+    ],
+    [
+     -396.0,
+     -156.6
+    ]
+   ],
+   "closed": false,
+   "evidence": "LiDAR 2023: steps of 0.07 to 0.15 m; NJ 2020 ortho"
+  }
+ ],
+ "markings": [
+  {
+   "name": "wl stalls along the strip",
+   "type": "stalls",
+   "line": [
+    [
+     -390.7,
+     -78.3
+    ],
+    [
+     -400.1,
+     -128.2
+    ]
+   ],
+   "count": 13,
+   "depth": 6.7,
+   "side": "left",
+   "angle": 44,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho: 14 lines 3.85 m apart at 44 degrees"
+  },
+  {
+   "name": "wl stalls at the stand",
+   "type": "stalls",
+   "line": [
+    [
+     -389.6,
+     -120.5
+    ],
+    [
+     -392.6,
+     -131.75
+    ]
+   ],
+   "count": 3,
+   "depth": 7.0,
+   "side": "left",
+   "angle": 135,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho: four lines 3.9 m apart; NAIP August 2023: cars in them"
+  },
+  {
+   "name": "wl last stall end",
+   "type": "line",
+   "path": [
+    [
+     -401.1,
+     -132.85
+    ],
+    [
+     -397.0,
+     -133.0
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "LiDAR 2023 intensity; NJ 2020 ortho"
+  },
+  {
+   "name": "wl parallel stall 139",
+   "type": "line",
+   "path": [
+    [
+     -401.25,
+     -139.1
+    ],
+    [
+     -399.0,
+     -139.3
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity"
+  },
+  {
+   "name": "wl parallel stall 146",
+   "type": "line",
+   "path": [
+    [
+     -402.75,
+     -146.4
+    ],
+    [
+     -400.5,
+     -146.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity"
+  },
+  {
+   "name": "wl parallel stall 153",
+   "type": "line",
+   "path": [
+    [
+     -404.0,
+     -153.1
+    ],
+    [
+     -401.7,
+     -153.3
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; LiDAR 2023 intensity"
+  },
+  {
+   "name": "wl hatching north 1",
+   "type": "line",
+   "path": [
+    [
+     -399.55,
+     -130.6
+    ],
+    [
+     -398.75,
+     -131.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching north 2",
+   "type": "line",
+   "path": [
+    [
+     -399.95,
+     -131.5
+    ],
+    [
+     -398.0,
+     -132.4
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching north 3",
+   "type": "line",
+   "path": [
+    [
+     -400.3,
+     -132.3
+    ],
+    [
+     -399.2,
+     -132.8
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching south edge",
+   "type": "line",
+   "path": [
+    [
+     -401.8,
+     -153.3
+    ],
+    [
+     -404.3,
+     -158.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho; NAIP August 2023"
+  },
+  {
+   "name": "wl hatching south 1",
+   "type": "line",
+   "path": [
+    [
+     -404.05,
+     -154.2
+    ],
+    [
+     -402.05,
+     -153.75
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho; NAIP August 2023",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching south 2",
+   "type": "line",
+   "path": [
+    [
+     -404.15,
+     -155.3
+    ],
+    [
+     -402.5,
+     -154.8
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho; NAIP August 2023",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching south 3",
+   "type": "line",
+   "path": [
+    [
+     -404.3,
+     -156.4
+    ],
+    [
+     -403.0,
+     -155.95
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho; NAIP August 2023",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl hatching south 4",
+   "type": "line",
+   "path": [
+    [
+     -404.4,
+     -157.4
+    ],
+    [
+     -403.5,
+     -157.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#c9b36a",
+   "evidence": "NJ 2020 ortho; NAIP August 2023",
+   "unverified": "how many bars"
+  },
+  {
+   "name": "wl practice outline",
+   "type": "line",
+   "path": [
+    [
+     -385.99,
+     -216.52
+    ],
+    [
+     -380.96,
+     -196.04
+    ],
+    [
+     -393.19,
+     -193.03
+    ],
+    [
+     -398.23,
+     -213.51
+    ]
+   ],
+   "closed": true,
+   "width": 0.25,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: a broad white edge, 21.1 by 12.6 m"
+  },
+  {
+   "name": "wl practice line 1",
+   "type": "line",
+   "path": [
+    [
+     -385.72,
+     -215.43
+    ],
+    [
+     -397.96,
+     -212.43
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: five lines 5 yards apart; university photograph from the air, October 2025, camera solved on the yard lines"
+  },
+  {
+   "name": "wl practice line 2",
+   "type": "line",
+   "path": [
+    [
+     -384.63,
+     -210.99
+    ],
+    [
+     -396.87,
+     -207.99
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: five lines 5 yards apart; university photograph from the air, October 2025, camera solved on the yard lines"
+  },
+  {
+   "name": "wl practice line 3",
+   "type": "line",
+   "path": [
+    [
+     -383.54,
+     -206.55
+    ],
+    [
+     -395.78,
+     -203.55
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: five lines 5 yards apart; university photograph from the air, October 2025, camera solved on the yard lines"
+  },
+  {
+   "name": "wl practice line 4",
+   "type": "line",
+   "path": [
+    [
+     -382.45,
+     -202.11
+    ],
+    [
+     -394.69,
+     -199.11
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: five lines 5 yards apart; university photograph from the air, October 2025, camera solved on the yard lines"
+  },
+  {
+   "name": "wl practice line 5",
+   "type": "line",
+   "path": [
+    [
+     -381.36,
+     -197.67
+    ],
+    [
+     -393.6,
+     -194.67
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho; NAIP August 2023: five lines 5 yards apart; university photograph from the air, October 2025, camera solved on the yard lines"
+  }
+ ],
+ "points": [
+  {
+   "name": "wl evergreen 1",
+   "kind": "tree",
+   "at": [
+    -394.4,
+    -81.6
+   ],
+   "height": 7.5,
+   "crown": 7.1,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 2",
+   "kind": "tree",
+   "at": [
+    -394.4,
+    -87.0
+   ],
+   "height": 9.5,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 3",
+   "kind": "tree",
+   "at": [
+    -395.3,
+    -91.6
+   ],
+   "height": 9.3,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 4",
+   "kind": "tree",
+   "at": [
+    -396.3,
+    -96.0
+   ],
+   "height": 9.0,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 5",
+   "kind": "tree",
+   "at": [
+    -397.1,
+    -100.6
+   ],
+   "height": 10.5,
+   "crown": 7.9,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 6",
+   "kind": "tree",
+   "at": [
+    -397.9,
+    -104.5
+   ],
+   "height": 8.0,
+   "crown": 6.6,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 7",
+   "kind": "tree",
+   "at": [
+    -398.4,
+    -108.0
+   ],
+   "height": 8.0,
+   "crown": 6.6,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 8",
+   "kind": "tree",
+   "at": [
+    -398.8,
+    -111.8
+   ],
+   "height": 9.7,
+   "crown": 7.9,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 9",
+   "kind": "tree",
+   "at": [
+    -399.7,
+    -115.7
+   ],
+   "height": 9.8,
+   "crown": 7.9,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 10",
+   "kind": "tree",
+   "at": [
+    -400.3,
+    -119.0
+   ],
+   "height": 8.2,
+   "crown": 7.1,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 11",
+   "kind": "tree",
+   "at": [
+    -400.9,
+    -122.3
+   ],
+   "height": 8.6,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 12",
+   "kind": "tree",
+   "at": [
+    -401.4,
+    -126.0
+   ],
+   "height": 7.0,
+   "crown": 6.6,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 13",
+   "kind": "tree",
+   "at": [
+    -401.9,
+    -129.2
+   ],
+   "height": 9.5,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 14",
+   "kind": "tree",
+   "at": [
+    -402.2,
+    -132.6
+   ],
+   "height": 9.4,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 15",
+   "kind": "tree",
+   "at": [
+    -402.9,
+    -136.4
+   ],
+   "height": 10.6,
+   "crown": 8.2,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 16",
+   "kind": "tree",
+   "at": [
+    -403.5,
+    -140.6
+   ],
+   "height": 9.7,
+   "crown": 7.9,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl evergreen 17",
+   "kind": "tree",
+   "at": [
+    -404.1,
+    -144.8
+   ],
+   "height": 9.4,
+   "crown": 7.4,
+   "species": "white_pine",
+   "evidence": "LiDAR 2023: crown top; university photograph from the air, October 2025, camera solved on the yard lines: a row of dark conical evergreens that meet in one green wall; the scan has no gap under 5 m and 6.5 to 7 m of width in all; NJ 2020 ortho",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl maple at the shelter",
+   "kind": "tree",
+   "at": [
+    -358.0,
+    -88.9
+   ],
+   "height": 17.7,
+   "crown": 16.0,
+   "species": "sugar_maple",
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines: stem and crown; LiDAR 2023",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl tall evergreen in the yard",
+   "kind": "tree",
+   "at": [
+    -369.0,
+    -82.95
+   ],
+   "height": 17.6,
+   "crown": 11.0,
+   "species": "white_pine",
+   "evidence": "NJ 2020 ortho: dark green in spring; LiDAR 2023: crown",
+   "unverified": "its species, and the stem within 1 m"
+  },
+  {
+   "name": "wl tree at the drive",
+   "kind": "tree",
+   "at": [
+    -400.5,
+    -193.5
+   ],
+   "height": 7.6,
+   "crown": 8.5,
+   "species": "red_maple",
+   "evidence": "LiDAR 2023; NJ 2020 ortho; NAIP August 2023",
+   "unverified": "its species"
+  },
+  {
+   "name": "wl field light pole NW",
+   "kind": "light_pole",
+   "at": [
+    -369.3,
+    -97.3
+   ],
+   "angle": -103.8,
+   "height": 24.8,
+   "banks": 2,
+   "per_bank": 6,
+   "evidence": "LiDAR 2023: lamps from 138.6 to 140.5 m; university photograph from the air, October 2025, camera solved on the yard lines: it stands before the wall of the field house",
+   "unverified": "how many lamps"
+  },
+  {
+   "name": "wl post lamp at the south end",
+   "kind": "post_lamp",
+   "at": [
+    -397.5,
+    -219.0
+   ],
+   "angle": 97,
+   "height": 4.4,
+   "evidence": "LiDAR 2023: returns up to 4.35 m; university photograph from the air, October 2025, camera solved on the yard lines: a black post with a white globe"
+  },
+  {
+   "name": "wl post lamp at the practice turf",
+   "kind": "post_lamp",
+   "at": [
+    -400.4,
+    -204.4
+   ],
+   "angle": 97,
+   "height": 4.4,
+   "banner": true,
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines: a black post with a white globe and a red banner behind the fence",
+   "unverified": "its place within 1 m: the scan of 2023 has no return from it"
+  }
+ ],
+ "fences": [
+  {
+   "name": "wl clipped hedge",
+   "kind": "hedge",
+   "path": [
+    [
+     -405.15,
+     -149.9
+    ],
+    [
+     -405.35,
+     -155.0
+    ]
+   ],
+   "closed": false,
+   "height": 1.1,
+   "width": 1.9,
+   "evidence": "NJ 2020 ortho; NAIP August 2023; LiDAR 2023: 1.1 m high"
+  },
+  {
+   "name": "wl fence behind the drive",
+   "kind": "chain_link_black",
+   "path": [
+    [
+     -400.3,
+     -197.4
+    ],
+    [
+     -398.0,
+     -215.0
+    ],
+    [
+     -396.6,
+     -220.6
+    ]
+   ],
+   "closed": false,
+   "height": 2.0,
+   "evidence": "university photograph from the air, October 2025, camera solved on the yard lines: a black fence, 2 m, behind the two lamps; LiDAR 2023 intensity: a dark line 1.2 m behind the kerb that leaves it at the south end",
+   "unverified": "both its ends"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "zone": "av_planting",
- "notes": "Trees at the canopy peaks of the 2023 scan, moved off paving where the peak leans over it; the poles of the overhead line along the south kerb where its wires hang highest; two lamps.",
+ "notes": "Trees at the canopy peaks of the 2023 scan, moved off paving where the peak leans over it; from tree 69 on, trees where the crowns of those left the scan's closed cover open; the poles of the overhead line along the south kerb where its wires hang highest; two lamps.",
  "points": [
   {
    "name": "av tree 1",
@@ -825,6 +825,188 @@
    "species": "pin_oak",
    "evidence": "2023 scan (heights and laser intensity): peak of its crown",
    "unverified": "species; the foot is taken under the top of the crown"
+  },
+  {
+   "name": "av tree 69",
+   "kind": "tree",
+   "at": [
+    -296.75,
+    -277.25
+   ],
+   "height": 21.3,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 70",
+   "kind": "tree",
+   "at": [
+    -347.75,
+    -281.25
+   ],
+   "height": 22.2,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 71",
+   "kind": "tree",
+   "at": [
+    -298.75,
+    -291.25
+   ],
+   "height": 15.2,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 72",
+   "kind": "tree",
+   "at": [
+    -318.25,
+    -268.75
+   ],
+   "height": 22.1,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 73",
+   "kind": "tree",
+   "at": [
+    -301.75,
+    -248.25
+   ],
+   "height": 14.0,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 74",
+   "kind": "tree",
+   "at": [
+    -393.75,
+    -278.25
+   ],
+   "height": 21.7,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 75",
+   "kind": "tree",
+   "at": [
+    -396.75,
+    -250.25
+   ],
+   "height": 23.4,
+   "crown": 12.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 76",
+   "kind": "tree",
+   "at": [
+    -378.75,
+    -279.25
+   ],
+   "height": 20.7,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 77",
+   "kind": "tree",
+   "at": [
+    -324.25,
+    -287.75
+   ],
+   "height": 26.2,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 78",
+   "kind": "tree",
+   "at": [
+    -289.25,
+    -252.75
+   ],
+   "height": 11.6,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 79",
+   "kind": "tree",
+   "at": [
+    -387.25,
+    -252.75
+   ],
+   "height": 24.4,
+   "crown": 8.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 80",
+   "kind": "tree",
+   "at": [
+    -365.75,
+    -277.25
+   ],
+   "height": 24.5,
+   "crown": 16.2,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 81",
+   "kind": "tree",
+   "at": [
+    -371.75,
+    -256.25
+   ],
+   "height": 20.0,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "av tree 82",
+   "kind": "tree",
+   "at": [
+    -282.25,
+    -249.75
+   ],
+   "height": 12.3,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
   },
   {
    "name": "av utility pole 1",

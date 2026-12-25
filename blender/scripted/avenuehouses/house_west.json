@@ -1,0 +1,580 @@
+{
+  "zone": "Normal Avenue, the west end of the row",
+  "buildings": [
+    {
+      "name": "west",
+      "style": "avenue_house",
+      "frame": {
+        "origin": [
+          -367.41,
+          -262.66
+        ],
+        "toward": [
+          -0.969872,
+          0.243615
+        ]
+      },
+      "evidence": "Heights, slopes and outlines: the airborne laser scan of 2023 (its slopes fit within 0.03 m): the same type as 38 next door, 0.1 to 0.35 m lower, with the arched hood at the same place and the chimney on the east gable. The leaning aerial of 2023 shows the east gable, cream with a red brick chimney under a white cap, and the grey roof.",
+      "unverified": "No photograph shows the other walls: windows, doors, shutters, corner boards, steps, posts and downspouts are those of 38, all marked UNVERIFIED.",
+      "keys": {
+        "wall": "cream",
+        "roof": "roof_mid_grey",
+        "door": "dark_door",
+        "leaf": "white_door",
+        "shutter": "green",
+        "steps": "stone"
+      },
+      "foot": 113.7,
+      "shingles": {
+        "course": 0.3,
+        "butt": 0.006,
+        "cap": 0.13,
+        "barge": 0.14,
+        "reach": 0.035
+      },
+      "siding": {
+        "step": 0.27,
+        "lap": 0.012,
+        "thick": 0.08,
+        "corner": 0.11,
+        "window": {
+          "casing": [
+            0.09,
+            0.032
+          ],
+          "sash": 0.03,
+          "pane": 0.022,
+          "bar": 0.05,
+          "grille": 0.022,
+          "back": 0.1
+        }
+      },
+      "roofs": {
+        "main": {
+          "along": "east-west",
+          "ends": [
+            -0.15,
+            7.3
+          ],
+          "edges": [
+            0.18,
+            8.7
+          ],
+          "ridge": [
+            4.416,
+            123.126
+          ],
+          "pitch": [
+            0.657,
+            0.669
+          ],
+          "verge": [
+            true,
+            true
+          ],
+          "walls": [
+            0.38,
+            8.5
+          ],
+          "gutters": [
+            true,
+            true
+          ],
+          "pipes": [
+            [
+              0,
+              0,
+              0.4,
+              114.62
+            ],
+            [
+              1,
+              1,
+              0.4,
+              114.35
+            ]
+          ]
+        },
+        "west": {
+          "along": "east-west",
+          "ends": [
+            7.296,
+            10.6
+          ],
+          "edges": [
+            0.25,
+            6.3
+          ],
+          "ridge": [
+            3.372,
+            122.185
+          ],
+          "pitch": [
+            0.658,
+            0.677
+          ],
+          "verge": [
+            false,
+            true
+          ],
+          "walls": [
+            0.38,
+            6.15
+          ],
+          "gutters": [
+            true,
+            true
+          ],
+          "barge": 0.125
+        },
+        "front": {
+          "side": "north",
+          "edge": -1.2,
+          "ends": [
+            7.0,
+            10.45
+          ],
+          "z": 116.834,
+          "pitch": 0.605,
+          "run": [
+            0,
+            1.62
+          ],
+          "wall": -1.08,
+          "gutter": true,
+          "barge": 0.116
+        },
+        "south_west": {
+          "side": "west",
+          "edge": 9.25,
+          "ends": [
+            6.2,
+            8.35
+          ],
+          "z": 117.719,
+          "pitch": 0.479,
+          "run": [
+            0,
+            2.2
+          ],
+          "wall": 9.17,
+          "gutter": true,
+          "verge": [
+            false,
+            true
+          ]
+        },
+        "rear": {
+          "side": "south",
+          "edge": 11.72,
+          "ends": [
+            0.1,
+            3.55
+          ],
+          "z": 117.529,
+          "pitch": 0.257,
+          "run": [
+            0,
+            3.35
+          ],
+          "wall": 11.6,
+          "gutter": true
+        }
+      },
+      "bodies": [
+        {
+          "s": [
+            0.1,
+            7.1
+          ],
+          "u": [
+            0.38,
+            8.5
+          ],
+          "base": 114.85,
+          "under": [
+            "main"
+          ],
+          "corners": [
+            "ne",
+            "se",
+            "sw"
+          ],
+          "north": {
+            "span": [
+              0.1,
+              10.28
+            ],
+            "under": [
+              "main",
+              "west"
+            ],
+            "windows": [
+              {
+                "at": [
+                  2.52
+                ],
+                "wide": 0.85,
+                "z": [
+                  119.11,
+                  120.135
+                ],
+                "shutters": 0.34
+              },
+              {
+                "at": [
+                  4.375
+                ],
+                "wide": 0.95,
+                "z": [
+                  119.11,
+                  120.135
+                ],
+                "shutters": 0.34
+              },
+              {
+                "at": [
+                  2.6
+                ],
+                "wide": 1.8,
+                "z": [
+                  116.28,
+                  117.32
+                ],
+                "kind": "fixed",
+                "grid": [
+                  4,
+                  3
+                ]
+              },
+              {
+                "at": [
+                  8.32
+                ],
+                "wide": 0.85,
+                "z": [
+                  119.27,
+                  119.89
+                ]
+              }
+            ],
+            "doors": [
+              {
+                "at": [
+                  5.28,
+                  6.17
+                ],
+                "z": [
+                  115.23,
+                  117.25
+                ],
+                "kind": "door"
+              }
+            ]
+          },
+          "east": {
+            "windows": [
+              {
+                "at": [
+                  6.15
+                ],
+                "wide": 0.84,
+                "z": [
+                  119.15,
+                  120.17
+                ],
+                "shutters": 0.34,
+                "seen": false
+              },
+              {
+                "at": [
+                  5.9
+                ],
+                "wide": 0.9,
+                "z": [
+                  116.3,
+                  117.55
+                ],
+                "seen": false
+              }
+            ],
+            "seen": true
+          },
+          "south": {
+            "windows": [
+              {
+                "at": [
+                  5.2
+                ],
+                "wide": 0.84,
+                "z": [
+                  119.11,
+                  120.135
+                ]
+              },
+              {
+                "at": [
+                  5.4
+                ],
+                "wide": 0.9,
+                "z": [
+                  116.3,
+                  117.5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "s": [
+            6.9,
+            10.28
+          ],
+          "u": [
+            0.38,
+            6.15
+          ],
+          "base": 114.7,
+          "under": [
+            "west"
+          ],
+          "corners": [
+            "nw",
+            "sw"
+          ],
+          "north": null,
+          "east": null,
+          "west": {
+            "windows": [
+              {
+                "at": [
+                  3.1
+                ],
+                "wide": 0.84,
+                "z": [
+                  119.11,
+                  120.135
+                ],
+                "shutters": 0.34
+              },
+              {
+                "at": [
+                  3.1
+                ],
+                "wide": 0.9,
+                "z": [
+                  116.3,
+                  117.55
+                ]
+              }
+            ]
+          },
+          "south": {}
+        },
+        {
+          "s": [
+            7.12,
+            10.1
+          ],
+          "u": [
+            -1.08,
+            1.2
+          ],
+          "base": 114.48,
+          "under": [
+            "front"
+          ],
+          "corners": [
+            "ne",
+            "nw"
+          ],
+          "south": null,
+          "north": {
+            "doors": [
+              {
+                "at": [
+                  7.45,
+                  9.7
+                ],
+                "z": [
+                  114.52,
+                  116.55
+                ],
+                "kind": "garage",
+                "sections": 4
+              }
+            ]
+          }
+        },
+        {
+          "s": [
+            6.9,
+            9.17
+          ],
+          "u": [
+            5.88,
+            8.15
+          ],
+          "base": 114.7,
+          "under": [
+            "south_west"
+          ],
+          "corners": [
+            "nw",
+            "sw"
+          ],
+          "north": null,
+          "east": null,
+          "west": {
+            "windows": [
+              {
+                "at": [
+                  7.0
+                ],
+                "wide": 0.8,
+                "z": [
+                  116.0,
+                  117.0
+                ]
+              }
+            ]
+          },
+          "south": {
+            "windows": [
+              {
+                "at": [
+                  8.4
+                ],
+                "wide": 0.8,
+                "z": [
+                  116.1,
+                  117.2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "s": [
+            0.3,
+            3.37
+          ],
+          "u": [
+            8.3,
+            11.6
+          ],
+          "base": 114.85,
+          "under": [
+            "rear"
+          ],
+          "corners": [
+            "se",
+            "sw"
+          ],
+          "north": null,
+          "west": {},
+          "south": {
+            "windows": [
+              {
+                "at": [
+                  1.75
+                ],
+                "wide": 1.2,
+                "z": [
+                  116.0,
+                  117.05
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "chimneys": [
+        {
+          "key": "red_brick",
+          "s": [
+            -0.24,
+            0.24
+          ],
+          "u": [
+            2.1,
+            3.12
+          ],
+          "z": [
+            114.0,
+            123.9
+          ],
+          "broad": [
+            [
+              2.1,
+              3.9
+            ],
+            117.4,
+            118.4
+          ],
+          "corbels": 1,
+          "flues": 2,
+          "cap_key": "tan",
+          "cap": 0.24,
+          "pot_key": "white_cap",
+          "pot": 0.09
+        }
+      ],
+      "porches": [
+        {
+          "part": "_front_hood",
+          "kind": "arch",
+          "side": "north",
+          "wall": 0.38,
+          "middle": 5.75,
+          "half": 1.55,
+          "z": [
+            117.9,
+            118.83
+          ],
+          "board": 0.2,
+          "deep": [
+            -1.5,
+            0.02
+          ]
+        },
+        {
+          "part": "_hood_posts_UNVERIFIED",
+          "kind": "post",
+          "at": [
+            [
+              4.42,
+              -0.92
+            ],
+            [
+              7.05,
+              -1.0
+            ]
+          ],
+          "wide": 0.14,
+          "z": [
+            114.9,
+            117.65
+          ],
+          "key": "trim"
+        },
+        {
+          "part": "_front_steps_UNVERIFIED",
+          "kind": "steps",
+          "side": "north",
+          "wall": 0.38,
+          "at": [
+            4.0,
+            6.45
+          ],
+          "top": 115.13,
+          "ground": 114.47,
+          "rises": 3,
+          "landing": 2.4,
+          "tread": 0.23,
+          "key": "steps"
+        }
+      ]
+    }
+  ]
+}
