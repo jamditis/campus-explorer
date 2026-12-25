@@ -134,6 +134,18 @@
      28.66
     ]
    ]
+  },
+  "normal_e_kerbs": {
+   "centre": [
+    [
+     -50.0,
+     -295.59
+    ],
+    [
+     70.4,
+     -349.45
+    ]
+   ]
   }
  },
  "streets": [
@@ -182,19 +194,19 @@
     [
      "st",
      39.0,
-     -12.2
+     -12.3
     ],
     [
      "st",
-     106.0,
-     -10.15,
-     12.0
+     104.0,
+     -10.1,
+     20.0
     ],
     [
      "st",
-     116.0,
+     119.5,
      -6.4,
-     12.0
+     20.0
     ],
     [
      "st",
@@ -363,23 +375,33 @@
   },
   {
    "name": "normal_e",
-   "frame": "normal_e",
+   "frame": "normal_e_kerbs",
    "right": [
     [
-     "run",
+     "st",
      0.0,
-     38.0,
-     5.5
+     4.303
+    ],
+    [
+     "st",
+     40.12904756560882,
+     4.272
     ]
    ],
    "left": [
     [
-     "run",
+     "st",
      0.0,
-     38.0,
-     -6.0
+     -4.428
+    ],
+    [
+     "st",
+     27.214444803979827,
+     -4.37
     ]
-   ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity), read along the kerbs; ortho2020",
+   "why_here": "the kerbs lie 2 and 5 m north of where the first drawing had them; the street goes on in the area valleyhouses"
   },
   {
    "name": "woodlawn_ave",
@@ -389,7 +411,7 @@
      "run",
      0.0,
      14.0,
-     7.0
+     5.55
     ]
    ],
    "left": [
@@ -397,9 +419,11 @@
      "run",
      0.0,
      14.0,
-     -7.0
+     -3.55
     ]
-   ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity), read along the kerbs; ortho2020",
+   "why_here": "the street goes on in the area valleyhouses"
   },
   {
    "name": "hibben_ave",
@@ -492,27 +516,35 @@
    },
    {
     "xy": [
-     -33.0,
-     -297.0
+     -33.36,
+     -298.22
     ],
-    "r": 4.0,
-    "why": "Normal Avenue east, north corner (gutter line)"
+    "r": 5.0,
+    "why": "Normal Avenue east, north corner (2023 scan, ortho2020)"
    },
    {
     "xy": [
-     47.018,
-     -142.769
+     -37.35,
+     -305.95
     ],
-    "r": 2.5,
-    "why": "woodlawn_ave south return (gutter line)"
+    "r": 3.0,
+    "why": "Normal Avenue east, south corner (ortho2020)"
    },
    {
     "xy": [
-     53.449,
-     -130.334
+     47.69,
+     -141.49
     ],
-    "r": 2.5,
-    "why": "woodlawn_ave north return (gutter line)"
+    "r": 2.8,
+    "why": "woodlawn_ave south return (2023 scan, ortho2020)"
+   },
+   {
+    "xy": [
+     51.87,
+     -133.4
+    ],
+    "r": 3.2,
+    "why": "woodlawn_ave north return (2023 scan, ortho2020)"
    },
    {
     "xy": [
@@ -600,56 +632,6 @@
    ],
    "evidence": "normal n_roads.json NR_valley_rd_W_walk (ortho2020)",
    "unverified": "straight, as normal drew it; north of y -345 the walk is avenueground's"
-  },
-  {
-   "name": "apron_1",
-   "kind": "asphalt",
-   "frame": "valley_rd",
-   "ring": [
-    [
-     3.877363,
-     -229.662622
-    ],
-    [
-     6.86344,
-     -223.889119
-    ],
-    [
-     11.39342,
-     -226.232041
-    ],
-    [
-     8.407343,
-     -232.005544
-    ]
-   ],
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm (house driveway)",
-   "unverified": "the first metres only; asphalt assumed, edges square to the road"
-  },
-  {
-   "name": "apron_2",
-   "kind": "asphalt",
-   "frame": "valley_rd",
-   "ring": [
-    [
-     85.879639,
-     -71.113334
-    ],
-    [
-     89.554811,
-     -64.007484
-    ],
-    [
-     94.08479,
-     -66.350406
-    ],
-    [
-     90.409618,
-     -73.456256
-    ]
-   ],
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm (house driveway)",
-   "unverified": "the first metres only; asphalt assumed, edges square to the road"
   },
   {
    "name": "apron_3",
@@ -935,6 +917,381 @@
    ],
    "evidence": "ortho2020: the cut through the raised island",
    "unverified": "the foot of the ramp in the line of the curb; its fall is not measured"
+  },
+  {
+   "name": "yard_11",
+   "kind": "asphalt",
+   "layer": 2.8,
+   "ring": [
+    [
+     14.51,
+     -213.68
+    ],
+    [
+     12.89,
+     -216.8
+    ],
+    [
+     10.81,
+     -215.96
+    ],
+    [
+     12.13,
+     -212.72
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk"
+  },
+  {
+   "name": "yard_12",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     10.6,
+     -225.4
+    ],
+    [
+     11.71,
+     -226.27
+    ],
+    [
+     9.04,
+     -231.44
+    ],
+    [
+     3.84,
+     -229.08
+    ],
+    [
+     6.41,
+     -224.11
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk"
+  },
+  {
+   "name": "yard_13",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     -5.66,
+     -252.68
+    ],
+    [
+     -13.47,
+     -267.78
+    ],
+    [
+     -15.82,
+     -267.1
+    ],
+    [
+     -10.4,
+     -256.62
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk"
+  },
+  {
+   "name": "yard_21",
+   "kind": "brick_pavers",
+   "layer": 2.8,
+   "ring": [
+    [
+     92.36,
+     -70.35
+    ],
+    [
+     90.45,
+     -74.04
+    ],
+    [
+     87.52,
+     -72.52
+    ],
+    [
+     84.04,
+     -79.25
+    ],
+    [
+     81.75,
+     -78.44
+    ],
+    [
+     87.54,
+     -67.24
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk"
+  },
+  {
+   "name": "yard_23",
+   "kind": "asphalt",
+   "layer": 2.8,
+   "ring": [
+    [
+     22.6,
+     -157.77
+    ],
+    [
+     25.4,
+     -152.36
+    ],
+    [
+     28.15,
+     -153.78
+    ],
+    [
+     25.35,
+     -159.2
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk",
+   "grade": false
+  },
+  {
+   "name": "yard_24",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     45.31,
+     -120.61
+    ],
+    [
+     42.56,
+     -119.18
+    ],
+    [
+     45.73,
+     -113.06
+    ],
+    [
+     48.48,
+     -114.48
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive, the strip beside the walk",
+   "grade": false
+  },
+  {
+   "name": "garden_walk_8",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     4.19,
+     -233.62
+    ],
+    [
+     3.59,
+     -234.78
+    ],
+    [
+     1.49,
+     -233.55
+    ],
+    [
+     2.15,
+     -232.43
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "garden walk, the strip beside the public walk"
+  },
+  {
+   "name": "garden_walk_9",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     76.64,
+     -91.96
+    ],
+    [
+     77.24,
+     -92.39
+    ],
+    [
+     76.78,
+     -93.28
+    ],
+    [
+     76.16,
+     -92.84
+    ],
+    [
+     74.67,
+     -92.22
+    ],
+    [
+     75.05,
+     -91.3
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "garden walk, the strip beside the public walk"
+  },
+  {
+   "name": "garden_walk_32",
+   "kind": "concrete",
+   "layer": 2.8,
+   "ring": [
+    [
+     -18.43,
+     -277.38
+    ],
+    [
+     -18.99,
+     -278.44
+    ],
+    [
+     -21.67,
+     -277.13
+    ],
+    [
+     -21.15,
+     -276.05
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "garden walk, the strip beside the public walk"
+  },
+  {
+   "name": "woodlawn_ave_N_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     60.18,
+     -134.09
+    ],
+    [
+     59.58,
+     -135.25
+    ],
+    [
+     53.89,
+     -132.31
+    ],
+    [
+     54.49,
+     -131.15
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "its first metres"
+  },
+  {
+   "name": "woodlawn_ave_S_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     53.37,
+     -147.24
+    ],
+    [
+     52.78,
+     -148.4
+    ],
+    [
+     47.09,
+     -145.46
+    ],
+    [
+     47.69,
+     -144.3
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "its first metres"
+  },
+  {
+   "name": "normal_e_N_walk",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     -23.54,
+     -300.3
+    ],
+    [
+     -24.02,
+     -301.23
+    ],
+    [
+     -31.54,
+     -297.88
+    ],
+    [
+     -31.12,
+     -296.92
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "its first metres"
+  },
+  {
+   "name": "walk_to_the_wall_steps",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [
+     35.65,
+     -139.29
+    ],
+    [
+     34.89,
+     -140.74
+    ],
+    [
+     32.14,
+     -139.32
+    ],
+    [
+     32.9,
+     -137.86
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "naip2023: a pale strip from the kerb to the stair in the wall",
+   "grade": false
+  },
+  {
+   "name": "normal_e_end",
+   "kind": "asphalt",
+   "layer": 2.0,
+   "road": true,
+   "holes": [],
+   "ring": [
+    [
+     -23.92,
+     -302.47
+    ],
+    [
+     -11.52,
+     -308.05
+    ],
+    [
+     -13.79,
+     -316.47
+    ],
+    [
+     -15.66,
+     -315.63
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity), read along the kerbs; ortho2020",
+   "unverified": "public street"
   }
  ],
  "paint": [
@@ -1077,14 +1434,14 @@
    "path": [
     [
      "run",
-     120.0,
-     212.0,
-     3.6
+     127.6,
+     212.4,
+     3.4
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road",
    "unverified": "the parking lane line; ends at the side streets"
   },
   {
@@ -1096,12 +1453,12 @@
      "run",
      229.0,
      401.0,
-     3.6
+     3.4
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road",
    "unverified": "the parking lane line; ends at the side streets"
   },
   {
@@ -1122,6 +1479,63 @@
    "unverified": "the parking lane line; ends at the side streets"
   },
   {
+   "name": "valley_SB_edge_N",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "run",
+     152.0,
+     1051.6,
+     -3.65
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road",
+   "unverified": "read to s 505 (the end of the scan at hand); north of it drawn on as the east line is"
+  },
+  {
+   "name": "valley_parking_end_1",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "st",
+     128.4,
+     3.4
+    ],
+    [
+     "st",
+     128.4,
+     6.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
+  },
+  {
+   "name": "valley_parking_end_2",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "st",
+     211.8,
+     3.4
+    ],
+    [
+     "st",
+     211.8,
+     6.1
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
+  },
+  {
    "name": "valley_SB_edge",
    "type": "line",
    "frame": "valley_rd",
@@ -1129,17 +1543,17 @@
     [
      "st",
      41.0,
-     -11.6
+     -11.9
     ],
     [
      "st",
-     104.0,
-     -10.0
+     107.5,
+     -9.85
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_lane_solid",
@@ -1148,18 +1562,18 @@
    "path": [
     [
      "st",
-     41.0,
-     -8.1
+     41.6,
+     -8.25
     ],
     [
      "st",
-     56.0,
-     -8.1
+     56.6,
+     -7.9
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_lane_dash",
@@ -1168,23 +1582,42 @@
    "path": [
     [
      "st",
-     56.0,
-     -8.1
+     66.0,
+     -7.6
     ],
     [
      "st",
-     95.0,
-     -8.1
+     93.5,
+     -6.95
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road",
    "dash": [
     3.05,
     9.15
+   ]
+  },
+  {
+   "name": "valley_lane_solid",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "st",
+     41.6,
+     -4.75
+    ],
+    [
+     "st",
+     61.6,
+     -4.4
+    ]
    ],
-   "unverified": "dash pattern from the MUTCD (10 ft on 30 ft)"
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_lane_dash",
@@ -1193,23 +1626,22 @@
    "path": [
     [
      "st",
-     46.0,
-     -4.65
+     66.0,
+     -4.3
     ],
     [
      "st",
-     110.0,
-     -4.35
+     93.5,
+     -3.6
     ]
    ],
    "width": 0.15,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road",
    "dash": [
     3.05,
     9.15
-   ],
-   "unverified": "dash pattern from the MUTCD (10 ft on 30 ft)"
+   ]
   },
   {
    "name": "valley_stop_bar_SB",
@@ -1218,18 +1650,18 @@
    "path": [
     [
      "st",
-     40.5,
-     -11.8
+     41.0,
+     -12.0
     ],
     [
      "st",
-     40.5,
-     -1.2
+     41.0,
+     -1.3
     ]
    ],
    "width": 0.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_arrow_1",
@@ -1237,14 +1669,14 @@
    "frame": "valley_rd",
    "at": [
     "st",
-    44.0,
-    -9.6
+    44.8,
+    -9.95
    ],
    "heading": 180.0,
    "shape": "right",
-   "length": 6.0,
+   "length": 2.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_arrow_2",
@@ -1252,14 +1684,14 @@
    "frame": "valley_rd",
    "at": [
     "st",
-    56.0,
+    56.8,
     -9.6
    ],
    "heading": 180.0,
    "shape": "right",
-   "length": 6.0,
+   "length": 2.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_arrow_3",
@@ -1267,14 +1699,14 @@
    "frame": "valley_rd",
    "at": [
     "st",
-    67.0,
-    -9.6
+    68.4,
+    -9.35
    ],
    "heading": 180.0,
    "shape": "right",
-   "length": 6.0,
+   "length": 2.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_arrow_4",
@@ -1282,14 +1714,14 @@
    "frame": "valley_rd",
    "at": [
     "st",
-    78.0,
-    -9.6
+    80.2,
+    -9.0
    ],
    "heading": 180.0,
    "shape": "right",
-   "length": 6.0,
+   "length": 2.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "valley_turn_arrow_5",
@@ -1297,14 +1729,14 @@
    "frame": "valley_rd",
    "at": [
     "st",
-    89.0,
-    -9.6
+    91.8,
+    -8.75
    ],
    "heading": 180.0,
    "shape": "right",
-   "length": 6.0,
+   "length": 2.6,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "normal_ave_E_crosswalk",
@@ -1313,19 +1745,19 @@
    "line": [
     [
      "st",
-     29.5,
-     7.7
+     30.8,
+     7.75
     ],
     [
      "st",
-     42.0,
-     7.7
+     41.6,
+     7.75
     ]
    ],
    "width": 2.6,
    "style": "continental",
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "hibben_ave_crosswalk",
@@ -1355,18 +1787,18 @@
    "path": [
     [
      "st",
-     219.0,
+     224.8,
      10.6
     ],
     [
      "st",
-     225.0,
-     10.6
+     220.2,
+     10.7
     ]
    ],
-   "width": 0.45,
+   "width": 0.5,
    "colour": "white",
-   "evidence": "ortho2020 (0.15 m), lidar2014, osm"
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   },
   {
    "name": "nr_valley_rd_CL_S_W",
@@ -2188,6 +2620,47 @@
    "style": "lines",
    "colour": "white",
    "evidence": "2023 scan (laser intensity and heights, about 16 returns to the square metre), read along the kerbs; ortho2020 (two lines from the corner to the raised island)"
+  },
+  {
+   "name": "normal_ave_E_stop_bar",
+   "type": "line",
+   "frame": "valley_rd",
+   "path": [
+    [
+     "st",
+     39.6,
+     10.6
+    ],
+    [
+     "st",
+     34.6,
+     11.1
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
+  },
+  {
+   "name": "woodlawn_ave_crosswalk",
+   "type": "crosswalk",
+   "frame": "valley_rd",
+   "line": [
+    [
+     "st",
+     215.6,
+     7.55
+    ],
+    [
+     "st",
+     225.4,
+     7.55
+    ]
+   ],
+   "width": 2.4,
+   "style": "lines",
+   "colour": "white",
+   "evidence": "2023 laser intensity, ortho2020 and naip2023, read in the frame of the road"
   }
  ],
  "outline": {
@@ -3109,6 +3582,94 @@
    ],
    "width": 1.8,
    "evidence": "ortho2020: the cut through the raised island"
+  },
+  {
+   "at": [
+    10.31,
+    -213.74
+   ],
+   "width": 4.3,
+   "evidence": "ortho2020 and naip2023: the mouth of a private drive"
+  },
+  {
+   "at": [
+    3.97,
+    -226.0
+   ],
+   "width": 6.4,
+   "evidence": "ortho2020 and naip2023: the mouth of a private drive"
+  },
+  {
+   "at": [
+    -14.27,
+    -261.26
+   ],
+   "width": 12.6,
+   "evidence": "ortho2020 and naip2023: the mouth of a private drive"
+  },
+  {
+   "at": [
+    83.49,
+    -72.24
+   ],
+   "width": 13.4,
+   "evidence": "ortho2020 and naip2023: the mouth of a private drive"
+  },
+  {
+   "at": [
+    25.86,
+    -156.03
+   ],
+   "width": 6.4,
+   "evidence": "naip2023: the mouth of a private drive"
+  },
+  {
+   "at": [
+    46.07,
+    -116.95
+   ],
+   "width": 7.0,
+   "evidence": "naip2023 and 2023 laser intensity: a concrete bay at the kerb"
+  },
+  {
+   "at": [
+    53.27,
+    -133.51
+   ],
+   "width": 2.4,
+   "evidence": "ortho2020 and naip2023: the paved corner where the lines of the crossing end, pinkish plates"
+  },
+  {
+   "at": [
+    48.63,
+    -142.48
+   ],
+   "width": 2.4,
+   "evidence": "ortho2020 and naip2023: the paved corner where the lines of the crossing end, pinkish plates"
+  },
+  {
+   "at": [
+    -31.22,
+    -297.19
+   ],
+   "width": 2.6,
+   "evidence": "ortho2020 and naip2023: the paved corner where the lines of the crossing end, pinkish plates"
+  },
+  {
+   "at": [
+    -36.09,
+    -306.6
+   ],
+   "width": 2.6,
+   "evidence": "ortho2020 and naip2023: the paved corner where the lines of the crossing end, pinkish plates"
+  },
+  {
+   "at": [
+    -12.52,
+    -307.6
+   ],
+   "width": 9.2,
+   "evidence": "ortho2020: the mouth of a private drive"
   }
  ]
 }

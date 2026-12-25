@@ -1,0 +1,44 @@
+{
+ "zone": "si_plaza",
+ "notes": "The plaza's south end, which runs on from the area blanton to a point beside Stone Street, and Stone Street from the mouth of the drive to the crossing. The scan of 2017 shows no step between the plaza and the street north of y 365 (less than 0.05 m), so there is no kerb there and a wheelchair rolls from one to the other. Not placed: four dark things about 1 m high at (158.9, 382.4), (163.4, 371.0), (165.2, 371.2) and (167.3, 376.4), bins or bollards.",
+ "surfaces": [
+  {"name": "si plaza, south end", "kind": "concrete", "layer": 5, "ring": [[154.4, 387.6], [155.3, 384.9], [156.9, 381.7], [161.6, 369.3], [160.1, 365.4], [163.4, 365.3], [166.35, 364.6], [168.05, 369.3], [170.95, 375.4], [177.1, 388.5], [180.0, 395.4], [181.8, 398.9], [179, 399], [165, 391.5]], "evidence": "NJ 2020 ortho (0.075 m), aerial of 2025", "unverified": "its joints"},
+  {"name": "si Stone Street", "kind": "asphalt", "road": true, "layer": 3, "ring": [[157.6, 349.0], [163.4, 366.0], [166.0, 366.0], [168, 371], [176, 388], [180.0, 396.5], [181.5, 400.5], [193, 400.5], [186, 384], [169, 350.5]], "evidence": "NJ 2020 ortho (0.075 m)"}
+ ],
+ "curbs": [
+  {"name": "si kerb of Stone Street, west", "path": [[158.55, 351.3], [163.3, 365.2]], "fall": [1.0, 1.5], "evidence": "3DEP 2017 LiDAR: 0.08 m; NJ 2020 ortho"}
+ ],
+ "points": [
+  {"name": "si drain across the plaza edge", "kind": "cover", "at": [169.5, 375.95], "length": 2.8, "width": 0.28, "angle": -23.5, "colour": "#4c4a47", "evidence": "NJ 2020 ortho: a dark straight line"},
+  {"name": "si tree south of the site 1", "kind": "tree", "at": [132.0, 331.35], "height": 14.8, "crown": 11.0, "species": "red_maple", "evidence": "3DEP 2017 LiDAR; aerial of 2025", "unverified": "species: it sheds its leaves"},
+  {"name": "si tree south of the site 2", "kind": "tree", "at": [141.2, 327.7], "height": 13.5, "crown": 9.0, "species": "red_maple", "evidence": "3DEP 2017 LiDAR; aerial of 2025", "unverified": "species: it sheds its leaves"}
+ ],
+ "markings": [
+  {"name": "si Stone Street crossing, side 1", "type": "line", "path": [[180.2, 395.75], [188.0, 392.6]], "width": 0.32, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Stone Street crossing, side 2", "type": "line", "path": [[177.15, 388.7], [184.6, 385.7]], "width": 0.32, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Stone Street crossing, end", "type": "line", "path": [[180.2, 395.75], [177.15, 388.7]], "width": 0.3, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Stone Street crossing, bar 1", "type": "line", "path": [[177.45, 389.39], [177.88, 388.4]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 2", "type": "line", "path": [[178.04, 390.76], [179.35, 387.81]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 3", "type": "line", "path": [[178.63, 392.13], [180.82, 387.22]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 4", "type": "line", "path": [[179.23, 393.5], [182.28, 386.63]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 5", "type": "line", "path": [[179.82, 394.87], [183.75, 386.04]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 6", "type": "line", "path": [[180.73, 395.54], [184.87, 386.24]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 7", "type": "line", "path": [[182.2, 394.94], [185.5, 387.53]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 8", "type": "line", "path": [[183.66, 394.35], [186.13, 388.81]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 9", "type": "line", "path": [[185.13, 393.76], [186.76, 390.09]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street crossing, bar 10", "type": "line", "path": [[186.6, 393.16], [187.4, 391.38]], "width": 0.34, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "how much of the paint is left in 2026"},
+  {"name": "si Stone Street stop line, south", "type": "line", "path": [[179.4, 385.15], [182.6, 383.85]], "width": 0.4, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Stone Street stop line, north", "type": "line", "path": [[181.6, 397.85], [184.7, 396.55]], "width": 0.4, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Stone Street worn crossing 1, bar 1", "type": "line", "path": [[170.65, 366.24], [171.29, 366.65]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 1, bar 2", "type": "line", "path": [[169.94, 366.52], [171.86, 367.76]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 1, bar 3", "type": "line", "path": [[169.24, 366.8], [171.25, 368.11]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 1, bar 4", "type": "line", "path": [[168.53, 367.09], [170.54, 368.39]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 1, bar 5", "type": "line", "path": [[167.83, 367.37], [169.84, 368.67]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 1, bar 6", "type": "line", "path": [[167.96, 368.19], [169.13, 368.95]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 2, bar 1", "type": "line", "path": [[173.6, 365.04], [174.24, 365.46]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 2, bar 2", "type": "line", "path": [[172.9, 365.33], [174.67, 366.48]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 2, bar 3", "type": "line", "path": [[172.2, 365.61], [173.97, 366.76]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 2, bar 4", "type": "line", "path": [[171.81, 366.1], [173.26, 367.04]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"},
+  {"name": "si Stone Street worn crossing 2, bar 5", "type": "line", "path": [[171.99, 366.95], [172.55, 367.32]], "width": 0.3, "colour": "#c2c4ba", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "whether it is still there in 2026"}
+ ]
+}

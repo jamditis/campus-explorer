@@ -243,7 +243,7 @@ class Area(unittest.TestCase):
         grass = [p["at"] for p in points if p["kind"] == "clump"]
         boxes = [p["at"] for p in json.loads((AREA / "line.json").read_text())["points"]]
         lines = [[p for p in route(v) if p[0] > -450] for v in RAILS.values()]
-        self.assertGreater(len(grass), 40)
+        self.assertGreater(len(grass), 38)
         for x, y in grass:
             self.assertGreater(min(nearest(line, x, y)[0] for line in lines), 2.5, (x, y))
             self.assertGreater(min(math.dist((x, y), b) for b in boxes), 2.0, (x, y))

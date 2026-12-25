@@ -29,6 +29,7 @@ import kit  # noqa: E402
 import layout  # noqa: E402
 import roadworks  # noqa: E402
 import seam  # noqa: E402
+import terrain as terrain_math  # noqa: E402
 
 SEAM = seam.Seam()  # heights on the edges the areas of this build share
 
@@ -132,6 +133,9 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     lay["caps"] = [c["ring"] for c in caps]
     lay["cap_lines"] = [ln for c in caps for ln in c["lines"]]
     lidar = data / plan_dir.name / "lidar.npz"
+    bare = terrain_math.unscanned(lidar, lay["footprint"])
+    if bare > 0.05:
+        sys.exit(f"{plan_dir.name}: {lidar} has no return on {bare:.0%} of the footprint")
     # paving a plan marks `"road": true` may ramp down to a lower neighbour at the edge; lots and
     # other paving are only raised (AGENTS rule 6)
     roads = [s["ring"] for s in lay["surfaces"] if s.get("road")]

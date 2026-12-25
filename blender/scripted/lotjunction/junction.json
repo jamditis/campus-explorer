@@ -1,0 +1,247 @@
+{
+ "zone": "lotjunction junction",
+ "notes": "Edges, kerbs and walks are read in the aerial of 2020 and checked in that of 2025; the heights are the laser scan's.",
+ "surfaces": [
+  {
+   "name": "lj grass",
+   "kind": "lawn",
+   "layer": 1,
+   "ring": [
+    [-158.3, 1264.79], [-160.4, 1272.6], [-163.1, 1277.0], [-163.45, 1289.6], [-165.4, 1289.6], [-165.6, 1296.6], [-151.6, 1297.2], [-153.6, 1307.4],
+    [-154.9, 1309.4], [-160.7, 1351.9], [-160.9, 1356.2], [-158.9, 1356.7], [-157.6, 1351.6], [-147.3, 1318.6], [-146.3, 1307.2], [-146.8, 1297.3],
+    [-138.2, 1297.3], [-133.6, 1296.6], [-133.2, 1293.0], [-124.0, 1281.0], [-124.25, 1278.3], [-126.15, 1272.75], [-126.85, 1270.2], [-127.14, 1268.67],
+    [-127.4, 1268.12], [-130.99, 1269.3], [-135.31, 1268.59]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj junction",
+   "kind": "asphalt",
+   "ring": [
+    [-165.6, 1289.5], [-165.2, 1290.2], [-160.0, 1290.9, 60], [-155.0, 1291.3, 40.15], [-147.0, 1291.0, 60], [-140.3, 1290.3, 11.84], [-137.6, 1290.6, 7.16],
+    [-134.4, 1292.2, 1.2], [-134.6, 1297.6], [-130.0, 1297.6], [-122.5, 1281.5], [-124.2, 1278.35], [-128.0, 1279.7, 20.0], [-131.8, 1280.7, 10.04],
+    [-135.2, 1280.5, 5.13], [-138.4, 1278.0, 7.18], [-140.2, 1273.6, 11.77], [-140.3, 1266.0], [-153.9, 1262.4], [-146.2, 1278.2, 6.0],
+    [-146.2, 1283.7, 2.03], [-150.3, 1283.9, 30.0], [-163.6, 1283.0]
+   ],
+   "road": true,
+   "evidence": "ortho2020 (0.075 m); naip2025 (0.3 m)"
+  },
+  {
+   "name": "lj walk at the junction",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [-163.5, 1283.0], [-150.3, 1283.9], [-146.2, 1283.6, 2.08], [-146.2, 1278.2], [-147.7, 1278.2], [-147.7, 1282.2, 1.37], [-150.4, 1282.4],
+    [-161.4, 1281.6], [-161.4, 1280.9], [-163.5, 1280.8]
+   ],
+   "road": true,
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj walk on the island",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [-137.6, 1279.0], [-136.0, 1280.4], [-133.7, 1276.6, 20.0], [-131.4, 1272.9, 14.0], [-128.7, 1270.1, 7.04], [-126.4, 1268.95], [-126.9, 1267.5],
+    [-129.8, 1268.8, 7.42], [-132.7, 1271.9, 14.0], [-135.0, 1275.8, 20.0]
+   ],
+   "road": true,
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj lot beside the walk",
+   "kind": "asphalt",
+   "layer": 2.6,
+   "ring": [[-161.2, 1357.0], [-158.5, 1357.0], [-157.2, 1351.0], [-146.9, 1318.8], [-146.0, 1308.4], [-155.6, 1308.4], [-161.2, 1351.9]],
+   "road": true,
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj walk between the lots",
+   "kind": "concrete",
+   "layer": 2.9,
+   "ring": [
+    [-159.92, 1356.57], [-159.33, 1353.68], [-159.15, 1352.93], [-158.93, 1352.2], [-158.39, 1350.67], [-148.19, 1318.56], [-149.81, 1318.04],
+    [-160.01, 1350.13], [-160.54, 1351.67], [-160.79, 1352.48], [-160.99, 1353.31], [-161.58, 1356.23]
+   ],
+   "road": true,
+   "evidence": "ortho2020 (0.075 m)"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "lj kerb north",
+   "path": [
+    [-165.2, 1290.2], [-160.0, 1290.9, 60], [-155.0, 1291.3, 40.15], [-147.0, 1291.0, 60], [-140.3, 1290.3, 11.84], [-137.6, 1290.6, 7.16],
+    [-134.4, 1292.2, 1.2], [-134.6, 1296.4]
+   ],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj kerb of the walk",
+   "path": [[-161.2, 1283.15], [-150.3, 1283.9, 30.0], [-146.2, 1283.7, 2.03], [-146.2, 1278.2]],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {"name": "lj kerb south", "path": [[-146.2, 1278.1], [-152.4, 1265.9]], "evidence": "ortho2020 (0.075 m)"},
+  {"name": "lj kerb of the lawn", "path": [[-163.0, 1280.8], [-163.0, 1277.2]], "evidence": "ortho2020 (0.075 m)"},
+  {
+   "name": "lj kerb of the island",
+   "path": [[-124.2, 1278.35], [-128.0, 1279.7, 20.0], [-131.8, 1280.7, 8.21], [-134.4, 1280.6]],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {"name": "lj kerb of the island west", "path": [[-138.4, 1278.1], [-140.2, 1273.6, 12.0], [-140.3, 1267.9]], "evidence": "ortho2020 (0.075 m)"},
+  {
+   "name": "lj kerb of the walk east",
+   "path": [[-159.89, 1356.57], [-159.3, 1353.68], [-159.12, 1352.94], [-158.9, 1352.21], [-158.36, 1350.68], [-148.16, 1318.57]],
+   "evidence": "ortho2020 (0.075 m)"
+  },
+  {
+   "name": "lj kerb of the walk west",
+   "path": [[-149.84, 1318.03], [-160.04, 1350.12], [-160.57, 1351.66], [-160.82, 1352.47], [-161.02, 1353.3], [-161.61, 1356.23]],
+   "evidence": "ortho2020 (0.075 m)"
+  }
+ ],
+ "markings": [
+  {
+   "name": "lj lane arrow 1",
+   "type": "arrow",
+   "at": [-162.8, 1288.5],
+   "angle": 178.0,
+   "shape": "straight",
+   "length": 2.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m); naip2025 (0.3 m); aerial photograph over the lots, looking north, autumn (before 2020): a white arrow that points west, into Lot 45"
+  },
+  {
+   "name": "lj lane arrow 2",
+   "type": "arrow",
+   "at": [-162.6, 1285.1],
+   "angle": 178.0,
+   "shape": "straight",
+   "length": 2.0,
+   "colour": "white",
+   "evidence": "ortho2020 (0.075 m); naip2025 (0.3 m); aerial photograph over the lots, looking north, autumn (before 2020): a white arrow that points west, into Lot 45"
+  }
+ ],
+ "fences": [
+  {
+   "name": "lj guard rail",
+   "kind": "rail_beam",
+   "height": 0.75,
+   "colour": "#8f9da6",
+   "closed": false,
+   "path": [[-138.7, 1297.0], [-150.5, 1292.2, 20.0], [-163.9, 1291.35]],
+   "evidence": "ortho2020 (0.075 m); aerial photograph over the lots, looking north, autumn (before 2020): a steel beam behind the kerb, along the top of the bank"
+  }
+ ],
+ "points": [
+  {
+   "name": "lj tree at the way into Lot 46",
+   "kind": "tree",
+   "at": [-136.1, 1293.7],
+   "height": 7.5,
+   "species": "red_maple",
+   "evidence": "canopy in the laser scan of 2017; aerial photograph over the lots, looking north, autumn (before 2020)",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj lamp",
+   "kind": "lamp",
+   "at": [-149.2, 1281.2],
+   "height": 7.0,
+   "angle": 90.0,
+   "evidence": "aerial photograph over the lots, looking north, autumn (before 2020); ortho2020 (0.075 m): its foot",
+   "unverified": "head type"
+  },
+  {
+   "name": "lj tree 1",
+   "kind": "tree",
+   "at": [-149.9, 1306.7],
+   "height": 14.5,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 2",
+   "kind": "tree",
+   "at": [-152.8, 1303.7],
+   "height": 8.9,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 3",
+   "kind": "tree",
+   "at": [-128.9, 1275.7],
+   "height": 8.1,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 4",
+   "kind": "tree",
+   "at": [-147.0, 1302.9],
+   "height": 7.5,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 5",
+   "kind": "tree",
+   "at": [-160.5, 1280.3],
+   "height": 6.7,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 6",
+   "kind": "tree",
+   "at": [-162.6, 1293.6],
+   "height": 6.3,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 7",
+   "kind": "tree",
+   "at": [-154.1, 1296.8],
+   "height": 6.0,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 8",
+   "kind": "tree",
+   "at": [-151.1, 1295.8],
+   "height": 6.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 9",
+   "kind": "tree",
+   "at": [-150.5, 1279.6],
+   "height": 6.0,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "lj tree 10",
+   "kind": "tree",
+   "at": [-149.5, 1300.6],
+   "height": 5.5,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  }
+ ]
+}

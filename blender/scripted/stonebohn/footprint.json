@@ -119,7 +119,7 @@
  ],
  "own_tiles": true,
  "own_tiles_why": "It takes over parts of core's and webster's ground (claim) and lies beside the quads, which have tiles of their own: its objects go in tiles of their own.",
- "supersede": {
+ "supersede": { "earlier": [{"mark": "r1b26364a", "why": "the cut before it left the strip beside the neighbours to them, who close the gap from their side: it took more of that strip and nothing else"}, {"mark": "rc0fad58b", "why": "the claim with that cut"}],
   "notes": "clip: the main model's terrain, LiDAR patches, road and walk strips inside the outline. claim: core's lawn and walks south-west of Stone Hall and along the service road; webster's lawn and walks round Bohn Hall and the strip of its lawn that lay over Stone Street.",
   "clip": [
    "Context_skirt",

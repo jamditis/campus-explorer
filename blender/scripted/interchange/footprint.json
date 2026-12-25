@@ -2,11 +2,15 @@
  "zone": "vn_footprint",
  "made_by": "blender/scripted/network.py",
  "made_from": {
-  "network.json": "73088b3e001fcc8adfd5736d7b237fe0545dfc8f08955adadda4f1b73618a64b",
+  "network.json": "9ffaa80f64afdbb6e955926594b26001dc1fe360f44a983fdbf9fbc09380c155",
   "network.py": "648f4dc3d43783379749335af49fb12b777a690c52cebf9b845e4ed928fdb313"
  },
  "notes": "The ground this area owns: the bands in network.json outline, 0.1 m clear of every area it does not claim.",
  "footprint": [
+  [
+   487.02,
+   823.87
+  ],
   [
    497.89,
    835.28
@@ -2400,27 +2404,39 @@
    1378.15
   ],
   [
-   7.79,
-   1377.71
+   7.83,
+   1377.73
   ],
   [
-   2.89,
-   1375.9
+   7.76,
+   1377.51
   ],
   [
-   -1.74,
-   1374.39
+   6.15,
+   1374.8
   ],
   [
-   -5.6,
-   1373.39
+   6.22,
+   1374.46
   ],
   [
-   -12.1,
-   1372.14
+   -5.49,
+   1372.41
   ],
   [
-   -12.1,
+   -5.74,
+   1372.0
+  ],
+  [
+   -11.97,
+   1371.92
+  ],
+  [
+   -11.97,
+   1371.21
+  ],
+  [
+   -11.94,
    1371.1
   ],
   [
@@ -2512,7 +2528,7 @@
    1364.56
   ],
   [
-   53.23,
+   53.22,
    1364.81
   ],
   [
@@ -2520,16 +2536,32 @@
    1361.2
   ],
   [
-   78.93,
+   65.46,
    1361.2
   ],
   [
-   71.87,
-   1368.79
+   71.65,
+   1367.45
   ],
   [
-   73.12,
-   1369.25
+   71.81,
+   1368.77
+  ],
+  [
+   73.04,
+   1369.24
+  ],
+  [
+   75.93,
+   1372.27
+  ],
+  [
+   77.3,
+   1373.59
+  ],
+  [
+   77.33,
+   1373.55
   ],
   [
    77.4,
@@ -2990,16 +3022,12 @@
   [
    478.97,
    804.36
-  ],
-  [
-   487.02,
-   823.87
   ]
  ],
  "own_tiles": true,
  "own_tiles_why": "The area takes the last 2 m of Valley Road over from descent (a claim) and shares an edge with no other area, so its objects go in tiles of their own and the export needs only this area built.",
  "supersede": {
-  "notes": "claim: the last 2 m of descent's Valley Road, so the two roads meet edge to edge. closes_gap_to: Clove Road runs on into the village area's road at (-12, 1365). clip: the far ground (the 4 km skirt and the north model's far field, and west of x -300 the outermost ring TS_farfield, one triangle of which rose 0.4 m through US 46) is the only other ground here. volumes: the one far house that stands on a road, an outline of 92 m2 at (669, 1229) on the US 46 deck; the other houses inside the outline stand on the grass and stay.",
+  "notes": "claim: the last 2 m of descent's Valley Road, so the two roads meet edge to edge. Clove Road runs on into the area clovebridge at (-12, 1366), which closes the gap. clip: the far ground (the 4 km skirt and the north model's far field, and west of x -300 the outermost ring TS_farfield, one triangle of which rose 0.4 m through US 46) is the only other ground here. volumes: the one far house that stands on a road, an outline of 92 m2 at (669, 1229) on the US 46 deck; the other houses inside the outline stand on the grass and stay.",
   "clip": [
    "Context_skirt",
    "BD_farfield_3DEP",
@@ -3008,9 +3036,6 @@
   "tuck": 0.5,
   "claim": [
    "descent"
-  ],
-  "closes_gap_to": [
-   "village"
   ],
   "volumes": [
    {
@@ -3043,6 +3068,14 @@
    },
    {
     "mark": "rd9a0991f",
+    "why": "the claim with that outline"
+   },
+   {
+    "mark": "r4c1223cb",
+    "why": "the outline before clovebridge and cloveeast took its two ends on Clove Road; the volume is the same"
+   },
+   {
+    "mark": "rb331ebe1",
     "why": "the claim with that outline"
    }
   ]

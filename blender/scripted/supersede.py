@@ -6,6 +6,7 @@ usage: python3 blender/scripted/supersede.py OUT.json [--areas NAME,NAME]
 Every area's rules are written, so marks of other areas stay known; `--areas` marks the rest `skip`.
 """
 
+import functools
 import json
 import math
 import re
@@ -337,6 +338,19 @@ def grow_into(name, areas=None):
     return out
 
 
+def closes(plan_dir):
+    """The names of the neighbours an area closes its gap to (gaps.py)."""
+    f = Path(plan_dir) / "footprint.json"
+    return json.loads(f.read_text()).get("supersede", {}).get("closes_gap_to", [])
+
+
+@functools.cache
+def closed_from_outside(name):
+    """The outlines of the areas that close the gap between them and the area `name`."""
+    dirs = [d for d in layout.areas() if (d / "footprint.json").exists() and name in closes(d)]
+    return [layout.load(d)["footprint"] for d in dirs]
+
+
 def area_rules(plan_dir, chosen, others=()):
     """One area's entry in the rules file: footprint and patterns, or volumes, or both. `others`
     are the other areas' footprints (grow_into): where the area's rules ask for `overlap`, along
@@ -348,7 +362,9 @@ def area_rules(plan_dir, chosen, others=()):
         raise ValueError(f"{plan_dir.name}: neighbours_keep_cuts needs overlap (it alone cuts)")
     if foot:
         ring = grow_shared(foot, others) if rules.get("overlap") else foot
-        ring = gaps.closed(ring, layout.load(plan_dir)["beside"])
+        beside = layout.load(plan_dir)["beside"]
+        if beside:
+            ring = gaps.closed(ring, beside, kept=closed_from_outside(plan_dir.name))
         out.update(
             # opt-in (`"overlap": true`): moving a run can shorten the run beside it at a sharp or
             # reflex corner, so an area takes it only where the grown outline holds the old one

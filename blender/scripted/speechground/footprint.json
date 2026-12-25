@@ -478,7 +478,7 @@
    "why": "under the Center for Environmental and Life Sciences: the ground ends inside its walls"
   }
  ],
- "supersede": {
+ "supersede": { "earlier": [{"mark": "rd6633866", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "r928c5c2", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}],
   "notes": "clip: the main and north models' walks, lawns and LiDAR patches inside the footprint. claim: the yard, the lawns and the walk of core inside it.",
   "clip": [
    "CCIS_north_walk",

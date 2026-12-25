@@ -651,7 +651,7 @@ def _wave(loops, length, height):
 def cafe_table(name, at, angle, umbrella=False, *, unverified=True):
     """Round metal terrace table, 1.2 m wide, with four curved seats on its frame, and an open
     2.4 m umbrella over it. The ortho shows the tables' round outlines and the umbrellas' dark red
-    from above; heights and seats are the common pattern."""
+    from above (`umbrella` may be another colour); heights and seats are the common pattern."""
     b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
     blk, n = _m("black"), 12
 
@@ -672,6 +672,8 @@ def cafe_table(name, at, angle, umbrella=False, *, unverified=True):
         b.box(P(0.9 * c, 0.9 * s, 0.45), (0.34, 0.5, 0.03), blk, angle=angle + a)
     if umbrella:
         red = _m("canvas")
+        if umbrella is not True:  # a colour of its own, the cloth of furniture.table_chairs
+            red = kit.mat("paint", "umbrella_" + umbrella[1:], kit.srgb(umbrella), rough=0.9)
         b.beam(P(0, 0, 0.72), P(0, 0, 2.55), 0.05, 0.05, blk)
         rim, top = ring(1.2, 2.05), P(0, 0, 2.55)
         cone = [(i, (i + 1) % n, n) for i in range(n)]

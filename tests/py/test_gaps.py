@@ -1,5 +1,6 @@
 """The gap between two areas with tiles of their own (blender/scripted/gaps.py)."""
 
+import json
 import math
 import sys
 import unittest
@@ -53,6 +54,47 @@ class Gaps(unittest.TestCase):
         self.assertIn((5, 4), ring)
         self.assertIn((5, 9), ring)
         self.assertAlmostEqual(area(ring), 45 + 5 * 0.09, places=6)
+
+    def test_the_cut_leaves_the_strip_of_a_neighbour_that_closes_the_gap_itself(self):
+        # an older area ends where a new one begins: this area closes its gap to the old one, the
+        # new one its gap to this area. Two cuts over one strip left it empty
+        old = [(10.1, 0), (20, 0), (20, 9), (10.1, 9)]
+        new = [(10.1, 3), (20, 3), (20, 6), (10.1, 6)]
+        here = [(0, 0), (10, 0), (10, 9), (0, 9)]
+        self.assertTrue(geom.inside(gaps.closed(here, [old]), 10.05, 4.5))
+        ring = gaps.closed(here, [old], kept=[new])
+        for y in (3.1, 4.5, 5.9):
+            self.assertFalse(geom.inside(ring, 10.05, y), y)
+        for y in (0.5, 2.5, 6.5, 8.5):
+            self.assertTrue(geom.inside(ring, 10.05, y), y)
+        self.assertGreater(area(ring), area(here))
+        away = [(30, 0), (40, 0), (40, 9), (30, 9)]
+        self.assertEqual(gaps.closed(here, [old], kept=[away]), gaps.closed(here, [old]))
+
+    def test_one_of_two_neighbours_closes_a_gap(self):
+        """No area's cut takes the strip that the neighbour's ground closes: both would cut away
+        each other's, and the slot stays open."""
+        lays = {d.name: (d, layout.load(d)) for d in layout.areas()}
+        rules, found = {}, 0
+        for name, (d, lay) in lays.items():
+            if not (d / "footprint.json").exists():
+                continue
+            for other in supersede.closes(d):
+                self.assertNotIn(name, supersede.closes(lays[other][0]), f"{name} and {other}")
+                if not json.loads((lays[other][0] / "footprint.json").read_text()).get("own_tiles"):
+                    continue
+                if other not in rules:
+                    rules[other] = supersede.area_rules(lays[other][0], True)["footprint"]
+                foot = [(p[0], p[1]) for p in lays[other][1]["footprint"]]
+                ring = [(p[0], p[1]) for p in lay["footprint"]]
+                for x, y, *_ in geom.resample(ring, 1.0, True):
+                    over = gaps.across((x, y), [foot], 0.0)
+                    if over is None or geom.inside(foot, x, y):
+                        continue
+                    found += 1
+                    mid = (x + over[0]) / 2, (y + over[1]) / 2
+                    self.assertFalse(geom.inside(rules[other], *mid), f"{other} cuts {name}: {mid}")
+        self.assertGreater(found, 1000)
 
     def test_the_published_gaps_are_closed(self):
         found = 0

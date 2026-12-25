@@ -9,7 +9,7 @@
   {"ring": [[-372.24, -66.12], [-370.51, -59.07], [-373.76, -58.27], [-371.3, -48.28], [-326.82, -59.25], [-329.01, -68.13], [-324.85, -69.16], [-326.86, -77.31]], "why": "The east block of the Maintenance Building: the outline runs under its walls."},
   {"ring": [[-319.54, -77.92], [-315.54, -60.73], [-288.4, -67.05], [-292.4, -84.24]], "why": "The cogeneration plant: the outline runs under its north wall."}
  ],
- "supersede": {
+ "supersede": { "earlier": [{"mark": "r1497cc2f", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "r3836065d", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}],
   "notes": "clip: the other models' terrain, asphalt and patches inside the outline. claim: southwest's yard, whose asphalt stopped at a slanting line through the pads and the court, and its asphalt beside the wall, which climbed 1 m up the bank.",
   "clip": ["Context_skirt", "M3a_north_LiDAR", "M3b_north_LiDAR", "WS60_terrain_edge_apron", "MH_ground_ortho2020", "North_ground_ortho2020", "by2_stitch_cover_mh", "bz_mh_cover_ground", "bz_terrain_1m_ext_rhd_south", "gb_panzer_footprint_underpatch", "gb_under_ground", "KY_college_ave_asphalt", "WS68_RHD_ground_northDTM", "WS74_cogen_lot_asphalt", "gb_cogen_paving", "SF north cap", "WS268_W72"],
   "drop": ["far_houses"],

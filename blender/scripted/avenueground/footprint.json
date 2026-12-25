@@ -617,8 +617,7 @@
    "quads",
    "streets"
   ],
-  "earlier": [
-   {"mark": "r8d268f7e", "why": "the outline before gatestreets took the ground south of the yards and the road's south edge at the west yards came down to the road's height"},
+  "earlier": [{"mark": "r30a6fc1b", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "rc2bbbed", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "r8d268f7e", "why": "the outline before gatestreets took the ground south of the yards and the road's south edge at the west yards came down to the road's height"},
    {"mark": "r99a7557b", "why": "the claim with that outline"}
   ],
   "volumes": [

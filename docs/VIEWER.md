@@ -895,7 +895,8 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   form, `GREEN` or the light on the leaves changes.
 - **Cards from close by.** On the lite profile a card stands 40 m from the eye, and for the first seconds of a visit nearer still, where a texel
   of its picture is several pixels wide. There the fragment shader draws leaves in place of the blur (`cardLeaves`): shapes as large as a leaf that lie every way, each
-  with a lightness of its own, as many of them as the picture says the crown is closed there. Needles are longer and thinner. A trunk has furrows in the colour of its
+  with a lightness of its own, as many of them as the picture says the crown is closed there. Needles are longer and thinner. A narrow tree's
+  picture is pressed together sideways, the leaves drawn on it are not (`cardSide`). A trunk has furrows in the colour of its
   bark (`trunkTone`; the mean of the wood in a picture is that of twigs), and where the shadow map draws, a high sun leaves it in the shade of its own crown (`CARD_STEM`): before that it was tan and light beside
   the dark trunks of the meshes. From 40 m on (on a screen 900 px high) tufts of leaves take their place, twice as large and then four times, each spot of a crown at a distance of its own, and past 160 to 400 m the picture is fine enough alone:
   without them a card at 90 m had less than half of the light and dark from pixel to pixel that the meshes have there. The sizes: UNVERIFIED. An eye in or under a crown would see a flat

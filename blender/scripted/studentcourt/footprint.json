@@ -121,7 +121,7 @@
    "quads",
    "scterrace"
   ],
-  "earlier": [{"mark": "r564e6622", "why": "the outline before it left Quad Road's mouth, the island and the road north of them to quadjunction, whose own outline, 0.1 m beside this one, takes the ground there"}, {"mark": "redaa4bf4", "why": "the claim with that outline"}],
+  "earlier": [{"mark": "r4da9b554", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "re4f578d6", "why": "the cut before it left the strips beside the neighbours that close them from their side: the two differ by less than 0.7 m2"}, {"mark": "r564e6622", "why": "the outline before it left Quad Road's mouth, the island and the road north of them to quadjunction, whose own outline, 0.1 m beside this one, takes the ground there"}, {"mark": "redaa4bf4", "why": "the claim with that outline"}],
   "volumes": [
    {
     "name": "old_court",

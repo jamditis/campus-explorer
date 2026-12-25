@@ -271,10 +271,11 @@ def lettering(name, p, ground):
 
 
 def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1f1ee", word=None,
-              unverified=True):  # fmt: skip
+              back=False, unverified=True):  # fmt: skip
     """A small sign (a parking rule, a crossing) on one square grey post: the plate is `width` wide
     and `board` high, its top at `height`, and faces `angle`. Two bars stand for its lettering.
-    With a `word` the plate has eight sides and the white word across it (a stop sign)."""
+    With a `word` the plate has eight sides and the white word across it (a stop sign); with `back`
+    its back is bare metal like the post, for a sign that people see from behind."""
     b, H = kit.Builder(_name(name, unverified)), height
     plate = kit.mat("sign", f"plate_{colour[1:]}", kit.srgb(colour), rough=0.45)
     _box(b, at, angle, (-0.025, 0.025), (-0.025, 0.025), (-0.05, H - 0.04), _m("galv"))
@@ -287,6 +288,10 @@ def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1
             v = [P(u, s, z) for u in (x, x + 0.004) for s, z in ring]
             sides = [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)]
             b.faces(v, [tuple(range(8, 16)), tuple(range(7, -1, -1)), *sides], m)
+        if back:
+            r = board / 2 / math.cos(math.pi / 8)
+            v = [P(0.0235, r * math.cos(a), mid + r * math.sin(a)) for a in turn]
+            b.faces(v, [tuple(range(7, -1, -1))], _m("galv"))
         high = board / 3
         for piece in letters.pieces(word, high):  # the reader in front has the word's start left
             v = [P(0.031, x * 0.72, mid - high / 2 + y) for x, y in piece]
@@ -461,7 +466,7 @@ def shelter(name, at, angle, length=3.6, width=1.5, height=2.5, *, colour="#2a2b
 KINDS = {
     "equipment_box": (equipment_box, ("length", "width", "height", "colour", "footing")),
     "cover": (cover, ("length", "width", "colour")),
-    "post_sign": (post_sign, ("width", "board", "height", "colour", "word")),
+    "post_sign": (post_sign, ("width", "board", "height", "colour", "word", "back")),
     "hall_sign": (hall_sign, ("width", "board", "clear", "words", "band", "colour")),
     "planter": (planter, ("width", "height", "colour", "square")),
     "hydrant": (hydrant, ("height", "colour")),

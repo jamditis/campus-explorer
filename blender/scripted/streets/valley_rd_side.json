@@ -1,0 +1,614 @@
+{
+ "zone": "valley_rd_side",
+ "notes": "The east side of Valley Road by the houses of valleyhouses, written by hand beside the network's plan (sn_roads.json): three garden walks that come down about a metre from the public walk inside this area, a few steps each, and the utility poles, placed where the wires of the 2023 scan have their high points.",
+ "surfaces": [
+  {
+   "name": "sn garden walk 1 steps 1 opening",
+   "kind": "concrete",
+   "ring": [
+    [
+     62.77,
+     -116.69
+    ],
+    [
+     63.89,
+     -117.3
+    ],
+    [
+     64.42,
+     -116.34
+    ],
+    [
+     63.29,
+     -115.73
+    ]
+   ],
+   "opening": true,
+   "layer": 9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 1 part 1",
+   "kind": "concrete",
+   "ring": [
+    [
+     62.58,
+     -115.34
+    ],
+    [
+     63.29,
+     -115.73
+    ],
+    [
+     62.77,
+     -116.69
+    ],
+    [
+     62.06,
+     -116.3
+    ]
+   ],
+   "field": "sn garden walk 1 part 1",
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 1 part 2",
+   "kind": "concrete",
+   "ring": [
+    [
+     64.43,
+     -116.34
+    ],
+    [
+     65.01,
+     -116.66
+    ],
+    [
+     64.47,
+     -117.62
+    ],
+    [
+     63.89,
+     -117.3
+    ]
+   ],
+   "field": "sn garden walk 1 part 2",
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 4 steps 1 opening",
+   "kind": "concrete",
+   "ring": [
+    [
+     21.39,
+     -196.86
+    ],
+    [
+     22.22,
+     -197.83
+    ],
+    [
+     23.06,
+     -197.12
+    ],
+    [
+     22.23,
+     -196.14
+    ]
+   ],
+   "opening": true,
+   "layer": 9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 4 part 1",
+   "kind": "concrete",
+   "ring": [
+    [
+     21.21,
+     -194.95
+    ],
+    [
+     21.53,
+     -195.32
+    ],
+    [
+     22.23,
+     -196.14
+    ],
+    [
+     21.39,
+     -196.86
+    ],
+    [
+     20.69,
+     -196.04
+    ],
+    [
+     20.37,
+     -195.65
+    ]
+   ],
+   "field": "sn garden walk 4 part 1",
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 4 part 2",
+   "kind": "concrete",
+   "ring": [
+    [
+     23.06,
+     -197.12
+    ],
+    [
+     23.38,
+     -197.49
+    ],
+    [
+     22.54,
+     -198.21
+    ],
+    [
+     22.22,
+     -197.84
+    ]
+   ],
+   "field": "sn garden walk 4 part 2",
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 4b steps 1 opening",
+   "kind": "concrete",
+   "ring": [
+    [
+     15.98,
+     -210.94
+    ],
+    [
+     14.46,
+     -210.11
+    ],
+    [
+     13.93,
+     -211.07
+    ],
+    [
+     15.45,
+     -211.9
+    ]
+   ],
+   "opening": true,
+   "layer": 9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  },
+  {
+   "name": "sn garden walk 4b part 2",
+   "kind": "concrete",
+   "ring": [
+    [
+     13.94,
+     -211.07
+    ],
+    [
+     13.32,
+     -210.73
+    ],
+    [
+     13.06,
+     -210.59
+    ],
+    [
+     13.58,
+     -209.63
+    ],
+    [
+     13.84,
+     -209.77
+    ],
+    [
+     14.46,
+     -210.11
+    ]
+   ],
+   "field": "sn garden walk 4b part 2",
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)"
+  }
+ ],
+ "fields": {
+  "sn garden walk 1 steps 1 top": [
+   [
+    62.45,
+    -116.52,
+    109.62
+   ],
+   [
+    62.98,
+    -115.55,
+    109.62
+   ],
+   [
+    64.21,
+    -117.48,
+    109.62
+   ],
+   [
+    64.73,
+    -116.51,
+    109.62
+   ]
+  ],
+  "sn garden walk 1 steps 1 foot": [
+   [
+    62.45,
+    -116.52,
+    108.8
+   ],
+   [
+    62.98,
+    -115.55,
+    108.8
+   ],
+   [
+    64.21,
+    -117.48,
+    108.8
+   ],
+   [
+    64.73,
+    -116.51,
+    108.8
+   ]
+  ],
+  "sn garden walk 1 part 1": [
+   [
+    62.06,
+    -116.3,
+    109.72
+   ],
+   [
+    62.59,
+    -115.34,
+    109.72
+   ],
+   [
+    62.77,
+    -116.69,
+    109.62
+   ],
+   [
+    63.29,
+    -115.73,
+    109.62
+   ]
+  ],
+  "sn garden walk 1 part 2": [
+   [
+    63.89,
+    -117.3,
+    108.8
+   ],
+   [
+    64.42,
+    -116.34,
+    108.8
+   ],
+   [
+    64.47,
+    -117.62,
+    108.71
+   ],
+   [
+    65.0,
+    -116.66,
+    108.71
+   ]
+  ],
+  "sn garden walk 4 steps 1 top": [
+   [
+    21.16,
+    -196.58,
+    112.11
+   ],
+   [
+    22.0,
+    -195.87,
+    112.11
+   ],
+   [
+    22.46,
+    -198.11,
+    112.11
+   ],
+   [
+    23.29,
+    -197.39,
+    112.11
+   ]
+  ],
+  "sn garden walk 4 steps 1 foot": [
+   [
+    21.16,
+    -196.58,
+    111.28
+   ],
+   [
+    22.0,
+    -195.87,
+    111.28
+   ],
+   [
+    22.46,
+    -198.11,
+    111.28
+   ],
+   [
+    23.29,
+    -197.39,
+    111.28
+   ]
+  ],
+  "sn garden walk 4 part 1": [
+   [
+    20.37,
+    -195.66,
+    112.19
+   ],
+   [
+    21.21,
+    -194.95,
+    112.19
+   ],
+   [
+    21.39,
+    -196.86,
+    112.11
+   ],
+   [
+    22.23,
+    -196.14,
+    112.11
+   ]
+  ],
+  "sn garden walk 4 part 2": [
+   [
+    22.22,
+    -197.83,
+    111.28
+   ],
+   [
+    23.06,
+    -197.12,
+    111.28
+   ],
+   [
+    22.54,
+    -198.21,
+    111.2
+   ],
+   [
+    23.38,
+    -197.5,
+    111.2
+   ]
+  ],
+  "sn garden walk 4b steps 1 top": [
+   [
+    16.1,
+    -211.0,
+    112.56
+   ],
+   [
+    15.57,
+    -211.97,
+    112.56
+   ],
+   [
+    14.34,
+    -210.04,
+    112.56
+   ],
+   [
+    13.81,
+    -211.01,
+    112.56
+   ]
+  ],
+  "sn garden walk 4b steps 1 foot": [
+   [
+    16.1,
+    -211.0,
+    111.22
+   ],
+   [
+    15.57,
+    -211.97,
+    111.22
+   ],
+   [
+    14.34,
+    -210.04,
+    111.22
+   ],
+   [
+    13.81,
+    -211.01,
+    111.22
+   ]
+  ],
+  "sn garden walk 4b part 2": [
+   [
+    14.46,
+    -210.11,
+    112.56
+   ],
+   [
+    13.93,
+    -211.07,
+    112.56
+   ],
+   [
+    13.58,
+    -209.62,
+    112.64
+   ],
+   [
+    13.05,
+    -210.59,
+    112.64
+   ]
+  ]
+ },
+ "buildings": [
+  {
+   "name": "sn garden walk 1 steps 1",
+   "style": "court_steps",
+   "line": [
+    [
+     63.33,
+     -117.0
+    ],
+    [
+     63.86,
+     -116.03
+    ]
+   ],
+   "run": 1.28,
+   "risers": 5,
+   "upper": "sn garden walk 1 steps 1 top",
+   "lower": "sn garden walk 1 steps 1 foot",
+   "evidence": "2023 scan: the ground climbs 0.8 m in 1.3 m there",
+   "unverified": "steps, their number and stone"
+  },
+  {
+   "name": "sn garden walk 4 steps 1",
+   "style": "court_steps",
+   "line": [
+    [
+     21.81,
+     -197.34
+    ],
+    [
+     22.64,
+     -196.63
+    ]
+   ],
+   "run": 1.28,
+   "risers": 5,
+   "upper": "sn garden walk 4 steps 1 top",
+   "lower": "sn garden walk 4 steps 1 foot",
+   "evidence": "2023 scan: the ground climbs 0.8 m in 1.4 m there",
+   "unverified": "steps, their number and stone"
+  },
+  {
+   "name": "sn garden walk 4b steps 1",
+   "style": "court_steps",
+   "line": [
+    [
+     14.69,
+     -211.49
+    ],
+    [
+     15.22,
+     -210.52
+    ]
+   ],
+   "run": 1.73,
+   "risers": 8,
+   "upper": "sn garden walk 4b steps 1 top",
+   "lower": "sn garden walk 4b steps 1 foot",
+   "evidence": "2023 scan: the ground climbs 1.3 m in 1.7 m there",
+   "unverified": "steps, their number and stone"
+  }
+ ],
+ "points": [
+  {
+   "name": "sn utility pole 1",
+   "kind": "utility_pole",
+   "at": [
+    -41.52,
+    -315.16
+   ],
+   "angle": 61.6,
+   "height": 15.7,
+   "evidence": "2023 scan: high point of the wires, cross arm seen",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 2",
+   "kind": "utility_pole",
+   "at": [
+    -21.52,
+    -278.11
+   ],
+   "angle": 62.5,
+   "height": 16.0,
+   "evidence": "2023 scan: high point of the wires, cross arm seen",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 3",
+   "kind": "utility_pole",
+   "at": [
+    -8.59,
+    -252.03
+   ],
+   "angle": 63.5,
+   "height": 15.5,
+   "evidence": "2023 scan: high point of the wires, cross arm seen",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 4",
+   "kind": "utility_pole",
+   "at": [
+    8.46,
+    -218.07
+   ],
+   "angle": 63.0,
+   "height": 15.7,
+   "evidence": "2023 scan: high point of the wires, cross arm seen",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 5",
+   "kind": "utility_pole",
+   "at": [
+    29.87,
+    -176.57
+   ],
+   "angle": 61.8,
+   "height": 15.9,
+   "evidence": "2023 scan: high point of the wires, reckoned from the sag of the wires on both sides",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 6",
+   "kind": "utility_pole",
+   "at": [
+    48.03,
+    -144.3
+   ],
+   "angle": 55.6,
+   "height": 16.3,
+   "evidence": "2023 scan: high point of the wires, cross arm seen",
+   "unverified": "trunk hidden from the scan: where its foot stands to .3 m; what hangs on it"
+  },
+  {
+   "name": "sn utility pole 7",
+   "kind": "utility_pole",
+   "at": [
+    58.35,
+    -135.01
+   ],
+   "angle": 42.0,
+   "height": 15.7,
+   "evidence": "2023 scan: high point of the wires, cross arm and trunk seen",
+   "unverified": "what hangs on it"
+  }
+ ]
+}

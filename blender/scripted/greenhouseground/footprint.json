@@ -5,7 +5,7 @@
  "own_tiles": true,
  "own_tiles_why": "No scripted area has ground here: its objects go in tiles of their own.",
  "free_edges": [{"ring": [[-198.49, 714.1], [-175.61, 706.68], [-173.82, 712.19], [-196.7, 719.62]], "why": "under the greenhouse: the ground ends inside its walls"}],
- "supersede": {
+ "supersede": { "earlier": [{"mark": "r329eadd0", "why": "the cut before it left the strip beside childrensground to it, which closes the gap from its side: it took more of that strip and nothing else"}],
   "notes": "clip: the other models' terrain inside the outline and the edge of the first car park, which ran up to 1.5 m into the yard.",
   "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "North_ground_ortho2020", "MH_ground_ortho2020", "KQ Lot 28S asphalt", "KR Lot 28S stall stripes"],
   "drop": ["far_houses"],

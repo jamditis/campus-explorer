@@ -1,0 +1,40 @@
+{
+ "zone": "quarrywall footprint",
+ "notes": "The rock wall behind Lot 60, up to 18 m high, with the strip of grass at its foot and the edge of the wood over it, and the wall between the lot and the upper yard at its north end.",
+ "footprint": [
+  [-348.5, 1447.0], [-344.0, 1456.0], [-338.0, 1463.5], [-333.0, 1469.0], [-325.0, 1472.0], [-313.5, 1475.0], [-311.5, 1484.0], [-308.5, 1496.0],
+  [-305.5, 1505.0], [-299.0, 1519.0], [-290.0, 1530.0], [-281.5, 1539.0], [-277.0, 1547.0], [-272.5, 1556.0], [-268.0, 1565.0], [-264.0, 1573.0],
+  [-258.5, 1583.0], [-255.5, 1591.0], [-251.5, 1596.5], [-247.0, 1598.2], [-243.5, 1595.2], [-239.0, 1592.4], [-233.6, 1590.3], [-230.0, 1589.8],
+  [-230.0, 1588.59], [-233.03, 1582.55], [-232.96, 1582.52], [-238.5, 1580.5], [-242.5, 1570.0], [-244.5, 1560.0], [-245.6, 1553.0], [-247.4, 1546.0],
+  [-251.4, 1538.5], [-253.7, 1533.4], [-262.0, 1528.5], [-272.5, 1519.0], [-283.5, 1507.5], [-290.3, 1494.5], [-290.9, 1488.2], [-292.2, 1482.0],
+  [-292.5, 1477.5], [-291.7, 1472.5], [-289.4, 1468.4], [-294.0, 1462.0], [-296.5, 1455.0], [-299.0, 1449.0], [-310.0, 1446.5], [-325.0, 1444.0],
+  [-336.0, 1440.0], [-343.3, 1433.0], [-349.8, 1441.0]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "It takes the rim of the area lot60 over (claim), whose tiles need not be exported again: its objects go in tiles of their own.",
+ "build_after": ["lot60", "yardhouseground"],
+ "supersede": {
+  "notes": "clip: the far ground, which fell into a ditch up to 11 m deep behind the lot's edge. claim: the rim of the area lot60, whose edge had that far ground's heights and stood as a green cone 12 m over the lot at (-257, 1547). closes_gap_to: the upper yard (yardhouseground). volumes: the trees that stood on the old ground; they stand here anew.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "tuck": 0.5,
+  "claim": ["lot60"],
+  "closes_gap_to": ["yardhouseground"],
+  "volumes": [
+   {
+    "name": "qw_trees_on_the_old_ground",
+    "ring": [
+     [-348.5, 1447.0], [-344.0, 1456.0], [-338.0, 1463.5], [-333.0, 1469.0], [-325.0, 1472.0], [-313.5, 1475.0], [-311.5, 1484.0], [-308.5, 1496.0],
+     [-305.5, 1505.0], [-299.0, 1519.0], [-290.0, 1530.0], [-281.5, 1539.0], [-277.0, 1547.0], [-272.5, 1556.0], [-268.0, 1565.0], [-264.0, 1573.0],
+     [-258.5, 1583.0], [-255.5, 1591.0], [-251.5, 1596.5], [-247.0, 1598.2], [-243.5, 1595.2], [-239.0, 1592.4], [-233.6, 1590.3], [-230.0, 1589.8],
+     [-230.0, 1588.59], [-233.03, 1582.55], [-232.96, 1582.52], [-238.5, 1580.5], [-242.5, 1570.0], [-244.5, 1560.0], [-245.6, 1553.0], [-247.4, 1546.0],
+     [-251.4, 1538.5], [-253.7, 1533.4], [-262.0, 1528.5], [-272.5, 1519.0], [-283.5, 1507.5], [-290.3, 1494.5], [-290.9, 1488.2], [-292.2, 1482.0],
+     [-292.5, 1477.5], [-291.7, 1472.5], [-289.4, 1468.4], [-294.0, 1462.0], [-296.5, 1455.0], [-299.0, 1449.0], [-310.0, 1446.5], [-325.0, 1444.0],
+     [-336.0, 1440.0], [-343.3, 1433.0], [-349.8, 1441.0]
+    ],
+    "keep": ["^(?!Tree_)"],
+    "scripted": "shared",
+    "why": "trees of the area lot60 and of older models that stood on the old rim, up to 11 m too low: the same trees stand on the new ground"
+   }
+  ]
+ }
+}

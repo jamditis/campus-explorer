@@ -1,0 +1,38 @@
+{
+ "zone": "si_quad_road",
+ "notes": "Quad Road from the foot of the diner's drive (x 18.5) to the broad walk, with the six angled stalls on its north side, the exit lane from Lot 17 with its island and stop bar, the south walk, and the bank between the road and Lot 17 with its conifers. The road ends flush with the broad walk of the area reidground: no kerb across the way people take. In the photograph of August 2026 the road is newer and darker than the lane, and the lane's middle line is gone.",
+ "surfaces": [
+  {"name": "si lawn", "kind": "lawn", "ring": [[-28, 326], [192, 326], [192, 458], [-28, 458]], "layer": 0, "evidence": "NJ 2020 ortho"},
+  {"name": "si Quad Road", "kind": "asphalt", "road": true, "layer": 3, "ring": [[13.5, 366.1], [15.3, 365.95], [22.2, 371.2, 0.5], [44.4, 368.05, 0.5], [46.1, 365.95, 0.5], [40.65, 362.47, 0.4], [50.95, 360.7, 10.0], [56.6, 374.1], [57.0, 375.5], [64.6, 375.5], [64.02, 373.1], [60.67, 365.3, 8.0], [63.02, 358.5], [65, 352], [62, 346], [46.5, 354.62], [28.0, 358.1, 60.0], [17.5, 358.68], [13.5, 358.9]], "evidence": "NJ 2020 ortho (0.075 m); photograph of August 2026 (kerb of the exit lane)"},
+  {"name": "si walk along Quad Road, south", "kind": "concrete", "layer": 4.95, "ring": [[17.5, 358.68], [28.0, 358.1, 60.0], [46.6, 354.6], [46.2, 352.7], [28.0, 356.3, 60.0], [17.5, 356.93]], "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "its joints"},
+  {"name": "si earth along the exit lane", "kind": "mulch", "layer": 1, "colour": "#7a6347", "ring": [[46.2, 366.0], [40.9, 362.3], [50.95, 360.5, 10.2], [57.0, 374.6], [54.6, 375.2], [51.0, 367.2, 6.0]], "evidence": "NJ 2020 ortho: bare brown strip behind the kerb", "unverified": "what covers it"},
+  {"name": "si needles under the conifers", "kind": "mulch", "layer": 1, "colour": "#7a6347", "ring": [[30.0, 371.6, 1.5], [36.0, 371.0, 1.5], [37.4, 378.6, 2.0], [34.0, 380.6, 1.5], [31.4, 376.5]], "evidence": "NJ 2020 ortho: bare brown ground", "unverified": "what covers it"}
+ ],
+ "curbs": [
+  {"name": "si kerb of the stalls and the exit lane", "path": [[15.3, 365.95], [22.2, 371.2, 0.5], [44.4, 368.05, 0.5], [46.1, 365.95, 0.5], [40.65, 362.47, 0.4], [50.95, 360.7, 10.0], [56.9, 374.8]], "evidence": "NJ 2020 ortho"},
+  {"name": "si kerb of Quad Road, south", "path": [[18.4, 358.62], [28.0, 358.1, 60.0], [46.45, 354.62]], "evidence": "NJ 2020 ortho"},
+  {"name": "si kerb between the exit lane and the walkway", "path": [[62.9, 358.5], [60.55, 365.3, 8.0], [73.7, 395.9], [79.42, 409.6]], "fall": [1.5, 1.5], "evidence": "photograph of August 2026 up to (62.9, 370.5); NJ 2020 ortho and 3DEP 2017 LiDAR (0.13 m) beyond"}
+ ],
+ "points": [
+  {"name": "si conifer on the bank 1", "kind": "tree", "at": [22.2, 380.8], "height": 15.3, "crown": 12.0, "species": "white_pine", "evidence": "3DEP 2017 LiDAR; dark green in the leafless NJ 2020 ortho", "unverified": "species: a conifer"},
+  {"name": "si conifer on the bank 2", "kind": "tree", "at": [32.2, 378.8], "height": 14.8, "crown": 9.0, "species": "white_pine", "evidence": "3DEP 2017 LiDAR; dark green in the leafless NJ 2020 ortho", "unverified": "species: a conifer"},
+  {"name": "si conifer on the bank 3", "kind": "tree", "at": [40.5, 376.8], "height": 14.3, "crown": 10.0, "species": "white_pine", "evidence": "3DEP 2017 LiDAR; dark green in the leafless NJ 2020 ortho", "unverified": "species: a conifer"},
+  {"name": "si conifer on the bank 4", "kind": "tree", "at": [47.4, 375.3], "height": 9.5, "crown": 9.0, "species": "white_pine", "evidence": "3DEP 2017 LiDAR; dark green in the leafless NJ 2020 ortho", "unverified": "species: a conifer"},
+  {"name": "si conifer on the bank 5", "kind": "tree", "at": [17.6, 373.6], "height": 11.5, "crown": 7.5, "species": "white_pine", "evidence": "3DEP 2017 LiDAR; dark green in the leafless NJ 2020 ortho", "unverified": "species: a conifer"},
+  {"name": "si lamp at the exit lane", "kind": "post_lamp", "at": [62.91, 361.72], "height": 4.55, "evidence": "photograph of August 2026"},
+  {"name": "si blue bin at the walkway", "kind": "litter_bin", "at": [69.91, 362.16], "colour": "#1f4e9e", "evidence": "photograph of August 2026"},
+  {"name": "si red bin at the walkway", "kind": "litter_bin", "at": [69.97, 361.36], "colour": "#a32a2a", "evidence": "photograph of August 2026"},
+  {"name": "si stop sign at Quad Road", "kind": "post_sign", "word": "STOP", "colour": "#b3202c", "back": true, "at": [69.64, 355.79], "angle": -22, "width": 0.78, "board": 0.78, "height": 2.7, "evidence": "photograph of August 2026: seen from the back, bare metal", "unverified": "its face"}
+ ],
+ "markings": [
+  {"name": "si Quad Road new asphalt", "type": "area", "colour": "#5d5b58", "ring": [[13, 358.4], [18.6, 358.4], [28, 355], [46, 352], [60, 350], [63.2, 358.2], [61.3, 359.3], [48.7, 362.0], [40.65, 362.4], [36.2, 363.25], [28.3, 364.85], [19.0, 365.55], [13, 366.3]], "evidence": "NAIP August 2023: laid new, darker than the lots; photograph of August 2026: dark up to the joint across the mouth of the exit lane", "unverified": "its exact shade: 0.7 of the old asphalt beside it, as in the photograph"},
+  {"name": "si Quad Road stall divider 1", "type": "line", "path": [[19.6, 365.45], [26.6, 370.55]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Quad Road stall divider 2", "type": "line", "path": [[23.95, 364.95], [30.5, 369.95]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Quad Road stall divider 3", "type": "line", "path": [[28.3, 364.75], [35.0, 369.4]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Quad Road stall divider 4", "type": "line", "path": [[32.2, 363.85], [39.4, 368.75]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Quad Road stall divider 5", "type": "line", "path": [[36.1, 363.15], [43.9, 368.15]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)"},
+  {"name": "si Quad Road stop bar of the exit lane", "type": "line", "path": [[50.95, 363.6], [55.45, 361.95]], "width": 0.45, "colour": "white", "evidence": "NJ 2020 ortho; photograph of August 2026: worn, still there"},
+  {"name": "si Quad Road line of the exit lane 1", "type": "line", "path": [[57.0, 376.2], [63.7, 373.55]], "width": 0.14, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "that it is still there in 2026"},
+  {"name": "si Quad Road line of the exit lane 2", "type": "line", "path": [[60.2, 373.1], [63.0, 372.0]], "width": 0.14, "colour": "white", "evidence": "NJ 2020 ortho (0.075 m)", "unverified": "that it is still there in 2026"}
+ ]
+}

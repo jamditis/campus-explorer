@@ -1,6 +1,6 @@
 {
  "zone": "reidground",
- "notes": "The ground round Irvin D. Reid Hall as far as people walk there: the broad walk from the Student Center to Quad Road, the forecourt before the west entrance with its two arms and its beds, the curved walk to Richardson Hall, Quad Road from the broad walk to Stone Street with its kerbs, the walk on its north side and the small plaza there, the lawn between the road and the hall, the community garden west of the broad walk, the paved yard between the two halls, and on the east side the sunken floor at the corner, the walk along the wall, the asphalt lane at the loading dock and the walk to Stone Street. Heights from the 2017 LiDAR (the scan of 2023 ends south of here); outlines from the NJ 2020 ortho and a drone photograph of July 2017 laid flat.",
+ "notes": "The ground round Irvin D. Reid Hall as far as people walk there: the broad walk from the Student Center to Quad Road, the forecourt before the west entrance with its two arms and its beds, the curved walk to Richardson Hall, Quad Road from the broad walk to Stone Street with its kerbs, the walk on its north side and the small plaza there, the lawn between the road and the hall, the community garden west of the broad walk, the paved yard between the two halls, and on the east side the sunken floor at the corner, the walk along the wall, the asphalt lane at the loading dock and the walk to Stone Street. Heights from the 2017 LiDAR (the scan of 2023 ends south of here); outlines from the NJ 2020 ortho and a drone photograph of July 2017 laid flat. The lawn behind the north walk and the north part of the small plaza lie inside the fence of the building site and belong to sciencesite.",
  "footprint": [
   [
    42.16,
@@ -275,16 +275,20 @@
    332.87
   ],
   [
-   129.04,
-   341.14
+   124.3,
+   334.65
   ],
   [
-   116.65,
-   346.49
+   115.75,
+   335.5
   ],
   [
-   113.24,
-   338.59
+   68.1,
+   356.85
+  ],
+  [
+   67.55,
+   358.3
   ],
   [
    62.84,
@@ -367,6 +371,16 @@
    "quads",
    "stonebohn",
    "studentcourt"
+  ],
+  "earlier": [{"mark": "r3df1d06b", "why": "the cut before it left the strip beside the neighbours to them, who close the gap from their side: it took more of that strip and nothing else"}, {"mark": "r81c7b38", "why": "the claim with that cut"},
+   {
+    "mark": "r9722129c",
+    "why": "the outline before sciencesite took the ground along the building site's fence"
+   },
+   {
+    "mark": "r4e34212d",
+    "why": "the claim with that outline"
+   }
   ]
  }
 }

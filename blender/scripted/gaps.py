@@ -3,7 +3,9 @@ cannot share an edge). Left open, that gap shows as a slot in the road, with a s
 ground standing in it. An area names the neighbours it closes the gap to (footprint.json supersede
 `closes_gap_to`): its cut then takes the strip (supersede.py), the edge reads the neighbour's
 ground across the gap (edge.py REACH) and its ground reaches under the neighbour's edge
-(ground.py). Pure, tested in tests/py/test_gaps.py."""
+(ground.py). Only one of two neighbours does this. A cut also spares the strip where a neighbour
+closes the gap from its side (`closed`, `kept`): an older area's outline can lie on the same line,
+and two cuts over one strip would leave the slot open. Pure, tested in tests/py/test_gaps.py."""
 
 import math
 
@@ -43,10 +45,48 @@ def across(point, neighbours, over):
     return None
 
 
-def closed(ring, neighbours, over=CUT):
+def _spare(ring, there, kept):
+    """`ring` and `there` (where the cut moves each corner) without the strips that the outlines
+    `kept` close from their side: a run beside one gets a corner where that outline begins or ends,
+    and the corners along it stay where they are."""
+    pts, to = [], []
+    for i, p in enumerate(ring):
+        j = (i + 1) % len(ring)
+        (ax, ay), (bx, by) = p[:2], ring[j][:2]
+        long = math.hypot(bx - ax, by - ay)
+        run = [(p, there[i], True)]
+        if there[i] and there[j] and long > 1e-9:
+            at = set()
+            for x, y in (q[:2] for other in kept for q in other):
+                t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long
+                off = abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / long
+                if off <= REACH:
+                    at.update(round(t + d, 3) for d in (-CORNER, 0.0, CORNER))
+            for t in (t / long for t in sorted(at) if 1e-3 < t < long - 1e-3):
+                along = [
+                    (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                    for a, b in ((p, ring[j]), (there[i], there[j]))
+                ]
+                run.append((*along, False))
+        for here, q, own in run:
+            pts.append((here, own))
+            to.append(None if q is None or across(here, kept, 0.0) else q)
+    n = len(pts)
+    need = [
+        i
+        for i in range(n)
+        if pts[i][1] or not (to[i] is None) == (to[i - 1] is None) == (to[(i + 1) % n] is None)
+    ]
+    return [pts[i][0] for i in need], [to[i] for i in need]
+
+
+def closed(ring, neighbours, over=CUT, kept=()):
     """The outline `ring` with its corners beside a gap moved across it. Where a gap begins or ends
-    the outline steps straight across, so that nothing inside `ring` is lost."""
+    the outline steps straight across, so that nothing inside `ring` is lost. It stays where one of
+    the outlines `kept` lies across the gap: those neighbours close it themselves."""
     there = [across(p, neighbours, over) for p in ring]
+    if kept:
+        ring, there = _spare(ring, there, kept)
     out = []
     for i, p in enumerate(ring):
         here, q = (p[0], p[1]), there[i]

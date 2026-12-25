@@ -1,8 +1,7 @@
 {
  "zone": "bl_footprint",
- "notes": "The ground round Blanton Hall: from Lot 17's kerb and Webster Road to Stone Street, and south over the plaza to the square planter. It holds the ground this area had before (the ground round and under the hall that no other area had) and takes over from webster and the north-east area what lies round it: their plaza, walks and lawns were laid out before the photographs of the hall were placed. The outline runs inside the ground of the two on every side, a little into the asphalt at the kerbs, and meets the published ground there at its own heights (edge_heights.json).",
+ "notes": "The ground round Blanton Hall: from Lot 17's kerb and Webster Road to Stone Street, and south over the plaza to the square planter. It holds the ground this area had before (the ground round and under the hall that no other area had) and takes over from webster and the north-east area what lies round it: their plaza, walks and lawns were laid out before the photographs of the hall were placed. The outline runs inside the ground of the two on every side, a little into the asphalt at the kerbs, and meets the published ground there at its own heights (edge_heights.json). The lawn south-west of the plaza lies inside the fence of the building site and belongs to sciencesite; the strip of 0.6 m in which the plaza's lamps stand is still here.",
  "footprint": [
-  [75.1, 400.0],
   [82.726, 417.223],
   [91.9, 437.7],
   [77.55, 444.1],
@@ -54,13 +53,13 @@
   [178.4, 395.3],
   [165.0, 388.6],
   [155.4, 386.4],
-  [151.0, 387.6],
-  [143.0, 396.6],
-  [123.5, 404.8],
-  [110.0, 402.3],
-  [90.4, 396.0],
-  [85.6, 397.0],
-  [82.35, 398.4]
+  [154.84, 386.18],
+  [147.933, 403.748],
+  [122.243, 414.849],
+  [88.471, 401.103],
+  [83.3, 403.43],
+  [84.2, 407.9],
+  [79.42, 409.75]
  ],
  "own_tiles": true,
  "own_tiles_why": "It takes over parts of webster's and the north-east area's ground (claim), which share their tiles with many other areas: its objects go in tiles of their own.",
@@ -85,7 +84,9 @@
    {
     "mark": "r135973dd",
     "why": "the outline before this area took over the ground round the hall from its neighbours: it lies inside today's"
-   }
+   },
+   {"mark": "rd5509619", "why": "the outline before sciencesite took the ground inside the building site's fence and before it"},
+   {"mark": "ra50b332d", "why": "the claim with that outline"}
   ],
   "volumes": [
    {

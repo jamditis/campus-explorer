@@ -31,6 +31,11 @@ SEAM = 0.15  # paving meets a neighbour flush only when they are this close in h
 EDGE_TUCK = 0.02
 # metres from an edge shared with another scripted area over which the tuck fades in
 EDGE_TUCK_FADE = 1.0
+# the neighbour's ground this far over the footprint edge gets a face up to it, seen from this side;
+# at 5 cm the steps below it showed the sky through as white slits along a road's verge. A tucked
+# edge lies EDGE_TUCK under its neighbour by intent: without the 2 mm over it, rounding stood a
+# 4 cm face on every other piece of such an edge, a dark line in the lawn
+BANK = EDGE_TUCK + 0.002
 LEVEL_PCT = 10  # percentile of the shore's ground that sets a water level (see shore_level)
 CAP_GAP = 0.03  # ground held this far below a cap's top (the rows of a seating bowl)
 CAP_EDGE = 0.05  # a point this close to a cap's outline is held by it too
@@ -172,6 +177,27 @@ def _project(ring, px, py):
         best[hit] = dist[hit]
         out[hit] = q[hit]
     return out
+
+
+def unscanned(lidar_npz, ring, cell=4.0, reach=2):
+    """Share of the footprint `ring` with no return of any kind (a roof counts) within `reach`
+    cells. Where the scan is silent the ground is filled in from round it, so a file cut down to one
+    corner of an area gives level roads at that corner's height without a word: build.py asks here
+    first."""
+    z = np.load(lidar_npz)
+    pts, ring = z["pts"][:, :2], np.asarray(ring, float)[:, :2]
+    (x0, y0), (x1, y1) = ring.min(0), ring.max(0)
+    nx, ny = int((x1 - x0) / cell) + 1, int((y1 - y0) / cell) + 1
+    col, row = np.floor((pts[:, 0] - x0) / cell), np.floor((y1 - pts[:, 1]) / cell)
+    ok = (col >= -reach) & (col < nx + reach) & (row >= -reach) & (row < ny + reach)
+    col, row = col[ok].astype(int) + 2 * reach, row[ok].astype(int) + 2 * reach
+    near = np.zeros((ny + 4 * reach, nx + 4 * reach), bool)
+    for dj in range(-reach, reach + 1):
+        for di in range(-reach, reach + 1):
+            near[row + dj, col + di] = True
+    own = _cells([ring], x0, y1, nx, ny, cell)
+    seen = near[2 * reach : -2 * reach, 2 * reach : -2 * reach]
+    return float((own & ~seen).sum() / max(own.sum(), 1))
 
 
 def _cells(rings, x0, y1, nx, ny, cell):
@@ -779,6 +805,12 @@ class Terrain:
         here = _sample(self.rough, x[ok], y[ok], self.x0, self.y1, self.cell)
         out[ok] = np.where(self.relative[s], here + self.edge[s, 2], self.edge[s, 2])
         return out
+
+    @staticmethod
+    def stands_over(up, z):
+        """Whether the neighbour's ground (heights `up` at the two ends of an edge) stands over
+        this area's edge (`z`) by more than the tuck, so that the edge needs a face up to it."""
+        return bool(np.isfinite(up).all() and (np.asarray(up) - np.asarray(z)).max() > BANK)
 
     def _nearest(self, x, y, edge_d=None):
         """Index of the nearest edge sample within REACH of each point, -1 where there is none.
