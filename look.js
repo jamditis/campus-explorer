@@ -568,38 +568,42 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function cityLights(m) {
     if (m.userData.city) return;
     m.userData.city = true;
-    const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+    const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m), panes = !!m.userData.panes;
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
       sh.uniforms.cityK = CITY;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vCiPos; varying vec3 vCiNrm;')
+        .replace('#include <common>', `#include <common>\nvarying vec3 vCiPos; varying vec3 vCiNrm;${panes ? ' attribute vec2 pane; varying vec2 vPane;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vec4 ciW = vec4(transformed, 1.0); vec3 ciN = objectNormal;
           #ifdef USE_INSTANCING
             ciW = instanceMatrix * ciW; ciN = mat3(instanceMatrix) * ciN;
           #endif
-          vCiPos = (modelMatrix * ciW).xyz; vCiNrm = mat3(modelMatrix) * ciN;`);
+          vCiPos = (modelMatrix * ciW).xyz; vCiNrm = mat3(modelMatrix) * ciN;${panes ? ' vPane = pane;' : ''}`);
+      // houses: windows on walls only. The town's have their own grid (viewer/house-math.js), others cells of 3 m by 2.8 m
+      // storeys. `ciWin`: this pixel is glass; from afar, where a cell is a pixel or two, its share of the wall
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform float cityK; varying vec3 vCiPos; varying vec3 vCiNrm;
+          uniform float cityK; varying vec3 vCiPos; varying vec3 vCiNrm;${panes ? ' varying vec2 vPane;' : ''}
           float ciHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec2 ciC = vec2(0.0); float ciWin = 0.0, ciBlur = 0.0, ciTrim = 0.0; vec3 ciNn = normalize(vCiNrm);
+          ${panes ? `ciC = vPane; vec2 ciF = fract(ciC); if (min(ciC.x, ciC.y) >= 0.0) { // a pane, and the white boards round it
+            ciWin = step(0.31, ciF.x) * step(ciF.x, 0.69) * step(0.2, ciF.y) * step(ciF.y, 0.72);
+            ciTrim = step(0.27, ciF.x) * step(ciF.x, 0.73) * step(0.155, ciF.y) * step(ciF.y, 0.765) - ciWin;
+          }`
+    : `ciC = vec2(dot(vCiPos.xz, normalize(vec2(-ciNn.z, ciNn.x) + 1e-5)) / 3.0, vCiPos.y / 2.8); vec2 ciF = fract(ciC); if (abs(ciNn.y) < 0.5)
+            ciWin = step(0.3, ciF.x) * step(ciF.x, 0.7) * step(0.35, ciF.y) * step(ciF.y, 0.8);`}
+          ciBlur = clamp(length(fwidth(ciC)) - 0.4, 0.0, 1.0);
+          ${panes ? 'if (min(ciC.x, ciC.y) >= 0.0) diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.75), ciTrim * (1.0 - ciBlur)), vec3(0.045, 0.052, 0.062), mix(ciWin, 0.2, ciBlur) * 0.9);' : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          if (cityK > 0.0) {
-            // houses: windows on walls only, cells of 3 m by 2.8 m storeys; they come on one by one as it gets
-            // dark, up to one in four
-            vec3 n = normalize(vCiNrm);
-            if (abs(n.y) < 0.5) {
-              vec2 c = vec2(dot(vCiPos.xz, normalize(vec2(-n.z, n.x))) / 3.0, vCiPos.y / 2.8);
-              vec2 f = fract(c);
-              float win = step(0.3, f.x) * step(f.x, 0.7) * step(0.35, f.y) * step(f.y, 0.8);
-              float lit = step(1.0 - 0.25 * cityK, ciHash(floor(c) + floor(vCiPos.xz / 40.0)));
-              float blur = clamp(length(fwidth(c)) - 0.4, 0.0, 1.0);
-              totalEmissiveRadiance += vec3(1.0, 0.78, 0.5) * mix(win * lit, 0.05 * cityK, blur) * 1.6;
-            }
+          if (cityK > 0.0 && abs(ciNn.y) < 0.5) {
+            // they come on one by one as it gets dark, up to one in four
+            float lit = step(1.0 - 0.25 * cityK, ciHash(floor(ciC)${panes ? '' : ' + floor(vCiPos.xz / 40.0)'}));
+            totalEmissiveRadiance += vec3(1.0, 0.78, 0.5) * mix(ciWin * lit, 0.05 * cityK, ciBlur) * 1.6;
           }`);
     };
-    m.customProgramCacheKey = () => key + '_cityH';
+    m.customProgramCacheKey = () => key + (panes ? '_cityP' : '_cityH');
     m.needsUpdate = true;
   }
 

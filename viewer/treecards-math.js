@@ -45,13 +45,22 @@ export function hash2(x, z) {
   return s - Math.floor(s);
 }
 
+/** How far a card may be drawn wider or slimmer than its kind grew. */
+const STRETCH = 1.25;
+/** The kinds that a tree without one can have: [atlas row, width at height 1] of each broadleaf. Conifers stand only where the model put one. `rows` is treecards.json's list. */
+export function farKinds(rows) {
+  const all = rows.map((s, i) => [i, s.width]), shed = all.filter(([i]) => sheds(rows[i].name)); return shed.length ? shed : all;
+}
 /**
- * The atlas row for a tree the model gives no kind (a land-cover tree): a broadleaf, chosen by the position hash `h`. Conifers stand only where the
- * model put one. `rows` is treecards.json's list.
+ * The town's tree of a crown `across` metres wide and `high` metres high, as the laser scan has it: { row, h, wide }, the atlas row, its height and how much wider than its kind
+ * it is drawn. The kind is one of `kinds` (farKinds) that grow in about that shape, chosen by the hash `k`: a slim tall crown is a beech or an oak, a broad one a maple. With any
+ * kind for any crown, a tree in a wood had to come down by a sixth, or stand twice as wide as the scan has it.
  */
-export function borrowRow(rows, h) {
-  const pool = rows.map((s, i) => [s, i]).filter(([s]) => sheds(s.name)), from = pool.length ? pool : rows.map((s, i) => [s, i]);
-  return from[Math.min(from.length - 1, Math.floor(h * from.length))][1];
+export function farShape(kinds, k, across, high) {
+  const want = across / high; let fit = kinds.filter(([, w]) => w / want < STRETCH && want / w < STRETCH);
+  if (!fit.length) { const w = kinds.reduce((b, [, w]) => (Math.abs(w - want) < Math.abs(b - want) ? w : b), Infinity); fit = kinds.filter(q => q[1] === w); }
+  const [row, width] = fit[Math.min(fit.length - 1, Math.floor(k * fit.length))], wide = Math.min(STRETCH, Math.max(1 / STRETCH, want / width));
+  return { row, wide, h: Math.min(high, across / (width * wide)) };
 }
 /** The atlas row for a campus tree: its kind at its age, else its kind. */
 export function rowOf(rows, { name, age }) {

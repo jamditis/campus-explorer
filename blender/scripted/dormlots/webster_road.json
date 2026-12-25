@@ -1,0 +1,49 @@
+{
+ "zone": "webster_road",
+ "notes": "Webster Road from Lot 17 round Blanton Hall to the crossing before Dinallo Heights, up to the 0.1 m beside blanton and heightsground, with the walk on its north and west side. Outlines and paint from the NJ 2020 ortho, heights from the 2017 LiDAR.",
+ "surfaces": [
+  {"name": "dl walk along Webster Road", "kind": "concrete", "ring": [[84.6, 467.43], [101.25, 474.08], [116.6, 480.18], [119.1, 481.1, 4.0], [122.0, 484.7, 8.0], [124.9, 492.0, 20.0], [127.15, 506.1], [130.65, 530.1], [131.6, 537.0], [133.3, 537.0], [132.35, 529.9], [128.85, 505.9], [126.1, 491.0, 20.0], [122.9, 484.0, 8.0], [120.3, 480.4, 4.0], [117.3, 478.42], [101.95, 472.32], [85.3, 465.67]], "layer": 5, "unverified": "its joints", "evidence": "NJ 2020 ortho"},
+  {"name": "dl Webster Road", "kind": "asphalt", "ring": [[58.5, 454.5], [60.3, 455.2], [67.5, 458.9], [72.4, 462.6, 8.0], [74.75, 466.1, 3.0], [76.78, 466.7], [78.62, 477.6], [79.1, 478.5, 0.5], [84.75, 467.6], [86.0, 465.9], [101.95, 472.32], [117.3, 478.42], [120.3, 480.4, 4.0], [122.9, 484.0, 8.0], [126.1, 491.0, 20.0], [128.85, 505.9], [132.35, 529.9], [133.3, 537.0], [138.6, 570.0], [147.6, 568.6], [147.1, 566.3], [145.3, 554.3], [142.9, 537.3], [141.0, 525.3], [140.3, 520.2], [140.45, 515.2], [141.6, 513.6], [141.6, 500.5], [136.0, 488.0], [130.0, 470.0], [100.0, 455.0], [80.0, 446.0], [66.0, 452.0], [60.0, 452.0]], "layer": 3.0, "road": true, "evidence": "NJ 2020 ortho"}
+ ],
+ "curbs": [
+  {"name": "dl kerb of Webster Road at the bank", "path": [[63.2, 456.7], [67.5, 458.9], [72.4, 462.6, 8.0], [74.6, 465.8]], "closed": false, "evidence": "NJ 2020 ortho", "fall": [1.0, 1.2], "unverified": "whether a kerb stands there: a sharp edge in the picture"},
+  {"name": "dl kerb of Webster Road", "path": [[87.0, 466.35], [101.95, 472.32], [117.3, 478.42], [120.3, 480.4, 4.0], [122.9, 484.0, 8.0], [126.1, 491.0, 20.0], [128.85, 505.9], [132.35, 529.9], [133.2, 536.0]], "closed": false, "evidence": "NJ 2020 ortho", "fall": [1.2, 0]}
+ ],
+ "markings": [
+  {"name": "dl long crossing", "type": "crosswalk", "line": [[78.75, 475.6], [88.25, 457.9]], "width": 2.2, "style": "ladder", "bar": 0.35, "spacing": 0.92, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl edge line at the turn, outer", "type": "line", "path": [[62.3, 453.8], [64.2, 449.6], [67.0, 449.75], [68.4, 453.7, 8.0], [70.3, 456.8, 8.0], [73.9, 460.2, 12.0], [78.2, 462.6, 20.0], [82.0, 464.2]], "width": 0.1, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl edge line at the turn, inner", "type": "line", "path": [[68.3, 450.1], [69.6, 453.2, 8.0], [72.0, 456.3, 10.0], [75.3, 459.2, 14.0], [79.2, 461.6, 20.0], [82.9, 463.0]], "width": 0.1, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 1", "type": "line", "path": [[64.0, 450.36], [65.69, 449.78]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 2", "type": "line", "path": [[63.41, 451.67], [67.19, 450.37]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 3", "type": "line", "path": [[62.81, 452.99], [67.55, 451.36]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 4", "type": "line", "path": [[62.78, 454.11], [67.91, 452.34]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 5", "type": "line", "path": [[64.01, 454.8], [68.27, 453.33]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 6", "type": "line", "path": [[65.25, 455.48], [68.75, 454.27]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 7", "type": "line", "path": [[66.49, 456.17], [69.31, 455.19]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 8", "type": "line", "path": [[67.74, 456.85], [69.88, 456.11]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 9", "type": "line", "path": [[68.99, 457.53], [70.51, 457.0]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 10", "type": "line", "path": [[70.24, 458.21], [71.37, 457.81]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 11", "type": "line", "path": [[71.49, 458.89], [72.24, 458.63]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hatch at the turn bar 12", "type": "line", "path": [[72.74, 459.57], [73.1, 459.44]], "width": 0.12, "colour": "white", "evidence": "NJ 2020 ortho"},
+  {"name": "dl centre line 1", "type": "line", "path": [[72.02, 448.83], [73.32, 452.05, 6.09], [75.54, 454.46, 8.09], [78.65, 457.18, 20.09], [85.36, 460.18, 60.09], [95.67, 464.38], [107.16, 469.18, 59.91], [118.55, 474.08, 15.91], [125.53, 480.65, 15.91], [130.22, 490.73, 29.91], [133.51, 500.52], [134.86, 509.01]], "width": 0.1, "colour": "yellow", "unverified": "between x 107 and y 500, in the shade of Blanton Hall", "evidence": "NJ 2020 ortho"},
+  {"name": "dl centre line 2", "type": "line", "path": [[72.18, 448.77], [73.48, 451.95, 5.91], [75.66, 454.34, 7.91], [78.75, 457.02, 19.91], [85.44, 460.02, 59.91], [95.73, 464.22], [107.24, 469.02, 60.09], [118.65, 473.92, 16.09], [125.67, 480.55, 16.09], [130.38, 490.67, 30.09], [133.69, 500.48], [135.04, 508.99]], "width": 0.1, "colour": "yellow", "unverified": "between x 107 and y 500, in the shade of Blanton Hall", "evidence": "NJ 2020 ortho"},
+  {"name": "dl centre line north 1", "type": "line", "path": [[134.86, 509.01], [143.21, 567.21]], "width": 0.1, "colour": "yellow", "evidence": "NJ 2020 ortho"},
+  {"name": "dl centre line north 2", "type": "line", "path": [[135.04, 508.99], [143.39, 567.19]], "width": 0.1, "colour": "yellow", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 1 line 1", "type": "line", "path": [[97.36, 470.08], [100.26, 463.18]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 1 line 2", "type": "line", "path": [[98.19, 470.43], [101.09, 463.53]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 1 line 3", "type": "line", "path": [[99.01, 470.77], [101.91, 463.87]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 1 line 4", "type": "line", "path": [[99.84, 471.12], [102.74, 464.22]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 2 line 1", "type": "line", "path": [[110.37, 475.04], [113.27, 468.64]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 2 line 2", "type": "line", "path": [[111.19, 475.41], [114.09, 469.01]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 2 line 3", "type": "line", "path": [[112.01, 475.79], [114.91, 469.39]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 2 line 4", "type": "line", "path": [[112.83, 476.16], [115.73, 469.76]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 3 line 1", "type": "line", "path": [[123.31, 483.44], [129.51, 479.74]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 3 line 2", "type": "line", "path": [[123.77, 484.21], [129.97, 480.51]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 3 line 3", "type": "line", "path": [[124.23, 484.99], [130.43, 481.29]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 3 line 4", "type": "line", "path": [[124.69, 485.76], [130.89, 482.06]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 4 line 1", "type": "line", "path": [[127.72, 495.34], [134.52, 492.74]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 4 line 2", "type": "line", "path": [[128.04, 496.18], [134.84, 493.58]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 4 line 3", "type": "line", "path": [[128.36, 497.02], [135.16, 494.42]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"},
+  {"name": "dl hump 4 line 4", "type": "line", "path": [[128.68, 497.86], [135.48, 495.26]], "width": 0.2, "colour": "#c9c7c0", "unverified": "faint: four pale lines across the road, read as a speed hump", "evidence": "NJ 2020 ortho"}
+ ]
+}

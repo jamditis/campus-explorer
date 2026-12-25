@@ -1,0 +1,2496 @@
+{
+ "zone": "cb avenue",
+ "notes": "College Avenue, the junction, the service yard, the wood. College Avenue from the lot's edge at y 331 round its bend to the junction with Clove Road and Yogi Berra Drive, the walk east of it, the service building with its yard, the wood on the slope and the substation above it. The older area webster ended the avenue's lines at y 372, cut a triangle of lawn into it at (-251, 368), and had the substation on the bare slope: this area takes over its ground there. Edges and paint from the NJ 2020 ortho and NAIP August 2023 (the crossings and the south-west corner were made new between the two), heights from the LiDAR of 2017.",
+ "fields": {
+  "yard": [
+   [
+    -216.18,
+    338.81,
+    138.46
+   ],
+   [
+    -214.59,
+    344.65,
+    138.44
+   ],
+   [
+    -212.93,
+    347.19,
+    138.47
+   ],
+   [
+    -210.67,
+    349.15,
+    138.47
+   ],
+   [
+    -208.08,
+    350.74,
+    138.49
+   ],
+   [
+    -202.89,
+    353.94,
+    138.4
+   ],
+   [
+    -200.38,
+    355.66,
+    137.58
+   ],
+   [
+    -199.53,
+    358.44,
+    138.35
+   ],
+   [
+    -199.39,
+    361.47,
+    138.27
+   ],
+   [
+    -198.18,
+    363.68,
+    138.29
+   ],
+   [
+    -212.81,
+    327.15,
+    138.58
+   ],
+   [
+    -213.47,
+    330.18,
+    138.63
+   ],
+   [
+    -214.06,
+    333.23,
+    138.54
+   ],
+   [
+    -214.59,
+    336.28,
+    138.55
+   ],
+   [
+    -214.6,
+    339.35,
+    138.5
+   ],
+   [
+    -213.89,
+    342.34,
+    138.47
+   ],
+   [
+    -212.56,
+    345.12,
+    138.45
+   ],
+   [
+    -210.57,
+    347.45,
+    138.52
+   ],
+   [
+    -207.93,
+    349.08,
+    138.55
+   ],
+   [
+    -205.27,
+    350.67,
+    138.6
+   ],
+   [
+    -202.63,
+    352.29,
+    138.63
+   ],
+   [
+    -200.08,
+    354.05,
+    138.62
+   ],
+   [
+    -198.36,
+    356.33,
+    138.48
+   ],
+   [
+    -197.85,
+    359.39,
+    138.36
+   ],
+   [
+    -197.61,
+    362.29,
+    138.32
+   ]
+  ],
+  "bank": [
+   [
+    -216.33,
+    326.39,
+    136.85
+   ],
+   [
+    -216.98,
+    329.37,
+    136.21
+   ],
+   [
+    -217.57,
+    332.37,
+    135.78
+   ],
+   [
+    -218.08,
+    335.39,
+    135.62
+   ],
+   [
+    -218.35,
+    338.4,
+    135.16
+   ],
+   [
+    -217.96,
+    341.44,
+    135.24
+   ],
+   [
+    -216.98,
+    344.32,
+    135.1
+   ],
+   [
+    -215.61,
+    347.03,
+    135.11
+   ],
+   [
+    -213.85,
+    349.53,
+    135.03
+   ],
+   [
+    -211.32,
+    351.21,
+    135.07
+   ],
+   [
+    -206.09,
+    354.37,
+    135.58
+   ],
+   [
+    -203.53,
+    356.04,
+    135.41
+   ],
+   [
+    -201.7,
+    358.21,
+    135.62
+   ],
+   [
+    -201.56,
+    364.3,
+    135.45
+   ],
+   [
+    -198.98,
+    365.63,
+    135.91
+   ],
+   [
+    -217.7,
+    326.09,
+    136.61
+   ],
+   [
+    -218.33,
+    329.02,
+    135.97
+   ],
+   [
+    -218.92,
+    331.97,
+    135.57
+   ],
+   [
+    -219.43,
+    334.93,
+    135.13
+   ],
+   [
+    -219.83,
+    337.89,
+    134.91
+   ],
+   [
+    -219.44,
+    340.87,
+    134.73
+   ],
+   [
+    -218.71,
+    343.76,
+    134.48
+   ],
+   [
+    -217.6,
+    346.55,
+    134.38
+   ],
+   [
+    -215.92,
+    349.03,
+    134.2
+   ],
+   [
+    -213.95,
+    351.23,
+    134.46
+   ],
+   [
+    -211.4,
+    352.81,
+    134.82
+   ],
+   [
+    -208.83,
+    354.37,
+    134.96
+   ],
+   [
+    -206.25,
+    355.91,
+    135.13
+   ],
+   [
+    -203.76,
+    357.59,
+    135.34
+   ],
+   [
+    -202.87,
+    360.24,
+    135.38
+   ],
+   [
+    -202.94,
+    363.25,
+    135.02
+   ],
+   [
+    -202.29,
+    365.78,
+    135.12
+   ],
+   [
+    -199.51,
+    366.92,
+    135.68
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "cb lawn",
+   "kind": "lawn",
+   "ring": [
+    [
+     -292,
+     250
+    ],
+    [
+     -170,
+     250
+    ],
+    [
+     -170,
+     462
+    ],
+    [
+     -292,
+     462
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023; heights LiDAR 2017"
+  },
+  {
+   "name": "cb floor of the wood",
+   "kind": "mulch",
+   "ring": [
+    [
+     -256.6,
+     329
+    ],
+    [
+     -246.4,
+     354.4
+    ],
+    [
+     -245.9,
+     358.5
+    ],
+    [
+     -238.2,
+     361
+    ],
+    [
+     -227.3,
+     384.2
+    ],
+    [
+     -224.6,
+     385.0
+    ],
+    [
+     -206,
+     366.8
+    ],
+    [
+     -200.6,
+     366.8
+    ],
+    [
+     -216.4,
+     345
+    ],
+    [
+     -216.4,
+     316.0
+    ],
+    [
+     -222,
+     304
+    ],
+    [
+     -240,
+     293.4
+    ],
+    [
+     -262,
+     281
+    ],
+    [
+     -292,
+     252
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: brown leaves under bare trees between the walk, the west road and the substation",
+   "unverified": "dead leaves; the outline to about 1 m",
+   "colour": "#5d5040"
+  },
+  {
+   "name": "cb College Avenue and its junction",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -279.146,
+     338.873
+    ],
+    [
+     -262.851,
+     372.789,
+     111.42
+    ],
+    [
+     -257.688,
+     384.394,
+     70.18
+    ],
+    [
+     -248.192,
+     395.354,
+     36.08
+    ],
+    [
+     -215.2,
+     426.4,
+     10.4
+    ],
+    [
+     -215.05,
+     438.75,
+     12.7
+    ],
+    [
+     -224.8,
+     443.69
+    ],
+    [
+     -227.5,
+     446.0
+    ],
+    [
+     -221.76,
+     450.22
+    ],
+    [
+     -219.0,
+     449.25,
+     6.0
+    ],
+    [
+     -207.95,
+     449.2,
+     7.0
+    ],
+    [
+     -207.7,
+     457.5
+    ],
+    [
+     -204,
+     457.5
+    ],
+    [
+     -190,
+     440.5
+    ],
+    [
+     -187.0,
+     435.45
+    ],
+    [
+     -231.0,
+     393.6,
+     6.0
+    ],
+    [
+     -247.4,
+     377.9,
+     10.0
+    ],
+    [
+     -253.0,
+     369.4,
+     3.0
+    ],
+    [
+     -251.35,
+     362.3,
+     6.0
+    ],
+    [
+     -254.95,
+     354.15,
+     0.3
+    ],
+    [
+     -250.55,
+     355.75,
+     0.4
+    ],
+    [
+     -249.65,
+     352.45,
+     1.5
+    ],
+    [
+     -254.356,
+     342.518,
+     100.0
+    ],
+    [
+     -259.777,
+     332.082
+    ],
+    [
+     -260.5,
+     330.7
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: the edges read every 5 m; kerb of the south-west corner and the crossings as NAIP August 2023 shows them, which are newer than the 2020 ortho",
+   "unverified": "edges to about 0.3 m",
+   "road": true
+  },
+  {
+   "name": "cb median of the lot",
+   "kind": "concrete",
+   "ring": [
+    [
+     -269.75,
+     336.2
+    ],
+    [
+     -265.0,
+     346.6,
+     1739.8
+    ],
+    [
+     -257.75,
+     362.55,
+     0.55
+    ],
+    [
+     -256.6,
+     362.05,
+     0.55
+    ],
+    [
+     -263.85,
+     346.05,
+     1738.5
+    ],
+    [
+     -268.55,
+     335.65
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: a narrow strip between two kerbs, its end at y 362.5",
+   "unverified": "what lies between its kerbs",
+   "layer": 5.2
+  },
+  {
+   "name": "cb island in the junction",
+   "kind": "concrete",
+   "ring": [
+    [
+     -204.85,
+     427.1,
+     0.35
+    ],
+    [
+     -202.45,
+     433.95,
+     0.9
+    ],
+    [
+     -197.85,
+     434.0,
+     0.7
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "layer": 5.2
+  },
+  {
+   "name": "cb walk at the south-west corner",
+   "kind": "concrete",
+   "ring": [
+    [
+     -215.165,
+     431.706
+    ],
+    [
+     -215.574,
+     439.016,
+     12.509
+    ],
+    [
+     -224.8,
+     443.69
+    ],
+    [
+     -226.1,
+     442.62
+    ],
+    [
+     -223.5,
+     441.17
+    ],
+    [
+     -217.1,
+     437.9,
+     10.0
+    ],
+    [
+     -217.1,
+     431.7
+    ]
+   ],
+   "evidence": "NAIP August 2023",
+   "unverified": "its joints"
+  },
+  {
+   "name": "cb paved strip at the south-west corner",
+   "kind": "concrete",
+   "ring": [
+    [
+     -221.38,
+     420.585
+    ],
+    [
+     -215.2,
+     426.4,
+     10.244
+    ],
+    [
+     -215.139,
+     431.428,
+     12.509
+    ],
+    [
+     -215.186,
+     432.013
+    ],
+    [
+     -217.1,
+     432.0
+    ],
+    [
+     -217.5,
+     429.4
+    ],
+    [
+     -220.0,
+     423.4
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: a pale band between the kerb and the guard rail",
+   "unverified": "worn concrete by its tone; it may be bare gravel",
+   "colour": "#a39c8c"
+  },
+  {
+   "name": "cb walk at the north-west corner",
+   "kind": "concrete",
+   "ring": [
+    [
+     -221.76,
+     450.22
+    ],
+    [
+     -219.0,
+     449.25,
+     6.0
+    ],
+    [
+     -207.95,
+     449.2,
+     7.0
+    ],
+    [
+     -207.76,
+     456.4
+    ],
+    [
+     -210.3,
+     456.4
+    ],
+    [
+     -212.6,
+     451.35,
+     3.0
+    ],
+    [
+     -217.2,
+     451.55
+    ],
+    [
+     -220.8,
+     453.3
+    ]
+   ],
+   "evidence": "NAIP August 2023",
+   "unverified": "its joints"
+  },
+  {
+   "name": "cb service yard",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -248.7,
+     362.2
+    ],
+    [
+     -248.3,
+     365.9,
+     3.0
+    ],
+    [
+     -241.0,
+     380.4
+    ],
+    [
+     -234.4,
+     383.6
+    ],
+    [
+     -232.6,
+     387.1
+    ],
+    [
+     -227.75,
+     384.75
+    ],
+    [
+     -229.75,
+     379.75
+    ],
+    [
+     -232.65,
+     374.15
+    ],
+    [
+     -236.95,
+     365.3
+    ],
+    [
+     -238.6,
+     361.8
+    ],
+    [
+     -246.6,
+     360.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho; its low wall and its fence LiDAR 2017",
+   "unverified": "asphalt or old concrete; its south edge",
+   "layer": 2.8
+  },
+  {
+   "name": "cb yard of the substation",
+   "kind": "gravel",
+   "ring": [
+    [
+     -215.35,
+     326.6
+    ],
+    [
+     -216.35,
+     331.2
+    ],
+    [
+     -217.45,
+     337.6
+    ],
+    [
+     -216.9,
+     341.8
+    ],
+    [
+     -215.4,
+     345.6
+    ],
+    [
+     -213.0,
+     349.0
+    ],
+    [
+     -209.2,
+     351.35
+    ],
+    [
+     -204.6,
+     354.1
+    ],
+    [
+     -200.95,
+     356.6
+    ],
+    [
+     -200.45,
+     359.6
+    ],
+    [
+     -200.55,
+     363.9
+    ],
+    [
+     -198.6,
+     364.7
+    ],
+    [
+     -193.3,
+     366.3
+    ],
+    [
+     -189.6,
+     363.6
+    ],
+    [
+     -181.5,
+     349.9
+    ],
+    [
+     -180.5,
+     349.9
+    ],
+    [
+     -180.5,
+     336
+    ],
+    [
+     -201.0,
+     317.0
+    ],
+    [
+     -203.6,
+     316.6
+    ],
+    [
+     -214.6,
+     310.6
+    ],
+    [
+     -214.6,
+     320.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: pale gravel; level within 0.2 m LiDAR 2017",
+   "unverified": "its gravel",
+   "colour": "#8c897f"
+  },
+  {
+   "name": "cb lot of the substation",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -205.6,
+     330.6
+    ],
+    [
+     -212.2,
+     333.6
+    ],
+    [
+     -215.6,
+     332.4
+    ],
+    [
+     -215.0,
+     326.0
+    ],
+    [
+     -213.4,
+     319.5
+    ],
+    [
+     -215.9,
+     309.0
+    ],
+    [
+     -200.9,
+     316.8
+    ],
+    [
+     -200.7,
+     318.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: asphalt from the west road to the yard",
+   "unverified": "its north edge",
+   "road": true
+  },
+  {
+   "name": "cb pad at the west door",
+   "kind": "concrete",
+   "ring": [
+    [
+     -206.55,
+     324.05
+    ],
+    [
+     -203.5,
+     325.25
+    ],
+    [
+     -202.05,
+     321.9
+    ],
+    [
+     -205.15,
+     320.7
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: pale concrete",
+   "unverified": "its joints",
+   "colour": "#cfc8b6",
+   "layer": 5.1
+  },
+  {
+   "name": "cb inside the substation",
+   "kind": "concrete",
+   "ring": [
+    [
+     -204.58,
+     328.76
+    ],
+    [
+     -176.12,
+     340.57
+    ],
+    [
+     -172.04,
+     330.78
+    ],
+    [
+     -200.5,
+     318.98
+    ]
+   ],
+   "evidence": "the outline of the building at the ground, 0.12 m inside its walls",
+   "opening": true,
+   "layer": 9.5
+  },
+  {
+   "name": "cb footing in the switchyard, west",
+   "kind": "concrete",
+   "ring": [
+    [
+     -197.139,
+     333.015
+    ],
+    [
+     -191.782,
+     335.238
+    ],
+    [
+     -198.527,
+     351.494
+    ],
+    [
+     -203.884,
+     349.271
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: pale concrete under the switchgear",
+   "unverified": "its size",
+   "colour": "#cfc8b6",
+   "layer": 5.05
+  },
+  {
+   "name": "cb footing in the switchyard, east",
+   "kind": "concrete",
+   "ring": [
+    [
+     -189.304,
+     336.049
+    ],
+    [
+     -183.577,
+     338.426
+    ],
+    [
+     -190.475,
+     355.051
+    ],
+    [
+     -196.202,
+     352.675
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: pale concrete under the switchgear",
+   "unverified": "its size",
+   "colour": "#cfc8b6",
+   "layer": 5.05
+  },
+  {
+   "name": "cb under the wall of the substation",
+   "kind": "gravel",
+   "ring": [
+    [
+     -215.1741082544939,
+     326.6382373359796
+    ],
+    [
+     -216.17326979029443,
+     331.23438040066213
+    ],
+    [
+     -217.26798642159005,
+     337.60364080092756
+    ],
+    [
+     -216.72441015236478,
+     341.7545868568297
+    ],
+    [
+     -215.24049763300366,
+     345.5138319058779
+    ],
+    [
+     -212.8741108609488,
+     348.8662131662889
+    ],
+    [
+     -209.1064763977953,
+     351.19619763692333
+    ],
+    [
+     -204.50286843183125,
+     353.9483545730975
+    ],
+    [
+     -200.78504947145413,
+     356.49480591582153
+    ],
+    [
+     -200.26965326539198,
+     359.5871831521944
+    ],
+    [
+     -200.36717104378016,
+     363.7804476228848
+    ],
+    [
+     -198.53167985587385,
+     364.5334696486925
+    ],
+    [
+     -198.66832014412614,
+     364.86653035130746
+    ],
+    [
+     -200.73282895621986,
+     364.01955237711513
+    ],
+    [
+     -200.630346734608,
+     359.6128168478056
+    ],
+    [
+     -201.11495052854585,
+     356.7051940841785
+    ],
+    [
+     -204.69713156816874,
+     354.25164542690254
+    ],
+    [
+     -209.2935236022047,
+     351.5038023630767
+    ],
+    [
+     -213.1258891390512,
+     349.1337868337111
+    ],
+    [
+     -215.55950236699636,
+     345.68616809412214
+    ],
+    [
+     -217.07558984763523,
+     341.84541314317033
+    ],
+    [
+     -217.63201357840993,
+     337.5963591990725
+    ],
+    [
+     -216.52673020970556,
+     331.16561959933784
+    ],
+    [
+     -215.5258917455061,
+     326.5617626640204
+    ]
+   ],
+   "evidence": "LiDAR 2017: a step of 1.5 to 3 m",
+   "opening": true,
+   "layer": 9.0,
+   "colour": "#8c897f"
+  },
+  {
+   "name": "cb gravel behind the wall",
+   "kind": "gravel",
+   "ring": [
+    [
+     -215.2131953090508,
+     326.6297401502064
+    ],
+    [
+     -216.21254317022894,
+     331.2267403116258
+    ],
+    [
+     -217.30843388345892,
+     337.60283173405475
+    ],
+    [
+     -216.76343011850594,
+     341.76467866642315
+    ],
+    [
+     -215.27594260344728,
+     345.5329803712384
+    ],
+    [
+     -212.90208622518244,
+     348.8959435737802
+    ],
+    [
+     -209.12725942050486,
+     351.2303759398308
+    ],
+    [
+     -204.52445322475776,
+     353.98205355685354
+    ],
+    [
+     -200.82170514446432,
+     356.51818237897237
+    ],
+    [
+     -200.30973031752708,
+     359.59003134059566
+    ],
+    [
+     -200.4077997007179,
+     363.80701481779926
+    ],
+    [
+     -198.54686211012412,
+     364.5704763934275
+    ],
+    [
+     -197.76497601623612,
+     362.6646290395756
+    ],
+    [
+     -198.31542386842406,
+     362.4388042797036
+    ],
+    [
+     -198.24576213256887,
+     359.4433496379307
+    ],
+    [
+     -198.93393798443935,
+     355.3142945267078
+    ],
+    [
+     -203.41283638904903,
+     352.2465558934135
+    ],
+    [
+     -208.0569337508096,
+     349.47019334018705
+    ],
+    [
+     -211.46135496715257,
+     347.36482758797496
+    ],
+    [
+     -213.45052662559974,
+     344.5468344051748
+    ],
+    [
+     -214.7539018622359,
+     341.2449504723632
+    ],
+    [
+     -215.2253895972117,
+     337.64449867800244
+    ],
+    [
+     -214.18996410359856,
+     331.62020489698045
+    ],
+    [
+     -213.20021199936983,
+     327.0673452175283
+    ]
+   ],
+   "evidence": "LiDAR 2017",
+   "unverified": "its gravel",
+   "field": "yard",
+   "layer": 2.4,
+   "colour": "#8c897f"
+  },
+  {
+   "name": "cb foot of the wall",
+   "kind": "mulch",
+   "ring": [
+    [
+     -215.48680469094919,
+     326.5702598497937
+    ],
+    [
+     -216.48745682977105,
+     331.1732596883742
+    ],
+    [
+     -217.59156611654106,
+     337.5971682659453
+    ],
+    [
+     -217.03656988149407,
+     341.83532133357687
+    ],
+    [
+     -215.52405739655273,
+     345.66701962876164
+    ],
+    [
+     -213.09791377481756,
+     349.1040564262198
+    ],
+    [
+     -209.27274057949512,
+     351.4696240601692
+    ],
+    [
+     -204.67554677524222,
+     354.2179464431465
+    ],
+    [
+     -201.07829485553566,
+     356.6818176210277
+    ],
+    [
+     -200.5902696824729,
+     359.6099686594044
+    ],
+    [
+     -200.69220029928212,
+     363.9929851822007
+    ],
+    [
+     -198.65313788987586,
+     364.8295236065725
+    ],
+    [
+     -199.32115707688698,
+     366.457820374912
+    ],
+    [
+     -202.47986120454286,
+     365.16194175843776
+    ],
+    [
+     -202.35365997641776,
+     359.73528894905996
+    ],
+    [
+     -202.69114446798417,
+     357.71038199966154
+    ],
+    [
+     -205.6252776640038,
+     355.70070172841525
+    ],
+    [
+     -210.1871935788468,
+     352.97346938801996
+    ],
+    [
+     -214.32882980109545,
+     350.41219435583986
+    ],
+    [
+     -217.08363609607298,
+     346.5095521046217
+    ],
+    [
+     -218.7534483917054,
+     342.27936095568623
+    ],
+    [
+     -219.3712544387717,
+     337.56156932354344
+    ],
+    [
+     -218.21548554689218,
+     330.8370957707898
+    ],
+    [
+     -217.2066350914533,
+     326.196383675771
+    ]
+   ],
+   "evidence": "LiDAR 2017",
+   "unverified": "dead leaves",
+   "field": "bank",
+   "layer": 2.3,
+   "colour": "#5d5040"
+  },
+  {
+   "name": "cb tactile plate 1",
+   "kind": "pavers",
+   "ring": [
+    [
+     -215.61,
+     433.42
+    ],
+    [
+     -215.86,
+     434.79
+    ],
+    [
+     -216.49,
+     434.68
+    ],
+    [
+     -216.24,
+     433.31
+    ]
+   ],
+   "evidence": "NAIP August 2023: a red plate at the end of the crossing",
+   "unverified": "its size",
+   "layer": 8,
+   "colour": "#8f4a3e"
+  },
+  {
+   "name": "cb tactile plate 2",
+   "kind": "pavers",
+   "ring": [
+    [
+     -211.02,
+     451.63
+    ],
+    [
+     -210.03,
+     452.62
+    ],
+    [
+     -210.48,
+     453.07
+    ],
+    [
+     -211.47,
+     452.08
+    ]
+   ],
+   "evidence": "NAIP August 2023: a red plate at the end of the crossing",
+   "unverified": "its size",
+   "layer": 8,
+   "colour": "#8f4a3e"
+  }
+ ],
+ "strips": [
+  {
+   "name": "cb walk east of the avenue",
+   "kind": "concrete",
+   "centre": [
+    [
+     -259.35,
+     330.9
+    ],
+    [
+     -246.15,
+     356.3,
+     8.4
+    ],
+    [
+     -250.46,
+     363.85,
+     4.2
+    ],
+    [
+     -242.42,
+     379.8,
+     5.29
+    ],
+    [
+     -234.24,
+     384.03,
+     19.04
+    ],
+    [
+     -229.84,
+     393.2,
+     6.31
+    ],
+    [
+     -201.27,
+     420.23
+    ]
+   ],
+   "width": 2.1,
+   "layer": 2.9,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "its joints"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "cb kerb of the south-west corner 1",
+   "path": [
+    [
+     -224.372,
+     417.769
+    ],
+    [
+     -215.2,
+     426.4,
+     10.09
+    ],
+    [
+     -215.136,
+     431.687,
+     12.321
+    ],
+    [
+     -215.211,
+     432.41
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossings",
+   "fall": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "cb kerb of the south-west corner 2",
+   "path": [
+    [
+     -215.992,
+     435.639
+    ],
+    [
+     -217.725,
+     440.106,
+     12.321
+    ],
+    [
+     -224.8,
+     443.69
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossings",
+   "fall": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "name": "cb kerb of the north-west corner 1",
+   "path": [
+    [
+     -221.76,
+     450.22
+    ],
+    [
+     -219.0,
+     449.25,
+     5.91
+    ],
+    [
+     -213.653,
+     449.226,
+     6.895
+    ],
+    [
+     -212.588,
+     449.57
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossings",
+   "fall": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "name": "cb kerb of the north-west corner 2",
+   "path": [
+    [
+     -207.791,
+     455.399
+    ],
+    [
+     -207.745,
+     456.02
+    ],
+    [
+     -207.7,
+     457.5
+    ]
+   ],
+   "closed": false,
+   "evidence": "NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossings",
+   "fall": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "name": "cb kerb east of the avenue 1",
+   "path": [
+    [
+     -203.011,
+     420.216
+    ],
+    [
+     -247.4,
+     377.9,
+     9.702
+    ],
+    [
+     -253.0,
+     369.4,
+     2.911
+    ],
+    [
+     -251.868,
+     364.529
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossing and where cars reach the service yard",
+   "fall": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "name": "cb kerb east of the avenue 2",
+   "path": [
+    [
+     -252.115,
+     360.569
+    ],
+    [
+     -252.147,
+     360.496
+    ],
+    [
+     -254.95,
+     354.15,
+     0.291
+    ],
+    [
+     -250.55,
+     355.75,
+     0.388
+    ],
+    [
+     -249.65,
+     352.45,
+     1.456
+    ],
+    [
+     -254.356,
+     342.518,
+     97.022
+    ],
+    [
+     -259.777,
+     332.082
+    ],
+    [
+     -260.5,
+     330.7
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured; open at the crossing and where cars reach the service yard",
+   "fall": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "name": "cb kerb of the median",
+   "path": [
+    [
+     -269.75,
+     336.2
+    ],
+    [
+     -265.0,
+     346.6,
+     1739.8
+    ],
+    [
+     -257.75,
+     362.55,
+     0.55
+    ],
+    [
+     -256.6,
+     362.05,
+     0.55
+    ],
+    [
+     -263.85,
+     346.05,
+     1738.5
+    ],
+    [
+     -268.55,
+     335.65
+    ]
+   ],
+   "closed": true,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "reveal not measured"
+  },
+  {
+   "name": "cb kerb of the island",
+   "path": [
+    [
+     -204.85,
+     427.1,
+     0.35
+    ],
+    [
+     -202.45,
+     433.95,
+     0.9
+    ],
+    [
+     -197.85,
+     434.0,
+     0.7
+    ]
+   ],
+   "closed": true,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured"
+  }
+ ],
+ "markings": [
+  {
+   "name": "cb centre line, west",
+   "type": "line",
+   "path": [
+    [
+     -274.34,
+     339.17
+    ],
+    [
+     -265.17,
+     358.56,
+     118.5
+    ],
+    [
+     -252.48,
+     385.65,
+     75.41
+    ],
+    [
+     -215.98,
+     420.15
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "cb centre line, east",
+   "type": "line",
+   "path": [
+    [
+     -274.14,
+     339.08
+    ],
+    [
+     -264.97,
+     358.47,
+     118.5
+    ],
+    [
+     -252.3,
+     385.52,
+     75.19
+    ],
+    [
+     -215.82,
+     419.99
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "cb edge line, west",
+   "type": "line",
+   "path": [
+    [
+     -277.504,
+     341.412
+    ],
+    [
+     -262.506,
+     372.629,
+     111.8
+    ],
+    [
+     -257.364,
+     384.188,
+     69.8
+    ],
+    [
+     -247.917,
+     395.091,
+     35.7
+    ],
+    [
+     -222.037,
+     419.742
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb edge line at the median",
+   "type": "line",
+   "path": [
+    [
+     -270.579,
+     338.278
+    ],
+    [
+     -256.723,
+     367.692,
+     45.7
+    ],
+    [
+     -253.55,
+     373.55
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb wedge at the bend, west line",
+   "type": "line",
+   "path": [
+    [
+     -253.05,
+     374.6
+    ],
+    [
+     -250.1,
+     380.6,
+     16.0
+    ],
+    [
+     -246.1,
+     384.05,
+     16.0
+    ],
+    [
+     -240.35,
+     387.2
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "worn between y 375 and 384: only the ends of the bars show its run"
+  },
+  {
+   "name": "cb wedge at the bend, east line",
+   "type": "line",
+   "path": [
+    [
+     -252.55,
+     374.0
+    ],
+    [
+     -249.3,
+     378.1,
+     40.0
+    ],
+    [
+     -246.0,
+     381.65,
+     60.0
+    ],
+    [
+     -240.35,
+     387.2
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "worn: pieces of it show from y 380 to 385"
+  },
+  {
+   "name": "cb wedge bar 1",
+   "type": "line",
+   "path": [
+    [
+     -253.0,
+     375.25
+    ],
+    [
+     -252.55,
+     374.1
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb wedge bar 2",
+   "type": "line",
+   "path": [
+    [
+     -250.0,
+     380.85
+    ],
+    [
+     -249.35,
+     378.15
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb wedge bar 3",
+   "type": "line",
+   "path": [
+    [
+     -246.1,
+     384.0
+    ],
+    [
+     -245.95,
+     381.65
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb dash 1",
+   "type": "line",
+   "path": [
+    [
+     -246.05,
+     386.5
+    ],
+    [
+     -244.25,
+     388.45
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb dash 2",
+   "type": "line",
+   "path": [
+    [
+     -237.4,
+     395.25
+    ],
+    [
+     -235.6,
+     396.95
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "worn"
+  },
+  {
+   "name": "cb stop bar of the lot",
+   "type": "line",
+   "path": [
+    [
+     -256.0,
+     363.45
+    ],
+    [
+     -252.6,
+     365.0
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb lane line",
+   "type": "line",
+   "path": [
+    [
+     -229.0,
+     403.0
+    ],
+    [
+     -208.2,
+     422.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb stop bar, left lane",
+   "type": "line",
+   "path": [
+    [
+     -215.45,
+     421.1
+    ],
+    [
+     -212.45,
+     418.5
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb stop bar, right lane",
+   "type": "line",
+   "path": [
+    [
+     -208.4,
+     422.45
+    ],
+    [
+     -205.75,
+     419.8
+    ]
+   ],
+   "width": 0.45,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb line round the island 1",
+   "type": "line",
+   "path": [
+    [
+     -212.9,
+     418.6
+    ],
+    [
+     -207.3,
+     425.0,
+     6.0
+    ],
+    [
+     -203.35,
+     434.85,
+     1.2
+    ],
+    [
+     -195.2,
+     435.1
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb line round the island 2",
+   "type": "line",
+   "path": [
+    [
+     -208.2,
+     422.6
+    ],
+    [
+     -195.2,
+     435.1
+    ]
+   ],
+   "width": 0.15,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb edge line of the slip lane",
+   "type": "line",
+   "path": [
+    [
+     -200.0,
+     422.75
+    ],
+    [
+     -190.0,
+     432.2
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb crossing of the avenue",
+   "type": "crosswalk",
+   "line": [
+    [
+     -214.7,
+     433.9
+    ],
+    [
+     -202.46,
+     420.98
+    ]
+   ],
+   "width": 2.6,
+   "style": "ladder",
+   "bar": 0.6,
+   "spacing": 1.26,
+   "evidence": "NJ 2020 ortho and NAIP August 2023: fourteen bars 1.26 m apart"
+  },
+  {
+   "name": "cb crossing before the bridge",
+   "type": "crosswalk",
+   "line": [
+    [
+     -215.05,
+     435.5
+    ],
+    [
+     -211.15,
+     450.1
+    ]
+   ],
+   "width": 2.4,
+   "style": "ladder",
+   "bar": 0.6,
+   "spacing": 1.22,
+   "evidence": "NAIP August 2023: thirteen bars 1.22 m apart"
+  },
+  {
+   "name": "cb stop bar before the bridge",
+   "type": "line",
+   "path": [
+    [
+     -218.1,
+     439.9
+    ],
+    [
+     -216.3,
+     443.85
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "cb centre line before the bridge 1",
+   "type": "line",
+   "path": [
+    [
+     -222.94,
+     447.54
+    ],
+    [
+     -216.65,
+     444.65
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, as on the bridge"
+  },
+  {
+   "name": "cb centre line before the bridge 2",
+   "type": "line",
+   "path": [
+    [
+     -223.04,
+     447.34
+    ],
+    [
+     -216.75,
+     444.45
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, as on the bridge"
+  },
+  {
+   "name": "cb arrow 1",
+   "type": "arrow",
+   "at": [
+    -227.9,
+    406.4
+   ],
+   "angle": 43,
+   "shape": "straight_left",
+   "length": 3.2,
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb arrow 2",
+   "type": "arrow",
+   "at": [
+    -226.1,
+    403.9
+   ],
+   "angle": 43,
+   "shape": "right",
+   "length": 2.3,
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb arrow 3",
+   "type": "arrow",
+   "at": [
+    -219.3,
+    414.7
+   ],
+   "angle": 43,
+   "shape": "straight_left",
+   "length": 3.2,
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb arrow 4",
+   "type": "arrow",
+   "at": [
+    -211.2,
+    417.6
+   ],
+   "angle": 43,
+   "shape": "right",
+   "length": 2.3,
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "cb word 1",
+   "type": "text",
+   "text": "ONLY",
+   "at": [
+    -233.0,
+    396.45
+   ],
+   "angle": 43,
+   "height": 2.3,
+   "width": 2.0,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "the word: a white block of this size under the arrow"
+  },
+  {
+   "name": "cb word 2",
+   "type": "text",
+   "text": "ONLY",
+   "at": [
+    -218.3,
+    411.0
+   ],
+   "angle": 43,
+   "height": 2.3,
+   "width": 2.0,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "the word: a white block of this size under the arrow"
+  },
+  {
+   "name": "cb stall line 1",
+   "type": "line",
+   "path": [
+    [
+     -264.3,
+     334.4
+    ],
+    [
+     -257.7,
+     336.9
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb stall line 2",
+   "type": "line",
+   "path": [
+    [
+     -262.8,
+     337.6
+    ],
+    [
+     -256.0,
+     340.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb stall line 3",
+   "type": "line",
+   "path": [
+    [
+     -261.2,
+     341.0
+    ],
+    [
+     -254.6,
+     343.2
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb stall line 4",
+   "type": "line",
+   "path": [
+    [
+     -259.7,
+     343.9
+    ],
+    [
+     -253.0,
+     346.4
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb stall line 5",
+   "type": "line",
+   "path": [
+    [
+     -258.1,
+     347.3
+    ],
+    [
+     -251.4,
+     349.7
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "cb stall line 6",
+   "type": "line",
+   "path": [
+    [
+     -256.5,
+     350.4
+    ],
+    [
+     -250.1,
+     353.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  }
+ ],
+ "fences": [
+  {
+   "name": "cb guard rail",
+   "kind": "rail_beam",
+   "path": [
+    [
+     -256.4,
+     385.0
+    ],
+    [
+     -253.6,
+     389.4
+    ],
+    [
+     -247.6,
+     397.0
+    ],
+    [
+     -242.1,
+     402.0
+    ],
+    [
+     -225.6,
+     418.0
+    ],
+    [
+     -219.6,
+     423.6
+    ],
+    [
+     -216.95,
+     430.2
+    ]
+   ],
+   "height": 0.75,
+   "evidence": "LiDAR 2017: its top 0.75 m over the road, every 0.5 to 1 m; NJ 2020 ortho and NAIP August 2023: a pale line",
+   "unverified": "a beam of steel on posts: its height and its run fit no other rail"
+  },
+  {
+   "name": "cb rail behind the corner",
+   "kind": "rail_beam",
+   "path": [
+    [
+     -226.2,
+     443.0
+    ],
+    [
+     -219.2,
+     438.0,
+     6.0
+    ],
+    [
+     -218.05,
+     434.75
+    ]
+   ],
+   "height": 0.68,
+   "evidence": "LiDAR 2017: its top 0.65 m over the walk; NAIP August 2023",
+   "unverified": "its kind"
+  },
+  {
+   "name": "cb fence of the service yard, front",
+   "kind": "chain_link_galvanised",
+   "path": [
+    [
+     -248.2,
+     365.7
+    ],
+    [
+     -241.55,
+     378.85
+    ],
+    [
+     -236.1,
+     379.25
+    ]
+   ],
+   "height": 1.85,
+   "evidence": "LiDAR 2017: its top at 124.1 to 124.2 m",
+   "unverified": "its mesh"
+  },
+  {
+   "name": "cb fence of the service yard, north",
+   "kind": "chain_link_galvanised",
+   "path": [
+    [
+     -236.1,
+     379.25
+    ],
+    [
+     -232.3,
+     386.25
+    ],
+    [
+     -228.15,
+     384.35
+    ],
+    [
+     -229.9,
+     379.9
+    ]
+   ],
+   "height": 1.85,
+   "evidence": "LiDAR 2017: its top at 124.0 to 124.3 m",
+   "unverified": "its mesh"
+  },
+  {
+   "name": "cb low wall behind the service yard",
+   "kind": "wall_concrete",
+   "path": [
+    [
+     -240.4,
+     362.0
+    ],
+    [
+     -238.7,
+     361.95
+    ],
+    [
+     -237.0,
+     365.4
+    ],
+    [
+     -232.75,
+     374.2
+    ],
+    [
+     -229.8,
+     379.9
+    ],
+    [
+     -227.9,
+     384.4
+    ]
+   ],
+   "top": 124.0,
+   "foot": 121.9,
+   "thickness": 0.3,
+   "evidence": "LiDAR 2017: a step of 1.3 m up to the wood",
+   "unverified": "what it is made of"
+  },
+  {
+   "name": "cb fence of the switchyard, west",
+   "kind": "chain_link_galvanised",
+   "path": [
+    [
+     -206.0,
+     350.4
+    ],
+    [
+     -201.2,
+     332.9
+    ]
+   ],
+   "height": 2.2,
+   "evidence": "LiDAR 2017: its top at 140.0 to 141.0 m; NJ 2020 ortho",
+   "unverified": "its mesh"
+  },
+  {
+   "name": "cb fence of the switchyard, north and east",
+   "kind": "chain_link_galvanised",
+   "path": [
+    [
+     -206.0,
+     350.4
+    ],
+    [
+     -188.7,
+     358.3
+    ],
+    [
+     -181.3,
+     339.4
+    ]
+   ],
+   "height": 2.2,
+   "evidence": "LiDAR 2017: its top at 140.7 to 141.1 m; NJ 2020 ortho",
+   "unverified": "its mesh"
+  }
+ ],
+ "points": [
+  {
+   "name": "cb utility pole",
+   "kind": "utility_pole",
+   "at": [
+    -248.25,
+    395.64
+   ],
+   "angle": 65,
+   "height": 17.3,
+   "evidence": "LiDAR 2017: seventeen returns up its trunk, its top 17.4 m over the road, a lower arm at 9.2 m; NJ 2020 ortho and NAIP August 2023: its shadow over the road",
+   "unverified": "the second, lower arm and its wires are left out"
+  }
+ ]
+}

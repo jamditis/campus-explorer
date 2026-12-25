@@ -1,0 +1,50 @@
+{
+ "zone": "dl stair",
+ "notes": "The stair from the corner of Lot 17 down the bank to the walk along Yogi Berra Drive: six flights with five landings. Line, flights and landings from the NJ 2020 ortho (treads dark, landings pale) and the aerial photograph of November 2016, heights from the ground returns of the 2017 LiDAR (2 to 4 cm). The number of risers follows from the heights. The way without steps is the walk up the bank to Webster Road, which is steep.",
+ "fields": {
+  "dl stair flight 1 head": [[1.31, 432.33, 136.13], [-0.91, 433.1, 136.13], [0.04, 432.24, 136.13]],
+  "dl stair flight 1 foot": [[2.16, 434.78, 134.63], [-0.06, 435.55, 134.63], [1.22, 435.64, 134.63]],
+  "dl stair landing 1": [[2.16, 434.78, 134.63], [-0.06, 435.55, 134.63], [3.06, 437.38, 134.52], [0.84, 438.15, 134.52]],
+  "dl stair flight 2 head": [[3.06, 437.38, 134.52], [0.84, 438.15, 134.52], [1.79, 437.3, 134.52]],
+  "dl stair flight 2 foot": [[3.95, 439.93, 132.98], [1.73, 440.7, 132.98], [3.0, 440.79, 132.98]],
+  "dl stair landing 2": [[3.95, 439.93, 132.98], [1.73, 440.7, 132.98], [4.88, 442.63, 132.88], [2.66, 443.4, 132.88]],
+  "dl stair flight 3 head": [[4.88, 442.63, 132.88], [2.66, 443.4, 132.88], [3.61, 442.54, 132.88]],
+  "dl stair flight 3 foot": [[5.72, 445.04, 131.46], [3.5, 445.81, 131.46], [4.77, 445.89, 131.46]],
+  "dl stair landing 3": [[5.72, 445.04, 131.46], [3.5, 445.81, 131.46], [6.6, 447.59, 131.29], [4.38, 448.36, 131.29]],
+  "dl stair flight 4 head": [[6.6, 447.59, 131.29], [4.38, 448.36, 131.29], [5.33, 447.5, 131.29]],
+  "dl stair flight 4 foot": [[7.49, 450.14, 129.69], [5.27, 450.91, 129.69], [6.54, 450.99, 129.69]],
+  "dl stair landing 4": [[7.49, 450.14, 129.69], [5.27, 450.91, 129.69], [8.44, 452.88, 129.66], [6.22, 453.65, 129.66]],
+  "dl stair flight 5 head": [[8.44, 452.88, 129.66], [6.22, 453.65, 129.66], [7.17, 452.79, 129.66]],
+  "dl stair flight 5 foot": [[9.32, 455.43, 128.07], [7.1, 456.2, 128.07], [8.38, 456.29, 128.07]],
+  "dl stair landing 5": [[9.32, 455.43, 128.07], [7.1, 456.2, 128.07], [10.21, 457.98, 127.99], [7.99, 458.75, 127.99]],
+  "dl stair flight 6 head": [[10.21, 457.98, 127.99], [7.99, 458.75, 127.99], [8.94, 457.89, 127.99]],
+  "dl stair flight 6 foot": [[11.0, 460.25, 126.71], [8.78, 461.02, 126.71], [10.05, 461.1, 126.71]],
+  "dl grass beside the stair": [[1.33, 432.32, 136.11], [-0.93, 433.11, 136.11], [4.36, 431.27, 136.239], [-3.96, 434.16, 135.549], [2.18, 434.78, 134.61], [-0.08, 435.56, 134.61], [5.21, 433.73, 135.716], [-3.1, 436.61, 134.668], [3.08, 437.38, 134.5], [0.82, 438.16, 134.5], [6.11, 436.33, 135.28], [-2.2, 439.21, 134.088], [3.97, 439.93, 132.96], [1.71, 440.71, 132.96], [7.0, 438.88, 134.265], [-1.32, 441.76, 133.097], [4.9, 442.62, 132.86], [2.64, 443.4, 132.86], [7.93, 441.57, 133.068], [-0.38, 444.45, 132.383], [5.74, 445.03, 131.44], [3.48, 445.81, 131.44], [8.77, 443.98, 132.242], [0.45, 446.86, 131.402], [6.62, 447.58, 131.27], [4.36, 448.36, 131.27], [9.65, 446.53, 131.59], [1.34, 449.41, 130.755], [7.51, 450.13, 129.67], [5.25, 450.91, 129.67], [10.54, 449.08, 130.692], [2.22, 451.96, 129.715], [8.46, 452.87, 129.64], [6.2, 453.65, 129.64], [11.49, 451.82, 129.762], [3.17, 454.7, 128.716], [9.34, 455.42, 128.05], [7.09, 456.2, 128.05], [12.37, 454.37, 128.675], [4.06, 457.25, 127.878], [10.23, 457.97, 127.97], [7.97, 458.76, 127.97], [13.26, 456.92, 128.138], [4.94, 459.81, 127.157], [11.01, 460.24, 126.69], [8.76, 461.02, 126.69], [14.04, 459.19, 127.259], [5.73, 462.07, 126.631], [11.34, 461.18, 126.681], [9.08, 461.97, 126.681], [14.37, 460.13, 127.099], [6.06, 463.02, 126.499]]
+ },
+ "surfaces": [
+  {"name": "dl stair flight 1 opening", "kind": "concrete", "ring": [[1.3, 432.34], [-0.9, 433.1], [-0.05, 435.54], [2.15, 434.78]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair landing 1", "kind": "concrete", "ring": [[2.16, 434.77], [-0.06, 435.54], [0.85, 438.17], [3.07, 437.4]], "layer": 9.3, "field": "dl stair landing 1", "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair flight 2 opening", "kind": "concrete", "ring": [[3.06, 437.4], [0.86, 438.16], [1.73, 440.69], [3.94, 439.93]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair landing 2", "kind": "concrete", "ring": [[3.94, 439.91], [1.72, 440.68], [2.67, 443.42], [4.89, 442.65]], "layer": 9.3, "field": "dl stair landing 2", "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair flight 3 opening", "kind": "concrete", "ring": [[4.88, 442.64], [2.68, 443.4], [3.5, 445.79], [5.71, 445.03]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair landing 3", "kind": "concrete", "ring": [[5.71, 445.02], [3.49, 445.79], [4.39, 448.38], [6.61, 447.61]], "layer": 9.3, "field": "dl stair landing 3", "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair flight 4 opening", "kind": "concrete", "ring": [[6.6, 447.6], [4.4, 448.36], [5.27, 450.89], [7.48, 450.13]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair landing 4", "kind": "concrete", "ring": [[7.48, 450.12], [5.26, 450.89], [6.23, 453.67], [8.45, 452.9]], "layer": 9.3, "field": "dl stair landing 4", "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair flight 5 opening", "kind": "concrete", "ring": [[8.43, 452.89], [6.23, 453.65], [7.11, 456.19], [9.31, 455.42]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair landing 5", "kind": "concrete", "ring": [[9.32, 455.41], [7.1, 456.18], [8.0, 458.77], [10.22, 458.0]], "layer": 9.3, "field": "dl stair landing 5", "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl stair flight 6 opening", "kind": "concrete", "ring": [[10.2, 457.99], [8.0, 458.75], [8.78, 461.0], [10.98, 460.24]], "layer": 9.5, "opening": true, "grade": false, "evidence": "NJ 2020 ortho; LiDAR 2017"},
+  {"name": "dl grass beside the stair", "kind": "lawn", "ring": [[4.36, 431.27], [-1.5, 433.3], [8.51, 462.17], [14.37, 460.13]], "layer": 0.6, "field": "dl grass beside the stair", "evidence": "LiDAR 2017"},
+  {"name": "dl worn strip beside the stair", "kind": "mulch", "ring": [[1.66, 432.58], [2.42, 432.31], [11.76, 459.56], [11.18, 460.18]], "layer": 0.7, "field": "dl grass beside the stair", "colour": "#b3a283", "unverified": "what the strip is; taken as a line worn in the grass", "evidence": "aerial photograph of November 2016: a pale strip along the east side"}
+ ],
+ "fences": [
+  {"name": "dl handrail of the stair", "kind": "rail_tubes", "path": [[-0.88, 432.82], [8.99, 461.26]], "height": 0.95, "middle": false, "evidence": "aerial photograph of November 2016: a rail along the west side", "unverified": "its form and height", "foot": [136.136, 135.985, 135.695, 135.406, 135.117, 134.827, 134.624, 134.604, 134.583, 134.563, 134.543, 134.523, 134.28, 133.994, 133.708, 133.422, 133.136, 132.972, 132.954, 132.937, 132.919, 132.902, 132.884, 132.664, 132.384, 132.105, 131.826, 131.546, 131.438, 131.407, 131.375, 131.343, 131.312, 131.198, 130.901, 130.604, 130.306, 130.009, 129.712, 129.685, 129.68, 129.675, 129.67, 129.664, 129.617, 129.321, 129.026, 128.731, 128.435, 128.14, 128.059, 128.044, 128.029, 128.014, 127.999, 127.888, 127.62, 127.353, 127.085, 126.818, 126.707], "colour": "#8e9194"}
+ ],
+ "buildings": [
+  {"name": "dl stair flight 1", "style": "court_steps", "line": [[1.74, 433.56], [-0.48, 434.33]], "run": 2.6, "risers": 10, "upper": "dl stair flight 1 head", "lower": "dl stair flight 1 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"},
+  {"name": "dl stair flight 2", "style": "court_steps", "line": [[3.51, 438.66], [1.29, 439.43]], "run": 2.7, "risers": 10, "upper": "dl stair flight 2 head", "lower": "dl stair flight 2 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"},
+  {"name": "dl stair flight 3", "style": "court_steps", "line": [[5.3, 443.83], [3.08, 444.6]], "run": 2.55, "risers": 9, "upper": "dl stair flight 3 head", "lower": "dl stair flight 3 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"},
+  {"name": "dl stair flight 4", "style": "court_steps", "line": [[7.05, 448.86], [4.83, 449.63]], "run": 2.7, "risers": 10, "upper": "dl stair flight 4 head", "lower": "dl stair flight 4 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"},
+  {"name": "dl stair flight 5", "style": "court_steps", "line": [[8.88, 454.15], [6.66, 454.92]], "run": 2.7, "risers": 10, "upper": "dl stair flight 5 head", "lower": "dl stair flight 5 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"},
+  {"name": "dl stair flight 6", "style": "court_steps", "line": [[10.6, 459.11], [8.38, 459.88]], "run": 2.4, "risers": 8, "upper": "dl stair flight 6 head", "lower": "dl stair flight 6 foot", "evidence": "NJ 2020 ortho; LiDAR 2017", "unverified": "the number of risers: from the height between the landings"}
+ ]
+}

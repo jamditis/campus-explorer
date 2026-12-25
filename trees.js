@@ -12,7 +12,7 @@ import { woodsBare, woodsOn } from './viewer/season-math.js';
 import { farCells, crowdBook, raised, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
-import { borrowRow, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
+import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
@@ -362,16 +362,18 @@ export function createTrees(app, onChange = () => {}) {
     if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
     if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
-    far = new THREE.Group(); far.name = 'far_trees_cells'; const base = new THREE.Vector3(), rgb = [0, 0, 0];
-    const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => { const r = a[i * 5 + 3] * CROWN_FILL, y = a[i * 5 + 1], h = Math.min(a[i * 5 + 4], 2.8 * r); return { beside: [a[i * 5], a[i * 5 + 2], r, y + 0.62 * h, y + h], crowd: 0 }; });
+    far = new THREE.Group(); far.name = 'far_trees_cells'; const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
+    const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => {
+      const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
+    });
     crowdBook().put(beside);
     for (const [key, ids] of farCells(a)) {
       const n = ids.length, geo = cardGeometry(), row = new Float32Array(n * 2), green = new Float32Array(n * 3), mesh = new THREE.InstancedMesh(geo, look.mat, n);
       mesh.customDepthMaterial = look.depth; mesh.name = 'far_trees'; mesh.userData.cell = key; mesh.userData.treeCard = true; mesh.renderOrder = 3; mesh.onBeforeRender = readSun; mesh.castShadow = mesh.receiveShadow = true;
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       ids.forEach((i, k) => {
-        const x = a[i * 5], y = a[i * 5 + 1], z = a[i * 5 + 2], r = a[i * 5 + 3], sp = borrowRow(rows, hash2(x, z)), { name, width } = rows[sp], h = Math.min(a[i * 5 + 4], 2 * r * CROWN_FILL / width);
-        green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, (i * 2.399) % 6.283), cs.set(h, h, h)));
+        const [x, y, z] = a.subarray(i * 5, i * 5 + 3), { row: sp, h, wide } = beside[i].shape, { name } = rows[sp];
+        green.set(leafColour(name, hash2(z, x), hash2(x + 1, z), rgb), k * 3); row[k * 2] = sp; mesh.setMatrixAt(k, im4.compose(base.set(x, y, z), cq.setFromAxisAngle(up, (i * 2.399) % 6.283), cs.set(h * wide, h, h * wide)));
       });
       geo.setAttribute('cardSp', new THREE.InstancedBufferAttribute(row, 2)); geo.setAttribute('cardIn', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
       mesh.userData.stands = { green, crowd: Float32Array.from(ids, i => beside[i].crowd), at: Float32Array.from(ids.flatMap(i => [a[i * 5], a[i * 5 + 2]])) };

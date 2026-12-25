@@ -13,8 +13,12 @@ A plan's entry (`"style": "planks"`):
     aisles, aisle_width   the middles of the aisles along the front; 1.2 m wide unless given
     bays                  [[u0, u1], ...]: no seats in the first two rows (wheelchairs)
     rail                  level of the rail along the back
-    back, ends            "mesh", "rails" (two more rails and nothing between them) or "cloth" (a
-                          black windscreen down to the ground); ends = [left, right]
+    back, ends            "mesh", "rails" (two more rails and nothing between them), "cloth" (a
+                          black windscreen down to the ground) or "wall" (a wall of a building
+                          stands there: no guard); ends = [left, right]
+    closed                true: walls close the stand all round, so no frame shows and none is drawn
+    seat                  colour of the seats where they are not bare aluminium
+    backs                 height of the seats' backs, where they have some
     top_plank             [v0, v1, level] of a plank behind the last row
     banner                {"height", "spacing"}: red cloth with white marks on the back rail
     cabin                 {"u", "v", "floor", "roof", "rail", "landings", "landing_v"}
@@ -33,7 +37,7 @@ KNEE = 0.43  # a seat over the plank for the feet
 SEAT, FOOT = 0.24, 0.045  # width of a seat plank; thickness of every plank
 GUARD = 1.07  # a guard over the plank beside it (IBC 1015)
 HOOP = 0.86  # an aisle rail over the steps
-COVERS = ("mesh", "cloth", "rails")
+COVERS = ("mesh", "cloth", "rails", "wall")
 NUMBERS = ("rows", "rise", "tread", "floor", "rail")
 
 
@@ -57,7 +61,7 @@ def check(spec, length, depth):
     half = spec.get("aisle_width", 1.2) / 2
     if any(not half <= u <= length - half for u in spec.get("aisles", ())):
         no("an aisle runs off the end")
-    if spec["rail"] < _foot(spec, spec["rows"] - 1) + GUARD:
+    if spec.get("back") != "wall" and spec["rail"] < _foot(spec, spec["rows"] - 1) + GUARD:
         no("the rail at the back is too low")
     for key, got in (("back", spec.get("back", "mesh")), *(("ends", e) for e in _ends(spec))):
         if got not in COVERS:
@@ -124,6 +128,9 @@ def _planks(spec, length):
         a, b = v - SEAT / 2, v + SEAT / 2
         for run in free(length, aisles + (bays if i < 2 else []) + _taken(spec, a, b)):
             yield dict(part="seat", row=i, box=(run, (a, b), (z - FOOT, z)))
+            if "backs" in spec:
+                box = (run, (b - 0.02, b + 0.02), (z, z + spec["backs"]))
+                yield dict(part="back", row=i, box=box)
         if i == 0:
             continue
         a, top, low = _front(spec, i), _foot(spec, i), _foot(spec, i - 1)
@@ -171,6 +178,8 @@ def _guards(spec, length, depth, ground):
     for side, u in (("left", -0.04), ("right", length + 0.04)):
         a = _front(spec, 1)
         kind = _ends(spec)[side == "right"]
+        if kind == "wall":
+            continue
         ends = [(u, a, over(a)), (u, vb, max(over(vb), spec["rail"] - 0.01))]
         yield dict(part="guard", side=side, top=True, beam=ends)
         n = max(2, round((vb - a) / 1.8))
@@ -193,6 +202,8 @@ def _guards(spec, length, depth, ground):
         yield dict(part=kind, side=side, u=u, plate=[*low, (vb, ends[1][2]), (a, ends[0][2])])
     holes = _taken(spec, depth - 0.2, depth + 0.2)
     foot, rail, kind = _foot(spec, last), spec["rail"], spec.get("back", "mesh")
+    if kind == "wall":
+        return
 
     def hem(u):  # a cloth hangs to the ground, a mesh ends at the last plank
         return ground(u, vb) + 0.05 if kind == "cloth" else foot - 0.05
@@ -216,6 +227,8 @@ def _guards(spec, length, depth, ground):
 
 def _frame(spec, length, depth, ground):
     """Sloped bearers about 1.9 m apart on posts that stand on the ground, tied along the back."""
+    if spec.get("closed"):
+        return
     slope, last = spec["rise"] / spec["tread"], spec["rows"] - 1
     n = max(1, round(length / 1.9))
     vs = [_front(spec, 1) + 0.3]
@@ -379,14 +392,19 @@ def build(name, at, angle, length, depth, spec, ground):
     """The meshes of `parts`. `at` = (x, y) of the front-left corner, `angle` = the direction of
     the front edge from east, `ground(x, y)` = the level of the ground. Returns the objects."""
     place, m = kit.placer((at[0], at[1], 0.0), angle), _materials()
+    seat = m["plank"]
+    if "seat" in spec:
+        colour = spec["seat"]
+        seat = kit.mat("metal", f"seat_plank_{colour.lstrip('#')}", kit.srgb(colour), 0.5, 0.2)
     got = parts(spec, length, depth, lambda u, v: ground(*place(u, v)[:2]))
     names = ("planks", "rails", "screens", "frame_UNVERIFIED")
     pl, rl, sc, fr = (stand.Local(f"{name}_{q}", place, angle) for q in names)
     flat = stand.Local(f"{name}_brackets_UNVERIFIED", place, angle)
     for p in got:
         kind = p["part"]
-        if kind in ("seat", "foot", "riser", "landing"):
-            pl.box(*p["box"][0], *p["box"][1], *p["box"][2], m["plank"])
+        if kind in ("seat", "back", "foot", "riser", "landing"):
+            box = p["box"]
+            pl.box(*box[0], *box[1], *box[2], seat if kind in ("seat", "back") else m["plank"])
             if kind == "landing":
                 _landing_rails(rl, p, spec, m)
         elif kind == "hoop":

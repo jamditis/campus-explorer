@@ -1,0 +1,8 @@
+{
+ "zone": "bpr things",
+ "notes": "The practice cage and the light mast beside it.",
+ "buildings": [
+  {"name": "bpr practice cage", "style": "practice_cage", "part": "cage", "frame": {"origin": [90.2, 886.3], "toward": [1, 0]}, "foot": 113.05, "floor": 113.2, "top": 117.5, "across": [0.15, 9.45], "along": [0.6, 11.45, 22.3], "middle": 5.3, "over": 0.45, "evidence": "an aerial photograph of autumn (three beams on six posts, 4.3 m high, dark net all round), NJ 2020 ortho (its outline)", "unverified": "the net over it and the one between the lanes"},
+  {"name": "bpr light mast at the cage", "style": "practice_cage", "part": "mast", "frame": {"origin": [82.75, 891.75], "toward": [0, 1]}, "foot": 112.1, "r": [0.17, 0.09], "heads": [[{"z": 126.5, "s": [-1.35, -0.45, 0.45, 1.35]}]], "evidence": "laser scan of 2017 (its shaft at (82.7, 891.7), the head at 126.6 m), NJ 2020 ortho (four lamps)", "unverified": "the form of a lamp; that the lamps look east"}
+ ]
+}

@@ -1,19 +1,14 @@
-// Where a yard tree (ground_far.mjs) may not stand, pure and tested (tests/yard_clear.test.mjs).
-// The campus tiles are drawn with their own trees, so a yard tree never stands on them: every triangle of a model tile
-// is painted, by kind, into a CELL m grid, and a tree is refused when a kind lies under it. Kinds a crown must not
-// hang over (a pitch or court, water, a building or any other structure) are tested over the crown's radius; kinds a
-// tree may lean over but not stand in (roads and parking, paths, the campus's own ground) at its trunk. Off the campus,
-// the land-cover map (landcover.py) refuses paved ground (roads, parking, commercial and industrial land: grey) at the
-// trunk and water over the crown.
+// What the campus tiles have built, by kind, in a CELL m grid: every triangle of a tile is painted into it. far_clear.mjs
+// asks it which of the town's houses and trees stand twice. Pure, tested in tests/tile_mask.test.mjs.
 export const CELL = 2, TRUNK = 1; // metres
-/** In the order a refused tree is counted under; `crown`: tested over the crown, otherwise at the trunk. */
+/** The kinds, the first that fits counts. */
 export const KINDS = [
-  { name: 'pitch', crown: true, re: /pitch|soccer|football|turf|court|stadium|athletic|track|infield|diamond|tennis|basketball|sport/i },
-  { name: 'water', crown: true, re: /water|pond|lake|stream|pool/i },
-  { name: 'road', crown: false, re: /road|street|asphalt|parking|_lot|lot_|drive|curb|kerb|crosswalk|stall/i },
-  { name: 'path', crown: false, re: /path|walk|paving|paver|concrete|plaza|stair|step|sidewalk|brick_band/i },
-  { name: 'ground', crown: false, re: /terrain|ground|lawn|grass|mulch|soil|bed|lidar|dtm|bank|planting|meadow/i },
-  { name: 'building', crown: true, re: null }, // anything else a tile carries: walls, roofs, stands, fences, lamps
+  { name: 'pitch', re: /pitch|soccer|football|turf|court|stadium|athletic|track|infield|diamond|tennis|basketball|sport/i },
+  { name: 'water', re: /water|pond|lake|stream|pool/i },
+  { name: 'road', re: /road|street|asphalt|parking|_lot|lot_|drive|curb|kerb|crosswalk|stall/i },
+  { name: 'path', re: /path|walk|paving|paver|concrete|plaza|stair|step|sidewalk|brick_band/i },
+  { name: 'ground', re: /terrain|ground|lawn|grass|mulch|soil|bed|lidar|dtm|bank|planting|meadow/i },
+  { name: 'building', re: null }, // anything else a tile carries: walls, roofs, stands, fences, lamps
 ];
 /** Meshes that are not the campus: the far field stand-ins some tiles carry, and trees (their own ground is beside them). */
 // `tree` only where no letter comes before it, so a street is still campus
@@ -50,6 +45,8 @@ export function makeMask(half) {
       if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) bits[j * n + i] |= b;
     }
   }
+  /** Bits of the kinds painted in the cell at (x, z). */
+  const at = (x, z) => { const i = cell(x), j = cell(z); return i < 0 || j < 0 || i >= n || j >= n ? 0 : bits[j * n + i]; };
   /** Bits of the kinds within r metres of (x, z) (cells whose centre is within r plus half a cell). */
   function near(x, z, r) {
     let out = 0;
@@ -59,24 +56,5 @@ export function makeMask(half) {
     }
     return out;
   }
-  return { paint, near };
-}
-
-/** Land-cover colour (landcover.py's palette, with its noise and webp loss): 'paved', 'water' or null. */
-export function coverKind(r, g, b) {
-  if (b > r + 18 && b >= g) return 'water';
-  if (Math.max(r, g, b) - Math.min(r, g, b) < 14 && (r + g + b) / 3 < 130) return 'paved';
-  return null;
-}
-
-/**
- * Why a tree of crown radius r at (x, z) may not stand there, or null: a KINDS name from the campus mask, or
- * 'paved' / 'water' from the land-cover map (`cover(x, z)` gives coverKind there, or null off the map).
- */
-export function refuse(mask, cover, x, z, r) {
-  const crownBits = mask.near(x, z, r), trunkBits = mask.near(x, z, TRUNK);
-  for (let k = 0; k < KINDS.length; k++) if ((KINDS[k].crown ? crownBits : trunkBits) & (1 << k)) return KINDS[k].name;
-  if (cover(x, z) === 'paved') return 'paved';
-  for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (cover(x + dx, z + dz) === 'water') return 'water';
-  return null;
+  return { paint, at, near };
 }

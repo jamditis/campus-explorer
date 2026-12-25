@@ -3,12 +3,13 @@
  "notes": "Lot 17 and Lot 38 taken over whole from the area webster (wb_lots.json), with what the 0.075 m ortho of 2020 shows and that plan left out: the accessible stalls in blue with their hatched aisles and symbols, the stalls before Blanton Hall, the stop bars, the west row and the striped island. The three masts carry a solar panel and lamps, as the measured one beside the road to the diner (quadjunction) does: the aerials of 2020, 2023 and 2025 show the panel, its shadow and the shadow of the head. Not drawn: the striped triangle at Webster Road (62..73, 450..459), half of which lies outside.",
  "surfaces": [
   {"name": "si lot 17", "kind": "asphalt", "ring": [[-27.5, 414.2], [-25.254, 415.057], [1.757, 427.366], [2.459, 429.686], [61.333, 456.517], [62.5, 457.0], [78, 450], [80, 444.6], [94, 438.3], [82.8, 417.0], [79.55, 409.5], [63.95, 373.0], [55.9, 373.6], [51.845, 376.983], [52.242, 378.367], [-13.233, 397.454], [-19.46, 404.0], [-22.006, 408.3]], "evidence": "NJ 2020 ortho (0.075 m), OpenStreetMap, 3DEP 2017 LiDAR"},
+  {"name": "si walk from lot 17 to the stair", "kind": "concrete", "ring": [[-1.655, 425.811], [1.757, 427.366], [1.55, 427.82], [-1.862, 426.266]], "evidence": "NJ 2020 ortho: the painted walkway ends at the head of the stair", "unverified": "that the kerb is dropped there"},
   {"name": "si island of lot 17, south", "kind": "lawn", "layer": 3.5, "ring": [[44.863, 380.206], [46.497, 385.903, 1.0], [53.802, 383.808, 1.0], [51.845, 376.983]], "evidence": "NJ 2020 ortho", "unverified": "under a tree: what covers it"},
   {"name": "si lot 38", "kind": "asphalt", "ring": [[-5, 357.6], [14.5, 357.6, 1.1], [15.0, 354.95, 0.9], [35.95, 352.4, 3.8], [33.35, 346.2], [27.6, 331.6], [27.0, 330.5], [19, 328], [8, 333], [-5, 338]], "evidence": "NJ 2020 ortho (0.075 m), aerial photograph of 2025"},
   {"name": "si walk east of lot 38", "kind": "concrete", "ring": [[33.1, 347.25, 0.4], [35.3, 346.6, 0.6], [31.55, 335.2], [33.4, 331.9], [32.6, 328.6], [28.3, 330.4], [28.0, 334.3]], "evidence": "NJ 2020 ortho, aerial photograph of 2025", "unverified": "its joints; that it is flush with the lot (the scan shows no step)"}
  ],
  "curbs": [
-  {"name": "si kerb of lot 17, north", "path": [[-25.254, 415.057], [1.757, 427.366]], "evidence": "NJ 2020 ortho", "unverified": "that it is a kerb: the edge of the walk behind it"},
+  {"name": "si kerb of lot 17, north", "path": [[-25.254, 415.057], [-1.655, 425.811]], "fall": [0, 0.9], "evidence": "NJ 2020 ortho", "unverified": "that it is a kerb: the edge of the walk behind it"},
   {"name": "si kerb of the south island", "path": [[44.863, 380.206], [46.497, 385.903, 1.0], [53.802, 383.808, 1.0], [51.845, 376.983]], "evidence": "NJ 2020 ortho", "unverified": "its height"},
   {"name": "si kerb of lot 38, north", "path": [[14.83, 355.83], [15.0, 354.95, 0.9], [35.95, 352.4, 3.8], [33.9, 347.4]], "evidence": "NJ 2020 ortho"}
  ],

@@ -7,6 +7,10 @@
    "kind": "gravel",
    "ring": [
     [
+     -424.5,
+     -62.11
+    ],
+    [
      -423.33,
      -55.16
     ],
@@ -1093,6 +1097,10 @@
     [
      -413.28,
      -56.8
+    ],
+    [
+     -414.39,
+     -63.78
     ]
    ],
    "opening": true,
@@ -3090,6 +3098,58 @@
    "colour": "#5d5040",
    "evidence": "NJ 2020 ortho",
    "unverified": "dead leaves and dry weeds; the outline to about 1 m"
+  },
+  {
+   "name": "tb asphalt at the bridge's west end",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -269.44,
+     461.87
+    ],
+    [
+     -267.15,
+     460.87
+    ],
+    [
+     -262.71,
+     471.04
+    ],
+    [
+     -265.0,
+     472.04
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023 and 2025: one road over the bridge and past both its ends",
+   "unverified": "the bed of the road, 5 to 10 cm under the bridge's own road and walks: only their joint shows",
+   "layer": 3.0,
+   "field": "bridge west"
+  },
+  {
+   "name": "tb asphalt at the bridge's east end",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -226.95,
+     442.99
+    ],
+    [
+     -224.84,
+     442.07
+    ],
+    [
+     -220.24,
+     452.61
+    ],
+    [
+     -222.35,
+     453.53
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023 and 2025: one road over the bridge and past both its ends",
+   "unverified": "the bed of the road, 5 to 10 cm under the bridge's own road and walks: only their joint shows",
+   "layer": 3.0,
+   "field": "bridge east"
   }
  ],
  "buildings": [
@@ -3103,19 +3163,8 @@
    ],
    "ballast": "#67625c",
    "ends": [
-    115.2,
+    115.0,
     103.4
-   ],
-   "first": [
-    115.54,
-    115.84,
-    116.28,
-    116.5,
-    116.49,
-    116.48,
-    116.18,
-    116.05,
-    115.86
    ],
    "east": [
     [
@@ -4503,12 +4552,12 @@
    ],
    "rim": [
     [
-     115.84,
-     116.16
+     115.72,
+     115.49
     ],
     [
-     115.85,
-     115.97
+     115.86,
+     115.55
     ],
     [
      115.86,
@@ -5057,12 +5106,12 @@
    ],
    "toe": [
     [
-     115.54,
-     115.86
+     115.31,
+     115.19
     ],
     [
-     115.53,
-     115.65
+     115.54,
+     115.25
     ],
     [
      115.55,
@@ -5610,9 +5659,9 @@
     ]
    ],
    "mid": [
-    116.6,
-    116.65,
-    116.63,
+    116.49,
+    116.54,
+    116.61,
     116.65,
     116.76,
     116.88,
@@ -5750,9 +5799,9 @@
     104.34
    ],
    "drop": [
-    -0.1,
-    -0.1,
-    -0.186,
+    -0.21,
+    -0.21,
+    -0.21,
     -0.21,
     -0.21,
     -0.21,
@@ -5901,12 +5950,8 @@
     ],
     "proud": 0.06,
     "ends": [
-     1.2,
+     0.3,
      0.4
-    ],
-    "covered": [
-     14.0,
-     -0.15
     ],
     "kinds": [
      {
@@ -5968,5 +6013,71 @@
    "evidence": "the old model's rails, which stay; heights of the ground at its feet from the laser scans of 2017 and 2023; that one bed carries both tracks, its gravel and its even shoulders from photographs along the line and NJ 2020 ortho",
    "unverified": "the height of the bed under the rails (the model's rails lie 0.4 m over the scan's), the ties' spacing of 0.61 m, that ties run through under both tracks at the two crossovers, and the tone of the older ties"
   }
- ]
+ ],
+ "fields": {
+  "bridge west": [
+   [
+    -268.62,
+    461.51,
+    123.64
+   ],
+   [
+    -266.42,
+    466.55,
+    123.64
+   ],
+   [
+    -264.18,
+    471.68,
+    123.64
+   ],
+   [
+    -267.15,
+    460.87,
+    123.64
+   ],
+   [
+    -264.95,
+    465.91,
+    123.64
+   ],
+   [
+    -262.71,
+    471.04,
+    123.64
+   ]
+  ],
+  "bridge east": [
+   [
+    -226.95,
+    442.99,
+    123.42
+   ],
+   [
+    -224.63,
+    448.31,
+    123.42
+   ],
+   [
+    -222.35,
+    453.53,
+    123.42
+   ],
+   [
+    -225.85,
+    442.51,
+    123.42
+   ],
+   [
+    -223.53,
+    447.83,
+    123.42
+   ],
+   [
+    -221.25,
+    453.05,
+    123.42
+   ]
+  ]
+ }
 }

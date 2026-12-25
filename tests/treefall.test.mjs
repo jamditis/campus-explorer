@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fallOf, footOfWood, rooted, treeAt, HANG, SUNK } from '../tools/web-export/treefall.mjs';
+import { fallOf, footOfWood, rimOf, rooted, treeAt, HANG, SUNK } from '../tools/web-export/treefall.mjs';
 import { ROW, rowTrees, treeRecord, treeRows, standIn } from '../viewer/trees-math.js';
 
 // trees_ground.mjs (site.sh): no tree of the published site hangs over the ground
@@ -19,6 +19,18 @@ test('the foot of a tree that hangs comes down as deep as the others stand; one 
   assert.equal(fallOf(100, [90, 100.6]), 0, 'a little under the ground is how a tree stands');
   assert.equal(fallOf(100, [90, 108]), 10 + SUNK, 'the deck or the crown of a bank high over it is not its ground');
   assert.equal(fallOf(100, []), 0); assert.equal(fallOf(100, [70]), 0, 'so far down that the tile\'s own ground is missing');
+});
+
+// on the bank behind the College the trunks stood with the middle of their foot in the ground and its lower edge in the air (seen in a film, 25 December 2026)
+test('on a bank the foot goes down to the lowest ground under the edge of the trunk; a wall beside the tree is no bank', () => {
+  const slope = d => [[100.2 + d], [100.2], [100.2 - d], [100.2]];
+  assert.equal(fallOf(100, [100.2], slope(0.4), 0.6), 0.2 + SUNK, 'the edge down the bank hung 0.2 m over the ground');
+  assert.equal(fallOf(100, [100.2], slope(0.2), 0.6), 0, 'the edge down the bank is on the ground');
+  assert.equal(fallOf(100, [100.2], [[100.2], [97], [90, 100.2], []], 0.6), 0, 'the foot of a wall beside the trunk, a surface further down and no ground at all do not pull it down');
+  assert.equal(fallOf(100, [96], [[96.4], [95.6]], 0.6), 4.4 + SUNK, 'a tree that hangs comes down to the bank\'s lower side');
+  const [t] = rowTrees(treeRows([treeRecord('PinOak', rec(10, 100, -20, 30))])), rim = rimOf(t);
+  assert.ok(rim.r > 0.3 && rim.r < 1, `${rim.r} m`); assert.equal(rim.at.length, 8);
+  for (const [x, z] of rim.at) assert.ok(Math.abs(Math.hypot(x - 10, z + 20) - rim.r) < 1e-9);
 });
 
 const rec = (x, y, z, h = 10) => standIn([x, y + h - 3, z, 3, 3, 3, x, y, z, h / 2, 0, 0, 0]);
@@ -62,4 +74,17 @@ test('trees_ground: ground of another tile counts, the solid trunk follows, and 
   assert.equal(at('farOrigin'), -2.25, 'a trunk is known by where it stands, not by where its node has its origin'); assert.equal(at('noTree'), 0, 'nor by its place on the map alone');
   const was = readFileSync(join(dir, 't_0_0.glb')); assert.match(run(), /0 of 3 feet came down/); assert.deepEqual(readFileSync(join(dir, 't_0_0.glb')), was);
   rmSync(dir, { recursive: true });
+});
+
+test('trees_ground: on a bank no edge of a trunk is left in the air', { skip }, async () => {
+  const need = createRequire(new URL('package.json', tool)), { Document, NodeIO } = need('@gltf-transform/core'), io = new NodeIO(), dir = mkdtempSync(join(tmpdir(), 'trees_bank-'));
+  const list = treeRows([treeRecord('PinOak', rec(10, 100, -20, 30))]), [tree] = rowTrees(list), doc = new Document(), buf = doc.createBuffer(), acc = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
+  const y = x => 100 - 0.7 * (x - 10); // 35 degrees, down to the east; its middle point lies on the ground
+  doc.createScene().setExtras({ treeList: list }).addChild(doc.createNode('Bank').setMesh(doc.createMesh('Bank').addPrimitive(doc.createPrimitive().setIndices(acc('SCALAR', new Uint16Array([0, 1, 2, 0, 2, 3])))
+    .setAttribute('POSITION', acc('VEC3', new Float32Array([0, y(0), -40, 0, y(0), 0, 20, y(20), 0, 20, y(20), -40]))).setMaterial(doc.createMaterial('SW_lawn')))));
+  writeFileSync(join(dir, 't_0_0.glb'), await io.writeBinary(doc));
+  const run = () => execFileSync(process.execPath, [fileURLToPath(new URL('trees_ground.mjs', tool)), dir], { encoding: 'utf8' });
+  assert.match(run(), /1 of 1 feet came down/); const [now] = rowTrees((await io.read(join(dir, 't_0_0.glb'))).getRoot().listScenes()[0].getExtras().treeList);
+  assert.ok(now.base[1] < y(10 + rimOf(tree).r), `the foot at ${now.base[1]} m, the ground at the trunk's lower edge at ${y(10 + rimOf(tree).r)} m`); assert.ok(Math.abs(now.base[1] + now.h - tree.base[1] - tree.h) < 1e-3, 'the top stays');
+  assert.match(run(), /0 of 1 feet came down/); rmSync(dir, { recursive: true });
 });

@@ -338,7 +338,7 @@ Other manifest fields the viewer uses:
 | `levels` | The detail levels of every campus square (`levels/`, see "Detail levels" below): `errors` in metres and `squares`, each with `at` [x, y], `tiles` (the files its levels stand for, `leaves_` files too), `whole` (files that no level holds, drawn beside each level: tower clocks), `files` and `bytes` by level, and `cells` (`q`, `box` [x0, y0, z0, x1, y1, z1]). `viewer/levels.js` reads it. |
 | `tiles[].cells`, `tiles[].levels` | Lighter levels of the land's ground, on `context.glb`, `n_context.glb` and `skirt.glb` (`land/`, `tools/web-export/land_levels.mjs`, see "Far field"). `cells`: the box of each piece of ground, `[x, y, z, x, y, z]` in the viewer's metres, by the number in the piece's node extras (`cell`). `levels`: finest first, `{ file, bytes, err, cells }`: the file, how far the whole may lie from its surface (m; loose specks of about that size are left out), and the numbers of the cells it holds. The last level holds every cell. `viewer/land-levels.js` reads them, on the full profile. |
 | `landcover` | The land cover image of the 4 km skirt (`look.setLand`), read by position on the skirt and on the model's own ground (`look.js` `canopy`). `streets` names the street map of the same box. |
-| `far_trees` | Positions and sizes of far-field trees, always drawn as cards (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. The lite profile takes `lite/far_trees.bin` after its first view: one in four of them, wider and a little higher (`tools/web-export/farlite.mjs`); Load everything brings the whole set. |
+| `far_trees` | Positions and sizes of far-field trees, always drawn as cards (`trees.js`): one instanced mesh per 500 m ground cell (`FAR_CELL`, `viewer/trees-math.js`), each with its own bounding sphere, so cells out of view are skipped in the view and in the shadow map. The lite profile takes `lite/far_trees.bin` after its first view: about a quarter of them, wider and a little higher (`tools/web-export/farlite.mjs`); Load everything brings the whole set. |
 | `paint` | Lot markings painted into asphalt (`look.js`), up to 8 layers (8 published since #326). `tools/web-export/paint.py` makes one layer per paint-tile prefix the exported materials use (`export_web.py` `PAINT_RX`: `wsNNN_mask_tile_*`, `wsNNN_<place>_paint_tile_*`, `wsNNN_<place>_hatch_<colour>_tile*`); a tile list that replaces a file of another prefix (ws274 over ws269, Lot 33) joins that layer, and yellow tiles paint yellow. The material colour under a paint layer leaves the paint out. Only the main model's asphalt shows the layers: the scripted ground (`SW_...`) has the markings of its own plan (`viewer/tone.js` `takesPaintLayers`). |
 | `lamps` | Every lamp of the campus by kind: `glows` (heads and bulbs: x, y, z) and `lights` (what lights the ground: x, y, z, strength), in the viewer's metres (`look.setLamps`, see "Night sky"). |
 | `source_saved`, `source_version`, `exported`, `sources` | Provenance of the build. The info panel shows the newest date in `sources` as "Model updated" (`exported` is the site build's time, which every deploy moves); the rest stays in the manifest. |
@@ -392,6 +392,29 @@ facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a s
 in red and 43 % in blue at 4 km, 30 % and 6 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as blue-grey
 shapes, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
+
+### The town: houses and trees round the campus
+
+`town.py` writes `far_houses.glb` and `far_trees.bin` from public data that `town_fetch.py` and `ndsm_ept.py` fetch into a folder
+outside the repository: OpenStreetMap, Microsoft's building footprints (ODbL) and the 3DEP laser scans of 2017 and 2014 (1 m grids),
+and from the state's 2020 aerial (`tools/evidence/fetch.py ortho`).
+
+- **Houses** (`farhouse.py`). The outline falls into its largest rectangle and up to two wings; each gets the gable, hip or flat roof that
+  lies closest to the scan's points on it, 14 triangles for a plain house and about 25 with a wing. Farther than 900 m from the campus's
+  middle line a house is one rectangle, and a large building keeps its outline under a flat roof. 7,144 of 7,224 houses have their roof from
+  the scan; the others are in the mesh `far_houses_height_UNVERIFIED`. 125 small outlines that the scan shows as bare ground (pools,
+  decks, vans) are no houses and are left out. 552 roofs near the campus have the tone the aerial shows, held against the streets in it;
+  the other roofs' tones and all wall colours are chosen by place, in the shares of the houses that were looked at: UNVERIFIED.
+- **Windows** cost no triangle and no byte: the viewer works out a grid of whole cells for each wall when the file arrives
+  (`viewer/house-math.js`), and the wall's shader draws the panes, dark by day (`look.js` `cityLights`). Where they sit is UNVERIFIED.
+- **Trees** (`fartree.py`). Patches of canopy in the scan, 9 m wide near the campus, 12 and 16 m farther off, become one tree each, as high as the
+  scan has it and as wide as its share of the canopy (the ground nearest to it that is under leaves). No trunk stands inside a house. The
+  viewer draws the kind that fits the crown and stretches it by up to a quarter (`farShape`), so no tree loses height. The scans are of the bare season: a crown is 1.2 times as wide in leaf (UNVERIFIED).
+- **Headstones** (`farstone.py`). The cemetery at Valley Road and Normal Avenue has rows of plain stones without a letter, off its lanes, which
+  the street map draws: a slab of ten triangles within 45 m of where a visitor walks, six triangles farther in. The rows' direction
+  and distances are read off the 2020 aerial, and along the avenue they run with its fence; which places are empty, and each stone's
+  size and grey, UNVERIFIED.
+- Nothing is placed inside a scripted area, and no building inside the university's outline on the map: the tiles have them.
 
 ### Far view: tree canopy and land cover
 
@@ -674,7 +697,7 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   4 km; quantized, they collapse.
 - `far_thin.py`: a far tree (`far_trees.bin`) whose crown is under 4 px wide (68 degrees, 1080 px) grows to that
   width, and only the share (old radius / new radius)^2 of them stays, chosen by a hash of the position: the same
-  covered area, fewer crowns (35,134 to 30,510). Fog leaves 56 % even at the skirt's corners, so none is dropped
+  covered area, fewer crowns (37,571 to 34,812). Fog leaves 56 % even at the skirt's corners, so none is dropped
   for fog. A second run changes nothing.
 
 The site build (`site.sh`) adds the far-field steps that depend on the skirt or need these files as they will be served:
@@ -693,23 +716,16 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
 - `plain_lite.mjs`: the lite profile's plain, `lite/plain.glb`: every mast, and the rows, whole buildings and lamps that show
   most from the campus. `tools/skyline/plain.py` marks them (the lowest bit of their number), so the step only reads the mark.
-- `ground_far.mjs`: the far houses and far trees stood on the ground the viewer draws. `landcover.py` places them
-  on the 10 m DEM, while the skirt is a finer mesh (1 m LiDAR next to the campus), so a house on a bank stood up to
-  6.7 m above the skirt (418 of 7,081 more than 0.5 m). Each house (a connected piece of `far_houses.glb`) is
-  moved so its base is 0.3 m under the lowest ground below its corners, each far tree 0.5 m under the ground below
-  it, the ground being the lower of the full and the light skirt, so both profiles stand them on the ground (1 house
-  of 7,080 is more than 0.5 m above either: it hangs over the skirt's 2 km edge). Points with no skirt under them
-  keep their height. Before the trees are stood, the yards and streets that the land-cover scatter left bare get
-  trees: in each 60 m cell of the canopy map (`viewer/canopy.webp`) inside the far trees' 3.9 km square, enough trees
-  of 3.2 to 5.9 m crown radius that their crowns cover 35 % of the cell's canopy share, counting the trees already
-  there. Each one stands off every house (by 60 % of its crown radius) and off the streets of the context model (by
-  half of it), apart from the trees around it, and only where
-  a skirt lies under it and no campus tile does: the skirt runs under parts of the campus, so every campus tile's
-  triangles are painted by kind into a 2 m grid (`yard_clear.mjs`), and a place is refused with a pitch or court,
-  water or a building or other structure under its crown, or a road, parking, a path or the campus's own ground under
-  its trunk; off the campus, the land-cover map's paved ground (grey) at the trunk and water under the crown. The
-  build prints the places refused per kind and stops if a yard tree in the written list stands on one. Cells nearest the campus fill first, until the filled cells hold 15,000 trees (the suburbs east and south of
-  campus had none). They are far trees, so the lite profile does not draw them.
+- `ground_far.mjs`: the town (next section) on the ground the viewer draws, and nothing of it twice. Every campus tile's triangles
+  are painted by kind into a 2 m grid (`tile_mask.mjs`), and `far_clear.mjs` asks it: a house goes when a fifth of its plan lies on a
+  tile's building, a third on a road, pitch or water, or half on the ground of a scripted area; a tree goes when its trunk stands on
+  any of these or on a path, or when a tile's own tree stands in its crown. So a house or tree that a new area builds leaves the
+  town by itself at the next site build. What stays is moved: each house (with its wings) so that its foot is 0.3 m under the lowest
+  ground below its corners, each headstone the same, each tree 0.5 m under the ground, the ground being the lower of the full and
+  the light one, so both profiles stand them on it. The build prints what went and why.
+- `farlite.mjs`: the far trees at 8 bytes each in place of 20 (`packFar`, `viewer/trees-math.js`: places to 4 cm), and the lite
+  profile's share, `lite/far_trees.bin`: one in two up to 520 m from the campus's middle line, wider by 1.35, one in five
+  beyond, wider by 1.95, so the same ground is covered. 33,822 trees in 264 kB, 8,327 of them in 65 kB for a phone.
 - `land_split.mjs`: the land in pieces. A mesh is left out of a frame as one, and the big meshes of `context.glb`, `n_context.glb`,
   `sw_context.glb`, `far_houses.glb`, `skirt.glb`, `lite/context.glb` and `lite/skirt.glb` reach over the whole land, so all of them
   were drawn whichever way the camera looks. Each one with more triangles than the limit (6,000 in a file that phones load,
@@ -798,10 +814,10 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   `look.js` decorates it (`viewer/trees-find.js`). Three things in the files give one kind of record (`treeRecord`,
   `viewer/trees-math.js`): an instance of a tree mesh; a mesh that is one tree or a few joined ones (`treesOf` finds their crowns
   and trunks; a crown whose trunk stands far to one side counts as two trees); a line of a tile's tree list. The published tiles hold
-  only the list: in the site build `tools/web-export/trees_out.mjs` runs this same code on each tile, writes what it finds
+  only the list: in the site build `tools/web-export/trees_out.mjs` runs this same code on each tile and on the land's own files (`context.glb`, before its light version is made), writes what it finds
   (`treeRows`: kind, crown, foot, height, trunk, turn) into the tile, and `levels.mjs` into the last level of its square; it takes the tree meshes out, which
   were a third of all tile bytes. A plain tree's trunk stays as a bare solid (`Bark_tree`), not drawn, for the walker meets it. A tree whose foot
-  hangs over the ground gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The meshes are read only
+  hangs over the ground (on a bank the lowest ground under the trunk's edge counts, for the foot is flat) gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The meshes are read only
   where the site build did not run (a local server on the checkout). What the file does not say (the
   turn, the form, the tint of the leaves) comes from the place to the metre. So a tree is the same tree in a tile and in its far
   version, and stays one object while one of them gives way to the other. The tree meshes of the files never reach the GPU. The bark of a
@@ -901,7 +917,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   the dark trunks of the meshes. From 40 m on (on a screen 900 px high) tufts of leaves take their place, twice as large and then four times, each spot of a crown at a distance of its own, and past 160 to 400 m the picture is fine enough alone:
   without them a card at 90 m had less than half of the light and dark from pixel to pixel that the meshes have there. The sizes: UNVERIFIED. An eye in or under a crown would see a flat
   picture hang in the air, so a card goes from 1.5 to 0.9 times its half width from the trunk; the meshes stand there as soon as they have grown.
-- **Trees with no place of their own.** The trees of the land beyond (`far_trees.bin`, from the land cover) are always cards: a broadleaf by a hash of the place, sized to 1.3 times
+- **Trees with no place of their own.** The trees of the land beyond (`far_trees.bin`, from the laser scan, see "The town") are always cards: a broadleaf that grows in about the crown's shape (`farShape`, `viewer/treecards-math.js`), sized to 1.3 times
   the LiDAR crown's width, at most its height. Trees of a tile that is not in memory draw from the list in the last level of its square, near ones as meshes too.
 - **Bare trees in snow.** The trees that shed (`sheds`, `viewer/treecards-math.js`) stand without leaves while snow lies; pines,
   spruces and shrubs keep theirs. As leaves come down, a card of a spray closes in its own turn, and the wood that the leaves hid comes in. The
@@ -1029,7 +1045,7 @@ following the camera; a still view is not redrawn.
   picture ends, and away from the city is UNVERIFIED. The sky never gets brown between blue dusk and night (a test walks
   through it by quarter degrees). The environment sky has it too, so night reflections and the haze colour follow.
 - **City lights.** The far houses (`far_houses.glb`, the house proxies in `context.glb`) light windows on their walls
-  (3 m bays, 2.8 m storeys) one by one as it gets dark, up to one in four, from the sun 2 degrees up to 6 down. Which
+  (the same panes that are dark by day; the proxies in cells of 3 m by 2.8 m storeys) one by one as it gets dark, up to one in four, from the sun 2 degrees up to 6 down. Which
   windows are lit is a hash of position: a pattern, not data. The materials' own shaders, no extra draw. New York
   comes on over the same time (`skyline.light`; see "Skyline").
 - **Light after dark** (`look.js`). The hemisphere fill rises at night (sky `#5a6d96`, ground `#262a33`, up to 1.1). The one

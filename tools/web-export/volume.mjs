@@ -54,11 +54,10 @@ export function cutVolume(pts, added, tris, reg, above = null, below = null) {
   const P = i => [X[i], Y[i]];
   const mid = (a, b) => add('m' + pair(a, b), [[a, 0.5], [b, 0.5]]);
   const plain = (a, b, c) => [[a, b], [b, c], [c, a]].every(([u, v]) => crossings(X[u], Y[u], X[v], Y[v], ring).length === (isIn(u) !== isIn(v) ? 1 : 0));
+  const awayOf = (a, b, c) => Math.max(X[a], X[b], X[c]) < bx[0] || Math.min(X[a], X[b], X[c]) > bx[2] || Math.max(Y[a], Y[b], Y[c]) < bx[1] || Math.min(Y[a], Y[b], Y[c]) > bx[3];
   const ringCut = (a, b, c, depth) => {
     const k = isIn(a) + isIn(b) + isIn(c);
-    const away = Math.max(X[a], X[b], X[c]) < bx[0] || Math.min(X[a], X[b], X[c]) > bx[2] ||
-      Math.max(Y[a], Y[b], Y[c]) < bx[1] || Math.min(Y[a], Y[b], Y[c]) > bx[3];
-    if (away) { keep.push(a, b, c); return; }
+    if (awayOf(a, b, c)) { keep.push(a, b, c); return; }
     const tri = [P(a), P(b), P(c)], corners = cornersIn(ring, ...tri);
     // a wall seen from above is a line: all its corners can lie inside while the ring leaves and comes back
     const crossed = !corners.length && (k === 0 || k === 3) && edgesCross(ring, tri);
@@ -106,7 +105,7 @@ export function cutVolume(pts, added, tris, reg, above = null, below = null) {
     const under = [];
     for (let t = 0; t < tris.length; t += 3) {
       const ids = [tris[t], tris[t + 1], tris[t + 2]], up = ids.map(i => Z[i] > below);
-      if (up.every(Boolean)) keep.push(...ids);
+      if (up.every(Boolean) || awayOf(...ids)) keep.push(...ids); // off the ring's box it stays whole: split at the level, the wide terrain got 7,000 triangles along one contour
       else if (!up.some(Boolean)) under.push(...ids);
       else { const { hi, lo } = split(ids, below, 'q'); keep.push(...hi); under.push(...lo); }
     }

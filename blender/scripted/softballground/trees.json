@@ -1,0 +1,12 @@
+{
+ "zone": "soft trees",
+ "notes": "The trees inside the outline, each once: they were northeast's and stadium's.",
+ "points": [
+  {"name": "soft tree 1", "kind": "tree", "at": [-18.3, 841.1], "height": 10.4, "crown": 9, "species": "sugar_maple", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"},
+  {"name": "soft tree 2", "kind": "tree", "at": [-8.6, 833.2], "height": 9.6, "crown": 8, "species": "pin_oak", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"},
+  {"name": "soft tree 3", "kind": "tree", "at": [2.5, 828.6], "height": 12.0, "crown": 8, "species": "american_beech", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"},
+  {"name": "soft tree 4", "kind": "tree", "at": [7.4, 827.9], "height": 10.6, "crown": 6, "species": "tulip_poplar", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"},
+  {"name": "soft tree 5", "kind": "tree", "at": [-40.7, 865.7], "height": 6.9, "crown": 5, "species": "red_maple", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"},
+  {"name": "soft tree 6", "kind": "tree", "at": [-38.4, 881.2], "height": 6.0, "crown": 4.5, "species": "red_maple", "evidence": "laser scan of 2017, NJ 2020 ortho", "unverified": "its species"}
+ ]
+}

@@ -108,9 +108,17 @@ fi
 # phone stands there sooner
 node start_cut.mjs "$S" "$OUT/app.js" | sed -n '/^start cut /p'  # not grep: a cut that moves nothing prints no line
 
+# 3b. the viewer grows its own trees: a list of them takes the place of the tree meshes (trees_out.mjs), so nobody loads
+# meshes that the viewer throws away. The land's own files (context.glb) have some too; before the light versions are made of
+# them, and before the town's trees are asked whether one of these stands there already (ground_far.mjs)
+find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/(([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+|(n_)?context)\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
+awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
+# a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
+node trees_ground.mjs "$S"
+
 # 4. the lite profile's far ground (skirt_lite.mjs: the skirt as one light mesh, lite/skirt.glb) and campus ground
-# (terrain_lite.mjs, lite/context.glb), then the far houses
-# and far trees stood on the lower of the two skirts (ground_far.mjs), so they stand on the ground in both profiles
+# (terrain_lite.mjs, lite/context.glb), then the far houses and far trees (ground_far.mjs): those that a tile has built too
+# go, the others stand on the lower of the two grounds, so on the ground in both profiles
 rm -rf "$S/lite"
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
 # the lite profile's campus ground: context.glb with its LiDAR terrain thinned by distance from the paths (terrain_lite.mjs)
@@ -118,7 +126,7 @@ node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.
 # the town's ground for a phone's opening view (town_lite.mjs, lite/town.glb), in before the opening picture fades
 node town_lite.mjs "$S" | tail -1
 node ground_far.mjs "$S" | tail -1
-node farlite.mjs "$S"  # one in four of the town's trees, wider, for a phone (lite/far_trees.bin)
+node farlite.mjs "$S"  # the town's trees packed, and a share of them, wider, for a phone (lite/far_trees.bin)
 node paint_lite.mjs "$S" | tail -1  # the lot markings at half size (lite/paint_*.webp)
 node plain_lite.mjs "$S" | tail -1  # the plain before New York, a third of it (lite/plain.glb)
 # 4a. the land round the campus in pieces (land_split.mjs), so what lies behind the visitor is not drawn: after the last
@@ -129,14 +137,8 @@ node land_split.mjs "$S"
 rm -rf "$S/land"
 node land_levels.mjs "$S"
 
-# 4b. the viewer grows its own trees: a list of them takes the place of the tree meshes (trees_out.mjs), so nobody loads
-# meshes that the viewer throws away
-find "$S" -maxdepth 1 -regextype posix-extended -regex '.*/([a-z0-9]+_)*t_-?[0-9]+_-?[0-9]+\.glb' -print0 | xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs > "$S/trees_out.txt"
-awk '/^trees out: /{n+=$4; a+=$6; b+=$8} END{printf "trees out: %d trees of %d tiles, %.1f -> %.1f MB\n", n, NR, a, b}' "$S/trees_out.txt"; rm "$S/trees_out.txt"
-# a tree whose foot hangs over the ground gets it onto the ground (trees_ground.mjs): the ground may be another tile's
-node trees_ground.mjs "$S"
 # 4c. the detail levels (levels.mjs: levels/<k>_<x>_<y>.glb): all tiles of a square as one light file for each distance.
-# After the trees left the tiles and got their feet on the ground, because level 3 carries their lists, and before the
+# After the trees left the tiles and got their feet on the ground (3b), because level 3 carries their lists, and before the
 # shrubs' leaves leave them; from the cache where the square's tiles and the tools are unchanged. A level too far from
 # its tiles stops the build.
 rm -rf "$S/levels"; mkdir -p "$S/levels"
