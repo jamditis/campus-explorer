@@ -47,6 +47,9 @@
   ],
   "supersede": {
     "notes": "volumes: the old clocks of the deck's tower, which had fixed hands, on all four sides; it has a clock only in the north: njt_station_4819 shows its east side without one, park_5814_big its south and west sides. University Hall's old clocks go with the whole old building (universityhallexterior/footprint.json).",
+    "earlier": [
+      {"mark": "r69790902", "why": "before universityhallexterior took the whole old University Hall and its clocks with it"}
+    ],
     "volumes": [
       {
         "name": "njt_old_clocks",
