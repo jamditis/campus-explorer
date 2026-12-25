@@ -263,8 +263,8 @@
    1154.6
   ],
   [
-   -25.45,
-   1154.67
+   -21.97,
+   1177.0
   ],
   [
    -12.73,
@@ -1656,6 +1656,16 @@
      "^(?!Tree_)"
     ],
     "why": "a tree of the older north model that its author set by eye, heavy for a phone (3,000 to 25,000 triangles); this area's trees stand at the peaks of the canopy in the laser scan"
+   }
+  ],
+  "earlier": [{"mark": "re0cdfdb8", "why": "the cut before it left the strip beside stationdrive and cloveeast to them, who close the gap from their side: it took more of that strip and nothing else"}, {"mark": "r524e6e0c", "why": "the claim with that cut"},
+   {
+    "mark": "r94e91985",
+    "why": "the outline before stationdrive took the walk's edge beside the tracks; it has grown by 2 m2 elsewhere"
+   },
+   {
+    "mark": "rce4f974f",
+    "why": "the claim with that outline"
    }
   ]
  }

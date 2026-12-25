@@ -152,6 +152,16 @@ class PlanFiles(unittest.TestCase):
     def each(self):
         return [(SCRIPTED / name, lay) for name, lay in self.areas.items()]
 
+    def test_a_plan_names_each_key_once(self):
+        # JSON keeps the last of two equal keys without a word: a second "earlier" hid the first
+        def once(pairs):
+            keys = [key for key, _ in pairs]
+            self.assertEqual(len(keys), len(set(keys)), f"{path}: {keys}")
+            return dict(pairs)
+
+        for path in sorted(SCRIPTED.glob("*/*.json")):
+            json.loads(path.read_text(), object_pairs_hook=once)
+
     def test_every_plan_file_is_json_with_a_zone_of_its_own(self):
         zones = {}
         for plan, _lay in self.each():

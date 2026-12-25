@@ -166,6 +166,47 @@ class PlainHouse(unittest.TestCase):
         self.assertAlmostEqual(area, 9.5 * 7.3, delta=0.1)
         self.assertIn((99.65, 200.25), ring)  # s runs north here, and u to the left of it, west
 
+    def test_a_round_porch_is_closed_and_the_outline_goes_round_it(self):
+        tower = {"at": [10, 2], "r": 2, "top": 56, "bands": [[52.4, 53.2]], "core": "glass"}
+        house = PLAIN | {"rounds": [tower], "windows": False, "doors": []}
+        pieces = made(house)
+        for made_of in pieces.values():
+            for solid in islands(faces_of(made_of)):
+                self.assertEqual(loose(solid), [])
+                self.assertGreater(volume(solid, middle(solid)), 0)
+        self.assertAlmostEqual(height(faces_of(pieces["_shell"]), 11.7, 2), 56.0)
+        plain = plainhouse.triangles(house | {"rounds": []})
+        self.assertEqual(plainhouse.triangles(house) - plain, 3 * 36)
+        self.assertIn((100.0, 212.0), plainhouse.outline(house))
+
+    def test_the_boards_of_a_timber_frame_lie_on_their_wall(self):
+        boards = [[1, 53, 9, 53, 0.3], [2, 53.2, 2, 55, 0.2], [9, 53.2, 7.5, 55, 0.2]]
+        for face, d in (("front", 0.35), ("back", 7.65)):
+            house = PLAIN | {"doors": [], "windows": False}
+            bare = plainhouse.triangles(house)
+            house["timbers"] = [{"face": face, "boards": boards}]
+            self.assertEqual(plainhouse.triangles(house) - bare, 3 * 12)
+            faces = faces_of(made(house)["_openings_UNVERIFIED"])
+            solids = [s for s in islands(faces) if any(abs(p[1] - d) < 0.05 for f in s for p in f)]
+            self.assertEqual(len(solids), 3)
+            for solid in solids:
+                self.assertEqual(loose(solid), [])
+                self.assertGreater(volume(solid, middle(solid)), 0)
+            ends = [(p[0], p[2]) for solid in solids for f in solid for p in f]
+            self.assertAlmostEqual(min(a for a, _ in ends), 1)
+            self.assertAlmostEqual(min(z for _, z in ends), 52.85)
+
+    def test_steps_may_stand_at_the_end_of_a_porch(self):
+        """A door without a leaf: only the steps, and the windows beside them stay."""
+        end = {"face": "left", "block": 1, "at": -0.6, "leaf": False, "porch": 0.25}
+        doors = [PLAIN["doors"][0] | {"steps": 0}, end]
+        pieces = made(PLAIN | {"doors": doors})["_openings_UNVERIFIED"]
+        self.assertEqual(len(openings(pieces, FRONT, what=("door",))), 1)
+        steps = [f for key, faces in pieces if key == "base" for f in faces]
+        low = [p for f in steps for p in f if p[2] < 49.8]
+        self.assertAlmostEqual(max(p[0] for p in low if p[1] < 0.2), 7.0)  # the porch's own base
+        self.assertLess(min(p[0] for p in low), 2.8)
+
     def test_what_is_not_known_is_refused(self):
         for bad in (
             {"blocks": [PLAIN["blocks"][0] | {"height": 3}]},

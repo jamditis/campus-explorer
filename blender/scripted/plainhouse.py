@@ -19,6 +19,7 @@ WINDOW = {"wide": 1.05, "high": 1.5, "sill": 0.75}  # m, with the frame; the sil
 APART = {"front": 3.4, "right": 6.0, "back": 5.0, "left": 6.0}  # m from window to window
 MOST = 10  # windows a house gets by itself: those of the front first, then the sides, then the back
 FRAME, PROUD, BACK = 0.1, 0.04, 0.01  # m: a frame's width, how far it stands out, how deep it sits
+TIMBER = 0.03  # m that the boards of a timber frame stand out of the plaster
 DOOR = (1.15, 2.15)  # m, with the frame
 RISE, TREAD, LANDING = 0.18, 0.28, 1.0
 POST = 0.14
@@ -54,6 +55,8 @@ KEYS = {  # what a block, a door and a chimney may tell
     "blocks": {*BLOCK.split(), "cover", "wall", "windows"},
     "doors": set("face block at size z kind leaf porch steps ground".split()),
     "chimneys": set("at size foot top wall".split()),
+    "rounds": set("at r top foot bands core cover".split()),
+    "timbers": set("face block boards".split()),
 }
 
 
@@ -258,6 +261,20 @@ def opening(wall, place, z, wide, frame, pane, trim, rail=False):
     return faces
 
 
+def board(wall, line, wide, key):
+    """A board on a wall as one closed solid, from one [place, height] to another."""
+    (p, z0), (q, z1) = line
+    a0, a1 = p * wall.sign, q * wall.sign
+    long = math.hypot(a1 - a0, z1 - z0)
+    x, y = (z0 - z1) / long * wide / 2, (a1 - a0) / long * wide / 2  # half the width, to its left
+    ring = [(a0 - x, z0 - y), (a1 - x, z1 - y), (a1 + x, z1 + y), (a0 + x, z0 + y)]
+    near = [wall.at(*c, TIMBER) for c in ring]
+    far = [wall.at(*c, -BACK) for c in ring]
+    sides = [(i, (i + 1) % 4) for i in range(4)]
+    faces = [near, far[::-1]] + [[far[i], far[j], near[j], near[i]] for i, j in sides]
+    return [(key, face) for face in faces]
+
+
 def flight(wall, place, wide, top, ground, out=0.0, landing=LANDING, key="base"):
     """Steps down to the ground before a door, `out` from its wall, as one closed solid."""
     n = max(1, round((top - ground) / RISE))
@@ -278,6 +295,17 @@ def flight(wall, place, wide, top, ground, out=0.0, landing=LANDING, key="base")
         faces.append(
             (key, [wall.at(x, h, d) for x, (d, h) in ((a0, p), (a0, q), (a1, q), (a1, p))])
         )
+    return faces
+
+
+def drum(at, r, z, key, cap=None, sides=10):
+    """A closed upright prism in place of a cylinder; `cap` is the material of its top."""
+    (s, u), (z0, z1) = at, z
+    turn = [2 * math.pi * (i + 0.5) / sides for i in range(sides)]
+    ring = [(s + r * math.cos(a), u + r * math.sin(a)) for a in turn]
+    faces = [(cap or key, [(*p, z1) for p in ring]), (key, [(*p, z0) for p in reversed(ring)])]
+    for p, q in zip(ring, ring[1:] + ring[:1], strict=True):
+        faces.append((key, [(*p, z0), (*q, z0), (*q, z1), (*p, z1)]))
     return faces
 
 
@@ -405,21 +433,32 @@ def parts(house):
             under = [h - 0.8 for k in blocks if (h := k.height(s, u)) is not None]
             low = min(under, default=house["foot"] - SUNK)
         shell += box((s - a, s + a), (u - b, u + b), (low, c["top"]), c.get("wall", "red_brick"))
+    for d in house.get("rounds", ()):  # a round porch of several floors: a core with bands round it
+        low, top = d.get("foot", house["foot"]) - house.get("sunk", SUNK), d["top"]
+        shell += drum(d["at"], d["r"] - 0.3, (low, top - 0.1), d.get("core", wall))
+        shell += drum(d["at"], d["r"], (top - 0.4, top), trim, d.get("cover", roof))
+        for z in d.get("bands", ()):
+            more += drum(d["at"], d["r"], z, trim)
     taken = []
     for d in house.get("doors", ()):
         w = Wall(blocks[d.get("block", 0)], d["face"])
         garage = d.get("kind") == "garage"
         wide, high = d.get("size", (2.7, 2.25) if garage else DOOR)
         sill = d.get("z", house["foot"] if garage else floor)
-        taken.append((w.block, d["face"], d["at"], wide, (sill, sill + high)))
         leaf = "white_door" if garage else d.get("leaf", "door")
-        more += opening(w, d["at"], (sill, sill + high), wide, FRAME, leaf, trim)
+        if leaf:  # without one: only steps, those at the end of a porch
+            taken.append((w.block, d["face"], d["at"], wide, (sill, sill + high)))
+            more += opening(w, d["at"], (sill, sill + high), wide, FRAME, leaf, trim)
         if not garage and sill - house["foot"] > 0.1:
             out = d.get("porch", 0.0)  # steps from a porch's edge, not from the wall
             ground = d.get("ground", house["foot"])
             size = d.get("steps", 1.5)
             if size:
                 more += flight(w, d["at"], size, sill - 0.04, ground, out, 0.0 if out else LANDING)
+    for t in house.get("timbers", ()):
+        w = Wall(blocks[t.get("block", 0)], t["face"])
+        for p, z0, q, z1, wide in t["boards"]:
+            more += board(w, ((p, z0), (q, z1)), wide, trim)
     rails = house.get("rails", ())
     for w, place, z, wide in rows(house, blocks, taken):
         more += opening(w, place, z, wide, FRAME, "glass", trim, w.face in rails)
@@ -444,10 +483,13 @@ def triangles(house):
 
 def outline(house):
     """The plan box of the walls in the model, for the trees that keep clear of them: one ring
-    round all blocks with walls."""
+    round all blocks with walls and round porches."""
     boxes = [b.walls() for b in blocks_of(house) if "posts" not in b.plan and "foot" not in b.plan]
     s = min(b[0][0] for b in boxes), max(b[0][1] for b in boxes)
     u = min(b[1][0] for b in boxes), max(b[1][1] for b in boxes)
+    for d in house.get("rounds", ()):
+        (a, b), r = d["at"], d["r"]
+        s, u = (min(s[0], a - r), max(s[1], a + r)), (min(u[0], b - r), max(u[1], b + r))
     (x, y), (dx, dy) = house["frame"]["origin"], house["frame"]["toward"]
     n = math.hypot(dx, dy)
     return [

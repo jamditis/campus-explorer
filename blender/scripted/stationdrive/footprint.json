@@ -1,0 +1,38 @@
+{
+ "zone": "stationdrive footprint",
+ "notes": "The north end of the station's drive up to Clove Road with its long tapered island, the small island and the two rows of stalls south of it, the walks beside it, and the piece of Clove Road with the hatched median.",
+ "footprint": [
+  [-60.52, 1157.0], [-59.05, 1160.0], [-56.97, 1164.5], [-56.9, 1164.6], [-68.47, 1170.0], [-66.7, 1174.0], [-65.09, 1178.0], [-63.64, 1182.0],
+  [-62.33, 1186.0], [-63.56, 1186.32], [-61.27, 1192.95], [-58.96, 1202.42], [-57.84, 1209.76], [-56.91, 1216.3], [-56.79, 1222.65], [-58.18, 1227.92],
+  [-58.24, 1228.03], [-55.9, 1229.5], [-55.21, 1235.5], [-54.56, 1239.0], [-54.16, 1243.0], [-12.79, 1243.0], [-12.83, 1236.33], [-22.07, 1177.01],
+  [-23.08, 1154.6], [-26.63, 1154.7], [-30.15, 1140.02], [-31.72, 1127.4], [-36.69, 1127.4], [-42.29, 1139.45], [-50.31, 1139.55], [-50.32, 1140.02],
+  [-48.42, 1148.44], [-50.5, 1147.86], [-50.5, 1148.0], [-52.91, 1148.0], [-61.69, 1150.31], [-62.53, 1149.11], [-62.9, 1148.67], [-62.9, 1151.0],
+  [-62.1, 1154.0]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "It takes ground of the area village over (claim), whose tiles need not be exported again: its objects go in tiles of their own.",
+ "build_after": ["stationground", "trackbed", "villagecourt"],
+ "supersede": {
+  "notes": "claim: the drive of the area village, whose island was a rectangle, the walks beside it, which had gaps, and the piece of Clove Road there. closes_gap_to: the plaza and the drive south of it (stationground), the railway's bank (trackbed) and the court (villagecourt).",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "M3a_north_LiDAR_DTM", "North_terrain", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "tuck": 0.5,
+  "claim": ["village"],
+  "closes_gap_to": ["stationground", "trackbed", "villagecourt"],
+  "volumes": [
+   {
+    "name": "sd_trees_on_the_old_ground",
+    "ring": [
+     [-60.52, 1157.0], [-59.05, 1160.0], [-56.97, 1164.5], [-56.9, 1164.6], [-68.47, 1170.0], [-66.7, 1174.0], [-65.09, 1178.0], [-63.64, 1182.0],
+     [-62.33, 1186.0], [-63.56, 1186.32], [-61.27, 1192.95], [-58.96, 1202.42], [-57.84, 1209.76], [-56.91, 1216.3], [-56.79, 1222.65], [-58.18, 1227.92],
+     [-58.24, 1228.03], [-55.9, 1229.5], [-55.21, 1235.5], [-54.56, 1239.0], [-54.16, 1243.0], [-12.79, 1243.0], [-12.83, 1236.33], [-22.07, 1177.01],
+     [-23.08, 1154.6], [-26.63, 1154.7], [-30.15, 1140.02], [-31.72, 1127.4], [-36.69, 1127.4], [-42.29, 1139.45], [-50.31, 1139.55], [-50.32, 1140.02],
+     [-48.42, 1148.44], [-50.5, 1147.86], [-50.5, 1148.0], [-52.91, 1148.0], [-61.69, 1150.31], [-62.53, 1149.11], [-62.9, 1148.67], [-62.9, 1151.0],
+     [-62.1, 1154.0]
+    ],
+    "keep": ["^(?!Tree_)"],
+    "scripted": "shared",
+    "why": "trees of the area village that stood on the old ground, one on the paving and one on the kerb of the small island as the aerials show them: the scan's trees stand on the new ground"
+   }
+  ]
+ }
+}

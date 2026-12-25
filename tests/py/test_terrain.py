@@ -45,6 +45,26 @@ def lidar_from(folder, f):
 
 
 @unittest.skipIf(np is None, "numpy is not installed")
+class Scan(unittest.TestCase):
+    def test_a_scan_cut_down_to_one_corner_of_an_area_is_noticed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            whole = lidar_file(tmp)
+            self.assertEqual(terrain.unscanned(whole, FOOT), 0)
+            z = dict(np.load(whole))
+            part = Path(tmp) / "part.npz"  # the same box, points in the west quarter only
+            np.savez(part, pts=z["pts"][z["pts"][:, 0] < 50], box=z["box"])
+            self.assertAlmostEqual(terrain.unscanned(part, FOOT), 0.71, delta=0.03)
+
+    def test_a_roof_is_no_hole_in_the_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            z = dict(np.load(lidar_file(tmp)))
+            roof = (abs(z["pts"][:, 0] - 100) < 30) & (abs(z["pts"][:, 1] - 50) < 30)
+            z["pts"][roof, 3] = 6
+            np.savez(Path(tmp) / "roof.npz", **z)
+            self.assertEqual(terrain.unscanned(Path(tmp) / "roof.npz", FOOT), 0)
+
+
+@unittest.skipIf(np is None, "numpy is not installed")
 class Grading(unittest.TestCase):
     def test_a_road_on_noisy_ground_comes_out_smooth(self):
         with tempfile.TemporaryDirectory() as d:
@@ -170,6 +190,14 @@ class Grading(unittest.TestCase):
         # a walk that follows the ground ("grade": false) is paving all the same: not tucked
         walk = t.surface(x, y, np.zeros(len(x), bool), soft=np.zeros(len(x), bool))
         np.testing.assert_allclose(walk, nb, atol=1e-6)
+
+    def test_an_edge_tucked_under_its_neighbour_is_no_bank(self):
+        z = np.array([115.303, 115.178])  # heights on the built edge, as rounding leaves them
+        for noise in (-1e-5, 0.0, 1e-5):
+            up = z + terrain.EDGE_TUCK + noise
+            self.assertFalse(terrain.Terrain.stands_over(up, z))
+        self.assertTrue(terrain.Terrain.stands_over(z + [0.0, 0.03], z))
+        self.assertFalse(terrain.Terrain.stands_over([np.nan, 116.0], z))  # no neighbour there
 
     def test_no_tuck_on_an_edge_shared_with_another_scripted_area(self):
         # the south edge meets the far field; the west edge from y 0 to 50 is shared with another

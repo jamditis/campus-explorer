@@ -13,7 +13,8 @@ import { ROW, rowTrees, treeRecord, treeRows, standIn } from '../viewer/trees-ma
 test('the foot of a tree that hangs comes down as deep as the others stand; one on a deck, on a bank or over nothing stays', () => {
   assert.equal(fallOf(100, [96]), 4 + SUNK);
   assert.equal(fallOf(100, [90, 97, 96]), 3 + SUNK, 'onto the highest surface under it');
-  assert.equal(fallOf(100, [90, 99.9]), 0, 'its foot is hidden, or as good as');
+  assert.equal(fallOf(100, [90, 99.96]), 0, 'as good as on the ground');
+  assert.ok(fallOf(115.26, [115.03]) > 0.23, 'from the walk below, a hand of air under a trunk is seen');
   assert.equal(fallOf(100, [100 - HANG]), 0);
   assert.equal(fallOf(100, [90, 100.6]), 0, 'a little under the ground is how a tree stands');
   assert.equal(fallOf(100, [90, 108]), 10 + SUNK, 'the deck or the crown of a bank high over it is not its ground');

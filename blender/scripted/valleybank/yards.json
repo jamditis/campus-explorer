@@ -1,0 +1,1774 @@
+{
+ "zone": "vb yards",
+ "notes": "The ground of the bank: lawn under the trees, the drive of the low house, a concrete bay at the road and the earth drive from the church down to the second house.",
+ "surfaces": [
+  {
+   "name": "vb lawn",
+   "kind": "lawn",
+   "ring": [
+    [
+     -12.0,
+     -219.5
+    ],
+    [
+     -9.69,
+     -219.98
+    ],
+    [
+     55.72,
+     -93.52
+    ],
+    [
+     55.456,
+     -93.377
+    ],
+    [
+     14.734,
+     -71.243
+    ],
+    [
+     14.47,
+     -71.1
+    ],
+    [
+     12.818,
+     -70.888
+    ],
+    [
+     12.52,
+     -70.85
+    ],
+    [
+     11.57,
+     -71.32
+    ],
+    [
+     11.431,
+     -71.586
+    ],
+    [
+     -43.91,
+     -177.29
+    ],
+    [
+     -45.274,
+     -180.248
+    ],
+    [
+     -45.4,
+     -180.52
+    ],
+    [
+     -45.4,
+     -181.66
+    ],
+    [
+     -45.4,
+     -181.96
+    ],
+    [
+     -45.214,
+     -182.195
+    ],
+    [
+     -44.44,
+     -183.17
+    ],
+    [
+     -44.168,
+     -183.298
+    ],
+    [
+     -20.842,
+     -194.252
+    ],
+    [
+     -20.57,
+     -194.38
+    ],
+    [
+     -20.691,
+     -194.655
+    ],
+    [
+     -22.549,
+     -198.885
+    ],
+    [
+     -22.67,
+     -199.16
+    ],
+    [
+     -23.148,
+     -199.638
+    ],
+    [
+     -23.36,
+     -199.85
+    ],
+    [
+     -23.66,
+     -199.85
+    ],
+    [
+     -56.86,
+     -199.85
+    ],
+    [
+     -56.9,
+     -200.01
+    ],
+    [
+     -59.35,
+     -246.9
+    ],
+    [
+     -59.05,
+     -246.907
+    ],
+    [
+     -31.04,
+     -247.533
+    ],
+    [
+     -30.74,
+     -247.54
+    ],
+    [
+     -30.71,
+     -247.56
+    ],
+    [
+     -15.978,
+     -219.066
+    ],
+    [
+     -15.84,
+     -218.8
+    ],
+    [
+     -15.563,
+     -218.915
+    ],
+    [
+     -12.35,
+     -220.25
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "lawn everywhere: much of it lies under trees"
+  },
+  {
+   "name": "vb leaf litter under the trees",
+   "kind": "mulch",
+   "layer": 0.95,
+   "ring": [
+    [
+     12.3,
+     -75.4
+    ],
+    [
+     22.0,
+     -83.0,
+     6
+    ],
+    [
+     14.5,
+     -106.0,
+     14
+    ],
+    [
+     14.0,
+     -126.0,
+     10
+    ],
+    [
+     -3.0,
+     -137.0,
+     8
+    ],
+    [
+     -7.5,
+     -152.0,
+     10
+    ],
+    [
+     -8.5,
+     -168.0,
+     12
+    ],
+    [
+     -19.0,
+     -188.0,
+     9
+    ],
+    [
+     -40.8,
+     -177.4
+    ]
+   ],
+   "evidence": "ortho2020 (0.15 m), leafless: brown ground between the trunks",
+   "unverified": "where the leaves end and the lawns behind the houses begin"
+  },
+  {
+   "name": "vb drive 1",
+   "kind": "asphalt",
+   "layer": 2.8,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive; its end by the house is in shade or under trees",
+   "ring": [
+    [
+     25.35,
+     -159.2
+    ],
+    [
+     13.89,
+     -153.27
+    ],
+    [
+     16.69,
+     -147.86
+    ],
+    [
+     28.15,
+     -153.78
+    ]
+   ],
+   "field": "vb drive 1"
+  },
+  {
+   "name": "vb drive 2",
+   "kind": "concrete",
+   "layer": 2.8,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive; its end by the house is in shade or under trees",
+   "ring": [
+    [
+     48.48,
+     -114.48
+    ],
+    [
+     45.15,
+     -112.76
+    ],
+    [
+     41.98,
+     -118.88
+    ],
+    [
+     45.31,
+     -120.61
+    ]
+   ],
+   "field": "vb drive 2"
+  },
+  {
+   "name": "vb bank under the firs",
+   "kind": "lawn",
+   "ring": [
+    [
+     -27.7,
+     -242.49
+    ],
+    [
+     -23.88,
+     -235.12
+    ],
+    [
+     -29.52,
+     -232.2
+    ],
+    [
+     -33.34,
+     -239.58
+    ]
+   ],
+   "field": "vb bank under the firs",
+   "layer": 0.9,
+   "evidence": "2023 scan: the returns on both sides, none here",
+   "unverified": "the ground under the firs"
+  },
+  {
+   "name": "vb walk under the firs",
+   "kind": "concrete",
+   "ring": [
+    [
+     -30.08,
+     -241.26
+    ],
+    [
+     -31.23,
+     -240.67
+    ],
+    [
+     -27.36,
+     -233.32
+    ],
+    [
+     -26.2,
+     -233.92
+    ]
+   ],
+   "field": "vb walk under the firs",
+   "layer": 2.95,
+   "evidence": "2023 scan: the returns on both sides, none here",
+   "unverified": "the ground under the firs"
+  },
+  {
+   "name": "vb stepping stone 1",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.41,
+     -87.236
+    ],
+    [
+     43.235,
+     -87.527
+    ],
+    [
+     43.63,
+     -87.764
+    ],
+    [
+     43.805,
+     -87.473
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 2",
+   "kind": "concrete",
+   "ring": [
+    [
+     42.923,
+     -88.178
+    ],
+    [
+     42.819,
+     -88.502
+    ],
+    [
+     43.257,
+     -88.642
+    ],
+    [
+     43.361,
+     -88.318
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 3",
+   "kind": "concrete",
+   "ring": [
+    [
+     42.723,
+     -89.114
+    ],
+    [
+     42.714,
+     -89.453
+    ],
+    [
+     43.173,
+     -89.466
+    ],
+    [
+     43.183,
+     -89.127
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 4",
+   "kind": "concrete",
+   "ring": [
+    [
+     42.767,
+     -89.968
+    ],
+    [
+     42.893,
+     -90.283
+    ],
+    [
+     43.32,
+     -90.112
+    ],
+    [
+     43.194,
+     -89.797
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 5",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.279,
+     -90.775
+    ],
+    [
+     43.435,
+     -91.077
+    ],
+    [
+     43.844,
+     -90.865
+    ],
+    [
+     43.687,
+     -90.563
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 6",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.594,
+     -91.573
+    ],
+    [
+     43.727,
+     -91.886
+    ],
+    [
+     44.15,
+     -91.707
+    ],
+    [
+     44.017,
+     -91.394
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 7",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.931,
+     -92.328
+    ],
+    [
+     44.101,
+     -92.622
+    ],
+    [
+     44.499,
+     -92.392
+    ],
+    [
+     44.329,
+     -92.098
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 8",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.418,
+     -93.011
+    ],
+    [
+     44.559,
+     -93.32
+    ],
+    [
+     44.977,
+     -93.129
+    ],
+    [
+     44.836,
+     -92.82
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 9",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.635,
+     -93.719
+    ],
+    [
+     44.703,
+     -94.053
+    ],
+    [
+     45.154,
+     -93.961
+    ],
+    [
+     45.086,
+     -93.627
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 10",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.752,
+     -94.6
+    ],
+    [
+     44.869,
+     -94.919
+    ],
+    [
+     45.301,
+     -94.76
+    ],
+    [
+     45.183,
+     -94.441
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 11",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.214,
+     -95.324
+    ],
+    [
+     45.301,
+     -95.653
+    ],
+    [
+     45.746,
+     -95.536
+    ],
+    [
+     45.659,
+     -95.207
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 12",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.202,
+     -96.091
+    ],
+    [
+     45.218,
+     -96.43
+    ],
+    [
+     45.678,
+     -96.409
+    ],
+    [
+     45.662,
+     -96.07
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 13",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.312,
+     -96.802
+    ],
+    [
+     45.329,
+     -97.141
+    ],
+    [
+     45.788,
+     -97.118
+    ],
+    [
+     45.771,
+     -96.779
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 14",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.293,
+     -97.647
+    ],
+    [
+     45.287,
+     -97.987
+    ],
+    [
+     45.747,
+     -97.993
+    ],
+    [
+     45.753,
+     -97.653
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 15",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.304,
+     -98.772
+    ],
+    [
+     45.277,
+     -99.111
+    ],
+    [
+     45.736,
+     -99.148
+    ],
+    [
+     45.763,
+     -98.809
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 16",
+   "kind": "concrete",
+   "ring": [
+    [
+     45.174,
+     -99.622
+    ],
+    [
+     45.097,
+     -99.953
+    ],
+    [
+     45.546,
+     -100.058
+    ],
+    [
+     45.623,
+     -99.727
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 17",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.988,
+     -100.426
+    ],
+    [
+     44.839,
+     -100.732
+    ],
+    [
+     45.252,
+     -100.934
+    ],
+    [
+     45.401,
+     -100.628
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 18",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.579,
+     -100.996
+    ],
+    [
+     44.374,
+     -101.267
+    ],
+    [
+     44.741,
+     -101.544
+    ],
+    [
+     44.946,
+     -101.273
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 19",
+   "kind": "concrete",
+   "ring": [
+    [
+     44.079,
+     -101.617
+    ],
+    [
+     43.953,
+     -101.933
+    ],
+    [
+     44.381,
+     -102.103
+    ],
+    [
+     44.507,
+     -101.787
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 20",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.844,
+     -102.655
+    ],
+    [
+     43.753,
+     -102.982
+    ],
+    [
+     44.196,
+     -103.105
+    ],
+    [
+     44.287,
+     -102.778
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 21",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.649,
+     -103.167
+    ],
+    [
+     43.524,
+     -103.484
+    ],
+    [
+     43.951,
+     -103.653
+    ],
+    [
+     44.076,
+     -103.336
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 22",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.361,
+     -103.855
+    ],
+    [
+     43.289,
+     -104.187
+    ],
+    [
+     43.739,
+     -104.285
+    ],
+    [
+     43.811,
+     -103.953
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  },
+  {
+   "name": "vb stepping stone 23",
+   "kind": "concrete",
+   "ring": [
+    [
+     43.23,
+     -104.876
+    ],
+    [
+     43.193,
+     -105.214
+    ],
+    [
+     43.65,
+     -105.264
+    ],
+    [
+     43.687,
+     -104.926
+    ]
+   ],
+   "field": "vb stepping stones",
+   "layer": 2.95,
+   "evidence": "ortho2020 (0.075 m) and naip2023: a row of pale stones from the porch of the church house to the terrace, place and distance read to about 0.2 m",
+   "unverified": "size and stone"
+  }
+ ],
+ "strips": [
+  {
+   "name": "vb drive 3",
+   "kind": "gravel",
+   "layer": 2.8,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.15 m); naip2023 (0.3 m)",
+   "unverified": "private drive; its end by the house is in shade or under trees",
+   "centre": [
+    [
+     33.2,
+     -80.0
+    ],
+    [
+     24.6,
+     -97.0
+    ],
+    [
+     20.4,
+     -107.4
+    ],
+    [
+     23.6,
+     -114.2
+    ]
+   ],
+   "width": 3.4
+  },
+  {
+   "name": "vb walk from Freeman Hall",
+   "kind": "concrete",
+   "centre": [
+    [
+     -34.57,
+     -248.39
+    ],
+    [
+     -11.25,
+     -204.16,
+     5
+    ],
+    [
+     -12.79,
+     -196.16,
+     4
+    ],
+    [
+     -10.42,
+     -191.07
+    ]
+   ],
+   "width": 1.3,
+   "layer": 2.9,
+   "evidence": "ortho2020 (0.075 m): seen at y -247 and from y -210 to -204; 2023 scan: the laser intensity at y -229 to -226, level ground all along; naip2023",
+   "unverified": "its course between those places under the trees, and its last metres to the porch"
+  }
+ ],
+ "fields": {
+  "vb drive 1": [
+   [
+    22.53,
+    -157.69,
+    111.48
+   ],
+   [
+    21.46,
+    -157.13,
+    111.7
+   ],
+   [
+    20.22,
+    -156.49,
+    111.98
+   ],
+   [
+    18.8,
+    -155.76,
+    112.2
+   ],
+   [
+    17.55,
+    -155.11,
+    112.5
+   ],
+   [
+    16.13,
+    -154.38,
+    112.68
+   ],
+   [
+    14.71,
+    -153.64,
+    112.92
+   ],
+   [
+    13.91,
+    -153.23,
+    113.04
+   ],
+   [
+    23.91,
+    -155.02,
+    111.48
+   ],
+   [
+    22.84,
+    -154.47,
+    111.7
+   ],
+   [
+    21.6,
+    -153.83,
+    111.98
+   ],
+   [
+    20.18,
+    -153.09,
+    112.2
+   ],
+   [
+    18.93,
+    -152.45,
+    112.5
+   ],
+   [
+    17.51,
+    -151.71,
+    112.68
+   ],
+   [
+    16.09,
+    -150.98,
+    112.92
+   ],
+   [
+    15.29,
+    -150.56,
+    113.04
+   ],
+   [
+    25.28,
+    -152.36,
+    111.48
+   ],
+   [
+    24.22,
+    -151.81,
+    111.7
+   ],
+   [
+    22.97,
+    -151.16,
+    111.98
+   ],
+   [
+    21.55,
+    -150.43,
+    112.2
+   ],
+   [
+    20.31,
+    -149.78,
+    112.5
+   ],
+   [
+    18.89,
+    -149.05,
+    112.68
+   ],
+   [
+    17.47,
+    -148.31,
+    112.92
+   ],
+   [
+    16.67,
+    -147.9,
+    113.04
+   ]
+  ],
+  "vb drive 2": [
+   [
+    42.51,
+    -119.05,
+    110.52
+   ],
+   [
+    42.02,
+    -118.8,
+    110.62
+   ],
+   [
+    43.43,
+    -117.27,
+    110.45
+   ],
+   [
+    42.94,
+    -117.02,
+    110.55
+   ],
+   [
+    44.35,
+    -115.49,
+    110.29
+   ],
+   [
+    43.86,
+    -115.24,
+    110.36
+   ],
+   [
+    45.59,
+    -113.1,
+    110.15
+   ],
+   [
+    45.1,
+    -112.84,
+    110.2
+   ]
+  ],
+  "vb bank under the firs": [
+   [
+    -27.74,
+    -242.47,
+    115.33
+   ],
+   [
+    -29.25,
+    -241.69,
+    115.75
+   ],
+   [
+    -30.14,
+    -241.23,
+    115.93
+   ],
+   [
+    -31.03,
+    -240.77,
+    116.02
+   ],
+   [
+    -31.91,
+    -240.31,
+    116.09
+   ],
+   [
+    -33.69,
+    -239.39,
+    116.27
+   ],
+   [
+    -26.79,
+    -240.63,
+    115.27
+   ],
+   [
+    -28.3,
+    -239.85,
+    115.71
+   ],
+   [
+    -29.18,
+    -239.39,
+    115.89
+   ],
+   [
+    -30.07,
+    -238.93,
+    115.98
+   ],
+   [
+    -30.96,
+    -238.47,
+    116.04
+   ],
+   [
+    -32.74,
+    -237.55,
+    116.22
+   ],
+   [
+    -25.83,
+    -238.78,
+    115.2
+   ],
+   [
+    -27.34,
+    -238.0,
+    115.67
+   ],
+   [
+    -28.23,
+    -237.54,
+    115.84
+   ],
+   [
+    -29.12,
+    -237.08,
+    115.94
+   ],
+   [
+    -30.01,
+    -236.62,
+    115.99
+   ],
+   [
+    -31.78,
+    -235.71,
+    116.16
+   ],
+   [
+    -24.88,
+    -236.94,
+    115.14
+   ],
+   [
+    -26.39,
+    -236.16,
+    115.64
+   ],
+   [
+    -27.28,
+    -235.7,
+    115.8
+   ],
+   [
+    -28.17,
+    -235.24,
+    115.89
+   ],
+   [
+    -29.05,
+    -234.78,
+    115.94
+   ],
+   [
+    -30.83,
+    -233.86,
+    116.11
+   ],
+   [
+    -23.93,
+    -235.1,
+    115.08
+   ],
+   [
+    -25.44,
+    -234.32,
+    115.6
+   ],
+   [
+    -26.32,
+    -233.86,
+    115.76
+   ],
+   [
+    -27.21,
+    -233.4,
+    115.85
+   ],
+   [
+    -28.1,
+    -232.94,
+    115.89
+   ],
+   [
+    -29.88,
+    -232.02,
+    116.05
+   ]
+  ],
+  "vb walk under the firs": [
+   [
+    -29.78,
+    -241.41,
+    115.97
+   ],
+   [
+    -31.38,
+    -240.59,
+    115.97
+   ],
+   [
+    -25.97,
+    -234.04,
+    115.78
+   ],
+   [
+    -27.57,
+    -233.21,
+    115.78
+   ]
+  ],
+  "vb stepping stones": [
+   [
+    43.41,
+    -87.236,
+    115.031
+   ],
+   [
+    43.235,
+    -87.527,
+    115.005
+   ],
+   [
+    43.63,
+    -87.764,
+    114.996
+   ],
+   [
+    43.805,
+    -87.473,
+    115.022
+   ],
+   [
+    42.923,
+    -88.178,
+    114.951
+   ],
+   [
+    42.819,
+    -88.502,
+    114.927
+   ],
+   [
+    43.257,
+    -88.642,
+    114.923
+   ],
+   [
+    43.361,
+    -88.318,
+    114.947
+   ],
+   [
+    42.723,
+    -89.114,
+    114.884
+   ],
+   [
+    42.714,
+    -89.453,
+    114.859
+   ],
+   [
+    43.173,
+    -89.466,
+    114.862
+   ],
+   [
+    43.183,
+    -89.127,
+    114.888
+   ],
+   [
+    42.767,
+    -89.968,
+    114.822
+   ],
+   [
+    42.893,
+    -90.283,
+    114.798
+   ],
+   [
+    43.32,
+    -90.112,
+    114.812
+   ],
+   [
+    43.194,
+    -89.797,
+    114.837
+   ],
+   [
+    43.279,
+    -90.775,
+    114.761
+   ],
+   [
+    43.435,
+    -91.077,
+    114.744
+   ],
+   [
+    43.844,
+    -90.865,
+    114.755
+   ],
+   [
+    43.687,
+    -90.563,
+    114.772
+   ],
+   [
+    43.594,
+    -91.573,
+    114.722
+   ],
+   [
+    43.727,
+    -91.886,
+    114.706
+   ],
+   [
+    44.15,
+    -91.707,
+    114.712
+   ],
+   [
+    44.017,
+    -91.394,
+    114.728
+   ],
+   [
+    43.931,
+    -92.328,
+    114.682
+   ],
+   [
+    44.101,
+    -92.622,
+    114.665
+   ],
+   [
+    44.499,
+    -92.392,
+    114.665
+   ],
+   [
+    44.329,
+    -92.098,
+    114.682
+   ],
+   [
+    44.418,
+    -93.011,
+    114.653
+   ],
+   [
+    44.559,
+    -93.32,
+    114.644
+   ],
+   [
+    44.977,
+    -93.129,
+    114.637
+   ],
+   [
+    44.836,
+    -92.82,
+    114.646
+   ],
+   [
+    44.635,
+    -93.719,
+    114.637
+   ],
+   [
+    44.703,
+    -94.053,
+    114.627
+   ],
+   [
+    45.154,
+    -93.961,
+    114.611
+   ],
+   [
+    45.086,
+    -93.627,
+    114.621
+   ],
+   [
+    44.752,
+    -94.6,
+    114.616
+   ],
+   [
+    44.869,
+    -94.919,
+    114.608
+   ],
+   [
+    45.301,
+    -94.76,
+    114.594
+   ],
+   [
+    45.183,
+    -94.441,
+    114.601
+   ],
+   [
+    45.214,
+    -95.324,
+    114.592
+   ],
+   [
+    45.301,
+    -95.653,
+    114.585
+   ],
+   [
+    45.746,
+    -95.536,
+    114.569
+   ],
+   [
+    45.659,
+    -95.207,
+    114.576
+   ],
+   [
+    45.202,
+    -96.091,
+    114.586
+   ],
+   [
+    45.218,
+    -96.43,
+    114.578
+   ],
+   [
+    45.678,
+    -96.409,
+    114.55
+   ],
+   [
+    45.662,
+    -96.07,
+    114.558
+   ],
+   [
+    45.312,
+    -96.802,
+    114.565
+   ],
+   [
+    45.329,
+    -97.141,
+    114.548
+   ],
+   [
+    45.788,
+    -97.118,
+    114.503
+   ],
+   [
+    45.771,
+    -96.779,
+    114.52
+   ],
+   [
+    45.293,
+    -97.647,
+    114.53
+   ],
+   [
+    45.287,
+    -97.987,
+    114.528
+   ],
+   [
+    45.747,
+    -97.993,
+    114.482
+   ],
+   [
+    45.753,
+    -97.653,
+    114.484
+   ],
+   [
+    45.304,
+    -98.772,
+    114.517
+   ],
+   [
+    45.277,
+    -99.111,
+    114.512
+   ],
+   [
+    45.736,
+    -99.148,
+    114.471
+   ],
+   [
+    45.763,
+    -98.809,
+    114.476
+   ],
+   [
+    45.174,
+    -99.622,
+    114.505
+   ],
+   [
+    45.097,
+    -99.953,
+    114.497
+   ],
+   [
+    45.546,
+    -100.058,
+    114.445
+   ],
+   [
+    45.623,
+    -99.727,
+    114.453
+   ],
+   [
+    44.988,
+    -100.426,
+    114.498
+   ],
+   [
+    44.839,
+    -100.732,
+    114.499
+   ],
+   [
+    45.252,
+    -100.934,
+    114.422
+   ],
+   [
+    45.401,
+    -100.628,
+    114.42
+   ],
+   [
+    44.579,
+    -100.996,
+    114.509
+   ],
+   [
+    44.374,
+    -101.267,
+    114.514
+   ],
+   [
+    44.741,
+    -101.544,
+    114.445
+   ],
+   [
+    44.946,
+    -101.273,
+    114.44
+   ],
+   [
+    44.079,
+    -101.617,
+    114.526
+   ],
+   [
+    43.953,
+    -101.933,
+    114.524
+   ],
+   [
+    44.381,
+    -102.103,
+    114.463
+   ],
+   [
+    44.507,
+    -101.787,
+    114.464
+   ],
+   [
+    43.844,
+    -102.655,
+    114.509
+   ],
+   [
+    43.753,
+    -102.982,
+    114.527
+   ],
+   [
+    44.196,
+    -103.105,
+    114.437
+   ],
+   [
+    44.287,
+    -102.778,
+    114.419
+   ],
+   [
+    43.649,
+    -103.167,
+    114.525
+   ],
+   [
+    43.524,
+    -103.484,
+    114.554
+   ],
+   [
+    43.951,
+    -103.653,
+    114.526
+   ],
+   [
+    44.076,
+    -103.336,
+    114.497
+   ],
+   [
+    43.361,
+    -103.855,
+    114.547
+   ],
+   [
+    43.289,
+    -104.187,
+    114.551
+   ],
+   [
+    43.739,
+    -104.285,
+    114.555
+   ],
+   [
+    43.811,
+    -103.953,
+    114.55
+   ],
+   [
+    43.23,
+    -104.876,
+    114.546
+   ],
+   [
+    43.193,
+    -105.214,
+    114.531
+   ],
+   [
+    43.65,
+    -105.264,
+    114.535
+   ],
+   [
+    43.687,
+    -104.926,
+    114.55
+   ]
+  ]
+ }
+}

@@ -536,8 +536,10 @@ class Structures(unittest.TestCase):
     def test_the_town_round_the_campus_has_lamps_the_campus_its_own(self):
         self.assertTrue(plain.in_town(1500, 0) and plain.in_town(-1200, 900))
         self.assertFalse(plain.in_town(0, 0) or plain.in_town(2500, 0) or plain.in_town(0, -2100))
-        # the highway past the campus has no lamps of its own: the town's stay on its squares
-        tiles = (p.name for p in ROOT.glob("models/main/*") if "sw_interchange" not in p.name)
+        # the highway past the campus and the houses on Valley Road have no lamps of their own:
+        # the town's stay on their squares
+        bare = ("sw_interchange", "sw_valleyhouses")
+        tiles = (p.name for p in ROOT.glob("models/main/*") if not p.name.startswith(bare))
         names = (re.search(r"t_(-?\d+)_(-?\d+)\.glb$", n) for n in tiles)
         squares = {(160 * int(m[1]) + 80, 160 * int(m[2]) + 80) for m in names if m}
         self.assertGreater(len(squares), 50)

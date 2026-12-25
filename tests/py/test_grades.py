@@ -304,7 +304,7 @@ class RoadworksOutput(unittest.TestCase):
         # AGENTS.md rule 7: painted into the asphalt, not modelled as strips
         self.assertFalse([m for m in self.works["lines"] if "ring" in m])
         sheets = [s for s in self.lay["surfaces"] if s.get("patch")]
-        self.assertEqual(len(sheets), 5)
+        self.assertEqual(len(sheets), 10)  # the crossings, and round the small roundabout
         for s in sheets:
             self.assertTrue(s["sheets"])
             self.assertIn(s, layout.road_paving(self.lay))  # evened with the road round it

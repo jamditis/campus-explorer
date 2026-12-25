@@ -1,0 +1,711 @@
+{
+ "zone": "quarrywall planting",
+ "notes": "Trees at the peaks of the canopy in the laser scan of 2017; those of the area lot60 that stood inside the outline are among them.",
+ "points": [
+  {
+   "name": "qw tree 1",
+   "kind": "tree",
+   "at": [-300.3, 1494.0],
+   "height": 13.8,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 2",
+   "kind": "tree",
+   "at": [-301.3, 1489.6],
+   "height": 11.1,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 3",
+   "kind": "tree",
+   "at": [-249.2, 1574.2],
+   "height": 18.8,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 4",
+   "kind": "tree",
+   "at": [-249.8, 1560.2],
+   "height": 17.0,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 5",
+   "kind": "tree",
+   "at": [-256.2, 1559.8],
+   "height": 16.8,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 6",
+   "kind": "tree",
+   "at": [-233.8, 1585.8],
+   "height": 14.4,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 7",
+   "kind": "tree",
+   "at": [-255.2, 1554.2],
+   "height": 12.7,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 8",
+   "kind": "tree",
+   "at": [-260.2, 1551.8],
+   "height": 12.7,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 9",
+   "kind": "tree",
+   "at": [-295.8, 1463.2],
+   "height": 10.8,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 10",
+   "kind": "tree",
+   "at": [-321.8, 1451.8],
+   "height": 7.8,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 11",
+   "kind": "tree",
+   "at": [-329.8, 1445.2],
+   "height": 6.3,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 12",
+   "kind": "tree",
+   "at": [-257.0, 1574.8],
+   "height": 21.9,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 13",
+   "kind": "tree",
+   "at": [-257.1, 1565.3],
+   "height": 20.5,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 14",
+   "kind": "tree",
+   "at": [-254.3, 1581.1],
+   "height": 20.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 15",
+   "kind": "tree",
+   "at": [-271.9, 1553.1],
+   "height": 18.5,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 16",
+   "kind": "tree",
+   "at": [-250.7, 1567.3],
+   "height": 18.1,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 17",
+   "kind": "tree",
+   "at": [-285.7, 1528.8],
+   "height": 17.2,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 18",
+   "kind": "tree",
+   "at": [-263.4, 1569.9],
+   "height": 16.5,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 19",
+   "kind": "tree",
+   "at": [-278.3, 1542.5],
+   "height": 15.4,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 20",
+   "kind": "tree",
+   "at": [-273.4, 1538.3],
+   "height": 15.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 21",
+   "kind": "tree",
+   "at": [-279.7, 1531.9],
+   "height": 14.0,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 22",
+   "kind": "tree",
+   "at": [-265.7, 1556.2],
+   "height": 13.8,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 23",
+   "kind": "tree",
+   "at": [-266.2, 1546.3],
+   "height": 11.4,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 24",
+   "kind": "tree",
+   "at": [-279.1, 1518.5],
+   "height": 11.2,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 25",
+   "kind": "tree",
+   "at": [-289.8, 1524.6],
+   "height": 10.2,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 26",
+   "kind": "tree",
+   "at": [-281.6, 1511.2],
+   "height": 7.8,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 27",
+   "kind": "tree",
+   "at": [-250.9, 1587.4],
+   "height": 6.4,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 28",
+   "kind": "tree",
+   "at": [-261.0, 1530.5],
+   "height": 8.8,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 29",
+   "kind": "tree",
+   "at": [-257.2, 1537.1],
+   "height": 5.3,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 30",
+   "kind": "tree",
+   "at": [-246.7, 1556.5],
+   "height": 9.2,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 31",
+   "kind": "tree",
+   "at": [-251.8, 1540.3],
+   "height": 4.6,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 32",
+   "kind": "tree",
+   "at": [-283.5, 1514.2],
+   "height": 11.1,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 33",
+   "kind": "tree",
+   "at": [-282.2, 1517.7],
+   "height": 8.4,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 34",
+   "kind": "tree",
+   "at": [-308.7, 1459.7],
+   "height": 6.8,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 35",
+   "kind": "tree",
+   "at": [-278.6, 1521.7],
+   "height": 6.5,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 36",
+   "kind": "tree",
+   "at": [-267.3, 1530.4],
+   "height": 6.5,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 37",
+   "kind": "tree",
+   "at": [-270.9, 1528.4],
+   "height": 6.3,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 38",
+   "kind": "tree",
+   "at": [-274.5, 1526.1],
+   "height": 6.2,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 39",
+   "kind": "tree",
+   "at": [-286.6, 1508.5],
+   "height": 6.1,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 40",
+   "kind": "tree",
+   "at": [-249.0, 1544.8],
+   "height": 4.3,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 41",
+   "kind": "tree",
+   "at": [-307.8, 1462.9],
+   "height": 4.3,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 42",
+   "kind": "tree",
+   "at": [-253.0, 1537.3],
+   "height": 4.0,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 43",
+   "kind": "tree",
+   "at": [-286.9, 1512.5],
+   "height": 4.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 44",
+   "kind": "tree",
+   "at": [-275.5, 1522.4],
+   "height": 4.0,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw tree 45",
+   "kind": "tree",
+   "at": [-254.1, 1534.6],
+   "height": 3.9,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "qw bush 1",
+   "kind": "clump",
+   "at": [-338.9, 1447.2],
+   "height": 1.4,
+   "look": "green",
+   "angle": 0,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 2",
+   "kind": "clump",
+   "at": [-336.7, 1446.6],
+   "height": 2.1,
+   "look": "green",
+   "angle": 41,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 3",
+   "kind": "clump",
+   "at": [-335.1, 1447.2],
+   "height": 1.1,
+   "look": "green",
+   "angle": 82,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 4",
+   "kind": "clump",
+   "at": [-328.6, 1447.4],
+   "height": 1.8,
+   "look": "green",
+   "angle": 123,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 5",
+   "kind": "clump",
+   "at": [-326.1, 1448.5],
+   "height": 2.4,
+   "look": "green",
+   "angle": 164,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 6",
+   "kind": "clump",
+   "at": [-317.7, 1456.3],
+   "height": 1.6,
+   "look": "green",
+   "angle": 246,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 7",
+   "kind": "clump",
+   "at": [-317.6, 1457.0],
+   "height": 1.4,
+   "look": "green",
+   "angle": 287,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 8",
+   "kind": "clump",
+   "at": [-315.4, 1457.4],
+   "height": 2.1,
+   "look": "green",
+   "angle": 328,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 9",
+   "kind": "clump",
+   "at": [-305.3, 1466.1],
+   "height": 1.8,
+   "look": "green",
+   "angle": 50,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 10",
+   "kind": "clump",
+   "at": [-304.4, 1468.2],
+   "height": 2.4,
+   "look": "green",
+   "angle": 91,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 11",
+   "kind": "clump",
+   "at": [-303.5, 1470.2],
+   "height": 1.3,
+   "look": "green",
+   "angle": 132,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 12",
+   "kind": "clump",
+   "at": [-301.7, 1471.0],
+   "height": 1.6,
+   "look": "green",
+   "angle": 173,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 13",
+   "kind": "clump",
+   "at": [-298.5, 1477.3],
+   "height": 1.4,
+   "look": "green",
+   "angle": 214,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 14",
+   "kind": "clump",
+   "at": [-297.9, 1479.6],
+   "height": 2.1,
+   "look": "green",
+   "angle": 255,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 15",
+   "kind": "clump",
+   "at": [-297.1, 1483.1],
+   "height": 1.1,
+   "look": "green",
+   "angle": 296,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 16",
+   "kind": "clump",
+   "at": [-293.9, 1490.0],
+   "height": 1.8,
+   "look": "green",
+   "angle": 337,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 17",
+   "kind": "clump",
+   "at": [-293.7, 1492.0],
+   "height": 2.4,
+   "look": "green",
+   "angle": 18,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 18",
+   "kind": "clump",
+   "at": [-293.5, 1494.3],
+   "height": 1.3,
+   "look": "green",
+   "angle": 59,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 19",
+   "kind": "clump",
+   "at": [-292.8, 1499.1],
+   "height": 1.6,
+   "look": "green",
+   "angle": 100,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 20",
+   "kind": "clump",
+   "at": [-287.9, 1506.3],
+   "height": 1.4,
+   "look": "green",
+   "angle": 141,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 21",
+   "kind": "clump",
+   "at": [-284.4, 1517.5],
+   "height": 2.4,
+   "look": "green",
+   "angle": 305,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 22",
+   "kind": "clump",
+   "at": [-280.4, 1521.1],
+   "height": 1.6,
+   "look": "green",
+   "angle": 27,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 23",
+   "kind": "clump",
+   "at": [-272.9, 1528.2],
+   "height": 2.1,
+   "look": "green",
+   "angle": 109,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 24",
+   "kind": "clump",
+   "at": [-260.8, 1535.6],
+   "height": 2.4,
+   "look": "green",
+   "angle": 232,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 25",
+   "kind": "clump",
+   "at": [-258.9, 1536.0],
+   "height": 1.3,
+   "look": "green",
+   "angle": 273,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 26",
+   "kind": "clump",
+   "at": [-255.7, 1539.3],
+   "height": 1.4,
+   "look": "green",
+   "angle": 355,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 27",
+   "kind": "clump",
+   "at": [-253.0, 1545.7],
+   "height": 2.1,
+   "look": "green",
+   "angle": 36,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 28",
+   "kind": "clump",
+   "at": [-251.1, 1547.3],
+   "height": 1.1,
+   "look": "green",
+   "angle": 77,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 29",
+   "kind": "clump",
+   "at": [-249.8, 1550.3],
+   "height": 1.8,
+   "look": "green",
+   "angle": 118,
+   "evidence": "aerial photograph from the south (before 2020): bushes in groups along the foot of the rock",
+   "unverified": "its kind, its size and its exact place"
+  },
+  {
+   "name": "qw bush 30",
+   "kind": "clump",
+   "at": [-305.0, 1460.5],
+   "height": 2.7,
+   "look": "green",
+   "angle": 109,
+   "evidence": "2.7 m high in the laser scan of 2017",
+   "unverified": "its kind"
+  }
+ ]
+}

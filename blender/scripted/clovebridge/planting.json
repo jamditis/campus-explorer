@@ -1,0 +1,105 @@
+{
+ "zone": "clovebridge planting",
+ "notes": "Trees at the peaks of the canopy in the laser scan of 2017.",
+ "points": [
+  {
+   "name": "cb tree 1",
+   "kind": "tree",
+   "at": [8.2, 1411.5],
+   "height": 22.0,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 2",
+   "kind": "tree",
+   "at": [14.3, 1387.2],
+   "height": 22.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 3",
+   "kind": "tree",
+   "at": [3.2, 1404.8],
+   "height": 22.0,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 4",
+   "kind": "tree",
+   "at": [11.0, 1400.0],
+   "height": 22.0,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 5",
+   "kind": "tree",
+   "at": [11.6, 1407.7],
+   "height": 22.0,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 6",
+   "kind": "tree",
+   "at": [3.2, 1413.9],
+   "height": 21.9,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 7",
+   "kind": "tree",
+   "at": [13.0, 1394.0],
+   "height": 21.6,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 8",
+   "kind": "tree",
+   "at": [5.5, 1399.2],
+   "height": 19.4,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 9",
+   "kind": "tree",
+   "at": [8.4, 1392.9],
+   "height": 19.3,
+   "species": "tulip_poplar",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 10",
+   "kind": "tree",
+   "at": [0.5, 1419.3],
+   "height": 16.9,
+   "species": "red_maple",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  },
+  {
+   "name": "cb tree 11",
+   "kind": "tree",
+   "at": [7.8, 1417.4],
+   "height": 10.8,
+   "species": "pin_oak",
+   "evidence": "canopy peak in the laser scan of 2017",
+   "unverified": "species; crown shape"
+  }
+ ]
+}

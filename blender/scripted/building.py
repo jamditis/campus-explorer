@@ -25,6 +25,7 @@ from chapinhall import model as chapin_hall
 from childrenscenter import model as childrens_center
 from childrensground import model as childrens_garden
 from clocks import model as tower_clock
+from clovebridge import model as clove_bridge
 from cloveroad import model as clove_road
 from coleexterior import model as cole_exterior
 from crossingsground import model as crossings_ground
@@ -62,6 +63,7 @@ from quadjunction import model as quad_junction
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
 from quads import model as quads
+from quarrywall import model as rock_face
 from railbridge import model as railway_bridge
 from recreationexterior import model as recreation_exterior
 from redbulls import model as red_bulls
@@ -73,6 +75,7 @@ from richardsonhall import model as richardson_hall
 from russhall import model as russ_hall
 from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
+from sciencesite import model as science_site
 from servicebuildings import model as service_buildings
 from sinatrahall import model as sinatra_hall
 from speechbuilding import model as speech_building
@@ -180,6 +183,8 @@ EXTERIOR_MODELS = {
     "track_bed": track_bed.build_bed,
     "overhead_line": track_bed.build_line,
     "track_wall": track_bed.build_wall,
+    "track_bridge": clove_bridge.build,
+    "rock_face": rock_face.build,
     "red_bulls_house": red_bulls.build,
     "red_diner_exterior": red_diner.build,
     "recreation_exterior": recreation_exterior.build,
@@ -213,6 +218,8 @@ EXTERIOR_MODELS = {
     "service_building": service_buildings.build,
     "step_cheeks": crossings_ground.build_cheeks,
     "sinatra_hall": sinatra_hall.build,
+    "site_fence": science_site.build,
+    "site_grass": science_site.build_grass,
     "sloped_slab": student_court.build_roof,
     "speech_building": speech_building.build,
     "sprague_library": sprague_library.build,

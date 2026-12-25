@@ -32,9 +32,6 @@ TILE = 160.0
 LIP = 0.6  # depth of the skirt that closes any crack along the footprint edge
 CURB_H, CURB_W = 0.15, 0.15
 CURB_FLAT = 0.01  # metres: a roadworks curb keeps the points that hold it this close to its road
-# the neighbour's ground this far over the footprint edge gets a face up to it, seen from this side;
-# at 5 cm the steps below it showed the sky through as white slits along a road's verge
-BANK = 0.02
 # base colours, linear RGB. Asphalt without a paint texture is retoned by the viewer (look.js); a
 # painted
 # sheet carries its own tone (paint.py), chosen to come out the same.
@@ -363,7 +360,7 @@ def build(lay, terrain, image_dir=None, seam=None):
                     # to
                     # it, seen from this side: without it you would look under the neighbour's edge
                     up = terrain.neighbour_z(xy[[a, b], 0], xy[[a, b], 1])
-                    if np.isfinite(up).all() and (up - z[[a, b]]).max() > BANK:
+                    if terrain.stands_over(up, z[[a, b]]):
                         hi = [
                             bm.verts.new((xy[i, 0], xy[i, 1], max(z[i], h) + 0.02))
                             for i, h in zip((a, b), up, strict=True)
@@ -466,12 +463,13 @@ def curbs(lay, terrain):
             at = [(*p, float(z)) for p, z in zip(dense, zf, strict=True)]
             keep = geom.thin(at, CURB_FLAT)
             dense, back, zf = ([v[i] for i in keep] for v in (dense, back, zf))
+        up = [CURB_H * k for k in geom.taper(dense, *c.get("fall", (0, 0)))]
         verts, faces = [], []
         for i, (f, bk) in enumerate(zip(dense, back, strict=True)):
             verts += [
                 (f[0], f[1], zf[i] - 0.05),
-                (f[0], f[1], zf[i] + CURB_H),
-                (bk[0], bk[1], zf[i] + CURB_H),
+                (f[0], f[1], zf[i] + up[i]),
+                (bk[0], bk[1], zf[i] + up[i]),
                 (bk[0], bk[1], zf[i] - 0.05),
             ]
             if i:

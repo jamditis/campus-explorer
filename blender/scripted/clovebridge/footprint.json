@@ -1,0 +1,25 @@
+{
+ "zone": "clovebridge footprint",
+ "notes": "The railway's bridge over Clove Road and the ground it stands on: the banks and walls on its north side, the street under and before it with the walk that goes through, the railway's fenced yard beside it and the drive that climbs past the yard to Lot 60's upper yard. Under the bridge the street belongs to the area interchange; the bank south of it is the area trackbed's.",
+ "footprint": [
+  [-46.35, 1378.0], [-46.35, 1371.0], [-42.8, 1371.0], [-38.74, 1367.78], [-38.36, 1367.53], [-37.95, 1367.33], [-37.51, 1367.2], [-37.06, 1367.14],
+  [-30.0, 1366.7], [-27.0, 1367.18], [-27.0, 1347.99], [-26.0, 1349.21], [-25.23, 1350.12], [-24.42, 1350.99], [-23.57, 1351.83], [-20.1, 1355.15],
+  [-19.3, 1355.88], [-18.45, 1356.56], [-16.89, 1357.74], [-15.91, 1358.44], [-15.8, 1358.51], [-15.8, 1344.5], [-12.16, 1344.5], [-12.07, 1360.24],
+  [-12.07, 1360.52], [-12.01, 1370.95], [-12.07, 1371.2], [-12.07, 1372.02], [-5.8, 1372.1], [-5.55, 1372.5], [6.1, 1374.54], [6.05, 1374.82],
+  [7.67, 1377.55], [7.75, 1377.8], [8.77, 1378.24], [10.66, 1379.24], [13.41, 1381.05], [15.71, 1382.72], [18.79, 1385.39], [18.26, 1389.77],
+  [18.26, 1391.83], [18.55, 1394.42], [18.26, 1396.32], [17.79, 1398.45], [17.25, 1400.46], [16.65, 1402.17], [13.18, 1409.68], [11.53, 1413.83],
+  [10.47, 1416.9], [9.89, 1418.99], [9.26, 1422.0], [-33.02, 1422.0], [-34.22, 1414.84], [-38.59, 1403.08], [-43.23, 1390.88], [-45.27, 1385.22],
+  [-51.66, 1388.41]
+ ],
+ "own_tiles": true,
+ "own_tiles_why": "It takes strips of the areas village and lot60 over (claim), whose tiles need not be exported again: its objects go in tiles of their own.",
+ "build_after": ["interchange", "trackbed", "yardhouseground"],
+ "supersede": {
+  "notes": "clip: the far ground, a coarse sheet that stood up to 8 m over the bank at (0, 1376), as a spike beside the bridge. claim: the north edge of the area village's street from (-46, 1378) to the bridge and a corner of lot60. drop: the plain block that stood for the house of the yard. closes_gap_to: the street under the bridge (interchange), the bank south of it (trackbed) and the upper yard (yardhouseground).",
+  "clip": ["Context_skirt", "BD_farfield_3DEP"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["lot60", "village"],
+  "closes_gap_to": ["interchange", "trackbed", "yardhouseground"]
+ }
+}

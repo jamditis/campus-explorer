@@ -2,8 +2,8 @@
 import { ROW } from '../../viewer/trees-math.js';
 import { feetOf } from '../../viewer/tree-grow-math.js';
 
-/** Metres that a foot may stand over the ground: the flare of a trunk hides so much on a slope. */
-export const HANG = 0.3;
+/** Metres that a foot may stand over the ground: from an eye beside it more shows as air under the trunk. */
+export const HANG = 0.05;
 /** Metres that the foot of a tree that came down stands in the ground, as those of the tiles do. */
 export const SUNK = 0.25;
 /** Metres over the foot up to which a surface is the tree's ground, not a deck over it. */
