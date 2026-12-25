@@ -1,5 +1,5 @@
 {
- "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, or a walk that was not modelled: its sheet is paving, flush with the lawn it runs through where the ring gives no height. clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. What is a guess says UNVERIFIED.",
+ "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, or a walk that was not modelled: its sheet is paving, flush with the lawn it runs through where the ring gives no height. clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. side is the longest side of a triangle inside the sheet, in metres (1 where it is not given): longer for a wood or a bank where nobody walks. What is a guess says UNVERIFIED.",
  "places": [
   {
    "name": "Edge of the bank west of Pittser Field",
@@ -120,6 +120,15 @@
    "material": "SW_concrete_base",
    "paving": true,
    "ring": [[-203.0, 262.0], [-203.5, 252], [-203.1, 250.0], [-201.8, 248.7], [-192.6, 247.75], [-191.4, 246.2], [-189.7, 246.2], [-190.3, 248.0], [-191.7, 249.2], [-200.4, 250.15], [-201.5, 250.9], [-201.8, 252.2], [-201.3, 262.0]]
+  },
+  {
+   "name": "Wood on the bank between the railway and the Overlook",
+   "why": "the Overlook's ground ran down along its west edge to the old terrain, up to 5 m under the real bank, and the railway's bank (trackbed) had to come down to it: a trench 70 m long in the wood. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the bank runs on level or rising from the railway's side to the Overlook's lawn, with no trench",
+   "tile": "sw_t_0_7.glb",
+   "material": "SW_lawn_base",
+   "side": 3,
+   "ring": [[17.0, 1171.5], [17.0, 1189], [17.9, 1196], [18.0, 1240], [26.0, 1240], [26.2, 1226], [25.6, 1224], [25.6, 1214], [26.2, 1211], [26.2, 1171.5]]
   }
  ]
 }

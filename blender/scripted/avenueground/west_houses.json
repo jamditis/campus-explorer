@@ -1,14 +1,14 @@
 {
  "zone": "av_west_houses",
- "notes": "The front yards and drives of 42, 38, 36 and 34 Normal Avenue, and the two drives of the private houses between them, which are not modelled.",
+ "notes": "The front yards and drives of 42, 38, 36 and 34 Normal Avenue and of the two houses between them (west of 38 and east of 34).",
  "strips": [
   {
    "name": "av walk of number 42",
    "kind": "concrete",
    "centre": [
     [
-     -387.0,
-     -245.0
+     -386.92,
+     -244.7
     ],
     [
      -389.55,
@@ -122,17 +122,25 @@
      -248.3
     ],
     [
-     -370.9,
-     -258.0
+     -372.2,
+     -254.6
     ],
     [
-     -374.0,
-     -258.2
+     -373.9,
+     -260.2
+    ],
+    [
+     -377.3,
+     -259.4
+    ],
+    [
+     -375.6,
+     -253.6
     ]
    ],
-   "evidence": "2023 scan (heights and laser intensity)",
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m), aerial of 2023: two cars stand in it",
    "road": true,
-   "unverified": "private drive; its end lies under trees"
+   "unverified": "its last 3 m before the garage lie in shade"
   },
   {
    "name": "av drive of number 38",
@@ -443,6 +451,78 @@
    "evidence": "2023 scan (heights and laser intensity)",
    "road": true,
    "unverified": "private drive; its end lies in the shade of trees"
+  },
+  {
+   "name": "av landing of the house west of 38",
+   "kind": "concrete",
+   "ring": [
+    [
+     -370.51,
+     -258.58
+    ],
+    [
+     -373.81,
+     -257.75
+    ],
+    [
+     -374.12,
+     -259.01
+    ],
+    [
+     -370.83,
+     -259.84
+    ]
+   ],
+   "evidence": "ortho2020 (0.075 m): a white slab before the door",
+   "unverified": "its edge at the steps is in shade"
+  },
+  {
+   "name": "av bed before the house west of 38",
+   "kind": "mulch",
+   "ring": [
+    [
+     -367.24,
+     -261.16
+    ],
+    [
+     -371.12,
+     -260.18
+    ],
+    [
+     -371.56,
+     -261.96
+    ],
+    [
+     -367.68,
+     -262.93
+    ]
+   ],
+   "layer": 0.9,
+   "evidence": "aerial of 2023: three round shrubs stand there"
+  },
+  {
+   "name": "av landing of the house east of 34",
+   "kind": "concrete",
+   "ring": [
+    [
+     -307.63,
+     -273.88
+    ],
+    [
+     -310.35,
+     -273.21
+    ],
+    [
+     -310.68,
+     -274.57
+    ],
+    [
+     -307.96,
+     -275.24
+    ]
+   ],
+   "evidence": "levels of the steps in the area avenuehouses",
+   "unverified": "the front lies under a tree in every picture"
   }
  ],
  "lifts": [
@@ -570,6 +650,47 @@
    "feather": 2.5,
    "evidence": "levels of the steps, ramps and sills in the area avenuehouses",
    "unverified": "the ground is brought to the lowest riser; how it meets the steps is not seen"
+  }
+ ],
+ "points": [
+  {
+   "name": "av shrub before the house west of 38, 1",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -368.14,
+    -261.86
+   ],
+   "height": 1.2,
+   "width": 1.4,
+   "evidence": "aerial of 2023",
+   "unverified": "species and height"
+  },
+  {
+   "name": "av shrub before the house west of 38, 2",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -369.4,
+    -261.54
+   ],
+   "height": 1.2,
+   "width": 1.4,
+   "evidence": "aerial of 2023",
+   "unverified": "species and height"
+  },
+  {
+   "name": "av shrub before the house west of 38, 3",
+   "kind": "clump",
+   "look": "green",
+   "at": [
+    -370.66,
+    -261.23
+   ],
+   "height": 1.2,
+   "width": 1.4,
+   "evidence": "aerial of 2023",
+   "unverified": "species and height"
   }
  ]
 }

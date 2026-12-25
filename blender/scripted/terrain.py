@@ -386,6 +386,7 @@ class Terrain:
         claimed=(),
         grades=None,
         beside=(),
+        exact=False,
     ):
         self.lifts, self.footprint, self.caps = list(lifts), footprint, list(caps)
         # the other scripted areas' outlines: no tuck on an edge shared with one (EDGE_TUCK)
@@ -397,6 +398,9 @@ class Terrain:
         # outlines of the neighbours with tiles of their own this area closes its gap to (gaps.py):
         # one ground runs on across the gap, so all of it, paving too, meets their heights there
         self.beside = [list(r) for r in beside]
+        # the samples are the neighbours' heights at chosen places (every corner of a coarse far
+        # ground on the edge), not a run to average: the ground has a vertex at each, at its height
+        self.exact = exact
         self.grades = grades  # roads at heights of their own (grades.Grades)
         z = np.load(lidar_npz)
         self.x0, self.y0, self.x1, self.y1 = (float(v) for v in z["box"][:4])
@@ -511,7 +515,7 @@ class Terrain:
             _project(footprint, e[k, 0], e[k, 1]) if footprint is not None else e[k, :2].copy()
         )
         e[:, 2] = _run_mean(e, v, rel) if EDGE_RUN > 0 else v
-        cut = np.zeros(len(e), bool)
+        cut = np.full(len(e), self.exact)
         for ring in self.claimed:
             cut |= _inside(ring, e[:, 0], e[:, 1])
         self.meets = np.zeros(len(e), bool)

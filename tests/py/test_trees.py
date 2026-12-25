@@ -133,6 +133,14 @@ class TreeRoom(unittest.TestCase):
         self.assertAlmostEqual(self.geom.tree_room(13.0, 5.0, [hall], [])[0], 3.0)
         self.assertEqual(self.geom.tree_room(13.0, 5.0, [], []), (float("inf"), float("inf")))
 
+    def test_a_crown_stops_at_a_building_unless_it_stands_over_its_roof(self):
+        reach = self.geom.tree_reach
+        self.assertEqual(reach(dict(crown=16.0), 7.0, 3.0), 3.0)
+        self.assertEqual(reach(dict(crown=4.0), 7.0, 3.0), 2.0)
+        self.assertEqual(reach({}, 7.0, 3.0), 3.0)
+        self.assertEqual(reach({}, 7.0, float("inf")), 7.0)
+        self.assertEqual(reach(dict(crown=16.0, over_roofs=True), 7.0, 3.0), 8.0)
+
 
 if __name__ == "__main__":
     unittest.main()

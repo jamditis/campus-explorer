@@ -1,0 +1,1798 @@
+{
+ "zone": "trackbed drive",
+ "notes": "The drive from the ice arena's yard on to the softball stadium with its eleven stalls (two of them beside hatched aisles), the walk behind them that wheelchairs roll onto at the aisles and at both ends, and the row of evergreens along the railway. Measured on the ortho; heights from the laser scan.",
+ "surfaces": [
+  {
+   "name": "tb drive with the stalls",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -106.89,
+     728.16
+    ],
+    [
+     -104.0,
+     734.9
+    ],
+    [
+     -95.39,
+     754.06
+    ],
+    [
+     -86.83,
+     772.52
+    ],
+    [
+     -82.39,
+     770.57
+    ],
+    [
+     -86.24,
+     762.05
+    ],
+    [
+     -87.07,
+     760.21,
+     2.0
+    ],
+    [
+     -80.0,
+     757.02
+    ],
+    [
+     -84.71,
+     746.6
+    ],
+    [
+     -89.5,
+     736.02
+    ],
+    [
+     -93.79,
+     726.55
+    ],
+    [
+     -98.57,
+     728.71,
+     0.9
+    ],
+    [
+     -100.05,
+     725.07
+    ]
+   ],
+   "road": true,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023"
+  },
+  {
+   "name": "tb walk round the stalls",
+   "kind": "concrete",
+   "ring": [
+    [
+     -99.71,
+     725.94
+    ],
+    [
+     -98.57,
+     728.71,
+     0.9
+    ],
+    [
+     -93.79,
+     726.55
+    ],
+    [
+     -89.5,
+     736.02
+    ],
+    [
+     -84.71,
+     746.6
+    ],
+    [
+     -80.0,
+     757.02
+    ],
+    [
+     -87.07,
+     760.21,
+     2.0
+    ],
+    [
+     -86.24,
+     762.05
+    ],
+    [
+     -82.39,
+     770.57
+    ],
+    [
+     -80.42,
+     769.7
+    ],
+    [
+     -81.75,
+     766.71
+    ],
+    [
+     -73.48,
+     763.04
+    ],
+    [
+     -74.89,
+     759.86
+    ],
+    [
+     -82.29,
+     763.17
+    ],
+    [
+     -82.66,
+     762.33
+    ],
+    [
+     -76.46,
+     759.55
+    ],
+    [
+     -82.55,
+     746.05
+    ],
+    [
+     -87.49,
+     735.12
+    ],
+    [
+     -93.02,
+     722.91
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023"
+  },
+  {
+   "name": "tb gravel behind the walk",
+   "kind": "gravel",
+   "ring": [
+    [
+     -93.02,
+     722.91
+    ],
+    [
+     -87.49,
+     735.12
+    ],
+    [
+     -82.55,
+     746.05
+    ],
+    [
+     -76.46,
+     759.55
+    ],
+    [
+     -76.08,
+     760.39
+    ],
+    [
+     -74.85,
+     759.84
+    ],
+    [
+     -81.32,
+     745.5
+    ],
+    [
+     -86.26,
+     734.56
+    ],
+    [
+     -91.79,
+     722.35
+    ]
+   ],
+   "colour": "#4a4a4c",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "its gravel"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "tb kerb of the drive, west",
+   "path": [
+    [
+     -106.89,
+     728.16
+    ],
+    [
+     -104.0,
+     734.9
+    ],
+    [
+     -95.39,
+     754.06
+    ],
+    [
+     -86.83,
+     772.52
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "kerb or paint: a pale line in the ortho"
+  },
+  {
+   "name": "tb kerb behind the stalls",
+   "path": [
+    [
+     -82.39,
+     770.57
+    ],
+    [
+     -86.24,
+     762.05
+    ],
+    [
+     -87.07,
+     760.21,
+     2.0
+    ],
+    [
+     -80.0,
+     757.02
+    ],
+    [
+     -80.96,
+     754.91
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb kerb behind the stalls, middle",
+   "path": [
+    [
+     -82.16,
+     752.26
+    ],
+    [
+     -83.1,
+     750.16
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "that the kerb is flush at the hatched aisles"
+  },
+  {
+   "name": "tb kerb behind the stalls, south",
+   "path": [
+    [
+     -83.81,
+     748.6
+    ],
+    [
+     -89.5,
+     736.02
+    ],
+    [
+     -93.79,
+     726.55
+    ],
+    [
+     -97.7,
+     728.32
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho",
+   "unverified": "that the kerb is flush at the hatched aisles and where the walk meets the drive"
+  }
+ ],
+ "markings": [
+  {
+   "name": "tb stall line 1",
+   "type": "line",
+   "path": [
+    [
+     -97.62,
+     730.81
+    ],
+    [
+     -92.84,
+     728.64
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "under the cars and in the shadow in the ortho"
+  },
+  {
+   "name": "tb stall line 2",
+   "type": "line",
+   "path": [
+    [
+     -96.47,
+     733.36
+    ],
+    [
+     -91.68,
+     731.19
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "under the cars and in the shadow in the ortho"
+  },
+  {
+   "name": "tb stall line 3",
+   "type": "line",
+   "path": [
+    [
+     -95.31,
+     735.91
+    ],
+    [
+     -90.53,
+     733.74
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb stall line 4",
+   "type": "line",
+   "path": [
+    [
+     -94.16,
+     738.46
+    ],
+    [
+     -89.37,
+     736.3
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb stall line 5",
+   "type": "line",
+   "path": [
+    [
+     -93.0,
+     741.01
+    ],
+    [
+     -88.22,
+     738.85
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb stall line 6",
+   "type": "line",
+   "path": [
+    [
+     -91.85,
+     743.56
+    ],
+    [
+     -87.06,
+     741.4
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb stall line 7",
+   "type": "line",
+   "path": [
+    [
+     -90.73,
+     746.02
+    ],
+    [
+     -85.95,
+     743.86
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb stall line 8",
+   "type": "line",
+   "path": [
+    [
+     -89.58,
+     748.58
+    ],
+    [
+     -84.8,
+     746.41
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 side 1",
+   "type": "line",
+   "path": [
+    [
+     -88.59,
+     750.77
+    ],
+    [
+     -83.81,
+     748.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 side 2",
+   "type": "line",
+   "path": [
+    [
+     -87.89,
+     752.32
+    ],
+    [
+     -83.1,
+     750.16
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 1",
+   "type": "line",
+   "path": [
+    [
+     -88.45,
+     750.7
+    ],
+    [
+     -86.51,
+     751.7
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 2",
+   "type": "line",
+   "path": [
+    [
+     -87.71,
+     750.37
+    ],
+    [
+     -85.77,
+     751.36
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 3",
+   "type": "line",
+   "path": [
+    [
+     -86.96,
+     750.03
+    ],
+    [
+     -85.02,
+     751.02
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 4",
+   "type": "line",
+   "path": [
+    [
+     -86.21,
+     749.69
+    ],
+    [
+     -84.27,
+     750.68
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 5",
+   "type": "line",
+   "path": [
+    [
+     -85.47,
+     749.35
+    ],
+    [
+     -83.52,
+     750.35
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 1 bar 6",
+   "type": "line",
+   "path": [
+    [
+     -84.72,
+     749.01
+    ],
+    [
+     -83.29,
+     749.74
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 side 1",
+   "type": "line",
+   "path": [
+    [
+     -86.94,
+     754.42
+    ],
+    [
+     -82.16,
+     752.26
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 side 2",
+   "type": "line",
+   "path": [
+    [
+     -85.74,
+     757.07
+    ],
+    [
+     -80.96,
+     754.91
+    ]
+   ],
+   "width": 0.1,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 1",
+   "type": "line",
+   "path": [
+    [
+     -86.8,
+     754.36
+    ],
+    [
+     -83.49,
+     756.05
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 2",
+   "type": "line",
+   "path": [
+    [
+     -86.06,
+     754.02
+    ],
+    [
+     -82.74,
+     755.71
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 3",
+   "type": "line",
+   "path": [
+    [
+     -85.31,
+     753.68
+    ],
+    [
+     -82.0,
+     755.38
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 4",
+   "type": "line",
+   "path": [
+    [
+     -84.56,
+     753.34
+    ],
+    [
+     -81.25,
+     755.04
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 5",
+   "type": "line",
+   "path": [
+    [
+     -83.81,
+     753.01
+    ],
+    [
+     -81.22,
+     754.34
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
+   "name": "tb aisle 2 bar 6",
+   "type": "line",
+   "path": [
+    [
+     -83.07,
+     752.67
+    ],
+    [
+     -81.64,
+     753.4
+    ]
+   ],
+   "width": 0.12,
+   "colour": "#7fb0d0",
+   "evidence": "NJ 2020 ortho"
+  }
+ ],
+ "points": [
+  {
+   "name": "tb evergreen in the row 1",
+   "kind": "clump",
+   "at": [
+    -108.05,
+    729.6
+   ],
+   "look": "cone",
+   "height": 3.5,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 2",
+   "kind": "clump",
+   "at": [
+    -107.45,
+    730.92
+   ],
+   "look": "cone",
+   "height": 2.95,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 3",
+   "kind": "clump",
+   "at": [
+    -106.85,
+    732.24
+   ],
+   "look": "cone",
+   "height": 3.49,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 4",
+   "kind": "clump",
+   "at": [
+    -106.25,
+    733.56
+   ],
+   "look": "cone",
+   "height": 3.02,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 5",
+   "kind": "clump",
+   "at": [
+    -105.65,
+    734.88
+   ],
+   "look": "cone",
+   "height": 2.82,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 6",
+   "kind": "clump",
+   "at": [
+    -105.06,
+    736.2
+   ],
+   "look": "cone",
+   "height": 3.37,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 7",
+   "kind": "clump",
+   "at": [
+    -104.46,
+    737.52
+   ],
+   "look": "cone",
+   "height": 2.84,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 8",
+   "kind": "clump",
+   "at": [
+    -103.86,
+    738.84
+   ],
+   "look": "cone",
+   "height": 3.39,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 9",
+   "kind": "clump",
+   "at": [
+    -103.26,
+    740.17
+   ],
+   "look": "cone",
+   "height": 3.43,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 10",
+   "kind": "clump",
+   "at": [
+    -102.67,
+    741.49
+   ],
+   "look": "cone",
+   "height": 2.89,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 11",
+   "kind": "clump",
+   "at": [
+    -102.07,
+    742.81
+   ],
+   "look": "cone",
+   "height": 3.42,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 13",
+   "kind": "clump",
+   "at": [
+    -100.87,
+    745.45
+   ],
+   "look": "cone",
+   "height": 2.96,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 14",
+   "kind": "clump",
+   "at": [
+    -100.27,
+    746.77
+   ],
+   "look": "cone",
+   "height": 3.44,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 15",
+   "kind": "clump",
+   "at": [
+    -99.68,
+    748.09
+   ],
+   "look": "cone",
+   "height": 2.92,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 16",
+   "kind": "clump",
+   "at": [
+    -99.08,
+    749.42
+   ],
+   "look": "cone",
+   "height": 3.52,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 17",
+   "kind": "clump",
+   "at": [
+    -98.48,
+    750.74
+   ],
+   "look": "cone",
+   "height": 3.22,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 18",
+   "kind": "clump",
+   "at": [
+    -97.88,
+    752.06
+   ],
+   "look": "cone",
+   "height": 2.83,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 19",
+   "kind": "clump",
+   "at": [
+    -97.29,
+    753.38
+   ],
+   "look": "cone",
+   "height": 3.35,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 20",
+   "kind": "clump",
+   "at": [
+    -96.69,
+    754.7
+   ],
+   "look": "cone",
+   "height": 2.77,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 21",
+   "kind": "clump",
+   "at": [
+    -96.09,
+    756.03
+   ],
+   "look": "cone",
+   "height": 3.2,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 22",
+   "kind": "clump",
+   "at": [
+    -95.49,
+    757.35
+   ],
+   "look": "cone",
+   "height": 3.47,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 23",
+   "kind": "clump",
+   "at": [
+    -94.89,
+    758.67
+   ],
+   "look": "cone",
+   "height": 2.95,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 24",
+   "kind": "clump",
+   "at": [
+    -94.3,
+    759.99
+   ],
+   "look": "cone",
+   "height": 3.51,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 25",
+   "kind": "clump",
+   "at": [
+    -93.7,
+    761.32
+   ],
+   "look": "cone",
+   "height": 2.97,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 26",
+   "kind": "clump",
+   "at": [
+    -93.1,
+    762.65
+   ],
+   "look": "cone",
+   "height": 2.86,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 27",
+   "kind": "clump",
+   "at": [
+    -92.5,
+    763.98
+   ],
+   "look": "cone",
+   "height": 3.36,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 28",
+   "kind": "clump",
+   "at": [
+    -91.9,
+    765.31
+   ],
+   "look": "cone",
+   "height": 2.83,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 29",
+   "kind": "clump",
+   "at": [
+    -91.3,
+    766.65
+   ],
+   "look": "cone",
+   "height": 3.44,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 30",
+   "kind": "clump",
+   "at": [
+    -90.7,
+    767.98
+   ],
+   "look": "cone",
+   "height": 3.38,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 31",
+   "kind": "clump",
+   "at": [
+    -90.11,
+    769.32
+   ],
+   "look": "cone",
+   "height": 2.91,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 32",
+   "kind": "clump",
+   "at": [
+    -86.88,
+    779.65
+   ],
+   "look": "cone",
+   "height": 3.32,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 34",
+   "kind": "clump",
+   "at": [
+    -85.68,
+    782.45
+   ],
+   "look": "cone",
+   "height": 2.91,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 35",
+   "kind": "clump",
+   "at": [
+    -85.08,
+    783.84
+   ],
+   "look": "cone",
+   "height": 3.32,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 36",
+   "kind": "clump",
+   "at": [
+    -84.49,
+    785.24
+   ],
+   "look": "cone",
+   "height": 2.82,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 37",
+   "kind": "clump",
+   "at": [
+    -83.89,
+    786.63
+   ],
+   "look": "cone",
+   "height": 3.45,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 38",
+   "kind": "clump",
+   "at": [
+    -83.3,
+    788.02
+   ],
+   "look": "cone",
+   "height": 3.07,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 39",
+   "kind": "clump",
+   "at": [
+    -82.71,
+    789.41
+   ],
+   "look": "cone",
+   "height": 2.76,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 40",
+   "kind": "clump",
+   "at": [
+    -82.13,
+    790.8
+   ],
+   "look": "cone",
+   "height": 3.25,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 41",
+   "kind": "clump",
+   "at": [
+    -81.54,
+    792.2
+   ],
+   "look": "cone",
+   "height": 2.65,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 42",
+   "kind": "clump",
+   "at": [
+    -80.96,
+    793.58
+   ],
+   "look": "cone",
+   "height": 3.16,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 43",
+   "kind": "clump",
+   "at": [
+    -80.38,
+    794.97
+   ],
+   "look": "cone",
+   "height": 3.34,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 44",
+   "kind": "clump",
+   "at": [
+    -79.79,
+    796.35
+   ],
+   "look": "cone",
+   "height": 2.86,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 45",
+   "kind": "clump",
+   "at": [
+    -79.21,
+    797.74
+   ],
+   "look": "cone",
+   "height": 3.42,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 46",
+   "kind": "clump",
+   "at": [
+    -78.63,
+    799.12
+   ],
+   "look": "cone",
+   "height": 2.82,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 47",
+   "kind": "clump",
+   "at": [
+    -78.05,
+    800.5
+   ],
+   "look": "cone",
+   "height": 2.8,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 48",
+   "kind": "clump",
+   "at": [
+    -77.47,
+    801.89
+   ],
+   "look": "cone",
+   "height": 3.25,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 49",
+   "kind": "clump",
+   "at": [
+    -76.89,
+    803.27
+   ],
+   "look": "cone",
+   "height": 2.73,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 50",
+   "kind": "clump",
+   "at": [
+    -76.31,
+    804.66
+   ],
+   "look": "cone",
+   "height": 3.38,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 51",
+   "kind": "clump",
+   "at": [
+    -75.73,
+    806.05
+   ],
+   "look": "cone",
+   "height": 3.23,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 52",
+   "kind": "clump",
+   "at": [
+    -75.14,
+    807.44
+   ],
+   "look": "cone",
+   "height": 2.83,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 53",
+   "kind": "clump",
+   "at": [
+    -74.56,
+    808.83
+   ],
+   "look": "cone",
+   "height": 3.32,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 54",
+   "kind": "clump",
+   "at": [
+    -73.98,
+    810.22
+   ],
+   "look": "cone",
+   "height": 2.65,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 55",
+   "kind": "clump",
+   "at": [
+    -73.4,
+    811.62
+   ],
+   "look": "cone",
+   "height": 2.96,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 56",
+   "kind": "clump",
+   "at": [
+    -72.82,
+    813.03
+   ],
+   "look": "cone",
+   "height": 3.29,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 57",
+   "kind": "clump",
+   "at": [
+    -72.24,
+    814.43
+   ],
+   "look": "cone",
+   "height": 2.83,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 58",
+   "kind": "clump",
+   "at": [
+    -71.66,
+    815.85
+   ],
+   "look": "cone",
+   "height": 3.48,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 59",
+   "kind": "clump",
+   "at": [
+    -71.08,
+    817.26
+   ],
+   "look": "cone",
+   "height": 3.02,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 60",
+   "kind": "clump",
+   "at": [
+    -70.5,
+    818.68
+   ],
+   "look": "cone",
+   "height": 2.79,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 62",
+   "kind": "clump",
+   "at": [
+    -69.36,
+    821.53
+   ],
+   "look": "cone",
+   "height": 2.63,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 63",
+   "kind": "clump",
+   "at": [
+    -68.79,
+    822.96
+   ],
+   "look": "cone",
+   "height": 3.21,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 64",
+   "kind": "clump",
+   "at": [
+    -68.23,
+    824.4
+   ],
+   "look": "cone",
+   "height": 3.3,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 65",
+   "kind": "clump",
+   "at": [
+    -67.67,
+    825.83
+   ],
+   "look": "cone",
+   "height": 2.88,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 66",
+   "kind": "clump",
+   "at": [
+    -67.12,
+    827.27
+   ],
+   "look": "cone",
+   "height": 3.43,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 67",
+   "kind": "clump",
+   "at": [
+    -66.57,
+    828.71
+   ],
+   "look": "cone",
+   "height": 2.77,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 68",
+   "kind": "clump",
+   "at": [
+    -66.02,
+    830.15
+   ],
+   "look": "cone",
+   "height": 2.84,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 69",
+   "kind": "clump",
+   "at": [
+    -65.48,
+    831.58
+   ],
+   "look": "cone",
+   "height": 3.22,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 70",
+   "kind": "clump",
+   "at": [
+    -64.95,
+    833.02
+   ],
+   "look": "cone",
+   "height": 2.73,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 71",
+   "kind": "clump",
+   "at": [
+    -64.42,
+    834.45
+   ],
+   "look": "cone",
+   "height": 3.42,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 72",
+   "kind": "clump",
+   "at": [
+    -63.89,
+    835.88
+   ],
+   "look": "cone",
+   "height": 3.18,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 73",
+   "kind": "clump",
+   "at": [
+    -63.36,
+    837.32
+   ],
+   "look": "cone",
+   "height": 2.86,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 74",
+   "kind": "clump",
+   "at": [
+    -62.84,
+    838.75
+   ],
+   "look": "cone",
+   "height": 3.31,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 75",
+   "kind": "clump",
+   "at": [
+    -62.32,
+    840.18
+   ],
+   "look": "cone",
+   "height": 2.62,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 76",
+   "kind": "clump",
+   "at": [
+    -61.81,
+    841.62
+   ],
+   "look": "cone",
+   "height": 3.02,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 77",
+   "kind": "clump",
+   "at": [
+    -61.29,
+    843.05
+   ],
+   "look": "cone",
+   "height": 3.26,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 78",
+   "kind": "clump",
+   "at": [
+    -60.78,
+    844.49
+   ],
+   "look": "cone",
+   "height": 2.85,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 79",
+   "kind": "clump",
+   "at": [
+    -60.27,
+    845.94
+   ],
+   "look": "cone",
+   "height": 3.5,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 80",
+   "kind": "clump",
+   "at": [
+    -59.76,
+    847.39
+   ],
+   "look": "cone",
+   "height": 2.96,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 81",
+   "kind": "clump",
+   "at": [
+    -59.25,
+    848.84
+   ],
+   "look": "cone",
+   "height": 2.83,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 82",
+   "kind": "clump",
+   "at": [
+    -58.75,
+    850.3
+   ],
+   "look": "cone",
+   "height": 3.22,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 83",
+   "kind": "clump",
+   "at": [
+    -58.26,
+    851.76
+   ],
+   "look": "cone",
+   "height": 2.62,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb evergreen in the row 84",
+   "kind": "clump",
+   "at": [
+    -57.76,
+    853.23
+   ],
+   "look": "cone",
+   "height": 3.26,
+   "width": 1.85,
+   "evidence": "NJ 2020 ortho and laser scans of 2017 and 2023",
+   "unverified": "the kind of evergreen"
+  },
+  {
+   "name": "tb lamp at the drive 1",
+   "kind": "lamp",
+   "at": [
+    -101.11,
+    743.58
+   ],
+   "heads": 2,
+   "height": 12.0,
+   "angle": -114.3,
+   "evidence": "laser scans of 2017 and 2023 (12 m high) and its shadow in NJ 2020 ortho",
+   "unverified": "the form of its two heads"
+  },
+  {
+   "name": "tb lamp at the drive 2",
+   "kind": "lamp",
+   "at": [
+    -86.15,
+    780.33
+   ],
+   "heads": 2,
+   "height": 12.0,
+   "angle": -113.3,
+   "evidence": "the lamp and its shadow in NJ 2020 ortho",
+   "unverified": "the form of its two heads and its height"
+  },
+  {
+   "name": "tb lamp at the drive 3",
+   "kind": "lamp",
+   "at": [
+    -69.78,
+    819.93
+   ],
+   "heads": 2,
+   "height": 12.0,
+   "angle": -111.9,
+   "evidence": "laser scans of 2017 and 2023 (12 m high) and its shadow in NJ 2020 ortho",
+   "unverified": "the form of its two heads"
+  }
+ ]
+}

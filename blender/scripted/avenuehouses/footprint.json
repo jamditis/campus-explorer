@@ -2,7 +2,7 @@
   "zone": "avenuehouses",
   "own_tiles": true,
   "own_tiles_why": "The houses stand along 250 m of ground that belongs to the areas normal and core and to the first model, whose tiles hold much more than the houses. In tiles of their own they can be built and exported alone.",
-  "notes": "The ten houses of the university on Normal Avenue (10, 14, 18, 20, 22, 30, 34, 36, 38 and 42) from outside. This area owns no ground, so there is no footprint; the volumes take the old blocks out of the other tiles, and three houses that no longer stand.",
+  "notes": "The ten houses of the university on Normal Avenue (10, 14, 18, 20, 22, 30, 34, 36, 38 and 42) and the two that stand between them (house_west.json, west of 38, and house_middle.json, east of 34) from outside. This area owns no ground, so there is no footprint; the volumes take the old blocks out of the other tiles, and three houses that no longer stand.",
   "supersede": {
     "earlier": [{"mark": "r440b78fe", "why": "before the volume old_trees_34_36 came in: the others are the same, so a tile done then has lost no more than it loses today"}],
     "volumes": [

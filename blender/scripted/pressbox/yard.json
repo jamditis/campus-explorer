@@ -1,0 +1,17 @@
+{
+ "zone": "pressbox_yard",
+ "buildings": [
+  {
+   "name": "yard",
+   "style": "press_box",
+   "frame": {"origin": [-336.48, -157.33], "toward": [0.238873, 0.971051]},
+   "evidence": "Laser scan of 2023 (the fence along the lot 2.1 m high, every cabinet's outline and top, the steel rack over the row of cabinets at 118.85 m) and aerials of 2020 and 2023 (two white bodies, the open side strip).",
+   "unverified": "A part of its own: the fence's two short sides and what kind of cabinets these are; no photograph shows the yard from the ground.",
+   "foot": 115.45,
+   "fence": {"line": [[-13.12, 59.75], [-5.45, 59.75]], "sides": [[[-13.12, 59.75], [-13.12, 56.0]], [[-5.45, 59.75], [-5.45, 56.8]]], "top": 117.76, "post": 2.4},
+   "cabinets": [[[-11.55, -10.17], [58.24, 59.18], 117.55]],
+   "row": [[[-10.05, -9.4], [56.0, 56.85], 117.31], [[-9.25, -8.8], [55.9, 57.1], 117.35], [[-8.58, -8.1], [56.0, 57.1], 117.36], [[-7.9, -6.95], [55.9, 57.2], 117.62], [[-6.88, -6.05], [55.95, 57.25], 117.62], [[-12.5, -11.65], [56.35, 56.75], 117.42]],
+   "rack": {"s": [-10.05, -6.05], "u": [55.95, 57.1], "z": 118.85}
+  }
+ ]
+}

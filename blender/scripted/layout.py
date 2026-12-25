@@ -179,6 +179,9 @@ def load(plan_dir):
         # footprint.json: the area's objects go in tiles of their own (tile_group), so its export
         # writes no tile another area's objects are in
         own_tiles=False,
+        # footprint.json: metres between the ground's inner points, where the usual 2 m are not
+        # needed (ground.triangulate)
+        grid=None,
         # footprint.json supersede.claim: the scripted areas whose published ground this area takes
         # over (claims)
         claim=[],
@@ -201,6 +204,8 @@ def load(plan_dir):
             out["hold_neighbour_paving"] = True
         if plan.get("own_tiles"):
             out["own_tiles"] = True
+        if plan.get("grid"):
+            out["grid"] = float(plan["grid"])
         for other in plan.get("supersede", {}).get("closes_gap_to", []):
             theirs = json.loads((Path(plan_dir).parent / other / "footprint.json").read_text())
             out["beside"].append(geom.expand(theirs["footprint"], True))

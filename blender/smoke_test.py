@@ -88,6 +88,7 @@ check(top >= 0.0, f"lot slab top {top:.3f} m is not below ground")
 
 # The scripted build's furniture and plants: one of each stands on the ground, named as inferred.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripted"))
+import build as scripted_build  # noqa: E402
 import details  # noqa: E402
 import fixtures  # noqa: E402
 import furniture  # noqa: E402
@@ -215,6 +216,23 @@ for i in range(int((s1 - s0) / 0.23)):
             off.append((round(s, 2), round(u, 2)))
 some = f"{len(off)} of {tried} places off: {off[:5]}"  # a few rays fall on the edge of a step
 check(tried > 3000 and len(off) < tried / 200, f"terrace: {some}")
+
+# A mesh over many export squares is cut at them, and no piece keeps a loose point of the far end:
+# it would stretch the piece's box over the squares between, and the export files it by that box.
+long_mesh = bpy.data.meshes.new("Long bed")
+strip = [(x, y, 0.0) for y in range(0, 481, 4) for x in (10.0, 14.0)]
+quads = [(i, i + 1, i + 3, i + 2) for i in range(0, len(strip) - 2, 2)]
+loose = [(10.0, 1200.0, 0.0), (14.0, 1200.0, 0.0)]
+long_mesh.from_pydata([*strip, *loose], [(len(strip), len(strip) + 1)], quads)
+long_bed = bpy.data.objects.new("Long bed_UNVERIFIED", long_mesh)
+scene.collection.objects.link(long_bed)
+pieces = scripted_build.split_cells(long_bed)
+bpy.context.view_layer.update()
+spans = [max(c[1] for c in p.bound_box) - min(c[1] for c in p.bound_box) for p in pieces]
+whole = len(pieces) == 3 and max(spans) <= layout.TILE + 4
+check(whole, f"a long mesh is cut at the squares: {spans}")
+for piece in pieces:
+    bpy.data.objects.remove(piece)
 
 # Camera, light, tiny Cycles CPU render.
 cam_data = bpy.data.cameras.new("Cam")

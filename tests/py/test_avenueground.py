@@ -42,6 +42,10 @@ DOORS = {
     "38, front": ((-357.0, -262.3), "concrete"),
     "38, garage": ((-360.7, -262.9), "asphalt"),
     "42, back": ((-390.8, -265.4), "flagstone"),
+    "west of 38, front": ((-371.8, -258.7), "concrete"),
+    "west of 38, garage": ((-375.3, -258.9), "asphalt"),
+    "east of 34, front": ((-309.1, -274.3), "concrete"),
+    "east of 34, garage": ((-311.9, -274.7), "asphalt"),
 }
 # the middle of each place where people roll over a kerb, and how wide the kerb is open there
 DROPPED = {
@@ -76,6 +80,16 @@ class AvenueGround(unittest.TestCase):
 
     def level(self, field, x, y):
         return float(np.ravel(court_steps.Field(self.lay["fields"][field])(x, y))[0])
+
+    def test_the_road_edge_at_the_west_yards_has_no_lip(self):
+        # the edge heights once came from slivers of the old far ground, 0.7 m over the road
+        heights = json.loads((HERE / "edge_heights.json").read_text(encoding="utf-8"))["samples"]
+        beside = [z for x, y, z in heights if -397 < x < -375 and y > -248]
+        self.assertGreater(len(beside), 15)
+        self.assertLess(max(beside), 114.0)
+        # the kerb stops at the drive of the house west of 38, whose mouth begins at x -376.1
+        kerb = next(c for c in self.lay["curbs"] if c["name"] == "av S kerb, west yards")["path"]
+        self.assertLess(max(p[0] for p in kerb), -376.05)
 
     def test_tiles_of_its_own_and_what_it_claims(self):
         self.assertTrue(self.area["own_tiles"] and self.area["own_tiles_why"])
@@ -115,7 +129,7 @@ class AvenueGround(unittest.TestCase):
                 self.assertAlmostEqual(self.level("av wall crest", x, y + 0.5), crest, delta=0.06)
 
     def test_the_bay_below_number_10_is_cut_into_the_bank(self):
-        self.assertEqual(self.on_top(-148.5, -307.0)["kind"], "asphalt")
+        self.assertEqual(self.on_top(-148.5, -307.0)["kind"], "mulch")
         floor = self.level("av bay floor", -148.0, -308.0)
         self.assertTrue(119.7 < floor < 120.1)
         self.assertGreater(self.level("av bay crest", -148.0, -309.2) - floor, 2.3)
@@ -164,6 +178,17 @@ class AvenueGround(unittest.TestCase):
             if f["kind"] == "hedge" and "side street" in f["name"]:
                 middle = [p[:2] for p in geom.expand(f["path"], False)]
                 self.assertFalse([p for p in middle if self.on_top(*p)["kind"] in paved])
+
+    def test_the_shrubs_beside_the_east_lot_leave_its_walk_and_lane_free(self):
+        """They stand on the lawn between the two, and no leaf of theirs is over either."""
+        shrubs = [p for p in self.lay["points"] if p["name"].startswith("av shrub beside the east")]
+        self.assertEqual(len(shrubs), 6)
+        for p in shrubs:
+            (x, y), r = p["at"], p["width"] / 2
+            for i in range(24):
+                a = math.tau * i / 24
+                edge = (x + r * math.cos(a), y + r * math.sin(a))
+                self.assertEqual(self.on_top(*edge)["kind"], "lawn", p["name"])
 
     def test_nothing_of_this_ground_reaches_over_its_neighbours(self):
         edge = [p[:2] for p in self.area["footprint"]]

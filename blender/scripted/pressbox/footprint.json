@@ -1,0 +1,80 @@
+{
+ "zone": "pressbox",
+ "own_tiles": true,
+ "own_tiles_why": "The stand and the old press box lie in tiles of the area southwest, which must not be exported again. In a tile of its own the tower can be built and exported alone.",
+ "notes": "The press box of Sprague Field, the mast beside it with its yard, and the field house at the north end of the stand from outside. This area owns no ground, so there is no footprint; the volumes take southwest's old box, its light pole and what of the stand would stand in the new parts out.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_tower_and_mast",
+    "scripted": "shared",
+    "ring": [[-391.89, -155.03], [-388.08, -139.54], [-394.14, -138.05], [-397.95, -153.54]],
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "southwest's box on open posts with its stair and its 25 m light pole go whole; the ground under them stays."
+   },
+   {
+    "name": "stand_back_at_the_tower",
+    "scripted": "shared",
+    "ring": [[-390.01, -149.1], [-386.61, -135.27], [-387.05, -135.16], [-390.45, -149.0]],
+    "above": 120.6,
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "The stand's back rail and the ends of its top seats, which would run through the tower's front and the store beside it."
+   },
+   {
+    "name": "stand_under_the_deck",
+    "scripted": "shared",
+    "ring": [[-387.8, -149.6], [-386.42, -143.98], [-388.64, -143.44], [-390.02, -149.05]],
+    "above": 121.1,
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "The top seats where the deck with the ten chairs lies on the stand."
+   },
+   {
+    "name": "stand_under_the_step",
+    "scripted": "shared",
+    "ring": [[-386.83, -149.84], [-385.45, -144.22], [-386.44, -143.98], [-387.82, -149.59]],
+    "above": 120.68,
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "The seats under the deck's lower step."
+   },
+   {
+    "name": "old_field_house",
+    "scripted": "shared",
+    "ring": [[-374.16, -110.91], [-369.95, -93.8], [-383.08, -90.57], [-387.29, -107.68]],
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "southwest's flat block with the light pole that stood in it, and the back rows of its stand, which ran through the block: they end 8.5 m before the front rows do."
+   },
+   {
+    "name": "old_light_pole_at_the_field_house",
+    "scripted": "shared",
+    "ring": [[-370.39, -104.71], [-368.1, -95.38], [-376.84, -93.23], [-379.13, -102.56]],
+    "above": 125.0,
+    "drop": "all",
+    "keep": [
+     "^SW_ground_",
+     "^SW_curbs_"
+    ],
+    "why": "The lamps of the pole that stood in the field house: westlot sets the pole where the scan has it."
+   }
+  ]
+ }
+}

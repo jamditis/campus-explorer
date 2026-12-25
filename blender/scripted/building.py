@@ -10,6 +10,7 @@ import math
 import geom
 import kit
 import massing
+import plainhouse
 from arenaground import model as arena_porch
 from avenuehouses import model as avenue_house
 from blantonhall import model as blanton_hall
@@ -21,6 +22,8 @@ from ccisexterior import model as ccis_exterior
 from ccom import model as ccom_exterior
 from celsexterior import model as cels_exterior
 from chapinhall import model as chapin_hall
+from childrenscenter import model as childrens_center
+from childrensground import model as childrens_garden
 from clocks import model as tower_clock
 from cloveroad import model as clove_road
 from coleexterior import model as cole_exterior
@@ -30,6 +33,8 @@ from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
 from energyplant import model as plant_exterior
 from facade import doorleaf
+from facade import mesh as facade_mesh
+from facade.lines import frame as facade_frame
 from felicianoexterior import model as feliciano_exterior
 from finleyhall import model as finley_hall
 from freemanhall import model as freeman_hall
@@ -41,6 +46,7 @@ from kasseraccess import model as kasser_access
 from kassertheater import arcades as kasser_arcades
 from kassertheater import house as kasser_house
 from lifehall import model as life_hall
+from lot3 import model as hall_stair
 from machugaheights import model as machuga_heights
 from maingates import model as main_gates
 from moreheadhall import model as morehead_exterior
@@ -51,6 +57,7 @@ from overlookcenter import model as overlook_center
 from panzercenter import model as panzer_center
 from partridgehall import model as partridge_hall
 from presidentshouse import model as presidents_house
+from pressbox import model as press_box
 from quadjunction import model as quad_junction
 from quadplaza import model as court_flight
 from quads import filmtower, lowhouse, shelters
@@ -78,6 +85,7 @@ from streetcrossing import model as street_crossing
 from studentcenter import model as student_center
 from studentcenterannex import model as student_center_annex
 from studentcourt import model as student_court
+from trackbed import model as track_bed
 from tvmast import model as tv_mast
 from universityhallexterior import model as university_hall
 from villagecourt import model as village_court
@@ -91,6 +99,20 @@ from yogistadium import model as yogi_stadium
 WALL_KIND = {"dorm": "brick", "hall": "brick", "plant": "brick", "deck": "concrete"}
 PARAPET = massing.PARAPET
 PROUD = 0.06  # how far windows and bands stand off the wall: enough not to flicker far away
+
+
+def plain_house(p, name):
+    """A plain house (plainhouse.py) as two meshes: what the scan measured, and what is guessed."""
+    base = name.removesuffix("_UNVERIFIED")
+    made = [(base + label, pieces, rods) for label, pieces, rods in plainhouse.parts(p)]
+    used = {key for _, pieces, _ in made for key, _ in pieces}
+    materials = {key: m for key, m in plainhouse.MATERIALS.items() if key in used}
+    out = facade_mesh.objects(made, materials, facade_frame(p), "", join=True)
+    for ob in out:
+        del ob["tile"]  # it goes with its area's other things
+    return out
+
+
 EXTERIOR_MODELS = {
     "arcade": quads.build_arcade,
     "arch_fence": station_ground.build_arch_fence,
@@ -108,6 +130,7 @@ EXTERIOR_MODELS = {
     "ccom_exterior": ccom_exterior.build,
     "cels_exterior": cels_exterior.build,
     "chapin_hall": chapin_hall.build,
+    "childrens_center": childrens_center.build,
     "clove_road": clove_road.build,
     "cole_exterior": cole_exterior.build,
     "court_steps": court_flight.build,
@@ -123,6 +146,7 @@ EXTERIOR_MODELS = {
     "finley_hall": finley_hall.build,
     "flight": village_court.build_flight,
     "freeman_hall": freeman_hall.build,
+    "hall_stair": hall_stair.build,
     "ice_arena": ice_arena.build,
     "heights_station": heights_station.build,
     "ground_box": crossings_ground.build,
@@ -146,10 +170,16 @@ EXTERIOR_MODELS = {
     "panzer_center": panzer_center.build,
     "partridge_hall": partridge_hall.build,
     "pavilion": quads.build_pavilion,
+    "play_things": childrens_garden.build,
     "picnic_tables": student_court.build_tables,
+    "plain_house": plain_house,
     "presidents_house": presidents_house.build,
     "power_pole": quad_junction.build_pole,
+    "press_box": press_box.build,
     "railway_bridge": railway_bridge.build,
+    "track_bed": track_bed.build_bed,
+    "overhead_line": track_bed.build_line,
+    "track_wall": track_bed.build_wall,
     "red_bulls_house": red_bulls.build,
     "red_diner_exterior": red_diner.build,
     "recreation_exterior": recreation_exterior.build,

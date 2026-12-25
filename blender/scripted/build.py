@@ -136,13 +136,22 @@ def build_area(plan_dir, data, assets, built, adopt_from=None):
     # other paving are only raised (AGENTS rule 6)
     roads = [s["ring"] for s in lay["surfaces"] if s.get("road")]
     terrain = ground.Terrain(
-        lidar, edge, lay["lifts"], lay["footprint"], paved, voids, caps=caps, roads=roads,
-        paving_edge=held, shared=[o["footprint"] for o in others if o["footprint"]],
+        lidar,
+        edge,
+        lay["lifts"],
+        lay["footprint"],
+        paved,
+        voids,
+        caps=caps,
+        roads=roads,
+        paving_edge=held,
+        shared=[o["footprint"] for o in others if o["footprint"]],
         claimed=[layout.load(HERE / name)["footprint"] for name in lay["claim"]],
         grades=grades.Grades(lay["roadworks"], layout.road_paving(lay))
         if lay["roadworks"]
         else None,
         beside=lay["beside"],
+        exact=edge_file.get("exact", False),
     )
     authored = data / "authored"
     lay["image_dir"] = str(authored) if authored.exists() else None  # paint sheets, also on roofs
@@ -217,6 +226,8 @@ def split_cells(ob):
         bm.from_mesh(part.data)
         bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context="FACES")
+        # a point of no face would stretch the part's box, by which the export files it
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         bm.to_mesh(part.data)
         bm.free()
         for col in ob.users_collection:

@@ -1,0 +1,35 @@
+{
+ "zone": "Children's Center walls",
+ "buildings": [
+  {
+   "name": "walls",
+   "style": "childrens_center",
+   "frame": {"origin": [-156.8015, 810.4321], "toward": [0.9532, -0.3024]},
+   "evidence": "Wall lines: 0.6 m inside the roof edges of the 2017 scan, held against three photographs whose cameras are solved on the roof (0.1 to 0.2 m). West front beside the porch: photograph of 2016 from the ground (5 cm). North wall and the west side of the end pavilions: photograph from the air of 14 November 2016 (0.1 to 0.3 m). East side: photograph from the air of 2018 (0.2 to 0.3 m). The shed: scan and photograph.",
+   "unverified": "No photograph shows the south wall and the south side of the east wing: parts of their own, the first drawn like the north wall. Windows further than 15 m from the porch on the west side are read from few pixels (+-0.3 m); the west half of the north wall stands behind trees and is drawn plain. Panes of the windows seen from the air. Depths of frames (+-2 cm). Downpipes beside those at the porch.",
+   "foot": 110.1, "base": 111.55, "surround": [0.26, 0.03], "frame_deep": 0.05, "pane": 0.028, "bar": 0.05, "muntin": 0.024,
+   "blocks": [
+    {"name": "north_pavilion", "e": [-10.95, 10.95], "n": [24.2, 44.9], "top": 114.02, "openings": {
+      "north": [{"at": [6.35, 8.35], "z": [111.75, 112.85], "lights": 2, "grid": [3, 2]}, {"at": [9.25, 10.15], "z": [110.7, 112.9], "door": true}],
+      "west": [{"at": [42.9, 43.9], "z": [111.75, 112.85], "grid": [2, 2]}, {"at": [37.1, 39.3], "z": [111.7, 113.1], "lights": 2, "grid": [2, 3]}, {"at": [31.9, 34.1], "z": [111.7, 113.1], "lights": 2, "grid": [2, 3]}, {"at": [29.4, 30.2], "z": [111.7, 113.1], "grid": [2, 3]}, {"at": [27.3, 28.4], "z": [111.7, 112.85], "grid": [2, 2]}],
+      "east": [{"at": [25.9, 27.5], "z": [111.7, 112.85], "lights": 2, "grid": [2, 2]}, {"at": [28.4, 29.3], "z": [110.7, 112.95], "door": true}, {"at": [41.0, 42.5], "z": [111.7, 112.85], "lights": 2, "grid": [2, 2]}]}},
+    {"name": "south_pavilion", "e": [-10.95, 10.95], "n": [-44.6, -24.2], "top": 114.02, "openings": {
+      "west": [{"at": [-43.6, -42.6], "z": [111.75, 112.85], "grid": [2, 2]}, {"at": [-39.1, -36.9], "z": [111.7, 113.1], "lights": 2, "grid": [2, 3]}, {"at": [-34.0, -31.8], "z": [111.7, 113.1], "lights": 2, "grid": [2, 3]}, {"at": [-30.1, -29.3], "z": [111.7, 113.1], "grid": [2, 3]}, {"at": [-28.1, -27.0], "z": [111.7, 112.85], "grid": [2, 2]}],
+      "east": [{"at": [-44.0, -42.6], "z": [111.6, 112.75], "lights": 2, "grid": [2, 2]}, {"at": [-40.1, -38.6], "z": [111.6, 112.85], "lights": 2, "grid": [2, 2]}, {"at": [-30.2, -29.3], "z": [110.7, 112.95], "door": true}]}},
+    {"name": "north_bar", "e": [-9.75, 9.75], "n": [8.0, 24.6], "top": 113.47, "band": 113.15, "openings": {
+      "west": [{"at": [10.45, 11.8], "z": [111.65, 112.7], "lights": 2, "grid": [2, 2]}, {"at": [12.4, 13.3], "z": [110.7, 112.9], "door": true}, {"at": [13.95, 14.55], "z": [111.95, 112.65], "grid": [2, 2]}, {"at": [16.7, 17.3], "z": [111.95, 112.65], "grid": [2, 2]}, {"at": [21.9, 23.0], "z": [111.65, 112.7], "grid": [2, 2]}],
+      "east": [{"at": [9.6, 10.9], "z": [111.6, 112.7], "lights": 2, "grid": [2, 2]}, {"at": [12.1, 13.0], "z": [110.7, 112.85], "door": true}, {"at": [14.0, 14.9], "z": [111.6, 112.7], "grid": [2, 2]}, {"at": [16.9, 17.6], "z": [111.95, 112.7], "grid": [2, 1]}, {"at": [19.3, 20.2], "z": [110.7, 112.85], "door": true}, {"at": [21.3, 23.5], "z": [111.6, 112.7], "lights": 3, "grid": [1, 2]}]}},
+    {"name": "south_bar", "e": [-9.75, 9.75], "n": [-24.6, -8.0], "top": 113.47, "band": 113.15, "openings": {
+      "west": [{"at": [-11.8, -10.45], "z": [111.65, 112.7], "lights": 2, "grid": [2, 2]}, {"at": [-13.3, -12.4], "z": [110.7, 112.9], "door": true}, {"at": [-14.55, -13.95], "z": [111.95, 112.65], "grid": [2, 2]}, {"at": [-17.3, -16.7], "z": [111.95, 112.65], "grid": [2, 2]}, {"at": [-23.0, -21.9], "z": [111.65, 112.7], "grid": [2, 2]}],
+      "east": [{"at": [-23.9, -21.6], "z": [111.6, 112.6], "lights": 3, "grid": [1, 2]}, {"at": [-20.9, -20.1], "z": [110.7, 112.85], "door": true}, {"at": [-13.4, -11.4], "z": [111.6, 112.7], "lights": 2, "grid": [2, 2]}]}},
+    {"name": "wing", "e": [-10.7, 20.75], "n": [-8.35, 8.35], "top": 114.04, "band": 113.9, "banded": ["east"], "openings": {
+      "east": [{"at": [-1.1, -0.15], "z": [110.7, 112.95], "door": true}]}}
+   ],
+   "south_wall": {"n": [-44.9, -44.6], "e": [-10.95, 10.95], "top": 114.02, "openings": [{"at": [6.35, 8.35], "z": [111.75, 112.85], "lights": 2, "grid": [3, 2]}, {"at": [9.25, 10.15], "z": [110.7, 112.9], "door": true}]},
+   "gable": {"e": [20.45, 20.75], "half": 8.35, "z": [114.04, 114.47, 117.93], "vent": [-0.5, 115.4, 0.2]},
+   "low_walls": {"e": [-12.37, -12.2, -10.65], "n": [6.65, 7.6], "z": [110.1, 112.25, 112.35], "over": 0.045},
+   "downpipes": {"radius": 0.05, "places": [[-9.75, 9.35, "west", 113.55], [-9.75, 23.9, "west", 113.55], [-10.95, 44.4, "west", 114.1], [9.75, 23.9, "east", 113.55], [10.95, 44.4, "east", 114.1], [20.75, 8.1, "east", 114.12]]},
+   "shed": {"e": [16.1, 19.3], "n": [8.3, 11.9], "foot": 110.1, "eave": 112.42, "ridge": [17.7, 112.92], "over": 0.15, "thick": 0.07, "door": [17.0, 18.4, 110.7, 112.25]}
+  }
+ ]
+}

@@ -1,0 +1,2103 @@
+{
+ "zone": "trees",
+ "notes": "Trees set so that their crowns cover what the tree cover of the 2023 scan covers, each as high as the cover over it. The scan sees the crowns from above and not the trunks: a tree stands where the cover is highest and widest, clear of paving, walls and hedges. over_roofs: a high crown that reaches over the edge of a roof, as the cover in the scan does.",
+ "points": [
+  {
+   "name": "gs tree 1",
+   "kind": "tree",
+   "at": [
+    -401.75,
+    -284.25
+   ],
+   "height": 21.3,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 2",
+   "kind": "tree",
+   "at": [
+    -411.75,
+    -293.25
+   ],
+   "height": 13.2,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 3",
+   "kind": "tree",
+   "at": [
+    -408.75,
+    -300.25
+   ],
+   "height": 15.1,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 4",
+   "kind": "tree",
+   "at": [
+    -403.25,
+    -290.75
+   ],
+   "height": 20.2,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 5",
+   "kind": "tree",
+   "at": [
+    -389.75,
+    -291.25
+   ],
+   "height": 22.7,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 6",
+   "kind": "tree",
+   "at": [
+    -376.25,
+    -289.75
+   ],
+   "height": 22.8,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 7",
+   "kind": "tree",
+   "at": [
+    -368.25,
+    -292.75
+   ],
+   "height": 22.2,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 8",
+   "kind": "tree",
+   "at": [
+    -360.75,
+    -291.25
+   ],
+   "height": 19.8,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 9",
+   "kind": "tree",
+   "at": [
+    -355.75,
+    -299.25
+   ],
+   "height": 21.3,
+   "crown": 10.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 10",
+   "kind": "tree",
+   "at": [
+    -351.25,
+    -288.75
+   ],
+   "height": 20.3,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 11",
+   "kind": "tree",
+   "at": [
+    -344.75,
+    -298.25
+   ],
+   "height": 17.6,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 12",
+   "kind": "tree",
+   "at": [
+    -343.25,
+    -292.75
+   ],
+   "height": 22.1,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 13",
+   "kind": "tree",
+   "at": [
+    -335.25,
+    -307.75
+   ],
+   "height": 21.6,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 14",
+   "kind": "tree",
+   "at": [
+    -334.25,
+    -291.75
+   ],
+   "height": 26.9,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 15",
+   "kind": "tree",
+   "at": [
+    -325.75,
+    -300.25
+   ],
+   "height": 27.5,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 16",
+   "kind": "tree",
+   "at": [
+    -323.75,
+    -308.25
+   ],
+   "height": 26.8,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 17",
+   "kind": "tree",
+   "at": [
+    -315.75,
+    -295.25
+   ],
+   "height": 20.6,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 18",
+   "kind": "tree",
+   "at": [
+    -310.25,
+    -303.75
+   ],
+   "height": 20.9,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 19",
+   "kind": "tree",
+   "at": [
+    -304.25,
+    -297.75
+   ],
+   "height": 16.5,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 20",
+   "kind": "tree",
+   "at": [
+    -298.75,
+    -302.25
+   ],
+   "height": 16.0,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 21",
+   "kind": "tree",
+   "at": [
+    -290.25,
+    -305.75
+   ],
+   "height": 15.4,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 22",
+   "kind": "tree",
+   "at": [
+    -283.25,
+    -309.75
+   ],
+   "height": 8.9,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 23",
+   "kind": "tree",
+   "at": [
+    -266.75,
+    -305.25
+   ],
+   "height": 7.6,
+   "crown": 7.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 24",
+   "kind": "tree",
+   "at": [
+    -423.75,
+    -331.25
+   ],
+   "height": 22.1,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 25",
+   "kind": "tree",
+   "at": [
+    -408.25,
+    -315.75
+   ],
+   "height": 10.5,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 26",
+   "kind": "tree",
+   "at": [
+    -383.75,
+    -316.25
+   ],
+   "height": 16.1,
+   "crown": 12.5,
+   "species": "white_pine",
+   "evidence": "2023 scan: height and spread of the tree cover; dark green in the leafless picture of 2020",
+   "unverified": "which evergreen",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 27",
+   "kind": "tree",
+   "at": [
+    -367.25,
+    -336.75
+   ],
+   "height": 19.8,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 28",
+   "kind": "tree",
+   "at": [
+    -353.75,
+    -325.25
+   ],
+   "height": 23.6,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 29",
+   "kind": "tree",
+   "at": [
+    -348.25,
+    -329.75
+   ],
+   "height": 24.0,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 30",
+   "kind": "tree",
+   "at": [
+    -338.75,
+    -320.25
+   ],
+   "height": 18.5,
+   "crown": 7.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 31",
+   "kind": "tree",
+   "at": [
+    -337.75,
+    -316.25
+   ],
+   "height": 20.5,
+   "crown": 8.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 32",
+   "kind": "tree",
+   "at": [
+    -319.25,
+    -333.75
+   ],
+   "height": 7.7,
+   "crown": 7.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 33",
+   "kind": "tree",
+   "at": [
+    -318.25,
+    -313.75
+   ],
+   "height": 21.5,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 34",
+   "kind": "tree",
+   "at": [
+    -315.75,
+    -331.25
+   ],
+   "height": 6.4,
+   "crown": 6.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 35",
+   "kind": "tree",
+   "at": [
+    -308.25,
+    -336.75
+   ],
+   "height": 7.4,
+   "crown": 6.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 36",
+   "kind": "tree",
+   "at": [
+    -275.25,
+    -336.75
+   ],
+   "height": 7.3,
+   "crown": 6.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 37",
+   "kind": "tree",
+   "at": [
+    -241.25,
+    -314.75
+   ],
+   "height": 13.4,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 38",
+   "kind": "tree",
+   "at": [
+    -233.25,
+    -333.75
+   ],
+   "height": 19.3,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 39",
+   "kind": "tree",
+   "at": [
+    -412.25,
+    -359.75
+   ],
+   "height": 22.9,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 40",
+   "kind": "tree",
+   "at": [
+    -388.25,
+    -348.75
+   ],
+   "height": 20.5,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 41",
+   "kind": "tree",
+   "at": [
+    -387.25,
+    -356.75
+   ],
+   "height": 19.2,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 42",
+   "kind": "tree",
+   "at": [
+    -385.75,
+    -342.25
+   ],
+   "height": 20.3,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 43",
+   "kind": "tree",
+   "at": [
+    -364.75,
+    -340.25
+   ],
+   "height": 20.3,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 44",
+   "kind": "tree",
+   "at": [
+    -357.75,
+    -344.25
+   ],
+   "height": 18.7,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 45",
+   "kind": "tree",
+   "at": [
+    -350.75,
+    -340.25
+   ],
+   "height": 10.6,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 46",
+   "kind": "tree",
+   "at": [
+    -337.25,
+    -360.75
+   ],
+   "height": 20.1,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 47",
+   "kind": "tree",
+   "at": [
+    -335.25,
+    -355.75
+   ],
+   "height": 13.8,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 48",
+   "kind": "tree",
+   "at": [
+    -332.75,
+    -350.25
+   ],
+   "height": 14.2,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 49",
+   "kind": "tree",
+   "at": [
+    -331.25,
+    -345.75
+   ],
+   "height": 13.4,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 50",
+   "kind": "tree",
+   "at": [
+    -321.25,
+    -352.75
+   ],
+   "height": 13.4,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 51",
+   "kind": "tree",
+   "at": [
+    -319.75,
+    -348.25
+   ],
+   "height": 15.1,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 52",
+   "kind": "tree",
+   "at": [
+    -313.75,
+    -358.25
+   ],
+   "height": 14.8,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 53",
+   "kind": "tree",
+   "at": [
+    -311.75,
+    -351.25
+   ],
+   "height": 15.6,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 54",
+   "kind": "tree",
+   "at": [
+    -303.75,
+    -362.25
+   ],
+   "height": 10.2,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 55",
+   "kind": "tree",
+   "at": [
+    -303.25,
+    -356.75
+   ],
+   "height": 12.3,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 56",
+   "kind": "tree",
+   "at": [
+    -302.75,
+    -353.25
+   ],
+   "height": 12.3,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 57",
+   "kind": "tree",
+   "at": [
+    -281.75,
+    -351.25
+   ],
+   "height": 16.2,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 58",
+   "kind": "tree",
+   "at": [
+    -279.75,
+    -346.25
+   ],
+   "height": 16.9,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 59",
+   "kind": "tree",
+   "at": [
+    -261.75,
+    -359.25
+   ],
+   "height": 6.0,
+   "crown": 6.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 60",
+   "kind": "tree",
+   "at": [
+    -245.75,
+    -360.25
+   ],
+   "height": 24.9,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 61",
+   "kind": "tree",
+   "at": [
+    -240.75,
+    -343.25
+   ],
+   "height": 11.7,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 62",
+   "kind": "tree",
+   "at": [
+    -235.25,
+    -346.75
+   ],
+   "height": 20.0,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 63",
+   "kind": "tree",
+   "at": [
+    -234.25,
+    -358.75
+   ],
+   "height": 14.8,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 64",
+   "kind": "tree",
+   "at": [
+    -428.25,
+    -377.75
+   ],
+   "height": 27.1,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 65",
+   "kind": "tree",
+   "at": [
+    -426.75,
+    -367.25
+   ],
+   "height": 27.4,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 66",
+   "kind": "tree",
+   "at": [
+    -417.25,
+    -365.75
+   ],
+   "height": 22.9,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 67",
+   "kind": "tree",
+   "at": [
+    -415.25,
+    -378.75
+   ],
+   "height": 23.5,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 68",
+   "kind": "tree",
+   "at": [
+    -407.75,
+    -370.25
+   ],
+   "height": 26.7,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 69",
+   "kind": "tree",
+   "at": [
+    -401.75,
+    -367.25
+   ],
+   "height": 27.2,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 70",
+   "kind": "tree",
+   "at": [
+    -392.75,
+    -366.25
+   ],
+   "height": 26.6,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 71",
+   "kind": "tree",
+   "at": [
+    -390.75,
+    -374.25
+   ],
+   "height": 25.7,
+   "crown": 13.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 72",
+   "kind": "tree",
+   "at": [
+    -387.75,
+    -381.25
+   ],
+   "height": 10.9,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 73",
+   "kind": "tree",
+   "at": [
+    -377.75,
+    -374.25
+   ],
+   "height": 17.9,
+   "crown": 16.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 74",
+   "kind": "tree",
+   "at": [
+    -364.25,
+    -371.75
+   ],
+   "height": 18.5,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 75",
+   "kind": "tree",
+   "at": [
+    -360.75,
+    -382.25
+   ],
+   "height": 25.0,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 76",
+   "kind": "tree",
+   "at": [
+    -357.75,
+    -365.25
+   ],
+   "height": 22.4,
+   "crown": 15.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 77",
+   "kind": "tree",
+   "at": [
+    -348.25,
+    -378.75
+   ],
+   "height": 21.7,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 78",
+   "kind": "tree",
+   "at": [
+    -348.25,
+    -368.75
+   ],
+   "height": 21.5,
+   "crown": 15.0,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 79",
+   "kind": "tree",
+   "at": [
+    -336.25,
+    -369.75
+   ],
+   "height": 25.1,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 80",
+   "kind": "tree",
+   "at": [
+    -333.25,
+    -378.75
+   ],
+   "height": 22.7,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 81",
+   "kind": "tree",
+   "at": [
+    -326.25,
+    -368.75
+   ],
+   "height": 23.8,
+   "crown": 10.0,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 82",
+   "kind": "tree",
+   "at": [
+    -312.25,
+    -368.75
+   ],
+   "height": 9.3,
+   "crown": 8.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 83",
+   "kind": "tree",
+   "at": [
+    -306.75,
+    -369.25
+   ],
+   "height": 8.6,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 84",
+   "kind": "tree",
+   "at": [
+    -291.25,
+    -376.75
+   ],
+   "height": 26.4,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 85",
+   "kind": "tree",
+   "at": [
+    -289.25,
+    -386.75
+   ],
+   "height": 26.4,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 86",
+   "kind": "tree",
+   "at": [
+    -266.75,
+    -371.25
+   ],
+   "height": 23.8,
+   "crown": 12.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 87",
+   "kind": "tree",
+   "at": [
+    -263.75,
+    -377.25
+   ],
+   "height": 22.9,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 88",
+   "kind": "tree",
+   "at": [
+    -256.25,
+    -378.75
+   ],
+   "height": 17.9,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 89",
+   "kind": "tree",
+   "at": [
+    -249.75,
+    -370.25
+   ],
+   "height": 24.6,
+   "crown": 10.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 90",
+   "kind": "tree",
+   "at": [
+    -248.25,
+    -379.75
+   ],
+   "height": 20.1,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 91",
+   "kind": "tree",
+   "at": [
+    -240.25,
+    -369.75
+   ],
+   "height": 26.4,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 92",
+   "kind": "tree",
+   "at": [
+    -236.75,
+    -380.25
+   ],
+   "height": 25.1,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 93",
+   "kind": "tree",
+   "at": [
+    -234.75,
+    -368.25
+   ],
+   "height": 24.7,
+   "crown": 16.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 94",
+   "kind": "tree",
+   "at": [
+    -431.75,
+    -406.25
+   ],
+   "height": 24.2,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 95",
+   "kind": "tree",
+   "at": [
+    -430.25,
+    -394.75
+   ],
+   "height": 25.0,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 96",
+   "kind": "tree",
+   "at": [
+    -429.25,
+    -387.75
+   ],
+   "height": 27.5,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 97",
+   "kind": "tree",
+   "at": [
+    -418.25,
+    -387.75
+   ],
+   "height": 26.6,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 98",
+   "kind": "tree",
+   "at": [
+    -415.75,
+    -396.25
+   ],
+   "height": 21.1,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 99",
+   "kind": "tree",
+   "at": [
+    -410.25,
+    -400.75
+   ],
+   "height": 19.1,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 100",
+   "kind": "tree",
+   "at": [
+    -408.75,
+    -393.25
+   ],
+   "height": 21.7,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 101",
+   "kind": "tree",
+   "at": [
+    -394.25,
+    -403.75
+   ],
+   "height": 20.9,
+   "crown": 10.0,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 102",
+   "kind": "tree",
+   "at": [
+    -380.75,
+    -403.25
+   ],
+   "height": 17.0,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 103",
+   "kind": "tree",
+   "at": [
+    -363.25,
+    -387.75
+   ],
+   "height": 23.6,
+   "crown": 12.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 104",
+   "kind": "tree",
+   "at": [
+    -360.25,
+    -408.75
+   ],
+   "height": 7.1,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 105",
+   "kind": "tree",
+   "at": [
+    -352.75,
+    -411.25
+   ],
+   "height": 16.7,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 106",
+   "kind": "tree",
+   "at": [
+    -352.25,
+    -405.75
+   ],
+   "height": 17.6,
+   "crown": 16.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 107",
+   "kind": "tree",
+   "at": [
+    -352.25,
+    -387.75
+   ],
+   "height": 22.7,
+   "crown": 12.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 108",
+   "kind": "tree",
+   "at": [
+    -349.25,
+    -398.75
+   ],
+   "height": 16.6,
+   "crown": 11.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 109",
+   "kind": "tree",
+   "at": [
+    -343.75,
+    -393.25
+   ],
+   "height": 15.9,
+   "crown": 10.2,
+   "species": "white_pine",
+   "evidence": "2023 scan: height and spread of the tree cover; dark green in the leafless picture of 2020",
+   "unverified": "which evergreen",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 110",
+   "kind": "tree",
+   "at": [
+    -321.25,
+    -396.75
+   ],
+   "height": 22.1,
+   "crown": 15.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 111",
+   "kind": "tree",
+   "at": [
+    -320.75,
+    -408.25
+   ],
+   "height": 23.0,
+   "crown": 16.2,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 112",
+   "kind": "tree",
+   "at": [
+    -317.75,
+    -400.25
+   ],
+   "height": 22.2,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 113",
+   "kind": "tree",
+   "at": [
+    -303.25,
+    -408.75
+   ],
+   "height": 24.7,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 114",
+   "kind": "tree",
+   "at": [
+    -298.25,
+    -392.75
+   ],
+   "height": 25.6,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 115",
+   "kind": "tree",
+   "at": [
+    -296.75,
+    -408.25
+   ],
+   "height": 23.1,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 116",
+   "kind": "tree",
+   "at": [
+    -294.25,
+    -388.75
+   ],
+   "height": 26.7,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 117",
+   "kind": "tree",
+   "at": [
+    -290.25,
+    -395.75
+   ],
+   "height": 23.9,
+   "crown": 8.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 118",
+   "kind": "tree",
+   "at": [
+    -274.75,
+    -392.25
+   ],
+   "height": 19.2,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 119",
+   "kind": "tree",
+   "at": [
+    -273.25,
+    -407.75
+   ],
+   "height": 21.7,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 120",
+   "kind": "tree",
+   "at": [
+    -268.75,
+    -395.25
+   ],
+   "height": 20.6,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 121",
+   "kind": "tree",
+   "at": [
+    -255.75,
+    -411.25
+   ],
+   "height": 22.9,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 122",
+   "kind": "tree",
+   "at": [
+    -252.25,
+    -403.75
+   ],
+   "height": 23.9,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 123",
+   "kind": "tree",
+   "at": [
+    -248.25,
+    -391.75
+   ],
+   "height": 21.5,
+   "crown": 16.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 124",
+   "kind": "tree",
+   "at": [
+    -242.25,
+    -403.75
+   ],
+   "height": 21.1,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 125",
+   "kind": "tree",
+   "at": [
+    -241.75,
+    -390.25
+   ],
+   "height": 21.6,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 126",
+   "kind": "tree",
+   "at": [
+    -435.25,
+    -428.75
+   ],
+   "height": 23.5,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 127",
+   "kind": "tree",
+   "at": [
+    -434.25,
+    -418.75
+   ],
+   "height": 22.7,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 128",
+   "kind": "tree",
+   "at": [
+    -417.75,
+    -437.25
+   ],
+   "height": 27.1,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 129",
+   "kind": "tree",
+   "at": [
+    -399.25,
+    -432.75
+   ],
+   "height": 19.8,
+   "crown": 12.5,
+   "species": "white_pine",
+   "evidence": "2023 scan: height and spread of the tree cover; dark green in the leafless picture of 2020",
+   "unverified": "which evergreen",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 130",
+   "kind": "tree",
+   "at": [
+    -382.75,
+    -434.25
+   ],
+   "height": 22.4,
+   "crown": 6.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 131",
+   "kind": "tree",
+   "at": [
+    -380.75,
+    -426.25
+   ],
+   "height": 22.1,
+   "crown": 12.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 132",
+   "kind": "tree",
+   "at": [
+    -368.25,
+    -420.75
+   ],
+   "height": 16.3,
+   "crown": 12.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 133",
+   "kind": "tree",
+   "at": [
+    -362.75,
+    -437.25
+   ],
+   "height": 11.1,
+   "crown": 8.8,
+   "species": "white_pine",
+   "evidence": "2023 scan: height and spread of the tree cover; dark green in the leafless picture of 2020",
+   "unverified": "which evergreen"
+  },
+  {
+   "name": "gs tree 134",
+   "kind": "tree",
+   "at": [
+    -362.75,
+    -429.25
+   ],
+   "height": 5.9,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 135",
+   "kind": "tree",
+   "at": [
+    -336.75,
+    -417.25
+   ],
+   "height": 22.5,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 136",
+   "kind": "tree",
+   "at": [
+    -332.75,
+    -434.25
+   ],
+   "height": 10.1,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 137",
+   "kind": "tree",
+   "at": [
+    -327.25,
+    -420.75
+   ],
+   "height": 27.5,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 138",
+   "kind": "tree",
+   "at": [
+    -325.25,
+    -415.75
+   ],
+   "height": 27.5,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 139",
+   "kind": "tree",
+   "at": [
+    -307.75,
+    -417.25
+   ],
+   "height": 23.4,
+   "crown": 15.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 140",
+   "kind": "tree",
+   "at": [
+    -303.25,
+    -418.75
+   ],
+   "height": 22.1,
+   "crown": 16.2,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 141",
+   "kind": "tree",
+   "at": [
+    -284.25,
+    -433.75
+   ],
+   "height": 23.7,
+   "crown": 13.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 142",
+   "kind": "tree",
+   "at": [
+    -277.75,
+    -430.25
+   ],
+   "height": 22.0,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 143",
+   "kind": "tree",
+   "at": [
+    -276.25,
+    -422.75
+   ],
+   "height": 10.1,
+   "crown": 10.0,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 144",
+   "kind": "tree",
+   "at": [
+    -267.25,
+    -429.75
+   ],
+   "height": 19.0,
+   "crown": 17.5,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 145",
+   "kind": "tree",
+   "at": [
+    -264.25,
+    -415.75
+   ],
+   "height": 19.4,
+   "crown": 8.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 146",
+   "kind": "tree",
+   "at": [
+    -256.75,
+    -426.25
+   ],
+   "height": 21.0,
+   "crown": 17.5,
+   "species": "pin_oak",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 147",
+   "kind": "tree",
+   "at": [
+    -254.75,
+    -430.25
+   ],
+   "height": 20.5,
+   "crown": 17.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 148",
+   "kind": "tree",
+   "at": [
+    -248.25,
+    -415.75
+   ],
+   "height": 22.5,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 149",
+   "kind": "tree",
+   "at": [
+    -435.25,
+    -437.75
+   ],
+   "height": 22.0,
+   "crown": 12.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 150",
+   "kind": "tree",
+   "at": [
+    -424.25,
+    -438.75
+   ],
+   "height": 23.1,
+   "crown": 17.5,
+   "species": "tulip_poplar",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 151",
+   "kind": "tree",
+   "at": [
+    -407.75,
+    -440.25
+   ],
+   "height": 26.0,
+   "crown": 13.8,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  },
+  {
+   "name": "gs tree 152",
+   "kind": "tree",
+   "at": [
+    -400.75,
+    -442.25
+   ],
+   "height": 12.8,
+   "crown": 12.5,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 153",
+   "kind": "tree",
+   "at": [
+    -399.25,
+    -447.75
+   ],
+   "height": 9.7,
+   "crown": 8.8,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 154",
+   "kind": "tree",
+   "at": [
+    -369.25,
+    -447.75
+   ],
+   "height": 9.4,
+   "crown": 6.2,
+   "species": "red_maple",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover"
+  },
+  {
+   "name": "gs tree 155",
+   "kind": "tree",
+   "at": [
+    -340.25,
+    -441.75
+   ],
+   "height": 19.8,
+   "crown": 10.0,
+   "species": "sweetgum",
+   "evidence": "2023 scan: height and spread of the tree cover",
+   "unverified": "species; where the trunk stands under the cover",
+   "over_roofs": true
+  }
+ ]
+}

@@ -222,14 +222,16 @@ def chain(name, path, height=0.8, *, ground=None, sag=0.16, colour=None, unverif
 
 
 def equipment_box(name, at, angle, length=1.2, width=0.7, height=1.3, *, colour="#6d776c",
-                  unverified=True):  # fmt: skip
+                  footing=0.1, unverified=True):  # fmt: skip
     """A cabinet or machine in the open (transformer, generator, cooling unit) on a concrete slab:
     `length` across the way it faces, `width` deep, `height` to its top, with two door seams and a
-    band of louvres on its front."""
+    band of louvres on its front. The slab goes `footing` metres into the ground: more on a slope,
+    where it would hang in the air on the low side."""
     b, H = kit.Builder(_name(name, unverified)), height
     body, dark = _paint("box", colour, rough=0.6), _m("housing")
     d, half = width / 2, length / 2
-    _box(b, at, angle, (-d - 0.1, d + 0.1), (-half - 0.1, half + 0.1), (-0.1, 0.08), _m("footing"))
+    _box(b, at, angle, (-d - 0.1, d + 0.1), (-half - 0.1, half + 0.1), (-footing, 0.08),
+         _m("footing"))  # fmt: skip
     _box(b, at, angle, (-d, d), (-half, half), (0.07, H - 0.03), body)
     _box(b, at, angle, (-d - 0.02, d + 0.02), (-half - 0.02, half + 0.02), (H - 0.04, H), body)
     n = max(1, round(length / 0.9))
@@ -457,7 +459,7 @@ def shelter(name, at, angle, length=3.6, width=1.5, height=2.5, *, colour="#2a2b
 
 # point kind of a plan -> its builder and the plan fields it takes
 KINDS = {
-    "equipment_box": (equipment_box, ("length", "width", "height", "colour")),
+    "equipment_box": (equipment_box, ("length", "width", "height", "colour", "footing")),
     "cover": (cover, ("length", "width", "colour")),
     "post_sign": (post_sign, ("width", "board", "height", "colour", "word")),
     "hall_sign": (hall_sign, ("width", "board", "clear", "words", "band", "colour")),

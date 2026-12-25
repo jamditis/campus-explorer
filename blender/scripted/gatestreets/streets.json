@@ -1,0 +1,1098 @@
+{
+ "zone": "streets",
+ "notes": "The four streets behind the first row of houses: Carlisle Road, Hamilton Terrace, Amherst Place and College Avenue, with their kerbs, the walks of College Avenue and its two crosswalks. Kerbs from the 2023 laser intensity and the 2020 ortho, each side fitted as one straight run to 4 to 12 readings (rest 0.1 to 0.5 m), joined by true arcs. The west edge of Carlisle Road shows no kerb.",
+ "surfaces": [
+  {
+   "name": "gs Carlisle Road and Hamilton Terrace",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -434.68,
+     -440.9
+    ],
+    [
+     -419.69,
+     -314.73,
+     6.5
+    ],
+    [
+     -292.24,
+     -344.81,
+     4.5
+    ],
+    [
+     -289.55,
+     -338.0
+    ],
+    [
+     -286.86,
+     -338.0
+    ],
+    [
+     -296.36,
+     -362.0
+    ],
+    [
+     -299.05,
+     -362.0
+    ],
+    [
+     -295.46,
+     -352.94,
+     4.5
+    ],
+    [
+     -413.5,
+     -324.09,
+     5.0
+    ],
+    [
+     -427.38,
+     -440.9
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true,
+   "unverified": "public street; kerbs read to about 0.4 m, the arcs of the returns by eye"
+  },
+  {
+   "name": "gs Amherst Place",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -424.09,
+     -392.0
+    ],
+    [
+     -421.57,
+     -392.0
+    ],
+    [
+     -422.37,
+     -398.76,
+     6.0
+    ],
+    [
+     -323.04,
+     -422.58,
+     4.5
+    ],
+    [
+     -319.24,
+     -413.0
+    ],
+    [
+     -316.55,
+     -413.0
+    ],
+    [
+     -326.29,
+     -437.6
+    ],
+    [
+     -328.98,
+     -437.6
+    ],
+    [
+     -325.91,
+     -429.84,
+     4.5
+    ],
+    [
+     -423.19,
+     -405.61,
+     7.0
+    ],
+    [
+     -424.54,
+     -417.0
+    ],
+    [
+     -427.06,
+     -417.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true,
+   "unverified": "public street; kerbs read to about 0.4 m, the arcs of the returns by eye"
+  },
+  {
+   "name": "gs College Avenue",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -275.29,
+     -301.98
+    ],
+    [
+     -267.69,
+     -305.07
+    ],
+    [
+     -320.97,
+     -442.0
+    ],
+    [
+     -329.14,
+     -438.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true,
+   "unverified": "public street; kerbs read to about 0.4 m, the arcs of the returns by eye"
+  },
+  {
+   "name": "gs asphalt under the crosswalk 1",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -298.03,
+     -353.23
+    ],
+    [
+     -298.86,
+     -352.44
+    ],
+    [
+     -299.36,
+     -352.12
+    ],
+    [
+     -299.91,
+     -351.86
+    ],
+    [
+     -300.85,
+     -351.59
+    ],
+    [
+     -301.36,
+     -351.29
+    ],
+    [
+     -300.55,
+     -348.07
+    ],
+    [
+     -296.34,
+     -344.9
+    ],
+    [
+     -292.49,
+     -344.78
+    ],
+    [
+     -296.41,
+     -354.18
+    ]
+   ],
+   "layer": 3.2,
+   "road": true,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs asphalt under the crosswalk 2",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -328.08,
+     -430.68
+    ],
+    [
+     -328.44,
+     -430.14
+    ],
+    [
+     -329.29,
+     -429.32
+    ],
+    [
+     -330.32,
+     -428.75
+    ],
+    [
+     -331.34,
+     -428.46
+    ],
+    [
+     -331.76,
+     -428.17
+    ],
+    [
+     -330.84,
+     -424.93
+    ],
+    [
+     -326.61,
+     -422.6
+    ],
+    [
+     -323.1,
+     -422.48
+    ],
+    [
+     -326.71,
+     -431.61
+    ]
+   ],
+   "layer": 3.2,
+   "road": true,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  }
+ ],
+ "strips": [
+  {
+   "name": "gs College Avenue west walk, north",
+   "kind": "concrete",
+   "centre": [
+    [
+     -277.78,
+     -300.9
+    ],
+    [
+     -279.55,
+     -305.2
+    ],
+    [
+     -294.0,
+     -343.6
+    ]
+   ],
+   "width": 1.3,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "gs College Avenue west walk, middle",
+   "kind": "concrete",
+   "centre": [
+    [
+     -299.4,
+     -355.4
+    ],
+    [
+     -323.5,
+     -420.0
+    ]
+   ],
+   "width": 1.3,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "gs College Avenue west walk, south",
+   "kind": "concrete",
+   "centre": [
+    [
+     -328.8,
+     -429.9
+    ],
+    [
+     -331.8,
+     -438.7
+    ]
+   ],
+   "width": 1.3,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "gs College Avenue east walk",
+   "kind": "concrete",
+   "centre": [
+    [
+     -264.72,
+     -303.85
+    ],
+    [
+     -265.4,
+     -306.4
+    ],
+    [
+     -315.6,
+     -431.2
+    ],
+    [
+     -319.6,
+     -442.6
+    ]
+   ],
+   "width": 1.3,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "road": true
+  },
+  {
+   "name": "gs path to the station lot",
+   "kind": "concrete",
+   "centre": [
+    [
+     -413.4,
+     -280.6
+    ],
+    [
+     -414.0,
+     -295.0
+    ],
+    [
+     -416.4,
+     -315.9
+    ]
+   ],
+   "width": 1.5,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs ramp at the kerb 1",
+   "kind": "concrete",
+   "centre": [
+    [
+     -293.6,
+     -342.54
+    ],
+    [
+     -295.1,
+     -346.6
+    ]
+   ],
+   "width": 1.3,
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "unverified": "that the kerb is lowered here"
+  },
+  {
+   "name": "gs ramp at the kerb 2",
+   "kind": "concrete",
+   "centre": [
+    [
+     -298.3,
+     -352.45
+    ],
+    [
+     -299.9,
+     -356.74
+    ]
+   ],
+   "width": 1.3,
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "unverified": "that the kerb is lowered here"
+  },
+  {
+   "name": "gs ramp at the kerb 3",
+   "kind": "concrete",
+   "centre": [
+    [
+     -322.9,
+     -418.39
+    ],
+    [
+     -324.4,
+     -422.4
+    ]
+   ],
+   "width": 1.3,
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "unverified": "that the kerb is lowered here"
+  },
+  {
+   "name": "gs ramp at the kerb 4",
+   "kind": "concrete",
+   "centre": [
+    [
+     -328.0,
+     -427.76
+    ],
+    [
+     -329.5,
+     -431.8
+    ]
+   ],
+   "width": 1.3,
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "unverified": "that the kerb is lowered here"
+  },
+  {
+   "name": "gs ramp at the kerb 5",
+   "kind": "concrete",
+   "centre": [
+    [
+     -416.2,
+     -314.4
+    ],
+    [
+     -416.7,
+     -318.6
+    ]
+   ],
+   "width": 1.5,
+   "layer": 2.9,
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)",
+   "unverified": "how the path meets the road"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 1",
+   "path": [
+    [
+     -420.72,
+     -323.4
+    ],
+    [
+     -420.17,
+     -318.75,
+     6.4
+    ],
+    [
+     -417.37,
+     -317.12
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 2",
+   "path": [
+    [
+     -415.58,
+     -316.4
+    ],
+    [
+     -414.09,
+     -316.05,
+     6.29
+    ],
+    [
+     -406.22,
+     -317.91
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 3",
+   "path": [
+    [
+     -403.39,
+     -318.58
+    ],
+    [
+     -374.44,
+     -325.41
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 4",
+   "path": [
+    [
+     -370.65,
+     -326.3
+    ],
+    [
+     -359.14,
+     -329.02
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 5",
+   "path": [
+    [
+     -355.35,
+     -329.92
+    ],
+    [
+     -343.92,
+     -332.61
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 6",
+   "path": [
+    [
+     -339.89,
+     -333.56
+    ],
+    [
+     -330.12,
+     -335.87
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 7",
+   "path": [
+    [
+     -326.73,
+     -336.67
+    ],
+    [
+     -315.63,
+     -339.29
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 8",
+   "path": [
+    [
+     -310.61,
+     -340.47
+    ],
+    [
+     -295.49,
+     -344.04,
+     4.09
+    ],
+    [
+     -294.93,
+     -344.04
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 9",
+   "path": [
+    [
+     -293.22,
+     -343.67
+    ],
+    [
+     -291.5,
+     -342.93,
+     4.38
+    ],
+    [
+     -280.92,
+     -316.21
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Hamilton Terrace and College Avenue, north 10",
+   "path": [
+    [
+     -278.69,
+     -310.57
+    ],
+    [
+     -275.29,
+     -301.98
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 2",
+   "path": [
+    [
+     -414.6,
+     -333.32
+    ],
+    [
+     -413.5,
+     -324.09,
+     4.96
+    ],
+    [
+     -380.89,
+     -332.06
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 3",
+   "path": [
+    [
+     -377.3,
+     -332.94
+    ],
+    [
+     -361.48,
+     -336.8
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 4",
+   "path": [
+    [
+     -357.48,
+     -337.78
+    ],
+    [
+     -349.73,
+     -339.68
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 5",
+   "path": [
+    [
+     -346.12,
+     -340.56
+    ],
+    [
+     -328.67,
+     -344.82
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 6",
+   "path": [
+    [
+     -324.69,
+     -345.8
+    ],
+    [
+     -299.71,
+     -351.9,
+     4.21
+    ],
+    [
+     -299.05,
+     -352.34
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 7",
+   "path": [
+    [
+     -297.87,
+     -353.49
+    ],
+    [
+     -296.47,
+     -355.48,
+     4.41
+    ],
+    [
+     -307.2,
+     -382.59
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 8",
+   "path": [
+    [
+     -309.6,
+     -388.63
+    ],
+    [
+     -322.06,
+     -420.1,
+     4.32
+    ],
+    [
+     -323.03,
+     -420.85
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 9",
+   "path": [
+    [
+     -324.95,
+     -421.71
+    ],
+    [
+     -325.9,
+     -421.89,
+     4.27
+    ],
+    [
+     -346.05,
+     -417.06
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 10",
+   "path": [
+    [
+     -349.51,
+     -416.23
+    ],
+    [
+     -366.05,
+     -412.27
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 11",
+   "path": [
+    [
+     -369.49,
+     -411.44
+    ],
+    [
+     -371.79,
+     -410.89
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 12",
+   "path": [
+    [
+     -375.42,
+     -410.02
+    ],
+    [
+     -395.24,
+     -405.27
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 13",
+   "path": [
+    [
+     -402.09,
+     -403.62
+    ],
+    [
+     -422.37,
+     -398.76,
+     5.94
+    ],
+    [
+     -416.9,
+     -352.66
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb round the block between the terraces 14",
+   "path": [
+    [
+     -416.48,
+     -349.12
+    ],
+    [
+     -415.23,
+     -338.61
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Amherst Place, south 1",
+   "path": [
+    [
+     -427.24,
+     -439.7
+    ],
+    [
+     -423.19,
+     -405.61,
+     6.96
+    ],
+    [
+     -402.58,
+     -410.74
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Amherst Place, south 2",
+   "path": [
+    [
+     -399.02,
+     -411.63
+    ],
+    [
+     -379.63,
+     -416.46
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Amherst Place, south 3",
+   "path": [
+    [
+     -374.78,
+     -417.67
+    ],
+    [
+     -351.26,
+     -423.53
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Amherst Place, south 4",
+   "path": [
+    [
+     -347.28,
+     -424.52
+    ],
+    [
+     -330.06,
+     -428.81,
+     4.24
+    ],
+    [
+     -329.36,
+     -429.31
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of Amherst Place, south 5",
+   "path": [
+    [
+     -328.21,
+     -430.52
+    ],
+    [
+     -326.95,
+     -432.46,
+     4.4
+    ],
+    [
+     -328.98,
+     -437.6
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 1",
+   "path": [
+    [
+     -267.69,
+     -305.07
+    ],
+    [
+     -269.45,
+     -309.58
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 2",
+   "path": [
+    [
+     -272.11,
+     -316.42
+    ],
+    [
+     -272.8,
+     -318.19
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 3",
+   "path": [
+    [
+     -275.3,
+     -324.62
+    ],
+    [
+     -280.51,
+     -338.03
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 4",
+   "path": [
+    [
+     -281.74,
+     -341.18
+    ],
+    [
+     -286.26,
+     -352.79
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 5",
+   "path": [
+    [
+     -287.98,
+     -357.23
+    ],
+    [
+     -292.56,
+     -368.99
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 6",
+   "path": [
+    [
+     -294.21,
+     -373.22
+    ],
+    [
+     -304.54,
+     -399.78
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 7",
+   "path": [
+    [
+     -306.04,
+     -403.62
+    ],
+    [
+     -309.53,
+     -412.59
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  },
+  {
+   "name": "gs kerb of College Avenue, east 8",
+   "path": [
+    [
+     -311.17,
+     -416.82
+    ],
+    [
+     -320.58,
+     -441.0
+    ]
+   ],
+   "evidence": "2023 scan (heights and laser intensity); ortho2020 (0.075 m)"
+  }
+ ],
+ "markings": [
+  {
+   "type": "line",
+   "path": [
+    [
+     -296.2,
+     -345.3
+    ],
+    [
+     -299.0,
+     -351.6
+    ]
+   ],
+   "width": 0.3,
+   "colour": "white"
+  },
+  {
+   "type": "line",
+   "path": [
+    [
+     -293.1,
+     -345.2
+    ],
+    [
+     -296.6,
+     -353.6
+    ]
+   ],
+   "width": 0.3,
+   "colour": "white"
+  },
+  {
+   "type": "line",
+   "path": [
+    [
+     -300.2,
+     -348.3
+    ],
+    [
+     -300.9,
+     -351.1
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white"
+  },
+  {
+   "type": "line",
+   "path": [
+    [
+     -326.5,
+     -423.0
+    ],
+    [
+     -329.2,
+     -428.6
+    ]
+   ],
+   "width": 0.3,
+   "colour": "white"
+  },
+  {
+   "type": "line",
+   "path": [
+    [
+     -323.7,
+     -422.9
+    ],
+    [
+     -326.9,
+     -431.0
+    ]
+   ],
+   "width": 0.3,
+   "colour": "white"
+  },
+  {
+   "type": "line",
+   "path": [
+    [
+     -330.5,
+     -425.2
+    ],
+    [
+     -331.3,
+     -428.0
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white"
+  }
+ ]
+}

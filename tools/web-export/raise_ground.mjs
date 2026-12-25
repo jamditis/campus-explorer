@@ -74,7 +74,7 @@ const rim = (x, y) => {
   return p !== null ? p - DEPTH : s !== null ? s - UNDER : null;
 };
 for (const p of places) {
-  p.sheet = sheet(p.ring, rim);
+  p.sheet = sheet(p.ring, rim, p.side);
   const up = climb(p.sheet);
   if (up) throw new Error(`${p.name}: the sheet climbs ${up.rise.toFixed(1)} m at ${up.at.map(v => v.toFixed(1)).join(', ')}: its rim meets a building there, not the ground`);
   // the step from the old ground, where it is cut, down to the sheet beside it, read as ground_edges.mjs reads it:

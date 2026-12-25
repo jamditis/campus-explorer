@@ -1,0 +1,23 @@
+{
+ "zone": "Children's Center porch",
+ "buildings": [
+  {
+   "name": "porch",
+   "style": "childrens_center",
+   "frame": {"origin": [-156.8015, 810.4321], "toward": [0.9532, -0.3024]},
+   "evidence": "Photograph of 2016 from the ground, its camera solved on the scan's roof lines (3 to 6 cm): gable with its band and arch, vault, four columns on their pedestals with a white square on every side, windows, doors with their half round light, the building's name. A photograph of 2016 shows the door's head and the four spokes near.",
+   "unverified": "How deep the frames lie (+-2 cm). The north half stands behind a tree and is drawn like the south half. The pedestals' faces toward the building.",
+   "foot": 110.1, "base": 111.5, "surround": [0.26, 0.03], "frame_deep": 0.05, "pane": 0.028, "bar": 0.05, "muntin": 0.024,
+   "front": {"e": [-14.95, -14.6], "half": 6.25, "z": [113.87, 114.2], "eave": 114.36, "top": 116.96, "centre": 113.15, "arch": [1.78, 2.1]},
+   "ceiling": {"e": [-14.6, -12.4], "z": [113.87, 114.31], "crown": 115.1, "half": 2.1},
+   "recess": {"half": 1.68, "e": [-12.43, -11.3], "side": 1.9, "crown": 115.05},
+   "walls": {"e": [-12.4, -10.65], "n": [1.68, 6.7], "top": 114.02, "band": [5.85, 113.4], "openings": [{"at": [3.35, 4.65], "z": [111.6, 112.8], "lights": 2, "grid": [2, 3]}]},
+   "door": {"e": -11.4, "thick": 0.12, "foot": 110.62, "head": 112.98, "spring": 113.15, "leaf": 0.9, "side": [0.98, 1.58], "rail": 111.15, "side_rail": 111.5, "post": 0.08, "lunette": [0.24, 1.48, 113.25], "spoke": 0.05, "deep": 0.05},
+   "columns": {"e": -14.6, "n": [-5.17, -2.43, 2.43, 5.17],
+    "pedestal": {"half": 0.37, "z": [110.1, 111.74], "square": [0.3, 111.05, 0.02]},
+    "plinth": [0.28, 111.74, 111.81], "shaft": [[0.265, 111.81], [0.265, 111.85], [0.225, 111.89], [0.22, 112.3], [0.175, 113.9]], "sides": 20},
+   "letters": {"off": [0.02, 0.05], "lines": [{"text": "BEN SAMUELS", "n": [1.21, -1.04], "z": [115.78, 116.02]}, {"text": "CHILDREN'S CENTER", "n": [2.17, -1.98], "z": [115.3, 115.62]}]},
+   "rod": {"at": [-14.65, 0.0], "z": [117.0, 117.75], "radius": 0.012}
+  }
+ ]
+}

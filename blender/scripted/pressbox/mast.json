@@ -1,0 +1,33 @@
+{
+ "zone": "pressbox_mast",
+ "buildings": [
+  {
+   "name": "mast",
+   "style": "press_box",
+   "frame": {"origin": [-336.48, -157.33], "toward": [0.238873, 0.971051]},
+   "evidence": "Laser scan of 2023 (the head at 152.76 m, both rows of lamps, every antenna of the upper ring) laid over a photograph from the air of October 2025 with a solved camera, where the two agree to 0.3 m; the pole's place and width also from the photograph of February 2023 (0.90 m wide at 122.5 m, 0.84 m at 129.6 m).",
+   "unverified": "A part of its own: how far the lower antennas stand from the pole; the scan does not have them, the photograph of 2025 gives only their direction and heights.",
+   "pole": {"at": [-7.0, 58.43], "profile": [[0.475, 115.3], [0.34, 152.74]], "sides": 12},
+   "lamps": {"s": [-8.2, -4.6], "u": 57.42, "z": [143.12, 142.38], "count": 6, "radius": 0.3, "deep": 0.42, "down": 24, "beam": 0.12},
+   "floods": [{"at": [-6.3, 57.1, 129.45]}, {"at": [-6.3, 57.1, 128.0]}],
+   "crown": {
+    "z": 151.05,
+    "sectors": [[[-8.95, 56.25], [-5.6, 55.5]], [[-10.35, 57.75], [-8.15, 60.3]], [[-5.3, 60.05], [-3.95, 57.0]]],
+    "long": [{"at": [-8.72, 56.25], "facing": 245}, {"at": [-8.2, 60.35], "facing": 130}, {"at": [-5.35, 60.1], "facing": 25}],
+    "long_size": [0.3, 0.16, 149.62, 152.03],
+    "short": [{"at": [-8.0, 56.05], "facing": 245}, {"at": [-9.2, 59.2], "facing": 130}, {"at": [-4.05, 57.15], "facing": 25}],
+    "short_size": [0.32, 0.18, 150.45, 151.85],
+    "boxes": [{"at": [-7.4, 56.4], "facing": 245, "z": [150.65, 151.75]}, {"at": [-10.3, 57.8], "facing": 130, "z": [150.2, 151.35]}, {"at": [-4.9, 58.25], "facing": 25, "z": [151.15, 151.9]}, {"at": [-8.4, 58.7], "facing": 130, "z": [150.9, 151.7]}],
+    "box_size": [0.55, 0.3]
+   },
+   "lower": {
+    "z": [147.62, 148.92],
+    "reach": 1.35,
+    "facing": [270, 30, 150],
+    "half": 1.0,
+    "panel": [0.48, 0.18, 147.66, 149.5],
+    "bars": [147.05, 149.55]
+   }
+  }
+ ]
+}

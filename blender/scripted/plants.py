@@ -87,6 +87,7 @@ SOLID = {
 }  # a covered place in the picture: the core's
 
 TALL = 1.7  # metres: from here on a plant has twice the cards, each with four small twigs
+HIGH = 6.0  # metres: from here on the picture is drawn four times across a card, not twice
 FLOWERS = {
     "white": "#f3f1ec",
     "cream": "#efe6c8",
@@ -317,12 +318,12 @@ def feathers(wide, blades, spikes, flower=False):
     return s
 
 
-def shape(look, tall=False, flower=False):
-    """The geometry of one look, 1 m high. `tall`: for a plant of TALL metres and more. `flower`:
-    with blossoms (a round shrub, a cushion, feathered flowers)."""
+def shape(look, tall=0, flower=False):
+    """The geometry of one look, 1 m high. `tall`: 1 for a plant of TALL metres and more, 2 from
+    HIGH metres on. `flower`: with blossoms (a round shrub, a cushion, feathered flowers)."""
     opt = {k: v for k, v in LOOKS[look].items() if k not in ("rgb", "make")}
     if tall and "cards" in opt and LOOKS[look]["make"] != "fan":
-        opt |= dict(cards=2 * opt["cards"], size=0.8 * opt["size"], repeat=2)
+        opt |= dict(cards=2 * opt["cards"], size=0.8 * opt["size"], repeat=2 * int(tall))
     make = {"mound": mound, "cone": cone, "fan": fan, "tuft": tuft, "feathers": feathers}[
         LOOKS[look]["make"]
     ]
@@ -332,12 +333,16 @@ def shape(look, tall=False, flower=False):
     return s
 
 
-def row(line, height, width, ground=lambda x, y: 0.0):
+def row(line, height, width, ground=lambda x, y: 0.0, twig=None):
     """A clipped hedge along `line` ([(x, y), ...], metres), its foot at `ground(x, y)`: a closed
     dark core (slot 1, solid) under twigs that lie close on its top, its sides and its ends. The
     core faces the sky a little on every side, so a gap between the twigs is deep green and not a
-    black hole. A tall row has larger cards, each with four small twigs."""
+    black hole. A tall row has larger cards, each with four small twigs. `twig` is the side of a
+    card in metres where nobody comes near: larger cards are fewer, and the twigs drawn on them
+    stay about 0.3 m long."""
     size, repeat = (0.6, 2) if height >= TALL else (0.28, 1)
+    if twig:
+        size, repeat = twig, max(1, round(twig / 0.3))
     s, at = Shape("twig"), [(p[0], p[1]) for p in geom.resample(line, 2.0)]
     # the twigs stand off this section by about a third of their length
     half, top = max(0.1, width / 2 - 0.35 * size), height - 0.35 * size
@@ -481,7 +486,7 @@ def _mesh(look, tall, leaf, petal):
     import bpy
     import kit
 
-    name = "_".join(["SW_clump", look, *(["tall"] if tall else [])])
+    name = "_".join(["SW_clump", look, *[[], ["tall"], ["high"]][tall]])
     name += "".join(f"_{c[1:]}" for c in (leaf, petal) if c)
     me = bpy.data.meshes.get(name)
     if me is not None:
@@ -499,16 +504,16 @@ def _mesh(look, tall, leaf, petal):
     return _fill(name, s, mats)
 
 
-def hedge(name, line, ground, height, width, leaf=None):
+def hedge(name, line, ground, height, width, leaf=None, twig=None):
     """A clipped hedge (`row`) as one object, evergreen unless the plan gives its colour `leaf`
-    ("#rrggbb"). Its core is a material of its own: a walker goes through leaves, not through it.
-    Species UNVERIFIED."""
+    ("#rrggbb"), with cards `twig` metres long. Its core is a material of its own: a walker goes
+    through leaves, not through it. Species UNVERIFIED."""
     import bpy
     import kit
 
     (x0, y0), z0 = line[0][:2], ground(*line[0][:2])
     near = [(p[0] - x0, p[1] - y0) for p in line]
-    s = row(near, height, width, lambda x, y: ground(x + x0, y + y0) - z0)
+    s = row(near, height, width, lambda x, y: ground(x + x0, y + y0) - z0, twig)
     rgb = kit.srgb(leaf) if leaf else HEDGE
     m = kit.mat("foliage", f"clump_hedge_{leaf[1:] if leaf else 'evergreen'}", rgb, rough=1.0)
     _picture(m, "twig", rgb)
@@ -528,7 +533,8 @@ def clump(name, at, angle, look="green", height=0.6, *, width=None, leaf=None, f
     import bpy
     import kit
 
-    me = _mesh(look, height >= TALL, colour(leaf), colour(flower, FLOWERS))
+    tall = (height >= TALL) + (height >= HIGH)
+    me = _mesh(look, tall, colour(leaf), colour(flower, FLOWERS))
     side = height if width is None else width / (2 * LOOKS[look]["wide"])
     ob = bpy.data.objects.new(f"{name}_UNVERIFIED" if unverified else name, me)
     ob.location, ob.rotation_euler = at, (0, 0, math.radians(angle))

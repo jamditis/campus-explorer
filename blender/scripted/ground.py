@@ -88,8 +88,9 @@ def triangulate(lay):
     triangle).
     """
     # an area with roadworks is ten times the size of the others and its roads are even slopes: a
-    # coarser grid inside, the same points along its edge
-    grid = 2 * GRID if lay.get("roadworks") else GRID
+    # coarser grid inside, the same points along its edge; a long area of woods and verges asks for
+    # one itself (`grid` in footprint.json)
+    grid = lay.get("grid") or (2 * GRID if lay.get("roadworks") else GRID)
     foot = _densify(lay["footprint"], GRID)
     # the edge samples either side of a step in the neighbour's ground (Terrain.break_points):
     # vertices there put this ground's step where the neighbour's is, not across a grid gap

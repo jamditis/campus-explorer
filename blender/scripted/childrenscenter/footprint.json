@@ -1,0 +1,39 @@
+{
+ "zone": "childrenscenter",
+ "own_tiles": true,
+ "own_tiles_why": "The house stands on the ground of the area childrensground; in tiles of its own it can be built and exported alone.",
+ "notes": "The Ben Samuels Children's Center from outside, whole: walls, roofs, porch, tower and the shed by its wing. This area owns no ground; the volume takes the old building out of the main model's tiles. The yards, the walks and what stands in them are the area childrensground's.",
+ "supersede": {
+  "volumes": [
+   {
+    "name": "old_childrens_center",
+    "meshes": [
+     "BellCote_RedTile_ChildrensCenter",
+     "Children's Center W_cross walls (eave 114.4 m LiDAR; +-1 m) (",
+     "Children's Center entry door glass (photo)",
+     "Children's Center entry doors, side lites, fan transom muntins ",
+     "Children's Center entry pediment, arch piers + vault, porch ce",
+     "Children's Center entry projection walls (OSM + photo porch d",
+     "Children's Center pedestal face panels (photo)",
+     "Children's Center porch slab (photo; edge UNVERIFIED)",
+     "Children's Center roof E cross wing (gable end ESE per LiDAR; U",
+     "Children's Center roof S pavilion hip (eave 114.75 / ridge 118.",
+     "Children's Center roof W entry gable (photo eave 113.55 / LiDAR",
+     "Children's Center tan base band (west from photo; other faces",
+     "Children's Center tan base band, arch band, pedestals (photo; U",
+     "NE Children's Center downpipes + straps + splash (UNVERIFIED",
+     "NE Children's Center ridge/hip/rake caps, half-round (UNVERI",
+     "NE Children's Center valley flashing, galvanised (UNVERIFIED",
+     "NF_Children's Center W_spine_S walls (eave 114.75 m LiDAR; +-",
+     "NF_Children's Center W_spine_mid_N walls (eave 114.25 m LiDAR",
+     "NF_Children's Center W_spine_mid_S walls (eave 114.35 m LiDAR",
+     "NF_frame",
+     "NF_glass",
+     "NF_monitors",
+     "cc_txt"
+    ],
+    "why": "The whole building goes: its roofs, eaves and tower stood up to a metre off the laser scan, it had three louvred monitors where the photographs show ten gabled dormers, and one white box after another in its walls."
+   }
+  ]
+ }
+}

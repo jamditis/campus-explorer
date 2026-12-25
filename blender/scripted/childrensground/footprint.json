@@ -1,0 +1,23 @@
+{
+ "zone": "childrensground footprint",
+ "notes": "The ground round the Ben Samuels Children's Center (childrenscenter) up to its walls: the car park with the terraces and the stair to Clove Road, the drive, Lot 28S, the garden on the railway side and the south row of Lot 28. East it ends at the foot of the railway's bank, west at the walk along Clove Road.",
+ "footprint": [[-193.6, 610.85], [-220.95, 619.35], [-206.2, 707.6], [-206.2, 708.499], [-204.03, 707.805], [-176.929, 699.454], [-174.354, 698.682], [-173.309, 700.458], [-168.648, 713.99], [-169.11, 717.381], [-172.977, 718.297], [-186.97, 721.695], [-187.21, 720.93], [-200.88, 725.61], [-200.89, 725.585], [-200.95, 725.64], [-204.6, 728.9], [-210.9, 724.6], [-217.0, 722.0], [-222.5, 720.6], [-228.0, 720.3], [-229.682, 721.013], [-229.289, 722.204], [-228.96, 723.401], [-227.716, 728.289], [-226.503, 732.778], [-225.228, 737.249], [-223.889, 741.702], [-222.487, 746.14], [-186.62, 863.55], [-184.1, 871.45], [-163.1, 897.4], [-151.6, 891.2], [-150.0, 888.9], [-105.3, 877.05], [-106.35, 873.6], [-105.1, 872.6], [-99.42, 866.5], [-99.8, 865.2], [-100.53, 863.0], [-86.7, 858.1], [-92.46, 842.07], [-99.62, 823.96], [-107.31, 805.59], [-115.07, 787.41], [-123.16, 769.31], [-139.65, 732.87], [-147.89, 714.64], [-156.11, 696.37], [-164.29, 678.03], [-193.43, 611.14]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes the drive, the car park and the south row of Lot 28 over from the area village (claim) and runs past greenhouseground without sharing an edge: its objects go in tiles of their own.",
+ "build_after": ["greenhouseground"],
+ "build_after_why": "It closes the 0.1 m gap to it and meets its kerb.",
+ "supersede": {
+  "notes": "clip: the other models' terrain inside the outline, the first Lot 28S (a sheet with its ragged west edge and its grey stall lines) and the first garden: one plain lawn, a chip sheet, two walks. claim: the village's drive, car park and south row of Lot 28.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "WF_east_dorm_LiDAR_terrain_patch", "M3a_north_LiDAR_DTM", "M3b_north_LiDAR", "North_terrain", "North_ground_ortho2020", "MH_ground_ortho2020", "KQ Lot 28S asphalt", "KR Lot 28S stall stripes", "KV Lot 28S island outline", "NE2_Children's Center play-yard lawn", "NE2_Children's Center play-yard wood-chip mulch", "NE2_Children's Center walk "],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["village"],
+  "closes_gap_to": ["greenhouseground"],
+  "volumes": [
+   {"name": "ch_old_garden_fence", "meshes": ["NE2_Children's Center play-yard picket fence (OSM 313031573; bl"], "why": "the first model's fence: 22,554 triangles of single pickets; it ran along the kerb of the drop lane, where there is a bed. garden_east.json and garden_north.json have it as measured"},
+   {"name": "ch_old_tree_at_the_stair", "ring": [[-227.7, 722.3], [-224.7, 722.3], [-224.7, 725.3], [-227.7, 725.3]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "the village's tree 083 stood on the stair's top landing: the crown's middle in the scan, not a trunk"},
+   {"name": "ch_old_tree_at_the_walk", "ring": [[-200.3, 725.7], [-197.3, 725.7], [-197.3, 728.7], [-200.3, 728.7]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "the village's tree 124 stood in the walk to the greenhouse; planting.json has it beside the walk"},
+   {"name": "ch_old_tree_on_the_bank", "ring": [[-180.3, 866.3], [-177.3, 866.3], [-177.3, 869.3], [-180.3, 869.3]], "keep": ["^(?!Tree_)"], "drop": "all", "scripted": true, "why": "the village's tree 088; planting.json has the two trees of the bank as the scan and the aerial of 2025 show them"}
+  ]
+ }
+}

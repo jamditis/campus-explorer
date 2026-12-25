@@ -13,6 +13,7 @@ const walk = () => {
 test('paving and soft ground are told by category and name', () => {
   assert.equal(kind('QXP_footway_313026396_UNVERIFIED', 'OV_Paving_concrete_walk_tone', 'concrete'), 'paving');
   assert.equal(kind('SW_curbs_northeast_concrete', 'SW_curb', 'concrete'), null);
+  assert.equal(kind('SW_ground_childrensground_concrete_-2_4_UNVERIFIED', 'SW_concrete_wall_b9b6ad', 'concrete'), 'paving'); // equal materials get one name
   assert.equal(kind('North_terrain_LiDAR_1m.001', 'North_road_tone', 'asphalt'), null); // ground with a road's colour
   // terrain under the aerial photo is ground, though its image's name made the exporter call it asphalt (#590)
   assert.equal(kind('M3b_north_LiDAR_DTM_1m_west_rail_corridor_UNVERIFIED_seam_mesh', 'North_ground_ortho2020.001', 'asphalt'), 'soft');
