@@ -143,9 +143,9 @@ The browser merge rules live in `tools/web-export/make_chunks.py` (merge mode). 
 - [x] Per-instance culling for instanced trees (frustum and distance), with baked camera-facing cards of the same species past 220 / 420 / 700 m (Low / Medium / High) out to 2.6 km
 - [x] Unused vertex data dropped from tiles (`tools/web-export/compact.mjs`): `gltf-transform optimize --instance` left a second, unreferenced copy of every instance transform in the files
 - [ ] Decimated copies of buildings for far tiles
-- [x] Phones (lite profile): only the nine tiles nearest the view (and the few with no far version) stay in memory; far tiles are unloaded as the view moves
-- [x] Phones: show the far versions (`lod/`, 18.9 MB for the whole campus) of the tiles outside the memory budget, so the lite profile still shows the full campus
-- [x] Phones: tree stand-ins for the tiles outside the memory budget (`tree_points.mjs` writes each tile's tree points into its far version)
+- [x] Phones (lite profile): only the tiles near the visitor (120 or 200 m, under a cap in bytes) and the few with no far version stay in memory; the others are unloaded as the visitor moves
+- [x] Phones: show the far versions (`lod/`, 18.9 MB for the whole campus) of the tiles that are not in memory, so the lite profile still shows the full campus
+- [x] Phones: tree stand-ins for the tiles that are not in memory (`tree_points.mjs` writes each tile's tree points into its far version)
 - [x] Phones: the lite profile stands on the real 3DEP ground (a light skirt, `lite/skirt.glb`) with the far houses on it, instead of a flat disc
 - [x] Trees used 2 to 4 times in a tile are instances (`tree_instance.mjs`), instance rotations are packed as 16-bit values, far versions carry half-size images
 - [x] Share repeated images between tiles (`share_tex.mjs`, `viewer/texshare.js`): each image is stored once under `models/main/tex/` (192 files, 2.5 MB) and the tiles point at it; the published tiles carry no repeated embedded image

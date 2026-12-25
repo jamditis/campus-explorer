@@ -37,6 +37,7 @@ import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
 import { reliefPixels } from './viewer/relief-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
+import { drawnAs } from './viewer/land-math.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -1320,9 +1321,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (o.isInstancedMesh) o.computeBoundingSphere();
       const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere).clone().applyMatrix4(o.matrixWorld);
       if (o.userData.treeLod) return; // trees.js culls these per instance
-      if (bs.radius < 120) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
+      const { culled, casts } = drawnAs(bs.radius, o.userData); // a piece of the land goes by the whole it is cut from
+      if (culled) items.push({ o, c: bs.center, r: clock ? Math.max(bs.radius, CLOCK_R) : bs.radius, root, vol: -1, on: false });
       else { o.visible = true; wide.push({ o, c: bs.center, r: bs.radius, root, on: false }); }
-      if (bs.radius > 400) o.castShadow = false; // far-field ground: receives only
+      if (!casts) o.castShadow = false; // far-field ground: receives only
     });
   }
   let cullK = QUALITY.medium.cull, lastCull = 0;

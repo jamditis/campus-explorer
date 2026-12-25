@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE_SIZE, orderTiles, nearestTiles, unreachableOnLite, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
+import { TILE_SIZE, orderTiles, nearestTiles, reachesTooFar, firstBatch, tileAt, boundsOf, inFrame, squareDistance, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from '../viewer/schedule.js';
 
 const tile = (i, j) => ({ file: `t_${i}_${j}.glb`, bytes: 1, center: [i * TILE_SIZE, j * TILE_SIZE] });
 const skirt = { file: 'skirt.glb', bytes: 1 };
@@ -147,13 +147,6 @@ test('reachesTooFar names a tile that claims squares far from its own: a phone w
   const rider = (far) => ({ ...tile(0, 12), file: `sw_far${far}_t_0_12.glb`, overlay: true, squares: Array.from({ length: far + 1 }, (_, k) => [0, (12 - k) * TILE_SIZE]) });
   assert.deepEqual(reachesTooFar([...grid(1), skirt, rider(0), rider(1), rider(2)]), []); // a long hall stands in three squares
   assert.deepEqual(reachesTooFar([...grid(1), rider(1), rider(12)]), ['sw_far12_t_0_12.glb']);
-});
-
-test('unreachableOnLite names a tile that a phone standing on it would not load', () => {
-  const town = tile(9, 0), rider = { ...tile(8, 0), file: 'sw_far_t_8_0.glb', overlay: true, squares: [[1e5, 1e5]] };
-  assert.deepEqual(unreachableOnLite([...grid(2), town]), []);
-  assert.deepEqual(unreachableOnLite([...grid(2), { ...tile(9, 0), file: 'n_in_t_9_0.glb', interior: true }]), ['n_in_t_9_0.glb']); // no ground there
-  assert.deepEqual(unreachableOnLite([...grid(2), tile(8, 0), rider]), ['sw_far_t_8_0.glb']); // it reaches no loaded square
 });
 
 test('tileAt finds the containing tile', () => {

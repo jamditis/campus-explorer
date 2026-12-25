@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE, glb, campus } from './world-rig.mjs';
-import { TILE_SIZE, LITE_TILES } from '../viewer/schedule.js';
+import { TILE_SIZE } from '../viewer/schedule.js';
 
 const materials = [{ name: 'Brick', pbrMetallicRoughness: { baseColorFactor: [0.5, 0.2, 0.1, 1] } }, { name: 'Roof' }, { name: 'Lamp_globe' }];
 const house = more => glb({ materials, parts: [{ name: 'Wall', at: [0, 2, 0], size: [4, 4, 1] }, { name: 'Roof', at: [0, 5, 0], size: [5, 1, 5], mat: 1 }, { name: 'Lamp', at: [3, 2, 3], size: [1, 1, 1], mat: 2 }], ...more });
@@ -12,13 +12,13 @@ const until = async (what, ms = 5000) => { for (const end = performance.now() + 
 const mat = (root, name) => root.getObjectByName(name).material;
 
 test('equal materials of all tiles are one, those that look.js lights by tile are not, and one goes when no tile wears it', async () => {
-  const freed = new Set(), roots = [], { app, world, close } = await campus({ ...row(LITE_TILES + 6), profile: 'lite', prepare(root) {
+  const freed = new Set(), roots = [], { app, world, close } = await campus({ ...row(15), profile: 'lite', prepare(root) {
     roots.push(root); mat(root, 'Lamp').userData.lampDay = 0; root.traverse(o => { if (o.isMesh) o.material.addEventListener('dispose', e => freed.add(e.target)); });
   } });
   try {
-    await until(() => world.lods === LITE_TILES + 6); const [first, next] = world.tiles, brick = mat(first.root, 'Wall'), lamp = mat(first.root, 'Lamp');
+    await until(() => world.lods === 15); const [first, next] = world.tiles, brick = mat(first.root, 'Wall'), lamp = mat(first.root, 'Lamp');
     assert.equal(mat(next.root, 'Wall'), brick); assert.equal(mat(next.far, 'Wall'), brick, 'the far version too'); assert.notEqual(mat(next.root, 'Roof'), brick); assert.notEqual(mat(next.root, 'Lamp'), lamp);
-    app.camera.position.x = (LITE_TILES + 5) * TILE_SIZE; await until(() => !first.root && world.tiles.at(-1).root);
+    app.camera.position.x = 14 * TILE_SIZE; await until(() => !first.root && world.tiles.at(-1).root);
     assert.ok(freed.has(lamp)); assert.ok(!freed.has(brick), 'its own tile has gone, the others wear it still'); assert.equal(mat(world.tiles.at(-1).root, 'Wall'), brick);
     world.dispose(); assert.ok(freed.has(brick)); assert.ok(roots.every(r => freed.has(mat(r, 'Lamp'))));
   } finally { close(); }
@@ -29,7 +29,7 @@ test('a shared image is decoded once for all tiles, and goes from the page once 
   globalThis.HTMLImageElement ??= class {}; globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } };
   globalThis.ImageBitmap = class { constructor(w, h) { this.width = w; this.height = h; } close() { this.width = this.height = 0; closed.add(this); } };
   globalThis.createImageBitmap = async (im, o = {}) => { if (!o.resizeWidth) decodes++; return new ImageBitmap(o.resizeWidth ?? 2048, o.resizeHeight ?? 2048); };
-  const n = LITE_TILES + 6, brick = pic => ({ materials: [{ name: 'Brick', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }, { name: 'Roof' }, { name: 'Lamp_globe' }], ...pic });
+  const n = 15, brick = pic => ({ materials: [{ name: 'Brick', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }, { name: 'Roof' }, { name: 'Lamp_globe' }], ...pic });
   const set = row(n, house(brick({ images: ['tex/brick.webp'] }))); set.files['tex/brick.webp'] = new Uint8Array(4);
   for (const t of set.tiles) set.files[t.lod] = house(brick({ inside: [new Uint8Array([1, 2, 3, 4])] }));
   const { app, world, asked, close } = await campus({ ...set, profile: 'lite' });
@@ -37,7 +37,7 @@ test('a shared image is decoded once for all tiles, and goes from the page once 
     await until(() => world.lods === n); const [first, next] = world.tiles, t = mat(first.root, 'Wall').map, im = t.image, times = () => asked.filter(f => f === 'tex/brick.webp').length;
     assert.equal(mat(next.root, 'Wall').map, t); assert.equal(im.width, 1024, 'the small one of a phone'); assert.equal(times(), 1); assert.equal(decodes, 1 + n, 'the far versions have their own');
     t.onUpdate(t); assert.ok(closed.has(im)); assert.equal(t.image.width, 1); assert.equal(world.pictures.sent, 1);
-    app.camera.position.x = (LITE_TILES + 5) * TILE_SIZE; await until(() => !first.root && world.tiles.at(-1).root);
+    app.camera.position.x = 14 * TILE_SIZE; await until(() => !first.root && world.tiles.at(-1).root);
     const last = mat(world.tiles.at(-1).root, 'Wall').map; assert.equal(last, t, 'a tile that comes later shows what the GPU has'); assert.equal(times(), 1);
     let gone = 0, shade = null; const asks = []; app.invalidate = lazy => asks.push(lazy); app.look.invalidateShadows = () => { shade = t.image.width; }; t.addEventListener('dispose', () => gone++); app.renderer.domElement.dispatchEvent(new Event('webglcontextrestored')); await until(() => t.image.width === 1024);
     assert.ok(asks.length && asks.every(Boolean), 'each picture that is back can wait for its redraw: on a slow GPU they would hold one another up');
@@ -74,7 +74,7 @@ test('collision is built before a walker, not for one who flies or stands, and i
 });
 
 test('Newark has solids of its own while it is shown, and a tile that comes meanwhile belongs to the campus', async () => {
-  const n = LITE_TILES + 4, x = (n - 1) * TILE_SIZE, set = row(n), name = `t_${n - 1}_0.glb`; set.files[name] = glb({ parts: [{ name: 'Shed', at: [x, 2, 0], size: [4, 4, 4] }] });
+  const n = 13, x = (n - 1) * TILE_SIZE, set = row(n), name = `t_${n - 1}_0.glb`; set.files[name] = glb({ parts: [{ name: 'Shed', at: [x, 2, 0], size: [4, 4, 4] }] });
   const { app, world, close } = await campus({ ...set, profile: 'lite' }), newark = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20)), train = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2)), top = x => world.raycast(new THREE.Vector3(x, 30, 0), DOWN, 60)?.object ?? null;
   try {
     await until(() => world.lods === n); const last = world.tiles.at(-1), get = globalThis.fetch; let open, asked = false; const gate = new Promise(r => { open = r; }); assert.ok(!last.root); assert.equal(top(0).name, 'Roof');

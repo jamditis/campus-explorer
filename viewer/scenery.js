@@ -20,6 +20,16 @@ const GRASS_RETRIES = 30, GRASS_RETRY_MS = 1000; // asking again while the groun
 const DOWN = new THREE.Vector3(0, -1, 0);
 
 /**
+ * Give the skirt's meshes the material `make` returns, the same as the main model's ground (look.js LAWN, lawn texture,
+ * land shader), so where that ground ends and the skirt takes over the two are one surface at any distance. One material
+ * for all pieces of the skirt: they are drawn one after the other without a change.
+ */
+export function coverSkirt(root, make) {
+  let ground = null;
+  root.traverse(o => { if (o.isMesh && /skirt/i.test(o.name + (o.parent?.name || ''))) o.material = ground ??= make(); });
+}
+
+/**
  * @param app the shared app object (see docs/VIEWER.md)
  * @returns {{ prepare(root, tile, opts): void, release(root): void, trees: object, followSeason(): Promise<void>, readonly farTreesIn: boolean, readonly grass: number }}
  */
@@ -32,14 +42,7 @@ export function createScenery(app) {
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
   // position, the same on the skirt and the model's own ground (look.lawnGround) ----
-  function applyLandcover(root) {
-    root.traverse(o => {
-      if (!o.isMesh || !/skirt/i.test(o.name + (o.parent?.name || ''))) return;
-      // the same material as the main model's ground (look.js LAWN, lawn texture, land shader), so
-      // where that ground ends and the skirt takes over the two are one surface at any distance
-      o.material = app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }));
-    });
-  }
+  const applyLandcover = root => coverSkirt(root, () => app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 })));
 
   /** The far houses come without normals (tools/web-export/ground_far.mjs): each face gets its own. */
   function flatNormals(root) {

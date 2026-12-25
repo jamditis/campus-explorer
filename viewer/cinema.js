@@ -346,7 +346,7 @@ export function createCinema(app) {
       const tries = s.kind === 'inside' ? await roomy(list, my) : list;
       if (my !== token) return null; // also when none of them is any good: the view is the user's again
       for (const c of tries) {
-        // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target
+        // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target, and those asked for below
         c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate();
         const missing = await tilesOf(c, my); if (my !== token) return null;
         // the candidates on an interior's storey all stand in one building: without its tile none of them can play
