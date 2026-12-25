@@ -92,6 +92,11 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
   };
 }
 
+/** The tree of record `r`, of whose height `part` lies under the ground in its file: its foot stands on the ground, and its top and its crown stay where they are. */
+export function raised(r, part) {
+  const { kind, c, s, rad, yaw } = r, [x, y, z] = r.base; return treeRecord(kind, { c, s, base: [x, y + part * r.h, z], h: r.h * (1 - part), rad, yaw });
+}
+
 /**
  * Numbers per tree in the list that a published tile holds in place of tree meshes (scene extras `treeList`: { kinds, rows };
  * tools/web-export/trees_out.mjs writes it; the last level of a square has those of its tiles, `treeLists`): kind (its place in `kinds`), note, crown's middle (3), crown's half-size (3), foot (3), height, culling

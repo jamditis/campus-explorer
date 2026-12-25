@@ -473,7 +473,7 @@ try {
   assert.deepEqual(problems, [], 'the page reported problems');
   // each wait in this step fails within 2 minutes and says which (a hang here once ran to the job's 30-minute limit)
   const PHONE_MS = 120000;
-  await step('phone profile: lite mode, touch controls, full screen', async () => {
+  await step('phone profile: lite mode, touch controls, full screen, the ride there and back', async () => {
     // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
     // (it needs no frame while the view rests, as rain would)
     const fog = { timestamp: '2026-06-10T19:25:00+00:00', presentWeather: [{ intensity: null, modifier: null, weather: 'fog', rawString: 'FG' }], cloudLayers: [{ base: { value: 60 }, amount: 'OVC' }], visibility: { value: 400 }, temperature: { value: 16.7 } };
@@ -554,6 +554,18 @@ try {
         });
         return { hands: seen.length, at: [...new Set(seen)].sort() };
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
+      // the hidden ride (viewer/ride.js) there and back: Newark's own trees stand there and few triangles draw; then the walker is on the platform, the campus's trees stand, and nothing of Newark stays
+      await p.waitForFunction(() => window.__campus.ride, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride did not load after the trains'));
+      const rode = await p.evaluate(async () => {
+        const { app: a, ride, trees } = window.__campus, { LANDING: l } = await import('./viewer/ride-math.js'), { renderer: r, look } = a, own = trees.stats.trees;
+        const draw = () => { look.render(false); look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return r.info.render.triangles; }; // two pictures: the first can draw the shadow map too
+        await ride.go('newark'); const there = { away: a.away, trees: trees.stats.trees, triangles: draw() };
+        await ride.go('home'); const q = a.player.position; return { own, there, away: a.away, trees: trees.stats.trees, off: Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z), left: !!a.scene.getObjectByName('newark') };
+      });
+      console.log(`     the ride: ${JSON.stringify(rode)}`); const { there } = rode;
+      assert.equal(there.away, 'newark'); assert.ok(there.trees > 0 && there.trees !== rode.own, 'the trees of Newark do not stand there'); assert.ok(there.triangles < 1.5e6, `${there.triangles} triangles in Newark`);
+      assert.deepEqual([rode.away, rode.left], [null, false], 'the campus is not back as it was'); assert.ok(Math.abs(rode.trees - rode.own) < 0.05 * rode.own, `${rode.trees} trees on the campus, ${rode.own} before the ride`); // the list of a square can come in between
+      assert.ok(rode.off < 0.5, `the ride home ends ${rode.off} m from its place on the platform`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
