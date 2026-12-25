@@ -1,0 +1,1096 @@
+{
+ "style": "night",
+ "fps": 24,
+ "beat": 16,
+ "bar": 64,
+ "frames": 1216,
+ "width": 1920,
+ "height": 804,
+ "site": "any finished build of _site; tested on http://localhost:8792/",
+ "coordinates": "world metres [east, north, up]; fov vertical degrees; pos and look are splines as in tools/teaser/path.mjs cameraAt (ends: speeds at both ends as shares of the mean)",
+ "look": "look.py finish(): `grade` of each shot goes over LOOKS[base]; wipes are film frames",
+ "beacon": {
+  "note": "the red lamps of the TV tower: full at these frames, off between: 30 flashes a minute = every 3 beats",
+  "period": 48,
+  "phase": 768
+ },
+ "shots": [
+  {
+   "name": "glass",
+   "bars": 2,
+   "first": 0,
+   "frames": 128,
+   "pos": [
+    [
+     -244.45,
+     -243.54,
+     120.73
+    ],
+    [
+     -243.46,
+     -240.71,
+     120.87
+    ]
+   ],
+   "look": [
+    [
+     -230.56,
+     -203.91,
+     124.15
+    ],
+    [
+     -229.57,
+     -201.07,
+     124.34
+    ]
+   ],
+   "fov": 34,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [],
+   "fade_in": [
+    0,
+    40
+   ],
+   "note": "the lens is on the drops; black at frame 0, lamps up by 40; frames 96 to 127 the focus runs out through the glass (defocus 26 to 6)",
+   "grade": {
+    "base": "rain",
+    "glass": 1.0,
+    "defocus": 26,
+    "gain": 0.55,
+    "beam": 0.0,
+    "shutter": 0.0,
+    "seed": 11,
+    "sodium": 0.4,
+    "mirror": 1.2
+   },
+   "grade_words": "drops in focus, the world as discs of light; warm lamps on teal black",
+   "extra": 12
+  },
+  {
+   "name": "avenue",
+   "bars": 2,
+   "first": 128,
+   "frames": 128,
+   "pos": [
+    [
+     -222.72,
+     -181.63,
+     124.77
+    ],
+    [
+     -217.91,
+     -167.93,
+     125.5
+    ],
+    [
+     -213.43,
+     -154.08,
+     126.42
+    ],
+    [
+     -209.26,
+     -140.19,
+     127.33
+    ],
+    [
+     -205.16,
+     -126.27,
+     127.97
+    ]
+   ],
+   "look": [
+    [
+     -210.84,
+     -145.46,
+     128.47
+    ],
+    [
+     -206.7,
+     -131.55,
+     129.1
+    ],
+    [
+     -202.64,
+     -117.63,
+     129.85
+    ],
+    [
+     -199.12,
+     -103.45,
+     130.48
+    ],
+    [
+     -196.08,
+     -89.25,
+     130.89
+    ]
+   ],
+   "fov": 34,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [
+    128,
+    192
+   ],
+   "cut": "wiper",
+   "note": "the blade brings this picture in on its way up (128 to 140)",
+   "grade": {
+    "base": "rain",
+    "glass": 0.7,
+    "wiper": true,
+    "beam": 0.35,
+    "seed": 18,
+    "sodium": 0.6,
+    "mirror": 1.6
+   },
+   "grade_words": "wet asphalt as a dark mirror, lamps burnt amber, leaves rust"
+  },
+  {
+   "name": "window",
+   "bars": 1,
+   "first": 256,
+   "frames": 64,
+   "pos": [
+    [
+     -213.5,
+     -66.6,
+     129.04
+    ],
+    [
+     -219.5,
+     -65.0,
+     128.67
+    ],
+    [
+     -226,
+     -63.3,
+     128.26
+    ]
+   ],
+   "look": [
+    [
+     -219,
+     -34,
+     146.5
+    ],
+    [
+     -226.5,
+     -32.5,
+     146.1
+    ],
+    [
+     -234,
+     -30.8,
+     145.6
+    ]
+   ],
+   "fov": 42,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [],
+   "note": "out of the side window, up at the arcade of the Kasser theater",
+   "grade": {
+    "base": "rain",
+    "glass": 0.35,
+    "beam": 0.0,
+    "wet": 0.6,
+    "gain": -0.5,
+    "seed": 25,
+    "sodium": 0.6
+   },
+   "grade_words": "cream wall held down to amber, black trees, no reflections"
+  },
+  {
+   "name": "deck",
+   "bars": 2,
+   "first": 320,
+   "frames": 128,
+   "pos": [
+    [
+     -223.68,
+     -62.29,
+     128.1
+    ],
+    [
+     -239.65,
+     -58.13,
+     127.35
+    ],
+    [
+     -255.62,
+     -53.98,
+     126.39
+    ],
+    [
+     -271.61,
+     -49.86,
+     125.52
+    ],
+    [
+     -287.6,
+     -45.79,
+     124.94
+    ]
+   ],
+   "look": [
+    [
+     -281.78,
+     -47.26,
+     125.39
+    ],
+    [
+     -297.77,
+     -43.2,
+     124.85
+    ],
+    [
+     -313.76,
+     -39.12,
+     124.03
+    ],
+    [
+     -329.8,
+     -35.32,
+     123.12
+    ],
+    [
+     -345.75,
+     -31.08,
+     122.42
+    ]
+   ],
+   "fov": 36,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [
+    320,
+    384
+   ],
+   "grade": {
+    "base": "rain",
+    "glass": 0.7,
+    "wiper": true,
+    "beam": 0.3,
+    "gain": 0.0,
+    "seed": 32,
+    "sodium": 0.6,
+    "mirror": 1.5
+   },
+   "grade_words": "one lit side, one dark side; the road carries the light across",
+   "extra": 12
+  },
+  {
+   "name": "rails",
+   "bars": 1,
+   "first": 448,
+   "frames": 64,
+   "pos": [
+    [
+     -377.28,
+     33.57,
+     120.51
+    ],
+    [
+     -374.12,
+     46.18,
+     120.82
+    ],
+    [
+     -370.95,
+     58.79,
+     121.13
+    ]
+   ],
+   "look": [
+    [
+     -371.03,
+     91.93,
+     122.36
+    ],
+    [
+     -367.63,
+     104.48,
+     122.48
+    ],
+    [
+     -363.79,
+     117.13,
+     122.57
+    ]
+   ],
+   "fov": 38,
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [
+    448
+   ],
+   "cut": "wiper",
+   "train": {
+    "second": 91360.4,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 2.1,
+    "glass": 0.6,
+    "wiper": true,
+    "beam": 1.0,
+    "seed": 39,
+    "sodium": 1,
+    "mirror": 2.4
+   },
+   "grade_words": "darkest road of the film, lifted 0.6 stops so that it reads on a phone; only the train and one lamp"
+  },
+  {
+   "name": "train",
+   "bars": 1,
+   "first": 512,
+   "frames": 64,
+   "pos": [
+    [
+     -371.6,
+     57.5,
+     121.32
+    ],
+    [
+     -368.6,
+     69.5,
+     121.61
+    ],
+    [
+     -365.6,
+     81,
+     121.76
+    ]
+   ],
+   "look": [
+    [
+     -390.5,
+     66,
+     119.9
+    ],
+    [
+     -387,
+     79,
+     120.1
+    ],
+    [
+     -383.6,
+     91,
+     120.3
+    ]
+   ],
+   "fov": 46,
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [],
+   "train": {
+    "second": 91363.6,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 1.7,
+    "glass": 0.35,
+    "beam": 0.0,
+    "seed": 46,
+    "sodium": 1,
+    "mirror": 3.0
+   },
+   "grade_words": "black band with two rows of windows; blue steel in the shadows"
+  },
+  {
+   "name": "tail",
+   "bars": 1,
+   "first": 576,
+   "frames": 64,
+   "pos": [
+    [
+     -362.14,
+     91.5,
+     121.72
+    ],
+    [
+     -358.42,
+     104.94,
+     121.78
+    ],
+    [
+     -354.33,
+     118.33,
+     121.84
+    ]
+   ],
+   "look": [
+    [
+     -352.77,
+     149.36,
+     122.93
+    ],
+    [
+     -348.37,
+     162.65,
+     123.05
+    ],
+    [
+     -343.98,
+     175.94,
+     123.21
+    ]
+   ],
+   "fov": 34,
+   "time": "2026-11-07T06:23:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [
+    576
+   ],
+   "train": {
+    "second": 91370.2,
+    "rate": 1
+   },
+   "grade": {
+    "base": "rain",
+    "gain": 1.6,
+    "glass": 0.7,
+    "wiper": true,
+    "beam": 1.0,
+    "seed": 53,
+    "sodium": 1,
+    "mirror": 2.0
+   },
+   "grade_words": "the only pure red before the tower; it lies on the wet road too"
+  },
+  {
+   "name": "carparc",
+   "bars": 1,
+   "first": 640,
+   "frames": 64,
+   "pos": [
+    [
+     15.62,
+     493.37,
+     127.59
+    ],
+    [
+     20.66,
+     507.57,
+     127.43
+    ],
+    [
+     24.98,
+     522.02,
+     127.26
+    ]
+   ],
+   "look": [
+    [
+     33.94,
+     548.44,
+     127.34
+    ],
+    [
+     38.9,
+     562.59,
+     126.86
+    ],
+    [
+     43.86,
+     576.7,
+     126.39
+    ]
+   ],
+   "fov": 36,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [],
+   "note": "the lit arches of CarParc Diem slide past on the left",
+   "grade": {
+    "base": "rain",
+    "gain": 0.4,
+    "glass": 0.6,
+    "beam": 0.8,
+    "seed": 60,
+    "sodium": 0.6,
+    "mirror": 1.5
+   },
+   "grade_words": "cool concrete, warm arches, held down a little"
+  },
+  {
+   "name": "home",
+   "bars": 1,
+   "first": 704,
+   "frames": 64,
+   "pos": [
+    [
+     141.4,
+     543,
+     137.2
+    ],
+    [
+     142.6,
+     552,
+     136.79
+    ],
+    [
+     144,
+     562,
+     136.34
+    ]
+   ],
+   "look": [
+    [
+     111,
+     588,
+     140.5
+    ],
+    [
+     114,
+     598,
+     140.3
+    ],
+    [
+     118,
+     609,
+     140
+    ]
+   ],
+   "fov": 40,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    1
+   ],
+   "wipes": [],
+   "note": "out of the side window: the lit windows of the hall lettered Whitman Hall",
+   "grade": {
+    "base": "rain",
+    "glass": 0.35,
+    "beam": 0.0,
+    "seed": 67,
+    "mirror": 1.2
+   },
+   "grade_words": "warm windows, wet road below, the most human picture"
+  },
+  {
+   "name": "tower",
+   "bars": 2,
+   "first": 768,
+   "frames": 128,
+   "pos": [
+    [
+     -327.55,
+     452.47,
+     124.05
+    ],
+    [
+     -321.4,
+     469.39,
+     124.18
+    ],
+    [
+     -315.27,
+     486.32,
+     124.39
+    ],
+    [
+     -309.12,
+     503.23,
+     124.66
+    ],
+    [
+     -302.97,
+     520.15,
+     124.86
+    ]
+   ],
+   "look": [
+    [
+     -289,
+     549,
+     164
+    ],
+    [
+     -284,
+     549,
+     170
+    ],
+    [
+     -279,
+     549,
+     180
+    ],
+    [
+     -275,
+     549,
+     193
+    ],
+    [
+     -271,
+     549,
+     207
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     50
+    ],
+    [
+     1,
+     60
+    ]
+   ],
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "rain",
+    "amount": 1
+   },
+   "ends": [
+    1,
+    0.7
+   ],
+   "wipes": [],
+   "beacon": true,
+   "flash": {
+    "frame": 864,
+    "note": "made in look.py in_cloud: the cloud lights up from inside, three pulses, no bolt; the viewer draws none"
+   },
+   "grade": {
+    "base": "rain",
+    "glass": 1.1,
+    "beam": 0.9,
+    "cloud": [
+     185,
+     30,
+     1.2
+    ],
+    "seed": 74,
+    "gain": 0.8,
+    "sodium": 0.5
+   },
+   "grade_words": "teal cloud from 185 m up, soaked in red on the beat; at 864 grey blue light from inside the cloud"
+  },
+  {
+   "name": "diner",
+   "bars": 1,
+   "first": 896,
+   "frames": 64,
+   "pos": [
+    [
+     -13.2,
+     351.4,
+     141.47
+    ],
+    [
+     -14,
+     352,
+     141.5
+    ]
+   ],
+   "look": [
+    [
+     -26,
+     377,
+     146.96
+    ],
+    [
+     -26,
+     377,
+     147.06
+    ]
+   ],
+   "fov": 46,
+   "time": "2026-11-07T03:10:00Z",
+   "weather": {
+    "set": "overcast",
+    "amount": 1,
+    "after": "rain"
+   },
+   "ends": [
+    1,
+    0.4
+   ],
+   "wipes": [
+    896
+   ],
+   "beacon": true,
+   "note": "the rain has stopped at 896: no streaks; drops on the glass until the blade takes them, then clean glass; the tower stands behind the diner and still flashes",
+   "grade": {
+    "base": "rain",
+    "glass": 0.9,
+    "wiper": true,
+    "beam": 0.0,
+    "seed": 81
+   },
+   "grade_words": "chrome and red under clean air; no streaks, puddles still"
+  },
+  {
+   "name": "stars",
+   "bars": 2,
+   "first": 960,
+   "frames": 128,
+   "pos": [
+    [
+     -1012,
+     1058,
+     185
+    ],
+    [
+     -1000,
+     1068,
+     188
+    ]
+   ],
+   "fov": [
+    [
+     0,
+     34
+    ],
+    [
+     0.26,
+     34
+    ],
+    [
+     1,
+     12
+    ]
+   ],
+   "ends": [
+    0.5,
+    0.05
+   ],
+   "note": "opens on Orion over the red tower (true for 11 pm, 6 November 2026), comes down and closes in on the New York skyline, rests there",
+   "time": "2026-11-07T04:00:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "near": 10,
+   "high": true,
+   "wipes": [],
+   "beacon": true,
+   "grade": {
+    "base": "clear",
+    "seed": 88,
+    "stars": 1.7
+   },
+   "grade_words": "no teal wash: true dark blue, white stars",
+   "aim": [
+    [
+     0.0,
+     123.0,
+     22.5
+    ],
+    [
+     0.04167,
+     123.0,
+     22.5
+    ],
+    [
+     0.08333,
+     123.0058,
+     22.487
+    ],
+    [
+     0.125,
+     123.0609,
+     22.3631
+    ],
+    [
+     0.16667,
+     123.2113,
+     22.0253
+    ],
+    [
+     0.20833,
+     123.4852,
+     21.4101
+    ],
+    [
+     0.25,
+     123.8951,
+     20.4894
+    ],
+    [
+     0.29167,
+     124.4401,
+     19.265
+    ],
+    [
+     0.33333,
+     125.1083,
+     17.7642
+    ],
+    [
+     0.375,
+     125.8783,
+     16.0344
+    ],
+    [
+     0.41667,
+     126.7222,
+     14.1388
+    ],
+    [
+     0.45833,
+     127.6071,
+     12.1511
+    ],
+    [
+     0.5,
+     128.4977,
+     10.1504
+    ],
+    [
+     0.54167,
+     129.3585,
+     8.2169
+    ],
+    [
+     0.58333,
+     130.1554,
+     6.4267
+    ],
+    [
+     0.625,
+     130.8589,
+     4.8465
+    ],
+    [
+     0.66667,
+     131.4451,
+     3.5297
+    ],
+    [
+     0.70833,
+     131.8989,
+     2.5103
+    ],
+    [
+     0.75,
+     132.2156,
+     1.7988
+    ],
+    [
+     0.79167,
+     132.4033,
+     1.3774
+    ],
+    [
+     0.83333,
+     132.4848,
+     1.1942
+    ],
+    [
+     0.875,
+     132.5003,
+     1.1595
+    ],
+    [
+     0.91667,
+     132.5003,
+     1.1594
+    ],
+    [
+     0.95833,
+     132.5003,
+     1.1594
+    ],
+    [
+     1.0,
+     132.5003,
+     1.1594
+    ]
+   ]
+  },
+  {
+   "name": "end",
+   "bars": 2,
+   "first": 1088,
+   "frames": 128,
+   "pos": [
+    [
+     -1000,
+     1068,
+     188
+    ],
+    [
+     -992,
+     1075,
+     190
+    ]
+   ],
+   "look": [
+    [
+     -235,
+     367,
+     209
+    ],
+    [
+     -231,
+     371,
+     210
+    ]
+   ],
+   "fov": 12,
+   "ends": [
+    0.05,
+    1
+   ],
+   "time": "2026-11-07T04:00:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "near": 10,
+   "high": true,
+   "wipes": [],
+   "beacon": true,
+   "grade": {
+    "base": "clear",
+    "seed": 95
+   },
+   "grade_words": "as stars; crest and words go on after the grade"
+  }
+ ],
+ "words": [
+  {
+   "text": "Montclair State University",
+   "first": 1096,
+   "last": 1215,
+   "how": "lies dark in the sky, lights up from left to right as headlights pass (1100 to 1148)"
+  },
+  {
+   "text": "The campus in 3D, open all night",
+   "first": 1096,
+   "last": 1215,
+   "how": "the same beam"
+  },
+  {
+   "text": "jamditis.github.io/campus-explorer",
+   "first": 1136,
+   "last": 1215,
+   "how": "fades up in 16 frames"
+  },
+  {
+   "text": "(the crest, viewer/crest.svg)",
+   "first": 1096,
+   "last": 1215,
+   "how": "fades up in 14 frames, on a white tile, never graded"
+  }
+ ],
+ "LOOKS": {
+  "rain": {
+   "gain": 0.62,
+   "black": 0.001,
+   "teal": 1.0,
+   "amber": 1.0,
+   "sat": 1.05,
+   "contrast": 1.1,
+   "wet": 1.0,
+   "puddle": 0.45,
+   "beam": 0.0,
+   "halo": 1.0,
+   "bloom": 1.0,
+   "haze": 1.0,
+   "vignette": 0.45,
+   "grain": 1.0,
+   "glass": 0.0,
+   "wiper": false,
+   "defocus": 0.0,
+   "shutter": 0.5,
+   "sodium": 0.5,
+   "mirror": 1.0,
+   "sky": [
+    0.0055,
+    0.012,
+    0.016
+   ],
+   "cloud": null
+  },
+  "clear": {
+   "gain": 0.62,
+   "black": 0.0006,
+   "teal": 0.55,
+   "amber": 0.8,
+   "sat": 0.82,
+   "contrast": 1.08,
+   "wet": 0.0,
+   "puddle": 0.0,
+   "beam": 0.0,
+   "halo": 0.7,
+   "bloom": 0.8,
+   "haze": 0.0,
+   "vignette": 0.35,
+   "grain": 0.8,
+   "glass": 0.0,
+   "wiper": false,
+   "defocus": 0.0,
+   "shutter": 0.5,
+   "sodium": 0.0,
+   "mirror": 1.0,
+   "sky": null,
+   "cloud": null
+  }
+ },
+ "grade_numbers": "gain in stops; glass, wet, puddle, beam, teal, amber, sat, contrast, bloom, halo, grain, vignette as in look.py; cloud = [base m, thickness m, strength]; look.animate() holds what moves inside a shot"
+}

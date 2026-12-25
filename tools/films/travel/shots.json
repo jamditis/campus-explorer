@@ -1,0 +1,1559 @@
+{
+ "film": "travel",
+ "fps": 24,
+ "frames": 1536,
+ "seconds": 64,
+ "width": 1440,
+ "height": 1080,
+ "beat_frames": 12,
+ "bar_frames": 48,
+ "form": "AABA, 8 bars each: A 1-8, A 9-16, B 17-24, A 25-32",
+ "projector": {
+  "pictures_a_second": 18,
+  "rule": "film frame f shows picture p = floor(f * 3 / 4), made for film time 4 p / 3; render pictures only, 1152 instead of 1536",
+  "stage_frames": "FOLDER/<shot name>/<p, five digits>.png, 1440 x 1080"
+ },
+ "leaks": [
+  768
+ ],
+ "end_card": {
+  "crest": "after the look, untouched, on its own white tile with round corners",
+  "at": [
+   92,
+   82
+  ],
+  "height": 232
+ },
+ "notes": {
+  "look": "look_at is the splines of the point looked at; `look` is the grade",
+  "splines": "Catmull-Rom through the keys, walked by length; ease = [speed at start, speed at end] as shares of the mean speed",
+  "fov": "vertical degrees; two values: start and end, eased in the logarithm"
+ },
+ "shots": [
+  {
+   "name": "count4",
+   "bar": 1,
+   "beat": 1,
+   "first": 0,
+   "frames": 12,
+   "last": 11,
+   "kind": "card",
+   "card": "count4",
+   "what": "four pines",
+   "words": [],
+   "look": {
+    "words": "leader of the reel: more dust",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.3,
+     "grain": 1.0,
+     "dust": 2.2,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "count3",
+   "bar": 1,
+   "beat": 2,
+   "first": 12,
+   "frames": 12,
+   "last": 23,
+   "kind": "card",
+   "card": "count3",
+   "what": "three arches",
+   "words": [],
+   "look": {
+    "words": "leader of the reel: more dust",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.3,
+     "grain": 1.0,
+     "dust": 2.2,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "count2",
+   "bar": 1,
+   "beat": 3,
+   "first": 24,
+   "frames": 12,
+   "last": 35,
+   "kind": "card",
+   "card": "count2",
+   "what": "two cupolas",
+   "words": [],
+   "look": {
+    "words": "leader of the reel: more dust",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.3,
+     "grain": 1.0,
+     "dust": 2.2,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "count1",
+   "bar": 1,
+   "beat": 4,
+   "first": 36,
+   "frames": 12,
+   "last": 47,
+   "kind": "card",
+   "card": "count1",
+   "what": "one hawk",
+   "words": [],
+   "look": {
+    "words": "leader of the reel: more dust",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.3,
+     "grain": 1.0,
+     "dust": 2.2,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "title",
+   "bar": 2,
+   "beat": 1,
+   "first": 48,
+   "frames": 96,
+   "last": 143,
+   "kind": "card",
+   "card": "title",
+   "words": [
+    {
+     "text": "A visit to Montclair State University",
+     "first": 51,
+     "last": 143,
+     "bar": 2,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "card_hill",
+   "bar": 4,
+   "beat": 1,
+   "first": 144,
+   "frames": 48,
+   "last": 191,
+   "kind": "card",
+   "card": "hill",
+   "words": [
+    {
+     "text": "A campus on a hill.",
+     "first": 144,
+     "last": 191,
+     "bar": 4,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "hill",
+   "bar": 5,
+   "beat": 1,
+   "first": 192,
+   "frames": 96,
+   "last": 287,
+   "kind": "model",
+   "still": "hill1",
+   "camera": "tripod, slow pan to the right, 6.5 degrees in 4 s, ease [0.2, 0.2]",
+   "pos": [
+    [
+     -703,
+     636,
+     173
+    ]
+   ],
+   "look_at": [
+    [
+     -184,
+     332,
+     168
+    ],
+    [
+     -223.2,
+     275.7,
+     168
+    ]
+   ],
+   "fov": [
+    15,
+    15
+   ],
+   "time": "2026-10-24T20:45:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "low sun from the right",
+   "season": "late October",
+   "what": "University Hall over the autumn woods, New York small on the horizon",
+   "ease": [
+    0.2,
+    0.2
+   ],
+   "plates": {
+    "fov": [
+     16
+    ],
+    "aspect": 1.95,
+    "height": 1152
+   },
+   "shadow": {
+    "at": [
+     -200,
+     300,
+     150
+    ],
+    "half": 330
+   },
+   "words": [],
+   "look": {
+    "words": "a postcard: warm, full reds",
+    "numbers": {
+     "exposure": 1.05,
+     "contrast": 1.0,
+     "sat": 1.1,
+     "warm": 0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.75,
+     "sky_to": 0.52,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "slope",
+   "bar": 7,
+   "beat": 1,
+   "first": 288,
+   "frames": 96,
+   "last": 383,
+   "kind": "model",
+   "still": "hill5",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     8,
+     -100,
+     126.15
+    ]
+   ],
+   "look_at": [
+    [
+     22,
+     -71,
+     124.6
+    ]
+   ],
+   "fov": [
+    50,
+    50
+   ],
+   "time": "2026-10-24T14:00:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "ten in the morning, sun from the front right through the trees",
+   "season": "late October",
+   "what": "the grass slope below Morehead Hall from the side, level camera: the ground runs across the picture like the painted hill",
+   "shadow": {
+    "at": [
+     20,
+     -75,
+     124
+    ],
+    "half": 60
+   },
+   "words": [
+    {
+     "text": "The hill is included.",
+     "first": 312,
+     "last": 383,
+     "bar": 7,
+     "beat": 3,
+     "on": "picture",
+     "size": 112,
+     "x": 720,
+     "y": 968,
+     "align": "center"
+    }
+   ],
+   "look": {
+    "words": "bright and a little thin",
+    "numbers": {
+     "exposure": 1.75,
+     "contrast": 0.9,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "card_train",
+   "bar": 9,
+   "beat": 1,
+   "first": 384,
+   "frames": 48,
+   "last": 431,
+   "kind": "card",
+   "card": "timetable",
+   "words": [
+    {
+     "text": "The train runs to the timetable.",
+     "first": 384,
+     "last": 431,
+     "bar": 9,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "train",
+   "bar": 10,
+   "beat": 1,
+   "first": 432,
+   "frames": 96,
+   "last": 527,
+   "kind": "model",
+   "still": "trainA",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -4,
+     1235,
+     110.6
+    ]
+   ],
+   "look_at": [
+    [
+     -28,
+     1070,
+     116
+    ]
+   ],
+   "fov": [
+    16,
+    16
+   ],
+   "time": "2027-07-09T21:40:34Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "afternoon sun from the right",
+   "season": "July",
+   "time_end": "2027-07-09T21:41:00Z",
+   "train": {
+    "second": 63634,
+    "second_end": 63660,
+    "rate": 6.5,
+    "number": "6263",
+    "comes_to_rest": "17:41:00, frame 527, on the last picture"
+   },
+   "still_first": "trainA0",
+   "what": "empty platform, the 5:41 far off under the footbridge; it comes in and stops as the clock on the station tower shows 5:41",
+   "shadow": {
+    "at": [
+     -15,
+     1150,
+     109
+    ],
+    "half": 90
+   },
+   "words": [],
+   "look": {
+    "words": "summer blue going to turquoise, yellow line strong",
+    "numbers": {
+     "exposure": 1.12,
+     "contrast": 1.0,
+     "sat": 1.05,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "card_locals",
+   "bar": 12,
+   "beat": 1,
+   "first": 528,
+   "frames": 48,
+   "last": 575,
+   "kind": "card",
+   "card": "locals",
+   "words": [
+    {
+     "text": "The locals are quiet.",
+     "first": 534,
+     "last": 575,
+     "bar": 12,
+     "beat": 1.5,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "locals_wide",
+   "bar": 13,
+   "beat": 1,
+   "first": 576,
+   "frames": 48,
+   "last": 623,
+   "kind": "model",
+   "still": "fig3",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -171.2,
+     -76.6,
+     131.7
+    ]
+   ],
+   "look_at": [
+    [
+     -175.8,
+     -85.2,
+     131.4
+    ]
+   ],
+   "fov": [
+    40,
+    40
+   ],
+   "time": "2027-07-09T20:30:00Z",
+   "weather": {
+    "set": "clear",
+    "wind": 0
+   },
+   "light": "sun from the right and behind",
+   "season": "July",
+   "what": "Street Crossing, all seven",
+   "shadow": {
+    "at": [
+     -175,
+     -84,
+     131
+    ],
+    "half": 40
+   },
+   "still_picture": true,
+   "words": [],
+   "look": {
+    "words": "pale, even; the white must stay under the cream of the highlights",
+    "numbers": {
+     "exposure": 1.22,
+     "contrast": 1.1,
+     "sat": 1.0,
+     "warm": -0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "locals_near",
+   "bar": 14,
+   "beat": 1,
+   "first": 624,
+   "frames": 24,
+   "last": 647,
+   "kind": "model",
+   "still": "fign1",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -171.2,
+     -76.6,
+     131.7
+    ]
+   ],
+   "look_at": [
+    [
+     -176.27,
+     -84.03,
+     131.3
+    ]
+   ],
+   "fov": [
+    15,
+    15
+   ],
+   "time": "2027-07-09T20:30:00Z",
+   "weather": {
+    "set": "clear",
+    "wind": 0
+   },
+   "light": "the same",
+   "season": "July",
+   "what": "the same tripod, longer lens: four of them",
+   "shadow": {
+    "at": [
+     -175,
+     -84,
+     131
+    ],
+    "half": 40
+   },
+   "still_picture": true,
+   "words": [],
+   "look": {
+    "words": "pale, even; the white must stay under the cream of the highlights",
+    "numbers": {
+     "exposure": 1.22,
+     "contrast": 1.1,
+     "sat": 1.0,
+     "warm": -0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "locals_nearer",
+   "bar": 14,
+   "beat": 3,
+   "first": 648,
+   "frames": 24,
+   "last": 671,
+   "kind": "model",
+   "still": "fign2",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -171.2,
+     -76.6,
+     131.7
+    ]
+   ],
+   "look_at": [
+    [
+     -175.6,
+     -84.45,
+     131.5
+    ]
+   ],
+   "fov": [
+    5,
+    5
+   ],
+   "time": "2027-07-09T20:30:00Z",
+   "weather": {
+    "set": "clear",
+    "wind": 0
+   },
+   "light": "the same",
+   "season": "July",
+   "what": "longer again: one face",
+   "shadow": {
+    "at": [
+     -175,
+     -84,
+     131
+    ],
+    "half": 40
+   },
+   "still_picture": true,
+   "words": [],
+   "look": {
+    "words": "pale, even; the white must stay under the cream of the highlights",
+    "numbers": {
+     "exposure": 1.22,
+     "contrast": 1.1,
+     "sat": 1.0,
+     "warm": -0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "diner",
+   "bar": 15,
+   "beat": 1,
+   "first": 672,
+   "frames": 96,
+   "last": 767,
+   "kind": "model",
+   "still": "diner4",
+   "camera": "tripod, zoom out from the sign: held for beat 1, then 6 beats of zoom, held",
+   "pos": [
+    [
+     -40,
+     349,
+     142.2
+    ]
+   ],
+   "look_at": [
+    [
+     -23.55,
+     370.3,
+     145.6
+    ],
+    [
+     -25,
+     370.5,
+     143.6
+    ]
+   ],
+   "fov": [
+    6,
+    33
+   ],
+   "time": "2027-07-09T19:10:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "high afternoon sun",
+   "season": "July",
+   "still_first": "diner5",
+   "zoom": [
+    684,
+    744
+   ],
+   "plates": {
+    "fov": [
+     6,
+     8.4,
+     11.8,
+     16.6,
+     23.4,
+     33
+    ],
+    "height": 1080
+   },
+   "what": "the sign of the Red Hawk Diner, then the whole diner",
+   "shadow": {
+    "at": [
+     -26,
+     372,
+     141
+    ],
+    "half": 60
+   },
+   "words": [
+    {
+     "text": "There is also a diner.",
+     "first": 696,
+     "last": 767,
+     "bar": 15,
+     "beat": 3,
+     "on": "picture",
+     "size": 112,
+     "x": 720,
+     "y": 968,
+     "align": "center",
+     "shade": 1.5
+    }
+   ],
+   "look": {
+    "words": "the reddest shot of the film",
+    "numbers": {
+     "exposure": 1.1,
+     "contrast": 1.0,
+     "sat": 1.12,
+     "warm": 0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "card_seats",
+   "bar": 17,
+   "beat": 1,
+   "first": 768,
+   "frames": 48,
+   "last": 815,
+   "kind": "card",
+   "card": "seats",
+   "words": [
+    {
+     "text": "Good seats are available.",
+     "first": 771,
+     "last": 815,
+     "bar": 17,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "seats_sun",
+   "bar": 18,
+   "beat": 1,
+   "first": 816,
+   "frames": 48,
+   "last": 863,
+   "kind": "model",
+   "still": "amph1",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -190,
+     -2,
+     142
+    ]
+   ],
+   "look_at": [
+    [
+     -170,
+     20,
+     136
+    ]
+   ],
+   "fov": [
+    46,
+    46
+   ],
+   "time": "2026-07-10T20:30:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "afternoon sun",
+   "season": "July",
+   "what": "the amphitheater",
+   "shadow": {
+    "at": [
+     -173,
+     15,
+     137
+    ],
+    "half": 50
+   },
+   "words": [],
+   "look": {
+    "words": "second reel: a touch greener and cooler",
+    "numbers": {
+     "exposure": 1.5,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": -0.3,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "seats_rain",
+   "bar": 19,
+   "beat": 1,
+   "first": 864,
+   "frames": 48,
+   "last": 911,
+   "kind": "model",
+   "still": "amph3",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -190,
+     -2,
+     142
+    ]
+   ],
+   "look_at": [
+    [
+     -170,
+     20,
+     136
+    ]
+   ],
+   "fov": [
+    46,
+    46
+   ],
+   "time": "2026-10-28T19:00:00Z",
+   "weather": {
+    "set": "rain",
+    "from": 12
+   },
+   "light": "grey",
+   "season": "late October",
+   "what": "the same camera in rain",
+   "shadow": {
+    "at": [
+     -173,
+     15,
+     137
+    ],
+    "half": 50
+   },
+   "words": [
+    {
+     "text": "In any weather.",
+     "first": 864,
+     "last": 959,
+     "bar": 19,
+     "beat": 1,
+     "on": "picture",
+     "size": 112,
+     "x": 720,
+     "y": 968,
+     "align": "center"
+    }
+   ],
+   "look": {
+    "words": "second reel; opened up so that the rows read",
+    "numbers": {
+     "exposure": 1.95,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": -0.3,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "seats_snow",
+   "bar": 20,
+   "beat": 1,
+   "first": 912,
+   "frames": 48,
+   "last": 959,
+   "kind": "model",
+   "still": "amph2",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -190,
+     -2,
+     142
+    ]
+   ],
+   "look_at": [
+    [
+     -170,
+     20,
+     136
+    ]
+   ],
+   "fov": [
+    46,
+    46
+   ],
+   "time": "2027-01-20T20:00:00Z",
+   "weather": {
+    "set": "snow",
+    "from": 12
+   },
+   "light": "white sky",
+   "season": "January",
+   "what": "the same camera in snow",
+   "shadow": {
+    "at": [
+     -173,
+     15,
+     137
+    ],
+    "half": 50
+   },
+   "words": [],
+   "look": {
+    "words": "second reel; snow just under cream",
+    "numbers": {
+     "exposure": 1.12,
+     "contrast": 1.05,
+     "sat": 1.0,
+     "warm": -0.3,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "card_lamps",
+   "bar": 21,
+   "beat": 1,
+   "first": 960,
+   "frames": 48,
+   "last": 1007,
+   "kind": "card",
+   "card": "lamps",
+   "words": [
+    {
+     "text": "Stay for",
+     "first": 963,
+     "last": 1007,
+     "bar": 21,
+     "beat": 1,
+     "on": "card"
+    },
+    {
+     "text": "the evening.",
+     "first": 987,
+     "last": 1007,
+     "bar": 21,
+     "beat": 3,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "lamps",
+   "bar": 22,
+   "beat": 1,
+   "first": 1008,
+   "frames": 144,
+   "last": 1151,
+   "kind": "model",
+   "still": "dusk4",
+   "camera": "fixed tripod, time lapse with linear time",
+   "pos": [
+    [
+     -62,
+     -62,
+     153
+    ]
+   ],
+   "look_at": [
+    [
+     -150,
+     -42,
+     136
+    ]
+   ],
+   "fov": [
+    46,
+    46
+   ],
+   "time": "2026-10-24T21:50:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "time lapse: the sun goes, the lamps come on one after another by the model's own light sensor (about 21:54 to 22:10 UTC, bars 22.1 to 23.3)",
+   "season": "late October",
+   "time_end": "2026-10-24T22:26:00Z",
+   "still_first": "dusk5",
+   "what": "Cole Hall's forecourt, the Alumni Green, the Kasser theater and the amphitheater",
+   "shadow": {
+    "at": [
+     -105,
+     -50,
+     136
+    ],
+    "half": 110
+   },
+   "between": true,
+   "words": [],
+   "look": {
+    "words": "second reel; dusk may be blue but the lamps are orange",
+    "numbers": {
+     "exposure": 1.95,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.1,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.65,
+     "sky_to": 0.3,
+     "sky_colour": "#d2834f"
+    },
+    "numbers_end": {
+     "exposure": 1.25,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.1,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0,
+     "sky_to": 0.3,
+     "sky_colour": "#d2834f"
+    }
+   }
+  },
+  {
+   "name": "card_new_york",
+   "bar": 25,
+   "beat": 1,
+   "first": 1152,
+   "frames": 48,
+   "last": 1199,
+   "kind": "card",
+   "card": "new_york",
+   "words": [
+    {
+     "text": "New York is over there.",
+     "first": 1152,
+     "last": 1199,
+     "bar": 25,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "new_york",
+   "bar": 26,
+   "beat": 1,
+   "first": 1200,
+   "frames": 96,
+   "last": 1295,
+   "kind": "model",
+   "still": "ny4",
+   "camera": "tripod, one long zoom in: held for beat 1, then 6 beats of zoom, held",
+   "pos": [
+    [
+     -215,
+     -20,
+     170
+    ]
+   ],
+   "look_at": [
+    [
+     -133,
+     -77,
+     164.6
+    ],
+    [
+     -132.1,
+     -75.95,
+     171.1
+    ]
+   ],
+   "fov": [
+    18,
+    3.6
+   ],
+   "time": "2026-10-24T21:15:00Z",
+   "weather": {
+    "set": "clear"
+   },
+   "light": "last sun from behind the camera",
+   "season": "late October",
+   "still_last": "ny6",
+   "zoom": [
+    1212,
+    1284
+   ],
+   "plates": {
+    "fov": [
+     18,
+     13.1,
+     9.5,
+     6.9,
+     5,
+     3.6
+    ],
+    "height": 1080
+   },
+   "what": "Cole Hall's cupolas, then over them to Midtown",
+   "shadow": {
+    "at": [
+     -120,
+     -90,
+     140
+    ],
+    "half": 120
+   },
+   "high": true,
+   "words": [],
+   "look": {
+    "words": "amber sky, red roofs; at the end harder, so that the city stands clear of the haze",
+    "numbers": {
+     "exposure": 1.02,
+     "contrast": 1.0,
+     "sat": 1.08,
+     "warm": 0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.7,
+     "sky_to": 0.55,
+     "sky_colour": "#d08a58"
+    },
+    "numbers_end": {
+     "exposure": 1.03,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.2,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.5,
+     "pivot": 0.85,
+     "sky": 0.55,
+     "sky_to": 0.75,
+     "sky_colour": "#d08a58"
+    }
+   }
+  },
+  {
+   "name": "card_no_people",
+   "bar": 28,
+   "beat": 1,
+   "first": 1296,
+   "frames": 48,
+   "last": 1343,
+   "kind": "card",
+   "card": "no_people",
+   "words": [
+    {
+     "text": "This film contains no people.",
+     "first": 1296,
+     "last": 1343,
+     "bar": 28,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "locals_snow",
+   "bar": 29,
+   "beat": 1,
+   "first": 1344,
+   "frames": 48,
+   "last": 1391,
+   "kind": "model",
+   "still": "fig5",
+   "camera": "fixed tripod",
+   "pos": [
+    [
+     -171.2,
+     -76.6,
+     131.7
+    ]
+   ],
+   "look_at": [
+    [
+     -175.8,
+     -85.2,
+     131.4
+    ]
+   ],
+   "fov": [
+    40,
+    40
+   ],
+   "time": "2027-01-20T22:14:00Z",
+   "weather": {
+    "set": "snow",
+    "from": 12,
+    "wind": 0
+   },
+   "light": "dusk, lamps on",
+   "season": "January",
+   "what": "the camera of bar 13 again, half a year later",
+   "shadow": {
+    "at": [
+     -175,
+     -84,
+     131
+    ],
+    "half": 40
+   },
+   "words": [
+    {
+     "text": "The locals have not moved.",
+     "first": 1344,
+     "last": 1391,
+     "bar": 29,
+     "beat": 1,
+     "on": "picture",
+     "size": 108,
+     "x": 720,
+     "y": 180,
+     "align": "center"
+    }
+   ],
+   "look": {
+    "words": "blue dusk, warm lamps",
+    "numbers": {
+     "exposure": 1.15,
+     "contrast": 1.15,
+     "sat": 1.0,
+     "warm": -0.5,
+     "fade": 1.0,
+     "weave": 1.0,
+     "grain": 1.0,
+     "dust": 1.0,
+     "soft": 1.0,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  },
+  {
+   "name": "end",
+   "bar": 30,
+   "beat": 1,
+   "first": 1392,
+   "frames": 144,
+   "last": 1535,
+   "kind": "card",
+   "card": "end",
+   "words": [
+    {
+     "text": "Montclair State University",
+     "first": 1395,
+     "last": 1535,
+     "bar": 30,
+     "beat": 1,
+     "on": "card"
+    },
+    {
+     "text": "Open at all hours. Bring a browser.",
+     "first": 1419,
+     "last": 1535,
+     "bar": 30,
+     "beat": 3,
+     "on": "card"
+    },
+    {
+     "text": "jamditis.github.io/campus-explorer",
+     "first": 1443,
+     "last": 1535,
+     "bar": 31,
+     "beat": 1,
+     "on": "card"
+    }
+   ],
+   "look": {
+    "words": "a painted card on the same print: no more blur at the corners than the letters bear",
+    "numbers": {
+     "exposure": 1.0,
+     "contrast": 1.0,
+     "sat": 1.0,
+     "warm": 0.0,
+     "fade": 1.0,
+     "weave": 0.3,
+     "grain": 1.0,
+     "dust": 0.8,
+     "soft": 0.4,
+     "green": 1.0,
+     "punch": 1.0,
+     "pivot": 0.7,
+     "sky": 0.0,
+     "sky_to": 0.5,
+     "sky_colour": "#4f9aa6"
+    }
+   }
+  }
+ ]
+}

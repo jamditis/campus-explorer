@@ -17,13 +17,14 @@ export function installStage() {
   let box = null, shadowKey = '', pending = true, shadowLive = false;
   /** The shadow map covers the shot's own box: it stands still, so its edges do not crawl, and is drawn again only when the light, a train or the trees change. */
   look.update = (target, settle) => {
+    if (film.beat !== null) look.beacons.beat(film.beat); // else the red lamps of a tall tower keep the viewer's own clock
     update(target, settle);
     if (!box) return;
     const d = new THREE.Vector3().subVectors(sun.position, sun.target.position).normalize(), sc = sun.shadow.camera, h = box.half, R = h * 1.5 + 160;
     sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.near = 10; sc.far = 10 + 2 * R; sc.updateProjectionMatrix();
     sun.target.position.set(...box.focus); sun.position.set(...box.focus).addScaledVector(d, R + 10); sun.target.updateMatrixWorld();
     const texel = 2 * h / sun.shadow.mapSize.x; // the viewer's bias is for a box 4 km deep; this one is as deep as it must be, so shadows meet the feet of things
-    sun.shadow.bias = -(d.y > 0.9 ? 0.4 + 0.7 * texel : 0.06 + 0.8 * texel) / (2 * R);
+    sun.shadow.bias = -(d.y > 0.9 ? 0.4 + 0.7 * texel : 0.06 + (box.slack ? box.slack * Math.min(4, Math.sqrt(1 - d.y * d.y) / Math.max(d.y, 0.01)) : 0.8) * texel) / (2 * R); // `slack`: seen from high up over a coarse map, flat lawns would show bands of their own shade
     const key = `${box.focus}|${h}|${d.toArray().map(v => v.toFixed(4))}`;
     if (key !== shadowKey) { pending = true; shadowKey = key; }
     sun.shadow.needsUpdate = pending;
@@ -108,7 +109,7 @@ export function installStage() {
 
   // ---- the land under the land ----
   // The far ground ends 6 to 12 km off in the north-east and 20 to 30 km off elsewhere, so from above the horizon steps
-  // down there. A disc of the same ground under all of it goes on to the horizon; a gap in the near ground shows it too, not sky. Drawn last, so it is shaded only where it shows.
+  // down there. A disc of the same ground under all of it goes on to the horizon; a gap in the near ground shows it too, not sky.
   let floor = null;
   function layFloor() {
     if (!floor) {
@@ -133,27 +134,30 @@ export function installStage() {
   }
 
   // ---- a shot ----
-  let shot = null, wanted = null, small = null;
+  let shot = null, wanted = null, small = null, leavesTill = 0;
   const busy = () => {
     const why = [], t = c.trees.stats;
     if (app.renderer.getContext().isContextLost()) why.push('context');
     if (world.levels.loading || world.tiles.some(q => q.state === 'loading')) why.push('tiles');
     if (wanted && !wanted.every(([x, z]) => world.isLoaded(x, z))) { wanted.forEach(([x, z]) => world.prioritize(x, z)); why.push('ground'); }
     for (const t of near) world.prioritize(...t.center); // else the viewer lets them go a minute after it was asked
-    if (near.some(t => t.state !== 'ready' && !(t.fails > 2))) why.push('buildings');
+    if (near.some(t => t.state !== 'ready' && !(t.fails > 2) && !(t.late && performance.now() > leavesTill))) why.push('buildings'); // the shrubs' leaves have a file of their own that comes last or, far from the walker, never
     if (app.weather.ready === false) why.push('weather');
     if (!t.grown || t.grown.waiting) why.push('trees');
     if (app.trains === undefined) why.push('trains');
     return why;
   };
   /** Resolves when nothing has been on its way for `quiet` ms; false after `ms`. */
-  const settle = async (quiet = 250, ms = 240000) => {
+  const settle = async (quiet = 250, ms = 150000) => {
     let since = performance.now(), n = 0; const frame = () => { n++; if (n < 4) requestAnimationFrame(frame); }; requestAnimationFrame(frame);
     const ok = await until(() => { if (busy().length) since = performance.now(); return n >= 4 && performance.now() - since >= quiet; }, ms);
     if (!ok) film.late.push(busy().join(' ')); return ok;
   };
   const pose = s => {
-    app.setLens(s.fov, { near: s.near }); camera.position.set(...s.pos); controls.target.set(...s.look); camera.lookAt(controls.target); camera.updateMatrixWorld();
+    app.setLens(s.fov, { near: s.near }); camera.position.set(...s.pos); controls.target.set(...s.look);
+    if (s.up == null) camera.lookAt(controls.target); else { camera.up.set(Math.sin(s.up), 0, -Math.cos(s.up)); camera.lookAt(controls.target); camera.up.set(0, 1, 0); } // straight down: the frame's upper edge to a compass bearing
+    if (s.roll) camera.rotateZ(s.roll);
+    camera.updateMatrixWorld();
   };
   // what a frame's light is made of: the sun, the weather's clock, the wind's, the trains'
   function light(s) {
@@ -171,8 +175,9 @@ export function installStage() {
   const dot = new THREE.WebGLRenderTarget(1, 1);
   async function shade(s) {
     if (shadowLive || shot.lapse) return;
-    pose(s); camera.projectionMatrix.makeOrthographic(-5000, 5000, 5000, -5000, -5000, 5000); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); // all round, behind the eye too
-    await settle(800); light(s); look.update(controls.target, true); c.trees.update(true, true); sun.shadow.needsUpdate = true;
+    pose(s); const c0 = new THREE.Vector3(...box.focus).applyMatrix4(camera.matrixWorldInverse), R = box.half * 1.5 + 200; // all trees whose shadow can fall into the box, behind the eye too
+    camera.projectionMatrix.makeOrthographic(c0.x - R, c0.x + R, c0.y + R, c0.y - R, -5000, 5000); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    step('shade: settle'); await settle(800); step('shade: draw'); light(s); look.update(controls.target, true); c.trees.update(true, true); sun.shadow.needsUpdate = true;
     app.renderer.setRenderTarget(dot); app.renderer.render(app.scene, camera); app.renderer.setRenderTarget(null);
     pending = false; camera.updateProjectionMatrix(); c.trees.update(true, true);
   }
@@ -199,8 +204,11 @@ export function installStage() {
     for (let p = 0; p < sum.length; p++) im.data[p] = 255 * (sum[p] / states.length) ** (1 / 2.2);
     g.putImageData(im, 0, 0); return to;
   }
+  let last = performance.now();
+  function step(name) { const now = performance.now(); if (film.step) film.steps.push(`${film.step} ${((now - last) / 1000).toFixed(1)}`); film.step = name; last = now; }
   const film = window.__film = {
-    samples: 4, jpeg: 0, size: null, late: [], settle, busy,
+    step: '', steps: [], state: () => ({ step: film.step, sec: Math.round((performance.now() - last) / 1000), busy: busy(), near: near.filter(t => t.state !== 'ready').map(t => `${t.file}:${t.state}`).slice(0, 4), shadow: sun.shadow.mapSize.x }),
+    samples: 4, beat: null, jpeg: 0, size: null, late: [], settle, busy,
     /** Make a shot ready, seen from its first state `s`: weather, light, season, the shadows, the grass, the tiles it needs. */
     async stage(next, s) {
       shot = next; pending = true; shadowKey = ''; box = next.shadow; shadowLive = !!next.shadowLive; wanted = next.spots ?? null;
@@ -210,17 +218,17 @@ export function installStage() {
       app.weather.set(next.weather?.set ?? 'clear', { seconds: 0, after: next.weather?.after ?? null, amount: next.weather?.amount ?? 1 });
       if (next.lapse) look.setLapse(k => app.setTime(new Date(next.lapse[0] + (next.lapse[1] - next.lapse[0]) * k), { step: true }));
       app.setTime(new Date(s.time)); app.weather.hold(s.clock);
-      await holdTiles(next.hold);
+      await holdTiles(next.hold); leavesTill = performance.now() + 12000;
       c.trees.setLite(false); // the trees of a desktop, on the light profile too
       for (const [x, z] of wanted ?? []) world.prioritize(x, z);
-      app.refreshView(); await settle(); await sow(next.grass); await settle(800); mendWires(); await shade(s);
+      step('stage: settle'); app.refreshView(); await settle(); step('stage: grass'); await sow(next.grass); step('stage: settle 2'); await settle(800); step('stage: wires'); mendWires(); await shade(s); step('staged');
     },
     /**
      * Take a state on, let what it asks for come in, and draw it once. `more`: states a moment later, for motion blur;
      * the picture is then the mean of them all, in linear light. Resolves with it in base64 (PNG, or JPEG of quality `film.jpeg`).
      */
     async frame(s, more = []) {
-      pose(s); light(s); app.refreshView(); await settle(s.quiet ?? 120);
+      film.beat = s.beat ?? null; pose(s); light(s); app.refreshView(); step('frame: settle'); await settle(s.quiet ?? 120); step('frame: draw');
       const t0 = performance.now();
       if (shadowLive) pending = true;
       const to = more.length ? await mean([s, ...more]) : draw(s);

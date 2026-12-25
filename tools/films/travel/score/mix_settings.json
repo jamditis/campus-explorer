@@ -1,0 +1,110 @@
+{
+ "gain_db": {
+  "piano": 1.5,
+  "bass": -0.6,
+  "vibes": 1.2,
+  "drums": 0,
+  "reed": -9.5,
+  "extra": 6.5,
+  "rain": 5
+ },
+ "kit_db": {
+  "stir": 0,
+  "tap": 1.5,
+  "wire": 1,
+  "ride": 0,
+  "hat": 0,
+  "kick": 0,
+  "cym": 0
+ },
+ "pan": {
+  "piano": -0.16,
+  "bass": 0.03,
+  "vibes": 0.24
+ },
+ "wet_db": {
+  "piano": -13,
+  "bass": -22,
+  "vibes": -12,
+  "drums": -14,
+  "reed": -10,
+  "extra": -14
+ },
+ "eq": {
+  "piano": [
+   [
+    "high",
+    80
+   ],
+   [
+    "bell",
+    740,
+    -2.0,
+    0.7
+   ]
+  ],
+  "bass": [
+   [
+    "high",
+    38
+   ],
+   [
+    "bell",
+    160,
+    1.5,
+    0.8
+   ],
+   [
+    "bell",
+    900,
+    2.5,
+    0.8
+   ]
+  ],
+  "vibes": [
+   [
+    "high",
+    160
+   ],
+   [
+    "bell",
+    800,
+    -2.0,
+    0.8
+   ]
+  ],
+  "drums": [
+   [
+    "high",
+    45
+   ]
+  ],
+  "reed": [
+   [
+    "high",
+    250
+   ],
+   [
+    "low",
+    5000
+   ]
+  ]
+ },
+ "master_eq": [
+  [
+   180,
+   1.5,
+   0.7
+  ],
+  [
+   720,
+   -1.5,
+   0.8
+  ]
+ ],
+ "drive_db": 0,
+ "noise_db": -58,
+ "projector_db": -35.5,
+ "lufs": -16.0,
+ "true_peak": -1.5
+}

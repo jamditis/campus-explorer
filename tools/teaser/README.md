@@ -1,8 +1,9 @@
 # Trailer
 
 A film of the campus, shot frame by frame in the project's own viewer (headless Chromium, software WebGL). Two cuts from
-one plan: wide (75 seconds, 1920 x 804) and tall (30 seconds, 1080 x 1920, its own cameras). Frames, films, sound and
-fonts are renders or media: they go only to the folder you name, never into the repository.
+one plan: wide (75 seconds, 1920 x 804) and tall (30 seconds, 1080 x 1920, its own cameras). Frames and films are
+renders: they go only to the folder you name, never into the repository. The finished music lies in
+[`tools/films/grand/`](../films/README.md), beside the three other films, which use this folder's page helpers.
 
 ```sh
 tools/web-export/site.sh      # the viewer with its built models in _site/
@@ -12,8 +13,8 @@ python3 tools/teaser/finish.py /tmp/trailer-small --cut wide --sheet
 # 2. the real thing (hours); run the same line again after a stop and it carries on
 node tools/teaser/capture.mjs /tmp/trailer --cut wide --site _site --profile lite --jpeg 0.97
 node tools/teaser/capture.mjs /tmp/trailer --cut tall --site _site --profile lite --jpeg 0.97
-# 3. grade, words, encode, with the mix from tools/teaser/sound
-python3 tools/teaser/finish.py /tmp/trailer --cut wide --audio MIX.wav --sheet
+# 3. grade, words, encode, with the finished mix (made by tools/teaser/sound)
+python3 tools/teaser/finish.py /tmp/trailer --cut wide --audio tools/films/grand/wide.m4a --sheet
 ```
 
 The capture needs Playwright with Chromium as the viewer's tests do (`PLAYWRIGHT_PATH`, `CHROME_PATH`, not as root);

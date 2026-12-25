@@ -12,3 +12,5 @@ select = ["E", "F", "I", "UP", "B"]
 [lint.per-file-ignores]
 # Box-side export helpers copied from the modelling box; terse by design.
 "tools/web-export/*.py" = ["E402", "E501", "E712", "E731", "E741", "UP031"]
+# The films' looks, cards and scores: long one-off drawing and signal code, frozen with the approved cuts.
+"tools/films/**/*.py" = ["B007", "B023", "E402", "E501", "E731", "E741", "F403", "F405", "UP031", "UP038"]

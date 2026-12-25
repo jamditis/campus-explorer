@@ -7,7 +7,7 @@ piano, string section or drum, brought to pitch and placed in the measured acous
 No musicians recorded this piece, no sound is synthesised, and nobody else's music is used. Who recorded
 what, and under which licence, is in [CREDITS.md](CREDITS.md); publish its credit block with the film.
 
-Audio is media, not source: recordings, samples and mixes stay out of the repository.
+The finished mixes lie in `tools/films/grand/` (`wide.m4a`, `tall.m4a`). Recordings, samples and stems stay out of the repository.
 
 | File | What it does |
 |---|---|

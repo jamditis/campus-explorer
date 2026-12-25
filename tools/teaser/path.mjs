@@ -3,6 +3,8 @@
 // it (tests/teaser.test.mjs). The camera's spline and its speed are the viewer's own (its film uses the same).
 import { lerp, clamp01, splineOf, travel } from '../../viewer/shot-math.js';
 
+const DEG = Math.PI / 180;
+
 /** Flat at both ends. */
 export const smooth = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
 
@@ -24,16 +26,40 @@ export function frameAt(frame, shots, fps) {
 }
 
 /**
+ * The values of `keys` ([t, value, ...], t rising) at `t`, each on a smooth curve of its own through its keys: it never
+ * runs past a key, and stands still where it turns back (a monotone cubic, Fritsch and Carlson).
+ */
+export function keyed(keys, t) {
+  const n = keys.length - 1, x = Math.min(keys[n][0], Math.max(keys[0][0], t));
+  let i = 0; while (i < n - 1 && keys[i + 1][0] <= x) i++;
+  const h = j => keys[j + 1][0] - keys[j][0], rise = (j, c) => (keys[j + 1][c] - keys[j][c]) / h(j);
+  const slope = (j, c) => {
+    if (j === 0 || j === n) return rise(j ? n - 1 : 0, c);
+    const a = rise(j - 1, c), b = rise(j, c), p = h(j) * 2 + h(j - 1), q = h(j) + h(j - 1) * 2;
+    return a * b <= 0 ? 0 : (p + q) / (p / a + q / b);
+  };
+  const u = (x - keys[i][0]) / h(i);
+  return keys[i].slice(1).map((v, k) => {
+    const c = k + 1, w = keys[i + 1][c], a = slope(i, c) * h(i), b = slope(i + 1, c) * h(i);
+    return v + u * (a + u * (3 * (w - v) - 2 * a - b + u * (a + b - 2 * (w - v))));
+  });
+}
+
+/**
  * The camera of a shot at `t` (0 to 1): { pos, look, fov }, places in world coordinates [east, north, up]. A shot that is
  * one part of a longer move has `move` and `span` [from, to] of that move: the cut falls in the middle of it and the
- * camera goes on across it. `ends`: the speed at the start and the end, as shares of the mean speed. `fov`: the vertical
- * lens in degrees, or a list of [t, fov] with a soft turn from one to the next.
+ * camera goes on across it. `ends`: the speed at the start and the end, as shares of the mean speed. It looks along the
+ * spline `look`, or where `aim` says: keys [t, bearing, pitch] in degrees, for a view that must stand in the frame just
+ * so. `fov`: the vertical lens in degrees, or a list of [t, fov] with a soft turn from one to the next.
  */
 export function cameraAt(shot, t) {
   if (shot.move) return cameraAt(shot.move, lerp(shot.span[0], shot.span[1], t));
-  const k = travel(t, ...(shot.ends ?? [0.7, 0.7]));
-  return { pos: splineOf(shot.pos).at(k), look: splineOf(shot.look ?? shot.pos).at(k), fov: lensAt(shot.fov, t) };
+  const k = travel(t, ...(shot.ends ?? [0.7, 0.7])), pos = splineOf(shot.pos).at(k);
+  return { pos, look: shot.aim ? ahead(pos, ...keyed(shot.aim, t)) : splineOf(shot.look ?? shot.pos).at(k), fov: lensAt(shot.fov, t) };
 }
+
+/** The point 500 m from `pos` toward a bearing (degrees, clockwise from north) and a pitch. */
+const ahead = (pos, bearing, pitch) => [Math.sin(bearing * DEG) * Math.cos(pitch * DEG), Math.cos(bearing * DEG) * Math.cos(pitch * DEG), Math.sin(pitch * DEG)].map((v, i) => pos[i] + 500 * v);
 
 /** How far down the frame the horizon stands (0 at its top, 1 at its bottom) for a camera of cameraAt; `floor`: the height of the far land, metres. */
 export function horizonAt({ pos, look, fov }, floor = 20) {

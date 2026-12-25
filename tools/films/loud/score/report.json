@@ -1,0 +1,884 @@
+{
+ "title": "Fast and loud",
+ "clock": "144 a minute, 24 frames a second: beat 10 frames, bar 40 frames",
+ "length_s": 36.666666666666664,
+ "length_frames": 880,
+ "silence_s": [
+  2.5,
+  3.3333
+ ],
+ "last_sound_s": 36.4976,
+ "master": {
+  "seconds": 36.666666666666664,
+  "samples": 1760000,
+  "wav": {
+   "integrated_lufs": -14.0,
+   "lra_lu": 4.5,
+   "true_peak_dbtp": -2.3
+  },
+  "m4a": {
+   "integrated_lufs": -14.0,
+   "lra_lu": 4.5,
+   "true_peak_dbtp": -1.8
+  },
+  "master_gain_db": -5.9,
+  "limiter_max_db": 2.34,
+  "limiter_time_over_1db": 0.0555,
+  "glue_max_db": 4.12
+ },
+ "files": {
+  "loud.wav": "28af864bd67384fdfb4e303aa3fbfc5c43d051319accc55629391094263aec0c",
+  "loud.m4a": "bfd28bd209aa8a5f2283a95a40d6e8573531322bb4f67b8fe0e2c35c38752349"
+ },
+ "measured": {
+  "lufs_by_bar": {
+   "1": -23.9,
+   "2": -18.5,
+   "3": -14.4,
+   "4": -14.6,
+   "5": -14.0,
+   "6": -13.9,
+   "7": -14.3,
+   "8": -14.1,
+   "9": -14.8,
+   "10": -13.6,
+   "11": -20.6,
+   "12": -18.2,
+   "13": -12.8,
+   "14": -12.8,
+   "15": -12.9,
+   "16": -13.5,
+   "17": -12.5,
+   "18": -12.6,
+   "19": -12.0,
+   "20": -12.4,
+   "21": -13.5,
+   "22": -23.0
+  },
+  "bands drop 1": {
+   "31": -7.8,
+   "63": 0.0,
+   "125": -5.7,
+   "250": -6.6,
+   "500": -8.8,
+   "1k": -10.1,
+   "2k": -10.9,
+   "4k": -13.9,
+   "8k": -18.5,
+   "16k": -25.5
+  },
+  "bands feature": {
+   "31": -8.6,
+   "63": 0.0,
+   "125": -5.1,
+   "250": -6.5,
+   "500": -9.2,
+   "1k": -10.7,
+   "2k": -11.4,
+   "4k": -15.0,
+   "8k": -19.3,
+   "16k": -26.5
+  },
+  "bands break": {
+   "31": -7.8,
+   "63": 0.0,
+   "125": -10.2,
+   "250": -1.9,
+   "500": 1.6,
+   "1k": -3.4,
+   "2k": -8.9,
+   "4k": -11.0,
+   "8k": -15.6,
+   "16k": -28.3
+  },
+  "bands drop 2": {
+   "31": -11.3,
+   "63": 0.0,
+   "125": -5.2,
+   "250": -6.6,
+   "500": -8.6,
+   "1k": -9.0,
+   "2k": -10.5,
+   "4k": -13.8,
+   "8k": -18.2,
+   "16k": -23.5
+  },
+  "bands end": {
+   "31": 4.4,
+   "63": 0.0,
+   "125": -4.0,
+   "250": -7.0,
+   "500": -1.4,
+   "1k": -4.6,
+   "2k": -9.4,
+   "4k": -11.7,
+   "8k": -16.2,
+   "16k": -21.6
+  },
+  "mono_loss_db": -0.43,
+  "correlation": 0.812,
+  "bass_correlation": 0.981,
+  "mono_loss_by_band": {
+   "31": -0.0,
+   "63": -0.0,
+   "125": -0.3,
+   "250": -1.0,
+   "500": -1.3,
+   "1k": -1.2,
+   "2k": -1.0,
+   "4k": -1.4,
+   "8k": -1.6,
+   "16k": -2.5
+  },
+  "silence_peak": 0.0,
+  "last_sound_s": 36.4976,
+  "length_s": 36.666666666666664,
+  "samples": 1760000,
+  "last_above_minus60_s": 36.432,
+  "clipped": 0,
+  "click_candidates_s": [],
+  "onsets": {
+   "snares": {
+    "n": 137,
+    "median_ms": -2.8,
+    "p95_abs_ms": 6.7,
+    "max_abs_ms": 8.0
+   },
+   "tenors": {
+    "n": 115,
+    "median_ms": -1.0,
+    "p95_abs_ms": 3.9,
+    "max_abs_ms": 6.2
+   },
+   "bassdrums": {
+    "n": 123,
+    "median_ms": -2.5,
+    "p95_abs_ms": 5.3,
+    "max_abs_ms": 6.8
+   },
+   "kick": {
+    "n": 79,
+    "median_ms": -0.8,
+    "p95_abs_ms": 3.2,
+    "max_abs_ms": 3.8
+   },
+   "cymbals": {
+    "n": 49,
+    "median_ms": -1.2,
+    "p95_abs_ms": 9.4,
+    "max_abs_ms": 13.8
+   }
+  },
+  "onsets_hidden": {
+   "cymbals": 10
+  },
+  "pitch": {
+   "tpt1": {
+    "notes": 73,
+    "median_cents": 0.1,
+    "worst_cents": -8.4,
+    "worst_at": [
+     14,
+     4.0
+    ],
+    "onset_median_ms": 4.0,
+    "onset_p95_ms": 10.0,
+    "onsets_seen": 47
+   },
+   "tpt2": {
+    "notes": 73,
+    "median_cents": 1.3,
+    "worst_cents": 9.2,
+    "worst_at": [
+     19,
+     14.0
+    ],
+    "onset_median_ms": 6.0,
+    "onset_p95_ms": 15.0,
+    "onsets_seen": 46
+   },
+   "hn": {
+    "notes": 73,
+    "median_cents": -2.5,
+    "worst_cents": -14.9,
+    "worst_at": [
+     8,
+     6.0
+    ],
+    "onset_median_ms": 6.0,
+    "onset_p95_ms": 15.6,
+    "onsets_seen": 65
+   },
+   "tbn1": {
+    "notes": 73,
+    "median_cents": 0.6,
+    "worst_cents": 13.9,
+    "worst_at": [
+     9,
+     8.0
+    ],
+    "onset_median_ms": 6.0,
+    "onset_p95_ms": 14.6,
+    "onsets_seen": 68
+   },
+   "tbn2": {
+    "notes": 73,
+    "median_cents": 0.5,
+    "worst_cents": 13.6,
+    "worst_at": [
+     4,
+     8.0
+    ],
+    "onset_median_ms": 10.0,
+    "onset_p95_ms": 18.0,
+    "onsets_seen": 67
+   },
+   "tuba": {
+    "notes": 69,
+    "median_cents": 1.4,
+    "worst_cents": 18.9,
+    "worst_at": [
+     19,
+     6.0
+    ],
+    "onset_median_ms": -1.0,
+    "onset_p95_ms": 22.0,
+    "onsets_seen": 62
+   },
+   "voxhook": {
+    "notes": 40,
+    "median_cents": 0.6,
+    "worst_cents": 7.5,
+    "worst_at": [
+     16,
+     2.0
+    ],
+    "onset_median_ms": 2.0,
+    "onset_p95_ms": 18.6,
+    "onsets_seen": 35
+   }
+  },
+  "kick_over_bass_first_60ms_db": [
+   7.5,
+   5.5
+  ],
+  "bass_over_kick_after_160ms_db": [
+   7.9,
+   6.3
+  ],
+  "phone_stems_below_mix_lu": {
+   "snares": -4.8,
+   "tenors": -11.6,
+   "bassdrums": -14.1,
+   "cymbals": -13.5,
+   "kick": -16.5,
+   "bass": -10.1,
+   "brass": -4.5,
+   "fx": -14.2
+  },
+  "hook_over_rest_400_3000_db": {
+   "3": -0.0,
+   "4": -1.7,
+   "5": -0.8,
+   "6": -3.0,
+   "13": -0.5,
+   "14": -0.8,
+   "15": -0.8,
+   "17": 0.5,
+   "18": -1.1,
+   "19": 0.5,
+   "20": 0.4
+  }
+ },
+ "main_hits": [
+  {
+   "at": "1.1",
+   "s": 0.0,
+   "frame": 0.0,
+   "what": [
+    "breath starts",
+    "bell"
+   ]
+  },
+  {
+   "at": "3.1",
+   "s": 3.3333,
+   "frame": 80.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "impact"
+   ]
+  },
+  {
+   "at": "3.3",
+   "s": 4.1667,
+   "frame": 100.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (half)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "4.1",
+   "s": 5.0,
+   "frame": 120.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "4.2",
+   "s": 5.4167,
+   "frame": 130.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Ab4"
+   ]
+  },
+  {
+   "at": "4.3",
+   "s": 5.8333,
+   "frame": 140.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass F4"
+   ]
+  },
+  {
+   "at": "4.4",
+   "s": 6.25,
+   "frame": 150.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass E4"
+   ]
+  },
+  {
+   "at": "5.1",
+   "s": 6.6667,
+   "frame": 160.0,
+   "what": [
+    "kick",
+    "crash (half)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "5.3",
+   "s": 7.5,
+   "frame": 180.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "6.3",
+   "s": 9.1667,
+   "frame": 220.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "thunder"
+   ]
+  },
+  {
+   "at": "7.4",
+   "s": 11.25,
+   "frame": 270.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "8.1",
+   "s": 11.6667,
+   "frame": 280.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "whip ends",
+    "impact"
+   ]
+  },
+  {
+   "at": "8.3",
+   "s": 12.5,
+   "frame": 300.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Db5"
+   ]
+  },
+  {
+   "at": "9.1",
+   "s": 13.3333,
+   "frame": 320.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Ab4",
+    "rise starts"
+   ]
+  },
+  {
+   "at": "9.2",
+   "s": 13.75,
+   "frame": 330.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "9.3",
+   "s": 14.1667,
+   "frame": 340.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "9.4",
+   "s": 14.5833,
+   "frame": 350.0,
+   "what": [
+    "kick",
+    "rimshot",
+    "bass drums, all",
+    "brass Db5",
+    "bell"
+   ]
+  },
+  {
+   "at": "10.1",
+   "s": 15.0,
+   "frame": 360.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "10.3",
+   "s": 15.8333,
+   "frame": 380.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (half)",
+    "rimshot",
+    "bass drums, all",
+    "brass G4"
+   ]
+  },
+  {
+   "at": "10.4",
+   "s": 16.25,
+   "frame": 390.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "flam",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "10.4+2/16",
+   "s": 16.4583,
+   "frame": 395.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "13.1",
+   "s": 20.0,
+   "frame": 480.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "impact"
+   ]
+  },
+  {
+   "at": "13.3",
+   "s": 20.8333,
+   "frame": 500.0,
+   "what": [
+    "kick",
+    "crash (half)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4",
+    "impact"
+   ]
+  },
+  {
+   "at": "14.1",
+   "s": 21.6667,
+   "frame": 520.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "14.2",
+   "s": 22.0833,
+   "frame": 530.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "14.3",
+   "s": 22.5,
+   "frame": 540.0,
+   "what": [
+    "kick",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Db5"
+   ]
+  },
+  {
+   "at": "14.4",
+   "s": 22.9167,
+   "frame": 550.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "14.4+2/16",
+   "s": 23.125,
+   "frame": 555.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "15.2",
+   "s": 23.75,
+   "frame": 570.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "rimshot",
+    "bass drums, all",
+    "brass F4"
+   ]
+  },
+  {
+   "at": "15.4",
+   "s": 24.5833,
+   "frame": 590.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "flam",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "16.4",
+   "s": 26.25,
+   "frame": 630.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "rise ends"
+   ]
+  },
+  {
+   "at": "17.1",
+   "s": 26.6667,
+   "frame": 640.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "impact"
+   ]
+  },
+  {
+   "at": "17.3",
+   "s": 27.5,
+   "frame": 660.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass Db5",
+    "whip ends"
+   ]
+  },
+  {
+   "at": "18.1",
+   "s": 28.3333,
+   "frame": 680.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5"
+   ]
+  },
+  {
+   "at": "18.3",
+   "s": 29.1667,
+   "frame": 700.0,
+   "what": [
+    "kick",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass Eb5",
+    "rise starts"
+   ]
+  },
+  {
+   "at": "19.1",
+   "s": 30.0,
+   "frame": 720.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass C5",
+    "rise ends",
+    "impact"
+   ]
+  },
+  {
+   "at": "19.1+3/16",
+   "s": 30.3125,
+   "frame": 727.5,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Ab4"
+   ]
+  },
+  {
+   "at": "19.2+2/16",
+   "s": 30.625,
+   "frame": 735.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass F4"
+   ]
+  },
+  {
+   "at": "19.3",
+   "s": 30.8333,
+   "frame": 740.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass Db5",
+    "impact"
+   ]
+  },
+  {
+   "at": "19.3+3/16",
+   "s": 31.1458,
+   "frame": 747.5,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass Bb4"
+   ]
+  },
+  {
+   "at": "19.4+2/16",
+   "s": 31.4583,
+   "frame": 755.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all",
+    "brass F4"
+   ]
+  },
+  {
+   "at": "20.1",
+   "s": 31.6667,
+   "frame": 760.0,
+   "what": [
+    "kick",
+    "rimshot",
+    "bass drums, all",
+    "brass Eb5",
+    "rise starts"
+   ]
+  },
+  {
+   "at": "20.3",
+   "s": 32.5,
+   "frame": 780.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "rimshot",
+    "bass drums, all",
+    "brass E5"
+   ]
+  },
+  {
+   "at": "20.4",
+   "s": 32.9167,
+   "frame": 790.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all"
+   ]
+  },
+  {
+   "at": "20.4+2/16",
+   "s": 33.125,
+   "frame": 795.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash (choked)",
+    "rimshot",
+    "bass drums, all"
+   ]
+  },
+  {
+   "at": "21.1",
+   "s": 33.3333,
+   "frame": 800.0,
+   "what": [
+    "kick",
+    "backbeat",
+    "crash",
+    "rimshot",
+    "bass drums, all",
+    "brass F5",
+    "impact"
+   ]
+  }
+ ],
+ "rewritten_bars": {
+  "7": "had no pulse of its own: now a train, bass in sixteenth octaves, two horn calls on 7.3 and 7.4",
+  "10": "the top line sank before the break: now the hook over the dominant, and the brass hands its C to the voice",
+  "14": "the hook fought the picture's stroke per arch: now pairs of falling thirds, a step higher on each beat"
+ },
+ "rebuild": "prog/fetch.sh SRC (needs SRC/trees file lists), then prog/render.py SRC OUT, prog/mix.py OUT, prog/solo.py SRC OUT, prog/check.py OUT --pics"
+}

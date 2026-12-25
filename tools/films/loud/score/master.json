@@ -1,0 +1,18 @@
+{
+ "seconds": 36.666666666666664,
+ "samples": 1760000,
+ "wav": {
+  "integrated_lufs": -14.0,
+  "lra_lu": 4.5,
+  "true_peak_dbtp": -2.3
+ },
+ "m4a": {
+  "integrated_lufs": -14.0,
+  "lra_lu": 4.5,
+  "true_peak_dbtp": -1.8
+ },
+ "master_gain_db": -5.9,
+ "limiter_max_db": 2.34,
+ "limiter_time_over_1db": 0.0555,
+ "glue_max_db": 4.12
+}
