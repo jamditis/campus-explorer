@@ -6,7 +6,9 @@
 
 One browser at a time; before it starts, machine.LOCK is taken and 5 GB of memory must be free. Between two shots the browser closes and the lock goes back
 when another film waits for it or when the browser has grown over 4.2 GB; otherwise it goes on with the next of `--group` shots.
-A shot's folder carries a stamp of its cameras and light, so frames of an old plan never mix with new ones."""
+`NIGHT_CUT=tall` in the environment films the vertical cut (cuts.py).
+A shot's folder carries a stamp of its cameras and light and of machine.DRAWN, so frames of an old plan or an old way to draw never mix
+with new ones."""
 
 import argparse
 import fcntl
@@ -23,7 +25,10 @@ sys.path.insert(0, os.path.dirname(N))
 import machine
 from machine import LOCK, free
 
-T = machine.WORK + "/night"
+sys.path.insert(1, N)
+import cuts
+
+T = machine.WORK + "/" + cuts.WORK
 
 
 def log(*a):
@@ -56,11 +61,11 @@ def beat(f):
 
 
 def plan():
-    return json.load(open(N + "/shots.json"))
+    return json.load(open(N + "/" + cuts.SHOTS))
 
 
 def cams():
-    return machine.cameras(H + "/cams.mjs", N + "/shots.json")
+    return machine.cameras(H + "/cams.mjs", N + "/" + cuts.SHOTS)
 
 
 def states(s, C):
@@ -93,6 +98,7 @@ def job_shot(s, C):
         time=s["time"],
         near=s.get("near", 0.3),
         shadow=dict(at=m["look"], half=90, px=1024),
+        hold=s.get("hold") or m["look"],
         spots=[] if s.get("high") else [a["pos"], a["look"], m["look"], b["look"]],
         frames=fr,
     )
@@ -100,7 +106,9 @@ def job_shot(s, C):
 
 def stamp(q):
     return hashlib.sha256(
-        json.dumps([{k: v for k, v in q.items() if k != "frames"}, q["frames"][::7]]).encode()
+        json.dumps(
+            [machine.DRAWN, {k: v for k, v in q.items() if k != "frames"}, q["frames"][::7]]
+        ).encode()
     ).hexdigest()[:8]
 
 
@@ -130,7 +138,7 @@ def nextcam(C, s, f):
 
 def run(job, w, site):
     """One browser. True when all is filmed."""
-    machine.folder("night", str(w), "job")
+    machine.folder(cuts.WORK, str(w), "job")
     ok = True
     with open(LOCK, "a") as lk:
         t = time.time()
@@ -203,15 +211,15 @@ def unfinished(frames, done):
 def film(o):
     P, C = plan(), cams()
     W = o.w
-    Hh = 2 * round(W * 804 / 1920 / 2)
-    names = o.only.split(",") if o.only else [s["name"] for s in P["shots"]]
+    Hh = cuts.height(W)
+    names = machine.chosen(o.only, (s["name"] for s in P["shots"]))
     todo = []
     for s in P["shots"]:
         if s["name"] not in names:
             continue
         q = job_shot(s, C)
         d = folder(W, q)
-        machine.folder("night", str(W), "raw", os.path.basename(d))
+        machine.folder(cuts.WORK, str(W), "raw", os.path.basename(d))
         q["frames"] = [
             f
             for f in q["frames"]
@@ -243,6 +251,7 @@ def film(o):
                 dict(
                     w=W,
                     h=Hh,
+                    sizes=cuts.sizes(W),
                     samples=4,
                     quiet=o.quiet,
                     out=f"{T}/{W}/raw",

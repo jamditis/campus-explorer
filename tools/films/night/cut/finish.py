@@ -8,6 +8,7 @@
 Every finished frame is a function of its number, the raw pictures and the plan. `--follow`: wait for frames that are still being filmed."""
 
 import argparse
+import importlib
 import os
 import subprocess
 import sys
@@ -19,7 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from multiprocessing import Pool
 
+import cuts
 import film as rough
+import machine
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -30,8 +33,9 @@ _ = {}
 
 def setup(w):
     if not _:
-        import cards
         import look
+
+        cards = importlib.import_module(cuts.CARDS)
 
         P, C = rough.plan(), rough.cams()
         _.update(
@@ -41,7 +45,7 @@ def setup(w):
             C=C,
             dirs={s["name"]: rough.folder(w, rough.job_shot(s, C)) for s in P["shots"]},
             w=w,
-            h=2 * round(w * 804 / 1920 / 2),
+            h=cuts.height(w),
         )
     return _
 
@@ -133,7 +137,7 @@ def grade(o):
     P = _["P"]
     fin = o.fin or f"{rough.T}/{o.w}/fin"
     os.makedirs(fin, exist_ok=True)
-    names = o.only.split(",") if o.only else [s["name"] for s in P["shots"]]
+    names = machine.chosen(o.only, (s["name"] for s in P["shots"]))
     fr = o.frames or [
         f
         for s in P["shots"]
@@ -238,7 +242,7 @@ def strip(o):
     fin = o.fin or f"{rough.T}/{o.w}/fin"
     F = [f for f in o.frames if os.path.exists(f"{fin}/{f:04d}.jpg")]
     W = o.tile
-    Hh = round(W * 804 / 1920)
+    Hh = cuts.height(W)
     c = o.cols
     ft = ImageFont.truetype(N + "/fonts/overpass-600.ttf", 14)
     im = Image.new("RGB", (c * (W + 4), -(-len(F) // c) * (Hh + 20)), (20, 20, 20))

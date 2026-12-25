@@ -22,6 +22,7 @@ R = os.path.dirname(os.path.abspath(__file__))
 L = os.path.dirname(R)
 sys.path[:0] = [R, L]
 import film as F
+import machine
 from look import Film
 
 T = F.T
@@ -129,11 +130,11 @@ def shot(a):
 
 def strip(o):
     f = Rough(o.cut, o.w, o.still)
-    names = o.only.split(",") if o.only else None
+    names = machine.chosen(o.only, (s["name"] for s in f.c["shots"]))
     fr = o.frames or [
         n
         for s in f.c["shots"]
-        if s["frames"] and (not names or s["name"] in names)
+        if s["frames"] and s["name"] in names
         for n in range(s["from"] + o.phase, s["from"] + s["frames"], o.step)
     ]
     w = o.cell
@@ -235,7 +236,7 @@ if __name__ == "__main__":
         join(o)
     else:
         f = Rough(o.cut, o.w, o.still)
-        names = o.only.split(",") if o.only else [s["name"] for s in f.c["shots"] if s["frames"]]
+        names = machine.chosen(o.only, (s["name"] for s in f.c["shots"] if s["frames"]))
         with mp.Pool(o.jobs) as p:
             for r in p.imap_unordered(shot, [(o, n) for n in names]):
                 print(r, flush=True)

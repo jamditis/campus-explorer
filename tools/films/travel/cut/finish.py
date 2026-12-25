@@ -1,7 +1,8 @@
 """Finishes the travel film from the filmed pictures: look, words, cards, crest; one segment a shot, then the join with the score.
 finish.py [--raw DIR] [--size 720x540] [--shots a,b] [--jobs 2]       writes SEG/<shot>.mkv (nearly lossless) for the shots named, or all
 finish.py --strip N OUT.jpg                                           a strip of every N-th finished frame instead
-finish.py --join OUT.mp4 [--rate 2780 | --crf 20]                                   all segments and the score to one film"""
+finish.py --join OUT.mp4 [--rate 2780 | --crf 20]                                   all segments and the score to one film
+With CUT=tall the vertical film: --size 1080x1920, and folders of its own."""
 
 import argparse
 import os
@@ -39,9 +40,10 @@ def out(f):
 
 def main():
     global A
+    folder = machine.WORK + ("/travel_tall/" if K.TALL else "/travel/")
     p = argparse.ArgumentParser()
-    p.add_argument("--raw", default=machine.WORK + "/travel/raw")
-    p.add_argument("--seg", default=machine.WORK + "/travel/seg")
+    p.add_argument("--raw", default=folder + "raw")
+    p.add_argument("--seg", default=folder + "seg")
     p.add_argument("--size", default="720x540")
     p.add_argument("--shots", default="")
     p.add_argument("--jobs", type=int, default=2)
@@ -53,6 +55,7 @@ def main():
     p.add_argument("--frames", default="")
     A = p.parse_args()
     W, H = map(int, A.size.split("x"))
+    names = machine.chosen(A.shots, (s["name"] for s in SHOTS))
     if A.join:
         L = A.seg + "/list.txt"
         open(L, "w").write("".join(f"file '{A.seg}/{s['name']}.mkv'\n" for s in SHOTS))
@@ -155,10 +158,7 @@ def main():
             [int(x) for x in A.frames.split(",")]
             if A.frames
             else [
-                f
-                for s in SHOTS
-                if not A.shots or s["name"] in A.shots.split(",")
-                for f in range(s["first"], s["last"] + 1, n)
+                f for s in SHOTS if s["name"] in names for f in range(s["first"], s["last"] + 1, n)
             ]
         )
         with Pool(A.jobs) as P:
@@ -177,7 +177,7 @@ def main():
         return
     os.makedirs(A.seg, exist_ok=True)
     for s in SHOTS:
-        if A.shots and s["name"] not in A.shots.split(","):
+        if s["name"] not in names:
             continue
         t = time.time()
         o = f"{A.seg}/{s['name']}.mkv"

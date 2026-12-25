@@ -311,11 +311,11 @@ def paste(img, mask, x, y, colour, keep=None, alpha=1.0):
     return img
 
 
-def sky_front(raw, step=0.035, near=0.10, clean=0, clouds=False):
+def sky_front(raw, step=0.035, near=0.10, clean=0, clouds=False, k=2):
     """what stands before the sky: 255 where the picture is not sky. Sky is the smooth ground joined to the frame's upper edge, and
-    what has its colour at that height (the holes in a steel tower). `near`: how far a colour may be from the sky's"""
+    what has its colour at that height (the holes in a steel tower). `near`: how far a colour may be from the sky's.
+    `k`: pixels a cell"""
     h, w = raw.shape[:2]
-    k = 2
     s = np.asarray(Image.fromarray(raw).resize((w // k, h // k), Image.BOX), np.float32) / 255
     g = np.zeros(s.shape[:2], np.float32)
     g[1:, :] = np.abs(s[1:] - s[:-1]).max(2)
@@ -348,13 +348,59 @@ def sky_front(raw, step=0.035, near=0.10, clean=0, clouds=False):
     front[last + 1 :] = 1
     if clean:  # stars and dust do not stand before a word
         lab, n = ndimage.label(front > 0.2)
-        small = np.bincount(lab.ravel()) < clean * w * h / (
-            540 * 960
-        )  # `clean` is counted at the size of the rough cut
+        # `clean` is counted in the cells of the small tall cut, 480 rows of them
+        small = np.bincount(lab.ravel()) < clean * (h / k / 480) ** 2
         small[0] = False
         front = np.where(small[lab], 0, front)
     im = Image.fromarray((front * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR)
     return np.asarray(im)
+
+
+def rain_haze(img, share, find=(0.30, 0.42)):
+    """The storm of the wide cut: the sky's dome ends in a straight line on the haze, right under the word. Over `share` of the
+    height above that line the sky goes over into the haze, and the bolt with it. Returns the picture and what stands before the
+    word there: the bolt, soft as its glow. The line is looked for between the two shares of the height in `find`."""
+    h, w = img.shape[:2]
+    px = h / 1080  # the numbers below are pixels of the full size
+    f = img.astype(np.float32)
+    lum = f.mean(2)
+    row = np.median(lum, axis=1)
+    y0, y1 = int(find[0] * h), int(find[1] * h)
+    step = row[y0:y1] - row[y0 + 2 : y1 + 2]
+    if step.max() < 4:  # between the flashes sky and haze are alike
+        return img, np.zeros((h, w), np.uint8)
+    e = y0 + int(np.argmax(step)) + 1  # the row where it gets darker at once
+    n = int(share * h)
+    low = f.copy()  # each side of the line for itself
+    for a, b in ((0, e), (e, e + round(60 * px))):
+        low[a:b] = np.stack(
+            [
+                ndimage.gaussian_filter(f[a:b, :, c], (9 * px, 40 * px), mode="nearest")
+                for c in range(3)
+            ],
+            2,
+        )
+    haze = ndimage.gaussian_filter1d(
+        np.median(f[e + round(8 * px) : e + round(26 * px)], axis=0),
+        80 * px,
+        axis=0,
+        mode="nearest",
+    )[None]
+    y = np.arange(h, dtype=np.float32)[:, None, None]
+    q = np.clip((y - (e - n)) / (n - 4), 0, 1)
+    q = np.where(y < e + 5, q * q * (3 - 2 * q), 0)
+    # what is wide and bright is the bolt: it goes under in the haze, the drops stay
+    glow = ndimage.gaussian_filter(np.clip((f - low).mean(2), 0, None), 7 * px)
+    drops = np.clip((f - low) * 0.8, -10, 26) * np.clip(1.6 - glow / 9, 0, 1)[..., None]
+    out = f * (1 - q) + (haze + drops) * q
+    v = np.clip((lum - 112) / (205 - 112), 0, 1)  # sky and rain are darker than 112
+    v = v * v * (3 - 2 * v) * (1 - q[..., 0]) * (np.arange(h)[:, None] < e)
+    lab, _ = ndimage.label(v > 0.05)
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    v = np.where(size[lab] > 0.0008 * h * w, v, 0)  # the bolt is large, a drop is not
+    bolt = (ndimage.gaussian_filter(v, h / 960) * 255).astype(np.uint8)
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8), bolt
 
 
 def draw_word(img, spec, k, raw=None, keep=None):
@@ -772,13 +818,20 @@ class Film:
                 i = k if side == "in" else k - (s["frames"] - 4)
                 if 0 <= i < 4:
                     img = whip(img, side, i, axis, sign)
+        bolt = None
+        if f.get("haze"):
+            img, bolt = rain_haze(img, f["haze"])
         if words:
             for w in self.c["words"]:
                 if w["from"] <= n < w["to"]:
                     keep = None
-                    if w["mode"] == "behind":
+                    if bolt is not None:
+                        keep = bolt
+                    elif w["mode"] == "behind":
+                        # the bolt's glow stands before the word: at every size the same cells as in the small cut
+                        cell = 2 * max(1, round(self.h / 960)) if s["name"] == "storm" else 2
                         keep = sky_front(
-                            img, clean=w.get("clean", 0), clouds=w.get("clouds", False)
+                            img, clean=w.get("clean", 0), clouds=w.get("clouds", False), k=cell
                         )
                     if "count" in w:
                         w = {

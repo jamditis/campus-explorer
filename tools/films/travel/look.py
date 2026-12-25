@@ -6,7 +6,7 @@ import functools
 
 import cv2
 import numpy as np
-from gouache import H, Layer, W, over, rgb, smooth, text
+from gouache import TALL, H, Layer, W, over, rgb, smooth, text
 
 picture = lambda f: int(f * 3 // 4)  # 18 pictures a second in 24 frames: 1 2 3 3
 source_frame = lambda f: picture(f) * 4 / 3  # the time, in film frames, that picture shows
@@ -36,14 +36,14 @@ _vig = (1 - 0.20 * R2**1.25 * 0.62)[..., None]
 
 def _gate():
     """The projector's gate: a round-cornered hole whose edge is a little out of focus and not quite straight."""
-    r = 58.0
+    r, mx, my = (64.0, 14, 17) if TALL else (58.0, 15, 13)
     q = (
-        np.maximum(np.abs(X - W / 2) - (W / 2 - 15 - r), 0),
-        np.maximum(np.abs(Y - H / 2) - (H / 2 - 13 - r), 0),
+        np.maximum(np.abs(X - W / 2) - (W / 2 - mx - r), 0),
+        np.maximum(np.abs(Y - H / 2) - (H / 2 - my - r), 0),
     )
     d = np.hypot(*q) - r
     n = cv2.resize(
-        np.random.default_rng(3).standard_normal((28, 36)).astype(np.float32),
+        np.random.default_rng(3).standard_normal((48, 27) if TALL else (28, 36)).astype(np.float32),
         (W, H),
         interpolation=cv2.INTER_CUBIC,
     )
@@ -131,7 +131,9 @@ def grade(im, s):
     return v * np.array([1 + w, 1.0, 1 - 1.3 * w], np.float32)
 
 
-def dust(im, p, amount):
+def dust(im, p, amount, clear=()):
+    """Specks, a hair, a scratch, from the picture's number p. `clear`: boxes (x0, y0, x1, y1) that stay free of them, for words."""
+    on = lambda x, y, m: any(a - m < x < c + m and b - m < y < d + m for a, b, c, d in clear)
     r = np.random.default_rng(7000 + p)
     n = r.poisson(1.1 * amount)
     for _ in range(n):
@@ -146,25 +148,14 @@ def dust(im, p, amount):
         S = im[y0 : int(y + m), x0 : int(x + m)]
         h, w = S.shape[:2]
         a = np.zeros((h, w), np.float32)
-        t = r.uniform(0, 6.3, 7)
-        cv2.fillPoly(
-            a,
-            [
-                np.int32(
-                    8
-                    * np.stack(
-                        [
-                            x - x0 + k * np.cos(np.sort(t)) * r.uniform(0.5, 1.3, 7),
-                            y - y0 + k * np.sin(np.sort(t)) * r.uniform(0.5, 1.3, 7),
-                        ],
-                        1,
-                    )
-                )
-            ],
-            1.0,
-            cv2.LINE_AA,
-            3,
+        t = np.sort(r.uniform(0, 6.3, 7))
+        edge = (
+            x - x0 + k * np.cos(t) * r.uniform(0.5, 1.3, 7),
+            y - y0 + k * np.sin(t) * r.uniform(0.5, 1.3, 7),
         )
+        if on(x, y, 14):
+            continue
+        cv2.fillPoly(a, [np.int32(8 * np.stack(edge, 1))], 1.0, cv2.LINE_AA, 3)
         a = cv2.GaussianBlur(a, (0, 0), 0.7)[..., None] * 0.8
         S[:] = S * (1 - a) + np.array(col, np.float32) * a
     if r.random() < 0.035 * amount:  # a hair
@@ -176,13 +167,19 @@ def dust(im, p, amount):
             x += 6 * np.cos(t)
             y += 6 * np.sin(t)
             q.append((x, y))
-        a = np.zeros((H, W), np.float32)
-        cv2.polylines(a, [np.int32(np.array(q) * 8)], False, 0.8, 2, cv2.LINE_AA, 3)
-        im *= 1 - 0.8 * a[..., None]
+        if not any(on(*xy, 14) for xy in q):
+            a = np.zeros((H, W), np.float32)
+            cv2.polylines(a, [np.int32(np.array(q) * 8)], False, 0.8, 2, cv2.LINE_AA, 3)
+            im *= 1 - 0.8 * a[..., None]
     if (
         p // 14
     ) % 9 == 4 and amount > 0:  # now and then a thin scratch that wanders for less than a second
-        x = 300 + (p // 14 * 397) % 860 + 3 * fbm(p / 18, 61)
+        left, wide = (225, 640) if TALL else (300, 860)
+        x = left + (p // 14 * 397) % wide
+        for a, _, c, _ in clear:  # it runs down the whole picture: beside the words
+            if a - 14 < x < c + 14:
+                x = min((q for q in (a - 40, c + 40) if 30 < q < W - 30), key=lambda q: abs(q - x))
+        x += 3 * fbm(p / 18, 61)
         i = int(x)
         im[:, i : i + 1] += (
             0.13 * amount * (0.6 + 0.4 * np.sin(Y[:, :1] / 170 + p))[:, None].reshape(H, 1, 1)
@@ -190,11 +187,16 @@ def dust(im, p, amount):
     return im
 
 
+# where the light leaks in: from the left, and upright from the foot of the picture, where the reel is changed
+LEAK = (0.42 * U - 0.62 * V, 0.9 * U + 0.3 * V) if TALL else (U, V)
+
+
 def leak(f, at, before=9, dur=34):
     """Light leak at a reel change: orange from the left, white-hot on the change itself. None when dark."""
     t = f - at
     if t < -before or t > dur:
         return None
+    U, V = LEAK
     k = (1 + t / before) ** 2 if t < 0 else np.exp(-t / 9.0)
     e = -1.15 + 0.5 * np.sin(t * 0.23) + (0.8 if t < 0 else 0.8 * np.exp(-t / 16))
     a = np.exp(-np.clip(U - e, 0, None) * (1.7 + 0.5 * np.sin(V * 2.2 + t * 0.1)))
@@ -208,8 +210,8 @@ def leak(f, at, before=9, dur=34):
     ).astype(np.float32)
 
 
-def look(im, f, s=None, at_leak=None, start=0, stop=1536):
-    """f: film frame. The projector's lamp comes up over the first frames and goes down over the last ones."""
+def look(im, f, s=None, at_leak=None, start=0, stop=1536, clear=()):
+    """f: film frame; clear: boxes without dust. The projector's lamp comes up over the first frames and goes down over the last ones."""
     global _g
     s = {**BASE, **(s or {})}
     p = picture(f)
@@ -239,7 +241,7 @@ def look(im, f, s=None, at_leak=None, start=0, stop=1536):
         0.010 + 0.021 * np.sqrt(np.clip(lum * (1 - lum) * 4, 0, 1))
     )
     if s["dust"]:
-        v = dust(v, p, s["dust"])
+        v = dust(v, p, s["dust"], clear)
     v = v * (1 + 0.010 * fbm(t * 3, 21) + r.normal(0, 0.005))
     # gate weave: the whole print moves in the gate, the gate itself stands still
     dx = s["weave"] * (1.15 * fbm(t, 31) + r.normal(0, 0.25))
@@ -266,8 +268,24 @@ def _super(txt, size, x, y, align, boil):
     return L, np.clip(cv2.GaussianBlur(sh, (0, 0), 4.5) * 1.15, 0, 1) * 0.62
 
 
-def caption(im, f, txt, size=112, x=720, y=960, align="center", shade=1.0):
-    """Brush lettering on the picture; goes in before the look, so it is on the print."""
+@functools.lru_cache(4)
+def _ink(txt, size, x, y, align, boil, ink):
+    L = Layer()
+    text(L, txt, x, y, size, ink, 5, align, 0.8, boil=boil, dry=0.14)
+    return L
+
+
+def extent(txt, size, x, y, align):
+    """The box round a line of letters on the picture: x0, y0, x1, y1."""
+    rows, cols = np.nonzero(_super(txt, size, x, y, align, 0)[0].a > 0.05)
+    return cols.min(), rows.min(), cols.max(), rows.max()
+
+
+def caption(im, f, txt, size=112, x=720, y=960, align="center", shade=1.0, ink=None):
+    """Brush lettering on the picture; goes in before the look, so it is on the print. `ink`: letters of this dark colour
+    without a shadow, for pale ground."""
+    if ink:
+        return over(im, _ink(txt, size, x, y, align, (f // 6) % 3, ink))
     L, sh = _super(txt, size, x, y, align, (f // 6) % 3)
     sh = (
         np.clip(cv2.GaussianBlur(sh, (0, 0), 9) * 2.2 * (shade - 1) + sh, 0, 0.86)

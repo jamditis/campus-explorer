@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cameraAt, filmFrame, flashLight, frameAt, framesToFilm, horizonAt, madeOf, smooth, stageOf, stateOf, timeline, titleShare, toViewer } from '../tools/teaser/path.mjs';
+import { cameraAt, filmFrame, flashLight, frameAt, framesToFilm, horizonAt, inPixels, madeOf, smooth, stageOf, stateOf, timeline, titleShare, toViewer } from '../tools/teaser/path.mjs';
 import { storyboard, at, BAR, BEAT, FPS } from '../tools/teaser/storyboard.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -179,4 +179,25 @@ test('the end title names the university, what this is and where, and the film c
 test('every grade the storyboard names is in finish.py', () => {
   const py = readFileSync(new URL('../tools/teaser/finish.py', import.meta.url), 'utf8');
   for (const [, { shots }] of cuts) for (const s of shots) for (const g of [s.grade, s.grade2].filter(Boolean)) assert.match(py, new RegExp(`'${g}': +\\(`), s.name);
+});
+
+test('rain, stars and far lamps: the plan holds their size for every shot, and a change films the shot anew', () => {
+  assert.equal(inPixels(3, 1), 3); near(inPixels(4.5, 0.5), 2.25); assert.equal(inPixels(3, 0.1), 1, 'never below the viewer\'s own size');
+  for (const [name, cut] of cuts) {
+    assert.ok(cut.fall >= 1, name);
+    cut.shots.forEach((shot, i) => {
+      const { dots, glow } = stageOf(shot); assert.ok(dots >= 1 && glow >= 0, `${name} ${shot.name}`);
+      assert.equal(glow > 0, shot.grade === 'night', `${name} ${shot.name}: the night's lamps are points of light`);
+      const made = c => JSON.stringify(madeOf(c, i, FPS)), other = more => ({ ...cut, shots: cut.shots.map((s, k) => (k === i ? { ...s, ...more } : s)) }), as = made(cut);
+      for (const c of [{ ...cut, fall: cut.fall + 1 }, other({ dots: dots + 1 }), other({ glow: glow + 1 })]) assert.notEqual(made(c), as, `${name} ${shot.name}`);
+    });
+  }
+  assert.deepEqual([stageOf({ ...cuts[0][1].shots[0], dots: undefined, glow: undefined })].map(s => [s.dots, s.glow]), [[1, 0]], 'a plan without them has the viewer\'s own');
+});
+
+test('the shader text that page.mjs changes for points of light is still in the viewer', () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), page = read('tools/teaser/page.mjs');
+  for (const [file, text] of [['viewer/sky.js', 'smoothstep(0.5, 0.1, length(c))'], ['viewer/skyline-glsl.js', '( 1.0 - smoothstep( 0.35, 1.0, r ) )'], ['viewer/skyline-glsl.js', '* glare ) * skDot;']]) {
+    assert.ok(page.includes(`'${text}'`), text); assert.ok(read(file).includes(text), `${file}: ${text}`);
+  }
 });

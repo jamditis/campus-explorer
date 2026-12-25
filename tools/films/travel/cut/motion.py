@@ -1,4 +1,4 @@
-"""How the picture moves from frame to frame in finished segments: shift of the middle in pixels (phase correlation) and the mean change of light. motion.py SHOT..."""
+"""How the picture moves from frame to frame in finished segments: shift of the middle in pixels (phase correlation) and the mean change of light. motion.py SHOT... (the 4:3 cut at 720 x 540)"""
 
 import os
 import subprocess

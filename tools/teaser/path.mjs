@@ -95,9 +95,13 @@ export function stageOf(shot) {
     name: shot.name, weather: { set: w.set ?? 'clear', amount: w.amount ?? 1, after: w.after ?? null },
     shadow: { focus: toViewer(shot.shadow.at), half: shot.shadow.half }, shadowLive: !!shot.train, spots: shot.high ? [] : spots,
     hold: toViewer(shot.high ?? cameraAt(shot, 0.5).look), grass: shot.grass ? path : null,
+    dots: shot.dots ?? 1, glow: shot.glow ?? 0,
     lapse: shot.time2 ? [instant(shot.time), instant(shot.time2)] : null,
   };
 }
+
+/** A size in pixels that was chosen at a cut's full size, for a picture `scale` times as large: never below the viewer's own, which is 1. */
+export const inPixels = (size, scale) => Math.max(1, size * scale);
 
 /** Everything a frame of a shot is made of, `sec` seconds into it. */
 export function stateOf(shot, sec) {
@@ -141,7 +145,7 @@ export function framesToFilm(shots, fps, { step = 1, only = null, from = 0, to =
  * because its files are named by the frame of the film. capture.mjs films a shot anew when this changes.
  */
 export function madeOf(cut, i, fps) {
-  const { starts, frames } = timeline(cut.shots, fps), end = starts[i + 1] ?? frames, made = [starts[i], end];
+  const { starts, frames } = timeline(cut.shots, fps), end = starts[i + 1] ?? frames, made = [starts[i], end, cut.fall ?? 1];
   for (let f = starts[i]; f < end; f += 10) { const { stage, state, more } = filmFrame(cut, f, fps); made.push(stage, state, more); }
   return made;
 }

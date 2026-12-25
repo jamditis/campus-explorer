@@ -13,6 +13,9 @@ import subprocess
 WORK = os.environ.get("FILMS_WORK", "/tmp/films")
 SITE = os.environ.get("FILMS_SITE", "http://localhost:8080/")
 LOCK = f"{WORK}/film.lock"
+# Part of every stamped folder of raw pictures. Raise it when a film's programs or tools/teaser draw the same plan
+# differently (the size of lamps, rails, wires), so that old pictures are filmed again and never mix with new ones.
+DRAWN = 2
 # the browser's sandbox does not start as root: then node runs as this ordinary user
 USER = os.environ.get("FILMS_USER", "ubuntu") if os.geteuid() == 0 else None
 
@@ -50,6 +53,15 @@ def node(script, *args, nice=10):
         script,
         *map(str, args),
     ]
+
+
+def chosen(text, names):
+    """The shots named in `text` (a,b), or all; a name that the plan does not have stops the program."""
+    names = list(names)
+    wrong = [n for n in (text or "").split(",") if n and n not in names]
+    if wrong:
+        raise SystemExit(f"no shot {', '.join(wrong)}: {', '.join(names)}")
+    return [n for n in names if not text or n in text.split(",")]
 
 
 def crest():

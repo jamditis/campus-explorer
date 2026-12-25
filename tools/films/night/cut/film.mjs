@@ -3,13 +3,13 @@
 // state alone: time, weather clock, sway, train, lamps' beat all come from the job, never from the wall clock.
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { open, waitFor } from '../../../viewer-test/lib.mjs';
-import { installStage } from '../../../teaser/page.mjs';
+import { installStage, sameChance, thicken } from '../../../teaser/page.mjs';
 const [, , site, jobFile, out] = process.argv, job = JSON.parse(readFileSync(jobFile, 'utf8')), t00 = Date.now(), el = () => ((Date.now() - t00) / 1000).toFixed(0) + ' s';
-const { browser, page, problems } = await open(`${site}?quality=${job.quality ?? 'high'}&lite=1&idle=0&live=0&season=1`, { width: job.w, height: job.h, minutes: 10 });
+const { browser, page, problems } = await open(`${site}?quality=${job.quality ?? 'high'}&lite=1&idle=0&live=0&season=1`, { width: job.w, height: job.h, minutes: 10, init: sameChance });
 const bye = async c => { await browser.close().catch(() => {}); process.exit(c); };
 process.on('SIGTERM', () => bye(3));
 try {
-  await waitFor(page, 'ready'); await page.evaluate(installStage);
+  await waitFor(page, 'ready'); await page.evaluate(installStage); await thicken(page, job.sizes.rain); // the look was approved at 960 pixels
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
   await page.evaluate(samples => {
     const c = window.__campus, { app, THREE, camera } = c, film = window.__film, r = app.renderer; film.samples = samples;
@@ -30,7 +30,9 @@ try {
       g.putImageData(im, 0, 0); return cv.toDataURL('image/png').split(',')[1];
     };
   }, job.samples ?? 4);
-  await page.evaluate(() => window.__film.until(() => window.__campus.app.trains !== undefined, 180000));
+  // the tiles, the town's trees, the trains and the detail levels of the squares are in before the first picture (as in tools/teaser/stage.mjs)
+  await waitFor(page, 'loaded'); await page.evaluate(() => window.__film.until(() => window.__campus.app.treesIn() && window.__campus.app.trains !== undefined, 180000));
+  for (let same = 0; same < 3;) { same = await page.evaluate(() => window.__campus.app.world.levels.loading) ? 0 : same + 1; await page.waitForTimeout(700); }
   console.log('ready', el());
   const V = ([e, n, u]) => [e, u, 0 - n], xz = ([e, n]) => [e, 0 - n];
   let shots = 0;
@@ -38,7 +40,7 @@ try {
     const todo = s.frames.filter(q => !existsSync(`${out}/${q.id}.png`)); if (!todo.length) continue;
     if (shots++ && existsSync(job.stop)) { console.log('the browser goes back between shots'); await bye(9); } // someone else waits for the lock, or this browser has grown
     const state = q => ({ pos: V(q.pos), look: V(q.look), fov: q.fov, near: s.near, time: Date.parse(s.time), clock: q.clock, sway: q.sway, train: q.train ?? null, flash: null, beat: q.beat ?? 1, quiet: job.quiet ?? 60 });
-    const sg = { name: s.name, weather: s.weather, shadow: { focus: V(s.shadow.at), half: s.shadow.half }, shadowLive: false, shadowPx: s.shadow.px ?? 1024, spots: s.spots.map(xz), hold: V(s.shadow.at), grass: null, lapse: null };
+    const sg = { name: s.name, weather: s.weather, shadow: { focus: V(s.shadow.at), half: s.shadow.half }, shadowLive: false, shadowPx: s.shadow.px ?? 1024, spots: s.spots.map(xz), hold: V(s.hold), grass: null, lapse: null, dots: job.sizes.dots };
     const t0 = Date.now(); await page.evaluate(([sg, st]) => window.__film.stage(sg, st), [sg, state(todo[0])]); console.log(`${s.name} staged ${((Date.now() - t0) / 1000).toFixed(1)} s, ${todo.length} frames`);
     const t1 = Date.now(); let n = 0, draw = 0;
     for (const q of todo) {

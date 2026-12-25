@@ -4,8 +4,8 @@
     film.py film [--cut tall] [--w 540] [--still 1080] [--only a,b] [--every N] [--want want.txt]
     film.py list
 
-Raw pictures: WORK/loud/raw/<cut><w>/<shot>-<stamp>/NNNN.jpg; the stamp is of the shot's camera, light and weather, so pictures of an old
-plan never mix with new ones. Shots with one raw picture are filmed --still wide: their moves are made in finish.
+Raw pictures: WORK/loud/raw/<cut><w>/<shot>-<stamp>/NNNN.jpg; the stamp is of the shot's camera, light and weather and of machine.DRAWN,
+so pictures of an old plan or an old way to draw never mix with new ones. Shots with one raw picture are filmed --still wide: their moves are made in finish.
 One browser at a time, under machine.LOCK, with 5 GB of memory free; when another film waits, the lock goes back between two shots (after 4 minutes)."""
 
 import argparse
@@ -61,7 +61,7 @@ def plan(cut):
 
 def stamp(s):
     return hashlib.sha256(
-        json.dumps({k: s.get(k) for k in KEYS}, sort_keys=True).encode()
+        json.dumps([machine.DRAWN, {k: s.get(k) for k in KEYS}], sort_keys=True).encode()
     ).hexdigest()[:8]
 
 
@@ -142,7 +142,7 @@ def jobs(o):
             q = l.split("#")[0].split()
             if q:
                 want.update({n: int(q[1]) if len(q) > 1 else 1 for n in q[0].split(",")})
-    names = list(want) if o.want else o.only.split(",") if o.only else None
+    names = list(want) if o.want else machine.chosen(o.only, (s["name"] for s in c["shots"]))
     todo = []
     for s in c["shots"]:
         if not s.get("pos") or not s["raw"] or (names and s["name"] not in names):

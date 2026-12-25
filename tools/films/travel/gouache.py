@@ -1,6 +1,7 @@
 """Flat gouache: painted shapes with wandering edges, dry brush ends, pigment that is never quite even, on toothy paper.
-Shapes are polygons in card pixels (1440 x 1080). Everything is a function of its seed, so a frame can be made again."""
+Shapes are polygons in card pixels (1440 x 1080; 1080 x 1920 with CUT=tall). Everything is a function of its seed, so a frame can be made again."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -8,7 +9,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1440, 1080
+TALL = os.environ.get("CUT") == "tall"  # the vertical film: a plan, cards and cameras of its own
+W, H = (1080, 1920) if TALL else (1440, 1080)
 D = str(Path(__file__).resolve().parent) + "/"
 FONT = D + "fonts/boogaloo-latin-400-normal.ttf"
 PAD = 256

@@ -32,6 +32,26 @@ Night of 6 to 7 November 2026 (near new moon, thin autumn leaves). Rain in every
 
 The tower keeps its count to the end: 768 and every 48 frames after it (960, 1008, 1056, 1104, 1152, 1200).
 
+## The tall cut (1080 x 1920)
+
+A film of its own on the same music, clock and story, with every camera chosen for a tall picture (`plan_tall.py`, `shots_tall.json`). The road lies in the lower part and what stands beside it goes up. All cuts, wipes, the lift, the lightning and the end of the rain are on the frames of the wide cut. The time is one night without a jump: 1:00 to 1:45 am, with train 6201 at 1:23 and the real sky of 1:45.
+
+| Bars | Shot | Camera | Upper part | Lower part |
+|---|---|---|---|---|
+| 1-2 | glass | Before the main gates, on the drops | Drops, one under the other | Lamps as discs, long in the wet road |
+| 3-4 | avenue | College Avenue north, 54 m | Lamps, trees, the lit Kasser Theater at the end | Brick road as a mirror |
+| 5 | window | The Kasser from the side window | Eave and upper windows between two columnar trees | A lamp post before the arch |
+| 6-7 | clock | Quad Road toward University Hall, 39 m. Takes the place of the Red Hawk Deck street, which has nothing tall | The clock tower; its clock shows 1:05 | Road and the lit foot of the hall |
+| 8 | rails | Carlisle Road north | Trees and, far off, the TV tower that comes later | Its red light on the wet road; the train comes up on the left |
+| 9 | train | Carlisle Road, side window | Bare trees | Two rows of windows and their mirror picture |
+| 10 | tail | Over the shields of the road bridge on Yogi Berra Drive, 2.7 m over the road: the only picture from outside the car before the stars | The line's portal, trees | The rails run up the picture, the train leaves on them, red |
+| 11 | carparc | CarParc Diem's stair tower | Roof and tall glazing | Lit door, lamp post |
+| 12 | home | The entrance of Whitman Hall | The tower with its red roof | The lit porch and its light on the road |
+| 13-14 | tower | Clove Road, the lens goes from 56 to 84 degrees | All of the TV tower up to its top lamp, in red cloud | Trees, road |
+| 15 | diner | The diner, nearly still | The TV tower over its roof, still flashing | Chrome, and puddles after the rain |
+| 16-17 | stars | From 1.4 km behind the TV tower, 205 m up | Sirius and Orion, then empty sky | Comes down to the tower before New York, with University Hall under it |
+| 18-19 | end | The same place | Crest, name in two lines, line, address, all between 14 % and 53 % of the height, clear of what phone apps lay over a film | The tower, New York |
+
 ## Type and look
 
 Overpass (light, for the name and the line) and Overpass Mono (address): the open typeface drawn after the road signs of the United States. Both SIL Open Font License 1.1.

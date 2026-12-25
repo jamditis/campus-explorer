@@ -41,9 +41,14 @@ nothing; the capture gives it one state after another and draws each once.
 
 - **Camera**: a spline walked by its length. Shots that share a `move` (the four seasons; the land by day and night) are
   one camera, cut in the light only.
-- **Light and season**: the sun, the clock hands and the trees follow the date of the shot. `time2` makes a time lapse.
+- **Light and season**: the sun, the clock hands and the trees follow the date of the shot. `time2` makes a time lapse; the sky's
+  light is then baked for each frame, or the shade flickers.
 - **Weather**: `weather.set` with an `amount`, `after: 'snow'` for snow on the ground under a clear sky. Drops, flakes, clouds
   and the swaying trees run on the frame's own clock (`from`, `rate`).
+- **Rain and points of light**: drops, flakes, stars and the far lamps have a size in pixels, so in a large picture they get lost.
+  The plan says how many times larger they are drawn at the cut's full size: `fall` for a whole cut, `dots` for a shot; a preview
+  takes its share, never less than the viewer's own size. A shot with a `glow` (the night) draws stars and lamps as points of light:
+  a bright core, `glow` times as strong, and a soft fall to nothing, where a plain large dot is a disc with an edge.
 - **Lightning**: `flash` at a second of the shot; the storm's own strikes are off, so the thunder has one place.
 - **Trains**: `train.second` is a second of the day in the viewer's timetable (weekday), `rate` its speed. Train 211 stops
   at the campus at 24540; two trains pass each other south of the station at 58650.
@@ -56,9 +61,12 @@ nothing; the capture gives it one state after another and draws each once.
 - **Motion blur**: a shot with a `shutter` is the mean of `n` pictures while the shutter is open, so it takes `n` times as
   long. Only `rails` has one: the train and the ground beside it pass at 40 to 90 pixels a frame.
 
+In snow the sleepers would cut the lower edge of a near rail into teeth. In a shot with snow, `drift()` in `page.mjs` lays a smooth
+ridge of snow against the rails near the camera; its width is UNVERIFIED.
+
 Two faults of the model that every shot from above or by the railway would show are covered in the page while filming
 (`page.mjs`): the far land ends too early in the north-east, so a disc of the same ground lies under all of it; and the
-overhead wires, whose stored places snap to 8 cm, are drawn again as thin even wires.
+overhead wires and the rails, whose stored places snap to 8 cm, are drawn again: thin even wires, rails on a smooth line.
 
 The end title comes when the camera has lifted enough for every line to stand in the sky; `tests/teaser.test.mjs` holds
 the words and the horizon apart.
@@ -91,7 +99,7 @@ asked for more: use `lite` on a machine that does other work. A page that dies i
 The capture also looks at the free memory itself: it waits with a browser until `--need` MB are free (5500 on `lite`), and
 closes it and waits when less than `--spare` MB are left (1500).
 
-A run stops and says so when a shot, its place in the film, the site's models or the size has changed since its frames were filmed, so old and new
+A run stops and says so when a shot, its place in the film, the size of rain and lamps, the site's models or the picture's size has changed since its frames were filmed, so old and new
 frames never mix; `--again` films those shots anew.
 
 Two processes share a cut with `--part 1/2` and `--part 2/2` (4 GB each more on `lite`; two on `full` do not fit in

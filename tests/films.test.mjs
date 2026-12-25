@@ -2,26 +2,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cameraAt, keyed } from '../tools/teaser/path.mjs';
 import * as loud from '../tools/films/loud/cut/state.mjs';
 import * as travel from '../tools/films/travel/cut/state.mjs';
 
 const HOME = new URL('../tools/films/', import.meta.url), read = f => readFileSync(new URL(f, HOME), 'utf8'), plan = film => JSON.parse(read(`${film}/shots.json`));
+/** The same plan, number by number: another version of Node may round the last digit of a sine differently. */
+const same = (a, b, at) => {
+  if (typeof a === 'number' && typeof b === 'number') return assert.ok(Math.abs(a - b) < 1e-9, `${at}: ${a}, ${b}`);
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return assert.equal(a, b, at);
+  assert.deepEqual(Object.keys(a), Object.keys(b), at); for (const k of Object.keys(a)) same(a[k], b[k], `${at} ${k}`);
+};
 const finite = v => (Array.isArray(v) ? v.every(finite) : Number.isFinite(v));
 /** Shots follow each other without a gap from 0 to the film's end. */
 const whole = (shots, frames) => { let f = 0; for (const s of shots) { assert.equal(s.first, f, s.name); f += s.frames; } assert.equal(f, frames); assert.equal(new Set(shots.map(s => s.name)).size, shots.length); };
 
-test('travel: 1,536 pictures, each model shot with a camera and a light for every picture', () => {
-  const p = plan('travel'); whole(p.shots, 1536);
-  for (const s of p.shots.filter(s => s.kind === 'model')) for (const n of travel.pictures(s)) { const q = travel.stateOf(s, n); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${s.name} ${n}`); }
+/** The travel film's two cuts: the 4:3 film and the vertical one. */
+const travels = () => { const p = plan('travel'); return [['', p], ...Object.entries(p.cuts)]; };
+
+test('travel: 1,536 pictures a cut, each model shot with a camera and a light for every picture', () => {
+  for (const [, p] of travels()) { whole(p.shots, 1536); for (const s of p.shots.filter(s => s.kind === 'model')) for (const n of travel.pictures(s)) { const q = travel.stateOf(s, n); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${s.name} ${n}`); } }
+});
+
+test('travel: words of the vertical film keep clear of the buttons a phone lays over it', () => {
+  const p = plan('travel').cuts.tall, words = p.shots.flatMap(s => s.words).filter(w => w.on === 'picture'); assert.equal(words.length, 4);
+  for (const w of words) { // y: the base line of the first line of letters
+    const top = w.y - w.size * .75, foot = w.y + w.size * (1.02 * (w.text.split('\n').length - 1) + .25);
+    assert.ok(w.size >= 44 && top >= p.height * .14 && foot <= p.height * .8, w.text);
+  }
 });
 
 test('travel: the cameras that finish.py reads are those of the plan', () => {
-  const kept = JSON.parse(read('travel/cut/cams.json')), models = plan('travel').shots.filter(s => s.kind === 'model');
-  assert.deepEqual(Object.keys(kept), models.map(s => s.name));
-  for (const s of models) for (const c of kept[s.name].shutter.at(-1).slice(0, 1)) assert.deepEqual(c.p, travel.pictures(s)[0]);
+  const at = f => fileURLToPath(new URL(`travel/${f}`, HOME)), folder = mkdtempSync(join(tmpdir(), 'films-'));
+  try {
+    for (const [cut, kept] of [['', 'cams.json'], ['tall', 'cams_tall.json']]) {
+      execFileSync('node', [at('cut/cams.mjs'), at('shots.json'), join(folder, kept), cut]);
+      same(JSON.parse(readFileSync(join(folder, kept), 'utf8')), JSON.parse(read(`travel/cut/${kept}`)), kept);
+    }
+  } finally { rmSync(folder, { recursive: true }); }
 });
 
 test('loud: both cuts, every raw picture with a camera and a light', () => {
@@ -54,6 +76,14 @@ test('no tool or plan names a folder of the machine it was written on', () => {
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '.'], { cwd: fileURLToPath(HOME), encoding: 'utf8' }).split('\n').filter(f => /\.(py|mjs|sh|json|md)$/.test(f));
   assert.ok(files.length > 40);
   for (const f of files) assert.doesNotMatch(read(f), /scratchpad|\/tmp\/(?!films)|\/home\/|\/root\//, f);
+});
+
+test('every program that opens the viewer widens rain and snow with the picture', () => {
+  for (const [f, how] of [['../teaser/capture.mjs', /fall: \+opt\('fall', plan\.fall \?\? 1\)/], ['../teaser/stage.mjs', /thicken\(page, inPixels\(fall, scale \* over\)\)/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.sizes\.rain\)/], ['night/cuts.py', /k = height\(w\) \/ 710 if TALL else w \/ 960\n\s+return dict\(rain=k/]]) assert.match(read(f), how, f);
+});
+
+test('every film draws stars and far lamps larger with the picture', () => {
+  for (const [f, how] of [['travel/cut/film.mjs', /stageOf\(s\), dots: big/], ['loud/cut/film.mjs', /stageOf\(s\), dots: big/], ['night/cut/film.mjs', /dots: job\.sizes\.dots/], ['../teaser/page.mjs', /lightPoints\(shot\.dots \?\? 1, shot\.glow \?\? 0\)/]]) assert.match(read(f), how, f);
 });
 
 test('every font has its licence and every score its credits beside it', () => {

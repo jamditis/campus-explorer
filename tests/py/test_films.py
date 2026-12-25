@@ -2,6 +2,7 @@
 
 import ast
 import json
+import math
 import os
 import re
 import shutil
@@ -29,6 +30,34 @@ class Plans(unittest.TestCase):
                 made = json.loads((Path(tmp) / "shots.json").read_text())
             self.assertEqual(made, json.loads((FILMS / film / "shots.json").read_text()), film)
 
+    def test_a_circle_of_a_match_cut_is_the_same_thing_in_both_cuts(self):
+        cuts = json.loads((FILMS / "loud" / "shots.json").read_text())["cuts"]
+        tall, wide = ({s["name"]: s for s in cuts[c]["shots"]} for c in ("tall", "wide"))
+        lens = {"roll": "summer"}  # laid on the pictures of the lawn
+
+        def half(cut, shots, name):
+            """Half the angle under which the camera sees the circle, as a tangent."""
+            fov = shots[lens.get(name, name)]["fov"]
+            circle = shots[name]["finish"]["match"]["r"] * cut["width"] / (cut["height"] / 2)
+            return circle * math.tan(math.radians(fov / 2))
+
+        names = [n for n, s in tall.items() if "match" in s.get("finish", {})]
+        self.assertGreater(len(names), 10)
+        for name in names:
+            a, b = half(cuts["tall"], tall, name), half(cuts["wide"], wide, name)
+            self.assertAlmostEqual(a / b, 1, places=2, msg=name)
+
+    def test_pictures_drawn_in_another_way_never_mix_with_new_ones(self):
+        code = (
+            "import film, machine; q = dict(name='a', frames=[]); a = film.stamp(q);"
+            " machine.DRAWN += 1; print(a != film.stamp(q))"
+        )
+        for name in ("loud", "night"):
+            got = subprocess.check_output(
+                [sys.executable, "-c", code], cwd=FILMS / name / "cut", text=True
+            )
+            self.assertEqual(got.strip(), "True", name)
+
 
 def names(path):
     """What a module of a film defines at its top level, with what it takes over by `import *`."""
@@ -55,6 +84,13 @@ def module(path, name):
 
 
 class Programs(unittest.TestCase):
+    def test_a_shot_that_the_plan_does_not_have_stops_the_program(self):
+        plan = ["locals_wide", "train"]
+        self.assertEqual(machine.chosen("", plan), plan)
+        self.assertEqual(machine.chosen("train", iter(plan)), ["train"])
+        with self.assertRaisesRegex(SystemExit, "no shot locals: locals_wide, train"):
+            machine.chosen("locals,train", plan)
+
     def test_a_program_takes_from_another_only_what_that_one_has(self):
         for path in sorted(FILMS.rglob("*.py")):
             tree = ast.parse(path.read_text())
