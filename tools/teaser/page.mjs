@@ -85,7 +85,7 @@ export function installStage() {
   // One mesh holds them for 1.3 km, so its stored places snap to 8 cm: a wire is a blade in the sky here and gone there.
   // Each is drawn again through the middle of its rings, joined over the gaps, smoothed, and as thick as a wire.
   const mended = new WeakSet();
-  function mendWires(thick = 0.024) {
+  function mendWires(thick = film.wire) {
     app.scene.traverse(o => {
       if (!o.isMesh || !/contact_wire/i.test(o.name) || mended.has(o)) return;
       mended.add(o); const g = o.geometry, P = g.attributes.position, ix = g.index, v = new THREE.Vector3();
@@ -122,6 +122,77 @@ export function installStage() {
       for (const [k, a] of Object.entries(g.attributes)) if (k !== 'position' && k !== 'normal') wire.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => Array.from({ length: a.itemSize }, (_, c) => a.getComponent(0, c))).flat(), a.itemSize));
       wire.computeBoundingSphere(); wire.computeBoundingBox(); o.geometry = wire;
     });
+  }
+
+  /** The newer overhead line (trackbed) has wires 2.4 cm thick, three-sided, in the mesh of its posts: with a thinner `film.wire` their rings close to it. */
+  function thinWires() {
+    if (!(film.wire < 0.024)) return;
+    app.scene.traverse(o => {
+      if (!o.isMesh || !/overhead_line/i.test(o.name) || mended.has(o)) return; mended.add(o);
+      const g = o.geometry, P = g.attributes.position, ix = g.index, v = new THREE.Vector3(), back = o.matrixWorld.clone().invert(); if (!ix) return;
+      const at = Array.from({ length: P.count }, (_, i) => v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).clone()), up = at.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, same = new Map();
+      at.forEach((p, i) => { const k = p.toArray().map(x => Math.round(x * 500)).join(); if (same.has(k)) up[root(i)] = root(same.get(k)); else same.set(k, i); });
+      for (let i = 0; i < ix.count; i += 3) for (let e = 0; e < 3; e++) { const a = ix.getX(i + e), b = ix.getX(i + (e + 1) % 3); if (at[a].distanceTo(at[b]) < 0.045) up[root(a)] = root(b); }
+      const rings = new Map(); at.forEach((p, i) => { const r = root(i); if (!rings.has(r)) rings.set(r, new Map()); const q = rings.get(r), k = p.toArray().map(x => Math.round(x * 500)).join(); if (!q.has(k)) q.set(k, { p, of: [] }); q.get(k).of.push(i); });
+      let n = 0; const wire = new THREE.Float32BufferAttribute(at.flatMap(p => p.clone().applyMatrix4(back).toArray()), 3);
+      for (const q of rings.values()) {
+        if (q.size !== 3) continue; const l = [...q.values()], mid = l.reduce((m, s) => m.add(s.p), new THREE.Vector3()).divideScalar(3); if (l.some(s => s.p.distanceTo(mid) > 0.04)) continue; n++;
+        for (const s of l) { v.subVectors(s.p, mid).setLength(film.wire / 2).add(mid).applyMatrix4(back); for (const i of s.of) wire.setXYZ(i, v.x, v.y, v.z); }
+      }
+      if (n) { o.geometry = g.clone(); o.geometry.setAttribute('position', wire); }
+    });
+  }
+
+  // ---- the rails ----
+  // They lie in the same kind of mesh, 1.3 km long and snapped to 8 cm: a rail 7 cm wide zigzags. Each is drawn again through the middle of its
+  // rings, on a curve fitted through the rings within 45 m, with the head and the height it has in the model.
+  function mendRails(wide = 0.07, reach = 45) {
+    app.scene.traverse(o => {
+      if (!o.isMesh || !/^Rail_\d/.test(o.name) || mended.has(o)) return; mended.add(o);
+      const g = o.geometry, P = g.attributes.position, ix = g.index, v = new THREE.Vector3(); if (!ix) return; g.computeBoundingBox();
+      if (g.boundingBox.getSize(v).length() * o.matrixWorld.getMaxScaleOnAxis() / 16383 < 0.02) return; // fine enough as it is
+      const made = railPaths(Array.from({ length: P.count }, (_, i) => v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray()), ix.array, reach);
+      const pos = [], nor = [], tri = [], back = o.matrixWorld.clone().invert(), a = new THREE.Vector3(), n = new THREE.Vector3();
+      for (const { mid, high } of made) for (let i = 0; i + 1 < mid.length; i++) {
+        const e = [mid[i], mid[i + 1]], side = e.map((_, k) => { const p = mid[Math.max(0, i + k - 1)], q = mid[Math.min(mid.length - 1, i + k + 1)], l = Math.hypot(q[0] - p[0], q[2] - p[2]); return [-(q[2] - p[2]) / l, (q[0] - p[0]) / l]; });
+        // the head's top and the two sides down to the foot
+        for (const [s0, h0, s1, h1, up, out] of [[-1, 1, 1, 1, 1, 0], [1, 1, 1, -1, 0, 1], [-1, -1, -1, 1, 0, -1]]) {
+          const b = pos.length / 3; e.forEach((m, k) => { for (const [s, h] of [[s0, h0], [s1, h1]]) { pos.push(...a.set(m[0] + side[k][0] * s * wide / 2, m[1] + h * high / 2, m[2] + side[k][1] * s * wide / 2).applyMatrix4(back)); nor.push(...n.set(side[k][0] * out, up, side[k][1] * out).transformDirection(back)); } });
+          tri.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+      }
+      // every face must look the way its normal does
+      const f = [0, 1, 2].map(() => new THREE.Vector3()); for (let i = 0; i < tri.length; i += 3) { f.forEach((q, k) => q.fromArray(pos, tri[i + k] * 3)); f[1].sub(f[0]); f[2].sub(f[0]); if (f[1].cross(f[2]).dot(n.fromArray(nor, tri[i] * 3)) < 0) [tri[i + 1], tri[i + 2]] = [tri[i + 2], tri[i + 1]]; }
+      const rail = new THREE.BufferGeometry(); rail.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rail.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); rail.setIndex(tri);
+      for (const [k, q] of Object.entries(g.attributes)) if (k !== 'position' && k !== 'normal') rail.setAttribute(k, new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => Array.from({ length: q.itemSize }, (_, c) => q.getComponent(0, c))).flat(), q.itemSize));
+      rail.computeBoundingSphere(); rail.computeBoundingBox(); o.geometry = rail;
+    });
+  }
+  /** The rails in a mesh of rings: for each the middle line, fitted, and its height. `pts`: places in metres (y up), `index`: triangles. */
+  function railPaths(pts, index, reach) {
+    const ids = new Map(), spots = [], of = pts.map(p => { const k = p.map(x => Math.round(x * 50)).join(); if (!ids.has(k)) { ids.set(k, spots.length); spots.push(p); } return ids.get(k); });
+    const up = spots.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, long = [], dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    for (let i = 0; i < index.length; i += 3) for (let e = 0; e < 3; e++) { const a = of[index[i + e]], b = of[index[i + (e + 1) % 3]]; if (a === b) continue; if (dist(spots[a], spots[b]) < 0.26) up[root(a)] = root(b); else long.push([a, b]); }
+    const rings = new Map(); spots.forEach((p, i) => { const r = root(i); if (!rings.has(r)) rings.set(r, { lo: [...p], hi: [...p], n: 0, to: new Set() }); const q = rings.get(r); q.n++; p.forEach((x, k) => { q.lo[k] = Math.min(q.lo[k], x); q.hi[k] = Math.max(q.hi[k], x); }); });
+    for (const q of rings.values()) q.p = q.lo.map((x, k) => (x + q.hi[k]) / 2);
+    for (const [a, b] of long) { const x = root(a), y = root(b); if (x !== y) { rings.get(x).to.add(y); rings.get(y).to.add(x); } }
+    // each connected row of rings is one rail; its rings follow each other along the line
+    const seen = new Set(), rows = [];
+    for (const r of rings.keys()) { if (seen.has(r)) continue; const row = [], todo = [r]; seen.add(r); while (todo.length) { const x = todo.pop(); row.push(rings.get(x)); for (const y of rings.get(x).to) if (!seen.has(y)) { seen.add(y); todo.push(y); } } rows.push(row); }
+    const out = [];
+    for (const row of rows) {
+      if (row.length < 4) continue;
+      let far = row[0]; for (let k = 0; k < 2; k++) far = row.reduce((m, q) => dist(q.p, far.p) > dist(m.p, far.p) ? q : m, far); // an end of the row
+      const line = [], left = new Set(row); let at = far; while (at) { line.push(at); left.delete(at); let best = null, d = 1e9; for (const q of left) { const l = dist(q.p, at.p); if (l < d) { d = l; best = q; } } at = best; }
+      const s = [0]; for (let i = 1; i < line.length; i++) s.push(s[i - 1] + dist(line[i].p, line[i - 1].p));
+      const tall = line.map(q => q.hi[1] - q.lo[1]).sort((a, b) => a - b)[line.length >> 1];
+      // a cubic through the rings within `reach`, the near ones counting most, taken at the ring
+      const fit = (x, k) => { const A = Array.from({ length: 4 }, () => [0, 0, 0, 0, 0]); line.forEach((q, i) => { const u = (s[i] - x) / reach; if (Math.abs(u) >= 1) return; const w = (1 - Math.abs(u) ** 3) ** 3 * (q.n >= 4 ? 1 : 0.1), c = [1, u, u * u, u ** 3], y = q.p[k] - line[0].p[k]; for (let a = 0; a < 4; a++) { for (let b = 0; b < 4; b++) A[a][b] += w * c[a] * c[b]; A[a][4] += w * c[a] * y; } });
+        for (let a = 0; a < 4; a++) { A[a][a] += 1e-9; for (let b = 0; b < 4; b++) if (b !== a) { const f = A[b][a] / A[a][a]; for (let d = a; d < 5; d++) A[b][d] -= f * A[a][d]; } } return A[0][4] / A[0][0] + line[0].p[k]; };
+      const mid = [], end = s[s.length - 1], n = Math.max(2, Math.round(end / 1.5)); for (let i = 0; i <= n; i++) mid.push([0, 1, 2].map(k => fit(end * i / n, k)));
+      out.push({ mid, high: tall });
+    }
+    return out;
   }
 
   // ---- the land under the land ----
@@ -228,7 +299,7 @@ export function installStage() {
   function step(name) { const now = performance.now(); if (film.step) film.steps.push(`${film.step} ${((now - last) / 1000).toFixed(1)}`); film.step = name; last = now; }
   const film = window.__film = {
     step: '', steps: [], state: () => ({ step: film.step, sec: Math.round((performance.now() - last) / 1000), busy: busy(), near: near.filter(t => t.state !== 'ready').map(t => `${t.file}:${t.state}`).slice(0, 4), shadow: sun.shadow.mapSize.x }),
-    samples: 4, beat: null, jpeg: 0, size: null, late: [], settle, busy,
+    samples: 4, beat: null, jpeg: 0, size: null, wire: 0.024, late: [], settle, busy,
     /** Make a shot ready, seen from its first state `s`: weather, light, season, the shadows, the grass, the tiles it needs. */
     async stage(next, s) {
       shot = next; pending = true; shadowKey = ''; box = next.shadow; shadowLive = !!next.shadowLive; wanted = next.spots ?? null;
@@ -241,7 +312,7 @@ export function installStage() {
       await holdTiles(next.hold); leavesTill = performance.now() + 12000;
       c.trees.setLite(false); // the trees of a desktop, on the light profile too
       for (const [x, z] of wanted ?? []) world.prioritize(x, z);
-      step('stage: settle'); app.refreshView(); await settle(); step('stage: grass'); await sow(next.grass); step('stage: settle 2'); await settle(800); step('stage: wires'); mendWires(); await shade(s); step('staged');
+      step('stage: settle'); app.refreshView(); await settle(); step('stage: grass'); await sow(next.grass); step('stage: settle 2'); await settle(800); step('stage: wires'); mendWires(); thinWires(); mendRails(); await shade(s); step('staged');
     },
     /**
      * Take a state on, let what it asks for come in, and draw it once. `more`: states a moment later, for motion blur;

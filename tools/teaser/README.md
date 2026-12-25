@@ -58,7 +58,7 @@ nothing; the capture gives it one state after another and draws each once.
 
 Two faults of the model that every shot from above or by the railway would show are covered in the page while filming
 (`page.mjs`): the far land ends too early in the north-east, so a disc of the same ground lies under all of it; and the
-overhead wires, whose stored places snap to 8 cm, are drawn again as thin even wires.
+overhead wires and the rails, whose stored places snap to 8 cm, are drawn again: thin even wires, rails on a smooth line.
 
 The end title comes when the camera has lifted enough for every line to stand in the sky; `tests/teaser.test.mjs` holds
 the words and the horizon apart.
