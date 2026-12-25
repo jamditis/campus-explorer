@@ -6,6 +6,7 @@ import { pictures, plateState, platesOf, stageOf, stateOf } from './state.mjs';
 const [plan, out, url, W, H, ...rest] = process.argv.slice(2), opt = (n, d) => { const i = rest.indexOf('--' + n); return i < 0 ? d : rest[i + 1]; };
 const only = opt('only', '').split(',').filter(Boolean), every = +opt('every', 1), list = opt('list') ? opt('list').split(',').map(Number) : null, again = rest.includes('--again');
 const all = JSON.parse(readFileSync(plan, 'utf8')).shots.filter(s => s.kind === 'model' && (!only.length || only.includes(s.name)));
+for (const n of only) if (!all.some(s => s.name === n)) { console.error(`no shot "${n}" that is filmed from the model`); process.exit(2); }
 const free = () => Math.round(+/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1] / 1024), say = s => console.log(new Date().toISOString().slice(11, 19), s);
 const jobs = all.map(s => { if (s.plates) return [s, platesOf(s).filter(c => again || !existsSync(`${out}/${s.name}/plate${c.i}.jpg`))]; let ps = s.still_picture ? pictures(s).slice(0, 1) : pictures(s); if (list) ps = ps.filter(p => list.includes(p)); else if (every > 1) ps = ps.filter((p, i) => i % every === 0 || i === ps.length - 1);
   return [s, ps.filter(p => again || !existsSync(`${out}/${s.name}/${String(p).padStart(5, '0')}.jpg`))]; }).filter(j => j[1].length);

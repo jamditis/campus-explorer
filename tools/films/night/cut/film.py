@@ -204,7 +204,7 @@ def film(o):
     P, C = plan(), cams()
     W = o.w
     Hh = 2 * round(W * 804 / 1920 / 2)
-    names = o.only.split(",") if o.only else [s["name"] for s in P["shots"]]
+    names = machine.chosen(o.only, (s["name"] for s in P["shots"]))
     todo = []
     for s in P["shots"]:
         if s["name"] not in names:

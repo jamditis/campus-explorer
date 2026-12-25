@@ -53,6 +53,7 @@ def main():
     p.add_argument("--frames", default="")
     A = p.parse_args()
     W, H = map(int, A.size.split("x"))
+    names = machine.chosen(A.shots, (s["name"] for s in SHOTS))
     if A.join:
         L = A.seg + "/list.txt"
         open(L, "w").write("".join(f"file '{A.seg}/{s['name']}.mkv'\n" for s in SHOTS))
@@ -157,7 +158,7 @@ def main():
             else [
                 f
                 for s in SHOTS
-                if not A.shots or s["name"] in A.shots.split(",")
+                if s["name"] in names
                 for f in range(s["first"], s["last"] + 1, n)
             ]
         )
@@ -177,7 +178,7 @@ def main():
         return
     os.makedirs(A.seg, exist_ok=True)
     for s in SHOTS:
-        if A.shots and s["name"] not in A.shots.split(","):
+        if s["name"] not in names:
             continue
         t = time.time()
         o = f"{A.seg}/{s['name']}.mkv"

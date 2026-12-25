@@ -4,6 +4,9 @@
 //
 // installStage runs in the page through Playwright: it must not use anything from this module's scope.
 
+/** Drops and flakes have a least width in pixels: in a picture k times as large as the approved cut's they must be k times as wide, or the rain is weaker. Call it once, before the first shot. */
+export const thicken = (page, k) => page.evaluate(async k => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY]) p.px *= k; }, k);
+
 /** Installs window.__film on a viewer page (window.__campus must be there). */
 export function installStage() {
   const c = window.__campus, { app, THREE, camera, controls } = c, { look, world } = app, sun = look.sun;

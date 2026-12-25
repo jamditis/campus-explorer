@@ -3,13 +3,13 @@
 // state alone: time, weather clock, sway, train, lamps' beat all come from the job, never from the wall clock.
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { open, waitFor } from '../../../viewer-test/lib.mjs';
-import { installStage } from '../../../teaser/page.mjs';
+import { installStage, thicken } from '../../../teaser/page.mjs';
 const [, , site, jobFile, out] = process.argv, job = JSON.parse(readFileSync(jobFile, 'utf8')), t00 = Date.now(), el = () => ((Date.now() - t00) / 1000).toFixed(0) + ' s';
 const { browser, page, problems } = await open(`${site}?quality=${job.quality ?? 'high'}&lite=1&idle=0&live=0&season=1`, { width: job.w, height: job.h, minutes: 10 });
 const bye = async c => { await browser.close().catch(() => {}); process.exit(c); };
 process.on('SIGTERM', () => bye(3));
 try {
-  await waitFor(page, 'ready'); await page.evaluate(installStage);
+  await waitFor(page, 'ready'); await page.evaluate(installStage); await thicken(page, job.w / 960); // the look was approved at 960 pixels
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
   await page.evaluate(samples => {
     const c = window.__campus, { app, THREE, camera } = c, film = window.__film, r = app.renderer; film.samples = samples;

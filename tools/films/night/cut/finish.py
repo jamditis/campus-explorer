@@ -20,6 +20,7 @@ sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from multiprocessing import Pool
 
 import film as rough
+import machine
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -133,7 +134,7 @@ def grade(o):
     P = _["P"]
     fin = o.fin or f"{rough.T}/{o.w}/fin"
     os.makedirs(fin, exist_ok=True)
-    names = o.only.split(",") if o.only else [s["name"] for s in P["shots"]]
+    names = machine.chosen(o.only, (s["name"] for s in P["shots"]))
     fr = o.frames or [
         f
         for s in P["shots"]

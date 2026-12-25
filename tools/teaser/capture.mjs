@@ -28,8 +28,8 @@ if (out === repo || out.startsWith(`${repo}/`)) { console.error('write the frame
 const opt = (name, d) => { const i = argv.indexOf(`--${name}`); return i > 0 ? argv[i + 1] : d; };
 const cutName = opt('cut', 'wide'), cut = storyboard.cuts[cutName], scale = +opt('scale', 1), even = v => 2 * Math.round(v * scale / 2);
 if (!cut) { console.error(`no cut "${cutName}": ${Object.keys(storyboard.cuts).join(', ')}`); process.exit(2); }
-const width = even(cut.width), height = even(cut.height), { fps } = storyboard, step = +opt('step', 1), fresh = +opt('fresh', 400), jpeg = +opt('jpeg', 0);
-const settings = { url: opt('url', null), site: resolve(opt('site', repo)), width, height, profile: opt('profile', 'full'), quality: opt('quality', 'high'), jpeg, over: +opt('over', 1) };
+const width = even(cut.width), height = even(cut.height), { fps } = storyboard, step = +opt('step', 1), fresh = +opt('fresh', 400), jpeg = +opt('jpeg', 0), over = +opt('over', 1);
+const settings = { url: opt('url', null), site: resolve(opt('site', repo)), width, height, profile: opt('profile', 'full'), quality: opt('quality', 'high'), jpeg, over, fall: 3 * scale * over }; // the look was approved at a third of the size
 const { starts, frames } = timeline(cut.shots, fps), endOf = i => starts[i + 1] ?? frames;
 
 // ---- memory ----

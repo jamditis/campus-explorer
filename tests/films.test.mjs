@@ -56,6 +56,10 @@ test('no tool or plan names a folder of the machine it was written on', () => {
   for (const f of files) assert.doesNotMatch(read(f), /scratchpad|\/tmp\/(?!films)|\/home\/|\/root\//, f);
 });
 
+test('every program that opens the viewer widens rain and snow with the picture', () => {
+  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /fall: \+H \/ 540/], ['loud/cut/film.mjs', /fall: job\.h \/ \(job\.h > job\.w \? 960 : 540\)/], ['night/cut/film.mjs', /thicken\(page, job\.w \/ 960\)/]]) assert.match(read(f), how, f);
+});
+
 test('every font has its licence and every score its credits beside it', () => {
   for (const film of ['night', 'travel', 'loud']) {
     const fonts = readdirSync(new URL(`${film}/fonts/`, HOME)), texts = fonts.filter(f => f.endsWith('.txt'));

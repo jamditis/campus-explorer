@@ -1,7 +1,7 @@
 // The browser side of the capture: opens the viewer once (headless Chromium, software WebGL) and gives back pictures of
 // film states. capture.mjs films with it; a small server round it is handy for trying cameras.
 import { open, serve, waitFor } from '../viewer-test/lib.mjs';
-import { installStage } from './page.mjs';
+import { installStage, thicken } from './page.mjs';
 import { cameraAt, toViewer } from './path.mjs';
 
 /**
@@ -21,8 +21,7 @@ export async function openStage({ url = null, site = null, width, height, profil
     await page.evaluate(installStage);
     // the film's rain and snow are as thick on the light profile as on the full one (viewer/precip.js reads these once)
     await page.evaluate(async () => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY, m.SPLASH]) p.lite = p.n; });
-    // drops and flakes have a least width in pixels: in a picture `fall` times as large as the approved cut's they are as many times wider, or the rain is weaker
-    await page.evaluate(async k => { const m = await import(new URL('viewer/weather-math.js', document.baseURI).href); for (const p of [m.RAIN, m.CURTAIN, m.SNOW, m.FLURRY]) p.px *= k; }, fall);
+    await thicken(page, fall);
     await page.evaluate(o => Object.assign(window.__film, o), { samples, jpeg, size: over === 1 ? null : [width, height] });
     await waitFor(page, 'loaded');
     await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });

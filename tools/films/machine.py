@@ -52,6 +52,15 @@ def node(script, *args, nice=10):
     ]
 
 
+def chosen(text, names):
+    """The shots named in `text` (a,b), or all; a name that the plan does not have stops the program."""
+    names = list(names)
+    wrong = [n for n in (text or "").split(",") if n and n not in names]
+    if wrong:
+        raise SystemExit(f"no shot {', '.join(wrong)}: {', '.join(names)}")
+    return [n for n in names if not text or n in text.split(",")]
+
+
 def crest():
     """The university's crest as a picture of 1040 x 1040, made from viewer/crest.svg when it is missing."""
     path = folder("crest") + "/crest.png"

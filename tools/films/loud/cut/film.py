@@ -142,7 +142,7 @@ def jobs(o):
             q = l.split("#")[0].split()
             if q:
                 want.update({n: int(q[1]) if len(q) > 1 else 1 for n in q[0].split(",")})
-    names = list(want) if o.want else o.only.split(",") if o.only else None
+    names = list(want) if o.want else machine.chosen(o.only, (s["name"] for s in c["shots"]))
     todo = []
     for s in c["shots"]:
         if not s.get("pos") or not s["raw"] or (names and s["name"] not in names):

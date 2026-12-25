@@ -55,6 +55,13 @@ def module(path, name):
 
 
 class Programs(unittest.TestCase):
+    def test_a_shot_that_the_plan_does_not_have_stops_the_program(self):
+        plan = ["locals_wide", "train"]
+        self.assertEqual(machine.chosen("", plan), plan)
+        self.assertEqual(machine.chosen("train", iter(plan)), ["train"])
+        with self.assertRaisesRegex(SystemExit, "no shot locals: locals_wide, train"):
+            machine.chosen("locals,train", plan)
+
     def test_a_program_takes_from_another_only_what_that_one_has(self):
         for path in sorted(FILMS.rglob("*.py")):
             tree = ast.parse(path.read_text())
