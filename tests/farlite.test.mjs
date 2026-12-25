@@ -26,10 +26,16 @@ test('they are spread as the whole town is: no quarter goes bare', () => {
 
 test('packed, a tree keeps its place to 4 cm and its size, and a page from before the packing refuses the file', () => {
   const bytes = packFar(town), back = farRows(bytes.buffer); assert.equal(back.length, town.length); assert.equal(bytes.length, 4 + 8 * N + 2);
-  const most = [0.032, 0.004, 0.032, 0.032, 0.101]; for (let i = 0; i < town.length; i++) assert.ok(Math.abs(back[i] - town[i]) <= most[i % 5], `${i}: ${town[i]} ${back[i]}`);
+  const most = [0.032, 0.004, 0.032, 0.063, 0.126]; for (let i = 0; i < town.length; i++) assert.ok(Math.abs(back[i] - town[i]) <= most[i % 5], `${i}: ${town[i]} ${back[i]}`);
   assert.throws(() => new Float32Array(bytes.buffer), RangeError);
   assert.deepEqual(farRows(town.buffer.slice(0)), town); // the repository's own file is plain
   assert.equal(farRows(new ArrayBuffer(0)).length, 0); assert.equal(farRows(packFar(new Float32Array(0)).buffer).length, 0);
+});
+
+test('the widest crown and the tallest tree of the lite profile come through the packing', () => {
+  const woods = new Float32Array([[0, 120, 1900, 15.5, 45], [1500, 90, 0, 15.5, 45], [40, 110, 40, 15.5, 45]].flat()), lite = liteTrees(woods);
+  assert.ok(lite.some((v, i) => i % 5 === 3 && v > 20) && lite.some((v, i) => i % 5 === 4 && v > 53));
+  farRows(packFar(lite).buffer).forEach((v, i) => assert.ok(Math.abs(v - lite[i]) < 0.13, `${i}: ${lite[i]} ${v}`));
 });
 
 test('a crown grows so that they cover most of what all covered, and no tree becomes a bush or a giant', () => {

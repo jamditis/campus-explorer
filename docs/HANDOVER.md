@@ -91,6 +91,7 @@ of the model's origin.
 **Trees and plants**
 - The boughs of a narrow tree's distance picture are pressed together (95 trees are under 0.45 of their form's width), and the tree changes its shape when the
   mesh takes the picture's place. Better a narrow form of its own.
+- The town's houses: about one hip roof in seventy is drawn as a gable of the same heights (`farhouse.py roof_of`, simulated scans).
 - Crown cover is still too small south-west and north-west of the campus. Three trees in the tile `sw_t_1_3` stand 6 to 7 m too deep.
 - White pines (170, 237), (170, 220) and (157, 124) are up to three times as tall as in the scan.
 - Dry grass and red barberry look coarse from near by; `viewer/shrubs.js` shows the better way.

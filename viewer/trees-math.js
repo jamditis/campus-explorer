@@ -9,17 +9,17 @@ import { hash2, leafColour } from './treecards-math.js';
 export const FAR_CELL = 500;
 
 // The town's trees as a file: MAGIC, then 8 bytes a tree (tools/web-export/farlite.mjs writes it): x and z in 1/16 m from
-// -2048, the foot's height y in 1/128 m from -100 (16 bits each, unsigned), crown radius in 1/16 m and height in 1/5 m (8
-// bits each), and two bytes at the end. So no file of this kind is as long as a list of floats, and a page from before it
-// refuses it and does not plant trees at random. A list without MAGIC is float32 [x, y, z, crown radius, height], as town.py
-// writes it into the repository.
+// -2048, the foot's height y in 1/128 m from -100 (16 bits each, unsigned), crown radius in 1/8 m and height in 1/4 m (8
+// bits each: the few trees of a phone have crowns of up to 25 m and stand up to 54 m high), and two bytes at the end. So no
+// file of this kind is as long as a list of floats, and a page from before it refuses it and does not plant trees at
+// random. A list without MAGIC is float32 [x, y, z, crown radius, height], as town.py writes it into the repository.
 const MAGIC = 0x31455254, FAR_ROW = 8, clip = (v, most) => Math.min(most, Math.max(0, Math.round(v)));
 /** The bytes of a list of far trees (rows of five numbers). */
 export function packFar(a) {
   const n = Math.floor(a.length / 5), out = new Uint8Array(4 + n * FAR_ROW + 2), v = new DataView(out.buffer); v.setUint32(0, MAGIC, true);
   for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) {
     const [x, y, z, r, h] = a.subarray(i * 5, i * 5 + 5);
-    [(x + 2048) * 16, (z + 2048) * 16, (y + 100) * 128].forEach((m, k) => v.setUint16(o + k * 2, clip(m, 65535), true)); v.setUint8(o + 6, clip(r * 16, 255)); v.setUint8(o + 7, clip(h * 5, 255));
+    [(x + 2048) * 16, (z + 2048) * 16, (y + 100) * 128].forEach((m, k) => v.setUint16(o + k * 2, clip(m, 65535), true)); v.setUint8(o + 6, clip(r * 8, 255)); v.setUint8(o + 7, clip(h * 4, 255));
   }
   return out;
 }
@@ -27,7 +27,7 @@ export function packFar(a) {
 export function farRows(buffer) {
   const v = new DataView(buffer); if (buffer.byteLength < 4 || v.getUint32(0, true) !== MAGIC) return new Float32Array(buffer);
   const n = Math.floor((buffer.byteLength - 4) / FAR_ROW), a = new Float32Array(n * 5);
-  for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) a.set([v.getUint16(o, true) / 16 - 2048, v.getUint16(o + 4, true) / 128 - 100, v.getUint16(o + 2, true) / 16 - 2048, v.getUint8(o + 6) / 16, v.getUint8(o + 7) / 5], i * 5);
+  for (let i = 0, o = 4; i < n; i++, o += FAR_ROW) a.set([v.getUint16(o, true) / 16 - 2048, v.getUint16(o + 4, true) / 128 - 100, v.getUint16(o + 2, true) / 16 - 2048, v.getUint8(o + 6) / 8, v.getUint8(o + 7) / 4], i * 5);
   return a;
 }
 

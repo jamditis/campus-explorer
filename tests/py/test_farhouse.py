@@ -22,14 +22,19 @@ def turned(ring, deg, x=0.0, y=0.0):
 
 
 def scan(r, kind, eave, ridge):
-    """A roof's points as the scan gives them, one in a square metre: (x, y, height)."""
+    """A roof's points as the scan gives them, one in a square metre: (x, y, height).
+
+    They lie about 3 cm off its planes. Exact planes would not do: most points of a hip roof lie
+    on a gable too, so both fit to the last digit and the rounding of the machine picks one.
+    """
     n, m = math.ceil(r.half), math.ceil(r.side)
     u, v = (a.ravel() for a in np.mgrid[-n : n + 1, -m : m + 1].astype(float))
     on = (abs(u) <= r.half) & (abs(v) <= r.side)
     u, v = u[on], v[on]
     c, s = math.cos(r.angle), math.sin(r.angle)
     up = fh._rise(kind, r, u, v) if kind != "flat" else 0 * u
-    return r.x + c * u - s * v, r.y + s * u + c * v, eave + (ridge - eave) * up
+    off = np.random.default_rng(1).normal(0, 0.03, u.shape)
+    return r.x + c * u - s * v, r.y + s * u + c * v, eave + (ridge - eave) * up + off
 
 
 def normal(face):
@@ -57,12 +62,13 @@ class Outlines(unittest.TestCase):
 
 class Roofs(unittest.TestCase):
     def test_the_roof_of_the_scan_comes_back(self):
-        r = fh.rectangles(turned(PLAIN, 33))[0]
-        for kind, eave, ridge in (("gable", 5.2, 8.1), ("hip", 3.0, 5.4), ("flat", 6.0, 6.0)):
-            q, got = fh.roof_of(r, *scan(r, kind, eave, ridge))
-            self.assertEqual(got.kind, kind)
-            self.assertAlmostEqual(got.eave, eave, delta=0.05)
-            self.assertAlmostEqual(got.ridge, ridge, delta=0.05)
+        for deg in range(0, 180, 11):
+            r = fh.rectangles(turned(PLAIN, deg))[0]
+            for kind, eave, ridge in (("gable", 5.2, 8.1), ("hip", 3.0, 5.4), ("flat", 6.0, 6.0)):
+                q, got = fh.roof_of(r, *scan(r, kind, eave, ridge))
+                self.assertEqual(got.kind, kind, deg)
+                self.assertAlmostEqual(got.eave, eave, delta=0.05)
+                self.assertAlmostEqual(got.ridge, ridge, delta=0.05)
 
     def test_a_ridge_across_the_house_turns_the_rectangle(self):
         r = fh.rectangles(PLAIN)[0]
