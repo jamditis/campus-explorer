@@ -218,6 +218,6 @@
   {"name": "pt brush on the slope 76", "kind": "clump", "at": [124.36, 161.49], "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green", "look": "green", "colour": "#8ba144", "height": 2.1, "width": 2.6, "angle": 3, "unverified": "species; the single plants of a thicket"},
   {"name": "pt brush on the slope 77", "kind": "clump", "at": [136.32, 187.55], "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green", "look": "green", "colour": "#6d8c3a", "height": 1.3, "width": 2.0, "angle": 263, "unverified": "species; the single plants of a thicket"},
   {"name": "pt brush on the slope 78", "kind": "clump", "at": [135.77, 186.08], "evidence": "drone photos of July 19, 2017; NAIP August 2023: dense green", "look": "green", "colour": "#7c983f", "height": 1.4, "width": 2.7, "angle": 170, "unverified": "species; the single plants of a thicket"},
-  {"name": "pt tall tree at the head of the slope", "kind": "tree", "at": [136.4, 190.0], "evidence": "drone photos of July 19, 2017: a bare trunk up to a broad crown; LiDAR 2023", "height": 16.1, "crown": 9.5, "species": "sugar_maple", "unverified": "species"}
+  {"name": "pt tall tree at the head of the slope", "kind": "tree", "at": [136.4, 190.0], "evidence": "drone photos of July 19, 2017: a bare trunk up to a broad crown; LiDAR 2023", "height": 19.2, "crown": 10.5, "species": "sugar_maple", "unverified": "species; its crown begins 12 m up, lower here: no tree mesh has so long a trunk"}
  ]
 }

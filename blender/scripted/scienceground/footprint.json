@@ -1164,6 +1164,31 @@
      "^(?!Tree_)"
     ],
     "why": "a tree of the main model where the young tree of this plan stands"
+   },
+   {
+    "name": "old_red_maple_on_the_slope",
+    "ring": [
+     [
+      138.4,
+      186.4
+     ],
+     [
+      141.4,
+      186.4
+     ],
+     [
+      141.4,
+      190.0
+     ],
+     [
+      138.4,
+      190.0
+     ]
+    ],
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "why": "the main model read this tree from the middle of its crown: the drone photographs of July 2017 show one trunk under it, at the head of the slope, where this plan has it"
    }
   ]
  }
