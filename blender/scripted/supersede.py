@@ -63,7 +63,8 @@ def check_volumes(volumes):
     with `below`, only what lies at or below it; with both, the band between, a door; NAVD88
     metres; `keep`, patterns on 'mesh name material name' that stay) or `meshes` (exact mesh
     names, dropped whole). With `scripted` true the volume works on the other scripted areas' tiles
-    (a claimed area's benches and plants, which a claim leaves) and not on the other sources'.
+    (a claimed area's benches and plants, which a claim leaves) and not on the other sources';
+    with "shared" only on the tiles that areas share, so that areas with `own_tiles` keep theirs.
     `drop` is "all". `why` is for people and is left out."""
     out, names = [], set()
     for v in volumes:
@@ -80,9 +81,9 @@ def check_volumes(volumes):
             raise ValueError(f"volume {name!r}: give a ring or meshes, not both or neither")
         r = dict(name=name)
         if "scripted" in v:
-            if v["scripted"] is not True:
-                raise ValueError(f"volume {name!r}: scripted is true or left out")
-            r["scripted"] = True
+            if v["scripted"] is not True and v["scripted"] != "shared":
+                raise ValueError(f"volume {name!r}: scripted is true, 'shared' or left out")
+            r["scripted"] = v["scripted"]
         if "meshes" in v:
             if not v["meshes"] or not all(isinstance(m, str) and m for m in v["meshes"]):
                 raise ValueError(f"volume {name!r}: meshes must be mesh names")

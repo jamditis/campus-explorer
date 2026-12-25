@@ -23,6 +23,7 @@ def touch(a, b):
     """Has one ring a point of the other's outline (a point each metre) inside it?"""
 
     def points(ring):
+        ring = [p[:2] for p in ring]
         for (x, y), (u, v) in zip(ring, ring[1:] + ring[:1], strict=True):
             n = max(1, round(math.dist((x, y), (u, v))))
             yield from ((x + (u - x) * i / n, y + (v - y) * i / n) for i in range(n))
@@ -103,6 +104,8 @@ class Volumes(unittest.TestCase):
         self.assertNotIn("scripted", supersede.check_volumes([dict(name="a", ring=SQ)])[0])
         with self.assertRaises(ValueError):
             supersede.check_volumes([dict(name="a", ring=SQ, scripted="yes")])
+        shared = supersede.check_volumes([dict(name="a", ring=SQ, scripted="shared")])
+        self.assertEqual(shared[0]["scripted"], "shared")
 
     def test_an_area_with_volumes_only_writes_no_footprint(self):
         with tempfile.TemporaryDirectory() as d:
@@ -296,31 +299,30 @@ class Volumes(unittest.TestCase):
                 vols = json.loads(f.read_text()).get("supersede", {}).get("volumes", [])
                 supersede.check_volumes(vols)
 
-    def test_no_volume_takes_a_building_that_has_a_model_of_its_own(self):
-        """An area that clears old scripted things from its ground names what stands there now.
-        The ring that takes a building's old model out stands for its outline here."""
-        rules, houses = {}, {}
+    def test_a_volume_that_reaches_another_areas_own_tiles_names_what_it_takes(self):
+        """A ring that clears all old things but a list of names also clears what is built later.
+        It works on the shared tiles, or it names what goes: a keep pattern `^(?!Old_name)`."""
+        wide, own = [], {}
         for d in layout.areas():
             if not (d / "footprint.json").exists():
                 continue
-            vols = json.loads((d / "footprint.json").read_text()).get("supersede", {})
-            rules[d.name] = vols = [v for v in vols.get("volumes", []) if "ring" in v]
-            model = d / "model.py"
-            base = re.search(r'"(SW_\w+_)" \+ plan', model.read_text()) if model.exists() else None
-            of_old = r"^old_|_old$|_in_shared_meshes$"
-            old = [v["ring"] for v in vols if re.search(of_old, v["name"])]
-            if base and old:
-                houses[d.name] = base[1], old
-        self.assertGreater(len(houses), 25)
-        for name, (base, rings) in houses.items():
-            for area, vols in rules.items():
-                for v in vols:
-                    if not v.get("scripted") or area == name:
-                        continue
-                    if any(touch(v["ring"], r) for r in rings):
-                        with self.subTest(house=name, area=area, volume=v["name"]):
-                            label = base + "walls SW_brick"
-                            self.assertTrue(any(re.search(k, label) for k in v.get("keep", [])))
+            plan = json.loads((d / "footprint.json").read_text())
+            vols = [v for v in plan.get("supersede", {}).get("volumes", []) if "ring" in v]
+            if plan.get("own_tiles"):  # its ground, or where its building's old model stood
+                old = re.compile(r"^old_|_old$|_in_shared_meshes$")
+                own[d.name] = [v["ring"] for v in vols if old.search(v["name"])]
+                if plan.get("footprint"):
+                    own[d.name].append(plan["footprint"])
+            for v in vols:
+                if v.get("scripted") is True and "(?!" not in "".join(v.get("keep", [])):
+                    wide.append((d.name, v))
+        self.assertGreater(sum(map(len, own.values())), 60)
+        for area, v in wide:
+            for name, rings in own.items():
+                if name != area:
+                    with self.subTest(area=area, volume=v["name"], reaches=name):
+                        ring = geom.expand(v["ring"], True)
+                        self.assertFalse(any(touch(ring, geom.expand(r, True)) for r in rings))
 
     def test_no_volume_names_a_tree_by_its_number(self):
         """The export makes copies of one mesh of the trees of a tile, and the copies carry the
