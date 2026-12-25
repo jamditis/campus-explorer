@@ -95,5 +95,8 @@ test('look.js and world.js ask these rules, and the site build cuts after the la
   assert.match(read('viewer/world.js'), /isWideAndLow\(box\.getSize\(_ms\), o\.userData\)/);
   const site = read('tools/web-export/site.sh'), at = step => { const i = site.search(new RegExp(`^(\\[.*&& )?node ${step}\\.mjs`, 'm')); assert.ok(i > 0, step); return i; };
   for (const before of ['start_cut', 'skirt_lite', 'terrain_lite', 'town_lite', 'ground_far', 'plain_lite']) assert.ok(at(before) < at('land_split'), before);
+  // the trees leave the land's own files before their light versions are made, or a phone loads meshes that the viewer throws away
+  const out = site.indexOf('| xargs -0 -n 1 -P "$(nproc)" node trees_out.mjs'); assert.ok(out > 0 && out < at('skirt_lite') && out < at('terrain_lite') && out < at('ground_far'), 'trees_out');
+  assert.match(site.slice(site.lastIndexOf('\n', out), out), /\(n_\)\?context/);
   for (const after of ['share_tex', 'share_geo']) assert.ok(site.lastIndexOf(`node ${after}.mjs "$S" |`) > at('land_split'), after);
 });

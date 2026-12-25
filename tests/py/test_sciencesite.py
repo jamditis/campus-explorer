@@ -213,6 +213,21 @@ class ScienceSite(unittest.TestCase):
             x, y, _ = model.at(line, s)
             self.assertEqual(self.on(x - 0.01, y - 0.03), "concrete", (x, y))
 
+    def test_the_walkway_over_lot_17_reaches_the_stair_without_a_kerb_or_grass(self):
+        """The painted walkway ends at the head of the stair (dormlots): paving all the way, and the
+        kerb of the lot stops beside it."""
+        way = next(m for m in self.marks if m["name"] == "si lot 17 walkway")
+        (x0, y0), (x1, y1) = way["line"][1], way["line"][0]
+        n = math.dist((x0, y0), (x1, y1))
+        stairs = layout.load(SCRIPTED / "dormlots")
+        for k in range(12):
+            d = 0.25 * k - 1
+            p = (x1 + (x1 - x0) / n * d, y1 + (y1 - y0) / n * d)
+            kind = self.on(*p) or self.on(*p, stairs)
+            self.assertIn(kind, ("asphalt", "concrete", None), p)
+        kerb = next(c for c in self.lay["curbs"] if c["name"] == "si kerb of lot 17, north")
+        self.assertGreater(min(math.dist(p, (x1, y1)) for p in kerb["line"]), way["width"] / 2)
+
     def test_it_ends_beside_its_neighbours(self):
         """0.1 m to the ground of the others, and never over it."""
         plan = json.loads((SCRIPTED / "sciencesite/footprint.json").read_text())

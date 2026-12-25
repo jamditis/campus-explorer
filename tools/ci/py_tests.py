@@ -2,7 +2,7 @@
 """Runs the Python tests (tests/py) one process per file, as many at a time as there are cores.
 
 `python3 -m unittest discover -s tests/py` runs the same tests one after the other: with a plan and
-a builder for each building that came to 8 minutes, the limit of the lint job.
+a builder for each building that came to 8 minutes, then the limit of the lint job (now 15).
 
     python3 tools/ci/py_tests.py [--jobs N] [NAME ...]    NAME: a part of a file's name
 """

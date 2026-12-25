@@ -1,5 +1,5 @@
 {
- "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, or a walk that was not modelled: its sheet is paving, flush with the lawn it runs through where the ring gives no height. clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. side is the longest side of a triangle inside the sheet, in metres (1 where it is not given): longer for a wood or a bank where nobody walks. What is a guess says UNVERIFIED.",
+ "notes": "Lawns modelled lower than the real ground, raised by raise_ground.mjs in the site build. Each ring ([x, y] corners, model frame: x east, y north, metres) runs under the edge of the walks round it, or over lawn that is at the right height. All soft ground inside goes and one lawn sheet takes its place, stretched between the heights the ring meets. A corner [x, y, z] has its own height, read from the LiDAR: for a side along a wall, just inside it, where there is no right ground to meet. tile and material name the lawn the sheet belongs to. paving: true marks a plaza that was modelled as a lawn, or a walk that was not modelled: its sheet is paving, flush with the lawn it runs through where the ring gives no height. clears names the old walks (mesh names) that sank with it and go inside the ring. Find such places with tools/evidence/ground_check.py --lidar. walled marks a ring that runs inside walls, so lawn standing over it goes too. over is how far over the rim's highest point soft ground still goes, in metres (0.5 where it is not given): more for a ridge along a seam. side is the longest side of a triangle inside the sheet, in metres (1 where it is not given): longer for a wood or a bank where nobody walks. What is a guess says UNVERIFIED.",
  "places": [
   {
    "name": "Edge of the bank west of Pittser Field",
@@ -95,15 +95,6 @@
    "ring": [[10.0, 367.5], [11.9, 367.5], [12.1, 370], [13.0, 375], [13.7, 380], [14.0, 385], [14.1, 389.6], [12.2, 390.1], [12.1, 385], [11.9, 380], [11.2, 375], [10.4, 370]]
   },
   {
-   "name": "Walk between Lot 17 and Lot 25, north part",
-   "why": "a route with no paving under it (#590). UNVERIFIED: its edges are read from the aerial to about 0.3 m. South of y = 461 the map gives steps; they are a ramp here, as the walk south of it is",
-   "source": "2020 aerial",
-   "tile": "sw_t_0_2.glb",
-   "material": "SW_concrete_base",
-   "paving": true,
-   "ring": [[5.55, 450.4], [7.45, 450.4], [9.2, 455], [11.1, 460], [12.8, 465], [14.6, 469.9], [15.3, 472.2], [13.3, 472.2], [12.5, 470], [10.6, 465], [8.9, 460], [7.1, 455]]
-  },
-  {
    "name": "Walk along the east side of the street by the TV Tower",
    "why": "a route with no paving under it (#590), between two ends that have it. UNVERIFIED: one reading of one aerial",
    "source": "2020 aerial, which shows it right behind the curb; its width is that of the walk at both ends",
@@ -120,6 +111,16 @@
    "material": "SW_concrete_base",
    "paving": true,
    "ring": [[-203.0, 262.0], [-203.5, 252], [-203.1, 250.0], [-201.8, 248.7], [-192.6, 247.75], [-191.4, 246.2], [-189.7, 246.2], [-190.3, 248.0], [-191.7, 249.2], [-200.4, 250.15], [-201.5, 250.9], [-201.8, 252.2], [-201.3, 262.0]]
+  },
+  {
+   "name": "Ridge along the seam west of the TV Tower's lawn",
+   "why": "a ridge up to 3 m high and about 10 m wide ran along the edge where the lawn west of Clove Road meets the wide terrain, as that terrain's edge kept its coarse height. UNVERIFIED: the shape between the ring's heights is a smooth guess",
+   "source": "2017 public LiDAR (NJ_NW6Co_2017): the slope falls evenly there, from 131.5 m at (-359, 600) to 129.6 m at (-345, 600)",
+   "tile": "sw_t_-3_3.glb",
+   "material": "SW_lawn_base",
+   "over": 2,
+   "side": 2.5,
+   "ring": [[-358.5, 580], [-358.5, 614], [-353.6, 631], [-349.6, 645], [-343.6, 661], [-338.4, 661], [-334.6, 656], [-334.6, 650], [-341, 630], [-346, 614], [-347.7, 609], [-348, 580]]
   }
  ]
 }

@@ -27,6 +27,7 @@ await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort();
 const OVER = 0.5; // metres over the rim's highest point up to which soft ground goes: what stands higher is a bank of its own.
+// `over` gives a place its own: at a seam whose edge itself stands too high, that ridge is what has to go.
 // A `walled` place has its ring inside walls: there the higher lawn goes too, cut just past the ring. Any of it left
 // over the court would go under by pave_ground.mjs, which then banks the lawn behind the wall down to it
 
@@ -91,7 +92,7 @@ for (const p of places) {
     }
     return out;
   });
-  p.top = Math.max(...p.sheet.P.map(q => q[2])) + (p.walled ? TERRAIN_REACH : OVER);
+  p.top = Math.max(...p.sheet.P.map(q => q[2])) + (p.over ?? (p.walled ? TERRAIN_REACH : OVER));
 }
 
 // 2. the old soft ground out of each ring, and the sheet into its own tile

@@ -13,6 +13,7 @@ import massing
 import plainhouse
 from arenaground import model as arena_porch
 from avenuehouses import model as avenue_house
+from ballparkroad import model as practice_cage
 from blantonhall import model as blanton_hall
 from bohnhall import model as bohn_hall
 from bondhouse import model as bond_house
@@ -28,6 +29,7 @@ from clocks import model as tower_clock
 from clovebridge import model as clove_bridge
 from cloveroad import model as clove_road
 from coleexterior import model as cole_exterior
+from collegebend import model as college_bend
 from crossingsground import model as crossings_ground
 from dicksonhall import model as dickson_hall
 from dinalloheights import model as dinallo_heights
@@ -78,6 +80,7 @@ from schmitthall import model as schmitt_hall
 from sciencesite import model as science_site
 from servicebuildings import model as service_buildings
 from sinatrahall import model as sinatra_hall
+from softballground import model as softball
 from speechbuilding import model as speech_building
 from spraguelibrary import model as sprague_library
 from stationdeck import model as station_deck
@@ -177,6 +180,7 @@ EXTERIOR_MODELS = {
     "picnic_tables": student_court.build_tables,
     "plain_house": plain_house,
     "presidents_house": presidents_house.build,
+    "panel_hall": college_bend.build_hall,
     "power_pole": quad_junction.build_pole,
     "press_box": press_box.build,
     "railway_bridge": railway_bridge.build,
@@ -209,6 +213,7 @@ EXTERIOR_MODELS = {
     "tree_stakes": museum_walk.build_stakes,
     "no_entry_sign": museum_walk.build_no_entry,
     "kneeling_catcher": museum_walk.build_catcher,
+    "practice_cage": practice_cage.build,
     "round_shelter": shelters.build_round,
     "sams_place_exterior": sams_place.build,
     "station_deck": station_deck.build,
@@ -221,6 +226,7 @@ EXTERIOR_MODELS = {
     "site_fence": science_site.build,
     "site_grass": science_site.build_grass,
     "sloped_slab": student_court.build_roof,
+    "softball_stadium": softball.build,
     "speech_building": speech_building.build,
     "sprague_library": sprague_library.build,
     "street_crossing": street_crossing.build,
@@ -235,6 +241,7 @@ EXTERIOR_MODELS = {
     "village_halls": village_halls.build,
     "wave_bench": cast_seats.build_bench,
     "yard_house": yard_house.build,
+    "yard_things": college_bend.build_yard,
     "yogi_museum": yogi_museum.build,
     "yogi_berra_stadium": yogi_stadium.build,
 }

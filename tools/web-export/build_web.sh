@@ -73,7 +73,7 @@ if [ -z "${ONLY:-}" ]; then
   for f in $B/raw/*.glb $S/*.glb; do
     [ -e "$f" ] || continue
     c=$(basename "$f" .glb)
-    [[ $c == far_* || $c == skyline || $c == plain ]] && continue  # far-field houses come from landcover.py, the skyline and the plain before it from tools/skyline, not the chunk plan
+    [[ $c == far_* || $c == skyline || $c == plain ]] && continue  # far-field houses come from town.py, the skyline and the plain before it from tools/skyline, not the chunk plan
     if [ -n "$PREFIX" ]; then [[ $c == ${PREFIX}* ]] || continue; else [[ $c == n_* || $c == sw_* ]] && continue; fi
     [[ " $CHUNKS " == *" $c "* ]] || { echo "prune stale $f"; rm -f "$f" "$f".leaf.json "$f".paint.json "$S/labels/$c.json" "$S/doors/$c.json"; }
   done
@@ -148,11 +148,15 @@ done
 if [ $SCENE = main ] && [ -d ${DATA:-$R/montclair-state/data} ]; then
   OUT=$S python3 $W/paint.py || fail "paint"
 elif [ $SCENE = main ]; then echo "paint: no mask tiles, published layers kept"; fi
-# far-field land cover, trees and houses from OpenStreetMap (needs pyproj/shapely: GEO_PY) and the OSM
-# map tiles in $OSM (api.openstreetmap.org/api/0.6/map, ~1 km tiles over the 4 km skirt)
-GEO_PY=${GEO_PY:-/workspace/opt/geo/bin/python}; OSM=${OSM:-$R/web/build/landcover}
+# the far field's colour map (landcover.py) and the town's houses and trees (town.py), from OpenStreetMap, Microsoft's
+# building footprints and the height grids of the LiDAR (needs pyproj and shapely: GEO_PY). town_fetch.py and ndsm_ept.py
+# fetch these inputs into $TOWN once: osm/*.osm, footprints.geojsonl, ndsm_b17.npz, ndsm_b14.npz. The tones of the roofs near
+# the campus come from the 2020 aerial: DATA=$TOWN python tools/evidence/fetch.py ortho . -900 -480 430 1050 0.5
+GEO_PY=${GEO_PY:-/workspace/opt/geo/bin/python}; TOWN=${TOWN:-$R/web/build/town}; OSM=${OSM:-$TOWN/osm}
 if [ $SCENE = main ] && [ -x "$GEO_PY" ] && ls $OSM/*.osm >/dev/null 2>&1; then
-  OSM=$OSM OUT=$S RAW=$WORK WORK_MAIN=$WORK WORK_NORTH=$R/web/build/north $GEO_PY $W/landcover.py || fail "landcover"
+  OSM=$OSM OUT=$S $GEO_PY $W/landcover.py || fail "landcover"
+  [ -s $TOWN/ortho2020.png ] || fail "town: no $TOWN/ortho2020.png, so the roofs would lose their tones"
+  OSM=$OSM ORTHO=$TOWN/ortho2020 FOOTPRINTS=$TOWN/footprints.geojsonl NDSM=$TOWN/ndsm_b17.npz,$TOWN/ndsm_b14.npz OUT=$S RAW=$WORK $GEO_PY $W/town.py || fail "town"
   rm -f $S/far_houses.glb
   (cd $R/web/tools && npx gltf-transform optimize $WORK/far_houses.raw.glb $S/far_houses.glb --compress meshopt --simplify false --palette false --join false) \
     || fail "far houses optimize (not publishing)"

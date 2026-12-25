@@ -3,28 +3,28 @@
 // ground that an area has graded since, and a tree whose trunk its file does not tell has a foot that is a guess; one hung 13 m up.
 // The viewer brought them down in the page, with a ray for each street tree, and a phone, which never holds all the ground, left them hanging.
 //   node trees_ground.mjs TILES_DIR   (rewrites the lists of the tiles and their solid trunks; a second run changes nothing)
-// The ground under a tree is the highest surface of any tile up to 1 m over its foot, of any material but leaves and trunks
-// (treefall.mjs). site.sh runs it right after trees_out.mjs: it needs each tile's geometry inside its file.
+// The ground under a tree is the highest surface of any tile up to 1 m over its foot, of any material but leaves and trunks; on a
+// bank the lowest such ground under the edge of its trunk (treefall.mjs). site.sh runs it right after trees_out.mjs: it needs each tile's geometry inside its file.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { ROW } from '../../viewer/trees-math.js';
+import { rowTrees } from '../../viewer/trees-math.js';
 import { buildGlb, parseGlb } from './tex.mjs';
-import { fallOf, footOfWood, rooted, treeAt } from './treefall.mjs';
+import { fallOf, footOfWood, rimOf, rooted, treeAt } from './treefall.mjs';
 
 const dir = process.argv[2]; if (!dir) { console.error('usage: node trees_ground.mjs TILES_DIR'); process.exit(64); }
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const CELL = 8, FLAT = 1e-6, cellOf = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, NOT_GROUND = /^(Leaf|Bark)_/;
 
-// every tree of the lists, by ground cell
+// every tree of the lists, and the points where its ground is looked for, by ground cell: the middle of its foot and the edge of its trunk
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), lists = new Map(), cells = new Map();
+const probe = (x, z) => { const p = { x, z, heights: [] }, k = cellOf(x, z); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); return p.heights; };
 for (const f of files) {
   const list = parseGlb(readFileSync(join(dir, f))).json.scenes?.[0]?.extras?.treeList; if (!list) continue;
-  const trees = Array.from({ length: list.rows.length / ROW }, (_, i) => { const [x, y, z] = list.rows.slice(i * ROW + 8, i * ROW + 11); return { x, y, z, heights: [] }; });
-  lists.set(f, trees); for (const t of trees) { const k = cellOf(t.x, t.z); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
+  lists.set(f, rowTrees(list).map(t => { const [x, y, z] = t.base, { r, at } = rimOf(t); return { x, y, z, r, heights: probe(x, z), rim: at.map(p => probe(...p)) }; }));
 }
 
 /** A primitive's points in the world. */
@@ -33,7 +33,7 @@ function worldOf(prim, M) {
   for (let i = 0; i < n; i++) { P.getElement(i, v); for (let k = 0; k < 3; k++) W[3 * i + k] = M[k] * v[0] + M[4 + k] * v[1] + M[8 + k] * v[2] + M[12 + k]; }
   return W;
 }
-/** The heights of a primitive's triangles at every tree over or under them. */
+/** The heights of a primitive's triangles at every point over or under them. */
 function under(prim, M) {
   const W = worldOf(prim, M), I = prim.getIndices(), n = W.length / 3;
   for (let i = 0, c = I ? I.getCount() : n; i + 2 < c; i += 3) {
@@ -63,7 +63,7 @@ if (cells.size) for (const f of files) {
 
 let all = 0, down = 0, most = 0, trunks = 0;
 for (const [f, trees] of lists) {
-  const falls = trees.map(t => fallOf(t.y, t.heights)), n = falls.filter(Boolean).length; all += trees.length; if (!n) continue;
+  const falls = trees.map(t => fallOf(t.y, t.heights, t.rim, t.r)), n = falls.filter(Boolean).length; all += trees.length; if (!n) continue;
   down += n; most = Math.max(most, ...falls);
   const file = join(dir, f), { json, bin } = parseGlb(readFileSync(file)), extras = json.scenes[0].extras;
   extras.treeList = rooted(extras.treeList, falls);

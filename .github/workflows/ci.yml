@@ -80,7 +80,8 @@ jobs:
     needs: affected
     if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # the same tests took from 257 to 437 s on GitHub's machines, and on main once more than 8 minutes: the deploy waited for nothing
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: Install pinned Ruff
@@ -97,7 +98,7 @@ jobs:
         run: |
           find . -name '*.sh' -not -path './vendor/*' -print0 | xargs -0 -r -n1 bash -n
       - name: Unit tests (plan geometry, terrain, tree finding and plan files of the scripted builds)
-        # numpy and Pillow: without them the terrain and tree tests are skipped. One process per file on all cores: one after the other they take 8 minutes
+        # numpy and Pillow: without them the terrain and tree tests are skipped. One process per file on all cores: one after the other they take far longer
         run: |
           python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 pillow==11.3.0
           python3 tools/ci/py_tests.py

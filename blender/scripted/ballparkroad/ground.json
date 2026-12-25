@@ -1,0 +1,13 @@
+{
+ "zone": "bpr ground",
+ "notes": "The service road along the west side of the ball park, on the bench between two banks: from the road junction north of the running track to the corner of the outfield wall, where it widens and goes over into gravel. South of the junction, on the level ground beside the lot, the carpet of the practice cage. Outlines from the 2025 aerial and the NJ 2020 ortho, heights from the public LiDAR of 2017.",
+ "surfaces": [
+  {"name": "bpr road", "kind": "asphalt", "ring": [[109.8, 926.2], [103.0, 927.25], [97.2, 933.0], [93.6, 936.1, 3.0], [90.3, 934.9, 3.0], [86.6, 926.9], [84.0, 923.0], [81.0, 925.5], [83.2, 928.5], [86.9, 936.4, 8.0], [91.0, 939.6, 6.0], [95.6, 941.5, 2.5], [95.9, 949.0, 20.0], [81.9, 991.2, 40.0], [81.9, 1005.2, 40.0], [88.0, 1026.6, 4.0], [97.3, 1027.2], [97.3, 1015.0, 4.0], [91.6, 1010.0, 8.0], [88.4, 1001.5, 12.0], [88.4, 988.6, 40.0], [101.2, 950.0, 30.0], [106.9, 937.2, 9.0], [109.1, 933.9], [114.0, 929.2]], "road": true, "evidence": "NAIP 2025 (grey to the corner of the outfield wall, 5 to 6 m wide, 10 m at its end), NJ 2020 ortho (asphalt as far as y 985)", "unverified": "its surface north of y 985: asphalt or packed stone"},
+  {"name": "bpr gravel at the outfield wall", "kind": "gravel", "colour": "#a59f90", "ring": [[88.6, 1025.6], [97.2, 1026.8], [98.0, 1032.0], [99.9, 1041.5], [96.4, 1041.5], [94.2, 1036.0, 6.0], [90.0, 1029.5, 6.0]], "evidence": "NAIP 2025 (pale worn ground north of the paving)", "unverified": "its material"},
+  {"name": "bpr carpet of the practice cage", "kind": "turf", "ring": [[90.2, 886.3], [99.8, 886.3], [99.8, 909.2], [90.2, 909.2]], "evidence": "NJ 2020 ortho (two green lanes with a dark seam), NAIP 2025 (worn in the middle), an aerial photograph of autumn"}
+ ],
+ "markings": [
+  {"name": "bpr lane of the cage 1", "type": "area", "ring": [[90.23, 886.3299999999999], [95.35, 886.3299999999999], [95.35, 909.1700000000001], [90.23, 909.1700000000001]], "colour": "#5f9a72", "evidence": "NJ 2020 ortho"},
+  {"name": "bpr lane of the cage 2", "type": "area", "ring": [[95.65, 886.3299999999999], [99.77, 886.3299999999999], [99.77, 909.1700000000001], [95.65, 909.1700000000001]], "colour": "#5f9a72", "evidence": "NJ 2020 ortho"}
+ ]
+}

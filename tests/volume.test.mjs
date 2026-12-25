@@ -112,6 +112,12 @@ test('a volume with a top keeps what lies over it, cut exactly at the top', () =
   near(area(P, r.keep), (0.6 + 2.4) * 6 * Math.hypot(1, 10 / 6), 1e-6);
 });
 
+test('a triangle beside the ring is not split at the top', () => {
+  const P = pts([[20, 0, 0], [30, 0, 0], [20, 10, 8]]), added = [];
+  const r = cutVolume(P, added, [0, 1, 2], region(SQ), null, 4);
+  assert.deepEqual([r.keep, r.removed, r.cut, added.length], [[0, 1, 2], 0, 0, 0]);
+});
+
 test('a roof over the top and a floor under the bottom stay whole', () => {
   const P = pts([[1, 1, 7], [9, 1, 7], [1, 9, 7], [1, 1, 0.5], [9, 1, 0.5], [1, 9, 0.5]]), added = [];
   const r = cutVolume(P, added, [0, 1, 2, 3, 4, 5], region(SQ), 1, 6);

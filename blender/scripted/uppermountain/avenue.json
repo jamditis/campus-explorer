@@ -1,0 +1,3985 @@
+{
+ "zone": "um avenue",
+ "notes": "Upper Mountain Avenue from y 384 to y 537 with the junction of Yogi Berra Drive up to the bridge over the railway, the wood edge beside its walks, the garden of the house in the north-west and south of the junction a strip of 4 m along the top of the railway's cut (to y 240). The older area tvtower ended the avenue in a straight cut at y 440 and left it without lines; the junction's islands and walks stood up to 3 m from their place. Beside the railway the older ground fell into a slit of up to 0.8 m at the edge of trackbed. Edges and paint from the NJ 2020 ortho and NAIP August 2023, heights from the LiDAR of 2017.",
+ "fields": {
+  "terrace": [
+   [
+    -340.0,
+    483.73,
+    125.83
+   ],
+   [
+    -338.4,
+    482.13,
+    125.47
+   ],
+   [
+    -338.4,
+    483.73,
+    125.75
+   ],
+   [
+    -338.4,
+    485.33,
+    125.9
+   ],
+   [
+    -336.8,
+    482.13,
+    125.43
+   ],
+   [
+    -336.8,
+    483.73,
+    125.6
+   ],
+   [
+    -336.8,
+    485.33,
+    125.85
+   ],
+   [
+    -336.8,
+    486.93,
+    126.06
+   ],
+   [
+    -335.2,
+    483.73,
+    125.5
+   ],
+   [
+    -335.2,
+    485.33,
+    125.72
+   ],
+   [
+    -335.2,
+    486.93,
+    125.88
+   ],
+   [
+    -335.2,
+    488.53,
+    125.99
+   ],
+   [
+    -335.2,
+    491.73,
+    126.29
+   ],
+   [
+    -335.2,
+    493.33,
+    126.35
+   ],
+   [
+    -335.2,
+    494.93,
+    126.43
+   ],
+   [
+    -333.6,
+    483.73,
+    125.45
+   ],
+   [
+    -333.6,
+    485.33,
+    125.59
+   ],
+   [
+    -333.6,
+    486.93,
+    125.71
+   ],
+   [
+    -333.6,
+    488.53,
+    125.77
+   ],
+   [
+    -333.6,
+    490.13,
+    125.94
+   ],
+   [
+    -333.6,
+    491.73,
+    126.13
+   ],
+   [
+    -333.6,
+    493.33,
+    126.15
+   ],
+   [
+    -333.6,
+    494.93,
+    126.26
+   ],
+   [
+    -333.6,
+    496.53,
+    126.29
+   ],
+   [
+    -333.6,
+    498.13,
+    126.34
+   ],
+   [
+    -333.6,
+    499.73,
+    126.33
+   ],
+   [
+    -333.6,
+    501.33,
+    126.31
+   ],
+   [
+    -332.0,
+    483.73,
+    125.36
+   ],
+   [
+    -332.0,
+    485.33,
+    125.4
+   ],
+   [
+    -332.0,
+    486.93,
+    125.43
+   ],
+   [
+    -332.0,
+    488.53,
+    125.55
+   ],
+   [
+    -332.0,
+    490.13,
+    125.67
+   ],
+   [
+    -332.0,
+    491.73,
+    125.79
+   ],
+   [
+    -332.0,
+    493.33,
+    125.96
+   ],
+   [
+    -332.0,
+    494.93,
+    126.07
+   ],
+   [
+    -332.0,
+    496.53,
+    126.1
+   ],
+   [
+    -332.0,
+    498.13,
+    126.15
+   ],
+   [
+    -332.0,
+    499.73,
+    126.14
+   ],
+   [
+    -332.0,
+    501.33,
+    126.04
+   ],
+   [
+    -330.4,
+    485.33,
+    125.33
+   ],
+   [
+    -330.4,
+    486.93,
+    125.34
+   ],
+   [
+    -330.4,
+    488.53,
+    125.39
+   ],
+   [
+    -330.4,
+    490.13,
+    125.46
+   ],
+   [
+    -330.4,
+    491.73,
+    125.58
+   ],
+   [
+    -330.4,
+    493.33,
+    125.72
+   ],
+   [
+    -330.4,
+    494.93,
+    125.79
+   ],
+   [
+    -330.4,
+    496.53,
+    125.88
+   ],
+   [
+    -330.4,
+    498.13,
+    125.95
+   ],
+   [
+    -330.4,
+    499.73,
+    125.99
+   ],
+   [
+    -330.4,
+    501.33,
+    125.72
+   ],
+   [
+    -328.8,
+    486.93,
+    125.34
+   ],
+   [
+    -328.8,
+    488.53,
+    125.32
+   ],
+   [
+    -328.8,
+    490.13,
+    125.32
+   ],
+   [
+    -328.8,
+    491.73,
+    125.4
+   ],
+   [
+    -328.8,
+    493.33,
+    125.47
+   ],
+   [
+    -328.8,
+    494.93,
+    125.49
+   ],
+   [
+    -328.8,
+    496.53,
+    125.6
+   ],
+   [
+    -328.8,
+    498.13,
+    125.62
+   ],
+   [
+    -327.2,
+    491.73,
+    125.36
+   ],
+   [
+    -327.2,
+    493.33,
+    125.39
+   ],
+   [
+    -327.2,
+    494.93,
+    125.4
+   ],
+   [
+    -327.2,
+    496.53,
+    125.44
+   ]
+  ],
+  "below": [
+   [
+    -333.79,
+    481.27,
+    124.06
+   ],
+   [
+    -332.19,
+    481.27,
+    123.8
+   ],
+   [
+    -332.19,
+    482.87,
+    123.8
+   ],
+   [
+    -330.59,
+    482.87,
+    123.57
+   ],
+   [
+    -328.99,
+    482.87,
+    123.44
+   ],
+   [
+    -328.99,
+    484.47,
+    123.51
+   ],
+   [
+    -328.99,
+    486.07,
+    123.51
+   ],
+   [
+    -327.39,
+    486.07,
+    123.45
+   ],
+   [
+    -327.39,
+    487.67,
+    123.55
+   ],
+   [
+    -327.39,
+    489.27,
+    123.57
+   ],
+   [
+    -327.39,
+    490.87,
+    123.63
+   ],
+   [
+    -327.39,
+    500.47,
+    124.96
+   ],
+   [
+    -327.39,
+    502.07,
+    125.07
+   ],
+   [
+    -325.79,
+    489.27,
+    123.51
+   ],
+   [
+    -325.79,
+    490.87,
+    123.56
+   ],
+   [
+    -325.79,
+    492.47,
+    123.64
+   ],
+   [
+    -325.79,
+    494.07,
+    123.83
+   ],
+   [
+    -325.79,
+    495.67,
+    124.06
+   ],
+   [
+    -325.79,
+    497.27,
+    124.29
+   ],
+   [
+    -325.79,
+    498.87,
+    124.41
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "um lawn",
+   "kind": "lawn",
+   "ring": [
+    [
+     -372,
+     238
+    ],
+    [
+     -258,
+     238
+    ],
+    [
+     -258,
+     540
+    ],
+    [
+     -372,
+     540
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023; heights LiDAR 2017"
+  },
+  {
+   "name": "um Upper Mountain Avenue and Yogi Berra Drive",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -357.931,
+     383.815
+    ],
+    [
+     -353.2,
+     376.5
+    ],
+    [
+     -334.0,
+     430.0,
+     60
+    ],
+    [
+     -322.0,
+     444.8,
+     60
+    ],
+    [
+     -311.4,
+     466.0,
+     70
+    ],
+    [
+     -307.1,
+     479.6,
+     4.2
+    ],
+    [
+     -268.446,
+     462.907
+    ],
+    [
+     -265.398,
+     469.89
+    ],
+    [
+     -268.127,
+     471.387
+    ],
+    [
+     -299.8,
+     486.7,
+     6.0
+    ],
+    [
+     -300.55,
+     497.0,
+     45.0
+    ],
+    [
+     -299.3,
+     511.0,
+     90.0
+    ],
+    [
+     -299.7,
+     524.9,
+     6.0
+    ],
+    [
+     -294.55,
+     537.5
+    ],
+    [
+     -302.778,
+     537.621
+    ],
+    [
+     -331.93,
+     458.818,
+     1500.35
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: edge lines, islands and walks read every 5 to 10 m; the slip roads of the junction were paved anew between the two",
+   "unverified": "edges to about 0.3 m",
+   "road": true
+  },
+  {
+   "name": "um south island",
+   "kind": "lawn",
+   "ring": [
+    [
+     -328.35,
+     446.4,
+     1.2
+    ],
+    [
+     -316.75,
+     479.0,
+     2.2
+    ],
+    [
+     -311.65,
+     477.9,
+     2.2
+    ],
+    [
+     -315.9,
+     465.0,
+     60.0
+    ],
+    [
+     -320.8,
+     453.9,
+     40.0
+    ],
+    [
+     -325.8,
+     445.4,
+     1.2
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "layer": 3.5
+  },
+  {
+   "name": "um north island",
+   "kind": "lawn",
+   "ring": [
+    [
+     -312.15,
+     491.1,
+     0.9
+    ],
+    [
+     -306.05,
+     508.3,
+     0.6
+    ],
+    [
+     -304.65,
+     507.7,
+     0.6
+    ],
+    [
+     -307.65,
+     491.1,
+     1.3
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "layer": 3.5
+  },
+  {
+   "name": "um lane to the west",
+   "kind": "gravel",
+   "ring": [
+    [
+     -346,
+     470.2
+    ],
+    [
+     -330.4,
+     463.4
+    ],
+    [
+     -332.0,
+     458.9
+    ],
+    [
+     -347,
+     464.6
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: a grey lane that meets the avenue at (-331, 461)",
+   "unverified": "gravel or worn asphalt",
+   "colour": "#8c897f",
+   "layer": 2.95
+  },
+  {
+   "name": "um drive in the north-west",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -351.2,
+     488.0
+    ],
+    [
+     -342.7,
+     485.2
+    ],
+    [
+     -336.0,
+     482.0
+    ],
+    [
+     -323.4,
+     480.6
+    ],
+    [
+     -326.6,
+     473.0
+    ],
+    [
+     -333.0,
+     474.6
+    ],
+    [
+     -341.0,
+     477.2,
+     4.0
+    ],
+    [
+     -347.6,
+     474.4,
+     3.0
+    ],
+    [
+     -350.6,
+     475.4,
+     1.5
+    ],
+    [
+     -351.9,
+     481.0
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: an asphalt court between the house and the avenue",
+   "unverified": "its edges",
+   "layer": 2.95
+  },
+  {
+   "name": "um pale path at the house",
+   "kind": "concrete",
+   "ring": [
+    [
+     -343.0,
+     485.1
+    ],
+    [
+     -342.3,
+     483.2
+    ],
+    [
+     -336.2,
+     486.4,
+     2.0
+    ],
+    [
+     -334.3,
+     488.9,
+     2.0
+    ],
+    [
+     -331.95,
+     495.06
+    ],
+    [
+     -333.45,
+     495.63
+    ],
+    [
+     -335.9,
+     489.4
+    ],
+    [
+     -337.7,
+     489.2
+    ]
+   ],
+   "evidence": "NJ 2020 ortho",
+   "unverified": "paving or steps; its run to the door",
+   "colour": "#c9b89a",
+   "layer": 3.2
+  },
+  {
+   "name": "um terrace in the north-west",
+   "kind": "lawn",
+   "ring": [
+    [
+     -338.612,
+     482.129
+    ],
+    [
+     -331.181,
+     482.823,
+     3.87
+    ],
+    [
+     -325.989,
+     492.216,
+     13.87
+    ],
+    [
+     -328.525,
+     501.365
+    ],
+    [
+     -333.4,
+     501.6
+    ],
+    [
+     -335.4,
+     494.6
+    ],
+    [
+     -334.6,
+     489.4
+    ],
+    [
+     -341.6,
+     482.9
+    ]
+   ],
+   "evidence": "LiDAR 2017: level ground at 125.4 m behind a wall",
+   "layer": 0.6,
+   "field": "terrace"
+  },
+  {
+   "name": "um ground below the terrace",
+   "kind": "lawn",
+   "ring": [
+    [
+     -328.275,
+     501.435
+    ],
+    [
+     -325.711,
+     492.184,
+     14.13
+    ],
+    [
+     -331.019,
+     482.577,
+     4.13
+    ],
+    [
+     -338.588,
+     481.871
+    ],
+    [
+     -329.6,
+     480.9,
+     5.5
+    ],
+    [
+     -323.6,
+     492.4,
+     16.0
+    ],
+    [
+     -327.0,
+     502.0
+    ]
+   ],
+   "evidence": "LiDAR 2017: 1.8 m under the terrace at the middle of the wall",
+   "layer": 0.5,
+   "field": "below"
+  },
+  {
+   "name": "um wider paving at the north walk",
+   "kind": "concrete",
+   "ring": [
+    [
+     -297.2,
+     485.1
+    ],
+    [
+     -294.6,
+     486.45,
+     0.8
+    ],
+    [
+     -290.3,
+     484.6,
+     0.8
+    ],
+    [
+     -288.7,
+     482.2
+    ],
+    [
+     -291.0,
+     482.6
+    ],
+    [
+     -296.6,
+     484.6
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: the walk is a metre wider here",
+   "layer": 4.9
+  },
+  {
+   "name": "um wider paving at the south walk",
+   "kind": "concrete",
+   "ring": [
+    [
+     -300.0,
+     475.6
+    ],
+    [
+     -298.6,
+     472.7,
+     0.8
+    ],
+    [
+     -295.6,
+     472.15,
+     0.8
+    ],
+    [
+     -291.9,
+     472.9
+    ],
+    [
+     -293.0,
+     474.0
+    ],
+    [
+     -298.6,
+     476.4
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: the walk is a metre wider here",
+   "layer": 4.9
+  },
+  {
+   "name": "um paving between the north walk and the kerb at the bridge",
+   "kind": "concrete",
+   "ring": [
+    [
+     -265.203,
+     469.838
+    ],
+    [
+     -268.099,
+     471.451
+    ],
+    [
+     -267.667,
+     472.441
+    ],
+    [
+     -264.403,
+     471.671
+    ]
+   ],
+   "evidence": "NJ 2020 ortho and NAIP August 2023: the walk lies at the kerb there",
+   "layer": 4.9
+  },
+  {
+   "name": "um drive in the south-west",
+   "kind": "concrete",
+   "ring": [
+    [
+     -352,
+     420.2
+    ],
+    [
+     -344.0,
+     421.6
+    ],
+    [
+     -346.0,
+     415.8
+    ],
+    [
+     -352,
+     415.8
+    ]
+   ],
+   "evidence": "NJ 2020 ortho: a pale drive",
+   "unverified": "concrete or worn asphalt",
+   "colour": "#cfc8b6",
+   "layer": 2.95
+  }
+ ],
+ "strips": [
+  {
+   "name": "um walk round the south corner",
+   "kind": "concrete",
+   "centre": [
+    [
+     -308.341,
+     472.858
+    ],
+    [
+     -306.573,
+     478.447,
+     3.287
+    ],
+    [
+     -268.783,
+     462.127
+    ]
+   ],
+   "width": 1.7,
+   "layer": 5.0,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "its joints"
+  },
+  {
+   "name": "um walk round the north-east corner",
+   "kind": "concrete",
+   "centre": [
+    [
+     -264.906,
+     471.018
+    ],
+    [
+     -267.7,
+     472.269
+    ],
+    [
+     -298.864,
+     487.336,
+     5.02
+    ],
+    [
+     -299.567,
+     496.992,
+     44.02
+    ],
+    [
+     -298.319,
+     510.97,
+     90.98
+    ],
+    [
+     -298.714,
+     524.721,
+     5.02
+    ],
+    [
+     -293.643,
+     537.129
+    ]
+   ],
+   "width": 1.95,
+   "layer": 5.0,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "its joints"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "um kerb in the west 1",
+   "path": [
+    [
+     -357.931,
+     383.815
+    ],
+    [
+     -346.403,
+     417.07
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "that there is a kerb: the aerials show the edge line and a straight edge behind it; open at three drives",
+   "fall": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "name": "um kerb in the west 2",
+   "path": [
+    [
+     -344.993,
+     421.136
+    ],
+    [
+     -334.558,
+     451.236,
+     1477.845
+    ],
+    [
+     -332.05,
+     458.246
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "that there is a kerb: the aerials show the edge line and a straight edge behind it; open at three drives",
+   "fall": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "um kerb in the west 3",
+   "path": [
+    [
+     -330.175,
+     463.455
+    ],
+    [
+     -326.588,
+     473.259
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "that there is a kerb: the aerials show the edge line and a straight edge behind it; open at three drives",
+   "fall": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "um kerb in the west 4",
+   "path": [
+    [
+     -323.668,
+     481.151
+    ],
+    [
+     -302.778,
+     537.621
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "that there is a kerb: the aerials show the edge line and a straight edge behind it; open at three drives",
+   "fall": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "name": "um kerb of the south corner 1",
+   "path": [
+    [
+     -313.725,
+     461.351
+    ],
+    [
+     -311.351,
+     466.155,
+     67.916
+    ],
+    [
+     -309.28,
+     472.705
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured; its fall where the walk ends",
+   "fall": [
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "um kerb of the south corner 2",
+   "path": [
+    [
+     -308.717,
+     474.485
+    ],
+    [
+     -307.1,
+     479.6,
+     4.075
+    ],
+    [
+     -268.446,
+     462.907
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured; its fall where the walk ends",
+   "fall": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "name": "um kerb of the north-east corner 1",
+   "path": [
+    [
+     -265.398,
+     469.89
+    ],
+    [
+     -268.127,
+     471.387
+    ],
+    [
+     -299.8,
+     486.7,
+     5.91
+    ],
+    [
+     -300.55,
+     497.0,
+     44.325
+    ],
+    [
+     -299.3,
+     511.0,
+     88.65
+    ],
+    [
+     -299.7,
+     524.9,
+     5.91
+    ],
+    [
+     -294.55,
+     537.5
+    ]
+   ],
+   "closed": false,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured"
+  },
+  {
+   "name": "um kerb of the south island",
+   "path": [
+    [
+     -328.35,
+     446.4,
+     1.2
+    ],
+    [
+     -316.75,
+     479.0,
+     2.2
+    ],
+    [
+     -311.65,
+     477.9,
+     2.2
+    ],
+    [
+     -315.9,
+     465.0,
+     60.0
+    ],
+    [
+     -320.8,
+     453.9,
+     40.0
+    ],
+    [
+     -325.8,
+     445.4,
+     1.2
+    ]
+   ],
+   "closed": true,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured"
+  },
+  {
+   "name": "um kerb of the north island",
+   "path": [
+    [
+     -312.15,
+     491.1,
+     0.9
+    ],
+    [
+     -306.05,
+     508.3,
+     0.6
+    ],
+    [
+     -304.65,
+     507.7,
+     0.6
+    ],
+    [
+     -307.65,
+     491.1,
+     1.3
+    ]
+   ],
+   "closed": true,
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "reveal not measured"
+  }
+ ],
+ "markings": [
+  {
+   "name": "um edge line in the west",
+   "type": "line",
+   "path": [
+    [
+     -302.45,
+     537.5
+    ],
+    [
+     -331.6,
+     458.7,
+     1500
+    ],
+    [
+     -357.6,
+     383.7
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "um yellow line north, west",
+   "type": "line",
+   "path": [
+    [
+     -299.056,
+     537.4
+    ],
+    [
+     -315.224,
+     493.4
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "um yellow line north, east",
+   "type": "line",
+   "path": [
+    [
+     -298.856,
+     537.366
+    ],
+    [
+     -315.011,
+     493.4
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "um yellow line south, west",
+   "type": "line",
+   "path": [
+    [
+     -319.781,
+     480.9
+    ],
+    [
+     -322.924,
+     472.08
+    ],
+    [
+     -354.0,
+     384.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "um yellow line south, east",
+   "type": "line",
+   "path": [
+    [
+     -319.568,
+     480.9
+    ],
+    [
+     -322.734,
+     472.017
+    ],
+    [
+     -353.789,
+     384.0
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, not resolved in the aerials"
+  },
+  {
+   "name": "um edge line in the south-east",
+   "type": "line",
+   "path": [
+    [
+     -351.05,
+     384.0
+    ],
+    [
+     -334.55,
+     429.4
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "um line at the south island",
+   "type": "line",
+   "path": [
+    [
+     -328.0,
+     448.4
+    ],
+    [
+     -317.95,
+     476.2
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "um line at the north island",
+   "type": "line",
+   "path": [
+    [
+     -312.0,
+     492.7
+    ],
+    [
+     -306.45,
+     507.6
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "um edge line in the north-east",
+   "type": "line",
+   "path": [
+    [
+     -300.0,
+     525.2
+    ],
+    [
+     -295.3,
+     537.0
+    ]
+   ],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023"
+  },
+  {
+   "name": "um stop bar in the avenue",
+   "type": "line",
+   "path": [
+    [
+     -312.7,
+     486.5
+    ],
+    [
+     -310.95,
+     490.6
+    ]
+   ],
+   "width": 0.5,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um stop bar of the slip road",
+   "type": "line",
+   "path": [
+    [
+     -312.05,
+     475.2
+    ],
+    [
+     -309.25,
+     474.1
+    ]
+   ],
+   "width": 0.4,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 1",
+   "type": "line",
+   "path": [
+    [
+     -305.3,
+     508.1
+    ],
+    [
+     -304.807,
+     508.757
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 2",
+   "type": "line",
+   "path": [
+    [
+     -304.45,
+     509.233
+    ],
+    [
+     -303.957,
+     509.891
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 3",
+   "type": "line",
+   "path": [
+    [
+     -303.6,
+     510.367
+    ],
+    [
+     -303.107,
+     511.024
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 4",
+   "type": "line",
+   "path": [
+    [
+     -302.75,
+     511.5
+    ],
+    [
+     -302.257,
+     512.157
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 5",
+   "type": "line",
+   "path": [
+    [
+     -301.9,
+     512.633
+    ],
+    [
+     -301.407,
+     513.291
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um give-way dash 6",
+   "type": "line",
+   "path": [
+    [
+     -301.05,
+     513.767
+    ],
+    [
+     -300.557,
+     514.424
+    ]
+   ],
+   "width": 0.35,
+   "colour": "white",
+   "evidence": "NAIP August 2023"
+  },
+  {
+   "name": "um centre line of the drive 1",
+   "type": "line",
+   "path": [
+    [
+     -303.76,
+     483.092
+    ],
+    [
+     -266.946,
+     466.595
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, as on the bridge"
+  },
+  {
+   "name": "um centre line of the drive 2",
+   "type": "line",
+   "path": [
+    [
+     -303.84,
+     482.908
+    ],
+    [
+     -267.026,
+     466.411
+    ]
+   ],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "double line, as on the bridge"
+  },
+  {
+   "name": "um lane mark 1 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -303.682,
+     527.407
+    ],
+    [
+     -304.31,
+     527.167
+    ],
+    [
+     -304.614,
+     527.767
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 1 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -303.826,
+     527.034
+    ],
+    [
+     -304.454,
+     526.794
+    ],
+    [
+     -304.758,
+     527.394
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 1 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -303.12,
+     528.584
+    ],
+    [
+     -303.207,
+     528.36,
+     0.23
+    ],
+    [
+     -303.654,
+     528.533,
+     0.23
+    ],
+    [
+     -303.482,
+     528.98,
+     0.23
+    ],
+    [
+     -303.034,
+     528.808,
+     0.23
+    ],
+    [
+     -303.12,
+     528.584
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 1 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -303.792,
+     528.843
+    ],
+    [
+     -303.878,
+     528.619,
+     0.23
+    ],
+    [
+     -304.326,
+     528.792,
+     0.23
+    ],
+    [
+     -304.153,
+     529.24,
+     0.23
+    ],
+    [
+     -303.706,
+     529.067,
+     0.23
+    ],
+    [
+     -303.792,
+     528.843
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 1 frame",
+   "type": "line",
+   "path": [
+    [
+     -303.344,
+     528.67
+    ],
+    [
+     -303.693,
+     528.322
+    ],
+    [
+     -304.029,
+     528.452
+    ],
+    [
+     -303.661,
+     528.793
+    ],
+    [
+     -303.344,
+     528.67
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 1 fork",
+   "type": "line",
+   "path": [
+    [
+     -304.016,
+     528.929
+    ],
+    [
+     -304.065,
+     528.273
+    ],
+    [
+     -304.194,
+     528.301
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -319.732,
+     484.507
+    ],
+    [
+     -320.36,
+     484.267
+    ],
+    [
+     -320.664,
+     484.867
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -319.876,
+     484.134
+    ],
+    [
+     -320.504,
+     483.894
+    ],
+    [
+     -320.808,
+     484.494
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -319.17,
+     485.684
+    ],
+    [
+     -319.257,
+     485.46,
+     0.23
+    ],
+    [
+     -319.704,
+     485.633,
+     0.23
+    ],
+    [
+     -319.532,
+     486.08,
+     0.23
+    ],
+    [
+     -319.084,
+     485.908,
+     0.23
+    ],
+    [
+     -319.17,
+     485.684
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -319.842,
+     485.943
+    ],
+    [
+     -319.928,
+     485.719,
+     0.23
+    ],
+    [
+     -320.376,
+     485.892,
+     0.23
+    ],
+    [
+     -320.203,
+     486.34,
+     0.23
+    ],
+    [
+     -319.756,
+     486.167,
+     0.23
+    ],
+    [
+     -319.842,
+     485.943
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 frame",
+   "type": "line",
+   "path": [
+    [
+     -319.394,
+     485.77
+    ],
+    [
+     -319.743,
+     485.422
+    ],
+    [
+     -320.079,
+     485.552
+    ],
+    [
+     -319.711,
+     485.893
+    ],
+    [
+     -319.394,
+     485.77
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 2 fork",
+   "type": "line",
+   "path": [
+    [
+     -320.066,
+     486.029
+    ],
+    [
+     -320.115,
+     485.373
+    ],
+    [
+     -320.244,
+     485.401
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -335.132,
+     441.907
+    ],
+    [
+     -335.76,
+     441.667
+    ],
+    [
+     -336.064,
+     442.267
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -335.276,
+     441.534
+    ],
+    [
+     -335.904,
+     441.294
+    ],
+    [
+     -336.208,
+     441.894
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -334.57,
+     443.084
+    ],
+    [
+     -334.657,
+     442.86,
+     0.23
+    ],
+    [
+     -335.104,
+     443.033,
+     0.23
+    ],
+    [
+     -334.932,
+     443.48,
+     0.23
+    ],
+    [
+     -334.484,
+     443.308,
+     0.23
+    ],
+    [
+     -334.57,
+     443.084
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -335.242,
+     443.343
+    ],
+    [
+     -335.328,
+     443.119,
+     0.23
+    ],
+    [
+     -335.776,
+     443.292,
+     0.23
+    ],
+    [
+     -335.603,
+     443.74,
+     0.23
+    ],
+    [
+     -335.156,
+     443.567,
+     0.23
+    ],
+    [
+     -335.242,
+     443.343
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 frame",
+   "type": "line",
+   "path": [
+    [
+     -334.794,
+     443.17
+    ],
+    [
+     -335.143,
+     442.822
+    ],
+    [
+     -335.479,
+     442.952
+    ],
+    [
+     -335.111,
+     443.293
+    ],
+    [
+     -334.794,
+     443.17
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 3 fork",
+   "type": "line",
+   "path": [
+    [
+     -335.466,
+     443.429
+    ],
+    [
+     -335.515,
+     442.773
+    ],
+    [
+     -335.644,
+     442.801
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -350.482,
+     398.907
+    ],
+    [
+     -351.11,
+     398.667
+    ],
+    [
+     -351.414,
+     399.267
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -350.626,
+     398.534
+    ],
+    [
+     -351.254,
+     398.294
+    ],
+    [
+     -351.558,
+     398.894
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -349.92,
+     400.084
+    ],
+    [
+     -350.007,
+     399.86,
+     0.23
+    ],
+    [
+     -350.454,
+     400.033,
+     0.23
+    ],
+    [
+     -350.282,
+     400.48,
+     0.23
+    ],
+    [
+     -349.834,
+     400.308,
+     0.23
+    ],
+    [
+     -349.92,
+     400.084
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -350.592,
+     400.343
+    ],
+    [
+     -350.678,
+     400.119,
+     0.23
+    ],
+    [
+     -351.126,
+     400.292,
+     0.23
+    ],
+    [
+     -350.953,
+     400.74,
+     0.23
+    ],
+    [
+     -350.506,
+     400.567,
+     0.23
+    ],
+    [
+     -350.592,
+     400.343
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 frame",
+   "type": "line",
+   "path": [
+    [
+     -350.144,
+     400.17
+    ],
+    [
+     -350.493,
+     399.822
+    ],
+    [
+     -350.829,
+     399.952
+    ],
+    [
+     -350.461,
+     400.293
+    ],
+    [
+     -350.144,
+     400.17
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 4 fork",
+   "type": "line",
+   "path": [
+    [
+     -350.816,
+     400.429
+    ],
+    [
+     -350.865,
+     399.773
+    ],
+    [
+     -350.994,
+     399.801
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -308.568,
+     508.093
+    ],
+    [
+     -307.94,
+     508.333
+    ],
+    [
+     -307.636,
+     507.733
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -308.424,
+     508.466
+    ],
+    [
+     -307.796,
+     508.706
+    ],
+    [
+     -307.492,
+     508.106
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -309.13,
+     506.916
+    ],
+    [
+     -309.043,
+     507.14,
+     0.23
+    ],
+    [
+     -308.596,
+     506.967,
+     0.23
+    ],
+    [
+     -308.768,
+     506.52,
+     0.23
+    ],
+    [
+     -309.216,
+     506.692,
+     0.23
+    ],
+    [
+     -309.13,
+     506.916
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -308.458,
+     506.657
+    ],
+    [
+     -308.372,
+     506.881,
+     0.23
+    ],
+    [
+     -307.924,
+     506.708,
+     0.23
+    ],
+    [
+     -308.097,
+     506.26,
+     0.23
+    ],
+    [
+     -308.544,
+     506.433,
+     0.23
+    ],
+    [
+     -308.458,
+     506.657
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 frame",
+   "type": "line",
+   "path": [
+    [
+     -308.906,
+     506.83
+    ],
+    [
+     -308.557,
+     507.178
+    ],
+    [
+     -308.221,
+     507.048
+    ],
+    [
+     -308.589,
+     506.707
+    ],
+    [
+     -308.906,
+     506.83
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 5 fork",
+   "type": "line",
+   "path": [
+    [
+     -308.234,
+     506.571
+    ],
+    [
+     -308.185,
+     507.227
+    ],
+    [
+     -308.056,
+     507.199
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -323.968,
+     465.893
+    ],
+    [
+     -323.34,
+     466.133
+    ],
+    [
+     -323.036,
+     465.533
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -323.824,
+     466.266
+    ],
+    [
+     -323.196,
+     466.506
+    ],
+    [
+     -322.892,
+     465.906
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -324.53,
+     464.716
+    ],
+    [
+     -324.443,
+     464.94,
+     0.23
+    ],
+    [
+     -323.996,
+     464.767,
+     0.23
+    ],
+    [
+     -324.168,
+     464.32,
+     0.23
+    ],
+    [
+     -324.616,
+     464.492,
+     0.23
+    ],
+    [
+     -324.53,
+     464.716
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -323.858,
+     464.457
+    ],
+    [
+     -323.772,
+     464.681,
+     0.23
+    ],
+    [
+     -323.324,
+     464.508,
+     0.23
+    ],
+    [
+     -323.497,
+     464.06,
+     0.23
+    ],
+    [
+     -323.944,
+     464.233,
+     0.23
+    ],
+    [
+     -323.858,
+     464.457
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 frame",
+   "type": "line",
+   "path": [
+    [
+     -324.306,
+     464.63
+    ],
+    [
+     -323.957,
+     464.978
+    ],
+    [
+     -323.621,
+     464.848
+    ],
+    [
+     -323.989,
+     464.507
+    ],
+    [
+     -324.306,
+     464.63
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 6 fork",
+   "type": "line",
+   "path": [
+    [
+     -323.634,
+     464.371
+    ],
+    [
+     -323.585,
+     465.027
+    ],
+    [
+     -323.456,
+     464.999
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 chevron 1",
+   "type": "line",
+   "path": [
+    [
+     -339.568,
+     422.893
+    ],
+    [
+     -338.94,
+     423.133
+    ],
+    [
+     -338.636,
+     422.533
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 chevron 2",
+   "type": "line",
+   "path": [
+    [
+     -339.424,
+     423.266
+    ],
+    [
+     -338.796,
+     423.506
+    ],
+    [
+     -338.492,
+     422.906
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 wheel 1",
+   "type": "line",
+   "path": [
+    [
+     -340.13,
+     421.716
+    ],
+    [
+     -340.043,
+     421.94,
+     0.23
+    ],
+    [
+     -339.596,
+     421.767,
+     0.23
+    ],
+    [
+     -339.768,
+     421.32,
+     0.23
+    ],
+    [
+     -340.216,
+     421.492,
+     0.23
+    ],
+    [
+     -340.13,
+     421.716
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 wheel 2",
+   "type": "line",
+   "path": [
+    [
+     -339.458,
+     421.457
+    ],
+    [
+     -339.372,
+     421.681,
+     0.23
+    ],
+    [
+     -338.924,
+     421.508,
+     0.23
+    ],
+    [
+     -339.097,
+     421.06,
+     0.23
+    ],
+    [
+     -339.544,
+     421.233,
+     0.23
+    ],
+    [
+     -339.458,
+     421.457
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 frame",
+   "type": "line",
+   "path": [
+    [
+     -339.906,
+     421.63
+    ],
+    [
+     -339.557,
+     421.978
+    ],
+    [
+     -339.221,
+     421.848
+    ],
+    [
+     -339.589,
+     421.507
+    ],
+    [
+     -339.906,
+     421.63
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  },
+  {
+   "name": "um lane mark 7 fork",
+   "type": "line",
+   "path": [
+    [
+     -339.234,
+     421.371
+    ],
+    [
+     -339.185,
+     422.027
+    ],
+    [
+     -339.056,
+     421.999
+    ]
+   ],
+   "width": 0.07,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho and NAIP August 2023",
+   "unverified": "what the mark shows: a white mark of 1.1 by 2.8 m every 46 m in both lanes fits the mark for shared lanes"
+  }
+ ],
+ "fences": [
+  {
+   "name": "um garden wall in the north-west",
+   "kind": "wall_stone",
+   "path": [
+    [
+     -338.6,
+     482.0
+    ],
+    [
+     -332.719,
+     482.549
+    ],
+    [
+     -331.796,
+     482.871
+    ],
+    [
+     -330.978,
+     483.407
+    ],
+    [
+     -330.313,
+     484.124
+    ],
+    [
+     -325.85,
+     492.2,
+     14.0
+    ],
+    [
+     -328.4,
+     501.4
+    ]
+   ],
+   "height": 1.85,
+   "top": 125.5,
+   "foot": 123.1,
+   "thickness": 0.35,
+   "evidence": "LiDAR 2017: a step of up to 1.85 m along a curve; NJ 2020 ortho: a dark line there",
+   "unverified": "its stone"
+  }
+ ],
+ "points": [
+  {
+   "name": "um utility pole 1",
+   "kind": "utility_pole",
+   "at": [
+    -354.6,
+    397.6
+   ],
+   "angle": 69.5,
+   "height": 10.5,
+   "evidence": "NJ 2020 ortho: its shadow and its arm",
+   "unverified": "its foot to about 1 m, its height; its wires are left out"
+  },
+  {
+   "name": "um utility pole 2",
+   "kind": "utility_pole",
+   "at": [
+    -343.3,
+    427.3
+   ],
+   "angle": 69.5,
+   "height": 10.5,
+   "evidence": "NJ 2020 ortho: its shadow and its arm",
+   "unverified": "its foot to about 1 m, its height; its wires are left out"
+  },
+  {
+   "name": "um utility pole 3",
+   "kind": "utility_pole",
+   "at": [
+    -334.2,
+    456.0
+   ],
+   "angle": 69.5,
+   "height": 10.5,
+   "evidence": "NJ 2020 ortho: its shadow and its arm",
+   "unverified": "its foot to about 1 m, its height; its wires are left out"
+  },
+  {
+   "name": "um utility pole 4",
+   "kind": "utility_pole",
+   "at": [
+    -319.6,
+    494.6
+   ],
+   "angle": 69.5,
+   "height": 10.5,
+   "evidence": "NJ 2020 ortho: its shadow and its arm",
+   "unverified": "its foot to about 1 m, its height; its wires are left out"
+  },
+  {
+   "name": "um utility pole 5",
+   "kind": "utility_pole",
+   "at": [
+    -306.0,
+    533.9
+   ],
+   "angle": 69.5,
+   "height": 10.5,
+   "evidence": "NJ 2020 ortho: its shadow and its arm",
+   "unverified": "its foot to about 1 m, its height; its wires are left out"
+  },
+  {
+   "name": "um shrub 1",
+   "kind": "clump",
+   "at": [
+    -293.68,
+    470.59
+   ],
+   "look": "green",
+   "height": 1.3,
+   "width": 2.1,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 2",
+   "kind": "clump",
+   "at": [
+    -291.99,
+    469.47
+   ],
+   "look": "green",
+   "height": 1.6,
+   "width": 2.6,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 3",
+   "kind": "clump",
+   "at": [
+    -289.63,
+    468.88
+   ],
+   "look": "green",
+   "height": 1.2,
+   "width": 1.9,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 4",
+   "kind": "clump",
+   "at": [
+    -287.07,
+    467.49
+   ],
+   "look": "green",
+   "height": 1.55,
+   "width": 2.5,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 5",
+   "kind": "clump",
+   "at": [
+    -285.35,
+    467.17
+   ],
+   "look": "green",
+   "height": 1.35,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 6",
+   "kind": "clump",
+   "at": [
+    -283.12,
+    465.55
+   ],
+   "look": "green",
+   "height": 1.65,
+   "width": 2.6,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 7",
+   "kind": "clump",
+   "at": [
+    -280.5,
+    464.79
+   ],
+   "look": "green",
+   "height": 1.25,
+   "width": 2.0,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 8",
+   "kind": "clump",
+   "at": [
+    -279.01,
+    463.7
+   ],
+   "look": "green",
+   "height": 1.5,
+   "width": 2.4,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 9",
+   "kind": "clump",
+   "at": [
+    -276.08,
+    462.91
+   ],
+   "look": "green",
+   "height": 1.6,
+   "width": 2.6,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 10",
+   "kind": "clump",
+   "at": [
+    -274.62,
+    462.0
+   ],
+   "look": "green",
+   "height": 1.3,
+   "width": 2.1,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um shrub 11",
+   "kind": "clump",
+   "at": [
+    -272.6,
+    461.39
+   ],
+   "look": "green",
+   "height": 1.45,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: growth 0.8 to 1.6 m high along the walk",
+   "unverified": "the kind and the place of each"
+  },
+  {
+   "name": "um hedge above the slip road 1",
+   "kind": "clump",
+   "at": [
+    -314.9,
+    453.0
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 2",
+   "kind": "clump",
+   "at": [
+    -314.44,
+    453.9
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 3",
+   "kind": "clump",
+   "at": [
+    -313.97,
+    454.8
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 4",
+   "kind": "clump",
+   "at": [
+    -313.51,
+    455.69
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 5",
+   "kind": "clump",
+   "at": [
+    -313.04,
+    456.59
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 6",
+   "kind": "clump",
+   "at": [
+    -312.58,
+    457.49
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 7",
+   "kind": "clump",
+   "at": [
+    -312.12,
+    458.39
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 8",
+   "kind": "clump",
+   "at": [
+    -311.65,
+    459.29
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 9",
+   "kind": "clump",
+   "at": [
+    -311.19,
+    460.19
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 10",
+   "kind": "clump",
+   "at": [
+    -310.72,
+    461.08
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 11",
+   "kind": "clump",
+   "at": [
+    -310.26,
+    461.98
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 12",
+   "kind": "clump",
+   "at": [
+    -309.79,
+    462.88
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 13",
+   "kind": "clump",
+   "at": [
+    -309.33,
+    463.78
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 14",
+   "kind": "clump",
+   "at": [
+    -308.87,
+    464.68
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 15",
+   "kind": "clump",
+   "at": [
+    -308.4,
+    465.57
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 16",
+   "kind": "clump",
+   "at": [
+    -307.94,
+    466.47
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 17",
+   "kind": "clump",
+   "at": [
+    -307.37,
+    467.31
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 18",
+   "kind": "clump",
+   "at": [
+    -306.66,
+    468.02
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 19",
+   "kind": "clump",
+   "at": [
+    -305.82,
+    468.58
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 20",
+   "kind": "clump",
+   "at": [
+    -304.92,
+    469.04
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 21",
+   "kind": "clump",
+   "at": [
+    -304.02,
+    469.49
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 22",
+   "kind": "clump",
+   "at": [
+    -303.11,
+    469.94
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 23",
+   "kind": "clump",
+   "at": [
+    -302.21,
+    470.4
+   ],
+   "look": "red",
+   "height": 1.52,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 24",
+   "kind": "clump",
+   "at": [
+    -301.3,
+    470.85
+   ],
+   "look": "red",
+   "height": 1.45,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um hedge above the slip road 25",
+   "kind": "clump",
+   "at": [
+    -300.4,
+    471.3
+   ],
+   "look": "red",
+   "height": 1.38,
+   "width": 1.45,
+   "evidence": "LiDAR 2017: a narrow band 1.3 to 1.6 m high; NAIP August 2023: mottled dark red; NJ 2020 ortho: dark red-brown in March",
+   "unverified": "what it is: barberry by the colour"
+  },
+  {
+   "name": "um shrub in the west a 1",
+   "kind": "clump",
+   "at": [
+    -326.4,
+    482.6
+   ],
+   "look": "green",
+   "height": 1.42,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.3 to 1.7 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west a 2",
+   "kind": "clump",
+   "at": [
+    -325.65,
+    484.1
+   ],
+   "look": "green",
+   "height": 1.58,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.3 to 1.7 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west a 3",
+   "kind": "clump",
+   "at": [
+    -324.9,
+    485.6
+   ],
+   "look": "green",
+   "height": 1.5,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.3 to 1.7 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west a 4",
+   "kind": "clump",
+   "at": [
+    -324.15,
+    487.1
+   ],
+   "look": "green",
+   "height": 1.42,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.3 to 1.7 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west a 5",
+   "kind": "clump",
+   "at": [
+    -323.4,
+    488.6
+   ],
+   "look": "green",
+   "height": 1.58,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.3 to 1.7 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west b 1",
+   "kind": "clump",
+   "at": [
+    -321.2,
+    492.4
+   ],
+   "look": "green",
+   "height": 1.9,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: a band 2 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west b 2",
+   "kind": "clump",
+   "at": [
+    -320.45,
+    494.0
+   ],
+   "look": "green",
+   "height": 2.1,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: a band 2 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west b 3",
+   "kind": "clump",
+   "at": [
+    -319.7,
+    495.6
+   ],
+   "look": "green",
+   "height": 2.0,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: a band 2 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west b 4",
+   "kind": "clump",
+   "at": [
+    -318.95,
+    497.2
+   ],
+   "look": "green",
+   "height": 1.9,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: a band 2 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west b 5",
+   "kind": "clump",
+   "at": [
+    -318.2,
+    498.8
+   ],
+   "look": "green",
+   "height": 2.1,
+   "width": 2.3,
+   "evidence": "LiDAR 2017: a band 2 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west c 1",
+   "kind": "clump",
+   "at": [
+    -311.8,
+    520.4
+   ],
+   "look": "green",
+   "height": 1.33,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.4 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west c 2",
+   "kind": "clump",
+   "at": [
+    -311.47,
+    522.33
+   ],
+   "look": "green",
+   "height": 1.47,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.4 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west c 3",
+   "kind": "clump",
+   "at": [
+    -311.13,
+    524.27
+   ],
+   "look": "green",
+   "height": 1.4,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.4 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um shrub in the west c 4",
+   "kind": "clump",
+   "at": [
+    -310.8,
+    526.2
+   ],
+   "look": "green",
+   "height": 1.33,
+   "width": 2.2,
+   "evidence": "LiDAR 2017: a band 1.4 m high",
+   "unverified": "the kind of shrub"
+  },
+  {
+   "name": "um tree 1",
+   "kind": "tree",
+   "at": [
+    -338.96,
+    400.05
+   ],
+   "species": "tulip_poplar",
+   "height": 28.4,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 2",
+   "kind": "tree",
+   "at": [
+    -328.14,
+    347.21
+   ],
+   "species": "tulip_poplar",
+   "height": 25.7,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 3",
+   "kind": "tree",
+   "at": [
+    -350.92,
+    516.68
+   ],
+   "species": "tulip_poplar",
+   "height": 25.5,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 4",
+   "kind": "tree",
+   "at": [
+    -326.8,
+    503.31
+   ],
+   "species": "tulip_poplar",
+   "height": 23.9,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 5",
+   "kind": "tree",
+   "at": [
+    -313.88,
+    515.25
+   ],
+   "species": "white_pine",
+   "height": 23.3,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy; NJ 2020 ortho: green in March",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 6",
+   "kind": "tree",
+   "at": [
+    -329.64,
+    389.11
+   ],
+   "species": "tulip_poplar",
+   "height": 22.4,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 7",
+   "kind": "tree",
+   "at": [
+    -325.08,
+    359.16
+   ],
+   "species": "tulip_poplar",
+   "height": 22.0,
+   "crown": 11.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 8",
+   "kind": "tree",
+   "at": [
+    -347.47,
+    506.45
+   ],
+   "species": "tulip_poplar",
+   "height": 21.9,
+   "crown": 10.9,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 9",
+   "kind": "tree",
+   "at": [
+    -346.25,
+    297.87
+   ],
+   "species": "tulip_poplar",
+   "height": 21.0,
+   "crown": 10.5,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 10",
+   "kind": "tree",
+   "at": [
+    -340.42,
+    391.48
+   ],
+   "species": "red_maple",
+   "height": 18.4,
+   "crown": 9.2,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 11",
+   "kind": "tree",
+   "at": [
+    -319.15,
+    385.68
+   ],
+   "species": "sweetgum",
+   "height": 17.8,
+   "crown": 8.9,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 12",
+   "kind": "tree",
+   "at": [
+    -320.35,
+    395.22
+   ],
+   "species": "sweetgum",
+   "height": 17.2,
+   "crown": 8.6,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 13",
+   "kind": "tree",
+   "at": [
+    -326.26,
+    412.54
+   ],
+   "species": "red_maple",
+   "height": 16.8,
+   "crown": 8.4,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 14",
+   "kind": "tree",
+   "at": [
+    -289.03,
+    517.15
+   ],
+   "species": "sweetgum",
+   "height": 16.3,
+   "crown": 8.2,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 15",
+   "kind": "tree",
+   "at": [
+    -292.07,
+    492.17
+   ],
+   "species": "sweetgum",
+   "height": 16.0,
+   "crown": 8.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 16",
+   "kind": "tree",
+   "at": [
+    -294.82,
+    508.94
+   ],
+   "species": "red_maple",
+   "height": 15.7,
+   "crown": 7.8,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 17",
+   "kind": "tree",
+   "at": [
+    -285.83,
+    508.5
+   ],
+   "species": "sweetgum",
+   "height": 15.4,
+   "crown": 7.7,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 18",
+   "kind": "tree",
+   "at": [
+    -311.3,
+    535.38
+   ],
+   "species": "sweetgum",
+   "height": 14.8,
+   "crown": 7.4,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 19",
+   "kind": "tree",
+   "at": [
+    -322.24,
+    524.84
+   ],
+   "species": "white_pine",
+   "height": 14.4,
+   "crown": 7.2,
+   "evidence": "LiDAR 2017: a peak of the canopy; NJ 2020 ortho: green in March",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 20",
+   "kind": "tree",
+   "at": [
+    -336.19,
+    408.21
+   ],
+   "species": "sweetgum",
+   "height": 14.4,
+   "crown": 7.2,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 21",
+   "kind": "tree",
+   "at": [
+    -275.08,
+    480.41
+   ],
+   "species": "sweetgum",
+   "height": 14.2,
+   "crown": 7.1,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 22",
+   "kind": "tree",
+   "at": [
+    -332.14,
+    497.16
+   ],
+   "species": "red_maple",
+   "height": 14.0,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 23",
+   "kind": "tree",
+   "at": [
+    -339.38,
+    319.98
+   ],
+   "species": "sweetgum",
+   "height": 13.6,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 24",
+   "kind": "tree",
+   "at": [
+    -358.51,
+    266.01
+   ],
+   "species": "sweetgum",
+   "height": 13.2,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 25",
+   "kind": "tree",
+   "at": [
+    -265.67,
+    479.67
+   ],
+   "species": "red_maple",
+   "height": 12.6,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 26",
+   "kind": "tree",
+   "at": [
+    -292.31,
+    525.23
+   ],
+   "species": "sweetgum",
+   "height": 12.3,
+   "crown": 7.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 27",
+   "kind": "tree",
+   "at": [
+    -297.3,
+    500.59
+   ],
+   "species": "sweetgum",
+   "height": 10.4,
+   "crown": 6.5,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 28",
+   "kind": "tree",
+   "at": [
+    -286.59,
+    494.32
+   ],
+   "species": "sweetgum",
+   "height": 8.8,
+   "crown": 5.5,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 29",
+   "kind": "tree",
+   "at": [
+    -294.75,
+    517.57
+   ],
+   "species": "sweetgum",
+   "height": 8.0,
+   "crown": 5.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 30",
+   "kind": "tree",
+   "at": [
+    -334.94,
+    512.18
+   ],
+   "species": "sweetgum",
+   "height": 7.9,
+   "crown": 4.9,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 31",
+   "kind": "tree",
+   "at": [
+    -280.92,
+    486.97
+   ],
+   "species": "sweetgum",
+   "height": 7.6,
+   "crown": 4.7,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 32",
+   "kind": "tree",
+   "at": [
+    -350.71,
+    527.75
+   ],
+   "species": "sweetgum",
+   "height": 6.8,
+   "crown": 4.2,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 33",
+   "kind": "tree",
+   "at": [
+    -321.12,
+    508.6
+   ],
+   "species": "sweetgum",
+   "height": 6.6,
+   "crown": 4.1,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 34",
+   "kind": "tree",
+   "at": [
+    -327.06,
+    514.53
+   ],
+   "species": "sweetgum",
+   "height": 6.4,
+   "crown": 4.0,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  },
+  {
+   "name": "um tree 35",
+   "kind": "tree",
+   "at": [
+    -286.58,
+    483.75
+   ],
+   "species": "sweetgum",
+   "height": 6.1,
+   "crown": 3.8,
+   "evidence": "LiDAR 2017: a peak of the canopy",
+   "unverified": "the kind of tree"
+  }
+ ]
+}

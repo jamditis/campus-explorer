@@ -48,6 +48,16 @@ LOOKS = {
     # ornamental grass: green, and dry with its plumes
     "grass": dict(rgb=(0.07, 0.1, 0.03), card="blades", make="fan", wide=0.7, cards=19),
     "straw": dict(rgb=(0.38, 0.29, 0.15), card="reeds", make="fan", wide=0.5, cards=19),
+    # weeds that cover a bank by the hundred: a few loose cards and no core
+    "weeds": dict(
+        rgb=(0.14, 0.18, 0.045),
+        card="blades",
+        make="fan",
+        wide=0.55,
+        cards=4,
+        size=0.95,
+        core=False,
+    ),
     # bedding plants, for a bed they fill (layout.planted): a low cushion under its blossoms
     # (petunia), feathered flowers that stand over their leaves (celosia), tall broad leaves (canna)
     "cushion": dict(
@@ -243,11 +253,13 @@ def cone(wide, cards, size, loose=0.04, card="spray", repeat=1, flower=False):
     return s
 
 
-def fan(wide, cards, size=0.62, card="blades", flower=False):
+def fan(wide, cards, size=0.62, card="blades", flower=False, core=True):
     """Ornamental grass: cards that carry a fan of fine blades, upright in the middle, the outer
-    ones bent outward and down. A low dark core keeps the ground from showing between their feet."""
+    ones bent outward and down. A low dark `core` keeps the ground from showing between their
+    feet."""
     s, w = Shape(card), wide
-    s.core([(w * 0.2, -0.05), (w * 0.26, 0.08), (w * 0.12, 0.3)], sides=7)
+    if core:
+        s.core([(w * 0.2, -0.05), (w * 0.26, 0.08), (w * 0.12, 0.3)], sides=7)
     for i in sorted(range(cards), key=lambda i: i * 0.7548776662 % 1.0):
         k, a = (i + 0.5) / cards, i * GOLDEN + 0.5 * noise(i, 3)
         c, d, half = math.cos(a), math.sin(a), size / 2 * (0.85 + 0.3 * k)

@@ -54,13 +54,19 @@ test('a card shows the baked view nearest the eye, turned with its tree', async 
   for (const [i, { a, e }] of viewsOf().entries()) assert.equal(frameFor([Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], 0), i, `view ${i}`);
 });
 
-test('a tree with no kind borrows a broadleaf, the same one every time', async () => {
-  const { borrowRow, hash2 } = await import('../viewer/treecards-math.js');
-  const rows = ['AmericanBeech', 'NorwaySpruce', 'RedMaple', 'WhitePine'].map(name => ({ name }));
-  for (const h of [0, 0.3, 0.6, 0.99]) assert.ok([0, 2].includes(borrowRow(rows, h)));
-  assert.equal(borrowRow(rows.slice(1, 2), 0.5), 0); // only a conifer baked: that one
-  assert.equal(hash2(12.5, -40), hash2(12.5, -40));
-  assert.ok(hash2(12.5, -40) >= 0 && hash2(12.5, -40) < 1);
+test('a tree of the town stands as high and as wide as the scan has it, as a broadleaf that grows so', async () => {
+  const { farKinds, farShape, hash2 } = await import('../viewer/treecards-math.js'), { readFileSync } = await import('node:fs');
+  const { rows } = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url))), kinds = farKinds(rows), slim = new Set(), broad = new Set();
+  for (const k of [0, 0.2, 0.5, 0.8, 0.999]) {
+    for (const [across, high] of [[14, 21.5], [20, 21], [9, 20], [12, 12]]) { // the usual crown in the wood, a broad one, the slimmest that fartree.py writes, a yard tree
+      const s = farShape(kinds, k, across, high); assert.equal(s.h, high); assert.ok(Math.abs(s.h * s.wide * rows[s.row].width - across) < 1e-6); assert.ok(!/Spruce|Pine$|Cedar/.test(rows[s.row].name) || rows[s.row].name === 'PinOak');
+    }
+    slim.add(rows[farShape(kinds, k, 9, 20).row].name); broad.add(rows[farShape(kinds, k, 20, 21).row].name);
+    const bush = farShape(kinds, k, 12, 6); assert.equal(bush.h, 6); assert.equal(bush.wide, 1.25); // wider than any kind: as wide as a card may be
+  }
+  assert.ok(slim.has('AmericanBeech') && !slim.has('SugarMaple')); assert.ok(broad.size > 2 && !broad.has('AmericanBeech'));
+  assert.deepEqual(farKinds([{ name: 'NorwaySpruce', width: 0.4 }]), [[0, 0.4]]); // only a conifer baked: that one
+  assert.equal(hash2(12.5, -40), hash2(12.5, -40)); assert.ok(hash2(12.5, -40) >= 0 && hash2(12.5, -40) < 1);
 });
 
 test('a tree wears the picture of its kind at its age, or else of its kind', async () => {

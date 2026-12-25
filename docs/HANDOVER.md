@@ -6,17 +6,10 @@ Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../C
 
 ## Where it stands (25 December 2026)
 
-- **Campus sections.** The survey of the core campus against the 2020 aerial gave twelve places. Eight are built: the children's
-  center, the gate streets, the stadium field's surroundings, the railway bed; Valley Road, the building site of the old Webster
-  Hall, the bank behind the College, the north entrance. Four are left, in work or planned:
-
-  | Place (box in metres) | What was found |
-  |---|---|
-  | Walks and lots between CarParc Diem, Dinallo Heights and the Recreation Center (14, 440 to 252, 563) | The main walk ends square at (28, 466) and 52 m of lawn follow; it should go on to (78, 480) and a long crossing. The Dinallo lot's lane is broken by lawn. The Recreation Center lot's south-east corner is cut out at (232, 497). |
-  | Yogi Berra Drive (-70, 640 to 190, 1090) | The two lots' shared entrance at (140, 778) is lawn; a walk of 270 m on the west side, built after 2023, is missing; the softball stadium's ground ends in a straight cut at y 826. |
-  | College Avenue at the railway bridge (-345, 316 to -140, 545) | A wedge of lawn in the road at (-251, 368); Upper Mountain Avenue has no lines or kerb and lies 0.8 m too low; the substation is two boxes; south of y -59 the railway still has its old bed. |
-  | Houses and woods round the campus (-900, -480 to 330, 1050) | A bare green frame: `landcover.py` drops every house inside the first model's terrain boxes. The slope west of the railway should be closed wood, Mount Hebron cemetery has no trees or lanes. |
-
+- **Campus sections.** The survey of the core campus against the 2020 aerial gave twelve places. All twelve are built: the
+  children's center, the gate streets, the stadium field's surroundings, the railway bed; Valley Road, the building site of the
+  old Webster Hall, the bank behind the College, the north entrance; the dorm lots, Yogi Berra Drive, College Avenue at the
+  railway bridge, the town with its houses, woods and cemetery. What comes next is a new survey, or the small faults below.
 - **Viewer.** Phones draw far squares from detail levels and keep only the near tiles; laptops are to follow the same
   way. Real heat and frame times on phones were not measured (no graphics chip on the build machine).
 - **Films.** [`tools/films/README.md`](../tools/films/README.md): four films, what is fixed, how to film them, what is open.
@@ -71,6 +64,14 @@ of the model's origin.
   (-186.7, 232.3), (-324.7, 24.9); serviceground (-286, -133); speechground (76 to 93, 102 to 129); stationeast (-2.7, 1069).
 - Valley Road: the wood on the bank is thinner than in the photographs; a step of 7 to 9 cm at the corner of Normal Avenue. Lot 60: the rock behind it is too
   bare and smooth. The junction by the Village has no stop line and arrows.
+- Hairline cracks, dark dots one pixel wide, where one area's paving was cut out of another's, for example Lot 46 at (308, 1262 to 1285):
+  both sides have the same height, but not the same points along the edge. A pass in the site build that puts each side's points into the other's
+  edge would close them. Beside it, about (308, 1262), a soft dark spot 2 m long.
+- Stone Street's crossing stops at the outline with Blanton Hall's ground; it goes on along (139.8, 499.0) to (141.3, 514.2), 2.35 m wide. The
+  crossing at the garage (16 to 30, 524 to 529) lies about 1.3 m too far north. Lot 25 lacks the stall line (-265.8, 331.2) to (-259.2, 333.6).
+- Yogi Berra Drive's west walk reaches about 11 % on its first 2 m; no scan is newer than the walk.
+- Railway: the tracks are 5.1 m apart, the aerials show about 4 m; the trains follow them. Rails of the far tile lie on a grid of 8 cm and zigzag from near by.
+- Dark slits in the gravel bank right of the track, about (-12, 1155).
 - The far land ends 6.5 km away in the north-east and 20 to 29 km elsewhere: from above the horizon steps down there.
 
 **Buildings**
@@ -86,11 +87,11 @@ of the model's origin.
 - Chapin Hall and Russ Hall: the real doors are not in `known_doors.json`; 13 guessed entrances stand in.
 - Red Bulls field house: no path within 15 m of its east doors (-265, 164).
 - University Police, south door: the path (-353.7, 9.9) to (-355.0, 15.6) is marked steep and is not.
-- The map has steps from the College's dock to the north walk (10.4, 45.9) to (6.3, 36.7); the model has a bank there, so the route is shut.
 
 **Trees and plants**
 - The boughs of a narrow tree's distance picture are pressed together (95 trees are under 0.45 of their form's width), and the tree changes its shape when the
   mesh takes the picture's place. Better a narrow form of its own.
+- Crown cover is still too small south-west and north-west of the campus. Three trees in the tile `sw_t_1_3` stand 6 to 7 m too deep.
 - White pines (170, 237), (170, 220) and (157, 124) are up to three times as tall as in the scan.
 - Dry grass and red barberry look coarse from near by; `viewer/shrubs.js` shows the better way.
 

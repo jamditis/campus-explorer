@@ -1,6 +1,6 @@
 // The lite profile's far ground: the 4 km 3DEP skirt (skirt.glb) as one light mesh, so phones stand the far
 // houses, street trees and house proxies on the same ground the full profile shows (they are placed at 3DEP
-// height by landcover.py and the main model).
+// height by town.py and the main model).
 //   node skirt_lite.mjs IN.glb OUT.glb
 // Every primitive is joined into one mesh (the viewer drapes the land cover over the whole skirt with one material),
 // its vertices welded at 2 cm, then simplified twice: first within BORDER_M (0.1 m) with its edges free, which thins

@@ -106,16 +106,16 @@ class Bed(unittest.TestCase):
             self.assertTrue(0.05 < under[1] < 0.3, (x, y, under))
             self.assertLess(under[0], 2.6)
 
-    def test_it_comes_out_of_the_ground_in_the_south(self):
-        """The area before it ends in gravel that covers its ties: the bed rises from under that
-        gravel, and the ties come out one by one."""
-        first, second = bed.rows(self.plan)[:2]
-        for (_, _, low), (_, _, high) in list(zip(first, second, strict=True))[2:-2]:
-            self.assertLess(low, high)  # the shoulders and what lies between them
-        self.assertLess(max(p[2] for p in first), 116.55)
+    def test_it_goes_on_south_of_its_outline(self):
+        """The bed ended there under the older gravel; since railsouth carries it on, its first
+        rows lie a hand under the rails like all others and its ties begin at once."""
+        for row, west, east in list(
+            zip(bed.rows(self.plan), self.plan["west"], self.plan["east"], strict=True)
+        )[:3]:
+            self.assertAlmostEqual(west[2] - row[2][2], 0.21, delta=0.01)
+            self.assertAlmostEqual(east[2] - row[6][2], 0.21, delta=0.01)
         south = min(sum(p[1] for p in c) / 4 for _, c in bed.ties(self.plan))
-        self.assertGreater(south, -57)
-        self.assertLess(south, -48)
+        self.assertLess(south, -60)
 
     def test_the_older_rails_and_wires_stay(self):
         area = json.loads((AREA / "footprint.json").read_text())

@@ -1,6 +1,6 @@
 // Pure. How far the foot of a tree in the tile lists (viewer/trees-math.js treeRows) comes down when it hangs over the ground; trees_ground.mjs finds the ground.
 import { ROW } from '../../viewer/trees-math.js';
-import { feetOf } from '../../viewer/tree-grow-math.js';
+import { ageOf, feetOf, habitOf } from '../../viewer/tree-grow-math.js';
 
 /** Metres that a foot may stand over the ground: from an eye beside it more shows as air under the trunk. */
 export const HANG = 0.05;
@@ -11,10 +11,25 @@ const OVER = 1;
 /** A greater drop than this says that the ground is missing there, not that the tree hangs. */
 const MOST = 25;
 
-/** How far a foot at height `foot` comes down, metres, 0 for one that stands; `heights`: every surface over and under it. */
-export function fallOf(foot, heights) {
-  const top = Math.max(...heights.filter(h => h <= foot + OVER)), gap = foot - top; // nothing there: no gap is finite
-  return gap > HANG && gap < MOST ? gap + SUNK : 0;
+/** Half as much again as the trunk is thick: how wide it stands where it meets the ground (tree-grow-math.js flared). */
+const FLARE = 1.5;
+/** A fall of the ground steeper than this from the middle of the trunk to its edge is a wall beside the tree, not a bank. */
+const STEEP = 1.5;
+
+/** The edge of a tree's trunk on the ground: its radius `r`, metres, and eight points of it, [x, z] each. */
+export function rimOf({ name, h, wide, base: [x, , z] }) {
+  const r = FLARE * habitOf(name, ageOf(h)).r * h * wide;
+  return { r, at: Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)]) };
+}
+
+/**
+ * How far a foot at height `foot` comes down, metres, 0 for one that stands; `heights`: every surface over and under its middle; `rim`: the same for
+ * points of the trunk's edge, `r` metres out. On a bank the lowest of them counts: the foot of a trunk is flat, and its lower side stood in the air.
+ */
+export function fallOf(foot, heights, rim = [], r = 0) {
+  const topOf = all => Math.max(...all.filter(h => h <= foot + OVER)), top = topOf(heights); // nothing there: no gap is finite
+  const gap = foot - Math.min(top, ...rim.map(topOf).filter(h => h >= top - STEEP * r));
+  return gap > HANG && gap < MOST ? Math.round((gap + SUNK) * 1e3) / 1e3 : 0;
 }
 
 /**

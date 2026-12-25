@@ -1,4 +1,4 @@
-"""Thin the far-field trees (far_trees.bin, from landcover.py) with distance from the campus centre.
+"""Thin the far-field trees (far_trees.bin, from town.py) with distance from the campus centre.
 
 A crown narrower than PX pixels (at the walk view's 68 degree field of view on a 1080 px screen) is grown to
 that width, and only the share (old radius / new radius)^2 of such trees is kept, chosen by a hash of the

@@ -137,6 +137,30 @@ class Frame(unittest.TestCase):
                 self.assertLess(v1, DEPTH + 0.12, p)
 
 
+class BetweenWalls(unittest.TestCase):
+    """A stand whose sides and back are walls of the building it belongs to."""
+
+    def test_no_guard_and_no_frame_stand_in_the_walls(self):
+        more = {"back": "wall", "ends": ["wall", "wall"], "closed": True, "rail": 0}
+        kinds = {p["part"] for p in parts(**more)}
+        self.assertFalse(kinds - {"seat", "foot", "riser", "hoop"}, kinds)
+
+    def test_one_side_can_be_a_wall_and_the_other_open(self):
+        sides = {p.get("side") for p in parts("guard", ends=["wall", "mesh"])}
+        self.assertIn("right", sides)
+        self.assertNotIn("left", sides)
+
+    def test_backs_stand_on_the_rear_of_their_seats(self):
+        self.assertFalse(parts("back"))
+        seats, backs = parts("seat", backs=0.34), parts("back", backs=0.34)
+        self.assertEqual(len(seats), len(backs))
+        for s, b in zip(seats, backs, strict=True):
+            self.assertEqual(s["box"][0], b["box"][0])
+            self.assertAlmostEqual(b["box"][2][0], s["box"][2][1])
+            self.assertAlmostEqual(b["box"][2][1] - b["box"][2][0], 0.34)
+            self.assertLess(abs(b["box"][1][1] - s["box"][1][1]), 0.03)
+
+
 class Cabin(unittest.TestCase):
     CABIN = {
         "u": [10.0, 15.0],

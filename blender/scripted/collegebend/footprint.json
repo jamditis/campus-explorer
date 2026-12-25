@@ -1,0 +1,390 @@
+{
+ "zone": "collegebend",
+ "notes": "College Avenue from the lot's edge at y 331 round its bend to the junction with Clove Road and Yogi Berra Drive, the walk east of it, the service building with its yard, the wood on the slope and the substation above it. The older area webster ended the avenue's lines at y 372, cut a triangle of lawn into it at (-251, 368), and had the substation on the bare slope: this area takes over its ground there. Edges and paint from the NJ 2020 ortho and NAIP August 2023 (the crossings and the south-west corner were made new between the two), heights from the LiDAR of 2017.",
+ "own_tiles": true,
+ "own_tiles_why": "It takes over part of the ground of webster (claim), which cannot be built again: its objects go in tiles of their own.",
+ "build_after": [
+  "quadjunction",
+  "trackbed",
+  "webster",
+  "west"
+ ],
+ "grid": 4,
+ "free_edges": [
+  {
+   "ring": [
+    [
+     -204.94,
+     328.9
+    ],
+    [
+     -175.98,
+     340.93
+    ],
+    [
+     -171.68,
+     330.64
+    ],
+    [
+     -200.64,
+     318.62
+    ]
+   ],
+   "why": "under the building of the substation: the ground ends inside its walls"
+  }
+ ],
+ "footprint": [
+  [
+   -211.4,
+   456.3
+  ],
+  [
+   -214.2,
+   453.9
+  ],
+  [
+   -220.92,
+   453.76
+  ],
+  [
+   -220.82,
+   453.05
+  ],
+  [
+   -221.75,
+   450.22
+  ],
+  [
+   -225.34,
+   442.6
+  ],
+  [
+   -226.39,
+   441.88
+  ],
+  [
+   -227.11,
+   441.94
+  ],
+  [
+   -237.53,
+   445.46
+  ],
+  [
+   -240.62,
+   446.79
+  ],
+  [
+   -285.85,
+   344.19
+  ],
+  [
+   -257.46,
+   331.37
+  ],
+  [
+   -257.0,
+   331.2
+  ],
+  [
+   -257.01,
+   331.16
+  ],
+  [
+   -288.96,
+   255.67
+  ],
+  [
+   -280.87,
+   265.67
+  ],
+  [
+   -270.77,
+   275.38
+  ],
+  [
+   -258.66,
+   284.88
+  ],
+  [
+   -246.55,
+   291.49
+  ],
+  [
+   -230.55,
+   301.49
+  ],
+  [
+   -215.55,
+   310.09
+  ],
+  [
+   -201.09,
+   317.82
+  ],
+  [
+   -200.84,
+   318.63
+  ],
+  [
+   -200.63,
+   319.23
+  ],
+  [
+   -172.23,
+   331.0
+  ],
+  [
+   -175.4,
+   338.57
+  ],
+  [
+   -181.6,
+   336.05
+  ],
+  [
+   -181.6,
+   349.9
+  ],
+  [
+   -179.0,
+   350.0
+  ],
+  [
+   -179.0,
+   350.6
+  ],
+  [
+   -180.8,
+   357.5
+  ],
+  [
+   -190.4,
+   369.0
+  ],
+  [
+   -206.0,
+   368.6
+  ],
+  [
+   -226.2,
+   388.2
+  ],
+  [
+   -227.6,
+   391.0
+  ],
+  [
+   -199.3,
+   418.2
+  ],
+  [
+   -198.6,
+   420.9
+  ],
+  [
+   -187.0,
+   433.3
+  ],
+  [
+   -190.3,
+   437.6
+  ],
+  [
+   -194.4,
+   438.6
+  ],
+  [
+   -209.25,
+   449.9
+  ],
+  [
+   -209.25,
+   451.7
+  ],
+  [
+   -208.2,
+   453.6
+  ],
+  [
+   -207.62,
+   456.3
+  ]
+ ],
+ "supersede": {
+  "notes": "clip: the other models' ground inside the outline. claim: webster's road, walks, lawn and wood there. volumes: the trees that stood in the two yards, the two grey boxes of the substation.",
+  "clip": [
+   "Context_skirt",
+   "BD_farfield_3DEP",
+   "North_ground_ortho2020",
+   "MH_ground_ortho2020",
+   "North_terrain_LiDAR",
+   "M3a_north_LiDAR_DTM",
+   "M3b_north_LiDAR"
+  ],
+  "drop": [
+   "far_houses"
+  ],
+  "tuck": 0.5,
+  "claim": [
+   "webster"
+  ],
+  "closes_gap_to": [
+   "quadjunction",
+   "trackbed",
+   "west"
+  ],
+  "volumes": [
+   {
+    "name": "cb_trees_in_the_service_yard",
+    "ring": [
+     [
+      -250.0,
+      361.0
+     ],
+     [
+      -248.0,
+      366.5
+     ],
+     [
+      -241.5,
+      380.0
+     ],
+     [
+      -234.0,
+      384.0
+     ],
+     [
+      -232.5,
+      387.5
+     ],
+     [
+      -227.0,
+      385.5
+     ],
+     [
+      -231.5,
+      373.5
+     ],
+     [
+      -237.5,
+      360.5
+     ]
+    ],
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "drop": "all",
+    "why": "trees of the older plan that stand on the roof and in the yard of the service building",
+    "scripted": "shared"
+   },
+   {
+    "name": "cb_trees_in_the_substation",
+    "ring": [
+     [
+      -218.4,
+      309
+     ],
+     [
+      -218.9,
+      338
+     ],
+     [
+      -217.5,
+      345
+     ],
+     [
+      -213,
+      351
+     ],
+     [
+      -202.5,
+      357.5
+     ],
+     [
+      -202.0,
+      366.5
+     ],
+     [
+      -190,
+      366.5
+     ],
+     [
+      -181.6,
+      350
+     ],
+     [
+      -181.6,
+      341
+     ],
+     [
+      -201.2,
+      317.9
+     ],
+     [
+      -213.5,
+      311.3
+     ]
+    ],
+    "keep": [
+     "^(?!Tree_)"
+    ],
+    "drop": "all",
+    "why": "trees of the older plan that stand in the yard of the substation and on its wall",
+    "scripted": "shared"
+   },
+   {
+    "name": "cb_box_of_the_substation",
+    "ring": [
+     [
+      -206,
+      316
+     ],
+     [
+      -170,
+      330
+     ],
+     [
+      -174,
+      344
+     ],
+     [
+      -208,
+      331
+     ]
+    ],
+    "keep": [
+     "^(?!bldg 313028541)"
+    ],
+    "drop": "all",
+    "why": "a plain grey box: the building stands here anew with its panels, doors and coping"
+   },
+   {
+    "name": "cb_box_of_the_small_building",
+    "ring": [
+     [
+      -163.5,
+      331.5
+     ],
+     [
+      -143.5,
+      335.5
+     ],
+     [
+      -145,
+      346.5
+     ],
+     [
+      -164,
+      343
+     ]
+    ],
+    "keep": [
+     "^(?!bldg 232853526)"
+    ],
+    "drop": "all",
+    "why": "a plain grey box: the building stands here anew with its ribs, roof and door"
+   }
+  ]
+ }
+}

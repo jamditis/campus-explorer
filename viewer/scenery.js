@@ -8,7 +8,9 @@ import { upload } from './treecards.js';
 import { isSkirt } from './schedule.js';
 import { zonedParts } from './sun.js';
 import { dayOf, seasonAt } from './season-math.js';
+import { farRows } from './trees-math.js';
 import { evenGround } from './shadow-math.js';
+import { houseCells } from './house-math.js';
 import { createTufts, MOST, REACH, STEP } from './tuft-math.js';
 
 const REFRESH_MS = 250;            // levels, grass and the ground under the eye while the camera moves
@@ -44,11 +46,14 @@ export function createScenery(app) {
   // position, the same on the skirt and the model's own ground (look.lawnGround) ----
   const applyLandcover = root => coverSkirt(root, () => app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 })));
 
-  /** The far houses come without normals (tools/web-export/ground_far.mjs): each face gets its own. */
+  /** The far houses come without normals (tools/web-export/ground_far.mjs): each face gets its own, and each wall its grid of windows (house-math.js). */
   function flatNormals(root) {
-    root.traverse(o => {
+    root.updateWorldMatrix(true, true); root.traverse(o => {
       if (!o.isMesh || o.geometry.attributes.normal) return;
-      const g = o.geometry.toNonIndexed(); g.computeVertexNormals(); o.geometry.dispose(); o.geometry = g;
+      const g = o.geometry.toNonIndexed(), p = g.attributes.position, at = new THREE.Vector3(), P = new Float32Array(p.count * 3); g.computeVertexNormals();
+      for (let i = 0; i < p.count; i++) at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3); // the file's numbers are packed
+      g.setAttribute('pane', new THREE.BufferAttribute(houseCells(P), 2)); o.material.userData.panes = true;
+      o.geometry.dispose(); o.geometry = g;
       o.material.flatShading = false; // the loader sets it for geometry without normals
     });
   }
@@ -169,14 +174,14 @@ export function createScenery(app) {
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw), and the next tufts all of theirs
     tufts.forget(); grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
-  /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite one in four of them (`far_trees_lite`), after the first view; Load everything brings the rest. */
+  /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite a share of them (`far_trees_lite`, farlite.mjs), after the first view; Load everything brings the rest. */
   function loadFarTrees() {
     const lite = app.world.profile === 'lite', file = lite ? manifest?.far_trees_lite : manifest?.far_trees, want = `${run} ${file ?? ''}`;
     if (farWant === want) return;
     farWant = want;
     if (!file) { farIn = true; return; }
     const load = () => fetch(base + file).then(r => r.arrayBuffer())
-      .then(b => { if (farWant === want) { trees.addFar(new Float32Array(b)); farIn = true; app.invalidate(); } })
+      .then(b => { if (farWant === want) { trees.addFar(farRows(b)); farIn = true; app.invalidate(); } })
       .catch(e => { if (farWant === want) { farIn = true; app.invalidate(); } console.warn('far trees did not load', e); });
     if (lite) app.hold.run(load); else load();
   }

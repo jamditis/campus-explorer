@@ -16,8 +16,8 @@
         [[10.0, -3.75, 123.68], [10.0, 0.0, 123.69], [10.0, 3.75, 123.68]],
         [[16.0, -3.75, 123.63], [16.0, 0.0, 123.64], [16.0, 3.75, 123.64]],
         [[20.0, -3.75, 123.57], [20.0, 0.0, 123.58], [20.0, 3.75, 123.58]],
-        [[22.8, -4.6, 123.53], [22.8, 0.0, 123.54], [22.8, 3.75, 123.54]],
-        [[24.28, -5.75, 123.49], [24.43, 0.0, 123.519], [24.46, 3.75, 123.53]]
+        [[22.8, -4.19, 123.53], [22.8, 0.0, 123.54], [22.8, 3.45, 123.54]],
+        [[24.3, -4.3, 123.49], [24.42, 0.0, 123.505], [24.5, 2.9, 123.51]]
       ],
       "line": {"west": -0.33, "east": -0.2, "gap": 0.1, "width": 0.1},
       "walks": {
@@ -27,8 +27,8 @@
           [[-6.0, -5.55, 123.6], [-6.0, -3.75, 123.6]],
           [[10.0, -5.55, 123.55], [10.0, -3.75, 123.55]],
           [[20.0, -5.55, 123.5], [20.0, -3.75, 123.5]],
-          [[22.8, -6.1, 123.485], [22.8, -4.6, 123.495]],
-          [[24.42, -7.6, 123.505], [24.42, -5.85, 123.475]]
+          [[22.8, -5.9, 123.485], [22.8, -4.19, 123.495]],
+          [[24.06, -5.85, 123.48], [24.3, -4.3, 123.48]]
         ],
         "north": [
           [[-23.62, 3.47, 123.783], [-23.64, 5.9, 123.712]],
@@ -36,8 +36,8 @@
           [[-6.0, 3.75, 123.6], [-6.0, 5.68, 123.6]],
           [[10.0, 3.75, 123.545], [10.0, 5.68, 123.545]],
           [[20.0, 3.75, 123.5], [20.0, 5.68, 123.5]],
-          [[22.8, 3.75, 123.5], [22.8, 5.75, 123.5]],
-          [[24.38, 3.75, 123.52], [24.24, 6.05, 123.567]]
+          [[22.8, 3.45, 123.5], [22.8, 5.75, 123.5]],
+          [[24.5, 2.9, 123.515], [24.22, 5.87, 123.53]]
         ]
       },
       "walls": {"width": 0.4, "at": [-3.95, 3.95], "from": -20.6, "to": 21.2, "top": [124.25, 124.15]},
@@ -48,7 +48,7 @@
       "abutments": {"at": [-18.0, 18.0], "foot": 120.6},
       "shield": {"from": -9.0, "to": 11.0, "top": 125.93, "post": 2.0},
       "lamps": {"at": [[-9.1, -4.1], [11.0, -4.1]], "top": 128.4},
-      "evidence": "US DOT National Bridge Inventory, structure 0760153 (https://geodata.bts.gov/datasets/national-bridge-inventory, data of 2025): built 1970, concrete frame of three spans, 36 m long, longest span 18.3 m, deck 12.5 m wide, 7.09 m clear over the rails. 2017 LiDAR (public domain): deck outline from the points classed as bridge deck, heights of road, walks, low walls, parapets and shields, two posts on the south wall. NJ 2020 orthophoto: widths, the low walls, joints at s -18 and +18, and the solid shadow of the south shield between s -9 and +9.5. The ends meet the published road, walks and curbs of tvtower and webster.",
+      "evidence": "US DOT National Bridge Inventory, structure 0760153 (https://geodata.bts.gov/datasets/national-bridge-inventory, data of 2025): built 1970, concrete frame of three spans, 36 m long, longest span 18.3 m, deck 12.5 m wide, 7.09 m clear over the rails. 2017 LiDAR (public domain): deck outline from the points classed as bridge deck, heights of road, walks, low walls, parapets and shields, two posts on the south wall. NJ 2020 orthophoto: widths, the low walls, joints at s -18 and +18, and the solid shadow of the south shield between s -9 and +9.5. The ends meet the road, walks and curbs of uppermountain and collegebend.",
       "unverified": "The piers' form (plain walls) and exact places: the longest span is taken as the middle one, under the shields, with the other two equal. The abutments' form, a deck of even thickness, the shields' panels and colour, the lamps' form, and the curbs at the ends."
     }
   ]
