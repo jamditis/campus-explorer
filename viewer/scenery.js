@@ -27,7 +27,7 @@ export function createScenery(app) {
   const { scene, camera } = app;
   // trees that have just grown come in over their cards: the view draws again, and the shadows with it
   const trees = createTrees(app, fresh => { if (fresh) app.look.invalidateShadows(); app.invalidate(); });
-  let manifest = null, base = '', moved = true, fresh = true, last = 0, run = 0, settled = 0; // settled: the run whose trees were settled on scene:complete
+  let manifest = null, base = '', moved = true, fresh = true, last = 0, run = 0;
   let farWant = '', farIn = false; // the run and the file of the town's trees asked for; their list is in, or its load failed
 
   // ---- land cover (from OpenStreetMap, tools/web-export/landcover.py) on the 4 km skirt: look.js draws it by
@@ -63,34 +63,6 @@ export function createScenery(app) {
   }
   function release(root) { trees.remove(root); }
 
-  // ---- trees ----
-  // Trees whose trunk base hangs over the ground are lowered onto it. Only ever lowers. It needs the ground under every
-  // tree, so it runs once the full campus is in, a few trees per idle slice. Two kinds:
-  // - instanced ones (edge street trees placed for the Blender far-field geometry), gaps of 0.8 to 25 m;
-  // - those whose place is a guess, about thirty: the file has the leaves of two trees and the trunk of one, whose height
-  //   the other got. Any gap; on the lite profile too, each as soon as the ground under it is in memory.
-  const _o = new THREE.Vector3(), SUNK = 0.25; // m that a guessed trunk stands in the ground, as those of the tiles do
-  function settleTrees(my) {
-    const pending = [], taken = new Set(), lite = app.world.profile === 'lite'; // `from`: the set of instances in a tile's file that the tree is one of
-    trees.settle((b, from) => { if (from && !from.settled && (from.guess || (!lite && /\b(Tree_|T_)/.test(from.name)))) { pending.push([b, from]); taken.add(from); } return 0; });
-    for (const from of taken) from.settled = true; // taken by this pass: a pass that starts before it ends leaves them alone
-    const gaps = new Map(); let i = 0;
-    const slice = deadline => {
-      if (my !== run) return;
-      while (i < pending.length && deadline.timeRemaining() > 3) {
-        const [b, from] = pending[i++];
-        if (from.guess) { const g = app.world.groundAt(b.x, b.z, b.y + 1); if (g === null) from.settled = false; else if (b.y > g - SUNK) gaps.set(b, b.y - g + SUNK); continue; }
-        const hit = app.world.raycast(_o.set(b.x, b.y + 40, b.z), DOWN, 800, { bigOnly: true });
-        const gap = hit ? b.y - hit.point.y : 0;
-        if (gap > 0.8 && gap < 25) gaps.set(b, gap);
-      }
-      if (i < pending.length) { idle(slice); return; }
-      const n = trees.settle(b => gaps.get(b) ?? 0);
-      if (n) app.invalidate();
-      window.__campusSnapped = n;
-    };
-    if (pending.length) idle(slice);
-  }
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 30));
 
   // ---- grass tufts near the camera on lawn surfaces (Medium and High): each at its place in the world (viewer/tuft-math.js), so a step on asks only for the ground that is new ----
@@ -188,7 +160,6 @@ export function createScenery(app) {
   app.on('tile', ({ tile }) => {
     trees.add(tile.root, tile.file);
     if (app.world.townIn) loadFarTrees();
-    if (settled === run) settleTrees(run); // a tile that came after the campus was in (a retry): its trees only
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw), and the next tufts all of theirs
     tufts.forget(); grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
@@ -207,10 +178,7 @@ export function createScenery(app) {
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
   app.on('scene:ready', () => app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e)))); // nothing in the first view waits for it: the trees are cards till then
   app.on('scene:complete', () => {
-    const my = run;
-    // lite profile: the ground under the trees is not all in memory; Load everything (world.loadAll) brings it in
-    // and sends scene:complete again
-    settled = my; settleTrees(my); if (app.world.profile !== 'lite') loadFarTrees();
+    if (app.world.profile !== 'lite') loadFarTrees(); // Load everything (world.loadAll) sends this again
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full

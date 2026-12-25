@@ -84,15 +84,12 @@ test('a tree is the same tree in the list of its tile, however its numbers are r
   const { treeRecord, standIn, treeRows, rowTrees, ROW, kindIn, KINDS } = await import('../viewer/trees-math.js');
   assert.equal(kindIn('Leaf_PinOak_v2'), 'PinOak'); assert.equal(kindIn('Leaf_COLES_pine_tuft'), 'WhitePine'); assert.equal(kindIn('Leaf_boxwood'), null); assert.equal(KINDS.length, 10);
   const rec = [40.2, 151.1, -77.4, 5, 5.5, 5.2, 40.1, 140, -77.3, 8.1, 0, 0, 0], at = (x, z) => standIn(rec.map((v, i) => (i === 0 || i === 6 ? v + x : i === 2 || i === 8 ? v + z : v)));
-  const street = { name: 'Tree_PinOak_a Tree_PinOak_b', settled: false }, all = [treeRecord('PinOak', at(0, 0), { from: street }), treeRecord('PinOak', at(6, 0), { from: { name: 'northOak', settled: false } }),
-    treeRecord('RedMaple', { ...at(30, 9), yaw: 1.23456789, trunkH: 3.3333333 }, { leafless: true, from: { name: 'no trunk', settled: false, guess: true } }),
+  const all = [treeRecord('PinOak', at(0, 0)), treeRecord('PinOak', at(6, 0)),
+    treeRecord('RedMaple', { ...at(30, 9), yaw: 1.23456789, trunkH: 3.3333333 }, { leafless: true }),
     treeRecord('SugarMaple', at(0.3996 + 1e-4, 50))]; // its foot at 40.4997: a millimetre more and the metre it stands on is another, and so is the tree
   const list = JSON.parse(JSON.stringify(treeRows(all))), back = rowTrees(list); assert.equal(list.rows.length, 4 * ROW); assert.deepEqual(list.kinds, ['PinOak', 'RedMaple', 'SugarMaple']);
   all.forEach((t, i) => { for (const k of ['kind', 'key', 'name', 'age', 'seed', 'colour']) assert.deepEqual(back[i][k], t[k], `${i} ${k}`); for (const k of ['h', 'rad', 'trunkH', 'wide', 'clear', 'yaw']) assert.ok(Math.abs(back[i][k] - t[k]) < 1e-3, `${i} ${k}`); for (const k of ['c', 's', 'base']) t[k].forEach((v, n) => assert.ok(Math.abs(back[i][k][n] - v) < 1e-3, `${i} ${k}`)); });
-  // which trees the page puts on the ground (scenery.js settleTrees): those of the streets, all marked at once, and each whose foot is a guess
-  assert.match(back[0].from.name, /\b(Tree_|T_)/); assert.equal(back[1].from, undefined); assert.ok(back[2].from.guess && back[2].leafless); assert.equal(back[3].from, undefined);
-  // a far version says nothing of the street trees, for the ground under them is not in yet
-  const far = rowTrees(treeRows(all, { far: true })); assert.equal(far[0].from, undefined); assert.ok(far[2].from.guess);
+  assert.deepEqual(back.map(t => !!t.leafless), [false, false, true, false]);
   // neighbours turn and look apart
   assert.notEqual(all[0].yaw, all[1].yaw); assert.notDeepEqual(all[0].colour, all[1].colour);
   assert.deepEqual(treeRows([]), { kinds: [], rows: [] }); assert.deepEqual(rowTrees(treeRows([])), []);

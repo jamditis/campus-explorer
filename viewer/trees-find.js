@@ -35,19 +35,19 @@ export function takeTrees(root) {
   for (const list of sets.values()) {
     const crowns = list.filter(o => isLeaf(m0(o))); if (!crowns.length || crowns.length === list.length || list.some(o => /shrub/i.test(o.name))) continue;
     const cb = new THREE.Box3(), tb = new THREE.Box3(); for (const o of list) { tb.union(boxOf(o)); if (crowns.includes(o)) cb.union(boxOf(o)); }
-    const cc = cb.getCenter(new THREE.Vector3()), cs = cb.getSize(new THREE.Vector3()), kind = kindIn(m0(crowns[0]).name), from = { name: list.map(o => o.name).join(' '), settled: false };
+    const cc = cb.getCenter(new THREE.Vector3()), cs = cb.getSize(new THREE.Vector3()), kind = kindIn(m0(crowns[0]).name);
     for (let i = 0; i < list[0].count; i++) {
       list[0].getMatrixAt(i, m4); m4.premultiply(list[0].matrixWorld); m4.decompose(at, q, s);
       const c = v.copy(cc).applyMatrix4(m4).toArray(), base = at.set(cc.x, tb.min.y, cc.z).applyMatrix4(m4); // the foot: under the crown's middle, at the bottom of the whole tree
       rec.set([...c, cs.x * s.x / 2, cs.y * s.y / 2, cs.z * s.z / 2, base.x, base.y, base.z, (tb.max.y - tb.min.y) * s.y / 2, 0, 0, 0]);
-      out.push(treeRecord(kind, standIn(rec), { from }));
+      out.push(treeRecord(kind, standIn(rec)));
     }
     for (const o of list) { o.removeFromParent(); o.dispose(); }
   }
   for (const o of leaves) {
     const kind = kindIn(m0(o).name), bark = o.parent !== root && o.parent.children.find(b => b.isMesh && !b.isInstancedMesh && b !== o && !isLeaf(m0(b)) && b.geometry.index); // the two are one mesh of two materials in the file
     const found = whole(treesOf(kind, points(o, 4000), bark && points(bark), bark && bark.geometry.index.array));
-    for (const t of found) out.push(treeRecord(kind, { ...t, c: t.lo.map((a, k) => (a + t.hi[k]) / 2), s: t.lo.map((a, k) => (t.hi[k] - a) / 2 * 0.95), rad: Math.max(t.h, t.hi[0] - t.lo[0], t.hi[2] - t.lo[2]) / 2 }, { leafless: t.leafless, ...(t.guessed && { from: { name: 'no trunk', settled: false, guess: true } }) }));
+    for (const t of found) out.push(treeRecord(kind, { ...t, c: t.lo.map((a, k) => (a + t.hi[k]) / 2), s: t.lo.map((a, k) => (t.hi[k] - a) / 2 * 0.95), rad: Math.max(t.h, t.hi[0] - t.lo[0], t.hi[2] - t.lo[2]) / 2 }, { leafless: t.leafless }));
     if (bark) solid(bark);
     o.removeFromParent();
   }

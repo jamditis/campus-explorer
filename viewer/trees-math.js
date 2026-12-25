@@ -95,16 +95,16 @@ export function treeRecord(kind, { c, s, base, h, rad, trunkH = Math.max(0.5, c[
 /**
  * Numbers per tree in the list that a published tile and its far version hold in place of tree meshes (scene extras `treeList`: { kinds, rows };
  * tools/web-export/trees_out.mjs writes it): kind (its place in `kinds`), note, crown's middle (3), crown's half-size (3), foot (3), height, culling
- * radius, height of the trunk, turn. World axes, metres. The note is a sum of: 1 a street tree, whose foot may hang over the ground; 2 its foot is a
- * guess (both: scenery.js settleTrees); 4 its trunk has lost its leaves.
+ * radius, height of the trunk, turn. World axes, metres. The note is 4 for a trunk that has lost its leaves, else 0. A foot that hangs over the
+ * ground has come down in the list (tools/web-export/trees_ground.mjs).
  */
 export const ROW = 15;
-const STREET = 1, GUESS = 2, LEAFLESS = 4;
-/** The list of `trees` (treeRecord). `far`: for a far version, which says nothing of the street trees, for the ground under them comes with the tile. */
-export function treeRows(trees, { far = false } = {}) {
+const LEAFLESS = 4;
+/** The list of `trees` (treeRecord). */
+export function treeRows(trees) {
   const kinds = [...new Set(trees.map(t => t.kind))].sort(), rows = [];
   for (const t of trees) {
-    const note = (t.from?.guess ? GUESS : !far && /\b(Tree_|T_)/.test(t.from?.name ?? '') ? STREET : 0) + (t.leafless ? LEAFLESS : 0), all = [...t.c, ...t.s, ...t.base, t.h, t.rad, t.trunkH, t.yaw];
+    const note = t.leafless ? LEAFLESS : 0, all = [...t.c, ...t.s, ...t.base, t.h, t.rad, t.trunkH, t.yaw];
     // millimetres, but for a tree that would be another one then: what is not in the file comes from its place to the metre
     for (const n of [1e3, 1e6, 1e12]) {
       const row = [kinds.indexOf(t.kind), note, ...all.map(v => Math.round(v * n) / n)], [r] = rowTrees({ kinds, rows: row });
@@ -115,9 +115,8 @@ export function treeRows(trees, { far = false } = {}) {
 }
 /** The trees of a list, as takeTrees gives those of a file with meshes. */
 export function rowTrees({ kinds, rows }) {
-  const street = { name: 'Tree_', settled: false };
   return Array.from({ length: Math.floor(rows.length / ROW) }, (_, i) => {
-    const [k, note, x, y, z, sx, sy, sz, fx, fy, fz, h, rad, trunkH, yaw] = rows.slice(i * ROW, i * ROW + ROW), from = note & GUESS ? { name: 'no trunk', settled: false, guess: true } : note & STREET ? street : null;
-    return treeRecord(kinds[k], { c: [x, y, z], s: [sx, sy, sz], base: [fx, fy, fz], h, rad, trunkH, yaw }, { ...(note & LEAFLESS && { leafless: true }), ...(from && { from }) });
+    const [k, note, x, y, z, sx, sy, sz, fx, fy, fz, h, rad, trunkH, yaw] = rows.slice(i * ROW, i * ROW + ROW);
+    return treeRecord(kinds[k], { c: [x, y, z], s: [sx, sy, sz], base: [fx, fy, fz], h, rad, trunkH, yaw }, note & LEAFLESS ? { leafless: true } : {});
   });
 }

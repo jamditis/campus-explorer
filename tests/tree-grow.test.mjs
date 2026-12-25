@@ -215,7 +215,6 @@ test('treesOf: one bare tree for each crown and for each trunk that lost its lea
   const G = { P: [], I: [] }, L = []; wood(G, 5, 100, 5, 14); L.push(...leaves([0, 103, 0], [10, 114, 10])); wood(G, 40, 97, 5, 10); wood(G, 65, 99, 5, 14); L.push(...leaves([55, 102, 0], [71, 113, 10]));
   const T = whole(treesOf('RedMaple', L, G.P, G.I)), foot = t => { const S = HABIT.RedMaple, c = Math.cos(t.yaw) * t.h * t.wide, s = Math.sin(t.yaw) * t.h * t.wide; return [t.base[0] + S.foot[0] * c + S.foot[1] * s, t.base[1], t.base[2] - S.foot[0] * s + S.foot[1] * c]; };
   assert.deepEqual(T.map(t => t.leafless), [false, false, false, true]); // the wide crown is two trees
-  assert.deepEqual(T.map(t => t.guessed), [false, false, true, false], 'the one without a trunk has its height from its neighbour: it goes down to its own ground');
   for (const [t, f] of [[T[0], [5, 100, 5]], [T[1], [65, 99, 5]], [T[3], [40, 97, 5]]]) foot(t).forEach((v, k) => near(v, f[k], 1e-6));
   near(T[2].base[0], 57, 1e-6); near(T[2].base[1], 99, 1e-6); assert.deepEqual(whole(treesOf('RedMaple', L, G.P, G.I)), T);
   assert.equal(whole(treesOf('RedMaple', L)).length, 2, 'leaves alone will do');
