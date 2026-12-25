@@ -7,7 +7,8 @@
 One browser at a time; before it starts, machine.LOCK is taken and 5 GB of memory must be free. Between two shots the browser closes and the lock goes back
 when another film waits for it or when the browser has grown over 4.2 GB; otherwise it goes on with the next of `--group` shots.
 `NIGHT_CUT=tall` in the environment films the vertical cut (cuts.py).
-A shot's folder carries a stamp of its cameras and light, so frames of an old plan never mix with new ones."""
+A shot's folder carries a stamp of its cameras and light and of machine.DRAWN, so frames of an old plan or an old way to draw never mix
+with new ones."""
 
 import argparse
 import fcntl
@@ -105,7 +106,9 @@ def job_shot(s, C):
 
 def stamp(q):
     return hashlib.sha256(
-        json.dumps([{k: v for k, v in q.items() if k != "frames"}, q["frames"][::7]]).encode()
+        json.dumps(
+            [machine.DRAWN, {k: v for k, v in q.items() if k != "frames"}, q["frames"][::7]]
+        ).encode()
     ).hexdigest()[:8]
 
 

@@ -47,6 +47,17 @@ class Plans(unittest.TestCase):
             a, b = half(cuts["tall"], tall, name), half(cuts["wide"], wide, name)
             self.assertAlmostEqual(a / b, 1, places=2, msg=name)
 
+    def test_pictures_drawn_in_another_way_never_mix_with_new_ones(self):
+        code = (
+            "import film, machine; q = dict(name='a', frames=[]); a = film.stamp(q);"
+            " machine.DRAWN += 1; print(a != film.stamp(q))"
+        )
+        for name in ("loud", "night"):
+            got = subprocess.check_output(
+                [sys.executable, "-c", code], cwd=FILMS / name / "cut", text=True
+            )
+            self.assertEqual(got.strip(), "True", name)
+
 
 def names(path):
     """What a module of a film defines at its top level, with what it takes over by `import *`."""

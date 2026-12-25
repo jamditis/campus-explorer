@@ -11,6 +11,12 @@ import * as loud from '../tools/films/loud/cut/state.mjs';
 import * as travel from '../tools/films/travel/cut/state.mjs';
 
 const HOME = new URL('../tools/films/', import.meta.url), read = f => readFileSync(new URL(f, HOME), 'utf8'), plan = film => JSON.parse(read(`${film}/shots.json`));
+/** The same plan, number by number: another version of Node may round the last digit of a sine differently. */
+const same = (a, b, at) => {
+  if (typeof a === 'number' && typeof b === 'number') return assert.ok(Math.abs(a - b) < 1e-9, `${at}: ${a}, ${b}`);
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return assert.equal(a, b, at);
+  assert.deepEqual(Object.keys(a), Object.keys(b), at); for (const k of Object.keys(a)) same(a[k], b[k], `${at} ${k}`);
+};
 const finite = v => (Array.isArray(v) ? v.every(finite) : Number.isFinite(v));
 /** Shots follow each other without a gap from 0 to the film's end. */
 const whole = (shots, frames) => { let f = 0; for (const s of shots) { assert.equal(s.first, f, s.name); f += s.frames; } assert.equal(f, frames); assert.equal(new Set(shots.map(s => s.name)).size, shots.length); };
@@ -35,7 +41,7 @@ test('travel: the cameras that finish.py reads are those of the plan', () => {
   try {
     for (const [cut, kept] of [['', 'cams.json'], ['tall', 'cams_tall.json']]) {
       execFileSync('node', [at('cut/cams.mjs'), at('shots.json'), join(folder, kept), cut]);
-      assert.deepEqual(JSON.parse(readFileSync(join(folder, kept), 'utf8')), JSON.parse(read(`travel/cut/${kept}`)), kept);
+      same(JSON.parse(readFileSync(join(folder, kept), 'utf8')), JSON.parse(read(`travel/cut/${kept}`)), kept);
     }
   } finally { rmSync(folder, { recursive: true }); }
 });

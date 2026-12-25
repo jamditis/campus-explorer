@@ -45,6 +45,8 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 | `FILMS_USER` | `ubuntu` | As root, Chromium's sandbox does not start: node then runs as this user, who must be able to read the checkout |
 
 `machine.py` holds these (the variables in the text below stand for the default when they are not set). Every step skips what is on disk, so the same command goes on after a stop.
+The folders of raw pictures of "Loud" and "Night drive" carry a stamp of the plan and of `DRAWN` in `machine.py`: raise that number when a
+program draws the same plan differently. The travel film's folders have no stamp: after such a change film with `--again`.
 
 ## Order of work for one film
 
