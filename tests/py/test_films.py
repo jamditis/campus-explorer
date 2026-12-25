@@ -2,6 +2,7 @@
 
 import ast
 import json
+import math
 import os
 import re
 import shutil
@@ -28,6 +29,23 @@ class Plans(unittest.TestCase):
                 )
                 made = json.loads((Path(tmp) / "shots.json").read_text())
             self.assertEqual(made, json.loads((FILMS / film / "shots.json").read_text()), film)
+
+    def test_a_circle_of_a_match_cut_is_the_same_thing_in_both_cuts(self):
+        cuts = json.loads((FILMS / "loud" / "shots.json").read_text())["cuts"]
+        tall, wide = ({s["name"]: s for s in cuts[c]["shots"]} for c in ("tall", "wide"))
+        lens = {"roll": "summer"}  # laid on the pictures of the lawn
+
+        def half(cut, shots, name):
+            """Half the angle under which the camera sees the circle, as a tangent."""
+            fov = shots[lens.get(name, name)]["fov"]
+            circle = shots[name]["finish"]["match"]["r"] * cut["width"] / (cut["height"] / 2)
+            return circle * math.tan(math.radians(fov / 2))
+
+        names = [n for n, s in tall.items() if "match" in s.get("finish", {})]
+        self.assertGreater(len(names), 10)
+        for name in names:
+            a, b = half(cuts["tall"], tall, name), half(cuts["wide"], wide, name)
+            self.assertAlmostEqual(a / b, 1, places=2, msg=name)
 
 
 def names(path):

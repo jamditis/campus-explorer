@@ -2,14 +2,13 @@
 # pos/look: spline keys walked by length; `raw`: pictures to draw (1 = one picture 1.3 times larger, all its motion is made in
 # finish); `still`: the scouting picture that proves it. `up`: compass bearing of the frame's upper edge for straight-down views.
 import json
+import math
 
 OCT, OCT0 = "2026-10-24", "2026-10-26"
 B = 10
 
 
 def down(x, y, z, bearing=0):  # straight down, the frame's upper edge to `bearing`
-    import math
-
     a = math.radians(bearing)
     return [round(x + 0.3 * math.sin(a), 3), round(y + 0.3 * math.cos(a), 3), z]
 
@@ -101,6 +100,64 @@ RISE = [
     1.033,
     1.03,
 ]
+# the same for the wide cut, whose camera rises on a way of its own and begins with a longer lens
+RISE_WIDE = [
+    1.499,
+    1.879,
+    1.464,
+    1.318,
+    1.242,
+    1.195,
+    1.163,
+    1.14,
+    1.121,
+    1.107,
+    1.095,
+    1.086,
+    1.078,
+    1.071,
+    1.064,
+    1.059,
+    1.054,
+    1.049,
+    1.045,
+    1.042,
+]
+# The wide cut's lens for each picture that is laid on a circle: the longest one (so the sharpest picture) that still fills
+# the frame while the picture is turned and grows. Its circle follows from the tall cut's (`on_wide`).
+CIRCLES = {
+    "quiet": 28.5,
+    **dict.fromkeys([*LAWNS, "roll"], 46.5),
+    "head_green": 39.5,
+    "head_clock": 4.4,
+    "head_train": 10.8,
+    "ar_cole": 22,
+    "ar_gate": 40,
+    "ar_kass": 32,
+    "ar_amph": 32,
+    "ar_run": 36,
+}
+
+
+def rise(ratios):  # the zoom blur of the drop's first frames
+    return [[1.0, round(q**0.6, 3)] for q in ratios]
+
+
+def on_wide(match, tall_lens, lens):
+    """The circle of a match cut in the wide cut. The camera stands at the same place, so the circle (c, r) keeps its angles: it
+    grows with the longer lens and takes a smaller share of a wider picture. In the frame it is as high as it is wide in the
+    tall cut (R)."""
+    nearer = math.tan(math.radians(tall_lens / 2)) / math.tan(math.radians(lens / 2))
+    x, y = match["c"]
+    side = (
+        9 / 16
+    ) ** 2 * nearer  # both cuts count in shares: 1080 of 1920 high before, 1920 of 1080 high now
+    return dict(
+        match,
+        c=[round(0.5 + (x - 0.5) * side, 4), round(0.5 + (y - 0.5) * nearer, 4)],
+        r=round(match["r"] * side, 4),
+        R=round(match["R"] * 9 / 16, 4),
+    )
 
 
 def tall():
@@ -155,7 +212,7 @@ def tall():
         near=10,
         finish=dict(
             punch=[0, 20],
-            blur=[[1.0, round(q**0.6, 3)] for q in RISE],
+            blur=rise(RISE),
             soft=dict(over=0.34, cap=0.56, until=[20, 34]),
         ),
     )
@@ -197,9 +254,11 @@ def tall():
         3,
         1,
         "c_clock3",
-        pos=[[-123.9, 232, 176.15]],
-        look=[[-124.6, 285.25, 176.15]],
-        fov=9,
+        pos=[
+            [-123.845, 232, 175.079]
+        ],  # the clock hangs 1.07 m lower than when the cut was approved
+        look=[[-124.545, 285.25, 175.079]],
+        fov=8.91,
         near=3,
         time="2026-10-24T18:30:00Z",
         grade="poster",
@@ -871,14 +930,17 @@ def wide(ts, tw):
             still="w_drop",
             pos=[[PITCH[0], PITCH[1], 180], [PITCH[0] + 10, PITCH[1], 330], [-100, 120, 1150]],
             look=[down(*PITCH), [-255, 95, 120], down(-100, 120, 100)],
-            fov=[60, 56],
+            fov=[36, 56],
         ),
-        "rain": dict(fov=66),
+        "rain": dict(fov=44),
         "storm": dict(
             pos=[[-470, -60, 215], [-440, -53, 210]],
             look=[[-120, 20, 168], [-100, 25, 166]],
             fov=46,
             proof=dict(cy=0.45),
+            finish=dict(
+                punch=[0], haze=0.17
+            ),  # the edge of the storm sky stands right under the word here
         ),
         "front": dict(fov=[34, 48], look=[[-20.6, 1150, 109.5], [-18.3, 1150, 116.0]]),
         "side": dict(fov=50),
@@ -886,11 +948,6 @@ def wide(ts, tw):
         "roofs": dict(fov=44, look=[[-70, -98, 150], [-50, -99, 149]], proof=dict(cy=0.457)),
         "sun": dict(still="w_sun", fov=7, look=[[-375, -164, 194], [-374, -163, 194.5]]),
         "window": dict(still="w_window", fov=52, look=[[-120, -20, 128], [-80, 30, 128]]),
-        "ar_cole": dict(fov=20),
-        "ar_gate": dict(fov=40),
-        "ar_kass": dict(fov=32),
-        "ar_amph": dict(fov=32),
-        "ar_run": dict(fov=36),
         "lamps": dict(fov=44),
         "over": dict(fov=44, up=287, look=[down(-66, 890, 108, 287), down(-63.5, 898, 108, 287)]),
         "streak": dict(fov=44),
@@ -908,19 +965,20 @@ def wide(ts, tw):
             x["fov"] = round(x["fov"] * 0.62)
             f["side"] = 0.26  # the panel stands at the right, the front moves to the left
             f.pop("lift", None)
-        if "match" in f:
-            m = f["match"]
-            m["R"] = round(m["R"] * 9 / 16, 4)
-            m["r"] = round(
-                m["r"] * 9 / 16, 4
-            )  # the same lens up and down: a circle takes a smaller share of a wider frame
-            if x["name"].startswith("ar_") or x["name"] in ("head_clock", "head_train"):
-                m["r"] = round(m["r"] * 1.0, 4)
+        if x["name"] in CIRCLES:
+            if "match" in f:
+                f["match"] = on_wide(f["match"], x.get("fov", 60), CIRCLES[x["name"]])
+            if "fov" in x:
+                x["fov"] = CIRCLES[x["name"]]
+        if x["name"] == "quiet":  # the camera is turned, not the picture afterwards: sharper
+            x["up"], f["match"]["rot"] = 0 - f["match"]["rot"], 0
+        if x["name"] == "drop":
+            f["blur"] = rise(RISE_WIDE)
         if "whip" in f and x["name"] in ("over", "streak"):
             f["whip"] = {k: [1, v[1]] for k, v in f["whip"].items()}
     put = {
         "Red\nHawks": dict(text="Red Hawks", low=0.20, high=0.46),
-        "Rain": dict(low=0.17, high=0.36, y=0.5),
+        "Rain": dict(low=0.17, high=0.36, y=0.5, width=0.68, x=0.385),
         "Storm": dict(low=0.13, high=0.165, foot=0.33),
         "Trains": dict(rows=4, only=[0, 3], colours=["red", "white", "white", "white"], pull=0.09),
         "Fields": dict(low=0.15, high=0.34, foot=0.90),

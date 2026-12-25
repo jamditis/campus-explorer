@@ -85,13 +85,15 @@ stills ("plates"): one tripod point has no parallax.
 ```sh
 cd tools/films/loud
 python3 plan.py                                           # only after a change: writes shots.json
-python3 cut/film.py film --cut tall --w 1080 --still 1080 # wide: --cut wide --w 1920 --still 1920
+python3 cut/film.py film --cut tall --w 1080 --still 1080 # wide: --cut wide --w 1920 --still 2560
 python3 cut/finish.py shots --cut tall --w 1080 --still 1080
 python3 cut/finish.py join --cut tall --w 1080 --out loud_tall.mp4 --crf 16
 python3 cut/check.py loud_tall.mp4                        # for the wide cut: … loud_wide.mp4 wide
 ```
 
-507 raw pictures a cut. `flash.py` measures the flashes; run it on every new cut.
+507 raw pictures a cut. `flash.py` measures the flashes; run it on every new cut. `--still` is the width of the raw pictures that
+stand still: the wide cut turns and enlarges them, so they are filmed larger. The wide cut has the tall cut's places and lenses
+of its own; the circles of its match cuts follow from the tall cut's by a rule (`on_wide` in `plan.py`).
 
 ### Night drive
 
@@ -143,8 +145,7 @@ film can stop and go on, and two runs give the same film.
   move on the newer model goes into the plans here.
 - **End lines** of all films wait for the maintainer's last look.
 - **Loud**, for the maintainer's eye: "Red Hawks" covers much of the rise over the campus; "State" in bar 13 is harder to read
-  than "Montclair"; the "60" of "About 60 buildings" was not checked against a source again (UNVERIFIED). The wide cut has not
-  been watched as a whole film, and a dark object stands at the right edge of the soccer field in its first shot.
+  than "Montclair"; the "60" of "About 60 buildings" was not checked against a source again (UNVERIFIED).
 - **Model faults that show in the films** and are covered or accepted: the Kasser arches are visibly many-sided near by, the
   overhead wires snap to 8 cm (`../teaser/page.mjs` draws them again), the far land ends too near in the north-east (a disc of
   ground lies under it while filming).
