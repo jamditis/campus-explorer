@@ -10,6 +10,8 @@ Change none of these without asking the maintainer.
   it goes on after the grade, on a white tile with round corners.
 - Sentence case everywhere, never title case.
 - A number or a word stays only when it tells people something about the campus. No count of lamps.
+- A film for phones is a vertical film of its own (1080 x 1920): its own cameras, framing, cards and words for the tall screen.
+  It is never a crop of the wide film, and a smaller file of the wide film is not a phone version (25 December).
 - The hidden ride to Newark is a secret of the viewer: no film shows it.
 - Shots, order, cuts, words, music, grade and end cards of the approved cuts stay. Full size means filmed larger on the newest
   model, nothing else.

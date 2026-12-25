@@ -55,7 +55,9 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 4. **Check** with the film's own check (length, cuts against hits, flashes), then watch it: a sheet of one picture every
    half second, the picture before and after each cut, strips of the moving shots. No black, frozen, torn or half-loaded
    picture. At most three flashes a second.
-5. **Hand over** a master (crf 16 to 18) and a version of at most 24 MB for phones: H.264, yuv420p, AAC, faststart.
+5. **Hand over** a master (crf 16 to 18) and a lighter file of at most 24 MB: H.264, yuv420p, AAC, faststart. The lighter
+   file is not a version for phones: that is a vertical film with cameras, cards and words of its own (`decisions.md`).
+   In it, nothing important stands in the top 14 % and the bottom 20 % of the picture, where the apps lay their buttons.
    Publish the film's `CREDITS.md` text with it: the piano and the rooms are CC BY and must be named.
 
 ### Slow to grand
