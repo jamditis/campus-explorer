@@ -4,7 +4,7 @@
  "footprint": [
   [
    -118.0,
-   282.9
+   282.92
   ],
   [
    -112.1,
@@ -447,12 +447,12 @@
    303.1
   ],
   [
-   -195.78,
-   303.09
+   -194.0,
+   303.05
   ],
   [
-   -196.0,
-   302.0
+   -194.0,
+   301.97
   ],
   [
    -118.0,
@@ -672,6 +672,33 @@
     ],
     "scripted": true,
     "why": "core's maple beside University Hall, 1.5 m off the one the scan has (hall.json)"
+   },
+   {
+    "name": "bg_lid_over_the_narrow_yard",
+    "ring": [
+     [
+      -186.92,
+      302.91
+     ],
+     [
+      -180.74,
+      302.46
+     ],
+     [
+      -180.57,
+      304.77
+     ],
+     [
+      -186.75,
+      305.23
+     ]
+    ],
+    "below": 141.0,
+    "keep": [
+     "^(?!SW_ground_quadjunction_)"
+    ],
+    "scripted": true,
+    "why": "quadjunction's lawn runs at 139.4 over the narrow yard inside University Hall's north-west projection, whose floor the scan of 2023 has at 134.9; the hall brings that floor and the walls, and the ring ends 0.12 m inside them"
    }
   ]
  }

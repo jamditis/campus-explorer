@@ -4,6 +4,7 @@ the outline it shares with its neighbours."""
 
 import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -59,6 +60,50 @@ class Business(unittest.TestCase):
         openings = [s["ring"] for s in self.lay["surfaces"] if s.get("opening")]
         for x, y in ((-190.84, 217.95), (-181.0, 222.07), (-192.6, 169.5)):
             self.assertTrue(any(geom.inside(r, x, y) for r in openings), (x, y))
+
+    def test_the_ground_reaches_the_walls_that_moved(self):
+        """The new halls stand up to 0.8 m inside the old ones: the outline takes in the north west
+        corner of University Hall, and no opening is left at the foot of its tower."""
+        own = corners("businessground")
+        openings = [s["ring"] for s in self.lay["surfaces"] if s.get("opening")]
+        for x, y in ((-195.5, 302.6), (-195.3, 302.0), (-118.1, 294.0), (-118.05, 290.6)):
+            with self.subTest(x=x, y=y):
+                self.assertTrue(geom.inside(own, x, y))
+                self.assertFalse(any(geom.inside(r, x, y) for r in openings))
+
+    def test_the_lot_does_not_climb_the_stair_bay(self):
+        """The lot at 134.1 and the floor under the arcade at 138.9 meet inside the School of
+        Business; with ground between them the lot rose 2 m against the bay's north wall."""
+        rings = {s["name"]: s["ring"] for s in self.lay["surfaces"]}
+        bay = rings["bg inside the stair bay"]
+        for x, y in ((-198.0, 217.5), (-196.5, 216.0), (-195.4, 215.0), (-196.0, 218.4)):
+            self.assertTrue(geom.inside(bay, x, y), (x, y))
+        self.assertAlmostEqual(self.level(-196.0, 218.9), 134.1, delta=0.06)
+
+    def test_the_narrow_yard_is_open_to_the_sky(self):
+        """University Hall brings the floor of its yard at 134.9; only quadjunction's lawn over it
+        goes, 4.5 m above that floor."""
+        lid = next(
+            v
+            for v in self.rules["supersede"]["volumes"]
+            if v["name"] == "bg_lid_over_the_narrow_yard"
+        )
+        self.assertTrue(lid["scripted"])
+        for x, y in ((-186.6, 305.1), (-183.7, 303.6), (-181.0, 303.0)):
+            self.assertTrue(geom.inside(lid["ring"], x, y), (x, y))
+        keep = re.compile(lid["keep"][0])
+        self.assertIsNone(keep.search("SW_ground_quadjunction_lawn_-2_1 SW_lawn_base"))
+        for other in ("SW_University_Hall_west_projection", "SW_ground_businessground_lawn_-2_1"):
+            self.assertIsNotNone(keep.search(other))
+
+    def test_the_road_at_the_main_entrance_has_no_swell(self):
+        """quads' samples at its corner with studentcourt carry that area's ground (139.89 to
+        139.94), not the kerb that stood there before it (140.04)."""
+        samples = json.loads((SCRIPTED / "quads/edge_heights.json").read_text())["samples"]
+        near = [p for p in samples if math.dist(p[:2], (-111.9, 283.65)) < 1.0]
+        self.assertGreaterEqual(len(near), 3)
+        for p in near:
+            self.assertLess(p[2], 139.96, p)
 
     def test_the_ways_without_a_step(self):
         """A wheelchair rolls from the round lawn's walk to the east doors, on under the arcade to
