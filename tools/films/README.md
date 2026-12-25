@@ -9,10 +9,13 @@ music, fonts, rules and what is still open. Start here when you take the work ov
 | Slow to grand, wide | 1920 x 804, 1840 pictures, 76.7 s | `../teaser/storyboard.mjs` | `../teaser/` | `grand/wide.m4a` |
 | Slow to grand, tall | 1080 x 1920, 720 pictures, 30 s | `../teaser/storyboard.mjs` | `../teaser/` | `grand/tall.m4a` |
 | Old travel film | 1440 x 1080, 1536 pictures, 64 s | `travel/plan.py`, `travel/shots.json` | `travel/` | `travel/score/travel.m4a` |
-| Loud, tall and wide | 1080 x 1920 and 1920 x 1080, 880 pictures, 36.7 s | `loud/plan.py`, `loud/shots.json` | `loud/` | `loud/score/loud.m4a` |
+| Old travel film, tall | 1080 x 1920, 1536 pictures, 64 s | the same files: `cuts.tall` | `travel/` with `CUT=tall` | the same |
+| Loud, tall | 1080 x 1920, 880 pictures, 36.7 s | `loud/plan.py`, `loud/shots.json`: `cuts.tall` | `loud/` | `loud/score/loud.m4a` |
+| Loud, wide | 1920 x 1080, 880 pictures, 36.7 s | the same files: `cuts.wide` | `loud/` | the same |
 | Night drive | 1920 x 804, 1216 pictures, 50.7 s | `night/shots.json` | `night/` | `night/score/night.m4a` |
 
-All run at 24 pictures a second. The idea, the arc and the shot list of each film are in its `treatment.md`.
+A tall film is the version for phones: a film of its own with the same music, not a crop. All run at 24 pictures a second. The
+idea, the arc and the shot list of each film are in its `treatment.md`.
 What is fixed is in [`decisions.md`](decisions.md): read it before you change anything.
 
 ## What is not here
@@ -80,6 +83,21 @@ python3 cut/check.py travel.mp4
 The projector shows 18 pictures a second, so 1152 are filmed at most. `hill`, `diner` and `new_york` are cut from a few large
 stills ("plates"): one tripod point has no parallax.
 
+The vertical film has the same music, cuts, stops and words, and its own cameras (in `plan.py`), painted cards
+(`cards_tall.py`) and light leak. With `CUT=tall` in the environment the same programs make it:
+
+```sh
+cd tools/films/travel
+export CUT=tall
+python3 plan.py                                           # only after a change: writes both cuts
+node cut/cams.mjs shots.json cut/cams_tall.json tall
+bash cut/film.sh "${FILMS_WORK:-/tmp/films}/travel_tall/raw" 1080 1920
+python3 cut/finish.py --size 1080x1920
+python3 cut/finish.py --size 1080x1920 --join travel_tall.mp4 --crf 16
+python3 cut/check.py travel_tall.mp4 tall
+python3 cards_tall.py cards.jpg                           # a sheet of the cards, with marks at the edges of the free field
+```
+
 ### Loud
 
 ```sh
@@ -118,7 +136,7 @@ Measured on four cores without a graphics card, with other work on the machine.
 |---|---|---|
 | Slow to grand | 7 to 17 s wide, 12 to 25 s tall | 6 to 7 h wide, 3 to 4 h tall |
 | Night drive | 14 s to film, 5 s to grade | about 6 h |
-| Loud | 2 to 21 s to film | 2 to 2.5 h a cut (estimate) |
+| Loud | 2 to 21 s to film | 481 pictures in 79 min tall, 439 in 48 min wide |
 
 ## The parts
 
@@ -127,7 +145,7 @@ Measured on four cores without a graphics card, with other work on the machine.
 | `machine.py` | Work folder, site, lock, the browser's program and user, the crest as a picture |
 | `crest.mjs` | Draws `viewer/crest.svg` larger, unaltered |
 | `../teaser/page.mjs`, `stage.mjs`, `path.mjs` | Shared by all four films: set a shot up in the viewer, wait for its tiles, draw one picture from its state |
-| `travel/gouache.py`, `cards.py` | The painted title cards, made of shapes by the program |
+| `travel/gouache.py`, `cards.py`, `cards_tall.py` | The painted title cards, made of shapes by the program; the posters of the vertical film |
 | `travel/look.py`, `film.py` | The faded print: colour, grain, weave, dust; one finished frame from its number |
 | `travel/cut/` | `film.mjs` films, `state.mjs` turns a picture's number into camera, light and train, `frames.py` cuts pans and zooms from plates, `finish.py` finishes and joins, `check.py` and `motion.py` measure |
 | `loud/look.py` | Grades, the words that jump, the red panels, the join into the crest, the end card |
@@ -147,7 +165,7 @@ film can stop and go on, and two runs give the same film.
 - **Loud**, for the maintainer's eye: "Red Hawks" covers much of the rise over the campus; "State" in bar 13 is harder to read
   than "Montclair"; the "60" of "About 60 buildings" was not checked against a source again (UNVERIFIED).
 - **Model faults that show in the films** and are covered or accepted: the Kasser arches are visibly many-sided near by, the
-  overhead wires snap to 8 cm (`../teaser/page.mjs` draws them again), the far land ends too near in the north-east (a disc of
+  overhead wires and the rails snap to 8 cm (`../teaser/page.mjs` draws them again), the far land ends too near in the north-east (a disc of
   ground lies under it while filming).
 
 ## Licences

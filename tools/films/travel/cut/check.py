@@ -1,4 +1,4 @@
-"""check.py FILM.mp4: from the finished file itself: length, where the picture cuts against the plan, where the sound hits against the score's report."""
+"""check.py FILM.mp4 [tall]: from the finished file itself: length, where the picture cuts against the plan, where the sound hits against the score's report."""
 
 import json
 import subprocess
@@ -37,7 +37,8 @@ v = (
     .astype(np.float32)
 )
 d = np.r_[0, np.abs(np.diff(v, axis=0)).mean((1, 2))]
-plan = json.load(open(D + "shots.json"))["shots"]
+plan = json.load(open(D + "shots.json"))
+plan = (plan["cuts"][sys.argv[2]] if sys.argv[2:] else plan)["shots"]
 print(len(v), "frames; darkest", v.mean((1, 2)).argmin(), round(float(v.mean((1, 2)).min()), 1))
 cuts = [s["first"] for s in plan if s["first"]]
 print("cuts: change at the cut / the most in the 5 frames each side")

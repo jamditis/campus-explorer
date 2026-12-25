@@ -1,14 +1,20 @@
 """One finished frame of the travel film from shots.json: painted cards, frames of the model, words, look, crest.
-film.py FRAME... writes out/f####.png; film.py --stills makes the sheet from the scouting stills."""
+With CUT=tall the vertical film. film.py FRAME... writes out/f####.png; film.py --stills makes the sheet from the scouting stills."""
 
 import json
 import sys
 
-import cards
 import look as K
 from gouache import *
 
+if TALL:
+    import cards_tall as cards
+else:
+    import cards
+
 PLAN = json.load(open(D + "shots.json"))
+if TALL:
+    PLAN = {**PLAN, **PLAN["cuts"]["tall"]}
 SHOTS = PLAN["shots"]
 LEAKS = PLAN["leaks"]
 
@@ -26,9 +32,9 @@ def model_frame(shot, f, folder=None):
     )
     im = Image.open(p).convert("RGB")
     w, h = im.size
-    if w * 3 != h * 4:
-        c = min(w, h * 4 / 3)
-        im = im.crop(((w - c) / 2, (h - c * 0.75) / 2, (w + c) / 2, (h + c * 0.75) / 2))
+    if w * H != h * W:
+        c = min(w, h * W / H)
+        im = im.crop(((w - c) / 2, (h - c * H / W) / 2, (w + c) / 2, (h + c * H / W) / 2))
     return (
         np.asarray(im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im, np.float32) / 255
     )
@@ -52,6 +58,7 @@ def raw(shot, f, folder=None):
                 w["y"],
                 w["align"],
                 w.get("shade", 1.0) if w in shot["words"] else 1.75,
+                w.get("ink"),
             )
     return im
 

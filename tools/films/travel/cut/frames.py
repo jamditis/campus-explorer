@@ -35,7 +35,8 @@ _cams = None
 def cams():
     global _cams
     if _cams is None:
-        _cams = json.loads(Path(__file__).with_name("cams.json").read_text())
+        name = "cams_tall.json" if K.TALL else "cams.json"
+        _cams = json.loads(Path(__file__).with_name(name).read_text())
     return _cams
 
 

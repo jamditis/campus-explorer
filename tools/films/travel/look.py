@@ -6,7 +6,7 @@ import functools
 
 import cv2
 import numpy as np
-from gouache import H, Layer, W, over, rgb, smooth, text
+from gouache import TALL, H, Layer, W, over, rgb, smooth, text
 
 picture = lambda f: int(f * 3 // 4)  # 18 pictures a second in 24 frames: 1 2 3 3
 source_frame = lambda f: picture(f) * 4 / 3  # the time, in film frames, that picture shows
@@ -36,14 +36,14 @@ _vig = (1 - 0.20 * R2**1.25 * 0.62)[..., None]
 
 def _gate():
     """The projector's gate: a round-cornered hole whose edge is a little out of focus and not quite straight."""
-    r = 58.0
+    r, mx, my = (64.0, 14, 17) if TALL else (58.0, 15, 13)
     q = (
-        np.maximum(np.abs(X - W / 2) - (W / 2 - 15 - r), 0),
-        np.maximum(np.abs(Y - H / 2) - (H / 2 - 13 - r), 0),
+        np.maximum(np.abs(X - W / 2) - (W / 2 - mx - r), 0),
+        np.maximum(np.abs(Y - H / 2) - (H / 2 - my - r), 0),
     )
     d = np.hypot(*q) - r
     n = cv2.resize(
-        np.random.default_rng(3).standard_normal((28, 36)).astype(np.float32),
+        np.random.default_rng(3).standard_normal((48, 27) if TALL else (28, 36)).astype(np.float32),
         (W, H),
         interpolation=cv2.INTER_CUBIC,
     )
@@ -182,7 +182,8 @@ def dust(im, p, amount):
     if (
         p // 14
     ) % 9 == 4 and amount > 0:  # now and then a thin scratch that wanders for less than a second
-        x = 300 + (p // 14 * 397) % 860 + 3 * fbm(p / 18, 61)
+        left, wide = (225, 640) if TALL else (300, 860)
+        x = left + (p // 14 * 397) % wide + 3 * fbm(p / 18, 61)
         i = int(x)
         im[:, i : i + 1] += (
             0.13 * amount * (0.6 + 0.4 * np.sin(Y[:, :1] / 170 + p))[:, None].reshape(H, 1, 1)
@@ -190,11 +191,16 @@ def dust(im, p, amount):
     return im
 
 
+# where the light leaks in: from the left, and upright from the foot of the picture, where the reel is changed
+LEAK = (0.42 * U - 0.62 * V, 0.9 * U + 0.3 * V) if TALL else (U, V)
+
+
 def leak(f, at, before=9, dur=34):
     """Light leak at a reel change: orange from the left, white-hot on the change itself. None when dark."""
     t = f - at
     if t < -before or t > dur:
         return None
+    U, V = LEAK
     k = (1 + t / before) ** 2 if t < 0 else np.exp(-t / 9.0)
     e = -1.15 + 0.5 * np.sin(t * 0.23) + (0.8 if t < 0 else 0.8 * np.exp(-t / 16))
     a = np.exp(-np.clip(U - e, 0, None) * (1.7 + 0.5 * np.sin(V * 2.2 + t * 0.1)))
@@ -266,8 +272,18 @@ def _super(txt, size, x, y, align, boil):
     return L, np.clip(cv2.GaussianBlur(sh, (0, 0), 4.5) * 1.15, 0, 1) * 0.62
 
 
-def caption(im, f, txt, size=112, x=720, y=960, align="center", shade=1.0):
-    """Brush lettering on the picture; goes in before the look, so it is on the print."""
+@functools.lru_cache(4)
+def _ink(txt, size, x, y, align, boil, ink):
+    L = Layer()
+    text(L, txt, x, y, size, ink, 5, align, 0.8, boil=boil, dry=0.14)
+    return L
+
+
+def caption(im, f, txt, size=112, x=720, y=960, align="center", shade=1.0, ink=None):
+    """Brush lettering on the picture; goes in before the look, so it is on the print. `ink`: letters of this dark colour
+    without a shadow, for pale ground."""
+    if ink:
+        return over(im, _ink(txt, size, x, y, align, (f // 6) % 3, ink))
     L, sh = _super(txt, size, x, y, align, (f // 6) % 3)
     sh = (
         np.clip(cv2.GaussianBlur(sh, (0, 0), 9) * 2.2 * (shade - 1) + sh, 0, 0.86)

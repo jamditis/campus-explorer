@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cameraAt, keyed } from '../tools/teaser/path.mjs';
 import * as loud from '../tools/films/loud/cut/state.mjs';
@@ -13,15 +15,29 @@ const finite = v => (Array.isArray(v) ? v.every(finite) : Number.isFinite(v));
 /** Shots follow each other without a gap from 0 to the film's end. */
 const whole = (shots, frames) => { let f = 0; for (const s of shots) { assert.equal(s.first, f, s.name); f += s.frames; } assert.equal(f, frames); assert.equal(new Set(shots.map(s => s.name)).size, shots.length); };
 
-test('travel: 1,536 pictures, each model shot with a camera and a light for every picture', () => {
-  const p = plan('travel'); whole(p.shots, 1536);
-  for (const s of p.shots.filter(s => s.kind === 'model')) for (const n of travel.pictures(s)) { const q = travel.stateOf(s, n); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${s.name} ${n}`); }
+/** The travel film's two cuts: the 4:3 film and the vertical one. */
+const travels = () => { const p = plan('travel'); return [['', p], ...Object.entries(p.cuts)]; };
+
+test('travel: 1,536 pictures a cut, each model shot with a camera and a light for every picture', () => {
+  for (const [, p] of travels()) { whole(p.shots, 1536); for (const s of p.shots.filter(s => s.kind === 'model')) for (const n of travel.pictures(s)) { const q = travel.stateOf(s, n); assert.ok(finite([q.pos, q.look, q.fov, q.time, q.clock]), `${s.name} ${n}`); } }
+});
+
+test('travel: words of the vertical film keep clear of the buttons a phone lays over it', () => {
+  const p = plan('travel').cuts.tall, words = p.shots.flatMap(s => s.words).filter(w => w.on === 'picture'); assert.equal(words.length, 4);
+  for (const w of words) { // y: the base line of the first line of letters
+    const top = w.y - w.size * .75, foot = w.y + w.size * (1.02 * (w.text.split('\n').length - 1) + .25);
+    assert.ok(w.size >= 44 && top >= p.height * .14 && foot <= p.height * .8, w.text);
+  }
 });
 
 test('travel: the cameras that finish.py reads are those of the plan', () => {
-  const kept = JSON.parse(read('travel/cut/cams.json')), models = plan('travel').shots.filter(s => s.kind === 'model');
-  assert.deepEqual(Object.keys(kept), models.map(s => s.name));
-  for (const s of models) for (const c of kept[s.name].shutter.at(-1).slice(0, 1)) assert.deepEqual(c.p, travel.pictures(s)[0]);
+  const at = f => fileURLToPath(new URL(`travel/${f}`, HOME)), folder = mkdtempSync(join(tmpdir(), 'films-'));
+  try {
+    for (const [cut, kept] of [['', 'cams.json'], ['tall', 'cams_tall.json']]) {
+      execFileSync('node', [at('cut/cams.mjs'), at('shots.json'), join(folder, kept), cut]);
+      assert.deepEqual(JSON.parse(readFileSync(join(folder, kept), 'utf8')), JSON.parse(read(`travel/cut/${kept}`)), kept);
+    }
+  } finally { rmSync(folder, { recursive: true }); }
 });
 
 test('loud: both cuts, every raw picture with a camera and a light', () => {
@@ -57,7 +73,7 @@ test('no tool or plan names a folder of the machine it was written on', () => {
 });
 
 test('every program that opens the viewer widens rain and snow with the picture', () => {
-  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /fall: \+H \/ 540/], ['loud/cut/film.mjs', /fall: job\.h \/ \(job\.h > job\.w \? 960 : 540\)/], ['night/cut/film.mjs', /thicken\(page, job\.w \/ 960\)/]]) assert.match(read(f), how, f);
+  for (const [f, how] of [['../teaser/capture.mjs', /fall: 3 \* scale \* over/], ['travel/cut/film.mjs', /big = Math\.min\(W, H\) \/ 540;[^]*fall: big/], ['loud/cut/film.mjs', /big = job\.h \/ \(job\.h > job\.w \? 960 : 540\);[^]*fall: big/], ['night/cut/film.mjs', /thicken\(page, job\.w \/ 960\)/]]) assert.match(read(f), how, f);
 });
 
 test('every font has its licence and every score its credits beside it', () => {
