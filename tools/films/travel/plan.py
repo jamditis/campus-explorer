@@ -549,7 +549,7 @@ model(
     light="ten in the morning, sun from behind",
     what="the long stair up the bank below Morehead Hall, from its foot: it climbs through the whole picture to the tower",
     shadow=dict(at=[20, -68, 124], half=50),
-    look_=dict(w="bright and a little thin", exposure=1.12, contrast=1.0),
+    look_=dict(w="bright and a little thin", exposure=0.98, contrast=1.08),
 )
 card(
     "card_train", 9, 1, "timetable", [word("The train runs to the timetable.", 9, 1, 10, 1, lag=0)]
@@ -705,7 +705,7 @@ model(
     light="white sky",
     what="the same camera in snow",
     shadow=AS,
-    look_=dict(w="second reel; snow just under cream", exposure=1.12, warm=-0.3, contrast=1.05),
+    look_=dict(w="second reel; snow just under cream", exposure=1.35, warm=-0.3, contrast=1.05),
 )
 card(
     "card_lamps",
@@ -722,9 +722,9 @@ model(
     [[-93.6, -47.9, 136.1]],
     [[-104.95, -49.1, 137.1]],
     [44, 44],
-    D26 + "21:50:00Z",
+    D26 + "21:44:00Z",
     dict(set="clear"),
-    time_end=D26 + "22:26:00Z",
+    time_end=D26 + "22:24:00Z",
     season="late October",
     light="time lapse: the sun goes, the lamps come on one after another by the model's own light sensor",
     camera="fixed tripod, time lapse with linear time",
@@ -732,10 +732,10 @@ model(
     shadow=dict(at=[-105, -50, 136], half=80),
     look_=dict(
         w="second reel; dusk may be blue but the lamps are orange",
-        exposure=1.3,
+        exposure=1.15,
         warm=0.1,
-        sky=0.65,
-        sky_to=0.45,
+        sky=0.8,
+        sky_to=0.62,
         sky_colour="#d2834f",
         end=dict(exposure=1.25, sky=0),
     ),

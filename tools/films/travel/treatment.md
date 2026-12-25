@@ -61,7 +61,7 @@ Made as if the tall screen were the only one: its own places, tripods, lenses an
 | 17 | 768-815 | poster: Good seats are available. | the words over the trees | rows of stone, one aisle straight up, a hawk has a seat | |
 | 18 19 20 | 816 864 912 | the amphitheater three times, the camera nailed down: sun, rain, snow. In any weather. | tall trees and sky | the edge of the stage and the first row | (-150, 2, 135.7), 44 degrees, locked |
 | 21 | 960-1007 | poster: Stay for the evening. | the words among stars | a path of lamps; the nearest lights last | |
-| 22-24 | 1008-1151 | one lamp from foot to globe at dusk, behind it the strings of lights and the Kasser Theater; they come on by themselves | evening sky and the globe | the foot of the lamp and the brick circle | (-93.6, -47.9, 136.1), 44 degrees, locked, time lapse |
+| 22-24 | 1008-1151 | one lamp from foot to globe at dusk, behind it the strings of lights and the Kasser Theater; they come on by themselves, and the globe burns full on 23.1, when the tune comes back | evening sky and the globe | the foot of the lamp and the brick circle | (-93.6, -47.9, 136.1), 44 degrees, locked, time lapse |
 | 25 | 1152-1199 | poster: New York is over there. | the hawk on its post, the sign | hills; the city before a red sun | |
 | 26-27 | 1200-1295 | Cole Hall's middle cupola with Midtown right over it; slow zoom in on the two | sky and the skyline | red roofs, at the end the cupola alone | (-205, -31, 163.5), locked place, zoom |
 | 28 | 1296-1343 | poster: This film contains no people. | the words; the leaf starts here | the empty bench; the leaf lands on 28.4 | |
