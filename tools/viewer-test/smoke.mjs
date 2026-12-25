@@ -478,9 +478,18 @@ try {
     // (it needs no frame while the view rests, as rain would)
     const fog = { timestamp: '2026-06-10T19:25:00+00:00', presentWeather: [{ intensity: null, modifier: null, weather: 'fog', rawString: 'FG' }], cloudLayers: [{ base: { value: 60 }, amount: 'OVC' }], visibility: { value: 400 }, temperature: { value: 16.7 } };
     // a small phone: Chrome here reports the memory of the machine
-    const init = () => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+    const init = () => {
+      Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+      const heard = window.__heard = []; // what the page hears of the taps, for the message of a wait that ends in vain
+      for (const kind of ['touchstart', 'touchcancel', 'click', 'contextmenu', 'fullscreenchange', 'fullscreenerror'])
+        document.addEventListener(kind, e => heard.push(`${kind} ${e.target?.closest?.('[id]')?.id ?? ''} ${Math.round(performance.now())}`), true);
+    };
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, init, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
     const p = phone.page;
+    const inVain = what => async () => {
+      const said = p.evaluate(() => JSON.stringify({ heard: window.__heard.slice(-12), now: Math.round(performance.now()), full: !!document.fullscreenElement, body: document.body.className }));
+      assert.fail(`phone profile: ${what}; the page: ${await Promise.race([said.catch(e => e.message), new Promise(r => setTimeout(r, 20000, 'no answer in 20 s'))])}`);
+    };
     try {
       await viewReady(p); await lighten(p, FAR.lite);
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
@@ -508,18 +517,18 @@ try {
       await p.tap('#walk');
       await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the Walk tap did not reach walk mode with the walker placed'));
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
-      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the touch controls did not show after a touch on the view'));
+      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the touch controls did not show after a touch on the view'));
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
       // a tap returns before the browser sends its click, so wait for what the click does
-      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the info button does not show the position readout'));
+      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the info button does not show the position readout'));
       assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
       await p.tap('#info-close');
-      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the close button does not close the info panel'));
+      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(inVain('the close button does not close the info panel'));
       await p.tap('#fullscreen');
-      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the full screen button did not turn on'));
+      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(inVain('the full screen button did not turn on'));
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
       const near = () => p.evaluate(async () => {
