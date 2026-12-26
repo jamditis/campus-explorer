@@ -59,6 +59,13 @@ class Build(unittest.TestCase):
         self.assertEqual(vol["blocks"], [dict(ring=view, y0=100.0, y1=110.0)])
         self.assertEqual(self.out["volumes"][0]["blocks"], [])
 
+    def test_a_stair_one_can_climb_is_no_closed_block(self):
+        """The viewer puts nobody inside a closed block; sent there, a walker stood on the roof."""
+        ring = [[2, 2], [5, 2], [5, 6], [2, 6]]
+        core = dict(name="T_stair0", kind="stair", open=True, ring=ring, z0=100.0, z1=110.0)
+        (vol,) = build_rooms.area("t", [dict(PLAN[1], blocks=[core])], PLACES, SHELL)["volumes"]
+        self.assertEqual(vol["blocks"], [])
+
     def test_the_volume_reaches_the_top_of_the_shell_that_holds_it(self):
         self.assertEqual(self.out["volumes"][0]["y1"], 110.5)
         alone = build_rooms.area("t", PLAN, PLACES, [])

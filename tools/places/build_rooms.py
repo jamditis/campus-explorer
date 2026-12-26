@@ -114,6 +114,7 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
             dict(ring=_view(b["ring"]), y0=b["z0"], y1=b["z1"])
             for f in floors
             for b in f.get("blocks", [])
+            if not b.get("open")  # a stair one can climb
         ],
         unverified=sorted({f["unverified"] for f in floors if f.get("unverified")}),
     )

@@ -159,6 +159,23 @@ class Landings(unittest.TestCase):
             self.assertLess(math.dist((pts[i][0], -pts[i][1]), at), 0.3)
 
 
+class OpenDoors(unittest.TestCase):
+    def test_a_route_goes_round_the_leaf_of_an_open_door(self):
+        """The leaf is solid in the model: it hangs at (15, 1.5) and points to the west."""
+        door = dict(WALL["openings"][0], leaf="left")
+        f = dict(PLAN["interiors"][0], walls=[dict(WALL, openings=[door])], blocks=[])
+        grid = build_indoor.Grid(RING)
+        mask = build_indoor.walkable(f, grid, True)
+
+        def free(x, y):
+            j, i = grid.cell(x, y)
+            return bool(mask[j * grid.nx + i])
+
+        self.assertFalse(free(14.5, 1.5))
+        self.assertTrue(free(14.5, 2.1), "the way through is shut")
+        self.assertTrue(free(15.5, 1.5), "the leaf stands on the wrong side")
+
+
 class DoorIndex(unittest.TestCase):
     def test_reads_the_door_index_beside_the_tiles(self):
         rec = dict(id="x_A", building="x", kind="swing", at=[1.0, 0.0, 100.0], facing=90.0)
