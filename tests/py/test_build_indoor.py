@@ -146,6 +146,19 @@ class Build(unittest.TestCase):
         self.assertTrue(mask[j * grid.nx + i])
 
 
+class Landings(unittest.TestCase):
+    def test_a_stair_is_met_at_the_landing_its_block_names(self):
+        """Without one the nearest cell to the core's middle may lie behind the wall beside it."""
+        plan = json.loads(json.dumps(PLAN))
+        for f, at in zip(plan["interiors"], ([24.5, 8.6], [24.5, 10.4]), strict=True):
+            f["blocks"] = [dict(CORES[0], landing=at)]
+        b = build_indoor.building("t", plan, DOORS, PLACES)
+        pts, _adj = graph(b)
+        (ends,) = [e[:2] for e in b["edges"] if e[2] == build_indoor.STAIR]
+        for i, at in zip(ends, ((24.5, 8.6), (24.5, 10.4)), strict=True):
+            self.assertLess(math.dist((pts[i][0], -pts[i][1]), at), 0.3)
+
+
 class DoorIndex(unittest.TestCase):
     def test_reads_the_door_index_beside_the_tiles(self):
         rec = dict(id="x_A", building="x", kind="swing", at=[1.0, 0.0, 100.0], facing=90.0)

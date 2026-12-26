@@ -84,6 +84,12 @@ def floor(f, ceiling=None):
                 _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(DOOR) if leaf else m)
                 for part in _frame(piece) if leaf else _skirt(f, piece, kind):
                     _add(b, *rooms.box_mesh(rooms.box(part)), _mat(FRAME if leaf else SKIRT))
+            z0 = f.get("top", f["floor"])
+            for piece in rooms.leaves(run, z0, keep, f["inside"]):  # doors that stand open
+                _add(b, *rooms.box_mesh(rooms.box(piece)), m if kind == "glazing" else _mat(DOOR))
+            for hole in rooms.door_frames(run, z0, keep, f["inside"]):
+                for part in _frame(hole):
+                    _add(b, *rooms.box_mesh(rooms.box(part)), _mat(FRAME))
         if b.mats:
             out.append(b.finish(recalc=False))
     for s in f["slabs"]:
@@ -96,6 +102,8 @@ def floor(f, ceiling=None):
         _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(spec))
         out.append(b.finish(recalc=False))
     for s in f["blocks"]:
+        if s.get("open"):  # a stair drawn step by step in `items`: the block is for the routes
+            continue
         b = kit.Builder(s["name"])
         _add(b, *rooms.prism(s["ring"], s["z0"], s["z1"]), _mat(BLOCK[s["kind"]]))
         out.append(b.finish(recalc=False))

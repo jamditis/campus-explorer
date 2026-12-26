@@ -15,6 +15,7 @@ No bpy.
 
 import math
 
+import fitout
 import geom
 import rooms
 
@@ -836,5 +837,7 @@ def floors(r):
 
 
 def expand(plan):
-    """A plan file's `interiors` and its `rough` entries made into floors, in that order."""
-    return list(plan.get("interiors", [])) + [f for r in plan.get("rough", []) for f in floors(r)]
+    """A plan file's `interiors`, furnished (fitout.py), and its `rough` entries made into floors,
+    in that order."""
+    drawn = [fitout.furnish(f) for f in plan.get("interiors", [])]
+    return drawn + [f for r in plan.get("rough", []) for f in floors(r)]

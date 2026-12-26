@@ -383,8 +383,9 @@ def entrances(plan, doors, outline):
 
 
 def connectors(floors):
-    """Stair and lift cores: [{kind, ring, levels}] (levels: the floors whose level the core spans),
-    one per core however many floors list its block."""
+    """Stair and lift cores: [{kind, ring, levels, land}] (levels: the floors whose level the core
+    spans; land: per level, the point where a walker steps on or off, from the block's own `landing`
+    on that floor), one per core however many floors list its block."""
     cores = []
     for f in floors:
         for b in f.get("blocks", []):
@@ -400,7 +401,10 @@ def connectors(floors):
             if same:
                 same["z0"], same["z1"] = min(same["z0"], b["z0"]), max(same["z1"], b["z1"])
             else:
-                cores.append(dict(kind=b["kind"], ring=ring, at=(cx, cy), z0=b["z0"], z1=b["z1"]))
+                same = dict(kind=b["kind"], ring=ring, at=(cx, cy), z0=b["z0"], z1=b["z1"], land={})
+                cores.append(same)
+            if "landing" in b:
+                same["land"][f["level"]] = tuple(b["landing"][:2])
     for c in cores:
         c["levels"] = [f["level"] for f in floors if c["z0"] - 0.5 <= f["floor"] <= c["z1"] - 1.0]
     return [c for c in cores if len(c["levels"]) > 1]
@@ -447,7 +451,7 @@ def building(name, plan, doors, places):
             cell = nearest_cell(
                 grid,
                 mask,
-                *c["at"],
+                *c["land"].get(lv, c["at"]),
                 reach=NO_DOOR,
                 allowed=lambda c, near=near, lab=lab, main=main: c in near and lab[c] == main,
             )
