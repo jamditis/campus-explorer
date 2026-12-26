@@ -184,7 +184,7 @@ python3 blender/scripted/paint.py /workspace/now --areas AREA   # with the chang
 node tools/web-export/repaint.mjs models/main /workspace/was/authored /workspace/now/authored
 ```
 
-`repaint.mjs` copies the geometry as bytes and writes nothing when a tile does not carry the old sheet, when a sheet has another size, or when a surface gets its first paint: those need an export of the area. A marking that crosses an outline stands in both areas' plans.
+`repaint.mjs` copies the geometry as bytes and writes nothing when a tile does not carry the old sheet, when a sheet has another size, or when a surface gets its first paint or loses its last: those need an export of the area. A marking that crosses an outline stands in both areas' plans.
 
 ### Check the ground after each export
 

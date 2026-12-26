@@ -21,17 +21,24 @@ const cross = (a, b, c) => {
 };
 const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 
+/** The two plan points, one on each side, at which the ground beside the top of the standing triangle a, b, c (model
+ * frame) is read: [[x, y], [x, y]], or null when it does not stand. */
+export function probes(a, b, c) {
+  const n = cross(a, b, c), l = Math.hypot(n[0], n[1]), z = Math.max(a[2], b[2], c[2]), top = [a, b, c].filter(p => p[2] > z - 0.01);
+  if (!l) return null;
+  // beside the middle of its top edge, a little toward its own middle: at an end of the edge another seam may start
+  const at = k => 0.9 * top.reduce((s, p) => s + p[k], 0) / top.length + 0.1 * (a[k] + b[k] + c[k]) / 3;
+  return [BESIDE, -BESIDE].map(d => [at(0) + n[0] / l * d, at(1) + n[1] / l * d]);
+}
+
 /**
  * Whether the standing triangle a, b, c (model frame) is hidden under a seam: just beside its top, on both sides, ground
  * lies as high as that top (STEP lower at most, half a metre higher at most). The front of a step or a kerb has lower
  * ground on one side. `heights(x, y)`: every height of lying ground there.
  */
 export function underSeam(a, b, c, heights) {
-  const n = cross(a, b, c), l = Math.hypot(n[0], n[1]), z = Math.max(a[2], b[2], c[2]), top = [a, b, c].filter(p => p[2] > z - 0.01);
-  if (!l) return false;
-  // a point on its top edge, a little toward its middle: at an end of the edge another seam may start
-  const at = k => 0.9 * top.reduce((s, p) => s + p[k], 0) / top.length + 0.1 * (a[k] + b[k] + c[k]) / 3;
-  return [BESIDE, -BESIDE].every(d => heights(at(0) + n[0] / l * d, at(1) + n[1] / l * d).some(h => h > z - STEP && h < z + 0.5));
+  const z = Math.max(a[2], b[2], c[2]);
+  return probes(a, b, c)?.every(([x, y]) => heights(x, y).some(h => h > z - STEP && h < z + 0.5)) ?? false;
 }
 
 /**

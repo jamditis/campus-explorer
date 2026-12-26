@@ -10,7 +10,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, upness } from './pave.mjs';
 import { toModel } from './glbcut.mjs';
 import { Cells, Ground, UP } from './edges.mjs';
-import { BESIDE, straighten, underSeam } from './normals.mjs';
+import { probes, straighten, underSeam } from './normals.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const dir = process.argv[2];
@@ -56,7 +56,7 @@ function* grounds(doc) {
 const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), beside = new Cells(), lying = new Ground();
 const each = (P, tris, fn) => { for (let t = 0; t < tris.length; t += 3) fn(P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]); };
 for (const f of files) if (!WIDE.test(f)) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
-  each(P, tris, (a, b, c) => { if (Math.abs(upness(a, b, c)) < UP) for (const p of [a, b, c]) beside.around(p[0], p[1], BESIDE); });
+  each(P, tris, (a, b, c) => { if (Math.abs(upness(a, b, c)) < UP) for (const p of probes(a, b, c) ?? []) beside.add(...p); });
 }
 for (const f of files) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
   each(P, tris, (a, b, c) => { if (upness(a, b, c) >= UP && beside.meets(a, b, c)) lying.add(a, b, c); });
