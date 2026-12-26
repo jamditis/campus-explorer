@@ -1000,6 +1000,23 @@
  ],
  "markings": [
   {
+   "name": "W_lot_30_stall_line_N",
+   "type": "line",
+   "path": [
+    [
+     -265.8,
+     331.2
+    ],
+    [
+     -259.2,
+     333.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho: the line that collegebend paints on, on this side of the outline"
+  },
+  {
    "name": "W_road_Carlisle_CL",
    "type": "line",
    "path": [

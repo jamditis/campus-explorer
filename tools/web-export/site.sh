@@ -7,7 +7,7 @@
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
-# that paving hides taken out (buried.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
 # share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
@@ -75,7 +75,7 @@ cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 
-# 2b to 2e change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the
 # raised lawns, the tools (not those of the detail levels, which come after) and the pinned packages
 ground_tools() { find . -maxdepth 1 -name '*.mjs' ! -name 'level*' -print0 | LC_ALL=C sort -z | xargs -0 cat; }
@@ -99,6 +99,8 @@ else
   node ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
   printf '%s\0' "$S"/*.glb | xargs -0 -n 1 -P "$(nproc)" node buried.mjs
+  # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
+  node ground_normals.mjs "$S" | grep '^ground normals: '
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
   say "ground steps built"

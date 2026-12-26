@@ -68,6 +68,19 @@ class YogiDrive(unittest.TestCase):
         for a, b in zip(z, z[1:], strict=False):
             self.assertLess(abs(b[2] - a[2]), 0.06, a[:2])
 
+    def test_the_walk_starts_without_a_kink_at_its_corner(self):
+        """The older walk falls 7.5 % across the end of this one, so its first metres twist; with
+        that twist the fall stays under 13 % (it was 35 % at the north corner)."""
+        ring = next(ring for s, ring in self.rings if s["name"] == "yd west walk, start")
+        for i in range(116, 136):
+            for j in range(1292, 1310):
+                x, y = i / 2, j / 2 - 0.1
+                around = [(x - 0.05, y), (x + 0.05, y), (x, y - 0.05), (x, y + 0.05)]
+                if not all(geom.inside(ring, *p) for p in around):
+                    continue
+                w, e, s, n = (self.level("yd walk at the start", *p) for p in around)
+                self.assertLess(math.hypot(e - w, n - s) / 0.1, 0.13, (x, y))
+
     def test_the_walk_begins_level_with_the_drive_of_the_deck(self):
         """The parking deck's ground (deckground) ends at the crossing; the walk begins there."""
         deck = layout.load(SCRIPTED / "deckground")
@@ -110,6 +123,15 @@ class YogiDrive(unittest.TestCase):
             name = "yd island at the entrance, " + side
             ring = next(ring for s, ring in self.rings if s["name"] == name)
             self.assertGreater(abs(geom.area(ring)), 60, name)
+
+    def test_the_walk_down_reaches_the_drive_of_the_deck(self):
+        # the area's edge takes its material from what lies on it: a walk that ended 4 mm short of
+        # the edge left a strip of lawn, 0.2 m wide, between the walk and the deck's drive
+        (ax, ay), (bx, by) = [56.06, 643.93], [57.03, 643.47]
+        self.assertTrue([ax, ay] in self.area["footprint"] and [bx, by] in self.area["footprint"])
+        for f in np.linspace(0.02, 0.98, 25):
+            at = (ax + f * (bx - ax), ay + f * (by - ay))
+            self.assertIn(self.on_top(*at)["kind"], HARD, at)
 
     def test_the_stair_climbs_between_its_landings(self):
         flights = [b for b in self.lay["buildings"] if b["style"] == "flight"]

@@ -161,9 +161,9 @@ jobs:
         run: npm ci --prefix tools/web-export
       - name: No tree grows through a building
         run: node tools/web-export/tree_walls.mjs
-      - name: The cut under the scripted areas and the detail levels, on small tiles
+      - name: The cut under the scripted areas, the detail levels and new paint, on small tiles
         # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs
+        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs
       - name: Ground steps and detail levels from the site builds
         # read-only: the site workflow (pages.yml) owns and saves this cache
         uses: actions/cache/restore@v6

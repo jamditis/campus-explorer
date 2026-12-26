@@ -2197,6 +2197,23 @@
    "unverified": "the word: a white block of this size under the arrow"
   },
   {
+   "name": "cb stall line 0",
+   "type": "line",
+   "path": [
+    [
+     -265.8,
+     331.2
+    ],
+    [
+     -259.2,
+     333.6
+    ]
+   ],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho"
+  },
+  {
    "name": "cb stall line 1",
    "type": "line",
    "path": [
