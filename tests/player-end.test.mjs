@@ -52,3 +52,17 @@ test('the camera behind the walker looks for a wall when it moves, and four time
   const back = app.camera.position.distanceTo(player.position); app.world.wall = { distance: 1.3 }; // a tile came in with a wall
   for (let i = 0; i < 20; i++) player.step(1 / 60, REST); assert.ok(app.camera.position.distanceTo(player.position) < back - 1);
 });
+
+test('a walker sent to a building far off, whose tiles are not in yet, stands outside it and not on its roof (#584)', async () => {
+  const { outsideRoof } = await import('../viewer/rooms-math.js'), { app, player } = await start('walk'), asked = []; let here = false; // the hall: 40 m wide round (900, 0), its roof 20 m over the ground
+  const under = x => Math.abs(x - 900) < 20, tops = x => (!here ? [] : under(x) ? [20, 0] : [0]);
+  Object.assign(app.world, { isLoaded: x => x < 500 || here, prioritize: (x, z) => { asked.push([x, z]); setTimeout(() => { here = true; }, 50); }, groundAt: (x, z, from) => tops(x).find(y => from === null || y <= from) ?? null });
+  const outside = () => outsideRoof([], 900, 0, null, tops);
+  assert.equal(await player.teleport(900, 0, null, { outside }), true); assert.deepEqual(asked, [[900, 0]]); assert.ok(!under(player.position.x) && Math.abs(player.position.x - 900) < 30, `${player.position.x}`); assert.ok(player.position.y < 1);
+  assert.equal(await player.teleport(100, 0, null, { outside: () => null }), true); assert.equal(player.position.x, 100); // nothing to go round
+});
+
+test('a walk to another place in the meantime ends the first one, also between the building and the ground outside it', async () => {
+  const { app, player } = await start('walk'); let warmed = 0, second = null; app.world.warm = async () => { if (++warmed === 2) second = player.teleport(5, 5); };
+  assert.equal(await player.teleport(900, 0, null, { outside: () => ({ x: 930, z: 0 }) }), null); assert.equal(await second, true); assert.deepEqual([player.position.x, player.position.z], [5, 5]);
+});

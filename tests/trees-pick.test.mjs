@@ -7,7 +7,7 @@ import { register } from 'node:module';
 register('./three-hook.mjs', import.meta.url);
 globalThis.fetch = async url => new Response(readFileSync(new URL(url))); globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = f => setTimeout(() => f({ timeRemaining: () => 40 }));
 let clock = null; const real = performance.now.bind(performance); performance.now = () => clock ?? real();
-const THREE = await import('three'), { createTrees } = await import('../trees.js'), { treeRecord, treeRows, standIn } = await import('../viewer/trees-math.js');
+const THREE = await import('three'), { createTrees } = await import('../trees.js'), { treeRecord, treeRows, rowTrees, standIn } = await import('../viewer/trees-math.js');
 const wait = ms => new Promise(f => setTimeout(f, ms));
 const D = Math.PI / 180, all = { intersectsSphere: () => true };
 /** A bed of 300 low plants round the eye, 2 to 14 m off. */
@@ -36,6 +36,13 @@ test('every tree has its card, whichever way the camera looks: a turn sends noth
   const p = await page(); p.turn(0); p.trees.update(true); assert.equal(p.cards.count, 72); p.sent();
   clock = real(); for (let i = 1; i <= 90; i++) { clock += 1000 / 60; p.turn(i * 2); p.trees.follow(); } assert.equal(p.cards.count, 72); assert.equal(p.sent(), 0);
   p.camera.position.x = 9; p.trees.update(true); assert.equal(p.sent(), 0, 'nor a few steps'); p.camera.position.x = 150; p.trees.update(true); assert.ok(p.sent() > 72 * 16, 'another place: they lie front to back again');
+});
+
+test('a tile that comes and goes while its list shows the same trees changes none of them, and its going costs no pick', async () => {
+  const p = await page(72, 40), { trees, root, cards } = p; p.turn(0); trees.update(true); p.sent(); p.later.length = 0; const same = () => { assert.equal(cards.count, 72); assert.equal(p.sent(), 0); assert.equal(p.later.length, 0); };
+  trees.prepare(root); trees.add(root, 'a.glb'); same(); const n = trees.stats.picks; trees.remove(root); same(); assert.equal(trees.stats.picks, n);
+  // the tile knows better than its list: a tree less, till it goes and after
+  const tile = new THREE.Group(); tile.userData.treeList = treeRows(rowTrees(root.userData.treeList).slice(0, -1)); trees.prepare(tile); trees.add(tile, 'a.glb'); assert.equal(cards.count, 71); trees.remove(tile); trees.update(true); assert.equal(cards.count, 71);
 });
 
 test('near the eye the meshes of the trees in the picture draw, all of them, however fast the camera turns, and those behind the eye throw their shadow', async () => {

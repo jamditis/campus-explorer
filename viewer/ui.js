@@ -9,6 +9,7 @@ import { followsDate } from './season-math.js';
 import { noteOf } from './weather-now.js';
 import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
+import { detailWords } from './near-math.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -103,10 +104,8 @@ export function createUI(app) {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
     if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
     showView();
-    const left = p.total - p.loaded, s = $('stream'), b = $('load-rest'), lite = app.world.profile === 'lite';
-    b.hidden = !app.world.paused && !lite; if (!b.hidden) b.textContent = lite ? 'Load everything' : `Load the full campus (${mb(left)})`;
-    s.hidden = app.world.paused || !lite && p.tiles >= p.count;
-    if (!s.hidden) s.textContent = lite ? 'Lite mode: detail near the view only' : `Loading the rest of the campus · ${Math.round(p.loaded / p.total * 100)}%`;
+    const { profile, whole, paused } = app.world, { line, button } = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: mb(p.total - p.loaded), done: p.tiles >= p.count });
+    for (const [id, words] of [['stream', line], ['load-rest', button]]) { $(id).hidden = !words; if (words && !$(id).dataset.armed) $(id).textContent = words; }
   });
   app.on('scene:start', ({ manifest }) => {
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
@@ -137,7 +136,7 @@ export function createUI(app) {
     // walker stands; any other view needs it now
     if (asked === 'walk') walkNow(); else app.hold.open();
   });
-  app.on('scene:complete', () => { if (app.world.profile === 'full') { $('stream').hidden = true; $('load-rest').hidden = true; } });
+  app.on('scene:complete', () => { if (app.world.whole) { $('stream').hidden = true; $('load-rest').hidden = true; } });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => {
@@ -152,6 +151,7 @@ export function createUI(app) {
   app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
+    if (app.world.profile === 'full') { app.world.loadAll(); app.world.resume(); return; } // resume: data saver held the rest back
     if (app.world.paused) { $('load-rest').hidden = true; return app.world.resume(); }
     // leaving lite mode loads about 200 MB: make the user say so twice on a phone
     if ($('load-rest').dataset.armed) { delete $('load-rest').dataset.armed; app.world.loadAll(); }

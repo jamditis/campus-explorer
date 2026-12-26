@@ -12,7 +12,7 @@ import { cameraAt, inPixels, toViewer } from './path.mjs';
  */
 export async function openStage({ url = null, site = null, width, height, profile = 'full', quality = 'high', samples = 4, jpeg = 0, over = 1, scale = 1, fall = 1, wire = 0.024, log = () => {} }) {
   const server = url ? null : await serve(site), t0 = Date.now(), at = new URL(url ?? server.url);
-  at.search = new URLSearchParams({ quality, lite: profile === 'lite' ? '1' : '0', idle: '0', live: '0', season: '1' });
+  at.search = new URLSearchParams({ quality, lite: profile === 'lite' ? '1' : '0', all: '1', idle: '0', live: '0', season: '1' }); // all: on the full profile every tile, wherever a shot goes
   const { browser, page, problems } = await open(at.href, { width: Math.round(width * over), height: Math.round(height * over), minutes: 40, init: () => {
     try { localStorage.clear(); } catch { /* none */ }
     let s = 7; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // the same grass blades in every run

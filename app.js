@@ -241,11 +241,12 @@ app.goToPlace = (place, opts) => {
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already
- * built, else the full lookup where the tiles are in, else the campus floor); `land` corrects it on arrival.
+ * built, else the full lookup where the tiles are in, else the last detail level, within 1 m, else the campus
+ * floor); `land` corrects it on arrival.
  */
 app.placePose = (place, from = 'heading') => {
   const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? floor;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? floor;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const dist = Math.max(70, (place.r || 20) * 2.4);
@@ -381,7 +382,7 @@ app.load = async ({ view = null } = {}) => {
     await app.world.load({
       limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
-      profile: startup.profile,
+      profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
   } catch (e) {
     if (e.name === 'AbortError') return;
@@ -410,7 +411,7 @@ app.on('scene:ready', () => {
   app.state.ready = true; setLimit();
 });
 app.on('scene:complete', () => { app.state.complete = true; setLimit(); });
-// lite to full (Load everything): not complete again until every tile is in
+// every tile asked for (Load everything): not complete again until all of them are in
 app.on('profile', () => { app.state.complete = false; });
 // the soft flight limit (viewer/flight-math.js): from the manifest's tiles and skirt, the ceiling over the campus floor
 function setLimit() {

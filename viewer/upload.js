@@ -86,7 +86,8 @@ export function createUpload(app) {
     clearTimeout(timer); timer = 0;
     if (line.length) timer = setTimeout(() => turn(unseen() ? Infinity : REST), Math.max(PAUSE_MS, drawnAt + STILL_MS - performance.now()));
   }
-  app.on('drawn', () => { drawnAt = performance.now(); if (line.length) turn(STEP); });
+  // pictures so far apart that the clock had its turn between two, but for the page, which drew: on a slow machine a tile would wait for a dozen of them
+  app.on('drawn', () => { const now = performance.now(), slow = now - drawnAt >= STILL_MS; drawnAt = now; if (line.length) turn(slow ? REST : STEP); });
   canvas.addEventListener('webglcontextrestored', () => { there = new WeakSet(); });
 
   return {

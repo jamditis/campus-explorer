@@ -67,6 +67,8 @@ test('the memory of the levels has a cap: the nearest stay, the last level of al
   c = chooseFiles(files, 5); assert.deepEqual([...c.want], [far]); c = chooseFiles(files); assert.equal(c.want.size, 4);
   const spare = [file(Infinity, { here: true, spare: 700 }), file(Infinity, { here: true, spare: 50 })]; c = chooseFiles([...files, ...spare], 50); assert.ok(c.want.has(spare[1])); assert.deepEqual(c.drop, [spare[0]]);
   c = chooseFiles([...files, ...spare], 30); assert.deepEqual(c.drop, [spare[1], spare[0]].reverse(), 'the farthest first'); assert.equal(chooseFiles([file(Infinity)]).want.size, 0, 'nobody asks for it and it is not here');
+  const next = [file(Infinity, { later: 90 }), file(Infinity, { later: 40, here: true })]; c = chooseFiles([...next, spare[0], ...files], 60); // the film's next shot: after all that is asked for now, before what only stays
+  assert.deepEqual([...c.want].slice(-2), [next[1], next[0]]); assert.deepEqual(c.drop, [spare[0]]); c = chooseFiles([...next, ...files], 40); assert.deepEqual([c.cut, c.drop], [next.toReversed(), [next[1]]]);
   assert.ok(chooseFiles([file(400, { here: true }), file(100), file(110)], 20).drop.length === 1);
 });
 

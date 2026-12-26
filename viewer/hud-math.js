@@ -38,9 +38,9 @@ export function formatScale(metres) {
   return `${roundSig(metres)} m · ${ft < 10 ? ft.toFixed(1) : Math.round(ft)} ft`;
 }
 
-/** NAVD88 metres to text such as `132.4 m · 434 ft NAVD88`. */
-export function formatElevation(y) {
-  return `${y.toFixed(1)} m · ${Math.round(y / FT)} ft NAVD88`;
+/** NAVD88 metres to text such as `132.4 m · 434 ft NAVD88`; `rough`: known to a metre only, `about 132 m · 434 ft NAVD88`. */
+export function formatElevation(y, rough = false) {
+  return `${rough ? `about ${Math.round(y)}` : y.toFixed(1)} m · ${Math.round(y / FT)} ft NAVD88`;
 }
 
 /**

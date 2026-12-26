@@ -2,7 +2,7 @@
 // campus round the visitor is in, since the worker's own download (7 MB) takes the slow wire from what is in view.
 // ?sw=0 unregisters it and deletes its caches on this device. docs/STATE-MACHINES.md "Offline cache".
 
-// bytes of model files kept on the device. All that one visit loads has to fit (75 to 90 MB on a phone, 165 to 180 MB on full): the worker drops what came first,
+// bytes of model files kept on the device. All that one visit loads has to fit (75 to 90 MB on a phone; on full 100 MB as the campus opens, and all of models/main but the phone's own files, 198 MB on 26 December 2026, for who goes everywhere): the worker drops what came first,
 // the land and the last detail levels, and without those a visit offline has holes
 export const MODEL_BUDGET = { lite: 100e6, full: 200e6 };
 

@@ -165,20 +165,26 @@ export function createPlayer(app) {
 
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
-   * `y` picks a storey: the surface at or just below that height.
+   * `y` picks a storey: the surface at or just below that height. `outside()`: asked once the tile there is in, for only then
+   * is there a roof to see: another place { x, z } to stand at instead, on its ground, or null.
    * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it.
    */
-  async function teleport(x, z, y = null) {
-    const my = ++seq; busy = true; going.set(x, y ?? 0, z);
+  async function teleport(x, z, y = null, { outside = null } = {}) {
+    const my = ++seq; busy = true;
     const cancelled = () => my !== seq || app.state.mode !== 'walk';
-    try {
+    /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
+    const ready = async () => {
+      going.set(x, y ?? 0, z);
       if (!world.isLoaded(x, z)) {
         status('Loading this part of the campus…'); world.prioritize(x, z);
-        while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return null; }
+        while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
       }
       status('Preparing the ground…');
-      await world.warm(x, z, 45);
-      if (cancelled()) return null;
+      await world.warm(x, z, 45); return !cancelled();
+    };
+    try {
+      if (!await ready()) return null;
+      const out = outside?.(); if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2);
       if (g === null) { status('Nothing to stand on there. Try a spot on the campus.'); return false; }
       position.set(x, g + 0.02, z); vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset();

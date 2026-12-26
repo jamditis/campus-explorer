@@ -3,6 +3,7 @@
 // camera move that another module asks for, stops it.
 import * as THREE from 'three';
 import { selectStops, tourCaption, TOUR_NAMES } from './labels-math.js';
+import { BASE_FOV } from './shot-math.js';
 
 const FLY_SECONDS = 3.2;
 const CIRCLE_SECONDS = 7;
@@ -22,7 +23,7 @@ export function createTour(app) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, index = 0, stops = [], token = 0;
   let circling = null;          // { until, resolve, spin } while holding at a stop
-  const offset = new THREE.Vector3();
+  const offset = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
 
   const card = buildCard();
 
@@ -70,6 +71,12 @@ export function createTour(app) {
   // framed from the south-west; `land` puts it on the real ground once the tiles there are in (app.js)
   const poseFor = place => app.placePose(place, 'southwest');
 
+  /** What the camera looks at while it circles a place, for world.foresee: from where it arrives, and from where it leaves. `later`: 1 for the next stop. */
+  function viewsAt(place, later) {
+    const { position, target } = poseFor(place), turn = calm ? 0 : THREE.MathUtils.degToRad(DEG_PER_SECOND) * CIRCLE_SECONDS;
+    return [0, turn].map(a => ({ position: position.clone().sub(target).applyAxisAngle(_y, a).add(target).toArray(), target: target.toArray(), fov: BASE_FOV, later }));
+  }
+
   // Wait at a stop, circling (or holding still) until time runs out or the tour moves on.
   function hold() {
     return new Promise(resolve => {
@@ -90,6 +97,7 @@ export function createTour(app) {
       announce();
       app.emit('place', { place });
       app.world.prioritize(place.x, place.z);
+      app.world.foresee([place, stops[index + 1]].flatMap((p, i) => (p ? viewsAt(p, i) : []))); // the next one comes while this one is shown
       const arrived = await app.flyTo(poseFor(place), { duration: FLY_SECONDS, by: 'tour', land: true });
       if (my !== token) return;
       if (!arrived) { stop(); return; }
@@ -116,12 +124,13 @@ export function createTour(app) {
     if (!running) return;
     running = false; token++;
     endHold();
+    app.world.foresee();
     app.view.release('tour');
     app.cancelFly('tour');
     announce();
   }
   /** The tour has shown its last stop: the view goes back to the user at the overview. */
-  function finish() { running = false; token++; app.view.release('tour'); announce(); app.overview(); }
+  function finish() { running = false; token++; app.world.foresee(); app.view.release('tour'); announce(); app.overview(); }
 
   function jump(to) {
     if (!running) return;
@@ -136,7 +145,6 @@ export function createTour(app) {
   function previous() { jump(index - 1); }
 
   // ---- circling ----
-  const _y = new THREE.Vector3(0, 1, 0);
   function onFrame({ dt }) {
     if (!circling) return;
     if (performance.now() >= circling.until) { endHold(); return; }

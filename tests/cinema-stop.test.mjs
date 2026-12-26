@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
 import { createViewOwner } from '../viewer/view-owner.js';
 import { PROGRAMMES } from '../viewer/film-shots.js';
+import { poseAt } from '../viewer/cinema-math.js';
 
 // The film's player on a page and a campus of stand-ins, with a clock that the test moves: it can stop the film at any
 // moment, also between two steps of a join, and look at what is left of it. What a real browser draws is not tested here.
@@ -25,7 +26,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
   const a = { THREE, camera, canvas: { width: 1600, height: 900 }, controls: { target: new THREE.Vector3(10, 130, 20), maxPolarAngle: 1.5, enabled: mode === 'orbit', update() { camera.lookAt(this.target); } }, bounds: { min: { y: 120 } },
     renderer: { compile: () => { a.compiled.push(+a.time.date); return new Set(a.material); }, properties: { get: m => m }, getRenderTarget: () => null, setRenderTarget() {} }, scene: {}, compiled: [], material: [], places: [{ kind: 'building', name: 'Hall', x: 30, z: 30, r: 30 }],
     look: { ...look, update() {}, render() {}, setLapse(f) { a.look.lapse = f; }, setShadowHalf(v) { a.look.half = v; }, setFilm(on) { a.look.film = on; }, drawTarget: null, quality: 'high' },
-    world: { profile, tiles: [], paused: false, isLoaded: () => true, viewState: () => ({ ready: true }), prioritize() {}, updateLevels() {}, warmed: 0, async warm() { this.warmed++; await new Promise(r => setTimeout(r, 40)); }, groundAt: (x, z, y) => (open || y === null || y === undefined ? 130 : null), raycast: () => null },
+    world: { profile, whole: false, tiles: [], paused: false, seen: [], foresee(views = [], how = {}) { this.seen.push({ views, ...how }); }, foreseen: () => true, isLoaded: () => true, viewState: () => ({ ready: true }), prioritize() {}, updateLevels() {}, warmed: 0, async warm() { this.warmed++; await new Promise(r => setTimeout(r, 40)); }, groundAt: (x, z, y) => (open || y === null || y === undefined ? 130 : null), raycast: () => null },
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
       set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
@@ -129,4 +130,30 @@ test('a tile that came while the film ran is compiled before the next shot shows
   assert.equal(a.cinema.phase, 'joining'); due = now + 9000;
   const { row } = a.cinema; for (; now < due; await a.step()) assert.ok(a.cinema.row === row && a.covered, 'it shows before its shaders are there');
   await next(); assert.deepEqual([a.cinema.row.shot.id, a.compiled.length, a.compiled.at(-1)], ['promenade', had + 1, +a.time.date]);
+});
+test('a shot asks for what it will show before it starts, and for what the next one shows while it runs; the stop ends that', async () => {
+  const a = campus(users[1]), playing = async n => { while (!(a.cinema.phase === 'playing' && a.cinema.row !== n)) await a.step(); return a.cinema.row; }; let is = false; a.world.foreseen = () => is;
+  const at = a.camera.position.toArray(); a.cinema.start({ programme: 'evening' }); await a.micro(); for (let i = 0; i < 20; i++) await a.step(); assert.equal(a.cinema.phase, 'joining', 'it waits'); assert.ok(now < 8000);
+  const { views, only } = a.world.seen.at(-1), [first, second] = PROGRAMMES.evening.rows; assert.equal(only, true); assert.deepEqual(views.map(v => v.later), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2]);
+  assert.deepEqual([views[10].position, views[10].fov, views[10].around], [at, 68, true], 'the place the user comes back to');
+  is = true; const row = await playing(null); assert.equal(row.shot.id, first.shot); assert.deepEqual(views[0].position, poseAt(row.shot, 0).position);
+  const next = await playing(row); assert.equal(next.shot.id, second.shot); assert.deepEqual(views[5].position, poseAt(next.shot, 0).position); assert.deepEqual(a.world.seen.at(-1).views[0].position, views[5].position, 'its turn');
+  a.cinema.stop(); assert.deepEqual(a.world.seen.at(-1), { views: [] });
+});
+test('after a stop the world is asked for what is round the user, not round the last picture of the film', async () => {
+  for (const user of [users[0], users[1]]) {
+    const a = campus(user), at = a.camera.position.toArray(), mode = a.state.mode; a.cinema.start({ programme: 'front' }); await a.micro(); while (a.cinema.phase !== 'playing') await a.step();
+    assert.notDeepEqual(a.camera.position.toArray(), at); let seen = null; a.world.foresee = views => { seen = { views, at: a.camera.position.toArray(), mode: a.state.mode, lens: a.lens }; };
+    a.cinema.stop(); assert.deepEqual(seen, { views: undefined, at, mode, lens: null });
+  }
+});
+test('on a slow line the film waits for a view that does not come once, then shows what stands', async () => {
+  const a = campus(), waits = []; a.world.foreseen = () => false; a.cinema.start({ programme: 'evening' }); await a.micro();
+  for (let row = null, from = now, i = 0; waits.length < 3 && i < 5000; i++, await a.step()) { if (a.cinema.phase === 'joining' && row === a.cinema.row && row) { from = now; row = null; } if (a.cinema.phase === 'playing' && a.cinema.row !== row) { waits.push(now - from); row = a.cinema.row; } }
+  assert.ok(waits[0] >= 8000 && waits[0] < 11000 && waits[1] < 4000 && waits[2] < 4000, `${waits}`);
+});
+test('the first shot of the next programme is known before the last shot of this one plays', async () => {
+  const a = campus(); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = PROGRAMMES.fog.rows.length; let rows = 0, row = null, seen = null;
+  for (let i = 0; i < 20000 && rows <= last; i++, await a.step()) if (a.cinema.phase === 'playing' && a.cinema.row !== row) { row = a.cinema.row; if (++rows === last) seen = a.world.seen.at(-1).views[5].position; }
+  assert.ok(seen); assert.deepEqual(a.world.seen.at(-1).views[0].position, seen);
 });

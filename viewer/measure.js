@@ -205,13 +205,14 @@ export function createMeasure(app) {
     busy = true; canvas.style.cursor = 'progress';
     let hit = null;
     try {
-      await nextFrame(); // let the cursor show: the first pick in an area builds collision data
-      if (active) hit = app.world.pick(x, y);
+      await nextFrame(); // let the cursor show: the first pick in an area builds collision data, and a far square is brought first
+      if (active) hit = await app.world.pickExact(x, y);
     } finally {
       busy = false; canvas.style.cursor = active ? 'crosshair' : savedCursor;
     }
     if (!active) return;
     if (hit) add(hit.point); else app.toast('No model surface there');
+    if (hit?.rough) app.toast('The detail there did not load: this point can be 1 m off');
   }
 
   function onKey(e) {

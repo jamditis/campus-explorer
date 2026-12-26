@@ -29,14 +29,14 @@ async function visit(set, { slow = null } = {}) {
 /** Where the walker looks, level. */
 const ahead = p => [-Math.sin(p.yaw), -Math.cos(p.yaw)], along = ({ x, z, face }) => { const d = Math.hypot(face.x - x, face.z - z); return [(face.x - x) / d, (face.z - z) / d]; };
 
-test('the ride home ends on the platform, under its canopy and not on the station\'s roof, also when a phone has the platform only after the landing', async () => {
+test('the ride home ends on the platform, under its canopy and not on the station\'s roof, also when a phone or a computer has the platform only after the landing', async () => {
   const { x, y, z } = LANDING, slab = (name, top, size) => ({ name, at: [x, top - 0.1, z], size: [size, 0.2, size] }), lawn = (cx, top, cz) => ({ name: 'Lawn', at: [cx, top - 1, cz], size: [160, 2, 160] });
   const files = { 't_-1_6.glb': glb({ parts: [lawn(-80, y - 5, -1040)] }), 'sw_t_-1_6.glb': glb({ parts: [slab('Platform', y, 60), slab('Canopy', y + 3.4, 60), slab('Roof', y + 6.5, 60)] }) }, tiles = Object.keys(files).map(file => ({ file, center: [-80, -1040] }));
   for (let i = 0; i < 5; i++) { const file = `t_${i}_0.glb`; files[file] = glb({ parts: [lawn(i * 160, 100, 0)] }); tiles.push({ file, center: [i * 160, 0] }); } // where the walk begins
-  for (const slow of [null, 'sw_t_-1_6.glb', 't_-1_6.glb']) {
-    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: slow ? 'lite' : 'full' }, { slow }), { player, ride, app, world } = c, p = player.position;
+  for (const [profile, slow] of [['full', null], ['full', 'sw_t_-1_6.glb'], ['lite', 'sw_t_-1_6.glb'], ['lite', 't_-1_6.glb']]) { // null: the whole campus is loaded
+    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: !slow }, { slow }), { player, ride, app, world } = c, p = player.position;
     try {
-      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, 'a phone does not hold the station'); await ride.go('newark'); assert.equal(app.away, 'newark'); assert.ok(Math.abs(p.y - 11.02) < 0.05, `${p.y}`);
+      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, `${profile}: the station is far from the start`); await ride.go('newark'); assert.equal(app.away, 'newark'); assert.ok(Math.abs(p.y - 11.02) < 0.05, `${p.y}`);
       const home = ride.go('home'); if (slow) {
         await until(() => app.away === null); await rest(300); assert.ok(player.busy, 'waits for the platform'); player.step(0.5, { lookX: 0, lookY: 0, moveX: 0, moveZ: 0 });
         assert.ok(Math.hypot(app.camera.position.x - x, app.camera.position.y - y - 1.65, app.camera.position.z - z) < 0.1, `the eye waits where the visitor will stand, not at ${app.camera.position.toArray()}`); c.open();

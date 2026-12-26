@@ -76,16 +76,17 @@ export function stepsOf(now, needs, cap) {
 const STEADY = 0.85; // a file in memory counts as nearer by so much: at the cap two of them do not take turns
 /**
  * Which level files are to be in memory: { want: a Set, drop: what is in memory and is to go, the first first, cut: what is asked for and
- * finds no place, held: bytes of what is wanted }. `files`: [{ away: metres to the cells that ask for it or draw it, Infinity where none does; spare:
- * metres to its square; base: true for a last level, which always stays; here: in memory or on its way; holds: [[key, bytes]] as near-math.js contentsOf
+ * finds no place, held: bytes of what is wanted }. `files`: [{ away: metres to the cells that ask for it or draw it, Infinity where none does; later:
+ * the same for a view that is to come, after all that is asked for now; spare: metres to its square; base: true for a last level, which always stays; here: in memory or on its way; holds: [[key, bytes]] as near-math.js contentsOf
  * says it: a picture that several show counts once }]. What nothing asks for stays while there is room.
  */
 export function chooseFiles(files, cap = Infinity) {
   const want = new Set(), cut = [], drop = [], counted = new Set(), rank = f => (f.base ? -1 : f.away * (f.here ? STEADY : 1)); let held = 0, full = false;
   const more = f => f.holds.reduce((n, [key, b]) => n + (counted.has(key) ? 0 : b), 0), take = f => { held += more(f); for (const [key] of f.holds) counted.add(key); want.add(f); };
   const asked = files.filter(f => f.base || f.away < Infinity).sort((a, b) => rank(a) - rank(b));
-  const rest = files.filter(f => f.here && !f.base && f.away === Infinity).sort((a, b) => a.spare - b.spare);
-  for (const f of asked) {
+  const next = files.filter(f => !f.base && f.away === Infinity && f.later < Infinity).sort((a, b) => a.later * (a.here ? STEADY : 1) - b.later * (b.here ? STEADY : 1));
+  const rest = files.filter(f => f.here && !f.base && f.away === Infinity && !(f.later < Infinity)).sort((a, b) => a.spare - b.spare);
+  for (const f of [...asked, ...next]) {
     // the first that finds no place is the last to be asked for: a small one farther off would come and go
     if (!f.base && ((full && !f.here) || held + more(f) > cap)) { full = true; cut.push(f); if (f.here) drop.unshift(f); continue; }
     take(f);

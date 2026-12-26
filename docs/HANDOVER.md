@@ -10,8 +10,10 @@ Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../C
   children's center, the gate streets, the stadium field's surroundings, the railway bed; Valley Road, the building site of the
   old Webster Hall, the bank behind the College, the north entrance; the dorm lots, Yogi Berra Drive, College Avenue at the
   railway bridge, the town with its houses, woods and cemetery. What comes next is a new survey, or the small faults below.
-- **Viewer.** Phones draw far squares from detail levels and keep only the near tiles; laptops are to follow the same
-  way. Real heat and frame times on phones were not measured (no graphics chip on the build machine).
+- **Viewer.** Phones and computers draw far squares from detail levels and keep only the near tiles, under a cap in bytes
+  ([VIEWER.md](VIEWER.md), "Tiles near the visitor"). When the campus has grown, count the caps again with
+  `tools/viewer-test/nearcount.mjs`. Real heat and frame times on phones and laptops were not measured (no graphics chip
+  on the build machine), and nobody has tried the change of the laptops in Safari or Firefox.
 - **Films.** [`tools/films/README.md`](../tools/films/README.md): four films, each wide and vertical, all finished; what
   is fixed, how to film them again, what is open.
 

@@ -66,6 +66,12 @@ test('a view that moves sends a step after each picture; one that rests or sleep
   await sleep(140); assert.equal(take(), 4 * four, 'no picture for a while: all that is left, in one step'); assert.ok(4 * four <= REST); assert.ok(through);
 });
 
+test('where a picture takes so long that the page has no time between two, as much goes after each as at rest', async () => {
+  const { app, upload, take } = rig(), root = new THREE.Group(), n = Math.floor(STEP / 4 / 36), one = bytes(n), busy = ms => { const at = performance.now(); while (performance.now() - at < ms); };
+  for (let i = 0; i < 40; i++) root.add(new THREE.Mesh(blob(n), new THREE.MeshBasicMaterial())); // four in a step, sixteen at rest
+  app.emit('drawn'); upload.send(root); app.emit('drawn'); assert.equal(take(), 4 * one); busy(60); app.emit('drawn'); assert.equal(take(), 4 * one); busy(110); app.emit('drawn'); assert.equal(take(), 16 * one); app.emit('drawn'); assert.equal(take(), 4 * one);
+});
+
 test('under a cover all goes at once', async () => {
   const { app, upload, take } = rig(), root = new THREE.Group(); app.covered = true; app.emit('drawn');
   for (let i = 0; i < 8; i++) root.add(new THREE.Mesh(blob(1e5), new THREE.MeshBasicMaterial()));

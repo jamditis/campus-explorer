@@ -10,12 +10,13 @@ import { compileReady } from './compile.js';
 import { sunTimes } from './sun.js';
 import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
-import { planPlay, nextProgramme, railFor, lightInstant, poseAt, pathOf, spotsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
+import { planPlay, nextProgramme, railFor, lightInstant, poseAt, pathOf, spotsOf, viewsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
 import { PROGRAMMES } from './film-shots.js';
 import { lensFor } from './shot-math.js';
 import { montclairClock, weekdayService, clockText } from './finds-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
+const AGAIN_WAIT_MS = 2000;     // the same for what a shot will show, once one of the shots before it has waited in vain
 const FADE_MS = 1400;           // the dissolve from one shot into the next
 const MATCH_MS = 2200;          // a match: the old frame gives way evenly to a frame of the same shape
 const DRAW_WAIT_MS = 2000;      // longest wait for a shot's first two frames behind the still
@@ -333,8 +334,11 @@ export function createCinema(app) {
     return out.sort((a, b) => b.free - a.free).slice(0, 40).map(o => o.c);
   }
 
-  /** Show a row's shot (a generated one: or one of its alternates) after a cross-fade. Returns the shot that plays, or null when none can. */
-  async function show(r, my) {
+  /**
+   * Show a row's shot (a generated one: or one of its alternates) after a cross-fade. `next`: the shot after it, for what that one needs (expect).
+   * Returns the shot that plays, or null when none can.
+   */
+  async function show(r, next, my) {
     const s = r.shot, from = performance.now();
     phase = 'joining'; shot = null;
     freeze();
@@ -347,7 +351,7 @@ export function createCinema(app) {
       if (my !== token) return null; // also when none of them is any good: the view is the user's again
       for (const c of tries) {
         // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target, and those asked for below
-        c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate();
+        c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate(); expect(c, next);
         const missing = await tilesOf(c, my); if (my !== token) return null;
         // the candidates on an interior's storey all stand in one building: without its tile none of them can play
         if (missing) { skip(c, 'tiles not in'); if (s.kind === 'inside') break; continue; }
@@ -375,17 +379,23 @@ export function createCinema(app) {
     return null;
   }
 
+  /** Ask for all that shot `c` looks at from its start to its end, while it plays for what `next` does, then for the place the user comes back to. A phone does without. */
+  function expect(c, next) {
+    const how = { aspect: camera.aspect, floor: floor() }, { position, target, fov } = before;
+    app.world.foresee([...viewsOf(c, how), ...(next ? viewsOf(next, { ...how, later: 1 }) : []), { position: position.toArray(), target: target.toArray(), fov, later: 2, around: true }], { only: true });
+  }
   /** Waits for the tiles a shot needs (LOAD_WAIT_MS at most). True when it cannot do without one that is not there. */
   async function tilesOf(c, my) {
-    // the big views look over the whole campus and wait for all of it, but once a film and not while data saver holds
-    // the rest back: they show without it too
-    const big = c.far || !(c.subject || c.kind === 'keys'), whole = big && !gaveUp && !app.world.paused;
+    // all that the shot will show is to be in before it starts (world.foresee). Where nothing is foreseen, on a phone and with every tile asked for, the big
+    // views, which look over the whole campus, wait for all that is asked for. But once a film, and not while data saver holds the rest back: they show without it too
+    const { world } = app, big = c.far || !(c.subject || c.kind === 'keys'), ahead = world.profile === 'full' && !world.whole, waits = (ahead || big && !gaveUp) && !world.paused;
+    const all = () => !waits || (ahead ? world.foreseen() : app.state.complete), soon = performance.now() + (gaveUp ? AGAIN_WAIT_MS : LOAD_WAIT_MS);
     const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || app.world.viewState().ready;
     for (;;) {
       for (const [x, z] of spots) app.world.prioritize(x, z);
       app.world.updateLevels(); // the campus as this shot sees it
-      if (loaded() && stands() && (!whole || app.state.complete)) break;
-      if (performance.now() >= until) { if (whole && !app.state.complete) gaveUp = true; break; }
+      const now = performance.now(), is = all();
+      if (now >= until || loaded() && stands() && (is || now >= soon)) { if (waits) gaveUp = !is; break; }
       await sleep(250); if (my !== token) return true;
     }
     // isLoaded also counts a tile that failed 3 times in a row: its building is missing, so a shot of one place goes too.
@@ -427,14 +437,14 @@ export function createCinema(app) {
     compiled = came; return compileReady(app.renderer, app.scene, camera, null, { into: app.look.drawTarget });
   }
 
-  /** The rows of a programme (null: the lite profile's) on its own day, or on the day shown. Sets `sun`. */
+  /** The rows of a programme (null: the lite profile's) on its own day, or on the day shown, and that day's sun: { rows, sun }. */
   function plan(id) {
     const own = PROGRAMMES[id]?.date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
-    sun = { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() };
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
     // the timetable is a weekday's: on another day the caption names no train
     if (rail) rail.caption = weekdayService(c) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
-    return planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail });
+    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail });
+    return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
   async function run(my) {
@@ -443,12 +453,16 @@ export function createCinema(app) {
     // the trains load last (app.js): a film in the page's first seconds waits a little, or it plays without its own
     for (let i = 0; i < 20 && !lite && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
-    for (let lead = true; ; lead = false) { // the first programme of each film follows the user's weather
+    const choose = lead => { // the first programme of each film follows the user's weather
       const id = lite ? null : wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
       wanted = null; if (id) played.push(id); if (played.length > 8) played.shift();
-      const rows = plan(id); let shown = 0;
-      for (const r of rows) {
-        const s = await show(r, my); // an alternate has its own length
+      return plan(id);
+    };
+    for (let play = choose(true), after; ; play = after) {
+      const { rows } = play; sun = play.sun; let shown = 0;
+      for (const [i, r] of rows.entries()) {
+        if (i === rows.length - 1) after = choose(false); // before the last shot plays, which brings what the first one after it needs
+        const s = await show(r, (rows[i + 1] ?? after.rows[0])?.shot, my); // an alternate has its own length
         if (s) { shown++; await hold(s, my); }
         if (my !== token) return;
       }
@@ -485,7 +499,7 @@ export function createCinema(app) {
     if (!app.state.ready) { stop(); app.toast('The campus is still loading'); return; }
     const focus = app.focus();
     before = {
-      position: camera.position.clone(), quaternion: camera.quaternion.clone(), target: controls.target.clone(),
+      position: camera.position.clone(), quaternion: camera.quaternion.clone(), target: controls.target.clone(), fov: camera.fov,
       time: app.time, mode: app.state.mode,
       walker: app.state.mode === 'walk' ? app.player.position.clone() : null, // the feet, not the eye or a third-person camera
       focus: [focus.x, focus.z], weather: app.weather && { name: app.weather.name, live: !!app.weatherNow?.on, back: app.weather.keep() },
@@ -539,6 +553,7 @@ export function createCinema(app) {
         }
       }
     }
+    app.world.foresee(); // now that the camera is back: it asks for what is near at once
     lastInput = performance.now();
     app.invalidate(); app.emit('cinema', { running: false });
   }
