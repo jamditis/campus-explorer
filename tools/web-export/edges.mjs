@@ -125,20 +125,18 @@ export class Ground {
     }
     this.n++;
   }
-  /** The top height at plan point (x, y), or null where there is none. */
-  top(x, y) {
-    const l = this.cells.get(cellOf(x, y));
-    if (!l) return null;
-    let best = null; const v = this.v;
-    for (const t of l) {
+  /** Every height at plan point (x, y), in no order. */
+  all(x, y) {
+    const out = [], v = this.v;
+    for (const t of this.cells.get(cellOf(x, y)) ?? []) {
       const o = 9 * t, ax = v[o], ay = v[o + 1], bx = v[o + 3], by = v[o + 4], cx = v[o + 6], cy = v[o + 7];
       const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
       if (!d) continue;
       const wa = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, wb = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d, wc = 1 - wa - wb;
-      if (wa < 0 || wb < 0 || wc < 0) continue;
-      const z = wa * v[o + 2] + wb * v[o + 5] + wc * v[o + 8];
-      if (best === null || z > best) best = z;
+      if (wa >= 0 && wb >= 0 && wc >= 0) out.push(wa * v[o + 2] + wb * v[o + 5] + wc * v[o + 8]);
     }
-    return best;
+    return out;
   }
+  /** The top height at plan point (x, y), or null where there is none. */
+  top(x, y) { return this.all(x, y).reduce((best, z) => (best === null || z > best ? z : best), null); }
 }

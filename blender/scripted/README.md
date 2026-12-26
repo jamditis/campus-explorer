@@ -174,6 +174,18 @@ python3 tools/evidence/ground_check.py DUMP --lidar /workspace/data/<area>/lidar
 
 The build refuses an area when more than 5 % of its footprint has no return in its `lidar.npz` (`terrain.unscanned`): the grid is filled where the scan is silent, so a file cut down to the corner in work gives level roads in the rest. Fetch the scan for the whole footprint, also for a small change.
 
+### New paint only: no Blender export
+
+When a plan change moves only markings on surfaces that carry paint already, draw the sheets twice and put the new ones into the committed tiles:
+
+```sh
+python3 blender/scripted/paint.py /workspace/was --areas AREA   # in a checkout of the plans as the tiles were built
+python3 blender/scripted/paint.py /workspace/now --areas AREA   # with the changed plans
+node tools/web-export/repaint.mjs models/main /workspace/was/authored /workspace/now/authored
+```
+
+`repaint.mjs` copies the geometry as bytes and writes nothing when a tile does not carry the old sheet, when a sheet has another size, or when a surface gets its first paint or loses its last: those need an export of the area. A marking that crosses an outline stands in both areas' plans.
+
 ### Check the ground after each export
 
 Run step 4 on the published tiles before and after an export, over the area and 20 m round it, and compare the two lists: a finding the export adds is a defect to fix in the same change, not an open item. `ground_check.py` takes the top ground surface on a 0.5 m grid (the other sources' ground as `edge.py` reads it and the scripted ground and curbs, never the far skirt) and reports, in clusters: holes (a cell with no ground where ground lies on 60 % of the cells within 3 m: the skirt shows there), steps (more than 0.5 m between two cells, less the LiDAR's own step there: a wall or a bank in the LiDAR is not a defect) and sunk ground (more than 1 m under the measured LiDAR). Then look: fly every edge of the area from the air and walk it at eye height, and read each view. A hole, a trench or a step you see beside the area is the area's to fix (#390).

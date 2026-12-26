@@ -67,12 +67,12 @@ of the model's origin.
   (-186.7, 232.3), (-324.7, 24.9); serviceground (-286, -133); speechground (76 to 93, 102 to 129); stationeast (-2.7, 1069).
 - Valley Road: the wood on the bank is thinner than in the photographs; a step of 7 to 9 cm at the corner of Normal Avenue. Lot 60: the rock behind it is too
   bare and smooth. The junction by the Village has no stop line and arrows.
-- Hairline cracks, dark dots one pixel wide, where one area's paving was cut out of another's, for example Lot 46 at (308, 1262 to 1285):
-  both sides have the same height, but not the same points along the edge. A pass in the site build that puts each side's points into the other's
-  edge would close them. Beside it, about (308, 1262), a soft dark spot 2 m long.
-- Stone Street's crossing stops at the outline with Blanton Hall's ground; it goes on along (139.8, 499.0) to (141.3, 514.2), 2.35 m wide. The
-  crossing at the garage (16 to 30, 524 to 529) lies about 1.3 m too far north. Lot 25 lacks the stall line (-265.8, 331.2) to (-259.2, 333.6).
-- Yogi Berra Drive's west walk reaches about 11 % on its first 2 m; no scan is newer than the walk.
+- A row of dots one pixel wide at some seams, for example Lot 46 at (309, 1261): the two sides have not the same points along the edge, and the
+  face under it (lit as the ground since `ground_normals.mjs`) looks the other way there.
+- Stone Street's crossing stops at the outline with Blanton Hall's ground; one bar and a half are missing, (139.8, 499.0) to (139.9, 500.3),
+  2.35 m wide. The yard there (`bl yard`) has no paint sheet yet, so it needs an export of `blanton`, not `repaint.mjs`.
+- Yogi Berra Drive's west walk twists on its first metres (up to 13 %, under 9 % along its middle), because the older walk that it starts from
+  falls 7.5 % across its end; no scan is newer than the walk.
 - Railway: the tracks are 5.1 m apart, the aerials show about 4 m; the trains follow them. Rails of the far tile lie on a grid of 8 cm and zigzag from near by.
 - Dark slits in the gravel bank right of the track, about (-12, 1155).
 - The gravel strip left of the track ends in a hard straight edge at (-75, 877). The sleepers stand 6 to 7 cm over the ballast, so in snow a
