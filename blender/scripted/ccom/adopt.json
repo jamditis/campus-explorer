@@ -1,6 +1,6 @@
 {
  "zone": "ccom_adopt",
- "notes": "Objects of the main model's College of Communication and Media taken into the scripted build from the 20261118i release (objects changed on Joe's box after that release are not in it). as_is: sound and square to the shell: newsroom with its back offices, mezzanine and furniture (kept where the main model has them: the floor signs put the office stack about 2.5 m further east: open question for Joe), south corridor furniture. atrium: the atrium, hallway, stair, wood panel wall, glass guards, cube seats, lights, signs, N classroom and 2F lounge, which the main model drew square to the model axes: turned -13.7 deg about the model origin and moved (0.150, -2.764) so they stand square to the shell and the stair centre lands on the floor 1 sign's stair (checked: no moved vertex outside the shell). Left out: east lounge window tables (dV): they stand in the east lounge, partly outside the walls: 14 objects; east lounge (dc, fa, el, em, en): its floor 134.85 and ceiling 138.95 cross the scripted floor 1 at 137.40 (open question for Joe): 145 objects; dd_EAST0 basement room under 1020: its ceiling (137.45..137.53) stands above the scripted floor 1 (137.40); the east basement is an open question: 58 objects; replaced by SW_CCOM_F1_slab_north (137.70): 3 objects; replaced by SW_CCOM_lobby_south_wall_white (Joe's photo: white): 1 objects; replaced by SW_CCOM_lobby_walkoff_mat at the doors (after T1 it would lie 2.7 m off): 4 objects. Dropped (not listed): the east band's low roof plates, eaves and facade pieces, the computer lab (its room is an open question; not modelled), the NG connector and link, the dd_SOUTH0 back wall, fill floors, window units, people placeholders. Full study: decisions per object with reasons (agent ccm's report of 2026-11-20). REVISED 2026-11-28 (Joe's photos of the east end): the main model's east bay and its chairs are moved to the east facade (groups east_bay, east_bay_furniture); the daylight card that stood for its window is dropped (the shell has the window: ccom_shell.json curtains). REBUILT 2026-11-28 (shell): the main model's facade groups (walls, windows, eave_course, soffit, downspouts) and 50 exterior objects (tower except its lettering, entry arch, glazing and gable, the newsroom's west bay and south windows, wall patches round the dock doors) are no longer adopted: ccom_shell.json builds them; the main entrance's door hardware (46 objects: pulls, push bars, closers, rails, transom panel) goes with it: the shell builds the doors (`doors`, leaves as DOOR_ccom_main_* objects); the LED sign on the floor 2 ledge is dropped (Joe: there is no bridge, the ledge is the floor 2 slab's edge; the sign is not confirmed). REVISED 2026-11-28 (Joe: the interior must match his floor signs): the newsroom's back offices, mezzanine and floor 2 office (45 objects) are dropped and the studio's east wall is clipped off (group newsroom_walls); the signs' office stack (1002A..1002B3 on floor 1, 2002..2012 on floor 2) is built in interior.json (the newsroom is open to below over the rest, floor 2 sign). REVISED 2026-11-28 (floor 1 rebuild): floor 1 is one level at 137.55 (Joe); the adopted floor 1 objects move onto it (groups *_floor1). The main model's lobby stair and its rails, and the red wall with its maroon doors on the lobby's south side, are dropped: interior.json builds the stair (oak treads, wood body, glass balustrade on steel posts), the two-storey red-mullion glass wall into the newsroom and the red feature wall with its screen and donor tiles, from Joe's ledge photo. The newsroom's north wall is clipped off for the glass wall. REVISED 2026-12-23: the loading dock's two doors (23 objects) are no longer adopted either: they stood 9 m too far east; front.json (south) builds both where the drone photographs and the scan of the dock have them. REVISED 2026-12-24: the college's sign on the walk west of it is no longer adopted (group sign, and the panel and posts of as_is): neither the 2023 LiDAR nor a photograph has one there.",
+ "notes": "Objects of the main model's College of Communication and Media taken into the scripted build from the 20261118i release (objects changed on Joe's box after that release are not in it). as_is: sound and square to the shell: newsroom with its back offices, mezzanine and furniture (kept where the main model has them: the floor signs put the office stack about 2.5 m further east: open question for Joe), south corridor furniture. atrium: the atrium, hallway, stair, wood panel wall, glass guards, cube seats, lights, signs, N classroom and 2F lounge, which the main model drew square to the model axes: turned -13.7 deg about the model origin and moved (0.150, -2.764) so they stand square to the shell and the stair centre lands on the floor 1 sign's stair (checked: no moved vertex outside the shell). Left out: east lounge window tables (dV): they stand in the east lounge, partly outside the walls: 14 objects; east lounge (dc, fa, el, em, en): its floor 134.85 and ceiling 138.95 cross the scripted floor 1 at 137.40 (open question for Joe): 145 objects; dd_EAST0 basement room under 1020: its ceiling (137.45..137.53) stands above the scripted floor 1 (137.40); the east basement is an open question: 58 objects; replaced by SW_CCOM_F1_slab_north (137.70): 3 objects; replaced by SW_CCOM_lobby_south_wall_white (Joe's photo: white): 1 objects; replaced by SW_CCOM_lobby_walkoff_mat at the doors (after T1 it would lie 2.7 m off): 4 objects. Dropped (not listed): the east band's low roof plates, eaves and facade pieces, the computer lab (its room is an open question; not modelled), the NG connector and link, the dd_SOUTH0 back wall, fill floors, window units, people placeholders. Full study: decisions per object with reasons (agent ccm's report of 2026-11-20). REVISED 2026-11-28 (Joe's photos of the east end): the main model's east bay and its chairs are moved to the east facade (groups east_bay, east_bay_furniture); the daylight card that stood for its window is dropped (the shell has the window: ccom_shell.json curtains). REBUILT 2026-11-28 (shell): the main model's facade groups (walls, windows, eave_course, soffit, downspouts) and 50 exterior objects (tower except its lettering, entry arch, glazing and gable, the newsroom's west bay and south windows, wall patches round the dock doors) are no longer adopted: ccom_shell.json builds them; the main entrance's door hardware (46 objects: pulls, push bars, closers, rails, transom panel) goes with it: the shell builds the doors (`doors`, leaves as DOOR_ccom_main_* objects); the LED sign on the floor 2 ledge is dropped (Joe: there is no bridge, the ledge is the floor 2 slab's edge; the sign is not confirmed). REVISED 2026-11-28 (Joe: the interior must match his floor signs): the newsroom's back offices, mezzanine and floor 2 office (45 objects) are dropped and the studio's east wall is clipped off (group newsroom_walls); the signs' office stack (1002A..1002B3 on floor 1, 2002..2012 on floor 2) is built in interior.json (the newsroom is open to below over the rest, floor 2 sign). REVISED 2026-11-28 (floor 1 rebuild): floor 1 is one level at 137.55 (Joe); the adopted floor 1 objects move onto it (groups *_floor1). The main model's lobby stair and its rails, and the red wall with its maroon doors on the lobby's south side, are dropped: interior.json builds the stair (oak treads, wood body, glass balustrade on steel posts), the two-storey red-mullion glass wall into the newsroom and the red feature wall with its screen and donor tiles, from Joe's ledge photo. The newsroom's north wall is clipped off for the glass wall. REVISED 2026-12-23: the loading dock's two doors (23 objects) are no longer adopted either: they stood 9 m too far east; front.json (south) builds both where the drone photographs and the scan of the dock have them. REVISED 2026-12-24: the college's sign on the walk west of it is no longer adopted (group sign, and the panel and posts of as_is): neither the 2023 LiDAR nor a photograph has one there. REVISED 2026-12-26 (Joe: the inside is disjointed; two new photographs of the floor signs): the hallway's walls, slabs and doors, the back hallway and the classroom north of it are no longer adopted, nor is the south corridor; interior.json builds both floors from the signs and the university's level 1 plan. The newsroom's U of desks is built there too, open to the anchor desk; its long table, the lounge's counter and bench stand in groups of their own, moved with the walls they belong to.",
  "adopt": {
   "file": "montclair_state_20261118i.blend",
   "sha256": "4e6abcb4df8507be13677fc653e7643827a1dceac2ed8ebb8513902837aef67b",
@@ -8,17 +8,12 @@
    {
     "name": "newsroom_floor1",
     "objects": [
-     "CCOM newsroom U cubicle partitions (mw)",
-     "CCOM newsroom U desks (white, mw)",
      "CCOM newsroom anchor desk (mw)",
      "CCOM newsroom anchor desk IFB packs + scripts (mz)",
      "CCOM newsroom anchor lav mics + IFB earpieces (nb)",
      "CCOM newsroom cable protector ramp (mz)",
      "CCOM newsroom camera floor cables (my)",
      "CCOM newsroom ceiling wire cable tray + hangers (mz)",
-     "CCOM newsroom central conference table (mw)",
-     "CCOM newsroom desk monitor screens (my, generic)",
-     "CCOM newsroom desk monitors (mw)",
      "CCOM newsroom floor boxes (my)",
      "CCOM newsroom floor cable gaffer tape crossings (nd)",
      "CCOM newsroom floor cable gaffer tape worn lifted ends (nd)",
@@ -49,69 +44,25 @@
      "CCOM newsroom video wall content (my, generic)"
     ],
     "transform": {
-     "translate": [
-      0.0,
-      0.0,
-      0.14
-     ],
+     "translate": [0.0, 0.0, 0.14],
      "rotate_z_deg": 0.0,
-     "about": [
-      0.0,
-      0.0
-     ]
+     "about": [0.0, 0.0]
     },
     "why": "the newsroom, moved up 0.14 m onto floor 1 at 137.55 (Joe: one level)",
     "fix": "ccom_adopt_fixes:indoors"
    },
    {
-    "name": "south_corridor_floor1",
+    "name": "newsroom_table",
     "objects": [
-     "dd_SOUTH0_ceiling_tile",
-     "dd_SOUTH0_door_0_frost",
-     "dd_SOUTH0_door_0_head",
-     "dd_SOUTH0_door_0_jamb",
-     "dd_SOUTH0_door_0_jamb.001",
-     "dd_SOUTH0_door_0_jamb.002",
-     "dd_SOUTH0_door_0_pull",
-     "dd_SOUTH0_door_2_frost",
-     "dd_SOUTH0_door_2_head",
-     "dd_SOUTH0_door_2_jamb",
-     "dd_SOUTH0_door_2_jamb.001",
-     "dd_SOUTH0_door_2_jamb.002",
-     "dd_SOUTH0_door_2_pull",
-     "dd_SOUTH0_door_4_frost",
-     "dd_SOUTH0_door_4_head",
-     "dd_SOUTH0_door_4_jamb",
-     "dd_SOUTH0_door_4_jamb.001",
-     "dd_SOUTH0_door_4_jamb.002",
-     "dd_SOUTH0_door_4_pull",
-     "dd_SOUTH0_door_6_frost",
-     "dd_SOUTH0_door_6_head",
-     "dd_SOUTH0_door_6_jamb",
-     "dd_SOUTH0_door_6_jamb.001",
-     "dd_SOUTH0_door_6_jamb.002",
-     "dd_SOUTH0_door_6_pull",
-     "dd_SOUTH0_endcap_a",
-     "dd_SOUTH0_endcap_b",
-     "dd_SOUTH0_floor_terrazzo",
-     "dd_SOUTH0_led_strip_0",
-     "dd_SOUTH0_led_strip_1",
-     "dd_SOUTH0_slot_diffuser"
+     "CCOM newsroom central conference table (mw)"
     ],
+    "why": "the newsroom's long table, moved into the middle of the turned U of desks",
+    "fix": "ccom_adopt_fixes:indoors",
     "transform": {
-     "translate": [
-      0.0,
-      0.0,
-      0.15
-     ],
+     "translate": [1.334, -0.015, 0.14],
      "rotate_z_deg": 0.0,
-     "about": [
-      0.0,
-      0.0
-     ]
-    },
-    "why": "the south corridor's floor, ceiling and doors, moved up 0.15 m onto floor 1 at 137.55 (Joe: one level) and pressed back to the inner face of the south wall",
-    "fix": "ccom_adopt_fixes:indoors_south"
+     "about": [0.0, 0.0]
+    }
    },
    {
     "name": "south_corridor_furniture",
@@ -158,16 +109,9 @@
      "dd_SOUTH0_tbase_6_ea"
     ],
     "transform": {
-     "translate": [
-      0.0767,
-      0.321,
-      0.15
-     ],
+     "translate": [0.0767, 0.321, 0.15],
      "rotate_z_deg": 0.0,
-     "about": [
-      0.0,
-      0.0
-     ]
+     "about": [0.0, 0.0]
     },
     "why": "the south corridor furniture, moved up 0.15 m onto floor 1 at 137.55 (Joe: one level) and 0.33 m north, clear of the south wall where the photographs and the scan have it"
    },
@@ -175,25 +119,6 @@
     "name": "atrium",
     "fix": "ccom_adopt_fixes:apply",
     "objects": [
-     "NG 1F hallway LED 0",
-     "NG 1F hallway LED 1",
-     "NG 1F hallway LED 2",
-     "NG 2F CCM old offices door centre stile",
-     "NG 2F CCM old offices door frame",
-     "NG 2F CCM old offices door frosted glass",
-     "NG 2F back hallway (dips left to CCM old offices) slab",
-     "NG 2F back hallway E wall",
-     "NG 2F back hallway W wall",
-     "NG 2F back hallway ceiling",
-     "NG 2F back hallway end wall (CCM old offices)",
-     "NG 2F hallway LED 0",
-     "NG 2F hallway LED 1",
-     "NG 2F hallway LED 2",
-     "NG 2F hallway N wall W",
-     "NG 2F hallway S wall",
-     "NG 2F hallway ceiling",
-     "NG 2F hallway slab",
-     "NG 2F hallway slab soffit",
      "NG atrium E wall over 2F opening",
      "NG atrium LED 0",
      "NG atrium LED 1",
@@ -203,22 +128,6 @@
      "NG bridge W handrail",
      "NG landing S glass rail",
      "NG stair top landing",
-     "NH 1F hallway ceiling diffuser 0 core",
-     "NH 1F hallway ceiling diffuser 0 frame",
-     "NH 1F hallway ceiling diffuser 1 core",
-     "NH 1F hallway ceiling diffuser 1 frame",
-     "NH 1F hallway ceiling diffuser 2 core",
-     "NH 1F hallway ceiling diffuser 2 frame",
-     "NH 1F hallway ceiling diffuser 3 core",
-     "NH 1F hallway ceiling diffuser 3 frame",
-     "NH 2F hallway ceiling diffuser 0 core",
-     "NH 2F hallway ceiling diffuser 0 frame",
-     "NH 2F hallway ceiling diffuser 1 core",
-     "NH 2F hallway ceiling diffuser 1 frame",
-     "NH 2F hallway ceiling diffuser 2 core",
-     "NH 2F hallway ceiling diffuser 2 frame",
-     "NH 2F hallway ceiling diffuser 3 core",
-     "NH 2F hallway ceiling diffuser 3 frame",
      "NK atrium downlight 0 can lens",
      "NK atrium downlight 0 can trim",
      "NK atrium downlight 1 can lens",
@@ -231,16 +140,6 @@
      "NK atrium downlight 4 can trim",
      "NK atrium downlight 5 can lens",
      "NK atrium downlight 5 can trim",
-     "NK hallway downlight 0 can lens",
-     "NK hallway downlight 0 can trim",
-     "NK hallway downlight 1 can lens",
-     "NK hallway downlight 1 can trim",
-     "NK hallway downlight 2 can lens",
-     "NK hallway downlight 2 can trim",
-     "NK hallway downlight 3 can lens",
-     "NK hallway downlight 3 can trim",
-     "NK hallway downlight 4 can lens",
-     "NK hallway downlight 4 can trim",
      "NO atrium red-wall washer 0 can lens",
      "NO atrium red-wall washer 0 can trim",
      "NO atrium red-wall washer 1 can lens",
@@ -253,19 +152,6 @@
      "NO atrium stair-side accent 0 can trim",
      "NO atrium stair-side accent 1 can lens",
      "NO atrium stair-side accent 1 can trim",
-     "NP horn-strobe 2F back hallway W wall (UNVERIFIED)",
-     "NP horn-strobe 2F hallway S wall (UNVERIFIED)",
-     "NP sprinkler 2F back hallway 20 (UNVERIFIED)",
-     "NP sprinkler 2F back hallway 21 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 14 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 15 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 16 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 17 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 18 (UNVERIFIED)",
-     "NP sprinkler 2F hallway 19 (UNVERIFIED)",
-     "OA 2F backpack body (UNVERIFIED)",
-     "OA 2F backpack handle (UNVERIFIED)",
-     "OA 2F backpack pocket (UNVERIFIED)",
      "OA 2F chair A1 arms (UNVERIFIED)",
      "OA 2F chair A1 back (UNVERIFIED)",
      "OA 2F chair A1 base (UNVERIFIED)",
@@ -291,11 +177,6 @@
      "OA 2F chair B base (UNVERIFIED)",
      "OA 2F chair B legs (UNVERIFIED)",
      "OA 2F chair B seat cushion (UNVERIFIED)",
-     "OA 2F counter legs (UNVERIFIED)",
-     "OA 2F counter modesty (UNVERIFIED)",
-     "OA 2F counter power modules (UNVERIFIED)",
-     "OA 2F counter power ports (UNVERIFIED)",
-     "OA 2F counter top (UNVERIFIED)",
      "OA 2F cup 1 cup (UNVERIFIED)",
      "OA 2F cup 1 lid (UNVERIFIED)",
      "OA 2F cup 1 sleeve (UNVERIFIED)",
@@ -311,82 +192,21 @@
      "OA 2F floor box doors (UNVERIFIED)",
      "OA 2F floor box lid (UNVERIFIED)",
      "OA 2F floor box ring (UNVERIFIED)",
-     "OA 2F laptop 1 base (UNVERIFIED)",
-     "OA 2F laptop 1 keys (UNVERIFIED)",
-     "OA 2F laptop 1 lid (UNVERIFIED)",
-     "OA 2F laptop 1 screen (UNVERIFIED)",
-     "OA 2F laptop 2 base (UNVERIFIED)",
-     "OA 2F laptop 2 keys (UNVERIFIED)",
-     "OA 2F laptop 2 lid (UNVERIFIED)",
-     "OA 2F laptop 2 screen (UNVERIFIED)",
-     "OA 2F print 1 frame (UNVERIFIED)",
-     "OA 2F print 1 mat (UNVERIFIED)",
-     "OA 2F print 1 print (UNVERIFIED)",
-     "OA 2F print 2 frame (UNVERIFIED)",
-     "OA 2F print 2 mat (UNVERIFIED)",
-     "OA 2F print 2 print (UNVERIFIED)",
-     "OA 2F print 3 frame (UNVERIFIED)",
-     "OA 2F print 3 mat (UNVERIFIED)",
-     "OA 2F print 3 print (UNVERIFIED)",
      "OA 2F rug A rug (UNVERIFIED)",
      "OA 2F sofa B arms (UNVERIFIED)",
      "OA 2F sofa B back (UNVERIFIED)",
      "OA 2F sofa B base (UNVERIFIED)",
      "OA 2F sofa B legs (UNVERIFIED)",
      "OA 2F sofa B seat cushion (UNVERIFIED)",
-     "OA 2F stool 1 base (UNVERIFIED)",
-     "OA 2F stool 1 spokes (UNVERIFIED)",
-     "OA 2F stool 2 base (UNVERIFIED)",
-     "OA 2F stool 2 spokes (UNVERIFIED)",
-     "OA 2F stool 3 base (UNVERIFIED)",
-     "OA 2F stool 3 spokes (UNVERIFIED)",
-     "OA 2F stool 4 base (UNVERIFIED)",
-     "OA 2F stool 4 spokes (UNVERIFIED)",
-     "OA 2F stool 5 base (UNVERIFIED)",
-     "OA 2F stool 5 spokes (UNVERIFIED)",
-     "OA 2F stool 6 base (UNVERIFIED)",
-     "OA 2F stool 6 spokes (UNVERIFIED)",
      "OA 2F table A frame (UNVERIFIED)",
      "OA 2F table A top (UNVERIFIED)",
      "OA 2F table B frame (UNVERIFIED)",
      "OA 2F table B top (UNVERIFIED)",
-     "OA 2F tack board cork (UNVERIFIED)",
-     "OA 2F tack board flyers pb (UNVERIFIED)",
-     "OA 2F tack board flyers pg (UNVERIFIED)",
-     "OA 2F tack board flyers pw (UNVERIFIED)",
-     "OA 2F tack board frame (UNVERIFIED)",
-     "OA 2F tack board pins (UNVERIFIED)",
-     "OB 2F planter NE leaves (UNVERIFIED)",
-     "OB 2F planter NE mulch (UNVERIFIED)",
-     "OB 2F planter NE pot (UNVERIFIED)",
-     "OB 2F planter NE stems (UNVERIFIED)",
      "OB 2F planter SE leaves (UNVERIFIED)",
      "OB 2F planter SE mulch (UNVERIFIED)",
      "OB 2F planter SE pot (UNVERIFIED)",
      "OB 2F planter SE stems (UNVERIFIED)",
-     "OB 2F stool 1 back posts (UNVERIFIED)",
-     "OB 2F stool 1 oak back (UNVERIFIED)",
-     "OB 2F stool 1 oak seat (UNVERIFIED)",
-     "OB 2F stool 2 back posts (UNVERIFIED)",
-     "OB 2F stool 2 oak back (UNVERIFIED)",
-     "OB 2F stool 2 oak seat (UNVERIFIED)",
-     "OB 2F stool 3 back posts (UNVERIFIED)",
-     "OB 2F stool 3 oak back (UNVERIFIED)",
-     "OB 2F stool 3 oak seat (UNVERIFIED)",
-     "OB 2F stool 4 back posts (UNVERIFIED)",
-     "OB 2F stool 4 oak back (UNVERIFIED)",
-     "OB 2F stool 4 oak seat (UNVERIFIED)",
-     "OB 2F stool 5 back posts (UNVERIFIED)",
-     "OB 2F stool 5 oak back (UNVERIFIED)",
-     "OB 2F stool 5 oak seat (UNVERIFIED)",
-     "OB 2F stool 6 back posts (UNVERIFIED)",
-     "OB 2F stool 6 oak back (UNVERIFIED)",
-     "OB 2F stool 6 oak seat (UNVERIFIED)",
-     "NG 1F hallway N wall",
-     "NG 1F hallway S wall red",
-     "NG 1F hallway S wall red W pier",
      "NG atrium E wall N pier",
-     "NG atrium E wall S pier",
      "NG atrium N wall (tower face)",
      "NG bridge fascia wood",
      "OE atrium N wall panel reveal backer (UNVERIFIED)",
@@ -394,15 +214,8 @@
     ],
     "transform": {
      "rotate_z_deg": -13.7,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      0.15,
-      -2.764,
-      0.0
-     ]
+     "about": [0.0, 0.0],
+     "translate": [0.15, -2.764, 0.0]
     },
     "materials": {
      "OE_wall_panel_wood_veneer_UNVERIFIED": {
@@ -428,6 +241,139 @@
     }
    },
    {
+    "name": "lounge_board",
+    "objects": [
+     "OA 2F tack board cork (UNVERIFIED)",
+     "OA 2F tack board flyers pb (UNVERIFIED)",
+     "OA 2F tack board flyers pg (UNVERIFIED)",
+     "OA 2F tack board flyers pw (UNVERIFIED)",
+     "OA 2F tack board frame (UNVERIFIED)",
+     "OA 2F tack board pins (UNVERIFIED)"
+    ],
+    "fix": "ccom_adopt_fixes:apply",
+    "materials": {
+     "OE_wall_panel_wood_veneer_UNVERIFIED": {
+      "name": "SW_wood_lobby_veneer_UNVERIFIED",
+      "colour": "#8a5a34"
+     },
+     "OD_stair_rail_satin_stainless_UNVERIFIED": {
+      "name": "SW_metal_stair_rail_stainless_UNVERIFIED",
+      "colour": "#cfd1d3"
+     },
+     "OD_stair_nosing_aluminium_UNVERIFIED": {
+      "name": "SW_metal_stair_nosing_UNVERIFIED",
+      "colour": "#9a9c9e"
+     },
+     "NG_ottoman_orange": {
+      "name": "NG_ottoman_red_2",
+      "colour": "#9e2a2b"
+     },
+     "NG_ottoman_yellow": {
+      "name": "NG_ottoman_yellow_orange",
+      "colour": "#d99a2b"
+     }
+    },
+    "transform": {
+     "rotate_z_deg": -13.7,
+     "about": [0.0, 0.0],
+     "translate": [1.073, -2.988, 0.0]
+    },
+    "why": "the lounge's tack board, moved along the wall: it reached 0.6 m past the wall's end, across the way in"
+   },
+   {
+    "name": "lounge_counter",
+    "objects": [
+     "OA 2F backpack body (UNVERIFIED)",
+     "OA 2F backpack handle (UNVERIFIED)",
+     "OA 2F backpack pocket (UNVERIFIED)",
+     "OA 2F counter legs (UNVERIFIED)",
+     "OA 2F counter modesty (UNVERIFIED)",
+     "OA 2F counter power modules (UNVERIFIED)",
+     "OA 2F counter power ports (UNVERIFIED)",
+     "OA 2F counter top (UNVERIFIED)",
+     "OA 2F laptop 1 base (UNVERIFIED)",
+     "OA 2F laptop 1 keys (UNVERIFIED)",
+     "OA 2F laptop 1 lid (UNVERIFIED)",
+     "OA 2F laptop 1 screen (UNVERIFIED)",
+     "OA 2F laptop 2 base (UNVERIFIED)",
+     "OA 2F laptop 2 keys (UNVERIFIED)",
+     "OA 2F laptop 2 lid (UNVERIFIED)",
+     "OA 2F laptop 2 screen (UNVERIFIED)",
+     "OA 2F print 1 frame (UNVERIFIED)",
+     "OA 2F print 1 mat (UNVERIFIED)",
+     "OA 2F print 1 print (UNVERIFIED)",
+     "OA 2F print 2 frame (UNVERIFIED)",
+     "OA 2F print 2 mat (UNVERIFIED)",
+     "OA 2F print 2 print (UNVERIFIED)",
+     "OA 2F print 3 frame (UNVERIFIED)",
+     "OA 2F print 3 mat (UNVERIFIED)",
+     "OA 2F print 3 print (UNVERIFIED)",
+     "OA 2F stool 1 base (UNVERIFIED)",
+     "OA 2F stool 1 spokes (UNVERIFIED)",
+     "OA 2F stool 2 base (UNVERIFIED)",
+     "OA 2F stool 2 spokes (UNVERIFIED)",
+     "OA 2F stool 3 base (UNVERIFIED)",
+     "OA 2F stool 3 spokes (UNVERIFIED)",
+     "OA 2F stool 4 base (UNVERIFIED)",
+     "OA 2F stool 4 spokes (UNVERIFIED)",
+     "OA 2F stool 5 base (UNVERIFIED)",
+     "OA 2F stool 5 spokes (UNVERIFIED)",
+     "OA 2F stool 6 base (UNVERIFIED)",
+     "OA 2F stool 6 spokes (UNVERIFIED)",
+     "OB 2F planter NE leaves (UNVERIFIED)",
+     "OB 2F planter NE mulch (UNVERIFIED)",
+     "OB 2F planter NE pot (UNVERIFIED)",
+     "OB 2F planter NE stems (UNVERIFIED)",
+     "OB 2F stool 1 back posts (UNVERIFIED)",
+     "OB 2F stool 1 oak back (UNVERIFIED)",
+     "OB 2F stool 1 oak seat (UNVERIFIED)",
+     "OB 2F stool 2 back posts (UNVERIFIED)",
+     "OB 2F stool 2 oak back (UNVERIFIED)",
+     "OB 2F stool 2 oak seat (UNVERIFIED)",
+     "OB 2F stool 3 back posts (UNVERIFIED)",
+     "OB 2F stool 3 oak back (UNVERIFIED)",
+     "OB 2F stool 3 oak seat (UNVERIFIED)",
+     "OB 2F stool 4 back posts (UNVERIFIED)",
+     "OB 2F stool 4 oak back (UNVERIFIED)",
+     "OB 2F stool 4 oak seat (UNVERIFIED)",
+     "OB 2F stool 5 back posts (UNVERIFIED)",
+     "OB 2F stool 5 oak back (UNVERIFIED)",
+     "OB 2F stool 5 oak seat (UNVERIFIED)",
+     "OB 2F stool 6 back posts (UNVERIFIED)",
+     "OB 2F stool 6 oak back (UNVERIFIED)",
+     "OB 2F stool 6 oak seat (UNVERIFIED)"
+    ],
+    "fix": "ccom_adopt_fixes:apply",
+    "materials": {
+     "OE_wall_panel_wood_veneer_UNVERIFIED": {
+      "name": "SW_wood_lobby_veneer_UNVERIFIED",
+      "colour": "#8a5a34"
+     },
+     "OD_stair_rail_satin_stainless_UNVERIFIED": {
+      "name": "SW_metal_stair_rail_stainless_UNVERIFIED",
+      "colour": "#cfd1d3"
+     },
+     "OD_stair_nosing_aluminium_UNVERIFIED": {
+      "name": "SW_metal_stair_nosing_UNVERIFIED",
+      "colour": "#9a9c9e"
+     },
+     "NG_ottoman_orange": {
+      "name": "NG_ottoman_red_2",
+      "colour": "#9e2a2b"
+     },
+     "NG_ottoman_yellow": {
+      "name": "NG_ottoman_yellow_orange",
+      "colour": "#d99a2b"
+     }
+    },
+    "transform": {
+     "rotate_z_deg": -13.7,
+     "about": [0.0, 0.0],
+     "translate": [4.117, -5.498, 0.0]
+    },
+    "why": "the counter with its stools, laptops and pictures along the lounge's north wall, moved with that wall to where the floor 2 sign has it"
+   },
+   {
     "name": "atrium_floor1",
     "objects": [
      "NG atrium ottoman 0",
@@ -435,147 +381,9 @@
      "NG atrium ottoman 2",
      "NG atrium ottoman 3",
      "NG atrium ottoman 4",
-     "NG cafe chair 4_0 back",
-     "NG cafe chair 4_0 seat",
-     "NG cafe chair 4_0 stem",
-     "NG cafe chair 4_1 back",
-     "NG cafe chair 4_1 seat",
-     "NG cafe chair 4_1 stem",
-     "NG cafe chair 5_0 back",
-     "NG cafe chair 5_0 seat",
-     "NG cafe chair 5_0 stem",
-     "NG cafe chair 5_1 back",
-     "NG cafe chair 5_1 seat",
-     "NG cafe chair 5_1 stem",
-     "NG cafe table 4 post",
-     "NG cafe table 4 top",
-     "NG cafe table 5 post",
-     "NG cafe table 5 top",
-     "NG chevron bench back",
-     "NG chevron bench base",
-     "NG chevron bench seat",
-     "NG hallway N maroon doors 0 centre stile",
-     "NG hallway N maroon doors 0 frame",
-     "NG hallway N maroon doors 0 frosted glass",
-     "NG hallway N maroon doors 1 centre stile",
-     "NG hallway N maroon doors 1 frame",
-     "NG hallway N maroon doors 1 frosted glass",
-     "NG hallway S maroon doors 0 centre stile",
-     "NG hallway S maroon doors 0 frame",
-     "NG hallway S maroon doors 0 frosted glass",
-     "NG hallway S maroon doors 1 centre stile",
-     "NG hallway S maroon doors 1 frame",
-     "NG hallway S maroon doors 1 frosted glass",
      "NH atrium N wall skirting",
-     "NH hallway N wall skirting",
-     "NK N classroom LED panel 0",
-     "NK N classroom LED panel 1",
-     "NK N classroom floor carpet (UNVERIFIED)",
-     "NK N classroom room shell (inward, UNVERIFIED)",
-     "NK N classroom table r0 t0",
-     "NK N classroom table r0 t0 legs",
-     "NK N classroom table r0 t1",
-     "NK N classroom table r0 t1 legs",
-     "NK N classroom table r0 t2",
-     "NK N classroom table r0 t2 legs",
-     "NK N classroom table r1 t0",
-     "NK N classroom table r1 t0 legs",
-     "NK N classroom table r1 t1",
-     "NK N classroom table r1 t1 legs",
-     "NK N classroom table r1 t2",
-     "NK N classroom table r1 t2 legs",
-     "NK N classroom whiteboard (UNVERIFIED)",
-     "NK door closer N0 L0 arm",
-     "NK door closer N0 L0 body",
-     "NK door closer N0 L1 arm",
-     "NK door closer N0 L1 body",
-     "NK door closer N1 L0 arm",
-     "NK door closer N1 L0 body",
-     "NK door closer N1 L1 arm",
-     "NK door closer N1 L1 body",
-     "NK door closer S2 L0 arm",
-     "NK door closer S2 L0 body",
-     "NK door closer S2 L1 arm",
-     "NK door closer S2 L1 body",
-     "NK door closer S3 L0 arm",
-     "NK door closer S3 L0 body",
-     "NK door closer S3 L1 arm",
-     "NK door closer S3 L1 body",
-     "NK door hinge N0 L0 z137.98",
-     "NK door hinge N0 L0 z138.95",
-     "NK door hinge N0 L0 z139.85",
-     "NK door hinge N0 L1 z137.98",
-     "NK door hinge N0 L1 z138.95",
-     "NK door hinge N0 L1 z139.85",
-     "NK door hinge N1 L0 z137.98",
-     "NK door hinge N1 L0 z138.95",
-     "NK door hinge N1 L0 z139.85",
-     "NK door hinge N1 L1 z137.98",
-     "NK door hinge N1 L1 z138.95",
-     "NK door hinge N1 L1 z139.85",
-     "NK door hinge S2 L0 z137.98",
-     "NK door hinge S2 L0 z138.95",
-     "NK door hinge S2 L0 z139.85",
-     "NK door hinge S2 L1 z137.98",
-     "NK door hinge S2 L1 z138.95",
-     "NK door hinge S2 L1 z139.85",
-     "NK door hinge S3 L0 z137.98",
-     "NK door hinge S3 L0 z138.95",
-     "NK door hinge S3 L0 z139.85",
-     "NK door hinge S3 L1 z137.98",
-     "NK door hinge S3 L1 z138.95",
-     "NK door hinge S3 L1 z139.85",
-     "NO N classroom lay-in ceiling grid 2x2 ft (UNVERIFIED)",
-     "NO PIR sensor N0 body",
-     "NO PIR sensor N0 lens",
-     "NO PIR sensor N1 body",
-     "NO PIR sensor N1 lens",
-     "NO PIR sensor S0 body",
-     "NO PIR sensor S0 lens",
-     "NO PIR sensor S1 body",
-     "NO PIR sensor S1 lens",
-     "NO chair legs (N classroom chair r0 t0 +0.45 seat)",
-     "NO chair legs (N classroom chair r0 t0 -0.45 seat)",
-     "NO chair legs (N classroom chair r0 t1 +0.45 seat)",
-     "NO chair legs (N classroom chair r0 t1 -0.45 seat)",
-     "NO chair legs (N classroom chair r0 t2 +0.45 seat)",
-     "NO chair legs (N classroom chair r0 t2 -0.45 seat)",
-     "NO chair legs (N classroom chair r1 t0 +0.45 seat)",
-     "NO chair legs (N classroom chair r1 t0 -0.45 seat)",
-     "NO chair legs (N classroom chair r1 t1 +0.45 seat)",
-     "NO chair legs (N classroom chair r1 t1 -0.45 seat)",
-     "NO chair legs (N classroom chair r1 t2 +0.45 seat)",
-     "NO chair legs (N classroom chair r1 t2 -0.45 seat)",
-     "NP horn-strobe 1F hallway N wall (UNVERIFIED)",
-     "NP horn-strobe 1F hallway S wall (UNVERIFIED)",
      "NP horn-strobe atrium N wall W of stair (UNVERIFIED)",
-     "NP manual pull station 1F hallway N wall east end (UNVERIFIED)",
      "NP manual pull station atrium S wall by front doors (UNVERIFIED",
-     "NP room-number plaque 1012 (number UNVERIFIED)",
-     "NP room-number plaque 1012 braille",
-     "NP room-number plaque 1012 numerals",
-     "NP room-number plaque 1013 (number UNVERIFIED)",
-     "NP room-number plaque 1013 braille",
-     "NP room-number plaque 1013 numerals",
-     "NP room-number plaque 1016 (number UNVERIFIED)",
-     "NP room-number plaque 1016 braille",
-     "NP room-number plaque 1016 numerals",
-     "NP room-number plaque 1017 (number UNVERIFIED)",
-     "NP room-number plaque 1017 braille",
-     "NP room-number plaque 1017 numerals",
-     "NP sprinkler 1F hallway 08 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 09 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 10 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 11 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 12 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 13 (UNVERIFIED)",
-     "NP sprinkler N classroom 26 (UNVERIFIED)",
-     "NP sprinkler N classroom 27 (UNVERIFIED)",
-     "NP sprinkler N classroom 28 (UNVERIFIED)",
-     "NP sprinkler N classroom 29 (UNVERIFIED)",
-     "NP sprinkler S office 30 (UNVERIFIED)",
-     "NP sprinkler S office 31 (UNVERIFIED)",
-     "NP sprinkler S office 32 (UNVERIFIED)",
      "NP sprinkler atrium 00 (UNVERIFIED)",
      "NP sprinkler atrium 01 (UNVERIFIED)",
      "NP sprinkler atrium 02 (UNVERIFIED)",
@@ -594,62 +402,6 @@
      "NS atrium ottoman 3 top welt (UNVERIFIED)",
      "NS atrium ottoman 4 plinth shadow gap (UNVERIFIED)",
      "NS atrium ottoman 4 top welt (UNVERIFIED)",
-     "NY N classroom marker cap black (UNVERIFIED)",
-     "NY N classroom marker cap blue (UNVERIFIED)",
-     "NY N classroom marker cap red (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t0 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t0 -0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t1 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t1 -0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t2 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r0 t2 -0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t0 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t0 -0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t1 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t1 -0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t2 +0.45 (UNVERIFIED)",
-     "NY N classroom moulded shell chair r1 t2 -0.45 (UNVERIFIED)",
-     "NY N classroom wall clock face (UNVERIFIED)",
-     "NY N classroom wall clock rim, ticks and hands (UNVERIFIED)",
-     "NY N classroom whiteboard ghosting overlay (UNVERIFIED)",
-     "NZ N classroom E wall outlet 1 insert (UNVERIFIED)",
-     "NZ N classroom E wall outlet 1 plate (UNVERIFIED)",
-     "NZ N classroom E wall outlet 1 slots (UNVERIFIED)",
-     "NZ N classroom E wall outlet 2 insert (UNVERIFIED)",
-     "NZ N classroom E wall outlet 2 plate (UNVERIFIED)",
-     "NZ N classroom E wall outlet 2 slots (UNVERIFIED)",
-     "NZ N classroom N wall AV (HDMI) plate insert (UNVERIFIED)",
-     "NZ N classroom N wall AV (HDMI) plate plate (UNVERIFIED)",
-     "NZ N classroom N wall AV (HDMI) plate slots (UNVERIFIED)",
-     "NZ N classroom N wall high outlet (screen) insert (UNVERIFIED)",
-     "NZ N classroom N wall high outlet (screen) plate (UNVERIFIED)",
-     "NZ N classroom N wall high outlet (screen) slots (UNVERIFIED)",
-     "NZ N classroom N wall outlet insert (UNVERIFIED)",
-     "NZ N classroom N wall outlet plate (UNVERIFIED)",
-     "NZ N classroom N wall outlet slots (UNVERIFIED)",
-     "NZ N classroom W wall outlet 1 insert (UNVERIFIED)",
-     "NZ N classroom W wall outlet 1 plate (UNVERIFIED)",
-     "NZ N classroom W wall outlet 1 slots (UNVERIFIED)",
-     "NZ N classroom W wall outlet 2 insert (UNVERIFIED)",
-     "NZ N classroom W wall outlet 2 plate (UNVERIFIED)",
-     "NZ N classroom W wall outlet 2 slots (UNVERIFIED)",
-     "NZ N classroom ceiling projector body (UNVERIFIED)",
-     "NZ N classroom ceiling projector cables (UNVERIFIED)",
-     "NZ N classroom ceiling projector lens barrel (UNVERIFIED)",
-     "NZ N classroom ceiling projector lens glass (UNVERIFIED)",
-     "NZ N classroom ceiling projector mount (UNVERIFIED)",
-     "NZ N classroom ceiling projector status led (UNVERIFIED)",
-     "NZ N classroom ceiling projector vents (UNVERIFIED)",
-     "NZ N classroom light switch by E door insert (UNVERIFIED)",
-     "NZ N classroom light switch by E door plate (UNVERIFIED)",
-     "NZ N classroom light switch by E door slots (UNVERIFIED)",
-     "NZ N classroom light switch by door insert (UNVERIFIED)",
-     "NZ N classroom light switch by door plate (UNVERIFIED)",
-     "NZ N classroom light switch by door slots (UNVERIFIED)",
-     "NZ N classroom pull-down screen case (UNVERIFIED)",
-     "NZ N classroom pull-down screen end caps (UNVERIFIED)",
-     "NZ N classroom pull-down screen fabric (UNVERIFIED)",
-     "NZ N classroom pull-down screen hem bar and pull (UNVERIFIED)",
      "OC 1F rug hallway (UNVERIFIED)",
      "OC 1F stainless bin body (UNVERIFIED)",
      "OC 1F stainless bin lid (UNVERIFIED)",
@@ -748,15 +500,8 @@
     ],
     "transform": {
      "rotate_z_deg": -13.7,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      0.15,
-      -2.764,
-      -0.15
-     ]
+     "about": [0.0, 0.0],
+     "translate": [0.15, -2.764, -0.15]
     },
     "materials": {
      "OE_wall_panel_wood_veneer_UNVERIFIED": {
@@ -783,6 +528,42 @@
     "why": "the atrium's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55 (Joe: one level); walls that reach the floor 2 slab or the ceiling stay where they are, on a base strip down to the floor (interior.json)"
    },
    {
+    "name": "lounge_bench",
+    "objects": [
+     "NG chevron bench back",
+     "NG chevron bench base",
+     "NG chevron bench seat"
+    ],
+    "materials": {
+     "OE_wall_panel_wood_veneer_UNVERIFIED": {
+      "name": "SW_wood_lobby_veneer_UNVERIFIED",
+      "colour": "#8a5a34"
+     },
+     "OD_stair_rail_satin_stainless_UNVERIFIED": {
+      "name": "SW_metal_stair_rail_stainless_UNVERIFIED",
+      "colour": "#cfd1d3"
+     },
+     "OD_stair_nosing_aluminium_UNVERIFIED": {
+      "name": "SW_metal_stair_nosing_UNVERIFIED",
+      "colour": "#9a9c9e"
+     },
+     "NG_ottoman_orange": {
+      "name": "NG_ottoman_red_2",
+      "colour": "#9e2a2b"
+     },
+     "NG_ottoman_yellow": {
+      "name": "NG_ottoman_yellow_orange",
+      "colour": "#d99a2b"
+     }
+    },
+    "why": "the bench along the lounge's north wall, moved with that wall",
+    "transform": {
+     "rotate_z_deg": -13.7,
+     "about": [0.0, 0.0],
+     "translate": [-3.729, 0.752, -0.15]
+    }
+   },
+   {
     "name": "east_bay",
     "objects": [
      "NG double-height S wall over connector",
@@ -799,215 +580,38 @@
     ],
     "transform": {
      "rotate_z_deg": -13.7,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      18.901,
-      -7.335,
-      0.0
-     ]
+     "about": [0.0, 0.0],
+     "translate": [18.901, -7.335, 0.0]
     },
     "clip": [
      {
       "ring": [
-       [
-        -24.058,
-        -12.683
-       ],
-       [
-        -11.771,
-        -15.689
-       ],
-       [
-        -12.379,
-        -18.186
-       ],
-       [
-        18.987,
-        -25.811
-       ],
-       [
-        20.853,
-        -18.155
-       ],
-       [
-        24.876,
-        -19.136
-       ],
-       [
-        28.573,
-        -3.97
-       ],
-       [
-        31.944,
-        -4.792
-       ],
-       [
-        34.565,
-        5.706
-       ],
-       [
-        12.622,
-        10.736
-       ],
-       [
-        17.571,
-        32.009
-       ],
-       [
-        12.624,
-        33.081
-       ],
-       [
-        13.018,
-        35.034
-       ],
-       [
-        -0.258,
-        39.392
-       ],
-       [
-        -10.761,
-        41.654
-       ],
-       [
-        -14.704,
-        24.129
-       ],
-       [
-        -16.462,
-        17.044
-       ],
-       [
-        -18.682,
-        17.564
-       ],
-       [
-        -20.926,
-        8.148
-       ],
-       [
-        -19.115,
-        7.593
-       ]
+       [-24.058, -12.683],
+       [-11.771, -15.689],
+       [-12.379, -18.186],
+       [18.987, -25.811],
+       [20.853, -18.155],
+       [24.876, -19.136],
+       [28.573, -3.97],
+       [31.944, -4.792],
+       [34.565, 5.706],
+       [12.622, 10.736],
+       [17.571, 32.009],
+       [12.624, 33.081],
+       [13.018, 35.034],
+       [-0.258, 39.392],
+       [-10.761, 41.654],
+       [-14.704, 24.129],
+       [-16.462, 17.044],
+       [-18.682, 17.564],
+       [-20.926, 8.148],
+       [-19.115, 7.593]
       ],
       "keep": "inside"
      }
     ],
     "why": "the main model's double-height east bay (balcony rail and fascia, the bay's walls, the floor 2 interior window, sprinklers) stood at the end of a short hallway, building u 9.3..13.1, with a grey daylight card for its window; Joe's photos (ccom_f1_east_photo1..5_joe_20261128) put it at the east facade at the end of one long lounge, and the floor 2 sign shades the north-east block (u 29.0..31.7, v 3.9..11.9) open to below: moved 19.3 m east along the building (after T1) so the balcony edge meets the floor 2 slab's edge at u 28.6; clipped to the shell. Which wall holds the floor 2 interior window (the photo looking west shows it on the west side, right of the balcony) is UNVERIFIED",
     "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess"
-   },
-   {
-    "name": "east_bay_floor1",
-    "objects": [
-     "NP sprinkler double-height east 22 (UNVERIFIED)",
-     "NP sprinkler double-height east 23 (UNVERIFIED)",
-     "NP sprinkler double-height east 24 (UNVERIFIED)",
-     "NP sprinkler double-height east 25 (UNVERIFIED)"
-    ],
-    "transform": {
-     "rotate_z_deg": -13.7,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      18.901,
-      -7.335,
-      -0.15
-     ]
-    },
-    "clip": [
-     {
-      "ring": [
-       [
-        -24.058,
-        -12.683
-       ],
-       [
-        -11.771,
-        -15.689
-       ],
-       [
-        -12.379,
-        -18.186
-       ],
-       [
-        18.987,
-        -25.811
-       ],
-       [
-        20.853,
-        -18.155
-       ],
-       [
-        24.876,
-        -19.136
-       ],
-       [
-        28.573,
-        -3.97
-       ],
-       [
-        31.944,
-        -4.792
-       ],
-       [
-        34.565,
-        5.706
-       ],
-       [
-        12.622,
-        10.736
-       ],
-       [
-        17.571,
-        32.009
-       ],
-       [
-        12.624,
-        33.081
-       ],
-       [
-        13.018,
-        35.034
-       ],
-       [
-        -0.258,
-        39.392
-       ],
-       [
-        -10.761,
-        41.654
-       ],
-       [
-        -14.704,
-        24.129
-       ],
-       [
-        -16.462,
-        17.044
-       ],
-       [
-        -18.682,
-        17.564
-       ],
-       [
-        -20.926,
-        8.148
-       ],
-       [
-        -19.115,
-        7.593
-       ]
-      ],
-      "keep": "inside"
-     }
-    ],
-    "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess",
-    "why": "the east bay's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55; walls that reach the floor 2 slab or the ceiling stay where they are, on a base strip down to the floor (interior.json)"
    },
    {
     "name": "east_bay_furniture",
@@ -1031,15 +635,8 @@
     ],
     "transform": {
      "rotate_z_deg": -13.7,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      18.512,
-      -7.24,
-      -0.15
-     ]
+     "about": [0.0, 0.0],
+     "translate": [18.512, -7.24, -0.15]
     },
     "why": "the blue tub chairs along the east window (Joe's photos 1 and 5) and the bay's rug, moved with the bay (18.9 m: the chairs' backs 0.1 m off the wall); 0.15 m down onto floor 1 at 137.55",
     "unverified": "moved with the bay; the chairs' exact places are a guess"
@@ -1052,43 +649,19 @@
     "clip": [
      {
       "ring": [
-       [
-        -10.473,
-        -15.567
-       ],
-       [
-        -9.501,
-        -15.803
-       ],
-       [
-        -4.967,
-        2.854
-       ],
-       [
-        -5.938,
-        3.09
-       ]
+       [-10.473, -15.567],
+       [-9.501, -15.803],
+       [-4.967, 2.854],
+       [-5.938, 3.09]
       ],
       "keep": "outside"
      },
      {
       "ring": [
-       [
-        -20.538,
-        6.535
-       ],
-       [
-        -0.617,
-        1.694
-       ],
-       [
-        0.209,
-        5.095
-       ],
-       [
-        -19.711,
-        9.936
-       ]
+       [-20.538, 6.535],
+       [-0.617, 1.694],
+       [0.209, 5.095],
+       [-19.711, 9.936]
       ],
       "keep": "outside"
      }
@@ -1096,15 +669,8 @@
     "why": "the newsroom's north and south walls stay; its full-height east wall at building u -6.0 goes, because the signs put the office stack's east wall 2.7 m further east (u -3.3), where interior.json builds it; its north wall (building v 1.9) goes too: the lobby's two-storey glass wall (interior.json) stands there (Joe's photos); 0.14 m up onto floor 1 at 137.55",
     "transform": {
      "rotate_z_deg": 0.0,
-     "about": [
-      0.0,
-      0.0
-     ],
-     "translate": [
-      0.0,
-      0.0,
-      0.14
-     ]
+     "about": [0.0, 0.0],
+     "translate": [0.0, 0.0, 0.14]
     },
     "fix": "ccom_adopt_fixes:indoors"
    }
@@ -1461,6 +1027,307 @@
    "dd_SOUTH0_rug_3_dZ",
    "dd_SOUTH0_table_3_dZ",
    "dd_SOUTH0_tbase_3_dZ"
+  ],
+  "the newsroom's U of desks with its panels and screens: it was open to the window wall and too wide for the room once turned; interior.json builds it open to the anchor desk (Joe, 26 Dec. 2026)": [
+   "CCOM newsroom U cubicle partitions (mw)",
+   "CCOM newsroom U desks (white, mw)",
+   "CCOM newsroom desk monitor screens (my, generic)",
+   "CCOM newsroom desk monitors (mw)"
+  ],
+  "the main model's hallway round the lounge (walls, slabs, doors, door fittings, door numbers, north classroom, back hallway): both floor signs put its walls and doors elsewhere, and its south wall shut the corridor to the newsroom's offices; interior.json builds the hallway from the signs": [
+   "NG 1F hallway LED 0",
+   "NG 1F hallway LED 1",
+   "NG 1F hallway LED 2",
+   "NG 2F CCM old offices door centre stile",
+   "NG 2F CCM old offices door frame",
+   "NG 2F CCM old offices door frosted glass",
+   "NG 2F back hallway (dips left to CCM old offices) slab",
+   "NG 2F back hallway E wall",
+   "NG 2F back hallway W wall",
+   "NG 2F back hallway ceiling",
+   "NG 2F back hallway end wall (CCM old offices)",
+   "NG 2F hallway LED 0",
+   "NG 2F hallway LED 1",
+   "NG 2F hallway LED 2",
+   "NG 2F hallway N wall W",
+   "NG 2F hallway S wall",
+   "NG 2F hallway ceiling",
+   "NG 2F hallway slab",
+   "NG 2F hallway slab soffit",
+   "NH 1F hallway ceiling diffuser 0 core",
+   "NH 1F hallway ceiling diffuser 0 frame",
+   "NH 1F hallway ceiling diffuser 1 core",
+   "NH 1F hallway ceiling diffuser 1 frame",
+   "NH 1F hallway ceiling diffuser 2 core",
+   "NH 1F hallway ceiling diffuser 2 frame",
+   "NH 1F hallway ceiling diffuser 3 core",
+   "NH 1F hallway ceiling diffuser 3 frame",
+   "NH 2F hallway ceiling diffuser 0 core",
+   "NH 2F hallway ceiling diffuser 0 frame",
+   "NH 2F hallway ceiling diffuser 1 core",
+   "NH 2F hallway ceiling diffuser 1 frame",
+   "NH 2F hallway ceiling diffuser 2 core",
+   "NH 2F hallway ceiling diffuser 2 frame",
+   "NH 2F hallway ceiling diffuser 3 core",
+   "NH 2F hallway ceiling diffuser 3 frame",
+   "NK hallway downlight 0 can lens",
+   "NK hallway downlight 0 can trim",
+   "NK hallway downlight 1 can lens",
+   "NK hallway downlight 1 can trim",
+   "NK hallway downlight 2 can lens",
+   "NK hallway downlight 2 can trim",
+   "NK hallway downlight 3 can lens",
+   "NK hallway downlight 3 can trim",
+   "NK hallway downlight 4 can lens",
+   "NK hallway downlight 4 can trim",
+   "NP horn-strobe 2F back hallway W wall (UNVERIFIED)",
+   "NP horn-strobe 2F hallway S wall (UNVERIFIED)",
+   "NP sprinkler 2F back hallway 20 (UNVERIFIED)",
+   "NP sprinkler 2F back hallway 21 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 14 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 15 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 16 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 17 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 18 (UNVERIFIED)",
+   "NP sprinkler 2F hallway 19 (UNVERIFIED)",
+   "NG 1F hallway N wall",
+   "NG 1F hallway S wall red",
+   "NG 1F hallway S wall red W pier",
+   "NG hallway N maroon doors 0 centre stile",
+   "NG hallway N maroon doors 0 frame",
+   "NG hallway N maroon doors 0 frosted glass",
+   "NG hallway N maroon doors 1 centre stile",
+   "NG hallway N maroon doors 1 frame",
+   "NG hallway N maroon doors 1 frosted glass",
+   "NG hallway S maroon doors 0 centre stile",
+   "NG hallway S maroon doors 0 frame",
+   "NG hallway S maroon doors 0 frosted glass",
+   "NG hallway S maroon doors 1 centre stile",
+   "NG hallway S maroon doors 1 frame",
+   "NG hallway S maroon doors 1 frosted glass",
+   "NH hallway N wall skirting",
+   "NK N classroom LED panel 0",
+   "NK N classroom LED panel 1",
+   "NK N classroom floor carpet (UNVERIFIED)",
+   "NK N classroom room shell (inward, UNVERIFIED)",
+   "NK N classroom table r0 t0",
+   "NK N classroom table r0 t0 legs",
+   "NK N classroom table r0 t1",
+   "NK N classroom table r0 t1 legs",
+   "NK N classroom table r0 t2",
+   "NK N classroom table r0 t2 legs",
+   "NK N classroom table r1 t0",
+   "NK N classroom table r1 t0 legs",
+   "NK N classroom table r1 t1",
+   "NK N classroom table r1 t1 legs",
+   "NK N classroom table r1 t2",
+   "NK N classroom table r1 t2 legs",
+   "NK N classroom whiteboard (UNVERIFIED)",
+   "NK door closer N0 L0 arm",
+   "NK door closer N0 L0 body",
+   "NK door closer N0 L1 arm",
+   "NK door closer N0 L1 body",
+   "NK door closer N1 L0 arm",
+   "NK door closer N1 L0 body",
+   "NK door closer N1 L1 arm",
+   "NK door closer N1 L1 body",
+   "NK door closer S2 L0 arm",
+   "NK door closer S2 L0 body",
+   "NK door closer S2 L1 arm",
+   "NK door closer S2 L1 body",
+   "NK door closer S3 L0 arm",
+   "NK door closer S3 L0 body",
+   "NK door closer S3 L1 arm",
+   "NK door closer S3 L1 body",
+   "NK door hinge N0 L0 z137.98",
+   "NK door hinge N0 L0 z138.95",
+   "NK door hinge N0 L0 z139.85",
+   "NK door hinge N0 L1 z137.98",
+   "NK door hinge N0 L1 z138.95",
+   "NK door hinge N0 L1 z139.85",
+   "NK door hinge N1 L0 z137.98",
+   "NK door hinge N1 L0 z138.95",
+   "NK door hinge N1 L0 z139.85",
+   "NK door hinge N1 L1 z137.98",
+   "NK door hinge N1 L1 z138.95",
+   "NK door hinge N1 L1 z139.85",
+   "NK door hinge S2 L0 z137.98",
+   "NK door hinge S2 L0 z138.95",
+   "NK door hinge S2 L0 z139.85",
+   "NK door hinge S2 L1 z137.98",
+   "NK door hinge S2 L1 z138.95",
+   "NK door hinge S2 L1 z139.85",
+   "NK door hinge S3 L0 z137.98",
+   "NK door hinge S3 L0 z138.95",
+   "NK door hinge S3 L0 z139.85",
+   "NK door hinge S3 L1 z137.98",
+   "NK door hinge S3 L1 z138.95",
+   "NK door hinge S3 L1 z139.85",
+   "NO N classroom lay-in ceiling grid 2x2 ft (UNVERIFIED)",
+   "NO PIR sensor N0 body",
+   "NO PIR sensor N0 lens",
+   "NO PIR sensor N1 body",
+   "NO PIR sensor N1 lens",
+   "NO PIR sensor S0 body",
+   "NO PIR sensor S0 lens",
+   "NO PIR sensor S1 body",
+   "NO PIR sensor S1 lens",
+   "NO chair legs (N classroom chair r0 t0 +0.45 seat)",
+   "NO chair legs (N classroom chair r0 t0 -0.45 seat)",
+   "NO chair legs (N classroom chair r0 t1 +0.45 seat)",
+   "NO chair legs (N classroom chair r0 t1 -0.45 seat)",
+   "NO chair legs (N classroom chair r0 t2 +0.45 seat)",
+   "NO chair legs (N classroom chair r0 t2 -0.45 seat)",
+   "NO chair legs (N classroom chair r1 t0 +0.45 seat)",
+   "NO chair legs (N classroom chair r1 t0 -0.45 seat)",
+   "NO chair legs (N classroom chair r1 t1 +0.45 seat)",
+   "NO chair legs (N classroom chair r1 t1 -0.45 seat)",
+   "NO chair legs (N classroom chair r1 t2 +0.45 seat)",
+   "NO chair legs (N classroom chair r1 t2 -0.45 seat)",
+   "NP horn-strobe 1F hallway N wall (UNVERIFIED)",
+   "NP horn-strobe 1F hallway S wall (UNVERIFIED)",
+   "NP manual pull station 1F hallway N wall east end (UNVERIFIED)",
+   "NP room-number plaque 1012 (number UNVERIFIED)",
+   "NP room-number plaque 1012 braille",
+   "NP room-number plaque 1012 numerals",
+   "NP room-number plaque 1013 (number UNVERIFIED)",
+   "NP room-number plaque 1013 braille",
+   "NP room-number plaque 1013 numerals",
+   "NP room-number plaque 1016 (number UNVERIFIED)",
+   "NP room-number plaque 1016 braille",
+   "NP room-number plaque 1016 numerals",
+   "NP room-number plaque 1017 (number UNVERIFIED)",
+   "NP room-number plaque 1017 braille",
+   "NP room-number plaque 1017 numerals",
+   "NP sprinkler N classroom 26 (UNVERIFIED)",
+   "NP sprinkler N classroom 27 (UNVERIFIED)",
+   "NP sprinkler N classroom 28 (UNVERIFIED)",
+   "NP sprinkler N classroom 29 (UNVERIFIED)",
+   "NY N classroom marker cap black (UNVERIFIED)",
+   "NY N classroom marker cap blue (UNVERIFIED)",
+   "NY N classroom marker cap red (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t0 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t0 -0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t1 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t1 -0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t2 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r0 t2 -0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t0 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t0 -0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t1 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t1 -0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t2 +0.45 (UNVERIFIED)",
+   "NY N classroom moulded shell chair r1 t2 -0.45 (UNVERIFIED)",
+   "NY N classroom wall clock face (UNVERIFIED)",
+   "NY N classroom wall clock rim, ticks and hands (UNVERIFIED)",
+   "NY N classroom whiteboard ghosting overlay (UNVERIFIED)",
+   "NZ N classroom E wall outlet 1 insert (UNVERIFIED)",
+   "NZ N classroom E wall outlet 1 plate (UNVERIFIED)",
+   "NZ N classroom E wall outlet 1 slots (UNVERIFIED)",
+   "NZ N classroom E wall outlet 2 insert (UNVERIFIED)",
+   "NZ N classroom E wall outlet 2 plate (UNVERIFIED)",
+   "NZ N classroom E wall outlet 2 slots (UNVERIFIED)",
+   "NZ N classroom N wall AV (HDMI) plate insert (UNVERIFIED)",
+   "NZ N classroom N wall AV (HDMI) plate plate (UNVERIFIED)",
+   "NZ N classroom N wall AV (HDMI) plate slots (UNVERIFIED)",
+   "NZ N classroom N wall high outlet (screen) insert (UNVERIFIED)",
+   "NZ N classroom N wall high outlet (screen) plate (UNVERIFIED)",
+   "NZ N classroom N wall high outlet (screen) slots (UNVERIFIED)",
+   "NZ N classroom N wall outlet insert (UNVERIFIED)",
+   "NZ N classroom N wall outlet plate (UNVERIFIED)",
+   "NZ N classroom N wall outlet slots (UNVERIFIED)",
+   "NZ N classroom W wall outlet 1 insert (UNVERIFIED)",
+   "NZ N classroom W wall outlet 1 plate (UNVERIFIED)",
+   "NZ N classroom W wall outlet 1 slots (UNVERIFIED)",
+   "NZ N classroom W wall outlet 2 insert (UNVERIFIED)",
+   "NZ N classroom W wall outlet 2 plate (UNVERIFIED)",
+   "NZ N classroom W wall outlet 2 slots (UNVERIFIED)",
+   "NZ N classroom ceiling projector body (UNVERIFIED)",
+   "NZ N classroom ceiling projector cables (UNVERIFIED)",
+   "NZ N classroom ceiling projector lens barrel (UNVERIFIED)",
+   "NZ N classroom ceiling projector lens glass (UNVERIFIED)",
+   "NZ N classroom ceiling projector mount (UNVERIFIED)",
+   "NZ N classroom ceiling projector status led (UNVERIFIED)",
+   "NZ N classroom ceiling projector vents (UNVERIFIED)",
+   "NZ N classroom light switch by E door insert (UNVERIFIED)",
+   "NZ N classroom light switch by E door plate (UNVERIFIED)",
+   "NZ N classroom light switch by E door slots (UNVERIFIED)",
+   "NZ N classroom light switch by door insert (UNVERIFIED)",
+   "NZ N classroom light switch by door plate (UNVERIFIED)",
+   "NZ N classroom light switch by door slots (UNVERIFIED)",
+   "NZ N classroom pull-down screen case (UNVERIFIED)",
+   "NZ N classroom pull-down screen end caps (UNVERIFIED)",
+   "NZ N classroom pull-down screen fabric (UNVERIFIED)",
+   "NZ N classroom pull-down screen hem bar and pull (UNVERIFIED)"
+  ],
+  "the pier at the south end of the lobby's east wall: it stood in the mouth of the corridor that both signs show open": [
+   "NG atrium E wall S pier"
+  ],
+  "two small tables of the main model's old east end: they stood in rooms 1020 and 1023, 0.2 m in the floor": [
+   "NG cafe chair 4_0 back",
+   "NG cafe chair 4_0 seat",
+   "NG cafe chair 4_0 stem",
+   "NG cafe chair 4_1 back",
+   "NG cafe chair 4_1 seat",
+   "NG cafe chair 4_1 stem",
+   "NG cafe chair 5_0 back",
+   "NG cafe chair 5_0 seat",
+   "NG cafe chair 5_0 stem",
+   "NG cafe chair 5_1 back",
+   "NG cafe chair 5_1 seat",
+   "NG cafe chair 5_1 stem",
+   "NG cafe table 4 post",
+   "NG cafe table 4 top",
+   "NG cafe table 5 post",
+   "NG cafe table 5 top"
+  ],
+  "the main model's south corridor (floor, ceiling, four pairs of doors that stood without a wall in rooms 1005 and 1005B): the signs have no such corridor on floor 1; its tables and chairs stay": [
+   "dd_SOUTH0_ceiling_tile",
+   "dd_SOUTH0_door_0_frost",
+   "dd_SOUTH0_door_0_head",
+   "dd_SOUTH0_door_0_jamb",
+   "dd_SOUTH0_door_0_jamb.001",
+   "dd_SOUTH0_door_0_jamb.002",
+   "dd_SOUTH0_door_0_pull",
+   "dd_SOUTH0_door_2_frost",
+   "dd_SOUTH0_door_2_head",
+   "dd_SOUTH0_door_2_jamb",
+   "dd_SOUTH0_door_2_jamb.001",
+   "dd_SOUTH0_door_2_jamb.002",
+   "dd_SOUTH0_door_2_pull",
+   "dd_SOUTH0_door_4_frost",
+   "dd_SOUTH0_door_4_head",
+   "dd_SOUTH0_door_4_jamb",
+   "dd_SOUTH0_door_4_jamb.001",
+   "dd_SOUTH0_door_4_jamb.002",
+   "dd_SOUTH0_door_4_pull",
+   "dd_SOUTH0_door_6_frost",
+   "dd_SOUTH0_door_6_head",
+   "dd_SOUTH0_door_6_jamb",
+   "dd_SOUTH0_door_6_jamb.001",
+   "dd_SOUTH0_door_6_jamb.002",
+   "dd_SOUTH0_door_6_pull",
+   "dd_SOUTH0_endcap_a",
+   "dd_SOUTH0_endcap_b",
+   "dd_SOUTH0_floor_terrazzo",
+   "dd_SOUTH0_led_strip_0",
+   "dd_SOUTH0_led_strip_1",
+   "dd_SOUTH0_slot_diffuser"
+  ],
+  "sprinkler heads of the main model's hallway, offices and east bay: they hung 0.1 to 0.7 m under the ceilings built here": [
+   "NP sprinkler 1F hallway 08 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 09 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 10 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 11 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 12 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 13 (UNVERIFIED)",
+   "NP sprinkler S office 30 (UNVERIFIED)",
+   "NP sprinkler S office 31 (UNVERIFIED)",
+   "NP sprinkler S office 32 (UNVERIFIED)",
+   "NP sprinkler double-height east 22 (UNVERIFIED)",
+   "NP sprinkler double-height east 23 (UNVERIFIED)",
+   "NP sprinkler double-height east 24 (UNVERIFIED)",
+   "NP sprinkler double-height east 25 (UNVERIFIED)"
   ]
  }
 }

@@ -1,311 +1,100 @@
 {
  "zone": "ccom_interior",
- "notes": "Interior of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (ccom_floor1/2_plan_joe_20261128), registered to the shell by a homography refined on the outline (floor 1 0.36 m, floor 2 0.50 m median wall-to-outline), with the main model's sound interior adopted (adopt.json). The outer walls to the west and north stand where the photographs and the scan put them (front.json, 23 Dec 2026): the wings' inner face is 1.6 to 2 m further in than the rooms were first drawn, the entrance 1.3 m, so slabs, the mat, the hall's floor and tiers and the light strips end there. Exterior: front.json and roofs.json, the east and south walls ccom_shell.json. Positions in the code that writes these files are laid out in the building frame (13.66 deg off model x). Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it (on the office stack's slab), so door heads stand about 2.1 m over the finished floor. Floor 1 rooms 1005 to 1023 are walls from the sign, curated by hand; door positions and widths are not on the sign (UNVERIFIED). The newsroom office stack (1002A..1002B3, 2002..2012) has its glass front at building u -8.5 and its east wall at -3.3 on floor 1, held to the main model's newsroom ends (v 1.9 and -17.9). The lobby is built here from Joe's photo from the floor 2 ledge: the two-storey glass wall into the newsroom with dark red mullions and white panels in the lower panes, the red feature wall under the ledge with its screen and the donor tiles, a stair in two flights along the wood wall (oak treads, a wood-clad body, glass balustrade on steel posts) up to the main model's top landing, terrazzo and the walk-off mat. The wood wall, the video wall, the ledge (the main model's bridge slab and its glass rail) and the cube seats are adopted. The newsroom's fittings come from Joe's newsroom photos: dark red office fronts and floor 2 window frames, a white band between the storeys with a row of 12 TVs, LED strips under the dark ceiling; its set (backdrop video wall, riser, anchor desk) is adopted. Adopted walls that reach the floor 2 slab or a ceiling stay at their main-model base (137.70), on a base strip down to the floor. The room 1000 block (south-west connector, two lifts, a stair) lies inside Morehead Hall's shell in the main model and is not built. Dec. 19, 2026: floor 1 is the lobby's terrazzo throughout (its slabs take the lobby's stone, so the hall, the corridor and the east bay read as one floor), floor 1 has a dark skirting (`skirting`), and the room doors on floor 1 are shut (`shut`: a wood leaf in a maroon frame), since the rooms behind them are bare boxes at eye level; the atrium, the corridor and the lounge stay open, and the two 3.5 m passages to them stay open. The lobby's lettered mat, the white text bands on the two dark banners and the stair's middle rail pieces are gone: no photo in the reference set shows the mat, the banners' wording is not drawn, and the middle rail read as loose floating pieces.",
+ "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (toilets, the way to the next building, a stage door), which is not drawn. No room is given a use in words. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The room 1000 block (south-west stair, two lifts) lies inside Morehead Hall's shell in the main model and is not built.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, the lobby's wood wall, bridge and cube seats, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.",
  "interiors": [
   {
-   "name": "CCOM_F1", "skirting": true,
+   "name": "CCOM_F1",
+   "skirting": true,
    "level": 1,
    "floor": 137.53,
    "ceiling": 141.45,
-   "evidence": "ccom_floor1_plan_joe_20261128.jpg (Joe's floor 1 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
-   "unverified": "Joe's floor 1 sign, registered to the shell by a homography (median 0.36 m on the outline); door widths not on the sign; heights, finishes and fittings by eye from Joe's photos",
+   "evidence": "ccom_floor1_plan_joe (Joe's floor 1 sign, 28 Nov. and 26 Dec. 2026), the university's level 1 plan with its door swings and its photographs of the Presentation Hall (Broadcast and Media Operations, rental spaces page), ccom_lobby_from_f2_ledge_joe_20261128.jpg, ccom_newsroom_joe_20261128_1..4.jpg (Joe)",
+   "unverified": "Joe's floor 1 sign and the university's level 1 plan, laid over each other and over the shell (columns and office walls within 0.4 m); doors from the level 1 plan; heights by eye; furniture is a guess by the size of each room",
    "outline": [
-    [
-     -9.968,
-     39.463
-    ],
-    [
-     -14.088,
-     22.224
-    ],
-    [
-     -17.949,
-     23.147
-    ],
-    [
-     -19.198,
-     17.918
-    ],
-    [
-     -17.795,
-     17.583
-    ],
-    [
-     -20.052,
-     8.139
-    ],
-    [
-     -17.594,
-     7.551
-    ],
-    [
-     -24.603,
-     -21.783
-    ],
-    [
-     -13.88,
-     -24.41
-    ],
-    [
-     -12.358,
-     -18.088
-    ],
-    [
-     -10.567,
-     -18.515
-    ],
-    [
-     18.319,
-     -25.418
-    ],
-    [
-     20.109,
-     -17.926
-    ],
-    [
-     24.88,
-     -19.09
-    ],
-    [
-     28.57,
-     -3.98
-    ],
-    [
-     31.94,
-     -4.8
-    ],
-    [
-     34.27,
-     4.75
-    ],
-    [
-     34.56,
-     5.71
-    ],
-    [
-     12.62,
-     10.74
-    ],
-    [
-     17.57,
-     32.01
-    ],
-    [
-     12.983,
-     33.053
-    ],
-    [
-     13.598,
-     35.631
-    ],
-    [
-     0.466,
-     38.763
-    ],
-    [
-     0.06,
-     37.061
-    ]
+    [-9.968, 39.463],
+    [-14.088, 22.224],
+    [-17.949, 23.147],
+    [-19.198, 17.918],
+    [-17.795, 17.583],
+    [-20.052, 8.139],
+    [-17.594, 7.551],
+    [-24.603, -21.783],
+    [-13.88, -24.41],
+    [-12.358, -18.088],
+    [-10.567, -18.515],
+    [18.319, -25.418],
+    [20.109, -17.926],
+    [24.88, -19.09],
+    [28.57, -3.98],
+    [31.94, -4.8],
+    [34.27, 4.75],
+    [34.56, 5.71],
+    [12.62, 10.74],
+    [17.57, 32.01],
+    [12.983, 33.053],
+    [13.598, 35.631],
+    [0.466, 38.763],
+    [0.06, 37.061]
    ],
    "inside": [
-    [
-     -9.407,
-     38.877
-    ],
-    [
-     -13.526,
-     21.642
-    ],
-    [
-     -17.62,
-     22.62
-    ],
-    [
-     -18.666,
-     18.243
-    ],
-    [
-     -16.945,
-     17.832
-    ],
-    [
-     -19.225,
-     8.291
-    ],
-    [
-     -16.851,
-     7.724
-    ],
-    [
-     -21.769,
-     -12.857
-    ],
-    [
-     -11.35,
-     -15.43
-    ],
-    [
-     -11.926,
-     -17.779
-    ],
-    [
-     -10.476,
-     -18.126
-    ],
-    [
-     18.062,
-     -24.945
-    ],
-    [
-     19.84,
-     -17.504
-    ],
-    [
-     24.62,
-     -18.67
-    ],
-    [
-     28.31,
-     -3.56
-    ],
-    [
-     31.68,
-     -4.38
-    ],
-    [
-     33.93,
-     4.84
-    ],
-    [
-     34.12,
-     5.45
-    ],
-    [
-     12.2,
-     10.48
-    ],
-    [
-     17.15,
-     31.74
-    ],
-    [
-     12.496,
-     32.738
-    ],
-    [
-     13.105,
-     35.286
-    ],
-    [
-     0.605,
-     38.267
-    ],
-    [
-     0.201,
-     36.575
-    ]
+    [-9.407, 38.877],
+    [-13.526, 21.642],
+    [-17.62, 22.62],
+    [-18.666, 18.243],
+    [-16.945, 17.832],
+    [-19.225, 8.291],
+    [-16.851, 7.724],
+    [-21.769, -12.857],
+    [-11.35, -15.43],
+    [-11.926, -17.779],
+    [-10.476, -18.126],
+    [18.062, -24.945],
+    [19.84, -17.504],
+    [24.62, -18.67],
+    [28.31, -3.56],
+    [31.68, -4.38],
+    [33.93, 4.84],
+    [34.12, 5.45],
+    [12.2, 10.48],
+    [17.15, 31.74],
+    [12.496, 32.738],
+    [13.105, 35.286],
+    [0.605, 38.267],
+    [0.201, 36.575]
    ],
    "keep_out": [
     {
      "name": "newsroom",
      "ring": [
-      [
-       -24.633,
-       -12.434
-      ],
-      [
-       -12.535,
-       -15.375
-      ],
-      [
-       -7.883,
-       3.768
-      ],
-      [
-       -19.957,
-       6.806
-      ]
+      [-24.633, -12.434],
+      [-12.535, -15.375],
+      [-7.883, 3.768],
+      [-19.957, 6.806]
      ],
      "objects": "the newsroom studio as the main model has it: studio floor, ceiling, lighting grid, set, anchor desk, U desks, cameras, video wall, bay and south walls and glazing (adopt.json as_is), and its north and south walls (newsroom_walls)",
      "why": "room 1002 (the studio) as the main model has it, up to the office stack's glass front at building u -8.5 (floor 1 sign); its back offices and mezzanine are left out and the stack is built here"
     },
     {
-     "name": "south_corridor",
-     "ring": [
-      [
-       -7.924,
-       -19.48
-      ],
-      [
-       14.231,
-       -24.864
-      ],
-      [
-       15.293,
-       -20.491
-      ],
-      [
-       -6.862,
-       -15.107
-      ]
-     ],
-     "objects": "CCOM_1f_interior_full_dd (dd_SOUTH0_*), adopted without its back wall",
-     "why": "furniture along the south wall in 1005 and 1005B; starts at the office stack's east wall (building u -3.1): none of its furniture stands further west, and the stack's walls must reach the newsroom's south wall"
-    },
-    {
      "name": "atrium_T1",
      "ring": [
-      [
-       -19.18,
-       8.28
-      ],
-      [
-       -0.352,
-       3.688
-      ],
-      [
-       -0.352,
-       4.48
-      ],
-      [
-       11.05,
-       1.708
-      ],
-      [
-       13.645,
-       1.078
-      ],
-      [
-       16.25,
-       11.79
-      ],
-      [
-       -16.39,
-       19.74
-      ]
+      [-19.21, 8.271],
+      [-2.623, 4.239],
+      [-2.533, 4.609],
+      [-2.193, 4.526],
+      [-0.164, 4.619],
+      [2.103, 13.948],
+      [-16.719, 18.522]
      ],
-     "objects": "NG_CCOM_1F_open_floor_20261030ng, NH, NI, NJ, NK, NO, NP, NS, OC, OD, OE collections after transform T1",
-     "why": "atrium, stair, hallway, N classroom and 2F lounge of the main model, moved square to the shell (T1); their room walls are rebuilt from the same positions; on floor 1 its south side east of the lobby is the south face of the main model's red hallway wall ('NG 1F hallway S wall red', -0.35 to 11.05 along the building), carried on in line to the east end, so the rooms south of the hallway (1011, 1011A) are built here up to that wall"
+     "objects": "the lobby as the main model has it: wood wall, bridge, landing, cube seats, lights and signs",
+     "why": "the two-storey lobby of the main model, moved square to the shell (T1), up to the hallway's west end (building u -1.3); the hallway east of it is built here from the signs"
     },
     {
      "name": "east_bay",
      "ring": [
-      [
-       28.734,
-       -2.661
-      ],
-      [
-       32.33,
-       -3.535
-      ],
-      [
-       33.888,
-       2.878
-      ],
-      [
-       30.293,
-       3.752
-      ]
+      [28.734, -2.661],
+      [32.33, -3.535],
+      [33.888, 2.878],
+      [30.293, 3.752]
      ],
      "objects": [
       "NG double-height N wall",
@@ -347,584 +136,476 @@
     {
      "name": "SW_CCOM_F1_stack_E_UNVERIFIED",
      "path": [
-      [
-       -7.434,
-       -16.614
-      ],
-      [
-       -2.758,
-       2.626
-      ]
+      [-7.435, -16.408],
+      [-2.807, 2.637]
      ],
      "thickness": 0.3
     },
     {
      "name": "SW_CCOM_F1_stack_front_glazed_UNVERIFIED",
      "path": [
-      [
-       -12.487,
-       -15.386
-      ],
-      [
-       -7.811,
-       3.854
-      ]
+      [-12.44, -15.192],
+      [-7.811, 3.854]
      ],
      "thickness": 0.06,
      "glazed": true,
      "openings": [
       {
-       "at": [
-        -8.366,
-        1.57
-       ],
-       "to": [
-        -8.153,
-        2.445
-       ],
-       "shut": true
+       "at": [-11.046, -9.459],
+       "to": [-10.834, -8.584],
+       "leaf": "right"
       },
       {
-       "at": [
-        -9.665,
-        -3.774
-       ],
-       "to": [
-        -9.452,
-        -2.9
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        -10.893,
-        -8.827
-       ],
-       "to": [
-        -10.68,
-        -7.953
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        -11.79,
-        -12.52
-       ],
-       "to": [
-        -11.578,
-        -11.645
-       ],
-       "shut": true
+       "at": [-8.354, 1.619],
+       "to": [-8.141, 2.493],
+       "leaf": "right"
       }
      ]
     },
     {
      "name": "SW_CCOM_F1_stack_N_UNVERIFIED",
      "path": [
-      [
-       -5.576,
-       3.31
-      ],
-      [
-       -2.758,
-       2.626
-      ]
+      [-7.811, 3.854],
+      [-2.807, 2.637]
      ],
      "thickness": 0.2
     },
     {
      "name": "SW_CCOM_F1_stack_S_UNVERIFIED",
      "path": [
-      [
-       -12.681,
-       -15.339
-      ],
-      [
-       -7.434,
-       -16.614
-      ]
+      [-12.44, -15.192],
+      [-7.435, -16.408]
      ],
      "thickness": 0.2
     },
     {
      "name": "SW_CCOM_F1_1002A_S_UNVERIFIED",
      "path": [
-      [
-       -8.708,
-       0.161
-      ],
-      [
-       -3.655,
-       -1.067
-      ]
+      [-8.602, 0.598],
+      [-3.598, -0.618]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F1_1002B1_S_UNVERIFIED",
      "path": [
-      [
-       -10.409,
-       -6.835
-      ],
-      [
-       -5.356,
-       -8.063
-      ]
+      [-10.432, -6.932],
+      [-5.428, -8.149]
      ],
-     "thickness": 0.15
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [-10.286, -6.968],
+       "to": [-9.412, -7.18],
+       "leaf": "left"
+      }
+     ]
     },
     {
      "name": "SW_CCOM_F1_1002B3_N_UNVERIFIED",
      "path": [
-      [
-       -11.164,
-       -9.945
-      ],
-      [
-       -6.111,
-       -11.173
-      ]
+      [-11.235, -10.236],
+      [-6.231, -11.452]
      ],
-     "thickness": 0.15
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [-11.089, -10.272],
+       "to": [-10.215, -10.484],
+       "leaf": "right"
+      }
+     ]
     },
     {
      "name": "SW_CCOM_F1_1002B_1002B2_UNVERIFIED",
      "path": [
-      [
-       -8.929,
-       -10.488
-      ],
-      [
-       -8.174,
-       -7.378
-      ]
+      [-9.097, -10.756],
+      [-8.294, -7.452]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        -8.658,
-        -9.37
-       ],
-       "to": [
-        -8.445,
-        -8.496
-       ],
-       "shut": true
+       "at": [-8.932, -10.076],
+       "to": [-8.708, -9.152],
+       "leaf": "right"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F1_1011_W_glazed_UNVERIFIED",
+     "name": "SW_CCOM_F1_newsroom_way_E_UNVERIFIED",
      "path": [
-      [
-       0.654,
-       3.752
-      ],
-      [
-       -1.199,
-       -3.876
-      ]
-     ],
-     "thickness": 0.06,
-     "glazed": true
-    },
-    {
-     "name": "SW_CCOM_F1_1009_1005_W_UNVERIFIED",
-     "path": [
-      [
-       -1.18,
-       -3.881
-      ],
-      [
-       -5.124,
-       -20.109
-      ]
-     ],
-     "thickness": 0.2,
-     "openings": [
-      {
-       "at": [
-        -2.467,
-        -9.177
-       ],
-       "to": [
-        -2.254,
-        -8.302
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        -4.888,
-        -19.137
-       ],
-       "to": [
-        -4.061,
-        -15.736
-       ]
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F1_1009_N_UNVERIFIED",
-     "path": [
-      [
-       -2.179,
-       -7.991
-      ],
-      [
-       7.179,
-       -10.266
-      ]
-     ],
-     "thickness": 0.2,
-     "openings": [
-      {
-       "at": [
-        5.138,
-        -9.77
-       ],
-       "to": [
-        6.11,
-        -10.006
-       ],
-       "shut": true
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F1_1009_1011B_UNVERIFIED",
-     "path": [
-      [
-       3.243,
-       -9.309
-      ],
-      [
-       2.329,
-       -13.07
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F1_1009_1020_S_UNVERIFIED",
-     "path": [
-      [
-       -3.093,
-       -11.752
-      ],
-      [
-       20.646,
-       -17.521
-      ]
-     ],
-     "thickness": 0.25,
-     "openings": [
-      {
-       "at": [
-        -1.898,
-        -12.042
-       ],
-       "to": [
-        -0.926,
-        -12.279
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        4.516,
-        -13.601
-       ],
-       "to": [
-        5.39,
-        -13.814
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        7.431,
-        -14.31
-       ],
-       "to": [
-        8.305,
-        -14.522
-       ],
-       "shut": true
-      },
-      {
-       "at": [
-        16.565,
-        -16.53
-       ],
-       "to": [
-        18.12,
-        -16.907
-       ],
-       "shut": true
-      }
-     ]
-    },
-    {
-     "name": "SW_CCOM_F1_1005A_S_UNVERIFIED",
-     "path": [
-      [
-       -3.523,
-       -13.521
-      ],
-      [
-       2.9,
-       -15.082
-      ]
+      [-2.904, 2.661],
+      [-2.467, 4.459]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        -1.259,
-        -14.071
-       ],
-       "to": [
-        0.685,
-        -14.543
-       ],
-       "shut": true
+       "at": [-2.868, 2.807],
+       "to": [-2.502, 4.313],
+       "leaf": "left"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F1_1005_1005B_UNVERIFIED",
+     "name": "SW_CCOM_F1_1011_1005_W_UNVERIFIED",
      "path": [
-      [
-       3.33,
-       -13.313
-      ],
-      [
-       1.299,
-       -21.67
-      ]
+      [0.675, 4.261],
+      [-5.087, -19.449]
      ],
-     "thickness": 0.25,
+     "thickness": 0.2,
      "openings": [
       {
-       "at": [
-        1.488,
-        -20.892
-       ],
-       "to": [
-        2.327,
-        -17.443
-       ]
+       "at": [-0.505, -0.598],
+       "to": [-0.93, -2.347],
+       "leaf": "right"
+      },
+      {
+       "at": [-2.312, -8.031],
+       "to": [-2.525, -8.906],
+       "leaf": "left"
+      },
+      {
+       "at": [-4.579, -17.36],
+       "to": [-5.004, -19.109],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1011_1021_N_UNVERIFIED",
+     "path": [
+      [0.675, 4.261],
+      [13.162, 1.226]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [5.68, 3.045],
+       "to": [6.554, 2.832],
+       "leaf": "left"
       }
      ]
     },
     {
      "name": "SW_CCOM_F1_1011_E_UNVERIFIED",
      "path": [
-      [
-       6.265,
-       -14.026
-      ],
-      [
-       10.032,
-       1.473
-      ]
+      [10.101, 1.97],
+      [6.24, -13.917]
      ],
-     "thickness": 0.3,
+     "thickness": 0.2,
      "openings": [
       {
-       "at": [
-        9.193,
-        -1.977
-       ],
-       "to": [
-        9.429,
-        -1.005
-       ],
-       "shut": true
+       "at": [9.345, -1.139],
+       "to": [9.558, -0.265],
+       "leaf": "left"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F1_1011A_N_UNVERIFIED",
+     "name": "SW_CCOM_F1_1011_S_UNVERIFIED",
      "path": [
-      [
-       11.015,
-       1.562
-      ],
-      [
-       13.44,
-       0.973
-      ]
+      [-2.265, -7.837],
+      [7.161, -10.128]
      ],
      "thickness": 0.15,
-     "unverified": "1011A's north wall in line with the main model's red hallway wall, from its east end to the 1021/1023 east wall, its north face on the hallway keep-out's edge; the floor 1 sign puts it about 0.5 m further south, inside the hallway keep-out, where it was cut away and left 1011A open to the hallway (#247 shot 6)"
+     "openings": [
+      {
+       "at": [4.829, -9.561],
+       "to": [6.578, -9.986],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1009_1011B_UNVERIFIED",
+     "path": [
+      [3.177, -9.159],
+      [2.256, -12.949]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_cross_wall_UNVERIFIED",
+     "path": [
+      [-3.186, -11.627],
+      [24.654, -18.392]
+     ],
+     "thickness": 0.25
     },
     {
      "name": "SW_CCOM_F1_1011A_S_UNVERIFIED",
      "path": [
-      [
-       9.162,
-       -2.103
-      ],
-      [
-       12.418,
-       -2.894
-      ]
+      [9.274, -1.431],
+      [12.335, -2.175]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F1_1021_S_UNVERIFIED",
      "path": [
-      [
-       8.279,
-       -5.738
-      ],
-      [
-       11.534,
-       -6.529
-      ]
+      [8.318, -5.366],
+      [11.379, -6.11]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F1_1021_1023_E_UNVERIFIED",
      "path": [
-      [
-       9.52,
-       -14.817
-      ],
-      [
-       13.287,
-       0.681
-      ]
+      [13.162, 1.226],
+      [9.301, -14.661]
      ],
-     "thickness": 0.2,
+     "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        12.13,
-        -4.08
-       ],
-       "to": [
-        12.378,
-        -3.06
-       ],
-       "shut": true
+       "at": [12.276, -2.418],
+       "to": [12.064, -3.292],
+       "leaf": "right"
       },
       {
-       "at": [
-        11.244,
-        -7.724
-       ],
-       "to": [
-        11.48,
-        -6.752
-       ],
-       "shut": true
+       "at": [11.332, -6.304],
+       "to": [11.119, -7.179],
+       "leaf": "right"
       }
      ]
     },
     {
      "name": "SW_CCOM_F1_1020_W_UNVERIFIED",
      "path": [
-      [
-       12.382,
-       -12.992
-      ],
-      [
-       14.182,
-       -5.587
-      ],
-      [
-       15.931,
-       -6.012
-      ]
+      [12.113, -12.617],
+      [13.979, -4.941],
+      [15.63, -5.342]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1020_NW_UNVERIFIED",
+     "path": [
+      [15.63, -5.342],
+      [16.209, -2.962]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [15.678, -5.148],
+       "to": [16.103, -3.399],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_way_1020_S_UNVERIFIED",
+     "path": [
+      [10.139, -11.212],
+      [12.325, -11.743]
+     ],
+     "thickness": 0.12,
+     "openings": [
+      {
+       "at": [10.382, -11.271],
+       "to": [12.082, -11.684],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1020_N_UNVERIFIED",
+     "path": [
+      [16.137, -3.047],
+      [27.7, -5.857]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_NE_stair_N_UNVERIFIED",
+     "path": [
+      [20.207, -0.486],
+      [28.515, -2.505]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [20.45, -0.545],
+       "to": [21.421, -0.781],
+       "leaf": "right"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_NE_stair_W_UNVERIFIED",
+     "path": [
+      [19.392, -3.838],
+      [20.207, -0.486]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_1005A_S_UNVERIFIED",
+     "path": [
+      [-3.67, -13.619],
+      [2.792, -15.189]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [-1.386, -14.173],
+       "to": [0.363, -14.599],
+       "leaf": "right"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_1005_1005B_UNVERIFIED",
+     "path": [
+      [3.276, -13.197],
+      [1.375, -21.019]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [1.883, -18.93],
+       "to": [1.458, -20.679],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_toilets_S_UNVERIFIED",
+     "path": [
+      [6.324, 12.047],
+      [12.349, 10.583]
      ],
      "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F1_way_north_E_UNVERIFIED",
+     "path": [
+      [6.324, 12.047],
+      [7.788, 18.072],
+      [9.634, 17.623],
+      [10.154, 19.761],
+      [8.308, 20.21],
+      [10.386, 28.761]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [8.177, 17.977],
+       "to": [9.051, 17.765],
+       "shut": true
+      },
+      {
+       "at": [9.571, 19.903],
+       "to": [8.696, 20.115],
+       "shut": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_way_north_N_UNVERIFIED",
+     "path": [
+      [5.722, 29.894],
+      [10.386, 28.761]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [6.208, 29.776],
+       "to": [7.859, 29.375],
+       "shut": true
+      },
+      {
+       "at": [8.345, 29.257],
+       "to": [9.997, 28.855],
+       "shut": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_hall_S_UNVERIFIED",
+     "path": [
+      [-14.387, 18.079],
+      [1.792, 14.147]
+     ],
+     "thickness": 0.1
+    },
+    {
+     "name": "SW_CCOM_F1_hall_way_W_UNVERIFIED",
+     "path": [
+      [-14.355, 17.999],
+      [-13.434, 21.789]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [-14.214, 18.582],
+       "to": [-13.989, 19.505],
+       "leaf": "right"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_hall_control_W_UNVERIFIED",
+     "path": [
+      [-10.809, 17.137],
+      [-9.899, 20.878]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [-10.549, 18.206],
+       "to": [-10.336, 19.081],
+       "leaf": "right"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_hall_control_E_UNVERIFIED",
+     "path": [
+      [-1.869, 14.965],
+      [-0.96, 18.706]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [-1.609, 16.034],
+       "to": [-1.396, 16.908],
+       "leaf": "left"
+      }
+     ]
     }
    ],
    "slabs": [
     {
-     "name": "SW_CCOM_F1_slab_south_UNVERIFIED", "kind": "stone", "colour": "#dad7d0",
+     "name": "SW_CCOM_F1_slab_south_UNVERIFIED",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [
-      [
-       -9.53,
-       -14.4
-      ],
-      [
-       15.34,
-       -20.47
-      ],
-      [
-       14.393,
-       -24.346
-      ],
-      [
-       18.174,
-       -25.25
-      ],
-      [
-       19.947,
-       -17.831
-      ],
-      [
-       24.8,
-       -19.02
-      ],
-      [
-       28.5,
-       -3.86
-      ],
-      [
-       31.87,
-       -4.68
-      ],
-      [
-       31.97,
-       -4.24
-      ],
-      [
-       -17.031,
-       7.705
-      ],
-      [
-       -17.398,
-       6.168
-      ],
-      [
-       -5.24,
-       3.19
-      ]
+      [-9.53, -14.4],
+      [15.34, -20.47],
+      [14.393, -24.346],
+      [18.174, -25.25],
+      [19.947, -17.831],
+      [24.8, -19.02],
+      [28.5, -3.86],
+      [31.87, -4.68],
+      [31.97, -4.24],
+      [-17.031, 7.705],
+      [-17.398, 6.168],
+      [-5.24, 3.19]
      ],
      "z0": 137.15,
      "z1": 137.55,
      "unverified": "level 137.40 from the main model's newsroom and corridor floors"
     },
     {
-     "name": "SW_CCOM_F1_slab_notch_UNVERIFIED", "kind": "stone", "colour": "#dad7d0",
+     "name": "SW_CCOM_F1_slab_notch_UNVERIFIED",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [
-      [
-       -12.265,
-       -17.976
-      ],
-      [
-       -11.253,
-       -18.218
-      ],
-      [
-       -10.68,
-       -15.87
-      ],
-      [
-       -11.69,
-       -15.63
-      ]
+      [-12.265, -17.976],
+      [-11.253, -18.218],
+      [-10.68, -15.87],
+      [-11.69, -15.63]
      ],
      "z0": 137.15,
      "z1": 137.55,
@@ -933,62 +614,22 @@
     {
      "name": "SW_CCOM_F1_slab_north_UNVERIFIED",
      "ring": [
-      [
-       -19.202,
-       8.255
-      ],
-      [
-       31.97,
-       -4.24
-      ],
-      [
-       34.41,
-       5.61
-      ],
-      [
-       12.5,
-       10.66
-      ],
-      [
-       17.45,
-       31.92
-      ],
-      [
-       12.654,
-       32.967
-      ],
-      [
-       13.225,
-       35.36
-      ],
-      [
-       0.531,
-       38.388
-      ],
-      [
-       0.136,
-       36.734
-      ],
-      [
-       -9.54,
-       39.052
-      ],
-      [
-       -13.631,
-       21.934
-      ],
-      [
-       -17.618,
-       22.887
-      ],
-      [
-       -18.757,
-       18.121
-      ],
-      [
-       -16.948,
-       17.689
-      ]
+      [-19.202, 8.255],
+      [31.97, -4.24],
+      [34.41, 5.61],
+      [12.5, 10.66],
+      [17.45, 31.92],
+      [12.654, 32.967],
+      [13.225, 35.36],
+      [0.531, 38.388],
+      [0.136, 36.734],
+      [-9.54, 39.052],
+      [-9.604, 38.785],
+      [6.761, 34.808],
+      [2.662, 17.939],
+      [-17.622, 22.869],
+      [-18.757, 18.121],
+      [-16.948, 17.689]
      ],
      "z0": 137.15,
      "z1": 137.55,
@@ -998,27 +639,17 @@
      ],
      "kind": "stone",
      "colour": "#dad7d0",
-     "unverified": "level 137.70 from the main model's atrium terrazzo (dropped: this slab replaces it)"
+     "unverified": "level 137.55 (Joe: one level); open where the Presentation Hall's seats step down"
     },
     {
-     "name": "SW_CCOM_F1_slab_stack_UNVERIFIED", "kind": "stone", "colour": "#dad7d0",
+     "name": "SW_CCOM_F1_slab_stack_UNVERIFIED",
+     "kind": "stone",
+     "colour": "#dad7d0",
      "ring": [
-      [
-       -12.487,
-       -15.386
-      ],
-      [
-       -7.337,
-       -16.638
-      ],
-      [
-       -2.661,
-       2.602
-      ],
-      [
-       -7.811,
-       3.854
-      ]
+      [-12.487, -15.386],
+      [-7.337, -16.638],
+      [-2.661, 2.602],
+      [-7.811, 3.854]
      ],
      "z0": 137.13,
      "z1": 137.53,
@@ -1031,178 +662,108 @@
      "name": "SW_CCOM_NE_lift_UNVERIFIED",
      "kind": "lift",
      "ring": [
-      [
-       16.62,
-       -4.16
-      ],
-      [
-       19.76,
-       -4.93
-      ],
-      [
-       20.35,
-       -2.48
-      ],
-      [
-       17.22,
-       -1.71
-      ]
+      [16.209, -2.962],
+      [19.367, -3.729],
+      [19.969, -1.251],
+      [16.811, -0.484]
      ],
-     "unverified": "a closed block for the core, not a stair: plan size from the sign, full height to the floor 2 ceiling",
      "z0": 137.55,
-     "z1": 144.86
+     "z1": 144.86,
+     "unverified": "a closed shaft: place and size from both floor signs"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_UNVERIFIED",
+     "kind": "stair",
+     "open": true,
+     "ring": [
+      [-12.281, 14.254],
+      [1.177, 10.983],
+      [1.885, 13.898],
+      [-11.573, 17.169]
+     ],
+     "z0": 137.55,
+     "z1": 144.86,
+     "landing": [-12.375, 15.563],
+     "unverified": "the lobby's stair and the bridge it lands on (ccom_lobby); the block only tells the routes where they are"
     },
     {
      "name": "SW_CCOM_NE_stair_UNVERIFIED",
      "kind": "stair",
+     "open": true,
      "ring": [
-      [
-       19.86,
-       -4.98
-      ],
-      [
-       27.46,
-       -6.83
-      ],
-      [
-       28.35,
-       -3.18
-      ],
-      [
-       20.75,
-       -1.33
-      ]
+      [21.408, -4.225],
+      [27.627, -5.737],
+      [28.394, -2.579],
+      [22.175, -1.067]
      ],
-     "unverified": "a closed block for the core, not a stair: plan size from the sign, full height to the floor 2 ceiling",
      "z0": 137.55,
-     "z1": 144.86
+     "z1": 144.86,
+     "landing": [21.196, -3.402],
+     "unverified": "two flights side by side with the landing at the east end (both signs); its steps are items (NE_stair_*), the block only tells the routes where it is"
     }
    ],
    "solids": [
     {
      "name": "SW_CCOM_F1_column_0_UNVERIFIED",
      "ring": [
-      [
-       6.88,
-       -6.88
-      ],
-      [
-       7.46,
-       -7.02
-      ],
-      [
-       7.6,
-       -6.44
-      ],
-      [
-       7.02,
-       -6.3
-      ]
+      [6.661, -6.044],
+      [7.147, -6.162],
+      [7.265, -5.676],
+      [6.779, -5.558]
      ]
     },
     {
      "name": "SW_CCOM_F1_column_1_UNVERIFIED",
      "ring": [
-      [
-       13.31,
-       -8.41
-      ],
-      [
-       13.89,
-       -8.55
-      ],
-      [
-       14.03,
-       -7.97
-      ],
-      [
-       13.45,
-       -7.82
-      ]
+      [3.992, -17.024],
+      [4.478, -17.142],
+      [4.596, -16.657],
+      [4.111, -16.539]
      ]
     },
     {
      "name": "SW_CCOM_F1_column_2_UNVERIFIED",
      "ring": [
-      [
-       4.23,
-       -17.32
-      ],
-      [
-       4.81,
-       -17.46
-      ],
-      [
-       4.95,
-       -16.88
-      ],
-      [
-       4.37,
-       -16.73
-      ]
+      [10.066, -18.5],
+      [10.552, -18.618],
+      [10.67, -18.133],
+      [10.184, -18.015]
      ]
     },
     {
      "name": "SW_CCOM_F1_column_3_UNVERIFIED",
      "ring": [
-      [
-       10.39,
-       -18.78
-      ],
-      [
-       10.98,
-       -18.92
-      ],
-      [
-       11.12,
-       -18.34
-      ],
-      [
-       10.53,
-       -18.2
-      ]
+      [14.826, 0.873],
+      [15.311, 0.755],
+      [15.43, 1.241],
+      [14.944, 1.359]
      ]
     },
     {
      "name": "SW_CCOM_F1_column_4_UNVERIFIED",
      "ring": [
-      [
-       5.61,
-       -14.12
-      ],
-      [
-       6.2,
-       -14.26
-      ],
-      [
-       6.34,
-       -13.68
-      ],
-      [
-       5.76,
-       -13.53
-      ]
+      [-4.43, -1.29],
+      [-3.944, -1.408],
+      [-3.826, -0.923],
+      [-4.312, -0.804]
      ]
     },
     {
      "name": "SW_CCOM_F1_column_5_UNVERIFIED",
      "ring": [
-      [
-       15.94,
-       -0.5
-      ],
-      [
-       16.53,
-       -0.64
-      ],
-      [
-       16.67,
-       -0.05
-      ],
-      [
-       16.09,
-       0.09
-      ]
+      [-5.693, -6.489],
+      [-5.208, -6.607],
+      [-5.09, -6.121],
+      [-5.575, -6.003]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_column_6_UNVERIFIED",
+     "ring": [
+      [-6.851, -11.25],
+      [-6.365, -11.368],
+      [-6.247, -10.883],
+      [-6.733, -10.765]
      ]
     }
    ],
@@ -1210,22 +771,10 @@
     {
      "name": "SW_CCOM_lobby_video_wall_UNVERIFIED",
      "ring": [
-      [
-       -10.84,
-       16.74
-      ],
-      [
-       -5.99,
-       15.56
-      ],
-      [
-       -5.96,
-       15.68
-      ],
-      [
-       -10.81,
-       16.86
-      ]
+      [-10.84, 16.74],
+      [-5.99, 15.56],
+      [-5.96, 15.68],
+      [-10.81, 16.86]
      ],
      "z0": 140.6,
      "z1": 143.1,
@@ -1236,22 +785,10 @@
     {
      "name": "SW_CCOM_lobby_light_shelf_UNVERIFIED",
      "ring": [
-      [
-       -11.24,
-       16.38
-      ],
-      [
-       -5.8,
-       15.05
-      ],
-      [
-       -5.67,
-       15.61
-      ],
-      [
-       -11.11,
-       16.93
-      ]
+      [-11.24, 16.38],
+      [-5.8, 15.05],
+      [-5.67, 15.61],
+      [-11.11, 16.93]
      ],
      "z0": 143.5,
      "z1": 143.56,
@@ -1262,22 +799,10 @@
     {
      "name": "SW_CCOM_lobby_studio_door_glass_UNVERIFIED",
      "ring": [
-      [
-       -14.19,
-       17.58
-      ],
-      [
-       -12.54,
-       17.18
-      ],
-      [
-       -12.52,
-       17.26
-      ],
-      [
-       -14.17,
-       17.66
-      ]
+      [-14.19, 17.58],
+      [-12.54, 17.18],
+      [-12.52, 17.26],
+      [-14.17, 17.66]
      ],
      "z0": 137.55,
      "z1": 140.9,
@@ -1288,22 +813,10 @@
     {
      "name": "SW_CCOM_lobby_studio_door_frame_UNVERIFIED",
      "ring": [
-      [
-       -14.27,
-       17.68
-      ],
-      [
-       -12.42,
-       17.23
-      ],
-      [
-       -12.41,
-       17.27
-      ],
-      [
-       -14.26,
-       17.72
-      ]
+      [-14.27, 17.68],
+      [-12.42, 17.23],
+      [-12.41, 17.27],
+      [-14.26, 17.72]
      ],
      "z0": 137.55,
      "z1": 141.0,
@@ -1314,22 +827,10 @@
     {
      "name": "SW_CCOM_lobby_terrazzo_UNVERIFIED",
      "ring": [
-      [
-       -18.517,
-       8.287
-      ],
-      [
-       -0.54,
-       3.918
-      ],
-      [
-       1.862,
-       13.801
-      ],
-      [
-       -16.115,
-       18.17
-      ]
+      [-18.517, 8.287],
+      [-0.54, 3.918],
+      [1.862, 13.801],
+      [-16.115, 18.17]
      ],
      "z0": 137.55,
      "z1": 137.56,
@@ -1340,22 +841,10 @@
     {
      "name": "SW_CCOM_lobby_entry_mat_UNVERIFIED",
      "ring": [
-      [
-       -18.429,
-       11.103
-      ],
-      [
-       -15.657,
-       10.44
-      ],
-      [
-       -14.6,
-       14.866
-      ],
-      [
-       -17.372,
-       15.528
-      ]
+      [-18.429, 11.103],
+      [-15.657, 10.44],
+      [-14.6, 14.866],
+      [-17.372, 15.528]
      ],
      "z0": 137.56,
      "z1": 137.57,
@@ -1366,22 +855,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_UNVERIFIED",
      "ring": [
-      [
-       -18.487,
-       8.198
-      ],
-      [
-       -7.458,
-       5.517
-      ],
-      [
-       -7.449,
-       5.556
-      ],
-      [
-       -18.477,
-       8.237
-      ]
+      [-18.487, 8.198],
+      [-7.458, 5.517],
+      [-7.449, 5.556],
+      [-18.477, 8.237]
      ],
      "z0": 137.55,
      "z1": 145.9,
@@ -1392,22 +869,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_mullions_UNVERIFIED",
      "ring": [
-      [
-       -18.547,
-       8.161
-      ],
-      [
-       -18.45,
-       8.137
-      ],
-      [
-       -18.417,
-       8.273
-      ],
-      [
-       -18.514,
-       8.297
-      ]
+      [-18.547, 8.161],
+      [-18.45, 8.137],
+      [-18.417, 8.273],
+      [-18.514, 8.297]
      ],
      "z0": 137.55,
      "z1": 145.9,
@@ -1416,32 +881,16 @@
      "unverified": "red mullions, spacing by eye, Joe's ledge photo",
      "repeat": {
       "count": 10,
-      "step": [
-       1.225,
-       -0.298,
-       0.0
-      ]
+      "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_panels_UNVERIFIED",
      "ring": [
-      [
-       -17.172,
-       7.971
-      ],
-      [
-       -16.083,
-       7.706
-      ],
-      [
-       -16.078,
-       7.726
-      ],
-      [
-       -17.168,
-       7.99
-      ]
+      [-17.172, 7.971],
+      [-16.083, 7.706],
+      [-16.078, 7.726],
+      [-17.168, 7.99]
      ],
      "z0": 141.95,
      "z1": 143.0,
@@ -1450,32 +899,16 @@
      "unverified": "Joe's photo 04 (#255), by eye: six white banners (Montclair News Lab, WMSC, Hawk Communications, The Montclarion, Hawk+, Red Hawk Sports Network) over the doors, bays 1 to 6; the band under the floor 2 transom is clear glass",
      "repeat": {
       "count": 6,
-      "step": [
-       1.225,
-       -0.298,
-       0.0
-      ]
+      "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_banner_strips_UNVERIFIED",
      "ring": [
-      [
-       -17.17,
-       7.981
-      ],
-      [
-       -16.081,
-       7.716
-      ],
-      [
-       -16.076,
-       7.736
-      ],
-      [
-       -17.166,
-       8.0
-      ]
+      [-17.17, 7.981],
+      [-16.081, 7.716],
+      [-16.076, 7.736],
+      [-17.166, 8.0]
      ],
      "z0": 141.95,
      "z1": 142.12,
@@ -1484,32 +917,16 @@
      "unverified": "Joe's photo 04 (#255), by eye: the red college strip along the foot of each banner",
      "repeat": {
       "count": 6,
-      "step": [
-       1.225,
-       -0.298,
-       0.0
-      ]
+      "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_east_low_UNVERIFIED",
      "ring": [
-      [
-       -9.822,
-       6.183
-      ],
-      [
-       -8.733,
-       5.918
-      ],
-      [
-       -8.728,
-       5.938
-      ],
-      [
-       -9.818,
-       6.202
-      ]
+      [-9.822, 6.183],
+      [-8.733, 5.918],
+      [-8.728, 5.938],
+      [-9.818, 6.202]
      ],
      "z0": 137.67,
      "z1": 138.75,
@@ -1518,32 +935,16 @@
      "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
      "repeat": {
       "count": 2,
-      "step": [
-       1.225,
-       -0.298,
-       0.0
-      ]
+      "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_east_high_UNVERIFIED",
      "ring": [
-      [
-       -9.822,
-       6.183
-      ],
-      [
-       -8.733,
-       5.918
-      ],
-      [
-       -8.728,
-       5.938
-      ],
-      [
-       -9.818,
-       6.202
-      ]
+      [-9.822, 6.183],
+      [-8.733, 5.918],
+      [-8.728, 5.938],
+      [-9.818, 6.202]
      ],
      "z0": 138.83,
      "z1": 139.95,
@@ -1552,32 +953,16 @@
      "unverified": "Joe's photo 04 (#255), by eye: frosted lower panes, east end",
      "repeat": {
       "count": 2,
-      "step": [
-       1.225,
-       -0.298,
-       0.0
-      ]
+      "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_west_low_UNVERIFIED",
      "ring": [
-      [
-       -18.397,
-       8.269
-      ],
-      [
-       -17.308,
-       8.004
-      ],
-      [
-       -17.303,
-       8.024
-      ],
-      [
-       -18.393,
-       8.288
-      ]
+      [-18.397, 8.269],
+      [-17.308, 8.004],
+      [-17.303, 8.024],
+      [-18.393, 8.288]
      ],
      "z0": 137.67,
      "z1": 138.75,
@@ -1588,22 +973,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_west_high_UNVERIFIED",
      "ring": [
-      [
-       -18.397,
-       8.269
-      ],
-      [
-       -17.308,
-       8.004
-      ],
-      [
-       -17.303,
-       8.024
-      ],
-      [
-       -18.393,
-       8.288
-      ]
+      [-18.397, 8.269],
+      [-17.308, 8.004],
+      [-17.303, 8.024],
+      [-18.393, 8.288]
      ],
      "z0": 138.83,
      "z1": 139.95,
@@ -1614,22 +987,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_0_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 137.55,
      "z1": 137.67,
@@ -1640,22 +1001,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_1_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 138.75,
      "z1": 138.83,
@@ -1666,22 +1015,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_2_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 139.95,
      "z1": 140.03,
@@ -1692,22 +1029,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_3_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 141.4,
      "z1": 141.9,
@@ -1718,22 +1043,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_4_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 143.05,
      "z1": 143.13,
@@ -1744,22 +1057,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_5_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 144.3,
      "z1": 144.38,
@@ -1770,22 +1071,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_6_UNVERIFIED",
      "ring": [
-      [
-       -18.499,
-       8.149
-      ],
-      [
-       -7.47,
-       5.469
-      ],
-      [
-       -7.437,
-       5.605
-      ],
-      [
-       -18.466,
-       8.285
-      ]
+      [-18.499, 8.149],
+      [-7.47, 5.469],
+      [-7.437, 5.605],
+      [-18.466, 8.285]
      ],
      "z0": 145.78,
      "z1": 145.9,
@@ -1794,50 +1083,12 @@
      "unverified": "red transoms, the heavy one on the floor 2 line, by eye, Joe's ledge photo"
     },
     {
-     "name": "SW_CCOM_lobby_feature_wall_UNVERIFIED",
-     "ring": [
-      [
-       -7.453,
-       5.537
-      ],
-      [
-       -0.554,
-       3.86
-      ],
-      [
-       -0.486,
-       4.142
-      ],
-      [
-       -7.385,
-       5.819
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 141.45,
-     "kind": "plaster",
-     "colour": "#b0262c",
-     "unverified": "red wall under the bridge level, by eye, Joe's ledge photo and photos 05, 06 (#255)"
-    },
-    {
      "name": "SW_CCOM_lobby_feature_wall_upper_UNVERIFIED",
      "ring": [
-      [
-       -7.453,
-       5.537
-      ],
-      [
-       -3.566,
-       4.592
-      ],
-      [
-       -3.498,
-       4.874
-      ],
-      [
-       -7.385,
-       5.819
-      ]
+      [-7.453, 5.537],
+      [-3.566, 4.592],
+      [-3.498, 4.874],
+      [-7.385, 5.819]
      ],
      "z0": 141.45,
      "z1": 146.0,
@@ -1848,22 +1099,10 @@
     {
      "name": "SW_CCOM_lobby_feature_wall_lettering_1_UNVERIFIED",
      "ring": [
-      [
-       -7.045,
-       5.736
-      ],
-      [
-       -3.838,
-       4.957
-      ],
-      [
-       -3.835,
-       4.971
-      ],
-      [
-       -7.041,
-       5.751
-      ]
+      [-7.045, 5.736],
+      [-3.838, 4.957],
+      [-3.835, 4.971],
+      [-7.041, 5.751]
      ],
      "z0": 144.75,
      "z1": 145.45,
@@ -1874,22 +1113,10 @@
     {
      "name": "SW_CCOM_lobby_feature_wall_lettering_2_UNVERIFIED",
      "ring": [
-      [
-       -6.656,
-       5.642
-      ],
-      [
-       -4.227,
-       5.051
-      ],
-      [
-       -4.223,
-       5.066
-      ],
-      [
-       -6.653,
-       5.656
-      ]
+      [-6.656, 5.642],
+      [-4.227, 5.051],
+      [-4.223, 5.066],
+      [-6.653, 5.656]
      ],
      "z0": 144.35,
      "z1": 144.6,
@@ -1900,22 +1127,10 @@
     {
      "name": "SW_CCOM_lobby_banner_red_wall_UNVERIFIED",
      "ring": [
-      [
-       -7.093,
-       5.748
-      ],
-      [
-       -3.498,
-       4.874
-      ],
-      [
-       -3.489,
-       4.913
-      ],
-      [
-       -7.084,
-       5.787
-      ]
+      [-7.093, 5.748],
+      [-3.498, 4.874],
+      [-3.489, 4.913],
+      [-7.084, 5.787]
      ],
      "z0": 141.45,
      "z1": 141.95,
@@ -1926,22 +1141,10 @@
     {
      "name": "SW_CCOM_lobby_banner_bridge_UNVERIFIED",
      "ring": [
-      [
-       -3.372,
-       4.929
-      ],
-      [
-       -3.41,
-       4.939
-      ],
-      [
-       -1.838,
-       11.297
-      ],
-      [
-       -1.799,
-       11.287
-      ]
+      [-3.372, 4.929],
+      [-3.41, 4.939],
+      [-1.838, 11.297],
+      [-1.799, 11.287]
      ],
      "z0": 141.05,
      "z1": 141.6,
@@ -1952,22 +1155,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_0_UNVERIFIED",
      "ring": [
-      [
-       -7.074,
-       5.743
-      ],
-      [
-       -6.821,
-       5.682
-      ],
-      [
-       -6.803,
-       5.76
-      ],
-      [
-       -7.055,
-       5.821
-      ]
+      [-7.074, 5.743],
+      [-6.821, 5.682],
+      [-6.803, 5.76],
+      [-7.055, 5.821]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -1978,22 +1169,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_1_UNVERIFIED",
      "ring": [
-      [
-       -6.53,
-       5.611
-      ],
-      [
-       -6.277,
-       5.55
-      ],
-      [
-       -6.273,
-       5.569
-      ],
-      [
-       -6.525,
-       5.631
-      ]
+      [-6.53, 5.611],
+      [-6.277, 5.55],
+      [-6.273, 5.569],
+      [-6.525, 5.631]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2004,22 +1183,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_2_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.714,
-       5.495
-      ],
-      [
-       -5.967,
-       5.557
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.714, 5.495],
+      [-5.967, 5.557]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2030,22 +1197,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_3_UNVERIFIED",
      "ring": [
-      [
-       -5.714,
-       5.413
-      ],
-      [
-       -5.461,
-       5.351
-      ],
-      [
-       -5.456,
-       5.371
-      ],
-      [
-       -5.709,
-       5.432
-      ]
+      [-5.714, 5.413],
+      [-5.461, 5.351],
+      [-5.456, 5.371],
+      [-5.709, 5.432]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2056,22 +1211,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_4_UNVERIFIED",
      "ring": [
-      [
-       -5.442,
-       5.347
-      ],
-      [
-       -5.189,
-       5.285
-      ],
-      [
-       -5.177,
-       5.334
-      ],
-      [
-       -5.43,
-       5.395
-      ]
+      [-5.442, 5.347],
+      [-5.189, 5.285],
+      [-5.177, 5.334],
+      [-5.43, 5.395]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2082,22 +1225,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_5_UNVERIFIED",
      "ring": [
-      [
-       -5.17,
-       5.28
-      ],
-      [
-       -4.917,
-       5.219
-      ],
-      [
-       -4.905,
-       5.268
-      ],
-      [
-       -5.158,
-       5.329
-      ]
+      [-5.17, 5.28],
+      [-4.917, 5.219],
+      [-4.905, 5.268],
+      [-5.158, 5.329]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2108,22 +1239,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_6_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.633,
-       5.202
-      ],
-      [
-       -4.886,
-       5.263
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.633, 5.202],
+      [-4.886, 5.263]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2134,22 +1253,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_7_UNVERIFIED",
      "ring": [
-      [
-       -4.625,
-       5.148
-      ],
-      [
-       -4.373,
-       5.087
-      ],
-      [
-       -4.354,
-       5.165
-      ],
-      [
-       -4.606,
-       5.226
-      ]
+      [-4.625, 5.148],
+      [-4.373, 5.087],
+      [-4.354, 5.165],
+      [-4.606, 5.226]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2160,22 +1267,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_8_UNVERIFIED",
      "ring": [
-      [
-       -4.353,
-       5.082
-      ],
-      [
-       -4.101,
-       5.021
-      ],
-      [
-       -4.089,
-       5.069
-      ],
-      [
-       -4.341,
-       5.131
-      ]
+      [-4.353, 5.082],
+      [-4.101, 5.021],
+      [-4.089, 5.069],
+      [-4.341, 5.131]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2186,22 +1281,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_9_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.803,
-       5.061
-      ],
-      [
-       -4.055,
-       5.123
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.803, 5.061],
+      [-4.055, 5.123]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2212,22 +1295,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_10_UNVERIFIED",
      "ring": [
-      [
-       -3.809,
-       4.95
-      ],
-      [
-       -3.557,
-       4.888
-      ],
-      [
-       -3.538,
-       4.966
-      ],
-      [
-       -3.79,
-       5.028
-      ]
+      [-3.809, 4.95],
+      [-3.557, 4.888],
+      [-3.538, 4.966],
+      [-3.79, 5.028]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2238,22 +1309,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_11_UNVERIFIED",
      "ring": [
-      [
-       -3.537,
-       4.884
-      ],
-      [
-       -3.284,
-       4.822
-      ],
-      [
-       -3.266,
-       4.9
-      ],
-      [
-       -3.518,
-       4.961
-      ]
+      [-3.537, 4.884],
+      [-3.284, 4.822],
+      [-3.266, 4.9],
+      [-3.518, 4.961]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2264,22 +1323,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_12_UNVERIFIED",
      "ring": [
-      [
-       -3.265,
-       4.818
-      ],
-      [
-       -3.012,
-       4.756
-      ],
-      [
-       -3.008,
-       4.776
-      ],
-      [
-       -3.26,
-       4.837
-      ]
+      [-3.265, 4.818],
+      [-3.012, 4.756],
+      [-3.008, 4.776],
+      [-3.26, 4.837]
      ],
      "z0": 138.72,
      "z1": 138.98,
@@ -2290,22 +1337,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_13_UNVERIFIED",
      "ring": [
-      [
-       -6.802,
-       5.677
-      ],
-      [
-       -6.549,
-       5.616
-      ],
-      [
-       -6.538,
-       5.664
-      ],
-      [
-       -6.79,
-       5.726
-      ]
+      [-6.802, 5.677],
+      [-6.549, 5.616],
+      [-6.538, 5.664],
+      [-6.79, 5.726]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2316,22 +1351,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_14_UNVERIFIED",
      "ring": [
-      [
-       -6.53,
-       5.611
-      ],
-      [
-       -6.277,
-       5.55
-      ],
-      [
-       -6.251,
-       5.657
-      ],
-      [
-       -6.504,
-       5.718
-      ]
+      [-6.53, 5.611],
+      [-6.277, 5.55],
+      [-6.251, 5.657],
+      [-6.504, 5.718]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2342,22 +1365,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_15_UNVERIFIED",
      "ring": [
-      [
-       -6.258,
-       5.545
-      ],
-      [
-       -6.005,
-       5.484
-      ],
-      [
-       -5.986,
-       5.561
-      ],
-      [
-       -6.239,
-       5.623
-      ]
+      [-6.258, 5.545],
+      [-6.005, 5.484],
+      [-5.986, 5.561],
+      [-6.239, 5.623]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2368,22 +1379,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_16_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.714,
-       5.495
-      ],
-      [
-       -5.967,
-       5.557
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.714, 5.495],
+      [-5.967, 5.557]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2394,22 +1393,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_17_UNVERIFIED",
      "ring": [
-      [
-       -5.714,
-       5.413
-      ],
-      [
-       -5.461,
-       5.351
-      ],
-      [
-       -5.442,
-       5.429
-      ],
-      [
-       -5.695,
-       5.49
-      ]
+      [-5.714, 5.413],
+      [-5.461, 5.351],
+      [-5.442, 5.429],
+      [-5.695, 5.49]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2420,22 +1407,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_18_UNVERIFIED",
      "ring": [
-      [
-       -5.442,
-       5.347
-      ],
-      [
-       -5.189,
-       5.285
-      ],
-      [
-       -5.177,
-       5.334
-      ],
-      [
-       -5.43,
-       5.395
-      ]
+      [-5.442, 5.347],
+      [-5.189, 5.285],
+      [-5.177, 5.334],
+      [-5.43, 5.395]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2446,22 +1421,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_19_UNVERIFIED",
      "ring": [
-      [
-       -5.17,
-       5.28
-      ],
-      [
-       -4.917,
-       5.219
-      ],
-      [
-       -4.905,
-       5.268
-      ],
-      [
-       -5.158,
-       5.329
-      ]
+      [-5.17, 5.28],
+      [-4.917, 5.219],
+      [-4.905, 5.268],
+      [-5.158, 5.329]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2472,22 +1435,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_20_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.633,
-       5.202
-      ],
-      [
-       -4.886,
-       5.263
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.633, 5.202],
+      [-4.886, 5.263]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2498,22 +1449,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_21_UNVERIFIED",
      "ring": [
-      [
-       -4.625,
-       5.148
-      ],
-      [
-       -4.373,
-       5.087
-      ],
-      [
-       -4.354,
-       5.165
-      ],
-      [
-       -4.606,
-       5.226
-      ]
+      [-4.625, 5.148],
+      [-4.373, 5.087],
+      [-4.354, 5.165],
+      [-4.606, 5.226]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2524,22 +1463,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_22_UNVERIFIED",
      "ring": [
-      [
-       -4.353,
-       5.082
-      ],
-      [
-       -4.101,
-       5.021
-      ],
-      [
-       -4.096,
-       5.04
-      ],
-      [
-       -4.349,
-       5.101
-      ]
+      [-4.353, 5.082],
+      [-4.101, 5.021],
+      [-4.096, 5.04],
+      [-4.349, 5.101]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2550,22 +1477,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_23_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.817,
-       5.003
-      ],
-      [
-       -4.069,
-       5.065
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.817, 5.003],
+      [-4.069, 5.065]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2576,22 +1491,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_24_UNVERIFIED",
      "ring": [
-      [
-       -3.809,
-       4.95
-      ],
-      [
-       -3.557,
-       4.888
-      ],
-      [
-       -3.538,
-       4.966
-      ],
-      [
-       -3.79,
-       5.028
-      ]
+      [-3.809, 4.95],
+      [-3.557, 4.888],
+      [-3.538, 4.966],
+      [-3.79, 5.028]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2602,22 +1505,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_25_UNVERIFIED",
      "ring": [
-      [
-       -2.993,
-       4.751
-      ],
-      [
-       -2.74,
-       4.69
-      ],
-      [
-       -2.736,
-       4.709
-      ],
-      [
-       -2.988,
-       4.771
-      ]
+      [-2.993, 4.751],
+      [-2.74, 4.69],
+      [-2.736, 4.709],
+      [-2.988, 4.771]
      ],
      "z0": 139.0,
      "z1": 139.26,
@@ -2628,22 +1519,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_26_UNVERIFIED",
      "ring": [
-      [
-       -7.074,
-       5.743
-      ],
-      [
-       -6.821,
-       5.682
-      ],
-      [
-       -6.795,
-       5.789
-      ],
-      [
-       -7.048,
-       5.85
-      ]
+      [-7.074, 5.743],
+      [-6.821, 5.682],
+      [-6.795, 5.789],
+      [-7.048, 5.85]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2654,22 +1533,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_27_UNVERIFIED",
      "ring": [
-      [
-       -6.802,
-       5.677
-      ],
-      [
-       -6.549,
-       5.616
-      ],
-      [
-       -6.523,
-       5.723
-      ],
-      [
-       -6.776,
-       5.784
-      ]
+      [-6.802, 5.677],
+      [-6.549, 5.616],
+      [-6.523, 5.723],
+      [-6.776, 5.784]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2680,22 +1547,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_28_UNVERIFIED",
      "ring": [
-      [
-       -6.53,
-       5.611
-      ],
-      [
-       -6.277,
-       5.55
-      ],
-      [
-       -6.273,
-       5.569
-      ],
-      [
-       -6.525,
-       5.631
-      ]
+      [-6.53, 5.611],
+      [-6.277, 5.55],
+      [-6.273, 5.569],
+      [-6.525, 5.631]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2706,22 +1561,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_29_UNVERIFIED",
      "ring": [
-      [
-       -6.258,
-       5.545
-      ],
-      [
-       -6.005,
-       5.484
-      ],
-      [
-       -5.979,
-       5.59
-      ],
-      [
-       -6.232,
-       5.652
-      ]
+      [-6.258, 5.545],
+      [-6.005, 5.484],
+      [-5.979, 5.59],
+      [-6.232, 5.652]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2732,22 +1575,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_30_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.707,
-       5.524
-      ],
-      [
-       -5.96,
-       5.586
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.707, 5.524],
+      [-5.96, 5.586]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2758,22 +1589,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_31_UNVERIFIED",
      "ring": [
-      [
-       -5.714,
-       5.413
-      ],
-      [
-       -5.461,
-       5.351
-      ],
-      [
-       -5.442,
-       5.429
-      ],
-      [
-       -5.695,
-       5.49
-      ]
+      [-5.714, 5.413],
+      [-5.461, 5.351],
+      [-5.442, 5.429],
+      [-5.695, 5.49]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2784,22 +1603,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_32_UNVERIFIED",
      "ring": [
-      [
-       -5.442,
-       5.347
-      ],
-      [
-       -5.189,
-       5.285
-      ],
-      [
-       -5.177,
-       5.334
-      ],
-      [
-       -5.43,
-       5.395
-      ]
+      [-5.442, 5.347],
+      [-5.189, 5.285],
+      [-5.177, 5.334],
+      [-5.43, 5.395]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2810,22 +1617,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_33_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.619,
-       5.26
-      ],
-      [
-       -4.871,
-       5.321
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.619, 5.26],
+      [-4.871, 5.321]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2836,22 +1631,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_34_UNVERIFIED",
      "ring": [
-      [
-       -4.353,
-       5.082
-      ],
-      [
-       -4.101,
-       5.021
-      ],
-      [
-       -4.096,
-       5.04
-      ],
-      [
-       -4.349,
-       5.101
-      ]
+      [-4.353, 5.082],
+      [-4.101, 5.021],
+      [-4.096, 5.04],
+      [-4.349, 5.101]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2862,22 +1645,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_35_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.81,
-       5.032
-      ],
-      [
-       -4.062,
-       5.094
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.81, 5.032],
+      [-4.062, 5.094]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2888,22 +1659,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_36_UNVERIFIED",
      "ring": [
-      [
-       -3.809,
-       4.95
-      ],
-      [
-       -3.557,
-       4.888
-      ],
-      [
-       -3.552,
-       4.908
-      ],
-      [
-       -3.804,
-       4.969
-      ]
+      [-3.809, 4.95],
+      [-3.557, 4.888],
+      [-3.552, 4.908],
+      [-3.804, 4.969]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2914,22 +1673,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_37_UNVERIFIED",
      "ring": [
-      [
-       -3.537,
-       4.884
-      ],
-      [
-       -3.284,
-       4.822
-      ],
-      [
-       -3.273,
-       4.871
-      ],
-      [
-       -3.525,
-       4.932
-      ]
+      [-3.537, 4.884],
+      [-3.284, 4.822],
+      [-3.273, 4.871],
+      [-3.525, 4.932]
      ],
      "z0": 139.28,
      "z1": 139.54,
@@ -2940,22 +1687,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_38_UNVERIFIED",
      "ring": [
-      [
-       -6.802,
-       5.677
-      ],
-      [
-       -6.549,
-       5.616
-      ],
-      [
-       -6.538,
-       5.664
-      ],
-      [
-       -6.79,
-       5.726
-      ]
+      [-6.802, 5.677],
+      [-6.549, 5.616],
+      [-6.538, 5.664],
+      [-6.79, 5.726]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -2966,22 +1701,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_39_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.728,
-       5.437
-      ],
-      [
-       -5.981,
-       5.498
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.728, 5.437],
+      [-5.981, 5.498]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -2990,32 +1713,16 @@
      "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
-      "step": [
-       0.2721,
-       -0.0661,
-       0.0
-      ]
+      "step": [0.2721, -0.0661, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_40_UNVERIFIED",
      "ring": [
-      [
-       -5.442,
-       5.347
-      ],
-      [
-       -5.189,
-       5.285
-      ],
-      [
-       -5.163,
-       5.392
-      ],
-      [
-       -5.416,
-       5.453
-      ]
+      [-5.442, 5.347],
+      [-5.189, 5.285],
+      [-5.163, 5.392],
+      [-5.416, 5.453]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3026,22 +1733,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_41_UNVERIFIED",
      "ring": [
-      [
-       -5.17,
-       5.28
-      ],
-      [
-       -4.917,
-       5.219
-      ],
-      [
-       -4.898,
-       5.297
-      ],
-      [
-       -5.151,
-       5.358
-      ]
+      [-5.17, 5.28],
+      [-4.917, 5.219],
+      [-4.898, 5.297],
+      [-5.151, 5.358]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3052,22 +1747,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_42_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.626,
-       5.231
-      ],
-      [
-       -4.879,
-       5.292
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.626, 5.231],
+      [-4.879, 5.292]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3078,22 +1761,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_43_UNVERIFIED",
      "ring": [
-      [
-       -4.625,
-       5.148
-      ],
-      [
-       -4.373,
-       5.087
-      ],
-      [
-       -4.347,
-       5.194
-      ],
-      [
-       -4.599,
-       5.255
-      ]
+      [-4.625, 5.148],
+      [-4.373, 5.087],
+      [-4.347, 5.194],
+      [-4.599, 5.255]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3104,22 +1775,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_44_UNVERIFIED",
      "ring": [
-      [
-       -4.353,
-       5.082
-      ],
-      [
-       -4.101,
-       5.021
-      ],
-      [
-       -4.096,
-       5.04
-      ],
-      [
-       -4.349,
-       5.101
-      ]
+      [-4.353, 5.082],
+      [-4.101, 5.021],
+      [-4.096, 5.04],
+      [-4.349, 5.101]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3130,22 +1789,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_45_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.817,
-       5.003
-      ],
-      [
-       -4.069,
-       5.065
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.817, 5.003],
+      [-4.069, 5.065]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3156,22 +1803,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_46_UNVERIFIED",
      "ring": [
-      [
-       -3.809,
-       4.95
-      ],
-      [
-       -3.557,
-       4.888
-      ],
-      [
-       -3.531,
-       4.995
-      ],
-      [
-       -3.783,
-       5.057
-      ]
+      [-3.809, 4.95],
+      [-3.557, 4.888],
+      [-3.531, 4.995],
+      [-3.783, 5.057]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3182,22 +1817,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_47_UNVERIFIED",
      "ring": [
-      [
-       -3.537,
-       4.884
-      ],
-      [
-       -3.284,
-       4.822
-      ],
-      [
-       -3.28,
-       4.842
-      ],
-      [
-       -3.532,
-       4.903
-      ]
+      [-3.537, 4.884],
+      [-3.284, 4.822],
+      [-3.28, 4.842],
+      [-3.532, 4.903]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3208,22 +1831,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_48_UNVERIFIED",
      "ring": [
-      [
-       -3.265,
-       4.818
-      ],
-      [
-       -3.012,
-       4.756
-      ],
-      [
-       -3.008,
-       4.776
-      ],
-      [
-       -3.26,
-       4.837
-      ]
+      [-3.265, 4.818],
+      [-3.012, 4.756],
+      [-3.008, 4.776],
+      [-3.26, 4.837]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3234,22 +1845,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_49_UNVERIFIED",
      "ring": [
-      [
-       -2.993,
-       4.751
-      ],
-      [
-       -2.74,
-       4.69
-      ],
-      [
-       -2.721,
-       4.768
-      ],
-      [
-       -2.974,
-       4.829
-      ]
+      [-2.993, 4.751],
+      [-2.74, 4.69],
+      [-2.721, 4.768],
+      [-2.974, 4.829]
      ],
      "z0": 139.56,
      "z1": 139.82,
@@ -3260,22 +1859,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_50_UNVERIFIED",
      "ring": [
-      [
-       -6.53,
-       5.611
-      ],
-      [
-       -6.277,
-       5.55
-      ],
-      [
-       -6.251,
-       5.657
-      ],
-      [
-       -6.504,
-       5.718
-      ]
+      [-6.53, 5.611],
+      [-6.277, 5.55],
+      [-6.251, 5.657],
+      [-6.504, 5.718]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3286,22 +1873,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_51_UNVERIFIED",
      "ring": [
-      [
-       -6.258,
-       5.545
-      ],
-      [
-       -6.005,
-       5.484
-      ],
-      [
-       -6.0,
-       5.503
-      ],
-      [
-       -6.253,
-       5.564
-      ]
+      [-6.258, 5.545],
+      [-6.005, 5.484],
+      [-6.0, 5.503],
+      [-6.253, 5.564]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3312,22 +1887,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_52_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.721,
-       5.466
-      ],
-      [
-       -5.974,
-       5.527
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.721, 5.466],
+      [-5.974, 5.527]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3338,22 +1901,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_53_UNVERIFIED",
      "ring": [
-      [
-       -5.714,
-       5.413
-      ],
-      [
-       -5.461,
-       5.351
-      ],
-      [
-       -5.442,
-       5.429
-      ],
-      [
-       -5.695,
-       5.49
-      ]
+      [-5.714, 5.413],
+      [-5.461, 5.351],
+      [-5.442, 5.429],
+      [-5.695, 5.49]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3364,22 +1915,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_54_UNVERIFIED",
      "ring": [
-      [
-       -5.442,
-       5.347
-      ],
-      [
-       -5.189,
-       5.285
-      ],
-      [
-       -5.184,
-       5.305
-      ],
-      [
-       -5.437,
-       5.366
-      ]
+      [-5.442, 5.347],
+      [-5.189, 5.285],
+      [-5.184, 5.305],
+      [-5.437, 5.366]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3390,22 +1929,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_55_UNVERIFIED",
      "ring": [
-      [
-       -5.17,
-       5.28
-      ],
-      [
-       -4.917,
-       5.219
-      ],
-      [
-       -4.912,
-       5.238
-      ],
-      [
-       -5.165,
-       5.3
-      ]
+      [-5.17, 5.28],
+      [-4.917, 5.219],
+      [-4.912, 5.238],
+      [-5.165, 5.3]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3416,22 +1943,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_56_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.64,
-       5.172
-      ],
-      [
-       -4.893,
-       5.234
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.64, 5.172],
+      [-4.893, 5.234]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3442,22 +1957,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_57_UNVERIFIED",
      "ring": [
-      [
-       -4.625,
-       5.148
-      ],
-      [
-       -4.373,
-       5.087
-      ],
-      [
-       -4.368,
-       5.106
-      ],
-      [
-       -4.621,
-       5.168
-      ]
+      [-4.625, 5.148],
+      [-4.373, 5.087],
+      [-4.368, 5.106],
+      [-4.621, 5.168]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3466,32 +1969,16 @@
      "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
-      "step": [
-       0.2721,
-       -0.0661,
-       0.0
-      ]
+      "step": [0.2721, -0.0661, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_58_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.824,
-       4.974
-      ],
-      [
-       -4.076,
-       5.035
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.824, 4.974],
+      [-4.076, 5.035]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3502,22 +1989,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_59_UNVERIFIED",
      "ring": [
-      [
-       -3.537,
-       4.884
-      ],
-      [
-       -3.284,
-       4.822
-      ],
-      [
-       -3.266,
-       4.9
-      ],
-      [
-       -3.518,
-       4.961
-      ]
+      [-3.537, 4.884],
+      [-3.284, 4.822],
+      [-3.266, 4.9],
+      [-3.518, 4.961]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3526,32 +2001,16 @@
      "unverified": "Joe's lobby photos 05 and 06 (#255), by eye: cubes of the donor wall, pattern by eye",
      "repeat": {
       "count": 2,
-      "step": [
-       0.2721,
-       -0.0661,
-       0.0
-      ]
+      "step": [0.2721, -0.0661, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_donor_cubes_60_UNVERIFIED",
      "ring": [
-      [
-       -2.993,
-       4.751
-      ],
-      [
-       -2.74,
-       4.69
-      ],
-      [
-       -2.728,
-       4.739
-      ],
-      [
-       -2.981,
-       4.8
-      ]
+      [-2.993, 4.751],
+      [-2.74, 4.69],
+      [-2.728, 4.739],
+      [-2.981, 4.8]
      ],
      "z0": 139.84,
      "z1": 140.1,
@@ -3562,22 +2021,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_61_UNVERIFIED",
      "ring": [
-      [
-       -6.802,
-       5.677
-      ],
-      [
-       -6.549,
-       5.616
-      ],
-      [
-       -6.523,
-       5.723
-      ],
-      [
-       -6.776,
-       5.784
-      ]
+      [-6.802, 5.677],
+      [-6.549, 5.616],
+      [-6.523, 5.723],
+      [-6.776, 5.784]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3588,22 +2035,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_62_UNVERIFIED",
      "ring": [
-      [
-       -5.986,
-       5.479
-      ],
-      [
-       -5.733,
-       5.417
-      ],
-      [
-       -5.707,
-       5.524
-      ],
-      [
-       -5.96,
-       5.586
-      ]
+      [-5.986, 5.479],
+      [-5.733, 5.417],
+      [-5.707, 5.524],
+      [-5.96, 5.586]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3614,22 +2049,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_63_UNVERIFIED",
      "ring": [
-      [
-       -4.897,
-       5.214
-      ],
-      [
-       -4.645,
-       5.153
-      ],
-      [
-       -4.64,
-       5.172
-      ],
-      [
-       -4.893,
-       5.234
-      ]
+      [-4.897, 5.214],
+      [-4.645, 5.153],
+      [-4.64, 5.172],
+      [-4.893, 5.234]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3640,22 +2063,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_64_UNVERIFIED",
      "ring": [
-      [
-       -4.625,
-       5.148
-      ],
-      [
-       -4.373,
-       5.087
-      ],
-      [
-       -4.354,
-       5.165
-      ],
-      [
-       -4.606,
-       5.226
-      ]
+      [-4.625, 5.148],
+      [-4.373, 5.087],
+      [-4.354, 5.165],
+      [-4.606, 5.226]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3666,22 +2077,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_65_UNVERIFIED",
      "ring": [
-      [
-       -4.353,
-       5.082
-      ],
-      [
-       -4.101,
-       5.021
-      ],
-      [
-       -4.075,
-       5.128
-      ],
-      [
-       -4.327,
-       5.189
-      ]
+      [-4.353, 5.082],
+      [-4.101, 5.021],
+      [-4.075, 5.128],
+      [-4.327, 5.189]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3692,22 +2091,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_66_UNVERIFIED",
      "ring": [
-      [
-       -4.081,
-       5.016
-      ],
-      [
-       -3.829,
-       4.955
-      ],
-      [
-       -3.81,
-       5.032
-      ],
-      [
-       -4.062,
-       5.094
-      ]
+      [-4.081, 5.016],
+      [-3.829, 4.955],
+      [-3.81, 5.032],
+      [-4.062, 5.094]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3718,22 +2105,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_67_UNVERIFIED",
      "ring": [
-      [
-       -3.809,
-       4.95
-      ],
-      [
-       -3.557,
-       4.888
-      ],
-      [
-       -3.552,
-       4.908
-      ],
-      [
-       -3.804,
-       4.969
-      ]
+      [-3.809, 4.95],
+      [-3.557, 4.888],
+      [-3.552, 4.908],
+      [-3.804, 4.969]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3744,22 +2119,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_68_UNVERIFIED",
      "ring": [
-      [
-       -3.265,
-       4.818
-      ],
-      [
-       -3.012,
-       4.756
-      ],
-      [
-       -2.993,
-       4.834
-      ],
-      [
-       -3.246,
-       4.895
-      ]
+      [-3.265, 4.818],
+      [-3.012, 4.756],
+      [-2.993, 4.834],
+      [-3.246, 4.895]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3770,22 +2133,10 @@
     {
      "name": "SW_CCOM_lobby_donor_cubes_69_UNVERIFIED",
      "ring": [
-      [
-       -2.993,
-       4.751
-      ],
-      [
-       -2.74,
-       4.69
-      ],
-      [
-       -2.714,
-       4.797
-      ],
-      [
-       -2.967,
-       4.858
-      ]
+      [-2.993, 4.751],
+      [-2.74, 4.69],
+      [-2.714, 4.797],
+      [-2.967, 4.858]
      ],
      "z0": 140.12,
      "z1": 140.38,
@@ -3796,22 +2147,10 @@
     {
      "name": "SW_CCOM_lobby_donor_screen_UNVERIFIED",
      "ring": [
-      [
-       -6.17,
-       5.524
-      ],
-      [
-       -5.811,
-       5.436
-      ],
-      [
-       -5.804,
-       5.466
-      ],
-      [
-       -6.163,
-       5.553
-      ]
+      [-6.17, 5.524],
+      [-5.811, 5.436],
+      [-5.804, 5.466],
+      [-6.163, 5.553]
      ],
      "z0": 139.35,
      "z1": 139.62,
@@ -3822,22 +2161,10 @@
     {
      "name": "SW_CCOM_lobby_seating_body_UNVERIFIED",
      "ring": [
-      [
-       -11.913,
-       15.682
-      ],
-      [
-       -11.331,
-       15.541
-      ],
-      [
-       -10.994,
-       16.926
-      ],
-      [
-       -11.577,
-       17.067
-      ]
+      [-11.913, 15.682],
+      [-11.331, 15.541],
+      [-10.994, 16.926],
+      [-11.577, 17.067]
      ],
      "z0": 137.55,
      "z1": 137.84,
@@ -3846,33 +2173,17 @@
      "unverified": "seating steps along the wood wall, two risers each, light grey granite, by eye, photo 01 (#255)",
      "repeat": {
       "count": 6,
-      "step": [
-       0.564,
-       -0.136,
-       0.3308
-      ],
+      "step": [0.564, -0.136, 0.3308],
       "keep_base": true
      }
     },
     {
      "name": "SW_CCOM_lobby_seating_tops_UNVERIFIED",
      "ring": [
-      [
-       -11.913,
-       15.682
-      ],
-      [
-       -11.331,
-       15.541
-      ],
-      [
-       -10.994,
-       16.926
-      ],
-      [
-       -11.577,
-       17.067
-      ]
+      [-11.913, 15.682],
+      [-11.331, 15.541],
+      [-10.994, 16.926],
+      [-11.577, 17.067]
      ],
      "z0": 137.84,
      "z1": 137.88,
@@ -3881,32 +2192,16 @@
      "unverified": "the seating steps' wood tops, by eye, photo 01 (#255)",
      "repeat": {
       "count": 6,
-      "step": [
-       0.564,
-       -0.136,
-       0.3308
-      ]
+      "step": [0.564, -0.136, 0.3308]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_0_body_UNVERIFIED",
      "ring": [
-      [
-       -12.231,
-       14.293
-      ],
-      [
-       -11.949,
-       14.224
-      ],
-      [
-       -11.613,
-       15.609
-      ],
-      [
-       -11.895,
-       15.678
-      ]
+      [-12.231, 14.293],
+      [-11.949, 14.224],
+      [-11.613, 15.609],
+      [-11.895, 15.678]
      ],
      "z0": 137.55,
      "z1": 137.675,
@@ -3915,33 +2210,17 @@
      "unverified": "stair, by eye, Joe's ledge photo (wood-clad body); light grey granite risers (photo 01, #255); its south half, the walking stair beside the seating (photo 01)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ],
+      "step": [0.282, -0.068, 0.1654],
       "keep_base": true
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_0_treads_UNVERIFIED",
      "ring": [
-      [
-       -12.25,
-       14.297
-      ],
-      [
-       -11.949,
-       14.224
-      ],
-      [
-       -11.613,
-       15.609
-      ],
-      [
-       -11.913,
-       15.682
-      ]
+      [-12.25, 14.297],
+      [-11.949, 14.224],
+      [-11.613, 15.609],
+      [-11.913, 15.682]
      ],
      "z0": 137.675,
      "z1": 137.715,
@@ -3950,32 +2229,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (oak treads); its south half, the walking stair beside the seating (photo 01)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_0_glass_UNVERIFIED",
      "ring": [
-      [
-       -12.226,
-       14.312
-      ],
-      [
-       -11.944,
-       14.244
-      ],
-      [
-       -11.939,
-       14.263
-      ],
-      [
-       -12.221,
-       14.332
-      ]
+      [-12.226, 14.312],
+      [-11.944, 14.244],
+      [-11.939, 14.263],
+      [-12.221, 14.332]
      ],
      "z0": 137.765,
      "z1": 138.715,
@@ -3984,32 +2247,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_0_rail_UNVERIFIED",
      "ring": [
-      [
-       -12.235,
-       14.273
-      ],
-      [
-       -11.954,
-       14.205
-      ],
-      [
-       -11.93,
-       14.302
-      ],
-      [
-       -12.212,
-       14.37
-      ]
+      [-12.235, 14.273],
+      [-11.954, 14.205],
+      [-11.93, 14.302],
+      [-12.212, 14.37]
      ],
      "z0": 138.715,
      "z1": 138.765,
@@ -4018,32 +2265,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_0_posts_UNVERIFIED",
      "ring": [
-      [
-       -12.235,
-       14.273
-      ],
-      [
-       -12.177,
-       14.259
-      ],
-      [
-       -12.158,
-       14.337
-      ],
-      [
-       -12.216,
-       14.351
-      ]
+      [-12.235, 14.273],
+      [-12.177, 14.259],
+      [-12.158, 14.337],
+      [-12.216, 14.351]
      ],
      "z0": 137.515,
      "z1": 138.765,
@@ -4052,32 +2283,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
      "repeat": {
       "count": 3,
-      "step": [
-       1.127,
-       -0.274,
-       0.6615
-      ]
+      "step": [1.127, -0.274, 0.6615]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_1_body_UNVERIFIED",
      "ring": [
-      [
-       -7.294,
-       13.093
-      ],
-      [
-       -7.012,
-       13.024
-      ],
-      [
-       -6.339,
-       15.794
-      ],
-      [
-       -6.621,
-       15.862
-      ]
+      [-7.294, 13.093],
+      [-7.012, 13.024],
+      [-6.339, 15.794],
+      [-6.621, 15.862]
      ],
      "z0": 137.55,
      "z1": 139.825,
@@ -4086,33 +2301,17 @@
      "unverified": "stair, by eye, Joe's ledge photo (wood-clad body); light grey granite risers (photo 01, #255)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ],
+      "step": [0.282, -0.068, 0.1654],
       "keep_base": true
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_1_treads_UNVERIFIED",
      "ring": [
-      [
-       -7.314,
-       13.098
-      ],
-      [
-       -7.012,
-       13.024
-      ],
-      [
-       -6.339,
-       15.794
-      ],
-      [
-       -6.641,
-       15.867
-      ]
+      [-7.314, 13.098],
+      [-7.012, 13.024],
+      [-6.339, 15.794],
+      [-6.641, 15.867]
      ],
      "z0": 139.825,
      "z1": 139.865,
@@ -4121,32 +2320,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (oak treads)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_1_glass_UNVERIFIED",
      "ring": [
-      [
-       -7.29,
-       13.112
-      ],
-      [
-       -7.008,
-       13.044
-      ],
-      [
-       -7.003,
-       13.063
-      ],
-      [
-       -7.285,
-       13.132
-      ]
+      [-7.29, 13.112],
+      [-7.008, 13.044],
+      [-7.003, 13.063],
+      [-7.285, 13.132]
      ],
      "z0": 139.915,
      "z1": 140.865,
@@ -4155,32 +2338,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (glass balustrade)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_1_rail_UNVERIFIED",
      "ring": [
-      [
-       -7.299,
-       13.074
-      ],
-      [
-       -7.017,
-       13.005
-      ],
-      [
-       -6.994,
-       13.102
-      ],
-      [
-       -7.275,
-       13.171
-      ]
+      [-7.299, 13.074],
+      [-7.017, 13.005],
+      [-6.994, 13.102],
+      [-7.275, 13.171]
      ],
      "z0": 140.865,
      "z1": 140.915,
@@ -4189,32 +2356,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (steel top rail)",
      "repeat": {
       "count": 12,
-      "step": [
-       0.282,
-       -0.068,
-       0.1654
-      ]
+      "step": [0.282, -0.068, 0.1654]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_1_posts_UNVERIFIED",
      "ring": [
-      [
-       -7.299,
-       13.074
-      ],
-      [
-       -7.241,
-       13.059
-      ],
-      [
-       -7.222,
-       13.137
-      ],
-      [
-       -7.28,
-       13.151
-      ]
+      [-7.299, 13.074],
+      [-7.241, 13.059],
+      [-7.222, 13.137],
+      [-7.28, 13.151]
      ],
      "z0": 139.665,
      "z1": 140.915,
@@ -4223,32 +2374,16 @@
      "unverified": "stair, by eye, Joe's ledge photo (steel posts)",
      "repeat": {
       "count": 3,
-      "step": [
-       1.127,
-       -0.274,
-       0.6615
-      ]
+      "step": [1.127, -0.274, 0.6615]
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_body_UNVERIFIED",
      "ring": [
-      [
-       -8.849,
-       13.471
-      ],
-      [
-       -7.294,
-       13.093
-      ],
-      [
-       -6.621,
-       15.862
-      ],
-      [
-       -8.176,
-       16.24
-      ]
+      [-8.849, 13.471],
+      [-7.294, 13.093],
+      [-6.621, 15.862],
+      [-8.176, 16.24]
      ],
      "z0": 137.55,
      "z1": 139.66,
@@ -4259,22 +2394,10 @@
     {
      "name": "SW_CCOM_lobby_stair_landing_top_UNVERIFIED",
      "ring": [
-      [
-       -8.849,
-       13.471
-      ],
-      [
-       -7.294,
-       13.093
-      ],
-      [
-       -6.621,
-       15.862
-      ],
-      [
-       -8.176,
-       16.24
-      ]
+      [-8.849, 13.471],
+      [-7.294, 13.093],
+      [-6.621, 15.862],
+      [-8.176, 16.24]
      ],
      "z0": 139.66,
      "z1": 139.7,
@@ -4285,22 +2408,10 @@
     {
      "name": "SW_CCOM_lobby_stair_landing_glass_UNVERIFIED",
      "ring": [
-      [
-       -8.844,
-       13.49
-      ],
-      [
-       -7.29,
-       13.112
-      ],
-      [
-       -7.285,
-       13.132
-      ],
-      [
-       -8.84,
-       13.51
-      ]
+      [-8.844, 13.49],
+      [-7.29, 13.112],
+      [-7.285, 13.132],
+      [-8.84, 13.51]
      ],
      "z0": 139.75,
      "z1": 140.7,
@@ -4311,22 +2422,10 @@
     {
      "name": "SW_CCOM_lobby_stair_landing_rail_UNVERIFIED",
      "ring": [
-      [
-       -8.854,
-       13.451
-      ],
-      [
-       -7.299,
-       13.074
-      ],
-      [
-       -7.275,
-       13.171
-      ],
-      [
-       -8.83,
-       13.549
-      ]
+      [-8.854, 13.451],
+      [-7.299, 13.074],
+      [-7.275, 13.171],
+      [-8.83, 13.549]
      ],
      "z0": 140.7,
      "z1": 140.75,
@@ -4335,50 +2434,12 @@
      "unverified": "stair, by eye, Joe's ledge photo"
     },
     {
-     "name": "SW_CCOM_newsroom_office_fascia_UNVERIFIED",
-     "ring": [
-      [
-       -12.584,
-       -15.363
-      ],
-      [
-       -11.224,
-       -15.693
-      ],
-      [
-       -6.548,
-       3.547
-      ],
-      [
-       -7.908,
-       3.877
-      ]
-     ],
-     "z0": 140.6,
-     "z1": 141.85,
-     "kind": "plaster",
-     "colour": "#ecebe6",
-     "unverified": "white band between the office fronts and the floor 2 windows, by eye, Joe's newsroom photos"
-    },
-    {
      "name": "SW_CCOM_newsroom_tvs_UNVERIFIED",
      "ring": [
-      [
-       -8.434,
-       2.05
-      ],
-      [
-       -8.357,
-       2.031
-      ],
-      [
-       -8.097,
-       3.1
-      ],
-      [
-       -8.175,
-       3.119
-      ]
+      [-8.434, 2.05],
+      [-8.357, 2.031],
+      [-8.097, 3.1],
+      [-8.175, 3.119]
      ],
      "z0": 140.85,
      "z1": 141.55,
@@ -4387,32 +2448,16 @@
      "unverified": "a row of about 12 TVs between the storeys, by eye, Joe's newsroom photos",
      "repeat": {
       "count": 12,
-      "step": [
-       -0.378,
-       -1.555,
-       0.0
-      ]
+      "step": [-0.378, -1.555, 0.0]
      }
     },
     {
      "name": "SW_CCOM_newsroom_office_mullions_UNVERIFIED",
      "ring": [
-      [
-       -7.869,
-       3.827
-      ],
-      [
-       -7.772,
-       3.803
-      ],
-      [
-       -7.753,
-       3.881
-      ],
-      [
-       -7.85,
-       3.904
-      ]
+      [-7.869, 3.827],
+      [-7.772, 3.803],
+      [-7.753, 3.881],
+      [-7.85, 3.904]
      ],
      "z0": 137.55,
      "z1": 140.6,
@@ -4421,66 +2466,16 @@
      "unverified": "dark red office fronts, by eye, Joe's newsroom photos",
      "repeat": {
       "count": 15,
-      "step": [
-       -0.334,
-       -1.374,
-       0.0
-      ]
-     }
-    },
-    {
-     "name": "SW_CCOM_newsroom_upper_mullions_UNVERIFIED",
-     "ring": [
-      [
-       -6.606,
-       3.52
-      ],
-      [
-       -6.508,
-       3.496
-      ],
-      [
-       -6.49,
-       3.574
-      ],
-      [
-       -6.587,
-       3.597
-      ]
-     ],
-     "z0": 141.85,
-     "z1": 144.3,
-     "kind": "metal",
-     "colour": "#6e1d22",
-     "unverified": "dark red floor 2 window frames, by eye, Joe's newsroom photos",
-     "repeat": {
-      "count": 15,
-      "step": [
-       -0.334,
-       -1.374,
-       0.0
-      ]
+      "step": [-0.334, -1.374, 0.0]
      }
     },
     {
      "name": "SW_CCOM_newsroom_front_transom_0_UNVERIFIED",
      "ring": [
-      [
-       -12.535,
-       -15.375
-      ],
-      [
-       -12.438,
-       -15.398
-      ],
-      [
-       -7.762,
-       3.842
-      ],
-      [
-       -7.859,
-       3.865
-      ]
+      [-12.535, -15.375],
+      [-12.438, -15.398],
+      [-7.762, 3.842],
+      [-7.859, 3.865]
      ],
      "z0": 137.55,
      "z1": 137.65,
@@ -4491,22 +2486,10 @@
     {
      "name": "SW_CCOM_newsroom_front_transom_1_UNVERIFIED",
      "ring": [
-      [
-       -12.535,
-       -15.375
-      ],
-      [
-       -12.438,
-       -15.398
-      ],
-      [
-       -7.762,
-       3.842
-      ],
-      [
-       -7.859,
-       3.865
-      ]
+      [-12.535, -15.375],
+      [-12.438, -15.398],
+      [-7.762, 3.842],
+      [-7.859, 3.865]
      ],
      "z0": 139.75,
      "z1": 139.83,
@@ -4517,22 +2500,10 @@
     {
      "name": "SW_CCOM_newsroom_front_transom_2_UNVERIFIED",
      "ring": [
-      [
-       -12.535,
-       -15.375
-      ],
-      [
-       -12.438,
-       -15.398
-      ],
-      [
-       -7.762,
-       3.842
-      ],
-      [
-       -7.859,
-       3.865
-      ]
+      [-12.535, -15.375],
+      [-12.438, -15.398],
+      [-7.762, 3.842],
+      [-7.859, 3.865]
      ],
      "z0": 140.5,
      "z1": 140.6,
@@ -4541,76 +2512,12 @@
      "unverified": "dark red frames, by eye, Joe's newsroom photos"
     },
     {
-     "name": "SW_CCOM_newsroom_front_transom_3_UNVERIFIED",
-     "ring": [
-      [
-       -11.272,
-       -15.682
-      ],
-      [
-       -11.175,
-       -15.705
-      ],
-      [
-       -6.499,
-       3.535
-      ],
-      [
-       -6.596,
-       3.558
-      ]
-     ],
-     "z0": 141.85,
-     "z1": 141.95,
-     "kind": "metal",
-     "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
-    },
-    {
-     "name": "SW_CCOM_newsroom_front_transom_4_UNVERIFIED",
-     "ring": [
-      [
-       -11.272,
-       -15.682
-      ],
-      [
-       -11.175,
-       -15.705
-      ],
-      [
-       -6.499,
-       3.535
-      ],
-      [
-       -6.596,
-       3.558
-      ]
-     ],
-     "z0": 144.2,
-     "z1": 144.3,
-     "kind": "metal",
-     "colour": "#6e1d22",
-     "unverified": "dark red frames, by eye, Joe's newsroom photos"
-    },
-    {
      "name": "SW_CCOM_newsroom_led_strips_UNVERIFIED",
      "ring": [
-      [
-       -19.645,
-       -11.177
-      ],
-      [
-       -19.548,
-       -11.201
-      ],
-      [
-       -15.769,
-       4.347
-      ],
-      [
-       -15.866,
-       4.37
-      ]
+      [-19.645, -11.177],
+      [-19.548, -11.201],
+      [-15.769, 4.347],
+      [-15.866, 4.37]
      ],
      "z0": 145.82,
      "z1": 145.86,
@@ -4619,110 +2526,16 @@
      "unverified": "LED strips under the dark ceiling, by eye, Joe's newsroom photos",
      "repeat": {
       "count": 4,
-      "step": [
-       2.138,
-       -0.52,
-       0.0
-      ]
+      "step": [2.138, -0.52, 0.0]
      }
-    },
-    {
-     "name": "SW_CCOM_adopted_wall_base_0_UNVERIFIED",
-     "ring": [
-      [
-       1.311,
-       11.279
-      ],
-      [
-       11.708,
-       8.753
-      ],
-      [
-       11.746,
-       8.908
-      ],
-      [
-       1.349,
-       11.435
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.71,
-     "kind": "plaster",
-     "colour": "#ebe9e4",
-     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway N wall' (bottom 137.70) down to floor 1 at 137.55"
-    },
-    {
-     "name": "SW_CCOM_adopted_wall_base_1_UNVERIFIED",
-     "ring": [
-      [
-       -0.352,
-       4.48
-      ],
-      [
-       10.045,
-       1.953
-      ],
-      [
-       10.083,
-       2.108
-      ],
-      [
-       -0.314,
-       4.635
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.71,
-     "kind": "plaster",
-     "colour": "#7d2228",
-     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red' (bottom 137.70) down to floor 1 at 137.55"
-    },
-    {
-     "name": "SW_CCOM_adopted_wall_base_2_UNVERIFIED",
-     "ring": [
-      [
-       10.045,
-       1.953
-      ],
-      [
-       11.017,
-       1.717
-      ],
-      [
-       11.052,
-       1.863
-      ],
-      [
-       10.081,
-       2.099
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.71,
-     "kind": "plaster",
-     "colour": "#7d2228",
-     "unverified": "fills the 0.15 m under the main model's 'NG 1F hallway S wall red W pier' (bottom 137.70) down to floor 1 at 137.55"
     },
     {
      "name": "SW_CCOM_adopted_wall_base_3_UNVERIFIED",
      "ring": [
-      [
-       1.252,
-       11.376
-      ],
-      [
-       1.407,
-       11.338
-      ],
-      [
-       2.021,
-       13.865
-      ],
-      [
-       1.866,
-       13.903
-      ]
+      [1.252, 11.376],
+      [1.407, 11.338],
+      [2.021, 13.865],
+      [1.866, 13.903]
      ],
      "z0": 137.55,
      "z1": 137.71,
@@ -4731,50 +2544,12 @@
      "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall N pier' (bottom 137.70) down to floor 1 at 137.55"
     },
     {
-     "name": "SW_CCOM_adopted_wall_base_4_UNVERIFIED",
-     "ring": [
-      [
-       -0.59,
-       3.797
-      ],
-      [
-       -0.444,
-       3.761
-      ],
-      [
-       -0.255,
-       4.539
-      ],
-      [
-       -0.401,
-       4.574
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.71,
-     "kind": "plaster",
-     "colour": "#ebe9e4",
-     "unverified": "fills the 0.15 m under the main model's 'NG atrium E wall S pier' (bottom 137.70) down to floor 1 at 137.55"
-    },
-    {
      "name": "SW_CCOM_adopted_wall_base_5_UNVERIFIED",
      "ring": [
-      [
-       -14.359,
-       17.774
-      ],
-      [
-       1.927,
-       13.816
-      ],
-      [
-       1.965,
-       13.971
-      ],
-      [
-       -14.321,
-       17.929
-      ]
+      [-14.359, 17.774],
+      [1.927, 13.816],
+      [1.965, 13.971],
+      [-14.321, 17.929]
      ],
      "z0": 137.55,
      "z1": 137.71,
@@ -4785,22 +2560,10 @@
     {
      "name": "SW_CCOM_adopted_wall_base_8_UNVERIFIED",
      "ring": [
-      [
-       -13.615,
-       17.572
-      ],
-      [
-       -3.14,
-       15.027
-      ],
-      [
-       -3.135,
-       15.046
-      ],
-      [
-       -13.61,
-       17.592
-      ]
+      [-13.615, 17.572],
+      [-3.14, 15.027],
+      [-3.135, 15.046],
+      [-13.61, 17.592]
      ],
      "z0": 137.55,
      "z1": 137.71,
@@ -4811,22 +2574,10 @@
     {
      "name": "SW_CCOM_adopted_wall_base_9_UNVERIFIED",
      "ring": [
-      [
-       30.292,
-       3.495
-      ],
-      [
-       33.586,
-       2.694
-      ],
-      [
-       33.624,
-       2.85
-      ],
-      [
-       30.33,
-       3.651
-      ]
+      [30.292, 3.495],
+      [33.586, 2.694],
+      [33.624, 2.85],
+      [30.33, 3.651]
      ],
      "z0": 137.55,
      "z1": 137.71,
@@ -4837,22 +2588,10 @@
     {
      "name": "SW_CCOM_adopted_wall_base_10_UNVERIFIED",
      "ring": [
-      [
-       30.233,
-       3.592
-      ],
-      [
-       30.379,
-       3.556
-      ],
-      [
-       30.544,
-       4.236
-      ],
-      [
-       30.399,
-       4.272
-      ]
+      [30.233, 3.592],
+      [30.379, 3.556],
+      [30.544, 4.236],
+      [30.399, 4.272]
      ],
      "z0": 137.55,
      "z1": 137.71,
@@ -4863,22 +2602,10 @@
     {
      "name": "SW_CCOM_hall_E_wall_S_UNVERIFIED",
      "ring": [
-      [
-       1.787,
-       14.128
-      ],
-      [
-       1.981,
-       14.08
-      ],
-      [
-       2.182,
-       14.906
-      ],
-      [
-       1.988,
-       14.954
-      ]
+      [1.787, 14.128],
+      [1.981, 14.08],
+      [2.182, 14.906],
+      [1.988, 14.954]
      ],
      "z0": 137.55,
      "z1": 146.0,
@@ -4889,24 +2616,12 @@
     {
      "name": "SW_CCOM_hall_E_wall_N_UNVERIFIED",
      "ring": [
-      [
-       2.413,
-       16.703
-      ],
-      [
-       2.607,
-       16.655
-      ],
-      [
-       4.78,
-       25.595
-      ],
-      [
-       4.585,
-       25.642
-      ]
+      [2.413, 16.703],
+      [2.607, 16.655],
+      [7.047, 34.924],
+      [6.853, 34.971]
      ],
-     "z0": 137.55,
+     "z0": 137.15,
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#ebe9e4",
@@ -4915,22 +2630,10 @@
     {
      "name": "SW_CCOM_hall_E_door_head_UNVERIFIED",
      "ring": [
-      [
-       1.988,
-       14.954
-      ],
-      [
-       2.182,
-       14.906
-      ],
-      [
-       2.607,
-       16.655
-      ],
-      [
-       2.413,
-       16.703
-      ]
+      [1.988, 14.954],
+      [2.182, 14.906],
+      [2.607, 16.655],
+      [2.413, 16.703]
      ],
      "z0": 140.0,
      "z1": 146.0,
@@ -4939,197 +2642,12 @@
      "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (double door, open)"
     },
     {
-     "name": "SW_CCOM_hall_N_wall_UNVERIFIED",
-     "ring": [
-      [
-       -11.637,
-       29.589
-      ],
-      [
-       4.78,
-       25.595
-      ],
-      [
-       4.827,
-       25.79
-      ],
-      [
-       -11.59,
-       29.783
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 146.0,
-     "kind": "plaster",
-     "colour": "#ebe9e4",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess"
-    },
-    {
-     "name": "SW_CCOM_hall_floor_UNVERIFIED",
-     "ring": [
-      [
-       -14.449,
-       18.078
-      ],
-      [
-       1.787,
-       14.128
-      ],
-      [
-       4.585,
-       25.642
-      ],
-      [
-       -11.695,
-       29.603
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.56,
-     "kind": "rubber",
-     "colour": "#4a3f3c",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (carpet)"
-    },
-    {
-     "name": "SW_CCOM_hall_stage_UNVERIFIED",
-     "ring": [
-      [
-       -14.514,
-       18.192
-      ],
-      [
-       0.839,
-       14.461
-      ],
-      [
-       1.335,
-       16.502
-      ],
-      [
-       -14.018,
-       20.233
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 138.0,
-     "kind": "wood",
-     "colour": "#5e4630",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (low stage)"
-    },
-    {
-     "name": "SW_CCOM_hall_tiers_UNVERIFIED",
-     "ring": [
-      [
-       -13.442,
-       21.95
-      ],
-      [
-       2.732,
-       18.014
-      ],
-      [
-       2.968,
-       18.986
-      ],
-      [
-       -13.209,
-       22.922
-      ]
-     ],
-     "z0": 137.55,
-     "z1": 137.73,
-     "kind": "rubber",
-     "colour": "#4a3f3c",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (raked tiers)",
-     "repeat": {
-      "count": 7,
-      "step": [
-       0.236,
-       0.972,
-       0.18
-      ],
-      "keep_base": true
-     }
-    },
-    {
-     "name": "SW_CCOM_hall_seats_UNVERIFIED",
-     "ring": [
-      [
-       -13.316,
-       22.275
-      ],
-      [
-       1.648,
-       18.638
-      ],
-      [
-       1.766,
-       19.124
-      ],
-      [
-       -13.198,
-       22.761
-      ]
-     ],
-     "z0": 137.73,
-     "z1": 138.48,
-     "kind": "plastic",
-     "colour": "#7a1f27",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (seat rows as low blocks)",
-     "repeat": {
-      "count": 7,
-      "step": [
-       0.236,
-       0.972,
-       0.18
-      ]
-     }
-    },
-    {
-     "name": "SW_CCOM_hall_screen_UNVERIFIED",
-     "ring": [
-      [
-       -12.59,
-       17.642
-      ],
-      [
-       -1.124,
-       14.856
-      ],
-      [
-       -1.109,
-       14.914
-      ],
-      [
-       -12.576,
-       17.701
-      ]
-     ],
-     "z0": 139.2,
-     "z1": 142.6,
-     "kind": "paint",
-     "colour": "#eef0f2",
-     "unverified": "Presentation Hall behind the lobby's wood wall (public description: to the left as you enter); size, rake and doors a guess (projection screen)"
-    },
-    {
      "name": "SW_CCOM_hall_E_wood_N_UNVERIFIED",
      "ring": [
-      [
-       2.61,
-       16.66
-      ],
-      [
-       3.602,
-       20.741
-      ],
-      [
-       3.621,
-       20.736
-      ],
-      [
-       2.629,
-       16.655
-      ]
+      [2.61, 16.66],
+      [3.602, 20.741],
+      [3.621, 20.736],
+      [2.629, 16.655]
      ],
      "z0": 137.55,
      "z1": 141.4,
@@ -5140,22 +2658,10 @@
     {
      "name": "SW_CCOM_hall_E_wood_S_UNVERIFIED",
      "ring": [
-      [
-       1.98,
-       14.08
-      ],
-      [
-       2.182,
-       14.911
-      ],
-      [
-       2.201,
-       14.906
-      ],
-      [
-       1.999,
-       14.075
-      ]
+      [1.98, 14.08],
+      [2.182, 14.911],
+      [2.201, 14.906],
+      [1.999, 14.075]
      ],
      "z0": 137.55,
      "z1": 141.4,
@@ -5166,22 +2672,10 @@
     {
      "name": "SW_CCOM_hall_E_door_frame_UNVERIFIED",
      "ring": [
-      [
-       2.406,
-       15.834
-      ],
-      [
-       2.607,
-       16.66
-      ],
-      [
-       2.636,
-       16.653
-      ],
-      [
-       2.435,
-       15.827
-      ]
+      [2.406, 15.834],
+      [2.607, 16.66],
+      [2.636, 16.653],
+      [2.435, 15.827]
      ],
      "z0": 139.64,
      "z1": 139.7,
@@ -5192,22 +2686,10 @@
     {
      "name": "SW_CCOM_hall_sign_UNVERIFIED",
      "ring": [
-      [
-       2.842,
-       17.53
-      ],
-      [
-       3.043,
-       18.356
-      ],
-      [
-       3.057,
-       18.352
-      ],
-      [
-       2.857,
-       17.526
-      ]
+      [2.842, 17.53],
+      [3.043, 18.356],
+      [3.057, 18.352],
+      [2.857, 17.526]
      ],
      "z0": 138.95,
      "z1": 139.35,
@@ -5218,22 +2700,10 @@
     {
      "name": "SW_CCOM_hall_sign_text_UNVERIFIED",
      "ring": [
-      [
-       2.88,
-       17.623
-      ],
-      [
-       3.034,
-       18.255
-      ],
-      [
-       3.037,
-       18.254
-      ],
-      [
-       2.883,
-       17.623
-      ]
+      [2.88, 17.623],
+      [3.034, 18.255],
+      [3.037, 18.254],
+      [2.883, 17.623]
      ],
      "z0": 139.06,
      "z1": 139.24,
@@ -5244,22 +2714,10 @@
     {
      "name": "SW_CCOM_stair_E_door_UNVERIFIED",
      "ring": [
-      [
-       2.124,
-       14.925
-      ],
-      [
-       2.313,
-       15.702
-      ],
-      [
-       2.361,
-       15.691
-      ],
-      [
-       2.172,
-       14.913
-      ]
+      [2.124, 14.925],
+      [2.313, 15.702],
+      [2.361, 15.691],
+      [2.172, 14.913]
      ],
      "z0": 137.55,
      "z1": 139.7,
@@ -5270,22 +2728,10 @@
     {
      "name": "SW_CCOM_stair_E_door_stripe_UNVERIFIED",
      "ring": [
-      [
-       2.208,
-       15.059
-      ],
-      [
-       2.231,
-       15.156
-      ],
-      [
-       2.235,
-       15.155
-      ],
-      [
-       2.212,
-       15.058
-      ]
+      [2.208, 15.059],
+      [2.231, 15.156],
+      [2.235, 15.155],
+      [2.212, 15.058]
      ],
      "z0": 137.7,
      "z1": 139.67999999999998,
@@ -5296,22 +2742,10 @@
     {
      "name": "SW_CCOM_stair_E_pier_UNVERIFIED",
      "ring": [
-      [
-       2.177,
-       15.735
-      ],
-      [
-       2.212,
-       15.881
-      ],
-      [
-       2.406,
-       15.834
-      ],
-      [
-       2.371,
-       15.688
-      ]
+      [2.177, 15.735],
+      [2.212, 15.881],
+      [2.406, 15.834],
+      [2.371, 15.688]
      ],
      "z0": 137.55,
      "z1": 146.0,
@@ -5322,22 +2756,10 @@
     {
      "name": "SW_CCOM_stair_E_pier_wood_UNVERIFIED",
      "ring": [
-      [
-       2.371,
-       15.688
-      ],
-      [
-       2.406,
-       15.834
-      ],
-      [
-       2.426,
-       15.829
-      ],
-      [
-       2.39,
-       15.683
-      ]
+      [2.371, 15.688],
+      [2.406, 15.834],
+      [2.426, 15.829],
+      [2.39, 15.683]
      ],
      "z0": 137.55,
      "z1": 141.4,
@@ -5348,22 +2770,10 @@
     {
      "name": "SW_CCOM_stair_E_sign_UNVERIFIED",
      "ring": [
-      [
-       2.394,
-       15.698
-      ],
-      [
-       2.422,
-       15.815
-      ],
-      [
-       2.43,
-       15.813
-      ],
-      [
-       2.402,
-       15.696
-      ]
+      [2.394, 15.698],
+      [2.422, 15.815],
+      [2.43, 15.813],
+      [2.402, 15.696]
      ],
      "z0": 138.9,
      "z1": 139.02,
@@ -5374,22 +2784,10 @@
     {
      "name": "SW_CCOM_hall_E_transom_UNVERIFIED",
      "ring": [
-      [
-       1.988,
-       14.958
-      ],
-      [
-       2.413,
-       16.707
-      ],
-      [
-       2.627,
-       16.655
-      ],
-      [
-       2.201,
-       14.906
-      ]
+      [1.988, 14.958],
+      [2.413, 16.707],
+      [2.627, 16.655],
+      [2.201, 14.906]
      ],
      "z0": 139.7,
      "z1": 140.0,
@@ -5400,22 +2798,10 @@
     {
      "name": "SW_CCOM_hall_E_wood_over_UNVERIFIED",
      "ring": [
-      [
-       2.182,
-       14.911
-      ],
-      [
-       2.607,
-       16.66
-      ],
-      [
-       2.627,
-       16.655
-      ],
-      [
-       2.201,
-       14.906
-      ]
+      [2.182, 14.911],
+      [2.607, 16.66],
+      [2.627, 16.655],
+      [2.201, 14.906]
      ],
      "z0": 140.0,
      "z1": 141.4,
@@ -5426,22 +2812,10 @@
     {
      "name": "SW_CCOM_hall_E_base_S_UNVERIFIED",
      "ring": [
-      [
-       1.999,
-       14.075
-      ],
-      [
-       2.201,
-       14.906
-      ],
-      [
-       2.211,
-       14.904
-      ],
-      [
-       2.009,
-       14.073
-      ]
+      [1.999, 14.075],
+      [2.201, 14.906],
+      [2.211, 14.904],
+      [2.009, 14.073]
      ],
      "z0": 137.55,
      "z1": 137.65,
@@ -5452,22 +2826,10 @@
     {
      "name": "SW_CCOM_hall_E_base_N_UNVERIFIED",
      "ring": [
-      [
-       2.627,
-       16.655
-      ],
-      [
-       3.619,
-       20.736
-      ],
-      [
-       3.628,
-       20.734
-      ],
-      [
-       2.636,
-       16.653
-      ]
+      [2.627, 16.655],
+      [3.619, 20.736],
+      [3.628, 20.734],
+      [2.636, 16.653]
      ],
      "z0": 137.55,
      "z1": 137.65,
@@ -5478,22 +2840,10 @@
     {
      "name": "SW_CCOM_hall_1040_plate_UNVERIFIED",
      "ring": [
-      [
-       2.642,
-       16.718
-      ],
-      [
-       2.661,
-       16.796
-      ],
-      [
-       2.667,
-       16.795
-      ],
-      [
-       2.648,
-       16.717
-      ]
+      [2.642, 16.718],
+      [2.661, 16.796],
+      [2.667, 16.795],
+      [2.648, 16.717]
      ],
      "z0": 138.95,
      "z1": 139.0,
@@ -5504,366 +2854,951 @@
     {
      "name": "SW_CCOM_hall_fire_alarm_UNVERIFIED",
      "ring": [
-      [
-       2.826,
-       17.476
-      ],
-      [
-       2.854,
-       17.593
-      ],
-      [
-       2.903,
-       17.581
-      ],
-      [
-       2.875,
-       17.464
-      ]
+      [2.826, 17.476],
+      [2.854, 17.593],
+      [2.903, 17.581],
+      [2.875, 17.464]
      ],
      "z0": 140.0,
      "z1": 140.15,
      "kind": "plastic",
      "colour": "#c8232c",
      "unverified": "Joe's photo 02 (#255), by eye: the fire alarm pull station"
+    },
+    {
+     "name": "SW_CCOM_lobby_feature_wall_UNVERIFIED",
+     "ring": [
+      [-7.502, 5.549],
+      [-2.449, 4.321],
+      [-2.388, 4.573],
+      [-7.44, 5.801]
+     ],
+     "z0": 137.55,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#b0262c",
+     "unverified": "red wall under the bridge level, by eye, Joe's ledge photo and photos 05, 06 (#255); it ends at the corridor beside the newsroom's offices, which both signs show open to the lobby"
+    },
+    {
+     "name": "SW_CCOM_atrium_E_wall_S_head_UNVERIFIED",
+     "ring": [
+      [-0.607, 3.852],
+      [-0.413, 3.805],
+      [-0.212, 4.631],
+      [-0.407, 4.678]
+     ],
+     "z0": 144.9,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the lobby's east wall over the floor 2 corridor's mouth"
+    },
+    {
+     "name": "SW_CCOM_newsroom_office_fascia_UNVERIFIED",
+     "ring": [
+      [-12.603, -15.358],
+      [-12.39, -15.41],
+      [-7.714, 3.83],
+      [-7.927, 3.882]
+     ],
+     "z0": 140.6,
+     "z1": 141.85,
+     "kind": "plaster",
+     "colour": "#ecebe6",
+     "unverified": "white band between the office fronts and the floor 2 windows, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_upper_mullions_UNVERIFIED",
+     "ring": [
+      [-7.869, 3.827],
+      [-7.771, 3.803],
+      [-7.753, 3.881],
+      [-7.85, 3.904]
+     ],
+     "z0": 141.85,
+     "z1": 144.3,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red floor 2 window frames, by eye, Joe's newsroom photos",
+     "repeat": {
+      "count": 15,
+      "step": [-0.334, -1.374, 0.0]
+     }
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_3_UNVERIFIED",
+     "ring": [
+      [-12.535, -15.375],
+      [-12.438, -15.398],
+      [-7.762, 3.842],
+      [-7.859, 3.865]
+     ],
+     "z0": 141.85,
+     "z1": 141.95,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_transom_4_UNVERIFIED",
+     "ring": [
+      [-12.535, -15.375],
+      [-12.438, -15.398],
+      [-7.762, 3.842],
+      [-7.859, 3.865]
+     ],
+     "z0": 144.2,
+     "z1": 144.3,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "dark red frames, by eye, Joe's newsroom photos"
+    },
+    {
+     "name": "SW_CCOM_hallway_red_wall_0_UNVERIFIED",
+     "ring": [
+      [0.602, 4.382],
+      [5.645, 3.156],
+      [5.65, 3.176],
+      [0.607, 4.401]
+     ],
+     "z0": 137.55,
+     "z1": 141.44,
+     "kind": "plaster",
+     "colour": "#b0262c",
+     "unverified": "the red wall on the hallway's south side, by eye, as the main model has it from Joe's photos; its one door from the official level 1 plan"
+    },
+    {
+     "name": "SW_CCOM_hallway_red_wall_1_UNVERIFIED",
+     "ring": [
+      [6.636, 2.915],
+      [13.263, 1.305],
+      [13.268, 1.324],
+      [6.641, 2.935]
+     ],
+     "z0": 137.55,
+     "z1": 141.44,
+     "kind": "plaster",
+     "colour": "#b0262c",
+     "unverified": "the red wall on the hallway's south side, by eye, as the main model has it from Joe's photos; its one door from the official level 1 plan"
+    },
+    {
+     "name": "SW_CCOM_hallway_red_wall_2_UNVERIFIED",
+     "ring": [
+      [5.645, 3.156],
+      [6.636, 2.915],
+      [6.641, 2.935],
+      [5.65, 3.176]
+     ],
+     "z0": 139.7,
+     "z1": 141.44,
+     "kind": "plaster",
+     "colour": "#b0262c",
+     "unverified": "the red wall on the hallway's south side, by eye, as the main model has it from Joe's photos; its one door from the official level 1 plan"
+    },
+    {
+     "name": "SW_CCOM_hall_N_wall_UNVERIFIED",
+     "ring": [
+      [-9.422, 38.72],
+      [7.0, 34.729],
+      [7.047, 34.924],
+      [-9.375, 38.915]
+     ],
+     "z0": 137.15,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#2a211d",
+     "unverified": "Presentation Hall: turned and sized from the university's level 1 plan (stage at the north end, control room behind the last row)"
+    },
+    {
+     "name": "SW_CCOM_hall_control_lid_UNVERIFIED",
+     "ring": [
+      [-14.404, 18.011],
+      [1.775, 14.079],
+      [2.673, 17.772],
+      [-13.507, 21.704]
+     ],
+     "z0": 141.0,
+     "z1": 141.06,
+     "kind": "plaster",
+     "colour": "#d8d6d0",
+     "unverified": "Presentation Hall: turned and sized from the university's level 1 plan (stage at the north end, control room behind the last row); the ceiling over the control room and the ways in"
+    },
+    {
+     "name": "SW_CCOM_NE_stair_low_flight_UNVERIFIED",
+     "ring": [
+      [21.408, -4.225],
+      [21.724, -4.302],
+      [22.09, -2.796],
+      [21.774, -2.719]
+     ],
+     "z0": 137.55,
+     "z1": 137.7154,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "the north-east stair: two flights with a landing at the east end, from both signs; step count and finish by eye",
+     "repeat": {
+      "count": 12,
+      "step": [0.316, -0.077, 0.16538],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_NE_stair_landing_UNVERIFIED",
+     "ring": [
+      [25.197, -5.146],
+      [27.675, -5.748],
+      [28.443, -2.59],
+      [25.965, -1.988]
+     ],
+     "z0": 137.55,
+     "z1": 139.7,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "the north-east stair: two flights with a landing at the east end, from both signs; step count and finish by eye"
+    },
+    {
+     "name": "SW_CCOM_NE_stair_high_flight_UNVERIFIED",
+     "ring": [
+      [25.283, -3.418],
+      [25.599, -3.494],
+      [25.965, -1.988],
+      [25.649, -1.911]
+     ],
+     "z0": 137.55,
+     "z1": 139.8654,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "the north-east stair: two flights with a landing at the east end, from both signs; step count and finish by eye",
+     "repeat": {
+      "count": 12,
+      "step": [-0.316, 0.077, 0.16538],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_NE_stair_spine_UNVERIFIED",
+     "ring": [
+      [21.774, -2.719],
+      [25.563, -3.64],
+      [25.599, -3.494],
+      [21.809, -2.573]
+     ],
+     "z0": 137.55,
+     "z1": 144.86,
+     "kind": "plaster",
+     "colour": "#d6d0c6",
+     "unverified": "the north-east stair: two flights with a landing at the east end, from both signs; step count and finish by eye"
+    },
+    {
+     "name": "SW_CCOM_NE_stair_guard_UNVERIFIED",
+     "ring": [
+      [21.369, -4.216],
+      [21.408, -4.225],
+      [21.774, -2.719],
+      [21.735, -2.71]
+     ],
+     "z0": 141.85,
+     "z1": 142.95,
+     "kind": "metal",
+     "colour": "#8a8d90",
+     "unverified": "the north-east stair: two flights with a landing at the east end, from both signs; step count and finish by eye"
     }
    ],
    "rooms": [
     {
      "number": "1000",
-     "at": [
-      -22.75,
-      -17.84
-     ]
+     "at": [-22.75, -17.84]
     },
     {
      "number": "1002",
-     "at": [
-      -15.454,
-      -3.036
-     ]
+     "at": [-13.857, -6.203]
     },
     {
      "number": "1002A",
-     "at": [
-      -5.73,
-      0.981
-     ]
+     "at": [-6.773, 0.926]
     },
     {
      "number": "1002B1",
-     "at": [
-      -6.935,
-      -3.975
-     ]
+     "at": [-9.18, -5.59]
     },
     {
      "number": "1002B",
-     "at": [
-      -9.718,
-      -8.65
-     ]
+     "at": [-9.694, -8.553]
     },
     {
      "number": "1002B2",
-     "at": [
-      -7.094,
-      -9.287
-     ]
+     "at": [-7.792, -10.044]
     },
     {
      "number": "1002B3",
-     "at": [
-      -9.084,
-      -12.817
-     ]
+     "at": [-11.214, -13.535]
     },
     {
      "number": "1005",
-     "at": [
-      -1.218,
-      -17.713
-     ]
+     "at": [-1.525, -18.977]
     },
     {
      "number": "1005A",
-     "at": [
-      -0.179,
-      -13.438
-     ]
+     "at": [-0.299, -13.511]
     },
     {
      "number": "1005B",
-     "at": [
-      9.707,
-      -19.34
-     ]
+     "at": [6.532, -19.7]
     },
     {
      "number": "1009",
-     "at": [
-      0.02,
-      -10.502
-     ]
+     "at": [-0.933, -9.344]
     },
     {
      "number": "1011",
-     "at": [
-      3.9,
-      -3.006
-     ]
+     "at": [1.966, -7.579]
     },
     {
      "number": "1011A",
-     "at": [
-      11.161,
-      -0.654
-     ]
+     "at": [10.484, -0.901]
     },
     {
      "number": "1011B",
-     "at": [
-      4.782,
-      -11.659
-     ]
+     "at": [5.359, -10.976]
     },
     {
      "number": "1020",
-     "at": [
-      19.357,
-      -11.394
-     ]
+     "at": [13.894, -10.581]
     },
     {
      "number": "1021",
-     "at": [
-      10.264,
-      -4.347
-     ]
+     "at": [11.325, -3.37]
     },
     {
      "number": "1023",
-     "at": [
-      8.8,
-      -10.371
-     ]
+     "at": [8.892, -13.378]
     },
     {
      "number": "1040",
-     "at": [
-      -5.462,
-      21.987
-     ]
+     "at": [-2.844, 30.432]
     }
-   ]
+   ],
+   "fitout": [
+    {
+     "kind": "auditorium",
+     "at": [-5.394, 19.938],
+     "face": 76.34,
+     "half_width": 8.3,
+     "depth": 17.3
+    },
+    {
+     "kind": "desk",
+     "at": [-5.713, 18.626],
+     "face": 76.34,
+     "count": 5,
+     "pitch": 1.6,
+     "monitor": 2,
+     "depth": 0.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-10.651, 17.15],
+      [-2.003, 15.049],
+      [-1.129, 18.644],
+      [-9.777, 20.746]
+     ],
+     "colour": "#6b7078"
+    },
+    {
+     "kind": "u_desk",
+     "at": [-13.672, 2.602],
+     "face": 256.34,
+     "width": 7.6,
+     "depth": 7.4
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-8.493, 0.623],
+      [-3.732, -0.534],
+      [-2.976, 2.576],
+      [-7.737, 3.733]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-10.311, -6.859],
+      [-5.55, -8.016],
+      [-3.767, -0.68],
+      [-8.528, 0.478]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-11.114, -10.163],
+      [-6.353, -11.32],
+      [-5.597, -8.21],
+      [-10.359, -7.053]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-12.319, -15.118],
+      [-7.557, -16.276],
+      [-6.4, -11.514],
+      [-11.162, -10.357]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [-5.556, 2.122],
+     "face": 76.34,
+     "count": 2
+    },
+    {
+     "kind": "cabinet",
+     "at": [-3.639, 0.061],
+     "face": 166.34,
+     "height": 1.1
+    },
+    {
+     "kind": "table",
+     "at": [-7.085, -3.321],
+     "face": -13.66,
+     "width": 3.6,
+     "depth": 1.2,
+     "seats": 5,
+     "ends": 1,
+     "chair": "#2f3a4a"
+    },
+    {
+     "kind": "display",
+     "at": [-6.196, -0.089],
+     "face": 256.34,
+     "width": 1.9
+    },
+    {
+     "kind": "cabinet",
+     "at": [-5.953, -9.462],
+     "face": 166.34,
+     "width": 1.8
+    },
+    {
+     "kind": "desk",
+     "at": [-7.232, -8.585],
+     "face": 76.34,
+     "width": 1.3
+    },
+    {
+     "kind": "desk",
+     "at": [-8.892, -12.452],
+     "face": -13.66,
+     "count": 2,
+     "rows": 1,
+     "pitch": 1.9
+    },
+    {
+     "kind": "desk",
+     "at": [-9.412, -14.59],
+     "face": 76.34,
+     "width": 1.4
+    },
+    {
+     "kind": "cabinet",
+     "at": [-8.517, -15.991],
+     "face": 76.34,
+     "width": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-2.095, -7.775],
+      [7.039, -9.995],
+      [9.92, 1.86],
+      [0.786, 4.08]
+     ],
+     "colour": "#6b7078"
+    },
+    {
+     "kind": "bench",
+     "at": [4.238, -2.677],
+     "face": 76.34,
+     "count": 3,
+     "rows": 4,
+     "pitch": 2.1,
+     "row_pitch": 1.75,
+     "seats": 2,
+     "width": 1.8
+    },
+    {
+     "kind": "display",
+     "at": [3.125, 3.542],
+     "face": 256.34,
+     "width": 2.4
+    },
+    {
+     "kind": "display",
+     "at": [8.178, 2.314],
+     "face": 256.34,
+     "width": 2.4
+    },
+    {
+     "kind": "desk",
+     "at": [1.574, 2.242],
+     "face": 256.34
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-3.005, -11.516],
+      [2.194, -12.78],
+      [3.056, -9.233],
+      [-2.143, -7.969]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [0.197, -11.471],
+     "face": 256.34,
+     "count": 2,
+     "pitch": 2.0
+    },
+    {
+     "kind": "cabinet",
+     "at": [2.737, -10.545],
+     "face": 166.34,
+     "width": 1.8
+    },
+    {
+     "kind": "cabinet",
+     "at": [4.295, -13.239],
+     "face": 76.34,
+     "count": 2,
+     "pitch": 1.9,
+     "width": 1.8
+    },
+    {
+     "kind": "cabinet",
+     "at": [2.837, -10.981],
+     "face": -13.66,
+     "width": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [9.444, -1.369],
+      [12.262, -2.054],
+      [13.029, 1.104],
+      [10.211, 1.789]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [11.736, 0.441],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [10.034, 1.06],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [8.487, -5.304],
+      [11.305, -5.989],
+      [12.215, -2.248],
+      [9.397, -1.563]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [9.539, -4.788],
+     "face": 256.34,
+     "width": 1.5
+    },
+    {
+     "kind": "desk",
+     "at": [9.845, -3.319],
+     "face": 166.34,
+     "width": 1.5
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [6.421, -13.807],
+      [9.239, -14.492],
+      [11.258, -6.184],
+      [8.44, -5.499]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [8.192, -10.121],
+     "face": 166.34,
+     "count": 4,
+     "pitch": 1.75,
+     "width": 1.5
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [11.668, -15.082],
+      [24.495, -18.199],
+      [26.927, -8.191],
+      [14.101, -5.074]
+     ],
+     "colour": "#8d857a"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [15.704, -5.463],
+      [26.927, -8.191],
+      [27.482, -5.907],
+      [16.259, -3.18]
+     ],
+     "colour": "#8d857a"
+    },
+    {
+     "kind": "table",
+     "at": [19.667, -10.543],
+     "face": 76.34,
+     "count": 2,
+     "rows": 3,
+     "width": 3.0,
+     "depth": 1.2,
+     "seats": 4,
+     "pitch": 4.6,
+     "row_pitch": 3.4
+    },
+    {
+     "kind": "display",
+     "at": [18.179, -16.664],
+     "face": 76.34,
+     "width": 2.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [25.442, -5.411],
+     "face": 256.34,
+     "count": 2,
+     "pitch": 1.9,
+     "width": 1.8,
+     "height": 1.1
+    },
+    {
+     "kind": "cabinet",
+     "at": [-2.007, -12.067],
+     "face": 256.34,
+     "count": 1,
+     "width": 1.8
+    },
+    {
+     "kind": "cabinet",
+     "at": [1.88, -13.012],
+     "face": 256.34,
+     "count": 1,
+     "width": 1.8
+    },
+    {
+     "kind": "sofa",
+     "at": [-2.518, -15.442],
+     "face": -13.66,
+     "width": 2.0,
+     "colour": "#8b8f94"
+    },
+    {
+     "kind": "sofa",
+     "at": [0.98, -16.292],
+     "face": 166.34,
+     "width": 2.0,
+     "colour": "#d3702f"
+    },
+    {
+     "kind": "low_table",
+     "at": [-0.769, -15.867],
+     "face": 76.34
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-3.576, -16.832],
+      [1.282, -18.012],
+      [1.944, -15.292],
+      [-2.915, -14.111]
+     ],
+     "colour": "#4c5058"
+    },
+    {
+     "kind": "table",
+     "at": [10.916, -16.906],
+     "face": 76.34,
+     "count": 3,
+     "width": 3.0,
+     "depth": 1.2,
+     "seats": 4,
+     "pitch": 5.4
+    },
+    {
+     "kind": "display",
+     "at": [8.007, -14.48],
+     "face": 256.34,
+     "width": 2.4
+    },
+    {
+     "kind": "lift_door",
+     "at": [18.415, -0.873],
+     "face": 76.34
+    },
+    {
+     "kind": "sofa",
+     "at": [17.286, 8.457],
+     "face": 256.34,
+     "count": 3,
+     "pitch": 3.6,
+     "width": 2.2,
+     "colour": "#8b8f94"
+    },
+    {
+     "kind": "low_table",
+     "at": [16.979, 7.194],
+     "face": 256.34,
+     "count": 3,
+     "pitch": 3.6
+    },
+    {
+     "kind": "sofa",
+     "at": [25.959, 2.644],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 2.8,
+     "width": 2.0,
+     "colour": "#d3702f"
+    },
+    {
+     "kind": "low_table",
+     "at": [24.598, 2.975],
+     "face": -13.66,
+     "count": 2,
+     "pitch": 2.8
+    },
+    {
+     "kind": "table",
+     "at": [19.869, 2.992],
+     "face": 76.34,
+     "width": 2.0,
+     "seats": 3
+    },
+    {
+     "kind": "light",
+     "at": [20.893, 2.126],
+     "face": -13.66,
+     "count": 1,
+     "rows": 1,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [21.743, 5.624],
+     "face": -13.66,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [5.834, 20.193],
+     "face": 76.34,
+     "length": 15.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-3.451, -6.365],
+     "face": 76.34,
+     "length": 20.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [12.696, -5.35],
+     "face": 76.34,
+     "length": 11.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [3.9, -3.006],
+     "face": -13.66,
+     "count": 3,
+     "pitch": 3.4,
+     "length": 7.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [19.472, -10.495],
+     "face": -13.66,
+     "count": 3,
+     "pitch": 3.4,
+     "length": 10.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.603, -19.043],
+     "face": -13.66,
+     "count": 2,
+     "pitch": 3.4,
+     "length": 14.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-6.961, -3.66],
+     "face": 76.34,
+     "length": 5.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-9.299, -13.28],
+     "face": 76.34,
+     "length": 3.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-5.686, 1.588],
+     "face": -13.66,
+     "length": 3.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [8.894, -9.983],
+     "face": 76.34,
+     "length": 7.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [0.044, -10.405],
+     "face": -13.66,
+     "length": 3.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.405, -3.764],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [11.279, -0.168],
+     "face": 76.34,
+     "length": 2.2,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-0.863, -16.256],
+     "face": -13.66,
+     "length": 4.0,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [-6.032, 17.314],
+     "face": -13.66,
+     "length": 7.0,
+     "height": 3.4
+    },
+    {
+     "kind": "light",
+     "at": [0.378, 16.374],
+     "face": 76.34,
+     "length": 2.0,
+     "height": 3.4
+    }
+   ],
+   "top": 137.55
   },
   {
    "name": "CCOM_F2",
    "level": 2,
    "floor": 141.8,
    "ceiling": 144.86,
-   "evidence": "ccom_floor2_plan_joe_20261128.jpg (Joe's floor 2 sign), ccom_lobby_from_f2_ledge_joe_20261128.jpg (Joe)",
-   "unverified": "Joe's floor 2 sign, registered to the shell by a homography (median 0.50 m on the outline); doors and studio corner angles not drawn",
+   "evidence": "ccom_floor2_plan_joe (Joe's floor 2 sign, 28 Nov. and 26 Dec. 2026: its grey area is the open space over the newsroom), ccom_lobby_from_f2_ledge_joe_20261128.jpg (Joe)",
+   "unverified": "Joe's floor 2 sign, turned 180 degrees and laid over the level 1 plan by the columns both floors share (within 0.4 m); the south row 0.8 m less deep than on the sign, up to the shell's south wall; heights by eye; furniture is a guess by the size of each room",
    "outline": [
-    [
-     -9.968,
-     39.463
-    ],
-    [
-     -14.088,
-     22.224
-    ],
-    [
-     -17.949,
-     23.147
-    ],
-    [
-     -19.198,
-     17.918
-    ],
-    [
-     -17.795,
-     17.583
-    ],
-    [
-     -20.052,
-     8.139
-    ],
-    [
-     -17.594,
-     7.551
-    ],
-    [
-     -24.603,
-     -21.783
-    ],
-    [
-     -13.88,
-     -24.41
-    ],
-    [
-     -12.358,
-     -18.088
-    ],
-    [
-     -10.567,
-     -18.515
-    ],
-    [
-     18.319,
-     -25.418
-    ],
-    [
-     20.109,
-     -17.926
-    ],
-    [
-     24.88,
-     -19.09
-    ],
-    [
-     28.57,
-     -3.98
-    ],
-    [
-     31.94,
-     -4.8
-    ],
-    [
-     34.27,
-     4.75
-    ],
-    [
-     34.56,
-     5.71
-    ],
-    [
-     12.62,
-     10.74
-    ],
-    [
-     17.57,
-     32.01
-    ],
-    [
-     12.983,
-     33.053
-    ],
-    [
-     13.192,
-     33.929
-    ]
+    [-9.968, 39.463],
+    [-14.088, 22.224],
+    [-17.949, 23.147],
+    [-19.198, 17.918],
+    [-17.795, 17.583],
+    [-20.052, 8.139],
+    [-17.594, 7.551],
+    [-24.603, -21.783],
+    [-13.88, -24.41],
+    [-12.358, -18.088],
+    [-10.567, -18.515],
+    [18.319, -25.418],
+    [20.109, -17.926],
+    [24.88, -19.09],
+    [28.57, -3.98],
+    [31.94, -4.8],
+    [34.27, 4.75],
+    [34.56, 5.71],
+    [12.62, 10.74],
+    [17.57, 32.01],
+    [12.983, 33.053],
+    [13.192, 33.929]
    ],
    "inside": [
-    [
-     -9.407,
-     38.877
-    ],
-    [
-     -13.526,
-     21.642
-    ],
-    [
-     -17.62,
-     22.62
-    ],
-    [
-     -18.666,
-     18.243
-    ],
-    [
-     -16.945,
-     17.832
-    ],
-    [
-     -19.225,
-     8.291
-    ],
-    [
-     -16.851,
-     7.724
-    ],
-    [
-     -21.769,
-     -12.857
-    ],
-    [
-     -11.35,
-     -15.43
-    ],
-    [
-     -11.926,
-     -17.779
-    ],
-    [
-     -10.476,
-     -18.126
-    ],
-    [
-     18.062,
-     -24.945
-    ],
-    [
-     19.84,
-     -17.504
-    ],
-    [
-     24.62,
-     -18.67
-    ],
-    [
-     28.31,
-     -3.56
-    ],
-    [
-     31.68,
-     -4.38
-    ],
-    [
-     33.93,
-     4.84
-    ],
-    [
-     34.12,
-     5.45
-    ],
-    [
-     12.2,
-     10.48
-    ],
-    [
-     17.15,
-     31.74
-    ],
-    [
-     12.496,
-     32.738
-    ],
-    [
-     12.7,
-     33.594
-    ]
+    [-9.407, 38.877],
+    [-13.526, 21.642],
+    [-17.62, 22.62],
+    [-18.666, 18.243],
+    [-16.945, 17.832],
+    [-19.225, 8.291],
+    [-16.851, 7.724],
+    [-21.769, -12.857],
+    [-11.35, -15.43],
+    [-11.926, -17.779],
+    [-10.476, -18.126],
+    [18.062, -24.945],
+    [19.84, -17.504],
+    [24.62, -18.67],
+    [28.31, -3.56],
+    [31.68, -4.38],
+    [33.93, 4.84],
+    [34.12, 5.45],
+    [12.2, 10.48],
+    [17.15, 31.74],
+    [12.496, 32.738],
+    [12.7, 33.594]
    ],
    "keep_out": [
     {
      "name": "newsroom_mezzanine",
      "ring": [
-      [
-       -24.633,
-       -12.434
-      ],
-      [
-       -12.535,
-       -15.375
-      ],
-      [
-       -7.883,
-       3.768
-      ],
-      [
-       -19.957,
-       6.806
-      ]
+      [-24.633, -12.434],
+      [-12.535, -15.375],
+      [-7.883, 3.768],
+      [-19.957, 6.806]
      ],
      "objects": "the newsroom's double-height volume over the studio: its lighting grid, cable trays and ceiling (adopt.json as_is)",
      "why": "the newsroom's double-height volume up to the office stack (floor 2 sign: open to below west of u -7.2)"
@@ -5871,45 +3806,22 @@
     {
      "name": "atrium_T1",
      "ring": [
-      [
-       -19.18,
-       8.28
-      ],
-      [
-       13.46,
-       0.32
-      ],
-      [
-       16.25,
-       11.79
-      ],
-      [
-       -16.39,
-       19.74
-      ]
+      [-19.12, 8.64],
+      [-2.193, 4.526],
+      [-0.164, 4.619],
+      [2.103, 13.948],
+      [-16.719, 18.522]
      ],
-     "objects": "NG_CCOM_1F_open_floor_20261030ng, NH, NI, NJ, NK, NO, NP, NS, OC, OD, OE collections after transform T1",
-     "why": "atrium, stair, hallway, N classroom and 2F lounge of the main model, moved square to the shell (T1); their room walls are rebuilt from the same positions"
+     "objects": "the lobby's upper half: bridge, landing, glass rails, wood wall",
+     "why": "the two-storey lobby of the main model up to the hallway's west end; the hallway and the lounge's walls are built here from the floor 2 sign"
     },
     {
      "name": "east_bay",
      "ring": [
-      [
-       28.734,
-       -2.661
-      ],
-      [
-       32.33,
-       -3.535
-      ],
-      [
-       33.888,
-       2.878
-      ],
-      [
-       30.293,
-       3.752
-      ]
+      [28.734, -2.661],
+      [32.33, -3.535],
+      [33.888, 2.878],
+      [30.293, 3.752]
      ],
      "objects": [
       "NG double-height N wall",
@@ -5951,985 +3863,664 @@
     {
      "name": "SW_CCOM_F2_stack_W_glazed_UNVERIFIED",
      "path": [
-      [
-       -11.224,
-       -15.693
-      ],
-      [
-       -6.13,
-       5.267
-      ]
+      [-12.357, -14.852],
+      [-7.386, 5.603]
      ],
      "thickness": 0.06,
      "glazed": true
     },
     {
-     "name": "SW_CCOM_F2_stack_E_UNVERIFIED",
-     "path": [
-      [
-       -6.074,
-       -16.945
-      ],
-      [
-       -0.98,
-       4.015
-      ]
-     ],
-     "thickness": 0.25,
-     "openings": [
-      {
-       "at": [
-        -5.589,
-        -14.953
-       ],
-       "to": [
-        -5.377,
-        -14.078
-       ]
-      },
-      {
-       "at": [
-        -4.432,
-        -10.192
-       ],
-       "to": [
-        -4.22,
-        -9.317
-       ]
-      },
-      {
-       "at": [
-        -3.228,
-        -5.236
-       ],
-       "to": [
-        -3.015,
-        -4.361
-       ]
-      },
-      {
-       "at": [
-        -1.858,
-        0.4
-       ],
-       "to": [
-        -1.646,
-        1.275
-       ]
-      }
-     ]
-    },
-    {
      "name": "SW_CCOM_F2_stack_N_UNVERIFIED",
      "path": [
-      [
-       -6.227,
-       5.29
-      ],
-      [
-       -0.98,
-       4.015
-      ]
+      [-7.374, 5.651],
+      [-2.321, 4.423]
      ],
-     "thickness": 0.25
+     "thickness": 0.2
     },
     {
-     "name": "SW_CCOM_F2_stack_S_UNVERIFIED",
+     "name": "SW_CCOM_F2_stack_S_glazed_UNVERIFIED",
      "path": [
-      [
-       -11.224,
-       -15.693
-      ],
-      [
-       -6.074,
-       -16.945
-      ]
+      [-12.357, -14.852],
+      [-7.353, -16.068]
+     ],
+     "thickness": 0.06,
+     "glazed": true
+    },
+    {
+     "name": "SW_CCOM_F2_2006_2012_UNVERIFIED",
+     "path": [
+      [-8.779, -0.13],
+      [-3.775, -1.347]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2004_2006_UNVERIFIED",
+     "path": [
+      [-9.995, -5.135],
+      [-4.991, -6.351]
      ],
      "thickness": 0.2
     },
     {
      "name": "SW_CCOM_F2_2002_2004_UNVERIFIED",
      "path": [
-      [
-       -10.074,
-       -10.961
-      ],
-      [
-       -4.923,
-       -12.213
-      ]
+      [-11.212, -10.139],
+      [-6.207, -11.355]
      ],
-     "thickness": 0.15
+     "thickness": 0.2
     },
     {
-     "name": "SW_CCOM_F2_2004_2006_UNVERIFIED",
+     "name": "SW_CCOM_F2_stack_E_glazed_UNVERIFIED",
      "path": [
-      [
-       -8.874,
-       -6.025
-      ],
-      [
-       -3.724,
-       -7.276
-      ]
+      [-7.353, -16.068],
+      [-3.775, -1.347]
      ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2006_2012_UNVERIFIED",
-     "path": [
-      [
-       -7.665,
-       -1.05
-      ],
-      [
-       -2.515,
-       -2.301
-      ]
-     ],
-     "thickness": 0.15
+     "thickness": 0.06,
+     "glazed": true,
+     "openings": [
+      {
+       "at": [-6.538, -12.716],
+       "to": [-6.325, -11.841],
+       "leaf": "left"
+      },
+      {
+       "at": [-5.322, -7.711],
+       "to": [-5.109, -6.837],
+       "leaf": "left"
+      },
+      {
+       "at": [-4.105, -2.707],
+       "to": [-3.893, -1.832],
+       "leaf": "left"
+      }
+     ]
     },
     {
      "name": "SW_CCOM_F2_studios_W_UNVERIFIED",
      "path": [
-      [
-       -2.331,
-       -15.096
-      ],
-      [
-       2.031,
-       2.851
-      ]
+      [0.7, 4.152],
+      [-3.928, -14.894]
      ],
-     "thickness": 0.4,
+     "thickness": 0.35,
      "openings": [
       {
-       "at": [
-        -0.272,
-        -6.623
-       ],
-       "to": [
-        -0.059,
-        -5.749
-       ]
+       "at": [-1.331, -4.205],
+       "to": [-1.838, -6.294],
+       "head": null
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_studios_N_UNVERIFIED",
      "path": [
-      [
-       1.836,
-       2.898
-      ],
-      [
-       14.974,
-       -0.295
-      ]
+      [0.7, 4.152],
+      [15.13, 0.645]
      ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_studios_S_UNVERIFIED",
-     "path": [
-      [
-       -2.525,
-       -15.049
-      ],
-      [
-       10.35,
-       -18.178
-      ]
-     ],
-     "thickness": 0.4
+     "thickness": 0.35
     },
     {
      "name": "SW_CCOM_F2_2010_E_UNVERIFIED",
      "path": [
-      [
-       15.021,
-       -0.1
-      ],
-      [
-       13.722,
-       -5.445
-      ]
+      [15.13, 0.645],
+      [12.556, -9.947]
      ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_2010A_E_UNVERIFIED",
-     "path": [
-      [
-       13.786,
-       -7.004
-      ],
-      [
-       12.251,
-       -13.32
-      ]
-     ],
-     "thickness": 0.25
-    },
-    {
-     "name": "SW_CCOM_F2_2009_E_UNVERIFIED",
-     "path": [
-      [
-       11.105,
-       -14.225
-      ],
-      [
-       10.113,
-       -18.306
-      ]
-     ],
-     "thickness": 0.4
+     "thickness": 0.3,
+     "openings": [
+      {
+       "at": [13.784, -4.894],
+       "to": [13.524, -5.963],
+       "leaf": "left"
+      }
+     ]
     },
     {
      "name": "SW_CCOM_F2_2008_2010_S_UNVERIFIED",
      "path": [
-      [
-       0.212,
-       -4.631
-      ],
-      [
-       13.156,
-       -7.777
-      ]
+      [-1.283, -4.01],
+      [13.147, -7.517]
      ],
-     "thickness": 0.4,
+     "thickness": 0.3,
      "openings": [
       {
-       "at": [
-        2.399,
-        -5.162
-       ],
-       "to": [
-        3.273,
-        -5.375
-       ]
+       "at": [1.34, -4.648],
+       "to": [2.312, -4.884],
+       "leaf": "left"
       },
       {
-       "at": [
-        9.201,
-        -6.816
-       ],
-       "to": [
-        10.075,
-        -7.028
-       ]
+       "at": [7.608, -6.171],
+       "to": [8.58, -6.407],
+       "leaf": "left"
+      },
+      {
+       "at": [10.377, -6.844],
+       "to": [12.223, -7.293],
+       "head": null
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_2007_2009_N_UNVERIFIED",
      "path": [
-      [
-       -0.532,
-       -7.692
-      ],
-      [
-       12.829,
-       -10.939
-      ]
+      [-1.886, -6.488],
+      [12.544, -9.995]
      ],
-     "thickness": 0.4,
+     "thickness": 0.3,
      "openings": [
       {
-       "at": [
-        1.655,
-        -8.223
-       ],
-       "to": [
-        2.529,
-        -8.436
-       ]
+       "at": [0.738, -7.126],
+       "to": [1.71, -7.362],
+       "leaf": "right"
       },
       {
-       "at": [
-        8.068,
-        -9.782
-       ],
-       "to": [
-        8.943,
-        -9.995
-       ]
+       "at": [7.006, -8.649],
+       "to": [7.977, -8.885],
+       "leaf": "right"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F2_2008_2010_UNVERIFIED",
+     "name": "SW_CCOM_F2_2005_W_UNVERIFIED",
      "path": [
-      [
-       8.979,
-       1.163
-      ],
-      [
-       7.16,
-       -6.32
-      ]
-     ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_2007_2009_UNVERIFIED",
-     "path": [
-      [
-       6.436,
-       -9.385
-      ],
-      [
-       4.636,
-       -16.79
-      ]
-     ],
-     "thickness": 0.4
-    },
-    {
-     "name": "SW_CCOM_F2_2005_2010A_UNVERIFIED",
-     "path": [
-      [
-       10.61,
-       -7.158
-      ],
-      [
-       9.866,
-       -10.219
-      ]
+      [-0.263, -4.258],
+      [-0.865, -6.736]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        10.35,
-        -8.227
-       ],
-       "to": [
-        10.137,
-        -9.101
-       ]
+       "at": [-0.452, -5.036],
+       "to": [-0.676, -5.959],
+       "leaf": "left"
       }
      ]
     },
     {
+     "name": "SW_CCOM_F2_2005_2010A_UNVERIFIED",
+     "path": [
+      [9.503, -6.632],
+      [8.9, -9.11]
+     ],
+     "thickness": 0.25
+    },
+    {
+     "name": "SW_CCOM_F2_studios_S_UNVERIFIED",
+     "path": [
+      [-3.928, -14.894],
+      [13.32, -19.085]
+     ],
+     "thickness": 0.35
+    },
+    {
+     "name": "SW_CCOM_F2_2009_E_UNVERIFIED",
+     "path": [
+      [12.35, -9.948],
+      [10.307, -18.353]
+     ],
+     "thickness": 0.3
+    },
+    {
+     "name": "SW_CCOM_F2_2008_2010_glazed_UNVERIFIED",
+     "path": [
+      [7.945, 1.568],
+      [8.515, -0.32],
+      [7.724, -3.575],
+      [6.363, -4.942]
+     ],
+     "thickness": 0.08,
+     "glazed": true
+    },
+    {
+     "name": "SW_CCOM_F2_2007_2009_glazed_UNVERIFIED",
+     "path": [
+      [5.324, -9.218],
+      [5.894, -11.106],
+      [5.115, -14.313],
+      [3.741, -15.728]
+     ],
+     "thickness": 0.08,
+     "glazed": true
+    },
+    {
      "name": "SW_CCOM_F2_2026_2034_E_UNVERIFIED",
      "path": [
-      [
-       17.424,
-       -6.221
-      ],
-      [
-       14.491,
-       -18.289
-      ]
+      [16.638, -5.433],
+      [13.32, -19.085]
      ],
-     "thickness": 0.2,
+     "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        17.325,
-        -6.629
-       ],
-       "to": [
-        17.112,
-        -7.503
-       ]
+       "at": [16.59, -5.627],
+       "to": [16.366, -6.55],
+       "leaf": "right"
       },
       {
-       "at": [
-        16.687,
-        -9.252
-       ],
-       "to": [
-        16.474,
-        -10.127
-       ]
+       "at": [16.189, -7.279],
+       "to": [15.965, -8.202],
+       "leaf": "right"
       },
       {
-       "at": [
-        16.12,
-        -11.585
-       ],
-       "to": [
-        15.908,
-        -12.459
-       ]
+       "at": [15.339, -10.777],
+       "to": [15.114, -11.7],
+       "leaf": "right"
       },
       {
-       "at": [
-        14.916,
-        -16.54
-       ],
-       "to": [
-        14.703,
-        -17.415
-       ]
+       "at": [13.627, -17.822],
+       "to": [13.402, -18.745],
+       "leaf": "right"
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_2034_N_UNVERIFIED",
      "path": [
-      [
-       14.169,
-       -5.43
-      ],
-      [
-       17.618,
-       -6.268
-      ]
+      [13.82, -4.748],
+      [16.638, -5.433]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F2_2032_2034_UNVERIFIED",
      "path": [
-      [
-       13.774,
-       -7.052
-      ],
-      [
-       17.029,
-       -7.844
-      ]
+      [13.418, -6.4],
+      [16.236, -7.085]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F2_2028_2032_UNVERIFIED",
      "path": [
-      [
-       12.889,
-       -10.696
-      ],
-      [
-       16.144,
-       -11.487
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2026_2028_UNVERIFIED",
-     "path": [
-      [
-       11.908,
-       -14.729
-      ],
-      [
-       15.164,
-       -15.52
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2026_S_UNVERIFIED",
-     "path": [
-      [
-       10.361,
-       -17.286
-      ],
-      [
-       14.491,
-       -18.289
-      ]
-     ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2035_S_UNVERIFIED",
-     "path": [
-      [
-       18.844,
-       -9.056
-      ],
-      [
-       26.569,
-       -10.934
-      ]
+      [12.58, -9.849],
+      [15.398, -10.534]
      ],
      "thickness": 0.2
     },
     {
+     "name": "SW_CCOM_F2_2026_2028_UNVERIFIED",
+     "path": [
+      [11.323, -14.175],
+      [14.335, -14.907]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2035_N_UNVERIFIED",
+     "path": [
+      [16.185, -3.059],
+      [27.7, -5.857]
+     ],
+     "thickness": 0.15
+    },
+    {
      "name": "SW_CCOM_F2_2035_W_UNVERIFIED",
      "path": [
-      [
-       18.893,
-       -9.068
-      ],
-      [
-       19.908,
-       -4.89
-      ]
+      [19.149, -3.779],
+      [17.98, -8.589]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        19.649,
-        -5.959
-       ],
-       "to": [
-        19.861,
-        -5.084
-       ]
+       "at": [19.067, -4.119],
+       "to": [18.842, -5.042],
+       "leaf": "left"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F2_2027_2031A_W_UNVERIFIED",
+     "name": "SW_CCOM_F2_2035_S_UNVERIFIED",
      "path": [
-      [
-       16.412,
-       -19.065
-      ],
-      [
-       18.289,
-       -11.34
-      ]
+      [17.98, -8.589],
+      [26.531, -10.667]
      ],
-     "thickness": 0.2,
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_way_2031_UNVERIFIED",
+     "path": [
+      [17.98, -8.589],
+      [16.528, -14.565]
+     ],
+     "thickness": 0.12,
      "openings": [
       {
-       "at": [
-        17.073,
-        -16.344
-       ],
-       "to": [
-        17.286,
-        -15.47
-       ]
-      },
-      {
-       "at": [
-        18.041,
-        -12.36
-       ],
-       "to": [
-        18.254,
-        -11.486
-       ]
+       "at": [17.945, -8.735],
+       "to": [17.72, -9.658],
+       "leaf": "left"
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_2031A_N_UNVERIFIED",
      "path": [
-      [
-       18.289,
-       -11.34
-      ],
-      [
-       22.05,
-       -12.254
-      ]
+      [17.472, -10.678],
+      [21.748, -11.717]
      ],
-     "thickness": 0.15
-    },
-    {
-     "name": "SW_CCOM_F2_2031_2031A_UNVERIFIED",
-     "path": [
-      [
-       22.605,
-       -9.97
-      ],
-      [
-       20.172,
-       -19.979
-      ]
-     ],
-     "thickness": 0.2,
+     "thickness": 0.12,
      "openings": [
       {
-       "at": [
-        22.463,
-        -10.553
-       ],
-       "to": [
-        22.251,
-        -11.428
-       ]
+       "at": [20.679, -11.458],
+       "to": [21.554, -11.67],
+       "leaf": "right"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F2_2027_2031_S_UNVERIFIED",
+     "name": "SW_CCOM_F2_2031A_E_UNVERIFIED",
      "path": [
-      [
-       17.002,
-       -16.636
-      ],
-      [
-       24.727,
-       -18.513
-      ]
+      [21.878, -11.183],
+      [20.355, -17.451]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2027_N_UNVERIFIED",
+     "path": [
+      [16.528, -14.565],
+      [20.803, -15.604]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2027_W_UNVERIFIED",
+     "path": [
+      [16.625, -14.589],
+      [15.432, -19.496]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [16.566, -14.832],
+       "to": [16.342, -15.755],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2031_S_UNVERIFIED",
+     "path": [
+      [19.881, -17.284],
+      [24.642, -18.441]
      ],
      "thickness": 0.2
     },
     {
      "name": "SW_CCOM_F2_2025_N_UNVERIFIED",
      "path": [
-      [
-       16.151,
-       -19.001
-      ],
-      [
-       20.172,
-       -19.979
-      ]
+      [15.432, -19.496],
+      [19.232, -20.162]
      ],
      "thickness": 0.2
     },
     {
-     "name": "SW_CCOM_F2_2015_2023_N_UNVERIFIED",
+     "name": "SW_CCOM_F2_2025_W_UNVERIFIED",
      "path": [
-      [
-       -3.001,
-       -17.64
-      ],
-      [
-       15.407,
-       -22.113
-      ]
+      [15.432, -19.496],
+      [14.936, -21.537],
+      [13.303, -24.021]
      ],
      "thickness": 0.2,
      "openings": [
       {
-       "at": [
-        -1.543,
-        -17.995
-       ],
-       "to": [
-        -0.669,
-        -18.207
-       ]
+       "at": [15.362, -19.787],
+       "to": [15.125, -20.759],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2015_2023_N_UNVERIFIED",
+     "path": [
+      [-4.33, -16.545],
+      [15.007, -21.245]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [-1.56, -17.219],
+       "to": [-0.637, -17.443],
+       "leaf": "right"
       },
       {
-       "at": [
-        2.149,
-        -18.892
-       ],
-       "to": [
-        3.024,
-        -19.104
-       ]
+       "at": [2.132, -18.116],
+       "to": [3.055, -18.34],
+       "leaf": "right"
       },
       {
-       "at": [
-        5.939,
-        -19.813
-       ],
-       "to": [
-        6.814,
-        -20.026
-       ]
+       "at": [6.019, -19.061],
+       "to": [6.942, -19.285],
+       "leaf": "right"
       },
       {
-       "at": [
-        9.534,
-        -20.687
-       ],
-       "to": [
-        10.409,
-        -20.899
-       ]
+       "at": [9.08, -19.804],
+       "to": [10.003, -20.029],
+       "leaf": "right"
       },
       {
-       "at": [
-        13.032,
-        -21.537
-       ],
-       "to": [
-        13.907,
-        -21.749
-       ]
+       "at": [13.55, -20.891],
+       "to": [14.473, -21.115],
+       "leaf": "right"
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_2015_W_UNVERIFIED",
      "path": [
-      [
-       -3.001,
-       -17.64
-      ],
-      [
-       -3.745,
-       -20.701
-      ]
+      [-4.33, -16.545],
+      [-5.062, -19.558]
      ],
-     "thickness": 0.2
+     "thickness": 0.35
     },
     {
      "name": "SW_CCOM_F2_2015_2017_UNVERIFIED",
      "path": [
-      [
-       0.74,
-       -18.55
-      ],
-      [
-       -0.004,
-       -21.61
-      ]
+      [-0.545, -17.465],
+      [-1.277, -20.478]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F2_2017_2019_UNVERIFIED",
      "path": [
-      [
-       4.65,
-       -19.499
-      ],
-      [
-       3.918,
-       -22.563
-      ]
+      [3.25, -18.388],
+      [2.517, -21.4]
      ],
      "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F2_2019_2021_UNVERIFIED",
      "path": [
-      [
-       8.222,
-       -20.368
-      ],
-      [
-       7.479,
-       -23.429
-      ]
+      [7.185, -19.344],
+      [6.453, -22.356]
      ],
-     "thickness": 0.15
+     "thickness": 0.3
     },
     {
      "name": "SW_CCOM_F2_2021_2023_UNVERIFIED",
      "path": [
-      [
-       11.818,
-       -21.242
-      ],
-      [
-       11.074,
-       -24.303
-      ]
+      [10.212, -20.08],
+      [9.48, -23.092]
      ],
      "thickness": 0.15
     },
     {
-     "name": "SW_CCOM_F2_2023_2025_UNVERIFIED",
+     "name": "SW_CCOM_F2_NE_stair_W_UNVERIFIED",
      "path": [
-      [
-       16.151,
-       -19.001
-      ],
-      [
-       14.675,
-       -25.177
-      ]
+      [19.392, -3.838],
+      [20.207, -0.486]
      ],
-     "thickness": 0.2,
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_NE_stair_N_UNVERIFIED",
+     "path": [
+      [20.207, -0.486],
+      [28.515, -2.505]
+     ],
+     "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        15.942,
-        -19.876
-       ],
-       "to": [
-        15.733,
-        -20.752
-       ]
+       "at": [20.45, -0.545],
+       "to": [21.421, -0.781],
+       "leaf": "right"
       }
      ]
     },
     {
      "name": "SW_CCOM_F2_north_row_S_UNVERIFIED",
      "path": [
-      [
-       14.881,
-       5.337
-      ],
-      [
-       27.319,
-       2.314
-      ]
+      [5.474, 8.549],
+      [29.912, 2.61]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [
-        15.61,
-        5.159
-       ],
-       "to": [
-        16.485,
-        4.947
-       ]
+       "at": [15.191, 6.188],
+       "to": [16.114, 5.963],
+       "leaf": "left"
       },
       {
-       "at": [
-        18.525,
-        4.451
-       ],
-       "to": [
-        19.4,
-        4.238
-       ]
+       "at": [16.746, 5.81],
+       "to": [17.669, 5.585],
+       "leaf": "left"
       },
       {
-       "at": [
-        21.149,
-        3.813
-       ],
-       "to": [
-        22.023,
-        3.601
-       ]
+       "at": [19.758, 5.078],
+       "to": [20.681, 4.853],
+       "leaf": "left"
       },
       {
-       "at": [
-        25.327,
-        2.798
-       ],
-       "to": [
-        26.202,
-        2.585
-       ]
+       "at": [21.993, 4.534],
+       "to": [22.916, 4.31],
+       "leaf": "left"
+      },
+      {
+       "at": [25.297, 3.731],
+       "to": [26.22, 3.507],
+       "leaf": "left"
+      },
+      {
+       "at": [26.754, 3.377],
+       "to": [27.677, 3.153],
+       "leaf": "left"
       }
      ]
     },
     {
-     "name": "SW_CCOM_F2_north_row_15_UNVERIFIED",
+     "name": "SW_CCOM_F2_north_row_0_UNVERIFIED",
      "path": [
-      [
-       17.456,
-       4.711
-      ],
-      [
-       18.377,
-       8.5
-      ]
+      [10.624, 7.297],
+      [11.474, 10.796]
+     ],
+     "thickness": 0.4
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_1_UNVERIFIED",
+     "path": [
+      [16.454, 5.881],
+      [17.304, 9.379]
      ],
      "thickness": 0.15
     },
     {
-     "name": "SW_CCOM_F2_north_row_19_UNVERIFIED",
+     "name": "SW_CCOM_F2_north_row_2_UNVERIFIED",
      "path": [
-      [
-       20.469,
-       3.979
-      ],
-      [
-       21.39,
-       7.768
-      ]
+      [19.515, 5.137],
+      [20.365, 8.635]
      ],
      "thickness": 0.15
     },
     {
-     "name": "SW_CCOM_F2_north_row_21_UNVERIFIED",
+     "name": "SW_CCOM_F2_north_row_3_UNVERIFIED",
      "path": [
-      [
-       22.684,
-       3.44
-      ],
-      [
-       23.605,
-       7.23
-      ]
+      [21.799, 4.582],
+      [22.649, 8.08]
      ],
      "thickness": 0.15
     },
     {
-     "name": "SW_CCOM_F2_north_row_23_UNVERIFIED",
+     "name": "SW_CCOM_F2_north_row_4_UNVERIFIED",
      "path": [
-      [
-       24.355,
-       3.034
-      ],
-      [
-       25.276,
-       6.824
-      ]
+      [23.499, 4.168],
+      [24.349, 7.667]
+     ],
+     "thickness": 0.25
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_5_UNVERIFIED",
+     "path": [
+      [26.511, 3.436],
+      [27.362, 6.934]
      ],
      "thickness": 0.15
     },
     {
-     "name": "SW_CCOM_F2_north_row_26_UNVERIFIED",
+     "name": "SW_CCOM_F2_north_row_6_UNVERIFIED",
      "path": [
-      [
-       27.319,
-       2.314
-      ],
-      [
-       28.24,
-       6.103
-      ]
+      [29.864, 2.622],
+      [30.714, 6.12]
      ],
      "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_north_row_NW_UNVERIFIED",
+     "path": [
+      [11.45, 10.698],
+      [12.665, 10.403]
+     ],
+     "thickness": 0.3
+    },
+    {
+     "name": "SW_CCOM_F2_way_north_E_UNVERIFIED",
+     "path": [
+      [5.474, 8.549],
+      [7.776, 18.023]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [6.088, 11.076],
+       "to": [6.3, 11.95],
+       "shut": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_way_north_N_UNVERIFIED",
+     "path": [
+      [3.209, 19.133],
+      [7.776, 18.023]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [5.056, 18.685],
+       "to": [5.93, 18.472],
+       "shut": true
+      }
+     ]
     }
    ],
    "slabs": [
     {
      "name": "SW_CCOM_F2_slab_UNVERIFIED",
      "ring": [
-      [
-       -10.445,
-       -18.154
-      ],
-      [
-       18.232,
-       -25.007
-      ],
-      [
-       19.947,
-       -17.831
-      ],
-      [
-       24.8,
-       -19.02
-      ],
-      [
-       31.0,
-       6.39
-      ],
-      [
-       15.84,
-       9.88
-      ],
-      [
-       13.5,
-       0.26
-      ],
-      [
-       9.85,
-       1.15
-      ],
-      [
-       10.06,
-       2.0
-      ],
-      [
-       -0.33,
-       4.54
-      ],
-      [
-       -0.453,
-       4.021
-      ],
-      [
-       -6.099,
-       5.393
-      ],
-      [
-       -11.224,
-       -15.693
-      ],
-      [
-       -9.941,
-       -16.005
-      ]
+      [17.106, 31.553],
+      [6.834, 34.049],
+      [-0.534, 3.732],
+      [-7.433, 5.408],
+      [-12.432, -15.163],
+      [-11.35, -15.43],
+      [-11.926, -17.779],
+      [18.062, -24.945],
+      [19.84, -17.504],
+      [24.62, -18.67],
+      [27.763, -5.801],
+      [21.401, -4.254],
+      [22.187, -1.018],
+      [31.923, -3.385],
+      [31.947, -3.287],
+      [28.673, -2.492],
+      [30.788, 6.214],
+      [12.2, 10.48]
      ],
      "z0": 141.45,
      "z1": 141.85,
@@ -6937,218 +4528,1265 @@
       "atrium_T1",
       "east_bay"
      ],
-     "unverified": "reaches the adopted 2F hallway slab (b 4.35) under the studios' north wall; extended under the office stack 2002..2012 (building u -7.2..-5.9, floor 2 sign)"
-    },
-    {
-     "name": "SW_CCOM_F2_slab_old_bay_UNVERIFIED",
-     "ring": [
-      [
-       10.004,
-       1.994
-      ],
-      [
-       9.85,
-       1.15
-      ],
-      [
-       13.5,
-       0.26
-      ],
-      [
-       13.891,
-       1.049
-      ],
-      [
-       15.544,
-       7.851
-      ],
-      [
-       11.657,
-       8.796
-      ]
-     ],
-     "z0": 141.45,
-     "z1": 141.85,
-     "evidence": "ccom_f1_east_photo2_joe_20261128 (one single-height lounge west of the bay); floor 2 sign",
-     "unverified": "floor 2 over the place the main model had its east bay (building u 9.3..13.1): the floor 2 sign shades no void there; edges from the adopted hallway slab and the scripted floor 2 slab; the main model had a void here and no ceiling under it, so floor 1's ceiling goes on under this slab (#247 shot 6); its south edge is the scripted floor 2 slab's notch edge (9.85, 1.15 to 13.5, 0.26, the studios' north wall face), not the red hallway wall's line: drawn on that line it left a strip 0.6 to 0.9 m wide over room 1011A's north side with no floor 2 and no ceiling, open to the roof (#295 spot 9)",
-     "under": [
-      "atrium_T1"
-     ],
-     "ceiling_below": true
+     "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
+     "kind": "stone",
+     "colour": "#dad7d0"
     }
    ],
-   "blocks": [],
-   "solids": [],
+   "blocks": [
+    {
+     "name": "SW_CCOM_lobby_stair_UNVERIFIED",
+     "kind": "stair",
+     "open": true,
+     "ring": [
+      [-12.281, 14.254],
+      [1.177, 10.983],
+      [1.885, 13.898],
+      [-11.573, 17.169]
+     ],
+     "z0": 137.55,
+     "z1": 144.86,
+     "landing": [1.957, 12.285],
+     "unverified": "the lobby's stair and the bridge it lands on (ccom_lobby); the block only tells the routes where they are"
+    },
+    {
+     "name": "SW_CCOM_NE_stair_UNVERIFIED",
+     "kind": "stair",
+     "open": true,
+     "ring": [
+      [21.408, -4.225],
+      [27.627, -5.737],
+      [28.394, -2.579],
+      [22.175, -1.067]
+     ],
+     "z0": 137.55,
+     "z1": 144.86,
+     "landing": [21.598, -1.75],
+     "unverified": "two flights side by side with the landing at the east end (both signs); its steps are items (NE_stair_*), the block only tells the routes where it is"
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_0_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [2.662, 4.602],
+      [4.8, 4.082],
+      [5.012, 4.956],
+      [2.875, 5.476]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_1_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [3.182, 6.739],
+      [5.319, 6.22],
+      [5.532, 7.094],
+      [3.394, 7.614]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_2_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [3.431, 5.649],
+      [4.597, 5.366],
+      [4.763, 6.046],
+      [3.597, 6.33]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_3_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [5.582, 6.876],
+      [13.258, 5.011],
+      [13.613, 6.468],
+      [5.936, 8.334]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_4_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [6.286, 3.0],
+      [8.23, 2.528],
+      [8.466, 3.5],
+      [6.523, 3.972]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_5_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [6.935, 3.975],
+      [8.198, 3.668],
+      [8.363, 4.348],
+      [7.1, 4.655]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_6_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [8.427, 2.068],
+      [10.176, 1.643],
+      [10.766, 4.073],
+      [9.017, 4.498]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    }
+   ],
+   "solids": [
+    {
+     "name": "SW_CCOM_F2_pier_0_UNVERIFIED",
+     "ring": [
+      [-4.477, -1.485],
+      [-3.894, -1.626],
+      [-3.753, -1.043],
+      [-4.336, -0.902]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_1_UNVERIFIED",
+     "ring": [
+      [-5.693, -6.489],
+      [-5.11, -6.631],
+      [-4.969, -6.048],
+      [-5.552, -5.906]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_2_UNVERIFIED",
+     "ring": [
+      [-6.91, -11.493],
+      [-6.327, -11.635],
+      [-6.185, -11.052],
+      [-6.768, -10.91]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_3_UNVERIFIED",
+     "ring": [
+      [0.37, 2.071],
+      [1.382, 3.781],
+      [0.818, 3.918]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_4_UNVERIFIED",
+     "ring": [
+      [-0.561, -4.001],
+      [-0.622, -2.01],
+      [-1.076, -3.876]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_5_UNVERIFIED",
+     "ring": [
+      [5.803, 2.706],
+      [7.579, 1.966],
+      [7.826, 1.288],
+      [8.368, 1.825],
+      [9.169, 1.734],
+      [9.204, 1.879]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_6_UNVERIFIED",
+     "ring": [
+      [7.31, -5.914],
+      [7.35, -5.748],
+      [6.499, -5.439],
+      [6.397, -4.591],
+      [5.902, -4.933],
+      [3.909, -5.087]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_7_UNVERIFIED",
+     "ring": [
+      [9.301, 1.856],
+      [14.823, 0.102],
+      [14.918, 0.491]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_8_UNVERIFIED",
+     "ring": [
+      [-1.763, -6.703],
+      [-2.299, -8.909],
+      [-1.248, -6.828]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_9_UNVERIFIED",
+     "ring": [
+      [-3.716, -14.739],
+      [-3.201, -14.865],
+      [-3.196, -12.602]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_10_UNVERIFIED",
+     "ring": [
+      [3.222, -7.915],
+      [4.91, -9.015],
+      [5.181, -9.595],
+      [5.782, -8.815],
+      [5.846, -8.552]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_11_UNVERIFIED",
+     "ring": [
+      [4.67, -16.777],
+      [4.705, -16.632],
+      [3.843, -16.371],
+      [3.74, -15.522],
+      [3.257, -15.817],
+      [1.269, -15.951]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_12_UNVERIFIED",
+     "ring": [
+      [10.189, -18.119],
+      [10.284, -17.73],
+      [4.767, -16.801]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_13_UNVERIFIED",
+     "ring": [
+      [9.052, -9.332],
+      [12.031, -10.539],
+      [12.142, -10.083]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_14_UNVERIFIED",
+     "ring": [
+      [19.147, -20.09],
+      [20.241, -15.591],
+      [19.415, -15.39]
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_pier_15_UNVERIFIED",
+     "ring": [
+      [10.659, 7.443],
+      [11.048, 7.349],
+      [11.816, 10.507],
+      [11.427, 10.601]
+     ]
+    }
+   ],
    "rooms": [
     {
      "number": "2002",
-     "at": [
-      -8.107,
-      -13.878
-     ]
+     "at": [-8.023, -11.84]
     },
     {
      "number": "2004",
-     "at": [
-      -6.95,
-      -9.117
-     ]
+     "at": [-6.819, -6.884]
     },
     {
      "number": "2006",
-     "at": [
-      -5.745,
-      -4.161
-     ]
+     "at": [-5.591, -1.832]
     },
     {
      "number": "2012",
-     "at": [
-      -4.375,
-      1.475
-     ]
+     "at": [-4.317, 0.02]
     },
     {
      "number": "2005",
-     "at": [
-      3.344,
-      -6.987
-     ]
+     "at": [4.046, -6.643]
     },
     {
      "number": "2007",
-     "at": [
-      2.069,
-      -12.235
-     ]
+     "at": [3.816, -12.248]
     },
     {
      "number": "2008",
-     "at": [
-      4.62,
-      -1.74
-     ]
+     "at": [6.413, -1.559]
     },
     {
      "number": "2009",
-     "at": [
-      8.288,
-      -13.746
-     ]
+     "at": [7.1, -10.164]
     },
     {
      "number": "2010",
-     "at": [
-      11.033,
-      -3.299
-     ]
+     "at": [8.328, -5.111]
     },
     {
      "number": "2010A",
-     "at": [
-      11.701,
-      -9.018
-     ]
+     "at": [10.992, -8.126]
     },
     {
      "number": "2015",
-     "at": [
-      -1.496,
-      -19.704
-     ]
+     "at": [-1.336, -18.199]
     },
     {
      "number": "2017",
-     "at": [
-      2.197,
-      -20.602
-     ]
+     "at": [2.26, -19.073]
     },
     {
      "number": "2019",
-     "at": [
-      5.987,
-      -21.523
-     ]
+     "at": [6.244, -20.041]
     },
     {
      "number": "2021",
-     "at": [
-      9.582,
-      -22.396
-     ]
+     "at": [9.256, -20.773]
     },
     {
      "number": "2023",
-     "at": [
-      13.08,
-      -23.247
-     ]
+     "at": [13.629, -21.836]
     },
     {
      "number": "2025",
-     "at": [
-      17.368,
-      -22.539
-     ]
+     "at": [15.9, -20.536]
     },
     {
      "number": "2026",
-     "at": [
-      13.181,
-      -16.479
-     ]
+     "at": [12.9, -18.057]
     },
     {
      "number": "2027",
-     "at": [
-      18.602,
-      -18.311
-     ]
+     "at": [16.96, -15.751]
     },
     {
      "number": "2028",
-     "at": [
-      14.008,
-      -13.078
-     ]
+     "at": [14.554, -11.255]
     },
     {
      "number": "2031",
-     "at": [
-      23.62,
-      -14.179
-     ]
+     "at": [22.676, -10.862]
     },
     {
      "number": "2031A",
-     "at": [
-      19.546,
-      -14.424
-     ]
+     "at": [20.891, -12.281]
     },
     {
      "number": "2032",
-     "at": [
-      14.929,
-      -9.288
-     ]
+     "at": [15.427, -7.66]
     },
     {
      "number": "2034",
-     "at": [
-      15.566,
-      -6.665
-     ]
+     "at": [15.852, -5.911]
     },
     {
      "number": "2035",
-     "at": [
-      23.19,
-      -7.9
-     ]
+     "at": [19.776, -5.012]
     }
-   ]
+   ],
+   "items": [
+    {
+     "name": "SW_CCOM_F2_NE_guard_bay_UNVERIFIED",
+     "ring": [
+      [28.597, -2.422],
+      [28.636, -2.431],
+      [29.852, 2.573],
+      [29.813, 2.582]
+     ],
+     "z0": 141.85,
+     "z1": 141.9,
+     "kind": "metal",
+     "colour": "#8a8d90",
+     "unverified": "a sill under the balcony's glass rail"
+    }
+   ],
+   "fitout": [
+    {
+     "kind": "rug",
+     "ring": [
+      [-12.236, -14.778],
+      [-7.426, -15.947],
+      [-6.328, -11.429],
+      [-11.138, -10.26]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-11.091, -10.066],
+      [-6.281, -11.235],
+      [-5.112, -6.425],
+      [-9.922, -5.256]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-9.875, -5.061],
+      [-5.065, -6.23],
+      [-3.896, -1.42],
+      [-8.706, -0.251]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-8.658, -0.057],
+      [-3.848, -1.226],
+      [-2.49, 4.362],
+      [-7.3, 5.53]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [-9.826, -12.483],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 1.9
+    },
+    {
+     "kind": "cabinet",
+     "at": [-9.492, -15.342],
+     "face": 76.34,
+     "width": 1.8,
+     "height": 1.1
+    },
+    {
+     "kind": "table",
+     "at": [-8.225, -14.364],
+     "face": 76.34,
+     "width": 1.0,
+     "depth": 0.8,
+     "seats": 1
+    },
+    {
+     "kind": "desk",
+     "at": [-8.621, -7.527],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 1.9
+    },
+    {
+     "kind": "cabinet",
+     "at": [-8.287, -10.387],
+     "face": 76.34,
+     "width": 1.8,
+     "height": 1.1
+    },
+    {
+     "kind": "table",
+     "at": [-7.02, -9.408],
+     "face": 76.34,
+     "width": 1.0,
+     "depth": 0.8,
+     "seats": 1
+    },
+    {
+     "kind": "desk",
+     "at": [-7.417, -2.571],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 1.9
+    },
+    {
+     "kind": "cabinet",
+     "at": [-7.083, -5.431],
+     "face": 76.34,
+     "width": 1.8,
+     "height": 1.1
+    },
+    {
+     "kind": "table",
+     "at": [-5.816, -4.452],
+     "face": 76.34,
+     "width": 1.0,
+     "depth": 0.8,
+     "seats": 1
+    },
+    {
+     "kind": "table",
+     "at": [-5.618, 2.292],
+     "face": 76.34,
+     "width": 4.0,
+     "depth": 1.2,
+     "seats": 5,
+     "chair": "#2f3a4a"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-1.03, -3.815],
+      [13.011, -7.227],
+      [14.889, 0.498],
+      [0.847, 3.91]
+     ],
+     "colour": "#3f454d"
+    },
+    {
+     "kind": "table",
+     "at": [3.79, -0.921],
+     "face": 76.34,
+     "width": 2.6,
+     "depth": 1.3,
+     "seats": 3,
+     "ends": 1,
+     "chair": "#2f3a4a"
+    },
+    {
+     "kind": "desk",
+     "at": [10.106, -2.456],
+     "face": 166.34,
+     "count": 4,
+     "pitch": 1.6,
+     "monitor": 2
+    },
+    {
+     "kind": "display",
+     "at": [0.146, -0.035],
+     "face": -13.66,
+     "width": 1.7
+    },
+    {
+     "kind": "cabinet",
+     "at": [13.435, 0.234],
+     "face": 256.34,
+     "width": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-3.64, -14.552],
+      [10.402, -17.965],
+      [12.279, -10.239],
+      [-1.762, -6.827]
+     ],
+     "colour": "#3f454d"
+    },
+    {
+     "kind": "table",
+     "at": [1.18, -11.658],
+     "face": 76.34,
+     "width": 2.6,
+     "depth": 1.3,
+     "seats": 3,
+     "ends": 1,
+     "chair": "#2f3a4a"
+    },
+    {
+     "kind": "desk",
+     "at": [7.496, -13.194],
+     "face": 166.34,
+     "count": 4,
+     "pitch": 1.6,
+     "monitor": 2
+    },
+    {
+     "kind": "display",
+     "at": [-2.464, -10.773],
+     "face": -13.66,
+     "width": 1.7
+    },
+    {
+     "kind": "cabinet",
+     "at": [9.184, -17.257],
+     "face": 76.34,
+     "width": 1.8
+    },
+    {
+     "kind": "cabinet",
+     "at": [9.39, -7.942],
+     "face": -13.66,
+     "width": 1.8,
+     "colour": "#33373d"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [10.743, -18.253],
+      [13.27, -18.867],
+      [14.214, -14.981],
+      [11.688, -14.367]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [11.735, -14.172],
+      [14.261, -14.786],
+      [15.265, -10.656],
+      [12.739, -10.042]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [12.81, -9.751],
+      [15.336, -10.365],
+      [16.115, -7.158],
+      [13.589, -6.544]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [13.636, -6.35],
+      [16.163, -6.964],
+      [16.517, -5.506],
+      [13.99, -4.892]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [12.041, -16.511],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 1.8
+    },
+    {
+     "kind": "desk",
+     "at": [12.986, -12.624],
+     "face": 166.34,
+     "count": 2,
+     "pitch": 1.8
+    },
+    {
+     "kind": "desk",
+     "at": [13.907, -8.834],
+     "face": 166.34,
+     "width": 1.4
+    },
+    {
+     "kind": "cabinet",
+     "at": [15.239, -6.74],
+     "face": 76.34,
+     "width": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [18.101, -8.516],
+      [26.458, -10.547],
+      [27.579, -5.931],
+      [19.223, -3.9]
+     ],
+     "colour": "#8d857a"
+    },
+    {
+     "kind": "table",
+     "at": [22.92, -7.32],
+     "face": 76.34,
+     "count": 2,
+     "pitch": 3.9,
+     "width": 3.0,
+     "depth": 1.2,
+     "seats": 4
+    },
+    {
+     "kind": "display",
+     "at": [26.952, -8.3],
+     "face": 166.34,
+     "width": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [20.487, -17.328],
+      [24.568, -18.32],
+      [26.41, -10.741],
+      [22.329, -9.749]
+     ],
+     "colour": "#8d857a"
+    },
+    {
+     "kind": "desk",
+     "at": [24.155, -14.515],
+     "face": -13.66,
+     "count": 4,
+     "pitch": 1.8
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [16.649, -14.492],
+      [20.73, -15.484],
+      [21.627, -11.791],
+      [17.546, -10.799]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "table",
+     "at": [19.102, -13.287],
+     "face": 76.34,
+     "width": 2.4,
+     "depth": 1.1,
+     "seats": 3
+    },
+    {
+     "kind": "display",
+     "at": [17.062, -12.791],
+     "face": -13.66,
+     "width": 1.5
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [15.624, -19.131],
+      [19.122, -19.981],
+      [20.185, -15.608],
+      [16.687, -14.758]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "table",
+     "at": [17.725, -17.686],
+     "face": 76.34,
+     "width": 2.0,
+     "depth": 1.0,
+     "seats": 3
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [14.408, -24.135],
+      [17.906, -24.985],
+      [18.992, -20.516],
+      [15.494, -19.665]
+     ],
+     "colour": "#8d857a"
+    },
+    {
+     "kind": "table",
+     "at": [16.544, -22.545],
+     "face": 76.34,
+     "width": 2.6,
+     "depth": 1.1,
+     "seats": 3,
+     "ends": 1
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-4.832, -19.459],
+      [-1.334, -20.309],
+      [-0.661, -17.54],
+      [-4.159, -16.69]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [-3.379, -19.195],
+     "face": 256.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [-4.288, -17.43],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [-1.14, -20.357],
+      [2.456, -21.23],
+      [3.129, -18.461],
+      [-0.467, -17.587]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [0.314, -20.092],
+     "face": 256.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [-0.595, -18.328],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [2.65, -21.278],
+      [6.343, -22.175],
+      [7.016, -19.406],
+      [3.323, -18.508]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [4.104, -21.013],
+     "face": 256.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [3.195, -19.249],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [6.634, -22.246],
+      [9.403, -22.919],
+      [10.076, -20.15],
+      [7.307, -19.477]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [8.088, -21.982],
+     "face": 256.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [7.179, -20.217],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [9.646, -22.978],
+      [13.29, -23.864],
+      [13.963, -21.094],
+      [10.319, -20.209]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [11.1, -22.714],
+     "face": 256.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [10.191, -20.949],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [10.89, 7.336],
+      [16.381, 6.001],
+      [17.184, 9.305],
+      [11.693, 10.639]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [14.226, 9.098],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [11.264, 8.788],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [16.575, 5.954],
+      [19.442, 5.257],
+      [20.244, 8.561],
+      [17.378, 9.258]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [18.599, 8.035],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [16.949, 7.407],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [19.636, 5.21],
+      [21.725, 4.702],
+      [22.528, 8.006],
+      [20.439, 8.514]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [21.271, 7.386],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [20.01, 6.663],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [23.668, 4.23],
+      [26.438, 3.557],
+      [27.241, 6.861],
+      [24.471, 7.534]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [25.644, 6.323],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [24.042, 5.683],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [26.632, 3.51],
+      [29.79, 2.742],
+      [30.593, 6.046],
+      [27.435, 6.814]
+     ],
+     "colour": "#4f6072"
+    },
+    {
+     "kind": "desk",
+     "at": [28.802, 5.555],
+     "face": 76.34,
+     "width": 1.6
+    },
+    {
+     "kind": "cabinet",
+     "at": [27.006, 4.963],
+     "face": -13.66,
+     "width": 0.9
+    },
+    {
+     "kind": "cabinet",
+     "at": [23.404, 7.588],
+     "face": 256.34,
+     "width": 1.3
+    },
+    {
+     "kind": "sofa",
+     "at": [23.965, 3.335],
+     "face": 256.34,
+     "width": 2.0,
+     "colour": "#d3702f"
+    },
+    {
+     "kind": "sofa",
+     "at": [23.068, -0.358],
+     "face": 76.34,
+     "width": 2.2,
+     "colour": "#8b8f94"
+    },
+    {
+     "kind": "low_table",
+     "at": [23.517, 1.488],
+     "face": 256.34,
+     "count": 2,
+     "pitch": 1.3
+    },
+    {
+     "kind": "sofa",
+     "at": [28.037, 0.184],
+     "face": 166.34,
+     "width": 2.0,
+     "colour": "#d3702f"
+    },
+    {
+     "kind": "low_table",
+     "at": [26.87, 0.468],
+     "face": 166.34
+    },
+    {
+     "kind": "rug",
+     "at": [24.586, 1.229],
+     "face": 256.34,
+     "width": 6.4,
+     "depth": 3.0,
+     "colour": "#4c5058"
+    },
+    {
+     "kind": "lift_door",
+     "at": [18.415, -0.873],
+     "face": 76.34
+    },
+    {
+     "kind": "light",
+     "at": [14.674, 3.637],
+     "face": -13.66,
+     "length": 28.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [4.181, 13.391],
+     "face": 76.34,
+     "length": 9.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-3.404, -6.171],
+     "face": 76.34,
+     "length": 20.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [4.92, -17.867],
+     "face": -13.66,
+     "length": 18.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [16.275, -11.159],
+     "face": 76.34,
+     "length": 15.0,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-5.641, 2.194],
+     "face": 76.34,
+     "length": 4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-6.964, -3.247],
+     "face": 76.34,
+     "length": 3.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-8.168, -8.203],
+     "face": 76.34,
+     "length": 3.6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-9.373, -13.159],
+     "face": 76.34,
+     "length": 3.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [3.79, -0.921],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [10.689, -2.598],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [1.192, -11.61],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [8.091, -13.287],
+     "face": 76.34,
+     "length": 5,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [12.43, -16.605],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [13.446, -12.427],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [14.414, -8.443],
+     "face": 76.34,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [22.822, -7.296],
+     "face": -13.66,
+     "length": 6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [23.328, -14.108],
+     "face": 76.34,
+     "length": 6,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [19.029, -13.166],
+     "face": -13.66,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [17.725, -17.686],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [16.591, -22.35],
+     "face": 76.34,
+     "length": 3,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [-2.643, -18.499],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [1.146, -19.42],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [4.936, -20.341],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [8.726, -21.262],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [12.321, -22.136],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [14.061, 8.314],
+     "face": -13.66,
+     "length": 4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [18.434, 7.252],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [21.155, 6.591],
+     "face": -13.66,
+     "length": 1.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [25.43, 5.551],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [28.637, 4.772],
+     "face": -13.66,
+     "length": 2,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [3.948, -6.62],
+     "face": -13.66,
+     "length": 6,
+     "height": 2.98
+    }
+   ],
+   "top": 141.85,
+   "skirting": true
   }
  ]
 }

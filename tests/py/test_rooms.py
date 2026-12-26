@@ -284,7 +284,8 @@ class CcomPlan(unittest.TestCase):
                     mid = ((p["p"][0] + p["q"][0]) / 2, (p["p"][1] + p["q"][1]) / 2)
                     self.assertTrue(geom.inside(f["inside"], *mid), run["name"])
                     self.assertFalse(any(geom.inside(k, *mid) for k in keep), run["name"])
-            for item in f["blocks"] + f["solids"]:
+            built = [b for b in f["blocks"] if not b.get("open")]  # an open block is only a place
+            for item in built + f["solids"]:
                 self.assertFalse(rooms.overlaps(item["ring"], keep), item["name"])
                 for x, y in item["ring"]:
                     self.assertTrue(geom.inside(f["inside"], x, y), item["name"])

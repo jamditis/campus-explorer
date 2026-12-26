@@ -1,0 +1,148 @@
+"""Furniture and fittings from one line of plan data each (blender/scripted/fitout.py), doors that
+stand open (rooms.leaves) and the auditorium (blender/scripted/auditorium.py)."""
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender/scripted"))
+
+import auditorium  # noqa: E402
+import fitout  # noqa: E402
+import geom  # noqa: E402
+import rooms  # noqa: E402
+
+
+def floor(*sets, **more):
+    return dict(name="T_F1", floor=10.0, ceiling=13.0, fitout=list(sets), items=[], **more)
+
+
+def boxes(f):
+    return [b for i in fitout.furnish(f)["items"] for b in rooms.copies(i)]
+
+
+class Furniture(unittest.TestCase):
+    def test_a_floor_without_a_fitout_stays_as_it_is(self):
+        f = dict(name="T", items=[1])
+        self.assertIs(fitout.furnish(f), f)
+
+    def test_an_unknown_kind_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "throne"):
+            fitout.furnish(floor(dict(kind="throne", at=[0, 0], face=0)))
+
+    def test_every_kind_stands_on_the_floor_under_the_ceiling_with_an_unverified_name(self):
+        for kind in fitout.KINDS:
+            f = fitout.furnish(floor(dict(kind=kind, at=[3.0, 4.0], face=30.0)))
+            self.assertTrue(f["items"], kind)
+            for item in f["items"]:
+                self.assertTrue(item["name"].startswith("SW_T_F1_"), item["name"])
+                self.assertTrue(item["name"].endswith("_UNVERIFIED"), item["name"])
+                self.assertLess(len(item["name"]), 60)
+                for ring, z0, z1 in rooms.copies(item):
+                    self.assertLess(z0, z1)
+                    self.assertGreaterEqual(z0, 10.0 - 1e-9, kind)
+                    self.assertLessEqual(z1, 13.0, kind)
+                    self.assertGreater(geom.area(ring), 0, f"{kind}: ring not anticlockwise")
+
+    def test_parts_of_one_finish_make_one_object_a_floor(self):
+        desks = [dict(kind="desk", at=[k * 2.0, 0.0], face=90.0) for k in range(5)]
+        names = [i["name"] for i in fitout.furnish(floor(*desks))["items"]]
+        self.assertEqual(len(names), len(set(names)))
+        one = [i["name"] for i in fitout.furnish(floor(desks[0]))["items"]]
+        self.assertEqual(sorted(names), sorted(one))
+
+    def test_count_and_pitch_make_a_row_and_rows_a_block(self):
+        a = len(boxes(floor(dict(kind="desk", at=[0, 0], face=90.0))))
+        b = len(boxes(floor(dict(kind="desk", at=[0, 0], face=90.0, count=3, rows=2))))
+        self.assertEqual(b, 6 * a)
+
+    def test_the_chair_of_a_desk_stands_behind_it(self):
+        # face 90: the sitter looks north over the desk, so the chair is south of its top
+        items = fitout.furnish(floor(dict(kind="desk", at=[0, 0], face=90.0)))["items"]
+        seat = next(i for i in items if "seat" in i["name"])
+        self.assertLess(max(y for _x, y in seat["boxes"][0][0]), 0.0)
+
+    def test_a_u_of_desks_is_open_on_the_side_it_faces(self):
+        f = floor(dict(kind="u_desk", at=[0.0, 0.0], face=270.0, width=8.0, depth=7.0))
+        rings = [r for r, z0, z1 in boxes(f)]
+        xs = [x for r in rings for x, _y in r]
+        ys = [y for r in rings for _x, y in r]
+        self.assertAlmostEqual(max(xs) - min(xs), 8.0, delta=0.3)
+        self.assertLess(min(ys), -6.5)  # the arms run south, the way it faces
+        south = [r for r in rings if max(y for _x, y in r) < -4.0]
+        self.assertFalse(
+            [r for r in south if min(abs(x) for x, _y in r) < 1.5], "a desk in the mouth"
+        )
+
+
+class OpenDoors(unittest.TestCase):
+    RUN = {"path": [[0, 0], [10, 0]], "thickness": 0.2}
+
+    def test_a_single_leaf_hangs_on_the_first_jamb_and_leaves_the_way_free(self):
+        run = dict(self.RUN, openings=[{"at": [2, 0], "to": [3, 0], "leaf": "left"}])
+        (leaf,) = rooms.leaves(run, 0.0)
+        self.assertAlmostEqual(math.dist(leaf["p"], leaf["q"]), 1.0, delta=0.1)
+        self.assertGreater(leaf["q"][1], 0.8)  # left of a path that runs east is north
+        self.assertLess(abs(leaf["q"][0] - 2.0), 0.2)
+        self.assertEqual((leaf["z0"], leaf["z1"]), (0.0, rooms.DOOR_HEAD))
+
+    def test_a_wide_door_is_a_pair(self):
+        run = dict(self.RUN, openings=[{"at": [2, 0], "to": [3.8, 0], "leaf": "right"}])
+        a, b = rooms.leaves(run, 0.0)
+        for leaf in (a, b):
+            self.assertAlmostEqual(math.dist(leaf["p"], leaf["q"]), 0.9, delta=0.1)
+            self.assertLess(leaf["q"][1], -0.7)
+
+    def test_an_open_door_leaves_its_opening_open(self):
+        run = dict(self.RUN, openings=[{"at": [2, 0], "to": [3, 0], "leaf": "left"}])
+        low = [p for p in rooms.run_pieces(run, 0.0, 3.0) if p["z0"] < 1.0]
+        self.assertFalse([p for p in low if p["p"][0] < 2.5 < p["q"][0]])
+
+
+class Auditorium(unittest.TestCase):
+    SPEC = dict(kind="auditorium", at=[0.0, 0.0], face=90.0, half_width=8.3, depth=17.3)
+
+    def setUp(self):
+        self.parts = auditorium.parts(self.SPEC)
+        self.by = {}
+        for p in self.parts:
+            self.by.setdefault(p["part"], []).append(p)
+
+    def test_the_audience_looks_at_the_stage_and_the_screen_behind_it(self):
+        ys = lambda name: [y for p in self.by[name] for _x, y in p["ring"]]  # noqa: E731
+        self.assertGreater(min(ys("stage")), max(ys("seat")))
+        self.assertGreater(min(ys("screen")), sum(ys("stage")) / len(ys("stage")))
+        for back, seat in zip(self.by["seat_back"], self.by["seat"], strict=True):
+            self.assertLess(
+                sum(y for _x, y in back["ring"]), sum(y for _x, y in seat["ring"]), "seat turned"
+            )
+
+    def test_there_are_as_many_seats_as_the_university_says(self):
+        self.assertAlmostEqual(len(self.by["seat"]), auditorium.SEATS, delta=4)
+
+    def test_the_tiers_step_down_to_the_stage_and_the_stage_stands_over_the_front_floor(self):
+        tops = [p["z1"] for p in self.by["tier"]]
+        self.assertEqual(tops, sorted(tops, reverse=True))
+        self.assertTrue(all(0 < a - b < 0.2 for a, b in zip(tops, tops[1:], strict=False)))
+        self.assertAlmostEqual(self.by["stage"][0]["z1"], 0.0)
+        self.assertLess(self.by["front_floor"][0]["z1"], -0.4)
+
+    def test_no_seat_stands_in_an_aisle_or_a_wall(self):
+        for p in self.by["seat"]:
+            for x, _y in p["ring"]:
+                self.assertLess(abs(x), 8.3)
+        for k in range(auditorium.ROWS):
+            xs = sorted(x for p in self.by["seat"] if p["row"] == k for x, _y in p["ring"] if x > 0)
+            gap = max(b - a for a, b in zip(xs, xs[1:], strict=False))
+            self.assertGreater(gap, 0.9, f"row {k}: no aisle")
+
+    def test_the_whole_hall_stays_inside_its_walls(self):
+        for p in self.parts:
+            for x, y in p["ring"]:
+                self.assertLessEqual(abs(x), 8.31, p["part"])
+                self.assertTrue(-0.35 <= y <= 17.31, p["part"])
+
+
+if __name__ == "__main__":
+    unittest.main()

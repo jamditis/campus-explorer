@@ -11,7 +11,8 @@ import geom
 
 DOOR_HEAD = 2.1  # metres above the floor: a door's head when the plan gives none (UNVERIFIED)
 WALL = 0.15  # partition thickness when the plan gives none
-LEAF = 0.05  # a shut door's leaf (UNVERIFIED)
+LEAF = 0.05  # a door's leaf (UNVERIFIED)
+PAIR = 1.3  # an open door wider than this has two leaves
 # a wall end that stops this short (clear gap, metres) of a wall, the shell, a pier or a keep-out
 # it points at is carried on to meet it: narrower than any door, so the gap is a drawing error
 MEET = 0.8
@@ -90,7 +91,7 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
     "to": [x, y], "head": metres above z0 (default DOOR_HEAD; null for an opening to the
     ceiling), "sill": metres above z0 (default 0: a door), "shut": true for a door that stays
     closed (a leaf LEAF metres thick fills it up to its head, as a piece with `door` and the
-    wall's thickness `wall`),
+    wall's thickness `wall`), "leaf": "left" or "right" for one that stands open (`leaves`),
     "s0"/"s1": its ends as distances along
     the path, which win over `at` and `to` (a closed path's start and end are the same point)}]}.
     Each piece of the path is carried on by half the thickness past an inner corner, so the corners
@@ -151,6 +152,53 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
                 else:
                     out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
     return out
+
+
+def leaves(run, z0, keep_out=(), inside=None):
+    """The leaves of a run's doors that stand open: an opening with `leaf` "left" or "right" (of
+    the path) has one, hung on its first jamb and swung back square to the wall on that side; one
+    wider than PAIR has two, a leaf on each jamb. Pieces as in `run_pieces`, with `door`."""
+    path = [tuple(v[:2]) for v in run["path"]]
+    t, out = run.get("thickness", WALL), []
+    for o in run.get("openings", []):
+        if o.get("leaf") not in ("left", "right"):
+            continue
+        g0, g1 = sorted((_along(path, o["at"]), _along(path, o["to"])))
+        p, q = _point(path, g0), _point(path, g1)
+        d = math.dist(p, q)
+        mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        if (inside and not _within(mid, inside)) or any(_within(mid, k) for k in keep_out):
+            continue
+        ux, uy = (q[0] - p[0]) / d, (q[1] - p[1]) / d
+        side = 1 if o["leaf"] == "left" else -1
+        nx, ny = -uy * side, ux * side
+        z1 = z0 + (o.get("head") or DOOR_HEAD)
+        pair = d > PAIR
+        wide = (d / 2 if pair else d) - 0.04
+        for (jx, jy), way in ((p, 1), (q, -1)) if pair else ((p, 1),):
+            jx, jy = jx + ux * way * (LEAF / 2 + 0.02), jy + uy * way * (LEAF / 2 + 0.02)
+            a = (jx + nx * t / 2, jy + ny * t / 2)
+            b = (a[0] + nx * wide, a[1] + ny * wide)
+            out.append(dict(p=a, q=b, t=LEAF, z0=z0, z1=z1, door=True, wall=t))
+    return out
+
+
+def door_frames(run, z0, keep_out=(), inside=None):
+    """The openings of a run's open doors as pieces {p, q, z0, z1, wall}, for a frame round each."""
+    path = [tuple(v[:2]) for v in run["path"]]
+    out = []
+    for o in run.get("openings", []):
+        if not o.get("leaf"):
+            continue
+        g0, g1 = sorted((_along(path, o["at"]), _along(path, o["to"])))
+        z1 = z0 + (o.get("head") or DOOR_HEAD)
+        for a, b in clip((_point(path, g0), _point(path, g1)), keep_out, inside):
+            out.append(dict(p=a, q=b, z0=z0, z1=z1, wall=run.get("thickness", WALL)))
+    return out
+
+
+def _within(p, ring):
+    return geom.inside([tuple(v[:2]) for v in ring], *p)
 
 
 def _ray(o, d, a, b):
@@ -336,10 +384,13 @@ def prism(ring, z0, z1):
 
 
 def copies(item):
-    """The boxes of an interior item as (ring, z0, z1): one, or `repeat` {"count", "step": [dx,
+    """The boxes of an interior item as (ring, z0, z1): its `boxes` (furniture, fitout.py), one, or
+    `repeat` {"count", "step": [dx,
     dy, dz], "keep_base"} copies, each `step` on from the one before (a row of mullions, screens
     or stair treads). With `keep_base` only the top climbs by dz and every copy keeps the bottom
     z0 (a stair's solid body)."""
+    if item.get("boxes"):
+        return item["boxes"]
     rep = item.get("repeat") or {"count": 1, "step": [0.0, 0.0, 0.0]}
     dx, dy, dz = (list(rep["step"]) + [0.0, 0.0, 0.0])[:3]
     out = []
