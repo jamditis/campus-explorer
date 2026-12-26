@@ -73,6 +73,14 @@ of the model's origin.
 - Yogi Berra Drive's west walk reaches about 11 % on its first 2 m; no scan is newer than the walk.
 - Railway: the tracks are 5.1 m apart, the aerials show about 4 m; the trains follow them. Rails of the far tile lie on a grid of 8 cm and zigzag from near by.
 - Dark slits in the gravel bank right of the track, about (-12, 1155).
+- The gravel strip left of the track ends in a hard straight edge at (-75, 877). The sleepers stand 6 to 7 cm over the ballast, so in snow a
+  rail near by has a toothed foot.
+- Thin dark line at the seam of the business ground and the quads, x -177.4, y 186 to 203. A straight hard border of lawn and leaf litter left of
+  the stair below Morehead Hall, near (42, -82).
+- Main gates: small dark slabs in the brick (-250, -262), a stray yellow outline on the road. Normal Avenue (-400, -240): raw edges of lawn and
+  curb beside the driveway.
+- Train station: brown smears on the platform (-7, 1200), lawn under it (-6, 1206), a beige block (5, 1190).
+- Pinholes in the phones' far ground (-245 to -230, 918 to 925); a dark flat pointed shape by a house about (-400, 330).
 - The far land ends 6.5 km away in the north-east and 20 to 29 km elsewhere: from above the horizon steps down there.
 
 **Buildings**
@@ -82,6 +90,7 @@ of the model's origin.
   wide, not 7; the main hall's wall was traced along the eave and stands about 0.8 m too far out.
 - Kasser Theater: the arches of the arcade are visibly many-sided from near by; white vertical seams at (-195, -55).
 - Diner: plain east wall and service steps. Energy plant: tan patch at the wall's foot (-30, 480).
+- CarParc Diem: crooked dark lines on the south front (-87, 1019).
 
 **Paths**
 - Machuga Heights' portal (214, 736): the step-free way is unknown. Sam's arcade ends in a wall at (194, 733.5).
@@ -96,9 +105,15 @@ of the model's origin.
 - Crown cover is still too small south-west and north-west of the campus. Three trees in the tile `sw_t_1_3` stand 6 to 7 m too deep.
 - White pines (170, 237), (170, 220) and (157, 124) are up to three times as tall as in the scan.
 - Dry grass and red barberry look coarse from near by; `viewer/shrubs.js` shows the better way.
+- A cut-off trunk without a crown at (27, -76), beside a red tree with holes in it.
+- Snow: grass tufts beside the track at the station stay yellow, one stays green; evergreens at the amphitheater turn into black and white
+  squares from (-190, -2, 142); white discs lie round the figures (-175, -83).
 
 **Viewer and tools**
 - White walls beside street lamps wash out at night (Red Hawk Deck, south front).
+- Stars and the lamps of the plain are points of a fixed size in pixels (`sky.js`, `skyline.js`): on a large screen they are fine and weak.
+- A hard line of haze at the horizon behind New York on a clear night after rain, from (-1012, 1058); two grey rectangles over the ridge from
+  (-500, -100, 200) toward the north-east.
 - `Contact_wire_0` is one mesh of 1.3 km, so its points snap to 8 cm; split it by tile in the export.
 - `manifest.py` writes the machine's clock and calls it Eastern time.
 - `place.py` ignores a list of leaf colours on a `clump`; `layout.primitives` does not pass `bold` to `paint.py`.
